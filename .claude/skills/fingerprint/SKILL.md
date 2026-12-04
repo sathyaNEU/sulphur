@@ -1,6 +1,6 @@
 ---
 name: fingerprint
-description: The anti-repeat system for task builds. Every build has a fingerprint card under cards/ (domain, subdomain, niche, objective, prompt shape, decision type, gap, pattern, generators, Gate G mechanism, calibration form, context artifact, stakeholder role, spine, world, deliverables, opening move, and a driver sentence with the domain nouns stripped), and guard.py checks a proposed draw against every card before the ladder is written, so the same kind of project is never drawn twice. Every card also carries the client's own skeleton (decision form, deciding lessons, detection, resolving moves, file roles, answer pattern), and skeleton.py compares it element by element with every card, every lineage entry and every task the client has shown us (corpus/client_skeletons.json: the Templated Task Examples pairs, the 17 depth-scale tasks, the 17 examples) at the client's three severities (near copy, templated, variant), counts how often each lesson is already taught, and refuses a reskin, a re-pointed scaffold or a lesson taught twice, never cleared by differentiation. Use at the start of every new build and every re-root (guard.py recent, coverage, suggest), when the draw is fixed and before any data is cut (guard.py check, then register), after the pack is cut (guard.py surface), and whenever the author asks whether a build repeats an earlier one. Mandatory, mechanical and free, it spawns nothing; a promoted pair is read side by side by the author. The 20 Project Mark cards kept (110, 111, 114, 115, 117, 119, 120, 124, 126, 128, 132, 135, 162, 169, 175, 179, 182, 196, 253 and 258), filed as markNN.json (Mark's taskNN), with their shipped-ledger rows, are the already-submitted baseline every Sulfur draw is checked against.
+description: The anti-repeat system for task builds. Every build has a fingerprint card under cards/ (domain, subdomain, niche, objective, prompt shape, decision type, gap, pattern, generators, Gate G mechanism, calibration form, context artifact, stakeholder role, spine, world, deliverables, opening move, and a driver sentence with the domain nouns stripped), and guard.py checks a proposed draw against every card before the ladder is written, so the same kind of project is never drawn twice. Every card also carries the client's own skeleton (decision form, deciding lessons, detection, resolving moves, file roles, answer pattern), and skeleton.py compares it element by element with every card, every lineage entry and every task the client has shown us (corpus/client_skeletons.json: the Templated Task Examples pairs, the 17 depth-scale tasks, the 17 examples) at the client's three severities (near copy, templated, variant), counts how often each lesson is already taught, and refuses a reskin, a re-pointed scaffold or a lesson taught twice, never cleared by differentiation. Use at the start of every new build and every re-root (guard.py recent, coverage, suggest), when the draw is fixed and before any data is cut (guard.py check, then register), after the pack is cut (guard.py surface), and whenever the author asks whether a build repeats an earlier one. Mandatory, mechanical and free, it spawns nothing; a promoted pair is read side by side by the author. The approved Sulfur builds, one row each in stumping/references/shipped-ledger.md (task457, task2, task14, task20, task9 and task26), are the already-submitted baseline every draw is checked against.
 ---
 
 # Fingerprint
@@ -9,9 +9,9 @@ description: The anti-repeat system for task builds. Every build has a fingerpri
 
 ## Part 0. What this is for
 
-The ledger holds each build's status and portal result; a card, filed when the draw is fixed, holds identity
-in one vocabulary, so the guard bans against builds in flight. **A card records identity, never outcome**
-(status and outcomes go to `stumping/references/shipped-ledger.md`), except `lineage`, which keeps each dead
+The ledger (`stumping/references/shipped-ledger.md`) holds the approved builds alone; a card, filed when the draw is
+fixed, holds identity in one vocabulary, so the guard bans against builds in flight. **A card records identity, never
+outcome** (status lives in the build's `pipeline.json`, an approval in the ledger), except `lineage`, which keeps each dead
 architecture's fate: a driver already solved is the worst redraw.
 
 ## Part 1. The card
@@ -208,8 +208,8 @@ earlier builds on its own cell, one of them the candidate exactly once the nouns
 `check` scored it at 0.06 with neither build among the five nearest drivers: the driver score is lexical, so
 the same insight told in the setting's words is invisible to it. On any cell the lane has drawn on before,
 the setting run comes before the first harness, not after it. Everything here is mechanical and free; the people index and the clone screen keep working caches
-under `.cache/` (never committed), seeded from the tracked baselines in `corpus/` and `clone/baseline.json` (both cut to the same twenty Mark builds
-as the cards; the clone baseline holds the ten of them fingerprinted on Mark's checkout)
+under `.cache/` (never committed), seeded from the tracked baselines in `corpus/people.json` and `clone/baseline.json` (both empty since the Project Mark
+baseline was dropped, so the caches are built from the task folders on disk)
 (the clone fingerprinter, `clone/fingerprint.py`, lives here now; the adjudicated clone check was dropped).
 
 **2. When the draw is fixed** (before the ladder; personas from `guard.py names --geo <geo> --seed <N>`):
@@ -253,9 +253,8 @@ the full check; exit 1 on BLOCK. An empty `stump` is filled from the design note
 **5. When the submission is final**, update `answer`, `answer_source`, `spine.rows`, `deliverables`,
 `opening_move` and `question_form`. Part of delivery, because the next draw checks against it.
 
-**6. The ledger row** is rewritten at each status change (drawn, built, shipped, re-rooted, retired) and
-takes the portal result with its date the day the author reports it (`build-pipeline`, The ledger row);
-the card is untouched.
+**6. The ledger row** is written the day the author reports the build approved, and at no other status
+(`stumping/references/shipped-ledger.md` holds the approved builds alone); the card is untouched.
 
 ## Part 3. What the guard decides
 

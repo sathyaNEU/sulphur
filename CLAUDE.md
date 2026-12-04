@@ -211,8 +211,8 @@ answer shape is a template even on new data, and `guard.py` blocks it.
 
 ## What Mark measured, kept as cautions on every result
 
-Each was paid for by a landed or returned build (`stumping/references/evidence.md`, `strategies.md`,
-`shipped-ledger.md`). They now price results, not a single stump:
+Each was paid for by a landed or returned build (`stumping/references/evidence.md`, `strategies.md`). They now
+price results, not a single stump:
 
 - **The field's named method is the runs' first move.** A result whose golden is the textbook method is earned by
   the runs; it can sit in the chain, but it counts as Right in the careful column, and the results that price the
@@ -230,7 +230,8 @@ Each was paid for by a landed or returned build (`stumping/references/evidence.m
 
 ## What Sulfur measured, binding on every draw
 
-Thirty platform rounds to 2026-11-11 (`stumping/references/sulfur-record.md`):
+Thirty platform rounds to 2026-11-11 (`stumping/references/sulfur-record.md` as it stood at 9978f36; the record now
+keeps the approved builds' rounds only):
 
 - **Most rounds came back landed, and the paper pair estimates were 40 to 60 points high** (38.4 measured about 97;
   46.5 about 95). So a careful-column loss counts only where a frontier run has been seen to lose that kind of move
@@ -382,10 +383,10 @@ gate in one pass and prints one summary; run it instead of the scripts one by on
 core proved in `generator/core.py` before the generator is written, one review pass by the reader and the judge
 together, and no gate or agent re-run that a fix did not touch.
 
-**The fingerprint guard is mandatory and free.** The card is registered the moment the draw is fixed. The 20 Project
-Mark cards under `fingerprint/cards/` (filed as `markNN.json`, Mark's taskNN: 110, 111, 114, 115, 117, 119, 120, 124,
-126, 128, 132, 135, 162, 169, 175, 179, 182, 196, 253 and 258) and their shipped-ledger rows are the
-already-submitted baseline: a Sulfur build that repeats a Mark build's driver, shell or data structure is a duplicate.
+**The fingerprint guard is mandatory and free.** The card is registered the moment the draw is fixed. The approved
+Sulfur builds in `stumping/references/shipped-ledger.md` (task457, task2, task14, task20, task9 and task26, one row
+each) are the already-submitted baseline: a build that repeats an approved build's driver, shell or data structure is
+a duplicate.
 Personas come from `guard.py names`, never typed. **Every card carries the client's skeleton** (decision form,
 deciding lessons, detection, resolving moves, file roles, answer pattern): `fingerprint/skeleton.py`, run inside
 `guard.py check`, refuses a near copy, a templated build or a variant of anything on file, of the slot's own lineage
@@ -425,9 +426,8 @@ The repository is `https://github.com/sathyaNEU/sulphur.git`, branch `main`. No 
 
 ## Task numbers
 
-Sulfur builds are numbered from `task1` up (`status.py new`); the Mark baseline cards are filed as `markNN`
-(`mark110` to `mark258`), so the two never collide. The platform's tier sets how many run at once (one at Tier 1,
-three at Tier 2, six at Tier 3).
+Sulfur builds are numbered from `task1` up (`status.py new`). The platform's tier sets how many run at once (one at
+Tier 1, three at Tier 2, six at Tier 3).
 
 ## How a build is worked
 

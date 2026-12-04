@@ -1,129 +1,26 @@
-# Shipped ledger (Project Mark)
+# Shipped ledger
 
-**This is Project Mark's ledger, kept as the measured record and as the duplicate baseline.** Sulfur builds do not
-get rows here: their outcomes go in `sulfur-record.md`, and their identity on their fingerprint card. `guard.py`
-and `../../fingerprint/clone/fingerprint.py` still parse this file, so its format is unchanged. It keeps the
-twenty Mark builds kept as the uniqueness baseline (110, 111, 114, 115, 117, 119, 120, 124, 126, 128, 132, 135, 162, 169, 175, 179, 182, 196, 253 and 258), the same twenty
-that keep a card under `../../fingerprint/cards/` and a place in the people and clone baselines; no other Mark
-build has a row.
+The Sulfur builds the client has approved, one row each, and nothing else: no Project Mark build, and no Sulfur build
+or round that was returned, retired or is still in flight. A build gets its row the day the author reports its
+approval. Identity (domain, gap, pattern, driver, lineage, shell) is on the build's fingerprint card
+(`../../fingerprint/cards/taskNN.json`), and the approved round's runs and review are in `sulfur-record.md`. Project
+Mark's rows and lessons, and the rows of every other build, are in git at 9978f36.
 
-The builds the portal approved (the APPROVED_IN_PORTAL wave, STUMPED_IN_PORTAL_AND_READY_TO_LEARN) and the
-lessons the portal paid for. Nothing else is kept here. Identity (domain, gap, pattern, driver, lineage, shell) is on the
-fingerprint card (`../../fingerprint/cards/taskNN.json`), which `guard.py` bans against; how to find and
-protect a stump is `../SKILL.md`, and the measured record behind every rule is `evidence.md`.
-
-**Frozen.** No row is added or rewritten: a Sulfur build's state is in its `pipeline.json`, its outcome in
-`sulfur-record.md`, and its identity and lineage on its card.
-
-**Format (parsed).** `fingerprint/clone/fingerprint.py` (`parse_ledger`) reads every line starting with `|`
-whose first cell starts with a task number and maps the first ten cells by position: task, status,
-domain, objective, gap, pattern, mechanism, calibration, artifact, decision. Later cells are for readers.
-`guard.py` reads each task's strongest status through it and `status.py` reads the portal record. Keep
-the task number first, no pipe inside a cell, and status words from one class only:
-
-| Means | Status words the parser keys on | Rank |
-|---|---|---|
-| shipped, or approved | `delivered`, `approved` | 3, the exclusion |
-| in build or open | `built ` (with the space), `rebuilt`, `hardened`, `awaiting`, `drawing`, `contested` | 2 |
-| abandoned | `retired`, `failed`, `exhausted` | 1, history |
-
-**Reading a row.** Dates are 2026, MM-DD. Objective: FC forecasting, RCA root cause, AD anomaly
-detection, CEX experiment and causal, DESC descriptive, ETL extraction and conformation, OPP opportunity
-sizing, DQ data quality monitoring. Domain abbreviations are the client's domains (PA product analytics,
-SCL supply chain, ECON economics, NPO nonprofit, P&E policy and education, DSS demographic and social
-science, BOA business operations, AAF accounting and audit, MCR marketing and consumer research, EPH
-epidemiology, ENR energy and utilities, BANK banking and credit risk, QF quantitative finance, ACT
-actuarial, HDE health economics, PES physical and environmental sciences, GSD general statistics, HFE
-human factors, CJ criminology, BCR biomedical and clinical research, PHARM pharmacology). Gap and pattern
-are the card's, decisive first; Cal and Art are the card's calibration organ and context artifact.
-
-## Portal record
-
-The author's portal list for the twenty builds kept.
-
-| Task | Portal id | Portal status | Date |
-|---|---|---|---|
-| task110 | 5a548639-10a4-49ba-93b3-3bd5d35b7894 | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task111 | 34355e43-f330-4812-91ff-c9e3f37e920a | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task114 | d01e4abc-d188-424e-a322-c6fe043b29fd | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task115 | 6e962c38-379f-4c7a-97c7-7d38e6fed366 | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task117 | 261f5aed-b97e-417f-b02d-98f44bb3263c | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task119 | 8fee9bfd-50c0-45a8-8f2e-69966ee4d1d8 | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task120 | - | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task124 | - | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task126 | adeccacd-4719-4d23-90c4-a5293c695201 | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task128 | - | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task132 | 4a42e005-f62d-469b-96cc-8a21e53b1953 | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task135 | - | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task162 | - | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task169 | - | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task175 | - | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task179 | 2d6c30f6-8d7e-42ed-b73f-8630464142c7 | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task182 | - | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task196 | - | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task253 | - | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
-| task258 | - | STUMPED_IN_PORTAL_AND_READY_TO_LEARN | 10-30 |
+**Format (parsed).** `fingerprint/clone/fingerprint.py` (`parse_ledger`) reads every line starting with `|` whose
+first cell starts with a task number and maps the first ten cells by position: task, status, domain, objective, gap,
+pattern, mechanism, calibration, artifact, decision. Later cells are for readers. `guard.py` reads each task's status
+through it, keyed to the build's `taskNN` card, and adds each row's text to the heart check's corpus. Keep the task
+number first as digits (`457`, not `task457`), no pipe inside a cell, and the word `approved` in the status cell,
+which the parser ranks 3 (the exclusion). Dates are 2026, MM-DD; Cal and Art are the card's calibration organ and
+context artifact; Decision is the approved call.
 
 ## Approved builds
 
-The portal's word on 2026-10-30: STUMPED_IN_PORTAL_AND_READY_TO_LEARN. One row per task, the approved
-architecture only; the architectures a task spent before it are on its card's lineage. task179's approved
-version is architecture 3 (the portal returned it as a Duplicate of task175 and approved both); its folder
-holds architecture 5, not yet on the portal, and the row describes the folder.
-
-| Task | Status | Domain | Obj | Gap | Pattern | Stump mechanism | Cal | Art | Decision | Portal result |
+| Task | Status | Domain | Objective | Gap | Pattern | Stump mechanism | Cal | Art | Decision | Approval |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 110 | SHIPPED & APPROVED 10-30 | AAF fixed assets | ETL | population rule | B | enhancements ride the host's remaining life | - | - | $951,870 | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; approved on the first ship |
-| 111 (v2) | SHIPPED & APPROVED 10-30 | BOA field service | RCA | time objective | none, A | which cause still operates forward | - | - | parts and van stock | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; approved on the first ship |
-| 114 | SHIPPED & APPROVED 10-30 | BOA facilities | DESC | time population | A, D | demand only when two parties share a site | - | - | dial | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; approved on the first ship |
-| 115 | SHIPPED & APPROVED 10-30 | MCR pricing | FC | time population | D, E | second response only where it undercuts | - | - | which of N | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; approved on the first ship |
-| 117 | SHIPPED & APPROVED 10-30 | SCL sourcing | FC | time population | E, A | draw caps via a dated join | - | - | 110 kW | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; approved on the first ship |
-| 119 (v2) | SHIPPED & APPROVED 10-30 | P&E mortality review | AD | objective population | C | beds held empty for planned work | - | - | Stennock | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; approved on the first ship |
-| 120 (v3) | SHIPPED & APPROVED 10-30 | ENR generation capacity planning | OPP | objective | G5, G3 | a day's use is the wells' production less the water the four tanks gained between Eastern midnights, not the largest day of production (none against 184 gpm) | - | - | added firm well capacity, 184 gpm | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; 1 earlier return or reship |
-| 124 (v6, round 3) | SHIPPED & APPROVED 10-30 | ENR lead service lines | FC | population | none, G6 | every verification route and the surviving cards sit on lead or galvanized mains far more than the unknown lines do, so the share holds only within the kind of main and era (99.2, 95.0 and 60.6 per cent on lead or galvanized mains, a few in a thousand and then none on copper ones) carried to the ... | - | - | zone finish years, last RZ-06 Wexley 2037 ($267 million | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; 3 earlier returns or reships |
-| 126 | SHIPPED & APPROVED 10-30 | P&E pendency | DESC | population rule | none, D | a carried file joins two units | - | - | 28.9 months | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; approved on the first ship |
-| 128 (v3) | SHIPPED & APPROVED 10-30 | BCF collections overflow | OPP | population objective | none, G5 | a call's effect read only on the over-capacity days' same list, the dialler's skipped records kept with the reached, scaled to a dial and sized on the new team's 400 a day | - | - | no centre gets the 2027 early-stage team | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; 1 earlier return or reship |
-| 132 | SHIPPED & APPROVED 10-30 | ENR asset condition | FC | population time | none | a replacement restarts the wear curve | - | - | 13 lots | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; approved on the first ship |
-| 135 (v2) | SHIPPED & APPROVED 10-30 | QF volatility | FC | time | none | noon fund prices carry the previous New York close, taken into the twelve-month variance through the daily cross-day covariances | - | - | 60 per cent growth | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; 1 earlier return or reship |
-| 162 | SHIPPED & APPROVED 10-30 | EN&U asset condition, water network leakage | FC | time population | none, G7, G13 | each valve lowers its district's pressure only in the hours its inlet runs above the setting, and the paper mill's weekday draw on the trunk main takes the far inlets below the settings through the working day, so the 2027-28 leakage comes from replaying each day's hourly pressures through the ... | none | close_out_summary | whether the phase meets its contracted 0.48 Ml/d, and the find-and-fix gang-years | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; 1 earlier return or reship |
-| 169 | SHIPPED & APPROVED 10-30 | CJ recidivism-risk-assessment, client domain Criminology & Justice | FC | time population | none, G3, G13 | the Board's revocations in lieu of prosecution re-routed through the courts: arrests per day out of custody by time since release, times the courts' DOC-sentence share by charge grade read off the arrests the Board left to them, timed by the arrest-to-admission lag | none | capacity_report | 20 per cent of the 2027 parole releases return within two years (20.40 | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; 9 earlier returns or reships |
-| 175 | SHIPPED & APPROVED 10-30 | URS land use and spatial development modeling, client domain Urban & Regional Science | FC | population, time | none, G6, G14 | each vacant lot's permit chance read at the homes standing on the street it faces, the earlier extension areas having been served when their streets were built | none | register | 300 permits, the three areas' total at the nearest 50 (the default first-year analog 500) | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; 2 earlier returns or reships |
-| 179 | SHIPPED & APPROVED 10-30 | C&J recidivism risk assessment | FC | time population | none | each supervisee's 2027 booking chance from the caseload's own risk model plus the lift of being recorded by the city police as the victim of a violent incident, linked by surname, first given name and date of birth (30.7 against 4.4 per cent next-year bookings on the 2018 to 2025 year ends), with ... | none | forecast memo and GPS order workbook | 500 people booked on a new Category V charge in 2027 while supervised, to the nearest 100 (495.0) | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; 4 earlier returns or reships |
-| 182 | SHIPPED & APPROVED 10-30 | PES groundwater | AD | objective | none | each bore's own lagged driver response | - | - | 4 owners, 5 bores | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; approved on the first ship |
-| 196 | SHIPPED & APPROVED 10-30 | BANK fraud and AML detection | AD | population time | none | how many scam cases a member firm really held, recovered from the overlap of two capture channels where the second is largely produced by the firm chasing the first, so treating every register match as an independent sighting understates the count and a date rule cannot separate a sighting the firm ... | none | filed standard | the indemnity year index a mutual sets for a member firm, 31 scam cases per million payments sent | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; approved on the first ship |
-| 253 | SHIPPED & APPROVED 10-30 | EDU student growth | DESC | population | G11, G17 | a count of schools past a floor is the sum of their probabilities, not a count of shrunken predictions (28 against 42) | - | - | 42 places | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; approved on the first ship |
-| 258 | SHIPPED & APPROVED 10-30 | PA web performance, LCP counterfactual (a media group's performance squad) | DESC | population, time | G8, G11 | each slow own-image page load rebuilt part by part as the engagements show the playbook lands (the delay at 240 ms, the load time at 0.48, each paint no sooner than its own first contentful paint) but only where the preload can reach the hero: the preload sits in the page's server-rendered head ... | - | - | send the squad to Trailhead, 4.9 million page loads a month into the good LCP band | STUMPED_IN_PORTAL_AND_READY_TO_LEARN 10-30; approved on the first ship |
-
-## Lessons the portal paid for
-
-One line each, with the builds that paid for it; the measurements are in `evidence.md` and the rules in the
-skills. Nothing here comes from a solver, a scored reader or a probe.
-
-**What the portal's models do**
-- Execute the field's named method for the deciding quantity by reflex, quoting the textbook; in none of the eighteen recorded landings did a response take the design's default path (139, 166 v1 and v2, 156, 137, 133, 255, 273 v2 and v4, 464 v2).
-- Follow a filed sentence or a helper document to the quantity it names (118 v2's sign-off, 118 v3's policy, 144's field notes and manifest, 130 v1's bulletin, 141's review sentence, 124 loop 0's verification account).
-- Read a column one join away as a column (117 round 1, 119 rounds 1 to 3, 120 v1, 124 loop 0); every approved stump moved off the column.
-- Validate the easy route on whatever the pack offers and stop when it validates (179 v5, 135, 132); a record that refutes the stop rung is a search signal (120 v1).
-- Handle every ask device whose handling is written anywhere: a filed rule (236 at 79, 114 at 62, 187), the asking sentence's own pin (196, 169 at 74), the frozen main files (151 at 84), a visible pairing (151 and 464 at 72).
-
-**What held**
-- A property with no column, read as a relation between rows or across files that nothing invites (117, 119, 114, 124, 128, 236, 275, 141, 303, 258).
-- Identity resolved across different entities with no key (179 v3 class pairs; 175 the hundred-block; 196 the payment reference; 179 v5 surname, given name and birth date).
-- The field's method at rung 0 or 1 filing a wrong answer, with the decisive step the precondition this dataset violates (every approved build; 1.1b).
-- A back-test that confirms the textbook route (179, 135, 132) and a second source that agrees on the wrong reading too (126, 275, 196).
-- Ask devices that are a reconstruction across two systems or grains no sentence states (151's catch-up half, 275's undated terminal chain, 119's arrival-dated transfers, 135's payment lag and lot lines, 268's re-accessioned specimens).
-- Fast builds: draw commit to ship commit ran 42 minutes to 8.5 hours on the approved set (258 loop 2, 236, 162 v2, 303 v2, 275, 309, 128, 132, 253); the calendar time was the portal's.
-
-**What was sent back**
-- The field's named method as the golden (45 and more architectures in house, every portal landing); a filed estimand sentence naming what the correction adjusts for (193, 199, 273 v4, 269 v4, 270 v3 and v5).
-- The fork is the stump: a decisive step that settles population, unit, window or comparison, dead whether filed or not (190, 192, 193, 269, 306, 305 v1, 483, 464 v3 and v9).
-- A pin naming the clock, window, grouping or test the stump rides on (141 SF33, 179 v3 section 6, 181 v2, 118 v2, 124 loop 0), each landing the call the next round.
-- A method whose deciding configuration is out of sample (162 v1: three passes, three new models) and a graded figure finer than the honest family's spread (141 pass 4, 309 pass 1, 157).
-- A rubric at or over 70 on devices executable from written text (236, 151, 169, 464) and the unfiled convention under a holding device as a determinism return (119, 275, 281, 151 round 4).
-- A shell repeated across worlds: the one Duplicate finding named the prompt's roles, the side table, the chart and the rounding, not the nouns (179 v3 against 175); 118, 305 and 273 kept one shell across every re-root.
-
-**Repairs that worked, and the ones that never did**
-- Worked: a WHAT pin in a governing document naming no method (169, 135, 151, 162); the world rebuilt so every sound route taking the step converges (169, 124, 196); the graded unit set to the decision or a band (175, 124, 141, 309, 196); asks re-sited onto what systems do to records (236, 151, 196, 175); the decisive step moved after a landed call (124, 258, 141, 162); a pointing sentence or file deleted (196, 141, 124, 258).
-- Never worked: a rung stacked above the solved step (124 loop 1, 258 loop 1, 305 v2, 445 loop 2); a filed forecast test on a record lacking the deciding configuration (162); re-siting asks inside files the frozen call pins (151, twice); renaming a device's file without removing its control (196); decoys hiding an estimation sample (124 loop 1); hardening the asks alone after a landed call (none approved).
-- A return inferred from absence is not a return: task182 (eight architectures, approved as shipped) and thirteen numbers filed failed from in-house reads until 10-25.
-- A skipped gate predicts the return: every portal round on a build shipped at `precut: exit null` was a convention the gate asks for (448, three rounds).
+| 457 (arch 1) | approved 11-11 | survey-research-official-statistics / census-register-administrative-data-quality | etl | rule, time | none | each unit's latest report sees only what had happened by its own filing day, so its reporting error is measured report by report against the events up to that day and the latest report is grossed up for the part of the period it could not yet see (a credibility-weighted matched-line ratio back-tested on 2025) | censored_or_lagged_release | register | the docket for 11 February 2027, fifteen faculty members (five December 2026 filers grossed up for the payments made after they filed, five long-record under-reporters corrected) | the author's report of 11-11 with the prompt pasted (uploaded as task14 architecture 1, filed as task457) |
+| 2 (arch 6) | approved 11-12 | general-statistics-data-science / robustness-analysis | descriptive-distribution | population, time | none | a forward tail share of a population that will be compelled to join, read through three partial views (the self-selected units already at the destination, other sites' whole units where joining was compelled earlier, and the movers between sites, which alone separate a site's own effect from who is observed there), carried with a phased exposure | other | monitoring_export | commit to Ceiling C, 14 per cent: the expected share of audited dictations above 15 per cent word error rate passes 10 from the second quarter of 2027 and 12 in the fourth | the author's report of 11-12 |
+| 14 (arch 3) | approved 11-12 | survey-research-official-statistics / seasonal-adjustment-official-time-series-production | etl | population, time | none | the register records an amount on entry and, by choice, when it rises (small holders a minority of rises, mostly the large ones; large holders every rise on fixed review days): each holder class takes its own source for the unrecorded rises, each changed unit is priced against the previous member's amount across a key change, and the next period is projected from an extract that closes before one large holder's review and halfway through recording another's | parallel_run_overlap | register | private rents up 3.1 per cent in the year to the December 2026 quarter (90 per cent range 3.0 to 3.2), down from 4.0 to September, on the bond-based measure | the author's report of 11-12 |
+| 20 (arch 6) | approved, reported 12-04 | quantitative-finance / liquidity-funding-balance-sheet | forecasting | time, population | none | a forward stream of stressed capital calls shaped by two events in other units' processes: seven funds' investment periods ended by their managers' next funds' first closes, and 23 property and infrastructure loans reset to the lenders' stressed limit at refinancing, the holder funding the gap; the two pull the calls in opposite directions, so either alone lands on a wrong program | settled_transaction_ledger | planning_thread | adopt program B (Oakhanger Capital V, Wendlebury Growth VI and Corvane Ventures VI, USD 245 million) and defer Ewelme Real Estate VI and Harpsden Credit V to 2028: USD 209.7 million above the USD 1,170 million minimum before any 2027 commitment | the author's list of 12-04 (the repaired cut, RESHIPPED a151fee) |
+| 9 (arch 6) | approved, reported 12-04 | general-statistics-data-science / interpretability | root-cause | objective, time | none | what each model-side source alone moves a merchant's score between quarter-end snapshots, which no record holds: warm-start refit noise carried with the persistence only the bend of the record's own change-by-gap curve shows, training-window turnover under an unfiled recency weighting, and feature releases that covary within their group | other | monitoring_export | for 2027 escalate label revisions (9.82 points), put feature releases (7.06), optimisation noise (6.86) and training data (6.83) on remediation plans, and keep retunes on monitor (4.29) | the author's list of 12-04 |
+| 26 (arch 4) | approved, reported 12-04 | energy-systems-utilities / distribution-losses-energy-balance | etl | objective, population | none | each hub's capacity-schedule tier set by a short-interval, two-component, worst-channel peak behind three coupled observation processes with no full-year target archive: untimestamped sub-unit peak registers whose synchronization is recovered across units, reactive flows that cancel across fixed and switched capacitors on shared corridors so every hub on a corridor is solved together, and partial telemetry that passes its own commissioning audit while the unmetered legacy pool skews the other way | parallel_run_overlap | capacity_report | Phase 1 (2027) Hestmark, Raudfjord, Kvernholm and Drangvik; Phase 2 (2028 to 2029) Svarthaug and Malmnes; defer Tverrli; pool relief 52.53 MVA | the author's list of 12-04 |

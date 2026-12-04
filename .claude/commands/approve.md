@@ -56,5 +56,5 @@ On PASS:
 
 This command never writes the shipped ledger and commits nothing; never edits the prompt, the
 bundle or the submission, and never spawns an adjudicator. Where the heart check promotes a
-pair, the author reads the two builds side by side and decides; a promoted pair against a Project Mark card is
+pair, the author reads the two builds side by side and decides; a promoted pair against an approved build is
 a duplicate risk, because Sulfur treats two tasks on the same pattern and data structure as duplicates.

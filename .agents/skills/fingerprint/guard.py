@@ -149,7 +149,7 @@ def task_num(task):
 
 def load_cards(cards_dir=CARDS_DIR):
     cards = []
-    # Sulfur builds are cards/taskNN.json; the Project Mark baseline is cards/markNN.json (Mark's taskNN).
+    # Sulfur builds are cards/taskNN.json; the markNN glob only reads a card filed under the dropped Mark prefix.
     for p in sorted(list(Path(cards_dir).glob("task*.json")) + list(Path(cards_dir).glob("mark*.json"))):
         try:
             c = json.loads(p.read_text())
@@ -208,8 +208,8 @@ def ledger_status():
                 rk = mod.status_rank(r.get("status"))
                 if rk[0] > best[0]:
                     best = rk
-            # The ledger's rows are Project Mark's portal record, so they key the markNN baseline cards.
-            out[re.sub(r"^task", "mark", task)] = best[1]
+            # The ledger's rows are the approved Sulfur builds, so they key the taskNN cards as they stand.
+            out[task] = best[1]
         return out
     except Exception:
         return {}
@@ -385,7 +385,7 @@ def validate_card(c, vocab, strict=False):
     errs, warns = [], []
     t = c.get("task", "")
     if not re.fullmatch(r"(task|mark)\d+", t or ""):
-        errs.append("task must read taskNN (a Sulfur build) or markNN (the Mark baseline), got %r" % t)
+        errs.append("task must read taskNN (a Sulfur build), got %r" % t)
     if c.get("_path") and Path(c["_path"]).parent.resolve() == CARDS_DIR.resolve():
         if Path(c["_path"]).stem != t:
             errs.append("file name %s does not match task %s" % (Path(c["_path"]).name, t))
@@ -1433,7 +1433,6 @@ def cmd_heart(args):
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         for task, rows in mod.parse_ledger(str(LEDGER)).items():
-            task = re.sub(r"^task", "mark", task)
             if task == cand.get("task"):
                 continue
             for r in rows:
