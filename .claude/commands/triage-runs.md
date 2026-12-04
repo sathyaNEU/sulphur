@@ -72,9 +72,10 @@ Invoke `build-pipeline` (Stage 6) first.
    - `RUBRIC_EDIT`: give the author the criterion and its corrected text; they edit it on the platform and re-run
      the evaluation, then this command runs again with the new scores.
 7. **Record the lesson.** Append the spread, the classes, the scores and the route to `pipeline.json`
-   `runs.history`, and one row to `stumping/references/sulfur-record.md` (the Sulfur run record: task, domain,
-   analysis type, the weight and chain signature, both first-wrong-step classes, the spread, both scores, verdict).
-   This record is what the next draw reads first.
+   `runs.history` (the triage itself is `runs/triage.md`). `stumping/references/sulfur-record.md` takes no row
+   here: it holds the approved builds alone, and the build's row (task, domain, analysis type, the weight and chain
+   signature, both first-wrong-step classes, the spread, both scores, verdict) is written from `runs.history` at
+   its `APPROVED` commit.
 
 Report: both scores and the average (or that they are owed), the counterfactual average, the loss map (which
 results each run lost and why), each run's first wrong step quoted with its class, each decisive step made or

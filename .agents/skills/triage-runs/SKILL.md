@@ -32,4 +32,4 @@ Triage the two platform runs returned for `taskNN` (`status` `READY` or `RUNS`).
    - `SURFACE_RISK`: remove/disclose the catch or construction tell and rebuild on real modeling.
    - `FIX_ASKS`: `/fix-rubric taskNN` (strip ECF rollups and un-stumped texture asks; tighten coupled asks).
    - `REDESIGN`: log `## Tried and rejected`, set `status` `DESIGN`, route `/build taskNN from 2`.
-   - Append a measurement row to `.agents/skills/stumping/references/sulfur-record.md` and `pipeline.json` `runs.history`, then commit and push.
+   - Append the measurement to `pipeline.json` `runs.history`, then commit and push (`sulfur-record.md` holds the approved builds alone and takes the build's row only at its `APPROVED` commit).

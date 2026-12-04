@@ -137,8 +137,9 @@ by result, against the design note's results chain and effort test:
 - a result lost to a missed plant, a built-in factor, a misread field or a written procedure: a surface stump on
   that result; rebuild it on real analysis or make its trigger texture off every graded path.
 
-Every run triaged adds a row to `stumping/references/sulfur-record.md`: the Sulfur run record is the evidence the
-next draw reads first, beside Mark's measured record.
+Every run triaged is recorded in the build's `pipeline.json` `runs.history` and `runs/triage.md`. The Sulfur run
+record (`stumping/references/sulfur-record.md`) holds the approved builds alone and takes a build's row at its
+`APPROVED` commit; it is the evidence the next draw reads first, beside Mark's measured record.
 
 ## Commits
 
@@ -148,7 +149,10 @@ Every status change takes its commit: `DRAWN`, `READY`, `SUBMITTED`, `APPROVED`,
 author reads the work on GitHub, so nothing is left only in the working tree. Each commit stages its paths by name
 (never another session's uncommitted files): the task folder,
 `.claude/skills/fingerprint/cards/taskNN.json`, the run record row, and from READY on `git add -f taskNN/target.zip
-taskNN/golden/ taskNN/golden.zip`. Then `git pull --rebase origin main` and push. A session that stops mid-stage
+taskNN/golden/ taskNN/golden.zip`. Then `git pull --rebase origin main` and push. The `APPROVED` commit also
+writes the build's row in `stumping/references/shipped-ledger.md`, its approved round's row in
+`stumping/references/sulfur-record.md` and its entry in `fingerprint/corpus/approved.json`; no other status writes
+those three files. A session that stops mid-stage
 writes `pipeline.json` with a `resume` line and commits `PAUSED`. A blocker is
 never a reason to stop: the session that meets it removes it (a redraw, a re-root into another task type and dataset,
 a generator fix) and carries the build on.

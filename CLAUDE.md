@@ -230,7 +230,7 @@ price results, not a single stump:
 
 ## What Sulfur measured, binding on every draw
 
-Thirty platform rounds to 2026-11-11 (`stumping/references/sulfur-record.md` as it stood at 9978f36; the record now
+Thirty platform rounds to 2026-11-11 (`stumping/references/sulfur-record.md` as it stood at 7fdfeb3; the record now
 keeps the approved builds' rounds only):
 
 - **Most rounds came back landed, and the paper pair estimates were 40 to 60 points high** (38.4 measured about 97;

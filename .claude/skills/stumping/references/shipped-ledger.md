@@ -4,7 +4,7 @@ The Sulfur builds the client has approved, one row each, and nothing else: no Pr
 or round that was returned, retired or is still in flight. A build gets its row the day the author reports its
 approval. Identity (domain, gap, pattern, driver, lineage, shell) is on the build's fingerprint card
 (`../../fingerprint/cards/taskNN.json`), and the approved round's runs and review are in `sulfur-record.md`. Project
-Mark's rows and lessons, and the rows of every other build, are in git at 9978f36.
+Mark's rows and lessons, and the rows of every other build, are in git at 7fdfeb3.
 
 **Format (parsed).** `fingerprint/clone/fingerprint.py` (`parse_ledger`) reads every line starting with `|` whose
 first cell starts with a task number and maps the first ten cells by position: task, status, domain, objective, gap,
