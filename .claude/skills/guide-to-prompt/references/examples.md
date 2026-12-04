@@ -5,7 +5,7 @@ The client rebuilt its example library from tasks that stumped the models for re
 example 1's page as it stood then, the three the author shared as the library's hardest). In each one the runs cleaned the data and
 read the instructions correctly, often noticed the key issue, and then lost on judgment. Read two or three in or near
 the draw's domain before designing, **for the depth, never the template**: two tasks on the same pattern with the same
-data structure are duplicates. How to write the prompt itself is learned from `mark-prompts.md`.
+data structure are duplicates. How to write the prompt itself is section 3 of `../SKILL.md`.
 
 Scores are the frontier-model average (eight runs where marked /8, else the two graded runs). The label column is the
 strategy's label in `../../stumping/references/sulfur-strategies.md`.

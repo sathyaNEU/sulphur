@@ -10,9 +10,9 @@ nothing: the right question, the decision and its bar pinned, every deliverable 
 and no word that tells the solver how to get there. Voice is the author's; leaks and wrong content are ours. Every
 rewrite comes back through the gate (section 4) before upload.
 
-Read `references/mark-prompts.md` (Mark's best prompts, the model for how to write one) and `references/examples.md`
-(the client's accepted Sulfur tasks, the model for the depth a task needs, with where each run went wrong) before
-drafting; open the two or three nearest the draw in full under `guidelines/client/examples/`, and the prompts of
+Read `references/examples.md` (the client's accepted Sulfur tasks, the model for the depth a task needs, with where
+each run went wrong) before drafting; open the two or three nearest the draw in full under
+`guidelines/client/examples/`, and the prompts of
 `1.txt`, `16.txt` and `17.txt` (the three shared as the library's hardest) for how a prompt asks for each decisive step's answer
 without naming a method. The client's guidelines of 11/20 (`guidelines/client/guidelines-2026-11-20.md`) are the
 page a prompt is reviewed against.
@@ -107,9 +107,8 @@ back, each unit beside its figure, in one paragraph under 1,000 characters. **It
 (the author's rule since this harness's Sulfur prompts: a prompt that dictates rounding grades a run on a rounding
 convention rather than on the analysis, and runs report their own precision anyway); each graded figure's precision,
 with its band where reasonable methods differ, is stated in the answer blocks instead (`submission-writeup`). It says nothing
-a solver could use that the files do not also carry, and nothing about who is asking. Mark's best prompts, with where
-each one's difficulty hides, are in `references/mark-prompts.md`; read them before drafting. The author then rewrites the draft
-for a human voice, and the rewrite comes back through the gate in rewrite mode (section 4).
+a solver could use that the files do not also carry, and nothing about who is asking. The author then rewrites the
+draft for a human voice, and the rewrite comes back through the gate in rewrite mode (section 4).
 
 Write it last, against the golden. Context, question, files, in one paragraph. **The ten rules:**
 

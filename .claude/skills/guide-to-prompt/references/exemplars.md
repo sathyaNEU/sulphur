@@ -3,7 +3,7 @@
 **Kept for the measured stump column only.** This is the client's earlier library, which the client retired; its
 architecture (a published control set made by a method no document spells out) is capped and the guard blocks it,
 and the per-domain detail files were dropped from this harness. For Sulfur depth read `examples.md`; for prompt
-writing read `mark-prompts.md`.
+writing read section 3 of `../SKILL.md`.
 
 The client's hardest accepted tasks (batch 14), each with the current model's mean score over four runs (two for
 Freight Rail Siting). Read the two or three nearest the draw for the **depth** of analysis the client pays for, then
