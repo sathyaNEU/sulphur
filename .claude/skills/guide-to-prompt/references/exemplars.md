@@ -15,8 +15,7 @@ method no document spells out, a clause that makes reproducing it the condition 
 governing text defines but no file stores, an obvious construction that reproduces most but not all of the
 controls, and exactly one that reproduces all of them and changes the call. A hidden method recovered from
 certified figures is capped at review, so take from these the unit, population, window and construction errors a
-strong model makes, and pin the answer by a stated estimand instead (`stumping`). The measured counts behind the
-strategies are in `../../stumping/references/strategies.md`.
+strong model makes, and pin the answer by a stated estimand instead (`stumping`).
 
 | Mean | Domain · task | Shape | The stump (what the models did) |
 |---|---|---|---|

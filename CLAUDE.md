@@ -211,8 +211,7 @@ answer shape is a template even on new data, and `guard.py` blocks it.
 
 ## What Mark measured, kept as cautions on every result
 
-Each was paid for by a landed or returned build (`stumping/references/evidence.md`, `strategies.md`). They now
-price results, not a single stump:
+Each was paid for by a landed or returned build. They now price results, not a single stump:
 
 - **The field's named method is the runs' first move.** A result whose golden is the textbook method is earned by
   the runs; it can sit in the chain, but it counts as Right in the careful column, and the results that price the

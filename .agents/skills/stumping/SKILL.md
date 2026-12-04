@@ -24,8 +24,7 @@ already overused stumps"), `references/precedents.json` (where the runs lose and
 `guidelines/client/deep-reasoning.md` (the standard, the fourteen areas, the effort test, the shallow hidden
 factor), the strategies for the assigned domain group in `guidelines/client/learning-modules/stumping-strategies.md`
 (indexed in `references/sulfur-strategies.md`), and `references/sulfur-record.md` (what the Sulfur runs and reviews
-measured). Mark's record behind each caution is `references/evidence.md` and `references/strategies.md`. The note's
-shape is `references/design-note-template.md`; `precut.py` reads it and `effort.py` scores it.
+measured). The note's shape is `references/design-note-template.md`; `precut.py` reads it and `effort.py` scores it.
 
 **The platform's two runs are the only measurement.** No solver, scored reader or probe runs on any build
 (`AGENTS.md`, the STOP block). `effort.py` is arithmetic on the generator's own implementations of named methods; it
@@ -951,8 +950,7 @@ ladder beneath it, however deep the step (tasks 1 to 14, returned in kind by the
 record, as results: the field's named method as the golden; a quantity a sentence, helper document or schema names;
 a column one join away; a reflex; a control that nominates or refutes; a filed rule over filed candidates; a dated
 cutover as the answer; a validated decoy; a grouping alone; an estimator family with nothing in the data to close it.
-`references/sulfur-strategies.md` labels every strategy; `strategies.md` Part 6 and `evidence.md` carry the
-measurements.
+`references/sulfur-strategies.md` labels every strategy.
 
 ## Checklist (mirrored by `precut.py`)
 

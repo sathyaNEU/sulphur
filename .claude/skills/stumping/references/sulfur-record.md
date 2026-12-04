@@ -2,7 +2,7 @@
 
 The platform rounds of the Sulfur builds the client has approved (`shipped-ledger.md`), one row each: the round of
 the approved architecture. A build's row is written at its `APPROVED` commit, from the triage `/triage-runs` left
-in its `pipeline.json` `runs.history` (`build-pipeline`, Stage 6). This is the Sulfur evidence that the next draw reads first, beside Project Mark's measured record (`evidence.md`, `strategies.md`). A
+in its `pipeline.json` `runs.history` (`build-pipeline`, Stage 6). This is the Sulfur evidence that the next draw reads first. A
 row is a measurement: the two runs' scores, where each first went wrong, and the verdict. Nothing here is inferred,
 and an in-house estimate never gets a row. The rows of every other build and round, and the lessons drawn from them
 (each now in the skill it governs), are in git at 7fdfeb3.

@@ -1,6 +1,6 @@
 ---
 name: supplemental-stumping
-description: Turn the results chain into asks and price the rubric so a run scores as low as the analysis allows (the Stumped gate reads the review's strongest run against 60; a run that loses any one stump stays at 50 or under and the reflex route in the twenties). Every figure the answer blocks state sits downstream of a stump, the weight is spread across the stumps so none carries it alone, each stump keeps one figure of its own and that figure is its critical component (the client's guidelines of 11/20: the decisive steps' answers, independent, each in a requested deliverable), the asks number one to four and each is multi-faceted, reflex work is done and never stated as a graded figure, and every band comes from the variant battery; corelib.py prices every route at design and effort.py on the cut pack. Mark's measured record of what models execute (anything written down, the hygiene battery, a device whose discovery is its remedy) still binds every ask. Use after stumping fixes the core and the results chain and before data is cut, and in /fix-rubric. references/evidence.md and proven-in-production.md hold Mark's measured record.
+description: Turn the results chain into asks and price the rubric so a run scores as low as the analysis allows (the Stumped gate reads the review's strongest run against 60; a run that loses any one stump stays at 50 or under and the reflex route in the twenties). Every figure the answer blocks state sits downstream of a stump, the weight is spread across the stumps so none carries it alone, each stump keeps one figure of its own and that figure is its critical component (the client's guidelines of 11/20: the decisive steps' answers, independent, each in a requested deliverable), the asks number one to four and each is multi-faceted, reflex work is done and never stated as a graded figure, and every band comes from the variant battery; corelib.py prices every route at design and effort.py on the cut pack. Mark's measured record of what models execute (anything written down, the hygiene battery, a device whose discovery is its remedy) still binds every ask. Use after stumping fixes the core and the results chain and before data is cut, and in /fix-rubric.
 ---
 
 # The Ask Layer
@@ -9,9 +9,7 @@ The asks are the results chain, asked for. The rubric is generated from the prom
 the prompt asks and what the blocks state is the rubric: every figure sentence becomes a criterion, and a run earns
 each criterion its own figure lands. The ask layer cannot make a run lose a judgment (that is the core's work,
 `../stumping/SKILL.md` Part 1d). It decides how many points each lost judgment costs, and how many points cost a
-run nothing. Mark's record (`references/evidence.md`, cited as `evidence.md` with its part; the shipped devices with
-their portal tier in `references/proven-in-production.md`) says what models execute; it is kept as the list of
-things an ask must never rest on.
+run nothing. Mark's record says what models execute; it is kept as the list of things an ask must never rest on.
 
 ## Part 0. The arithmetic: what a run earns
 
@@ -156,7 +154,7 @@ platform's two runs are the only measurement (`/triage-runs`).
 
 ## Part 2. What Mark measured, which still binds
 
-Eleven Mark portal rubric figures sorted cleanly (`evidence.md`): **every ask layer at or over 70 was reachable by
+Eleven Mark portal rubric figures sorted cleanly: **every ask layer at or over 70 was reachable by
 executing something written down**, and every layer that held rode a reconstruction across two systems or grains
 that no sentence states. Under Sulfur the asks are the results of the chain instead of data devices, but the first finding
 binds every ask: nothing written down may carry an ask's difficulty. These rules are applied before an ask is
@@ -282,8 +280,7 @@ on the data's own structure (vintages and reporting lags, point-in-time universe
 exposure denominators, incomplete recent periods, event-level quantities on every line) are device seeds in D2,
 D5, D6 and D8; the seed is the structure, never the card's pin.
 
-**Held on Mark's portal or never leaked** (now texture; listed so a build knows which ones a careful run does not see, and keeps them off every graded path unless the handling is forced and standard) (the primaries to draw from, `evidence.md` and `proven-in-production.md`
-for each build):
+**Held on Mark's portal or never leaked** (now texture; listed so a build knows which ones a careful run does not see, and keeps them off every graded path unless the handling is forced and standard):
 - **Analytical rigor, a reconstruction left after noticing:** a catch-up half settled in a later period's line
   (151); terminal moves read from a prior-id chain with no dates (275); transfers dated from the arrival and
   identities left unresolved (119); orders replayed in sequence across a go-live (169); a specimen under two
