@@ -1,0 +1,23 @@
+{
+  "task": "task29",
+  "status": "DRAWING",
+  "domain": "banking-credit-financial-risk",
+  "subdomain": "credit-scoring-pd-modeling",
+  "objective": "forecasting",
+  "stage": 0,
+  "stage_name": "intake",
+  "updated": "2026-12-04",
+  "doctrine": "throughout",
+  "architecture": 1,
+  "loops": 0,
+  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
+  "call": "",
+  "chain": "",
+  "resume": "stage 1: the stump-architect draws the core (draw, design, precut.py and core.py exit 0)",
+  "history": [
+    {
+      "date": "2026-12-04",
+      "event": "intake: one of four new builds the author asked for with no assigned domain (\"anything except biology\"); lane taken from client domains never built in, the analysis types all different"
+    }
+  ]
+}
