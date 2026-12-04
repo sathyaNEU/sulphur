@@ -558,6 +558,12 @@ with Gates A to E of `guidelines/determinism_judge_system_prompt.md` as its supp
   stated conventions the pack already forces) and shipped without a second judge unless a graded figure, the prompt
   or the pack moved. **SEND_BACK** means the fork cannot be closed in the blocks: close it in the prompt or the pack
   (`/fix-determinism`), then one re-judge.
+- **The calibration record** (`references/holistic-calibration.md`): each blind replay on a cut the platform has
+  already audited, beside the platform's verdict. On the one cut so far (task9 architecture 5's first pair) the
+  replay drew the platform's verdict, score, depth and deciding fork to the figure. It was more lenient on a
+  definitional fork both runs read off a filed document's words: it ruled the fork forced by data showing that
+  reading forecasts badly, where the platform left it open. An in-house `forced` of that kind is a review risk,
+  flagged to the author, and a pin in business wording is cheap before submission.
 - **After, holistic mode:** the verdict, score and must_fix list go to `pipeline.json` `holistic` and to the author,
   on top of the hand-over when the audit fails. Nothing is fixed on an in-house verdict: fixes wait for the
   platform's audit or the author's word, and the four graded blocks stay byte-identical. The audit's bar is its
