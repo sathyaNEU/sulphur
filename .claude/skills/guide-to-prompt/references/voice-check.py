@@ -222,11 +222,18 @@ VOICE_RULES = {"one paragraph", "question first", "under 1,000 characters", "no 
                "no data-gap pre-diagnosis", "no zip filler"}
 
 
+def task_folder(task):
+    s = str(task or "").strip()
+    if re.fullmatch(r"(?:[a-z]+_)?task\d+", s):
+        return s
+    return "task%s" % re.sub(r"[^0-9]", "", s)
+
+
 def rewritten(task):
     """True when the task's pipeline.json records that prompt.txt is the author's rewrite."""
     if not task:
         return False
-    p = os.path.join(REPO, task if str(task).startswith("task") else "task%s" % task, "pipeline.json")
+    p = os.path.join(REPO, task_folder(task), "pipeline.json")
     try:
         return bool(json.load(open(p, encoding="utf-8")).get("prompt_rewritten"))
     except (OSError, ValueError):
@@ -238,8 +245,11 @@ ROUNDING = (r"to the nearest \w+|to (?:one|two|three|\d) decimal(?: place)?s?|a 
 
 
 def task_no(path):
-    m = re.search(r"task(\d+)", os.path.basename(os.path.normpath(path)))
-    return int(m.group(1)) if m else -1
+    base = os.path.basename(os.path.normpath(path))
+    m = re.fullmatch(r"(?:([a-z]+)_)?task(\d+)", base)
+    if not m:
+        return (2, base, -1)
+    return (0 if not m.group(1) else 1, m.group(1) or "", int(m.group(2)))
 
 
 def find_prompt(task_dir):
@@ -344,8 +354,7 @@ def pack_names(task):
     You can just say 'see attached ZIP' or nothing at all"), so a prompt naming one fails in both modes."""
     if not task:
         return set(), set()
-    d = os.path.join(REPO, task if str(task).startswith("task") else "task%s" % re.sub(r"[^0-9]", "", str(task)),
-                     "target")
+    d = os.path.join(REPO, task_folder(task), "target")
     names, stems = set(), set()
     for root, _, files in os.walk(d):
         for f in files:
@@ -364,7 +373,7 @@ def task_status(task):
         return ""
     try:
         import json
-        d = os.path.join(REPO, task if str(task).startswith("task") else "task%s" % re.sub(r"[^0-9]", "", str(task)))
+        d = os.path.join(REPO, task_folder(task))
         return json.load(open(os.path.join(d, "pipeline.json"))).get("status") or ""
     except Exception:
         return ""
@@ -731,23 +740,26 @@ def main(argv):
         worst = print_gate(a.file, gate(text, a.task, legacy=legacy, rewrite=True if a.rewrite else None))
         return 1 if worst == "FAIL" else 0
 
-    folders = sorted((d for d in glob.glob(os.path.join(REPO, "task*")) if os.path.isdir(d)), key=task_no)
+    folders = sorted((os.path.join(REPO, d) for d in os.listdir(REPO)
+                      if re.fullmatch(r"(?:[a-z]+_)?task\d+", d) and os.path.isdir(os.path.join(REPO, d))),
+                     key=task_no)
     folders = [d for d in folders if find_prompt(d)[0]]
     if a.tasks:
-        wanted = {re.sub(r"[^0-9]", "", t) for t in a.tasks}
+        wanted = {task_folder(t) for t in a.tasks}
         rc = 0
         for d in folders:
-            if str(task_no(d)) not in wanted:
+            bn = os.path.basename(d)
+            if bn not in wanted:
                 continue
-            wanted.discard(str(task_no(d)))
+            wanted.discard(bn)
             path, legacy = find_prompt(d)
             text = body(path, legacy)
-            rows = gate(text, os.path.basename(d), legacy=legacy and not a.legacy, rewrite=True if a.rewrite else None)
-            if print_gate("%s (%s)" % (os.path.basename(d), os.path.basename(path)), rows) == "FAIL":
+            rows = gate(text, bn, legacy=legacy and not a.legacy, rewrite=True if a.rewrite else None)
+            if print_gate("%s (%s)" % (bn, os.path.basename(path)), rows) == "FAIL":
                 rc = 1
             print()
-        for miss in sorted(wanted, key=lambda x: int(x or 0)):
-            sys.stderr.write("voice-check: no prompt found for task%s (looked for task%s/prompt.txt)\n" % (miss, miss))
+        for miss in sorted(wanted):
+            sys.stderr.write("voice-check: no prompt found for %s (looked for %s/prompt.txt)\n" % (miss, miss))
             rc = 2
         return rc
     selected = folders if a.all else folders[-WINDOW:]

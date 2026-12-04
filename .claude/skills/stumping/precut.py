@@ -234,7 +234,10 @@ STOP = {"the", "and", "with", "from", "that", "this", "than", "into", "over", "u
 def resolve(arg):
     if os.path.isdir(arg):
         return os.path.abspath(arg)
-    m = re.fullmatch(r"(?:task)?(\d+)", arg.strip())
+    m = re.fullmatch(r"((?:[a-z]+_)?task\d+)", arg.strip())
+    if m:
+        return os.path.join(REPO, m.group(1))
+    m = re.fullmatch(r"(\d+)", arg.strip())
     if m:
         return os.path.join(REPO, "task%s" % m.group(1))
     return os.path.abspath(arg)

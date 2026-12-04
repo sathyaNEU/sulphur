@@ -577,7 +577,8 @@ def main():
     if a.all:
         root = os.getcwd()
         bad = 0
-        for t in sorted((d for d in os.listdir(root) if re.fullmatch(r"task\d+", d)), key=lambda s: int(s[4:])):
+        for t in sorted((d for d in os.listdir(root) if re.fullmatch(r"(?:[a-z]+_)?task\d+", d)),
+                        key=lambda s: (0 if s.startswith("task") else 1, s.split("task")[0], int(re.sub(r"\D", "", s)))):
             if not os.path.exists(os.path.join(root, t, "target.zip")) and not os.path.isdir(os.path.join(root, t, "target")):
                 continue
             rep, _ = audit_task(os.path.join(root, t))

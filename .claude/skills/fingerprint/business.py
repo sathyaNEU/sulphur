@@ -365,8 +365,8 @@ def people_in_build(task_dir):
 
 def build_index(repo, cache_path):
     builds = {}
-    for d in sorted(Path(repo).glob("task*")):
-        if d.is_dir() and re.fullmatch(r"task\d+", d.name):
+    for d in sorted(Path(repo).iterdir()):
+        if d.is_dir() and re.fullmatch(r"(?:[a-z]+_)?task\d+", d.name):
             builds[d.name] = [list(x) for x in people_in_build(d)]
     # Builds indexed on another checkout are not on this disk; keep their cached names so the
     # check still sees the whole corpus.

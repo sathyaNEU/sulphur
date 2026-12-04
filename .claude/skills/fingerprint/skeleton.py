@@ -401,7 +401,7 @@ def load_cards():
 def load_candidate(arg, cards):
     if os.path.isfile(arg):
         return json.load(open(arg))
-    t = arg if arg.startswith(("task", "mark")) else "task" + arg
+    t = arg if re.fullmatch(r"(?:[a-z]+_)?(?:task|mark)\d+", arg) else "task" + arg
     for c in cards:
         if c.get("task") == t:
             return c

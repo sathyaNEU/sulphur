@@ -55,7 +55,10 @@ def die(msg):
 def task_dir(arg):
     if os.path.isdir(arg):
         return os.path.abspath(arg)
-    m = re.fullmatch(r"(?:task)?(\d+)", arg.strip())
+    m = re.fullmatch(r"((?:[a-z]+_)?task\d+)", arg.strip())
+    if m:
+        return os.path.join(REPO, m.group(1))
+    m = re.fullmatch(r"(\d+)", arg.strip())
     return os.path.join(REPO, "task%s" % m.group(1)) if m else os.path.abspath(arg)
 
 

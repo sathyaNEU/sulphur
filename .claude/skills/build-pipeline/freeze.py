@@ -39,7 +39,7 @@ FILE = re.compile(r"\b[\w-]+\.(?:xlsx|csv|pptx|docx|pdf|png|svg|json|md|py|ipynb
 
 
 def task_dir(arg):
-    t = arg if arg.startswith("task") else "task" + arg
+    t = arg if re.fullmatch(r"(?:[a-z]+_)?task\d+", arg) else "task" + arg
     d = os.path.join(REPO, t)
     if not os.path.isdir(d):
         sys.exit("freeze.py: no folder %s" % d)

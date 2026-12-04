@@ -49,10 +49,10 @@ PRIORITY = ["RETURNED", "PAUSED", "RUNS", "BUILD", "DESIGN", "DRAWING"]
 def builds():
     out = []
     for name in os.listdir(REPO):
-        m = re.fullmatch(r"task(\d+)", name)
-        if m and int(m.group(1)) >= FIRST and os.path.isdir(os.path.join(REPO, name)):
-            out.append((int(m.group(1)), name))
-    return [t for _, t in sorted(out)]
+        m = re.fullmatch(r"(?:([a-z]+)_)?task(\d+)", name)
+        if m and int(m.group(2)) >= FIRST and os.path.isdir(os.path.join(REPO, name)):
+            out.append((0 if not m.group(1) else 1, m.group(1) or "", int(m.group(2)), name))
+    return [t for _, _, _, t in sorted(out)]
 
 
 def pipeline(t):
@@ -86,7 +86,7 @@ def line(t):
     obj = p.get("objective", "")
     arch = p.get("architecture")
     call = (p.get("call") or "")[:70]
-    return "%-8s %-10s arch %-3s %-34s %-28s %-26s %s" % (
+    return "%-10s %-10s arch %-3s %-34s %-28s %-26s %s" % (
         t, st, arch if arch is not None else "-", dom[:34], obj[:28], runs_line(p), call)
 
 
@@ -101,7 +101,7 @@ def main(argv):
         return 0
     cmd = argv[0]
     if cmd == "new":
-        used = {int(t[4:]) for t in ts} | carded()
+        used = {int(t[4:]) for t in ts if re.fullmatch(r"task\d+", t)} | carded()
         n = FIRST
         while n in used:
             n += 1
@@ -114,13 +114,13 @@ def main(argv):
                 if p.get("status") == st:
                     print("%s  %s  resume: %s" % (t, st, p.get("resume", "(none recorded)")))
                     return 0
-        used = {int(t[4:]) for t in ts} | carded()
+        used = {int(t[4:]) for t in ts if re.fullmatch(r"task\d+", t)} | carded()
         n = FIRST
         while n in used:
             n += 1
         print("nothing in flight; start task%d with /build task%d <domain> <objective>" % (n, n))
         return 0
-    if re.fullmatch(r"task\d+", cmd):
+    if re.fullmatch(r"(?:[a-z]+_)?task\d+", cmd):
         p = pipeline(cmd)
         if not p:
             print("%s has no pipeline.json" % cmd)

@@ -172,10 +172,10 @@ def _precedent_kinds():
 def _registered(spec):
     """When the card of the task this core belongs to was registered ("" for an unfiled draw or a selftest). The
     task is read from the spec's label, or from the folder of the core.py that is running (taskNN/generator)."""
-    m = re.match(r"\s*(task\d+)\b", str(spec.get("task") or ""))
+    m = re.match(r"\s*((?:[a-z]+_)?task\d+)\b", str(spec.get("task") or ""))
     if not m and not spec.get("task"):
         main = getattr(sys.modules.get("__main__"), "__file__", "") or ""
-        m = re.search(r"(task\d+)[\\/]generator[\\/][^\\/]+$", os.path.abspath(main)) if main else None
+        m = re.search(r"((?:[a-z]+_)?task\d+)[\\/]generator[\\/][^\\/]+$", os.path.abspath(main)) if main else None
     if not m:
         return ""
     try:

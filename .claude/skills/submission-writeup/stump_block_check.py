@@ -38,7 +38,10 @@ AFTER = ("APPROVED", "RETURNED")
 def task_dir(arg):
     if os.path.isdir(arg):
         return os.path.abspath(arg)
-    m = re.fullmatch(r"(?:task)?(\d+)", arg.strip())
+    m = re.fullmatch(r"((?:[a-z]+_)?task\d+)", arg.strip())
+    if m:
+        return os.path.join(REPO, m.group(1))
+    m = re.fullmatch(r"(\d+)", arg.strip())
     return os.path.join(REPO, "task%s" % m.group(1)) if m else os.path.abspath(arg)
 
 
@@ -125,11 +128,14 @@ def main(argv):
         return 2
     if argv[0] == "--all":
         bad = 0
-        for d in sorted(glob.glob(os.path.join(REPO, "task*")), key=lambda p: int(re.sub(r"\D", "", p) or 0)):
-            if os.path.isdir(d):
-                level, msg = check(d)
-                bad += level == "FAIL"
-                print("%-4s  %-7s %s" % (level, os.path.basename(d), msg))
+        dirs = [os.path.join(REPO, n) for n in os.listdir(REPO)
+                if re.fullmatch(r"(?:[a-z]+_)?task\d+", n) and os.path.isdir(os.path.join(REPO, n))]
+        dirs.sort(key=lambda p: (0 if os.path.basename(p).startswith("task") else 1,
+                                 os.path.basename(p).split("task")[0], int(re.sub(r"\D", "", os.path.basename(p)) or 0)))
+        for d in dirs:
+            level, msg = check(d)
+            bad += level == "FAIL"
+            print("%-4s  %-10s %s" % (level, os.path.basename(d), msg))
         return 1 if bad else 0
     d = task_dir(argv[0])
     level, msg = check(d)

@@ -149,8 +149,10 @@ def task_num(task):
 
 def load_cards(cards_dir=CARDS_DIR):
     cards = []
-    # Sulfur builds are cards/taskNN.json; the markNN glob only reads a card filed under the dropped Mark prefix.
-    for p in sorted(list(Path(cards_dir).glob("task*.json")) + list(Path(cards_dir).glob("mark*.json"))):
+    # Sulfur builds are cards/taskNN.json (or <prefix>_taskNN.json); markNN is legacy.
+    for p in sorted(Path(cards_dir).glob("*.json")):
+        if not re.fullmatch(r"(?:[a-z]+_)?(?:task|mark)\d+\.json", p.name):
+            continue
         try:
             c = json.loads(p.read_text())
         except Exception as e:
@@ -384,8 +386,8 @@ def real_source(c):
 def validate_card(c, vocab, strict=False):
     errs, warns = [], []
     t = c.get("task", "")
-    if not re.fullmatch(r"(task|mark)\d+", t or ""):
-        errs.append("task must read taskNN (a Sulfur build), got %r" % t)
+    if not re.fullmatch(r"(?:[a-z]+_)?(?:task|mark)\d+", t or ""):
+        errs.append("task must read taskNN (or <prefix>_taskNN), got %r" % t)
     if c.get("_path") and Path(c["_path"]).parent.resolve() == CARDS_DIR.resolve():
         if Path(c["_path"]).stem != t:
             errs.append("file name %s does not match task %s" % (Path(c["_path"]).name, t))
@@ -1235,7 +1237,7 @@ TEMPLATE_KEYS = ["task", "architecture", "drawn", "slot_note", "domain", "subdom
 
 
 def cmd_new(args):
-    t = args.task if args.task.startswith("task") else "task" + args.task
+    t = args.task if re.fullmatch(r"(?:[a-z]+_)?task\d+", args.task) else "task" + args.task
     card = {
         "task": t, "project": "sulfur", "architecture": "v1", "drawn": date.today().isoformat(), "slot_note": "",
         "domain": "<vocab domains key>", "subdomain": "<vocab subdomains[domain] item>",
@@ -1470,7 +1472,7 @@ def cmd_surface(args):
     """After the pack is cut: clone-check's mechanical screen, focused on this build. It profiles
     files, schemas, row counts, numeric signatures and masked prompt wording, and spawns nothing.
     The adjudicated /clone-check stays author-triggered."""
-    t = args.task if args.task.startswith("task") else "task" + args.task
+    t = args.task if re.fullmatch(r"(?:[a-z]+_)?task\d+", args.task) else "task" + args.task
     r = subprocess.run([sys.executable, str(CLONE_FP), "extract"], cwd=str(REPO))
     if r.returncode:
         return r.returncode
@@ -1499,7 +1501,7 @@ def people_report(t):
 def cmd_people(args):
     """The corpus name index, or one build's personas checked against it."""
     if args.task:
-        return people_report(args.task if args.task.startswith("task") else "task" + args.task)
+        return people_report(args.task if re.fullmatch(r"(?:[a-z]+_)?task\d+", args.task) else "task" + args.task)
     idx = business.load_index(REPO, PEOPLE_CACHE, refresh=args.refresh)
     f, l, full = business.usage(idx)
     top = lambda d, n: ", ".join("%s %d" % (k, len(v)) for k, v in sorted(d.items(), key=lambda kv: -len(kv[1]))[:n])
@@ -1567,7 +1569,8 @@ def cmd_slots(a):
         return 1
     need = a.min_terms
     hits = {}
-    paths = sorted(list(REPO.glob("task*/DESIGN_NOTE.md")) + list(REPO.glob("task*/pipeline.json")))
+    paths = sorted(p for d in REPO.iterdir() if d.is_dir() and re.fullmatch(r"(?:[a-z]+_)?task\d+", d.name)
+                   for p in (d / "DESIGN_NOTE.md", d / "pipeline.json") if p.is_file())
     for path in paths:
         task = path.parent.name
         if a.skip and task == a.skip:

@@ -791,7 +791,7 @@ def main():
     a = ap.parse_args()
     task = Path(a.task)
     if not task.is_dir():
-        t = a.task if a.task.startswith("task") else "task" + a.task
+        t = a.task if re.fullmatch(r"(?:[a-z]+_)?task\d+", a.task) else "task" + a.task
         task = REPO / t
     if not task.is_dir():
         sys.exit("no task folder: %s" % task)
