@@ -15,7 +15,7 @@ reading the private design notes, which the ledger compresses to one cell.
 Nothing in this file decides a verdict. It ranks pairs for adjudication.
 
 Usage
-  python3 fingerprint.py extract [--repo DIR] [--tasks task40,task41] [--out FILE]
+  python3 fingerprint.py extract [--repo DIR] [--tasks task4,task5] [--out FILE]
   python3 fingerprint.py screen  [--cache FILE] [--focus taskNN] [--top N] [--json]
 """
 
@@ -52,7 +52,7 @@ FP_FIELDS = ("domain", "subdomain", "objective", "shape", "decision_type", "gap"
              "generators", "gate_g", "calibration_form", "context_artifact", "role_family", "driver")
 
 # Folders that are backups, scratch or self-collisions. A build cannot clone itself.
-EXCLUDE_DIRS = re.compile(r"(_backup|_bkp|_bk_|backup_\d{8}|^task99$)", re.I)
+EXCLUDE_DIRS = re.compile(r"(_backup|_bkp|_bk_|backup_\d{8})", re.I)
 
 TABULAR = {".csv", ".tsv", ".txt", ".dat", ".psv"}
 TEXTUAL = {".md", ".txt", ".json", ".jsonl", ".yaml", ".yml", ".html", ".xml", ".log"}
@@ -442,9 +442,9 @@ def build_card(repo, task, ledger):
     prompt = read_text(os.path.join(d, "prompt.txt")) or read_text(os.path.join(d, "prompt.md"))
     sub = read_text(os.path.join(d, "submission.md"))
     # Design notes ship under several names, and the live one is not always at the
-    # root (task40's is REBUILD_DESIGN.md, task64's is build/DESIGN_NOTE.md, task80
-    # and task46 use DATASET_NOTES.md). Try the names in priority order, nested one
-    # level, and take the first hit, so the mechanism layer is not under-counted.
+    # root (REBUILD_DESIGN.md, build/DESIGN_NOTE.md and DATASET_NOTES.md all occur).
+    # Try the names in priority order, nested one level, and take the first hit, so
+    # the mechanism layer is not under-counted.
     note = ""
     for sub_dir in ("", "build", "generator"):
         for name in ("DESIGN_NOTE.md", "REBUILD_DESIGN.md", "DATASET_NOTES.md"):
@@ -474,7 +474,7 @@ def build_card(repo, task, ledger):
         "fp": fp,
         # The mechanism layer is unavailable for builds with no card, no design note and
         # no ledger row, and back-fitted (label approximate, mechanism accurate) for
-        # everything up to task36. Never infer a gap or pattern letter from a prompt.
+        # the earliest cards. Never infer a gap or pattern letter from a prompt.
         "mechanism_layer": ("card" if fp and (fp.get("gap") or fp.get("pattern")) else
                             "ledger+note" if (lrows and note) else
                             "ledger-only" if lrows else
@@ -856,7 +856,7 @@ def track_b_cards(x, y):
         ev.append("same decisive pattern on the cards (%s)" % px)
     if fx.get("gate_g") and fx.get("gate_g") == fy.get("gate_g") and best["gap_decisive"] and best["pattern_decisive"]:
         ev.append("and the same Gate G mechanism (%s), which is the fingerprint guard's same-driver signature, "
-                  "the one that caught the task86 v1 against task72 v2 Template" % fx.get("gate_g"))
+                  "the one that caught the Template clone on record" % fx.get("gate_g"))
     if best["decision_family"]:
         ev.append("same decision type on the cards (%s)" % dt)
     if same_pair:
@@ -1084,7 +1084,7 @@ def cmd_screen(args):
             promote.append("surface similarity in the top 3 percent of consecutive builds")
         backfit = "back-fitted" in (x["mechanism_label_reliability"], y["mechanism_label_reliability"])
         if core >= 3:
-            # The ledger's own header says the labels up to task36 were fitted after the
+            # Back-fitted labels were fitted after the
             # fact, accurate about the mechanism and approximate about the name, so a
             # collision that rests on one of those is a shared guess until a reader opens
             # both design notes. It is still worth adjudicating, it is just not a finding yet.

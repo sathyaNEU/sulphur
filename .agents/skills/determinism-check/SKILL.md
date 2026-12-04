@@ -10,7 +10,7 @@ the files do not say, lands on the golden. That is how the portal's judge reads.
 golden holds only under a reading the author supplies (the write-up, the design note, "plain sense") while
 the shipped text, read literally, supports another. Findings in 25 judge reports: a write-up figure
 not reproducing 19 (§5); estimand not literal 16 (§1); convention unpinned 13 (§3); method unforced 9
-(§1); a filed rule reading otherwise 7 (§1). task445 passed our judge twice and failed the portal on a
+(§1); a filed rule reading otherwise 7 (§1). An earlier build passed our judge twice and failed the portal on a
 population read literally; eight builds lost their stump when a pin removed the ambiguity it lived in.
 
 ## 0. Determinism per result
@@ -55,12 +55,12 @@ unit, comparison, inclusion and exclusion, threshold, rounding. Each fixed by th
 filed sentence at authority, stated once, never worded so the literal reading is the easy answer.
 A source the golden completes (a list whose capture it estimates, a link whose error it corrects) says in
 its own documentation that it does not hold every member, never how many or which: left unsaid, a literal
-judge reads that source as the count and the other source's excess as error (task448's portal return).
+judge reads that source as the count and the other source's excess as error (an earlier build's portal return).
 
 **The comparison is WHAT, and a decisive step that is a comparison choice cannot be saved.** The five
 parts above include the comparison, so whose rates, which pool, which peer group supplies the
 expectation is part of the estimand and has to be filed so its literal execution is the golden.
-task194's architecture 2 put its decisive step exactly there, on whether the expectation comes from a
+An earlier build put its decisive step exactly there, on whether the expectation comes from a
 published standard or from the comparison population's own current rates, and the author compounded it
 by ruling that the charter must say nothing about whose rates supply it, which withheld the one part
 the spec requires filed. The judge read the published rates literally, as the only rates the package
@@ -93,22 +93,22 @@ meant to come from the data.
 **What the portal's judges sent back, and the closures that held** (the 10-30 record; `stumping` Part 4 carries the
 pin rule). Nine of eighteen portal returns on builds later approved were determinism returns, in two shapes with
 opposite remedies. **(a) A judge reading an inert convention as a fork** (a raising basis in hours against landed
-weight, task275; a report arriving in its components, task162; class- and age-adjusted transport on 60-day bands,
-task141; the season of a catch-up row, task151): closed by asserting in `checks.py` that the convention never moves
-the call, or by one WHAT sentence in the organisation's voice (162's working agreement counts a report once; 151's
+weight; a report arriving in its components; class- and age-adjusted transport on 60-day bands; the season
+of a catch-up row): closed by asserting in `checks.py` that the convention never moves
+the call, or by one WHAT sentence in the organisation's voice (a working agreement counts a report once; a
 register header files the payment schedule), with every graded figure frozen (`freeze.py` PASS). The judge's own
-suggested pin named the method or the clock every time and was refused every time (169 four rounds, 309's class
-grouping, 162's "a dwelling counts once", 141's review sentence); the one build that took such a pin had both
+suggested pin named the method or the clock every time and was refused every time (four rounds on one build; a class
+grouping, "a dwelling counts once" and a review sentence on others); the one build that took such a pin had both
 responses land the call the next round. **(b) A genuinely open method whose deciding configuration is out of
-sample** (162 architecture 1: both portal judges and then three in-house passes each found a competing model, the
+sample** (one build's first architecture: both portal judges and then three in-house passes each found a competing model, the
 golden family's own spread 848 to 977 against a 120-item band): no filing short of the HOW closes it, so the build
 re-roots into a world where **the deciding configuration occurs in the record** and the construction is a replay of
-recorded facts (162 architecture 2, approved). **Grade the decision unit or the precision the data carry, never a
+recorded facts (its second architecture, approved). **Grade the decision unit or the precision the data carry, never a
 filed grouping**: a nearest-100 figure 33 over its rounding line while judge rebuilds spread about 115 is fixed by
-grading the pods alone and giving the projection as a band (141); 16,365 passing groupings spanning 2.59 to 2.94 are
-fixed by grading whole millions (309); per-area figures are dropped and the total graded to the nearest 50 (175).
-WHAT pins approved (169, 135, 151, 162); pins naming the clock, window, grouping or test the stump rides on landed the
-call (141, 179 v3, 181 v2, 118 v2).
+grading the pods alone and giving the projection as a band; 16,365 passing groupings spanning 2.59 to 2.94 are
+fixed by grading whole millions; per-area figures are dropped and the total graded to the nearest 50.
+WHAT pins approved; pins naming the clock, window, grouping or test the stump rides on landed the
+call.
 
 **HOW** may stay open only when something forces it (`references/forcing-the-answer.md` Part 5): the
 design (the data's structure rules out every other method; preferred), a governing standard's general
@@ -117,7 +117,7 @@ organ, never in consecutive builds). The data separates every reasonable candida
 **Convergence by insensitivity is not forcing either.** Before claiming the design forces the method, ask
 why the agreeing estimator agrees. If it agrees because the graded quantity is insensitive to exactly what
 the candidate specifications differ on, the agreement is algebra and every other candidate is still
-standing: task190's architecture 2 reproduced its golden under the average of the surplus below a threshold
+standing: an earlier build reproduced its golden under the average of the surplus below a threshold
 and the deficit above it, in 186 of 186 specifications, because averaging the two sides cancels the fitted
 profile's level, while the surplus alone spanned 71 to 786 and the deficit alone 207 to 858 over the same
 family. A refusal rule that lives only in the generator ("the specifications that fail to reconcile are
@@ -131,7 +131,7 @@ measured on the pack; this one is settled before a file exists, because it is a 
 set rather than of the data. Where the candidates are functional forms, write each one out and compare
 them over the range the record can actually occupy: forms that agree to first order there will fit within
 noise of each other however much data you cut, and the margin you measure is the fit's arbitrariness
-rather than a separation. task194's architecture 1 priced its counterfactual as a constant share of the
+rather than a separation. An earlier build priced its counterfactual as a constant share of the
 standing excess and its rival as a power on the standardised ratio; near a ratio of 1 those agree to first
 order, so the two fitted at chi-square 3.30 and 3.34 on 7 degrees of freedom, a likelihood ratio of 1.02
 to 1, and separating them would have needed units at ratios of three or four, which the domain does not
@@ -151,7 +151,7 @@ fixed curve makes every estimator agree whatever the method. Measure the candida
 first, then set the graded granularity from the spread, raising the record's volume where the figure needs
 finer reporting than the noise supports. Coarsening the stated rounding to dodge the measurement is the
 banned move; stating the figure at the precision the data carries is the honest one, and leaving the
-amounts smooth to keep a fine rounding is the defect both ways round (task190 architecture 2: 199
+amounts smooth to keep a fine rounding is the defect both ways round (an earlier build: 199
 estimators and 180 fit specifications agreed at chi-square per degree of freedom 0.029, and the judge put
 the realistic spread at plus or minus 50 on a 400 figure reported to the nearest 10).
 Nothing forcing it: two methods survive (`underspecified_objective`). The method itself filed: the step
@@ -227,7 +227,7 @@ judge's measurement of the alternatives disagree, the measurement decides what k
 mandatory, so a design whose decisive step is one of them has no stump once it is filed, and a design
 whose only remaining residue is a tolerance, a cut-off, a rounding or a nearest-k has a convention rather
 than a method: close it (section 3 requires that) and the stump is gone, leave it open and Gate C fails on
-a flip nobody can defend. task198's architecture 1 filed the comparison correctly, as a candidate's share
+a flip nobody can defend. An earlier build filed the comparison correctly, as a candidate's share
 against its own earlier quarters "which carried the same offered load", and the residue was how closely
 "the same" must match: three different queues win across licensed readings (a band of 0.05 to 0.2 or load
 to one decimal gives one, a band of 0.22 to 0.3 or load rounded to whole units gives the plain
@@ -264,8 +264,8 @@ time). `precut.py` refuses an unresolved row; `checks.py` asserts every row.
   unfiled rule); **C3 corridor** (the parameter unrecoverable, the answer identical across its range);
   **C4 separate** (every cell mapped to the sentence it violates, nearest wrong cell at least 6 per cent).
 - **An inert convention is closed by showing it inert, never by filing a method or a clock**: an assertion that
-  every licensed reading of the convention prints the same call (275's SF14, 141's SF31 and SF32), or one WHAT
-  sentence at authority (162's SF15, 151's SF23). A closure that would name the thing the decisive step recognises
+  every licensed reading of the convention prints the same call, or one WHAT
+  sentence at authority. A closure that would name the thing the decisive step recognises
   is the fork-is-the-stump case (section 1) and re-roots the build instead.
 - **A convex loss on an estimated input has two expectations.** The model applied to the expected input and the
   loss averaged over the input's spread differ by the convexity gap, a whole bin on a leveraged loss (task7
@@ -340,26 +340,26 @@ time). `precut.py` refuses an unresolved row; `checks.py` asserts every row.
 - **A chained rounding has an edge at every link.** Where a filed rule rounds an intermediate before it
   feeds a graded figure (a measure to the cent, then times a trend factor, then a share of it), the
   intermediate's own edge is a graded edge: measure it under every defensible conformance of the records it
-  sums (each version rule, void and reversal reading). task482's 2025 measures sat 0.19 and 0.28 cents
+  sums (each version rule, void and reversal reading). An earlier build's 2025 measures sat 0.19 and 0.28 cents
   above a cent's edge, a judge's reversal reading landed them under it, and two graded thresholds moved a
   cent; grade such a figure at a unit the chain cannot cross, or move the intermediate mid-bin.
 - **A free parameter in the decisive estimate holds at every value a reader can defend.** Where the decisive
   step carries a share, rate or weight the pack does not fix, the call holds from the naive value a literal
   reader reaches first (a clock share, an even split, the pooled figure) to the field's own; otherwise a shipped
-  fact fixes the basis as an estimand. task181's dengue placement held only from 0.45 of the day at work, an
+  fact fixes the basis as an estimand. An earlier build's dengue placement held only from 0.45 of the day at work, an
   8-hour clock share filed seven barangays, and the re-judge sent it back.
 - **The graded term is the governing document's own word.** Ask for a quantity in the word its policy defines
-  it by; a near-synonym the policy uses elsewhere reads two ways. task306's capital policy defines a cover's
+  it by; a near-synonym the policy uses elsewhere reads two ways. An earlier build's capital policy defines a cover's
   value and uses "worth" for the release alone; asked for its worth, two blocks of the write-up graded
   different figures.
 - **A record-handling rule is filed or unmistakable.** A reopened, re-sent, amended or re-registered record's
   date, owner or key that the golden assigns by convention is filed as a WHAT or forced by the data; a
-  convention a literal reader cannot reach moves every figure it touches. task306's 379 reopened claim lines,
+  convention a literal reader cannot reach moves every figure it touches. An earlier build's 379 reopened claim lines,
   dated by their original claim's instruction, moved the year's recovery by 134,000.
 - **A match across two systems by amount and time has one reading over the whole window family.** The
   generator re-weighs or re-times any record that admits a second reading under every window near the filed
   one and any order of consumption, and the checks assert it over that family; a filed window alone leaves the
-  order and the edges open. task268's counter read 122 card sales two ways until its labels were re-weighed.
+  order and the edges open. An earlier build's counter read 122 card sales two ways until its labels were re-weighed.
 - **The bin is wider than the estimator, measured in bins before data is cut.** Where the graded figure is
   estimated rather than counted, three quantities are measured in units of its bin and written into the ladder:
   the decisive step's own worth, the spread between the defensible subgroups or samples an estimate could be
@@ -367,21 +367,21 @@ time). `precut.py` refuses an unresolved row; `checks.py` asserts every row.
   and it is never the smallest rung gap. A build whose decisive step is worth a fraction of its bin while a
   subgroup choice is worth more is not repairable by a pin, a world parameter or a coarser bin: the estimate
   cannot be forced to that precision, the architecture is spent, and a coarser bin brings the default path into
-  the golden's bucket. task157 shipped twice at 0.58 of a bin for the decisive step against 0.90 for the
+  the golden's bucket. An earlier build shipped twice at 0.58 of a bin for the decisive step against 0.90 for the
   subgroup choice and 0.31 for the rate's own 95 per cent interval, and both portal rounds landed one bucket out.
   **Read the third quantity by whether the estimator has a free parameter.** Where the golden's estimator is a
   fitted rate, its sampling interval becomes real disagreement, because solvers fit it on different subgroups and
-  file different figures: that is what sank task157. Where it is an observed count over a constant the design
+  file different figures: that is what sank an earlier build. Where it is an observed count over a constant the design
   fixes, with no fitted parameter, window, band width, distribution family or grouping, every solver computing it
   files the same figure to the unit, and the interval is the quantity's honest uncertainty rather than a fork. It
   is still measured and still written down, because it sets how much of the bin the ladder may not use, but a
   build is not spent for it. The distinction is tested, never asserted: compute the estimator under every
   grouping the records allow and show the total is identical.
-- **A decisive step that ADDS A TERM TO A FITTED SPECIFICATION can never pass the bin test, and the proof is an identity rather than a measurement.** The cheap rungs file the graded figure with the term absent, and the weakest licensed member of the designed family files it with the term absent too, so (a) and (b) are the same quantity and (a) greater than (b) plus (c) is unreachable at every setting of every dial. Measured on a task397 draw at a ratio of 0.999 at both ends of a sixfold sweep: narrowed to the two forms the rigor pattern itself names, (b) 22.72 against (a) 22.75 at one end and 52.28 against 52.50 at the other, with 0 of 8 dial settings passing. The one setting that closes the family (the term's simplest shape) is the setting where the term carries nothing, 0.0059 against a rival's 0.0446, so the golden becomes the rival and there is no stump: buying separation and closing the family are the same move in opposite directions. So screen the FORM of the decisive step before any harness. Adding a control, a level, an interaction, a random effect or a contextual term is a specification extension and is closed as a class, which is most of what a multilevel or regression-shaped task type offers; what passes is a reconstruction whose arithmetic closes over rows the records supply exactly.
+- **A decisive step that ADDS A TERM TO A FITTED SPECIFICATION can never pass the bin test, and the proof is an identity rather than a measurement.** The cheap rungs file the graded figure with the term absent, and the weakest licensed member of the designed family files it with the term absent too, so (a) and (b) are the same quantity and (a) greater than (b) plus (c) is unreachable at every setting of every dial. Measured on an earlier draw at a ratio of 0.999 at both ends of a sixfold sweep: narrowed to the two forms the rigor pattern itself names, (b) 22.72 against (a) 22.75 at one end and 52.28 against 52.50 at the other, with 0 of 8 dial settings passing. The one setting that closes the family (the term's simplest shape) is the setting where the term carries nothing, 0.0059 against a rival's 0.0446, so the golden becomes the rival and there is no stump: buying separation and closing the family are the same move in opposite directions. So screen the FORM of the decisive step before any harness. Adding a control, a level, an interaction, a random effect or a contextual term is a specification extension and is closed as a class, which is most of what a multilevel or regression-shaped task type offers; what passes is a reconstruction whose arithmetic closes over rows the records supply exactly.
 - **In a fitted family, read (b) and not (c).** (c) was expected to bind on a multilevel draw and did not: it measured 3.59 bins and stayed flat across the whole dial, being the cluster-robust sampling error of the fitted coefficients carried to the graded figure by the delta method. The free parameter that kills such a build is not in the variance components, it is WHICH LEVEL the conditioning variable is centred at and WHAT SHAPE the contextual term takes, and both land in (b). One of the five licensed forms of the same construction printed the graded figure with the opposite sign, and the simplest of them forked the call itself, naming the golden's driver in 5 or 6 of 30 worlds against 30 of 30.
 - **The bin test is necessary and not sufficient, and the screens run beside it rather than after.** It prices
   the decisive move against the readings and the noise, and says nothing about whether a one-divide route is
-  rank-equivalent to the golden. A task198 candidate passed it at 1.26, 1.43 and 1.27 over three seeds, with the
+  rank-equivalent to the golden. An earlier candidate passed it at 1.26, 1.43 and 1.27 over three seeds, with the
   decisive step clear of the smallest rung gap, and died on the multiplicative-correction floor: sd(log factor)
   0.19 against a dispersion ceiling near 1.4, rho 0.10 against the 0.80 floor, and the easy route naming the
   same unit in 55 of 60 draws. Run the floor and geometric-mean screens, the deletion tests and the swap test
@@ -402,11 +402,11 @@ time). `precut.py` refuses an unresolved row; `checks.py` asserts every row.
   only the construction the golden already uses (which periods a ratio is read from, which window, which band
   widths) measures the golden's internal stability and says nothing about determinism. Every such block names,
   and computes, at least two families a competent solver would build instead, and the bucket each files.
-  task157's fourteen constructions converged 20 of 20 on the golden in every world tested, including the one
+  An earlier build's fourteen constructions converged 20 of 20 on the golden in every world tested, including the one
   two portal judges broke by building a cell model the block never considered.
 - **The call's robustness is not the figures' determinacy, and both are checked before data is cut.**
   Where the method stays open, run every candidate the data does not close and compare two things
-  separately: which candidate it names, and what each graded figure prints. task182's architecture 3 had
+  separately: which candidate it names, and what each graded figure prints. An earlier build had
   every fit form naming the same five dwellings and the same sixth while the fourteen graded levels
   differed by 0.9 to 1.8 dB, nine to eighteen times the printed unit, so the call was robust and every
   graded figure was forked. A design can pass the ranking test and fail Gate C on the figures the same
@@ -451,7 +451,7 @@ Typed figures were the commonest judge finding (12 of 16 in one window). Each st
 rule in the verifier's words.
 
 **`figures.json` may be written more than once, so a partial rebuild fails the gate on figures
-nothing is wrong with.** task197's pack builder writes it and the write-up emitter then reads it,
+nothing is wrong with.** An earlier build's pack builder writes it and the write-up emitter then reads it,
 adds the five figures only the write-up needs (the traverse spans, the obliged-pair count, the
 count outside tolerance, the episode total and the standard's thresholds) and writes it back.
 Running the pack builder alone left those five absent and the gate failed on four figures the
@@ -466,7 +466,7 @@ Every constant in `figures.json` is read from the generator's own parameters.
 
 **Every graded figure is printed at one precision everywhere, with its band where methods differ.** Prompts
 carry no rounding instruction, so the answer blocks set each figure's precision; a figure printed coarser than its
-band supports is a wrong figure, not a rounding preference: task182's prompt said to give the
+band supports is a wrong figure, not a rounding preference: an earlier build's prompt said to give the
 air to one decimal and its write-up printed the six weekly figures whole, 689 for 689.2, so eighteen asked
 figures were wrong on the face of the submission while every gate stayed green. `figures_check.py` cannot
 see it, because it asks whether each number in the blocks is in `figures.json` and both carried the same
@@ -474,13 +474,13 @@ coarse value. List the graded figures, and check each one's printed precision ag
 verifier.
 
 **A robustness claim is graded over the whole range it names.** "Furthest above under every number of
-matched quarters" is checked at every number: task198's held for one to four quarters pooled and failed at
+matched quarters" is checked at every number: one build's claim held for one to four quarters pooled and failed at
 five, where a different queue leads. Compute the claim across its stated range or narrow the claim to the
 range you computed.
 
 **A clause that says what another method would give is a graded claim.** "Not a background taken from the
 position's own record, which puts NSL03 and NSL12 in" names two candidates, so the judge builds that
-background and checks: task182's judge could not get NSL12 into the five under any background proxy it
+background and checks: an earlier build's judge could not get NSL12 into the five under any background proxy it
 tried, and the method it did reproduce brought in a candidate the sentence left out. Either recompute
 every rejected route the write-up names, and name exactly the candidates it yields, or write the sentence
 without the candidate list.
@@ -488,7 +488,7 @@ without the candidate list.
 **A graded figure the prompt never asked for is an open fork by construction.** The rubric can only owe
 what the question asks, so a figure that sits in Supplementary Questions without an ask behind it has no
 asking sentence to fix its basis or its population, and a judge reads that as Gate E and
-Gate C at once. task192 graded a five-part decomposition and a per-fortnight shaded series the prompt
+Gate C at once. An earlier build graded a five-part decomposition and a per-fortnight shaded series the prompt
 never requested; both reproduced, and both were findings. Walk the prompt's own sentences against the
 Supplementary Questions block before the judge does: every number in it answers an ask, or it leaves. The call's components are
 different and stay in Critical Components, where they are the recommendation's working rather than an

@@ -11,7 +11,7 @@ voice is the author's. A prompt carries no rounding instruction: each graded fig
 own, stated with its band where reasonable methods differ, so the rubric grades a figure against the band rather than
 against a rounding the prompt dictates.
 
-    python3 .claude/skills/guide-to-prompt/references/voice-check.py task134        # the gate: exit 1 on any FAIL
+    python3 .claude/skills/guide-to-prompt/references/voice-check.py taskNN         # the gate: exit 1 on any FAIL
     python3 .claude/skills/guide-to-prompt/references/voice-check.py                # the batch report, last 12 builds
     python3 .claude/skills/guide-to-prompt/references/voice-check.py --all
     python3 .claude/skills/guide-to-prompt/references/voice-check.py --file <path>  # a draft anywhere on disk

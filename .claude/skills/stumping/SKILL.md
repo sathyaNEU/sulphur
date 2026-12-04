@@ -839,16 +839,16 @@ result is the analysis type's own statistical object.
 Each caution prices a result: a result it describes is earned by the runs.
 
 - **The field's named method is the opponent's first move.** A result whose golden is the textbook method applied as
-  the textbook states it is earned (139, 166, 156, 137, 133, 255, 273 and 464 were landed on it). The results that
+  the textbook states it is earned (eight Mark builds were landed on it). The results that
   price the task are where this dataset breaks a precondition of that method, or where the method's output has to be
   carried somewhere the method does not go.
 - **Anything written down is executed.** A filed sentence, helper document, release note or pin that names a
   result's step, clock, window, grouping or population hands that result over. Governing documents carry the WHAT in
   the organisation's own genre (a tariff, a reporting standard, terms of reference); helper documents describe
-  fields, never process (124's verification narrative was solved the next day; 144's field notes were landed).
+  fields, never process (a verification narrative was solved the next day; field notes were landed).
 - **The WHAT is filed, the HOW stays open.** Each result's population, outcome, window, unit and comparison are
   filed so their literal execution is the golden; a step that settles one of them is a fork or a rule, never a
-  difficulty (190, 192, 193, 269, 306 and 483 died there). If the sentence that would close a fork names what a
+  difficulty (six Mark builds died there). If the sentence that would close a fork names what a
   result's work recognises, the fork is that result's difficulty and the result is redesigned (`determinism-check`).
 - **A grouping cannot carry a result on its own.** Pooled against stratified either shows in the fit (taken by
   reflex) or forks the answer; heterogeneity prices a result only through what the decision does with the groups

@@ -101,8 +101,7 @@
   "strategy_label": "WORKS IN FORM (Simulation checked out of sample; Forecasts and regime breaks; Persistence and clustered failures)",
   "mechanism_source": "design_note",
   "differentiation": {
-    "task10": "task10's spent v1 priced a paid tier's capacity from the periods a volunteer tier fell short, one censored capacity; here the capacity is a simulated queue fed by four separately fitted inputs, and the loss is spread over the inputs.",
-    "mark132": "mark132 summed a wear-out failure rate over positions with replacement restarting the curve; here failures are one of four inputs, cluster by shared infrastructure, and feed a queue simulation through repair times and rework, with the count read from a distribution's cut."
+    "task10": "task10's spent v1 priced a paid tier's capacity from the periods a volunteer tier fell short, one censored capacity; here the capacity is a simulated queue fed by four separately fitted inputs, and the loss is spread over the inputs."
   },
   "lineage": [],
   "notes": "The vocab has no 'uncertainty' weight; modeling is the honest free label (four fitted inputs with many parameters each). The analysis type is Descriptive & Distribution (the taxonomy serves this subdomain with DD): where the partition's deliverable total really sits once the duration tail, the clustered outages, the rework and the queue's variance are handled, read as a distribution cut at 80 per cent; the GS&DS x forecasting pairing is task16's in the window.",

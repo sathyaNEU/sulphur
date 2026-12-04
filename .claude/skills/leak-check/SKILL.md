@@ -17,20 +17,20 @@ reader then reads the pack as a solver would.
   ask-figure fork) is fixed in the generator in the same pass as the judge's findings.
 - **`leak.py` after every rebuild** and after any edit to a document under `target/`.
 - **The reader once per build**, at medium effort, after the realism sweep (so it confirms realism
-  rather than finds it; repeated passes cost task132 and task180 most of a day), and again only when a fix
+  rather than finds it; repeated passes cost two builds most of a day), and again only when a fix
   changed a document or the prompt. A data-only repair is checked by `leak.py` alone.
 - Before `/approve`, which refuses a build whose last report is LEAK.
 - **Returned tasks** (`/fix-determinism`, `/fix-rubric`): `leak.py` after every rebuild, and **the reader
   again whenever the repair added or reworded a sentence under `target/` or in the prompt**. A determinism
   repair closes a fork by filing something, and the sentence that fixes a basis can name the move:
-  task196's repair added one line to an operations note to close a fork the records already closed by
+  an earlier build's repair added one line to an operations note to close a fork the records already closed by
   convergence, `leak.py` saw nothing, and the next reader quoted that line as what pointed it at the
   decisive step and landed the call exactly. A data-only repair is still `leak.py` alone.
 
 ## The mechanical half: `leak.py`
 
 ```
-python3 .claude/skills/leak-check/leak.py task100 --asof 2027-05-14
+python3 .claude/skills/leak-check/leak.py taskNN --asof 2027-05-14
 ```
 
 `--asof` is the fiction's as-of date from the design note's `## Draw`; without it sweep 9 is skipped. Exit
@@ -51,7 +51,7 @@ python3 .claude/skills/leak-check/leak.py task100 --asof 2027-05-14
 | 9 dates | ISO dates after `--asof` that the prompt does not carry |
 | 10 container | the container gate, `reduce-house-fixes/scripts/audit_containers.py` over the pack, the golden and both zips (H1): a PDF whose Creator or Producer is empty, a library (FPDF, ReportLab, matplotlib) or the organisation, or a library PDF relabelled; a workbook with inline strings, no shared strings or openpyxl's dialect; a docx or pptx with its library's template; two files on one stamp; zip entries on one clock; a stamp outside the fiction. Every FAIL is LEAK, every WARN REVIEW |
 | 11 prompt gate | `voice-check.py` on `prompt.txt`: a markdown character or line break is LEAK, any other failing rule REVIEW (all REVIEW on legacy `prompt.md`) |
-| 12 describing content | a text, docx or pdf file in the pack naming eight or more of the data files' column names verbatim, or two fifths of one data file's columns, is a dictionary whatever its name (LEAK; four to seven REVIEW): the approved packs' helper documents were named by every reader as the most helper-like file, and the one that narrated process was solved the next day (task124 loop 0) |
+| 12 describing content | a text, docx or pdf file in the pack naming eight or more of the data files' column names verbatim, or two fifths of one data file's columns, is a dictionary whatever its name (LEAK; four to seven REVIEW): the approved packs' helper documents were named by every reader as the most helper-like file, and the one that narrated process was solved the next day |
 | 13 task metadata | `metadata.json` strings carrying a graded figure or the author's vocabulary (`stump`, `rung`, `decisive`, `mechanism`, `easy route`) are LEAK; three or more of the design note's stump terms in a title, subdomain or prompt shape REVIEW. It names the decision, the deliverables, the distractors and the provenance, never the method, the link or the mechanism (`dataset-generation` §9) |
 | 12 client quality check | the client's own input-file check (`guidelines/client/quality-checks/quality.txt` steps 1 to 7): fewer than 10 usable files or 2 categories, empty files, system junk, build-residue names (`golden`, `solution`, `answer`, `expected`, `figures.json`), stray working copies (`_v2`, `_old`, `_draft`, `_final`, `_hardened`, ` copy`, `(1)`), Office and PDF metadata naming a generator (a library in a PDF's Creator, Producer or header comment included: `reduce-house-fixes` H1), an AI tool, `Steve Canny`, the `2013-12-23` template date, Handshake or a project codename, and contents carrying `synthetic data`, `ground truth`, `planted`, `red herring`, `random_state`, `example.com`, `555-01xx` or a codename; all LEAK except the bare words Sulfur, Whitney and hint (REVIEW) |
 

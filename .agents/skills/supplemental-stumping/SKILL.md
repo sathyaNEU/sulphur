@@ -173,30 +173,29 @@ drafted:
 
 1. **Run the pin test first.** Write every asking sentence with the pins a determinism judge will force (basis,
    grain, unit, source, window) and with the WHAT every governing document files, then ask whether each device
-   still bites. If the pin names the device's dimension (196), a filed sentence states its handling (236, 114,
-   187), or the frozen main-call files fix the figure (151), the device is dead at design however silent its
+   still bites. If the pin names the device's dimension, a filed sentence states its handling, or the frozen main-call files fix the figure, the device is dead at design however silent its
    rows. Devices live only in the dimensions the pins leave open: how many rows carry the quantity, which rows
    reached the file, which records are one event, which key is the true one.
-2. **Demand work after the notice, and price the full includer.** The responses at 72 (151, 464) did the full
+2. **Demand work after the notice, and price the full includer.** The responses at 72 did the full
    handling the paper cracker said nobody would. Model the response that notices every problem and handles it
    the standard way, and require that it still files figures outside their bands. On Sulfur that response is the
    rigorous standard route, which corelib holds to 50 or under (Part 0), and it holds because each ask sits
    downstream of a second stump the first one's handling does not reach (Part 1 rule 2). Mark's form of it was a
-   second device from another family on the same ask (151's deferred-salary reconciliation beside the catch-up
-   halves; 236's two per ask). A device whose discovery and whose remedy are the same act is a work order (1.0
+   second device from another family on the same ask (a deferred-salary reconciliation beside the catch-up
+   halves; two per ask on another build). A device whose discovery and whose remedy are the same act is a work order (1.0
    below).
-3. **An ask-only file does not keep an ask.** 151's injured-list asks read files the call never opened and were
+3. **An ask-only file does not keep an ask.** One build's injured-list asks read files the call never opened and were
    still pinned by the batting lines. Mark's remedy (site every ask on quantities the main-call files cannot
    compute) is superseded by Part 1 rule 1; the finding stands as the reason an ask sited away from the stumps is
    never safe.
 4. **Give each device mass and breadth.** Every figure of its ask moves by several bins; no block that is one
-   number repeated (187's ten curtailment criteria were one farm-wide number); no median that moves only when a
-   mishandled row crosses a mark (118 at 87); 114 needed a 15-hour floor after a 57.
+   number repeated (ten curtailment criteria were once one farm-wide number); no median that moves only when a
+   mishandled row crosses a mark; one build needed a 15-hour floor after a 57.
 5. **Pair every pin with the device beneath it and file the WHAT in the organisation's own form before shipping.**
    The repair that closed each held layer's determinism finding without spending its device was one sentence in
-   the record's own voice stating the WHAT (151's register header, 281's home timekeeper headers, 275's basis
+   the record's own voice stating the WHAT (a register header, home timekeeper headers, a basis
    shown never to move the call). A device that cannot survive its convention being filed was the ambiguity
-   (182 architecture 2, 39.1 claimed against 75.2 measured once the terms were defined), and shipping it buys a
+   (39.1 claimed against 75.2 measured once the terms were defined), and shipping it buys a
    determinism return and an ask layer at once.
 
 **1.0 A device whose discovery and whose remedy are the same act is not a device.** Noticing that eight
@@ -210,12 +209,11 @@ do, and can that work be done wrong?
 
 **1.1b The blind-response test, at the draw.** For the widest graded component, score the response that applies
 one obvious rate to one obvious size column, the constant response and the all-nil response, before any file
-exists (190's eight-segment table was 7 of 8 reproducible from a flat rate). More than about a quarter of the
+exists (one eight-segment table was 7 of 8 reproducible from a flat rate). More than about a quarter of the
 cells recoverable that way means the component measures the data's shape, and the ask's shape changes.
 
 **1.1c The hygiene battery a careful solver runs unprompted.** A device resting on any of these is seen, never
-silent, and keeps nothing (measured in-house and confirmed on the portal: 251 at 95, 118's corrections block,
-464 at 72):
+silent, and keeps nothing (measured in-house and confirmed on the portal, on rounds that scored 72 and 95):
 - exact or near-exact duplicate rows, re-sent batches, a repeated total on every line of a bulk receipt;
 - a second series repeating the first one interval early (a check meter), dropped as a duplicate;
 - a clock in UTC or standard time, found from a missing DST gap or an hour profile, and converted;
@@ -224,10 +222,10 @@ silent, and keeps nothing (measured in-house and confirmed on the portal: 251 at
 - a rescinded or reversed row removed by its rescind or credit; a withdrawn correction applied;
 - a code or phase field contradicted by a parcel, plat or schedule, re-derived from the finer key;
 - a visible rate code or half-price line read as the discount; a comment column read for what it says;
-- **pairing a payment's halves, or a header amount to its item rows** (151 at 72, 118 architecture 4);
-- **walking a dose, a rate or a state back through a change log** (464 at 72);
-- **applying a per-section latest-release or latest-version rule** (118's readers block, 165, 121);
-- **reconciling a remittance, a roster or a register to its filed rate or schedule** (474 v4, 176, 187).
+- **pairing a payment's halves, or a header amount to its item rows**;
+- **walking a dose, a rate or a state back through a change log**;
+- **applying a per-section latest-release or latest-version rule**;
+- **reconciling a remittance, a roster or a register to its filed rate or schedule**.
 The devices that held shared one property: the repair needed a judgment the battery does not make, about which
 records are one event or which key is the true one, taken from a cardinality or an identity in the data, with
 no field, comment or code announcing it.
@@ -256,7 +254,7 @@ level, all else ties under every handling.
 
 ## Part 3. Mark rules that Sulfur supersedes, and why
 
-- **"No ask keyed to the call or its construction"** (Mark ban 4; 110 at 84, 464 v2), **"decoupled in
+- **"No ask keyed to the call or its construction"** (Mark ban 4), **"decoupled in
   computation"** (Mark 1.3) and **"each ask graded on an input of its own"**: in Mark a coupled ask was collected by
   every response that landed the call, so a separate device took points from it. On Sulfur a run that lands every
   stump is a returned task whatever the asks do, and the run the review reads has missed the call: what it collects
@@ -292,21 +290,21 @@ exposure denominators, incomplete recent periods, event-level quantities on ever
 D5, D6 and D8; the seed is the structure, never the card's pin.
 
 **Held on Mark's portal or never leaked** (now texture; listed so a build knows which ones a careful run does not see, and keeps them off every graded path unless the handling is forced and standard):
-- **Analytical rigor, a reconstruction left after noticing:** a catch-up half settled in a later period's line
-  (151); terminal moves read from a prior-id chain with no dates (275); transfers dated from the arrival and
-  identities left unresolved (119); orders replayed in sequence across a go-live (169); a specimen under two
-  gateway keys and an infant under its mother's key (236); dwellings per supply point (162); a receipt number
-  plus payer as the identity (175); a cable fault's reports on every pole of its circuit (281).
-- **D8** a settlement, upload or recorded date for the event date (135, 303, 253, 304).
-- **D1** the same records under two sources or key schemes where the copy is not exact (275, 447, 196, 179, 309).
-- **D2** a label stored before a silent switch with a false-clean as-of join (126, 128, 253, 258, 268, 309).
-- **D4** absence evidenced in a file no habitual join reaches (124, 258, 196, 464); a channel drained in stages.
-- **D5** a silently partial extract; out-of-scope rows known only by structure (196, 120).
+- **Analytical rigor, a reconstruction left after noticing:** a catch-up half settled in a later period's line;
+  terminal moves read from a prior-id chain with no dates; transfers dated from the arrival and
+  identities left unresolved; orders replayed in sequence across a go-live; a specimen under two
+  gateway keys and an infant under its mother's key; dwellings per supply point; a receipt number
+  plus payer as the identity; a cable fault's reports on every pole of its circuit.
+- **D8** a settlement, upload or recorded date for the event date.
+- **D1** the same records under two sources or key schemes where the copy is not exact.
+- **D2** a label stored before a silent switch with a false-clean as-of join.
+- **D4** absence evidenced in a file no habitual join reaches; a channel drained in stages.
+- **D5** a silently partial extract; out-of-scope rows known only by structure.
 - **D6** an event's quantity on every line it covers, one grain below a total the ask asks for and allocated
-  with other files (135, 124, 120); a ledger at another grain than its name.
+  with other files; a ledger at another grain than its name.
 - **D7** the true key elsewhere (another field, a reference string, a prior-id chain); codes reissued to other
   entities; an as-of join hiding the far edge; records billed to another holder after a transfer.
-- **D3** units or scale set per source, date or pack; a missing currency read as the house's (303, 128, 117).
+- **D3** units or scale set per source, date or pack; a missing currency read as the house's.
 - **D9** totals invariant under the device; a control true only in its scope; name agreement lying both ways.
 
 **Seen, reflex repair wrong**, a primary only with its over-cleaning half: keys recycled across entities so a
@@ -349,8 +347,8 @@ moving). So the device rides rows the sentence can name without naming their han
 when a judge finds the fork.
 
 **The reconciliation ask is where determinism dies.** A bridge between two totals has as many licensed readings
-as there are bases that could define either total (196's settlement month against advice month moved 486,513
-between quarters; 199's pack supported three bridges). The asking sentence carries the basis and the grain, the
+as there are bases that could define either total (a settlement month against an advice month moved 486,513
+between quarters; one pack supported three bridges). The asking sentence carries the basis and the grain, the
 reconciliation sits at the grain of the table it reconciles, and `checks.py` asserts the closure at that grain.
 Enumerate the bases before writing the ask; one is the only acceptable number.
 
@@ -361,20 +359,20 @@ written and its wording approved before it ships (three pins in one session each
 Pins and devices are not substitutes: a pinned convention with a silent device under it is the shape that holds.
 
 **Measure the forcing as a number, before the pack is cut.** For each device, compute the figure that makes the
-wrong reading wrong (193's chain log ties in 148 of 148 chain-months under one reading and fails 144 under the
+wrong reading wrong (a chain log ties in 148 of 148 chain-months under one reading and fails 144 under the
 other) and assert it; where no such figure exists, replace the ask. An inconsistency makes a device findable, the
 asking sentence's words make the figure forced, and a device needs both: a term that admits a figure reached
-without the inconsistency is a fork however good the inconsistency is (182's "the quarter hours the historian did
+without the inconsistency is a fork however good the inconsistency is ("the quarter hours the historian did
 not record"). Take the lazy answer's handhold away (rename channels after what the instrument measures, not after
 the ask's words) and word the quantity so the device's rows are inside it by construction.
 
 **The effort script** (`effort.py` on `generator/effort.json`, named on the `Measured by:` line): three passes, every
 result contributing a scored figure to each, computed end to end by the generator's own code on the cut pack and
 priced on 38, 7 and 55 so builds are comparable; the worst honest number in the gated field
-(182 wrote 39.1 for a response that skipped the filed rules while the cracker measured 75.2). The script is read,
+(one build wrote 39.1 for a response that skipped the filed rules while the cracker measured 75.2). The script is read,
 not just run: scoring the same stops on two passes, hardcoding a result to Missed, or a hand grade that ignores the
 chain have each passed a gate that only read the sheet. Re-run it after every change, not once at the end. Cutting a figure no device reaches is
-a correctness check as well as a ceiling lever (190's plain quarterly count was hiding a quarter-basis defect).
+a correctness check as well as a ceiling lever (a plain quarterly count was hiding a quarter-basis defect).
 
 Every ask answer recomputes from the bundle, forced by the records; assert every stop and delta, recompute every
 ask in the verifier, and sweep: lazy, necessity matrix, pair simulation on the cut pack, over-cleaner, oracle,

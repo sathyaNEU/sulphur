@@ -261,7 +261,7 @@ documents; a dictated method ("according to the standard"); lists inside the pro
 question, ask for each deliverable only in the sentence that gives its reason, never close on a list of
 documents, and keep every ask's definition in flowing prose. Fold a second quantity into the one
 question ("judged on the bed-days each hospital's share would free") rather than asking it; prefer neutral
-wording to a UK-only spelling ("with every bar showing its value", not "labelled"). Mark's task127 scored four
+wording to a UK-only spelling ("with every bar showing its value", not "labelled"). One Mark prompt scored four
 of seven. `voice-check.py` counts the signals and fails at two.
 
 **The results and the asks.** The prompt makes **one to four asks, each hard and multi-faceted** (the guidelines of

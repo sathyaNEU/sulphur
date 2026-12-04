@@ -79,7 +79,7 @@ STRATEGY_WARN = 3
 # The second recurring architecture on the cards: the natural method reproduces every closed,
 # published or certified figure in the pack, and only a condition that first appears in the forward
 # window breaks it, so the certified record works as the official decoy. It carried 27 of 30
-# consecutive builds (task99 to task130), so it is capped too: never in consecutive builds, and at
+# consecutive builds, so it is capped too: never in consecutive builds, and at
 # most VALIDATED_CAP of the last WINDOW.
 VALIDATED_CAP = 3
 # The client's three rules apply to every card drawn from this date: the card classifies its decisive step
@@ -121,7 +121,7 @@ SHAPE_DECISIONS = {
 GATE_OBJECTIVE = {"etl_conformance": {"etl"}, "forecasting": {"forecasting"}}
 
 LIVE_DOMAINS = None      # filled from vocab: the client domains and the nine house domains
-# Two vocab keys are objectives that early cards filed as domains (task104, task105). They stay in the
+# Two vocab keys are objectives that early cards filed as domains. They stay in the
 # vocabulary so those cards validate, and are never a legal domain for a new draw.
 OBJECTIVE_NOT_DOMAIN = {"opportunity-sizing", "data-quality-monitoring-alerting"}
 LIVE_OBJECTIVES = None
@@ -321,7 +321,7 @@ def voice_mod():
 
 def shell_of_task(task):
     """The prompt's shell read off taskNN/prompt.txt: question form, second-sentence opener, deliverable set.
-    The portal's one Duplicate finding named exactly these beside the driver (task179 v3 against task175), so the
+    The portal's one Duplicate finding named exactly these beside the driver, so the
     shell is a component the guard screens, corpus-wide and with no window."""
     if task in _SHELL_CACHE:
         return _SHELL_CACHE[task]
@@ -531,7 +531,7 @@ def check(cand, cards, vocab, status=None):
             # A draw not yet filed comes after everything filed that day, whether or not a card already
             # sits in its slot. The slot's filed card is the architecture this draw replaces, so testing a
             # re-root as if it were drawn before today's registrations ran the axis bans against a window
-            # three builds stale: task190's re-root passed `check` and then BLOCKed on `heart` the moment
+            # three builds stale: one re-root passed `check` and then BLOCKed on `heart` the moment
             # registration gave it a real stamp.
             key = (key[0], "9999", key[2])
         ordered = [c for c in ordered if draw_key(c) < key]
@@ -769,7 +769,7 @@ def check(cand, cards, vocab, status=None):
     # tier, "the gap, the pattern and the decisive rung line up": the same gap and pattern defeating
     # the solver through the same Gate G mechanism is the same driver even when the decision is cut
     # differently. On the 2026-10-02 backfill each collides on under 4 per cent of card pairs, and
-    # only the second catches the one Template clone on record (task86 v1 against task72 v2).
+    # only the second catches the one Template clone on record.
     def struct_test(rule, label, key):
         mine = key(cand)
         if not all(mine):

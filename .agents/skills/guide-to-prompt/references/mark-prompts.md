@@ -7,7 +7,7 @@ Three prompts under 1,000 characters whose main call held a strong model on the 
 each asking for what a professional in the field would actually hand over. Quoted verbatim. They are idea seeds:
 take the moves, never the scenario, entity, metric, file name or wording.
 
-## 1. task133: the ECL allowance (Banking, Credit & Financial Risk, Forecasting, shape 02 with two grids)
+## 1. The ECL allowance (Banking, Credit & Financial Risk, Forecasting, shape 02 with two grids)
 
 > What collective expected credit loss allowance should we book on our PL36 and PL60 loans at 30 September 2026, built the way CRM-ECL-04 sets out with this quarter's approved scenarios? Put it with its stage 1 and stage 2 amounts in ecl_allowance_2026Q3.xlsx. Our LGDs will be set against what the loans that defaulted in 2023-24 have actually lost as a share of their balance at default, so add that to the workbook by product and quarter. I also need two slides in board_ecl_q3_2026.pptx. The first states the allowance. The second charts where each product's stage 1 and stage 2 loans at 30 June stood at 30 September, giving for each of those four groups the number in each stage and the number closed. Give the allowance and its stage amounts in Australian dollars to the nearest thousand and the loss shares in per cent to one decimal.
 
@@ -25,7 +25,7 @@ take the moves, never the scenario, entity, metric, file name or wording.
   "the way the policy sets out", so the conditioning step stays the analyst's; the one motive ("our LGDs will be set
   against") is the only reason given; rounding once, at the close.
 
-## 2. task181: the pertussis response area (Epidemiology & Public Health, Anomaly Detection, shape 17)
+## 2. The pertussis response area (Epidemiology & Public Health, Anomaly Detection, shape 17)
 
 > Pertussis has been climbing across the district since August, and Janice Barker's response team works one local government area a week. Our pertussis response protocol, PR-07, says which area that is, and Monday's huddle, by phone this Labour Day, settles it off this morning's line-list extract. The call is one area.
 >

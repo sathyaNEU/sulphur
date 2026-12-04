@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Leak check: does the shipped bundle hand the solver anything the author did not mean to ship?
 
-    python3 .claude/skills/leak-check/leak.py task100 [--asof 2027-05-14] [--quiet]
+    python3 .claude/skills/leak-check/leak.py taskNN [--asof 2027-05-14] [--quiet]
 
 Reads prompt.txt (or prompt.md on a build shipped before the plain-text rule), submission.md, DESIGN_NOTE.md
 (if present) and target/ (unzipping target.zip into
@@ -36,7 +36,7 @@ DATA_EXT = {".csv", ".tsv", ".json", ".xlsx", ".xls", ".parquet", ".jsonl", ".xm
 IMG_EXT = {".png", ".jpg", ".jpeg", ".svg"}
 
 # A file or sheet whose job is to tell the analyst what the data is (dataset-generation section 3): a dictionary,
-# field notes, a readme, a manifest, a codebook. task144's first architecture shipped field notes and a manifest, and
+# field notes, a readme, a manifest, a codebook. An earlier build's first architecture shipped field notes and a manifest, and
 # both portal responses built the decisive step from them.
 DESCRIBE_NAME = re.compile(
     r"(?<![a-z])(read_?me|data_?dictionar\w*|dictionar(y|ies)|codebook|field_?notes|field_?guide|fields?_(guide|notes|list|descriptions?)|"
@@ -499,7 +499,7 @@ def sweep_columns(files, rep):
 def sweep_describing_content(files, rep):
     """A document that lists the data's columns is a dictionary whatever its name. The approved packs' helper
     documents that stated field meanings were named by every leak reader as the most helper-like file, and the one
-    that narrated how records came to be verified was solved the next day (task124 loop 0); task144's field notes
+    that narrated how records came to be verified was solved the next day; an earlier build's field notes
     and manifest were built from by both portal responses. Rule: a text, docx or pdf file in the pack naming eight
     or more distinct column names of the data files, or two fifths of one data file's columns (five or more), is a
     describing file (LEAK); four to seven is a reader's call (REVIEW)."""

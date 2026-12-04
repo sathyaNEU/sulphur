@@ -181,7 +181,7 @@ python3 .claude/skills/fingerprint/guard.py slots funnel overdispersion --min-te
 It searches every number's design note and `pipeline.json` for the candidate's own words and prints the
 matching lines with the heading they sit under. A screen recorded in a slot note is as dead as one recorded
 on a card, and `recent`, `mechanisms`, `nearest` and `heart` cannot see it: an overdispersion-adjusted funnel
-was rejected with measurements in two slots (task183's note and task194's, which names it outright) while
+was rejected with measurements in two slots (one note names it outright) while
 every card screen passed it, and a pass was spent on it anyway. A hit is not a repeat; read the line.
 
 **Run `slots` on the SETTING nouns as well as the mechanism nouns, and run it BEFORE the first harness.**
@@ -215,9 +215,9 @@ baseline was dropped, so the caches are built from the task folders on disk)
 **2. When the draw is fixed** (before the ladder; personas from `guard.py names --geo <geo> --seed <N>`):
 
 ```
-python3 .claude/skills/fingerprint/guard.py new task98 > <scratch>/task98_card.json   # fill from ## Draw
-python3 .claude/skills/fingerprint/guard.py check <scratch>/task98_card.json
-python3 .claude/skills/fingerprint/guard.py register <scratch>/task98_card.json
+python3 .claude/skills/fingerprint/guard.py new taskNN > <scratch>/taskNN_card.json   # fill from ## Draw
+python3 .claude/skills/fingerprint/guard.py check <scratch>/taskNN_card.json
+python3 .claude/skills/fingerprint/guard.py register <scratch>/taskNN_card.json
 ```
 
 The registered card is committed at once with `pipeline.json` and the design note (`DRAWN (taskNN)`), so every
@@ -243,7 +243,7 @@ passing one.
 **3. Re-root:** move the old identity into `lineage` with its fate, write the new draw, check and register.
 The guard compares against the slot's own lineage too.
 
-**4. After the pack is cut:** `guard.py surface task98` runs the clone fingerprinter's hard-tell screen on the build
+**4. After the pack is cut:** `guard.py surface taskNN` runs the clone fingerprinter's hard-tell screen on the build
 and re-reads persona names from the pack; a promoted pair is renamed or regenerated.
 
 **4b. Duplicate check (stage 3, and `/approve`):** `guard.py heart taskNN` compares `driver`,
@@ -280,7 +280,7 @@ BLOCK if any rule blocks, else WARN, else PASS; exit 1 on BLOCK.
 | `test.same_driver` | BLOCK | gap, pattern and Gate G equal, last twelve, lineage included (older: unless differentiated) |
 | `test.own_lineage` | BLOCK unless differentiated | the slot's earlier architectures |
 | `driver.text` / `driver.near` | BLOCK unless differentiated / WARN | driver similarity 0.30 and up / 0.12 to 0.30, every driver on file |
-| `shell.template` | BLOCK, never cleared by differentiation | the prompt's shell (question form, second-sentence opener, deliverable set) and the structural driver (gap, pattern, Gate G) both repeat an approved or delivered build, anywhere on file: the combination the portal's Duplicate finding named (task179 v3 against task175) |
+| `shell.template` | BLOCK, never cleared by differentiation | the prompt's shell (question form, second-sentence opener, deliverable set) and the structural driver (gap, pattern, Gate G) both repeat an approved or delivered build, anywhere on file: the combination the portal's Duplicate finding named |
 | `shell.repeat` | WARN | the prompt's shell alone repeats an approved or delivered build; reword at the role level, never the verb |
 | `skeleton.near_copy`, `skeleton.templated` | BLOCK, never cleared by differentiation | severity 1 or 2 against any card, lineage entry or client task (Part 1b) |
 | `skeleton.variant` | BLOCK, else WARN | severity 3 against a task that teaches, when the chain has two lessons or fewer or the pair shares two |
@@ -290,7 +290,7 @@ BLOCK if any rule blocks, else WARN, else PASS; exit 1 on BLOCK.
 | `skeleton.lesson_closed`, `skeleton.lesson_closed_stack` | BLOCK (WARN for a card registered before the lesson's own closing date) | the deciding lesson is on the client's closed page, or every lesson is |
 | `skeleton.lesson_closed_near`, `skeleton.lesson_closed_support`, `skeleton.lesson_closed_half` | WARN | the deciding lesson next to a closed card; closed lessons as supporting steps; a card filed before the page that the closed count would refuse |
 | `skeleton.missing`, `skeleton.vocab` | BLOCK | no skeleton, or a key not in `skeleton_vocab.json` (WARN for a card registered before `skeleton.RULE_FROM`) |
-| `shell.lineage` | BLOCK | a re-root keeps a dead architecture's shell (task118 kept one across four worlds) |
+| `shell.lineage` | BLOCK | a re-root keeps a dead architecture's shell (an earlier build kept one across four worlds) |
 | `tell.names` | BLOCK | a shared multi-word invented name |
 | `people.full`, `people.inside` | BLOCK | a full name reused anywhere; two personas in one build sharing a first name or surname |
 | `people.first` / `people.last` | BLOCK, else WARN | first name in 3+ builds or the last twelve / surname in 2+ or the last twelve; else one older build |
@@ -300,12 +300,11 @@ BLOCK if any rule blocks, else WARN, else PASS; exit 1 on BLOCK.
   last three **live** cards: a card carrying `architecture_spent` is skipped, because those bans exist so a
   reviewer does not read two similar builds side by side and a dead architecture is read by nobody. The
   similarity rules and `slots` still see it, since a spent driver is the one most expensive to repeat.
-- **Two structural tests:** the Template clone on record (task86 v1, task72 v2) differed only in decision
+- **Two structural tests:** the Template clone on record differed only in decision
   type, so `test.same_puzzle` alone passed it.
 - **Differentiation** clears only similarity rules, never axis bans, and never a BLOCK whose shell half
   matches an approved or delivered build: the portal holds every accepted task with no window, and the one
-  build ruled past a heart BLOCK against an approved build ("window fixed at draw", task179 v3 against
-  task175) came back as a Duplicate. A line that cannot be written is the finding.
+  build ruled past a heart BLOCK against an approved build ("window fixed at draw") came back as a Duplicate. A line that cannot be written is the finding.
 - **The shell is read at register and at heart** from `prompt.txt`, so a card registered before the prompt
   is written carries no shell until `heart` or `/approve` re-reads it; `voice-check.py` holds the corpus
   quotas on the same classes (`guide-to-prompt` §3).
@@ -315,7 +314,7 @@ BLOCK if any rule blocks, else WARN, else PASS; exit 1 on BLOCK.
 **Look up a strategy's ban window before spending design time on the direction.** `ban.strategy` is an
 axis ban, so differentiation does not clear it and no argument will: a direction is either available or
 it is not, and that is a fact to read off `coverage` and `recent` in the same breath as `mechanisms`,
-before the design exists. task194 drew a sound architecture on `maturity_censoring` and could not
+before the design exists. An earlier build drew a sound architecture on `maturity_censoring` and could not
 register it, because the immediately preceding build in the corpus carried the same label. Two costs
 follow from checking late. The design waits for a window to lapse rather than being drawn into a free
 cell, and the builder is put in front of a choice between relabelling the mechanism to pass the guard,
@@ -378,15 +377,15 @@ seed's world offers no honest unbanned direction the build moves to another clie
   after everything filed that day, so the axis bans run against the window a reviewer will really hold.
   That key used to be withheld when a card already sat in the slot, which is exactly the re-root case: the
   filed card is the architecture the draw replaces, so a re-root was tested against a window three builds
-  stale. task190's re-root passed `check` on a window ending at task196 and BLOCKed on `heart` against
-  task244 the moment registration gave it a real stamp, with the pack already cut. Fixed in `guard.py`, and
+  stale. One re-root passed `check` on a window that closed before a newer card and BLOCKed on `heart` against
+  that card the moment registration gave it a real stamp, with the pack already cut. Fixed in `guard.py`, and
   the lesson stands anyway: **an axis a draw cannot clear is cheapest to find before the generator is
   written, so probe with `check` at the draw and again the moment the card is filed.**
 - **A draw left unfiled past its day.** The same key places an unfiled card after everything filed on its
   `drawn` date and before anything drawn later, so a draw parked unfiled past that day is tested forever
   against the builds drawn by then, and no later registration clears its bans. A draw is filed on the day
   it is registered: `drawn` is set to the filing day, `check` runs against that day's window, and the card
-  registers when it clears. task169 and task173, drawn the same day and parked unfiled, stayed blocked by
+  registers when it clears. Two draws made the same day and parked unfiled stayed blocked by
   that day's last builds while the corpus moved on.
 - **A mechanism that died before registration.** The card corpus is a record of draws, not of screens, so
   every mechanism killed at stage 1 or 2 is invisible to `recent`, `mechanisms`, `nearest` and `heart`. Those
@@ -434,5 +433,5 @@ seed's world offers no honest unbanned direction the build moves to another clie
 `registered` with the filing time, and builds drawn the same day order by it (cards filed before the stamp keep
 task-number order and come first), so a draw's bans reach the builds actually filed before it. Driver thresholds:
 cross-slot 99.9th percentile under 0.10, a byte-identical rebuild 0.88, AUC about 0.6 for mechanism (hence
-the structural tests); recalibrate with `guard.py nearest`. Cards to task36 carry fitted labels; builds
+the structural tests); recalibrate with `guard.py nearest`. Builds
 with no design note or ledger row carry `mechanism_source: submission_only`.

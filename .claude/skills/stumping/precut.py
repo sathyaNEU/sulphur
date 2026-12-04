@@ -244,7 +244,7 @@ def sections(text, dupes=None):
     """H2 heading -> body, headings matched case-insensitively on their stripped text.
 
     A repeated heading used to overwrite the earlier one silently, so a note carrying a duplicated or
-    half-spliced section passed every check on whichever copy came last. task199's note reached a
+    half-spliced section passed every check on whichever copy came last. One note reached a
     committed state with two "the judge's FIX_NOW, answered" headings and a "tried and rejected`) |"
     heading sitting inside a table cell, and this gate read it as clean. Repeats are collected into
     `dupes` for the caller to fail on.

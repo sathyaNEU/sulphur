@@ -97,7 +97,7 @@ a schema or column description, a readme, an extract manifest, a notes sheet or 
 file or sheet whose job is to
 tell the analyst what the data is, what a column means or how the files fit together is a leak, because it
 hands over the structure the analyst is paid to find and sets its definitions beside the very columns the
-decisive step joins. task144's first architecture shipped field notes defining the feed surface a few lines
+decisive step joins. An earlier build's first architecture shipped field notes defining the feed surface a few lines
 from the follower count, and an extract manifest giving every file's role; both portal responses built the
 decisive cascade from them and landed the call. Each file carries its own conventions the way the producing
 system writes them: a timestamp with its zone or offset, a column named for its grain or unit (`day_utc`,
@@ -142,12 +142,12 @@ build, it is a template.
 - **Blind to the decisive move** for a stated structural reason. Quiet: never named in the prompt, never the
   largest or most prominent file.
 - **Threshold-free,** with a floor: nothing between zero and a level above any de minimis, so every
-  threshold files one figure (task44, nothing between 0 and 13 per cent); assert the floor.
+  threshold files one figure (nothing between 0 and 13 per cent); assert the floor.
 - **No convention column** (`projection_convention`): it makes the rung a lookup. Close the parameter by
   filing it at authority or by C1/C3, never by deletion alone.
 - **A window past the pull:** the driver for the uncovered span ships as a silent operating file (a plan
   published before each freeze, generated from the process). Assert its error on every scorable horizon,
-  the share of the figure the span carries, and that dropping it moves a bin (task47, 12.5 per cent).
+  the share of the figure the span carries, and that dropping it moves a bin (12.5 per cent).
 
 ## 5. The context artifact
 
@@ -176,7 +176,7 @@ asserted. When it fails, widen the decisive spread or shrink the carried advanta
 
 **6.4 Construct the disagreement.** A rung on two axes disagreeing (date against label, row against
 entity, gross against net, cohort against calendar) needs the correlation built per candidate, asserted
-both ways; independent draws make it inert. Add inert instances too, or the field is the giveaway (task60).
+both ways; independent draws make it inert. Add inert instances too, or the field is the giveaway.
 
 **6.5 Grain statements** live where the producing system or the organisation states them, never in a file
 written to explain the pack: a column named for its grain, a header the export really carries, or a
@@ -205,14 +205,14 @@ policy may define a movement as a patient's transfer between cost centres on a d
 that complications arise at transfers. The grep that settles it runs over every csv, txt and pdf in the
 pack for the decisive relation's vocabulary, and a hit is innocent only where it states a fact about the
 world (a service reconfigured, a unit closed) rather than a relation between the organ and the outcome.
-task194's architecture 6 passed it with two hits, both of that innocent kind, and with both governing PDFs
+An earlier build passed it with two hits, both of that innocent kind, and with both governing PDFs
 clean. Note what makes the pass meaningful there: the shipped record attributes the outcome at the easy
 route's unit and nothing points past it.
 
 **A contradiction between two files is only a contradiction at a grain where both sides measure the
 same thing, so establish commensurability before believing one.** The cheap join is almost always
 the wrong one, because the two files date different events: an item is published on one date and
-delivered on another, a case is advised in one month and closed in another. task199's stage 4 reader
+delivered on another, a case is advised in one month and closed in another. An earlier build's stage 4 reader
 reported that 2,587 of 6,773 day-municipality pairs cited more items than the filter had retained,
 which would be impossible, and the orchestrator reproduced it at 2,740 of 22,075 with its own join.
 Both had matched the citation's publication date against the delivery log's send date. At the one
@@ -242,7 +242,7 @@ costs more than chasing a false one, because the dismissal is filed as settled.
 causal impossibility rather than a realism nit.** Where a pack carries the same real-world events as
 seen by different parties, the natural way to generate it is to cut both from one event list, and that
 leaves every derived record bounded exactly by the artefact it was derived from. No physics explains
-it, so there is no argument available at review: the pack simply shows how it was made. task197 shipped
+it, so there is no argument available at review: the pack simply shows how it was made. An earlier build shipped
 a provider archive whose 1,756 deviation recordings each began and ended on the exact second of one of
 the system operator's 666 published extracts, 1,756 of 1,756 on both bounds, and two of its nine sites
 held byte-identical bound sets, 184 recordings with the same starts, the same ends and the same mean
@@ -259,7 +259,7 @@ who detected this and with what, and whether that party could know the other's b
 
 **An organ's realism is measured by its variance, not by its genre, and uniformity is the tell.** The file
 the decisive step needs is the one most likely to be built to exactly the shape that step needs, and a
-solver reads that shape as the instruction even when no sentence says anything. task197's archive held 695
+solver reads that shape as the instruction even when no sentence says anything. An earlier build's archive held 695
 recordings, every one exactly 241 seconds long and every one starting exactly 30 seconds before a
 quarter-hour boundary, carrying nothing but the ramp the decisive reconstruction wants: the stage-4 reader
 quoted them as having one use and as looking built for the analyst, and landed the call. A real archive's
@@ -493,8 +493,8 @@ The test is mechanical and costs one reading: cover the detail string and ask wh
 
 A check that greps a shipped file for a string reports the same "not found" whether the string is
 absent or the file was never readable, and three builds in one wave passed gates that had never run.
-task195's `checks.text_of` could not decompress a golden PDF, so a whole assertion block passed by
-never executing. task190's `_sweep` read every shipped file as raw bytes and so never saw inside its
+An earlier build's `checks.text_of` could not decompress a golden PDF, so a whole assertion block passed by
+never executing. An earlier build's `_sweep` read every shipped file as raw bytes and so never saw inside its
 three PDFs' Flate streams, which is exactly where the authority sentences live: every claim about
 those documents, in every hand-back, rested on a sweep that could not see them. The same shape
 catches a sheet read from the wrong workbook tab, a CSV opened under the wrong encoding, and a zip
@@ -508,7 +508,7 @@ the verifier uses, so the bundle is read one way and only one way; and assert th
 non-zero per file, since an empty extraction satisfies every absence check in the build.
 
 **The control runs through the same code path as the check, not merely the same file.** Proving the
-bytes are readable proves nothing about the search that matters: task190's first control scraped a
+bytes are readable proves nothing about the search that matters: an earlier build's first control scraped a
 reliability table with a generic number regex and matched version and clause numbers, so it would
 have passed on text the real check never reached. Call the same extractor and the same parse the
 absence assertion calls, and assert the control's own match, so a control that passes means that

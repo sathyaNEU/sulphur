@@ -151,8 +151,8 @@ loop against the architecture.
 **Before any determinism repair, the fork-is-the-result test** (`/fix-determinism` step 3; `stumping` Part 5): if
 the sentence that would close the fork names what a result's work recognises, the fork is that result's difficulty,
 and the result is redesigned at stage 2, never pinned. In Mark, pins that fixed population, window, unit or schedule
-and named no method turned returns into approvals (169, 135, 151, 162); pins naming the clock, window or test the
-difficulty rode on landed the call on the next round (141, 179 v3, 181 v2, 118 v2). No approved build was ever
+and named no method turned returns into approvals; pins naming the clock, window or test the
+difficulty rode on landed the call on the next round. No approved build was ever
 repaired by hardening the asks alone, and a rung stacked above a solved step never held.
 
 **The bar on every rework, before any resume.** The card carries `stump_class: analytical`, `answer_shape`, `weight`

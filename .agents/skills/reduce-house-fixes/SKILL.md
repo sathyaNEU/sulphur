@@ -165,7 +165,7 @@ Entries: **Defect**, **Cost**, **Line** (where the rule stops), **Check**, **Rep
 - **Defect.** A data dictionary, field notes, an extract manifest, a readme or a notes sheet ships under
   `target/`: it tells the solver what each column means and how the files join, beside the very columns
   the decisive step reads, and as a hand list it also misses the file added late.
-- **Cost.** task144's first architecture came back FAILED_TO_STUMP: its field notes defined the feed
+- **Cost.** An earlier build's first architecture came back FAILED_TO_STUMP: its field notes defined the feed
   surface a few lines from the follower count and its manifest named every file's role, and both portal
   responses built the decisive cascade from them.
 - **Line.** A code crosswalk, lookup table or governing document the organisation really keeps is data; a
@@ -632,9 +632,9 @@ beside each, as a test the script keeps.
 carrying one creation stamp, a workbook modified before it was created, a table cell clipped at a PDF's page edge.
 Each is invisible to the generator's checks and plain to a reader at a glance.
 
-**What it costs.** Readers called task181's equipment log generated (work orders 37 apart, sign-off times three
-minutes later each row, so the one repair that mattered stood out as a cue), task191's ids in steps of 3 and 7,
-task118's workbooks modified before created, and task306's quotation clipped its second cover's terms mid-word.
+**What it costs.** Readers called one build's equipment log generated (work orders 37 apart, sign-off times three
+minutes later each row, so the one repair that mattered stood out as a cue), another's ids in steps of 3 and 7,
+another's workbooks modified before created, and another's quotation clipped its second cover's terms mid-word.
 
 **The check.** Before stage 4: difference every id and timestamp column and refuse a constant step; read each
 PDF's CreationDate and ModDate and each workbook's created and modified, distinct per document and in order; and
