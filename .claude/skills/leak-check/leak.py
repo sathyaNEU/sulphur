@@ -65,7 +65,7 @@ AUTHOR_VOCAB = [
     (r"\blorem\b", "LEAK"), (r"\bTODO\b", "LEAK"), (r"\bFIXME\b", "LEAK"), (r"\bXXX\b", "LEAK"),
     (r"\bas an ai\b", "LEAK"), (r"\b(?:python-docx|openpyxl|reportlab|matplotlib|pandas|numpy|faker|pyarrow)\b", "LEAK"),
     (r"\brandom seed\b|\bseed\s*=\s*\d+", "LEAK"), (r"\bscratchpad\b|(?<![\w.~-])(?:/Users/|/home/)|C:\\\\Users", "LEAK"),
-    (r"\bclaude\b|\banthropic\b|\bchatgpt\b|\bopenai\b|\bllm\b", "LEAK"),
+    (r"\bclaude\b|\banthropic\b|\bchatgpt\b|\bopenai\b|\bgemini\b|\bantigravity\b|\bllm\b", "LEAK"),
     (r"\bdesign note\b|\bgenerator\b", "REVIEW"), (r"\bdistractor\b", "LEAK"),
     (r"\u2014", "REVIEW"),  # em dash: the house tell
     (r"\bfictional\b|\bfictitious\b|\bthis exercise\b", "REVIEW"),  # real business text uses these too

@@ -312,6 +312,12 @@ Invoke the skill before the work, whatever the request's wording; if two apply, 
 | Checking a cut pack and prompt for anything that hands over a result or a method | `leak-check` |
 | Taking a task to the platform, resuming a build, reading the runs, repairing a returned one | `build-pipeline` |
 
+**One copy of the skills and agents, shared with Antigravity.** `.claude/skills/` (the skills, and the commands
+below as skills of their own, `.claude/skills/<command>/SKILL.md`, each with its `model` and `effort` in its
+frontmatter) and `.claude/agents/` are the only copy; `.agents/skills` and `.agents/agents` are links to them, which
+Antigravity reads through `AGENTS.md`. A skill or agent change is made once, here, and never mirrored; the
+frontmatter keys Claude Code does not read (`enable_write_tools`, `workspace`) are Antigravity's and stay.
+
 ## Commands and effort
 
 | Command | What it does | Effort |
@@ -323,7 +329,7 @@ Invoke the skill before the work, whatever the request's wording; if two apply, 
 | `/fix-determinism taskNN <finding>` | closes a fork on a result (a run's defensible alternative or a judge finding) | Opus 5.5, high |
 | `/fix-rubric taskNN` | the losses were analytical but the average is 60 or more: reworks the asks so more results are graded | Opus 5.5, high |
 | `/approve taskNN` | the mechanical sign-off before upload (heart, surface, precut, effort, leak verdict) | medium |
-| `/leak-check taskNN` | `leak.py` plus one isolated reader | medium |
+| `/leak-check taskNN` | `leak.py` plus one isolated reader | the reader on Sonnet 5.5 at medium (its agent definition); the skill sets no effort, because `/build` reads it mid-turn |
 
 **The brain and the body are different models** (`build-pipeline`, Effort per role). The `stump-architect` (Fable
 5.2 at xhigh) designs the core: the three or four independent judgments that stump the review's strongest run,
@@ -345,7 +351,7 @@ the model's own initiative; the commands above license the ones they name.
 0 INTAKE   the assigned domain (one of the 21 subdomains) and analysis type (one of the nine); status.py new for
            the number                                                         pipeline.json DRAWING, doctrine throughout
 1 DRAW     guard.py recent, coverage and mechanisms; the strategy atlas; the weight and answer shape not leaned on
-           recently; the stump screen on paper (five or more candidate traps through its twenty tests, the three
+           recently; the stump screen on paper (five or more candidate traps through its twenty-two tests, the three
            strongest that open different members kept, stumping/references/stump-screen.md) and the core proved
            in generator/core.py (stumping Part 1d); the card (answer_shape, weight,
            chain_signature) through guard.py check, then register             COMMIT "DRAWN (taskNN)"

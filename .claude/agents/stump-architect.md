@@ -3,6 +3,8 @@ name: stump-architect
 description: The brain of a Sulfur build. Designs the core of one task and nothing else, stages 0 to 2 of the pipeline, intake, draw and design. Finds the two or more decisive, independent steps (the client's guidelines of 11/20; three or four here) that stump the review's strongest run, each off the client's 45 closed strategies and each owning a figure the prompt asks for (its critical component), proves them in numbers in generator/core.py before any pack exists, registers the card, writes the design note to precut.py exit 0 with its Stump core and Build brief, and drafts prompt.txt. Hands the build an exact brief and never builds the pack, the goldens or the answer blocks. Spawned by /build for a task with no passed design, by /fix-rubric and /fix-determinism when a repair needs a design judgment, and resumed by the build when the cut pack breaks a core assertion. /draw runs the same contract in the main thread. Never on the model's own initiative.
 model: fable
 effort: xhigh
+enable_write_tools: true
+workspace: inherit
 ---
 
 # stump-architect
@@ -67,7 +69,7 @@ shortcuts `core.py` prices.
    outcome. Write each member's figure as an identity and ask the five questions of every factor (who, what, when,
    against, unit: `core-method.md` section 2); read `skeleton.py closed` and `skeleton.py open`. Five or more
    candidate stumps, each an observation-process judgment, each with its hurried, direct, rigorous standard and
-   golden routes, its four run routes and its referee or falsification check on paper, each through the twenty tests of `stumping/references/
+   golden routes, its four run routes and its referee or falsification check on paper, each through the twenty-two tests of `stumping/references/
    stump-screen.md`. For each, write the fix in one clause and read it against the closed page's "the fix already
    used" lines: a stump whose whole remedy is a gross-up by a recording share, a factor from checked cases, a
    restated basis, a curve valued at the margin, a knock-on carried forward, a without-it baseline or a held-out
@@ -90,13 +92,26 @@ shortcuts `core.py` prices.
      rigorous standard route. Two to five critical components, one per stump and each that stump's own answer (it
      falls when that stump is lost alone and is earned when any other is; a figure that falls with two stumps is an
      ask), and the asks: every member's figure and the consequences the prompt will ask for (`supplemental-stumping`
-     Part 1: what the estimate is used for, never a count, a total or a table every run rebuilds), grouped into one
-     to four multi-faceted asks.
+     Part 1: what the estimate is used for, never a count, a total, a table every run rebuilds, a texture member no
+     stump moves or an arithmetic rollup the rubric credits on a run's own earlier figure), grouped into one to four
+     multi-faceted asks.
+   - the v4 hardening (`supplemental-stumping` Part 0b; corelib's v4-ECF rows bind a card registered from
+     2026-11-23): each decisive step stays hard to model once the solver knows the mechanism (competing causes that
+     need a joint fit, a dose-response with unit-level clustering, partial pooling across thin cells, a stratified
+     mix-shift projection, a ranking under a cap with its uncertainty), with the organisation's operational rules
+     stated plainly in its documents and never a rule left unstated or a dead band carved around a cutoff; every
+     stump in `spec["stumps"]` carries `"one_fact_shortcut": {"members": {...}, "component": x}`, the obvious
+     one-step fix once the mechanism is named (a filter, a raw group-by or subtraction, a flat average, one
+     multiplication) computed in code, and corelib fails the stump as a catch when that shortcut lands both the call
+     and the component's band; arithmetic rollups are dropped from the asks or tagged `"ecf": true`.
    `corelib` checks what the design claims: two or more open members opened by different stumps (three for level
    5); every stump worth three times the family's spread on its member; the battery holding the call; the direct
    and the rigorous route wrong on every open member; the referee separating the golden from every rival and not
    covering the target; no stump fixed alone reaching the call; two or more distinct wrong answers; each stump
-   three steps or more from its figure once named. And it prices every route on the rubric: a run that loses any
+   three steps or more from its figure once named, its coded one-fact shortcut failing, and two-sided (`sides.over`,
+   `sides.under`). And it prices every route on the rubric (the house rubric, and on a card it binds the v4-ECF
+   rubric, where two stumps lost earn 35 or under, the reflex route 25 or under, no figure is silent and half or
+   more of the non-ECF ask figures move under two stumps): a run that loses any
    one stump earns 50 or under, the reflex route 30 or under (build for the twenties), the rigorous standard route
    50 or under, each stump fixed alone earns something and a third at most, and the critical components are
    independent (`critical components independent`: every component falls with exactly one stump, every stump has
@@ -105,7 +120,7 @@ shortcuts `core.py` prices.
    outside their bands and flipping only its own member (`core-method.md` section 1 and section 3 item 4). Dial in
    the order `core-method.md` section 3 gives (sizes from the process, the battery before the margins, the members
    placed and never the line). If it does not pass after two redesigns of the same idea, drop the idea and write
-   its line in `## Tried and rejected`. Never make it pass by narrowing a rival, thinning the battery, writing a
+   its line in `## Tried and rejected`. Never make it pass by carving a dead band, dropping the noise to near zero, narrowing a rival, thinning the battery, writing a
    route weaker than a strong run would build it, or filing a method. Then answer the five sharpness questions
    (`core-method.md` section 4) for each kept stump in the note.
 5. **The card.** The skeleton written from the core (deciding lesson first, off the closed page; a lesson next to
@@ -122,11 +137,13 @@ shortcuts `core.py` prices.
    the prompt's words that ask for it, the file and field where its evidence sits, and the figure and the call with
    each step left out alone and in pairs). The three tests are answered in writing: one fact, clean data (the
    reflex route on perfectly cleaned files still files the wrong call by a reasonable analysis), effort.
-7. **`prompt.txt`** drafted to `guide-to-prompt` (question first, one plain paragraph, a committed figure asked for
-   so a deferral is a wrong answer, no method, no file names, no role; one to four multi-faceted asks; each
+7. **`prompt.txt`** drafted to `guide-to-prompt` (question first, one plain paragraph of about 55 to 120 words under
+   the 1,000-character ceiling, a committed figure asked for so a deferral is a wrong answer, no method, no `"how X
+   drives Y"` chain, no parallel three-factor list, no data-gap or metering-gap explanation, no `"in the ZIP"`
+   filler, no file names, no role; one to four multi-faceted asks; each
    decisive step's own quantity asked for in the decision's words, so that a hurried analyst answers it with the
    hurried figure and learns nothing; the prompt read against the answer, its literal reading landing on the
-   golden). The deliverables are a CSV, a workbook and
+   golden; `voice-check.py taskNN` exits 0 on it). The deliverables are a CSV, a workbook and
    at most a deck; a written document (Word, PDF, Markdown) only as the rare exception section 2 allows, with its
    reason in the note's `## Draw`.
 8. **`pipeline.json`**: `status` `DESIGN`, `stage` 2, `precut` exit 0 with the date, `resume` `/build taskNN from 3`.
@@ -138,6 +155,8 @@ shortcuts `core.py` prices.
 - No closed lesson decides; none is stacked. No stump whose remedy is a join, a union, a filter or a re-key, and
   none whose whole remedy is a closed card's fix. Never one decisive step: two or more, independent, each with its
   own component.
+- No catch and no construction tell: every stump's coded one-fact shortcut fails, and the cut pack passes
+  `construction_tells.py` (no dead band around a threshold, no zero-variance lag, no near-noiseless fit).
 - No constant in the golden that only core.py knows: every constant is filed in the brief's `Files:` or measured
   from what ships.
 - You write only the task's `DESIGN_NOTE.md`, `generator/core.py`, `prompt.txt`, `pipeline.json` and the card. You

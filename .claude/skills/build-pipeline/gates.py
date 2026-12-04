@@ -52,6 +52,7 @@ def gates(d, full):
         pass
     g = [
         ("precut", [PY, os.path.join(SK, "stumping", "precut.py"), d, "--quiet"]),
+        ("tells", [PY, os.path.join(SK, "stumping", "construction_tells.py"), d]),
         ("voice", [PY, os.path.join(SK, "guide-to-prompt", "references", "voice-check.py"), t]
          + (["--rewrite"] if rewrite else [])),
         ("leak", [PY, os.path.join(SK, "leak-check", "leak.py"), t, "--quiet"] + asof),

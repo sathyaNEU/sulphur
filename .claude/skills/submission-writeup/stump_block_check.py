@@ -5,7 +5,7 @@
     python3 .claude/skills/submission-writeup/stump_block_check.py --all
 
 The submission form asks "How is each model stumped?" and the answer is mandatory. Once both responses are saved
-(runs/run1.md and runs/run2.md), submission.md carries `## How is each model stumped?` as the very next block after
+(runs/run1.md and runs/run2.md, or response1.md and response2.md), submission.md carries `## How is each model stumped?` as the very next block after
 `## Final Recommendation`, before the scores are in and whatever the route. It fails when:
 - one response is on file without the other;
 - both are on file and the block is missing, repeated, or anywhere but directly after the Final Recommendation;
@@ -20,8 +20,8 @@ in `runs.void`. A pair recorded void passes. An APPROVED or RETURNED build witho
 before the block was required). It passes with no response on file (the block is written from the runs, never
 before them). It spawns nothing and costs nothing; gates.py runs it as the `stump` gate.
 """
-import json
 import glob
+import json
 import os
 import re
 import sys
@@ -30,6 +30,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 HEAD = "How is each model stumped?"
 QUOTE = re.compile(r"\"([^\"\n]{12,}?)\"|“([^”\n]{12,}?)”")
+PAIRS = [("run1.md", "run2.md"), ("response1.md", "response2.md"), ("response_1.md", "response_2.md")]
+BOUND = ("RUNS", "SUBMITTED")
+AFTER = ("APPROVED", "RETURNED")
 
 
 def task_dir(arg):
@@ -43,14 +46,17 @@ def norm(s):
     return re.sub(r"\s+", " ", s.replace("’", "'").replace("‘", "'")).strip()
 
 
-BOUND = ("RUNS", "SUBMITTED")
-AFTER = ("APPROVED", "RETURNED")
+def find_runs(d):
+    rdir = os.path.join(d, "runs")
+    for a, b in PAIRS:
+        pa, pb = os.path.join(rdir, a), os.path.join(rdir, b)
+        if os.path.exists(pa) or os.path.exists(pb):
+            return [pa, pb], [os.path.exists(pa), os.path.exists(pb)]
+    return [os.path.join(rdir, "run1.md"), os.path.join(rdir, "run2.md")], [False, False]
 
 
 def check(d):
-    """Returns (level, message)."""
-    runs = [os.path.join(d, "runs", n) for n in ("run1.md", "run2.md")]
-    have = [os.path.exists(p) for p in runs]
+    runs, have = find_runs(d)
     if not any(have):
         return "PASS", "no response on file yet; the block is written once both are saved"
     status, void = "", None
@@ -74,7 +80,7 @@ def check(d):
 def content(d, runs, have):
     if not all(have):
         return "FAIL", "only %s is on file; save both responses verbatim before the block" % (
-            "runs/run1.md" if have[0] else "runs/run2.md")
+            os.path.basename(runs[0]) if have[0] else os.path.basename(runs[1]))
     sub = os.path.join(d, "submission.md")
     if not os.path.exists(sub):
         return "FAIL", "both responses are on file and there is no submission.md"

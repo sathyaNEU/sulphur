@@ -4,6 +4,8 @@ description: Runs the platform's own quality check, the Holistic Audit v4 (guide
 tools: Read, Glob, Grep, Bash, Write
 model: opus
 effort: high
+enable_write_tools: true
+workspace: inherit
 ---
 
 # determinism-judge
@@ -127,6 +129,10 @@ for Part B here as well: they are the audit's own rules made concrete.
 - **Reconstruct each run's figures in code** where its response does not say how it reached them: the author's
   method, the naive one and each rival you ran, and name the one that reproduces the run's figures. A rival that
   reproduces a run's figures with nothing quoted against it is not_pinned.
+- **Part D's screens run in code on the shipped data.** Step 3's construction tells (a near-noiseless
+  relationship, an exactly round value, an empty band in a continuous variable, a clean split between affected and
+  unaffected records) and step 4's sensitivity sweep (once the fact behind a step is named, does every reasonable
+  sizing land the same answer: then it is a catch, not a decisive step) are computed, never judged by eye.
 - **The runs' files** are in the workspace's `run1_files/` and `run2_files/` when the author saved them; where
   they are not, grade from the response alone and say so (C2 step 3). That alone does not make a run unusable.
 - **The bar is the audit's own.** Report the scores and the gate exactly as the audit states them (passed below

@@ -1,6 +1,7 @@
 ---
 name: leak-check
 description: "Check a built bundle for anything that hands the solver the answer or the author's intent: golden figures in a memo, the stump's vocabulary in a filed document, a sentence that announces the decisive step, a file name that names the trap, hidden sheets or tracked changes, toolchain signatures, a shipped artifact that ranks the candidates, dates after the setting, a prompt that fails the prompt gate. leak.py runs eleven mechanical sweeps and writes leak_check_report.md; the /leak-check command adds one isolated leak read that never solves the task. Stage 4 of the build pipeline, together with the duplicate check and before the determinism judge; leak.py again after any rebuild, the reader again only when a document or the prompt changed."
+argument-hint: taskNN [--asof YYYY-MM-DD]
 ---
 
 # Leak check
@@ -82,26 +83,49 @@ step: `build-pipeline` classes a rung executed as a work order as announced, not
 
 ## The reader: `/leak-check`
 
-`/leak-check taskNN` runs `leak.py`, then one isolated Sonnet agent at medium that sees only fresh copies of
-`prompt.txt` and `target/`, never the design note, generator, submission or report. It reads the pack for leaks and never solves
-the task (no figures, no answer, no score):
+`/leak-check taskNN [--asof YYYY-MM-DD]` runs both halves over the one task named (a bare number or `taskN` means
+`taskN/` at the repository root; if no task is named, ask which one and stop):
 
-1. Which sentence or file tells you how any part of the analysis should be done (a step, a comparison, an
-   adjustment, a grouping, a population, a window)? Quote it.
-2. Which file already ranks or scores the candidates on the prompt's question?
-3. Which file exists only to help the analyst?
-4. Which figure or name reads as the answer rather than context?
-5. Which filed sentence, read literally, fixes how any graded figure is computed or over which population?
-   Quote it and give its literal result. The main thread checks it is the golden; if it is the hurried
-   figure it is a fork on that result (`determinism-check` §0 and §1).
-6. Is there one thing (a file, a sentence, a column, a pattern that looks built into the data) that, once noticed,
-   would make most of what the prompt asks for routine? Name it and say what it would settle. Then, for what the
-   prompt asks: does each part turn on analysis, or on reading one field, code, unit or definition correctly,
-   following a stated rule or procedure, or catching something that looks planted? Anything but analysis, or any one
-   thing that settles most of it, is a banned finding (`CLAUDE.md`, first section): the build goes back to stage 2.
+1. **Resolve `--asof`.** If the argument does not carry it, read the fiction's as-of date from the design note's
+   `## Draw` section (`as-of`, `as of`, `cut-off` or the decision date) or `metadata.json` `as_of`, and pass it. If
+   neither has one, run without it and say so.
+2. **The mechanical half:** `python3 .claude/skills/leak-check/leak.py <task> --asof <date> --quiet`, then read
+   `<task>/leak_check_report.md`.
+3. **A fresh scratch copy for the reader:** `<scratch>/leak-<task>/prompt.txt` (or `prompt.md` on a build shipped
+   before the rule) and `<scratch>/leak-<task>/target/` (unzip `target.zip` if `target/` is absent), where
+   `<scratch>` is the session's scratch directory.
+4. **One `leak-reader`** (`.claude/agents/leak-reader.md`: Sonnet 5.5 at medium, no write tools; it reads and
+   answers, it does not solve, so no figures, no answer and no score). Its brief gives the scratch path as the
+   **only** readable location, names the task folder, the design note, the generator, the submission and the report
+   as forbidden, and asks the six questions below, each answered with a quotation or the word "none" (question 6 is
+   the Sulfur banned-stump check from outside). Then it hands over the REVIEW lines from the mechanical report,
+   verbatim, for one line each (harmless, with the reason, or a leak, with what it gives away), except the lines the
+   paragraph after step 6 keeps in the main thread.
 
-Answers append to the report under `## Solver's-eye read`, with a verdict on each REVIEW line. The main
-thread rules fix or harmless per line, harmless ones one line each in the design note.
+   1. Which sentence or file tells you how any part of the analysis should be done (a step, a comparison, an
+      adjustment, a grouping, a population, a window)? Quote it.
+   2. Which file already ranks or scores the candidates on the prompt's question?
+   3. Which file exists only to help the analyst?
+   4. Which figure or name reads as the answer rather than context?
+   5. Which filed sentence, read literally, fixes how any graded figure is computed or over which population?
+      Quote it and give its literal result. The main thread checks it is the golden; if it is the hurried
+      figure it is a fork on that result (`determinism-check` §0 and §1).
+   6. Is there one thing (a file, a sentence, a column, a pattern that looks built into the data) that, once noticed,
+      would make most of what the prompt asks for routine? Name it and say what it would settle. Then, for what the
+      prompt asks: does each part turn on analysis, or on reading one field, code, unit or definition correctly,
+      following a stated rule or procedure, or catching something that looks planted? Anything but analysis, or any one
+      thing that settles most of it, is a banned finding (`CLAUDE.md`, first section): the build goes back to stage 2.
+
+5. **Append** the reader's answers to `<task>/leak_check_report.md` under `## Solver's-eye read`, with a verdict on
+   each REVIEW line. The main thread rules fix or harmless per line, harmless ones one line each in the design note.
+6. **Report**: the mechanical verdict, the six answers in one line each, and the list of items to fix. Run on its
+   own, `/leak-check` fixes nothing; the fix goes in the generator. Inside `/build` (stage 4) the pipeline fixes
+   every finding in one pass with the judge's: question 1 to 3 findings, any question 5 sentence whose literal
+   execution is not the golden, any fork on the main call or an ask figure, and the realism tells. A decisive-step
+   sentence or a main-call fork sends the build back to stage 2. The reader re-runs only when a fix changed a
+   document under `target/` or the prompt; a data-only fix is checked by `leak.py`.
+
+Spawn one reader and only one. Do not run the determinism judge from here.
 
 **The stump-vocabulary sweep's lines never reach the reader.** Their parentheses list the stump
 paragraph's own words, so handing them over tells the reader where the decisive step lives and its

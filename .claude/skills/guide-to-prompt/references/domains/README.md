@@ -204,16 +204,17 @@ themselves; `economics` to `economics-econometrics`; `policy-education` to `poli
 - `sensor-calibration-measurement`: DQ
 - `hydrology-flood-frequency`: F
 - `emissions-inventory`: ETL, DD
-- `geostatistical-spatial-estimation`: DD, F, OS, RC, AD, ETL, DQ (the client's Geostatistical & spatial-field estimation)
-- `inverse-problems-data-assimilation`: F, RC, DD, OS, AD, ETL, DQ (Inverse problems; Physical-model calibration & data
-  assimilation)
-- `design-of-experiments`: EC, OS, RC, F, DD, AD, ETL, DQ (Design of experiments: factorial designs, response-surface
-  optimization)
-- `process-control-measurement-systems`: DQ, AD, RC, DD, F, OS, ETL (Statistical process control: control charts,
+- `geostatistical-spatial-estimation`: DD, CE, AD, RC, F, OS, ETL, DQ (the client's Geostatistical & spatial-field
+  estimation)
+- `inverse-problems-data-assimilation`: DD, CE, AD, RC, F, OS, ETL, DQ (Inverse problems; Physical-model calibration &
+  data assimilation)
+- `design-of-experiments`: EC, DD, CE, AD, RC, F, OS, ETL, DQ (Design of experiments: factorial designs,
+  response-surface optimization)
+- `process-control-measurement-systems`: DD, CE, AD, RC, F, OS, ETL, DQ (Statistical process control: control charts,
   capability and measurement system analysis)
-- `reliability-life-data`: F, OS, RC, DD, AD, ETL, DQ (Reliability analysis: life-data analysis, accelerated testing,
-  failure modeling)
-- `geophysical-retrieval-remote-sensing`: ETL, DD, DQ, AD, F, RC, OS (Geophysical retrieval from remote-sensing or
+- `reliability-life-data`: DD, CE, AD, RC, F, OS, ETL, DQ (Reliability analysis: life-data analysis, accelerated
+  testing, failure modeling)
+- `geophysical-retrieval-remote-sensing`: DD, CE, AD, RC, F, OS, ETL, DQ (Geophysical retrieval from remote-sensing or
   instrument data)
 
 ### Energy Systems & Utilities (`energy-systems-utilities`)

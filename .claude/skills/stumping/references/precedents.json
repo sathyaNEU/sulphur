@@ -1658,6 +1658,14 @@
    "quote": "added-rows-only face-value scaling yields Training data 7.1146 points"
   },
   {
+   "id": "R98",
+   "kind": "reflex",
+   "class": "modeling",
+   "move": "daily onshore-wind salt-deposition and exponential rain-washout state-space model fitted across test-insulator intervals and simulated forward through a post-sampling coastal gale after recent section washes",
+   "source": "task13 arch 6 (runs/run1.md and runs/run2.md, 2026-11-24): both Run 1 and Run 2 independently fitted onshore-wind ESDD accumulation with rain removal, spotted the 23-26 October gale after all October readings (5-20 Oct), and separated the 13 due sections (including Line 2 sections 1 and 6) from the 9 post-gale clean sections",
+   "quote": "fitted a daily ESDD state recurrence over 427 intervals ... lowest are Line 2 §1 at 0.05854 and §6 at 0.06104, while the nine post-gale sections are all <=0.00935 / Found the critical period the October readings miss: 23-26 October 2026, a high onshore-wind, essentially rain-free salt-deposition event"
+  },
+  {
    "id": "R102",
    "kind": "reflex",
    "class": "modeling",

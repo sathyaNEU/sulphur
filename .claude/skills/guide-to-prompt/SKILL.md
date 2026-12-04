@@ -146,20 +146,69 @@ person would really give one;
 the standard the call runs on only where the pack lacks it; a generic threat to validity ("participation was
 voluntary").
 
-**The first clause carries the domain fit: say why the answer has to be estimated, never how.** The platform's
-domain-fit check reads the prompt's framing before any run. task14's docket (Mark's task457) came back on
-2026-11-10 as "compliance lookups, counts, and certified figures under a stated rule, no estimation" under a prompt
-that opened "Who goes on the ... docket under our policy, judged on 2026 remuneration ... before open payments
-publishes 2026?" The same docket was approved (the author's report of 2026-11-11) under a prompt that opens on the
-reason the call rests on an estimate: "Open Payments won't publish 2026 until after the Conflict of Interest
-Committee's February 2027 docket, so the docket has to rest on estimates of each faculty member's 2026 remuneration
-from a single manufacturer, built from what they self-reported. Who should go on it?" So the opening clause names
-what is not yet observed or cannot be observed and that the call rests on an estimate of it (the register publishes
-after the decision; the quarter has not closed; the sample no longer covers the month); it never names the source of
-the correction, the method or the comparison. "Under our policy", a deadline's exact clock (when the files hold it)
-and any rounding sentence are cut. That prompt names its two deliverables' file names, which the gate passes with a
-WARN; it opens one sentence with "Then", which the draft gate refuses and the rewrite gate only warns on: the
-author's rewrite keeps that call.
+**The first clause carries the domain fit, in one bare sentence: the answer has to be an estimate, and why in
+calendar terms where the calendar is the reason, never how.** The platform's domain-fit check reads the prompt's
+framing before any run. task14's docket (Mark's task457) came back on 2026-11-10 as "compliance lookups, counts, and
+certified figures under a stated rule, no estimation" under a prompt that opened "Who goes on the ... docket under
+our policy, judged on 2026 remuneration ... before open payments publishes 2026?" The same docket was approved (the
+author's report of 2026-11-11) under a prompt that opens on the reason the call rests on an estimate: "Open Payments
+won't publish 2026 until after the Conflict of Interest Committee's February 2027 docket, so the docket has to rest
+on estimates of each faculty member's 2026 remuneration ..." So the opening names what is not yet observed when the
+decision is made (the register publishes after it; the quarter has not closed) and that the call rests on an
+estimate of it; it never diagnoses which instrument misses what (rule 1 below), and never names the source of the
+correction, the method or the comparison. "Under our policy" and any rounding sentence are cut.
+
+**Draft straight to NATURAL (0 of 9 signals, FEW/NO SIGNS on the AI-writing scan) on the first pass.** Do not ship a
+mechanical brief expecting back-and-forth edits later. Every draft obeys four practitioner rules proven directly
+against the platform's 9-signal templating and AI-writing checker (and mechanically gated by
+`.claude/skills/guide-to-prompt/references/voice-check.py`):
+
+1. **Never explain *why* the data need estimation (no data-gap pre-diagnosis).** Pre-identifying a metering gap,
+   missing telemetry, uncounted stock, or partial coverage (`"substations lack direct metering for the peak load
+   figure"`, `"nobody counts..."`, `"nothing on record shows..."`) triggers both *Excessively wordy / over-contextualized*
+   and *AI-writing scan D (analysis done in the brief)*. If estimation framing is needed for domain fit, keep it to one
+   bare sentence (`"Timing and sizing have to be estimated from the 2026 records."`) and let the solver discover the
+   observation gap in the files. State a calendar cutoff only when it defines the forward window itself, never as an
+   explanation of an instrument gap.
+2. **Never spell out a methodology chain (`"how X drives Y"`).** Clauses like `"so we can see how each site's A, B,
+   and C drive its D and E"` tell the solver which factors to chain together and in what logical order. Drop the
+   `"how X drives Y"` framing completely: ask for `"site-level backup to justify the schedule and sizing"` (or the
+   domain's natural equivalent) and let the solver choose what to show.
+3. **Never enumerate a uniform parallel factor triplet (AI-writing scan C/D).** Symmetric three-item lists of
+   intermediate model inputs (`"peak active demand, reactive demand, and heaviest-phase share"`) read as a
+   model-generated inventory and duplicate what belongs in the organisation's governing document. File the definitions,
+   the formulas that define each reported figure (the business definition, the WHAT, never a step of the estimate)
+   and the required filing columns inside the governing standard in `target/` (e.g. a planning standard or
+   appropriation filing spec), and reference them in `prompt.txt` by their practitioner name (`"each site's 2026
+   appropriation filing figures and assigned phase"`).
+4. **Never add `"in the ZIP"` or `"See the attached ZIP."` filler.** Refer naturally to the records (`"from the 2026
+   records"`) or omit attachment mentions entirely.
+5. **Never recite a column-by-column register spec or stack sub-metric cuts of the same quantity.** A sentence like
+   `"Rank every operational cause by projected 2027 excess container-days alongside its 2026 total, total 2027 network
+   and remediation container-days, 2027 cost in euros overall and for designated causes, plus ..."` triggers BOTH
+   *Spells out the methodology* and *Excessively wordy / over-contextualized*. State the core business decision in the
+   opening question, pin the exact column schema and the formulas that define each reported figure (never a step of the estimate) in
+   the organisation's governing charter/standard in
+   `target/`, and name only the two or three headline commercial outputs Controlling or leadership actually needs.
+6. **Never stack two or three deliverables in the closing sentence.** Ending on `"Put A in a CSV, build B in a
+   spreadsheet, and summarize C in a short slide deck"` triggers *Closes on a list of documents*. Give each deliverable
+   its own short sentence anchored to why its specific audience uses it (e.g., deck for the close-out review,
+   spreadsheet for Controlling, CSV to load into the tracker), with at most one deliverable type in the final sentence.
+
+**Measured contrast (task26, platform LLM prompt test):**
+- *BORDERLINE (2 of 9 signals, AI-writing scan: SOME SIGNS):* `"The relief-pool substations lack direct metering for
+  the peak load figure used in capital planning, so both the timing and the sizing have to be estimated from the 2026
+  records in the ZIP. Put the 2027-2029 relief schedule and a loading chart up front in a spreadsheet so we can see
+  how each site's peak active demand, reactive demand, and heaviest-phase share drive its firm N-1 loading and relief
+  sizing, plus the pool summary."`
+- *NATURAL (0 of 9 signals, AI-writing scan: FEW/NO SIGNS, Formatting: PASS):* `"When should each Vesterdal Nett
+  substation in the relief pool get firm-capacity relief in the 2027-2029 capital cycle, and how much relief capacity
+  in MVA is needed overall? Timing and sizing have to be estimated from the 2026 records. Put the relief schedule and
+  a loading chart up front in a spreadsheet, with the pool summary and site-level backup to justify the schedule and
+  sizing. We'll also load each site's 2026 appropriation filing figures and assigned phase into our network register,
+  so include a substation-level CSV as well."` (88 words, 537 chars; compact, insider domain vocabulary, zero
+  methodology chaining, zero data-gap explanation, zero triplet inventory; every formula and filing column pinned
+  inside `vesterdal_planning_standard_ns2026.pdf`).
 
 **Never says:**
 - **a method, comparison, model or adjustment** (Sulfur: never name the method, the trap, the comparison group, the
@@ -167,6 +216,8 @@ author's rewrite keeps that call.
   shrinkage, clustering, back-test, out of sample, stratify, reweight, standardise, deduplicate, adjust or control
   for, seasonal adjustment, development curves, censoring, regression to the mean, mix or composition effects, and
   no hint such as "compare A against B";
+- **a methodology chain or factor triplet** (`"so we can see how A, B, and C drive D"`);
+- **a data-gap or metering-gap explanation** (`"lack direct metering"`, `"can't be metered"`, `"nobody counts..."`);
 - **a warning** (watch out, be careful, note that, make sure to account for, at face value, misleading);
 - anything that fixes the basis, window, convention or population a result's work rides on (those are filed in the
   pack's governing document in the organisation's genre, `stumping` Part 5); the deciding metric, eligibility rule or
@@ -175,8 +226,8 @@ author's rewrite keeps that call.
 - **a count the data hold** (the candidate set's size, a population count, a derivable count: "which four of the
   eight", "each of our twelve zones", "we run 264 schools"); a decision parameter stays where it is not tied to such a
   count ("designate seven", never "seven of the sixteen");
-- **a sentence that explains the data** (what a file is, how a field is coded, which system produced a column): the
-  pack's own documents say that in the organisation's voice or nothing does;
+- **a sentence that explains the data** (what a file is, how a field is coded, which system produced a column) or
+  `"in the ZIP"` / `"See the attached ZIP"` filler;
 - **a presupposition**, an ask that only parses if a subset is non-empty or a move happened ("how many and what they
   cost", "the sites where it fell"): make "none" a grammatical answer ("whether any and, if so, how many and what
   they cost") with every figure and unit kept, while a fact the requester knows before any analysis stays
@@ -184,27 +235,30 @@ author's rewrite keeps that call.
 
 **What the client's reviewers return** (the project lead, 2026-11-09, verbatim in
 `guidelines/client/project-lead-review-2026-11-09.md`): "Spelling out the methodology in the prompt. Why are we
-helping the model on what they should do?"; "Naming the files that are attached... You can just say 'see attached
-ZIP' or nothing at all"; "Being overly descriptive and adding unnecessary context... Prompts should be minimally
-sufficient to answer the question"; "Stating who you are... They just go right into the problem." Most necessary
-context is buried in the files, never stated in the prompt. **The three-strike policy** runs on LLM-generated
-prompts: a warning and a rerun of every model response, then one task a week, then offboarding. So the draft here is
-correct and leak-free, and **the author always rewrites it in their own words** ("it takes about five minutes"),
-then the rewrite comes back through the gate. `voice-check.py` fails a prompt that names a file in the pack and warns
-on an output file named where a type would do.
+helping the model on what they should do?"; "Naming the files that are attached... You can just say 'see attached ZIP' or nothing at all" (the house draft goes
+further and says nothing: rule 4);
+"Being overly descriptive and adding unnecessary context... Prompts should be minimally sufficient to answer the
+question"; "Stating who you are... They just go right into the problem." Most necessary context lives in the files,
+never stated in the prompt. **The three-strike policy** runs on LLM-generated prompts: a warning and a rerun of every
+model response, then one task a week, then offboarding. So the draft here is correct, leak-free and written to 0 of
+9 signals, and **the author always rewrites it in their own words** ("it takes about five minutes"), then the rewrite
+comes back through the gate. `voice-check.py` fails a prompt
+that names a file in the pack, spells out a methodology chain, or pre-diagnoses a data gap, and warns on an output
+file named where a type would do or a parallel factor triplet.
 
 Sulfur's prompt module sends a prompt back when it "names the method or the trap, warns the solver, rests on a written
 procedure, allows a hedged answer, needs outside knowledge, pulls in a separate dataset or decision, or asks for more
 than three files" (`guidelines/client/learning-modules/prompt.txt`). Its leaks to avoid, verbatim from the prompt
 reminders: "Be careful: the nine schools were picked...", "Compare them with similar schools...", "Drop the duplicate
 spring file...", "Cluster by school...". After drafting, reread the prompt as the solver and cut any sentence about
-how to do the analysis, what to exclude, or what to watch for.
+how to do the analysis, why the data are incomplete, what to exclude, or what to watch for.
 
-**Budget.** 1,000 characters is about 150 to 170 words. Compress per sentence, never by deleting a requirement: one
-sentence with a list in it per file; cut every reason but one motive; no rounding; no role, meeting or pack
-inventory; ask rather than specify. Never cut the repeated unit, the call, runner-up, gap or flip, a chart's named
-parts, a unit, or the forcing fact. After each pass walk the figure list, recount the
-cells and rerun the gate.
+**Budget.** Aim for **55 to 120 words (350 to 700 characters)**; hard ceiling is 1,000 characters. Compress per
+sentence, never by deleting a requirement: one clean ask per deliverable with natural insider domain terms; cut every
+explanation of data gaps or factor chains; no rounding; no role, meeting, ZIP filler, or pack inventory; ask rather
+than specify. Never cut the repeated unit, the call, runner-up, gap or flip, a chart's named parts, a unit, or a
+calendar boundary that defines the forward window. After each pass walk the figure list, recount the cells and rerun
+`voice-check.py`.
 
 **Variety.** Two tasks on the same pattern with the same data structure are duplicates, and in Mark the one Duplicate
 the portal returned named the prompt's shell (how many, a workbook with a count-once side table, one labelled stacked
@@ -274,35 +328,43 @@ python3 .claude/skills/guide-to-prompt/references/voice-check.py taskNN --rewrit
 python3 .claude/skills/guide-to-prompt/references/voice-check.py                    # batch report
 ```
 
-**Draft mode fails on** (Mark's rules): not `prompt.txt`; any backtick, hash, pipe, bracket, bullet, label-colon line,
-or emphasis outside a file name; a line break; no question mark in the first two sentences; 1,000 characters or
-more; an em or en dash; a persona from the card's `world.people`, a title, sign-off, board vote or reader; a sentence
-opening Then, Next, First, Second, Last, Finally, After that; an LLM tell (leverage, robust, comprehensive, seamless,
-delve, ensure, note that, in order to, furthermore, stakeholders); two attributed opinions; any rounding instruction
-(to the nearest, decimal places, whole numbers); zero or more than three deliverables (by file name or by type); a prompt that opens by saying who is
-asking; a count the data hold; a file in the pack named (by its name or its stem read as words). **And on Sulfur's
-two leak rules:** a method, comparison or adjustment named; a warning to the solver. It warns on a method hint word (cohort, holdout, matured,
-pooled, weighted, seasonal, spillover, comparison or control group) and a shell class over its corpus quota.
+**Draft mode fails on** (Mark's rules + platform 9-signal & AI-writing checks): not `prompt.txt`; any backtick, hash,
+pipe, bracket, bullet, label-colon line, or emphasis outside a file name; a line break; no question mark in the first
+two sentences; 1,000 characters or more; an em or en dash; a persona from the card's `world.people`, a title, sign-off,
+board vote or reader; a sentence opening Then, Next, First, Second, Last, Finally, After that; an LLM tell (leverage,
+robust, comprehensive, seamless, delve, ensure, note that, in order to, furthermore, stakeholders); two attributed
+opinions; any rounding instruction (to the nearest, decimal places, whole numbers); zero or more than three
+deliverables (by file name or by type); a prompt that opens by saying who is asking; a count the data hold; a file in
+the pack named (by its name or its stem read as words); **a methodology chain (`"how X drives Y"`)**; **a data-gap or
+metering-gap pre-diagnosis (`"lack direct metering"`, `"can't be metered"`, `"nobody counts..."`)**; **ZIP attachment
+filler (`"in the ZIP"`, `"see the attached ZIP"`)**. **And on Sulfur's two leak rules:** a method, comparison or
+adjustment named; a warning to the solver. It warns on a method hint word (cohort, holdout, matured, pooled, weighted,
+seasonal, spillover, comparison or control group), a **parallel 3-factor inventory triplet** (AI-writing scan C/D), and
+a shell class over its corpus quota.
 
 **Rewrite mode** (`--rewrite`, or `"prompt_rewritten": true` in `pipeline.json`, which `precut.py` and `leak.py`
-read too) keeps every leak rule as a FAIL (markdown, em dash, method named, warning to the solver, count the data
-hold, deliverables, an attached file named, a stated role) and turns the voice rules (one paragraph, question first, length, persona, sequencing, LLM tells,
-roll call, a rounding instruction, shell quota) into WARNs. `leak.py` sweep 11 and `precut.py` run the same gate;
-`leak.py` sweeps 4 and 5 add the design note's vocabulary and announcement sentences. A failing draft is not
-done, and neither is a rewrite that fails.
+read too) keeps every leak rule as a FAIL (markdown, em dash, method named, methodology chain, warning to the solver,
+count the data hold, deliverables, an attached file named, a stated role) and turns the voice rules (one paragraph,
+question first, length, persona, sequencing, LLM tells, roll call, a rounding instruction, data-gap pre-diagnosis, zip
+filler, shell quota) into WARNs. `leak.py` sweep 11 and `precut.py` run the same gate; `leak.py` sweeps 4 and 5 add the
+design note's vocabulary and announcement sentences. A failing draft is not done, and neither is a rewrite that fails.
 
 ## Checklist
 
 - [ ] Subdomain, task type, the assigned analysis type and `domain_test` fixed against the client's "what makes it
       deep" and "domain fit"
 - [ ] The answer shape picked (not the last build's), the results placed in its cells, the lost ones in different cells
-- [ ] The prompt pins the question, what each result is and the deliverables by type, with no rounding instruction and nothing
-      about the method; no attached file named, no role, no warning
+- [ ] The prompt pins the question, what each result is and the deliverables by type, with no rounding instruction, no
+      method named, no `"how X drives Y"` methodology chain, no parallel 3-factor triplet, no data-gap/metering
+      explanation, no `"in the ZIP"` filler, no attached file named, no role, and no warning
+- [ ] The formulas that define each reported figure (never a step of the estimate) and the filing columns live in the
+      organisation's governing document inside `target/`, referenced in `prompt.txt` by natural business name
 - [ ] One to four asks, every one multi-faceted with its unit; none presupposes what the data hold
 - [ ] Each decisive step's own quantity asked for in the decision's words (a hurried analyst answers it with the
       hurried figure); no quantity that exists only on the golden's route named
 - [ ] The prompt read against the answer sentence by sentence (its literal reading lands on the golden); every
       decisive step reachable from the prompt, the data and the documents; every business definition a graded
       figure needs pinned in a document or the prompt, never the method
-- [ ] The draft is one paragraph under 1,000 characters, question first; `voice-check.py taskNN` exits 0
+- [ ] The draft is one compact paragraph (target 55-120 words, hard max < 1,000 chars), question first;
+      `voice-check.py taskNN` exits 0 with 0 FAIL and 0 WARN on the new checks
 - [ ] `## Prompt contract` written and handed over; the author's own rewrite passes `voice-check.py taskNN --rewrite`

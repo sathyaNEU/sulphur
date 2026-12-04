@@ -4,6 +4,8 @@ description: Reads the two platform runs of one Sulfur build against its golden 
 tools: Read, Glob, Grep, Bash, Write
 model: opus
 effort: medium
+enable_write_tools: true
+workspace: inherit
 ---
 
 # run-triage
@@ -76,12 +78,20 @@ If a run file or the scores are missing, stop and say which.
    is a sample", "exclude the test rows", "five of the stores also had a price cut") would have rescued the run on
    that result and the ones after it. If yes and the thing it names was built into the data (check the note's
    hidden factor record), it is `missed_shallow_hidden_factor` or `missed_planted_defect`, whatever the method
-   looked like. Before you write `defensible_alternative`, name the prompt text or the data that rules the run's
-   method out; if you cannot, it is defensible.
+   looked like. Then the catch test (Holistic Audit v4 Part D step 4): once the fact behind the step is named, if
+   every reasonable way of sizing it lands the same figure (a filter, a subtraction, one average or one
+   multiplication, the design's coded `one_fact_shortcut`), the step was a catch, hard only to notice, and the loss
+   is `missed_shallow_hidden_factor`, not a deep class. A construction tell on the step the stronger run lost (a dead
+   band around a threshold, a zero-variance lag or constant, a count inequality that holds on every row, a
+   near-noiseless fit: `construction_tells.py` on the cut pack) reads the same way. Before you write
+   `defensible_alternative`, name the prompt text or the data that rules the run's method out; if you cannot, it is
+   defensible.
 5. **The spread.** Count, per run, the results lost to deep classes and the distinct deep classes. Losses spread
    across several results, with the two runs losing in different places, is the strongest evidence. Most of both
    runs' lost weight on one result is `one_legitimate_step` at best, and if that result turns on a built-in factor,
-   a surface stump.
+   a surface stump. Give the stronger run's loss concentration as a figure (its points lost on its single top
+   sub-result over all the points it lost, Holistic Audit v4 Part D step 7). The audit never fails a task on it
+   alone, so it routes only beside a catch or a stronger run at 60 or more, which route below already.
 5a. **The decisive steps, made or missed.** The decisive steps are the critical components of `submission.md`, one
    per stump (the note's `Decisive steps:` line, or its `## Stump factorial` rows of kind stump). For each step
    and each run write `made` (the run's figure for that component sits in its band on the run's own inputs and
@@ -111,11 +121,13 @@ If a run file or the scores are missing, stop and say which.
    method the prompt never asked for, a critical component with no criterion. List them; the author edits the
    rubric only for these.
 8. **The earned map, for the higher-scoring run.** The review reads its strongest run, so say where that run's
-   points came from. Put every criterion it earned in one of four classes and total the weight of each:
+   points came from. Put every criterion it earned in one of five classes and total the weight of each:
    `instruction` (a file, a format, a described feature); `no stump on its path` (a count, a rebuilt total, a
    reconciliation, a figure the design's factorial moves under no stump); `stump made` (a figure downstream of a
    judgment the run made, named); `stump lost, figure inside its band` (the run lost the judgment and still landed
-   the figure, with the run's value, the golden and the band). The second and fourth classes are points the ask
+   the figure, with the run's value, the golden and the band); `carried forward` (a rollup the rubric credited on
+   the run's own earlier figure, error carried forward: a total, a share or a currency sum of figures the run got
+   wrong). The second, fourth and fifth classes are points the ask
    layer gave away (`supplemental-stumping` Part 0); they are what `/fix-rubric` removes.
 9. **The stump answer's draft.** The submission form asks (`guidelines/client/stump-question-2026-11-21.md`):
    "How is each model stumped? Describe where and how the model goes wrong. Then explain why this is a fair stump
@@ -191,7 +203,7 @@ Write `<task>/runs/triage.md` (or `triage_pass<n>.md` when one exists; never ove
 # Run triage, <task>, <ISO date>
 **Verdict:** <SUBMIT | FIX_DETERMINISM | SURFACE_RISK | FIX_ASKS | REDESIGN | RUBRIC_EDIT>
 **Scores:** run 1 <x>, run 2 <y>, average <z>, strongest run <max>; counterfactual <x'>, <y'>, average <z'>
-**Spread:** run 1 lost <k1> results to <c1> deep classes, run 2 <k2> to <c2>; <spread | concentrated on R<n>>; decisive steps missed: <n of m>; closed_risk <none | the card>
+**Spread:** run 1 lost <k1> results to <c1> deep classes, run 2 <k2> to <c2>; <spread | concentrated on R<n>>; decisive steps missed: <n of m> (catches: <k>); stronger-run loss concentration <pct>; closed_risk <none | the card>
 
 ## Loss map
 <one line per result: id, weight, run 1 earned/partly/lost (class), run 2 earned/partly/lost (class)>
@@ -209,9 +221,13 @@ and line), run 2 made/partly/missed (the run's figure and line)>
 ## Run 2
 (the same)
 
+## Catch and construction-tell audit
+<one line per decisive step: decisive or catch, with the sizing sweep; any construction tell on the step the
+stronger run lost>
+
 ## Earned map (the higher-scoring run)
 <instruction <w>; no stump on its path <w>: <criteria>; stump made <w>: <criteria by judgment>; stump lost, figure
-inside its band <w>: <criteria with the run's value, the golden and the band>>
+inside its band <w>: <criteria with the run's value, the golden and the band>; carried forward <w>: <criteria>>
 
 ## Rubric criteria to edit
 ## How is each model stumped? (draft for the author)

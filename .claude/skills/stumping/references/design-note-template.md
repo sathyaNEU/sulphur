@@ -24,12 +24,13 @@ People: <from guard.py names>
 ## Stump screen
 
 Written at the draw, before the card is registered and before any code (`references/stump-screen.md`). Three to five
-candidate traps, each through the twenty tests (1 off the closed page, 2 not a reflex, 3 nothing filed, 4 clean
+candidate traps, each through the twenty-two tests (1 off the closed page, 2 not a reflex, 3 nothing filed, 4 clean
 data, 5 two records, 6 the waved-through assumption with its precedent and its condition, 7 a plausible shallower
 story, 8 across the data, 9 worth three times the family's spread, 10 the run's alternative ruled out by named data,
 11 the golden can measure it, 12 no easier second route, 13 its own member, 14 said out loud, 15 the strongest route
 lands wrong, 16 a referee or a falsification check, never a calibration set, 17 one sentence does not cover the
-members, 18 no validation handle, 19 the runs' four routes land wrong on both sides of a line, 20 a forward window);
+members, 18 no validation handle, 19 the runs' four routes land wrong on both sides of a line, 20 a forward window, 21 no construction tell, 22 the
+coded one-fact shortcut fails);
 the three strongest independent ones kept.
 
 | Candidate trap | The assumption a run waves through (precedent) | The second record that refutes it | Tests failed | Kept |

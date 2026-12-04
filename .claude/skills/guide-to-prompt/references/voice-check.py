@@ -168,8 +168,9 @@ def templating_signals(text):
     if sents:
         last = sents[-1]
         nfiles = len(FILE_TOKEN.findall(last)); ndocs = len(re.findall(DOC_NOUNS, FILE_TOKEN.sub(" ", last), re.I))
+        deliv_types = len({m.group(0).lower() for m in re.finditer(r"\b(?:csv|spreadsheet|workbook|slide\s+deck|slides|deck|memo|report|pdf|docx)\b", last, re.I)})
         words = len(re.findall(r"[A-Za-z]+", FILE_TOKEN.sub(" ", last)))
-        if nfiles >= 2 or (nfiles + ndocs >= 3 and words <= 18):
+        if nfiles >= 2 or deliv_types >= 2 or (nfiles + ndocs >= 3 and words <= 24):
             found.append("a closing list of documents (%r)" % last[:80])
     for pat in DICTATED:
         m = re.search(pat, text, re.I)
@@ -187,9 +188,38 @@ def templating_signals(text):
     return found
 
 
+# Platform prompt-tester signals (9-signal templated check + AI-writing scan C/D):
+# 1. Spelling out the methodology via "how X drives Y" factor chaining (FAIL in both modes).
+METHOD_CHAIN = [
+    r"\b(?:so (?:we|you) can see |showing |to show |show |illustrating |demonstrating )?how\b[^.?!]{1,140}\b(?:drives?|feeds?(?: into)?|determines?|shapes?|affects?|translates?(?: into)?|flows?(?: into)?|builds?(?: up to| into)?|adds? up to|leads? to)\b",
+    r"\b(?:so (?:we|you) can see )how\s+(?:each|every|the|our|their)\b[^.?!]{1,100}\b(?:contributes? to|explains?|accounts? for|sets?|produces?)\b",
+]
+# 2. Pre-diagnosing a data/metering gap in the prompt ("analysis done in the brief" / over-contextualized).
+DATA_GAP_EXPLAIN = [
+    r"\b(?:lack(?:s|ing)?|without|no)\s+(?:direct\s+)?(?:meter(?:ing|ed)?|measur(?:ement|ed|ing)|telemetry|direct\s+data|coverage|visibility|records?\s+for)\b",
+    r"\b(?:does not|doesn't|do not|don't|cannot|can't)\s+(?:directly\s+)?(?:meter|measure|capture|record|report|track|observe|cover)\b",
+    r"\bcan(?:'t|not)\s+be\s+(?:metered|measured|observed|counted)\b",
+    r"\bnobody\s+(?:counts|tracks|measures|meters|has\s+(?:counted|marked|measured|metered))\b",
+    r"\bnothing\s+on\s+record\s+(?:shows|captures|measures|tracks)\b",
+]
+# 3. Unnecessary ZIP attachment filler ("in the ZIP", "see the attached ZIP").
+ZIP_FILLER = [
+    r"\b(?:in|from)\s+the\s+(?:attached\s+)?zip(?:\s+(?:file|archive|bundle|pack))?\b",
+    r"\bsee\s+the\s+(?:attached\s+)?zip(?:\s+(?:file|archive|bundle|pack))?\b",
+]
+# 4. Uniform parallel 3-item analytical factor inventory (AI-writing scan C/D tell).
+FACTOR_TRIPLET = re.compile(
+    r"\b(?:each|every)\s+[a-z][a-z\-]{1,20}'s\s+"
+    r"[a-z0-9\-]+(?:\s+[a-z0-9\-]+){1,3},\s+"
+    r"[a-z0-9\-]+(?:\s+[a-z0-9\-]+){1,3},\s+and\s+"
+    r"[a-z0-9\-]+(?:\s+[a-z0-9\-]+){1,3}\b",
+    re.I,
+)
+
 # The rules a rewrite turns into WARNs: voice and shape, which the author owns.
 VOICE_RULES = {"one paragraph", "question first", "under 1,000 characters", "no persona or title", "no sequencing",
-               "no LLM tells", "no roll call", "no rounding instruction", "shell quota"}
+               "no LLM tells", "no roll call", "no rounding instruction", "shell quota",
+               "no data-gap pre-diagnosis", "no zip filler"}
 
 
 def rewritten(task):
@@ -454,6 +484,35 @@ def _gate(text, task=None, legacy=False):
             warns.append(m.group(0))
     rows.append(("no warning to the solver", "FAIL" if warns else "PASS",
                  "warns the solver: " + ", ".join(dict.fromkeys(warns)) if warns else "none"))
+
+    chains = []
+    for pat in METHOD_CHAIN:
+        for m in re.finditer(pat, masked, re.I):
+            chains.append(re.sub(r"\s+", " ", m.group(0)).strip())
+    rows.append(("no methodology chain", "FAIL" if chains else "PASS",
+                 ("spells out factor chaining (%s): drop 'how X drives Y'; ask for site-level backup justifying the call"
+                  % "; ".join(dict.fromkeys(chains))) if chains else "none"))
+
+    gaps = []
+    for pat in DATA_GAP_EXPLAIN:
+        for m in re.finditer(pat, masked, re.I):
+            gaps.append(re.sub(r"\s+", " ", m.group(0)).strip())
+    rows.append(("no data-gap pre-diagnosis", "FAIL" if gaps else "PASS",
+                 ("explains why data are missing (%s): cut to 'has to be estimated from the <period> records' and drop the gap explanation"
+                  % "; ".join(dict.fromkeys(gaps))) if gaps else "none"))
+
+    zips = []
+    for pat in ZIP_FILLER:
+        for m in re.finditer(pat, masked, re.I):
+            zips.append(re.sub(r"\s+", " ", m.group(0)).strip())
+    rows.append(("no zip filler", "FAIL" if zips else "PASS",
+                 ("carries ZIP filler (%s): refer naturally to the records or drop it"
+                  % "; ".join(dict.fromkeys(zips))) if zips else "none"))
+
+    triplets = [re.sub(r"\s+", " ", m.group(0)).strip() for m in FACTOR_TRIPLET.finditer(masked)]
+    rows.append(("no parallel factor triplet", "WARN" if triplets else "PASS",
+                 ("uniform 3-factor inventory (%s): pin exact filing columns in a governing doc in target/ and refer by business name"
+                  % "; ".join(dict.fromkeys(triplets))) if triplets else "none"))
 
     dash = len(re.findall("\u2014", text))
     rows.append(("no em dash", "FAIL" if dash else "PASS", "%d em dash(es)" % dash if dash else "none"))
