@@ -1,0 +1,166 @@
+{
+  "task": "task30",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-04",
+  "slot_note": "Architecture 1, drawn 2026-12-04 by the stump architect: economics-econometrics (panel-data-estimation) x root-cause, a client domain never built in. The Energy Cost Relief Board of Velmark lists for 2027 every manufacturing industry whose 2027 output is expected to be 4.0 per cent or more below its output at the energy prices its firms paid in 2024. Level 4: two decisive, independent steps on the axes when and who, three open members (glass, ceramics, chemicals), proved in task30/generator/core.py (seed 3011, CORE PASS level 4, v4 hardened).",
+  "domain": "economics-econometrics",
+  "client_domain": "economics-econometrics",
+  "subdomain": "panel-data-estimation",
+  "niche": "an energy cost relief board's yearly list of manufacturing industries, each industry's expected output loss against the energy prices its firms paid two years earlier, when the firm panel holds a surveyed firm's energy price only as a calendar-year average of a fixed-term supply contract nobody records, and the firms under the survey's size threshold buy on a regulated tariff and appear only in the meter and VAT registers",
+  "objective": "root-cause",
+  "shape": "07",
+  "decision_type": "designation_set",
+  "answer_unit": "set_of_items",
+  "answer": "List glass, paper and foundries for 2027 energy cost relief (expected 2027 output loss 5.1, 5.3 and 5.1 per cent against the 4.0 per cent line); chemicals (3.0), ceramics (3.0), dairy (2.0) and plastics (1.8) are not listed.",
+  "answer_source": "task30/generator/core.py, seed 3011, CORE PASS level 4 (2026-12-04); replaced by the cut pack's verifier at READY",
+  "gap": [
+    "time",
+    "population"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G4",
+    "G3",
+    "G12"
+  ],
+  "gate_g": "decomposition_attribution",
+  "calibration_form": "none",
+  "stump_strategy": "other",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "published_series",
+  "stump_class": "analytical",
+  "analyst_test": "The careful but hurried pass cleans and links every file, fits the surveyed firms' output on the price each paid with firm and industry-year effects and the partner-demand control, then carries each firm's 2026 average price into 2027 and the surveyed firms' loss rate to the whole industry, so it lists chemicals and ceramics, leaves glass off, and files every industry's loss, jobs figure and 2027 price, the small-firm loss and the 2026 split outside their bands.",
+  "domain_test": "Every result is a quantity panel econometrics estimates: a firm-level output response to an input price identified inside firm and industry-year effects with a second cause fitted jointly, an unrecorded contract state recovered from a time-aggregated price panel, and a response for a population outside the survey frame fitted on administrative registers; swap in another field's nouns and the calendar-year averaging of a fixed-term price, the regulated tariff below a survey threshold and the listing line on output against a base-year price stop making sense.",
+  "layer2_family": "estimand_identification",
+  "layer2_pattern": "own:fixed-term-contract-state-recovered-from-calendar-year-average-prices-and-sub-threshold-firms-built-from-tariff-meter-and-vat-registers",
+  "layer1": [
+    "firm identifiers re-keyed between the structural survey (survey unit number) and the business, meter and VAT registers (registration number), with a crosswalk carrying mergers and re-registrations",
+    "survey returns revised after validation, both the first and the final return on file with a return version",
+    "energy bills reported in thousand EUR by most respondents and in EUR by some, with the unit column filled",
+    "meter register volumes in kWh for low-voltage meters and MWh for interval meters, several meters per firm and meter exchanges mid-year",
+    "VAT turnover in current prices against an industry output price index in a separate table",
+    "customs lines by eight-digit product code against the partner's import statistics by product group, with a concordance",
+    "fiscal years that are not calendar years for a minority of survey respondents, flagged and converted by the statistics office's own filed rule",
+    "two unlabelled distractor files that look relevant and are unused"
+  ],
+  "stakeholder_role": "head of the analysis unit of the Energy Cost Relief Board of Velmark, preparing the list the Minister for Industry signs",
+  "role_family": "policy_adviser",
+  "scoring_unit": "other",
+  "spine": {
+    "file": "meter_register_monthly.csv and structural_business_survey.csv",
+    "rows": 913000,
+    "entity": "one firm's metered energy volume in one month, beside one surveyed firm's yearly output and energy bill",
+    "grain": "firm x month (meter register), firm x year (survey, VAT register), signing month x contract term (retail monitor)",
+    "source": "synthetic"
+  },
+  "forum": "minister_or_cabinet",
+  "forcing_event": "statutory_or_regulatory_filing",
+  "org_family": "government_agency",
+  "world": {
+    "geography": "Velmark, an invented Nordic republic in the euro area (Swedish-style setting and names)",
+    "currency": "EUR",
+    "org_type": "a statutory board that recommends, each year, the manufacturing industries the Minister for Industry lists for energy cost relief",
+    "invented_names": [
+      "Velmark",
+      "Energy Cost Relief Board",
+      "Statistics Velmark",
+      "Velmark Energy Market Authority",
+      "Velmark Revenue Agency",
+      "Sundria"
+    ],
+    "people": [
+      "Karl Lundberg",
+      "Anita Skoglund",
+      "Ulrica Lindmark",
+      "Laura Gustafsson",
+      "Marie Nilsson",
+      "Joakim Berglund"
+    ]
+  },
+  "deliverables": [
+    "velmark_relief_list_2027.xlsx",
+    "velmark_relief_industries_2027.csv"
+  ],
+  "opening_move": "question-first",
+  "question_form": "which",
+  "driver": "The decisive quantities are next period's level of a per-unit input term that the panel stores only as a period average of an arrangement nobody records, so each unit's arrangement (its length and its reset date) is recovered from several period averages laid against a dated history of the terms on offer and replayed to its next reset inside the window, and the outcome of the units below the panel's size threshold, which face a different administered term and are built from three registers with a response fitted on their own records instead of the panel units' rate.",
+  "driver_concrete": "The Energy Cost Relief Board lists glass, paper and foundries for 2027: each surveyed firm's fixed-term energy contract (12, 24 or 36 months, or indexed, with its renewal month) is recovered from six calendar-year average prices against the regulator's offer history and replayed to its 2027 renewal, which puts glass over the 4.0 per cent line and takes chemicals under it; the firms under 50 employees are built from the regulated tariff, the meter register and the VAT register with a response fitted on their own turnover, which takes ceramics and chemicals under the line.",
+  "stump": "A competent solver lists chemicals, ceramics, paper and foundries and leaves glass off: it carries each surveyed firm's 2026 average energy price into 2027 (or moves every firm to the market, or blends the two, or fits an adjustment speed) and applies the surveyed firms' loss rate, or their response on the tariff, to the firms under 50 employees.",
+  "answer_shape": "ranked-causes",
+  "weight": "modeling",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "causal-reasoning",
+    "missingness-measurement",
+    "forecasting",
+    "modeling",
+    "validation",
+    "decomposition-attribution",
+    "decomposition-attribution",
+    "synthesis"
+  ],
+  "results": "R1 the firm panel assembled across the survey, the three registers, customs and the retail monitor; R2 the surveyed firms' output response to the price each paid, fitted with the partner-demand exposure (supporting, the call stands without it); R3 each surveyed firm's contract recovered from its calendar-year average prices; R4 what each industry's firms with 50 or more employees will pay per MWh in 2027 (glass 113.4 EUR, the first step's own figure); R5 the 2027 loss among firms under 50 employees (1.9 per cent, the second step's own figure); R6 the two checks on the firms' own records (the 2026 price from prices to 2025, small firms' turnover by energy intensity); R7 each industry's 2027 loss and jobs at risk; R8 the 2026 loss split between energy (4.27 per cent) and the import slump in Sundria (1.28 per cent); R9 the list: glass, paper, foundries.",
+  "one_fact_test": "The most useful sentence (firms under 50 employees buy on the regulated tariff and respond on their own terms, so build them from the tariff, the meters and the VAT register) rescues 2 of 9 results (R5 and R8) and lifts the reflex route from 9 to 26 on the house rubric at most; the call stays wrong and its coded one-step shortcut (the surveyed response on the tariff) still files ceramics over the line at 5.06.",
+  "strategy_label": "own",
+  "mechanism_source": "design_note",
+  "differentiation": {},
+  "lineage": [],
+  "notes": "Level 4 by design (two decisive steps, three open members): a third observation-process judgment was sought and none found in this world that is not a mechanism of the world or a closed card; the joint fit of the price response with the partner-demand exposure and the openness interaction sits on two closed cards (a co-occurring change, an effect that differs by subgroup carried to the decision) and is kept as a supporting result whose omission alone leaves the call standing (core.py prints five such routes). staggered_conversion_at_renewal is listed because the industry-level statement of the first step is exactly that lesson (neither the held price nor the market price), and its nearness to the projection card is answered in the note's Closed strategies line.",
+  "depth_level": 4,
+  "doctrine": "throughout",
+  "skeleton": {
+    "decision_form": "set_over_threshold",
+    "answer_pattern": "naive_set_swaps_members",
+    "lessons": [
+      "terms_reset_at_maturity",
+      "record_algorithm_inversion",
+      "staggered_conversion_at_renewal",
+      "frame_population_mismatch",
+      "concurrent_change_in_comparison",
+      "heterogeneity_carried_to_decision"
+    ],
+    "mechanisms": [
+      "fixed_term_energy_contract_recovered_from_calendar_year_average_prices",
+      "each_contract_replayed_to_its_own_renewal_month_inside_the_forward_year",
+      "sub_threshold_firms_built_from_tariff_meter_and_vat_registers_own_response",
+      "output_response_to_own_energy_price_fitted_with_partner_demand_exposure"
+    ],
+    "detection": [
+      "record_time_against_event_time",
+      "second_source_at_other_grain",
+      "back_test_on_held_out_period",
+      "residual_by_subgroup",
+      "document_defines_estimand"
+    ],
+    "moves": [
+      "invert_recording_algorithm",
+      "replay_event_by_event",
+      "frame_reconciliation_with_register",
+      "impute_by_model_at_own_drivers",
+      "exposure_share_regression_unit_time_effects",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "panel_or_survey_sample",
+      "reference_register",
+      "second_grain_source",
+      "quotes_or_costs",
+      "exogenous_long_record",
+      "crosswalk_or_migration_map",
+      "field_legend_or_dictionary",
+      "unused_distractor"
+    ]
+  },
+  "registered": "2026-12-05T02:25:51Z",
+  "shell": {
+    "question form": "which",
+    "second-sentence opener": "an",
+    "deliverable set": "csv+xlsx"
+  }
+}

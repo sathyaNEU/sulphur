@@ -1,23 +1,135 @@
 {
   "task": "task32",
-  "status": "DRAWING",
+  "status": "PAUSED",
   "domain": "criminology-justice",
   "subdomain": "crime-incidence-hotspot-analysis",
   "objective": "anomaly-detection",
-  "stage": 0,
-  "stage_name": "intake",
-  "updated": "2026-12-04",
+  "stage": 1,
+  "stage_name": "draw",
+  "updated": "2026-12-05",
   "doctrine": "throughout",
   "architecture": 1,
   "loops": 0,
   "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
-  "call": "",
-  "chain": "",
-  "resume": "stage 1: the stump-architect draws the core (draw, design, precut.py and core.py exit 0)",
+  "call": "none: architecture 1's call is withdrawn with its core",
+  "chain": "none: no core stands",
+  "resume": "PAUSED at stage 1 (draw): the stump-architect was re-drawing under the coordinator's decision C of 2026-12-05: Criminology & Justice, recidivism and risk or sentencing and bail disparity, Comparative Analysis & Explanation, deciding lessons from open ground, no lesson key on two or more live builds, two idea rounds after the commit; the card on file is architecture 1's and is re-registered by the redraw. The design model's usage limit stopped it at 00:40 to 01:00 EST on 2026-12-05, resetting 7am Eastern. Resume: the stump-architect continues from the saved note, core.py and Tried and rejected; status back to DRAWING, then DESIGN at precut and core.py exit 0.",
   "history": [
     {
       "date": "2026-12-04",
       "event": "intake: one of four new builds the author asked for with no assigned domain (\"anything except biology\"); lane taken from client domains never built in, the analysis types all different"
+    },
+    {
+      "date": "2026-12-04",
+      "event": "draw and design by the stump-architect: architecture 1 (Tarnley Metro standing posts), core.py CORE PASS level 5 on the house and v4-ECF rubrics, card registered WARN with no BLOCK, DESIGN_NOTE.md to precut exit 0, prompt.txt through voice-check; the architect reports S2 as soft against a soft route split, S1 next to reflex R102, and two shared lesson keys with task31"
+    },
+    {
+      "date": "2026-12-04",
+      "event": "returned by the coordinator before DRAWN: core.py priced each stump's lost route as the crudest shortcut; S1 and S2 share task31's lessons; the form is set_over_threshold. Redraw ordered (new S1 and S2, a new decision form, three idea rounds at most)"
+    },
+    {
+      "date": "2026-12-05",
+      "event": "redraw by the stump-architect stopped at its third idea round, not drawn: architecture 1 regraded on the recorded run routes prints CORE FAIL (only S3 moves the call); the one new candidate (reports thinned where no front counter was open at the journey's end) measured as not independent of S3 under the pooled fit, and under a class-split fit as noisier than its own worth, with a catch route and both stumps next to the completeness card"
+    },
+    {
+      "date": "2026-12-05",
+      "event": "paused mid-draw: the design model's usage limit stopped the architect; resumed after the reset"
     }
-  ]
+  ],
+  "draw": {
+    "answer_shape": "monitoring-rule",
+    "weight": "metric-or-rule-design",
+    "depth_level": null,
+    "depth_note": "no core stands: on the recorded run routes architecture 1 is one stump (S3), which is level 3 at best and the 'only one decisive step' send-back",
+    "decision_form": "set_over_threshold",
+    "question_form": "where",
+    "world": "the Tarnley Metro Authority (an invented Australian state capital's four-line metro, 35 stations) and its Transit Policing Command; standing posts at review-list stations whose 2027 norm is at or over 40 thefts per four-week period",
+    "stumps": {
+      "S1": "where each unlocated crime report happened (axis unit, opens Northgate, component 17.7 thefts per period at Foundry Quay)",
+      "S2": "which route passengers took between two lines (axis who, opens Railyard, component passenger visits 27.7M at Railyard and 48.0M at Northgate)",
+      "S3": "how many lost phones and wallets were thefts (axis what, opens Exhibition, component 2,057 thefts a year)"
+    },
+    "rubric": {
+      "house": {
+        "one_stump_lost": [
+          34,
+          34,
+          22
+        ],
+        "fixed_alone": [
+          22,
+          22,
+          33
+        ],
+        "reflex": 9,
+        "rigorous": 9
+      },
+      "v4_ecf": {
+        "one_stump_lost": [
+          42,
+          34,
+          32
+        ],
+        "two_lost": [
+          20,
+          29,
+          30
+        ],
+        "reflex": 7
+      },
+      "softer_single_losses_not_on_the_lattice": "S2 soft split with S1 and S3 right 63 to 93 (call right); S3 cleanest cell as floor 46.2 and 51.5 (call right); S1 iterated pro rata 40.0 and 47.5 (call wrong by half a theft at Northgate)",
+      "recorded_run_routes": {
+        "house": {
+          "one_stump_lost": [
+            40,
+            70,
+            22
+          ],
+          "fixed_alone": [
+            27,
+            22,
+            27
+          ],
+          "reflex": 9
+        },
+        "v4_ecf": {
+          "one_stump_lost": [
+            48,
+            63,
+            32
+          ],
+          "reflex": 7
+        },
+        "note": "S1 lost as the iterated joint rate (R102), S2 as a soft split on timetable minutes (R14), S3 as the rise at the app; S2 lost alone keeps the call"
+      }
+    },
+    "seed": 320727,
+    "people_draw": "guard.py names --geo australia --seed 320727"
+  },
+  "core": {
+    "exit": 1,
+    "last_line": "CORE FAIL  task32: 3 failing checks",
+    "date": "2026-12-05",
+    "note": "architecture 1 regraded on the recorded run routes: stump S2 no longer moves its member, and a run that loses one stump earns 70 (S2) on the house rubric and 63 on v4-ECF"
+  },
+  "precut": {
+    "exit": null,
+    "date": "2026-12-05",
+    "last_line": "stale: the earlier PASS (116 checks) was on architecture 1's strawman routes; core.py now exits 1"
+  },
+  "guard": {
+    "verdict": "WARN, no BLOCK",
+    "date": "2026-12-04",
+    "nearest": "task31 v1 by driver (0.10); task31 and task7 by skeleton, severity none",
+    "warns": [
+      "overuse.forum",
+      "repeat.gate_g",
+      "repeat.decision",
+      "repeat.deliverables",
+      "skeleton.house_lesson x2",
+      "skeleton.house_shell"
+    ],
+    "note": "the registered card is architecture 1's (set_over_threshold; two lesson keys shared with task31) and is stale; it has not been re-registered because no draw stands"
+  },
+  "paused_from": "DRAWING"
 }

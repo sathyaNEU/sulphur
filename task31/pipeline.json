@@ -1,23 +1,152 @@
 {
   "task": "task31",
-  "status": "DRAWING",
+  "status": "PAUSED",
   "domain": "urban-regional-science",
   "subdomain": "accessibility-agglomeration-location-analysis",
   "objective": "opportunity-sizing-decision",
-  "stage": 0,
-  "stage_name": "intake",
-  "updated": "2026-12-04",
+  "stage": 1,
+  "stage_name": "draw",
+  "updated": "2026-12-05",
   "doctrine": "throughout",
   "architecture": 1,
   "loops": 0,
   "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
-  "call": "",
-  "chain": "",
-  "resume": "stage 1: the stump-architect draws the core (draw, design, precut.py and core.py exit 0)",
+  "call": "Fund work hubs at Ballyskerry (82.58 desks), Kilteeran (66.4) and Dunaveel (33.77) for the 2028 operating year, each at or over the Assembly's floor of 30 desks; do not fund Clonarra (26.73), Rathmulkeen (26.07), Tullynure (20.21) or Carrigmoy (17.16). The reading of the operator's bands as office days with commuters spread by address count funds Clonarra at 35.85 and refuses Dunaveel at 18.89.",
+  "chain": "R1 the four 2026 editions of the operator's product conformed and pooled (reflex, Step-by-Step only); R2 each work site's chance of being seen and the office-day mix behind the days-seen bands: 1,269 one-day-a-week eligible commuters in Dunaveel's host district (Component 1, S1); R3 per-address intensities by area class fitted across 55 outer districts: Clonarra's catchment holds 0.311 of its host district's eligible commuters among occupied homes (Component 2, S2); R4 desks on the homes occupied in 2026 alone, seven towns (Ask 2); R5 desks by town in 2028 against the 30-desk floor (Ask 1, Recommendation); R6 the three checks a route's own model has to pass on the shipped records (golden 0.0139, rivals 0.0687 to 2.13; Step-by-Step)",
+  "resume": "PAUSED at stage 1 (draw): the stump-architect was re-rooting in a fresh world on the coordinator's brief of 2026-12-05 (Opportunity Sizing & Decision Support in urban and regional science; three stumps on three records; no stump whose golden regresses a pool's totals on counts, R102; no two stumps on one instrument; decision form not set_over_threshold; the truth inside every graded band); architecture 1 and the learners stump are dead (Tried and rejected). The design model's usage limit stopped it at 00:40 to 01:00 EST on 2026-12-05, resetting 7am Eastern. Resume: the stump-architect continues from the saved note, core.py and Tried and rejected; status back to DRAWING, then DESIGN at precut and core.py exit 0.",
   "history": [
     {
       "date": "2026-12-04",
       "event": "intake: one of four new builds the author asked for with no assigned domain (\"anything except biology\"); lane taken from client domains never built in, the analysis types all different"
+    },
+    {
+      "date": "2026-12-04",
+      "event": "draw and design by the stump-architect: the core proved in generator/core.py (CORE PASS level 4, two stumps: the office-day mix behind the operator's days-seen bands, and a district's commuters placed in the catchment by fitted address-class intensities), the card registered (WARN, no BLOCK), the design note to precut exit 0 (117 checks, 0 FAIL, 4 WARN), prompt.txt drafted (voice-check exit 0)"
+    },
+    {
+      "date": "2026-12-04",
+      "event": "the coordinator's check of S2 against reflex R102: least squares of district commuters on address counts by class, coded four ways in core.py and priced on both rubrics; on the golden totals it lands the call and every figure, so S2 is the reflex and the design is held at DRAWING; a replacement stump on a fresh lesson is proposed to the coordinator before anything else is rebuilt"
+    },
+    {
+      "date": "2026-12-05",
+      "event": "paused mid-draw: the design model's usage limit stopped the architect; resumed after the reset"
     }
-  ]
+  ],
+  "draw": {
+    "answer_shape": "allocation-sensitivity",
+    "weight": "synthesis",
+    "depth_level": 4,
+    "depth_note": "level 4 on corelib's lattice: two stumps on two axes (what, unit) opening two towns from opposite sides of the floor; level 5 was aimed at, nine third-stump candidates were screened and one was measured over three iterations before it was dropped (the note's Tried and rejected)",
+    "decision_form": "set_over_threshold",
+    "question_form": "how-many",
+    "world": "Lough Corran Regional Assembly's Town Work Hubs Fund (an invented Irish region around the city of Corranmore): seven commuter towns bid for a work hub opening in the 2028 operating year, sized at 0.04 desks per eligible commuter away from the workplace on an average weekday and funded at 30 desks or more, from Tallis Mobile's 2026 Regular Journeys product (devices by home district, work site and days-seen band) and the planning authority's address register.",
+    "stumps": {
+      "S1": "what: the office-day mix behind the days-seen bands, fitted as a truncated mixture with each work site's own chance of being seen; opens Dunaveel (33.77 golden, 18.89 reflex, 27.45 rigorous); owns Component 1 = 1,269 (1,202 to 1,296)",
+      "S2": "unit: a district's commuters placed in the 15-minute catchment by per-address intensities by area class fitted across 55 outer districts, the homes to come at their class's intensity; opens Clonarra (26.73 golden, 35.85 reflex, 43.09 rigorous); owns Component 2 = 0.311 (0.2985 to 0.3203)"
+    },
+    "rubric": {
+      "house": {
+        "S1 lost alone": 19,
+        "S2 lost alone": 27,
+        "reflex": 9,
+        "rigorous": 20,
+        "cutoff": 9,
+        "generous": 9,
+        "hedge": 9
+      },
+      "v4_ecf": {
+        "S1 lost alone": 24,
+        "S2 lost alone": 30,
+        "reflex": 7,
+        "rigorous": 17,
+        "cutoff": 7,
+        "generous": 7,
+        "hedge": 7
+      }
+    },
+    "seed": 31071,
+    "people": [
+      "Paula Leyden",
+      "Pearce Paten",
+      "Robyn McEnry",
+      "Tonicha Curneen"
+    ]
+  },
+  "core": {
+    "exit": 0,
+    "last_line": "CORE PASS level 4  task31",
+    "date": "2026-12-04",
+    "rows": "32 PASS, 0 FAIL",
+    "output_md5": "fd4a85129ead1bc3a6d80557bef8fa82",
+    "v4_hardened": true
+  },
+  "precut": {
+    "exit": 0,
+    "date": "2026-12-04",
+    "last_line": "PASS  task31: 117 checks, 0 FAIL, 4 WARN"
+  },
+  "guard": {
+    "verdict": "WARN, no BLOCK",
+    "date": "2026-12-04",
+    "nearest": "task32 at 0.10 (driver); skeleton severity none against every build and the client's library",
+    "warns": [
+      "repeat.gate_g",
+      "repeat.decision",
+      "repeat.deliverables",
+      "skeleton.house_lesson x3",
+      "skeleton.house_shell"
+    ]
+  },
+  "voice_check": {
+    "exit": 0,
+    "date": "2026-12-04",
+    "words": 82,
+    "chars": 481
+  },
+  "design_hold": {
+    "date": "2026-12-04",
+    "why": "S2 is a reflex: the R102 route (district commuters regressed on address counts by class across the 55 outer districts) on the golden totals files the golden call",
+    "r102_routes": {
+      "face totals, no distance": {
+        "Clonarra": 24.52,
+        "Rathmulkeen": 20.87,
+        "call": "wrong (Dunaveel 19.67)",
+        "house": 19,
+        "v4_ecf": 24,
+        "figures_in_band": "1 of 16"
+      },
+      "face totals, distance": {
+        "Clonarra": 23.49,
+        "Rathmulkeen": 21.73,
+        "call": "wrong (Dunaveel 19.66)",
+        "house": 19,
+        "v4_ecf": 24,
+        "figures_in_band": "1 of 16"
+      },
+      "golden totals, no distance": {
+        "Clonarra": 26.86,
+        "Rathmulkeen": 26.14,
+        "call": "right",
+        "house": 100,
+        "v4_ecf": 100,
+        "figures_in_band": "16 of 16"
+      },
+      "golden totals, distance": {
+        "Clonarra": 26.25,
+        "Rathmulkeen": 26.72,
+        "call": "right",
+        "house": 100,
+        "v4_ecf": 100,
+        "figures_in_band": "16 of 16"
+      }
+    },
+    "core_as_filed": "core.py still prints CORE PASS level 4 because its coded routes for S2 do not carry the least-squares placing as a route; the rows print under core.py -v (lines starting R102)",
+    "proposed_replacement": {
+      "lesson": "rival_process_by_state_dependence (on task13 and task28 only; not on task30 or task32; taught by no accepted task)",
+      "judgment": "the product names every regular traveller a commuter; study gives the same days-seen signature and follows the teaching calendar, so across the four editions learners change band while workers hold theirs, and in the exam edition they sit in the lowest band, where S1's inversion doubles them",
+      "feasibility_scratch": "learners at 31 per cent of Clonarra district's eligible commuters: with S1 made and learners read as workers Clonarra files 38.2 against 26.7 and Dunaveel 38.3; at face value Clonarra 33.9 and Dunaveel 23.6; the exam edition alone 38.8; campus sites dropped 20.1 with every town 4 to 27 per cent low (scratch arithmetic on the core's world, not a core.py figure)",
+      "status": "awaiting the coordinator's word"
+    }
+  },
+  "paused_from": "DRAWING"
 }

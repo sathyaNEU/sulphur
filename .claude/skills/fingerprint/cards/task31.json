@@ -1,0 +1,154 @@
+{
+  "task": "task31",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-04",
+  "slot_note": "new slot, first architecture; one of four builds drawn together on 2026-12-04 (task29 to task32)",
+  "domain": "urban-regional-science",
+  "subdomain": "accessibility-agglomeration-location-analysis",
+  "niche": "sizing publicly funded work hubs in commuter towns from a mobile operator's days-seen commuting product and an address register",
+  "objective": "opportunity-sizing-decision",
+  "shape": "13",
+  "decision_type": "designation_set",
+  "answer_unit": "set_of_items",
+  "answer": "Fund work hubs at Dunaveel (33.8 desks), Ballyskerry (82.6) and Kilteeran (66.4); do not fund Clonarra (26.7), Rathmulkeen (26.1), Tullynure (20.2) or Carrigmoy (17.2), each under the 30-desk floor.",
+  "answer_source": "task31/generator/core.py, the golden estimator on the world's arrays (seed 31071)",
+  "gap": [
+    "population",
+    "time"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G12",
+    "G2",
+    "G16"
+  ],
+  "gate_g": "method_or_model_selection",
+  "calibration_form": "none",
+  "stump_strategy": "classification_error",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "other",
+  "stump_class": "analytical",
+  "analyst_test": "The careful but hurried pass reads the operator's days-seen bands as days worked and spreads each district's commuters over the catchment by address count, so it funds Clonarra at 35.9 desks and refuses Dunaveel at 18.9, because both readings reproduce the product's own totals and nothing shipped contradicts them at face value.",
+  "domain_test": "The deciding analysis is a commuting model (origin to destination flows by attendance frequency, recovered from a days-seen record whose coverage differs by work site) and a change of spatial unit (a district's flows placed in a 15-minute catchment by fitted address-class intensities); with shops or patients swapped in, neither the site-specific chance of being seen at a workplace nor the placing of long-distance commuters by where the new estates and junctions are has a counterpart.",
+  "layer2_family": "estimation_fit",
+  "layer2_pattern": "own:truncated-days-seen-mixture-with-site-coverage-and-address-class-placing",
+  "layer1": [
+    "four quarterly editions in one annual delivery, the band label written two ways and one district re-coded from the second edition",
+    "work site names spelled two ways across editions",
+    "one block of the product delivered twice",
+    "small-area codes with and without leading zeros",
+    "duplicate address rows left by a register refresh"
+  ],
+  "stakeholder_role": "none stated in the prompt (the implied asker sizes hubs for the Assembly's Town Work Hubs Fund)",
+  "role_family": "capacity_planner",
+  "scoring_unit": "units served",
+  "spine": {
+    "file": "tallis_regular_journeys_2026.csv",
+    "rows": 63854,
+    "entity": "one row is the count of the operator's devices for one home district, one work site and one days-seen band in one quarterly edition",
+    "grain": "edition x home district x work site x days-seen band",
+    "source": "synthetic"
+  },
+  "forum": "council_or_assembly",
+  "forcing_event": "launch_or_rollout",
+  "org_family": "local_government",
+  "world": {
+    "geography": "Ireland (an invented region around an invented city)",
+    "currency": "EUR",
+    "org_type": "regional assembly",
+    "invented_names": [
+      "Lough Corran Regional Assembly",
+      "Town Work Hubs Fund",
+      "Tallis Mobile",
+      "Corranmore",
+      "Dunaveel",
+      "Rathmulkeen",
+      "Clonarra",
+      "Tullynure",
+      "Ballyskerry",
+      "Carrigmoy",
+      "Kilteeran"
+    ],
+    "people": [
+      "Paula Leyden",
+      "Pearce Paten",
+      "Robyn McEnry",
+      "Tonicha Curneen"
+    ]
+  },
+  "deliverables": [
+    "work_hub_sizing_2028.xlsx",
+    "hub_sizing_return_2028.csv"
+  ],
+  "opening_move": "question-first",
+  "question_form": "how-many",
+  "driver": "The decisive quantities are a latent frequency mix recovered from a thresholded count record whose per-occasion chance of being counted differs by site and is fitted jointly with the mix, and a sub-area's share of each unit's total set by per-class intensities fitted across the units; the first lifts one candidate over a filed line and the second takes another back under it.",
+  "driver_concrete": "A truncated binomial mixture fitted to the operator's days-seen bands with each work site's own chance of being seen recovers the one-day-a-week commuters the eight-day label hides (Dunaveel's hub clears 30 desks at 33.8), and per-address intensities by address class fitted across 55 outer districts place each district's commuters in the 15-minute catchment and weight the homes not yet occupied (Clonarra falls to 26.7).",
+  "stump": "A competent solver funds Clonarra at 35.9 desks and refuses Dunaveel at 18.9 by reading days seen as days worked and splitting each district's commuters over the catchment in proportion to addresses.",
+  "answer_shape": "allocation-sensitivity",
+  "weight": "synthesis",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "missingness-measurement",
+    "modeling",
+    "forecasting",
+    "synthesis",
+    "validation"
+  ],
+  "results": "R1 the four editions conformed and pooled by home district, work site and band; R2 each site's chance of being seen and the office-day mix behind the bands (the one-day-a-week eligible commuters of Dunaveel's host district, 1,269); R3 placing weights by address class fitted across 55 outer districts (Clonarra's catchment share of its district's eligible commuters, 0.311); R4 homes not yet occupied carried into 2028 at the fitted intensity; R5 desks by town in 2028 and on today's occupied homes, against the 30-desk floor; R6 the three checks a route's own model has to pass on the shipped records",
+  "one_fact_test": "\"A day at the workplace is seen with a chance under one that differs by site, so most one-day commuters fall under the eight-day label\" rescues none of the 16 graded figures by its one-step fix (the lowest band divided by a pooled chance to the eighth): it files Rathmulkeen 34.4 and Clonarra 32.7 over the floor and the component at 982 against 1,202 to 1,296; 0 of 6 results.",
+  "strategy_label": "UNTESTED",
+  "mechanism_source": "design_note",
+  "differentiation": {
+    "task16": "against its v2 lineage (follow-ups missed by a linked record in two ways): nothing here is linked across channels and no follow-up is missed; the quantity is a latent attendance-frequency mix behind a thresholded days-seen count whose daily chance of being seen differs by work site, fitted as a truncated mixture, and a district total placed in a sub-area by per-class intensities fitted across districts",
+    "task6": "against its v2 lineage (a stock read through collectors who choose where to sample): no observer chooses where to look and nothing declines; the record is one operator's full device base whose labelling rule hides low-frequency commuters at a rate that differs by site, and the second judgment is a change of spatial unit, not a sample design"
+  },
+  "lineage": [],
+  "notes": "Level 4 on two stumps (what, unit); level 5 was aimed at and nine third-stump candidates were rejected on paper or measured (design note, Tried and rejected). Lessons: latent_structure_estimation and record_algorithm_inversion label S1 (the band record is a labelling algorithm's output and the office-day mix behind it is latent); unlabelled_pool_apportioned_by_varying_mix labels S2 (a district's commuters are one pool, each address class a source with its own per-address rate fitted across districts). Context artifact other: the seven towns' hub applications (bid forms naming the site and its catchment small areas, with no desk claim). Forcing event: the 2028 round's hubs are commissioned in 2027.",
+  "skeleton": {
+    "decision_form": "set_over_threshold",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "latent_structure_estimation",
+      "unlabelled_pool_apportioned_by_varying_mix",
+      "record_algorithm_inversion"
+    ],
+    "mechanisms": [
+      "days_seen_label_threshold_with_site_specific_daily_detection",
+      "office_day_mixture_behind_days_seen_bands",
+      "long_distance_commuters_concentrated_in_new_estates_and_junction_zones",
+      "homes_not_yet_occupied_in_the_operating_year"
+    ],
+    "detection": [
+      "naive_depends_on_what_it_should_not",
+      "residual_by_subgroup",
+      "second_source_at_other_grain"
+    ],
+    "moves": [
+      "em_latent_fit",
+      "source_rates_fitted_to_pool_totals",
+      "invert_recording_algorithm"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "shortlist_or_candidates",
+      "primary_record",
+      "reference_register",
+      "second_grain_source",
+      "field_legend_or_dictionary",
+      "unused_distractor"
+    ]
+  },
+  "client_domain": "urban-regional-science",
+  "registered": "2026-12-05T02:48:45Z",
+  "shell": {
+    "question form": "how-many",
+    "second-sentence opener": "demand",
+    "deliverable set": "csv+xlsx"
+  }
+}
