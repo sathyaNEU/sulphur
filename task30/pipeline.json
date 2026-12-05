@@ -1,19 +1,19 @@
 {
   "task": "task30",
-  "status": "PAUSED",
+  "status": "DESIGN",
   "domain": "economics-econometrics",
   "subdomain": "panel-data-estimation",
   "objective": "root-cause",
-  "stage": 1,
-  "stage_name": "draw",
+  "stage": 2,
+  "stage_name": "design",
   "updated": "2026-12-05",
   "doctrine": "throughout",
-  "architecture": 1,
+  "architecture": 2,
   "loops": 0,
   "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
-  "call": "list glass, paper and foundries for 2027 energy cost relief (expected 2027 output loss 5.1, 5.3 and 5.1 per cent against the 4.0 per cent line); chemicals (3.0), ceramics (3.0), dairy (2.0) and plastics (1.8) not listed",
-  "chain": "R1 the firm panel linked across the survey, three registers, customs and the retail monitor; R2 the surveyed firms' output response to the price each paid, fitted with the partner-demand exposure (supporting); R3 each surveyed firm's supply contract recovered from six calendar-year prices; R4 what each industry's firms with 50 or more employees will pay per MWh in 2027 (glass 113.4 EUR, Component 1); R5 the 2027 loss among firms under 50 employees (1.87 per cent, Component 2); R6 the two checks on the firms' own records; R7 each industry's 2027 loss and jobs at risk; R8 the 2026 loss split between energy (4.27 per cent) and the import slump in Sundria (1.28 per cent); R9 the list",
-  "resume": "PAUSED at stage 1 (draw): the stump-architect was re-rooting in the same lane (Economics & Econometrics, panel data, Root-Cause Analysis) on the coordinator's decision of 2026-12-04: three worlds on paper, at most two idea rounds, level 4 or 5, every stump priced against its likeliest recorded run route (the lag reflex R50 among them); architecture 1 is not drawn (DESIGN_NOTE.md, Tried and rejected). The design model's usage limit stopped it at 00:40 to 01:00 EST on 2026-12-05, resetting 7am Eastern. Resume: the stump-architect continues from the saved note, core.py and Tried and rejected; status back to DRAWING, then DESIGN at precut and core.py exit 0.",
+  "call": "name auto parts, machine tools and pumps as the industries whose 2027 short-time hours reach 3.0 per cent of contract hours (8.6, 6.8 and 4.7 per cent); bearings (1.4), drives (1.6), rail vehicles (0.5) and packaging (0.5) stay under the line; nationally 1.51 per cent of contract hours from establishments claiming in December, 1.16 from the change in output, 0.77 from the others at held output",
+  "chain": "R1 the establishment panel linked across the claims ledger, the payroll returns, the production survey and the two registers; R2 the balance in pumps' working-time accounts at the end of 2026 (108.5 hours per worker, Component 1); R3 machine tools' monthly output in 2027 against its July to December 2026 average (81.6 per cent, Component 2); R4 each industry's 2027 short-time hours as a per cent of contract hours; R5 the part of each from establishments with no claim in July to December 2026; R6 the check on 2026 from records to December 2025 (off by 0.07 points against 0.50 to 0.79); R7 what the national figure is made of, ranked; R8 the industries named",
+  "resume": "/build task30 from 3",
   "history": [
     {
       "date": "2026-12-04",
@@ -30,20 +30,28 @@
     {
       "date": "2026-12-05",
       "event": "paused mid-draw: the design model's usage limit stopped the architect; resumed after the reset"
+    },
+    {
+      "date": "2026-12-05",
+      "event": "re-root in the same lane on the coordinator's decision (b): three worlds screened on paper (the productivity panel, exporters and channel stocks, the short-time allowance), the short-time allowance committed to and measured in generator/core.py; architecture 1 marked spent on its card and carried in lineage"
+    },
+    {
+      "date": "2026-12-05",
+      "event": "design: architecture 2 drawn by the stump architect inside the first idea round (dials only): CORE PASS level 4 at seed 30212 (two decisive steps on the axes when and what, open members pumps and machine tools), card registered over the spent one (guard check WARN with 0 BLOCK against every card including ag_task1 to ag_task4, heart WARN), DESIGN_NOTE.md rewritten whole to precut exit 0 with its Stump core and Build brief, prompt.txt redrafted to voice-check exit 0; thin spots recorded in draw.thin_spots and the note"
     }
   ],
   "draw": {
     "answer_shape": "ranked-causes",
-    "weight": "modeling",
+    "weight": "measurement",
     "depth_level": 4,
-    "world": "The Energy Cost Relief Board of Velmark (invented Nordic republic in the euro area) lists for 2027 every manufacturing industry whose 2027 output is expected to be 4.0 per cent or more below its output at the energy prices its firms paid in 2024; seven industries, 12,680 firms (1,530 surveyed, 11,150 under 50 employees on the regulated tariff); partner economy Sundria",
-    "stumps": "S1 (when): each surveyed firm's fixed-term supply contract recovered from six calendar-year average prices against the dated offer history and replayed to its 2027 renewal, opens glass, component 113.4 EUR per MWh; S2 (who): firms under 50 employees built from the tariff, the meter register and the VAT register with a response fitted on their own turnover, opens ceramics, component 1.87 per cent; chemicals needs both",
-    "core": "CORE FAIL at seed 3011 once the R50 lag routes are priced (1 failing check: run routes land wrong); every other row passes at level 4"
+    "world": "Velmark's Labour Agency (invented Nordic republic in the euro area) names for 2027 every manufacturing industry whose expected short-time hours reach 3.0 per cent of contract hours with each establishment's order intake held at its July to December 2026 average; seven industries, 840 establishments, 192,657 workers, January 2019 to December 2026; an establishment may claim only once its working-time accounts stand at the lower limit of its agreement class and works at capacity while its order book lasts; neither the accounts nor the books are recorded",
+    "stumps": "S1 (when): hours worked fitted on output per establishment from the months its account stood at a limit, the account replayed to the month it reaches the lower limit; opens pumps; component 108.5 hours per worker in pumps' accounts. S2 (what): the order book cumulated from orders less deliveries less fitted cancellations and run forward; opens machine tools; component machine tools' 2027 monthly output at 81.6 per cent of its July to December 2026 average",
+    "core": "CORE PASS level 4 at seed 30212, every corelib row passing on both rubrics: one stump lost 19 and 26 (house), 24 and 35 (v4-ECF); reflex route 9 and 7; rigorous standard route 9 and 7",
+    "thin_spots": "with the accounts made in full, the book as booked (no cancellations) lands the call at 77 house and 75 v4-ECF, and an output cut dated April lands it at 60 and 74; pumps' margin against a panel regression of claims rests on class C accounts having run out for one establishment in the record; two neighbouring seeds of five fail one corelib row (a silent rail vehicles figure under the reflex route); a repair option measured in the draw (machine tools placed at 3.86) makes every priced partial route file a wrong call at 52 and 56 or under, with machine tools' family low end 0.16 over the line"
   },
   "precut": {
-    "exit": 1,
-    "date": "2026-12-04",
-    "line": "FAIL  task30: 117 checks, 1 FAIL, 4 WARN (generator/core.py exit 1: CORE FAIL, 1 failing check, run routes land wrong)"
-  },
-  "paused_from": "DRAWING"
+    "exit": 0,
+    "date": "2026-12-05",
+    "line": "PASS  task30: 117 checks, 0 FAIL, 4 WARN"
+  }
 }

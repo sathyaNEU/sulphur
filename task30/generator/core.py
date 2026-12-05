@@ -39,20 +39,20 @@ STUMPS = ["S1", "S2"]
 # per industry: establishments, class mix, share hit by the downturn, onset (mean month, sd), depth (mean, sd),
 # share with a large contract before the onset, its level and length, norm output range, cancellation rate a month
 PAR = {
-    "pumps":         dict(n=120, mix=(0.04, 0.08, 0.88), hit=0.85, on=(87, 1.5), depth=(0.30, 0.03),
-                          bk=(0.30, 1.15, 12), ys=(0.90, 0.97), chi=0.020),
+    "pumps":         dict(n=120, mix=(0.04, 0.08, 0.88), hit=0.92, on=(87, 1.5), depth=(0.30, 0.03),
+                          bk=(0.50, 1.18, 14), ys=(0.90, 0.97), chi=0.030),
     "bearings":      dict(n=120, mix=(0.10, 0.55, 0.35), hit=0.80, on=(82, 3), depth=(0.21, 0.04),
-                          bk=(0.30, 1.14, 12), ys=(0.80, 0.89), chi=0.020),
-    "machine_tools": dict(n=120, mix=(0.55, 0.40, 0.05), hit=0.85, on=(88, 2.5), depth=(0.27, 0.04),
-                          bk=(0.88, 1.19, 16), ys=(0.90, 0.97), chi=0.030),
-    "rail_vehicles": dict(n=120, mix=(0.30, 0.50, 0.20), hit=0.80, on=(86, 3), depth=(0.28, 0.04),
-                          bk=(0.85, 1.30, 24), ys=(0.90, 0.97), chi=0.020),
+                          bk=(0.50, 1.16, 14), ys=(0.80, 0.89), chi=0.030),
+    "machine_tools": dict(n=120, mix=(0.60, 0.35, 0.05), hit=0.85, on=(90, 1.5), depth=(0.38, 0.04),
+                          bk=(1.00, 1.22, 20), ys=(0.90, 0.97), chi=0.046),
+    "rail_vehicles": dict(n=120, mix=(0.60, 0.35, 0.05), hit=0.85, on=(88, 2.5), depth=(0.28, 0.04),
+                          bk=(0.92, 1.32, 26), ys=(0.90, 0.97), chi=0.015),
     "auto_parts":    dict(n=120, mix=(0.55, 0.45, 0.00), hit=0.85, on=(78, 6), depth=(0.22, 0.05),
-                          bk=(0.30, 1.15, 12), ys=(0.90, 0.97), chi=0.020),
+                          bk=(0.50, 1.18, 14), ys=(0.90, 0.97), chi=0.030),
     "packaging":     dict(n=120, mix=(0.30, 0.50, 0.20), hit=0.22, on=(86, 5), depth=(0.17, 0.04),
-                          bk=(0.40, 1.14, 12), ys=(0.90, 0.97), chi=0.025),
+                          bk=(0.55, 1.16, 14), ys=(0.90, 0.97), chi=0.030),
     "drives":        dict(n=120, mix=(0.30, 0.50, 0.20), hit=0.35, on=(84, 5), depth=(0.19, 0.04),
-                          bk=(0.40, 1.15, 12), ys=(0.90, 0.97), chi=0.020),
+                          bk=(0.55, 1.18, 14), ys=(0.90, 0.97), chi=0.030),
 }
 
 
@@ -67,7 +67,7 @@ def simulate(O, phi, ys, L, U, chi, nu, b0=None, B0=None):
     B = np.zeros(n) if B0 is None else B0.copy()
     b = U / 2 if b0 is None else b0.copy()
     for t in range(T):
-        avail = B * (1 - chi) + O[:, t]
+        avail = B * (1 - (chi[:, t] if np.ndim(chi) == 2 else chi)) + O[:, t]
         y = np.minimum(1.0, avail)
         B = avail - y
         z = phi + (1 - phi) * y / ys + nu[:, t]
@@ -118,8 +118,10 @@ def build(seed=SEED):
     lim = np.array([CLASSES[c] for c in "ABC"])
     W["L"], W["U"] = lim[W["cls"], 0], lim[W["cls"], 1]
     n = len(W["N"])
-    nu = rng.normal(0, 0.005, (n, T0))
-    Y, ot, cl, bal, bk = simulate(W["O"], W["phi"], W["ys"], W["L"], W["U"], W["chi"], nu)
+    nu = rng.normal(0, 0.012, (n, T0))                       # hours not explained by output: leave, sickness, set-up
+    # cancellations come in lumps: a month's cancelled share of the book is the industry's rate on average
+    chit = np.minimum(0.6, W["chi"][:, None] * rng.gamma(1.5, 1 / 1.5, (n, T0)))
+    Y, ot, cl, bal, bk = simulate(W["O"], W["phi"], W["ys"], W["L"], W["U"], chit, nu)
     W.update(Y=Y, ot=ot, cl=cl, bal=bal, bk=bk, n=n)
     # the forward year the review asks about: every establishment's intake held at its July to December average
     Of = np.repeat(W["O"][:, T0 - 6:].mean(1)[:, None], H, axis=1)
@@ -128,6 +130,9 @@ def build(seed=SEED):
     clh = project(bal[:, -1], W["phi"], (1 - W["phi"]) / W["ys"], np.repeat(Y[:, T0 - 6:].mean(1)[:, None], H, 1),
                   np.ones(n), W["L"], W["U"])                               # the same year with output held
     W.update(truth_cl=clf, truth_Y=Yf, truth_held=clh)
+    # output per worker at capacity differs by establishment (its own stream, so no other draw moves): the survey's
+    # output and orders are values at constant prices, Y times the workforce times this
+    W["v"] = np.exp(np.random.default_rng(seed + 7).normal(0, 0.2, n))
     return W
 
 
@@ -188,8 +193,8 @@ def out_book(B, chi, K, Of):
     return Yh
 
 
-def out_flat(W, T):
-    return np.repeat(W["Y"][:, T - 6:T].mean(1)[:, None], H, axis=1)
+def out_flat(W, T, w=6):
+    return np.repeat(W["Y"][:, T - w:T].mean(1)[:, None], H, axis=1)
 
 
 def out_dl(W, T, Of, K, lags=12):
@@ -331,6 +336,7 @@ def r_golden(W, T=T0, mode="pin", s1="fit", s2="book", **v):
     K = cap_of(W, T, v.get("kq", 1.0))
     Of = intake(W, T, mode)
     held = out_flat(W, T)
+    B = None
     if s2 == "book":
         B, chi, _ = books(W, T, v.get("kq", 1.0), v.get("thr", 0.985), v.get("chimode", "ind"))
         own = out_book(B, chi, K, Of)
@@ -338,21 +344,27 @@ def r_golden(W, T=T0, mode="pin", s1="fit", s2="book", **v):
         own = np.minimum(K[:, None], Of)
     elif s2 == "dl":
         own = out_dl(W, T, Of, K)
-    else:
-        own = held
+    elif s2 == "cut":                 # an establishment booking under nine tenths of its output falls to its intake
+        own = held.copy()
+        low = Of[:, 0] < 0.9 * held[:, 0]
+        own[low, v.get("m0", 0):] = np.minimum(K[low, None], Of[low, v.get("m0", 0):])
+    else:                             # the hurried books: output stays where the last months left it
+        own = out_flat(W, T, v.get("w", 6))
     if s1 in ("fit", "origin"):
         phi, s = flowfit(W, T, K, v.get("mmin", 2), v.get("pool", "median"), v.get("consec", 2),
                          v.get("form", "origin" if s1 == "origin" else "line"), v.get("pcls", 0),
                          v.get("bound", True))
         b = balance(W, T, phi, s, K, v.get("start", 0.5), v.get("reset", "all"))
+        if v.get("empty"):            # the far side of the accounts: nothing left in any of them
+            b = -W["L"].copy()
         return dict(own=project(b, phi, s, own, K, W["L"], W["U"]), held=project(b, phi, s, held, K, W["L"], W["U"]),
-                    bal=b, Y=own)
+                    bal=b, Y=own, B=B)
     # the hurried accounts: today's claiming is the state. Who claims keeps claiming, and claims the hours lost with
     # any further fall in output in proportion; who absorbs a shortfall today keeps absorbing it
     base = W["cl"][:, T - 6:T].mean(1)[:, None]
     yb = W["Y"][:, T - 6:T].mean(1)[:, None]
     more = np.where(base > 0, C * np.maximum(0, (yb - own) / yb), 0.0)
-    return dict(own=base + more, held=np.repeat(base, H, axis=1), bal=None, Y=own)
+    return dict(own=base + more, held=np.repeat(base, H, axis=1), bal=None, Y=own, B=B)
 
 
 def r_direct(W, T=T0, mode="pin"):
@@ -406,7 +418,7 @@ def spell_ratio(W, T, K, upto=None):
     return run, fail
 
 
-def r_calibrated(W, T=T0, mode="pin", q=0.5):
+def r_calibrated(W, T=T0, mode="pin", out="dl"):
     """The chain calibrated end to end on the establishments whose accounts have already run out: the slack an
     account absorbs per hour of its limits, read as a survival curve with the establishments still absorbing kept
     in as censored, and the hours claimed per hour of slack read off the claiming months."""
@@ -415,7 +427,8 @@ def r_calibrated(W, T=T0, mode="pin", q=0.5):
     run, fail = spell_ratio(W, T, K)
     claiming = W["cl"][:, T - 1] > 0
     res = {}
-    for key, Yh in (("own", out_dl(W, T, Of, K)), ("held", out_flat(W, T))):
+    own = out_dl(W, T, Of, K) if out == "dl" else r_golden(W, T, mode)["Y"]
+    for key, Yh in (("own", own), ("held", out_flat(W, T))):
         pred = np.zeros((W["n"], H))
         for k in range(len(IND)):
             m = W["ind"] == k
@@ -444,7 +457,7 @@ def r_calibrated(W, T=T0, mode="pin", q=0.5):
     return res
 
 
-def r_cutoff(W, T=T0, mode="pin", theta=1.5, m0=0):
+def r_cutoff(W, T=T0, mode="pin", theta=1.5, m0=0, out="cut"):
     """Thresholds in place of models: an establishment whose slack over the last twelve months passes theta times
     its limits' span is taken to claim its slack from January, the rest never; an establishment booking under nine
     tenths of its output is taken to fall to its intake from month m0."""
@@ -454,6 +467,8 @@ def r_cutoff(W, T=T0, mode="pin", theta=1.5, m0=0):
     low = Of[:, 0] < 0.9 * held[:, 0]
     own = held.copy()
     own[low, m0:] = np.minimum(K[low, None], Of[low, m0:])
+    if out == "book":
+        own = r_golden(W, T, mode)["Y"]
     sl12 = C * np.maximum(0, 1 - W["Y"][:, T - 12:T] / K[:, None]).sum(1) / (W["L"] + W["U"])
     claiming = W["cl"][:, T - 1] > 0
     sl = np.maximum(0, 1 - W["Y"][:, T - 6:T] / K[:, None])
@@ -516,14 +531,21 @@ def figures(W, r, T=T0):
     b = r["bal"] if r.get("bal") is not None else last_seen(W, T)
     m = ind == IND.index("pumps")
     out["c_bal_pumps"] = float((b[m] * N[m]).sum() / N[m].sum())
-    m = ind == IND.index("machine_tools")
+    m = ind == IND.index("machine_tools")              # work in the books, in months of capacity output; a route
+    Bk = r["B"] if r.get("B") is not None else np.zeros(W["n"])        # with no book files none
+    out["c_book_machine_tools"] = float((Bk[m] / cap_of(W, T)[m] * N[m]).sum() / N[m].sum())
+    # machine tools' monthly output in 2027 against its July to December 2026 average, in per cent, at constant
+    # prices (the second step's own figure, asked for in the decision's words; the months of work in the books
+    # above are printed, never graded)
     Yh = r["Y"] if r.get("Y") is not None else out_flat(W, T)
-    out["c_out_machine_tools"] = float(100 * (Yh[m] * N[m, None]).sum() / (H / 6.0 * (W["Y"][m, T - 6:T] * N[m, None]).sum()))
+    val = (N * W["v"])[m, None]
+    out["c_out_machine_tools"] = float(100 * (Yh[m] * val).sum() / (H / 6.0 * (W["Y"][m, T - 6:T] * val).sum()))
     return out
 
 
 def truth_figures(W):
-    return figures(W, dict(own=W["truth_cl"], held=W["truth_held"], bal=W["bal"][:, -1], Y=W["truth_Y"]))
+    return figures(W, dict(own=W["truth_cl"], held=W["truth_held"], bal=W["bal"][:, -1], Y=W["truth_Y"],
+                           B=W["bk"][:, -1]))
 
 
 VARIANTS = {
@@ -585,15 +607,29 @@ def make_spec(seed=SEED, verbose=True):
            "cutoff:from April": figures(W, r_cutoff(W, m0=3))}
     gens = {"generous:lag output": figures(W, r_golden(W, s1="origin", s2="dl")),
             "calibrated:panel pooled over industries": figures(W, r_rigorous(W, pooled=True))}
-    over = {"S1": figures(W, r_golden(W, s1="origin")), "S2": figures(W, r_golden(W, s2="drop"))}
-    short = {"S1": figures(W, r_shortcut_s1(W)), "S2": over["S2"]}
+    # the far side of each judgment (its default's mirror): no hours left in any account; no work left in any book
+    over = {"S1": figures(W, r_golden(W, empty=True)), "S2": figures(W, r_golden(W, s2="drop"))}
+    # the one-step fix once each is named: hours in proportion to output run against the limits; orders less
+    # deliveries as booked
+    short = {"S1": figures(W, r_golden(W, s1="origin")), "S2": figures(W, r_golden(W, chimode="none"))}
     blends = {"lag output with the golden accounts": figures(W, r_golden(W, s2="dl")),
               "books without cancellations": figures(W, r_golden(W, chimode="none")),
+              "the golden accounts, output held at December": figures(W, r_golden(W, s2="flat", w=1)),
+              "the golden accounts, output held at the last quarter": figures(W, r_golden(W, s2="flat", w=3)),
               "one hours line per industry": figures(W, r_golden(W, form="pooled")),
               "one hours line per industry, output held": figures(W, r_golden(W, form="pooled", s2="flat")),
               "one hours line per industry, books without cancellations":
                   figures(W, r_golden(W, form="pooled", chimode="none")),
               "hours in proportion to output, output held": figures(W, r_golden(W, s1="origin", s2="flat")),
+              "one account per industry and class": figures(W, r_shortcut_s1(W)),
+              "the golden accounts, output by the intake threshold": figures(W, r_golden(W, s2="cut")),
+              "the golden accounts, output by the intake threshold from April": figures(W, r_golden(W, s2="cut", m0=3)),
+              "the golden accounts, output by the intake threshold from July": figures(W, r_golden(W, s2="cut", m0=6)),
+              "the golden accounts, output by the intake threshold from October": figures(W, r_golden(W, s2="cut", m0=9)),
+              "the golden books, claims by the slack threshold at 1.0": figures(W, r_cutoff(W, theta=1.0, out="book")),
+              "the golden books, claims by the slack threshold at 1.5": figures(W, r_cutoff(W, theta=1.5, out="book")),
+              "the golden books, claims by the slack threshold at 2.5": figures(W, r_cutoff(W, theta=2.5, out="book")),
+              "the golden books, claims by the survival calibration": figures(W, r_calibrated(W, out="book")),
               "the golden books with the panel regression of claims": figures(W, r_rigorous(W, out="book")),
               "the golden books with the pooled panel regression": figures(W, r_rigorous(W, pooled=True, out="book"))}
     score = {"golden": backcast(W, r_golden), "hedge": backcast(W, r_golden, s1="carry", s2="flat"),
@@ -603,11 +639,11 @@ def make_spec(seed=SEED, verbose=True):
 
     call_of = lambda f: tuple(sorted(m for m in MEMBERS if f[m] >= LINE))
     if verbose:
-        ids = MEMBERS + ["c_bal_pumps", "c_out_machine_tools", "cz_claiming", "cz_accounts", "cz_books"] + \
+        ids = MEMBERS + ["c_bal_pumps", "c_out_machine_tools", "c_book_machine_tools", "cz_claiming", "cz_accounts", "cz_books"] + \
               ["new_" + m for m in MEMBERS]
         cols = [("truth", tr), ("golden", gold), ("S1 lost", lat["S1"]), ("S2 lost", lat["S2"]), ("reflex", reflex),
                 ("direct", drc), ("rigor", rig), ("gener", gen), ("calib", cal), ("cutoff", cut["cutoff"]),
-                ("S1 over", over["S1"]), ("S2 over", over["S2"]), ("S1 short", short["S1"])]
+                ("S1 over", over["S1"]), ("S2 over", over["S2"]), ("S1 short", short["S1"]), ("S2 short", short["S2"])]
         print("%-22s" % "figure" + "".join("%9s" % c for c, _ in cols) + "   family lo..hi")
         for fid in ids:
             fv = [fam[v][fid] for v in names]
