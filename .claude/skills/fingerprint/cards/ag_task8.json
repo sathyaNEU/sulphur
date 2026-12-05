@@ -11,7 +11,7 @@
   "shape": "09",
   "decision_type": "quantity_figure",
   "answer_unit": "rate_or_share",
-  "answer": "Star Bonus (>=76.0%): ANNA-BAY 92.11%, FRED-VAL 89.99%, SALI-SHR 82.68%; Standard (66.0-76.0%): ROCK-MET 71.78%, COLU-COR 70.95%, BALT-CEN 70.60%; Remediation (<66.0%): HAGE-WST 49.07% (network 75.31%, 3,163 persistent patients)",
+  "answer": "Star Bonus (>=76.0%): ANNA-BAY 91.38%, FRED-VAL 90.31%, SALI-SHR 83.10%; Standard (62.0-76.0%): COLU-COR 71.43%, ROCK-MET 69.49%, BALT-CEN 67.00%; Remediation (<62.0%): HAGE-WST 51.48% (network 74.63%, 3,134 persistent patients)",
   "answer_source": "ag_task8/generator/figures.json",
   "gap": [
     "time",
@@ -31,7 +31,7 @@
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "register",
+  "context_artifact": "filed_standard",
   "stump_class": "analytical",
   "analyst_test": "Unwinding six linked pharmacy-claims, EHR-prescribing, hospital-stay, auto-refill/return, clinical-lab-trough, and NDC-dosing tables, a hurried analyst computes raw claims PDC without replaying daily pill-stock balances across EHR dose titrations and hospital inpatient supply pauses, treats every 60-day refill gap as permanent discontinuation ignoring returning post-gap re-initiators, and accepts automated mail-order refill streaks as real consumption despite declining state-dependent therapeutic drug-trough confirmation in clinical lab panels.",
   "domain_test": "Every decisive calculation is clinical pharmacoepidemiology persistence modeling: exact patient-day pill stock-flow accounting reconciling NDC pack counts against EHR dose titrations and inpatient hospital supply pauses, post-gap therapy re-initiation recovery modeling, and separating genuine ingestion from silent auto-refill hoarding via state-dependent drug-trough lab confirmation rescaled to annual patient support.",
@@ -43,11 +43,11 @@
     "superseded_versions"
   ],
   "stakeholder_role": "VP of Clinical Pharmacy Quality & Outcomes",
-  "role_family": "programme_officer",
+  "role_family": "compliance_or_audit",
   "scoring_unit": "per covered member",
   "spine": {
     "file": "pharmacy_dispense_claims_2025_2026.csv",
-    "rows": 29000,
+    "rows": 62094,
     "entity": "outpatient specialty pharmacy dispense fill claim",
     "grain": "fill_id",
     "source": "synthetic"
@@ -87,9 +87,9 @@
   "question_form": "how-many",
   "driver": "Claims-based coverage rates across seven pharmacy hubs mask true biological medication persistence across six linked clinical, hospital, dispense, auto-ship, and laboratory logs: nominal days-supply ignores EHR dose titrations, inpatient supply pauses, and carryover decay in the patient's daily pill balance, apparent dropouts return to therapy at heterogeneous copay- and clinic-driven re-initiation rates, and automated mail-order refill streaks produce identical claim histories whether patients ingest medication or silently hoard it without therapeutic trough detection.",
   "driver_concrete": "Each Chesapeake specialty pharmacy hub's true 12-month biologically confirmed persistence rate (%) unwinds six linked datasets (dispense claims, EHR prescribing & titrations, inpatient/ED stays, auto-refill & return-to-stock logs, therapeutic drug-trough & biomarker labs, and NDC dosing & payer tier schedules) through (1) daily patient pill stock-flow accounting calibrated on trough detections, (2) post-gap re-initiation recovery modeling, and (3) state-dependent phantom auto-refill non-consumption separation rescaled from lab visits to annual persistence support.",
-  "stump": "Hurried analysts report raw claims PDC or simple overlap-shifted supply, treat 60-day refill gaps as permanent stops, and count auto-refill claims at face value without separating silent hoarding via lab-trough state dependence, misclassifying hubs across the 76% bonus and 66% remediation thresholds.",
+  "stump": "Hurried analysts report raw claims PDC or simple overlap-shifted supply, treat 60-day refill gaps as permanent stops, and count auto-refill claims at face value without separating silent hoarding via lab-trough state dependence, misclassifying hubs across the 76.0% bonus and 62.0% remediation thresholds.",
   "answer_shape": "distribution-cut",
-  "weight": "measurement",
+  "weight": "hard-to-measure",
   "chain_signature": [
     "assembly-reconciliation",
     "missingness-measurement",
@@ -103,7 +103,7 @@
   "mechanism_source": "design_note",
   "differentiation": {},
   "lineage": [],
-  "notes": "ag_task8 candidate",
+  "notes": "READY Pass 4 (Seed 8091, 13/13 gates PASS, leak-reader CLEAR, determinism-judge DETERMINISTIC/APPROVE, 0/2,200 Cartesian flips)",
   "skeleton": {
     "decision_form": "per_unit_diagnosis",
     "answer_pattern": "naive_set_swaps_members",
@@ -141,7 +141,7 @@
   },
   "registered": "2026-12-05T17:30:22Z",
   "shell": {
-    "question form": "which",
+    "question form": "how",
     "second-sentence opener": "deliver",
     "deliverable set": "csv+pptx+xlsx"
   }

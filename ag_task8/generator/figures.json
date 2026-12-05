@@ -1,0 +1,2461 @@
+{
+  "task": "ag_task8",
+  "seed": 8091,
+  "conformance": {
+    "d1_claims": 62094,
+    "d1_legacy_q1": 33453,
+    "d2_ehr_encounters": 26483,
+    "d3_inpatient_stays": 1017,
+    "d3_ed_visits": 364,
+    "d4a_outreach_alerts": 1609,
+    "d4a_verified_gap_spells": 1095,
+    "d4a_false_claims_alerts": 514,
+    "d4b_autorefill_patients": 4200,
+    "d5_total_labs": 10574,
+    "d5_routine_labs": 9941,
+    "d5_gap_workup_labs": 633,
+    "d6_active_hubs": 7,
+    "d6_drafts_excluded": 4,
+    "total_patients_4200": 4200
+  },
+  "writeup_metrics": {
+    "hurdle_rem": 62.0,
+    "hurdle_star": 76.0,
+    "gap_days": 60,
+    "gap_low_days": 58,
+    "gap_high_days": 62,
+    "horizon_days": 180,
+    "day_365": 365,
+    "target_streak_k": 12,
+    "trough_cutoff_ng_ml": 10.0,
+    "p_manual_pct": 95.63,
+    "n_patients_min": 520,
+    "n_patients_max": 720,
+    "n_patients_total": 4200,
+    "n_hubs": 7,
+    "n_variants": 31,
+    "n_s2_models": 8,
+    "n_s3_models": 13,
+    "n_cart_combos": 520,
+    "n_perturbations": 6,
+    "early_mo_max": 4,
+    "late_streak_min": 8,
+    "pack_units_small": 60,
+    "pack_units_large": 120,
+    "dose_small": 2.0,
+    "dose_large": 4.0,
+    "dose_up_large": 8.0,
+    "weibull_shape": 1.371,
+    "weibull_b0": -6.336,
+    "weibull_outreach": 1.615,
+    "weibull_copay": -0.55,
+    "weibull_ph_b0": -8.687,
+    "weibull_ph_outreach": 2.213,
+    "weibull_ph_copay": -0.754,
+    "c3_mailorder_mean": 26.36,
+    "pert_5": 5,
+    "pert_10": 10,
+    "carryover_low": 0.95,
+    "carryover_high": 1.0
+  },
+  "r1_claims": 62094,
+  "r2_c1_annapolis": 72.24,
+  "r3_c2_frederick": 30.4,
+  "r4_c3_spread": 26.0,
+  "r5_fal_composite": 1.0,
+  "r6_hub_rates": {
+    "BALT-CEN": 67.0,
+    "ANNA-BAY": 91.38,
+    "FRED-VAL": 90.31,
+    "COLU-COR": 71.43,
+    "SALI-SHR": 83.1,
+    "HAGE-WST": 51.48,
+    "ROCK-MET": 69.49
+  },
+  "r7_network_subtotals": {
+    "star_bonus_cohort_mean": 88.26,
+    "standard_cohort_mean": 69.31,
+    "network_persistence_pct": 74.63,
+    "network_persistent_patients": 3134.0
+  },
+  "r8_tier_call": [
+    "ANNA-BAY: Star Bonus Eligible",
+    "BALT-CEN: Standard Network Tier",
+    "COLU-COR: Standard Network Tier",
+    "FRED-VAL: Star Bonus Eligible",
+    "HAGE-WST: Remediation Required",
+    "ROCK-MET: Standard Network Tier",
+    "SALI-SHR: Star Bonus Eligible"
+  ],
+  "parameters": {
+    "s2_weibull": {
+      "model": "weibull",
+      "beta": [
+        -6.3360356267089,
+        1.61450907072761,
+        -0.5501351199871771
+      ],
+      "shape": 1.370979195151682
+    },
+    "s3_p_manual": 0.9563218390804598,
+    "s3_hubs": {
+      "BALT-CEN": {
+        "model": "logit_k",
+        "b": [
+          3.103515767878616,
+          -0.23661995944561626
+        ],
+        "beta": 0.23661995944561626,
+        "phantom_365": 0.4085275092411905
+      },
+      "ANNA-BAY": {
+        "model": "logit_k",
+        "b": [
+          3.6930485819876684,
+          -0.11789136892291603
+        ],
+        "beta": 0.11789136892291603,
+        "phantom_365": 0.05150316858567505
+      },
+      "FRED-VAL": {
+        "model": "logit_k",
+        "b": [
+          2.6062260387435314,
+          0.01160350783378811
+        ],
+        "beta": -0.01160350783378811,
+        "phantom_365": 0.017426082153060518
+      },
+      "COLU-COR": {
+        "model": "logit_k",
+        "b": [
+          3.227973527007135,
+          -0.20930397683485483
+        ],
+        "beta": 0.20930397683485483,
+        "phantom_365": 0.2975195229308045
+      },
+      "SALI-SHR": {
+        "model": "logit_k",
+        "b": [
+          3.5890746424194946,
+          -0.10054497071747495
+        ],
+        "beta": 0.10054497071747495,
+        "phantom_365": 0.042701170255138754
+      },
+      "HAGE-WST": {
+        "model": "logit_k",
+        "b": [
+          4.079395676496345,
+          -0.23197251930581375
+        ],
+        "beta": 0.23197251930581375,
+        "phantom_365": 0.17902669230256008
+      },
+      "ROCK-MET": {
+        "model": "logit_k",
+        "b": [
+          3.1105232096565323,
+          -0.201065295739225
+        ],
+        "beta": 0.201065295739225,
+        "phantom_365": 0.30181827058036215
+      }
+    }
+  },
+  "hubs": {
+    "BALT-CEN": {
+      "n_patients": 680,
+      "copay_tier": 1,
+      "raw_claims_c1_pct": 80.44117647058823,
+      "c1_stockflow_pct": 85.58823529411764,
+      "gap_patient_count": 98,
+      "outreach_pct": 85.71428571428571,
+      "obs_uncensored_ret_pct": 62.244897959183675,
+      "c2_reinit_pct": 10.908684466834336,
+      "autoship_share_pct": 84.11764705882354,
+      "auto_cont_share_pct": 72.20588235294117,
+      "phantom_b0": 3.103515767878616,
+      "phantom_b1": -0.23661995944561626,
+      "phantom_beta": 0.23661995944561626,
+      "phantom_365_frac_pct": 40.85275092411905,
+      "c3_phantom_pct": 29.49808927020949,
+      "c3_phantom_neg_pct": -29.49808927020949,
+      "true_persist_pct": 66.99883049074248,
+      "persistent_patients": 455.5920473370489,
+      "band": [
+        63.714504964630336,
+        69.09276801065708
+      ],
+      "vband": [
+        64.55970256638183,
+        68.1006601844555
+      ],
+      "min_margin": 4.998830490742478,
+      "tier": "Standard Network Tier"
+    },
+    "ANNA-BAY": {
+      "n_patients": 580,
+      "copay_tier": 1,
+      "raw_claims_c1_pct": 40.51724137931034,
+      "c1_stockflow_pct": 72.24137931034483,
+      "gap_patient_count": 161,
+      "outreach_pct": 78.26086956521739,
+      "obs_uncensored_ret_pct": 50.31055900621118,
+      "c2_reinit_pct": 19.638789058733945,
+      "autoship_share_pct": 13.793103448275861,
+      "auto_cont_share_pct": 9.655172413793103,
+      "phantom_b0": 3.6930485819876684,
+      "phantom_b1": -0.11789136892291603,
+      "phantom_beta": 0.11789136892291603,
+      "phantom_365_frac_pct": 5.150316858567505,
+      "c3_phantom_pct": 0.4972719725513453,
+      "c3_phantom_neg_pct": -0.4972719725513453,
+      "true_persist_pct": 91.38289639652743,
+      "persistent_patients": 530.0207990998591,
+      "band": [
+        88.18189690718545,
+        93.1860488187988
+      ],
+      "vband": [
+        88.94901069422144,
+        93.1860488187988
+      ],
+      "min_margin": 15.382896396527428,
+      "tier": "Star Bonus Eligible"
+    },
+    "FRED-VAL": {
+      "n_patients": 560,
+      "copay_tier": 1,
+      "raw_claims_c1_pct": 45.535714285714285,
+      "c1_stockflow_pct": 60.0,
+      "gap_patient_count": 224,
+      "outreach_pct": 86.16071428571429,
+      "obs_uncensored_ret_pct": 54.91071428571429,
+      "c2_reinit_pct": 30.395626550639353,
+      "autoship_share_pct": 10.892857142857142,
+      "auto_cont_share_pct": 5.0,
+      "phantom_b0": 2.6062260387435314,
+      "phantom_b1": 0.01160350783378811,
+      "phantom_beta": -0.01160350783378811,
+      "phantom_365_frac_pct": 1.7426082153060518,
+      "c3_phantom_pct": 0.08713041076530259,
+      "c3_phantom_neg_pct": -0.08713041076530259,
+      "true_persist_pct": 90.30849613987405,
+      "persistent_patients": 505.72757838329466,
+      "band": [
+        87.18296131603627,
+        90.90163828646462
+      ],
+      "vband": [
+        87.48776328407082,
+        90.90163828646462
+      ],
+      "min_margin": 14.308496139874052,
+      "tier": "Star Bonus Eligible"
+    },
+    "COLU-COR": {
+      "n_patients": 620,
+      "copay_tier": 2,
+      "raw_claims_c1_pct": 53.70967741935484,
+      "c1_stockflow_pct": 71.7741935483871,
+      "gap_patient_count": 175,
+      "outreach_pct": 80.0,
+      "obs_uncensored_ret_pct": 33.714285714285715,
+      "c2_reinit_pct": 13.90673600376425,
+      "autoship_share_pct": 66.12903225806451,
+      "auto_cont_share_pct": 47.90322580645161,
+      "phantom_b0": 3.227973527007135,
+      "phantom_b1": -0.20930397683485483,
+      "phantom_beta": 0.20930397683485483,
+      "phantom_365_frac_pct": 29.751952293080453,
+      "c3_phantom_pct": 14.252144888782086,
+      "c3_phantom_neg_pct": -14.252144888782086,
+      "true_persist_pct": 71.42878466336927,
+      "persistent_patients": 442.8584649128895,
+      "band": [
+        65.69335376543881,
+        74.0536293799425
+      ],
+      "vband": [
+        68.06535378320912,
+        73.17844481524857
+      ],
+      "min_margin": 4.571215336630729,
+      "tier": "Standard Network Tier"
+    },
+    "SALI-SHR": {
+      "n_patients": 520,
+      "copay_tier": 2,
+      "raw_claims_c1_pct": 72.6923076923077,
+      "c1_stockflow_pct": 79.42307692307692,
+      "gap_patient_count": 107,
+      "outreach_pct": 20.5607476635514,
+      "obs_uncensored_ret_pct": 15.887850467289718,
+      "c2_reinit_pct": 4.034736765665537,
+      "autoship_share_pct": 10.0,
+      "auto_cont_share_pct": 8.461538461538462,
+      "phantom_b0": 3.5890746424194946,
+      "phantom_b1": -0.10054497071747495,
+      "phantom_beta": 0.10054497071747495,
+      "phantom_365_frac_pct": 4.270117025513875,
+      "c3_phantom_pct": 0.3613175944665587,
+      "c3_phantom_neg_pct": -0.3613175944665587,
+      "true_persist_pct": 83.0964960942759,
+      "persistent_patients": 432.1017796902347,
+      "band": [
+        81.69371041865675,
+        84.15303857779628
+      ],
+      "vband": [
+        82.32726532504513,
+        83.67341917119899
+      ],
+      "min_margin": 7.096496094275906,
+      "tier": "Star Bonus Eligible"
+    },
+    "HAGE-WST": {
+      "n_patients": 520,
+      "copay_tier": 3,
+      "raw_claims_c1_pct": 41.73076923076923,
+      "c1_stockflow_pct": 49.03846153846153,
+      "gap_patient_count": 265,
+      "outreach_pct": 10.18867924528302,
+      "obs_uncensored_ret_pct": 4.528301886792453,
+      "c2_reinit_pct": 3.8532335293883793,
+      "autoship_share_pct": 18.461538461538463,
+      "auto_cont_share_pct": 7.884615384615384,
+      "phantom_b0": 4.079395676496345,
+      "phantom_b1": -0.23197251930581375,
+      "phantom_beta": 0.23197251930581375,
+      "phantom_365_frac_pct": 17.90266923025601,
+      "c3_phantom_pct": 1.4115566123855698,
+      "c3_phantom_neg_pct": -1.4115566123855698,
+      "true_persist_pct": 51.48013845546434,
+      "persistent_patients": 267.6967199684146,
+      "band": [
+        49.719024077818304,
+        51.98428339179937
+      ],
+      "vband": [
+        50.387679238230064,
+        51.782556214748084
+      ],
+      "min_margin": 10.519861544535658,
+      "tier": "Remediation Required"
+    },
+    "ROCK-MET": {
+      "n_patients": 720,
+      "copay_tier": 2,
+      "raw_claims_c1_pct": 89.44444444444444,
+      "c1_stockflow_pct": 90.97222222222221,
+      "gap_patient_count": 65,
+      "outreach_pct": 20.0,
+      "obs_uncensored_ret_pct": 7.6923076923076925,
+      "c2_reinit_pct": 1.7449106400089807,
+      "autoship_share_pct": 84.44444444444444,
+      "auto_cont_share_pct": 76.94444444444444,
+      "phantom_b0": 3.1105232096565323,
+      "phantom_b1": -0.201065295739225,
+      "phantom_beta": 0.201065295739225,
+      "phantom_365_frac_pct": 30.181827058036216,
+      "c3_phantom_pct": 23.223239152988977,
+      "c3_phantom_neg_pct": -23.223239152988977,
+      "true_persist_pct": 69.49389370924222,
+      "persistent_patients": 500.35603470654394,
+      "band": [
+        66.9458444932846,
+        70.75038315529449
+      ],
+      "vband": [
+        67.73796476366076,
+        70.65218657741647
+      ],
+      "min_margin": 6.506106290757785,
+      "tier": "Standard Network Tier"
+    }
+  },
+  "golden": {
+    "C1_annapolis_stockflow_pct": 72.24137931034483,
+    "C2_frederick_reinit_pct": 30.395626550639353,
+    "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+    "A_star_bonus_cohort_mean": 88.26262954355913,
+    "A_standard_cohort_mean": 69.30716962111798,
+    "A_network_persistence_pct": 74.6274624785306,
+    "A_network_persistent_patients": 3134.3534240982854,
+    "A_BALT_CEN": 66.99883049074248,
+    "A_ANNA_BAY": 91.38289639652743,
+    "A_FRED_VAL": 90.30849613987405,
+    "A_COLU_COR": 71.42878466336927,
+    "A_SALI_SHR": 83.0964960942759,
+    "A_HAGE_WST": 51.48013845546434,
+    "A_ROCK_MET": 69.49389370924222
+  },
+  "bands": {
+    "C1_annapolis_stockflow_pct": [
+      70.86206896551724,
+      73.44827586206897
+    ],
+    "C2_frederick_reinit_pct": [
+      28.02200839184182,
+      30.544495429321767
+    ],
+    "C3_mailorder_phantom_spread_pct": [
+      25.36641269604876,
+      27.31052014816364
+    ],
+    "A_star_bonus_cohort_mean": [
+      85.717617931564,
+      89.19161267631749
+    ],
+    "A_standard_cohort_mean": [
+      66.58253306747585,
+      70.54764936239057
+    ],
+    "A_network_persistence_pct": [
+      72.25285685032341,
+      75.41055167033367
+    ],
+    "A_network_persistent_patients": [
+      3034.619987713583,
+      3167.2431701540145
+    ],
+    "A_BALT_CEN": [
+      63.714504964630336,
+      69.09276801065708
+    ],
+    "A_ANNA_BAY": [
+      88.18189690718545,
+      93.1860488187988
+    ],
+    "A_FRED_VAL": [
+      87.18296131603627,
+      90.90163828646462
+    ],
+    "A_COLU_COR": [
+      65.69335376543881,
+      74.0536293799425
+    ],
+    "A_SALI_SHR": [
+      81.69371041865675,
+      84.15303857779628
+    ],
+    "A_HAGE_WST": [
+      49.719024077818304,
+      51.98428339179937
+    ],
+    "A_ROCK_MET": [
+      66.9458444932846,
+      70.75038315529449
+    ]
+  },
+  "vbands": {
+    "C1_annapolis_stockflow_pct": [
+      70.86206896551724,
+      73.44827586206897
+    ],
+    "C2_frederick_reinit_pct": [
+      28.02200839184182,
+      30.544495429321767
+    ],
+    "C3_mailorder_phantom_spread_pct": [
+      25.36641269604876,
+      27.31052014816364
+    ],
+    "A_star_bonus_cohort_mean": [
+      86.4200280174641,
+      89.19161267631749
+    ],
+    "A_standard_cohort_mean": [
+      67.75199082572264,
+      69.95432887880605
+    ],
+    "A_network_persistence_pct": [
+      73.5285019471717,
+      75.05603390710203
+    ],
+    "A_network_persistent_patients": [
+      3088.1970817812116,
+      3152.3534240982854
+    ],
+    "A_BALT_CEN": [
+      64.55970256638183,
+      68.1006601844555
+    ],
+    "A_ANNA_BAY": [
+      88.94901069422144,
+      93.1860488187988
+    ],
+    "A_FRED_VAL": [
+      87.48776328407082,
+      90.90163828646462
+    ],
+    "A_COLU_COR": [
+      68.06535378320912,
+      73.17844481524857
+    ],
+    "A_SALI_SHR": [
+      82.32726532504513,
+      83.67341917119899
+    ],
+    "A_HAGE_WST": [
+      50.387679238230064,
+      51.782556214748084
+    ],
+    "A_ROCK_MET": [
+      67.73796476366076,
+      70.65218657741647
+    ]
+  },
+  "tiers": {
+    "BALT-CEN": "Standard Network Tier",
+    "ANNA-BAY": "Star Bonus Eligible",
+    "FRED-VAL": "Star Bonus Eligible",
+    "COLU-COR": "Standard Network Tier",
+    "SALI-SHR": "Star Bonus Eligible",
+    "HAGE-WST": "Remediation Required",
+    "ROCK-MET": "Standard Network Tier"
+  },
+  "min_margin_hub": "COLU-COR",
+  "min_margin_pp": 4.571215336630729,
+  "falsification": {
+    "F1_golden_pp": 2.097953109791842,
+    "F1_overlap_pp": 24.849286172116248,
+    "F1_direct_pp": 27.982227340183204,
+    "F1_ofs_pp": 21.14719888554403,
+    "F1_over_pp": 71.38230085024195,
+    "F2_golden_pp": 4.696721197645999,
+    "F2_pooled_pp": 31.669169277095737,
+    "F2_direct_pp": 54.236262890006664,
+    "F2_ofs_pp": 15.420784144704097,
+    "F2_over_pp": 54.24446338003626,
+    "F3_golden_pp": 1.5033136172517287,
+    "F3_flat_pp": 15.897537021331766,
+    "F3_direct_pp": 20.661301806540315,
+    "F3_ofs_pp": 12.534870460240008,
+    "F3_over_pp": 40.74779084248602,
+    "composite_golden": 1.0,
+    "composite_rigorous": 9.720786818571055,
+    "composite_direct": 12.876465656946165,
+    "composite_over": 24.226494825856964
+  },
+  "routes": {
+    "direct": {
+      "members": {
+        "BALT-CEN": 80.44117647058823,
+        "ANNA-BAY": 40.51724137931034,
+        "FRED-VAL": 45.535714285714285,
+        "COLU-COR": 53.70967741935484,
+        "SALI-SHR": 72.6923076923077,
+        "HAGE-WST": 41.73076923076923,
+        "ROCK-MET": 89.44444444444444
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 40.51724137931034,
+        "C2_frederick_reinit_pct": 0.0,
+        "C3_mailorder_phantom_spread_pct": 0.0,
+        "A_star_bonus_cohort_mean": 52.91508778577744,
+        "A_standard_cohort_mean": 74.5317661114625,
+        "A_network_persistence_pct": 62.11904761904762,
+        "A_network_persistent_patients": 2609.0,
+        "A_BALT_CEN": 80.44117647058823,
+        "A_ANNA_BAY": 40.51724137931034,
+        "A_FRED_VAL": 45.535714285714285,
+        "A_COLU_COR": 53.70967741935484,
+        "A_SALI_SHR": 72.6923076923077,
+        "A_HAGE_WST": 41.73076923076923,
+        "A_ROCK_MET": 89.44444444444444
+      },
+      "tiers": {
+        "BALT-CEN": "Star Bonus Eligible",
+        "ANNA-BAY": "Remediation Required",
+        "FRED-VAL": "Remediation Required",
+        "COLU-COR": "Remediation Required",
+        "SALI-SHR": "Standard Network Tier",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Star Bonus Eligible"
+      }
+    },
+    "rigorous": {
+      "members": {
+        "BALT-CEN": 76.98078154801212,
+        "ANNA-BAY": 42.66050421783912,
+        "FRED-VAL": 53.99631368780961,
+        "COLU-COR": 58.07722752337184,
+        "SALI-SHR": 72.39463812962937,
+        "HAGE-WST": 55.17495487160691,
+        "ROCK-MET": 83.95218732428992
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 41.724137931034484,
+        "C2_frederick_reinit_pct": 13.077625570776258,
+        "C3_mailorder_phantom_spread_pct": 0.9978885479634023,
+        "A_star_bonus_cohort_mean": 56.35048534509269,
+        "A_standard_cohort_mean": 73.00339879855797,
+        "A_network_persistence_pct": 64.31371520542629,
+        "A_network_persistent_patients": 2701.1760386279047,
+        "A_BALT_CEN": 76.98078154801212,
+        "A_ANNA_BAY": 42.66050421783912,
+        "A_FRED_VAL": 53.99631368780961,
+        "A_COLU_COR": 58.07722752337184,
+        "A_SALI_SHR": 72.39463812962937,
+        "A_HAGE_WST": 55.17495487160691,
+        "A_ROCK_MET": 83.95218732428992
+      },
+      "tiers": {
+        "BALT-CEN": "Star Bonus Eligible",
+        "ANNA-BAY": "Remediation Required",
+        "FRED-VAL": "Remediation Required",
+        "COLU-COR": "Remediation Required",
+        "SALI-SHR": "Standard Network Tier",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Star Bonus Eligible"
+      }
+    },
+    "ofs_s1": {
+      "members": {
+        "BALT-CEN": 62.1458893142719,
+        "ANNA-BAY": 66.55531018963087,
+        "FRED-VAL": 79.05849613987405,
+        "COLU-COR": 59.00942982465958,
+        "SALI-SHR": 77.71188070966053,
+        "HAGE-WST": 44.749369224695116,
+        "ROCK-MET": 68.38278259813112
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 47.41379310344828,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 74.44189567972182,
+        "A_standard_cohort_mean": 63.17936724568753,
+        "A_network_persistence_pct": 65.38936724043538,
+        "A_network_persistent_patients": 2746.3534240982854,
+        "A_BALT_CEN": 62.1458893142719,
+        "A_ANNA_BAY": 66.55531018963087,
+        "A_FRED_VAL": 79.05849613987405,
+        "A_COLU_COR": 59.00942982465958,
+        "A_SALI_SHR": 77.71188070966053,
+        "A_HAGE_WST": 44.749369224695116,
+        "A_ROCK_MET": 68.38278259813112
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Standard Network Tier",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Remediation Required",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "ofs_s2": {
+      "members": {
+        "BALT-CEN": 65.06073425920226,
+        "ANNA-BAY": 85.70962457917278,
+        "FRED-VAL": 81.87715530352042,
+        "COLU-COR": 67.03817769186308,
+        "SALI-SHR": 82.33099009784114,
+        "HAGE-WST": 49.93459723376827,
+        "ROCK-MET": 68.44342751367768
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 21.96428571428572,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 83.30592332684478,
+        "A_standard_cohort_mean": 66.84744648824768,
+        "A_network_persistence_pct": 71.29169807461646,
+        "A_network_persistent_patients": 2994.2513191338912,
+        "A_BALT_CEN": 65.06073425920226,
+        "A_ANNA_BAY": 85.70962457917278,
+        "A_FRED_VAL": 81.87715530352042,
+        "A_COLU_COR": 67.03817769186308,
+        "A_SALI_SHR": 82.33099009784114,
+        "A_HAGE_WST": 49.93459723376827,
+        "A_ROCK_MET": 68.44342751367768
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "ofs_s3": {
+      "members": {
+        "BALT-CEN": 85.1989713857977,
+        "ANNA-BAY": 91.8011762127964,
+        "FRED-VAL": 90.28301158408416,
+        "COLU-COR": 80.21261455184874,
+        "SALI-SHR": 83.38130128678843,
+        "HAGE-WST": 52.61144233188162,
+        "ROCK-MET": 83.21770311359259
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 10.322176659942391,
+        "A_star_bonus_cohort_mean": 88.488496361223,
+        "A_standard_cohort_mean": 82.87642968374635,
+        "A_network_persistence_pct": 81.45315789964114,
+        "A_network_persistent_patients": 3421.032631784928,
+        "A_BALT_CEN": 85.1989713857977,
+        "A_ANNA_BAY": 91.8011762127964,
+        "A_FRED_VAL": 90.28301158408416,
+        "A_COLU_COR": 80.21261455184874,
+        "A_SALI_SHR": 83.38130128678843,
+        "A_HAGE_WST": 52.61144233188162,
+        "A_ROCK_MET": 83.21770311359259
+      },
+      "tiers": {
+        "BALT-CEN": "Star Bonus Eligible",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Star Bonus Eligible",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Star Bonus Eligible"
+      }
+    },
+    "cutoff": {
+      "members": {
+        "BALT-CEN": 45.4760278855334,
+        "ANNA-BAY": 11.0046506255071,
+        "FRED-VAL": 21.024063731242855,
+        "COLU-COR": 24.387944901237134,
+        "SALI-SHR": 40.2457959006516,
+        "HAGE-WST": 21.697208681441623,
+        "ROCK-MET": 52.27978908986392
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 40.51724137931034,
+        "C2_frederick_reinit_pct": 0.0,
+        "C3_mailorder_phantom_spread_pct": 3.61839017816159,
+        "A_star_bonus_cohort_mean": 24.091503419133854,
+        "A_standard_cohort_mean": 40.71458729221148,
+        "A_network_persistence_pct": 31.917192471573888,
+        "A_network_persistent_patients": 1340.5220838061034,
+        "A_BALT_CEN": 45.4760278855334,
+        "A_ANNA_BAY": 11.0046506255071,
+        "A_FRED_VAL": 21.024063731242855,
+        "A_COLU_COR": 24.387944901237134,
+        "A_SALI_SHR": 40.2457959006516,
+        "A_HAGE_WST": 21.697208681441623,
+        "A_ROCK_MET": 52.27978908986392
+      },
+      "tiers": {
+        "BALT-CEN": "Remediation Required",
+        "ANNA-BAY": "Remediation Required",
+        "FRED-VAL": "Remediation Required",
+        "COLU-COR": "Remediation Required",
+        "SALI-SHR": "Remediation Required",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Remediation Required"
+      }
+    },
+    "generous": {
+      "members": {
+        "BALT-CEN": 113.11176470588236,
+        "ANNA-BAY": 125.19310344827585,
+        "FRED-VAL": 135.72857142857143,
+        "COLU-COR": 125.16129032258064,
+        "SALI-SHR": 118.73846153846154,
+        "HAGE-WST": 145.53846153846155,
+        "ROCK-MET": 108.16666666666667
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 99.6551724137931,
+        "C2_frederick_reinit_pct": 36.800000000000004,
+        "C3_mailorder_phantom_spread_pct": 0.0,
+        "A_star_bonus_cohort_mean": 126.55337880510295,
+        "A_standard_cohort_mean": 115.47990723170989,
+        "A_network_persistence_pct": 123.43809523809523,
+        "A_network_persistent_patients": 5184.4,
+        "A_BALT_CEN": 113.11176470588236,
+        "A_ANNA_BAY": 125.19310344827585,
+        "A_FRED_VAL": 135.72857142857143,
+        "A_COLU_COR": 125.16129032258064,
+        "A_SALI_SHR": 118.73846153846154,
+        "A_HAGE_WST": 145.53846153846155,
+        "A_ROCK_MET": 108.16666666666667
+      },
+      "tiers": {
+        "BALT-CEN": "Star Bonus Eligible",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Star Bonus Eligible",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Star Bonus Eligible",
+        "ROCK-MET": "Star Bonus Eligible"
+      }
+    },
+    "hedge": {
+      "members": {
+        "BALT-CEN": 73.48709867796774,
+        "ANNA-BAY": 59.71334148038003,
+        "FRED-VAL": 66.70557754603217,
+        "COLU-COR": 62.750272522370935,
+        "SALI-SHR": 76.14028841725566,
+        "HAGE-WST": 53.88176912595701,
+        "ROCK-MET": 78.89178455902322
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 52.4051724137931,
+        "C2_frederick_reinit_pct": 19.138925913728343,
+        "C3_mailorder_phantom_spread_pct": 9.748398872172649,
+        "A_star_bonus_cohort_mean": 67.51973581455594,
+        "A_standard_cohort_mean": 71.70971858645396,
+        "A_network_persistence_pct": 67.92352675101279,
+        "A_network_persistent_patients": 2852.7881235425375,
+        "A_BALT_CEN": 73.48709867796774,
+        "A_ANNA_BAY": 59.71334148038003,
+        "A_FRED_VAL": 66.70557754603217,
+        "A_COLU_COR": 62.750272522370935,
+        "A_SALI_SHR": 76.14028841725566,
+        "A_HAGE_WST": 53.88176912595701,
+        "A_ROCK_MET": 78.89178455902322
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Remediation Required",
+        "FRED-VAL": "Standard Network Tier",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Star Bonus Eligible"
+      }
+    }
+  },
+  "lattice": {
+    "none": {
+      "members": {
+        "BALT-CEN": 66.99883049074248,
+        "ANNA-BAY": 91.38289639652743,
+        "FRED-VAL": 90.30849613987405,
+        "COLU-COR": 71.42878466336927,
+        "SALI-SHR": 83.0964960942759,
+        "HAGE-WST": 51.48013845546434,
+        "ROCK-MET": 69.49389370924222
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 88.26262954355913,
+        "A_standard_cohort_mean": 69.30716962111798,
+        "A_network_persistence_pct": 74.6274624785306,
+        "A_network_persistent_patients": 3134.3534240982854,
+        "A_BALT_CEN": 66.99883049074248,
+        "A_ANNA_BAY": 91.38289639652743,
+        "A_FRED_VAL": 90.30849613987405,
+        "A_COLU_COR": 71.42878466336927,
+        "A_SALI_SHR": 83.0964960942759,
+        "A_HAGE_WST": 51.48013845546434,
+        "A_ROCK_MET": 69.49389370924222
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "S1": {
+      "members": {
+        "BALT-CEN": 63.32235990250719,
+        "ANNA-BAY": 60.86565501721708,
+        "FRED-VAL": 77.98706756844548,
+        "COLU-COR": 56.59007498594991,
+        "SALI-SHR": 78.2888037865836,
+        "HAGE-WST": 46.48013845546435,
+        "ROCK-MET": 69.77167148702
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 41.724137931034484,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 72.38050879074872,
+        "A_standard_cohort_mean": 63.228035458492364,
+        "A_network_persistence_pct": 64.81793866900681,
+        "A_network_persistent_patients": 2722.3534240982854,
+        "A_BALT_CEN": 63.32235990250719,
+        "A_ANNA_BAY": 60.86565501721708,
+        "A_FRED_VAL": 77.98706756844548,
+        "A_COLU_COR": 56.59007498594991,
+        "A_SALI_SHR": 78.2888037865836,
+        "A_HAGE_WST": 46.48013845546435,
+        "A_ROCK_MET": 69.77167148702
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Remediation Required",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Remediation Required",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "S2": {
+      "members": {
+        "BALT-CEN": 60.80193758984959,
+        "ANNA-BAY": 80.81952853130632,
+        "FRED-VAL": 72.99049516001097,
+        "COLU-COR": 66.75021186478988,
+        "SALI-SHR": 85.789191713577,
+        "HAGE-WST": 64.28830288884379,
+        "ROCK-MET": 70.70053050708204
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 13.077625570776258,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 79.86640513496475,
+        "A_standard_cohort_mean": 66.08422665390717,
+        "A_network_persistence_pct": 71.29169807461646,
+        "A_network_persistent_patients": 2994.2513191338912,
+        "A_BALT_CEN": 60.80193758984959,
+        "A_ANNA_BAY": 80.81952853130632,
+        "A_FRED_VAL": 72.99049516001097,
+        "A_COLU_COR": 66.75021186478988,
+        "A_SALI_SHR": 85.789191713577,
+        "A_HAGE_WST": 64.28830288884379,
+        "A_ROCK_MET": 70.70053050708204
+      },
+      "tiers": {
+        "BALT-CEN": "Remediation Required",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Standard Network Tier",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Standard Network Tier",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "S3": {
+      "members": {
+        "BALT-CEN": 86.8541450371403,
+        "ANNA-BAY": 83.74111346237058,
+        "FRED-VAL": 83.63574323910127,
+        "COLU-COR": 77.59450999937059,
+        "SALI-SHR": 74.50963481802059,
+        "HAGE-WST": 47.36679043822745,
+        "ROCK-MET": 82.4677727486723
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 0.9978885479634023,
+        "A_star_bonus_cohort_mean": 80.62883050649748,
+        "A_standard_cohort_mean": 82.3054759283944,
+        "A_network_persistence_pct": 77.45900341886424,
+        "A_network_persistent_patients": 3253.2781435922984,
+        "A_BALT_CEN": 86.8541450371403,
+        "A_ANNA_BAY": 83.74111346237058,
+        "A_FRED_VAL": 83.63574323910127,
+        "A_COLU_COR": 77.59450999937059,
+        "A_SALI_SHR": 74.50963481802059,
+        "A_HAGE_WST": 47.36679043822745,
+        "A_ROCK_MET": 82.4677727486723
+      },
+      "tiers": {
+        "BALT-CEN": "Star Bonus Eligible",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Star Bonus Eligible",
+        "SALI-SHR": "Standard Network Tier",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Star Bonus Eligible"
+      }
+    },
+    "S1+S2": {
+      "members": {
+        "BALT-CEN": 57.1254670016143,
+        "ANNA-BAY": 50.30228715199597,
+        "FRED-VAL": 60.66906658858238,
+        "COLU-COR": 51.911502187370516,
+        "SALI-SHR": 80.98149940588469,
+        "HAGE-WST": 59.2883028888438,
+        "ROCK-MET": 70.97830828485982
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 41.724137931034484,
+        "C2_frederick_reinit_pct": 13.077625570776258,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 63.98428438215435,
+        "A_standard_cohort_mean": 60.005092491281545,
+        "A_network_persistence_pct": 61.48217426509265,
+        "A_network_persistent_patients": 2582.2513191338912,
+        "A_BALT_CEN": 57.1254670016143,
+        "A_ANNA_BAY": 50.30228715199597,
+        "A_FRED_VAL": 60.66906658858238,
+        "A_COLU_COR": 51.911502187370516,
+        "A_SALI_SHR": 80.98149940588469,
+        "A_HAGE_WST": 59.2883028888438,
+        "A_ROCK_MET": 70.97830828485982
+      },
+      "tiers": {
+        "BALT-CEN": "Remediation Required",
+        "ANNA-BAY": "Remediation Required",
+        "FRED-VAL": "Remediation Required",
+        "COLU-COR": "Remediation Required",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "S1+S3": {
+      "members": {
+        "BALT-CEN": 83.17767444890501,
+        "ANNA-BAY": 53.22387208306023,
+        "FRED-VAL": 71.3143146676727,
+        "COLU-COR": 62.755800321951234,
+        "SALI-SHR": 69.70194251032828,
+        "HAGE-WST": 42.366790438227454,
+        "ROCK-MET": 82.7455505264501
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 41.724137931034484,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 0.9978885479634023,
+        "A_star_bonus_cohort_mean": 64.74670975368707,
+        "A_standard_cohort_mean": 76.22634176576878,
+        "A_network_persistence_pct": 67.64947960934045,
+        "A_network_persistent_patients": 2841.278143592299,
+        "A_BALT_CEN": 83.17767444890501,
+        "A_ANNA_BAY": 53.22387208306023,
+        "A_FRED_VAL": 71.3143146676727,
+        "A_COLU_COR": 62.755800321951234,
+        "A_SALI_SHR": 69.70194251032828,
+        "A_HAGE_WST": 42.366790438227454,
+        "A_ROCK_MET": 82.7455505264501
+      },
+      "tiers": {
+        "BALT-CEN": "Star Bonus Eligible",
+        "ANNA-BAY": "Remediation Required",
+        "FRED-VAL": "Standard Network Tier",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Standard Network Tier",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Star Bonus Eligible"
+      }
+    },
+    "S2+S3": {
+      "members": {
+        "BALT-CEN": 80.65725213624741,
+        "ANNA-BAY": 73.17774559714947,
+        "FRED-VAL": 66.31774225923819,
+        "COLU-COR": 72.91593720079119,
+        "SALI-SHR": 77.20233043732168,
+        "HAGE-WST": 60.17495487160689,
+        "ROCK-MET": 83.67440954651212
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 13.077625570776258,
+        "C3_mailorder_phantom_spread_pct": 0.9978885479634023,
+        "A_star_bonus_cohort_mean": 72.23260609790312,
+        "A_standard_cohort_mean": 79.08253296118357,
+        "A_network_persistence_pct": 74.1232390149501,
+        "A_network_persistent_patients": 3113.1760386279043,
+        "A_BALT_CEN": 80.65725213624741,
+        "A_ANNA_BAY": 73.17774559714947,
+        "A_FRED_VAL": 66.31774225923819,
+        "A_COLU_COR": 72.91593720079119,
+        "A_SALI_SHR": 77.20233043732168,
+        "A_HAGE_WST": 60.17495487160689,
+        "A_ROCK_MET": 83.67440954651212
+      },
+      "tiers": {
+        "BALT-CEN": "Star Bonus Eligible",
+        "ANNA-BAY": "Standard Network Tier",
+        "FRED-VAL": "Standard Network Tier",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Star Bonus Eligible"
+      }
+    },
+    "S1+S2+S3": {
+      "members": {
+        "BALT-CEN": 76.98078154801212,
+        "ANNA-BAY": 42.66050421783912,
+        "FRED-VAL": 53.99631368780961,
+        "COLU-COR": 58.07722752337184,
+        "SALI-SHR": 72.39463812962937,
+        "HAGE-WST": 55.17495487160691,
+        "ROCK-MET": 83.95218732428992
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 41.724137931034484,
+        "C2_frederick_reinit_pct": 13.077625570776258,
+        "C3_mailorder_phantom_spread_pct": 0.9978885479634023,
+        "A_star_bonus_cohort_mean": 56.35048534509269,
+        "A_standard_cohort_mean": 73.00339879855797,
+        "A_network_persistence_pct": 64.31371520542629,
+        "A_network_persistent_patients": 2701.1760386279047,
+        "A_BALT_CEN": 76.98078154801212,
+        "A_ANNA_BAY": 42.66050421783912,
+        "A_FRED_VAL": 53.99631368780961,
+        "A_COLU_COR": 58.07722752337184,
+        "A_SALI_SHR": 72.39463812962937,
+        "A_HAGE_WST": 55.17495487160691,
+        "A_ROCK_MET": 83.95218732428992
+      },
+      "tiers": {
+        "BALT-CEN": "Star Bonus Eligible",
+        "ANNA-BAY": "Remediation Required",
+        "FRED-VAL": "Remediation Required",
+        "COLU-COR": "Remediation Required",
+        "SALI-SHR": "Standard Network Tier",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Star Bonus Eligible"
+      }
+    }
+  },
+  "variants": {
+    "V01_base": {
+      "vals": {
+        "BALT-CEN": 66.99883049074248,
+        "ANNA-BAY": 91.38289639652743,
+        "FRED-VAL": 90.30849613987405,
+        "COLU-COR": 71.42878466336927,
+        "SALI-SHR": 83.0964960942759,
+        "HAGE-WST": 51.48013845546434,
+        "ROCK-MET": 69.49389370924222
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 88.26262954355913,
+        "A_standard_cohort_mean": 69.30716962111798,
+        "A_network_persistence_pct": 74.6274624785306,
+        "A_network_persistent_patients": 3134.3534240982854,
+        "A_BALT_CEN": 66.99883049074248,
+        "A_ANNA_BAY": 91.38289639652743,
+        "A_FRED_VAL": 90.30849613987405,
+        "A_COLU_COR": 71.42878466336927,
+        "A_SALI_SHR": 83.0964960942759,
+        "A_HAGE_WST": 51.48013845546434,
+        "A_ROCK_MET": 69.49389370924222
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V02_s1_gap58": {
+      "vals": {
+        "BALT-CEN": 66.99883049074248,
+        "ANNA-BAY": 90.00358605169984,
+        "FRED-VAL": 89.77278185415977,
+        "COLU-COR": 70.46104272788538,
+        "SALI-SHR": 82.32726532504513,
+        "HAGE-WST": 50.90321537854127,
+        "ROCK-MET": 69.35500482035333
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 70.86206896551724,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 87.3678777436349,
+        "A_standard_cohort_mean": 68.93829267966039,
+        "A_network_persistence_pct": 74.03222438329252,
+        "A_network_persistent_patients": 3109.3534240982854,
+        "A_BALT_CEN": 66.99883049074248,
+        "A_ANNA_BAY": 90.00358605169984,
+        "A_FRED_VAL": 89.77278185415977,
+        "A_COLU_COR": 70.46104272788538,
+        "A_SALI_SHR": 82.32726532504513,
+        "A_HAGE_WST": 50.90321537854127,
+        "A_ROCK_MET": 69.35500482035333
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V03_s1_gap62": {
+      "vals": {
+        "BALT-CEN": 67.1458893142719,
+        "ANNA-BAY": 92.58979294825157,
+        "FRED-VAL": 90.66563899701691,
+        "COLU-COR": 72.07394595369185,
+        "SALI-SHR": 83.67341917119899,
+        "HAGE-WST": 51.67244614777204,
+        "ROCK-MET": 69.49389370924222
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 73.44827586206897,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 88.97628370548915,
+        "A_standard_cohort_mean": 69.57124299240199,
+        "A_network_persistence_pct": 75.05603390710203,
+        "A_network_persistent_patients": 3152.3534240982854,
+        "A_BALT_CEN": 67.1458893142719,
+        "A_ANNA_BAY": 92.58979294825157,
+        "A_FRED_VAL": 90.66563899701691,
+        "A_COLU_COR": 72.07394595369185,
+        "A_SALI_SHR": 83.67341917119899,
+        "A_HAGE_WST": 51.67244614777204,
+        "A_ROCK_MET": 69.49389370924222
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V04_s1_eff95": {
+      "vals": {
+        "BALT-CEN": 66.99883049074248,
+        "ANNA-BAY": 90.52082743101019,
+        "FRED-VAL": 89.95135328273119,
+        "COLU-COR": 70.62233305046604,
+        "SALI-SHR": 82.71188070966052,
+        "HAGE-WST": 51.09552307084896,
+        "ROCK-MET": 69.49389370924222
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 71.37931034482759,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 87.7280204744673,
+        "A_standard_cohort_mean": 69.0383524168169,
+        "A_network_persistence_pct": 74.24651009757822,
+        "A_network_persistent_patients": 3118.3534240982854,
+        "A_BALT_CEN": 66.99883049074248,
+        "A_ANNA_BAY": 90.52082743101019,
+        "A_FRED_VAL": 89.95135328273119,
+        "A_COLU_COR": 70.62233305046604,
+        "A_SALI_SHR": 82.71188070966052,
+        "A_HAGE_WST": 51.09552307084896,
+        "A_ROCK_MET": 69.49389370924222
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V05_s1_eff98": {
+      "vals": {
+        "BALT-CEN": 66.99883049074248,
+        "ANNA-BAY": 91.38289639652743,
+        "FRED-VAL": 90.30849613987405,
+        "COLU-COR": 71.42878466336927,
+        "SALI-SHR": 83.0964960942759,
+        "HAGE-WST": 51.48013845546434,
+        "ROCK-MET": 69.49389370924222
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 88.26262954355913,
+        "A_standard_cohort_mean": 69.30716962111798,
+        "A_network_persistence_pct": 74.6274624785306,
+        "A_network_persistent_patients": 3134.3534240982854,
+        "A_BALT_CEN": 66.99883049074248,
+        "A_ANNA_BAY": 91.38289639652743,
+        "A_FRED_VAL": 90.30849613987405,
+        "A_COLU_COR": 71.42878466336927,
+        "A_SALI_SHR": 83.0964960942759,
+        "A_HAGE_WST": 51.48013845546434,
+        "A_ROCK_MET": 69.49389370924222
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V06_s2_exp": {
+      "vals": {
+        "BALT-CEN": 66.16043640372655,
+        "ANNA-BAY": 89.86054198172148,
+        "FRED-VAL": 87.97354259316587,
+        "COLU-COR": 70.02452658108285,
+        "SALI-SHR": 82.72770464970726,
+        "HAGE-WST": 51.23198175266797,
+        "ROCK-MET": 69.33480342817697
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 28.060673003931175,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 86.85392974153154,
+        "A_standard_cohort_mean": 68.50658880432879,
+        "A_network_persistence_pct": 73.65921353188078,
+        "A_network_persistent_patients": 3093.686968338993,
+        "A_BALT_CEN": 66.16043640372655,
+        "A_ANNA_BAY": 89.86054198172148,
+        "A_FRED_VAL": 87.97354259316587,
+        "A_COLU_COR": 70.02452658108285,
+        "A_SALI_SHR": 82.72770464970726,
+        "A_HAGE_WST": 51.23198175266797,
+        "A_ROCK_MET": 69.33480342817697
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V07_s2_loglog": {
+      "vals": {
+        "BALT-CEN": 66.34718162883433,
+        "ANNA-BAY": 90.32079212878759,
+        "FRED-VAL": 88.48317670569409,
+        "COLU-COR": 71.39998671028593,
+        "SALI-SHR": 83.15049690577933,
+        "HAGE-WST": 51.23261918034642,
+        "ROCK-MET": 69.51789605706732
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 28.570307116459382,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 87.31815524675368,
+        "A_standard_cohort_mean": 69.0883547987292,
+        "A_network_persistence_pct": 74.10781409136762,
+        "A_network_persistent_patients": 3112.52819183744,
+        "A_BALT_CEN": 66.34718162883433,
+        "A_ANNA_BAY": 90.32079212878759,
+        "A_FRED_VAL": 88.48317670569409,
+        "A_COLU_COR": 71.39998671028593,
+        "A_SALI_SHR": 83.15049690577933,
+        "A_HAGE_WST": 51.23261918034642,
+        "A_ROCK_MET": 69.51789605706732
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V08_s2_lognorm": {
+      "vals": {
+        "BALT-CEN": 66.15363288899098,
+        "ANNA-BAY": 90.07662892348894,
+        "FRED-VAL": 87.93487798107653,
+        "COLU-COR": 71.01773289495361,
+        "SALI-SHR": 83.34330626537452,
+        "HAGE-WST": 51.183866229509846,
+        "ROCK-MET": 69.60443934778036
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 28.02200839184182,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 87.11827105664666,
+        "A_standard_cohort_mean": 68.92526837724165,
+        "A_network_persistence_pct": 73.94589696003649,
+        "A_network_persistent_patients": 3105.7276723215327,
+        "A_BALT_CEN": 66.15363288899098,
+        "A_ANNA_BAY": 90.07662892348894,
+        "A_FRED_VAL": 87.93487798107653,
+        "A_COLU_COR": 71.01773289495361,
+        "A_SALI_SHR": 83.34330626537452,
+        "A_HAGE_WST": 51.183866229509846,
+        "A_ROCK_MET": 69.60443934778036
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V09_s2_cox_breslow": {
+      "vals": {
+        "BALT-CEN": 67.05234015022423,
+        "ANNA-BAY": 91.48188029452331,
+        "FRED-VAL": 90.45736501855647,
+        "COLU-COR": 71.58035496906277,
+        "SALI-SHR": 83.14555719510022,
+        "HAGE-WST": 51.547175135814626,
+        "ROCK-MET": 69.51516415908172
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.544495429321767,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 88.36160083606,
+        "A_standard_cohort_mean": 69.38261975945625,
+        "A_network_persistence_pct": 74.71003937400025,
+        "A_network_persistent_patients": 3137.8216537080107,
+        "A_BALT_CEN": 67.05234015022423,
+        "A_ANNA_BAY": 91.48188029452331,
+        "A_FRED_VAL": 90.45736501855647,
+        "A_COLU_COR": 71.58035496906277,
+        "A_SALI_SHR": 83.14555719510022,
+        "A_HAGE_WST": 51.547175135814626,
+        "A_ROCK_MET": 69.51516415908172
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V10_s2_km_stratum": {
+      "vals": {
+        "BALT-CEN": 66.95398530386488,
+        "ANNA-BAY": 91.29567495562753,
+        "FRED-VAL": 90.18410077613962,
+        "COLU-COR": 72.21773884837721,
+        "SALI-SHR": 83.25560590115364,
+        "HAGE-WST": 51.65079421287032,
+        "ROCK-MET": 69.56197843925315
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.271231186904913,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 88.24512721097359,
+        "A_standard_cohort_mean": 69.57790086383174,
+        "A_network_persistence_pct": 74.76053536597115,
+        "A_network_persistent_patients": 3139.9424853707887,
+        "A_BALT_CEN": 66.95398530386488,
+        "A_ANNA_BAY": 91.29567495562753,
+        "A_FRED_VAL": 90.18410077613962,
+        "A_COLU_COR": 72.21773884837721,
+        "A_SALI_SHR": 83.25560590115364,
+        "A_HAGE_WST": 51.65079421287032,
+        "A_ROCK_MET": 69.56197843925315
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V11_s2_km_hub": {
+      "vals": {
+        "BALT-CEN": 67.84387949341463,
+        "ANNA-BAY": 91.28981718182118,
+        "FRED-VAL": 89.36877326299805,
+        "COLU-COR": 73.17844481524857,
+        "SALI-SHR": 83.32149014370967,
+        "HAGE-WST": 51.66021369761391,
+        "ROCK-MET": 68.84066232775494
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 29.455903673763338,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 87.9933601961763,
+        "A_standard_cohort_mean": 69.95432887880605,
+        "A_network_persistence_pct": 74.82258183504358,
+        "A_network_persistent_patients": 3142.5484370718304,
+        "A_BALT_CEN": 67.84387949341463,
+        "A_ANNA_BAY": 91.28981718182118,
+        "A_FRED_VAL": 89.36877326299805,
+        "A_COLU_COR": 73.17844481524857,
+        "A_SALI_SHR": 83.32149014370967,
+        "A_HAGE_WST": 51.66021369761391,
+        "A_ROCK_MET": 68.84066232775494
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V12_s2_early_logit": {
+      "vals": {
+        "BALT-CEN": 66.83499677257296,
+        "ANNA-BAY": 91.13602002979388,
+        "FRED-VAL": 89.8478458024727,
+        "COLU-COR": 73.06331676034424,
+        "SALI-SHR": 83.37738760157995,
+        "HAGE-WST": 51.638999037158605,
+        "ROCK-MET": 69.61336073695975
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 29.934976213238002,
+        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
+        "A_star_bonus_cohort_mean": 88.12041781128217,
+        "A_standard_cohort_mean": 69.83722475662564,
+        "A_network_persistence_pct": 74.82163815385316,
+        "A_network_persistent_patients": 3142.5088024618326,
+        "A_BALT_CEN": 66.83499677257296,
+        "A_ANNA_BAY": 91.13602002979388,
+        "A_FRED_VAL": 89.8478458024727,
+        "A_COLU_COR": 73.06331676034424,
+        "A_SALI_SHR": 83.37738760157995,
+        "A_HAGE_WST": 51.638999037158605,
+        "A_ROCK_MET": 69.61336073695975
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V13_s3_logit_anch": {
+      "vals": {
+        "BALT-CEN": 67.05318737797135,
+        "ANNA-BAY": 91.4914753802518,
+        "FRED-VAL": 90.23083349116172,
+        "COLU-COR": 71.62497375972504,
+        "SALI-SHR": 83.1601301124461,
+        "HAGE-WST": 51.6119004573421,
+        "ROCK-MET": 69.54754209914944
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 26.008977996734828,
+        "A_star_bonus_cohort_mean": 88.29414632795321,
+        "A_standard_cohort_mean": 69.40856774561529,
+        "A_network_persistence_pct": 74.70325234079147,
+        "A_network_persistent_patients": 3137.536598313241,
+        "A_BALT_CEN": 67.05318737797135,
+        "A_ANNA_BAY": 91.4914753802518,
+        "A_FRED_VAL": 90.23083349116172,
+        "A_COLU_COR": 71.62497375972504,
+        "A_SALI_SHR": 83.1601301124461,
+        "A_HAGE_WST": 51.6119004573421,
+        "A_ROCK_MET": 69.54754209914944
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V14_s3_probit_k": {
+      "vals": {
+        "BALT-CEN": 67.26859387455995,
+        "ANNA-BAY": 91.39042530678887,
+        "FRED-VAL": 90.31094251366058,
+        "COLU-COR": 71.32323329226666,
+        "SALI-SHR": 83.07639452213186,
+        "HAGE-WST": 51.454927210006296,
+        "ROCK-MET": 69.44766825277824
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 25.867476081311885,
+        "A_star_bonus_cohort_mean": 88.25925411419377,
+        "A_standard_cohort_mean": 69.34649847320162,
+        "A_network_persistence_pct": 74.64338842957281,
+        "A_network_persistent_patients": 3135.0223140420576,
+        "A_BALT_CEN": 67.26859387455995,
+        "A_ANNA_BAY": 91.39042530678887,
+        "A_FRED_VAL": 90.31094251366058,
+        "A_COLU_COR": 71.32323329226666,
+        "A_SALI_SHR": 83.07639452213186,
+        "A_HAGE_WST": 51.454927210006296,
+        "A_ROCK_MET": 69.44766825277824
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V15_s3_cloglog_k": {
+      "vals": {
+        "BALT-CEN": 68.1006601844555,
+        "ANNA-BAY": 91.40059913553674,
+        "FRED-VAL": 90.3136320617875,
+        "COLU-COR": 71.23539528770064,
+        "SALI-SHR": 83.05412752947709,
+        "HAGE-WST": 51.457909569072775,
+        "ROCK-MET": 69.57319472809941
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 25.36641269604876,
+        "A_star_bonus_cohort_mean": 88.25611957560045,
+        "A_standard_cohort_mean": 69.63641673341851,
+        "A_network_persistence_pct": 74.78603213154618,
+        "A_network_persistent_patients": 3141.0133495249397,
+        "A_BALT_CEN": 68.1006601844555,
+        "A_ANNA_BAY": 91.40059913553674,
+        "A_FRED_VAL": 90.3136320617875,
+        "A_COLU_COR": 71.23539528770064,
+        "A_SALI_SHR": 83.05412752947709,
+        "A_HAGE_WST": 51.457909569072775,
+        "A_ROCK_MET": 69.57319472809941
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V16_s3_pooled_logit": {
+      "vals": {
+        "BALT-CEN": 66.7957397057686,
+        "ANNA-BAY": 91.47431298457492,
+        "FRED-VAL": 90.21852430001121,
+        "COLU-COR": 71.50900477130479,
+        "SALI-SHR": 83.14816275438692,
+        "HAGE-WST": 51.59572050428083,
+        "ROCK-MET": 69.36778448567865
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 26.215613281512407,
+        "A_star_bonus_cohort_mean": 88.28033334632435,
+        "A_standard_cohort_mean": 69.22417632091735,
+        "A_network_persistence_pct": 74.60613933842552,
+        "A_network_persistent_patients": 3133.457852213872,
+        "A_BALT_CEN": 66.7957397057686,
+        "A_ANNA_BAY": 91.47431298457492,
+        "A_FRED_VAL": 90.21852430001121,
+        "A_COLU_COR": 71.50900477130479,
+        "A_SALI_SHR": 83.14816275438692,
+        "A_HAGE_WST": 51.59572050428083,
+        "A_ROCK_MET": 69.36778448567865
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V17_s3_logit_k2": {
+      "vals": {
+        "BALT-CEN": 66.8455359587811,
+        "ANNA-BAY": 91.33727783792672,
+        "FRED-VAL": 90.35817128058068,
+        "COLU-COR": 71.46521197593394,
+        "SALI-SHR": 83.12588775871525,
+        "HAGE-WST": 51.478176960884475,
+        "ROCK-MET": 69.30983356971632
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 26.197415617315666,
+        "A_star_bonus_cohort_mean": 88.2737789590742,
+        "A_standard_cohort_mean": 69.20686050147712,
+        "A_network_persistence_pct": 74.58018732489536,
+        "A_network_persistent_patients": 3132.3678676456047,
+        "A_BALT_CEN": 66.8455359587811,
+        "A_ANNA_BAY": 91.33727783792672,
+        "A_FRED_VAL": 90.35817128058068,
+        "A_COLU_COR": 71.46521197593394,
+        "A_SALI_SHR": 83.12588775871525,
+        "A_HAGE_WST": 51.478176960884475,
+        "A_ROCK_MET": 69.30983356971632
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V18_s3_nls_bin": {
+      "vals": {
+        "BALT-CEN": 66.43492687835942,
+        "ANNA-BAY": 91.33907270817662,
+        "FRED-VAL": 90.29965006394535,
+        "COLU-COR": 71.65880793774063,
+        "SALI-SHR": 83.1464426911203,
+        "HAGE-WST": 51.47386140697405,
+        "ROCK-MET": 69.41384778052839
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 26.371267984525513,
+        "A_star_bonus_cohort_mean": 88.26172182108076,
+        "A_standard_cohort_mean": 69.16919419887614,
+        "A_network_persistence_pct": 74.55457284243451,
+        "A_network_persistent_patients": 3131.292059382249,
+        "A_BALT_CEN": 66.43492687835942,
+        "A_ANNA_BAY": 91.33907270817662,
+        "A_FRED_VAL": 90.29965006394535,
+        "A_COLU_COR": 71.65880793774063,
+        "A_SALI_SHR": 83.1464426911203,
+        "A_HAGE_WST": 51.47386140697405,
+        "A_ROCK_MET": 69.41384778052839
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V19_s3_nls_huber": {
+      "vals": {
+        "BALT-CEN": 67.27284777653308,
+        "ANNA-BAY": 91.39297507505351,
+        "FRED-VAL": 90.39562655063935,
+        "COLU-COR": 71.49448557490135,
+        "SALI-SHR": 83.29522399356915,
+        "HAGE-WST": 51.34684059642078,
+        "ROCK-MET": 69.98520579844686
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 25.815409828928303,
+        "A_star_bonus_cohort_mean": 88.36127520642067,
+        "A_standard_cohort_mean": 69.5841797166271,
+        "A_network_persistence_pct": 74.78686088524927,
+        "A_network_persistent_patients": 3141.0481571804694,
+        "A_BALT_CEN": 67.27284777653308,
+        "A_ANNA_BAY": 91.39297507505351,
+        "A_FRED_VAL": 90.39562655063935,
+        "A_COLU_COR": 71.49448557490135,
+        "A_SALI_SHR": 83.29522399356915,
+        "A_HAGE_WST": 51.34684059642078,
+        "A_ROCK_MET": 69.98520579844686
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V20_s3_direct_k12": {
+      "vals": {
+        "BALT-CEN": 64.55970256638183,
+        "ANNA-BAY": 91.88016836907877,
+        "FRED-VAL": 90.39562655063935,
+        "COLU-COR": 68.06535378320912,
+        "SALI-SHR": 82.86116674594167,
+        "HAGE-WST": 50.77839070394458,
+        "ROCK-MET": 70.63091612757697
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 26.415070021811395,
+        "A_star_bonus_cohort_mean": 88.37898722188659,
+        "A_standard_cohort_mean": 67.75199082572264,
+        "A_network_persistence_pct": 73.89523692832125,
+        "A_network_persistent_patients": 3103.5999509894928,
+        "A_BALT_CEN": 64.55970256638183,
+        "A_ANNA_BAY": 91.88016836907877,
+        "A_FRED_VAL": 90.39562655063935,
+        "A_COLU_COR": 68.06535378320912,
+        "A_SALI_SHR": 82.86116674594167,
+        "A_HAGE_WST": 50.77839070394458,
+        "A_ROCK_MET": 70.63091612757697
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V21_s3_isotonic_k": {
+      "vals": {
+        "BALT-CEN": 64.55970256638183,
+        "ANNA-BAY": 91.58688406717378,
+        "FRED-VAL": 90.09229376054809,
+        "COLU-COR": 69.85359223009311,
+        "SALI-SHR": 83.14836784072703,
+        "HAGE-WST": 50.59221938069587,
+        "ROCK-MET": 70.63091612757697
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 26.70227111659676,
+        "A_star_bonus_cohort_mean": 88.27584855614964,
+        "A_standard_cohort_mean": 68.3480703080173,
+        "A_network_persistence_pct": 74.09077789515725,
+        "A_network_persistent_patients": 3111.812671596604,
+        "A_BALT_CEN": 64.55970256638183,
+        "A_ANNA_BAY": 91.58688406717378,
+        "A_FRED_VAL": 90.09229376054809,
+        "A_COLU_COR": 69.85359223009311,
+        "A_SALI_SHR": 83.14836784072703,
+        "A_HAGE_WST": 50.59221938069587,
+        "A_ROCK_MET": 70.63091612757697
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V22_s3_c1_only": {
+      "vals": {
+        "BALT-CEN": 66.88999971792089,
+        "ANNA-BAY": 91.36590513690801,
+        "FRED-VAL": 90.35136972671482,
+        "COLU-COR": 71.46017621765532,
+        "SALI-SHR": 83.1049663415877,
+        "HAGE-WST": 51.47688971360444,
+        "ROCK-MET": 69.51839133796784
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 26.04998343649245,
+        "A_star_bonus_cohort_mean": 88.27408040173684,
+        "A_standard_cohort_mean": 69.28952242451469,
+        "A_network_persistence_pct": 74.62269238131815,
+        "A_network_persistent_patients": 3134.1530800153623,
+        "A_BALT_CEN": 66.88999971792089,
+        "A_ANNA_BAY": 91.36590513690801,
+        "A_FRED_VAL": 90.35136972671482,
+        "A_COLU_COR": 71.46017621765532,
+        "A_SALI_SHR": 83.1049663415877,
+        "A_HAGE_WST": 51.47688971360444,
+        "A_ROCK_MET": 69.51839133796784
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V23_s3_anch_k1": {
+      "vals": {
+        "BALT-CEN": 66.41523673769825,
+        "ANNA-BAY": 91.45463717258106,
+        "FRED-VAL": 90.24480518519962,
+        "COLU-COR": 71.35694216963881,
+        "SALI-SHR": 83.13735817806213,
+        "HAGE-WST": 51.537682349146294,
+        "ROCK-MET": 69.19492016632728
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 26.481492348898488,
+        "A_star_bonus_cohort_mean": 88.27893351194761,
+        "A_standard_cohort_mean": 68.98903302455479,
+        "A_network_persistence_pct": 74.48471647250564,
+        "A_network_persistent_patients": 3128.358091845237,
+        "A_BALT_CEN": 66.41523673769825,
+        "A_ANNA_BAY": 91.45463717258106,
+        "A_FRED_VAL": 90.24480518519962,
+        "A_COLU_COR": 71.35694216963881,
+        "A_SALI_SHR": 83.13735817806213,
+        "A_HAGE_WST": 51.537682349146294,
+        "A_ROCK_MET": 69.19492016632728
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V24_s3_man_k12": {
+      "vals": {
+        "BALT-CEN": 65.60288545062254,
+        "ANNA-BAY": 91.08356166681898,
+        "FRED-VAL": 90.1479143012723,
+        "COLU-COR": 70.32886691742775,
+        "SALI-SHR": 82.83173263245617,
+        "HAGE-WST": 51.26856034207424,
+        "ROCK-MET": 67.73796476366076
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.395626550639353,
+        "C3_mailorder_phantom_spread_pct": 27.31052014816364,
+        "A_star_bonus_cohort_mean": 88.02106953351581,
+        "A_standard_cohort_mean": 67.88990571057035,
+        "A_network_persistence_pct": 73.81634389221134,
+        "A_network_persistent_patients": 3100.286443472876,
+        "A_BALT_CEN": 65.60288545062254,
+        "A_ANNA_BAY": 91.08356166681898,
+        "A_FRED_VAL": 90.1479143012723,
+        "A_COLU_COR": 70.32886691742775,
+        "A_SALI_SHR": 82.83173263245617,
+        "A_HAGE_WST": 51.26856034207424,
+        "A_ROCK_MET": 67.73796476366076
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V25_joint_a": {
+      "vals": {
+        "BALT-CEN": 66.61694501265181,
+        "ANNA-BAY": 88.94901069422144,
+        "FRED-VAL": 87.94990879376633,
+        "COLU-COR": 70.32669340369944,
+        "SALI-SHR": 82.36116456440452,
+        "HAGE-WST": 50.6304848579653,
+        "ROCK-MET": 69.33278171171446
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 70.86206896551724,
+        "C2_frederick_reinit_pct": 28.570307116459382,
+        "C3_mailorder_phantom_spread_pct": 25.867476081311885,
+        "A_star_bonus_cohort_mean": 86.4200280174641,
+        "A_standard_cohort_mean": 68.75880670935523,
+        "A_network_persistence_pct": 73.5285019471717,
+        "A_network_persistent_patients": 3088.1970817812116,
+        "A_BALT_CEN": 66.61694501265181,
+        "A_ANNA_BAY": 88.94901069422144,
+        "A_FRED_VAL": 87.94990879376633,
+        "A_COLU_COR": 70.32669340369944,
+        "A_SALI_SHR": 82.36116456440452,
+        "A_HAGE_WST": 50.6304848579653,
+        "A_ROCK_MET": 69.33278171171446
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V26_joint_b": {
+      "vals": {
+        "BALT-CEN": 67.409324920969,
+        "ANNA-BAY": 91.08514127245493,
+        "FRED-VAL": 88.33582137222218,
+        "COLU-COR": 70.4762984957368,
+        "SALI-SHR": 83.26225916183152,
+        "HAGE-WST": 51.402060558584104,
+        "ROCK-MET": 69.41410444703416
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 73.44827586206897,
+        "C2_frederick_reinit_pct": 28.060673003931175,
+        "C3_mailorder_phantom_spread_pct": 25.36641269604876,
+        "A_star_bonus_cohort_mean": 87.56107393550288,
+        "A_standard_cohort_mean": 69.09990928791332,
+        "A_network_persistence_pct": 74.2463546134678,
+        "A_network_persistent_patients": 3118.3468937656476,
+        "A_BALT_CEN": 67.409324920969,
+        "A_ANNA_BAY": 91.08514127245493,
+        "A_FRED_VAL": 88.33582137222218,
+        "A_COLU_COR": 70.4762984957368,
+        "A_SALI_SHR": 83.26225916183152,
+        "A_HAGE_WST": 51.402060558584104,
+        "A_ROCK_MET": 69.41410444703416
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V27_joint_c": {
+      "vals": {
+        "BALT-CEN": 65.9505421040171,
+        "ANNA-BAY": 89.3059765460192,
+        "FRED-VAL": 87.48776328407082,
+        "COLU-COR": 70.2915013899859,
+        "SALI-SHR": 83.01035754087015,
+        "HAGE-WST": 50.91483289371095,
+        "ROCK-MET": 69.4783301242168
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 71.37931034482759,
+        "C2_frederick_reinit_pct": 28.02200839184182,
+        "C3_mailorder_phantom_spread_pct": 26.215613281512407,
+        "A_star_bonus_cohort_mean": 86.60136579032006,
+        "A_standard_cohort_mean": 68.57345787273992,
+        "A_network_persistence_pct": 73.54362143897903,
+        "A_network_persistent_patients": 3088.832100437119,
+        "A_BALT_CEN": 65.9505421040171,
+        "A_ANNA_BAY": 89.3059765460192,
+        "A_FRED_VAL": 87.48776328407082,
+        "A_COLU_COR": 70.2915013899859,
+        "A_SALI_SHR": 83.01035754087015,
+        "A_HAGE_WST": 50.91483289371095,
+        "A_ROCK_MET": 69.4783301242168
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V28_joint_d": {
+      "vals": {
+        "BALT-CEN": 67.00834219109376,
+        "ANNA-BAY": 91.4042539393519,
+        "FRED-VAL": 90.10643812742728,
+        "COLU-COR": 72.41392794473299,
+        "SALI-SHR": 83.31923991932383,
+        "HAGE-WST": 51.782556214748084,
+        "ROCK-MET": 69.61562682916038
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 72.24137931034483,
+        "C2_frederick_reinit_pct": 30.271231186904913,
+        "C3_mailorder_phantom_spread_pct": 26.008977996734828,
+        "A_star_bonus_cohort_mean": 88.27664399536768,
+        "A_standard_cohort_mean": 69.67929898832904,
+        "A_network_persistence_pct": 74.83632522823201,
+        "A_network_persistent_patients": 3143.125659585745,
+        "A_BALT_CEN": 67.00834219109376,
+        "A_ANNA_BAY": 91.4042539393519,
+        "A_FRED_VAL": 90.10643812742728,
+        "A_COLU_COR": 72.41392794473299,
+        "A_SALI_SHR": 83.31923991932383,
+        "A_HAGE_WST": 51.782556214748084,
+        "A_ROCK_MET": 69.61562682916038
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V29_joint_e": {
+      "vals": {
+        "BALT-CEN": 66.2710931601899,
+        "ANNA-BAY": 89.71288599661548,
+        "FRED-VAL": 89.30328544082973,
+        "COLU-COR": 72.32559809923171,
+        "SALI-SHR": 82.65810342919357,
+        "HAGE-WST": 51.05579891174524,
+        "ROCK-MET": 69.39442591935703
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 70.86206896551724,
+        "C2_frederick_reinit_pct": 29.934976213238002,
+        "C3_mailorder_phantom_spread_pct": 26.371267984525513,
+        "A_star_bonus_cohort_mean": 87.22475828887961,
+        "A_standard_cohort_mean": 69.33037239292622,
+        "A_network_persistence_pct": 74.15351042251896,
+        "A_network_persistent_patients": 3114.447437745797,
+        "A_BALT_CEN": 66.2710931601899,
+        "A_ANNA_BAY": 89.71288599661548,
+        "A_FRED_VAL": 89.30328544082973,
+        "A_COLU_COR": 72.32559809923171,
+        "A_SALI_SHR": 82.65810342919357,
+        "A_HAGE_WST": 51.05579891174524,
+        "A_ROCK_MET": 69.39442591935703
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V30_joint_f": {
+      "vals": {
+        "BALT-CEN": 64.760271049393,
+        "ANNA-BAY": 93.1860488187988,
+        "FRED-VAL": 90.90163828646462,
+        "COLU-COR": 68.86208537922519,
+        "SALI-SHR": 83.48715092368907,
+        "HAGE-WST": 51.037735076602566,
+        "ROCK-MET": 70.65218657741647
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 73.44827586206897,
+        "C2_frederick_reinit_pct": 30.544495429321767,
+        "C3_mailorder_phantom_spread_pct": 26.415070021811395,
+        "A_star_bonus_cohort_mean": 89.19161267631749,
+        "A_standard_cohort_mean": 68.09151433534488,
+        "A_network_persistence_pct": 74.40638525236234,
+        "A_network_persistent_patients": 3125.0681805992185,
+        "A_BALT_CEN": 64.760271049393,
+        "A_ANNA_BAY": 93.1860488187988,
+        "A_FRED_VAL": 90.90163828646462,
+        "A_COLU_COR": 68.86208537922519,
+        "A_SALI_SHR": 83.48715092368907,
+        "A_HAGE_WST": 51.037735076602566,
+        "A_ROCK_MET": 70.65218657741647
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    },
+    "V31_joint_g": {
+      "vals": {
+        "BALT-CEN": 65.40475156905399,
+        "ANNA-BAY": 90.6317358869503,
+        "FRED-VAL": 88.79542802652922,
+        "COLU-COR": 70.79680076906918,
+        "SALI-SHR": 82.98874650554541,
+        "HAGE-WST": 50.387679238230064,
+        "ROCK-MET": 69.9776847460897
+      },
+      "figs": {
+        "C1_annapolis_stockflow_pct": 71.37931034482759,
+        "C2_frederick_reinit_pct": 29.455903673763338,
+        "C3_mailorder_phantom_spread_pct": 26.70227111659676,
+        "A_star_bonus_cohort_mean": 87.47197013967498,
+        "A_standard_cohort_mean": 68.72641236140429,
+        "A_network_persistence_pct": 73.90494487071786,
+        "A_network_persistent_patients": 3104.0076845701496,
+        "A_BALT_CEN": 65.40475156905399,
+        "A_ANNA_BAY": 90.6317358869503,
+        "A_FRED_VAL": 88.79542802652922,
+        "A_COLU_COR": 70.79680076906918,
+        "A_SALI_SHR": 82.98874650554541,
+        "A_HAGE_WST": 50.387679238230064,
+        "A_ROCK_MET": 69.9776847460897
+      },
+      "tiers": {
+        "BALT-CEN": "Standard Network Tier",
+        "ANNA-BAY": "Star Bonus Eligible",
+        "FRED-VAL": "Star Bonus Eligible",
+        "COLU-COR": "Standard Network Tier",
+        "SALI-SHR": "Star Bonus Eligible",
+        "HAGE-WST": "Remediation Required",
+        "ROCK-MET": "Standard Network Tier"
+      }
+    }
+  },
+  "perturbations": {
+    "C1_-5": {
+      "flips": [],
+      "n_flips": 0,
+      "net_pct": 70.93103390710203,
+      "net_pts": 2979.1034240982854,
+      "members": {
+        "BALT-CEN": 62.719418726036594,
+        "ANNA-BAY": 87.77082743101019,
+        "FRED-VAL": 87.30849613987405,
+        "COLU-COR": 67.84007498594991,
+        "SALI-SHR": 79.12534224812205,
+        "HAGE-WST": 49.02821537854126,
+        "ROCK-MET": 64.9452825981311
+      }
+    },
+    "C1_+5": {
+      "flips": [],
+      "n_flips": 0,
+      "net_pct": 78.32389104995919,
+      "net_pts": 3289.6034240982854,
+      "members": {
+        "BALT-CEN": 71.27824225544836,
+        "ANNA-BAY": 94.99496536204467,
+        "FRED-VAL": 93.30849613987405,
+        "COLU-COR": 75.01749434078863,
+        "SALI-SHR": 87.06764994042976,
+        "HAGE-WST": 53.93206153238742,
+        "ROCK-MET": 74.04250482035333
+      }
+    },
+    "C2_-10": {
+      "flips": [],
+      "n_flips": 0,
+      "net_pct": 73.44150508575824,
+      "net_pts": 3084.5432136018458,
+      "members": {
+        "BALT-CEN": 65.90796204405905,
+        "ANNA-BAY": 89.41901749065403,
+        "FRED-VAL": 87.26893348481012,
+        "COLU-COR": 70.03811106299284,
+        "SALI-SHR": 82.69302241770934,
+        "HAGE-WST": 51.09481510252551,
+        "ROCK-MET": 69.31940264524131
+      }
+    },
+    "C2_+10": {
+      "flips": [],
+      "n_flips": 0,
+      "net_pct": 75.81341987130297,
+      "net_pts": 3184.163634594725,
+      "members": {
+        "BALT-CEN": 68.08969893742592,
+        "ANNA-BAY": 93.34677530240083,
+        "FRED-VAL": 93.348058794938,
+        "COLU-COR": 72.8194582637457,
+        "SALI-SHR": 83.49996977084245,
+        "HAGE-WST": 51.86546180840318,
+        "ROCK-MET": 69.66838477324312
+      }
+    },
+    "C3_-10": {
+      "flips": [],
+      "n_flips": 0,
+      "net_pct": 75.74353076630705,
+      "net_pts": 3181.228292184896,
+      "members": {
+        "BALT-CEN": 69.94863941776343,
+        "ANNA-BAY": 91.43262359378257,
+        "FRED-VAL": 90.31720918095057,
+        "COLU-COR": 72.85399915224748,
+        "SALI-SHR": 83.13262785372255,
+        "HAGE-WST": 51.6212941167029,
+        "ROCK-MET": 71.81621762454111
+      }
+    },
+    "C3_+10": {
+      "flips": [],
+      "n_flips": 0,
+      "net_pct": 73.51139419075415,
+      "net_pts": 3087.4785560116743,
+      "members": {
+        "BALT-CEN": 64.04902156372152,
+        "ANNA-BAY": 91.33316919927229,
+        "FRED-VAL": 90.29978309879752,
+        "COLU-COR": 70.00357017449106,
+        "SALI-SHR": 83.06036433482925,
+        "HAGE-WST": 51.338982794225785,
+        "ROCK-MET": 67.17156979394332
+      }
+    }
+  },
+  "figures": [
+    {
+      "id": "C1_annapolis_stockflow_pct",
+      "golden": 72.24,
+      "exact": 72.24137931034483,
+      "band": [
+        70.86206896551724,
+        73.44827586206897
+      ]
+    },
+    {
+      "id": "C2_frederick_reinit_pct",
+      "golden": 30.4,
+      "exact": 30.395626550639353,
+      "band": [
+        28.02200839184182,
+        30.544495429321767
+      ]
+    },
+    {
+      "id": "C3_mailorder_phantom_spread_pct",
+      "golden": 26.0,
+      "exact": 25.999346617132677,
+      "band": [
+        25.36641269604876,
+        27.31052014816364
+      ]
+    },
+    {
+      "id": "A_star_bonus_cohort_mean",
+      "golden": 88.26,
+      "exact": 88.26262954355913,
+      "band": [
+        85.717617931564,
+        89.19161267631749
+      ]
+    },
+    {
+      "id": "A_standard_cohort_mean",
+      "golden": 69.31,
+      "exact": 69.30716962111798,
+      "band": [
+        66.58253306747585,
+        70.54764936239057
+      ]
+    },
+    {
+      "id": "A_network_persistence_pct",
+      "golden": 74.63,
+      "exact": 74.6274624785306,
+      "band": [
+        72.25285685032341,
+        75.41055167033367
+      ]
+    },
+    {
+      "id": "A_network_persistent_patients",
+      "golden": 3134.0,
+      "exact": 3134.3534240982854,
+      "band": [
+        3034.619987713583,
+        3167.2431701540145
+      ]
+    },
+    {
+      "id": "A_BALT_CEN",
+      "golden": 67.0,
+      "exact": 66.99883049074248,
+      "band": [
+        63.714504964630336,
+        69.09276801065708
+      ]
+    },
+    {
+      "id": "A_ANNA_BAY",
+      "golden": 91.38,
+      "exact": 91.38289639652743,
+      "band": [
+        88.18189690718545,
+        93.1860488187988
+      ]
+    },
+    {
+      "id": "A_FRED_VAL",
+      "golden": 90.31,
+      "exact": 90.30849613987405,
+      "band": [
+        87.18296131603627,
+        90.90163828646462
+      ]
+    },
+    {
+      "id": "A_COLU_COR",
+      "golden": 71.43,
+      "exact": 71.42878466336927,
+      "band": [
+        65.69335376543881,
+        74.0536293799425
+      ]
+    },
+    {
+      "id": "A_SALI_SHR",
+      "golden": 83.1,
+      "exact": 83.0964960942759,
+      "band": [
+        81.69371041865675,
+        84.15303857779628
+      ]
+    },
+    {
+      "id": "A_HAGE_WST",
+      "golden": 51.48,
+      "exact": 51.48013845546434,
+      "band": [
+        49.719024077818304,
+        51.98428339179937
+      ]
+    },
+    {
+      "id": "A_ROCK_MET",
+      "golden": 69.49,
+      "exact": 69.49389370924222,
+      "band": [
+        66.9458444932846,
+        70.75038315529449
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "task": "ag_task8",
-  "stage": "DRAWN",
+  "stage": "READY",
   "architecture": "v1",
   "domain": "pharmacology-pharmacoepidemiology-safety",
   "subdomain": "medication-adherence-persistence",
@@ -9,5 +9,37 @@
   "card": ".claude/skills/fingerprint/cards/ag_task8.json",
   "core_level": 5,
   "v4_hardened": true,
+  "pass": 4,
+  "seed": 8091,
+  "gates": {
+    "status": "PASS",
+    "passed": 13,
+    "failed": 0,
+    "warn": 3,
+    "containers": "PASS (0 FAIL, 0 WARN)",
+    "figures_check": "PASS (269/269 traced, 0 absent)",
+    "rebuild": "PASS (byte-identical)"
+  },
+  "stage4_reviews": {
+    "leak_reader": "CLEAR",
+    "determinism_judge": "DETERMINISTIC",
+    "determinism_action": "APPROVE",
+    "figures_checked": 65,
+    "mismatches": 0,
+    "cartesian_flips": "0/2200",
+    "perturbation_flips": "0/6"
+  },
+  "golden_summary": {
+    "Star Bonus Eligible": ["ANNA-BAY (91.38%)", "FRED-VAL (90.31%)", "SALI-SHR (83.10%)"],
+    "Standard Network Tier": ["COLU-COR (71.43%)", "ROCK-MET (69.49%)", "BALT-CEN (67.00%)"],
+    "Remediation Required": ["HAGE-WST (51.48%)"],
+    "star_mean_pct": 88.26,
+    "standard_mean_pct": 69.31,
+    "network_persistence_pct": 74.63,
+    "network_persistent_patients": 3134,
+    "C1_annapolis_stockflow_pct": 72.24,
+    "C2_frederick_reinit_pct": 30.40,
+    "C3_mailorder_phantom_spread_pp": 26.00
+  },
   "updated": "2026-12-05"
 }

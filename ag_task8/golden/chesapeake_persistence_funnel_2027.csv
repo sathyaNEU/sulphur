@@ -1,0 +1,9 @@
+hub_id,hub_name,initiated_patients,copay_tier,c1_stockflow_pct,c2_reinit_recovery_pct,c3_phantom_autorefill_pct,true_12mo_persistence_pct,band_low_pct,band_high_pct,persistent_patients,star_rating_tier
+ANNA-BAY,Annapolis Bay Specialty,580,1,72.24,19.64,0.50,91.38,88.18,93.19,530.0,Star Bonus Eligible
+FRED-VAL,Frederick Valley Specialty,560,1,60.00,30.40,0.09,90.31,87.18,90.90,505.7,Star Bonus Eligible
+SALI-SHR,Salisbury Shore Specialty,520,2,79.42,4.03,0.36,83.10,81.69,84.15,432.1,Star Bonus Eligible
+COLU-COR,Columbia Corridor Specialty,620,2,71.77,13.91,14.25,71.43,65.69,74.05,442.9,Standard Network Tier
+ROCK-MET,Rockville Metro Specialty,720,2,90.97,1.74,23.22,69.49,66.95,70.75,500.4,Standard Network Tier
+BALT-CEN,Baltimore Central Specialty,680,1,85.59,10.91,29.50,67.00,63.71,69.09,455.6,Standard Network Tier
+HAGE-WST,Hagerstown West Specialty,520,3,49.04,3.85,1.41,51.48,49.72,51.98,267.7,Remediation Required
+NETWORK,Chesapeake Full Network (7 Hubs),4200,,,,,74.63,72.25,75.41,3134,3 Star Bonus | 3 Standard | 1 Remediation
