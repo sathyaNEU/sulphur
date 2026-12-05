@@ -355,7 +355,7 @@ def labelled(body, label):
     for line in body[m.end():].splitlines()[1:]:
         s = line.strip()
         if (not s or re.match(r"^([-*]\s|\d+[.)]\s|\||#)", s)
-                or re.match(r"^\**[A-Z][A-Za-z0-9 ]{0,30}\**\s*:", s)):
+                or re.match(r"^\**[A-Z][A-Za-z0-9 '\-]{0,30}\**\s*:", s)):
             break
         parts.append(s)
     return " ".join(parts)
@@ -834,11 +834,13 @@ def open_members_rows(task_dir, secs):
 
 
 def col(header, *names):
-    """Index of the first header cell containing any of `names` (case-insensitive), else None."""
-    for i, h in enumerate(header):
-        low = h.lower()
-        if any(n in low for n in names):
-            return i
+    """Index of the header cell holding the first of `names` (case-insensitive) that any cell holds, else None. The
+    names are tried in order, so a specific name wins over a general one: col(h, "fixed alone", "alone") finds
+    "Fixed alone on the reflex route" even when "Dropped alone from the golden" comes first."""
+    for n in names:
+        for i, h in enumerate(header):
+            if n in h.lower():
+                return i
     return None
 
 

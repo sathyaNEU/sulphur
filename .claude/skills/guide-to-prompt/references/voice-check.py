@@ -51,7 +51,8 @@ FILE_TOKEN = re.compile(r"\b[A-Za-z0-9][A-Za-z0-9_\-]*\.(?:%s)\b" % "|".join(EXT
 # monoculture the client's note was about, now at the question instead of the role.
 QUESTION_FORMS = [
     ("how-many", r"\bhow many\b"), ("how-much", r"\bhow much\b"), ("which", r"\bwhich\b"),
-    ("whether", r"\bwhether\b|\b(do|does|should|will|can|is|are) (we|it|the|our|this|that)\b"),
+    ("whether", r"\bwhether\b|\b(do|does|should|will|can|is|are) (we|it|the|our|this|that)\b"
+                r"|^\W*(do|does|did|should|will|would|can|could|is|are|was|were|has|have)\b"),
     ("what", r"\bwhat\b"), ("when", r"\bwhen\b"), ("who", r"\bwho\b"), ("where", r"\bwhere\b"),
 ]
 
@@ -283,13 +284,16 @@ def first_sentence(text):
 
 
 def question_form(text):
-    """The form of the first question in the prompt, or 'none'."""
+    """The form of the first question in the prompt, or 'none': the form whose word comes first in that sentence
+    ("Where should we..." is where, not whether; "Which ... how many" is which), the list order breaking a tie."""
     for s in sentences(text)[:2]:
         if "?" in s:
+            best = None
             for name, pat in QUESTION_FORMS:
-                if re.search(pat, s, re.I):
-                    return name
-            return "other"
+                m = re.search(pat, s, re.I)
+                if m and (best is None or m.start() < best[0]):
+                    best = (m.start(), name)
+            return best[1] if best else "other"
     return "none"
 
 

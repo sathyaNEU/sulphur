@@ -1332,9 +1332,22 @@ def cmd_register(args):
 def cmd_validate(args):
     vocab = load_vocab()
     cards = load_cards()
-    if args.tasks:
-        cards = [c for c in cards if c.get("task") in args.tasks]
     bad = 0
+    if args.tasks:
+        # Each argument is a task id on file or a path to a card file; one that names neither is an error, never
+        # an empty pass ("0 cards, 0 invalid" for a path the filter could not match).
+        picked, seen_paths = [], set()
+        for a in args.tasks:
+            try:
+                c = load_candidate(a, cards)
+            except SystemExit as e:
+                bad += 1
+                print("%s: %s" % (a, e))
+                continue
+            if c.get("_path") not in seen_paths:
+                seen_paths.add(c.get("_path"))
+                picked.append(c)
+        cards = picked
     sv = skeleton.load_vocab()
     for c in cards:
         errs, warns = validate_card(c, vocab)

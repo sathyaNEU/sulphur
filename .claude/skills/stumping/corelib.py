@@ -670,12 +670,17 @@ def check(spec):
                     continue
                 call_landed = _calls(spec, ofs_m) == gcall
                 cf = comp_by_stump.get(s)
+                if cf is None:
+                    # No component falls with this stump alone (the row "critical components independent" fails
+                    # on it), so there is no component band to test: the shortcut is judged on the call alone.
+                    ofs_c = None
                 comp_landed = bool(cf and ofs_c is not None and _earned(cf, ofs_c))
                 not_catch = not (call_landed and (comp_landed or ofs_c is None))
                 row("stump %s coded one-fact catch check" % s, not_catch,
                     "1-step post-hint shortcut %s the call%s (%s)" % (
                         "LANDS" if call_landed else "misses",
-                        "" if ofs_c is None else (" and %s component %s" % ("LANDS" if comp_landed else "misses", cf["id"])),
+                        (" (no component falls with %s alone, so the call decides)" % s) if cf is None else
+                        ("" if ofs_c is None else (" and %s component %s" % ("LANDS" if comp_landed else "misses", cf["id"]))),
                         "genuine modeling required" if not_catch else "FAIL: this stump is a catch (Holistic Audit v4 Part D.4)"))
 
     members_opened = [m for m in opened if m in open_members]
@@ -995,6 +1000,10 @@ def selftest():
         if f["block"] == "ask" and f["id"] in ("X", "d"):
             f["ecf"] = True
     expect("v4-ECF rollup credit pushes one-stump-lost over 50", s3, 0, "v4-ECF one stump lost")
+    s4 = copy.deepcopy(s)                       # a stump whose component falls jointly: a FAIL row, never a crash
+    c3 = fig(s4, "C3")
+    c3["lattice"] = {k: (55.0 if "S1" in k.split("+") else 40.0) for k in c3["lattice"]}
+    expect("a coded shortcut on a stump with no component of its own", s4, 0, "critical components independent")
     print("SELFTEST %s" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 
