@@ -192,31 +192,38 @@ def workbook(F, X, path):
         _row(ws, i, [k, v], [None, "0.00"])
     cz = F["closures"]
     pop, rr, lr, ng, tu = cz["population"], cz["ratio"], cz["linked classes"], cz["negative"], cz["take-up"]
+    rf = F["ratio_fits"]
     part = ["comparison", "motor", "retail"]
-    refused = [
-        ("One fraud share for the defaults the 2027 book keeps and those it drops",
+    other = [
+        ("One fraud share for the defaults the 2027 book keeps and those it drops", "Refused",
          "Pass chance on the basis: confirmed frauds %s, other defaults %s" % (
              ", ".join("%.3f" % pop[m]["conf"] for m in part), ", ".join("%.3f" % pop[m]["other"] for m in part)),
          cz["one share for kept and dropped"]),
-        ("The two-book ratio on the referrals as recorded",
-         "Ratio %.3f on the 2027 book's referrals, %.3f as recorded (z %.2f)" % (
-             rr["kept"], rr["recorded"], rr["z"]),
+        ("The two-book ratio on the referrals as recorded", "Same call",
+         "Ratio %.3f against %.3f on the 2027 book's referrals; inside every band" % (rr["recorded"], rr["kept"]),
          cz["ratio fitted on the referrals as recorded"]),
-        ("One fraud share for a whole channel",
-         "Likelihood ratio %s to %s on %d df against a share by linked class and score band" % ("{:,.0f}".format(min(lr["lr"].values())), "{:,.0f}".format(max(lr["lr"].values())), lr["df"]),
+        ("The two-book ratio by least squares across underwriters", "Same call",
+         "Ratio %.3f; inside every band" % rf["r_pool"], rf["pool"]),
+        ("The two-book ratio by least squares across underwriter and channel cells", "Refused",
+         "Ratio %.3f; balance check failed on all %d random halves (median z %.1f)" % (
+             rf["r_cell"], rf["z_halves"]["cell"]["n"], rf["z_halves"]["cell"]["median"]),
+         rf["cell"]),
+        ("One fraud share for a whole channel", "Refused",
+         "Likelihood ratio %s to %s on %d df against a share by linked class and score band" % (
+             "{:,.0f}".format(min(lr["lr"].values())), "{:,.0f}".format(max(lr["lr"].values())), lr["df"]),
          cz["one fraud share for a whole channel"]),
-        ("Frauds taken out of the defaults and the accounts at full weight",
+        ("Frauds taken out of the defaults and the accounts at full weight", "Refused",
          "%s of the partner channels' %s defaults weighted below zero" % (
              "{:,}".format(ng["n"]), "{:,}".format(ng["of"])),
          cz["frauds out of the defaults and the accounts at full weight"]),
-        ("One Starter take-up for every channel",
+        ("One Starter take-up for every channel", "Refused",
          "Take-up differs by channel, chi-square %s on 3 df" % "{:,.0f}".format(tu["chi_channels"]),
          cz["one take-up for every channel"]),
     ]
-    _hdr(ws, 22, ["Rebuild the files refuse (per cent)", "Figure that rules on it"] + [NAME[m] for m in CH],
-         [64, 62] + [12] * 6)
-    for i, (lab, why, f) in enumerate(refused, 23):
-        _row(ws, i, [lab, why] + [f[m] for m in CH], [None, None] + ["0.000"] * 6)
+    _hdr(ws, 22, ["Other rebuild (per cent)", "Ruling", "Figure that rules on it"] + [NAME[m] for m in CH],
+         [64, 16, 66] + [12] * 6)
+    for i, (lab, ruling, why, f) in enumerate(other, 23):
+        _row(ws, i, [lab, ruling, why] + [f[m] for m in CH], [None, None, None] + ["0.000"] * 6)
 
     ws = wb.create_sheet("Readings compared")
     _title(ws, "Other readings of the reference book on the same footing (per cent)",

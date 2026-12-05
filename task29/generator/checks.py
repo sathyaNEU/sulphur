@@ -482,6 +482,22 @@ def main():
           "score bands, and holds every call", min(lr["lr"].values()) > 100
           and holds(cz["one fraud share for a whole channel"], bands=False),
           {m: round(v) for m, v in lr["lr"].items()})
+    rfx = F["ratio_fits"]
+    check("SF12 the ratio by least squares across underwriters lands inside every band on the golden call",
+          holds(rfx["pool"]), rfx["pool"])
+    check("SF12 the least-squares ratio falls as the cells get finer, with the Starter arrears rate's reliability",
+          rfx["r_cell"] < rfx["r_pool"] < rfx["r_iv"] and rfx["reliability"]["cell"] < rfx["reliability"]["pool"],
+          (rfx["r_iv"], rfx["r_pool"], rfx["r_cell"], rfx["reliability"]))
+    check("SF12 the least-squares ratio across cells fails the balance check on every random half, the "
+          "instrument's on none", rfx["z_halves"]["cell"]["min_abs"] > 2.5 and rfx["z_halves"]["iv"]["max_abs"] < 1.96,
+          rfx["z_halves"])
+    check("SF12 the least-squares ratio across cells is the rebuild that would move branch's call",
+          cls(rfx["cell"]["branch"], "branch") == 0, rfx["cell"]["branch"])
+    check("SF16 the fitted fraud profile puts almost half of ring frauds at two or more instalments",
+          0.40 <= F["fraud_late_share"] < 0.50, F["fraud_late_share"])
+    hp = F["hub_pairs"]
+    check("SF18 the Credit Hub saw a broker's customer second a median of once, few brokers ten times or more",
+          hp["median_hub"] <= 1 and hp["ge10_hub"] <= 5 and hp["ge10_all"] >= 90, hp)
     stk = F["stacks"]
     check("SF12/SF13/SF16 the 48 stacked rebuilds of the ratio, the take-up, the payment bins and the mixture's "
           "specification move no call", stk["n"] == 48 and stk["calls_moved"] == 0, stk)

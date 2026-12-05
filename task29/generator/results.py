@@ -81,12 +81,22 @@ def run(target):
     fz = core.falsification(R, C)
     e1, e2, e3 = fz["parts"]
     cz = core.closures(R, C)                   # the rebuilds the battery leaves out, each with its ruling figure
+    rf = ratio_fits(R, C)                      # the ratio by least squares beside the instrument's
+    _, fm_ = core.fit_fraud(R, a=C.a("gold"))
+    late = float(fm_["Fh"][2:].sum())          # the fitted fraud profile's share at two or more instalments
+    lo_b, hi_b = R["types"][0]
+    brk_ = (R["pa"] >= lo_b) & (R["pa"] < hi_b)
+    nhub = np.bincount(R["pa"][brk_ & (R["pb"] == core.SRC_HUB)] - lo_b, minlength=hi_b - lo_b)
+    nall = np.bincount(R["pa"][brk_] - lo_b, minlength=hi_b - lo_b)
+    hubpairs = {"brokers": int(hi_b - lo_b), "median_hub": float(np.median(nhub)), "ge8_hub": int((nhub >= 8).sum()),
+                "ge10_hub": int((nhub >= 10).sum()), "ge10_all": int((nall >= 10).sum()),
+                "median_all": float(np.median(nall))}
     # each lost-step figure read in the frames the two made steps can be rebuilt in (core.py's CORE_DIAG frames):
     # the answer blocks state a lost-step figure only where every frame agrees on it
     frames_kw = [({}, {}), ({"split": "iv"}, {}), ({"rw": "recorded"}, {}), ({"rw": "recorded", "split": "iv"}, {}),
                  ({"phi_by": "uwch"}, {}), ({}, core.SPEC4), ({}, {"bins": core.BINS3}),
                  ({}, {"weights": "all", "groups": 2}), ({}, {"weights": "all"}),
-                 ({"rw": "recorded"}, dict(core.SPEC4, weights="all"))]
+                 ({"rw": "recorded"}, dict(core.SPEC4, weights="all")), ({"r_scale": rf["r_pool"] / rf["r_iv"]}, {})]
     frames = {}
     for lost_ in ("S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3"):
         ls_ = lost_.split("+")
@@ -211,7 +221,104 @@ def run(target):
                 perturb=perturb, phi=fr["phi"][0], apr=apr, st_arr=st_def, st_def=st_dflt, leniency=p,
                 fraud_est=fraud_est, fraud_conf=fraud_conf, conv=conv, sig=sig, share=share, recorded=recorded,
                 counts=counts, book=book, uw_table=uw_table, cells=cells, intro_rows=intro_rows, cz=cz,
-                stacks=stacks, corners=corners, frames=frames, dates=dates)
+                stacks=stacks, corners=corners, frames=frames, dates=dates, rf=rf, late=late, hubpairs=hubpairs)
+
+
+def ratio_fits(R, C, n_halves=40, n_rel=20):
+    """The two-book ratio by least squares beside the golden's instrument. The slope of the standard defaults per
+    referral on the grossed-up Starter accounts two or more behind per referral, across underwriters inside each
+    Hub with the channels pooled, and across underwriter and channel cells inside each Hub and channel; each scored
+    on the hold-out balance check (lenient half of underwriters less strict half, on the half of the book the fit
+    did not use) over the shipped half and forty random halves; and the arrears rate's reliability at each grain,
+    from two random halves of every cell's referrals."""
+    w = C.g("gold") * C.a("gold")
+    hub = R["uwhub"]
+
+    def tables(mask=None):
+        E, A, N, K, Md, Ma = core.refer_tables(R, w, mask)
+        phi = K.sum(axis=0) / np.maximum((E - A).sum(axis=0), 1e-9)
+        return E, N, Ma / phi[None, :]
+
+    def ols(E, N, Cp, cells):
+        if not cells:
+            y, x = N.sum(axis=1) / E.sum(axis=1), Cp.sum(axis=1) / E.sum(axis=1)
+            X = np.column_stack([x, hub == 0, hub == 1]).astype(float)
+            return float(-np.linalg.lstsq(X, y, rcond=None)[0][0])
+        ys, xs, ws = [], [], []
+        for h in (0, 1):
+            idx = np.flatnonzero(hub == h)
+            for c in range(E.shape[1]):
+                e = E[idx, c]
+                ok = e > 0
+                yy, xx, ee = N[idx, c][ok] / e[ok], Cp[idx, c][ok] / e[ok], e[ok]
+                ys.append(yy - (ee * yy).sum() / ee.sum())
+                xs.append(xx - (ee * xx).sum() / ee.sum())
+                ws.append(ee)
+        y2, x2, w2 = map(np.concatenate, (ys, xs, ws))
+        return float(-(w2 * x2 * y2).sum() / (w2 * x2 * x2).sum())
+
+    def contrast(RR, fa, rfix):
+        Eb, Ab, Nb, Kb, Mdb, Mb = core.refer_tables(RR, w, ~RR["half"])
+        p = fa["p"]
+        num = var = 0.0
+        for h in (0, 1):
+            idx = np.flatnonzero(hub == h)
+            order = idx[np.argsort(p[idx])]
+            k = len(order) // 2
+            for c in range(4):
+                r_ = fa["r"][(c, h)] if rfix is None else rfix
+                t, v = [], []
+                for grp in (order[-k:], order[:k]):
+                    e, n_ = Eb[grp, c].sum(), Nb[grp, c].sum()
+                    m_ = (Mb[grp, c] / fa["phi"][grp, c]).sum()
+                    m2 = (Mb[grp, c] / fa["phi"][grp, c] ** 2).sum()
+                    t.append((n_ + r_ * m_) / e)
+                    v.append((n_ + r_ ** 2 * m2) / e ** 2)
+                wt = 1.0 / (v[0] + v[1])
+                num += wt * (t[0] - t[1])
+                var += wt
+        return float(num / np.sqrt(var) / np.sqrt(2.0))
+
+    def scored(RR):
+        _, fa = core.fit_refer(RR, w, mask=RR["half"])
+        Ea, Na, Ca = tables(RR["half"])
+        return {"iv": contrast(RR, fa, None), "pool": contrast(RR, fa, ols(Ea, Na, Ca, False)),
+                "cell": contrast(RR, fa, ols(Ea, Na, Ca, True))}
+    r_iv = float(core.fit_refer(R, w)[1]["r"][(0, 0)])
+    E, N, Cp = tables()
+    r_pool, r_cell = ols(E, N, Cp, False), ols(E, N, Cp, True)
+    shipped = scored(R)
+    zs = {"iv": [], "pool": [], "cell": []}
+    for seed in range(n_halves):
+        RR = dict(R)
+        RR["half"] = np.random.default_rng(1000 + seed).random(R["n"]) < 0.5
+        for k, v in scored(RR).items():
+            zs[k].append(v)
+    rel = {"pool": [], "cell": []}
+    for seed in range(n_rel):
+        m = np.random.default_rng(2000 + seed).random(R["n"]) < 0.5
+        (Ea, _, Ca), (Eb, _, Cb) = tables(m), tables(~m)
+        xa, xb = Ca.sum(1) / Ea.sum(1), Cb.sum(1) / Eb.sum(1)
+        for h in (0, 1):
+            j = hub == h
+            xa[j] -= xa[j].mean()
+            xb[j] -= xb[j].mean()
+        rho = np.corrcoef(xa, xb)[0, 1]
+        rel["pool"].append(2 * rho / (1 + rho))
+        sa, sb = [], []
+        for h in (0, 1):
+            idx = np.flatnonzero(hub == h)
+            for c in range(4):
+                ok = (Ea[idx, c] > 0) & (Eb[idx, c] > 0)
+                u_, v_ = Ca[idx, c][ok] / Ea[idx, c][ok], Cb[idx, c][ok] / Eb[idx, c][ok]
+                sa.append(u_ - u_.mean())
+                sb.append(v_ - v_.mean())
+        rho = np.corrcoef(np.concatenate(sa), np.concatenate(sb))[0, 1]
+        rel["cell"].append(2 * rho / (1 + rho))
+    fig_ = {k: {m: float(v) for m, v in C.figures(s1=("gold", {"r_scale": r / r_iv})).items()}
+            for k, r in (("pool", r_pool), ("cell", r_cell))}
+    return dict(r_iv=r_iv, r_pool=r_pool, r_cell=r_cell, fig_pool=fig_["pool"], fig_cell=fig_["cell"],
+                z_shipped=shipped, z=zs, rel={k: float(np.mean(v)) for k, v in rel.items()})
 
 
 def to_day(s):
@@ -306,6 +413,20 @@ def figures(X):
     F["check_golden"] = F["check"]["golden"]
     F["closures"] = plain(X["cz"])
     F["frames"] = {k: {m: [r3(v[m][0]), r3(v[m][1]), bool(v[m][2])] for m in CH} for k, v in X["frames"].items()}
+    rf = X["rf"]
+    F["ratio_fits"] = {
+        "r_iv": round(rf["r_iv"], 4), "r_pool": round(rf["r_pool"], 4), "r_cell": round(rf["r_cell"], 4),
+        "pool": {m: r3(rf["fig_pool"][m]) for m in CH}, "cell": {m: r3(rf["fig_cell"][m]) for m in CH},
+        "z_shipped": {k: round(v, 2) for k, v in rf["z_shipped"].items()},
+        "z_halves": {k: {"n": len(v), "median": round(float(np.median(v)), 2), "min_abs": round(float(np.abs(v).min()), 2),
+                         "max_abs": round(float(np.abs(v).max()), 2), "share_over_196": round(float((np.abs(v) > 1.96).mean()), 3)}
+                     for k, v in rf["z"].items()},
+        "reliability": {k: round(v, 3) for k, v in rf["rel"].items()}}
+    F["fraud_late_share"] = round(X["late"], 3)
+    # the refusal figures the blocks state as a floor, so either estimator of the weights reproduces them
+    F["closure_floors"] = {"lr": int(min(X["cz"]["linked classes"]["lr"].values()) // 1000 * 1000),
+                           "chi": int(X["cz"]["take-up"]["chi_channels"] // 1000 * 1000)}
+    F["hub_pairs"] = X["hubpairs"]
     F["dates"] = X["dates"]
     gc = call_of(gold)
     F["stacks"] = {"n": len(X["stacks"]),

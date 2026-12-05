@@ -1,118 +1,136 @@
-# task29 determinism check (Holistic Audit v4, determinism mode: Step 0, Part A, Part B)
+# task29 determinism check, re-judge (Holistic Audit v4, determinism mode: Step 0, Part A, Part B)
 
-In-house replay, 2026-12-05, `/build` stage 4. Scoped to the cut it saw: prompt.txt e6e1e0693043ed2fd8ff18d9a59b9f6b, target.zip 42fd64de67e2577ad9543d29a6396362, submission.md 0ff624d9c4c9f4111b32bf91a2cd628c (17 input files; the prompt is the draft, not yet rewritten by the author). Every figure below was computed in code from the shipped files (workspace `work/`, scripts book, hurried, hub, hubfit, fraud, income, incval, full, sweep, band2, diag, diag2, final, eiv).
+In-house replay, 2026-12-05. This is the one re-judge after the SEND_BACK, on the re-cut pack; it overwrites the first pass at the coordinator's request.
 
-**Verdict:** NOT_DETERMINISTIC (the retail partner call; comparison site is thin too).
-**Disposition:** SEND_BACK. In this reproduction, retail partner's "within appetite" sits less than one jackknife standard error under its 5.00 trigger, and a more rigorous estimator of the author's own ratio carries it over. On top of that, the three partner-channel figures do not reproduce within their bands, and several FIX_NOW items are owed in the blocks.
+- **Scope:** prompt.txt e6e1e0693043ed2fd8ff18d9a59b9f6b (unchanged, still the draft), target.zip 8cc1f3c215402eb9f09e3a6cd5f7bdac, submission.md ca4359f5e32c29a54e2867d24da2c319.
+- **What changed in the pack:** five of the 17 files. These are loan_accounts, starter_loans, fraud_investigations, collections_contacts and the scorecard workbook. Application, referral and rota files and all six PDFs are byte-identical to the first cut.
+- **How figures were computed:** every figure was computed in code from the shipped files. The scripts are in the workspace `work/`: the first pass's scripts, plus wmeth, batt, chk2 and chk3.
+
+**Verdict:** DETERMINISTIC, with SOLUTION_WRONG on the stated ratio and on figures derived from it.
+
+**Disposition:** FIX_NOW (answer blocks only).
+- **Calls:** every channel's call is forced on my rebuild.
+  - Every defensible rival lands on the same call.
+  - Every rival that would flip a call is refuted by a figure from the files.
+  - Retail partner, last pass's open fork, now sits 0.67 under its 5.00 trigger: base 4.327, jackknife SE 0.062.
+- **What to fix:** the ratio the blocks state for the 2027-weighted referrals does not reproduce, so branch and several stated checks need restating.
 
 ## The audit's own lines
 
-**Step 0.** The golden is present, and the inputs belong to this task (Northmere Financial, the six channels, the Credit Hubs, CP-2024-01, LS-2027, RAS 2027, SL-1, FC-OPS-07 and CP-IVS-3 all appear in the pack).
+**Step 0.** The golden is present and the inputs belong to this task.
 
-**correctness:** partly reproduced. Branch, online and broker reproduce. Comparison site, motor dealer and retail partner do not reproduce within their bands. Each still lands on the author's call at the base estimate.
+**correctness:** the six calls reproduce. The rates reproduce inside their bands. The stated ratio and several Step-by-Step claims do not reproduce (see mismatches).
 
-**figures_checked** (mine against the author's):
+**figures_checked.** My values use the blocks' own stated method: mixture fitted on kept and dropped weights, ratio on referrals weighted as the 2027 book, take-up weighted the same way.
 
-| Figure | Mine | Author | Agree |
+| Figure | Mine | Blocks | Agree |
 |---|---|---|---|
-| Counts (rows, repeats, first applications, loans, defaults, referrals, approvals and declines, Starter, fraud cases) | 895,300 / 15,300 / 880,000 / 726,464 / 695,439 / 50,678 / 104,115 / 56,832 / 47,283 / 36,613 / 11,096 / 7,777 | same | yes |
-| Hurried route: branch, online, broker, comparison site, motor dealer, retail partner | 3.991, 6.210, 7.272, 7.622, 7.502, 7.678 | same | yes |
-| Ratio, and its jackknife SE | 0.493 unweighted with hub effects (0.502 weighted), 0.0207 | 0.494, 0.0213 | yes |
-| Take-up | 0.852, 0.703, 0.552, 0.647 | 0.852, 0.703, 0.550, 0.646 | near (third decimal) |
-| Band rates: branch, comparison site, motor dealer, retail partner (income-weighted) | 13.91, 17.02, 18.51, 18.65 | 13.93, 17.17, 18.50, 18.67 | yes |
-| Brokers 20 log points or more above the basis; scatter | 72 of 130; 0.0282 | 72 of 130; 0.028 | yes |
-| Online fraud share; confirmed share | 4.94; 2.30 | 4.94; 2.30 | yes |
-| Branch 2027 rate | 6.609 (author's r), 6.679 (weighted r) | 6.619 (6.202 to 6.837) | yes |
-| Online 2027 rate | 3.598 | 3.598 (3.520 to 3.679) | yes |
-| Broker 2027 rate | 3.706 (3.742 with my own shrinkage) | 3.701 (3.433 to 3.795) | yes |
-| Comparison site 2027 rate | 4.375 to 4.406 | 3.960 (3.689 to 4.103) | **no** |
-| Motor dealer 2027 rate | 4.769 to 4.791 | 4.372 (4.156 to 4.555) | **no**, same call |
-| Retail partner 2027 rate | 4.937 to 4.962 | 4.572 (4.346 to 4.752) | **no** |
-| Rival readings: branch at the Starter default flag, at the arrears rate, six most lenient underwriters | 4.995, 10.474, 4.605 | same | yes |
-| Rival readings: online cut at fewer than two instalments (taken with confirmed fraud); broker on Hub pairs alone | 4.820, 5.608 | same | yes |
-| Motor dealer, refer band at approved referrals' rate, other two steps made | 4.279 (over its 3.75 limit) | 3.640 ("under its limit") | **no**: the claimed shortcut call does not reproduce (Part A step 5) |
-| Branch and online with the other two steps lost | 6.612, 3.598 | 6.858, 3.576 | **no** (branch has no introducers and 0.02 per cent fraud) |
-| Online confirmation rate carried; broker one haircut | 5.58 by my construction; 5.132 | 4.999; 4.748 | not reproduced (same call) |
-| Partner channels with the refer band step alone | 8.257, 8.090, 8.378 | 8.347, 8.176, 8.473 | near |
+| Counts: 895,300, 15,300, 880,000, 726,464, 695,439, 104,115, 56,832, 47,283, 36,613 | same | same | yes |
+| Defaults; fraud cases; confirmed | 50,479; 11,087; 7,777 | same | yes |
+| Latest booking; latest Starter; latest closure | 2025-12-05; 2025-12-11; 2026-12-31 | same | yes |
+| Hurried route: branch, online, broker, comparison site, motor dealer, retail partner | 3.991, 6.210, 7.272, 7.622, 7.502, 7.467 | same | yes |
+| Take-up (2027-weighted) | 0.852, 0.703, 0.550, 0.646 | same | yes |
+| Brokers 20 log points or more above basis; scatter | 72 of 130; 0.0282 | 72 of 130; 0.028 | yes |
+| Online fraud share | 4.94 | 4.94 | yes |
+| Frauds' basis-pass chance against other defaults (comparison site, motor dealer, retail partner) | 0.867 / 0.921 / 0.909 against 0.546 / 0.618 / 0.625; z 39.0, 41.0, 35.0 | 0.869 / 0.922 / 0.911 against 0.545 / 0.615 / 0.623; z 38.4, 40.0, 34.4 | yes |
+| Fraud share among kept defaults; among dropped defaults | 0.545 / 0.500 / 0.518; 0.133 / 0.087 / 0.134 | 0.542 / 0.500 / 0.519; 0.132 / 0.083 / 0.136 | yes |
+| Partner dropped against kept referrals, Starter two behind | 0.963 against 0.542 | 0.971 against 0.542 | yes |
+| **Ratio, referrals weighted as the 2027 book** | **0.459** (jackknife SE 0.0226) | 0.493 (0.0214) | **no** |
+| **Ratio, referrals as recorded** | **0.491** | 0.525 | **no** |
+| Gap between the two ratios | 0.032; on the weighted balance, lenient less strict z is +1.18 at 0.459 and -0.07 at 0.491, so neither is refuted | z 3.73 | **no** |
+| Branch 2027 rate | **6.352** (6.598 at the recorded ratio) | 6.611 (6.060 to 7.131) | in band, call same; the stated value reproduces only at the recorded ratio |
+| Online | 3.598 | 3.598 (3.406 to 3.940) | yes |
+| Broker | 3.663 | 3.701 (3.391 to 3.818) | in band |
+| Comparison site | 3.861 | 3.958 (3.622 to 4.222) | in band |
+| Motor dealer | 4.301 | 4.369 (4.031 to 4.632) | in band |
+| Retail partner | 4.327 | 4.399 (4.069 to 4.777) | in band |
+| Branch at the ratio ±2 SE | 6.008, 6.696 | 6.28, 6.94 | **no**; 6.008 sits under the band bottom of 6.060 |
+| Branch rivals: approved referrals' rate, Starter default flag at face value, Starter arrears at face value, six most lenient | 3.991, 4.995, 10.474, 4.605 | same | yes |
+| Online rivals: cut at fewer than two instalments with confirmed fraud; confirmed only | 4.820, 6.210 | same | yes |
+| Frauds removed at full weight: partner defaults left with weight under zero | 9,760 of 30,042 | 10,735 of 30,042 | **no** (the point holds) |
+| One take-up for all channels | chi-square 3,271 | 3,110 | near (the point holds) |
+| Closing: confirmed fraud only, partner channels | 5.46 to 5.54, 5.85 to 5.94, 5.95 to 6.03 | 5.5 to 5.6, 5.9 to 6.0, 6.0 to 6.1 | low ends miss; same call |
+| Closing: income as submitted, partner channels | 6.68, 6.61, 6.53 | 6.7 to 6.8, 6.7, 6.6 to 6.7 | low ends miss; same call |
+| Step 8: nearest figure to a line | branch 6.008 at -2 SE (0.008 over its trigger); base branch 0.35 over | "0.15, online against its 4.00 limit" | **no** |
 
-**mismatches:**
-- **(a) The three partner rates are author error or unstated method (house rule 5).**
-  - The Step-by-Step never says how the three estimates combine in a partner channel: the order of fraud removal and basis-pass weighting, and whether a fraud account the basis test would decline is still subtracted.
-  - My rebuild takes the rule the text supports. RAS 3.2 takes fraud out of the numerator and the denominator, and LS 4.1 lets only a basis pass be booked. So the rate is expected genuine defaults over expected genuine approvals, each loan weighted by its chance of passing the basis test and by its fraud posterior. That gives comparison site 4.406, motor dealer 4.781 and retail partner 4.943.
-  - Subtracting fraud at full weight from a basis-weighted book gives 4.45, 4.81 and 4.98.
-  - Subtracting it from basis-weighted defaults gives 3.46, 4.11 and 4.18.
-  - None of these reproduces 3.960, 4.372 or 4.572.
-- **(b) "Every one files the same call, the nearest figure 0.24 from a line" is false on my rebuild.** Retail partner sits 0.04 to 0.06 from its trigger.
-- **(c) The ratio moved by two SE puts branch at 6.36 and 6.99** (author: 6.29 and 6.94), above the band top of 6.837. The split-half IV ratio gives 6.888.
-- **(d) Some online variants that hold the call fall below the band bottom:** 3.482 to 3.515 against 3.520.
+**mismatches** (all are answer-block errors; none moves a call):
+1. **The ratio does not reproduce.**
+   - Weighted as the 2027 book, I get 0.459, not 0.493.
+   - As recorded, I get 0.491, not 0.525.
+   - The z of 3.73 does not reproduce: the two ratios differ by 0.032, about 1.4 SE, and both pass the balance test.
+   - The blocks' branch 6.611 and band rate 13.91 correspond to the ratio on referrals as recorded. Step 8 lists that ratio among the rebuilds refused.
+   - By the stated method, branch is 6.352 and the partner channels are 3.861, 4.301 and 4.327.
+2. **Branch at ±2 SE** is 6.008 and 6.696, not 6.28 and 6.94. The low end falls under the band bottom of 6.060.
+3. **The Step 8 nearest-line claim** ("0.15, online") and the count of 10,735 do not reproduce. The Step 7 chi-square figures were not individually reproduced.
+4. **The closing passage's ranges** for confirmed-fraud-only and income-as-submitted miss at their low ends by up to 0.07.
 
-**decision_reproduces:** yes for branch, online and broker (over trigger) and for motor dealer (over limit). Comparison site and retail partner are within appetite at the base estimate only, and retail partner is not forced (see below).
+**decision_reproduces:** yes. Branch, online and broker are over trigger. Motor dealer is over limit. Comparison site and retail partner are within appetite.
 
-**determinism:** not_pinned.
+**determinism:** pinned.
 
-**unpinned_forks:**
-1. **Retail partner against its 5.00 trigger (Gate C margin, thin and contested).**
-   - My base is 4.937 (the author's unweighted r) to 4.962 (weighted r). The jackknife SE over the 64 underwriters is 0.057, so the margin is 0.66 to 1.1 SE.
-   - **The rival that flips it:** the author's own balance identity fitted with errors-in-variables correction. Instrument each underwriter's half-sample Starter regressor with the other half, keep hub effects, and average both directions over 20 seeds. That gives r = 0.530 (seed SD 0.010) against OLS 0.493, because the approved and declined counts drawn from the same referrals share sampling noise.
-   - At r = 0.530 retail partner is **5.038, OVER TRIGGER**. Comparison site is 4.466 (0.03 under its 4.50) and branch is 6.888.
-   - Other defensible variants land at the line: take-up by underwriter and channel gives 4.989, and full-weight fraud removal gives 4.982.
-   - No shipped figure refutes the IV ratio. The balance test passes at r = 0.530 (z -0.43), and its jackknife SE is 0.0235. Its split-half construction is the standard fix for a noisy regressor on 64 cells.
-   - Coarse payment-count bins in the fraud mixture also put retail partner over its trigger: 5.066 for bins 0, 1, 2+ and 5.073 for bins 0-1, 2+.
-   - The jackknife SE covers the ratio only. Sampling noise in the fraud mixture and in the introducer conventions adds to it, so the true margin is thinner still.
-   - The call the rival leads to: retail partner joins the over-trigger list, and the recommendation's "retail partner stays within appetite" is wrong.
-2. **Comparison site against 4.50 (thin, holds).** The base is 4.375 to 4.406, 1.98 SE (SE 0.052) from the trigger, and the IV ratio gives 4.466. It holds, but no honest band clears the line by much.
+**unpinned_forks:** none that moves a call at any valid point estimate.
+- **Review risk:** branch sits 0.352 over its 6.00 trigger on the stated method. That is 2.05 jackknife SE on the pooled ratio (SE 0.172) and 0.77 SE on branch's own-channel ratio (6.214; 5.935 at -1 SE).
+- **The design's call, not this audit's:** widening this margin needs the architect.
 
-**giveaway:** none. No file states a channel rate, the call or a deliverable. The scorecard workbook's bad rates include fraud and price nothing at the 2027 basis.
+**giveaway:** none.
 
-## Pins: each decision point that could move a channel's call
+## Pins (each decision point that could move a call)
 
 | Decision point | Pin |
 |---|---|
-| Reference population, repeats out | LS 6.2 ("an application closed as a repeat under Credit Policy 2024, section 2.4, is not a first application"). In the data, all 15,300 flagged repeats fall within 120 days, no unflagged gap is 120 days or less, and no customer has three applications. |
-| Default measure, count basis | RAS 3.1 ("each account counts once whatever its amount"). Every CHARGED OFF account is also 90 or more days past due inside 12 months. |
-| As-of date | **No filed sentence in any document** (the brief says it is filed; it is not). It is pinned by the data: every ACTIVE and COLLECTIONS account carries all 12 dpd months, and blanks occur only on CLOSED PAID. |
-| Fraud out of numerator and denominator | RAS 3.2 ("whether or not an investigation was opened"). The confirmed-only rival (online 6.210, over limit) is refuted by that text. |
-| Ring size | FC-OPS-07 s2 ("four or more other applications"). Every default linked to four or more is in the register (share 1.000). |
-| Affordability, both tests, exactly 45 per cent | LS 4.1. One application sits at exactly 45 per cent (branch, auto-approved) and moves nothing. |
-| Trigger and limit inclusivity | RAS 4.1 ("at or above"). |
-| Refer band approved | LS 3.3 and 3.4. The Starter ledger covers the declined: CP 4.4, every declined referral offered it. |
-| Partner-channel combination rule | **NO PIN FOUND in the blocks.** The text (RAS 3.2 with LS 4.1) supports expected genuine defaults over expected genuine approvals, which puts retail partner at 4.94 to 4.96. |
-| Retail partner's position against 5.00 | **NO PIN FOUND.** The margin is inside the ratio's sampling noise, and the IV ratio crosses the line. |
+| Reference population, repeats out | LS 6.2 together with CP 2.4. The data has no boundary cases: all 15,300 repeats fall within 120 days, and no customer has three applications. |
+| Default measure | RAS 3.1 (count basis). Every CHARGED OFF account is also 90 or more days past due. |
+| As-of date | No document states it. It is pinned by the data: every ACTIVE and COLLECTIONS account carries 12 dpd months, and the latest booking (2025-12-05) is a year before the latest closure (2026-12-31). |
+| Fraud out of numerator and denominator | RAS 3.2 ("whether or not an investigation was opened"). |
+| Ring size | FC-OPS-07 s2. Every default linked to four or more others is in the register. |
+| Two income tests, exactly 45 per cent | LS 4.1. One application sits exactly at 45 per cent (branch, auto-approved). |
+| Lines | RAS 4.1 ("at or above"). |
+| Comparison within each hub | CP 4.1 ("the next underwriter on the Hub's rota"). Intercept difference between the hubs is 0.0137, z 6.68. |
+| Partner combination rule | Now stated in Step 6, and supported by RAS 3.2 with LS 4.1. Fraud and basis-pass are not independent: frauds pass with chance 0.87 to 0.92 against 0.55 to 0.63 for other defaults (z 35 to 41). This refutes my first pass's independence rule. |
 
-## Evidence: the fork list (each run in code; channel rates in per cent; calls given as branch, online, broker, comparison site, motor dealer, retail partner; T = over trigger, L = over limit, w = within)
+## Evidence: fork battery around the stated method
 
-| # | Fork | Result | Ruling |
-|---|---|---|---|
-| 1 | Starter marker in the fitted ratio: default flag instead of arrears | OLS r = 1.354 to 1.426; branch 5.750 to 5.904 (**w**) | Refuted. The fit's RMSE is 0.0123 against 0.0081 for arrears. Fitted together, the default flag's coefficient is 0.22 (SE 0.19) against arrears' -0.56 (SE 0.06). De-attenuated (IV r = 1.718), branch is 6.529 (T). |
-| 2 | Starter outcome at face value | Default flag: branch 4.995 (w). Arrears: 10.474 (L). | Refuted. Lenient less strict underwriters' total per referral is z = +5.49 and -8.53. |
-| 3 | Refer band at the approved referrals' rate | Branch 3.991 (w). Other two steps made: wTTwLw (branch 3.989, comparison site 3.877, motor dealer 4.279, retail partner 4.333). | Refuted. Allocation is random (approval share's correlation with score -0.004, with amount -0.049, with branch share -0.04). Starter arrears among declined takers rise with leniency, 0.415 to 0.657 by quartile (correlation 0.938). |
-| 4 | **Strongest standard rival: judge-leniency extrapolation to approval share 1** | Linear: band 8.64, branch 4.675 (w). Quadratic: 11.05, 5.562 (w). Cubic: 12.95, 6.26 (T). | Ruled out. The linear form is refuted in range (RMSE 0.00676 against 0.00598 for the quadratic) and by the arrears gradient in row 3. The quadratic and cubic fit equally well, yet differ by 1.9 points at share 1, so the extrapolation is unidentified past the observed maximum of 0.802. The never-approved tail (CP 4.2 file-check fails) is observed on the Starter ledger (CP 4.4), which the author's method uses. |
-| 5 | Ratio fitting: hub effects, weights, by channel, reissued ids, credit-only defaults | Branch 6.278 to 6.680. Retail partner 4.665 to 4.963. | Same calls. |
-| 6 | Ratio ±2 SE (jackknife) | r 0.461: TTTwLw. r 0.544: TTT**T**L**T** (comparison site 4.501, retail partner 5.077). | Margin finding. |
-| 7 | **Ratio by split-half IV (errors in variables)** | r 0.530 (jackknife SE 0.0235): branch 6.888, comparison site 4.466, retail partner **5.038 (T)** | **Not refuted. Flips retail partner.** The balance test does not reject it: lenient less strict z is -0.43 on the full sample and -0.85 and +0.59 on the two halves. OLS 0.493 gives +1.00, +0.13 and +1.65. |
-| 7b | Payment-count bins of the timing mixture | Bins 0, 1, 2-3, 4-5, 6+: online 3.583, retail partner 4.945. Bins 0, 1, 2+: online 3.778, retail partner **5.066 (T)**. Bins 0-1, 2+: online 3.778, retail partner **5.073 (T)**. | Coarse bins are not refuted by any figure. They flip retail partner. |
-| 8 | Take-up grain | Pooled: branch 7.217. By underwriter: branch 7.264 (**L**). By underwriter and channel: branch 6.748, retail partner 4.989. By channel and hub: same as by channel. | Pooled and underwriter-only are refuted: take-up spans 0.852 to 0.552 across channels, and its correlation with leniency is 0.023. By underwriter and channel stands, and sits at the retail partner line. |
-| 9 | Fraud profile taken from all confirmed cases | Online 4.151 (L); comparison site 4.670 (T); retail partner 5.275 (T) | Refuted. Confirmed cases linked to fewer than four others have zero mass at two or more instalments (the FC-OPS-07 trigger truncates them). Ring fraud's 0 to 1 instalment ratio is the same in both classes (1.15 and 1.17). |
-| 10 | Fraud profile from all ring defaults in the four channels; credit anchor branch only, broker only, or branch and broker linked to fewer than four; cells by channel, linked class, score band or channel only; credit profile pooled or by score band | Online 3.482 to 3.633 | Same call. Some variants fall under the 3.520 band bottom. |
-| 11 | Fraud as a cut at fewer than two instalments, or the confirmation rate carried | Online 5.601, 4.820, 5.582 (L) | Refuted. 47 per cent of unselected ring fraud (2,627 of 5,564) paid two or more instalments. |
-| 12 | Income as submitted | Broker 7.209 (L); partner channels 6.6 to 6.8 (L) | Refuted by LS 4.1 and 4.2. |
-| 13 | Introducer conventions from Hub pairs only (minimum pairs 1 to 10), or one haircut | Broker 4.671 to 5.662; haircut 5.132 (L) | Refuted on held-out pairs. The network fit has R-squared 0.953 on introducer pairs, against 0.429 and 0.699 for Hub-only. On Hub pairs, the network's residual mean is -0.001 (SD 0.037), against 0.021 (SD 0.080). The 69 brokers with a Hub pair sit low: 0.170 against 0.211 for all brokers. |
-| 14 | Pair threshold 1 to 20, shrinkage weight 0.3 to 3 | Broker 3.736 to 3.821 | Same call. |
-| 15 | Customer scatter 0, fitted, doubled | Broker 3.625, 3.706, 3.866. Doubled: retail partner 5.049 (T). | Doubled is refuted: the held-out residual SD of 0.037 matches √2 × 0.028. |
-| 16 | Fraud in the declined referrals removed or not | Retail partner 4.962 against 4.968 | Same. |
-| 17 | Partner combination rule | See mismatch (a): retail partner 4.18 to 4.98 | No pin in the blocks. |
-| 18 | Data hygiene: ids prefixed from March 2025, mixed date formats, June 2025 bookings delivered twice, booking dates without separators | Exact duplicates removed (31,025). Day-first format forced by values like 31/10. | Forced. |
+Calls are written in the order branch, online, broker, comparison site, motor dealer, retail partner. T is over trigger, L is over limit, w is within appetite.
 
-## Fix
+| # | Fork | Branch | Online | Broker | Comparison site | Motor dealer | Retail partner | Calls | Ruling |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | Stated method (ratio 0.459) | 6.352 | 3.598 | 3.663 | 3.861 | 4.301 | 4.327 | TTTwLw | |
+| 1 | Ratio -2 SE / +2 SE | 6.008 / 6.696 | | | 3.746 / 3.977 | 4.186 / 4.416 | 4.203 / 4.450 | TTTwLw | same call |
+| 2 | Ratio on referrals as recorded (0.491) | 6.598 | | | 3.944 | 4.383 | 4.415 | TTTwLw | same call |
+| 3 | Ratio weighted by referrals per underwriter (0.470) | 6.435 | | | 3.889 | 4.329 | 4.356 | TTTwLw | same call |
+| 4 | **Ratio by split-half IV** (0.499), last pass's flipping rival | 6.660 | | | 3.965 | 4.404 | 4.437 | TTTwLw | same call |
+| 5 | Ratio by channel | 6.214 | | | 3.550 | 3.897 | 3.857 | TTTwLw | same call |
+| 6 | Ratio without hub effects (0.403) | **5.923** | | | | | | wTTwLw | **refuted**: hub intercepts differ, z 6.68; CP 4.1 puts the rota within each hub. Recorded referrals without hub effects give 6.197 (T). |
+| 7 | Starter default flag as the marker (OLS 1.253) | **5.536** | | | | | | wTTwLw | **refuted**: fit RMSE 0.01116 against 0.00738. Fitted together, the default flag's coefficient is +0.211 (SE 0.176), the wrong sign, against arrears' -0.524 (SE 0.058). The IV version (1.687) gives branch 6.464 (T). |
+| 8 | Take-up pooled / by underwriter / by underwriter and channel | 6.767 / 6.815 / 6.406 | | | | 3.978 / 3.988 / 4.315 | | TTTwLw | same call. Pooled is refuted anyway: chi-square 3,271 on 3 df. |
+| 9 | **Strongest standard rival: judge-leniency extrapolation** (branch data unchanged) | linear 4.675 (w), quadratic 5.562 (w), cubic 6.26 (T) | | | | | | | **ruled out**: the linear fit is refuted by curvature (RMSE 0.00676 against 0.00598). Starter arrears among declined takers rise from 0.415 to 0.657 across leniency quartiles. The quadratic and cubic differ by 1.9 points of band rate past the observed maximum approval share of 0.802. The never-approved tail (CP 4.2) is observed on the Starter ledger (CP 4.4). |
+| 10 | Fraud profile from all confirmed cases | 6.354 | **4.151** | 3.675 | 4.199 | 4.631 | 4.685 | TLTwLw | **refuted**: confirmed cases linked to fewer than four others have zero mass at two or more instalments (the trigger truncates them). |
+| 11 | Fraud profile from all ring defaults; credit anchor branch only or broker only | | 3.553 to 3.633 | 3.609 to 3.700 | 3.826 to 3.888 | 4.262 to 4.330 | 4.297 to 4.349 | TTTwLw | same call |
+| 12 | Mixture cells: channel and score band, channel and linked class, channel only; credit profile by score band | | 3.572 to 3.621 | | | | 4.308 to 4.351 | TTTwLw | same call |
+| 13 | Payment-count bins: 0, 1, 2-3, 4-5, 6+ / 0, 1, 2+ / 0-1, 2+ | | 3.583 / 3.778 / 3.778 | | | | 4.333 / 4.405 / 4.412 | TTTwLw | same call (these flipped retail partner last pass) |
+| 14 | Independence rule (one fraud share for kept and dropped); stacked with the recorded ratio | 6.352 / 6.598 | | 3.706 | 4.319 / 4.401 | 4.699 / 4.780 | 4.686 / 4.773 | TTTwLw | same call; refuted anyway by the pass-chance z of 35 to 41 |
+| 15 | Fraud cut at fewer than two instalments; confirmation rate carried | | 4.820 to 5.601 (L) | | | | | | refuted: 47 per cent of ring fraud paid two or more instalments |
+| 16 | Income as submitted | | | 7.209 (L) | 6.677 | 6.612 | 6.532 | all L | refuted by LS 4.1 and 4.2 |
+| 17 | Income conventions from Hub pairs only, or one haircut (pair file unchanged) | | | 4.67 to 5.66 (L) | | | | | refuted: R-squared on held-out pairs is 0.953 against 0.43 and 0.70 |
+| 18 | Pair threshold 1 to 20, shrinkage 0.3 to 3, scatter 0 or doubled (rerun under combination A) | | | 3.625 to 3.866 | | | under 5.00 | | same call; doubled scatter is refuted by the held-out residual SD of 0.037 |
+| 19 | Data hygiene: id prefixes, mixed date formats, June 2025 delivered twice, reissued underwriter ids | | | | | | | | forced |
 
-- **Where:** input_files (the generator) and solution.
-- **Pack:** move retail partner's world so its 2027 rate sits clear of the 5.00 trigger by several jackknife SEs under every combination and ratio estimator above, including the split-half IV. Then re-check comparison site against 4.50 the same way (it is 1.98 SE out now and 0.03 under at the IV ratio). The call cannot be forced by a band in the blocks, because any honest band straddles 5.00.
-- **Blocks (FIX_NOW, once the pack moves):**
-  - Add one Step-by-Step sentence giving the partner-channel combination: genuine defaults over genuine approvals, each loan weighted by its basis-pass chance and its fraud posterior.
-  - Restate comparison site, motor dealer and retail partner from that rule.
-  - Correct the closing paragraph's motor dealer shortcut. With the refer band at the approved referrals' rate and the other two steps made, motor dealer is 4.279, over its limit, not 3.640 under it; the shortcut files branch within appetite and motor dealer over limit.
-  - Correct the "other two steps lost" figures (6.858 and 3.576).
-  - Widen branch's band top to take 6.99 (±2 SE and IV).
-  - Widen online's band bottom to 3.48.
-  - Correct "nearest figure 0.24 from a line".
-- **Optionally:** file the servicing extracts' as-of date, which the brief lists as filed but no document carries. The data pins it already.
+**Stacked corner (computed).** I fitted branch's ratio on branch referrals alone, with hub effects and the stated weights.
+- It comes out at 0.441, jackknife SE 0.0366. That is consistent with the pooled 0.459, about 0.5 SE apart, so pooling is the efficient estimate of the same quantity.
+- Branch then lands at 6.214 at the point estimate, 5.935 at -1 SE and 5.657 at -2 SE.
+- Branch-only without hub effects gives 5.746, which is refuted by z 6.68.
+- Every valid point estimate lands over the trigger: branch runs 6.21 to 6.82 across rows 0 to 8. The pooled ratio at -2 SE gives 6.008.
+- So I record the call as forced. The review risk is that branch's margin is 2.05 SE on the pooled ratio and 0.77 SE on its own-channel ratio.
+
+No refuted switch is needed to keep any partner channel's call.
+
+## Fix (solution only; FIX_NOW)
+
+- Restate the 2027-weighted ratio as 0.459 (SE 0.0226), or state the specification that yields 0.493. Drop "0.525 ... z 3.73", or replace it with 0.491 and the measured gap of about 1.4 SE.
+- Restate branch at the stated method, 6.352. Keep the band, and lower its bottom to take 6.008, the -2 SE figure, without reaching 6.00.
+- Restate the ±2 SE figures as 6.01 and 6.70.
+- Restate the partner rates as 3.861, 4.301 and 4.327, and broker as 3.663. All are already inside the bands.
+- Correct the nearest-line sentence: branch, 0.35 over its trigger at the base and 0.008 at -2 SE.
+- Correct 10,735 to 9,760.
+- Correct the closing ranges: confirmed fraud only 5.46 to 5.54, 5.85 to 5.94, 5.95 to 6.03; income as submitted 6.53 to 6.68.
+- No change to the prompt or the pack.

@@ -9,6 +9,7 @@ CAP = {"branch": "Branch", "online": "Online", "broker": "Broker", "comparison":
 CH = ["branch", "online", "broker", "comparison", "motor", "retail"]
 PART = ["comparison", "motor", "retail"]
 WORD = {4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine"}
+TIMES = {0: "none", 1: "once", 2: "twice"}
 
 
 def c(n):
@@ -74,6 +75,20 @@ def write(path, F):
     reflex = rt["reflex"]
     cz = F["closures"]
     pop, rr = cz["population"], cz["ratio"]
+    hp, rfx = F["hub_pairs"], F["ratio_fits"]
+    assert float(hp["median_hub"]).is_integer() and hp["ge10_hub"] <= 5, hp
+    assert 0.40 <= F["fraud_late_share"] < 0.50, F["fraud_late_share"]                      # almost half
+    assert all(0.85 <= pop[m]["conf"] <= 0.95 for m in PART), pop                             # about nine in ten
+    assert all(0.50 <= pop[m]["other"] <= 2.0 / 3.0 for m in PART), pop                       # half to two thirds
+    assert all(pop[m]["z"] > 30 for m in PART), pop
+    assert all(0.45 <= pop[m]["kept"] <= 0.60 and 0.05 <= pop[m]["dropped"] <= 0.15 for m in PART), pop
+    assert rr["arrears_dropped"] >= 0.90 and 0.45 <= rr["arrears_kept"] <= 0.60, rr          # nearly all, about half
+    assert [cls_of(cz["ratio fitted on the referrals as recorded"][m], L[m]) for m in CH] == [call[m] for m in CH]
+    assert [cls_of(rfx["pool"][m], L[m]) for m in CH] == [call[m] for m in CH]
+    assert all(b[m][0] <= rfx["pool"][m] <= b[m][1] for m in CH), rfx["pool"]
+    assert cls_of(rfx["cell"]["branch"], L["branch"]) == "within appetite", rfx["cell"]
+    assert rfx["z_halves"]["cell"]["min_abs"] > 2.5 and rfx["z_halves"]["iv"]["max_abs"] < 1.96, rfx["z_halves"]
+    assert 0.28 <= cz["negative"]["n"] / cz["negative"]["of"] <= 0.40, cz["negative"]          # about a third
 
     def line_txt(m):
         if call[m] == "over limit":
@@ -158,31 +173,37 @@ def write(path, F):
         "with the Northmere basis at zero, thin introducers drawn to their type, puts %d of %d brokers %d log "
         "points or more above the basis (customer scatter %s), and each introducer loan then carries its chance of "
         "passing %d per cent on the basis: broker's 2027 rate is %s, where income as submitted files %s, one "
-        "haircut from the Credit Hub pairs %s, the Hub pairs alone %s, and each introducer's recorded ratios read "
-        "against the direct channels' %s, since an introducer's customers do not carry the direct channels' "
-        "commitments." % (
+        "haircut from the Credit Hub pairs %s, the Hub pairs alone %s (the Credit Hub saw a broker's customer "
+        "second a median of %s, and only %d of the %d brokers ten times or more), and each introducer's recorded "
+        "ratios read against the direct channels' %s, since an introducer's customers do not carry the direct "
+        "channels' commitments." % (
             c(k["pairs"]), c(k["pairs_hub_second"]), cv["broker"]["high"], cv["broker"]["n"], F["conv_threshold"],
             f3(F["scatter"]), F["cap_pct"], f3(r["broker"]), f3(lat["S3"]["broker"]),
             f3(sg["S3 one haircut"]["broker"]), f3(sg["S3 hub-checked pairs"]["broker"]),
+            TIMES[int(hp["median_hub"])], hp["ge10_hub"], hp["brokers"],
             f3(sg["S3 introducer ratios against the direct channels"]["broker"])),
         "Application fraud among recorded defaults (online): the register opens cases only on defaults with "
         "fewer than two instalments paid on loans of CAD %s or more and on applications linked to four or more "
-        "others, so a two-profile mixture of instalments paid before default (credit from branch and broker single "
-        "applications by score band, fraud from the linked rings), fitted by channel, linked class and score band, "
-        "puts fraud at %s per cent of the online book against %s confirmed: online's 2027 rate is %s, where "
-        "confirmed fraud only files %s, a cut at fewer than two instalments %s and the investigations' "
-        "confirmation rate carried %s." % (
+        "others, so its confirmed cases cannot show how fraud repays; a two-profile mixture of instalments paid "
+        "before default (credit from branch and broker single applications by score band, fraud from the linked "
+        "rings), fitted by channel, linked class and score band, puts fraud at %s per cent of the online book "
+        "against %s confirmed, with almost half of the fraud profile at two or more instalments: online's 2027 "
+        "rate is %s, where confirmed fraud only files %s, a cut at fewer than two instalments %s and the "
+        "investigations' confirmation rate carried %s." % (
             c(F["big_cad"]), f2(F["fraud_est"]["online"]), f2(F["fraud_conf"]["online"]), f3(r["online"]),
             f3(lat["S2"]["online"]), f3(sg["S2 one payment or fewer"]["online"]),
             f3(sg["S2 confirmation rate carried"]["online"])),
         "The 560 to 619 band with every referral approved (branch): no declined referral holds a standard loan "
-        "and the Starter Loan is a fifth of the amount on weekly instalments, but the Hubs allocate by rota, so per "
-        "referral the standard-loan defaults plus a ratio times Starter accounts two or more behind (grossed up for "
-        "take-up of %s, %s, %s and %s) must be the same for every underwriter; fitted across %d underwriters with "
-        "approval shares of %s to %s it is %s (jackknife standard error %s), and the band defaults at %s per cent "
-        "in branch against the %s its approved referrals show (comparison site %s, motor dealer %s, retail partner "
-        "%s): branch's 2027 rate is %s, where the approved referrals' rate files %s, the declines at their Starter "
-        "default rate %s, at their Starter arrears rate %s and the six most lenient underwriters' approvals %s." % (
+        "and the Starter Loan is a fifth of the amount on weekly instalments, but each Hub allocates referrals by "
+        "its own rota, so inside each Hub and channel the standard-loan defaults per referral plus a ratio times "
+        "the Starter accounts two or more behind per referral (grossed up for take-up of %s, %s, %s and %s) "
+        "cannot move with the underwriter's approval share; solved with the approval share as the instrument "
+        "across %d underwriters (approval shares %s to %s), each Hub and channel's underwriters weighted by their "
+        "referrals, the ratio is %s (jackknife standard error over underwriters %s), the Starter default flag "
+        "carrying no weight beside the arrears marker, and the band defaults at %s per cent in branch against the "
+        "%s its approved referrals show (comparison site %s, motor dealer %s, retail partner %s): branch's 2027 "
+        "rate is %s, where the approved referrals' rate files %s, the declines at their Starter default rate %s, "
+        "at their Starter arrears rate %s and the six most lenient underwriters' approvals %s." % (
             f3(F["takeup"]["branch"]), f3(F["takeup"]["comparison"]), f3(F["takeup"]["motor"]),
             f3(F["takeup"]["retail"]), k["underwriters"], f3(F["approval_share"]["min"]),
             f3(F["approval_share"]["max"]), f3(F["ratio"]), "%.4f" % F["ratio_se"], f2(F["refer_rate"]["branch"]),
@@ -194,18 +215,15 @@ def write(path, F):
         "genuine defaults over its expected genuine accounts under the Standard, each account counted by its "
         "chance of being genuine times its chance of passing the %d per cent test on the verification basis and "
         "the refer band's accounts at the fitted refer rate: comparison site %s, motor dealer %s and retail "
-        "partner %s. The fraud share and the two-book ratio are fitted on those same weights, because the "
-        "accounts the Standard drops are not like the ones it keeps: confirmed frauds pass on the verification "
-        "basis with chance %s against the other defaults' %s (z %s), so the mixture's fraud share among the "
-        "defaults the 2027 book keeps is %s against %s among those it drops (comparison site, motor dealer and "
-        "retail partner in that order); and the ratio is %s on the referrals weighted as the 2027 book against "
-        "%s on the referrals as recorded (z %s), and in the partner channels %s of the dropped referrals' Starter "
-        "loans fell two instalments behind against %s of the kept." % (
-            F["cap_pct"], f3(r["comparison"]), f3(r["motor"]), f3(r["retail"]),
-            ", ".join(f3(pop[m]["conf"]) for m in PART), ", ".join(f3(pop[m]["other"]) for m in PART),
-            ", ".join(f1(pop[m]["z"]) for m in PART), ", ".join(f3(pop[m]["kept"]) for m in PART),
-            ", ".join(f3(pop[m]["dropped"]) for m in PART), f3(rr["kept"]), f3(rr["recorded"]), f2(rr["z"]),
-            f3(rr["arrears_dropped"]), f3(rr["arrears_kept"])),
+        "partner %s. The fraud share is fitted on those same weights because the accounts the Standard drops are "
+        "not like the ones it keeps: in each partner channel confirmed frauds pass on the verification basis about "
+        "nine times in ten and the other defaults between half and two thirds of the time (z over 30), so the "
+        "mixture's fraud share is about half among the defaults the 2027 book keeps and about a tenth among those "
+        "it drops. The ratio is fitted on them too: %s, against %s on the referrals as recorded, which holds every "
+        "call; in the partner channels nearly all the dropped referrals' Starter loans fell two instalments behind, "
+        "against about half of the kept." % (
+            F["cap_pct"], f3(r["comparison"]), f3(r["motor"]), f3(r["retail"]), f3(rr["kept"]),
+            f3(rr["recorded"])),
         "Checked each fit on the random half of the book it did not use, in standard errors: the two books' total "
         "per referral, lenient less strict underwriters, %s; the share of online defaults with four or more "
         "instalments paid, %s; the same customer's income gap between the brokers ranked highest and lowest, %s; "
@@ -219,19 +237,25 @@ def write(path, F):
             f1(rv["S2 cut (two payments or fewer is fraud)"]), f1(rv["S2 lost (confirmed fraud only)"]),
             "{:,.1f}".format(rv["S3 lost (income at face value)"])),
         "Rebuilt the three estimates under %d defensible variants of their conventions: every one files the same "
-        "call, the nearest figure %s from a line (%s against its %s %s), the %d stacked rebuilds and the %s "
-        "corners with every switch pushed one way hold every call too, and the ratio moved two standard errors "
-        "either way puts branch at %s and %s. Five other rebuilds are refused by the files: one fraud share for "
-        "the defaults the book keeps and drops and the ratio on the referrals as recorded (the figures above); "
-        "one fraud share for a whole channel (likelihood ratio %s to %s on %d degrees of freedom against a share "
-        "for each linked class and score band); the frauds taken out of the defaults and the accounts at full "
-        "weight (it leaves %s of the partner channels' %s defaults with a weight under zero); and one Starter "
-        "take-up for every channel (the four take-ups above differ, chi-square %s on 3 degrees of freedom)." % (
+        "call, the nearest of them %s from a line (%s against its %s %s), the %d stacked rebuilds and the %s "
+        "corners with every switch pushed one way hold every call too, and the ratio moved two of its jackknife "
+        "standard errors either way puts branch at %s and %s. Fitted by least squares across underwriters "
+        "instead, the ratio is %s and holds every call inside every band; across underwriter and channel cells it "
+        "falls to %s, its slope pulled toward zero by the Starter arrears rate's own sampling noise (that rate's "
+        "split-half reliability is %s across cells against %s across underwriters), puts branch under its trigger "
+        "and fails the balance check of step 7 on each of %d random halves of the book (median z %s). Four other "
+        "rebuilds are refused by the files: one fraud share for the defaults the book keeps and drops (the pass "
+        "chances above); one fraud share for a whole channel (likelihood ratio over %s on %d degrees of freedom "
+        "against a share for each linked class and score band); the frauds taken out of the defaults and the "
+        "accounts at full weight (it leaves about a third of the partner channels' %s defaults with a weight under "
+        "zero); and one Starter take-up for every channel (the four take-ups above differ, chi-square over %s on 3 "
+        "degrees of freedom)." % (
             F["n_variants"], f2(near[0]), NAME[near[1]], f2(near[3]), near[2], F["stacks"]["n"],
             WORD[len(F["corners"])], f2(F["perturb"]["-2"]["branch"]), f2(F["perturb"]["+2"]["branch"]),
-            "{:,.0f}".format(min(cz["linked classes"]["lr"].values())),
-            "{:,.0f}".format(max(cz["linked classes"]["lr"].values())), cz["linked classes"]["df"],
-            c(cz["negative"]["n"]), c(cz["negative"]["of"]), "{:,.0f}".format(cz["take-up"]["chi_channels"])),
+            f2(rfx["r_pool"]), f2(rfx["r_cell"]), f2(rfx["reliability"]["cell"]), f2(rfx["reliability"]["pool"]),
+            rfx["z_halves"]["cell"]["n"], f1(rfx["z_halves"]["cell"]["median"]),
+            c(F["closure_floors"]["lr"]), cz["linked classes"]["df"], c(cz["negative"]["of"]),
+            c(F["closure_floors"]["chi"])),
         "Placed each rate against the Risk Appetite Statement 2027, section 4: branch, online and broker over "
         "trigger, motor dealer over limit, comparison site and retail partner within appetite.",
     ]
@@ -248,12 +272,10 @@ def write(path, F):
     out.append(
         "No other conclusion survives. Each reading that keeps one record as it stands scores %s or more on the "
         "same check and files a different wrong call: with the refer band at the approved referrals' rate and the "
-        "other two steps made, branch is %s, within appetite; with confirmed fraud only, online is %s and "
-        "comparison site, motor dealer and retail partner run %s, %s and %s, all over their limits; with income as "
-        "submitted, broker is %s and the three partner channels run %s, %s and %s, all over their limits. %s" % (
-            f1(min(rv.values())), f2(lat["S1"]["branch"]), f2(lat["S2"]["online"]),
-            rng1(*fr["S2"]["comparison"][:2]), rng1(*fr["S2"]["motor"][:2]), rng1(*fr["S2"]["retail"][:2]),
-            f2(lat["S3"]["broker"]), rng1(*fr["S3"]["comparison"][:2]), rng1(*fr["S3"]["motor"][:2]),
-            rng1(*fr["S3"]["retail"][:2]), independence(F)))
+        "other two steps made, branch is %s, within appetite; with confirmed fraud only, online is %s, over its "
+        "limit, and the three partner channels go over their limits as well; with income as submitted, broker is "
+        "%s, over its limit, and so are the three partner channels. %s" % (
+            f1(min(rv.values())), f2(lat["S1"]["branch"]), f2(lat["S2"]["online"]), f2(lat["S3"]["broker"]),
+            independence(F)))
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(out) + "\n")

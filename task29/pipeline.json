@@ -1,19 +1,19 @@
 {
  "task": "task29",
- "status": "BUILD",
+ "status": "READY",
  "domain": "banking-credit-financial-risk",
  "subdomain": "credit-scoring-pd-modeling",
  "objective": "forecasting",
- "stage": 4,
- "stage_name": "check",
- "updated": "2026-12-05T08:46:44-05:00",
+ "stage": 5,
+ "stage_name": "ready",
+ "updated": "2026-12-05T09:14:36-05:00",
  "doctrine": "throughout",
  "architecture": 1,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "call": "Under Lending Standard 2027 the 12-month credit default rate is 6.6 per cent in branch (over its 6.00 trigger, under its 7.25 limit), 3.6 in online and 3.7 in broker (each over its 3.25 trigger, under its 4.00 limit) and 4.4 in motor (over its 3.75 limit), with comparison at 4.0 and retail at 4.6 within appetite (triggers 4.50 and 5.00). The reference book read as recorded, with the Standard's rules applied on the recorded fields, puts branch within appetite at 4.0 and every other channel over its limit.",
+ "call": "branch 6.611, online 3.598 and broker 3.701 over their triggers; motor dealer 4.369 over its limit; comparison site 3.958 and retail partner 4.399 within appetite",
  "chain": "R1 the reference book assembled across applications, both loan books, the hub's decisions, the investigations and the repeat income readings (reflex, Step-by-Step only); R2 each introducer's income convention and each loan's chance of passing the 45 per cent test on the verification basis: broker's 2027 rate 3.701 (Component 3, S3); R3 the application fraud share of recorded defaults by channel, linked-application class and score band: online's 2027 rate 3.598 (Component 2, S2); R4 the ratio between one borrower's two loans (0.494) and the refer band's default rate with everyone approved: branch's 2027 rate 6.619 (Component 1, S1); R5 three checks on a half the fits did not use, the golden at 0.92 on three degrees of freedom and every rejected reading at 18.4 or more (Step-by-Step only); R6 the partner channels' rates, comparison 3.96, motor 4.372, retail 4.572 (Ask 1, each downstream of all three stumps); R7 each channel's class against its trigger and limit (Recommendation)",
- "resume": "stage 4: the determinism judge re-runs once (determinism mode) on the re-cut pack; then every gate on the final cut, the zips, READY",
+ "resume": "READY: the author overrides the heart's ban.strategy against ag_task2 (window), rewrites the prompt (voice-check.py task29 --rewrite, leak.py), uploads prompt and target.zip, runs the two rollouts, then /triage-runs task29",
  "history": [
   {
    "date": "2026-12-04",
@@ -42,6 +42,14 @@
   {
    "date": "2026-12-05T08:46:44-05:00",
    "event": "re-cut on the repaired core: results.py carries the closures, the 48 stacks, six corners, the lost-step frames and the files' own dates; checks.py asserts them (battery 738, SF9 at 0.14); the blocks state the partner channels' combination, the fits' weights with the figures that refute the unweighted fits, the extract date as the files carry it, and only the lost-step figures that hold in every frame; gates green but heart (the author's override); the judge re-runs once"
+  },
+  {
+   "date": "2026-12-05T09:08:54-05:00",
+   "event": "re-judge DETERMINISTIC, FIX_NOW: the ratio reconciled (least squares against the golden's instrument); blocks fixed to name the estimator and state only figures either estimator reproduces; least-squares fits closed (same call across underwriters, refused across cells by the balance check on every random half)"
+  },
+  {
+   "date": "2026-12-05T09:14:36-05:00",
+   "event": "READY: blocks fixed on the judge's second pass, 111 checks, gates green but the heart's strategy ban for the author's override; zips cut from the final build"
   }
  ],
  "draw": {
@@ -128,16 +136,46 @@
  "judge": {
   "date": "2026-12-05",
   "mode": "determinism",
-  "verdict": "NOT_DETERMINISTIC",
-  "disposition": "SEND_BACK",
+  "pass": 2,
+  "verdict": "DETERMINISTIC",
+  "disposition": "FIX_NOW",
+  "report": "task29/determinism_check_report.md",
   "scope": {
    "prompt.txt": "e6e1e0693043ed2fd8ff18d9a59b9f6b",
-   "target.zip": "42fd64de67e2577ad9543d29a6396362",
-   "submission.md": "0ff624d9c4c9f4111b32bf91a2cd628c"
+   "target.zip": "8cc1f3c215402eb9f09e3a6cd5f7bdac",
+   "submission.md": "ca4359f5e32c29a54e2867d24da2c319"
   },
-  "reproduced": "every count, the hurried route, the ratio (0.493), the band rates, the conventions, online's fraud share; branch 6.609 to 6.679, online 3.598, broker 3.706",
-  "finding": "the partner channels do not reproduce (comparison 4.38 to 4.41, motor 4.77 to 4.79, retail 4.94 to 4.96 on the judge's rule) and retail partner sits 0.04 to 0.06 under its 5.00 trigger on it, crossed by a split-half IV ratio, coarse payment bins or take-up by underwriter and channel; the branch and online bands are short of variants that hold the call; three closing-passage claims do not reproduce (motor with S1 lost, branch and online with the other two steps lost, the nearest figure 0.24 from a line)",
-  "build_diagnosis": "reconciled on the pack (scratchpad recon29): the judge's combination formula is assemble()'s; his partner figures are the S2 mixture fitted on all booked defaults instead of the pass-chance-weighted book (comparison 4.224, motor 4.637, retail 4.802 in the golden frame) plus his mixture specification (two linked classes, confirmed cases not set to 1, no screen, profile from confirmed 4+ only: 4.383, 4.756, 4.936), his assembly 0.03 or less; the world's truth sits by the golden (3.920, 4.303, 4.521 against 3.960, 4.372, 4.572); an unweighted mixture with the pass-chance group as a cell converges on the golden (retail 4.802 pooled, 4.710, 4.688, 4.654, 4.626 at 2 to 5 groups); under the golden's weighted mixture all 48 stacked rivals (ratio OLS, IV, plus or minus 2 SE; three binnings; take-up by channel or underwriter and channel; the golden or the judge's mixture specification) hold every call, retail at most 4.790 and comparison at most 4.085; under the unweighted mixture retail flips in 24 of 48 and comparison in 8; bands short of call-holding variants: branch top 6.837 against 6.949, online top 3.679 against 3.820, retail top 4.752 against 4.790; branch couples to S2 and S3 through the ratio fitted on the weighted referral tables (6.831 with S3 lost, 6.858 with S2 and S3 lost, 6.191 with mixture cells by channel only); the motor shortcut (S1 lost) is 3.640 on the golden frame and 3.884 to 4.279 on others",
-  "report": "task29/determinism_check_report.md"
+  "reproduced": "every count and date, the hurried route's six, take-up, the broker conventions (72 of 130, scatter 0.028), online 3.598 exactly, the combination rule's pass chances and kept/dropped shares to two decimals; every call holds on every rival it ran",
+  "finding": "the 2027-weighted ratio 0.459 against the blocks' 0.493 (recorded 0.491 against 0.525), so branch 6.352 and the partner channels 3.861, 4.301, 4.327 on its stated method, all in band and the same call; the paired z, the +-2 SE branch figures, the nearest-line claim, the negative-weight count, the take-up chi-square and the closing passage's partner ranges did not reproduce; review risk: branch 0.35 over its trigger on its method",
+  "build_diagnosis": "the judge's base is least squares of each underwriter's defaults per referral on the grossed-up Starter arrears per referral, channels pooled with Hub effects (0.4572 on the pack, 0.4913 recorded); the golden is the approval share as the instrument inside each Hub and channel (0.4928, 0.5246); least squares is attenuated by the arrears rate's sampling noise (split-half reliability 0.91 across underwriters predicts 0.451; 0.65 across cells predicts 0.320 against 0.364 found); the judge's own split-half IV gave 0.499; the world's branch is 6.636 against the IV's 6.611 and least squares' 6.339; across cells least squares moves branch under its trigger (5.632) and fails the balance check on all 40 random halves (median z 4.68, smallest 2.77), the IV on none",
+  "fix": "blocks only, no graded figure, prompt or pack moved, so no re-judge (advisor concurred): the IV named in step 5 (inside each Hub and its own rota, cells weighted by referrals); the method-sensitive descriptive figures stated in words either estimator reproduces; the recorded ratio moved to same call; the least-squares fits stated, across underwriters same call, across cells refused by the balance check; the partner-channel lost-step ranges dropped for words asserted over every frame, the least-squares frame included; the judge's call-moving rivals answered in steps 3 to 5 (Hub rota, default flag, confirmed-only profile, the cut, Hub pairs alone)",
+  "first_pass": {
+   "verdict": "NOT_DETERMINISTIC",
+   "disposition": "SEND_BACK",
+   "finding": "the partner channels do not reproduce (comparison 4.38 to 4.41, motor 4.77 to 4.79, retail 4.94 to 4.96 on the judge's rule) and retail partner sits 0.04 to 0.06 under its 5.00 trigger on it, crossed by a split-half IV ratio, coarse payment bins or take-up by underwriter and channel; the branch and online bands are short of variants that hold the call; three closing-passage claims do not reproduce (motor with S1 lost, branch and online with the other two steps lost, the nearest figure 0.24 from a line)",
+   "build_diagnosis": "reconciled on the pack (scratchpad recon29): the judge's combination formula is assemble()'s; his partner figures are the S2 mixture fitted on all booked defaults instead of the pass-chance-weighted book (comparison 4.224, motor 4.637, retail 4.802 in the golden frame) plus his mixture specification (two linked classes, confirmed cases not set to 1, no screen, profile from confirmed 4+ only: 4.383, 4.756, 4.936), his assembly 0.03 or less; the world's truth sits by the golden (3.920, 4.303, 4.521 against 3.960, 4.372, 4.572); an unweighted mixture with the pass-chance group as a cell converges on the golden (retail 4.802 pooled, 4.710, 4.688, 4.654, 4.626 at 2 to 5 groups); under the golden's weighted mixture all 48 stacked rivals (ratio OLS, IV, plus or minus 2 SE; three binnings; take-up by channel or underwriter and channel; the golden or the judge's mixture specification) hold every call, retail at most 4.790 and comparison at most 4.085; under the unweighted mixture retail flips in 24 of 48 and comparison in 8; bands short of call-holding variants: branch top 6.837 against 6.949, online top 3.679 against 3.820, retail top 4.752 against 4.790; branch couples to S2 and S3 through the ratio fitted on the weighted referral tables (6.831 with S3 lost, 6.858 with S2 and S3 lost, 6.191 with mixture cells by channel only); the motor shortcut (S1 lost) is 3.640 on the golden frame and 3.884 to 4.279 on others"
+  }
+ },
+ "ready": {
+  "date": "2026-12-05",
+  "target.zip": "8cc1f3c215402eb9f09e3a6cd5f7bdac",
+  "task29_golden.zip": "81224a0307f34b7d763c99ca152a1672",
+  "prompt.txt": "e6e1e0693043ed2fd8ff18d9a59b9f6b",
+  "submission.md": "cf25b431cbafb4b1e02ab453a2a00779",
+  "target_digest": "7e571acb72b31a67",
+  "golden_digest": "b3cdbe1d5d24cfc5",
+  "gates": "precut, effort (26.7 careful, 40 each stump lost), tells, voice, figures, stump, containers, surface PASS; leak REVIEW (six ruled lines); heart BLOCK ban.strategy against ag_task2",
+  "checks": "111 PASS",
+  "verify": "0 failed",
+  "judge": "DETERMINISTIC (second pass), FIX_NOW applied to the blocks",
+  "owed": [
+   "the author's window override on the heart's ban.strategy against ag_task2",
+   "the author's prompt rewrite, re-gated with voice-check.py task29 --rewrite",
+   "upload, the two runs, /triage-runs task29"
+  ],
+  "review_risks": [
+   "on the least-squares ratio (0.457, refused only in its cell form) branch sits 0.34 over its 6.00 trigger; on the golden's instrument 0.61",
+   "with S1 lost and S2 made in the pooled frame the partner channels read 3.599, 4.030 and 3.952: a run there earns about 49, or about 66 if every near miss is paid (the architect's residual)"
+  ]
  }
 }
