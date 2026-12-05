@@ -1,12 +1,12 @@
 {
  "task": "task26",
- "status": "RUNS",
+ "status": "APPROVED",
  "domain": "energy-systems-utilities",
  "subdomain": "distribution-losses-energy-balance",
  "objective": "etl",
- "stage": 6,
- "stage_name": "runs",
- "updated": "2026-11-23",
+ "stage": "7",
+ "stage_name": "approved",
+ "updated": "2026-12-05T10:46:09-05:00",
  "doctrine": "throughout",
  "seed": 2635,
  "architecture": 4,
@@ -69,12 +69,19 @@
   "average": null,
   "counterfactual_average": null
  },
- "resume": "v4 runs saved under runs/ (both decisively stumped: 5/7 sites wrong each, R1 missed S1+S2+S3 at 23.84 MVA, R2 independently solved S1 at 232.22 MW proving determinism yet missed S2+S3 at 39.42 MVA) and How is each model stumped? refreshed in submission.md; awaiting platform rubric/scores for final /triage-runs",
+ "resume": "APPROVED (the author's list of 2026-12-04). Nothing owed.",
  "final_cut": {
   "date": "2026-11-22",
   "target_zip_md5": "ffc7feca782430b716dde5beb0fe27ce",
   "golden_zip_md5": "15b1c41bde191e4e08227d4bb8c40176",
   "target_digest": "7c8ff04c8a83572d",
   "golden_digest": "35cc8ae4b3a559b9"
- }
+ },
+ "approved": "2026-12-04",
+ "history": [
+  {
+   "date": "2026-12-05T10:46:09-05:00",
+   "event": "approved on review, architecture 4 (the author's list of 2026-12-04); pipeline.json flipped from RUNS at the author's word on 2026-12-05, and the row added to fingerprint/corpus/approved.json"
+  }
+ ]
 }

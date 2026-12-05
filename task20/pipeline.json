@@ -1,12 +1,12 @@
 {
  "task": "task20",
- "status": "READY",
+ "status": "APPROVED",
  "domain": "quantitative-finance",
  "subdomain": "liquidity-funding-balance-sheet",
  "objective": "forecasting",
- "stage": 5,
- "stage_name": "ready",
- "updated": "2026-11-13",
+ "stage": "7",
+ "stage_name": "approved",
+ "updated": "2026-12-05T10:46:09-05:00",
  "doctrine": "throughout",
  "call": "Adopt program B (Oakhanger Capital V, Wendlebury Growth VI and Corvane Ventures VI, USD 245 million) and defer Ewelme Real Estate VI and Harpsden Credit V to 2028: before any 2027 commitment the policy's stress leaves USD 209.7 million above the USD 1,170 million minimum (band 187.5 to 223.4), enough for B's USD 119.2 million of calls but not A's 291.7; not program A (the careful reading, 326.7) nor program C (the loans refinanced, the successor closes missed, 78.1)",
  "chain": "R1 commitments not yet called at 31 December 2026 by strategy; R2 the successor closes (the funds whose investment periods end the quarter before their managers' next funds' first closes, and the calls that takes off); R3 the refinancing calls (the property and infrastructure loans falling due in the stress, refinanced at the lenders' limit on the stressed rate and values, the shortfalls called); R4 distributions by half-year at the policy's 2008-10 rates; R5 stressed calls on the commitments made by the end of 2026, by half-year; R6 the headroom above the minimum before any 2027 commitment; R7 the program the policy lets the Committee adopt",
@@ -131,8 +131,8 @@
    "commit": "RESHIPPED (task20)"
   }
  ],
- "resume": "first the author rules on heart's ban.weight BLOCK (a window shift, see duplicate_check; precedents task9 and task23 on 2026-11-13). Then the author uploads task20/target.zip with prompt.txt (unchanged, so the author's own voice rewrite stands; run voice-check.py --rewrite and leak.py if it is rewritten again), replaces the four answer blocks with submission.md's (the minimum is now USD 1,170 million, program B is the buyout, growth and venture re-ups, the headroom 209.7) and the golden files with golden.zip's, regenerates the runs, then /triage-runs task20 with both runs pasted",
- "approved": null,
+ "resume": "APPROVED (the author's list of 2026-12-04). Nothing owed.",
+ "approved": "2026-12-04",
  "submitted": null,
  "portal": {
   "status": "RETURNED",
@@ -156,6 +156,10 @@
   {
    "date": "2026-11-13",
    "event": "architecture 6 returned by the holistic audit as not deterministic; repaired in place (section 8 files the reflex bases, the call re-sized), judge pass 5 FIX_NOW then pass 6 and its addendum APPROVE, three leak reads with two announcements removed, gates.py --full 0 FAIL, containers PASS, two builds byte-identical; READY and reshipped"
+  },
+  {
+   "date": "2026-12-05T10:46:09-05:00",
+   "event": "approved on review, architecture 6 (the author's list of 2026-12-04); pipeline.json flipped from READY at the author's word on 2026-12-05, and the row added to fingerprint/corpus/approved.json"
   }
  ]
 }

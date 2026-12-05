@@ -1,12 +1,12 @@
 {
  "task": "task9",
- "status": "RUNS",
+ "status": "APPROVED",
  "domain": "general-statistics-data-science",
  "subdomain": "interpretability",
  "objective": "root-cause",
- "stage": 6,
- "stage_name": "runs",
- "updated": "2026-11-24",
+ "stage": "7",
+ "stage_name": "approved",
+ "updated": "2026-12-05T10:46:09-05:00",
  "doctrine": "throughout",
  "seed": 9605,
  "call": "for 2027 escalate label revisions (9.82 points between consecutive quarter-end snapshots), put feature releases (7.06), optimisation noise (6.86) and training data (6.83) on remediation plans, and keep retunes on monitor (4.29), against the stability standard's lines of 5.5 and 8.0 points; combined model-side movement 16.07 points for 2027 (Q1 16.89, Q2 17.07, Q3 15.52, Q4 14.69); 34.8 per cent of 2027's 52 assessment-year weekly retrains expected to actually run on pinned feature views",
@@ -229,8 +229,8 @@
    }
   }
  ],
- "resume": "stage 6: How is each model stumped? emitted in submission.md (stump_block_check PASS 803 words, figures_check 179/179 PASS, target.zip/golden.zip/prompt.txt unchanged); Holistic Audit v4 passed (score 4, depth 4, Run 1 0.58 / Run 2 0.32 / mean 0.45, must_fix none) while adversarial run-triage flagged SURFACE_RISK on S3 tells/catch (Run 1 counterfactual 71) and construction_tells.py exit 1 on core.py line 112; author decides whether to paste as-is or de-tell S3 and re-roll",
- "approved": null,
+ "resume": "APPROVED (the author's list of 2026-12-04). Nothing owed.",
+ "approved": "2026-12-04",
  "submitted": null,
  "portal": null,
  "prompt_rewritten": false,
@@ -404,6 +404,10 @@
   {
    "date": "2026-11-24",
    "event": "RUNS: adversarial run-triage written to runs/triage.md (SURFACE_RISK on S3 construction tells and catch-or-step sweep, Run 1 counterfactual 71, plus construction_tells.py exit 1 on core.py line 112; explicitly disagreements with holistic_check_v4.md pass score 4 documented); How is each model stumped? emitted into submission.md via writeup.py _stump_block (stump_block_check PASS 803 words, figures_check 179/179 PASS; prompt.txt, target.zip, golden.zip byte-identical)"
+  },
+  {
+   "date": "2026-12-05T10:46:09-05:00",
+   "event": "approved on review, architecture 6 (the author's list of 2026-12-04); pipeline.json flipped from RUNS at the author's word on 2026-12-05, and the row added to fingerprint/corpus/approved.json"
   }
  ],
  "final_cut": {

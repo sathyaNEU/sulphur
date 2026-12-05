@@ -1,9 +1,9 @@
 {
   "task": "task26",
   "project": "sulfur",
-  "architecture": "v3",
+  "architecture": "v4",
   "drawn": "2026-11-21",
-  "slot_note": "v3 zero-PQ-handle physics upgrade eliminating 4-site 3-phase PQ archive and adding seasonal register inversion, upstream modernized corridor hubs, winter-fixed/peak-switched caps, and diurnal opposite-phase AMI impedance contrast",
+  "slot_note": "v4 in place of v3 after human review returned v3 on S1 determinism (2026-11-22): bounded duty-cycle bursts so monthly max(P_15) - max(P_60) reproduces on the natural register excess, active-only commissioning on three structurally distinct hubs across Sep, Oct and Dec, and the twin ratio added to the rival battery; schedule, stumps and level unchanged",
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "niche": "conformed substation 15-minute limiting-phase apparent peak loading from 4-mode regional-stripped hourly feeder innovation correlation, coupled 4-corridor 66 kV impedance inversion including upstream modernized hubs, and multi-class three-phase bus voltage-sag regression weighted by AMI class reactive ratios",
@@ -11,7 +11,7 @@
   "shape": "06",
   "decision_type": "schedule_or_sequence",
   "answer_unit": "set_of_items",
-  "answer": "Phase 1 (2027): Hestmark (141.77%, 50.33 MVA), Raudfjord (109.21%, 49.15 MVA), Kvernholm (107.68%, 34.24 MVA), Drangvik (106.61%, 50.64 MVA); Phase 2 (2028-2029): Malmnes (93.29%, 43.29 MVA), Svarthaug (92.60%, 31.67 MVA); Defer: Tverrli (66.51%, 27.27 MVA); Total relief needed: 54.97 MVA",
+  "answer": "Phase 1 (2027): Hestmark (137.55%, 46.77 MVA), Raudfjord (110.89%, 49.35 MVA), Kvernholm (108.18%, 33.75 MVA), Drangvik (106.46%, 48.33 MVA); Phase 2 (2028-2029): Svarthaug (93.13%, 31.29 MVA), Malmnes (93.07%, 39.65 MVA); Defer: Tverrli (64.94%, 26.30 MVA); Total relief needed: 52.53 MVA",
   "answer_source": "task26/generator/figures.json",
   "gap": [
     "objective",
@@ -92,9 +92,9 @@
   ],
   "opening_move": "question-first",
   "question_form": "when",
-  "driver": "Each unit's capacity-schedule tier depends on a short-interval, two-component, worst-channel peak hidden behind three coupled observation processes with zero full-year supervised target archive: sub-unit peak registers lack timestamps and cluster labels while seasonal burst modulation inverts 12-month register correlation so latent synchronization must be recovered via 4-mode cross-unit SVD stripping and combined in correlated quadrature; the orthogonal component cancels opposite-signed flows across seasonally staged fixed capacitors and peak-only switched capacitors along shared radial corridors where excluded hubs sit upstream so all units on each corridor must be solved simultaneously through shared impedances demeaned against monthly net totals; and partial sub-unit telemetry passes its own commissioning audit at 100% while hiding opposite channel skew in the unmetered legacy pool and opposite diurnal class skews with a 3.3x reactive impedance contrast, requiring multi-class differential bus voltage-sag regression weighted by sub-unit metered per-class impedance ratios.",
-  "driver_concrete": "Each substation's 2027-2029 relief schedule tier depends on its peak 15-minute limiting-phase apparent load (MVA) with zero 4-site 3-phase PQ archive, reconstructed by (1) stripping four regional diurnal-weather SVD modes from hourly feeder SCADA to isolate pairwise feeder innovation correlation R_ij (breaking inverted 12-month register correlation and 1-PC confounding) and combining winter feeder 15-minute excesses in correlated quadrature calibrated on Sep-Oct active-only commissioning surges at Fossheim and Lindberg, (2) solving coupled radial 66 kV sub-transmission corridor impedance linear systems along all four corridors including upstream modernized hubs (Ostervik, Fossheim, Lindberg, Solberg) jointly demeaned against monthly net kVARh (defeating winter fixed capacitors, peak-only switched capacitors, monthly Q(P) regressions, and target-only corridor inversion), and (3) inverting evening-peak heaviest-phase load share via multi-class 3-phase LV bus voltage-sag regression scaled by AMI-metered per-class reactive ratios tan_phi_res = 0.125 vs tan_phi_com = 0.620 rather than drifted GIS tags, partial 20/40 AMI telemetry, scalar OLS, evening-cutoff OLS, or handbook PFs.",
-  "stump": "With zero full-year 3-phase PQ calibration handle, careful solvers use hourly SCADA, inverted 12-month register correlation, 1-PC stripping, or pooled coincidence (missing latent feeder synchronization), monthly/winter net kVARh, monthly Q(P) regressions, class PFs, or target-only corridor inversion (missing peak-only inductive/switched-cap regimes and upstream modernized hub flows), and GIS tags, partial 20/40 AMI telemetry, scalar OLS, evening-cutoff OLS, or handbook PFs (missing opposite diurnal class skew and a 3.3x AMI reactive impedance contrast), misplacing two to five of seven substations and failing internal physical conservation by 3.5x to 57.4x.",
+  "driver": "Each unit's capacity-schedule tier depends on a short-interval, two-component, worst-channel peak hidden behind three coupled observation processes with zero full-year supervised target archive: sub-unit peak registers lack timestamps and cluster labels while seasonal burst modulation inverts 12-month register correlation so latent synchronization must be recovered via 4-mode cross-unit SVD stripping and the natural register excesses combined in correlated quadrature calibrated on commissioning peaks at three structurally distinct excluded hubs across autumn and winter; the orthogonal component cancels opposite-signed flows across seasonally staged fixed capacitors and peak-only switched capacitors along shared radial corridors where excluded hubs sit upstream so all units on each corridor must be solved simultaneously through shared impedances demeaned against monthly net totals; and partial sub-unit telemetry passes its own commissioning audit at 100% while hiding opposite channel skew in the unmetered legacy pool and opposite diurnal class skews with a 3.3x reactive impedance contrast, requiring multi-class differential bus voltage-sag regression weighted by sub-unit metered per-class impedance ratios.",
+  "driver_concrete": "Each substation's 2027-2029 relief schedule tier depends on its peak 15-minute limiting-phase apparent load (MVA) with zero 4-site 3-phase PQ archive, reconstructed by (1) stripping four regional diurnal-weather SVD modes from hourly feeder SCADA to isolate pairwise feeder innovation correlation R_ij (breaking inverted 12-month register correlation and 1-PC confounding) and combining the natural feeder register excesses d_i = max(0, M_15,i - P_60,i) in correlated quadrature calibrated on nine Sep, Oct and Dec active-only commissioning peaks at Fossheim, Solberg and Lindberg (none a twin of an in-scope substation), (2) solving coupled radial 66 kV sub-transmission corridor impedance linear systems along all four corridors including upstream modernized hubs (Ostervik, Fossheim, Lindberg, Solberg) jointly demeaned against monthly net kVARh (defeating winter fixed capacitors, peak-only switched capacitors, monthly Q(P) regressions, and target-only corridor inversion), and (3) inverting evening-peak heaviest-phase load share via multi-class 3-phase LV bus voltage-sag regression scaled by AMI-metered per-class reactive ratios tan_phi_res = 0.125 vs tan_phi_com = 0.620 rather than drifted GIS tags, partial 20/40 AMI telemetry, scalar OLS, evening-cutoff OLS, or handbook PFs.",
+  "stump": "With zero full-year 3-phase PQ calibration handle, careful solvers use hourly SCADA, inverted 12-month register correlation, 1-PC stripping, or pooled coincidence (missing latent feeder synchronization), monthly/winter net kVARh, monthly Q(P) regressions, class PFs, or target-only corridor inversion (missing peak-only inductive/switched-cap regimes and upstream modernized hub flows), and GIS tags, partial 20/40 AMI telemetry, scalar OLS, evening-cutoff OLS, or handbook PFs (missing opposite diurnal class skew and a 3.3x AMI reactive impedance contrast), misplacing two to five of seven substations and failing internal physical conservation by 3.1x to 65.6x.",
   "answer_shape": "schedule-capacity",
   "weight": "synthesis",
   "chain_signature": [
@@ -110,8 +110,18 @@
   "strategy_label": "WORKS IN FORM",
   "mechanism_source": "design_note",
   "differentiation": {},
-  "lineage": [],
-  "notes": "task26 v3 (core.py CORE PASS level 5, FORCING PASS, 27 variants, 37 rivals all 3.5x-57.4x golden phys_idx 2.98, RESPONSE1_V2 27.4/100 missing 5/7, all 4 run_routes 15-39/100)",
+  "lineage": [
+    {
+      "architecture": "v3",
+      "drawn": "2026-11-21",
+      "registered": "2026-11-21T22:40:00Z",
+      "driver": "Each unit's capacity-schedule tier depends on a short-interval, two-component, worst-channel peak hidden behind three coupled observation processes with zero full-year supervised target archive: sub-unit peak registers lack timestamps and cluster labels while seasonal burst modulation inverts 12-month register correlation so latent synchronization must be recovered via 4-mode cross-unit SVD stripping and combined in correlated quadrature; the orthogonal component cancels opposite-signed flows across seasonally staged fixed capacitors and peak-only switched capacitors along shared radial corridors where excluded hubs sit upstream so all units on each corridor must be solved simultaneously through shared impedances demeaned against monthly net totals; and partial sub-unit telemetry passes its own commissioning audit at 100% while hiding opposite channel skew in the unmetered legacy pool and opposite diurnal class skews with a 3.3x reactive impedance contrast, requiring multi-class differential bus voltage-sag regression weighted by sub-unit metered per-class impedance ratios.",
+      "answer": "Phase 1 (2027): Hestmark (141.77%, 50.33 MVA), Raudfjord (109.21%, 49.15 MVA), Kvernholm (107.68%, 34.24 MVA), Drangvik (106.61%, 50.64 MVA); Phase 2 (2028-2029): Malmnes (93.29%, 43.29 MVA), Svarthaug (92.60%, 31.67 MVA); Defer: Tverrli (66.51%, 27.27 MVA); Total relief needed: 54.97 MVA",
+      "slot_note": "v3 zero-PQ-handle physics upgrade eliminating 4-site 3-phase PQ archive and adding seasonal register inversion, upstream modernized corridor hubs, winter-fixed/peak-switched caps, and diurnal opposite-phase AMI impedance contrast",
+      "fate": "returned by human review on 2026-11-22 on four S1 determinism findings (a twin-calibrated ratio between Malmnes and Fossheim, a commissioning MAE that did not reproduce on the natural register excess, autumn-only commissioning on two hubs, a one-boundary check at Step 8); replaced in place by architecture 4 in the same world"
+    }
+  ],
+  "notes": "task26 v4 (core.py CORE PASS level 5, 26/26 PASS, 6/6 forcing PASS, 27 variants, 38 rivals 3.1x to 65.6x the golden physical-balance index 2.71, RESPONSE1_V2 39.2/100 missing 5/7, the four run_routes 9 to 22/100); approved, reported in the author's list of 2026-12-04; card brought up to v4 on 2026-12-05 with its drawn and registered stamps kept",
   "skeleton": {
     "decision_form": "timing_or_schedule_choice",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
@@ -124,7 +134,7 @@
     ],
     "mechanisms": [
       "stripped_feeder_innovations_break_register_inversion",
-      "correlated_quadrature_calibrated_on_autumn_commissioning_surge",
+      "correlated_quadrature_calibrated_on_three_hub_commissioning_peaks",
       "coupled_radial_66kv_corridor_impedance_with_upstream_hubs",
       "winter_fixed_and_peak_switched_caps_break_monthly_qp",
       "partial_ami_coverage_passes_tracer_audit_hiding_legacy_skew",
