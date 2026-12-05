@@ -1,0 +1,13 @@
+{
+  "task": "ag_task5",
+  "stage": "DRAWN",
+  "architecture": "v1",
+  "domain": "human-factors-ergonomics",
+  "subdomain": "workload-fatigue-shift-analysis",
+  "objective": "root-cause",
+  "shape": "18",
+  "card": ".claude/skills/fingerprint/cards/ag_task5.json",
+  "core_level": 5,
+  "v4_hardened": true,
+  "updated": "2026-12-05"
+}

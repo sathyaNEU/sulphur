@@ -1,0 +1,141 @@
+{
+  "task": "ag_task5",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-05",
+  "slot_note": "v4-hardened Level 5 human-factors rail control-room fatigue root-cause attribution across 6 interlinked zero-pin production datasets",
+  "domain": "human-factors-ergonomics",
+  "subdomain": "workload-fatigue-shift-analysis",
+  "niche": "true 2027 safety-critical signalling alarm overrun rates per 1,000 active dispatch hours across seven Victorian regional train-control desks unwinding SCADA burst queueing and 12s auto-suppress relay clipping, amalgamated night-console workload sharing, and asymmetric circadian shift rotations",
+  "objective": "root-cause",
+  "shape": "18",
+  "decision_type": "root_cause_named",
+  "answer_unit": "rate_or_share",
+  "answer": "Console Split: BEND-LIN 24.84, BALL-COR 23.51, GIPP-REG 21.27; Roster Stagger: MEL-EAST 15.06, GEEL-COR 13.56, MEL-WEST 12.06; Routine: ALBU-FRT 4.59 (overruns per 1,000 active dispatch hours; network rate 16.01, annual overruns 938.1)",
+  "answer_source": "ag_task5/generator/figures.json",
+  "gap": [
+    "objective",
+    "time"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G1",
+    "G6",
+    "G13"
+  ],
+  "gate_g": "confirm_surface_read",
+  "calibration_form": "prior_period_close_out",
+  "stump_strategy": "decomposition_attribution",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "planning_thread",
+  "stump_class": "analytical",
+  "analyst_test": "Unwinding all six production SCADA, roster, topology, gateway-ping, ATP, and timetable tables, a hurried analyst flags raw or flat-ping-adjusted >15s alarms without deconvolving convex SCADA burst-queueing latency and right-censored 12s auto-suppress clipping, splits amalgamated night-console overruns equally instead of fitting joint multi-desk fatigue intensities across varying night pairings, and projects 2027 shift loads linearly on static hours instead of modeling asymmetric backward-vs-forward circadian rotations and handover churn.",
+  "domain_test": "Every decisive judgment is control-room human-factors engineering: separating human cognitive response time from nonlinear SCADA concentrator queue latency and relay clipping verified against onboard ATP brake triggers, attributing shared night-console operator cognitive overload across amalgamated rail desks, and modeling asymmetric circadian shift-reversal and cross-desk swap handover fatigue.",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:scada_queue_deconv_amalgamated_console_asymmetric_rotation",
+  "layer1": [
+    "re_keyed_identifiers",
+    "mixed_date_formats",
+    "superseded_versions"
+  ],
+  "stakeholder_role": "Head of Network Operations & Rail Safety",
+  "role_family": "operations_director",
+  "scoring_unit": "per active unit per period",
+  "spine": {
+    "file": "scada_alarm_acknowledgements_2026.csv",
+    "rows": 28000,
+    "entity": "priority-1 signalling alarm acknowledgement event",
+    "grain": "alarm_id",
+    "source": "synthetic"
+  },
+  "forum": "operations_desk",
+  "forcing_event": "shift_or_daily_cycle",
+  "org_family": "utility_or_infrastructure",
+  "world": {
+    "geography": "Australia (Melbourne & Regional Victoria, fictional Tasman Rail Operations Control Centre)",
+    "currency": "AUD",
+    "org_type": "regional rail operations control centre",
+    "invented_names": [
+      "Tasman Rail Operations Control Centre",
+      "MEL-EAST",
+      "MEL-WEST",
+      "GEEL-COR",
+      "BEND-LIN",
+      "BALL-COR",
+      "GIPP-REG",
+      "ALBU-FRT"
+    ],
+    "people": [
+      "Edward Richard",
+      "Deanna Brown",
+      "Susan Cameron",
+      "Richard Nichols",
+      "Jennifer Francis",
+      "Jason Hines"
+    ]
+  },
+  "deliverables": [
+    "tasman_control_fatigue_summary_2027.csv",
+    "tasman_control_fatigue_reconciliation_2027.xlsx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "where",
+  "driver": "Reported late responses in a monitored control system blend three physical and human processes spanning six linked operational logs: upstream gateway burst-queue congestion and relay suppression distort recorded timestamps relative to onboard safety triggers, overnight desk amalgamations pool multi-desk operator fatigue onto one console whose marginal desk shares only varying pairing combinations identify, and backward versus forward shift rotations with handover churn drive an asymmetric circadian hazard that static hour counts conceal.",
+  "driver_concrete": "Each Tasman Rail control desk's true 2027 critical alarm overrun rate per 1,000 active dispatch hours unwinds six linked feeds (SCADA alarms, shift rosters, console amalgamations, gateway clock/queue pings, locomotive ATP triggers, and 2027 timetable schedules) through (1) nonlinear SCADA gateway queueing-latency deconvolution and right-censored 12s auto-suppress tail estimation, (2) varying-pairing amalgamated night-console joint fatigue apportionment, and (3) asymmetric backward-vs-forward circadian rotation and swap-handover hazard modeling.",
+  "stump": "Hurried analysts use raw or mean-ping-adjusted SCADA response times, divide amalgamated night-console overruns equally across paired desks, and scale 2027 overruns linearly by total scheduled shift hours, missing the true desks requiring console splits and failing independent trackside ATP and held-out shift validation.",
+  "answer_shape": "ranked-causes",
+  "weight": "investigation",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "investigation-loops",
+    "modeling",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 six-table SCADA/roster/topology/gateway/ATP conformance; R2 single-desk human overrun rate on Bendigo net of gateway queue latency and 12s relay clipping (C1); R3 amalgamated night-console attributed overrun rate on Ballarat (C2); R4 asymmetric rotation and handover transition overrun rate on Gippsland (C3); R5 independent ATP and shift falsification F1-F3; R6 seven-desk true overrun rates and root-cause attribution; R7 intervention classifications; R8 Split cohort and network totals.",
+  "one_fact_test": "Subtracting flat mean gateway ping latency plus flagging all 12s auto-suppress rows as breaches (S1), proportional train-share splitting of amalgamated consoles (S2), or backward-only linear main-effect shift regression (S3) all still misclassify the open control desks and miss C1, C2, and C3.",
+  "strategy_label": "WORKS IN FORM",
+  "mechanism_source": "design_note",
+  "differentiation": {},
+  "lineage": [],
+  "notes": "ag_task5 drawn (CORE PASS level 5)",
+  "skeleton": {
+    "decision_form": "per_unit_diagnosis",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "propagation_source_vs_victim",
+      "non_additive_aggregation",
+      "asymmetric_response",
+      "turnover_not_stock_driver"
+    ],
+    "mechanisms": [
+      "scada_gateway_queue_latency_deconvolution",
+      "amalgamated_night_console_joint_fatigue_apportionment",
+      "asymmetric_backward_circadian_rotation_handover_hazard"
+    ],
+    "detection": [
+      "record_time_against_event_time",
+      "onset_order_against_own_norm",
+      "naive_ignores_what_it_should_depend_on",
+      "measurement_at_another_network_point"
+    ],
+    "moves": [
+      "degradation_curve_fit",
+      "source_rates_fitted_to_pool_totals",
+      "measure_response_shape_from_events",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "primary_record",
+      "second_grain_source",
+      "event_timeline",
+      "frame_or_roster",
+      "schedule_or_plan",
+      "unused_distractor"
+    ]
+  }
+}
