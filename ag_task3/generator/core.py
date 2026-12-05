@@ -393,60 +393,95 @@ def fit_s1_shortcuts(data):
     return out
 
 
-def _deconv_ridge(load_series, kernel, lam_reg=0.18):
-    """Tikhonov-regularized causal deconvolution of shedding load with smooth second-difference penalty."""
+def _deconv_ridge(load_series, kernel, lam_reg=0.18, deconv_mode="d2"):
+    """Regularized causal deconvolution of shedding load (D2 ridge, D1 ridge, or 20-step Richardson-Lucy EM)."""
     T = len(load_series)
     K_len = len(kernel)
-    # Build causal Toeplitz convolution matrix A (T x T) with boundary extension
     A = np.zeros((T, T), dtype=float)
     for t in range(T):
         for lag in range(K_len):
             src = max(0, t - lag)
             A[t, src] += kernel[lag]
-    # Second-difference smoothness matrix D2 ((T-2) x T)
-    D2 = np.zeros((T - 2, T), dtype=float)
-    for t in range(T - 2):
-        D2[t, t] = 1.0
-        D2[t, t + 1] = -2.0
-        D2[t, t + 2] = 1.0
-    M = A.T @ A + lam_reg * (D2.T @ D2)
+    if deconv_mode == "rl20":
+        x = np.maximum(1e-3, load_series.copy())
+        at1 = np.maximum(1e-9, A.T @ np.ones(T, dtype=float))
+        for _ in range(20):
+            pred = np.maximum(1e-9, A @ x)
+            x = x * ((A.T @ (load_series / pred)) / at1)
+        return np.maximum(0.0, x)
+    if deconv_mode == "d1":
+        D = np.zeros((T - 1, T), dtype=float)
+        for t in range(T - 1):
+            D[t, t] = -1.0
+            D[t, t + 1] = 1.0
+    else:
+        D = np.zeros((T - 2, T), dtype=float)
+        for t in range(T - 2):
+            D[t, t] = 1.0
+            D[t, t + 1] = -2.0
+            D[t, t + 2] = 1.0
+    M = A.T @ A + lam_reg * (D.T @ D)
     inc_hat = np.linalg.solve(M, A.T @ load_series)
     return np.maximum(0.0, inc_hat)
 
 
-def fit_s2_golden(data, loss="linear", lam_reg=0.18, smooth_k=True, dil_mode="local", kernel_family="gauss_exp"):
+def fit_s2_golden(data, loss="linear", lam_reg=0.18, smooth_k=True, dil_mode="local",
+                  kernel_family="gauss_exp", deconv_mode="d2", per_plant_dil=False):
     """Jointly estimate storm-water dilution exponent gamma_dil from dry/wet log-concentration pairs
     and shedding-kernel deconvolution (fitted blindly on 2026 daily wastewater logs, zero target peeking).
     """
-    dx_list, dy_list = [], []
-    for c in CATCHMENTS:
+    def _pairs_for(c):
         sc = data["s2"][c]
         log_c = np.log(sc["c_obs"])
         log_f = np.log(sc["flow_ratio"])
+        xl, yl = [], []
         if dil_mode == "diff1":
             for t in range(1, N_DAYS):
                 dc = log_c[t] - log_c[t - 1]
                 df = log_f[t] - log_f[t - 1]
                 if abs(df) > 0.02:
-                    dx_list.append(df)
-                    dy_list.append(dc)
+                    xl.append(df)
+                    yl.append(dc)
+        elif dil_mode == "diff2":
+            for t in range(1, N_DAYS - 1):
+                dc = log_c[t] - 0.5 * (log_c[t - 1] + log_c[t + 1])
+                df = log_f[t] - 0.5 * (log_f[t - 1] + log_f[t + 1])
+                if abs(df) > 0.02:
+                    xl.append(df)
+                    yl.append(dc)
         else:
             for t in range(3, N_DAYS - 3):
                 nbr = [t - 3, t - 2, t - 1, t + 1, t + 2, t + 3]
                 dc = log_c[t] - float(np.mean(log_c[nbr]))
                 df = log_f[t] - float(np.mean(log_f[nbr]))
                 if abs(df) > 0.02:
-                    dx_list.append(df)
-                    dy_list.append(dc)
-    dx = np.array(dx_list)
-    dy = np.array(dy_list)
+                    xl.append(df)
+                    yl.append(dc)
+        return np.array(xl), np.array(yl)
 
-    def _res_dil(par):
-        return dy + par[0] * dx
-    sol_d = least_squares(_res_dil, x0=[1.0], bounds=([0.2], [3.0]), loss=loss, f_scale=0.08)
-    gam_hat = float(sol_d.x[0])
+    if per_plant_dil:
+        gam_map = {}
+        for c in CATCHMENTS:
+            dxc, dyc = _pairs_for(c)
+            sol_c = least_squares(lambda par: dyc + par[0] * dxc, x0=[1.0], bounds=([0.2], [3.0]), loss=loss, f_scale=0.08)
+            gam_map[c] = float(sol_c.x[0])
+        gam_hat = float(np.mean(list(gam_map.values())))
+        loads = {c: data["s2"][c]["c_obs"] * np.power(data["s2"][c]["flow_ratio"], gam_map[c]) for c in CATCHMENTS}
+    else:
+        dx_list, dy_list = [], []
+        for c in CATCHMENTS:
+            dxc, dyc = _pairs_for(c)
+            dx_list.extend(dxc.tolist())
+            dy_list.extend(dyc.tolist())
+        dx = np.array(dx_list)
+        dy = np.array(dy_list)
 
-    loads = {c: data["s2"][c]["c_obs"] * np.power(data["s2"][c]["flow_ratio"], gam_hat) for c in CATCHMENTS}
+        def _res_dil(par):
+            return dy + par[0] * dx
+        sol_d = least_squares(_res_dil, x0=[1.0], bounds=([0.2], [3.0]), loss=loss, f_scale=0.08)
+        gam_hat = float(sol_d.x[0])
+        gam_map = {c: gam_hat for c in CATCHMENTS}
+        loads = {c: data["s2"][c]["c_obs"] * np.power(data["s2"][c]["flow_ratio"], gam_hat) for c in CATCHMENTS}
 
     def _build_k(p1, p2):
         if kernel_family == "gamma":
@@ -460,7 +495,7 @@ def fit_s2_golden(data, loss="linear", lam_reg=0.18, smooth_k=True, dil_mode="lo
         k_v = _build_k(par[0], par[1])
         errs = []
         for c in CATCHMENTS:
-            inc = _deconv_ridge(loads[c], k_v, lam_reg=lam_reg)
+            inc = _deconv_ridge(loads[c], k_v, lam_reg=lam_reg, deconv_mode=deconv_mode)
             pk = 35 + int(np.argmax(inc[35:80]))
             for dt in range(3, 16):
                 if pk - dt >= 10 and pk + dt < 100:
@@ -481,11 +516,11 @@ def fit_s2_golden(data, loss="linear", lam_reg=0.18, smooth_k=True, dil_mode="lo
     w_out = {}
     for c in CATCHMENTS:
         sc = data["s2"][c]
-        inc = _deconv_ridge(loads[c], k_hat, lam_reg=lam_reg)
+        inc = _deconv_ridge(loads[c], k_hat, lam_reg=lam_reg, deconv_mode=deconv_mode)
         pad = np.full(len(LAGS) - 1, inc[0])
         inc_p = np.concatenate([pad, inc])
         pred_load = np.array([np.sum(inc_p[t:t + len(LAGS)][::-1] * k_hat) for t in range(N_DAYS)])
-        pred_c = pred_load / np.power(sc["flow_ratio"], gam_hat)
+        pred_c = pred_load / np.power(sc["flow_ratio"], gam_map[c])
         wet = sc["flow_ratio"] > np.quantile(sc["flow_ratio"], 0.72)
         f2_errs.append((np.log(pred_c[wet]) - np.log(sc["c_obs"][wet])) ** 2)
         w_out[c] = float(np.mean(np.sort(inc)[-14:]) * sc["ww_mult_2027"])
@@ -648,6 +683,7 @@ def assemble(m_map, w_map, u_map):
     c3 = float(sum(POP_W[c] * u_map[c] for c in CATCHMENTS))
     reg_tot = float(sum(POP_W[c] * members[c] for c in CATCHMENTS))
     alert_mean = float(np.mean([members[c] for c in ("QUEE-03", "FIOR-07", "CLUT-05")]))
+    alert_cases_wk = float(sum(members[c] * (POP_K[c] / 100.0) for c in ("QUEE-03", "FIOR-07", "CLUT-05")))
     tot_cases_wk = float(sum(members[c] * (POP_K[c] / 100.0) for c in CATCHMENTS))
     out = {
         "members": members,
@@ -655,6 +691,7 @@ def assemble(m_map, w_map, u_map):
         "C2_wastewater_incidence": c2,
         "C3_serology_incidence": c3,
         "A_alert_mean_incidence": alert_mean,
+        "A_alert_weekly_cases": alert_cases_wk,
         "A_weekly_community_cases": tot_cases_wk,
         "A_regional_mean_incidence": reg_tot,
     }
@@ -684,7 +721,7 @@ def build_spec(seed=SEED):
     s2_sc = fit_s2_shortcuts(data)
     s3_sc = fit_s3_shortcuts(data)
 
-    # 18 estimand-faithful blind estimation variants spanning competitive model families
+    # 25 estimand-faithful blind estimation variants spanning competitive model families
     rng_v = np.random.default_rng(777)
     sub_al = np.sort(rng_v.choice(len(data["aliq_ref"]), size=30, replace=False))
 
@@ -701,6 +738,10 @@ def build_spec(seed=SEED):
     w_d1, _, _ = fit_s2_golden(data, dil_mode="diff1")
     w_gam, _, _ = fit_s2_golden(data, kernel_family="gamma")
     w_fixk, _, _ = fit_s2_golden(data, smooth_k=False)
+    w_pp, _, _ = fit_s2_golden(data, per_plant_dil=True)
+    w_d1p, _, _ = fit_s2_golden(data, lam_reg=2.0, deconv_mode="d1")
+    w_rl, _, _ = fit_s2_golden(data, deconv_mode="rl20")
+    w_d2_d1, _, _ = fit_s2_golden(data, dil_mode="diff2", lam_reg=1.0, deconv_mode="d1")
 
     u_hub, _, _ = fit_s3_golden(data, loss="soft_l1")
     u_trm, _, _ = fit_s3_golden(data, robust_trim=0.08)
@@ -730,6 +771,11 @@ def build_spec(seed=SEED):
         assemble(m_g, w_g, u_inv),
         assemble(m_rg, w_d1, u_dem),
         assemble(m_sub1, w_gam, u_kde),
+        assemble(m_g, w_pp, u_g),
+        assemble(m_g, w_d1p, u_g),
+        assemble(m_g, w_rl, u_g),
+        assemble(m_g, w_d2_d1, u_g),
+        assemble(m_sub2, w_rl, u_dem),
     ]
 
     # Hurried choices per stump

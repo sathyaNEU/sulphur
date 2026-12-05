@@ -11,7 +11,7 @@
   "shape": "04",
   "decision_type": "designation_set",
   "answer_unit": "set_of_items",
-  "answer": "Outbreak Alert (>= 95.0/100k): CLUT-05 (108.5), FIOR-07 (107.9), QUEE-03 (107.6); Elevated Watch (60.0 to < 95.0/100k): INVE-02 (79.1), DUNE-01 (76.9), OAMA-04 (75.9); Baseline (< 60.0/100k): GORE-06 (42.0); Regional Population-Weighted Mean Incidence: 83.95/100k (261.1 weekly cases)",
+  "answer": "Outbreak Alert (>= 95.0/100k): CLUT-05 (108.52), FIOR-07 (107.86), QUEE-03 (107.62) [Alert Mean 108.00/100k, Alert Weekly Cases 88.4]; Elevated Watch (60.0 to < 95.0/100k): INVE-02 (79.82), DUNE-01 (76.93), OAMA-04 (75.87); Baseline (< 60.0/100k): GORE-06 (42.00); Regional Population-Weighted Mean Incidence: 84.08/100k (261.5 total weekly cases)",
   "answer_source": "ag_task3/generator/figures.json",
   "gap": [
     "population",

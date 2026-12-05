@@ -1,7 +1,7 @@
 {
   "task": "ag_task3",
-  "stage": "DRAWN",
-  "status": "DRAWN",
+  "stage": "READY",
+  "status": "READY",
   "domain": "epidemiology-public-health",
   "subdomain": "disease-surveillance-outbreak-anomaly-detection",
   "objective": "anomaly-detection",
@@ -11,5 +11,35 @@
     "osph_winter_surveillance_model_2027.xlsx",
     "osph_winter_preparedness_briefing_2027.pptx"
   ],
-  "drawn_at": "2026-12-05T01:18:00Z"
+  "drawn_at": "2026-12-05T01:18:00Z",
+  "ready_at": "2026-12-05T02:35:00Z",
+  "gates": {
+    "full_suite": "PASS (13 gates, 0 FAIL)",
+    "corelib": "CORE PASS level 5",
+    "figures_check": "PASS (0 absent)",
+    "audit_containers": "PASS (0 FAIL, 0 WARN)",
+    "rebuild": "PASS (byte-identical)",
+    "verify": "PASS (independent from target.zip and golden.zip)"
+  },
+  "stage4_reviews": {
+    "leak_reader": {
+      "verdict": "CLEAR",
+      "report": "ag_task3/leak_check_report.md",
+      "prompt_md5": "f48413ea41e61e7c1e5c93d20c883767",
+      "target_zip_md5": "7c4fc92eb47db050b1042da83f226efb"
+    },
+    "determinism_judge": {
+      "mode": "determinism",
+      "verdict": "DETERMINISTIC",
+      "report": "ag_task3/determinism_check_report.md",
+      "tier_flips": 0,
+      "rivals_tested": "58 individual rivals + 150 cross-stream combinations + 300 bootstrap draws",
+      "solution_only_fixes_applied": [
+        "Added Outbreak Alert Group Weekly Community Cases = 88.4 (band 86.1 to 89.9) to submission.md, Executive_Summary (live SUMIF), and Slide 1",
+        "Expanded cross-specification sensitivity envelope across 504 Cartesian cross-stream combinations of 25 blind competitive estimators (strictly enclosing all 13/13 clean-core judge endpoints)",
+        "Corrected Step 1 early-season legacy swab date wording to April-May"
+      ],
+      "prompt_target_unchanged": true
+    }
+  }
 }
