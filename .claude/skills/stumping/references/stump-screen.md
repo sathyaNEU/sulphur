@@ -117,7 +117,13 @@ and every trap dies at test 15 or 18 however good it is.
 12. **No easier second route.** Read the pack's most direct evidence for the trap at face value: count the documented
    cases, read the confirming file raw, copy the confirmed reference cases' signature. It must land wrong. task16 v3's
    twins sat in the delivery log and its false links in the blood typing, and task13 v5's grow-ins matched the patrol
-   reports to the hour, so the runs never needed the model (`../SKILL.md` Part 3.4, rule 2).
+   reports to the hour, so the runs never needed the model (`../SKILL.md` Part 3.4, rule 2). Where the estimand is a
+   share of flows counted at points, price what the counts give with no model, before the world is fixed. That means
+   every balance of ins and outs and every slice of the clock or calendar that the contaminating stream stays out of.
+   task31's split of visitors from through traffic at a valley's two gateway counters reached READY with only the
+   matching routes priced. Then the day's net balance at each gateway (entries less their surplus over exits) landed
+   the split's critical component and the call: through traffic ran one way at each end, and visitors left where
+   they came in. Two dozen hour-of-day cuts landed it too.
 13. **It opens its own member.** The trap moves a member of the call that no other kept trap moves and that the
    reflex route files wrong, and the member's margin sits between the honest family's spread and the trap's worth.
    Three traps acting on one member open one member: task1 v5 had three, and only Onbeperkt was in play
