@@ -47,7 +47,7 @@ NCH = [220000, 150000, 130000, 140000, 130000, 110000]      # applications in th
 MU = [630.0, 655.0, 652.0, 682.0, 684.0, 682.0]             # mean application score
 SD_SCORE = 52.0
 FR = [0.0002, 0.034, 0.0002, 0.030, 0.029, 0.030]           # application fraud per application
-ALPHA = [-3.42, -2.80, -2.829, -3.017, -2.836, -2.802]       # channel level of the genuine default logit
+ALPHA = [-3.42, -2.80, -2.829, -3.017, -2.836, -2.856]       # channel level of the genuine default logit
 REFER = np.array([True, False, False, True, True, True])    # channels whose refer band goes to underwriters
 SLOPE = 0.90        # logit per 40 score points
 GAM = 1.8           # logit across the underwriters' private ranking (0 best, 1 worst)
@@ -360,24 +360,38 @@ def afford_post(W, g, a0, d, sig):
 
 # ------------------------------------------------------------------------------------------ S2: which are credit
 def fit_fraud(W, a=None, anchor=(0, 2), merged=False, pooled=False, f_conf=False, upper=False, screen=3.84, mask=None,
-              kpool=False):
+              kpool=False, bins=None, lk2=False, conf_one=True, anchor_kgmax=0, weights="kept", groups=1,
+              one_share=False):
     """The chance each application is genuine: a two-profile mixture of the payments made before default,
     fitted on the accounts weighted by their chance of passing the hub's affordability test (a), so the fraud
-    share is the share among the defaults the 2027 book keeps."""
+    share is the share among the defaults the 2027 book keeps. The switches are the conventions a rebuild could
+    take: the anchor channels, the payment bins (merged, bins), the score bands (pooled, upper), the profile's
+    cases (f_conf), the linked classes (kpool, lk2), the screen, a confirmed case left at its fitted chance
+    (conf_one False), anchors linked to fewer than four (anchor_kgmax 2), and the population the mixture is
+    fitted on: weights "all" is every booked default at full weight, groups k gives the accounts in each of k
+    equal bands of the chance of passing a share of their own."""
     n = W["n"]
     sub = np.ones(n, bool) if mask is None else mask
     booked, bad = W["booked"] & sub, W["bad"] & sub
     ch, kg, conf = W["ch"], W["kg"], W["confirmed"]
     sb = np.zeros(n, int) if pooled else W["sband"]
-    tb = np.minimum(W["t"], 4) if merged else W["t"]
-    nb = 5 if merged else 7
+    if bins is not None:
+        tb = np.asarray(bins)[W["t"]]
+        nb = int(max(bins)) + 1
+    else:
+        tb = np.minimum(W["t"], 4) if merged else W["t"]
+        nb = 5 if merged else 7
     a = np.ones(n) if a is None else a
-    cell = ch * 12 + (np.where(kg == 2, 1, kg) if kpool else kg) * 3 + W["sband"]   # kpool: clusters of 2 to 4 as one
-    H = np.zeros((72, nb))
-    np.add.at(H, (cell[bad], tb[bad]), a[bad])
+    fw = a if weights == "kept" else np.ones(n)      # the weight each account carries in the fit
+    kc = np.where(kg == 3, 3, 0) if lk2 else (np.where(kg == 2, 1, kg) if kpool else kg)   # kpool: 2 to 4 as one
+    q = np.minimum(groups - 1, np.floor(a * groups).astype(int))     # equal bands of the chance of passing
+    cell = (ch * 12 + kc * 3 + W["sband"]) * groups + q
+    ncell = 72 * groups
+    H = np.zeros((ncell, nb))
+    np.add.at(H, (cell[bad], tb[bad]), fw[bad])
     C = np.zeros((3, nb))
-    am = bad & (kg == 0) & np.isin(ch, anchor)
-    np.add.at(C, (sb[am], tb[am]), a[am])
+    am = bad & (kg <= anchor_kgmax) & np.isin(ch, anchor)
+    np.add.at(C, (sb[am], tb[am]), fw[am])
     if pooled:
         C[1] = C[2] = C[0]
     for r_ in (0, 2):                              # a score band the anchor does not lend in takes its neighbour's
@@ -388,32 +402,38 @@ def fit_fraud(W, a=None, anchor=(0, 2), merged=False, pooled=False, f_conf=False
     Fh = np.bincount(tb[fm], minlength=nb) + 0.5
     Fh = Fh / Fh.sum()
     grid = np.linspace(0.0, 1.0, 501)
-    csb = np.arange(72) % 3
+    csb = (np.arange(ncell) // groups) % 3
+    cch = (np.arange(ncell) // groups) // 12
     mix = grid[:, None, None] * Fh[None, None, :] + (1.0 - grid)[:, None, None] * C[None, csb, :]
     ll = (H[None, :, :] * np.log(mix)).sum(axis=2)
     if upper:                                     # one mixing weight for the two score bands from 620 up
-        l3 = ll.reshape(501, 24, 3)
+        l3 = ll.reshape(501, 24, 3, groups)
         l3[:, :, 1] = l3[:, :, 2] = l3[:, :, 1] + l3[:, :, 2]
-        ll = l3.reshape(501, 72)
+        ll = l3.reshape(501, ncell)
+    if one_share:                                 # one mixing weight for a whole channel, whatever the links
+        for c in range(len(CH)):
+            ll[:, cch == c] = ll[:, cch == c].sum(axis=1, keepdims=True)
     pi = grid[np.argmax(ll, axis=0)]
     pi[2.0 * (ll.max(axis=0) - ll[0]) < screen] = 0.0   # a cell not told from pure credit carries no fraud share
-    pi[np.isin(np.arange(72) // 12, anchor)] = 0.0    # the anchor channels' unconfirmed defaults are credit
+    pi[np.isin(cch, anchor)] = 0.0                # the anchor channels' unconfirmed defaults are credit
     pf = np.zeros(n)
     num = pi[cell[bad]] * Fh[tb[bad]]
     pf[bad] = num / (num + (1.0 - pi[cell[bad]]) * C[W["sband"][bad], tb[bad]])
-    cf, un = bad & conf, bad & ~conf            # a confirmed case is fraud; the cell's fitted total stands
-    tot = np.bincount(cell[bad], weights=(a * pf)[bad], minlength=72)
-    su = np.bincount(cell[un], weights=(a * pf)[un], minlength=72)
-    scale = np.clip((tot - np.bincount(cell[cf], weights=a[cf], minlength=72)) / np.maximum(su, 1e-9), 0.0, None)
-    pf[un] = np.minimum(1.0, pf[un] * scale[cell[un]])
-    pf[cf] = 1.0
-    fb = np.bincount(cell[bad], weights=(a * pf)[bad], minlength=72)
-    nbk = np.bincount(cell[booked], weights=a[booked], minlength=72)
+    if conf_one:
+        cf, un = bad & conf, bad & ~conf        # a confirmed case is fraud; the cell's fitted total stands
+        tot = np.bincount(cell[bad], weights=(fw * pf)[bad], minlength=ncell)
+        su = np.bincount(cell[un], weights=(fw * pf)[un], minlength=ncell)
+        scale = np.clip((tot - np.bincount(cell[cf], weights=fw[cf], minlength=ncell)) / np.maximum(su, 1e-9),
+                        0.0, None)
+        pf[un] = np.minimum(1.0, pf[un] * scale[cell[un]])
+        pf[cf] = 1.0
+    fb = np.bincount(cell[bad], weights=(fw * pf)[bad], minlength=ncell)
+    nbk = np.bincount(cell[booked], weights=fw[booked], minlength=ncell)
     prior = np.minimum(1.0, fb / np.maximum(nbk, 1.0))
     g = 1.0 - prior[cell]                         # applications never booked: their cell's share of the booked
     g[booked & ~bad] = 1.0                        # an account that is repaying is genuine
     g[bad] = 1.0 - pf[bad]
-    return g, dict(pi=pi, C=C, Fh=Fh, nb=nb, tb=tb, cell=cell)
+    return g, dict(pi=pi, C=C, Fh=Fh, nb=nb, tb=tb, cell=cell, ll=ll, cch=cch)
 
 
 def fraud_weight(W, mode, a=None, tcut=1, **kw):
@@ -452,22 +472,46 @@ def refer_tables(W, w, mask=None):
             tab(ref & W["cb_arr"]))
 
 
-def fit_refer(W, w, split="slope", r_by="pooled", phi_by="channel", outcome="arrears", mask=None, r_scale=1.0):
+def fit_refer(W, w, split="slope", r_by="pooled", phi_by="channel", outcome="arrears", mask=None, r_scale=1.0,
+              rw=None, r_se=0.0):
     """The default rate of everyone referred, from both books. An underwriter's referrals default on the
     standard book if approved and on the starter book if declined, so across underwriters of different
     strictness the standard defaults per referral, plus the starter defaults per referral (grossed for take-up)
     times the ratio between the two clocks, is one figure per channel and hub: the ratio is what makes it
-    constant, and the constant is the rate with everyone approved."""
-    E, A, N, K, Md, Ma = refer_tables(W, w, mask)
-    M = Ma if outcome == "arrears" else Md       # the starter book's outcome the ratio is fitted on
+    constant, and the constant is the rate with everyone approved. The ratio is fitted on the referrals weighted
+    as the rate is (w), or on the weights rw where a rebuild fits it on another population; split "iv" takes each
+    underwriter's approval share from one random half of the referrals and the two books' counts from the
+    other, both ways round; r_se moves the fitted ratio by that many of its own standard errors (jackknife over
+    underwriters)."""
     hub = W["uwhub"]
-    p = A.sum(axis=1) / np.maximum(E.sum(axis=1), 1e-9)
-    phi = np.zeros_like(E)
-    for h in (0, 1):
-        j = hub == h
-        src = (slice(None) if phi_by == "channel" else j)
-        phi[j] = (K[src].sum(axis=0) / np.maximum((E - A)[src].sum(axis=0), 1e-9))[None, :]
-    Cp = M / np.maximum(phi, 1e-9)
+
+    def tables(wt, msk):
+        E, A, N, K, Md, Ma = refer_tables(W, wt, msk)
+        M = Ma if outcome == "arrears" else Md       # the starter book's outcome the ratio is fitted on
+        phi = np.zeros_like(E)
+        for h in (0, 1):
+            j = hub == h
+            src = (j if phi_by == "hub" else slice(None))
+            phi[j] = (K[src].sum(axis=0) / np.maximum((E - A)[src].sum(axis=0), 1e-9))[None, :]
+        if phi_by == "uwch":                         # each underwriter's own take-up in each channel
+            own = K / np.maximum(E - A, 1e-9)
+            phi = np.where(((E - A) > 1e-9) & (own > 0.0), own, phi)
+        elif phi_by == "pooled":                     # one take-up for every channel
+            phi = np.full_like(E, K.sum() / max((E - A).sum(), 1e-9))
+        elif phi_by == "uw":                         # each underwriter's own, over the channels together
+            phi = np.repeat((K.sum(axis=1) / np.maximum((E - A).sum(axis=1), 1e-9))[:, None], E.shape[1], axis=1)
+        return E, A, N, K, M, phi, M / np.maximum(phi, 1e-9)
+
+    E, A, N, K, M, phi, Cp = tables(w, mask)
+    Er, Ar, Nr, _, _, _, Cpr = (E, A, N, K, M, phi, Cp) if rw is None else tables(rw, mask)
+    p = Ar.sum(axis=1) / np.maximum(Er.sum(axis=1), 1e-9)
+    if split == "iv":
+        hA = W["half"] if mask is None else (W["half"] & mask)
+        hB = ~W["half"] if mask is None else (~W["half"] & mask)
+        halves = []
+        for m1, m2 in ((hA, hB), (hB, hA)):
+            t1, t2 = tables(w if rw is None else rw, m1), tables(w if rw is None else rw, m2)
+            halves.append((t1[1].sum(axis=1) / np.maximum(t1[0].sum(axis=1), 1e-9), t2[0], t2[2], t2[6]))
 
     def ratio(hs, cs, drop=-1):
         num = den = 0.0
@@ -478,15 +522,21 @@ def fit_refer(W, w, split="slope", r_by="pooled", phi_by="channel", outcome="arr
             S, L = order[:k], order[-k:]
             for c in cs:
                 if split == "slope":            # every underwriter, the approval share as the instrument
-                    e = E[idx, c]
+                    e = Er[idx, c]
                     pm = (e * p[idx]).sum() / e.sum()
-                    num += ((p[idx] - pm) * N[idx, c]).sum()
-                    den -= ((p[idx] - pm) * Cp[idx, c]).sum()
+                    num += ((p[idx] - pm) * Nr[idx, c]).sum()
+                    den -= ((p[idx] - pm) * Cpr[idx, c]).sum()
+                elif split == "iv":
+                    for pp, En, Nn, Cpn in halves:
+                        e = En[idx, c]
+                        pm = (e * pp[idx]).sum() / e.sum()
+                        num += ((pp[idx] - pm) * Nn[idx, c]).sum()
+                        den -= ((pp[idx] - pm) * Cpn[idx, c]).sum()
                 else:
-                    eS, eL = E[S, c].sum(), E[L, c].sum()
+                    eS, eL = Er[S, c].sum(), Er[L, c].sum()
                     wt = 1.0 / (1.0 / eS + 1.0 / eL)
-                    num += wt * (N[L, c].sum() / eL - N[S, c].sum() / eS)
-                    den += wt * (Cp[S, c].sum() / eS - Cp[L, c].sum() / eL)
+                    num += wt * (Nr[L, c].sum() / eL - Nr[S, c].sum() / eS)
+                    den += wt * (Cpr[S, c].sum() / eS - Cpr[L, c].sum() / eL)
         return num / den
     chans = range(4)
     if r_by == "hub":
@@ -510,6 +560,10 @@ def fit_refer(W, w, split="slope", r_by="pooled", phi_by="channel", outcome="arr
     else:
         r = dict.fromkeys([(c, h) for h in (0, 1) for c in chans], ratio([0, 1], chans))
     r = {k_: v_ * r_scale for k_, v_ in r.items()}       # r_scale: the fitted ratio moved, for the forcing block
+    if r_se:
+        jk_ = np.array([ratio([0, 1], chans, drop=i) for i in range(len(hub))])
+        se_ = float(np.sqrt((len(hub) - 1.0) / len(hub) * ((jk_ - jk_.mean()) ** 2).sum()))
+        r = {k_: v_ + r_se * se_ for k_, v_ in r.items()}
     out = np.zeros(4)
     for c in chans:
         out[c] = sum(N[hub == h, c].sum() + r[(c, h)] * Cp[hub == h, c].sum() for h in (0, 1)) / E[:, c].sum()
@@ -525,6 +579,8 @@ def refer_rate(W, w, mode, lenient=0.80, **kw):
     if mode == "lost":                                   # the approved loans' rate for everyone referred
         return over
     if mode == "gold":
+        if kw.get("rw") == "recorded":                   # the ratio fitted on the referrals as recorded, the
+            kw = dict(kw, rw=1.0 - W["confirmed"])       # confirmed frauds out
         return fit_refer(W, w, **kw)[0]
     p = A.sum(axis=1) / E.sum(axis=1)
     if mode == "short":                                  # the lenient underwriters' approvals read raw
@@ -572,13 +628,21 @@ def refer_rate(W, w, mode, lenient=0.80, **kw):
 
 
 # ------------------------------------------------------------------------------------------------------ assembly
-def assemble(W, g, a, bref):
+def assemble(W, g, a, bref, denom="chance"):
+    """Expected genuine defaults over expected genuine approvals: each account weighted by its chance of being
+    genuine times its chance of passing on the hub's basis (denom "full": the frauds taken out of the accounts
+    at full weight, whatever their chance of passing)."""
     w = g * a
     out = {}
     ridx = {c: i for i, c in enumerate(np.flatnonzero(REFER))}
     for c, name in enumerate(CH):
         auto = W["booked"] & (W["band"] == 2) & (W["ch"] == c)
         num, den = (w * W["bad"])[auto].sum(), w[auto].sum()
+        if denom == "full":
+            den = (a - (1.0 - g) * W["bad"])[auto].sum()
+        elif denom == "both":                           # and out of the defaults at full weight as well
+            num = ((a - (1.0 - g)) * W["bad"])[auto].sum()
+            den = (a - (1.0 - g) * W["bad"])[auto].sum()
         if REFER[c]:
             wr = w[W["isref"] & W["rec_pass"] & (W["ch"] == c)].sum()
             num, den = num + wr * bref[ridx[c]], den + wr
@@ -688,6 +752,8 @@ class Core(object):
         post = s3[0] == "gold" and s3[1].get("post", False)
         if post:
             s3 = ("gold", {k: v for k, v in s3[1].items() if k != "post"})
+        denom = s2[1].get("denom", "chance")
+        s2 = (s2[0], {k: v for k, v in s2[1].items() if k != "denom"})
         g = self.g(s2[0], s3=s3, **s2[1])
         a = self.a(s3[0], **s3[1])
         if post:                                    # the chance of passing, given the outcome too
@@ -696,7 +762,7 @@ class Core(object):
             d, sig = self.dfit[fk][:2]
             a = afford_post(self.W, g, a, d, sig * s3[1].get("sig_scale", 1.0))
         bref = refer_rate(self.W, g * a, s1[0], **s1[1])
-        return assemble(self.W, g, a, bref)
+        return assemble(self.W, g, a, bref, denom=denom)
 
 
 def truth(W):
@@ -804,15 +870,204 @@ def falsification(W, core):
                 parts=(e1, e2, e3))
 
 
+# ------------------------------------------------------------------------- the rebuilds the battery leaves out
+def closures(W, core):
+    """Each rebuild of an estimator that the battery leaves out, with the figure from the members' own records
+    that rules on it. Arithmetic on the records; nothing here is fitted to an outcome the answer uses."""
+    a, g = core.a("gold"), core.g("gold")
+    w = g * a
+    bad, ch, conf, kg = W["bad"], W["ch"], W["confirmed"], W["kg"]
+    part = [c for c in range(len(CH)) if CH[c] in ("comparison", "motor", "retail")]
+    out = {}
+    # 1. the population the fraud share is fitted on: the confirmed frauds' chance of passing on the hub's basis
+    #    against the other defaults', and the mixture's share on the accounts weighted by the chance of passing
+    #    against the same mixture on the accounts weighted by the chance of failing
+    gk, gd = fit_fraud(W, a=a)[0], fit_fraud(W, a=1.0 - a)[0]
+    pop = {}
+    for c in part:
+        m1, m0, m = bad & conf & (ch == c), bad & ~conf & (ch == c), bad & (ch == c)
+        z = (a[m1].mean() - a[m0].mean()) / np.sqrt(a[m1].var() / m1.sum() + a[m0].var() / m0.sum())
+        pop[CH[c]] = dict(conf=float(a[m1].mean()), other=float(a[m0].mean()), z=float(z),
+                          kept=float((a[m] * (1 - gk[m])).sum() / a[m].sum()),
+                          dropped=float(((1 - a[m]) * (1 - gd[m])).sum() / (1 - a[m]).sum()))
+    out["population"] = pop
+    out["one share for kept and dropped"] = core.figures(s2=("gold", {"weights": "all"}))
+    out["a share for each of two bands of the chance of passing"] = core.figures(s2=("gold", {"weights": "all",
+                                                                                             "groups": 2}))
+    # 2. the population the ratio is fitted on: the referrals the test keeps against all of them as recorded
+    hub = W["uwhub"]
+
+    def jack(wt, cs=range(4)):
+        E, A, N, K, Md, Ma = refer_tables(W, wt)
+        phi = np.tile(K.sum(axis=0) / np.maximum((E - A).sum(axis=0), 1e-9), (len(hub), 1))
+        Cp = Ma / np.maximum(phi, 1e-9)
+        p = A.sum(axis=1) / np.maximum(E.sum(axis=1), 1e-9)
+
+        def ratio(drop=-1):
+            num = den = 0.0
+            for h in (0, 1):
+                idx = np.flatnonzero((hub == h) & (np.arange(len(hub)) != drop))
+                for c in cs:
+                    e = E[idx, c]
+                    pm = (e * p[idx]).sum() / e.sum()
+                    num += ((p[idx] - pm) * N[idx, c]).sum()
+                    den -= ((p[idx] - pm) * Cp[idx, c]).sum()
+            return num / den
+        return ratio(), np.array([ratio(i) for i in range(len(hub))])
+
+    def jse(j):
+        return float(np.sqrt((len(j) - 1.0) / len(j) * ((j - j.mean()) ** 2).sum()))
+    rk, jk = jack(w)
+    rr, jr = jack(1.0 - conf)
+    rkp, jkp = jack(w, cs=(1, 2, 3))
+    rd, jd = jack((1.0 - a) * (1.0 - conf), cs=(1, 2, 3))
+    dec = W["cb"] & W["isref"] & W["rec_pass"] & np.isin(ch, part)
+    out["ratio"] = dict(kept=float(rk), se=jse(jk), recorded=float(rr), diff=float(rr - rk), diff_se=jse(jr - jk),
+                        z=float((rr - rk) / jse(jr - jk)), partner_kept=float(rkp), partner_dropped=float(rd),
+                        partner_z=float((rd - rkp) / jse(jd - jkp)),
+                        arrears_kept=float((a * W["cb_arr"])[dec].sum() / a[dec].sum()),
+                        arrears_dropped=float(((1 - a) * W["cb_arr"])[dec].sum() / (1 - a)[dec].sum()))
+    out["ratio fitted on the referrals as recorded"] = core.figures(s1=("gold", {"rw": "recorded"}))
+    out["the same, approval share from a random half"] = core.figures(s1=("gold", {"rw": "recorded", "split": "iv"}))
+    # 3. one fraud share for a whole channel: the likelihood ratio against a share for each linked class and band
+    _, fm = fit_fraud(W, a=a)
+    lr = {}
+    for c in [1] + part:
+        cells = fm["cch"] == c
+        lr[CH[c]] = float(2.0 * (fm["ll"][:, cells].max(axis=0).sum() - fm["ll"][:, cells].sum(axis=1).max()))
+    out["linked classes"] = dict(lr=lr, df=11)
+    out["one fraud share for a whole channel"] = core.figures(s2=("gold", {"one_share": True}))
+    # 4. the frauds taken out of the defaults and the accounts at full weight: the accounts left with a weight
+    #    under zero
+    neg = bad & (a - (1.0 - g) < 0.0) & np.isin(ch, part)
+    out["negative"] = dict(n=int(neg.sum()), of=int((bad & np.isin(ch, part)).sum()))
+    out["frauds out of the defaults and the accounts at full weight"] = core.figures(s2=("gold", {"denom": "both"}))
+    # 5. the starter take-up: one for every channel, or one for each underwriter
+    E, A, N, K, Md, Ma = refer_tables(W, w)
+    D = E - A
+    tu0 = K.sum() / D.sum()
+    tuc = K.sum(axis=0) / D.sum(axis=0)
+    out["take-up"] = dict(by_channel=[float(x) for x in tuc],
+                          chi_channels=float(((K.sum(axis=0) - D.sum(axis=0) * tu0) ** 2
+                                              / (D.sum(axis=0) * tu0 * (1 - tu0))).sum()),
+                          chi_underwriters=float(((K - D * tuc[None, :]) ** 2
+                                                  / np.maximum(D * tuc[None, :] * (1 - tuc[None, :]), 1e-9)).sum()),
+                          df_underwriters=int(K.size - K.shape[1]))
+    out["one take-up for every channel"] = core.figures(s1=("gold", {"phi_by": "pooled"}))
+    out["a take-up for each underwriter"] = core.figures(s1=("gold", {"phi_by": "uw"}))
+    # 6. the starter book's two outcomes as the ratio's marker: the standard defaults per referral regressed on
+    #    both markers per referral across underwriters, inside channel and hub, weighted by referrals; and each
+    #    marker's ratio with its own jackknife error. The default flag's central fit is in the battery.
+    phi = np.tile(tuc, (len(hub), 1))
+    cols, wts = [], []
+    for c in range(4):
+        for h in (0, 1):
+            j = hub == h
+            wt = E[j, c]
+            cols.append([v[j, c] - (wt * v[j, c]).sum() / wt.sum()
+                         for v in (N / E, (Ma / phi) / E, (Md / phi) / E)])
+            wts.append(wt)
+    y = np.concatenate([c_[0] for c_ in cols])
+    X = np.column_stack([np.concatenate([c_[1] for c_ in cols]), np.concatenate([c_[2] for c_ in cols])])
+    wt = np.concatenate(wts)
+    xtw = X.T * wt
+    b = np.linalg.solve(xtw @ X, xtw @ y)
+    res = y - X @ b
+    cov = (wt * res ** 2).sum() / (len(y) - 2 - 8) * np.linalg.inv(xtw @ X)
+    mk = dict(arrears=float(b[0]), arrears_se=float(np.sqrt(cov[0, 0])), default=float(b[1]),
+              default_se=float(np.sqrt(cov[1, 1])))
+    for oc in ("arrears", "default"):
+        _, fs = fit_refer(W, w, r_by="shrunk", outcome=oc)
+        mk[oc + "_rel"] = float(fs["se0"] / fit_refer(W, w, outcome=oc)[1]["r"][(0, 0)])
+    out["marker"] = mk
+    out["the default flag as the marker"] = core.figures(s1=("gold", {"outcome": "default"}))
+    out["the default flag, its ratio two of its own standard errors down"] = core.figures(
+        s1=("gold", {"outcome": "default", "r_se": -2.0}))
+    # 7. the refused rebuilds taken together: one fraud share for kept and dropped, the frauds out of the accounts
+    #    at full weight, the ratio on the referrals as recorded with the approval share from a random half
+    rec = ("gold", {"rw": "recorded", "split": "iv"})
+    out["refused together"] = core.figures(s1=rec, s2=("gold", {"weights": "all", "denom": "full"}))
+    out["refused together, coarse bins"] = core.figures(s1=rec, s2=("gold", {"weights": "all", "denom": "full",
+                                                                               "bins": BINS3}))
+    return out
+
+
+def print_closures(cz):
+    """The closures as printed lines, the form the note and the answer blocks cite."""
+    def six(f):
+        return ", ".join("%s %.3f" % (m, f[m]) for m in CH)
+    print("REBUILDS THE BATTERY LEAVES OUT, and the figure from the records that rules on each")
+    for m, v in cz["population"].items():
+        print("  fraud share, %-10s confirmed frauds pass on the hub's basis with chance %.3f, the other defaults "
+              "%.3f (z %.1f); the mixture's share among the defaults weighted by the chance of passing %.3f, by "
+              "the chance of failing %.3f" % (m + ":", v["conf"], v["other"], v["z"], v["kept"], v["dropped"]))
+    print("  so one share for kept and dropped is refused: %s" % six(cz["one share for kept and dropped"]))
+    print("  and a share for each of two bands of the chance of passing, every booked default at full weight, "
+          "lands with the golden: %s" % six(cz["a share for each of two bands of the chance of passing"]))
+    r = cz["ratio"]
+    print("  ratio: %.4f on the referrals weighted as the 2027 book (jackknife se %.4f), %.4f on the referrals as "
+          "recorded; difference %.4f, its jackknife se %.4f, z %.2f; partner channels kept %.3f, dropped %.3f "
+          "(z %.2f); starter loans ever two instalments behind: %.3f of the kept, %.3f of the dropped" % (
+              r["kept"], r["se"], r["recorded"], r["diff"], r["diff_se"], r["z"], r["partner_kept"],
+              r["partner_dropped"], r["partner_z"], r["arrears_kept"], r["arrears_dropped"]))
+    print("  so the ratio fitted on the referrals as recorded is refused (it holds every call): %s; with the "
+          "approval share from a random half: %s" % (six(cz["ratio fitted on the referrals as recorded"]),
+                                                     six(cz["the same, approval share from a random half"])))
+    l = cz["linked classes"]
+    print("  one fraud share for a whole channel: likelihood ratio against a share for each linked class and score "
+          "band %s on %d degrees of freedom; refused: %s" % (
+              ", ".join("%s %.0f" % (m, v) for m, v in l["lr"].items()), l["df"],
+              six(cz["one fraud share for a whole channel"])))
+    n = cz["negative"]
+    print("  frauds out of the defaults and the accounts at full weight: %d of the partner channels' %d defaults "
+          "(%.1f per cent) are left with a weight under zero; refused: %s" % (
+              n["n"], n["of"], 100.0 * n["n"] / n["of"],
+              six(cz["frauds out of the defaults and the accounts at full weight"])))
+    t = cz["take-up"]
+    print("  starter take-up by channel %s: chi-square against one take-up %.0f on 3 degrees of freedom; across "
+          "underwriters inside a channel %.0f on %d; one take-up for every channel is refused: %s; one for each "
+          "underwriter over the channels together is refused: %s" % (
+              ", ".join("%.3f" % x for x in t["by_channel"]), t["chi_channels"], t["chi_underwriters"],
+              t["df_underwriters"], six(cz["one take-up for every channel"]),
+              six(cz["a take-up for each underwriter"])))
+    k = cz["marker"]
+    print("  the starter default flag as the ratio's marker: fitted beside the arrears marker across underwriters "
+          "its coefficient is %.3f (se %.3f) against %.3f (se %.3f); its ratio's jackknife error is %.1f per cent "
+          "against %.1f; its central fit is in the battery (%s); its ratio two of its own standard errors down "
+          "is not the golden's forcing (%s)" % (
+              k["default"], k["default_se"], k["arrears"], k["arrears_se"], 100 * k["default_rel"],
+              100 * k["arrears_rel"], six(cz["the default flag as the marker"]),
+              six(cz["the default flag, its ratio two of its own standard errors down"])))
+    print("  the refused rebuilds taken together (one fraud share for kept and dropped, the frauds out of the accounts "
+          "at full weight, the ratio on the referrals as recorded with the approval share from a random half) hold "
+          "every call: %s; with the payment counts in three bins as well: %s" % (
+              six(cz["refused together"]), six(cz["refused together, coarse bins"])))
+
+
 # ------------------------------------------------------------------------------------------- the variant battery
+BINS3 = (0, 1, 2, 2, 2, 2, 2)                       # payments made before default: none, one, two or more
+BINS2 = (0, 0, 1, 1, 1, 1, 1)                       # fewer than two, two or more
+SPEC4 = {"lk2": True, "conf_one": False, "screen": 0.0, "f_conf": True}
+
+
 def battery_settings():
-    """The 196 rebuilds of the three estimators' conventions: eleven of the two-book fit, eight of the mixture and
-    eight of the convention fit, crossed one at a time and on a quarter of the full cross."""
+    """The rebuilds of the three estimators' conventions: sixteen of the two-book fit (the split, the pooling,
+    the take-up grain, the starter outcome, the approval share from a random half, the ratio two of its own
+    standard errors either way), twenty-two of the mixture and the assembly (the anchor, the payment bins, the
+    score bands, the linked classes, the profile's cases, the screen, the confirmed cases, the frauds out of the
+    accounts at full weight, the share fitted on every booked default with the chance of passing as a cell, and
+    two stacks of switches that pull the same way) and eight of the convention fit, crossed one at a time and
+    on a quarter of the full cross."""
     v1 = [{}, {"split": "tercile"}, {"split": "half"}, {"r_by": "hub"}, {"r_by": "shrunk"}, {"phi_by": "hub"},
           {"outcome": "default"}, {"outcome": "default", "split": "half"}, {"outcome": "default", "split": "tercile"},
-          {"outcome": "default", "r_by": "shrunk"}, {"r_by": "hub", "split": "half"}]
+          {"outcome": "default", "r_by": "shrunk"}, {"r_by": "hub", "split": "half"},
+          {"split": "iv"}, {"phi_by": "uwch"}, {"r_se": 2.0}, {"r_se": -2.0}, {"split": "iv", "phi_by": "uwch"}]
     v2 = [{}, {"anchor": (0,)}, {"anchor": (2,)}, {"merged": True}, {"pooled": True}, {"f_conf": True},
-          {"upper": True}, {"screen": 6.63}]
+          {"upper": True}, {"screen": 6.63},
+          {"bins": BINS3}, {"bins": BINS2}, {"lk2": True}, {"conf_one": False}, {"screen": 0.0},
+          {"anchor_kgmax": 2}, dict(SPEC4), dict(SPEC4, bins=BINS3), {"denom": "full"},
+          {"weights": "all", "groups": 2}, {"weights": "all", "groups": 5}, {"groups": 4},
+          {"anchor": (0,), "pooled": True, "upper": True, "lk2": True}, {"bins": BINS2, "anchor": (2,)}]
     v3 = [{}, {"shrink": False}, {"hard": True}, {"chain": True}, {"pass_only": True}, {"sig_scale": 1.4},
           {"trim": True}, {"post": True}]
     out = []
@@ -825,6 +1080,42 @@ def battery_settings():
 
 
 # ------------------------------------------------------------------------------------------------------- the spec
+def stack_settings():
+    """The battery's own switches stacked, as (two-book, mixture, convention) settings: the ratio as fitted, from a
+    random half and two standard errors either way, by the take-up of the channel and of the underwriter in the
+    channel, by the seven payment bins and the two coarse ones, by the mixture as specified and with its four
+    switches thrown together. 48 rebuilds."""
+    out = []
+    for a1 in ({}, {"split": "iv"}, {"r_se": 2.0}, {"r_se": -2.0}):
+        for tu in ({}, {"phi_by": "uwch"}):
+            for bn in ({}, {"bins": BINS3}, {"bins": BINS2}):
+                for sp in ({}, SPEC4):
+                    out.append((dict(a1, **tu), dict(bn, **sp), {}))
+    return out
+
+
+def corner_settings():
+    """Every switch of all three estimators pushed one way at once, as (label, two-book, mixture, convention)
+    settings; found by searching the full cross of the mixture's switches against the furthest two-book and
+    convention settings, member by member."""
+    up2 = {"anchor": (2,), "f_conf": True, "denom": "full", "pooled": True, "groups": 4, "bins": BINS2}
+    dn2 = {"anchor": (0,), "groups": 4, "bins": BINS2, "lk2": True}
+    dn3 = {"chain": True, "sig_scale": 1.4, "post": True}
+    return [
+        ("every switch up, the lenient-half ratio and the underwriter's own take-up",
+         {"split": "half", "phi_by": "uwch"}, up2, {"sig_scale": 1.4}),
+        ("every switch up, the golden's ratio two standard errors up",
+         {"r_se": 2.0, "phi_by": "uwch"}, up2, {"sig_scale": 1.4}),
+        ("every switch up, the lenient-half ratio two of its own standard errors up",
+         {"r_se": 2.0, "split": "half"}, up2, {"sig_scale": 1.4}),
+        ("every switch down, the golden's ratio two standard errors down", {"r_se": -2.0}, dn2, dn3),
+        ("online's highest: fewer than two payments against two or more, the broker anchor, the confirmed profile",
+         {}, {"bins": BINS2, "anchor": (2,), "f_conf": True, "anchor_kgmax": 2}, {}),
+        ("online's lowest: the branch anchor, one credit profile, the upper score bands and the linked classes pooled",
+         {}, {"anchor": (0,), "pooled": True, "upper": True, "lk2": True}, {}),
+    ]
+
+
 def main():
     W = build_world()
     core = Core(W)
@@ -891,6 +1182,29 @@ def main():
                        key=lambda f: abs(f["broker"] - gold["broker"]))}    # the nearer of the two group-bys
     opens = {"S1": "branch", "S2": "online", "S3": "broker"}
     fz = falsification(W, core)
+
+    # the rebuilds the battery leaves out, each with the figure that rules on it, and the battery's own switches
+    # stacked: the ratio as fitted, from a random half and two standard errors either way, by the seven payment
+    # bins and the two coarse ones, by the take-up of the channel and of the underwriter in the channel, by the
+    # mixture as specified and with its four switches thrown together
+    cz = closures(W, core)
+    print_closures(cz)
+    stack = [core.figures(s1=("gold", a1), s2=("gold", a2), s3=("gold", a3)) for a1, a2, a3 in stack_settings()]
+
+    def klass(x, m):
+        return sum(1 for l in LINES[m] if x >= l)
+    print("THE BATTERY'S SWITCHES STACKED (%d rebuilds): %s; calls moved %d; nearest to a line %s" % (
+        len(stack), "; ".join("%s %.3f to %.3f" % (m, min(f[m] for f in stack), max(f[m] for f in stack))
+                              for m in CH),
+        sum(1 for f in stack for m in CH if klass(f[m], m) != klass(gold[m], m)),
+        "%s %.3f" % min(((m, min(abs(f[m] - l) for f in stack for l in LINES[m])) for m in CH), key=lambda t: t[1])))
+    fam_near = min(((m, min(abs(b[m] - l) for b in battery for l in LINES[m])) for m in CH), key=lambda t: t[1])
+    print("THE BATTERY (%d rebuilds): nearest figure to a line %s %.3f" % (len(battery), fam_near[0], fam_near[1]))
+    corners = [(lab, core.figures(s1=("gold", a1), s2=("gold", a2), s3=("gold", a3)))
+               for lab, a1, a2, a3 in corner_settings()]
+    for lab, f in corners:
+        print("CORNER %s: %s; calls moved %d" % (lab, ", ".join("%s %.3f" % (m, f[m]) for m in CH),
+                                                 sum(1 for m in CH if klass(f[m], m) != klass(gold[m], m))))
 
     if DIAG:
         print("truth   ", {k: round(v, 3) for k, v in tr.items()})
@@ -1019,6 +1333,29 @@ def main():
             sc_ = 1.0 + k_ * fs0["se0"] / r0_
             print("forcing: ratio moved %+.0f se" % k_, {m: round(float(v), 2) for m, v in
                                                         core.figures(s1=("gold", {"r_scale": sc_})).items()})
+        wg_ = core.g("gold") * core.a("gold")
+        print("ratio estimators on the weighted referrals: every underwriter %.4f, approval share from a random "
+              "half %.4f, lenient half less strict half %.4f, terciles %.4f; on the referrals as recorded: %.4f, "
+              "%.4f, %.4f, %.4f" % tuple(
+                  [fit_refer(W, wg_, split=sp_)[1]["r"][(0, 0)] for sp_ in ("slope", "iv", "half", "tercile")]
+                  + [fit_refer(W, wg_, split=sp_, rw=1.0 - W["confirmed"])[1]["r"][(0, 0)]
+                     for sp_ in ("slope", "iv", "half", "tercile")]))
+        # each lost-step figure under the frames a rebuild of the two made steps could take: which of them the
+        # answer blocks can state as a figure
+        frames = [({}, {}), ({"split": "iv"}, {}), ({"rw": "recorded"}, {}), ({"rw": "recorded", "split": "iv"}, {}),
+                  ({"phi_by": "uwch"}, {}), ({}, SPEC4), ({}, {"bins": BINS3}), ({}, {"weights": "all", "groups": 2}),
+                  ({}, {"weights": "all"}), ({"rw": "recorded"}, dict(SPEC4, weights="all"))]
+        for lost_ in ("S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3"):
+            ls_ = lost_.split("+")
+            rows_ = []
+            for f1, f2 in frames:
+                rows_.append(core.figures(s1=LOST["S1"] if "S1" in ls_ else ("gold", f1),
+                                          s2=LOST["S2"] if "S2" in ls_ else ("gold", f2),
+                                          s3=LOST["S3"] if "S3" in ls_ else G))
+            print("frames %-6s lost: %s" % (lost_, "; ".join(
+                "%s %.3f to %.3f%s" % (m, min(r_[m] for r_ in rows_), max(r_[m] for r_ in rows_),
+                                       "" if len({klass(r_[m], m) for r_ in rows_}) == 1 else " (class moves)")
+                for m in CH)))
         for oc in ("arrears", "default"):
             _, fs = fit_refer(W, core.g("gold") * core.a("gold"), r_by="shrunk", outcome=oc)
             print("ratio by channel (%s): pooled %.3f, by channel %s, se %s, Q %.2f on 3 df, between-channel "

@@ -11,7 +11,7 @@
   "shape": "02",
   "decision_type": "go_hold_or_stop",
   "answer_unit": "rate_or_share",
-  "answer": "Under the 2027 Lending Standard the 12-month credit default rate is 6.6 per cent in branch (over its 6.00 trigger, under its 7.25 limit), 3.6 in online and 3.7 in broker (each over its 3.25 trigger, under its 4.00 limit), 4.4 in motor (over its 3.75 limit), and 4.0 in comparison and 4.6 in retail (within appetite at triggers of 4.50 and 5.00); the reference book read as recorded puts branch within appetite at 4.0 and every other channel over its limit.",
+  "answer": "Under the 2027 Lending Standard the 12-month credit default rate is 6.6 per cent in branch (over its 6.00 trigger, under its 7.25 limit), 3.6 in online and 3.7 in broker (each over its 3.25 trigger, under its 4.00 limit), 4.4 in motor (over its 3.75 limit), and 4.0 in comparison and 4.4 in retail (within appetite at triggers of 4.50 and 5.00); the reference book read as recorded puts branch within appetite at 4.0 and every other channel over its limit.",
   "answer_source": "task29/generator/core.py, the golden estimator on the world's arrays (seed 29291)",
   "gap": [
     "population",
@@ -31,7 +31,7 @@
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "operations_log",
+  "context_artifact": "filed_standard",
   "stump_class": "analytical",
   "analyst_test": "The careful but hurried pass reads the reference book as recorded (confirmed fraud removed, income as submitted, the refer band at the approved referrals' rate or the declined at their starter loans' default rate), so it files branch within appetite at 4.0 to 5.0 per cent and every other channel over its limit, because each of those readings reproduces a rate the lender already reports and passes a hold-out of the same book.",
   "domain_test": "The deciding analysis is reject inference (the default rate of applicants the underwriters turned away, identified from a second product's outcomes across underwriters of different strictness), a bad definition separated from application fraud by a payment-timing mixture, and an affordability test re-run on incomes put on one verification basis, which are credit scoring's own problems; in another field there is no accept or reject decision, no bad definition and no affordability test for the figures to be about.",
@@ -84,7 +84,7 @@
   "opening_move": "question-first",
   "question_form": "which",
   "driver": "The decisive quantities are the outcome rate of units a gatekeeper turned away, identified from a second record of those units on another outcome scale through an identity that holds across gatekeepers of different strictness, the share of recorded events that belong to a second unlabelled kind recovered as a mixture on an event-timing profile anchored where that kind is absent, and each unit's chance of passing a threshold once readings taken by sources with their own conventions are put on one basis through the units read twice.",
-  "driver_concrete": "Across rota-assigned underwriters the standard-loan defaults per referral plus a fitted ratio times the starter-loan arrears per referral is one constant, which gives the refer band's default rate with everyone approved (branch 6.6 per cent against 4.0 at the approved referrals' rate); a two-profile mixture on payments made before default removes the application fraud the investigations never reached (online 3.6 against 6.2); and introducers' income conventions recovered from customers evidenced twice re-run the 45 per cent test on the verification basis (broker 3.8 against 5.4).",
+  "driver_concrete": "Across rota-assigned underwriters the standard-loan defaults per referral plus a fitted ratio times the starter-loan arrears per referral is one constant, which gives the refer band's default rate with everyone approved (branch 6.6 per cent against 4.0 at the approved referrals' rate); a two-profile mixture on payments made before default removes the application fraud the investigations never reached (online 3.6 against 6.2); and introducers' income conventions recovered from customers evidenced twice re-run the 45 per cent test on the verification basis (broker 3.7 against 7.3).",
   "stump": "A competent solver files branch within appetite at 4.0 to 5.0 per cent by giving the declined referrals the approved loans' rate or their starter loans' default rate, and files online and broker over their limits at 6.2 and 7.3 by removing only confirmed fraud and testing affordability on income as submitted.",
   "answer_shape": "flagged-set",
   "weight": "validation",
@@ -105,7 +105,7 @@
     "task10": "against its v1 loop 3 lineage (a closed pool of volunteers carried forward on survival by tenure): nothing here is a pool leaving at its members' own rates; the units a gate turned away are priced from a second product's outcomes through a ratio fitted across gatekeepers of different strictness, beside a second unlabelled kind of event split out by a timing mixture and readings from sources with their own conventions put on one basis"
   },
   "lineage": [],
-  "notes": "Level 5 on three stumps (who, what, against), each with its own critical component (branch, online, broker). Lessons: conservation_residual_attribution labels S1 (the two books' defaults per referral close to one constant across underwriters once the starter book is scaled by a fitted ratio); the nearest closed card is outcomes hidden by the intervention, whose own fix (a comparison where it did not run: the most lenient underwriters' approvals) files branch 4.5 to 4.6 because 17 per cent of referrals are declined by every underwriter. latent_structure_estimation labels S2 (fraud never labelled, a mixture on payments made before default) and local_standards_linked_by_shared_raters S3 (introducers' income conventions linked through customers read twice). answer_shape flagged-set: the answer is six channels each flagged against its own trigger and limit with its rate as the evidence; forecast-bands-drivers was avoided as already on three builds.",
+  "notes": "Level 5 on three stumps (who, what, against), each with its own critical component (branch, online, broker). Lessons: conservation_residual_attribution labels S1 (the two books' defaults per referral close to one constant across underwriters once the starter book is scaled by a fitted ratio); the nearest closed card is outcomes hidden by the intervention, whose own fix (a comparison where it did not run: the most lenient underwriters' approvals) files branch 4.5 to 4.6 because 17 per cent of referrals are declined by every underwriter. latent_structure_estimation labels S2 (fraud never labelled, a mixture on payments made before default) and local_standards_linked_by_shared_raters S3 (introducers' income conventions linked through customers read twice). answer_shape flagged-set: the answer is six channels each flagged against its own trigger and limit with its rate as the evidence; forecast-bands-drivers was avoided as already on three builds. context_artifact filed_standard: the stakeholder's file is Lending Standard 2027 with the Risk Appetite Statement 2027, which set the rules being applied and the lines the call is read against; it was the draw's first reading, set aside on 2026-12-04 only because task32's first architecture held filed_standard in the ban window, and restored on 2026-12-05 once that architecture was marked spent. The hub decision log is one of seven record sets, evidence for S1, and not the stakeholder's file. stump_strategy population_selection stands: all three stumps settle who and what belongs in the 2027 book's numerator and denominator (the referrals the underwriters turned away, the application frauds, the loans that fail the verification-basis test). The pack ships no field guide, so that file role is dropped from the skeleton.",
   "skeleton": {
     "decision_form": "banded_call_on_figure",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
@@ -138,7 +138,6 @@
       "primary_record",
       "second_grain_source",
       "reference_register",
-      "field_legend_or_dictionary",
       "unused_distractor"
     ]
   },
