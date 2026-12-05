@@ -1,19 +1,19 @@
 {
  "task": "task31",
- "status": "BUILD",
+ "status": "READY",
  "domain": "urban-regional-science",
  "subdomain": "accessibility-agglomeration-location-analysis",
  "objective": "opportunity-sizing-decision",
- "stage": 3,
- "stage_name": "build",
- "updated": "2026-12-05",
+ "stage": 5,
+ "stage_name": "ready",
+ "updated": "2026-12-05T14:16:37-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "call": "Build three hub modules at Corvendale West (2,233 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,104) and Corvendale East (1,092), one each at Thrangill West (827) and Stanraw East (727), and none at Wythebeck West (382). Counting the rises of the bay count as arrivals and splitting each valley by raw entries gives Corvendale West two modules (1,022 users) and Thrangill West none (249).",
+ "call": "Fund 13 modules: three at Corvendale West (2,235 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,104) and Corvendale East (1,090), one each at Thrangill West (828) and Stanraw East (727), and none at Wythebeck West (382)",
  "chain": "R1 the controller export and the eight road logs conformed (reflex, Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the second moments of the polled bay count: Corvendale 3,325 (Component 1, S1; Ask 3); R3 the vehicles that pass straight through each road from the entry and exit pairs one transit apart, and the split of the rest: Thrangill East 62.5 per cent (Component 2, S2; Ask 3); R4 the range of every figure (18 rebuilds and the estimates' standard errors); R5 hub users a season day and modules at the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals (off by 2.37, rivals by 23.7 to 172) and the window match refuted at a placebo lag (Step-by-Step)",
- "resume": "stage 4: leak reader and judge from the coordinator",
+ "resume": "READY: the author rewrites the prompt in their own words (voice-check.py task31 --rewrite), uploads it with target.zip, generates the two runs and runs /triage-runs task31; the heart's two window BLOCKs against ag_task6 are the author's to override",
  "history": [
   {
    "date": "2026-12-04",
@@ -62,6 +62,10 @@
   {
    "date": "2026-12-05",
    "event": "stage 3 by the Opus build agent: the pack cut from core.py's world (19 files, 3,003,016 road passages, 807,041 export rows), read back equal to core.py's arrays; core.py on the cut pack CORE PASS level 4 with the golden equal to the last digit; the 204 window-match routes re-priced (every one wrong, dearest 41.3 and 42.9); the box excess measured under the two-check rule on the cut pack (no admitted setting outside a range, every outside or flipping setting refused, the predictor rival inside every range); goldens, figures.json, effort.json (careful 22.2), submission.md (four blocks), metadata.json; checks.py 156 and verify.py clean; two byte-identical builds; the note's Pair estimate line and Leak rulings written"
+  },
+  {
+   "date": "2026-12-05T14:16:37-05:00",
+   "event": "stage 4 closed and READY: the judge's first FIX_NOW repaired in the core (lane headways, rebuilds behind every range) and the blocks; the pack rebuilt (only the road logs moved), every gate re-run, the pass-2 re-judge DETERMINISTIC with one step-2 sentence corrected (the ten-minute grid from 05:00); audit_containers PASS; heart BLOCK against ag_task6 left for the author"
   }
  ],
  "draw": {
@@ -133,24 +137,25 @@
   "last_line": "CORE PASS level 4  task31",
   "date": "2026-12-05",
   "rows": "32 PASS, 0 FAIL",
-  "output_md5": "4323c83da4287c21f6abc347d3f73e42",
-  "core_md5": "b64062d9396b76a856ebb37946e6c2fd",
-  "v4_hardened": true
+  "output_md5": "ae021658a5dea6b5ce6f03d6da3a87b5",
+  "core_md5": "dece04f08f60048b34750fa3c5551bc3",
+  "v4_hardened": true,
+  "after": "the stage 4 core repair: lane headways (no same-second passages), the eight arrival and 51 split rebuilds behind every stated range, the full cross 8 x 51 holding the call; the family 204 routes all wrong, dearest 44.1 house and 45.3 v4"
  },
  "precut": {
   "exit": 0,
   "date": "2026-12-05",
-  "last_line": "PASS  task31: 118 checks, 0 FAIL, 5 WARN"
+  "last_line": "PASS  task31: 118 checks, 0 FAIL, 3 WARN"
  },
  "guard": {
-  "verdict": "as found after the window-match round: guard.py check and guard.py heart read BLOCK on three rules: ban.pairing against ag_task4 (the card was registered with --force on this one, the reason in its notes), ban.artifact (monitoring_export) against ag_task3 and ban.forcing_event (season_or_peak) against ag_task3 (both from another slot's re-registration moving the window; this card's labels did not change); no override is recorded for any of the three and the ruling is the author's",
+  "verdict": "as found at READY: guard.py heart reads BLOCK on two window rules against ag_task6 (ban.weight, modeling; ban.forum, funder_or_donor), a card registered after this one, and WARNs on the chain near task17 and task10, the csv+xlsx set against ag_task5, and two house lessons shared with task27 and ag_task5 and with task28 and ag_task6; the earlier BLOCKs against ag_task4 and ag_task3 left the window; no override is recorded and the ruling is the author's",
   "date": "2026-12-05",
   "nearest": "task31's own v1 lineage at 0.08 and task19 at 0.06 (driver); skeleton severity none against every build and the client's library",
   "warns": [
    "template.chain_near (task17, task10 lineage)",
    "repeat.gate_g (method_or_model_selection, against task32)"
   ],
-  "card": "figure text only brought up to the new core (answer, analyst_test, driver_concrete, stump, results, one_fact_test); no label moved; not re-registered, the stamp unchanged"
+  "card": "figure text brought up to the final goldens (answer, analyst_test, driver_concrete, results, one_fact_test); no label moved; not re-registered, the stamp unchanged"
  },
  "voice_check": {
   "exit": 0,
@@ -468,16 +473,17 @@
  "gates": {
   "date": "2026-12-05",
   "command": "gates.py task31 --full",
+  "cut": "final",
   "summary": "13 gates, 1 FAIL (heart), 2 WARN (precut, leak)",
   "pass": [
-   "effort (22.2 careful, note agrees)",
+   "effort (careful 22.2, S1 lost 32, S2 lost 46; note agrees)",
    "tells",
    "voice",
-   "figures (139 figures, 0 absent)",
+   "figures",
    "stump",
    "containers",
    "surface",
-   "checks (156, 0 FAIL)",
+   "checks (160, 0 FAIL)",
    "verify",
    "rebuild (byte-identical)"
   ],
@@ -486,9 +492,48 @@
    "leak": "three REVIEW lines, no LEAK, each ruled in the note's Leak rulings"
   },
   "fail": {
-   "heart": "the three window-shift BLOCKs (ban.pairing against ag_task4; ban.artifact and ban.forcing_event against ag_task3), the author's ruling, no override"
+   "heart": "two window BLOCKs against ag_task6, a card registered after this one (ban.weight, ban.forum); the author's ruling, no override recorded"
   },
-  "core_on_pack": "CORE PASS level 4; the 204-route window-match family every one a wrong call, dearest 41.3 house and 42.9 v4",
-  "box_rule": "156 settings per grouping; admitted 2 weekday, 6 weekend flag, 4 all days, all inside every range; all 98 outside or flipping refused; predictor rival C2 62.0 to 64.2 in six forms; strip at 60 s 620 pairs a day (z 22.3); bend at Corvendale 140 and 150 (z 2.67 and 2.75)"
+  "core_on_pack": "CORE PASS level 4; the 204-route window-match family every one a wrong call, dearest 44.1 house and 45.3 v4; no lane holds two passages in one second",
+  "box_rule": "156 settings per grouping; admitted 4 weekday, 6 weekend flag, 4 all days, all inside every range; every setting outside a range or flipping the call refused; predictor rival C2 62.4 to 64.2; strip at 60 s 611 pairs a day (z 22.0); bend at Corvendale 138 and 146 (z 2.62 and 2.69)",
+  "audit_containers": "PASS: 0 FAIL, 0 WARN on the final zips"
+ },
+ "leak": {
+  "date": "2026-12-05",
+  "leak_py": "REVIEW (three lines, each ruled harmless in the note)",
+  "reader": "the isolated reader answered none to questions 1 to 4 and found no one thing; not re-run, since every document is byte-identical after the repair (only the eight road logs changed)"
+ },
+ "judge": {
+  "date": "2026-12-05",
+  "mode": "determinism (Holistic Audit v4, Step 0, Part A, Part B)",
+  "pass1": {
+   "report": "determinism_check_report.md",
+   "target_md5": "12e8cf213f711c59ff4d2542e99f7a54",
+   "verdict": "DETERMINISTIC",
+   "disposition": "FIX_NOW",
+   "findings": "ranges a reader's own rebuilds leave; the transit rule's smoothing; same-second road-log rows; how a run's own range is graded",
+   "fixed": "the duplicate fork closed in the pack (lane headways), every range the hull of the rebuilds and 2.5 SE, the transit rule pinned with the two directions' bells checked, the blocks say a run's low and high are graded on holding its figure; the pack moved, so one re-judge"
+  },
+  "pass2": {
+   "report": "determinism_check_report_pass2.md",
+   "target_md5": "41b7ffa28aec64914126203d7191491d",
+   "verdict": "DETERMINISTIC",
+   "disposition": "FIX_NOW (answer blocks only, no re-judge)",
+   "finding": "step 2 placed the ten-minute third difference on the grid from 05:05 (Thrangill 2,177 read that way, under the 2,181 floor)",
+   "fixed": "the sentence was wrong, not the band: core.py's rebuild runs on the grid from 05:00 with its first and last terms repeated (3,339, 2,221, 1,507, 1,933, inside every range); step 2 names that grid and end rule, and the 1,310 shortcut's grid is corrected to 05:00; only submission.md moved",
+   "review_risk": "a one-second debounce (15.5 per cent of passages) moves the allocation; no file invites it, HTS-2611 3.1 and 3.3 contradict it, and the excess at 1 to 4 s is a minimum headway"
+  }
+ },
+ "ready": {
+  "date": "2026-12-05",
+  "target_zip_md5": "41b7ffa28aec64914126203d7191491d",
+  "golden_zip_md5": "21d08845d68138d15cd46b20de49bb3b",
+  "golden_zip_files": [
+   "gateway_hub_sizing_2027.csv",
+   "gateway_hub_sizing_2027.xlsx"
+  ],
+  "submission_md5": "9989d89817cbdacf5146104ab56b6634",
+  "prompt_md5": "2ece1f3fc57fa9de0c69e72db2b6d410",
+  "pair_estimate": "careful but hurried 22.2 on effort.py; a run that loses S1 alone keeps 32, S2 alone 46"
  }
 }

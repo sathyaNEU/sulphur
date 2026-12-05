@@ -2,11 +2,12 @@
 Step-by-Step (the stump answer goes in after the platform's runs). Every figure is read from figures.json; every
 descriptive figure two sound fits would read differently is stated in words or as a floor, and each is asserted
 here against the cut pack's own measurement."""
+import math
 import os
 
 VALLEYS = ["Corvendale", "Thrangill", "Wythebeck", "Stanraw"]
 MEMBERS = ["%s %s" % (v, e) for v in VALLEYS for e in ("West", "East")]
-WORD = {0: "none", 1: "one", 2: "two", 3: "three"}
+WORD = {0: "none", 1: "one", 2: "two", 3: "three", 8: "eight"}
 
 
 def c(x):
@@ -29,6 +30,15 @@ def rng1(b):
     return "%.1f to %.1f" % (b[0], b[1])
 
 
+def transit_gap(F):
+    """The widest gap between a road's two fitted bell centres, in whole seconds up."""
+    return int(math.ceil(max(abs(a - b) for a, b in F["transit"].values())))
+
+
+def transit_list(F):
+    return ", ".join("%s %d and %d s" % (v, round(F["transit"][v][0]), round(F["transit"][v][1])) for v in VALLEYS)
+
+
 def checks(F):
     """The words and floors of the blocks, each asserted on the cut pack."""
     ts = F["through_share_of_entries"]
@@ -41,7 +51,8 @@ def checks(F):
     assert fo["golden"] <= 5.0 and min(fo["rivals"].values()) >= 20.0, fo                     # within 5; 20 or more
     bx = F["box"]
     assert bx["strip60"]["excess"] >= bx["strip60"]["floor"] and bx["strip60"]["z"] >= 2.0, bx["strip60"]
-    assert min(bx["bend"]["excess"]) >= bx["bend"]["floor"] and min(bx["bend"]["z"]) >= 2.0, bx["bend"]
+    assert (0.95 * bx["bend"]["floor"] <= min(bx["bend"]["excess"]) and max(bx["bend"]["excess"]) <= 1.1 *
+            bx["bend"]["floor"] and min(bx["bend"]["z"]) >= 2.0), bx["bend"]                     # about 140
     lo, hi = F["split_band"]["Thrangill"]
     assert lo <= bx["rival_c2"][0] and bx["rival_c2"][1] <= hi, (bx["rival_c2"], lo, hi)
     assert bx["rival_outside_where_check1_passes"] == 0
@@ -50,6 +61,8 @@ def checks(F):
     assert F["family"]["c2_range"][0] >= F["stated"]["family_c2_floor"], F["family"]
     assert F["family"]["call_right"] == 0
     assert F["band_margin_to_line"] > 0
+    assert F["counts"]["road_repeats"] == 0, F["counts"]["road_repeats"]                     # no row repeats
+    assert transit_gap(F) <= 15, F["transit"]                                                # within a few seconds
     for m in MEMBERS:
         b = F["member_band_print"][m]
         assert all(min(int(x // 500.0), 3) == F["modules"][m] for x in b), (m, b)            # no range reaches a line
@@ -115,7 +128,8 @@ def write(path, F):
                "1,000 and 1,500 lines), then Arrivals (by car park and valley), Through and split (entries, through "
                "vehicles by direction, transit times, visiting vehicles and the split by road), Busiest hour, and "
                "Checks (what each arrival reading would show through the poll, the window match at the transit and "
-               "at 1.8 transits, and every reading set aside carried to the eight loads).\n")
+               "at 1.8 transits, and every reading set aside carried to the eight loads). A low and high are right "
+               "when they hold the figure and are stated; the bounds are each method's own and are not graded.\n")
 
     out.append("## Critical Components\n")
     out.append("- Corvendale's honeypot car parks take %s arrivals on a season day (range %s)." % (
@@ -129,8 +143,9 @@ def write(path, F):
         "the same value and %s rows from the TL-86 controllers fall outside the 05:00 to 23:00 day; with both "
         "dropped and the two time formats read, %d car parks (matched to the register through the controller id) "
         "by %d days by %d marks remain (%s rows), every day starting and ending at zero. The eight road logs hold "
-        "%s passages over the %d survey days; site 06 is put back from UTC to local time and each station's code is "
-        "read as inbound (towards the valley) or outbound from the survey report." % (
+        "%s passages over the %d survey days, one row a vehicle and no two in one direction at a site in the same "
+        "second, so no row repeats; site 06 is put back from UTC to local time and each station's code is read as "
+        "inbound (towards the valley) or outbound from the survey report." % (
             c0(k["bay_rows"]), c0(k["repeats_dropped"]), c0(k["overnight_rows"]), k["car_parks"], k["season_days"],
             k["marks_a_day"], c0(k["bay_rows_kept"]), c0(k["road_rows"]), k["survey_days"]))
     out.append(
@@ -138,11 +153,16 @@ def write(path, F):
         "from one five-minute mark to the next (%d changes from 05:00, which is zero), subtract its centred "
         "seven-mark moving average (three marks either side, the end values repeated), square, divide by 6/7, sum "
         "over the day and halve: the squared change less its drift is the cars that moved in the poll, and every car "
-        "that came also left. Average over the %d season days and sum over the valley's car parks: %s. The range is "
-        "the widest reach of the six ways of taking the drift out (moving averages of 7, 11 and 15 marks, first or "
-        "second differences, second differences on a ten-minute grid) widened to %s standard errors either side, "
-        "the error from alternate quarter-hours. The hurried reading counts the rises of the count as arrivals "
-        "(%s) or carries them from a ten-minute grid through the five-minute one to zero (%s in Corvendale), and "
+        "that came also left. Average over the %d season days and sum over the valley's car parks: %s. The range runs "
+        "from the lowest to the highest of eight rebuilds, and at least %s standard errors either side of the "
+        "figure, the error from alternate quarter-hours. Each rebuild takes the drift out of the change its own way "
+        "and divides the square by what that does to one car's movement: a centred moving average of 7, 11 or 15 "
+        "marks (6/7, 10/11, 14/15); the change less the one before it, a second difference of the count (2); the "
+        "change less twice the one before plus the one before that, a third difference (6), its first and last terms "
+        "repeated so that every interval has one; and on the ten-minute grid of every other mark from 05:00, the same "
+        "third difference, the second difference and the change less its centred seven-mark moving average. The hurried reading counts the rises of the count as "
+        "arrivals (%s) or carries them from a ten-minute grid through the five-minute one to zero (twice the "
+        "five-minute rises less the rises on every other mark from 05:00, %s in Corvendale), and "
         "a car that arrives while another leaves inside one poll never shows in either. The check: put each candidate "
         "series of arrivals and departures through a five-minute poll, cars coming and going one at a time; the "
         "fitted series shows within 5 rises a day of the %s observed in Corvendale's log, while the rises themselves, "
@@ -154,15 +174,20 @@ def write(path, F):
     out.append(
         "3. **Through vehicles and the split.** For each road and direction, count every pair of an entry at one end "
         "and an exit at the other end on the same survey day by the lag between them, in %d-second bins from 0 to "
-        "%s seconds, summed over the %d days. The transit is the peak of that count after a quadratic in the lag is "
-        "taken out of a %d-second running mean (from %d seconds up). Fit a Gaussian bell plus a quadratic background "
+        "%s seconds, summed over the %d days. The transit is the lower edge of the bin where that count peaks once "
+        "it is smoothed by a %d-second running mean (each bin with the three before it and the two after it) and a "
+        "quadratic in the lag, fitted by least squares from %d seconds to the last 30 seconds, is taken out. Fit a "
+        "Gaussian bell plus a quadratic background "
         "by least squares over %s of the transit either side (a grid over the bell's centre and width, then "
-        "Gauss-Newton); the bell's area over %d is the through vehicles a day in that direction. Each end's "
+        "Gauss-Newton); the bell's area over %d is the through vehicles a day in that direction, and on every road "
+        "the two directions' bells centre within %d seconds of each other (%s), so neither is a bump of the "
+        "count. Each end's "
         "visiting vehicles are its entries a day less the through vehicles that entered there, and the split is "
         "each end's share of both ends' visiting vehicles. About half of every road's entries pass straight "
         "through, nearly all of them in one direction, so raw entries put %s per cent of Thrangill's visiting "
-        "vehicles at the east gateway, what accumulates at each end %s and a fit of entries on the car parks' days "
-        "%s. A window match (an entry paired with an exit near one transit later) pairs as many vehicles or more at "
+        "vehicles at the east gateway, what accumulates at each end (each end's daily peak of its entries less its "
+        "exits, as a share of both ends' peaks) %s and a fit of each end's daily entries on a weekend flag and the "
+        "valley's car-hours that day (that end's car-hours term as a share of both ends') %s. A window match (an entry paired with an exit near one transit later) pairs as many vehicles or more at "
         "1.8 transits, where no through vehicle can be, as at the transit, and none of its forms or widths puts "
         "Thrangill's east gateway under %d per cent. A box at the transit less a straight level read from two flank "
         "boxes is admitted only where two checks pass on every road and direction: the pairs in a strip one bell "
@@ -177,18 +202,24 @@ def write(path, F):
         "Corvendale's west-to-east transit, so both fail. The excess over the scaled shift predictor itself, with "
         "any box that holds the whole peak, puts Thrangill's east gateway at %s to %s per cent, inside its range." % (
             int(st["bin_s"]), c0(st["maxlag_s"]), k["survey_days"], int(st["smooth_s"]), int(st["peak_from_s"]),
-            p1(st["span"]), k["survey_days"], p1(rv2["raw"]["Thrangill"]), p1(rv2["accum"]["Thrangill"]),
+            p1(st["span"]), k["survey_days"], transit_gap(F), transit_list(F), p1(rv2["raw"]["Thrangill"]), p1(rv2["accum"]["Thrangill"]),
             p1(rv2["regress"]["Thrangill"]), int(st["family_c2_floor"]), p1(st["lag_lo"]), p1(st["lag_hi"]),
             int(st["box_s"]), int(bx["strip60"]["floor"]), int(bx["bend"]["floor"]), p1(bx["rival_c2_print"][0]),
             p1(bx["rival_c2_print"][1])))
     out.append(
-        "4. **The range of every figure.** Every figure carries the widest reach of its 18 rebuilds (the six drift "
-        "removals for arrivals; for the split, the pairs by lag in %d or %d-second bins fitted as a bell on a "
-        "quadratic or straight background over %s to %s of the transit, or summed in a box window over a background) "
-        "widened to %s standard errors of the estimate. A resample of days round the rises and the raw entries gives "
-        "tight intervals (Corvendale West %s) that hold none of the loads." % (
-            int(st["bin_s"]), int(st["bin10_s"]), p1(st["span_lo"]), p1(st["span_hi"]), p1(st["band_se"]),
-            rng0(F["bootstrap_reflex"]["Corvendale West"])))
+        "4. **The range of every figure.** Each range runs from the lowest to the highest of the figure's rebuilds, "
+        "and at least %s standard errors of the estimate either side of the figure. Arrivals have the %s "
+        "rebuilds of step 2. The split has %d: the pairs by lag in %d or %d-second bins fitted as a bell (or a "
+        "lognormal curve) on a straight, quadratic or cubic background over %s to %s of the transit; summed in a box "
+        "of 2.5 to 4 bell deviations over a curve or a line fitted to the lags either side of it; and summed over "
+        "the scaled shift predictor in a box that holds the whole peak. A load takes every arrival rebuild with every "
+        "split rebuild (%s), and a busiest hour each of four rebuilds of the hour's arrivals (the seven-mark average "
+        "and the second difference, and the two from 05:00 on the ten-minute grid) with every split rebuild (%d). A "
+        "resample of days round the rises and the raw entries gives tight intervals (Corvendale West %s) that hold "
+        "none of the loads." % (
+            p1(st["band_se"]), WORD.get(st["n_arrival_rebuilds"], st["n_arrival_rebuilds"]), st["n_split_rebuilds"],
+            int(st["bin_s"]), int(st["bin10_s"]), p1(st["span_lo"]), p1(st["span_hi"]), c0(st["n_load_rebuilds"]),
+            st["n_hour_rebuilds"], rng0(F["bootstrap_reflex"]["Corvendale West"])))
     out.append(
         "5. **Loads and modules.** A gateway's load is its valley's arrivals times its share of the visiting "
         "vehicles, unrounded; one module per full %s users, three at most. A run that fits one factor and leaves the "

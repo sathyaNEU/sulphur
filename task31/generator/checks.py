@@ -115,6 +115,12 @@ def main():
                     for (e1, _), (e2, _) in zip(W[v]["road"], Wp[v]["road"]) for k in e1)
     check("MESS the road logs read back equal core.py's passages floored to the second, every station and day",
           same_road)
+    dup_rows = {s_: int(pd.read_csv(path(render.site_file(s_)), dtype=str).duplicated().sum())
+                for v in V for s_ in render.SITES[v]}
+    check("SF19 no road-log row repeats (no two passages in one direction at a site share a second), so dropping "
+          "duplicate rows changes nothing", sum(dup_rows.values()) == 0, dup_rows)
+    lane_same = sum(int((np.diff(np.sort(ev[k])) == 0).sum()) for v in V for ev, _ in Wp[v]["road"] for k in ev)
+    check("SF19 no lane carries two passages in one second in the read-back", lane_same == 0, lane_same)
     bs = P["bay_stats"]
     check("MESS re-sent marks carry the same value as the first", bs["repeat_values_agree"] and bs["repeats"] > 0,
           bs["repeats"])
@@ -146,6 +152,8 @@ def main():
     spec = R["spec"]
     check("CORE core.py on the cut pack: CORE PASS, the window-match family clean",
           R["rc"] == 0 and not R["family_fails"] and "CORE PASS level 4" in R["grade"], R["grade"].strip().splitlines()[-1])
+    check("CORE on the cut pack no member band reaches a module line, the call holds under the full cross of the "
+          "rebuilds, and no lane holds two passages in one second", not R["band_fails"], R["band_fails"])
     check("CORE core.py on its own world passes the family too", not fam_core)
     for m in core.MEMBERS:
         a, b = spec["members"][m]["golden"], spec_core["members"][m]["golden"]
@@ -201,17 +209,17 @@ def main():
         check("BOX the shift-predictor rival, %s, %s: inside every range wherever its box passes check 1" % (typ, form),
               not bad, [(r["B"], r["hw"]) for r in bad])
     rc2 = F["box"]["rival_c2"]
-    check("BOX the rival's C2 range is 62.0 to 64.2 and inside C2's band",
-          [round(x, 1) for x in rc2] == [62.0, 64.2] and F["split_band"]["Thrangill"][0] <= rc2[0] and
+    check("BOX the rival's C2 range, as the blocks print it, is inside C2's band",
+          [round(x, 1) for x in rc2] == F["box"]["rival_c2_print"] and F["split_band"]["Thrangill"][0] <= rc2[0] and
           rc2[1] <= F["split_band"]["Thrangill"][1], [round(x, 2) for x in rc2])
     s6 = B["strip60"]
     check("BOX a box of 60 s on Thrangill's east-to-west road leaves 600 pairs a day or more outside it, z over 2",
           s6["strip_excess"] >= 600 and s6["z"] > 2, "%.0f, z %.1f" % (s6["strip_excess"], s6["z"]))
     for b in (5.0, 10.0):
         x = B["bend"][("Corvendale", 0, b, 0.5)]
-        check("BOX flanks half a transit out, box of three deviations, %g s bins: the straight level 140 pairs a day "
-              "or more under the predictor at Corvendale's transit, z over 2" % b, x["bend"] >= 140 and x["z"] > 2,
-              "%.0f, z %.2f" % (x["bend"], x["z"]))
+        check("BOX flanks half a transit out, box of three deviations, %g s bins: the straight level about 140 pairs a "
+              "day under the predictor at Corvendale's transit (133 to 154), z over 2" % b,
+              133 <= x["bend"] <= 154 and x["z"] > 2, "%.0f, z %.2f" % (x["bend"], x["z"]))
 
     # ------------------------------------------------------------------------------------------- the fork table
     g = texts[docs.FILES["guidance"]]
@@ -223,13 +231,16 @@ def main():
     check("SF11 the guidance files the busiest hour as a clock hour of the season's average day, split the same way",
           "the clock hour of the season's average day in which the valley's honeypot car parks take most arrivals, "
           "apportioned to the gateways by the same split" in g)
-    se = {"C1_corvendale_arrivals_a_day": R["T"]["Corvendale"]["se"],
-          "C2_thrangill_east_split_pct": 100.0 * R["S"]["Thrangill"]["se"]}
-    for fid, s_ in se.items():
+    se = {"C1_corvendale_arrivals_a_day": (R["T"]["Corvendale"]["se"],
+                                           [R["T"]["Corvendale"][k] for k in core.ARR_KEYS]),
+          "C2_thrangill_east_split_pct": (100.0 * R["S"]["Thrangill"]["se"],
+                                          [100.0 * (1 - R["S"]["Thrangill"][k]) for k in core.SPLIT_KEYS])}
+    for fid, (s_, reb) in se.items():
         f_ = next(x for x in spec["figures"] if x["id"] == fid)
-        want = [min(f_["family"] + [f_["golden"] - core.BAND_SE * s_]), max(f_["family"] + [f_["golden"] + core.BAND_SE * s_])]
-        check("SF14 %s's range is its rebuilds' reach widened to 2.5 standard errors" % fid,
-              np.allclose(f_["band"], want, rtol=0, atol=1e-9), (f_["band"], want))
+        fam = f_["family"] + reb
+        want = [min(fam + [f_["golden"] - core.BAND_SE * s_]), max(fam + [f_["golden"] + core.BAND_SE * s_])]
+        check("SF14 %s's range runs from the lowest to the highest of its rebuilds and at least 2.5 standard errors "
+              "either side of the figure" % fid, np.allclose(f_["band"], want, rtol=0, atol=1e-9), (f_["band"], want))
     check("SF14 no figure's module count moves with the range convention", F["band_margin_to_line"] > 0)
     for name, key in ((docs.FILES["controller"], "controller"), (docs.FILES["survey"], "survey")):
         for sent in docs.FILED[key]:

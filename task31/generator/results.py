@@ -37,6 +37,7 @@ def on_pack(target=TARGET, box=True):
             spec = core.main(True)
         core_text = buf.getvalue()
         fam_fails = list(core.FAMILY_FAILS)
+        band_fails = list(core.BAND_FAILS)
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             rc = corelib.run(spec)
@@ -45,7 +46,7 @@ def on_pack(target=TARGET, box=True):
         core.build_world, core.estimate = orig_bw, orig_est
     T, Pk, S, X = cap["r"]
     out = {"W": W, "Wp": Wp, "pack": P, "spec": spec, "T": T, "P": Pk, "S": S, "X": X, "core_text": core_text,
-           "grade": grade, "rc": rc, "family_fails": fam_fails}
+           "grade": grade, "rc": rc, "family_fails": fam_fails, "band_fails": band_fails}
     out["family"] = price_family(spec, T, S)
     if box:
         out["box"] = boxrule.measure(Wp, T, Pk, X, spec)
@@ -248,7 +249,9 @@ def figures(R):
     F["counts"] = {"car_parks": len(RN.parks_flat()), "season_days": core.DAYS, "marks_a_day": core.NB + 1,
                    "bay_rows": st["raw_rows"], "bay_rows_kept": st["day_rows"], "repeats_dropped": st["repeats"],
                    "overnight_rows": st["overnight_rows"], "stations": 8, "survey_days": core.RDAYS,
-                   "road_rows": int(sum(n_road.values()))}
+                   "road_rows": int(sum(n_road.values())),
+                   "road_repeats": int(sum(int((np.diff(np.sort(ev[k])) == 0).sum()) for v in core.VALLEYS
+                                           for ev, _ in R["Wp"][v]["road"] for k in ev))}
     F["road_rows_by_valley"] = n_road
     F["bootstrap_reflex"] = bootstrap_reflex(R)
     F["modules_total"] = sum(F["modules"].values())
@@ -256,7 +259,10 @@ def figures(R):
     F["stated"] = {"changes_a_day": core.NB, "band_se": core.BAND_SE, "bin_s": 5.0, "bin10_s": 10.0,
                    "maxlag_s": core.MAXLAG_S, "smooth_s": 30.0, "peak_from_s": 240.0, "span": 0.8, "span_lo": 0.5,
                    "span_hi": 0.9, "lag_lo": 0.2, "lag_hi": 1.8, "box_s": 60.0, "family_c2_floor": 73.0,
-                   "module_users": 500.0, "placebo_transits": 1.8, "lines": core.LINES}
+                   "module_users": 500.0, "placebo_transits": 1.8, "lines": core.LINES,
+                   "n_arrival_rebuilds": len(core.ARR_KEYS), "n_split_rebuilds": len(core.SPLIT_KEYS),
+                   "n_load_rebuilds": len(core.ARR_KEYS) * len(core.SPLIT_KEYS),
+                   "n_hour_rebuilds": len(core.HOUR_KEYS) * len(core.SPLIT_KEYS)}
     assert core.S2_GOLDEN == ("fit", 5.0, 2, 0.8) and core.MAXLAG_S == 2400.0 and core.BAND_SE == 2.5
     if "box" in R:
         F["box"] = box_figures(R["box"])

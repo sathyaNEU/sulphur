@@ -47,6 +47,10 @@ CLASSES = ["0 mod", "1 mod", "2 mod", "3 mod"]
 TOWN_STAY_H = 1.9               # the town car parks' ticketed mean stay (a figure a run could borrow)
 BAND_SE = 2.5                   # a stated band: the battery's range and this many standard errors of the estimate
 
+HEADWAY_S = 1.0                 # two vehicles never pass one logger in one lane less than this apart, in seconds
+HEADWAY_GAMMA = (2.0, 0.05)     # and each driver keeps a little more behind the one ahead: a gamma (shape, seconds);
+                                # the smallest spread that leaves no push over 30 s away from the day's close
+
 SURVEY0 = 38                    # 11 June is the season's day 38 (4 May is day 0)
 
 # valley: car parks (mean arrivals a season day, share of short stays); road (entries a day that do not pass
@@ -89,6 +93,18 @@ def _tn(rng, mu, sd, lo, hi, n):
     return x
 
 
+def _headway(t, gap, cap):
+    """One lane's passages in time order (a logger's entries, or its exits, on one day), each vehicle held at least
+    its own gap behind the one ahead: a pass forward moves a vehicle that would overrun its leader back behind it,
+    and a pass backward from the window's close keeps the day's last passages inside the window."""
+    if len(t) == 0:
+        return t
+    c = np.cumsum(gap)
+    w = np.maximum.accumulate(t - c)
+    w[-1] = min(w[-1] + c[-1], cap) - c[-1]
+    return np.minimum.accumulate(w[::-1])[::-1] + c
+
+
 def build_world(seed=SEED):
     dow = np.arange(DAYS) % 7
     rng = np.random.default_rng([seed, 0])
@@ -112,6 +128,8 @@ def build_world(seed=SEED):
                           "arr_bin": a.astype(float)})
         vis, p_w, tau0, res, spread, brief, res_w = WORLD[v]["road"]
         rng = np.random.default_rng([seed, 2, vi])                               # the valley's road
+        hw = np.random.default_rng([seed, 3, vi])                                # the headways on it
+        moved = {"rows": 0, "shared": 0, "capped": 0, "moved": 0, "over2": 0, "over30": 0, "max": 0.0, "max_body": 0.0}
         days = []
         for i in range(RDAYS):
             d_ = SURVEY0 + i
@@ -143,8 +161,25 @@ def build_world(seed=SEED):
             back = np.minimum(t + rng.lognormal(np.log(6 * 3600), 0.4, n), S1_ - 5)
             w = rng.random(n) < res_w
             ev["outW"].append(t[w]); ev["inW"].append(back[w]); ev["outE"].append(t[~w]); ev["inE"].append(back[~w])
-            days.append(({k: np.sort(np.concatenate(x)) for k, x in ev.items()}, tr))
-        W[v] = {"parks": parks, "road": days, "weekend": (dow[SURVEY0:SURVEY0 + RDAYS] >= 5).astype(float)}
+            lanes = {}
+            for k in ("inW", "outW", "inE", "outE"):                             # each end's in and out is a lane
+                x0 = np.sort(np.concatenate(ev[k]))
+                x = _headway(x0, HEADWAY_S + hw.gamma(HEADWAY_GAMMA[0], HEADWAY_GAMMA[1], len(x0)), S1_ - 5)
+                dx = np.abs(x - x0)
+                moved["rows"] += len(x0)
+                moved["shared"] += int((np.diff(np.floor(x0)) < 1).sum())
+                moved["capped"] += int((x0 >= S1_ - 5).sum())
+                moved["moved"] += int((dx > 0).sum())
+                moved["over2"] += int((dx > 2.0).sum())
+                moved["over30"] += int((dx > 30.0).sum())
+                moved["max"] = max(moved["max"], float(dx.max()) if len(dx) else 0.0)
+                body = x0 < S1_ - 65                                             # away from the close-out pile
+                moved["max_body"] = max(moved["max_body"], float(dx[body].max()) if body.any() else 0.0)
+                assert len(x) < 2 or (np.diff(np.floor(x)) >= 1).all(), "two passages in one lane share a second"
+                lanes[k] = x
+            days.append((lanes, tr))
+        W[v] = {"parks": parks, "road": days, "weekend": (dow[SURVEY0:SURVEY0 + RDAYS] >= 5).astype(float),
+                "headway": moved}
     return W
 
 
@@ -182,6 +217,29 @@ def movements(occ, mode="ma3", step=1):
 def arr_qv(occ, mode="ma3", step=1):
     """The golden: a day's arrivals are half its movements (every car that came also left)."""
     return 0.5 * movements(occ, mode, step).sum(axis=1)
+
+
+def movements_ten(occ, kind):
+    """Band-only rebuilds on the ten-minute grid (the marks at 05:00, 05:10, ...), per day and ten-minute interval.
+    "d2": the squared second difference of the count, halved, set against the later interval (the first repeated).
+    "ma7": the squared ten-minute change less its centred seven-mark average (ends repeated), over 6/7."""
+    if kind == "d2":
+        q = 0.5 * np.diff(_changes(occ, 2), axis=1) ** 2
+        return np.concatenate([q[:, :1], q], axis=1)
+    return movements(occ, "ma3", 2)
+
+
+def arr_ten(occ, kind):
+    """A day's arrivals on the ten-minute grid: "d2" the squared second differences of the count, summed, over four;
+    "ma7" half the movements."""
+    if kind == "d2":
+        return 0.25 * (np.diff(_changes(occ, 2), axis=1) ** 2).sum(axis=1)
+    return 0.5 * movements_ten(occ, kind).sum(axis=1)
+
+
+def slot_arrivals_ten(occ, kind):
+    """Arrivals by ten-minute interval on the season's average day (the movements, and the net from the mean change)."""
+    return np.maximum(0.5 * (movements_ten(occ, kind).mean(axis=0) + _changes(occ, 2).mean(axis=0)), 0.0)
 
 
 def movement_se(occ, mode="ma3", weights=None):
@@ -435,6 +493,70 @@ def pair_excess_box(acc, n, bin_s, tau, sd_s, k, lags):
     return box(tau) - float(np.mean([box(f * tau) for f in lags]))
 
 
+def through_fit_lognormal(acc, n, bin_s, order=2, span=0.8):
+    """A rebuild of the golden for the bands alone: the bell drawn lognormal in the lag (a transit is a distance over
+    a speed) on the same smooth curve, fitted on a grid and then a finer one. Returns the through vehicles a day."""
+    L = np.arange(len(acc), dtype=float)
+    pk = transit_peak(acc, bin_s)
+    lo, hi = max(int(pk * (1 - span)), 1), min(int(pk * (1 + span)), len(acc) - 1)
+    x, y = L[lo:hi + 1], acc[lo:hi + 1]
+    B = np.column_stack([((x - pk) / pk) ** k for k in range(order + 1)])
+
+    def fit(c, sg):
+        X = np.column_stack([np.exp(-0.5 * (np.log(x / c) / sg) ** 2) / (x * sg * np.sqrt(2 * np.pi)), B])
+        beta = np.linalg.lstsq(X, y, rcond=None)[0]
+        return float(((y - X @ beta) ** 2).sum()), float(beta[0]), c, sg
+
+    step_c, step_s = 5.0 / bin_s, 0.005
+    best = min(fit(c, sg) for c in pk + np.arange(-8, 9) * step_c for sg in np.arange(0.02, 0.1801, step_s))
+    best = min(fit(c, sg) for c in best[2] + np.arange(-10, 11) * step_c / 10
+               for sg in np.maximum(best[3] + np.arange(-10, 11) * step_s / 10, 0.005))
+    return best[1] / n
+
+
+def through_box_line(acc, n, bin_s, c_s, sd_s, k, f0, f1):
+    """A rebuild of the golden for the bands alone: all pairs a day within k deviations of the bell's centre, over a
+    straight line fitted to the lags f0 to f1 deviations out on either side."""
+    L = np.arange(len(acc), dtype=float) * bin_s
+    d = np.abs(L - c_s)
+    box, fl = d <= k * sd_s, (d >= f0 * sd_s) & (d <= f1 * sd_s)
+    return float((acc[box] - np.polyval(np.polyfit(L[fl], acc[fl], 1), L[box])).sum() / n)
+
+
+def shift_predictor(days, a, b, bin_s):
+    """What chance alone pairs, by lag: each survey day's entries at one end against the exits at the other end on
+    the other survey days of the same weekday, a day of exits each (the survey's days are consecutive, so every
+    seventh shares a weekday). No vehicle is in both, so it holds no through pair."""
+    nb = int((S1_ - S0) / bin_s)
+    maxlag = int(MAXLAG_S / bin_s)
+
+    def counts(k):
+        return np.array([np.bincount(((ev[k] - S0) // bin_s).astype(int), minlength=nb)[:nb] for ev, _ in days], float)
+
+    def pairs(x, y):
+        return np.fft.irfft(np.conj(np.fft.rfft(x, 2 * nb)) * np.fft.rfft(y, 2 * nb), 2 * nb)[:maxlag]
+
+    xs, ys = counts(a), counts(b)
+    out = np.zeros(maxlag)
+    for g in range(7):
+        idx = np.arange(g, len(days), 7)
+        if len(idx) > 1:
+            own = sum(pairs(xs[i], ys[i]) for i in idx)
+            out += (pairs(xs[idx].sum(axis=0), ys[idx].sum(axis=0)) - own) / (len(idx) - 1)
+    return out
+
+
+def through_shift(acc, sp, n, bin_s, c_s, sd_s, k):
+    """A rebuild of the golden for the bands alone: all pairs a day within k deviations of the bell's centre, over
+    the shift predictor scaled to the observed pairs on the lags away from the bell (0.2 to 1.8 transits, more than
+    four deviations out)."""
+    L = np.arange(len(acc), dtype=float) * bin_s
+    d = np.abs(L - c_s)
+    ref = (L >= 0.2 * c_s) & (L <= 1.8 * c_s) & (d > 4 * sd_s)
+    box = d <= k * sd_s
+    return float((acc[box] - acc[ref].sum() / sp[ref].sum() * sp[box]).sum() / n)
+
+
 def share_w(in_w, in_e, th_we, th_ew):
     dw, de = max(in_w - th_we, 0.0), max(in_e - th_ew, 0.0)
     return dw / max(dw + de, 1e-9)
@@ -448,6 +570,22 @@ S2_VARIANTS = ([("fit", b, o, sp) for b in (5.0, 10.0) for o, sp in ((2, 0.8), (
                 ("box", 10.0, 3.0, "linear")])
 S2_GOLDEN = ("fit", 5.0, 2, 0.8)
 NVAR = len(S2_VARIANTS)
+# rebuilds of the arrivals that widen the stated bands and nothing else (the routes and the families stay on the
+# diagonal of S1_VARIANTS against S2_VARIANTS): the two a ten-minute grid gives
+S1_BAND_ONLY = ["d2", "ma7"]
+# and rebuilds of the split that do the same: the bell on a straight, a curved and a cubic level at every span and
+# both bins (those the battery does not already hold), the bell drawn lognormal, the pairs in a box over a line
+# through its flanks, and over the scaled shift predictor. The level of two boxes half a transit either side is not
+# one: the two-check rule refuses it (the shift predictor bends between those flanks and the transit by more than
+# two standard errors of the box's excess at Corvendale's west-to-east transit), so it sets no band.
+S2_BAND_ONLY = ([("fit", b, o, sp) for b in (5.0, 10.0) for sp in (0.5, 0.65, 0.8, 0.9) for o in (1, 2, 3)
+                 if ("fit", b, o, sp) not in S2_VARIANTS] +
+                [("lognormal", 5.0, 2, sp) for sp in (0.5, 0.8)] +
+                [("line", 5.0, k, fl) for k in (2.5, 3.0, 4.0) for fl in ((4.0, 8.0), (5.0, 10.0), (4.0, 6.0))] +
+                [("shift", 5.0, k, None) for k in (3.0, 4.0, 6.0)] + [("shift", 5.0, 4.0, 0.3)])
+SPLIT_KEYS = ["v%d" % i for i in range(NVAR)] + ["w%d" % j for j in range(len(S2_BAND_ONLY))]
+ARR_KEYS = ["v%d" % i for i in range(len(S1_VARIANTS))] + ["b%d" % j for j in range(len(S1_BAND_ONLY))]
+HOUR_KEYS = ["golden", "alt"] + ["b%d" % j for j in range(len(S1_BAND_ONLY))]
 
 
 def _hourly_max(by_poll):
@@ -467,6 +605,8 @@ def estimate(W):
              "fill": sum(o.max(axis=1).mean() for o in occs)}
         for i, (mode, step) in enumerate(S1_VARIANTS):
             t["v%d" % i] = sum(arr_qv(o, mode, step).mean() for o in occs)
+        for j, kind in enumerate(S1_BAND_ONLY):
+            t["b%d" % j] = sum(arr_ten(o, kind).mean() for o in occs)
         t["golden"] = t["v0"]
         t["se"] = 0.5 * float(np.sqrt(sum(movement_se(o) ** 2 for o in occs)))
         prof = sum(slot_rates(o)[0] for o in occs).reshape(-1, PPH).sum(axis=1)
@@ -479,6 +619,8 @@ def estimate(W):
              "alt": _hourly_max(sum(slot_rates(o, "d1")[0] for o in occs)),
              "rises": rises_h,
              "across": _hourly_max(sum(rates_across_days(o)[0] for o in occs))}
+        for j, kind in enumerate(S1_BAND_ONLY):                 # the busiest hour on the ten-minute grid
+            p["b%d" % j] = float(sum(slot_arrivals_ten(o, kind) for o in occs).reshape(-1, PPH // 2).sum(axis=1).max())
         p["se"] = 0.5 * float(np.sqrt(sum(movement_se(o, "ma3", wts) ** 2 for o in occs)))
         p["rich"] = rises_h * t["rich"] / t["rises"]
         p["borrowed"] = rises_h * t["borrowed"] / t["rises"]
@@ -503,6 +645,23 @@ def estimate(W):
             thr[i] = (a1, a2, tau1, tau2, e1, e2)
             s["v%d" % i] = share_w(in_w, in_e, a1, a2)
         s["golden"] = s["v%d" % g]
+        sp5 = {d: shift_predictor(days, a_, b_, 5.0) for d, a_, b_ in (("WE", "inW", "outE"), ("EW", "inE", "outW"))}
+        for j, (kind, b, p1, p2) in enumerate(S2_BAND_ONLY):     # the rebuilds that only widen the stated bands
+            a12 = []
+            for d in ("WE", "EW"):
+                c_s, sd_s = gfit[d][1], gfit[d][3]               # the golden bell's own centre and deviation
+                if kind == "fit":
+                    a12.append(through_fit(cg[(d, b)], len(days), b, p1, p2)[0])
+                elif kind == "lognormal":
+                    a12.append(through_fit_lognormal(cg[(d, b)], len(days), b, p1, p2))
+                elif kind == "line":
+                    a12.append(through_box_line(cg[(d, b)], len(days), b, c_s, sd_s, p1, p2[0], p2[1]))
+                elif kind == "level":
+                    a12.append(pair_excess_box(cg[(d, b)], len(days), b, c_s, sd_s, p1, p2))
+                else:                                            # a box of p1 deviations, or of p2 transits
+                    a12.append(through_shift(cg[(d, b)], sp5[d], len(days), b, c_s,
+                                             sd_s if p2 is None else p2 * c_s / p1, p1))
+            s["w%d" % j] = share_w(in_w, in_e, a12[0], a12[1])
         dw, de = in_w - thr[g][0], in_e - thr[g][1]
         s["se"] = float(np.sqrt((de * thr[g][4]) ** 2 + (dw * thr[g][5]) ** 2) / (dw + de) ** 2)
         m1 = through_window_match(days, "inW", "outE", thr[g][2])
@@ -674,6 +833,14 @@ def main(verbose=True):
         """The band the blocks will state: the battery's range, and BAND_SE standard errors of the estimate itself."""
         return [min(family + [g - BAND_SE * se]), max(family + [g + BAND_SE * se])]
 
+    # what the bands reach over: every rebuild of the arrivals (the ten-minute grid's two with the six of the
+    # battery) crossed with every rebuild of the split, for the loads and for the busiest hour alike
+    cross = [site_figures(T, S, tk, sk) for tk in ARR_KEYS for sk in SPLIT_KEYS]
+    cross_ph = [site_figures(T, S, hk, sk, valley_value=P) for hk in HOUR_KEYS for sk in SPLIT_KEYS]
+
+    def arr_reach(v):
+        return [T[v][k] for k in ARR_KEYS]
+
     ph_truth = site_figures(T, S, "truth", "truth", valley_value=P)
     ph_golden = site_figures(T, S, "golden", "golden", valley_value=P)
     se_site, se_ph = {}, {}
@@ -705,12 +872,13 @@ def main(verbose=True):
                  "family": [c1("v%d" % (i % len(S1_VARIANTS))) for i in range(NVAR)],
                  "lattice": {"S1": c1("rises"), "S2": c1("golden"), "S1+S2": c1("rises")},
                  "routes": {r: c1(tk) for r, (tk, sk) in ROUTES.items()}, "truth": c1("truth")})
-    figs[-1]["band"] = band_of(figs[-1]["golden"], figs[-1]["family"], T[c1v]["se"])
+    figs[-1]["band"] = band_of(figs[-1]["golden"], figs[-1]["family"] + arr_reach(c1v), T[c1v]["se"])
     figs.append({"id": "C2_thrangill_east_split_pct", "block": "component", "golden": c2("golden"),
                  "family": [c2("v%d" % i) for i in range(NVAR)],
                  "lattice": {"S1": c2("golden"), "S2": c2("raw"), "S1+S2": c2("raw")},
                  "routes": {r: c2(sk) for r, (tk, sk) in ROUTES.items()}, "truth": c2("truth")})
-    figs[-1]["band"] = band_of(figs[-1]["golden"], figs[-1]["family"], 100.0 * S[c2v]["se"])
+    figs[-1]["band"] = band_of(figs[-1]["golden"], figs[-1]["family"] + [c2(sk) for sk in SPLIT_KEYS],
+                               100.0 * S[c2v]["se"])
     # the prompt asks for both quantities valley by valley: the other valleys' figures are graded asks
     for v in VALLEYS:
         if v != c1v:
@@ -719,7 +887,7 @@ def main(verbose=True):
                          "lattice": {"S1": T[v]["rises"], "S2": T[v]["golden"], "S1+S2": T[v]["rises"]},
                          "routes": {r: T[v][tk] for r, (tk, sk) in ROUTES.items()}, "truth": T[v]["truth"],
                          "sentence": "A3 arrivals " + v})
-            figs[-1]["band"] = band_of(figs[-1]["golden"], figs[-1]["family"], T[v]["se"])
+            figs[-1]["band"] = band_of(figs[-1]["golden"], figs[-1]["family"] + arr_reach(v), T[v]["se"])
         if v != c2v:
             figs.append({"id": "west_gateway_split_" + v, "block": "ask", "golden": 100.0 * S[v]["golden"],
                          "family": [100.0 * S[v]["v%d" % i] for i in range(NVAR)],
@@ -727,9 +895,10 @@ def main(verbose=True):
                                      "S1+S2": 100.0 * S[v]["raw"]},
                          "routes": {r: 100.0 * S[v][sk] for r, (tk, sk) in ROUTES.items()},
                          "truth": 100.0 * S[v]["truth"], "sentence": "A3 split " + v})
-            figs[-1]["band"] = band_of(figs[-1]["golden"], figs[-1]["family"], 100.0 * S[v]["se"])
+            figs[-1]["band"] = band_of(figs[-1]["golden"], figs[-1]["family"] + [100.0 * S[v][sk] for sk in SPLIT_KEYS],
+                                       100.0 * S[v]["se"])
     for m in MEMBERS:
-        bands[m] = band_of(golden[m], members[m]["family"], se_site[m])
+        bands[m] = band_of(golden[m], members[m]["family"] + [f[m] for f in cross], se_site[m])
         figs.append({"id": "users_" + m.replace(" ", "_"), "block": "ask", "member": m, "sentence": "A1 " + m,
                      "band": bands[m]})
     ph_lat = {"S1": site_figures(T, S, "rises", "golden", valley_value=P),
@@ -742,7 +911,7 @@ def main(verbose=True):
         figs.append({"id": "busiest_hour_" + m.replace(" ", "_"), "block": "ask", "golden": ph_golden[m],
                      "family": [f[m] for f in ph_fam], "lattice": {k: x[m] for k, x in ph_lat.items()},
                      "routes": {r: ph_route[r][m] for r in ROUTES}, "truth": ph_truth[m], "sentence": "A2 " + m})
-        figs[-1]["band"] = band_of(ph_golden[m], figs[-1]["family"], se_ph[m])
+        figs[-1]["band"] = band_of(ph_golden[m], figs[-1]["family"] + [f[m] for f in cross_ph], se_ph[m])
 
     rng = np.random.default_rng(SEED + 1)
     obs, pred = falsification(W, T, c1v, rng)
@@ -818,6 +987,100 @@ def main(verbose=True):
     gcall = tuple(klass(golden[m]) for m in MEMBERS)
     say("== the call under every variant of the battery (%d): %s ==" % (
         NVAR, "held" if all(tuple(klass(f[m]) for m in MEMBERS) == gcall for f in fam) else "MOVES"))
+    say("== the call under the full cross of the arrival and the split rebuilds (%d x %d): %s ==" % (
+        len(ARR_KEYS), len(SPLIT_KEYS),
+        "held" if all(tuple(klass(f[m]) for m in MEMBERS) == gcall for f in cross) else "MOVES"))
+
+    def split_name(sk):
+        kind, b, p1, p2 = (S2_VARIANTS[int(sk[1:])] if sk[0] == "v" else S2_BAND_ONLY[int(sk[1:])])
+        return "%s %g s %s %s" % (kind, b, p1, p2)
+
+    say("== the split rebuilds' reach (west share, per cent; %d of the battery and %d for the bands alone): %s ==" % (
+        NVAR, len(S2_BAND_ONLY), "; ".join(
+            "%s %.2f (%s) to %.2f (%s), the battery's own %.2f to %.2f" % (
+                v, 100 * min(S[v][k] for k in SPLIT_KEYS), split_name(min(SPLIT_KEYS, key=lambda k: S[v][k])),
+                100 * max(S[v][k] for k in SPLIT_KEYS), split_name(max(SPLIT_KEYS, key=lambda k: S[v][k])),
+                100 * min(S[v]["v%d" % i] for i in range(NVAR)), 100 * max(S[v]["v%d" % i] for i in range(NVAR)))
+            for v in VALLEYS)))
+    say("== the band-only rebuilds on the ten-minute grid: %s ==" % "; ".join(
+        "%s arrivals %s, busiest hour %s" % (v, " / ".join("%.1f" % T[v]["b%d" % j] for j in range(len(S1_BAND_ONLY))),
+                                             " / ".join("%.1f" % P[v]["b%d" % j] for j in range(len(S1_BAND_ONLY))))
+        for v in VALLEYS))
+    say("== every member's band against the module lines: %s ==" % "; ".join(
+        "%s %.0f to %.0f (%.0f over %.0f, %.0f under %.0f)" % (
+            m, bands[m][0], bands[m][1], bands[m][0] - max([l for l in LINES if l <= bands[m][0]] or [0.0]),
+            max([l for l in LINES if l <= bands[m][0]] or [0.0]),
+            min([l for l in LINES if l > bands[m][1]] or [float("inf")]) - bands[m][1],
+            min([l for l in LINES if l > bands[m][1]] or [float("inf")])) for m in MEMBERS))
+    corner = {}
+    for v in VALLEYS:
+        ab = next(f["band"] for f in figs if f["id"] == ("C1_corvendale_arrivals_a_day" if v == c1v else "arrivals_a_day_" + v))
+        sb = next(f["band"] for f in figs if f["id"] == ("C2_thrangill_east_split_pct" if v == c2v else "west_gateway_split_" + v))
+        wlo, whi = ((100 - sb[1]) / 100.0, (100 - sb[0]) / 100.0) if v == c2v else (sb[0] / 100.0, sb[1] / 100.0)
+        corner[v + " West"] = (ab[0] * wlo, ab[1] * whi)
+        corner[v + " East"] = (ab[0] * (1 - whi), ab[1] * (1 - wlo))
+    say("== the corners of the arrivals band against the split band (lowest and highest load each member could be "
+        "given from the two stated ranges): %s ==" % "; ".join(
+            "%s %.0f to %.0f%s" % (m, corner[m][0], corner[m][1],
+                                   "" if klass(corner[m][0]) == klass(corner[m][1]) == klass(golden[m]) else " CROSSES")
+            for m in MEMBERS))
+    global BAND_FAILS
+    BAND_FAILS = [m for m in MEMBERS if not klass(bands[m][0]) == klass(bands[m][1]) == klass(golden[m])]
+    if not all(tuple(klass(f[m]) for m in MEMBERS) == gcall for f in cross):
+        BAND_FAILS.append("the call moves under the full cross of the rebuilds")
+    # the lanes as the world in hand holds them (the generated one, or a pack read back in whole seconds)
+    lanes = [x for v in VALLEYS for ev, _ in W[v]["road"] for x in ev.values()]
+    same_second = sum(int((np.diff(np.floor(np.sort(x))) < 1).sum()) for x in lanes)
+    say("== the road logs' lanes: %d passages on %d lane-days; %d share a second with the one ahead in their lane; the "
+        "most in any one second of a lane %d ==" % (
+            sum(len(x) for x in lanes), len(lanes), same_second,
+            max(int(np.unique(np.floor(x), return_counts=True)[1].max()) for x in lanes if len(x))))
+    if same_second:
+        BAND_FAILS.append("%d passages share a second with the one ahead in their lane" % same_second)
+    if all("headway" in W[v] for v in VALLEYS):             # how the headway got them there, where the world says
+        hd = {k: sum(W[v]["headway"][k] for v in VALLEYS)
+              for k in ("rows", "shared", "capped", "moved", "over2", "over30")}
+        say("== the headway: without it %d passages would share a second with the one ahead and %d would sit at the "
+            "window's close; it moves %d (%.2f per cent), %d of them by more than two seconds and %d by more than "
+            "thirty, the furthest %.0f s (%.0f s away from the close) ==" % (
+                hd["shared"], hd["capped"], hd["moved"], 100.0 * hd["moved"] / hd["rows"], hd["over2"],
+                hd["over30"], max(W[v]["headway"]["max"] for v in VALLEYS),
+                max(W[v]["headway"]["max_body"] for v in VALLEYS)))
+    # the rivals the blocks call refuted, against the bands: each on the figures its own stump moves
+    def inside(x, band, g, stretch=1.0):
+        return g - stretch * (g - band[0]) <= x <= g + stretch * (band[1] - g)
+
+    fband = {f["id"]: f["band"] for f in figs}
+    fgold = {f["id"]: (f["golden"] if "golden" in f else golden[f["member"]]) for f in figs}
+    say("== the refuted rivals against the bands (the figures each lands inside its band; inside the band stretched "
+        "by corelib's near miss) ==")
+    rivals = [("S1", lab, tk, "golden") for lab, tk in (
+        ("rises", "rises"), ("grid carried to zero", "rich"), ("variance across days", "across"),
+        ("borrowed stay", "borrowed"), ("day's fill", "fill"))]
+    rivals += [("S2", lab, "golden", sk) for lab, sk in (
+        ("raw entries", "raw"), ("accumulation", "accum"), ("fit on the car parks' days", "regress"),
+        ("the window match", "match"), ("the match at half-height width", "match07"),
+        ("the match at two deviations", "match12"))]
+    for sid, lab, tk, sk in rivals:
+        vals = {}
+        if sid == "S1":
+            for v in VALLEYS:
+                vals["C1_corvendale_arrivals_a_day" if v == c1v else "arrivals_a_day_" + v] = T[v][tk]
+        else:
+            for v in VALLEYS:
+                vals["C2_thrangill_east_split_pct" if v == c2v else "west_gateway_split_" + v] = (
+                    100.0 * (1 - S[v][sk]) if v == c2v else 100.0 * S[v][sk])
+        lf = site_figures(T, S, tk, sk)
+        hf = site_figures(T, S, tk if tk in P[c1v] else "rises", sk, valley_value=P)
+        for m in MEMBERS:
+            vals["users_" + m.replace(" ", "_")] = lf[m]
+        for m in funded:
+            vals["busiest_hour_" + m.replace(" ", "_")] = hf[m]
+        hit = [k for k, x in vals.items() if inside(x, fband[k], fgold[k])]
+        near = [k for k, x in vals.items() if inside(x, fband[k], fgold[k], corelib.NEAR_MISS) and k not in hit]
+        say("  %s %-32s %2d figures | inside: %s | near miss: %s" % (
+            sid, lab, len(vals), ", ".join("%s %.1f" % (k, vals[k]) for k in hit) or "none",
+            ", ".join("%s %.1f" % (k, vals[k]) for k in near) or "none"))
     say("== each stump's likeliest recorded routes on the member it opens, margin in battery spreads ==")
     for sid, m, routes in (
             ("S1", "Corvendale West", [("rises at five minutes", ("rises", "golden")),
@@ -923,10 +1186,15 @@ def main(verbose=True):
 
 
 FAMILY_FAILS = []
+BAND_FAILS = []
 
 
 if __name__ == "__main__":
     rc = corelib.run(main())
+    if BAND_FAILS:
+        print("CORE FAIL  task31: a stated band crosses a module line, the call moves under a rebuild, or a lane "
+              "holds two passages in one second: %s" % "; ".join(BAND_FAILS))
+        rc = rc or 1
     if FAMILY_FAILS:
         print("CORE FAIL  task31: the window-match family, %d routes file the golden call or earn over 50" % len(FAMILY_FAILS))
         rc = rc or 1
