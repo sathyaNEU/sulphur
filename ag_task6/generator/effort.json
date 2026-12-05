@@ -1,0 +1,1164 @@
+{
+ "factorial": {
+  "golden_answer": [
+   "CHANG-BIZ: Targeted Sub-Loop Pilot",
+   "JURONG-W: Full Estate Expansion",
+   "PUNG-DIG: Targeted Sub-Loop Pilot",
+   "SELET-AERO: Hold at Current Tariff",
+   "TAMP-WAF: Full Estate Expansion",
+   "TUAS-STH: Full Estate Expansion",
+   "WOODL-IND: Targeted Sub-Loop Pilot"
+  ],
+  "judgments": [
+   {
+    "alone": {
+     "answer": [
+      "CHANG-BIZ: Full Estate Expansion",
+      "JURONG-W: Targeted Sub-Loop Pilot",
+      "PUNG-DIG: Targeted Sub-Loop Pilot",
+      "SELET-AERO: Hold at Current Tariff",
+      "TAMP-WAF: Targeted Sub-Loop Pilot",
+      "TUAS-STH: Targeted Sub-Loop Pilot",
+      "WOODL-IND: Full Estate Expansion"
+     ],
+     "results_rescued": [
+      "R2"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "CHANG-BIZ: Hold at Current Tariff",
+      "JURONG-W: Targeted Sub-Loop Pilot",
+      "PUNG-DIG: Targeted Sub-Loop Pilot",
+      "SELET-AERO: Hold at Current Tariff",
+      "TAMP-WAF: Full Estate Expansion",
+      "TUAS-STH: Targeted Sub-Loop Pilot",
+      "WOODL-IND: Hold at Current Tariff"
+     ],
+     "results_moved": [
+      "R2",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+     ]
+    },
+    "id": "S1",
+    "kind": "stump",
+    "name": "Estate-specific two-sided noncompliance 2SLS Wald IV chilled-water commodity savings",
+    "precedent": [
+     "L22",
+     "N03",
+     "N13"
+    ]
+   },
+   {
+    "alone": {
+     "answer": [
+      "CHANG-BIZ: Hold at Current Tariff",
+      "JURONG-W: Targeted Sub-Loop Pilot",
+      "PUNG-DIG: Targeted Sub-Loop Pilot",
+      "SELET-AERO: Hold at Current Tariff",
+      "TAMP-WAF: Targeted Sub-Loop Pilot",
+      "TUAS-STH: Targeted Sub-Loop Pilot",
+      "WOODL-IND: Hold at Current Tariff"
+     ],
+     "results_rescued": [
+      "R3"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "CHANG-BIZ: Full Estate Expansion",
+      "JURONG-W: Targeted Sub-Loop Pilot",
+      "PUNG-DIG: Hold at Current Tariff",
+      "SELET-AERO: Hold at Current Tariff",
+      "TAMP-WAF: Targeted Sub-Loop Pilot",
+      "TUAS-STH: Targeted Sub-Loop Pilot",
+      "WOODL-IND: Full Estate Expansion"
+     ],
+     "results_moved": [
+      "R3",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+     ]
+    },
+    "id": "S2",
+    "kind": "stump",
+    "name": "Nonlinear bypass-valve cracking pressure and central chiller plant COP replay",
+    "precedent": [
+     "L46",
+     "N18",
+     "N03"
+    ]
+   },
+   {
+    "alone": {
+     "answer": [
+      "CHANG-BIZ: Hold at Current Tariff",
+      "JURONG-W: Hold at Current Tariff",
+      "PUNG-DIG: Hold at Current Tariff",
+      "SELET-AERO: Hold at Current Tariff",
+      "TAMP-WAF: Targeted Sub-Loop Pilot",
+      "TUAS-STH: Targeted Sub-Loop Pilot",
+      "WOODL-IND: Hold at Current Tariff"
+     ],
+     "results_rescued": [
+      "R4"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "CHANG-BIZ: Targeted Sub-Loop Pilot",
+      "JURONG-W: Full Estate Expansion",
+      "PUNG-DIG: Targeted Sub-Loop Pilot",
+      "SELET-AERO: Hold at Current Tariff",
+      "TAMP-WAF: Targeted Sub-Loop Pilot",
+      "TUAS-STH: Full Estate Expansion",
+      "WOODL-IND: Targeted Sub-Loop Pilot"
+     ],
+     "results_moved": [
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+     ]
+    },
+    "id": "S3",
+    "kind": "stump",
+    "name": "Exact date-aligned asynchronous cross-meter coincident-peak kW covariance",
+    "precedent": [
+     "L09",
+     "N32",
+     "L44"
+    ]
+   },
+   {
+    "id": "R1",
+    "kind": "reflex",
+    "name": "Six-table SIPA utility, plant, lottery, bypass, subbill, and tariff conformance",
+    "precedent": [
+     "R01",
+     "R02"
+    ]
+   }
+  ],
+  "reflex_route": {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Hold at Current Tariff",
+    "PUNG-DIG: Hold at Current Tariff",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Hold at Current Tariff",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ]
+  }
+ },
+ "forcing": {
+  "golden_answer": [
+   "CHANG-BIZ: Targeted Sub-Loop Pilot",
+   "JURONG-W: Full Estate Expansion",
+   "PUNG-DIG: Targeted Sub-Loop Pilot",
+   "SELET-AERO: Hold at Current Tariff",
+   "TAMP-WAF: Full Estate Expansion",
+   "TUAS-STH: Full Estate Expansion",
+   "WOODL-IND: Targeted Sub-Loop Pilot"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V01_base"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V02_s1_nowb"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V03_s1_trim2"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V04_s1_level_iv"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V05_s1_ratio_iv"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V06_s1_level_did"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V07_s2_huber"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V08_s2_softl1"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V09_s2_quad_bp"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V10_s2_insp_fe"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V11_s2_quad_dp"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V12_s2_plant_fe"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V13_s2_plant_fe_quad"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V14_s3_huber"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V15_s3_softl1"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V16_s3_trim3"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V17_s3_weekly"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V18_s3_biweekly"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V19_s3_fourier2"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V20_s3_common_fe"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V21_joint_a"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V22_joint_b"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V23_joint_c"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V24_joint_d"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "V25_joint_e"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "input": "S1_commodity_iv_-5pct"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "input": "S1_commodity_iv_+5pct"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "input": "S2_bypass_cop_-5pct"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "input": "S2_bypass_cop_+5pct"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "input": "S3_coincident_peak_-5pct"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "input": "S3_coincident_peak_+5pct"
+   }
+  ],
+  "shortcuts": [
+   {
+    "answer": [
+     "CHANG-BIZ: Hold at Current Tariff",
+     "JURONG-W: Targeted Sub-Loop Pilot",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Targeted Sub-Loop Pilot",
+     "WOODL-IND: Hold at Current Tariff"
+    ],
+    "name": "S1 lost alone"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Full Estate Expansion",
+     "JURONG-W: Targeted Sub-Loop Pilot",
+     "PUNG-DIG: Hold at Current Tariff",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Targeted Sub-Loop Pilot",
+     "TUAS-STH: Targeted Sub-Loop Pilot",
+     "WOODL-IND: Full Estate Expansion"
+    ],
+    "name": "S2 lost alone"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Targeted Sub-Loop Pilot",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "S3 lost alone"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Hold at Current Tariff",
+     "PUNG-DIG: Hold at Current Tariff",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Hold at Current Tariff",
+     "TUAS-STH: Targeted Sub-Loop Pilot",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "reflex route"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Full Estate Expansion",
+     "JURONG-W: Targeted Sub-Loop Pilot",
+     "PUNG-DIG: Full Estate Expansion",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Targeted Sub-Loop Pilot",
+     "TUAS-STH: Targeted Sub-Loop Pilot",
+     "WOODL-IND: Full Estate Expansion"
+    ],
+    "name": "direct route"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Hold at Current Tariff",
+     "PUNG-DIG: Hold at Current Tariff",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Hold at Current Tariff",
+     "TUAS-STH: Targeted Sub-Loop Pilot",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "rigorous standard route"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Full Estate Expansion",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Full Estate Expansion",
+     "SELET-AERO: Targeted Sub-Loop Pilot",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Full Estate Expansion"
+    ],
+    "name": "run_generous"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Targeted Sub-Loop Pilot",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Targeted Sub-Loop Pilot",
+     "TUAS-STH: Targeted Sub-Loop Pilot",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "name": "run_hedge"
+   },
+   {
+    "answer": [
+     "CHANG-BIZ: Hold at Current Tariff",
+     "JURONG-W: Hold at Current Tariff",
+     "PUNG-DIG: Hold at Current Tariff",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Hold at Current Tariff",
+     "TUAS-STH: Hold at Current Tariff",
+     "WOODL-IND: Hold at Current Tariff"
+    ],
+    "name": "run_cutoff"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R2"
+   ],
+   "sentence": "Grant-lottery wave Z suffers estate-heterogeneous two-sided noncompliance and positive endogenous self-selection into D, requiring estate-specific 2SLS Wald IV on pre-post differenced tenant chilled-water meters."
+  },
+  {
+   "rescues": [
+    "R3"
+   ],
+   "sentence": "Full-estate valve penetration pushes narrow-bore legacy loops above bypass-valve cracking pressure and degrades central chiller plant COP, requiring nonlinear pressure-bypass replay rather than zero or flat losses."
+  },
+  {
+   "rescues": [
+    "R4"
+   ],
+   "sentence": "Backup-DX electric subbills run on staggered 14-day cycles asynchronous with calendar chilled-water weeks, requiring exact date-aligned cross-meter peak kW regression net of backup-DX offset."
+  }
+ ],
+ "results": [
+  {
+   "depends": [],
+   "exact": true,
+   "figure": "r1_meter_rows",
+   "golden": 47528,
+   "graded_as": "Step-by-Step",
+   "id": "R1",
+   "name": "Conformed 2025-2026 SIPA six-table chilled-water, chiller-plant, lottery, bypass, subbill, and tariff mesh",
+   "passes": {
+    "careful": 47528,
+    "quick": 23764,
+    "thorough": 47528
+   }
+  },
+  {
+   "band": [
+    3.78,
+    4.49
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "c1_jurong_commodity_m",
+   "golden": 4.16,
+   "graded_as": "Component 1",
+   "id": "R2",
+   "name": "Jurong West Causal 2027 Chilled-Water Commodity Savings (C1)",
+   "partly": [
+    2.98,
+    5.29
+   ],
+   "passes": {
+    "careful": 2.26,
+    "quick": 2.38,
+    "thorough": 4.16
+   },
+   "precedent": [
+    "L22",
+    "N03",
+    "N13"
+   ]
+  },
+  {
+   "band": [
+    5.78,
+    6.29
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "c2_highpress_bypass_m",
+   "golden": 6.02,
+   "graded_as": "Component 2",
+   "id": "R3",
+   "name": "High-Pressure Legacy vs Tuas South Bypass Plant Energy Penalty Spread (C2)",
+   "partly": [
+    4.98,
+    7.09
+   ],
+   "passes": {
+    "careful": 1.92,
+    "quick": 0.0,
+    "thorough": 6.02
+   },
+   "precedent": [
+    "L46",
+    "N18",
+    "N03"
+   ]
+  },
+  {
+   "band": [
+    2.78,
+    2.82
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "c3_tampines_peak_m",
+   "golden": 2.8,
+   "graded_as": "Component 3",
+   "id": "R4",
+   "name": "Tampines Wafer Coincident-Peak Electricity Demand Savings (C3)",
+   "partly": [
+    2.18,
+    3.42
+   ],
+   "passes": {
+    "careful": 1.76,
+    "quick": 3.0,
+    "thorough": 2.8
+   },
+   "precedent": [
+    "L09",
+    "N32",
+    "L44"
+   ]
+  },
+  {
+   "band": [
+    0.0,
+    1.8
+   ],
+   "depends": [
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "figure": "r5_fal_composite",
+   "golden": 1.0,
+   "graded_as": "Step-by-Step",
+   "id": "R5",
+   "name": "Native-Unit 2026 Falsification Composite Ratio (F1-F3)",
+   "partly": [
+    1.8,
+    3.0
+   ],
+   "passes": {
+    "careful": 8.14,
+    "quick": 11.74,
+    "thorough": 1.0
+   },
+   "precedent": [
+    "L28"
+   ]
+  },
+  {
+   "bands": {
+    "CHANG-BIZ": [
+     3.4,
+     4.19
+    ],
+    "JURONG-W": [
+     4.81,
+     5.55
+    ],
+    "PUNG-DIG": [
+     3.35,
+     3.57
+    ],
+    "SELET-AERO": [
+     1.6,
+     1.8
+    ],
+    "TAMP-WAF": [
+     4.87,
+     5.5
+    ],
+    "TUAS-STH": [
+     4.94,
+     5.34
+    ],
+    "WOODL-IND": [
+     2.92,
+     3.56
+    ]
+   },
+   "depends": [
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+   ],
+   "figure": "estate_savings_2027",
+   "golden": {
+    "CHANG-BIZ": 3.86,
+    "JURONG-W": 5.2,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.22,
+    "TUAS-STH": 5.11,
+    "WOODL-IND": 3.35
+   },
+   "graded_as": "Ask 1",
+   "id": "R6",
+   "name": "Seven-Estate True 2027 Annual Net Utility Savings (SGD M/yr)",
+   "passes": {
+    "careful": {
+     "CHANG-BIZ": 2.85,
+     "JURONG-W": 1.56,
+     "PUNG-DIG": 2.47,
+     "SELET-AERO": 0.67,
+     "TAMP-WAF": 2.49,
+     "TUAS-STH": 2.53,
+     "WOODL-IND": 2.66
+    },
+    "quick": {
+     "CHANG-BIZ": 6.9,
+     "JURONG-W": 3.83,
+     "PUNG-DIG": 4.69,
+     "SELET-AERO": 2.28,
+     "TAMP-WAF": 4.23,
+     "TUAS-STH": 4.24,
+     "WOODL-IND": 6.87
+    },
+    "thorough": {
+     "CHANG-BIZ": 3.86,
+     "JURONG-W": 5.2,
+     "PUNG-DIG": 3.51,
+     "SELET-AERO": 1.74,
+     "TAMP-WAF": 5.22,
+     "TUAS-STH": 5.11,
+     "WOODL-IND": 3.35
+    }
+   },
+   "precedent": [
+    "L11",
+    "L32",
+    "L63"
+   ]
+  },
+  {
+   "bands": {
+    "expansion_cohort_savings_m": [
+     14.64,
+     16.35
+    ],
+    "pilot_cohort_savings_m": [
+     9.7,
+     11.26
+    ],
+    "portfolio_net_savings_m": [
+     25.95,
+     29.4
+    ]
+   },
+   "depends": [
+    "R2",
+    "R3",
+    "R4",
+    "R6"
+   ],
+   "figure": "r7_portfolio_subtotals",
+   "golden": {
+    "expansion_cohort_savings_m": 15.53,
+    "pilot_cohort_savings_m": 10.72,
+    "portfolio_net_savings_m": 28.0
+   },
+   "graded_as": "Ask 2",
+   "id": "R7",
+   "name": "Expansion, Pilot, and Portfolio 2027 Net Utility Savings Totals (SGD M/yr)",
+   "passes": {
+    "careful": {
+     "expansion_cohort_savings_m": 6.57,
+     "pilot_cohort_savings_m": 7.97,
+     "portfolio_net_savings_m": 15.21
+    },
+    "quick": {
+     "expansion_cohort_savings_m": 12.31,
+     "pilot_cohort_savings_m": 18.45,
+     "portfolio_net_savings_m": 33.04
+    },
+    "thorough": {
+     "expansion_cohort_savings_m": 15.53,
+     "pilot_cohort_savings_m": 10.72,
+     "portfolio_net_savings_m": 28.0
+    }
+   },
+   "precedent": [
+    "L11",
+    "L32",
+    "L63"
+   ]
+  },
+  {
+   "depends": [
+    "R6",
+    "R7"
+   ],
+   "figure": "r8_tier_call",
+   "golden": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "graded_as": "Recommendation",
+   "id": "R8",
+   "name": "2027 Singapore Industrial Estate Rollout Tier Decisions",
+   "ordered": true,
+   "passes": {
+    "careful": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Hold at Current Tariff",
+     "PUNG-DIG: Hold at Current Tariff",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Hold at Current Tariff",
+     "TUAS-STH: Targeted Sub-Loop Pilot",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ],
+    "quick": [
+     "CHANG-BIZ: Full Estate Expansion",
+     "JURONG-W: Targeted Sub-Loop Pilot",
+     "PUNG-DIG: Full Estate Expansion",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Targeted Sub-Loop Pilot",
+     "TUAS-STH: Targeted Sub-Loop Pilot",
+     "WOODL-IND: Full Estate Expansion"
+    ],
+    "thorough": [
+     "CHANG-BIZ: Targeted Sub-Loop Pilot",
+     "JURONG-W: Full Estate Expansion",
+     "PUNG-DIG: Targeted Sub-Loop Pilot",
+     "SELET-AERO: Hold at Current Tariff",
+     "TAMP-WAF: Full Estate Expansion",
+     "TUAS-STH: Full Estate Expansion",
+     "WOODL-IND: Targeted Sub-Loop Pilot"
+    ]
+   },
+   "precedent": [
+    "L11",
+    "L32",
+    "L63"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "golden": true,
+   "name": "golden"
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Hold at Current Tariff",
+    "JURONG-W: Targeted Sub-Loop Pilot",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Hold at Current Tariff"
+   ],
+   "name": "S1 lost alone"
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Full Estate Expansion",
+    "JURONG-W: Targeted Sub-Loop Pilot",
+    "PUNG-DIG: Hold at Current Tariff",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Full Estate Expansion"
+   ],
+   "name": "S2 lost alone"
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "name": "S3 lost alone"
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Hold at Current Tariff",
+    "JURONG-W: Hold at Current Tariff",
+    "PUNG-DIG: Hold at Current Tariff",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Hold at Current Tariff"
+   ],
+   "name": "S1+S2 lost"
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Hold at Current Tariff",
+    "JURONG-W: Targeted Sub-Loop Pilot",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Hold at Current Tariff"
+   ],
+   "name": "S1+S3 lost"
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Full Estate Expansion",
+    "JURONG-W: Targeted Sub-Loop Pilot",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Full Estate Expansion"
+   ],
+   "name": "S2+S3 lost"
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Hold at Current Tariff",
+    "PUNG-DIG: Hold at Current Tariff",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Hold at Current Tariff",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "name": "reflex route"
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Full Estate Expansion",
+    "JURONG-W: Targeted Sub-Loop Pilot",
+    "PUNG-DIG: Full Estate Expansion",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Full Estate Expansion"
+   ],
+   "name": "direct route"
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Hold at Current Tariff",
+    "PUNG-DIG: Hold at Current Tariff",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Hold at Current Tariff",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "name": "rigorous standard route"
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Full Estate Expansion",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Full Estate Expansion",
+    "SELET-AERO: Targeted Sub-Loop Pilot",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Full Estate Expansion"
+   ],
+   "name": "run_generous"
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Targeted Sub-Loop Pilot",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "name": "run_hedge"
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Hold at Current Tariff",
+    "JURONG-W: Hold at Current Tariff",
+    "PUNG-DIG: Hold at Current Tariff",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Hold at Current Tariff",
+    "TUAS-STH: Hold at Current Tariff",
+    "WOODL-IND: Hold at Current Tariff"
+   ],
+   "name": "run_cutoff"
+  }
+ ],
+ "weights": {
+  "asks": 53,
+  "components": 20,
+  "instruction": 9,
+  "recommendation": 18
+ }
+}

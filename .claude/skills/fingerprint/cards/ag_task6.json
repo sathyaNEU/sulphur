@@ -5,13 +5,13 @@
   "drawn": "2026-12-05",
   "slot_note": "v4-hardened Level 5 econometrics causal evaluation of industrial district chilled-water management across 6 interlinked zero-pin production datasets",
   "domain": "economics-econometrics",
-  "subdomain": "panel-data-estimation",
+  "subdomain": "causal-identification-did-iv-rd-synthetic-control",
   "niche": "true causal 2027 annual net utility savings (SGD M) across seven Singapore industrial estates unwinding grant-lottery IV noncompliance, central bypass-valve chiller COP conservation losses, and asynchronous cross-meter coincident-peak electricity demand charges",
   "objective": "experiment-causal",
   "shape": "11",
   "decision_type": "go_hold_or_stop",
   "answer_unit": "currency",
-  "answer": "Full Expansion: TAMP-WAF 6.02, TUAS-STH 5.17, JURONG-W 4.95; Targeted Pilot: PUNG-DIG 4.23, CHANG-BIZ 3.98, WOODL-IND 3.77; Hold: SELET-AERO 1.90 (SGD M/yr; portfolio total 30.03)",
+  "answer": "Full Expansion (>=4.50M): TAMP-WAF 5.22, JURONG-W 5.20, TUAS-STH 5.11; Targeted Pilot (2.50-4.50M): CHANG-BIZ 3.86, PUNG-DIG 3.51, WOODL-IND 3.35; Hold (<2.50M): SELET-AERO 1.74 (SGD M/yr; Expansion 15.53, Pilot 10.72, Portfolio 28.00)",
   "answer_source": "ag_task6/generator/figures.json",
   "gap": [
     "rule",
@@ -42,19 +42,19 @@
     "mixed_date_formats",
     "unit_normalization"
   ],
-  "stakeholder_role": "Chief Economist, Industrial Infrastructure Board",
-  "role_family": "policy_adviser",
+  "stakeholder_role": "Director of District Cooling Capacity & Economics",
+  "role_family": "capacity_planner",
   "scoring_unit": "per active unit per period",
   "spine": {
     "file": "estate_chilled_water_meters_2025_2026.csv",
-    "rows": 43680,
+    "rows": 47528,
     "entity": "weekly industrial tenant chilled-water meter reading",
     "grain": "meter_id x week_start",
     "source": "synthetic"
   },
   "forum": "funder_or_donor",
   "forcing_event": "purchase_order_or_contract",
-  "org_family": "government_agency",
+  "org_family": "utility_or_infrastructure",
   "world": {
     "geography": "Singapore (Jurong, Tuas, Woodlands, Changi, Punggol, Tampines, Seletar; fictional Straits Industrial Park Authority)",
     "currency": "SGD",
@@ -80,7 +80,7 @@
   },
   "deliverables": [
     "sipa_district_cooling_evaluation_2027.pptx",
-    "sipa_cooling_causal_model_2027.xlsx"
+    "sipa_cooling_valuation_model_2027.xlsx"
   ],
   "opening_move": "question-first",
   "question_form": "whether",
@@ -102,7 +102,7 @@
   "mechanism_source": "design_note",
   "differentiation": {},
   "lineage": [],
-  "notes": "ag_task6 drawn (CORE PASS level 5)",
+  "notes": "READY (CORE PASS level 5; 13/13 gates PASS; Pass 2 leak-reader CLEAR; Pass 3 determinism-judge DETERMINISTIC/APPROVE, 66/66 figures verified, 0 tier flips across 40+ specs)",
   "skeleton": {
     "decision_form": "go_hold_stop_on_figure",
     "answer_pattern": "each_correction_alone_flips",

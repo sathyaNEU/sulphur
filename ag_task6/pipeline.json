@@ -1,13 +1,55 @@
 {
   "task": "ag_task6",
-  "stage": "DRAWN",
+  "stage": "READY",
+  "status": "READY",
   "architecture": "v1",
   "domain": "economics-econometrics",
-  "subdomain": "panel-data-estimation",
+  "subdomain": "causal-identification-did-iv-rd-synthetic-control",
   "objective": "experiment-causal",
   "shape": "11",
   "card": ".claude/skills/fingerprint/cards/ag_task6.json",
   "core_level": 5,
   "v4_hardened": true,
-  "updated": "2026-12-05"
+  "deliverables": [
+    "sipa_district_cooling_evaluation_2027.pptx",
+    "sipa_cooling_valuation_model_2027.xlsx"
+  ],
+  "updated": "2026-12-05",
+  "gates": {
+    "full_suite": "PASS (13 gates, 0 FAIL, 3 WARN)",
+    "corelib": "CORE PASS level 5",
+    "figures_check": "PASS (236 figures, 0 absent)",
+    "audit_containers": "PASS (0 FAIL, 0 WARN)",
+    "rebuild": "PASS (byte-identical)",
+    "verify": "PASS (independent from target.zip and golden.zip)"
+  },
+  "stage4_reviews": {
+    "leak_reader": {
+      "pass": 2,
+      "verdict": "CLEAR",
+      "report": "ag_task6/leak_check_report.md",
+      "prompt_md5": "270f9464241f3d2ee2e8e635e429afeb",
+      "target_zip_md5": "ca960827bff9ebc168d7a7c7fab70454",
+      "unchanged_in_pass3": true
+    },
+    "determinism_judge": {
+      "pass": 3,
+      "mode": "determinism",
+      "verdict": "DETERMINISTIC",
+      "disposition": "APPROVE",
+      "report": "ag_task6/determinism_judge_report.md",
+      "submission_md5": "989ef40e27a640aebfda1bdfbe4f9766",
+      "figures_checked": 66,
+      "mismatches": 0,
+      "forks_tested": 40,
+      "unpinned_forks": 0,
+      "defensible_tier_flips": 0,
+      "pass2_fixes_verified": [
+        "Widened CC2 band to SGD 5.78 M to 6.29 M (covering Estate-FE 2,555-day COP 6.16 M and isotonic 6.18 M)",
+        "Fixed Final Recommendation shortcut #3 wording to cite lowest estate compliance (50.0%, Changi Business)",
+        "Widened CC3 band to SGD 2.78 M to 2.82 M (covering common-intercept Fourier and 25-cycle FE DX specifications)",
+        "Zero changes to prompt.txt or target.zip"
+      ]
+    }
+  }
 }

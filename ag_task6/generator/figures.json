@@ -1,0 +1,1736 @@
+{
+ "architecture": "v1",
+ "as_of": "2027-01-19",
+ "c1_band": [
+  3.78,
+  4.49
+ ],
+ "c1_jurong_commodity_m": 4.16,
+ "c2_band": [
+  5.78,
+  6.29
+ ],
+ "c2_highpress_bypass_m": 6.02,
+ "c3_band": [
+  2.78,
+  2.82
+ ],
+ "c3_tampines_peak_m": 2.8,
+ "estate_bands": {
+  "CHANG-BIZ": [
+   3.4,
+   4.19
+  ],
+  "JURONG-W": [
+   4.81,
+   5.55
+  ],
+  "PUNG-DIG": [
+   3.35,
+   3.57
+  ],
+  "SELET-AERO": [
+   1.6,
+   1.8
+  ],
+  "TAMP-WAF": [
+   4.87,
+   5.5
+  ],
+  "TUAS-STH": [
+   4.94,
+   5.34
+  ],
+  "WOODL-IND": [
+   2.92,
+   3.56
+  ]
+ },
+ "estate_rows": [
+  {
+   "band_high_sgd_m": 5.5,
+   "band_low_sgd_m": 4.87,
+   "bypass_penalty_sgd_m": 0.0,
+   "commodity_savings_sgd_m": 2.42,
+   "cutoff_sgd_m": -0.25,
+   "direct_sgd_m": 4.23,
+   "estate_id": "TAMP-WAF",
+   "estate_name": "Tampines Wafer Fabrication & Cleanroom Park",
+   "generous_sgd_m": 6.58,
+   "net_utility_savings_sgd_m": 5.22,
+   "peak_demand_savings_sgd_m": 2.8,
+   "planning_region": "East Region",
+   "rigorous_sgd_m": 2.49,
+   "rollout_decision": "Full Estate Expansion",
+   "tenants_2027": 130
+  },
+  {
+   "band_high_sgd_m": 5.55,
+   "band_low_sgd_m": 4.81,
+   "bypass_penalty_sgd_m": 0.23,
+   "commodity_savings_sgd_m": 4.16,
+   "cutoff_sgd_m": -0.21,
+   "direct_sgd_m": 3.83,
+   "estate_id": "JURONG-W",
+   "estate_name": "Jurong West Precision Manufacturing Cluster",
+   "generous_sgd_m": 5.76,
+   "net_utility_savings_sgd_m": 5.2,
+   "peak_demand_savings_sgd_m": 1.27,
+   "planning_region": "West Region",
+   "rigorous_sgd_m": 1.56,
+   "rollout_decision": "Full Estate Expansion",
+   "tenants_2027": 150
+  },
+  {
+   "band_high_sgd_m": 5.34,
+   "band_low_sgd_m": 4.94,
+   "bypass_penalty_sgd_m": 0.0,
+   "commodity_savings_sgd_m": 3.59,
+   "cutoff_sgd_m": 0.4,
+   "direct_sgd_m": 4.24,
+   "estate_id": "TUAS-STH",
+   "estate_name": "Tuas South Advanced Logistics & Process Park",
+   "generous_sgd_m": 7.07,
+   "net_utility_savings_sgd_m": 5.11,
+   "peak_demand_savings_sgd_m": 1.51,
+   "planning_region": "West Region",
+   "rigorous_sgd_m": 2.53,
+   "rollout_decision": "Full Estate Expansion",
+   "tenants_2027": 136
+  },
+  {
+   "band_high_sgd_m": 4.19,
+   "band_low_sgd_m": 3.4,
+   "bypass_penalty_sgd_m": 2.97,
+   "commodity_savings_sgd_m": 5.94,
+   "cutoff_sgd_m": 2.09,
+   "direct_sgd_m": 6.9,
+   "estate_id": "CHANG-BIZ",
+   "estate_name": "Changi Business & Aviation Support Park",
+   "generous_sgd_m": 8.19,
+   "net_utility_savings_sgd_m": 3.86,
+   "peak_demand_savings_sgd_m": 0.89,
+   "planning_region": "East Region",
+   "rigorous_sgd_m": 2.85,
+   "rollout_decision": "Targeted Sub-Loop Pilot",
+   "tenants_2027": 132
+  },
+  {
+   "band_high_sgd_m": 3.57,
+   "band_low_sgd_m": 3.35,
+   "bypass_penalty_sgd_m": 0.0,
+   "commodity_savings_sgd_m": 3.07,
+   "cutoff_sgd_m": 0.72,
+   "direct_sgd_m": 4.69,
+   "estate_id": "PUNG-DIG",
+   "estate_name": "Punggol Digital & Data Campus",
+   "generous_sgd_m": 6.82,
+   "net_utility_savings_sgd_m": 3.51,
+   "peak_demand_savings_sgd_m": 0.44,
+   "planning_region": "North-East Region",
+   "rigorous_sgd_m": 2.47,
+   "rollout_decision": "Targeted Sub-Loop Pilot",
+   "tenants_2027": 124
+  },
+  {
+   "band_high_sgd_m": 3.56,
+   "band_low_sgd_m": 2.92,
+   "bypass_penalty_sgd_m": 3.05,
+   "commodity_savings_sgd_m": 5.46,
+   "cutoff_sgd_m": 2.06,
+   "direct_sgd_m": 6.87,
+   "estate_id": "WOODL-IND",
+   "estate_name": "Woodlands Industrial Legacy Loop",
+   "generous_sgd_m": 7.86,
+   "net_utility_savings_sgd_m": 3.35,
+   "peak_demand_savings_sgd_m": 0.94,
+   "planning_region": "North Region",
+   "rigorous_sgd_m": 2.66,
+   "rollout_decision": "Targeted Sub-Loop Pilot",
+   "tenants_2027": 132
+  },
+  {
+   "band_high_sgd_m": 1.8,
+   "band_low_sgd_m": 1.6,
+   "bypass_penalty_sgd_m": 0.0,
+   "commodity_savings_sgd_m": 1.45,
+   "cutoff_sgd_m": -0.35,
+   "direct_sgd_m": 2.28,
+   "estate_id": "SELET-AERO",
+   "estate_name": "Seletar Aerospace Maintenance Estate",
+   "generous_sgd_m": 2.95,
+   "net_utility_savings_sgd_m": 1.74,
+   "peak_demand_savings_sgd_m": 0.3,
+   "planning_region": "North-East Region",
+   "rigorous_sgd_m": 0.67,
+   "rollout_decision": "Hold at Current Tariff",
+   "tenants_2027": 110
+  }
+ ],
+ "estate_savings_2027": {
+  "CHANG-BIZ": 3.86,
+  "JURONG-W": 5.2,
+  "PUNG-DIG": 3.51,
+  "SELET-AERO": 1.74,
+  "TAMP-WAF": 5.22,
+  "TUAS-STH": 5.11,
+  "WOODL-IND": 3.35
+ },
+ "estates": [
+  "JURONG-W",
+  "TUAS-STH",
+  "WOODL-IND",
+  "CHANG-BIZ",
+  "PUNG-DIG",
+  "TAMP-WAF",
+  "SELET-AERO"
+ ],
+ "expansion_band": [
+  14.64,
+  16.35
+ ],
+ "expansion_cohort_savings_m": 15.53,
+ "falsification": {
+  "cutoff": {
+   "composite": 13.21,
+   "f1_pp": 4.192,
+   "f2_cop": 10.19,
+   "f3_kwh": 8174.1
+  },
+  "direct": {
+   "composite": 11.74,
+   "f1_pp": 4.192,
+   "f2_cop": 7.687,
+   "f3_kwh": 7768.3
+  },
+  "golden": {
+   "composite": 1.0,
+   "f1_pp": 2.852,
+   "f2_cop": 0.797,
+   "f3_kwh": 322.2
+  },
+  "over_all": {
+   "composite": 13.3,
+   "f1_pp": 5.042,
+   "f2_cop": 10.19,
+   "f3_kwh": 8174.1
+  },
+  "rigorous": {
+   "composite": 8.14,
+   "f1_pp": 4.86,
+   "f2_cop": 6.359,
+   "f3_kwh": 4747.1
+  }
+ },
+ "forcing": [
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "holds": true,
+   "input": "S1_commodity_iv_-5pct",
+   "portfolio_net_savings_m": 26.69
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "holds": true,
+   "input": "S1_commodity_iv_+5pct",
+   "portfolio_net_savings_m": 29.3
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "holds": true,
+   "input": "S2_bypass_cop_-5pct",
+   "portfolio_net_savings_m": 28.31
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "holds": true,
+   "input": "S2_bypass_cop_+5pct",
+   "portfolio_net_savings_m": 27.69
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "holds": true,
+   "input": "S3_coincident_peak_-5pct",
+   "portfolio_net_savings_m": 27.59
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "holds": true,
+   "input": "S3_coincident_peak_+5pct",
+   "portfolio_net_savings_m": 28.41
+  }
+ ],
+ "organisation": "Straits Industrial Park Authority",
+ "pack_stats": {
+  "bypass_inspections": 1820,
+  "curtailment_rows": 2555,
+  "draft_tariff_excluded": 3,
+  "legacy_meter_rows": 23764,
+  "lottery_tenants": 914,
+  "meter_rows": 47528,
+  "mwh_converted_rows": 16,
+  "plant_dispatch_rows": 2555,
+  "subbill_rows": 175,
+  "total_tenants_2027": 914
+ },
+ "pilot_band": [
+  9.7,
+  11.26
+ ],
+ "pilot_cohort_savings_m": 10.72,
+ "portfolio_band": [
+  25.95,
+  29.4
+ ],
+ "portfolio_net_savings_m": 28.0,
+ "r1_meter_rows": 47528,
+ "r5_fal_composite": 1.0,
+ "r7_portfolio_subtotals": {
+  "expansion_cohort_savings_m": 15.53,
+  "pilot_cohort_savings_m": 10.72,
+  "portfolio_net_savings_m": 28.0
+ },
+ "r8_tier_call": [
+  "CHANG-BIZ: Targeted Sub-Loop Pilot",
+  "JURONG-W: Full Estate Expansion",
+  "PUNG-DIG: Targeted Sub-Loop Pilot",
+  "SELET-AERO: Hold at Current Tariff",
+  "TAMP-WAF: Full Estate Expansion",
+  "TUAS-STH: Full Estate Expansion",
+  "WOODL-IND: Targeted Sub-Loop Pilot"
+ ],
+ "routes": {
+  "S1_S2_lost": {
+   "c1": 2.26,
+   "c2": 1.92,
+   "c3": 2.8,
+   "expansion_total": 8.63,
+   "members": {
+    "CHANG-BIZ": 2.44,
+    "JURONG-W": 2.0,
+    "PUNG-DIG": 1.73,
+    "SELET-AERO": 0.33,
+    "TAMP-WAF": 3.54,
+    "TUAS-STH": 3.1,
+    "WOODL-IND": 2.29
+   },
+   "pilot_total": 6.47,
+   "portfolio_total": 15.43,
+   "tier_call": [
+    "CHANG-BIZ: Hold at Current Tariff",
+    "JURONG-W: Hold at Current Tariff",
+    "PUNG-DIG: Hold at Current Tariff",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Hold at Current Tariff"
+   ]
+  },
+  "S1_S3_lost": {
+   "c1": 2.26,
+   "c2": 6.02,
+   "c3": 1.76,
+   "expansion_total": 10.36,
+   "members": {
+    "CHANG-BIZ": 1.5,
+    "JURONG-W": 2.86,
+    "PUNG-DIG": 3.74,
+    "SELET-AERO": 1.57,
+    "TAMP-WAF": 3.65,
+    "TUAS-STH": 3.85,
+    "WOODL-IND": 1.23
+   },
+   "pilot_total": 6.47,
+   "portfolio_total": 18.41,
+   "tier_call": [
+    "CHANG-BIZ: Hold at Current Tariff",
+    "JURONG-W: Targeted Sub-Loop Pilot",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Hold at Current Tariff"
+   ]
+  },
+  "S1_lost": {
+   "c1": 2.26,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 12.42,
+   "members": {
+    "CHANG-BIZ": 1.09,
+    "JURONG-W": 3.31,
+    "PUNG-DIG": 3.0,
+    "SELET-AERO": 1.24,
+    "TAMP-WAF": 4.69,
+    "TUAS-STH": 4.43,
+    "WOODL-IND": 0.87
+   },
+   "pilot_total": 4.96,
+   "portfolio_total": 18.62,
+   "tier_call": [
+    "CHANG-BIZ: Hold at Current Tariff",
+    "JURONG-W: Targeted Sub-Loop Pilot",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Hold at Current Tariff"
+   ]
+  },
+  "S2_S3_lost": {
+   "c1": 4.16,
+   "c2": 1.92,
+   "c3": 1.76,
+   "expansion_total": 9.68,
+   "members": {
+    "CHANG-BIZ": 5.62,
+    "JURONG-W": 3.45,
+    "PUNG-DIG": 2.97,
+    "SELET-AERO": 1.18,
+    "TAMP-WAF": 3.02,
+    "TUAS-STH": 3.21,
+    "WOODL-IND": 5.14
+   },
+   "pilot_total": 13.73,
+   "portfolio_total": 24.59,
+   "tier_call": [
+    "CHANG-BIZ: Full Estate Expansion",
+    "JURONG-W: Targeted Sub-Loop Pilot",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Full Estate Expansion"
+   ]
+  },
+  "S2_lost": {
+   "c1": 4.16,
+   "c2": 1.92,
+   "c3": 2.8,
+   "expansion_total": 11.74,
+   "members": {
+    "CHANG-BIZ": 5.21,
+    "JURONG-W": 3.89,
+    "PUNG-DIG": 2.24,
+    "SELET-AERO": 0.84,
+    "TAMP-WAF": 4.06,
+    "TUAS-STH": 3.78,
+    "WOODL-IND": 4.78
+   },
+   "pilot_total": 12.23,
+   "portfolio_total": 24.8,
+   "tier_call": [
+    "CHANG-BIZ: Full Estate Expansion",
+    "JURONG-W: Targeted Sub-Loop Pilot",
+    "PUNG-DIG: Hold at Current Tariff",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Full Estate Expansion"
+   ]
+  },
+  "S3_lost": {
+   "c1": 4.16,
+   "c2": 6.02,
+   "c3": 1.76,
+   "expansion_total": 13.47,
+   "members": {
+    "CHANG-BIZ": 4.27,
+    "JURONG-W": 4.76,
+    "PUNG-DIG": 4.24,
+    "SELET-AERO": 2.08,
+    "TAMP-WAF": 4.18,
+    "TUAS-STH": 4.54,
+    "WOODL-IND": 3.71
+   },
+   "pilot_total": 12.23,
+   "portfolio_total": 27.78,
+   "tier_call": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ]
+  },
+  "cutoff": {
+   "c1": 2.38,
+   "c2": 3.61,
+   "c3": 0.69,
+   "expansion_total": -0.05,
+   "members": {
+    "CHANG-BIZ": 2.09,
+    "JURONG-W": -0.21,
+    "PUNG-DIG": 0.72,
+    "SELET-AERO": -0.35,
+    "TAMP-WAF": -0.25,
+    "TUAS-STH": 0.4,
+    "WOODL-IND": 2.06
+   },
+   "pilot_total": 4.87,
+   "portfolio_total": 4.47,
+   "tier_call": [
+    "CHANG-BIZ: Hold at Current Tariff",
+    "JURONG-W: Hold at Current Tariff",
+    "PUNG-DIG: Hold at Current Tariff",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Hold at Current Tariff",
+    "TUAS-STH: Hold at Current Tariff",
+    "WOODL-IND: Hold at Current Tariff"
+   ]
+  },
+  "direct": {
+   "c1": 2.38,
+   "c2": 0.0,
+   "c3": 3.0,
+   "expansion_total": 12.31,
+   "members": {
+    "CHANG-BIZ": 6.9,
+    "JURONG-W": 3.83,
+    "PUNG-DIG": 4.69,
+    "SELET-AERO": 2.28,
+    "TAMP-WAF": 4.23,
+    "TUAS-STH": 4.24,
+    "WOODL-IND": 6.87
+   },
+   "pilot_total": 18.45,
+   "portfolio_total": 33.04,
+   "tier_call": [
+    "CHANG-BIZ: Full Estate Expansion",
+    "JURONG-W: Targeted Sub-Loop Pilot",
+    "PUNG-DIG: Full Estate Expansion",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Full Estate Expansion"
+   ]
+  },
+  "generous": {
+   "c1": 4.31,
+   "c2": 0.0,
+   "c3": 3.0,
+   "expansion_total": 19.42,
+   "members": {
+    "CHANG-BIZ": 8.19,
+    "JURONG-W": 5.76,
+    "PUNG-DIG": 6.82,
+    "SELET-AERO": 2.95,
+    "TAMP-WAF": 6.58,
+    "TUAS-STH": 7.07,
+    "WOODL-IND": 7.86
+   },
+   "pilot_total": 22.87,
+   "portfolio_total": 45.24,
+   "tier_call": [
+    "CHANG-BIZ: Full Estate Expansion",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Full Estate Expansion",
+    "SELET-AERO: Targeted Sub-Loop Pilot",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Full Estate Expansion"
+   ]
+  },
+  "golden": {
+   "c1": 4.16,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 15.53,
+   "members": {
+    "CHANG-BIZ": 3.86,
+    "JURONG-W": 5.2,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.22,
+    "TUAS-STH": 5.11,
+    "WOODL-IND": 3.35
+   },
+   "pilot_total": 10.72,
+   "portfolio_total": 28.0,
+   "tier_call": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ]
+  },
+  "hedge": {
+   "c1": 2.93,
+   "c2": 3.36,
+   "c3": 2.12,
+   "expansion_total": 9.71,
+   "members": {
+    "CHANG-BIZ": 3.2,
+    "JURONG-W": 2.83,
+    "PUNG-DIG": 2.83,
+    "SELET-AERO": 1.05,
+    "TAMP-WAF": 3.45,
+    "TUAS-STH": 3.43,
+    "WOODL-IND": 2.9
+   },
+   "pilot_total": 8.94,
+   "portfolio_total": 19.69,
+   "tier_call": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Targeted Sub-Loop Pilot",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ]
+  },
+  "ofs_S1": {
+   "c1": 3.38,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 15.86,
+   "members": {
+    "CHANG-BIZ": 2.63,
+    "JURONG-W": 4.43,
+    "PUNG-DIG": 4.23,
+    "SELET-AERO": 1.71,
+    "TAMP-WAF": 5.62,
+    "TUAS-STH": 5.81,
+    "WOODL-IND": 2.32
+   },
+   "pilot_total": 9.18,
+   "portfolio_total": 26.75,
+   "tier_call": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Targeted Sub-Loop Pilot",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Hold at Current Tariff"
+   ]
+  },
+  "ofs_S2": {
+   "c1": 4.16,
+   "c2": 1.92,
+   "c3": 2.8,
+   "expansion_total": 11.74,
+   "members": {
+    "CHANG-BIZ": 5.21,
+    "JURONG-W": 3.89,
+    "PUNG-DIG": 2.24,
+    "SELET-AERO": 0.84,
+    "TAMP-WAF": 4.06,
+    "TUAS-STH": 3.78,
+    "WOODL-IND": 4.78
+   },
+   "pilot_total": 12.23,
+   "portfolio_total": 24.8,
+   "tier_call": [
+    "CHANG-BIZ: Full Estate Expansion",
+    "JURONG-W: Targeted Sub-Loop Pilot",
+    "PUNG-DIG: Hold at Current Tariff",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Full Estate Expansion"
+   ]
+  },
+  "ofs_S3": {
+   "c1": 4.16,
+   "c2": 6.02,
+   "c3": 2.95,
+   "expansion_total": 15.88,
+   "members": {
+    "CHANG-BIZ": 5.07,
+    "JURONG-W": 5.31,
+    "PUNG-DIG": 5.0,
+    "SELET-AERO": 2.14,
+    "TAMP-WAF": 5.37,
+    "TUAS-STH": 5.2,
+    "WOODL-IND": 4.46
+   },
+   "pilot_total": 14.54,
+   "portfolio_total": 32.56,
+   "tier_call": [
+    "CHANG-BIZ: Full Estate Expansion",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Full Estate Expansion",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ]
+  },
+  "over_S1": {
+   "c1": 4.31,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 18.66,
+   "members": {
+    "CHANG-BIZ": 3.86,
+    "JURONG-W": 5.35,
+    "PUNG-DIG": 5.23,
+    "SELET-AERO": 2.11,
+    "TAMP-WAF": 6.38,
+    "TUAS-STH": 6.92,
+    "WOODL-IND": 3.5
+   },
+   "pilot_total": 12.59,
+   "portfolio_total": 33.35,
+   "tier_call": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Full Estate Expansion",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ]
+  },
+  "over_S2": {
+   "c1": 4.16,
+   "c2": 3.61,
+   "c3": 2.8,
+   "expansion_total": 8.21,
+   "members": {
+    "CHANG-BIZ": 3.79,
+    "JURONG-W": 2.54,
+    "PUNG-DIG": 1.13,
+    "SELET-AERO": 0.05,
+    "TAMP-WAF": 3.05,
+    "TUAS-STH": 2.62,
+    "WOODL-IND": 3.35
+   },
+   "pilot_total": 8.26,
+   "portfolio_total": 16.52,
+   "tier_call": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Targeted Sub-Loop Pilot",
+    "PUNG-DIG: Hold at Current Tariff",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ]
+  },
+  "over_S3": {
+   "c1": 4.16,
+   "c2": 6.02,
+   "c3": 0.69,
+   "expansion_total": 11.26,
+   "members": {
+    "CHANG-BIZ": 3.47,
+    "JURONG-W": 4.23,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.65,
+    "TAMP-WAF": 3.11,
+    "TUAS-STH": 3.92,
+    "WOODL-IND": 2.9
+   },
+   "pilot_total": 9.88,
+   "portfolio_total": 22.79,
+   "tier_call": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Targeted Sub-Loop Pilot",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Targeted Sub-Loop Pilot",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ]
+  },
+  "over_all": {
+   "c1": 4.31,
+   "c2": 3.61,
+   "c3": 0.69,
+   "expansion_total": 7.06,
+   "members": {
+    "CHANG-BIZ": 3.39,
+    "JURONG-W": 1.72,
+    "PUNG-DIG": 2.85,
+    "SELET-AERO": 0.32,
+    "TAMP-WAF": 2.1,
+    "TUAS-STH": 3.24,
+    "WOODL-IND": 3.05
+   },
+   "pilot_total": 9.28,
+   "portfolio_total": 16.67,
+   "tier_call": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Hold at Current Tariff",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Hold at Current Tariff",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ]
+  },
+  "reflex": {
+   "c1": 2.26,
+   "c2": 1.92,
+   "c3": 1.76,
+   "expansion_total": 6.57,
+   "members": {
+    "CHANG-BIZ": 2.85,
+    "JURONG-W": 1.56,
+    "PUNG-DIG": 2.47,
+    "SELET-AERO": 0.67,
+    "TAMP-WAF": 2.49,
+    "TUAS-STH": 2.53,
+    "WOODL-IND": 2.66
+   },
+   "pilot_total": 7.97,
+   "portfolio_total": 15.21,
+   "tier_call": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Hold at Current Tariff",
+    "PUNG-DIG: Hold at Current Tariff",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Hold at Current Tariff",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ]
+  },
+  "rigorous": {
+   "c1": 2.26,
+   "c2": 1.92,
+   "c3": 1.76,
+   "expansion_total": 6.57,
+   "members": {
+    "CHANG-BIZ": 2.85,
+    "JURONG-W": 1.56,
+    "PUNG-DIG": 2.47,
+    "SELET-AERO": 0.67,
+    "TAMP-WAF": 2.49,
+    "TUAS-STH": 2.53,
+    "WOODL-IND": 2.66
+   },
+   "pilot_total": 7.97,
+   "portfolio_total": 15.21,
+   "tier_call": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Hold at Current Tariff",
+    "PUNG-DIG: Hold at Current Tariff",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Hold at Current Tariff",
+    "TUAS-STH: Targeted Sub-Loop Pilot",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ]
+  }
+ },
+ "s1_params": {
+  "CHANG-BIZ": {
+   "f_first": 44.99999999999999,
+   "frac_red": 0.23777422161893536,
+   "fs": 0.5,
+   "itt": -0.13575623504739634,
+   "late_log": 0.2715124700947927,
+   "rt_saved_ann": 27647832.921502322
+  },
+  "JURONG-W": {
+   "f_first": 60.7742980561555,
+   "frac_red": 0.17566745296787123,
+   "fs": 0.52,
+   "itt": -0.10045425207607567,
+   "late_log": 0.1931812539924532,
+   "rt_saved_ann": 19343310.40517695
+  },
+  "PUNG-DIG": {
+   "f_first": 265.7638190954774,
+   "frac_red": 0.15711413816676512,
+   "fs": 0.8225806451612904,
+   "itt": -0.1405985482821866,
+   "late_log": 0.1709237253626582,
+   "rt_saved_ann": 14257320.914084274
+  },
+  "SELET-AERO": {
+   "f_first": 82.48129675810475,
+   "frac_red": 0.10395047611701724,
+   "fs": 0.6363636363636364,
+   "itt": -0.06984701521880016,
+   "late_log": 0.10975959534382881,
+   "rt_saved_ann": 6728954.521577709
+  },
+  "TAMP-WAF": {
+   "f_first": 190.9307875894988,
+   "frac_red": 0.13583616661610054,
+   "fs": 0.7692307692307693,
+   "itt": -0.11230223552457645,
+   "late_log": 0.14599290618194938,
+   "rt_saved_ann": 11253629.430010477
+  },
+  "TUAS-STH": {
+   "f_first": 243.00000000000003,
+   "frac_red": 0.17598594263669465,
+   "fs": 0.7941176470588235,
+   "itt": -0.15371551798247107,
+   "late_log": 0.1935676893112599,
+   "rt_saved_ann": 16719443.619487703
+  },
+  "WOODL-IND": {
+   "f_first": 49.17539267015706,
+   "frac_red": 0.2184471404832189,
+   "fs": 0.5151515151515151,
+   "itt": -0.1269706781455845,
+   "late_log": 0.2464724928708405,
+   "rt_saved_ann": 25418221.74475347
+  }
+ },
+ "s2_params": {
+  "alpha_cop": 0.785384594732677,
+  "b0": 0.6400355714465834,
+  "bp": {
+   "coef": 0.09983978497261926,
+   "crack": 2.1262946155857603,
+   "exp": 1.6687638558584206,
+   "form": "power"
+  },
+  "bwb": 0.018050197200937302,
+  "dp_full": {
+   "CHANG-BIZ": 3.4092525787510772,
+   "JURONG-W": 2.413006280156808,
+   "PUNG-DIG": 2.02451807392858,
+   "SELET-AERO": 1.9945809574832865,
+   "TAMP-WAF": 2.1019841551332954,
+   "TUAS-STH": 2.014800356775296,
+   "WOODL-IND": 3.429542175086074
+  }
+ },
+ "s3_params": {
+  "CHANG-BIZ": {
+   "b0": 12401.676634384909,
+   "bwb": 209.94877710051927,
+   "dx_rebound_kw_rt": 0.39271879273537247,
+   "gross_kw_per_rt": 0.6505174257227804,
+   "net_kw_per_rt": 0.2577986329874079
+  },
+  "JURONG-W": {
+   "b0": 12402.9940713436,
+   "bwb": 211.0819622858101,
+   "dx_rebound_kw_rt": 0.07891305138557643,
+   "gross_kw_per_rt": 0.6406139071501413,
+   "net_kw_per_rt": 0.5617008557645649
+  },
+  "PUNG-DIG": {
+   "b0": 12399.198184483208,
+   "bwb": 210.36147283774557,
+   "dx_rebound_kw_rt": 0.5081236015101404,
+   "gross_kw_per_rt": 0.6497973498677379,
+   "net_kw_per_rt": 0.1416737483575975
+  },
+  "SELET-AERO": {
+   "b0": 12401.214634607682,
+   "bwb": 209.40325628239788,
+   "dx_rebound_kw_rt": 0.45784208340799754,
+   "gross_kw_per_rt": 0.6197786226598981,
+   "net_kw_per_rt": 0.1619365392519006
+  },
+  "TAMP-WAF": {
+   "b0": 12403.313227172337,
+   "bwb": 208.87373120574307,
+   "dx_rebound_kw_rt": 0.043580440146207745,
+   "gross_kw_per_rt": 0.6611172491921411,
+   "net_kw_per_rt": 0.6175368090459333
+  },
+  "TUAS-STH": {
+   "b0": 12400.755917553375,
+   "bwb": 210.01602773734407,
+   "dx_rebound_kw_rt": 0.05768454235939324,
+   "gross_kw_per_rt": 0.6301808694457194,
+   "net_kw_per_rt": 0.5724963270863261
+  },
+  "WOODL-IND": {
+   "b0": 12399.30847908104,
+   "bwb": 209.39537482135583,
+   "dx_rebound_kw_rt": 0.3790198349439754,
+   "gross_kw_per_rt": 0.6500961885928741,
+   "net_kw_per_rt": 0.2710763536488987
+  }
+ },
+ "seed": 6067,
+ "task": "ag_task6",
+ "tier_call": [
+  "CHANG-BIZ: Targeted Sub-Loop Pilot",
+  "JURONG-W: Full Estate Expansion",
+  "PUNG-DIG: Targeted Sub-Loop Pilot",
+  "SELET-AERO: Hold at Current Tariff",
+  "TAMP-WAF: Full Estate Expansion",
+  "TUAS-STH: Full Estate Expansion",
+  "WOODL-IND: Targeted Sub-Loop Pilot"
+ ],
+ "tier_groups": {
+  "expansion": [
+   "TAMP-WAF",
+   "JURONG-W",
+   "TUAS-STH"
+  ],
+  "hold": [
+   "SELET-AERO"
+  ],
+  "pilot": [
+   "CHANG-BIZ",
+   "PUNG-DIG",
+   "WOODL-IND"
+  ]
+ },
+ "tier_lines": [
+  2.5,
+  4.5
+ ],
+ "variants": [
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 15.53,
+   "members": {
+    "CHANG-BIZ": 3.86,
+    "JURONG-W": 5.2,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.22,
+    "TUAS-STH": 5.11,
+    "WOODL-IND": 3.35
+   },
+   "name": "V01_base",
+   "pilot_total": 10.72,
+   "portfolio_total": 28.0
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 15.53,
+   "members": {
+    "CHANG-BIZ": 3.86,
+    "JURONG-W": 5.2,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.22,
+    "TUAS-STH": 5.11,
+    "WOODL-IND": 3.35
+   },
+   "name": "V02_s1_nowb",
+   "pilot_total": 10.72,
+   "portfolio_total": 28.0
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 3.9,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 14.95,
+   "members": {
+    "CHANG-BIZ": 3.64,
+    "JURONG-W": 4.95,
+    "PUNG-DIG": 3.38,
+    "SELET-AERO": 1.64,
+    "TAMP-WAF": 4.99,
+    "TUAS-STH": 5.02,
+    "WOODL-IND": 3.12
+   },
+   "name": "V03_s1_trim2",
+   "pilot_total": 10.15,
+   "portfolio_total": 26.74
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.09,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 15.55,
+   "members": {
+    "CHANG-BIZ": 3.85,
+    "JURONG-W": 5.13,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.29,
+    "TUAS-STH": 5.13,
+    "WOODL-IND": 3.34
+   },
+   "name": "V04_s1_level_iv",
+   "pilot_total": 10.7,
+   "portfolio_total": 28.0
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.37,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 16.03,
+   "members": {
+    "CHANG-BIZ": 3.93,
+    "JURONG-W": 5.41,
+    "PUNG-DIG": 3.49,
+    "SELET-AERO": 1.73,
+    "TAMP-WAF": 5.36,
+    "TUAS-STH": 5.26,
+    "WOODL-IND": 3.33
+   },
+   "name": "V05_s1_ratio_iv",
+   "pilot_total": 10.74,
+   "portfolio_total": 28.51
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.37,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 16.05,
+   "members": {
+    "CHANG-BIZ": 3.97,
+    "JURONG-W": 5.41,
+    "PUNG-DIG": 3.49,
+    "SELET-AERO": 1.77,
+    "TAMP-WAF": 5.38,
+    "TUAS-STH": 5.27,
+    "WOODL-IND": 3.37
+   },
+   "name": "V06_s1_level_did",
+   "pilot_total": 10.84,
+   "portfolio_total": 28.66
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 15.53,
+   "members": {
+    "CHANG-BIZ": 3.87,
+    "JURONG-W": 5.2,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.22,
+    "TUAS-STH": 5.11,
+    "WOODL-IND": 3.35
+   },
+   "name": "V07_s2_huber",
+   "pilot_total": 10.73,
+   "portfolio_total": 28.0
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 15.53,
+   "members": {
+    "CHANG-BIZ": 3.87,
+    "JURONG-W": 5.2,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.22,
+    "TUAS-STH": 5.11,
+    "WOODL-IND": 3.35
+   },
+   "name": "V08_s2_softl1",
+   "pilot_total": 10.73,
+   "portfolio_total": 28.01
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 6.06,
+   "c3": 2.8,
+   "expansion_total": 15.52,
+   "members": {
+    "CHANG-BIZ": 3.85,
+    "JURONG-W": 5.19,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.22,
+    "TUAS-STH": 5.11,
+    "WOODL-IND": 3.33
+   },
+   "name": "V09_s2_quad_bp",
+   "pilot_total": 10.69,
+   "portfolio_total": 27.96
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 5.86,
+   "c3": 2.8,
+   "expansion_total": 15.54,
+   "members": {
+    "CHANG-BIZ": 3.94,
+    "JURONG-W": 5.21,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.22,
+    "TUAS-STH": 5.11,
+    "WOODL-IND": 3.43
+   },
+   "name": "V10_s2_insp_fe",
+   "pilot_total": 10.88,
+   "portfolio_total": 28.17
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 6.06,
+   "c3": 2.8,
+   "expansion_total": 15.53,
+   "members": {
+    "CHANG-BIZ": 3.9,
+    "JURONG-W": 5.2,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.22,
+    "TUAS-STH": 5.11,
+    "WOODL-IND": 3.28
+   },
+   "name": "V11_s2_quad_dp",
+   "pilot_total": 10.69,
+   "portfolio_total": 27.96
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 6.16,
+   "c3": 2.8,
+   "expansion_total": 15.53,
+   "members": {
+    "CHANG-BIZ": 3.8,
+    "JURONG-W": 5.2,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.22,
+    "TUAS-STH": 5.11,
+    "WOODL-IND": 3.28
+   },
+   "name": "V12_s2_plant_fe",
+   "pilot_total": 10.59,
+   "portfolio_total": 27.86
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 6.2,
+   "c3": 2.8,
+   "expansion_total": 15.52,
+   "members": {
+    "CHANG-BIZ": 3.78,
+    "JURONG-W": 5.19,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.22,
+    "TUAS-STH": 5.11,
+    "WOODL-IND": 3.26
+   },
+   "name": "V13_s2_plant_fe_quad",
+   "pilot_total": 10.54,
+   "portfolio_total": 27.81
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 15.53,
+   "members": {
+    "CHANG-BIZ": 3.87,
+    "JURONG-W": 5.2,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.75,
+    "TAMP-WAF": 5.22,
+    "TUAS-STH": 5.11,
+    "WOODL-IND": 3.35
+   },
+   "name": "V14_s3_huber",
+   "pilot_total": 10.72,
+   "portfolio_total": 28.0
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 15.53,
+   "members": {
+    "CHANG-BIZ": 3.86,
+    "JURONG-W": 5.2,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.75,
+    "TAMP-WAF": 5.22,
+    "TUAS-STH": 5.11,
+    "WOODL-IND": 3.35
+   },
+   "name": "V15_s3_softl1",
+   "pilot_total": 10.72,
+   "portfolio_total": 28.0
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 15.53,
+   "members": {
+    "CHANG-BIZ": 3.86,
+    "JURONG-W": 5.2,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.22,
+    "TUAS-STH": 5.11,
+    "WOODL-IND": 3.35
+   },
+   "name": "V16_s3_trim3",
+   "pilot_total": 10.72,
+   "portfolio_total": 28.0
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 15.53,
+   "members": {
+    "CHANG-BIZ": 3.87,
+    "JURONG-W": 5.2,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.75,
+    "TAMP-WAF": 5.22,
+    "TUAS-STH": 5.11,
+    "WOODL-IND": 3.35
+   },
+   "name": "V17_s3_weekly",
+   "pilot_total": 10.73,
+   "portfolio_total": 28.0
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 6.02,
+   "c3": 2.79,
+   "expansion_total": 15.53,
+   "members": {
+    "CHANG-BIZ": 3.86,
+    "JURONG-W": 5.21,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.75,
+    "TAMP-WAF": 5.21,
+    "TUAS-STH": 5.11,
+    "WOODL-IND": 3.34
+   },
+   "name": "V18_s3_biweekly",
+   "pilot_total": 10.72,
+   "portfolio_total": 28.0
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 15.53,
+   "members": {
+    "CHANG-BIZ": 3.86,
+    "JURONG-W": 5.2,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.22,
+    "TUAS-STH": 5.1,
+    "WOODL-IND": 3.35
+   },
+   "name": "V19_s3_fourier2",
+   "pilot_total": 10.72,
+   "portfolio_total": 27.98
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 6.02,
+   "c3": 2.82,
+   "expansion_total": 15.54,
+   "members": {
+    "CHANG-BIZ": 3.84,
+    "JURONG-W": 5.2,
+    "PUNG-DIG": 3.53,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.24,
+    "TUAS-STH": 5.1,
+    "WOODL-IND": 3.35
+   },
+   "name": "V20_s3_common_fe",
+   "pilot_total": 10.72,
+   "portfolio_total": 28.0
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.09,
+   "c2": 6.02,
+   "c3": 2.8,
+   "expansion_total": 15.55,
+   "members": {
+    "CHANG-BIZ": 3.86,
+    "JURONG-W": 5.13,
+    "PUNG-DIG": 3.51,
+    "SELET-AERO": 1.75,
+    "TAMP-WAF": 5.29,
+    "TUAS-STH": 5.13,
+    "WOODL-IND": 3.34
+   },
+   "name": "V21_joint_a",
+   "pilot_total": 10.71,
+   "portfolio_total": 28.0
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 3.9,
+   "c2": 6.06,
+   "c3": 2.8,
+   "expansion_total": 14.94,
+   "members": {
+    "CHANG-BIZ": 3.63,
+    "JURONG-W": 4.94,
+    "PUNG-DIG": 3.39,
+    "SELET-AERO": 1.64,
+    "TAMP-WAF": 4.98,
+    "TUAS-STH": 5.02,
+    "WOODL-IND": 3.1
+   },
+   "name": "V22_joint_b",
+   "pilot_total": 10.12,
+   "portfolio_total": 26.7
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.37,
+   "c2": 5.86,
+   "c3": 2.79,
+   "expansion_total": 16.03,
+   "members": {
+    "CHANG-BIZ": 4.01,
+    "JURONG-W": 5.42,
+    "PUNG-DIG": 3.49,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.35,
+    "TUAS-STH": 5.26,
+    "WOODL-IND": 3.4
+   },
+   "name": "V23_joint_c",
+   "pilot_total": 10.9,
+   "portfolio_total": 28.67
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.37,
+   "c2": 6.16,
+   "c3": 2.8,
+   "expansion_total": 16.04,
+   "members": {
+    "CHANG-BIZ": 3.9,
+    "JURONG-W": 5.4,
+    "PUNG-DIG": 3.49,
+    "SELET-AERO": 1.76,
+    "TAMP-WAF": 5.38,
+    "TUAS-STH": 5.26,
+    "WOODL-IND": 3.3
+   },
+   "name": "V24_joint_d",
+   "pilot_total": 10.69,
+   "portfolio_total": 28.5
+  },
+  {
+   "answer": [
+    "CHANG-BIZ: Targeted Sub-Loop Pilot",
+    "JURONG-W: Full Estate Expansion",
+    "PUNG-DIG: Targeted Sub-Loop Pilot",
+    "SELET-AERO: Hold at Current Tariff",
+    "TAMP-WAF: Full Estate Expansion",
+    "TUAS-STH: Full Estate Expansion",
+    "WOODL-IND: Targeted Sub-Loop Pilot"
+   ],
+   "c1": 4.16,
+   "c2": 6.2,
+   "c3": 2.82,
+   "expansion_total": 15.53,
+   "members": {
+    "CHANG-BIZ": 3.75,
+    "JURONG-W": 5.19,
+    "PUNG-DIG": 3.53,
+    "SELET-AERO": 1.74,
+    "TAMP-WAF": 5.24,
+    "TUAS-STH": 5.1,
+    "WOODL-IND": 3.25
+   },
+   "name": "V25_joint_e",
+   "pilot_total": 10.54,
+   "portfolio_total": 27.81
+  }
+ ],
+ "writeup_metrics": {
+  "cycle_days": 14,
+  "dp_hi_cut": 2.8,
+  "expansion_count": 3,
+  "f1_rig_ratio": 1.7,
+  "f2_rig_ratio": 8.0,
+  "f3_rig_ratio": 14.7,
+  "hold_count": 1,
+  "jurong_f_first": 60.8,
+  "jurong_frac_red_pct": 17.6,
+  "jurong_fs_pct": 52.0,
+  "kwh_per_mwh": 1000,
+  "min_boundary_margin": 0.61,
+  "min_estate_compliance_pct": 50.0,
+  "months_per_year": 12,
+  "peak_window_hr": 4,
+  "perturbation_count": 6,
+  "perturbation_pct": 5,
+  "pilot_count": 3,
+  "tariff_peak_kw_mo": 45.0,
+  "tariff_plant_kwh": 0.215,
+  "tariff_rt_hr": 0.215,
+  "tier_exp_min": 4.5,
+  "tier_pilot_min": 2.5,
+  "total_estates": 7,
+  "variant_count": 25,
+  "weeks_per_year": 52
+ }
+}
