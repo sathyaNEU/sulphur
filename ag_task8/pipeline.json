@@ -1,0 +1,13 @@
+{
+  "task": "ag_task8",
+  "stage": "DRAWN",
+  "architecture": "v1",
+  "domain": "pharmacology-pharmacoepidemiology-safety",
+  "subdomain": "medication-adherence-persistence",
+  "objective": "descriptive-distribution",
+  "shape": "09",
+  "card": ".claude/skills/fingerprint/cards/ag_task8.json",
+  "core_level": 5,
+  "v4_hardened": true,
+  "updated": "2026-12-05"
+}

@@ -1,0 +1,148 @@
+{
+  "task": "ag_task8",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-05",
+  "slot_note": "v4-hardened Level 5 pharmacoepidemiology specialty medication adherence persistence funnel across 6 interlinked zero-pin production datasets",
+  "domain": "pharmacology-pharmacoepidemiology-safety",
+  "subdomain": "medication-adherence-persistence",
+  "niche": "true 12-month biologically-confirmed chronic therapy persistence rates (%) across seven Chesapeake specialty pharmacy hubs unwinding daily dose-titrated and hospital-paused pill-stock balances, post-gap therapy re-initiation turnover, and state-dependent phantom auto-refill non-consumption",
+  "objective": "descriptive-distribution",
+  "shape": "09",
+  "decision_type": "quantity_figure",
+  "answer_unit": "rate_or_share",
+  "answer": "Star Bonus (>=76.0%): ANNA-BAY 92.11%, FRED-VAL 89.99%, SALI-SHR 82.68%; Standard (66.0-76.0%): ROCK-MET 71.78%, COLU-COR 70.95%, BALT-CEN 70.60%; Remediation (<66.0%): HAGE-WST 49.07% (network 75.31%, 3,163 persistent patients)",
+  "answer_source": "ag_task8/generator/figures.json",
+  "gap": [
+    "time",
+    "population"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G8",
+    "G11",
+    "G5"
+  ],
+  "gate_g": "method_or_model_selection",
+  "calibration_form": "realised_outcome_roster",
+  "stump_strategy": "informative_censoring",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "register",
+  "stump_class": "analytical",
+  "analyst_test": "Unwinding six linked pharmacy-claims, EHR-prescribing, hospital-stay, auto-refill/return, clinical-lab-trough, and NDC-dosing tables, a hurried analyst computes raw claims PDC without replaying daily pill-stock balances across EHR dose titrations and hospital inpatient supply pauses, treats every 60-day refill gap as permanent discontinuation ignoring returning post-gap re-initiators, and accepts automated mail-order refill streaks as real consumption despite declining state-dependent therapeutic drug-trough confirmation in clinical lab panels.",
+  "domain_test": "Every decisive calculation is clinical pharmacoepidemiology persistence modeling: exact patient-day pill stock-flow accounting reconciling NDC pack counts against EHR dose titrations and inpatient hospital supply pauses, post-gap therapy re-initiation recovery modeling, and separating genuine ingestion from silent auto-refill hoarding via state-dependent drug-trough lab confirmation rescaled to annual patient support.",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:pill_stock_flow_titration_gap_return_phantom_autorefill_trough",
+  "layer1": [
+    "re_keyed_identifiers",
+    "mixed_date_formats",
+    "superseded_versions"
+  ],
+  "stakeholder_role": "VP of Clinical Pharmacy Quality & Outcomes",
+  "role_family": "programme_officer",
+  "scoring_unit": "per covered member",
+  "spine": {
+    "file": "pharmacy_dispense_claims_2025_2026.csv",
+    "rows": 29000,
+    "entity": "outpatient specialty pharmacy dispense fill claim",
+    "grain": "fill_id",
+    "source": "synthetic"
+  },
+  "forum": "auditor",
+  "forcing_event": "audit_or_inspection",
+  "org_family": "retailer_or_ecommerce",
+  "world": {
+    "geography": "United States (Maryland & Chesapeake Bay Corridor, fictional Chesapeake Specialty Pharmacy Network)",
+    "currency": "USD",
+    "org_type": "regional specialty pharmacy retail and mail-order network",
+    "invented_names": [
+      "Chesapeake Specialty Pharmacy Network",
+      "BALT-CEN",
+      "ANNA-BAY",
+      "FRED-VAL",
+      "COLU-COR",
+      "SALI-SHR",
+      "HAGE-WST",
+      "ROCK-MET"
+    ],
+    "people": [
+      "Michael Santos",
+      "Stacey Clark",
+      "Sharon Young",
+      "John Ferguson",
+      "Carlos Gill",
+      "Blake Garcia"
+    ]
+  },
+  "deliverables": [
+    "chesapeake_persistence_funnel_2027.csv",
+    "chesapeake_adherence_briefing_2027.pptx",
+    "chesapeake_adherence_reconciliation_2027.xlsx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "how-many",
+  "driver": "Claims-based coverage rates across seven pharmacy hubs mask true biological medication persistence across six linked clinical, hospital, dispense, auto-ship, and laboratory logs: nominal days-supply ignores EHR dose titrations, inpatient supply pauses, and carryover decay in the patient's daily pill balance, apparent dropouts return to therapy at heterogeneous copay- and clinic-driven re-initiation rates, and automated mail-order refill streaks produce identical claim histories whether patients ingest medication or silently hoard it without therapeutic trough detection.",
+  "driver_concrete": "Each Chesapeake specialty pharmacy hub's true 12-month biologically confirmed persistence rate (%) unwinds six linked datasets (dispense claims, EHR prescribing & titrations, inpatient/ED stays, auto-refill & return-to-stock logs, therapeutic drug-trough & biomarker labs, and NDC dosing & payer tier schedules) through (1) daily patient pill stock-flow accounting calibrated on trough detections, (2) post-gap re-initiation recovery modeling, and (3) state-dependent phantom auto-refill non-consumption separation rescaled from lab visits to annual persistence support.",
+  "stump": "Hurried analysts report raw claims PDC or simple overlap-shifted supply, treat 60-day refill gaps as permanent stops, and count auto-refill claims at face value without separating silent hoarding via lab-trough state dependence, misclassifying hubs across the 76% bonus and 66% remediation thresholds.",
+  "answer_shape": "distribution-cut",
+  "weight": "measurement",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "missingness-measurement",
+    "modeling",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 six-table claims/EHR/inpatient/auto-refill/lab/NDC conformance; R2 dose-titrated and hospital-paused pill-stock supply rate (C1); R3 post-gap re-initiation persistence recovery (C2); R4 state-dependent phantom auto-refill non-consumption deduction (C3); R5 native-unit trough-lab and return falsification F1-F3; R6 seven-hub persistence funnel and payer tier calls; R7 network persistence totals; R8 variant and perturbation stability.",
+  "one_fact_test": "Simple fill-overlap date shifting without dose-titration and hospital-pause stock replay (S1), flat pooled return-rate scaling (S2), or raw lab-positive scaling without auto-refill streak state dependence (S3) all still misclassify the open pharmacy hubs and miss C1, C2, and C3.",
+  "strategy_label": "WORKS IN FORM",
+  "mechanism_source": "design_note",
+  "differentiation": {},
+  "lineage": [],
+  "notes": "ag_task8 candidate",
+  "skeleton": {
+    "decision_form": "per_unit_diagnosis",
+    "answer_pattern": "naive_set_swaps_members",
+    "lessons": [
+      "stock_flow_accounting",
+      "stopped_units_return",
+      "rival_process_by_state_dependence",
+      "support_effect"
+    ],
+    "mechanisms": [
+      "daily_pill_stock_flow_titration_hospital_replay",
+      "post_gap_therapy_reinitiation_turnover",
+      "state_dependent_phantom_autorefill_trough_separation"
+    ],
+    "detection": [
+      "conservation_residual_sign",
+      "unchanged_signal_diverges",
+      "second_source_at_other_grain",
+      "residual_by_subgroup"
+    ],
+    "moves": [
+      "replay_event_by_event",
+      "rate_on_driver_exposure",
+      "fit_on_producing_state_read_at_target",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "primary_record",
+      "second_grain_source",
+      "event_timeline",
+      "frame_or_roster",
+      "panel_or_survey_sample",
+      "unused_distractor"
+    ]
+  },
+  "registered": "2026-12-05T17:30:22Z",
+  "shell": {
+    "question form": "which",
+    "second-sentence opener": "deliver",
+    "deliverable set": "csv+pptx+xlsx"
+  }
+}
