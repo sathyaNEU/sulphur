@@ -1,0 +1,13 @@
+{
+  "task": "ag_task7",
+  "stage": "DRAWN",
+  "architecture": "v1",
+  "domain": "healthcare-delivery-health-economics",
+  "subdomain": "provider-quality-risk-adjustment",
+  "objective": "comparative-explanation",
+  "shape": "03",
+  "card": ".claude/skills/fingerprint/cards/ag_task7.json",
+  "core_level": 5,
+  "v4_hardened": true,
+  "updated": "2026-12-05"
+}
