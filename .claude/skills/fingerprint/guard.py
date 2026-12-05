@@ -1338,15 +1338,19 @@ def cmd_validate(args):
         # an empty pass ("0 cards, 0 invalid" for a path the filter could not match).
         picked, seen_paths = [], set()
         for a in args.tasks:
-            try:
-                c = load_candidate(a, cards)
-            except SystemExit as e:
-                bad += 1
-                print("%s: %s" % (a, e))
-                continue
-            if c.get("_path") not in seen_paths:
-                seen_paths.add(c.get("_path"))
-                picked.append(c)
+            # A task id keeps every card that claims it, so the duplicate check below still sees them all.
+            found = [c for c in cards if c.get("task") == a]
+            if not found:
+                try:
+                    found = [load_candidate(a, cards)]
+                except SystemExit as e:
+                    bad += 1
+                    print("%s: %s" % (a, e))
+                    continue
+            for c in found:
+                if c.get("_path") not in seen_paths:
+                    seen_paths.add(c.get("_path"))
+                    picked.append(c)
         cards = picked
     sv = skeleton.load_vocab()
     for c in cards:
