@@ -1,218 +1,223 @@
 {
-  "task": "task32",
-  "status": "PAUSED",
-  "domain": "criminology-justice",
-  "subdomain": "recidivism-risk-assessment",
-  "objective": "comparative-explanation",
-  "stage": 1,
-  "stage_name": "draw",
-  "updated": "2026-12-05",
-  "doctrine": "throughout",
-  "architecture": 1,
-  "loops": 0,
-  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
-  "call": "none: no draw stands (architecture 1 withdrawn; decision C's attempt stopped at its iteration cap with one stump)",
-  "chain": "none: no core stands",
-  "resume": "PAUSED at stage 1 (draw), waiting for a design slot: a new stump-architect round in another lane on the coordinator's ruling of 2026-12-05 (pipeline.json ruling): a never-drawn subdomain outside biology and health (business-operations-analytics first, accounting-audit-forensic second), Comparative Analysis & Explanation, two or three stumps each on a deciding lesson on no live build where one exists, every one-fact shortcut coded honestly and the cut rules a run applies to one stump priced off the lattice; architecture 1's card is spent and the new draw registers over it",
-  "history": [
-    {
-      "date": "2026-12-04",
-      "event": "intake: one of four new builds the author asked for with no assigned domain (\"anything except biology\"); lane taken from client domains never built in, the analysis types all different"
-    },
-    {
-      "date": "2026-12-04",
-      "event": "draw and design by the stump-architect: architecture 1 (Tarnley Metro standing posts), core.py CORE PASS level 5 on the house and v4-ECF rubrics, card registered WARN with no BLOCK, DESIGN_NOTE.md to precut exit 0, prompt.txt through voice-check; the architect reports S2 as soft against a soft route split, S1 next to reflex R102, and two shared lesson keys with task31"
-    },
-    {
-      "date": "2026-12-04",
-      "event": "returned by the coordinator before DRAWN: core.py priced each stump's lost route as the crudest shortcut; S1 and S2 share task31's lessons; the form is set_over_threshold. Redraw ordered (new S1 and S2, a new decision form, three idea rounds at most)"
-    },
-    {
-      "date": "2026-12-05",
-      "event": "redraw by the stump-architect stopped at its third idea round, not drawn: architecture 1 regraded on the recorded run routes prints CORE FAIL (only S3 moves the call); the one new candidate (reports thinned where no front counter was open at the journey's end) measured as not independent of S3 under the pooled fit, and under a class-split fit as noisier than its own worth, with a catch route and both stumps next to the completeness card"
-    },
-    {
-      "date": "2026-12-05",
-      "event": "paused mid-draw: the design model's usage limit stopped the architect; resumed after the reset"
-    },
-    {
-      "date": "2026-12-05",
-      "event": "decision C (recidivism and risk, Comparative Analysis & Explanation) worked by the stump-architect to its iteration cap, not drawn: the commit (a recall pool regression and namesake matches) printed CORE FAIL with six failing checks; idea round one (review ticks as a status that cannot go back, and namesake matches) passed corelib at level 4 on filed lines only while the second stump's shortcut was coded weakly, and prints CORE FAIL with one failing check once the shortcut is the unique-key filter; the second stump's lesson also went onto two live builds with ag_task2's card; no replacement second stump survived the paper screen of the twenty-two keys left open by the guard's count"
-    },
-    {
-      "date": "2026-12-05",
-      "event": "the coordinator ruled option 1 on the architect's hand-back (another lane, the slot kept); paused until a design slot frees"
-    }
-  ],
-  "draw": {
-    "answer_shape": "monitoring-rule",
-    "weight": "metric-or-rule-design",
-    "depth_level": null,
-    "depth_note": "no core stands: architecture 1 is one stump (S3) on the recorded run routes, and decision C's best core is one stump (S1) once its second stump's shortcut is coded honestly; one decisive step is the send-back by name",
-    "decision_form": "set_over_threshold",
-    "question_form": "where",
-    "world": "the Tarnley Metro Authority (an invented Australian state capital's four-line metro, 35 stations) and its Transit Policing Command; standing posts at review-list stations whose 2027 norm is at or over 40 thefts per four-week period",
-    "stumps": {
-      "S1": "where each unlocated crime report happened (axis unit, opens Northgate, component 17.7 thefts per period at Foundry Quay)",
-      "S2": "which route passengers took between two lines (axis who, opens Railyard, component passenger visits 27.7M at Railyard and 48.0M at Northgate)",
-      "S3": "how many lost phones and wallets were thefts (axis what, opens Exhibition, component 2,057 thefts a year)"
-    },
-    "rubric": {
-      "house": {
-        "one_stump_lost": [
-          34,
-          34,
-          22
-        ],
-        "fixed_alone": [
-          22,
-          22,
-          33
-        ],
-        "reflex": 9,
-        "rigorous": 9
-      },
-      "v4_ecf": {
-        "one_stump_lost": [
-          42,
-          34,
-          32
-        ],
-        "two_lost": [
-          20,
-          29,
-          30
-        ],
-        "reflex": 7
-      },
-      "softer_single_losses_not_on_the_lattice": "S2 soft split with S1 and S3 right 63 to 93 (call right); S3 cleanest cell as floor 46.2 and 51.5 (call right); S1 iterated pro rata 40.0 and 47.5 (call wrong by half a theft at Northgate)",
-      "recorded_run_routes": {
-        "house": {
-          "one_stump_lost": [
-            40,
-            70,
-            22
-          ],
-          "fixed_alone": [
-            27,
-            22,
-            27
-          ],
-          "reflex": 9
-        },
-        "v4_ecf": {
-          "one_stump_lost": [
-            48,
-            63,
-            32
-          ],
-          "reflex": 7
-        },
-        "note": "S1 lost as the iterated joint rate (R102), S2 as a soft split on timetable minutes (R14), S3 as the rise at the app; S2 lost alone keeps the call"
-      }
-    },
-    "seed": 320727,
-    "people_draw": "guard.py names --geo australia --seed 320727",
-    "decision_c_best_core": {
-      "world": "the Carrow Vale probation service (invented): twelve delivery units in two divisions, 123,000 releases from April 2022 to March 2024, further offending in the twelve months after release on the either-route footing (a court conviction or a police out-of-court disposal) read against a filed bar of 42.0 per cent; six units on the board's watch list",
-      "decision_form": "per-unit reading against one filed line (corelib call 'lines'); no card was drafted",
-      "seed": 320905,
-      "stumps": {
-        "S1": "what a tick on a quarterly review form means (axis what, opens Q, component out-of-court disposals 15,132 against 22,795 ticked at any review): 6.4 spreads against a tick at any review; holds its call against four of five cut rules; the composite cut (two ticks, or a tick at the last review) keeps the call by 0.4 to 0.7 points as dialled",
-        "S2": "whose conviction a name-key match returned (axis who, opens W, component own convictions 38,906 against 42,989 matched): 7.9 spreads against the link as returned, but a catch (the unique-key filter files 39,007 and the golden's call), and its lesson is on two live builds"
-      },
-      "rubric": {
-        "house": {
-          "one_stump_lost": [
-            19,
-            26
-          ],
-          "fixed_alone": [
-            26,
-            19
-          ],
-          "reflex": 9,
-          "rigorous": 39
-        },
-        "v4_ecf": {
-          "one_stump_lost": [
-            24,
-            30
-          ],
-          "reflex": 7,
-          "rigorous": 41
-        }
-      },
-      "failing_rows": [
-        "stump S2 coded one-fact catch check: the 1-step shortcut lands the call and the component C2_own_convictions",
-        "off the lattice: two routes a strong run can take keep the call (the unique-key filter at 100, the composite tick rule at 80), so the pair does not stump as dialled"
-      ],
-      "off_lattice_routes": {
-        "S2 by the unique-key filter, S1 right": {
-          "call": "right",
-          "house": 100,
-          "v4_ecf": 100
-        },
-        "S1 by two ticks or a tick at the last review, S2 right": {
-          "call": "right",
-          "house": 80,
-          "v4_ecf": 83
-        },
-        "S1 by the tick at the last review, S2 right": {
-          "call": "wrong",
-          "house": 46,
-          "v4_ecf": 46
-        },
-        "S1 by an unbroken run of ticks, S2 right": {
-          "call": "wrong",
-          "house": 32,
-          "v4_ecf": 35
-        },
-        "S1 by two ticks, S2 right": {
-          "call": "wrong",
-          "house": 26,
-          "v4_ecf": 30
-        },
-        "S2 by the type gap, S1 right": {
-          "call": "wrong",
-          "house": 26,
-          "v4_ecf": 30
-        }
-      }
-    }
+ "task": "task32",
+ "status": "PAUSED",
+ "domain": "criminology-justice",
+ "subdomain": "recidivism-risk-assessment",
+ "objective": "comparative-explanation",
+ "stage": 1,
+ "stage_name": "draw",
+ "updated": "2026-12-05T10:50:21-05:00",
+ "doctrine": "throughout",
+ "architecture": 1,
+ "loops": 0,
+ "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
+ "call": "none: no draw stands (architecture 1 withdrawn; decision C's attempt stopped at its iteration cap with one stump)",
+ "chain": "none: no core stands",
+ "resume": "stump-architect round in the human-factors lane (ruling.lane), spawned 2026-12-05",
+ "history": [
+  {
+   "date": "2026-12-04",
+   "event": "intake: one of four new builds the author asked for with no assigned domain (\"anything except biology\"); lane taken from client domains never built in, the analysis types all different"
   },
-  "core": {
-    "exit": 1,
-    "last_line": "CORE FAIL  task32: 1 failing checks",
-    "date": "2026-12-05",
-    "note": "decision C's best core: every corelib row passes on both rubrics (one stump lost 19 and 26 house, 24 and 30 v4-ECF; reflex 9 and 7) except S2's coded one-fact catch check, where keeping the releases whose name key is unique lands the call and the component"
+  {
+   "date": "2026-12-04",
+   "event": "draw and design by the stump-architect: architecture 1 (Tarnley Metro standing posts), core.py CORE PASS level 5 on the house and v4-ECF rubrics, card registered WARN with no BLOCK, DESIGN_NOTE.md to precut exit 0, prompt.txt through voice-check; the architect reports S2 as soft against a soft route split, S1 next to reflex R102, and two shared lesson keys with task31"
   },
-  "precut": {
-    "exit": 1,
-    "date": "2026-12-05",
-    "last_line": "FAIL  task32: 116 checks, 1 FAIL, 2 WARN",
-    "note": "run on architecture 1's note, which no longer describes generator/core.py; the one FAIL is core.py's exit"
+  {
+   "date": "2026-12-04",
+   "event": "returned by the coordinator before DRAWN: core.py priced each stump's lost route as the crudest shortcut; S1 and S2 share task31's lessons; the form is set_over_threshold. Redraw ordered (new S1 and S2, a new decision form, three idea rounds at most)"
   },
-  "guard": {
-    "verdict": "WARN, no BLOCK",
-    "date": "2026-12-05",
-    "nearest": "task31 v1 by driver (0.10); task31 and task7 by skeleton, severity none",
-    "warns": [
-      "overuse.forum",
-      "repeat.gate_g",
-      "repeat.decision",
-      "repeat.deliverables",
-      "skeleton.house_lesson x2",
-      "skeleton.house_shell"
-    ],
-    "note": "the card on file is architecture 1's (set_over_threshold; two lesson keys shared with task31); no draw stands, so nothing was registered, and the card is marked architecture_spent so that it holds no axis ban and counts on no live-build tally until a new draw is registered over it"
+  {
+   "date": "2026-12-05",
+   "event": "redraw by the stump-architect stopped at its third idea round, not drawn: architecture 1 regraded on the recorded run routes prints CORE FAIL (only S3 moves the call); the one new candidate (reports thinned where no front counter was open at the journey's end) measured as not independent of S3 under the pooled fit, and under a class-split fit as noisier than its own worth, with a catch route and both stumps next to the completeness card"
   },
-  "paused_from": "DRAWING",
-  "ruling": {
-    "date": "2026-12-05",
-    "by": "the coordinator (the build thread), on the architect's hand-back",
-    "decision": "option 1, another lane: the slot is kept (the author asked for four builds, and the box is widened before any retirement); the two-live-builds guardrail was decision C's alone and is not carried forward (the guard's house_lesson rule is a WARN); the review-tick estimator (S1) may be reused where a second independent instrument exists, with the two placement repairs the architect named",
-    "lane": "a subdomain never drawn, outside biology and health: business-operations-analytics (service-operations-sla or field-service-maintenance) first, accounting-audit-forensic (revenue-receivables or forensic-investigation) second, Comparative Analysis & Explanation kept",
-    "queue": "after task31's resume, at most two architects at once on the design model's limit"
+  {
+   "date": "2026-12-05",
+   "event": "paused mid-draw: the design model's usage limit stopped the architect; resumed after the reset"
+  },
+  {
+   "date": "2026-12-05",
+   "event": "decision C (recidivism and risk, Comparative Analysis & Explanation) worked by the stump-architect to its iteration cap, not drawn: the commit (a recall pool regression and namesake matches) printed CORE FAIL with six failing checks; idea round one (review ticks as a status that cannot go back, and namesake matches) passed corelib at level 4 on filed lines only while the second stump's shortcut was coded weakly, and prints CORE FAIL with one failing check once the shortcut is the unique-key filter; the second stump's lesson also went onto two live builds with ag_task2's card; no replacement second stump survived the paper screen of the twenty-two keys left open by the guard's count"
+  },
+  {
+   "date": "2026-12-05",
+   "event": "the coordinator ruled option 1 on the architect's hand-back (another lane, the slot kept); paused until a design slot frees"
+  },
+  {
+   "date": "2026-12-05T10:50:21-05:00",
+   "event": "lane refined to the client's Human Factors & Ergonomics with a business-operations world; the stump-architect spawned into the slot task30 freed"
   }
+ ],
+ "draw": {
+  "answer_shape": "monitoring-rule",
+  "weight": "metric-or-rule-design",
+  "depth_level": null,
+  "depth_note": "no core stands: architecture 1 is one stump (S3) on the recorded run routes, and decision C's best core is one stump (S1) once its second stump's shortcut is coded honestly; one decisive step is the send-back by name",
+  "decision_form": "set_over_threshold",
+  "question_form": "where",
+  "world": "the Tarnley Metro Authority (an invented Australian state capital's four-line metro, 35 stations) and its Transit Policing Command; standing posts at review-list stations whose 2027 norm is at or over 40 thefts per four-week period",
+  "stumps": {
+   "S1": "where each unlocated crime report happened (axis unit, opens Northgate, component 17.7 thefts per period at Foundry Quay)",
+   "S2": "which route passengers took between two lines (axis who, opens Railyard, component passenger visits 27.7M at Railyard and 48.0M at Northgate)",
+   "S3": "how many lost phones and wallets were thefts (axis what, opens Exhibition, component 2,057 thefts a year)"
+  },
+  "rubric": {
+   "house": {
+    "one_stump_lost": [
+     34,
+     34,
+     22
+    ],
+    "fixed_alone": [
+     22,
+     22,
+     33
+    ],
+    "reflex": 9,
+    "rigorous": 9
+   },
+   "v4_ecf": {
+    "one_stump_lost": [
+     42,
+     34,
+     32
+    ],
+    "two_lost": [
+     20,
+     29,
+     30
+    ],
+    "reflex": 7
+   },
+   "softer_single_losses_not_on_the_lattice": "S2 soft split with S1 and S3 right 63 to 93 (call right); S3 cleanest cell as floor 46.2 and 51.5 (call right); S1 iterated pro rata 40.0 and 47.5 (call wrong by half a theft at Northgate)",
+   "recorded_run_routes": {
+    "house": {
+     "one_stump_lost": [
+      40,
+      70,
+      22
+     ],
+     "fixed_alone": [
+      27,
+      22,
+      27
+     ],
+     "reflex": 9
+    },
+    "v4_ecf": {
+     "one_stump_lost": [
+      48,
+      63,
+      32
+     ],
+     "reflex": 7
+    },
+    "note": "S1 lost as the iterated joint rate (R102), S2 as a soft split on timetable minutes (R14), S3 as the rise at the app; S2 lost alone keeps the call"
+   }
+  },
+  "seed": 320727,
+  "people_draw": "guard.py names --geo australia --seed 320727",
+  "decision_c_best_core": {
+   "world": "the Carrow Vale probation service (invented): twelve delivery units in two divisions, 123,000 releases from April 2022 to March 2024, further offending in the twelve months after release on the either-route footing (a court conviction or a police out-of-court disposal) read against a filed bar of 42.0 per cent; six units on the board's watch list",
+   "decision_form": "per-unit reading against one filed line (corelib call 'lines'); no card was drafted",
+   "seed": 320905,
+   "stumps": {
+    "S1": "what a tick on a quarterly review form means (axis what, opens Q, component out-of-court disposals 15,132 against 22,795 ticked at any review): 6.4 spreads against a tick at any review; holds its call against four of five cut rules; the composite cut (two ticks, or a tick at the last review) keeps the call by 0.4 to 0.7 points as dialled",
+    "S2": "whose conviction a name-key match returned (axis who, opens W, component own convictions 38,906 against 42,989 matched): 7.9 spreads against the link as returned, but a catch (the unique-key filter files 39,007 and the golden's call), and its lesson is on two live builds"
+   },
+   "rubric": {
+    "house": {
+     "one_stump_lost": [
+      19,
+      26
+     ],
+     "fixed_alone": [
+      26,
+      19
+     ],
+     "reflex": 9,
+     "rigorous": 39
+    },
+    "v4_ecf": {
+     "one_stump_lost": [
+      24,
+      30
+     ],
+     "reflex": 7,
+     "rigorous": 41
+    }
+   },
+   "failing_rows": [
+    "stump S2 coded one-fact catch check: the 1-step shortcut lands the call and the component C2_own_convictions",
+    "off the lattice: two routes a strong run can take keep the call (the unique-key filter at 100, the composite tick rule at 80), so the pair does not stump as dialled"
+   ],
+   "off_lattice_routes": {
+    "S2 by the unique-key filter, S1 right": {
+     "call": "right",
+     "house": 100,
+     "v4_ecf": 100
+    },
+    "S1 by two ticks or a tick at the last review, S2 right": {
+     "call": "right",
+     "house": 80,
+     "v4_ecf": 83
+    },
+    "S1 by the tick at the last review, S2 right": {
+     "call": "wrong",
+     "house": 46,
+     "v4_ecf": 46
+    },
+    "S1 by an unbroken run of ticks, S2 right": {
+     "call": "wrong",
+     "house": 32,
+     "v4_ecf": 35
+    },
+    "S1 by two ticks, S2 right": {
+     "call": "wrong",
+     "house": 26,
+     "v4_ecf": 30
+    },
+    "S2 by the type gap, S1 right": {
+     "call": "wrong",
+     "house": 26,
+     "v4_ecf": 30
+    }
+   }
+  }
+ },
+ "core": {
+  "exit": 1,
+  "last_line": "CORE FAIL  task32: 1 failing checks",
+  "date": "2026-12-05",
+  "note": "decision C's best core: every corelib row passes on both rubrics (one stump lost 19 and 26 house, 24 and 30 v4-ECF; reflex 9 and 7) except S2's coded one-fact catch check, where keeping the releases whose name key is unique lands the call and the component"
+ },
+ "precut": {
+  "exit": 1,
+  "date": "2026-12-05",
+  "last_line": "FAIL  task32: 116 checks, 1 FAIL, 2 WARN",
+  "note": "run on architecture 1's note, which no longer describes generator/core.py; the one FAIL is core.py's exit"
+ },
+ "guard": {
+  "verdict": "WARN, no BLOCK",
+  "date": "2026-12-05",
+  "nearest": "task31 v1 by driver (0.10); task31 and task7 by skeleton, severity none",
+  "warns": [
+   "overuse.forum",
+   "repeat.gate_g",
+   "repeat.decision",
+   "repeat.deliverables",
+   "skeleton.house_lesson x2",
+   "skeleton.house_shell"
+  ],
+  "note": "the card on file is architecture 1's (set_over_threshold; two lesson keys shared with task31); no draw stands, so nothing was registered, and the card is marked architecture_spent so that it holds no axis ban and counts on no live-build tally until a new draw is registered over it"
+ },
+ "paused_from": "DRAWING",
+ "ruling": {
+  "date": "2026-12-05",
+  "by": "the coordinator (the build thread), on the architect's hand-back",
+  "decision": "option 1, another lane: the slot is kept (the author asked for four builds, and the box is widened before any retirement); the two-live-builds guardrail was decision C's alone and is not carried forward (the guard's house_lesson rule is a WARN); the review-tick estimator (S1) may be reused where a second independent instrument exists, with the two placement repairs the architect named",
+  "lane": "the client's Human Factors & Ergonomics (never built), card domain human-factors-ergonomics with a client subdomain that serves comparative-explanation (workload-fatigue-shift-analysis, safety-incident-error-analysis, usability-task-performance-studies, alarm-interface-evaluation or anthropometric-design-fit), in a business-operations world (service operations, field service or back-office processing); second, a never-built client domain from political-science-public-policy, sociology-demography, psychology-behavioral-science, education-learning-sciences or product-analytics; never biology or health; Comparative Analysis & Explanation kept",
+  "queue": "after task31's resume, at most two architects at once on the design model's limit",
+  "lane_note": "2026-12-05: business-operations-analytics is a house domain, valid only on cards on file (dataset-generation section 1), so the new draw takes the client key and keeps business operations as its world"
+ }
 }

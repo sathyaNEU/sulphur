@@ -1,61 +1,76 @@
 {
-  "task": "task30",
-  "status": "DESIGN",
-  "domain": "economics-econometrics",
-  "subdomain": "panel-data-estimation",
-  "objective": "root-cause",
-  "stage": 2,
-  "stage_name": "design",
-  "updated": "2026-12-05",
-  "doctrine": "throughout",
-  "architecture": 2,
-  "loops": 0,
-  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
-  "call": "name auto parts, machine tools and pumps as the industries whose 2027 short-time hours reach 3.0 per cent of contract hours (10.9, 5.6 and 5.0 per cent); drives (1.9), bearings (1.4), rail vehicles (0.8) and packaging (0.7) stay under the line; nationally 3.76 per cent of contract hours: 1.76 from establishments claiming in December, 1.22 from the change in output, 0.78 from the others at held output",
-  "chain": "R1 the establishment panel linked across the claims ledger, the payroll returns, the production survey and the two registers; R2 the balance in pumps' working-time accounts at the end of 2026 (107.5 hours per worker, Component 1); R3 the work in each industry's order books at the end of 2026 in months of its July to December output (machine tools 2.11, Component 2; the six others in Ask 1); R4 each industry's 2027 short-time hours as a per cent of contract hours; R5 the part of each from establishments with no claim in July to December 2026; R6 the checks on the records (the 2026 back-cast off by 0.07 points against 0.50 to 0.80; the emptied accounts replayed, 2.0 months against 9.7 and 16.2; the run-outs with booked work still showing); R7 what the national figure is made of, ranked; R8 the industries named",
-  "resume": "/build task30 from 3",
-  "history": [
-    {
-      "date": "2026-12-04",
-      "event": "intake: one of four new builds the author asked for with no assigned domain (\"anything except biology\"); lane taken from client domains never built in, the analysis types all different"
-    },
-    {
-      "date": "2026-12-04",
-      "event": "design: architecture 1 drawn by the stump architect; core proved in generator/core.py (CORE PASS level 4, two decisive steps on the axes when and who, three open members), card registered (WARN only, 0 BLOCK), DESIGN_NOTE.md to precut exit 0, prompt.txt drafted to voice-check exit 0"
-    },
-    {
-      "date": "2026-12-04",
-      "event": "send-back worked: the lag reflex R50 coded as S1 routes by firm and by industry and priced (by firm, the rest golden: call wrong on paper, glass landed, 46 house and 49 v4-ECF; by industry with the surveyed rate carried: the golden's call, so core.py exits 1); the response-form fork closed by the records (the bill form's bend, t 4.3; 19.3 residual variances at exponent 1) and the filed elasticity sentence dropped from the brief; task20 v6 named in the Noun swap line; three idea rounds for a third decisive step on a fresh lesson, none kept (each in Tried and rejected); status back to DRAWING"
-    },
-    {
-      "date": "2026-12-05",
-      "event": "paused mid-draw: the design model's usage limit stopped the architect; resumed after the reset"
-    },
-    {
-      "date": "2026-12-05",
-      "event": "re-root in the same lane on the coordinator's decision (b): three worlds screened on paper (the productivity panel, exporters and channel stocks, the short-time allowance), the short-time allowance committed to and measured in generator/core.py; architecture 1 marked spent on its card and carried in lineage"
-    },
-    {
-      "date": "2026-12-05",
-      "event": "design: architecture 2 drawn by the stump architect inside the first idea round (dials only): CORE PASS level 4 at seed 30212 (two decisive steps on the axes when and what, open members pumps and machine tools), card registered over the spent one (guard check WARN with 0 BLOCK against every card including ag_task1 to ag_task4, heart WARN), DESIGN_NOTE.md rewritten whole to precut exit 0 with its Stump core and Build brief, prompt.txt redrafted to voice-check exit 0; thin spots recorded in draw.thin_spots and the note"
-    },
-    {
-      "date": "2026-12-05",
-      "event": "design: one re-dial round on the coordinator's six conditions, on top of the committed architecture 2 (1998d8a), nothing committed by the architect: machine tools' contracts run out in 2027 with an earlier short cycle in the record, rail vehicles' books deepened, hours noise at 2.0 per cent, the own hours line drawn mean to mean, S2's component moved to the work in machine tools' order books with every industry's book asked for in its row, the battery widened to fourteen conventions and crossed to three at a time (3,133 rebuilds). Conditions 1, 5 and the battery's part of 4 met; condition 2 met as a wrong call at every month (its literal reading cannot hold for January to June); condition 3 met except two half measures on the accounts over 50 (52 and 57 wrong call; 93 and 96 right call); condition 4 not met for one rival family found in the round (partial pooling of the borrowed share: every call held, pumps down to 3.19); condition 6 answered in part. CORE PASS level 4 on the battery as defined, precut exit 0, card re-registered (guard WARN, 0 BLOCK; heart WARN), prompt redrafted to voice-check exit 0. Handed back as a frontier for the coordinator's ruling."
-    }
-  ],
-  "draw": {
-    "answer_shape": "ranked-causes",
-    "weight": "measurement",
-    "depth_level": 4,
-    "world": "Velmark's Labour Agency (invented Nordic republic in the euro area) names for 2027 every manufacturing industry whose expected short-time hours reach 3.0 per cent of contract hours with each establishment's order intake held at its July to December 2026 average; seven industries, 840 establishments, 192,657 workers, January 2019 to December 2026; an establishment may claim only once its working-time accounts stand at the lower limit of its agreement class and works at capacity while its order book lasts; neither the accounts nor the books are recorded",
-    "stumps": "S1 (when): hours worked fitted on output per establishment from the months its account stood at a limit (an own line where both limits were seen, else its own level with the share of fixed hours borrowed from the 85 establishments seen at both), the account replayed to the month it reaches the lower limit; opens pumps; component 107.5 hours per worker in pumps' accounts (103.5 to 111.5). S2 (what): the order book cumulated from orders less deliveries less withdrawals fitted by industry on the months a book was empty, run forward at the held intake; opens machine tools; component 2.11 months of work in machine tools' books (1.86 to 2.36; 7.71 as booked); every industry's book is a figure of its row.",
-    "core": "CORE PASS level 4 at seed 30212 after the re-dial round, every corelib row passing on both rubrics with the battery crossed to three switches (3,133 rebuilds, one call): one stump lost 19 and 19 (house), 36 and 32 (v4-ECF); reflex route 9 and 7; rigorous standard route 9 and 9. With the partial-pooling rival crossed in (core.py --partial, 3,519 rebuilds, one call) corelib fails three rows: S1 worth 2.4 spreads, coupled matrix 11 of 23, pumps not an open member.",
-    "thin_spots": "1. A rival family outside the battery and not ruled out by a printed figure: the borrowed share pooled partially by industry holds every call (1,027 of 1,027 rebuilds) but files pumps from 3.19 to 5.19, because pumps has one account seen at both limits; inside the battery the core fails three rows (condition 4 not met for this rival). 2. Once the account replay is conceived, a panel regression of hours on output with establishment effects and one slope for all industries lands S1 and the call (93 and 96 with the books made); with a slope per industry it files pumps at 2.16, wrong, at 52 and 57. 3. Condition 2 read literally cannot hold for January to June (a cut dated early files machine tools at 3.48 to 11.21); what holds at every month, at four lags and at two delivered-share calibrations is a wrong call at 26 or under (house) and 47 or under (v4-ECF). 4. Pumps is 88 per cent class C by need; class C sits in all seven industries (150 of 255 outside pumps) and 8 of the 9 class C accounts that emptied are in auto parts. 5. The coupled figure matrix is 13 of 23 (12 needed). 6. Three of four neighbouring seeds fail one corelib row. 7. Drives' nearest rebuild is 0.95 under the line."
+ "task": "task30",
+ "status": "DESIGN",
+ "domain": "economics-econometrics",
+ "subdomain": "panel-data-estimation",
+ "objective": "root-cause",
+ "stage": 2,
+ "stage_name": "design",
+ "updated": "2026-12-05T10:50:21-05:00",
+ "doctrine": "throughout",
+ "architecture": 2,
+ "loops": 0,
+ "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
+ "call": "name auto parts, machine tools and pumps as the industries whose 2027 short-time hours reach 3.0 per cent of contract hours (10.9, 5.6 and 5.0 per cent); drives (1.9), bearings (1.4), rail vehicles (0.8) and packaging (0.7) stay under the line; nationally 3.76 per cent of contract hours: 1.76 from establishments claiming in December, 1.22 from the change in output, 0.78 from the others at held output",
+ "chain": "R1 the establishment panel linked across the claims ledger, the payroll returns, the production survey and the two registers; R2 the balance in pumps' working-time accounts at the end of 2026 (107.5 hours per worker, Component 1); R3 the work in each industry's order books at the end of 2026 in months of its July to December output (machine tools 2.11, Component 2; the six others in Ask 1); R4 each industry's 2027 short-time hours as a per cent of contract hours; R5 the part of each from establishments with no claim in July to December 2026; R6 the checks on the records (the 2026 back-cast off by 0.07 points against 0.50 to 0.80; the emptied accounts replayed, 2.0 months against 9.7 and 16.2; the run-outs with booked work still showing); R7 what the national figure is made of, ranked; R8 the industries named",
+ "resume": "queued: one stump-architect round to replace S1 with S2 frozen (ruling), on the next design slot; then /build task30 from 3",
+ "history": [
+  {
+   "date": "2026-12-04",
+   "event": "intake: one of four new builds the author asked for with no assigned domain (\"anything except biology\"); lane taken from client domains never built in, the analysis types all different"
   },
-  "precut": {
-    "exit": 0,
-    "date": "2026-12-05",
-    "line": "PASS  task30: 117 checks, 0 FAIL, 4 WARN"
+  {
+   "date": "2026-12-04",
+   "event": "design: architecture 1 drawn by the stump architect; core proved in generator/core.py (CORE PASS level 4, two decisive steps on the axes when and who, three open members), card registered (WARN only, 0 BLOCK), DESIGN_NOTE.md to precut exit 0, prompt.txt drafted to voice-check exit 0"
+  },
+  {
+   "date": "2026-12-04",
+   "event": "send-back worked: the lag reflex R50 coded as S1 routes by firm and by industry and priced (by firm, the rest golden: call wrong on paper, glass landed, 46 house and 49 v4-ECF; by industry with the surveyed rate carried: the golden's call, so core.py exits 1); the response-form fork closed by the records (the bill form's bend, t 4.3; 19.3 residual variances at exponent 1) and the filed elasticity sentence dropped from the brief; task20 v6 named in the Noun swap line; three idea rounds for a third decisive step on a fresh lesson, none kept (each in Tried and rejected); status back to DRAWING"
+  },
+  {
+   "date": "2026-12-05",
+   "event": "paused mid-draw: the design model's usage limit stopped the architect; resumed after the reset"
+  },
+  {
+   "date": "2026-12-05",
+   "event": "re-root in the same lane on the coordinator's decision (b): three worlds screened on paper (the productivity panel, exporters and channel stocks, the short-time allowance), the short-time allowance committed to and measured in generator/core.py; architecture 1 marked spent on its card and carried in lineage"
+  },
+  {
+   "date": "2026-12-05",
+   "event": "design: architecture 2 drawn by the stump architect inside the first idea round (dials only): CORE PASS level 4 at seed 30212 (two decisive steps on the axes when and what, open members pumps and machine tools), card registered over the spent one (guard check WARN with 0 BLOCK against every card including ag_task1 to ag_task4, heart WARN), DESIGN_NOTE.md rewritten whole to precut exit 0 with its Stump core and Build brief, prompt.txt redrafted to voice-check exit 0; thin spots recorded in draw.thin_spots and the note"
+  },
+  {
+   "date": "2026-12-05",
+   "event": "design: one re-dial round on the coordinator's six conditions, on top of the committed architecture 2 (1998d8a), nothing committed by the architect: machine tools' contracts run out in 2027 with an earlier short cycle in the record, rail vehicles' books deepened, hours noise at 2.0 per cent, the own hours line drawn mean to mean, S2's component moved to the work in machine tools' order books with every industry's book asked for in its row, the battery widened to fourteen conventions and crossed to three at a time (3,133 rebuilds). Conditions 1, 5 and the battery's part of 4 met; condition 2 met as a wrong call at every month (its literal reading cannot hold for January to June); condition 3 met except two half measures on the accounts over 50 (52 and 57 wrong call; 93 and 96 right call); condition 4 not met for one rival family found in the round (partial pooling of the borrowed share: every call held, pumps down to 3.19); condition 6 answered in part. CORE PASS level 4 on the battery as defined, precut exit 0, card re-registered (guard WARN, 0 BLOCK; heart WARN), prompt redrafted to voice-check exit 0. Handed back as a frontier for the coordinator's ruling."
+  },
+  {
+   "date": "2026-12-05T10:50:21-05:00",
+   "event": "the coordinator ruled on the frontier: S2 frozen, S1 replaced in one round on the next design slot (the common-slope panel regression lands S1 at 93/96, partial pooling sits between it and per-industry slopes)"
   }
+ ],
+ "draw": {
+  "answer_shape": "ranked-causes",
+  "weight": "measurement",
+  "depth_level": 4,
+  "world": "Velmark's Labour Agency (invented Nordic republic in the euro area) names for 2027 every manufacturing industry whose expected short-time hours reach 3.0 per cent of contract hours with each establishment's order intake held at its July to December 2026 average; seven industries, 840 establishments, 192,657 workers, January 2019 to December 2026; an establishment may claim only once its working-time accounts stand at the lower limit of its agreement class and works at capacity while its order book lasts; neither the accounts nor the books are recorded",
+  "stumps": "S1 (when): hours worked fitted on output per establishment from the months its account stood at a limit (an own line where both limits were seen, else its own level with the share of fixed hours borrowed from the 85 establishments seen at both), the account replayed to the month it reaches the lower limit; opens pumps; component 107.5 hours per worker in pumps' accounts (103.5 to 111.5). S2 (what): the order book cumulated from orders less deliveries less withdrawals fitted by industry on the months a book was empty, run forward at the held intake; opens machine tools; component 2.11 months of work in machine tools' books (1.86 to 2.36; 7.71 as booked); every industry's book is a figure of its row.",
+  "core": "CORE PASS level 4 at seed 30212 after the re-dial round, every corelib row passing on both rubrics with the battery crossed to three switches (3,133 rebuilds, one call): one stump lost 19 and 19 (house), 36 and 32 (v4-ECF); reflex route 9 and 7; rigorous standard route 9 and 9. With the partial-pooling rival crossed in (core.py --partial, 3,519 rebuilds, one call) corelib fails three rows: S1 worth 2.4 spreads, coupled matrix 11 of 23, pumps not an open member.",
+  "thin_spots": "1. A rival family outside the battery and not ruled out by a printed figure: the borrowed share pooled partially by industry holds every call (1,027 of 1,027 rebuilds) but files pumps from 3.19 to 5.19, because pumps has one account seen at both limits; inside the battery the core fails three rows (condition 4 not met for this rival). 2. Once the account replay is conceived, a panel regression of hours on output with establishment effects and one slope for all industries lands S1 and the call (93 and 96 with the books made); with a slope per industry it files pumps at 2.16, wrong, at 52 and 57. 3. Condition 2 read literally cannot hold for January to June (a cut dated early files machine tools at 3.48 to 11.21); what holds at every month, at four lags and at two delivered-share calibrations is a wrong call at 26 or under (house) and 47 or under (v4-ECF). 4. Pumps is 88 per cent class C by need; class C sits in all seven industries (150 of 255 outside pumps) and 8 of the 9 class C accounts that emptied are in auto parts. 5. The coupled figure matrix is 13 of 23 (12 needed). 6. Three of four neighbouring seeds fail one corelib row. 7. Drives' nearest rebuild is 0.95 under the line."
+ },
+ "precut": {
+  "exit": 0,
+  "date": "2026-12-05",
+  "line": "PASS  task30: 117 checks, 0 FAIL, 4 WARN"
+ },
+ "ruling": {
+  "date": "2026-12-05",
+  "by": "the coordinator (the build thread), on the architect's frontier hand-back",
+  "decision": "S2 (the work in each industry's order books, net of withdrawals) is frozen: it meets all six conditions. S1 (the balance in pumps' accounts) is dead as dialled: the field's first move, a fixed-effects regression of hours on output with one common slope, lands S1 and the call (93/96), and partial pooling sits between that and per-industry slopes, so the instrument recovers the account. One architect round replaces S1 on a different axis.",
+  "brief": [
+   "the whole panel family coded as priced routes from the start: one common slope, a slope per industry, each with and without establishment effects, and partial pooling swept across its whole strength; every one files a wrong call at 50 or under on house and v4-ECF",
+   "the replacement's deciding lesson on no two builds and no approved build",
+   "stop rule: no CORE PASS with that family priced ends the round, and the slot is parked for the author"
+  ],
+  "queue": "the next design slot (after task31's round), resumed by SendMessage to the same architect"
+ }
 }
