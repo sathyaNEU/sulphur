@@ -6,14 +6,14 @@
  "objective": "comparative-explanation",
  "stage": 1,
  "stage_name": "draw",
- "updated": "2026-12-05T10:50:21-05:00",
+ "updated": "2026-12-05",
  "doctrine": "throughout",
  "architecture": 1,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "call": "none: no draw stands (architecture 1 withdrawn; decision C's attempt stopped at its iteration cap with one stump)",
+ "call": "none: no draw stands (architecture 1 withdrawn; decision C stopped with one stump; the human-factors round of 2026-12-05 ended on paper with one open stump and no independent second)",
  "chain": "none: no core stands",
- "resume": "stump-architect round in the human-factors lane (ruling.lane), spawned 2026-12-05",
+ "resume": "one architect round (ruling_hf_round): S1 kept, S2 from a house key, the desk-level top-k shape, starting in generator/core.py; stop rule in the ruling",
  "history": [
   {
    "date": "2026-12-04",
@@ -46,6 +46,14 @@
   {
    "date": "2026-12-05T10:50:21-05:00",
    "event": "lane refined to the client's Human Factors & Ergonomics with a business-operations world; the stump-architect spawned into the slot task30 freed"
+  },
+  {
+   "date": "2026-12-05",
+   "event": "human-factors round (stump-architect): three worlds screened on paper, one open stump (the four-eyes catch share tangled with the makers' clock), no independent second stump; no card, no core; the note's Tried and rejected carries the screen and pipeline.json hf_round_2026_12_05 the options"
+  },
+  {
+   "date": "2026-12-05",
+   "event": "the coordinator ruled option 2 on the human-factors round for one final round (S2 from a house key, WARN accepted for that stump alone); the same architect resumed"
   }
  ],
  "draw": {
@@ -219,5 +227,38 @@
   "lane": "the client's Human Factors & Ergonomics (never built), card domain human-factors-ergonomics with a client subdomain that serves comparative-explanation (workload-fatigue-shift-analysis, safety-incident-error-analysis, usability-task-performance-studies, alarm-interface-evaluation or anthropometric-design-fit), in a business-operations world (service operations, field service or back-office processing); second, a never-built client domain from political-science-public-policy, sociology-demography, psychology-behavioral-science, education-learning-sciences or product-analytics; never biology or health; Comparative Analysis & Explanation kept",
   "queue": "after task31's resume, at most two architects at once on the design model's limit",
   "lane_note": "2026-12-05: business-operations-analytics is a house domain, valid only on cards on file (dataset-generation section 1), so the new draw takes the client key and keeps business operations as its world"
+ },
+ "hf_round_2026_12_05": {
+  "lane": "human-factors-ergonomics x comparative-explanation, business-operations world",
+  "outcome": "ended on paper: no card registered, core.py not rewritten, nothing measured; three worlds screened, one open-kind stump found, no independent second stump that survives the closed cards, the two-live-builds rule and the swept-route rule together",
+  "worlds": {
+   "1": "processing centre seen through a sampled QA bench: maker-side causes are regressions modelled on sight, observation-side candidates each one closed card",
+   "2": "payments hub, four-eyes release on a hashed half, reversals ledger: S1 stands (made against missed on one clock, separated kind by kind through the checked and unchecked halves; key recording_effects_separated_jointly, near, example 17); every neighbour rests on S1's identity or is a closed card",
+   "2 with warnings": "heeding as a state rebuilt maker by maker and rolled forward (L64 to L66): independent of S1, dead on binding lesson 1 (a twelve-month glide to North's level files 0.81 against the model's 0.78)"
+  },
+  "paper_figures_not_measured": {
+   "S1 catch share, last two shift hours, South": "about 0.45 true against about 0.59 read as rejected over rejected plus reversed",
+   "S1 late-shift piece": "about 0.61 wrong payments per 1,000 against about 0.2 on rejection rates",
+   "heeding ratio 2027 over 2026": "0.78 on the state model; 1.00 today's level; 0.68 steady state at once; 0.81 twelve-month glide to North; 0.71 six-month glide"
+  },
+  "rule_learned": "a scalar member read against a line is crossed by some glide, trend or uniform factor at a setting a run would type; members have to be units whose corrections differ unit by unit and the call a top-k set, so no single setting of a swept family ranks every unit right",
+  "next_shape": "members South's six desks, figure each desk's 2027 wrong payments leaving per 1,000, call the top two (form top_k_with_screen_runner_up or ranked_causes_bridge, both unused); S1 the catch function fitted jointly on approver hour, rush and kind and carried to each desk's release conditions under a filed bench change; S2 the heeding state by desk (own warning mix, own coverage history); subdomain alarm-interface-evaluation",
+  "options": [
+   "1: rule that the pair above is acceptable (both stumps sit next to closed cards, completeness and the projection card, and next to examples 17 and 1) and spawn one round that starts in core.py on the desk-level shape",
+   "2: allow one stump on a house key with two or three live uses (a recording algorithm to invert or a hidden state on the time records), which opens a second kind of stump in this lane",
+   "3: a fallback lane from the ruling's list; product-analytics funnel-journey was the only one sketched (a funnel bridge by step, sessionisation, consent and look-back as recording processes), and its candidates are record corrections so far"
+  ],
+  "guard": "not run on a candidate card: no draw was fixed; the spent card task32.json is unchanged",
+  "date": "2026-12-05"
+ },
+ "ruling_hf_round": {
+  "date": "2026-12-05",
+  "by": "the coordinator (the build thread), on the architect's hand-back of the human-factors round",
+  "decision": "option 2, one final round: S1 kept (the four-eyes catch share tangled with the makers' clock, separated through the three rates the hashed half creates); S2 drawn from a house key with two or three live uses (a recording algorithm to invert, or a hidden state on the time records). The no-lesson-on-two-builds rule was this coordinator's guardrail, not the guard's (skeleton.house_lesson is a WARN), and it is relaxed for S2 alone",
+  "limits": "S2 never trips skeleton.lesson_taught (a BLOCK), is never a closed card as the step that moves the call, and is not example 1's or example 17's deciding lesson; the heeding state may stay only as a supporting step; the note states in one line how S1's estimator is more than the completeness card's gross-up (several recording effects tangled with each other and with who the units are)",
+  "shape": "the desk-level top-k the architect named: members South's six desks, each desk's 2027 wrong payments leaving per 1,000, the call the top two; the comparison carried by a by-cause bridge per desk in the asks (the gap between desks split into made and missed by cause); Comparative Analysis & Explanation kept",
+  "swept_families": "every shortcut with a free parameter and the field's estimator families (glides of six to twenty-four months, trends, uniform factors, pooling strength, common or per-desk slopes) swept across their whole range in core.py and priced at 50 or under on the house and v4-ECF rubrics, filing a wrong call at every setting",
+  "stop_rule": "one round, three worlds at most, starting in generator/core.py: CORE PASS level 4 or 5 with every family priced, the card through guard.py check (ban.pairing and ban.strategy clear against the last three live builds, no --force) and the note to precut exit 0; otherwise hand back, task32 is parked and its deletion is the author's call",
+  "why_not_1_or_3": "option 1 pairs two stumps beside closed cards and beside examples 17 and 1, which the client calls likely overused; option 3's only sketch (product-analytics funnel) gave record corrections, which have not held on our builds"
  }
 }
