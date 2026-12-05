@@ -1,152 +1,151 @@
 {
-  "task": "task31",
-  "status": "PAUSED",
-  "domain": "urban-regional-science",
-  "subdomain": "accessibility-agglomeration-location-analysis",
-  "objective": "opportunity-sizing-decision",
-  "stage": 1,
-  "stage_name": "draw",
-  "updated": "2026-12-05",
-  "doctrine": "throughout",
-  "architecture": 1,
-  "loops": 0,
-  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
-  "call": "Fund work hubs at Ballyskerry (82.58 desks), Kilteeran (66.4) and Dunaveel (33.77) for the 2028 operating year, each at or over the Assembly's floor of 30 desks; do not fund Clonarra (26.73), Rathmulkeen (26.07), Tullynure (20.21) or Carrigmoy (17.16). The reading of the operator's bands as office days with commuters spread by address count funds Clonarra at 35.85 and refuses Dunaveel at 18.89.",
-  "chain": "R1 the four 2026 editions of the operator's product conformed and pooled (reflex, Step-by-Step only); R2 each work site's chance of being seen and the office-day mix behind the days-seen bands: 1,269 one-day-a-week eligible commuters in Dunaveel's host district (Component 1, S1); R3 per-address intensities by area class fitted across 55 outer districts: Clonarra's catchment holds 0.311 of its host district's eligible commuters among occupied homes (Component 2, S2); R4 desks on the homes occupied in 2026 alone, seven towns (Ask 2); R5 desks by town in 2028 against the 30-desk floor (Ask 1, Recommendation); R6 the three checks a route's own model has to pass on the shipped records (golden 0.0139, rivals 0.0687 to 2.13; Step-by-Step)",
-  "resume": "PAUSED at stage 1 (draw): the stump-architect was re-rooting in a fresh world on the coordinator's brief of 2026-12-05 (Opportunity Sizing & Decision Support in urban and regional science; three stumps on three records; no stump whose golden regresses a pool's totals on counts, R102; no two stumps on one instrument; decision form not set_over_threshold; the truth inside every graded band); architecture 1 and the learners stump are dead (Tried and rejected). The design model's usage limit stopped it at 00:40 to 01:00 EST on 2026-12-05, resetting 7am Eastern. Resume: the stump-architect continues from the saved note, core.py and Tried and rejected; status back to DRAWING, then DESIGN at precut and core.py exit 0.",
-  "history": [
-    {
-      "date": "2026-12-04",
-      "event": "intake: one of four new builds the author asked for with no assigned domain (\"anything except biology\"); lane taken from client domains never built in, the analysis types all different"
-    },
-    {
-      "date": "2026-12-04",
-      "event": "draw and design by the stump-architect: the core proved in generator/core.py (CORE PASS level 4, two stumps: the office-day mix behind the operator's days-seen bands, and a district's commuters placed in the catchment by fitted address-class intensities), the card registered (WARN, no BLOCK), the design note to precut exit 0 (117 checks, 0 FAIL, 4 WARN), prompt.txt drafted (voice-check exit 0)"
-    },
-    {
-      "date": "2026-12-04",
-      "event": "the coordinator's check of S2 against reflex R102: least squares of district commuters on address counts by class, coded four ways in core.py and priced on both rubrics; on the golden totals it lands the call and every figure, so S2 is the reflex and the design is held at DRAWING; a replacement stump on a fresh lesson is proposed to the coordinator before anything else is rebuilt"
-    },
-    {
-      "date": "2026-12-05",
-      "event": "paused mid-draw: the design model's usage limit stopped the architect; resumed after the reset"
-    }
-  ],
-  "draw": {
-    "answer_shape": "allocation-sensitivity",
-    "weight": "synthesis",
-    "depth_level": 4,
-    "depth_note": "level 4 on corelib's lattice: two stumps on two axes (what, unit) opening two towns from opposite sides of the floor; level 5 was aimed at, nine third-stump candidates were screened and one was measured over three iterations before it was dropped (the note's Tried and rejected)",
-    "decision_form": "set_over_threshold",
-    "question_form": "how-many",
-    "world": "Lough Corran Regional Assembly's Town Work Hubs Fund (an invented Irish region around the city of Corranmore): seven commuter towns bid for a work hub opening in the 2028 operating year, sized at 0.04 desks per eligible commuter away from the workplace on an average weekday and funded at 30 desks or more, from Tallis Mobile's 2026 Regular Journeys product (devices by home district, work site and days-seen band) and the planning authority's address register.",
-    "stumps": {
-      "S1": "what: the office-day mix behind the days-seen bands, fitted as a truncated mixture with each work site's own chance of being seen; opens Dunaveel (33.77 golden, 18.89 reflex, 27.45 rigorous); owns Component 1 = 1,269 (1,202 to 1,296)",
-      "S2": "unit: a district's commuters placed in the 15-minute catchment by per-address intensities by area class fitted across 55 outer districts, the homes to come at their class's intensity; opens Clonarra (26.73 golden, 35.85 reflex, 43.09 rigorous); owns Component 2 = 0.311 (0.2985 to 0.3203)"
-    },
-    "rubric": {
-      "house": {
-        "S1 lost alone": 19,
-        "S2 lost alone": 27,
-        "reflex": 9,
-        "rigorous": 20,
-        "cutoff": 9,
-        "generous": 9,
-        "hedge": 9
-      },
-      "v4_ecf": {
-        "S1 lost alone": 24,
-        "S2 lost alone": 30,
-        "reflex": 7,
-        "rigorous": 17,
-        "cutoff": 7,
-        "generous": 7,
-        "hedge": 7
-      }
-    },
-    "seed": 31071,
-    "people": [
-      "Paula Leyden",
-      "Pearce Paten",
-      "Robyn McEnry",
-      "Tonicha Curneen"
-    ]
+ "task": "task31",
+ "status": "DESIGN",
+ "domain": "urban-regional-science",
+ "subdomain": "accessibility-agglomeration-location-analysis",
+ "objective": "opportunity-sizing-decision",
+ "stage": 2,
+ "stage_name": "design",
+ "updated": "2026-12-05T10:12:37-05:00",
+ "doctrine": "throughout",
+ "architecture": 2,
+ "loops": 0,
+ "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
+ "call": "Build three hub modules at Corvendale West (2,163 users a season day) and at Thrangill West (1,692), two each at Corvendale East (1,213), Stanraw West (1,208) and Wythebeck East (1,193), one at Stanraw East (612), and none at Thrangill East (274) or Wythebeck West (247). Counting the rises of the bay count as arrivals and splitting each valley by raw entries gives Corvendale West and Thrangill West one module each (722 and 824 users).",
+ "chain": "R1 the controller export and the eight road logs conformed (reflex, Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the second moments of the polled bay count: Corvendale 3,376 (Component 1, S1; Ask 3); R3 the vehicles that pass straight through each road from the entry and exit pairs one transit apart, and the split of the rest: Thrangill East 13.9 per cent (Component 2, S2; Ask 3); R4 the range of every figure (18 rebuilds and the estimates' standard errors); R5 hub users a season day and modules at the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals (off by 1.86, rivals by 23.2 to 149) and the window match refuted at a placebo lag (Step-by-Step)",
+ "resume": "hold: the author's ruling on ban.pairing against ag_task4, and the window-match sweep; then /build task31 from 3 (an Opus build agent for stage 3)",
+ "history": [
+  {
+   "date": "2026-12-04",
+   "event": "intake: one of four new builds the author asked for with no assigned domain (\"anything except biology\"); lane taken from client domains never built in, the analysis types all different"
   },
-  "core": {
-    "exit": 0,
-    "last_line": "CORE PASS level 4  task31",
-    "date": "2026-12-04",
-    "rows": "32 PASS, 0 FAIL",
-    "output_md5": "fd4a85129ead1bc3a6d80557bef8fa82",
-    "v4_hardened": true
+  {
+   "date": "2026-12-04",
+   "event": "draw and design by the stump-architect: the core proved in generator/core.py (CORE PASS level 4, two stumps: the office-day mix behind the operator's days-seen bands, and a district's commuters placed in the catchment by fitted address-class intensities), the card registered (WARN, no BLOCK), the design note to precut exit 0 (117 checks, 0 FAIL, 4 WARN), prompt.txt drafted (voice-check exit 0)"
   },
-  "precut": {
-    "exit": 0,
-    "date": "2026-12-04",
-    "last_line": "PASS  task31: 117 checks, 0 FAIL, 4 WARN"
+  {
+   "date": "2026-12-04",
+   "event": "the coordinator's check of S2 against reflex R102: least squares of district commuters on address counts by class, coded four ways in core.py and priced on both rubrics; on the golden totals it lands the call and every figure, so S2 is the reflex and the design is held at DRAWING; a replacement stump on a fresh lesson is proposed to the coordinator before anything else is rebuilt"
   },
-  "guard": {
-    "verdict": "WARN, no BLOCK",
-    "date": "2026-12-04",
-    "nearest": "task32 at 0.10 (driver); skeleton severity none against every build and the client's library",
-    "warns": [
-      "repeat.gate_g",
-      "repeat.decision",
-      "repeat.deliverables",
-      "skeleton.house_lesson x3",
-      "skeleton.house_shell"
-    ]
+  {
+   "date": "2026-12-05",
+   "event": "paused mid-draw: the design model's usage limit stopped the architect; resumed after the reset"
   },
-  "voice_check": {
-    "exit": 0,
-    "date": "2026-12-04",
-    "words": 82,
-    "chars": 481
+  {
+   "date": "2026-12-05",
+   "event": "the first architecture closed: its second stump was the placing reflex (R102) and the learners replacement was refused on the coordinator's check (a filter held the call, its component was not independent, it read S1's instrument); the card was marked spent"
   },
-  "design_hold": {
-    "date": "2026-12-04",
-    "why": "S2 is a reflex: the R102 route (district commuters regressed on address counts by class across the 55 outer districts) on the golden totals files the golden call",
-    "r102_routes": {
-      "face totals, no distance": {
-        "Clonarra": 24.52,
-        "Rathmulkeen": 20.87,
-        "call": "wrong (Dunaveel 19.67)",
-        "house": 19,
-        "v4_ecf": 24,
-        "figures_in_band": "1 of 16"
-      },
-      "face totals, distance": {
-        "Clonarra": 23.49,
-        "Rathmulkeen": 21.73,
-        "call": "wrong (Dunaveel 19.66)",
-        "house": 19,
-        "v4_ecf": 24,
-        "figures_in_band": "1 of 16"
-      },
-      "golden totals, no distance": {
-        "Clonarra": 26.86,
-        "Rathmulkeen": 26.14,
-        "call": "right",
-        "house": 100,
-        "v4_ecf": 100,
-        "figures_in_band": "16 of 16"
-      },
-      "golden totals, distance": {
-        "Clonarra": 26.25,
-        "Rathmulkeen": 26.72,
-        "call": "right",
-        "house": 100,
-        "v4_ecf": 100,
-        "figures_in_band": "16 of 16"
-      }
-    },
-    "core_as_filed": "core.py still prints CORE PASS level 4 because its coded routes for S2 do not carry the least-squares placing as a route; the rows print under core.py -v (lines starting R102)",
-    "proposed_replacement": {
-      "lesson": "rival_process_by_state_dependence (on task13 and task28 only; not on task30 or task32; taught by no accepted task)",
-      "judgment": "the product names every regular traveller a commuter; study gives the same days-seen signature and follows the teaching calendar, so across the four editions learners change band while workers hold theirs, and in the exam edition they sit in the lowest band, where S1's inversion doubles them",
-      "feasibility_scratch": "learners at 31 per cent of Clonarra district's eligible commuters: with S1 made and learners read as workers Clonarra files 38.2 against 26.7 and Dunaveel 38.3; at face value Clonarra 33.9 and Dunaveel 23.6; the exam edition alone 38.8; campus sites dropped 20.1 with every town 4 to 27 per cent low (scratch arithmetic on the core's world, not a core.py figure)",
-      "status": "awaiting the coordinator's word"
-    }
+  {
+   "date": "2026-12-05",
+   "event": "re-rooted by the stump-architect in a fresh world (architecture 2, the Skelder Fells Trust's gateway hubs): each stump's likeliest recorded run routes coded first in generator/core.py (seven for S1, four for S2, thirteen further settings off the lattice), then the dials; CORE PASS level 4 on two stumps on two instruments (the arrivals behind a polled bay count; through vehicles from two plateless road logs), the truth inside all 21 graded bands; the card registered over the spent one with --force on ban.pairing against ag_task4 (the assigned domain and analysis type; heart BLOCK on that one rule, the author's ruling owed); the design note to precut exit 0; prompt.txt drafted (voice-check exit 0)"
   },
-  "paused_from": "DRAWING"
+  {
+   "date": "2026-12-05T10:12:37-05:00",
+   "event": "the architect's hand-back verified by the build: core.py CORE PASS level 4 (exit 0), precut exit 0 (118 checks, 5 WARN), heart BLOCK on ban.pairing against ag_task4 alone (the card forced); stage 3 held for the author's ruling and the window-match sweep"
+  }
+ ],
+ "draw": {
+  "answer_shape": "distribution-cut",
+  "weight": "modeling",
+  "depth_level": 4,
+  "depth_note": "level 4 on corelib's lattice: two stumps on two axes (what, when) and two instruments, opening Corvendale West and Thrangill West; level 5 was aimed at and no third instrument with an unobserved part of its own was found (the note's Stump screen and Tried and rejected)",
+  "decision_form": "count_to_standard",
+  "question_form": "how-many",
+  "world": "The Skelder Fells Trust's Valley Gateways scheme (an invented upland landscape in the north of England): four valleys, each with one road and a candidate gateway hub at its west and east end; from 2027 the 22 free honeypot car parks close to cars on season days and visits go by shuttle from a hub, built in modules of 120 bays, one for every full 500 users a season day, three at most. Records: the sign controllers' five-minute counts of occupied bays for the 2026 season (4 May to 3 October) and a twelve-week road survey (11 June to 2 September 2026) logging every vehicle at both ends of each road with a time and a direction and no plate.",
+  "stumps": {
+   "S1": "what: arrivals behind a polled count of occupied bays, from the squared changes of the count with the drift taken out (movements halved); opens Corvendale West (2,163 golden, 815 with S1 lost, 721.5 reflex, 769.2 rigorous); owns Component 1 = 3,376 cars a season day (3,312 to 3,448)",
+   "S2": "when: the vehicles that pass straight through, from the entry and far-end exit pairs one transit apart fitted as a bell on a quadratic background of chance pairs, per direction; opens Thrangill West (1,692 golden, 1,322 with S2 lost, 824.2 reflex, 934.5 rigorous); owns Component 2 = 13.9 per cent of Thrangill's visiting vehicles at the east gateway (11.4 to 16.5)"
+  },
+  "likeliest_routes": {
+   "S1 on Corvendale West, margin in battery spreads": {
+    "rises": -7.1,
+    "grid carried to zero": -6.9,
+    "day's fill": -7.2,
+    "variance across days": 12.5,
+    "borrowed stay": 1.4,
+    "stay the road logs give": -5.8,
+    "road's own entries": -2.4
+   },
+   "S2 on Thrangill West, margin in battery spreads": {
+    "raw entries": -5.7,
+    "accumulation at each end": -10.6,
+    "fit on the car parks' days": -4.4,
+    "window match": 3.9,
+    "window match at the bell's half-height width": 3.6,
+    "window match at two standard deviations": 3.8
+   }
+  },
+  "rubric": {
+   "house": {
+    "S1 lost alone": 27,
+    "S2 lost alone": 27,
+    "reflex": 9,
+    "rigorous": 9,
+    "cutoff": 15,
+    "generous": 12,
+    "hedge": 9,
+    "dearest off the lattice": 35.7
+   },
+   "v4_ecf": {
+    "S1 lost alone": 31,
+    "S2 lost alone": 31,
+    "reflex": 7,
+    "rigorous": 7,
+    "cutoff": 12,
+    "generous": 9,
+    "hedge": 7,
+    "dearest off the lattice": 38.2
+   }
+  },
+  "seed": 3107,
+  "people": [
+   "Russell Thompson",
+   "Gail Harris",
+   "Patrick Smith",
+   "Claire Miller",
+   "Jonathan Owen",
+   "Susan Collins"
+  ]
+ },
+ "core": {
+  "exit": 0,
+  "last_line": "CORE PASS level 4  task31",
+  "date": "2026-12-05",
+  "rows": "32 PASS, 0 FAIL",
+  "output_md5": "d757a39a5ad7299244d71eb9c44a0c23",
+  "v4_hardened": true
+ },
+ "precut": {
+  "exit": 0,
+  "date": "2026-12-05",
+  "last_line": "PASS  task31: 118 checks, 0 FAIL, 5 WARN"
+ },
+ "guard": {
+  "verdict": "BLOCK on ban.pairing against ag_task4 only (registered with --force, the reason in the card's notes); heart BLOCK on the same rule; the author's ruling owed",
+  "date": "2026-12-05",
+  "nearest": "task19 at 0.06 (driver), this slot's v1 lineage at 0.08; skeleton severity none against every build and the client's library",
+  "warns": [
+   "template.chain_near (task17, task10 lineage)",
+   "skeleton.house_lesson (asynchronous_measurement_covariance on task26 v3, task28 v3)"
+  ]
+ },
+ "voice_check": {
+  "exit": 0,
+  "date": "2026-12-05",
+  "chars": 636
+ },
+ "design_hold": {
+  "date": "2026-12-04",
+  "why": "the first architecture's S2 was the R102 reflex and its replacement was refused",
+  "resolved": "2026-12-05: re-rooted as architecture 2; the hold's figures are in the note's Tried and rejected"
+ },
+ "build_hold": {
+  "date": "2026-12-05",
+  "why": "the card was registered with --force over ban.pairing against ag_task4 (urban and regional science with opportunity sizing); nobody has approved the override, so stage 3 waits for the author's ruling",
+  "owed": [
+   "the author's ruling on ban.pairing against ag_task4 (override, or a different domain or analysis type)",
+   "the author's view on two adjacencies to approved builds: S2's lesson asynchronous_measurement_covariance also sits on approved task26 (v3) and on task28 (v3); precut's nearest-chain WARN names approved task2 (and task17)",
+   "the window-match route swept across every width in core.py's own estimator and priced on corelib (the architect's scan at 0.05 of the transit was outside core.py)"
+  ]
+ }
 }

@@ -1,738 +1,760 @@
 #!/usr/bin/env python3
-"""task31 core: work hubs in seven commuter towns, sized for the first operating year.
+"""task31 generator/core.py: the core of the gateway hubs draw, proved on the world's own arrays.
 
-Arithmetic on this world's own arrays (standard library and numpy, seeded). Nothing here reads the prompt.
+The world. A protected upland landscape has four valleys, each crossed by one road with a candidate gateway hub at
+its west and its east end (eight candidates). Two records exist. (1) The car-park sign controllers keep, for every
+honeypot car park, the number of occupied bays at each five-minute mark of the 2026 season (4 May to 3 October);
+the bay sensors' own changes are not kept, and the car parks are free, so nothing else counts a visit. (2) The road
+loggers at the two ends of each valley road keep one row per vehicle (second, direction) for a twelve-week survey
+(11 June to 2 September 2026), with no plate.
 
-The world. A regional assembly funds work hubs in commuter towns. Its guidance sizes a hub at RHO desks per
-eligible commuter working away from the workplace on an average weekday of the first operating year, and funds it
-at LINE desks or more. An eligible commuter is a person in employment who lives in the hub's 15-minute catchment
-in the operating year, whose workplace is 40 km or more away and who attends it on one to four days of a typical
-week, so a commuter with k office days counts (5 - k) / 5. No record holds that count. A mobile operator's
-commuting product (four quarterly editions, each its own eight weeks) is the nearest record, and two things about
-how it came to hold what it holds decide the answer:
+The figure (the programme's filed sizing rule). Daily hub users at a gateway = the valley's honeypot car-park
+arrivals on a season day, apportioned to the two gateways in proportion to the vehicles that enter at each and do
+not pass straight through. Hubs are built in modules of 120 bays: one module for every full 500 users a season day
+at a gateway, three at most (so the lines are 500, 1,000 and 1,500).
 
-  S1 (what)  devices are counted by days seen at a regular daytime anchor over eight weeks, and labelled only at
-             eight days or more. A day at the anchor is seen with a chance under one that differs by site, so a
-             one-day commuter is labelled only when all eight days are seen, and everyone else sits a band or two
-             below the days worked (at the weakest sites a five-day worker reads as a four-day one). Golden: a
-             truncated binomial mixture fitted jointly with each site's chance of being seen, then carried to each
-             district by site type.
-  S2 (unit)  the product stops at the district and a catchment is part of one or two. Long-distance commuters sit
-             in the new estates and by the junctions. Golden: per-address intensities by address class fitted
-             across the outer districts with a distance term, used to place the district's commuters in the
-             catchment and to weight the homes not yet occupied.
+S1 (what): the controller log holds what is present, the hub is sized on what enters. Arrivals offset by departures
+inside a poll never show, so the rises of the log are neither the visits nor a fixed share of them.
+S2 (when): the two loggers see a through vehicle one transit apart and carry no plate, so which entries passed
+straight through is in neither log; raw entries pull every split towards a half and the tide of the through
+traffic bends what accumulates at each end.
 
-Each district draws from its own random stream, so one town's size never moves another town's records.
+Nothing here reads a prompt or solves a task: it is arithmetic on this world's arrays (CLAUDE.md, the STOP block).
 """
 import os
 import sys
 
 os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
-
-import math
-
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"))
-import corelib  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".claude", "skills", "stumping"))
+import corelib
 
-SEED = 31071
-RHO = 0.04            # desks per eligible commuter away from the workplace on an average weekday (guidance)
-LINE = 30.0           # funding floor, desks (guidance)
-WEEKS = 8             # the product's window, weeks
-EDITIONS = 4          # quarterly editions of the product in the year before, each its own eight weeks
-THRESH = 8            # days seen at the anchor for the commuter label
-NB = 8                # bands of days seen: 8-11, 12-15, ..., 32-35, 36-40
-KS = np.arange(1, 6)  # office days in a typical week
-AWAY = (5.0 - KS) / 5.0
-TYPES = ("core", "park", "tech")
-N_ANCHOR = {"core": 14, "park": 14, "tech": 12}
-P_DET = {"core": 0.955, "park": 0.82, "tech": 0.905, "town": 0.885}
-P_JIT = 0.012
-BASE_FAR = {"core": (0.14, 0.27, 0.30, 0.11, 0.18), "park": (0.20, 0.24, 0.20, 0.10, 0.26),
-            "tech": (0.07, 0.25, 0.34, 0.14, 0.20)}
-BASE_NEAR = {"core": (0.02, 0.08, 0.31, 0.20, 0.39), "park": (0.02, 0.06, 0.17, 0.15, 0.60),
-             "tech": (0.02, 0.12, 0.32, 0.16, 0.38)}
-BASE_TOWN = (0.01, 0.03, 0.06, 0.06, 0.84)
-GAMMA_D = 0.30        # how far the office-day mix leans to fewer days per 20 km beyond 45 km
-TILT_SD = 0.45        # anchor-to-anchor lean in the office-day mix
-BETA = np.array([0.42, 0.20, 0.065])   # long-distance commuters per address: new estate, junction, other
-H_SCALE = 90.0        # km over which long-distance commuting per address falls by 1/e
-U_SD = 0.14           # district-level clustering of long-distance commuting (lognormal sd)
-LOCAL_RATE = 0.90
-NEAR_RATE = 0.85
-N_SUBURB = 14
-N_OUTER_OTHER = 48
+SEED = 3107
+DAYS = 153                      # Monday 4 May to Saturday 3 October 2026 (day 0 is a Monday)
+POLL = 5.0                      # minutes between controller marks
+T0, T1 = 5 * 60.0, 23 * 60.0    # the controllers log 05:00 to 23:00
+NB = int((T1 - T0) / POLL)
+PPH = int(60 / POLL)
+RDAYS = 84                      # the road loggers' survey, 11 June to 2 September 2026
+S0, S1_ = 5 * 3600.0, 23 * 3600.0
+MAXLAG_S = 2400.0
+LINES = [500.0, 1000.0, 1500.0]  # one hub module for every full 500 users a season day, three at most
+CLASSES = ["0 mod", "1 mod", "2 mod", "3 mod"]
+TOWN_STAY_H = 1.9               # the town car parks' ticketed mean stay (a figure a run could borrow)
+BAND_SE = 2.5                   # a stated band: the battery's range and this many standard errors of the estimate
 
-# The seven candidate towns: distance of the host district from the city (km); where its long-distance commuters
-# work (core, park, tech shares); addresses by class (new estate, junction, other) inside and outside the
-# catchment; homes to be occupied by the operating year and not occupied in the product's window (inside,
-# outside); a slice of a neighbouring district inside the catchment (addresses by class); a size multiplier.
-HOSTS = [
-    dict(name="Dunaveel", D=88.0, dest=(0.05, 0.90, 0.05), a_in=(900, 1500, 3800), a_out=(940, 1700, 5640),
-         new=(150, 36), nb=(0, 290, 520), scale=2.02),
-    dict(name="Rathmulkeen", D=80.0, dest=(0.85, 0.08, 0.07), a_in=(1200, 800, 3000), a_out=(300, 1400, 6500),
-         new=(60, 20), nb=None, scale=1.56),
-    dict(name="Clonarra", D=50.0, dest=(0.80, 0.10, 0.10), a_in=(390, 1180, 6900), a_out=(2350, 2600, 4900),
-         new=(30, 330), nb=None, scale=2.22),
-    dict(name="Tullynure", D=96.0, dest=(0.22, 0.20, 0.58), a_in=(1150, 1500, 4200), a_out=(250, 1400, 7800),
-         new=(60, 30), nb=(0, 300, 700), scale=1.06),
-    dict(name="Ballyskerry", D=52.0, dest=(0.66, 0.24, 0.10), a_in=(2650, 3050, 5450), a_out=(1000, 2350, 7000),
-         new=(300, 80), nb=(230, 470, 620), scale=2.075),
-    dict(name="Carrigmoy", D=74.0, dest=(0.58, 0.22, 0.20), a_in=(900, 1300, 3000), a_out=(600, 1500, 7000),
-         new=(40, 60), nb=None, scale=1.30),
-    dict(name="Kilteeran", D=66.0, dest=(0.62, 0.28, 0.10), a_in=(3100, 3400, 6600), a_out=(1000, 2500, 8800),
-         new=(320, 80), nb=None, scale=1.94),
-]
-MEMBERS = [h["name"] for h in HOSTS]
-OPENS = {"S1": "Dunaveel", "S2": "Clonarra"}
+SURVEY0 = 38                    # 11 June is the season's day 38 (4 May is day 0)
+
+# valley: car parks (mean arrivals a season day, share of short stays); road (commuting through W>E and E>W a day,
+# leisure through each way a day, entries a day that do not pass through, share of them at the west end, transit
+# seconds, residents' return trips a day, share of the W>E through traffic that runs in the morning: the tide; the
+# E>W traffic runs the other way round)
+WORLD = {
+    "Corvendale": {"parks": [(1900, 0.58), (1400, 0.52)],
+                   "road": (700, 650, 1100, 2475, 0.66, 720.0, 150, 0.75)},
+    "Thrangill": {"parks": [(228, 0.25), (221, 0.25), (217, 0.27), (212, 0.23), (207, 0.25), (203, 0.25), (195, 0.25),
+                          (190, 0.25), (177, 0.25)],
+                "road": (700, 680, 2000, 4050, 0.90, 840.0, 200, 0.25)},
+    "Wythebeck": {"parks": [(800, 0.45), (600, 0.45)],
+                  "road": (100, 95, 500, 2030, 0.15, 600.0, 100, 0.30)},
+    "Stanraw": {"parks": [(228, 0.15), (210, 0.15), (206, 0.18), (197, 0.12), (188, 0.15), (179, 0.15), (170, 0.15),
+                          (166, 0.15), (156, 0.15)],
+                "road": (400, 380, 600, 1330, 0.68, 900.0, 80, 0.30)},
+}
+VALLEYS = list(WORLD)
+ENDS = ("West", "East")
+MEMBERS = ["%s %s" % (v, e) for v in VALLEYS for e in ENDS]
 
 
-# ------------------------------------------------------------------ the world
-def band_matrix(p):
-    """M[b, k-1]: chance that a worker with k office days a week is labelled and lands in band b."""
-    M = np.zeros((NB, 5))
-    for k in KS:
-        n = WEEKS * k
-        for j in range(THRESH, n + 1):
-            pm = math.comb(n, j) * p ** j * (1.0 - p) ** (n - j)
-            M[min((j - THRESH) // 4, NB - 1), k - 1] += pm
-    return M
-
-
-def kmix(base, D=None, tilt=0.0):
-    b = np.asarray(base, float)
-    lean = tilt + (GAMMA_D * (D - 45.0) / 20.0 if D is not None else 0.0)
-    v = b * np.exp(-lean * (KS - 3.0))
-    return v / v.sum()
+def _tn(rng, mu, sd, lo, hi, n):
+    x = rng.normal(mu, sd, n)
+    bad = (x < lo) | (x > hi)
+    while bad.any():
+        x[bad] = rng.normal(mu, sd, int(bad.sum()))
+        bad = (x < lo) | (x > hi)
+    return x
 
 
 def build_world(seed=SEED):
     rng = np.random.default_rng(seed)
-    a_cls = [c for c in TYPES for _ in range(N_ANCHOR[c])]
-    n_metro = len(a_cls)
-    n_outer = len(HOSTS) + N_OUTER_OTHER
-    a_cls = np.array(a_cls + ["town"] * n_outer)
-    nA = len(a_cls)
-    p_det = np.clip(np.array([P_DET[c] for c in a_cls]) + rng.normal(0, P_JIT, nA), 0.70, 0.985)
-    tilt = rng.normal(0, TILT_SD, nA)
-    a_mass = rng.uniform(0.6, 1.4, nA)
-
-    nZ = N_SUBURB + n_outer
-    D = np.concatenate([rng.uniform(10, 33, N_SUBURB), [h["D"] for h in HOSTS], rng.uniform(46, 100, N_OUTER_OTHER)])
-    outer = np.arange(nZ) >= N_SUBURB
-    s_share = np.round(rng.uniform(0.38, 0.50, nZ), 3)   # the operator's subscriber share, as its table files it
-    u = np.exp(rng.normal(0, U_SD, nZ))
-    dest = np.zeros((nZ, 3))
-    for z in range(nZ):
-        if z < N_SUBURB:
-            dest[z] = rng.dirichlet(np.array([0.45, 0.33, 0.22]) * 30)
-        elif z < N_SUBURB + len(HOSTS):
-            dest[z] = HOSTS[z - N_SUBURB]["dest"]
-        else:
-            dest[z] = rng.dirichlet(np.array([0.50, 0.30, 0.20]) * 9)
-    share = np.zeros((nZ, n_metro))
-    for ci, c in enumerate(TYPES):
-        idx = np.where(a_cls[:n_metro] == c)[0]
-        for z in range(nZ):
-            wts = a_mass[idx] * np.exp(rng.normal(0, 0.30, len(idx)))
-            share[z, idx] = dest[z, ci] * wts / wts.sum()
-
-    # address blocks: (district, class, addresses, member whose catchment holds it or -1, occupied in the window)
-    blocks = []
-    for z in range(N_SUBURB):
-        blocks.append((z, 2, float(rng.integers(30000, 55000)), -1, True))
-    nb_zone = {}
-    zi = N_SUBURB + len(HOSTS)
-    for m, h in enumerate(HOSTS):
-        z = N_SUBURB + m
-        sc = h["scale"]
-        for c in range(3):
-            blocks.append((z, c, round(sc * h["a_in"][c]), m, True))
-            blocks.append((z, c, round(sc * h["a_out"][c]), -1, True))
-        blocks.append((z, 0, round(sc * h["new"][0]), m, False))
-        blocks.append((z, 0, round(sc * h["new"][1]), -1, False))
-        if h["nb"] is not None:
-            nb_zone[m] = zi
-            zi += 1
-    for z in range(N_SUBURB + len(HOSTS), nZ):
-        tot = float(rng.integers(8000, 26000))
-        fn, fj = rng.uniform(0.02, 0.30), rng.uniform(0.06, 0.28)
-        cls_addr = [tot * fn, tot * fj, tot * (1 - fn - fj)]
-        owner = [m for m, zz in nb_zone.items() if zz == z]
-        for c in range(3):
-            inside = float(round(HOSTS[owner[0]]["scale"] * HOSTS[owner[0]]["nb"][c])) if owner else 0.0
-            if inside:
-                blocks.append((z, c, inside, owner[0], True))
-            blocks.append((z, c, max(round(cls_addr[c]) - inside, 200.0), -1, True))
-        blocks.append((z, 0, float(rng.integers(20, 400)), -1, False))
-    bz = np.array([b[0] for b in blocks])
-    bc = np.array([b[1] for b in blocks])
-    ba = np.array([float(b[2]) for b in blocks])
-    bm = np.array([b[3] for b in blocks])
-    bo = np.array([b[4] for b in blocks])
-    occ_addr = np.array([ba[(bz == z) & bo].sum() for z in range(nZ)])
-
-    # people in employment, by block, city anchor and office days
-    kfar = np.zeros((nZ, n_metro, 5))
-    knear = np.zeros((n_metro, 5))
-    for a in range(n_metro):
-        c = a_cls[a]
-        knear[a] = kmix(BASE_NEAR[c], None, tilt[a])
-        for z in range(nZ):
-            kfar[z, a] = kmix(BASE_FAR[c], D[z], tilt[a])
-    # every district draws from its own stream, so one town's size never moves another's records
-    zr = [np.random.default_rng([seed, 1, z]) for z in range(nZ)]
-    work = np.zeros((len(blocks), n_metro, 5))
-    for b in range(len(blocks)):
-        z = bz[b]
-        if outer[z]:
-            mean = ba[b] * BETA[bc[b]] * math.exp(-(D[z] - 45.0) / H_SCALE) * u[z]
-            work[b] = zr[z].poisson(mean * share[z][:, None] * kfar[z])
-        else:
-            work[b] = zr[z].poisson(ba[b] * NEAR_RATE * share[z][:, None] * knear)
-    local = np.zeros((nZ, 5))
-    for z in range(nZ):
-        if outer[z]:
-            local[z] = zr[z].poisson(occ_addr[z] * LOCAL_RATE * kmix(BASE_TOWN, None, tilt[n_metro + z - N_SUBURB]))
-
-    # the operator's devices: occupied blocks only; every worker a subscriber with the district's share
-    wz = np.zeros((nZ, nA, 5))
-    for b in range(len(blocks)):
-        if bo[b]:
-            wz[bz[b], :n_metro] += work[b]
-    for z in range(nZ):
-        if outer[z]:
-            wz[z, n_metro + z - N_SUBURB] += local[z]
-    dev_ed = np.zeros((EDITIONS, nZ, nA, NB), dtype=np.int64)   # the product: devices by edition, district, site, band
-    kk = np.arange(1, 6)
-    for z in range(nZ):
-        dev = zr[z].binomial(wz[z].astype(np.int64), s_share[z])          # the operator's subscribers
-        ai_, ki_ = np.nonzero(dev)
-        cnt = dev[ai_, ki_]
-        da = np.repeat(ai_, cnt)
-        dk = np.repeat(kk[ki_], cnt)
-        for e in range(EDITIONS):
-            days = zr[z].binomial(WEEKS * dk, p_det[da])
-            lab = days >= THRESH
-            band = np.minimum((days - THRESH) // 4, NB - 1)
-            np.add.at(dev_ed[e, z], (da[lab], band[lab]), 1)
-    # persons by home district, work anchor and band: each edition's devices over the district's subscriber share,
-    # the four editions averaged (what every route reads)
-    T1 = dev_ed.sum(axis=0) / (EDITIONS * s_share[:, None, None])
-
-    host_z = {m: N_SUBURB + m for m in range(len(HOSTS))}
-    # Df: the district's road distance from the city as the district reference files it (one decimal); the
-    # estimators read Df, the world's process runs on D
-    W = dict(a_cls=a_cls, n_metro=n_metro, nA=nA, nZ=nZ, D=D, Df=np.round(D, 1), outer=outer, p_det=p_det, bz=bz, bc=bc, ba=ba, bm=bm,
-             bo=bo, work=work, T1=T1, dev_ed=dev_ed, s_share=s_share, nb_zone=nb_zone, wz=wz,
-             s_mean=float(s_share.mean()), host_z=host_z)
-    W["units"] = {"type": [[a for a in range(n_metro) if a_cls[a] == c] for c in TYPES],
-                  "all": [list(range(n_metro))]}
-    # truth: desks in the operating year, every home in the catchment occupied
-    W["truth"] = {name: RHO * float(sum((work[b] * AWAY[None, :]).sum() for b in np.where(bm == m)[0]))
-                  for m, name in enumerate(MEMBERS)}
-    zA = host_z[MEMBERS.index(OPENS["S1"])]
-    mC = MEMBERS.index(OPENS["S2"])
-    zC = host_z[mC]
-    W["zA"], W["zC"], W["mC"] = zA, zC, mC
-    W["truth_now"] = {name: RHO * float(sum((work[b] * AWAY[None, :]).sum() for b in np.where((bm == m) & bo)[0]))
-                      for m, name in enumerate(MEMBERS)}
-    W["truth_C1"] = float(sum(work[b, :, 0].sum() for b in np.where((bz == zA) & bo)[0]))
-    num = sum(work[b, :, :4].sum() for b in np.where((bm == mC) & (bz == zC) & bo)[0])
-    den = sum(work[b, :, :4].sum() for b in np.where((bz == zC) & bo)[0])
-    W["truth_C2"] = float(num / den)
+    dow = np.arange(DAYS) % 7
+    region = np.where(dow >= 5, 1.45, 0.82) * rng.gamma(5.0, 1 / 5.0, DAYS)     # weekends and weather, shared
+    W = {}
+    for v in VALLEYS:
+        theta = region * rng.gamma(30.0, 1 / 30.0, DAYS)
+        parks = []
+        for mean_day, short_share in WORLD[v]["parks"]:
+            n = rng.poisson(mean_day * theta)
+            day = np.repeat(np.arange(DAYS), n)
+            N = len(day)
+            short = rng.random(N) < short_share
+            t = np.where(short, _tn(rng, 13.2 * 60, 150, T0 + 1, 20.5 * 60, N), _tn(rng, 9.9 * 60, 95, T0 + 1, 20.5 * 60, N))
+            stay = np.where(short, 15 + rng.lognormal(np.log(30), 0.6, N), 15 + rng.lognormal(np.log(190), 0.45, N))
+            dep = np.minimum(t + stay, T1 - 0.5)
+            a = np.bincount(day * NB + ((t - T0) // POLL).astype(int), minlength=DAYS * NB).reshape(DAYS, NB)
+            d = np.bincount(day * NB + ((dep - T0) // POLL).astype(int), minlength=DAYS * NB).reshape(DAYS, NB)
+            parks.append({"occ": np.cumsum(a - d, axis=1).astype(float), "arr_day": n.astype(float),
+                          "arr_bin": a.astype(float)})
+        c_we, c_ew, lth, vis, p_w, tau0, res, tide = WORLD[v]["road"]
+        days = []
+        for i in range(RDAYS):
+            d_ = SURVEY0 + i
+            wk = dow[d_] >= 5
+            f_c = (0.6 if wk else 1.16) * rng.gamma(40, 1 / 40)        # commuters: weekdays
+            f_l = region[d_] * rng.gamma(20, 1 / 20)                    # touring traffic: the same days as the visits
+            f_vis = theta[d_] * rng.gamma(60, 1 / 60)                   # the valley's own visiting day
+            ev = {"inW": [], "outW": [], "inE": [], "outE": []}
+            tr = {"WE": 0, "EW": 0}
+            for key, mean, a_, b_, am in (("WE", c_we, "inW", "outE", tide), ("EW", c_ew, "inE", "outW", 1 - tide)):
+                n = rng.poisson(mean * f_c)
+                morning = rng.random(n) < am
+                t = np.where(morning, _tn(rng, 8.2 * 3600, 5400, S0 + 5, S1_ - 3600, n),
+                             _tn(rng, 16.4 * 3600, 7000, S0 + 5, S1_ - 3600, n))
+                ev[a_].append(t)
+                ev[b_].append(t + tau0 * np.exp(rng.normal(0, 0.06, n)))
+                tr[key] += n
+            for key, a_, b_, am in (("WE", "inW", "outE", tide), ("EW", "inE", "outW", 1 - tide)):
+                n = rng.poisson(lth * f_l)
+                morning = rng.random(n) < am
+                t = np.where(morning, _tn(rng, 10.0 * 3600, 5760, S0 + 5, S1_ - 3600, n),
+                             _tn(rng, 16.5 * 3600, 5760, S0 + 5, S1_ - 3600, n))
+                ev[a_].append(t)
+                ev[b_].append(t + tau0 * np.exp(rng.normal(0, 0.06, n)))
+                tr[key] += n
+            n = rng.poisson(vis * f_vis)
+            t = _tn(rng, 10.8 * 3600, 7200, S0 + 5, 19 * 3600, n)
+            stay = 1500 + rng.lognormal(np.log(4.2 * 3600), 0.45, n)
+            w = rng.random(n) < p_w
+            same = rng.random(n) < 0.85
+            tout = np.minimum(t + stay, S1_ - 5)
+            ev["inW"].append(t[w]); ev["inE"].append(t[~w])
+            ex_w = (w & same) | (~w & ~same)
+            ev["outW"].append(tout[ex_w]); ev["outE"].append(tout[~ex_w])
+            n = rng.poisson(res)
+            t = _tn(rng, 8.0 * 3600, 3600, S0 + 5, 12 * 3600, n)
+            back = np.minimum(t + rng.lognormal(np.log(6 * 3600), 0.4, n), S1_ - 5)
+            w = rng.random(n) < 0.5
+            ev["outW"].append(t[w]); ev["inW"].append(back[w]); ev["outE"].append(t[~w]); ev["inE"].append(back[~w])
+            days.append(({k: np.sort(np.concatenate(x)) for k, x in ev.items()}, tr))
+        W[v] = {"parks": parks, "road": days, "weekend": (dow[SURVEY0:SURVEY0 + RDAYS] >= 5).astype(float)}
     return W
 
 
-# ------------------------------------------------------------------ S1: the office-day mixture behind the bands
-def em(B, M, iters=300, init=None):
-    """Poisson maximum likelihood for N >= 0 in B ~ N M', rows of B at once (M one matrix or one per row)."""
-    B = np.atleast_2d(B)
-    N = np.tile(B.sum(axis=1, keepdims=True) / 5.0, (1, 5)) + 1e-9 if init is None else np.array(init, float) + 1e-9
-    if M.ndim == 2:
-        cs = M.sum(axis=0)
-        for _ in range(iters):
-            pred = N @ M.T
-            ratio = np.divide(B, pred, out=np.zeros_like(B), where=pred > 0)
-            N = N * (ratio @ M) / cs
-    else:
-        cs = M.sum(axis=1)
-        for _ in range(iters):
-            pred = np.einsum("zbk,zk->zb", M, N)
-            ratio = np.divide(B, pred, out=np.zeros_like(B), where=pred > 0)
-            N = N * np.einsum("zb,zbk->zk", ratio, M) / np.maximum(cs, 1e-12)
-    return N
+# ---------------------------------------------------------------- S1: arrivals from an occupancy-only log
+def _changes(occ, step=1):
+    o = occ[:, step - 1::step]
+    return np.diff(np.concatenate([np.zeros((o.shape[0], 1)), o], axis=1), axis=1)
 
 
-def deviance(B, pred):
-    pred = np.maximum(pred, 1e-12)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        t = np.where(B > 0, B * np.log(B / pred), 0.0)
-    return 2.0 * float((t - B + pred).sum())
+def arr_rises(occ, step=1):
+    """The hurried and the direct route: every rise of the log is an arrival."""
+    return np.maximum(_changes(occ, step), 0).sum(axis=1)
 
 
-P_GRID = np.round(np.arange(0.70, 0.9851, 0.0025), 4)
-_MCACHE = {}
+def movements(occ, mode="ma3", step=1):
+    """Per day and poll, the squared change of the log with its smooth drift taken out, scaled so that its mean is
+    the movements (arrivals plus departures) of that poll: with cars coming and going one by one, the variance of
+    a poll's net change is the movements in it."""
+    D = _changes(occ, step)
+    n = D.shape[1]
+    if mode == "d1":
+        q = 0.5 * np.diff(D, axis=1) ** 2
+        return np.concatenate([q[:, :1], 0.5 * (q[:, 1:] + q[:, :-1]), q[:, -1:]], axis=1)
+    if mode == "d2":
+        q = (D[:, 2:] - 2 * D[:, 1:-1] + D[:, :-2]) ** 2 / 6.0
+        return np.concatenate([q[:, :1], q, q[:, -1:]], axis=1)
+    if mode.startswith("ma"):
+        k = int(mode[2:])
+        pad = np.pad(D, ((0, 0), (k, k)), mode="edge")
+        ma = np.stack([pad[:, i:i + n] for i in range(2 * k + 1)], axis=0).mean(axis=0)
+        return (D - ma) ** 2 / (1 - 1.0 / (2 * k + 1))
+    raise ValueError(mode)
 
 
-def M_of(p):
-    key = round(float(p), 4)
-    if key not in _MCACHE:
-        _MCACHE[key] = band_matrix(key)
-    return _MCACHE[key]
+def arr_qv(occ, mode="ma3", step=1):
+    """The golden: a day's arrivals are half its movements (every car that came also left)."""
+    return 0.5 * movements(occ, mode, step).sum(axis=1)
 
 
-def fit_p(Bw, s_mean):
-    """The per-day chance of being seen at an anchor, by the profile deviance of the band mixture."""
-    best = (None, 1e300)
-    for p in P_GRID:
-        M = M_of(p)
-        N = em(Bw * s_mean, M, iters=200)
-        dv = deviance(Bw * s_mean, (N @ M.T))
-        if dv < best[1]:
-            best = (float(p), dv)
-    return best[0]
+def movement_se(occ, mode="ma3", weights=None):
+    """The standard error of the season-day movements: alternate quarter-hours are two estimates of the same
+    thing, and half their difference is the error of their mean."""
+    q = movements(occ, mode)
+    if weights is not None:
+        q = q * weights
+    blk = (np.arange(q.shape[1]) // 3) % 2 == 0
+    e1, e2 = 2 * q[:, blk].sum(axis=1), 2 * q[:, ~blk].sum(axis=1)
+    return float(np.sqrt(((e1 - e2) ** 2).sum() / 4.0) / q.shape[0])
 
 
-FACE_K = np.array([0, 1, 1, 2, 2, 3, 3, 4])   # band -> office days (index) when days seen are read as days worked
-_S1 = {}
+def slot_rates(occ, mode="ma3"):
+    """(arrivals, departures) by poll on the season's average day: the movements from the squared changes, the net
+    from the mean change."""
+    v = movements(occ, mode).mean(axis=0)
+    m = _changes(occ).mean(axis=0)
+    return np.maximum(0.5 * (v + m), 0.0), np.maximum(0.5 * (v - m), 0.0)
 
 
-def s1(W, mode="gold", p_rule="zone", iters=300, grain="type", kappa=0.0, p_shift=0.0):
-    """People by district, unit and office days (1..5), the anchor-level counts and the chance of being seen.
-    p_shift moves every fitted chance of being seen by a fixed step (the forcing block's perturbation only)."""
-    key = (mode, p_rule, iters, grain, kappa, p_shift)
-    if key in _S1:
-        return _S1[key]
-    T1, a_cls, nA, nZ, nm = W["T1"], W["a_cls"], W["nA"], W["nZ"], W["n_metro"]
-    units = W["units"][grain]
-    Bw = T1.sum(axis=0)
-    if "p_zone" not in _S1:
-        _S1["p_zone"] = np.array([fit_p(Bw[a], W["s_mean"]) for a in range(nA)])
-        _S1["p_class"] = {c: fit_p(Bw[a_cls == c].sum(axis=0), W["s_mean"]) for c in TYPES + ("town",)}
-        _S1["p_all"] = fit_p(Bw[:nm].sum(axis=0), W["s_mean"])
-    pz = _S1["p_zone"]
-    pc = np.array([_S1["p_class"][c] for c in a_cls])
-    p_all = _S1["p_all"]
-    N = np.zeros((nZ, len(units), 5))
-    if mode in ("face", "onefact", "cut"):
-        Nw = np.zeros((nA, 5))
-        for b in range(NB):
-            Nw[:, FACE_K[b]] += Bw[:, b]
-        for ui, anchors in enumerate(units):
-            Bu = T1[:, anchors].sum(axis=1)
-            for b in range(NB):
-                N[:, ui, FACE_K[b]] += Bu[:, b]
-            if mode == "onefact":       # the lowest band grossed up by the chance of eight days seen out of eight
-                N[:, ui, 0] = Bu[:, 0] / p_all ** 8
-            elif mode == "cut":         # the lowest band set aside as too thin to read
-                N[:, ui, 0] = 0.0
-        if mode == "onefact":
-            Nw[:, 0] = Bw[:, 0] / p_all ** 8
-        elif mode == "cut":
-            Nw[:, 0] = 0.0
-        p = np.ones(nA)
-    else:
-        if mode == "gold":
-            p = {"zone": pz, "class": pc, "shrunk": 0.5 * (pz + pc)}[p_rule]
-            if p_shift:
-                p = np.clip(np.round(p + p_shift, 4), P_GRID[0], P_GRID[-1])
-        elif mode == "pool":      # one chance of being seen for the whole product, the mixture inverted with it
-            p = np.full(nA, p_all)
-        elif mode == "over":      # the weakest type's chance of being seen carried to every anchor
-            p = np.full(nA, min(_S1["p_class"][c] for c in TYPES))
-        else:
-            raise ValueError(mode)
-        Nw = np.vstack([em(Bw[a], M_of(p[a]), iters=200)[0] for a in range(nA)])
-        for ui, anchors in enumerate(units):
-            Bu = T1[:, anchors].sum(axis=1)
-            tot = T1[:, anchors].sum(axis=2)
-            wgt = tot / np.maximum(tot.sum(axis=1, keepdims=True), 1e-9)
-            Ms = np.stack([M_of(p[a]) for a in anchors], axis=0)
-            Mz = np.einsum("za,abk->zbk", wgt, Ms)
-            mix0 = Nw[anchors].sum(axis=0)
-            start = Bu.sum(axis=1, keepdims=True) * mix0[None, :] / max(mix0.sum(), 1e-9)
-            N[:, ui] = em(Bu, Mz, iters=iters, init=start)
-            if kappa > 0:      # thin cells leaned on the outer districts' mix for the site type, by the devices
-                outer = W["outer"]                                              # behind each cell
-                mixn = N[outer, ui].sum(axis=0)
-                mixn = mixn / max(mixn.sum(), 1e-9)
-                seen = np.einsum("zbk,k->z", Mz, mixn)
-                pooled = (Bu.sum(axis=1) / np.maximum(seen, 1e-9))[:, None] * mixn[None, :]
-                lam = (kappa / (kappa + Bu.sum(axis=1) * W["s_mean"]))[:, None] * outer[:, None]
-                N[:, ui] = (1.0 - lam) * N[:, ui] + lam * pooled
-    out = (N, Nw, np.array([round(float(x), 4) for x in p]))
-    _S1[key] = out
+def rates_across_days(occ):
+    """The variance of each clock time's net change across the days (one line once the offsetting is named): the
+    day-to-day swing of the net flow sits in that variance."""
+    D = _changes(occ)
+    v, m = D.var(axis=0, ddof=1), D.mean(axis=0)
+    return np.maximum(0.5 * (v + m), 0.0), np.maximum(0.5 * (v - m), 0.0)
+
+
+def arr_richardson(occ):
+    """Rises counted on the 5 and the 10 minute grids and carried in a straight line to a zero interval."""
+    p5, p10 = arr_rises(occ, 1).mean(), arr_rises(occ, 2).mean()
+    return p5 + (p5 - p10)
+
+
+def arr_borrowed(occ):
+    """Car-hours over a stay borrowed from the ticketed town car parks (the stay taken to be another group's)."""
+    return occ.sum() * POLL / 60.0 / occ.shape[0] / TOWN_STAY_H
+
+
+def expected_rises(a, d, scale, rng, reps=12):
+    """The rises a five-minute poll would show on a day whose movements are `scale` times the average day's, cars
+    arriving and leaving one by one at rates a and d by poll (the falsification statistic's prediction)."""
+    lam_a = np.outer(scale, a)
+    lam_d = np.outer(scale, d)
+    tot = 0.0
+    for _ in range(reps):
+        tot += np.maximum(rng.poisson(lam_a) - rng.poisson(lam_d), 0).sum(axis=1).mean()
+    return tot / reps
+
+
+# ---------------------------------------------------------------- S2: through vehicles from two plateless logs
+def correlograms(days, a, b, bin_s):
+    """Per survey day, the count of (entry at one end, exit at the other) pairs by the lag between them."""
+    nb = int((S1_ - S0) / bin_s)
+    maxlag = int(MAXLAG_S / bin_s)
+    out = np.zeros((len(days), maxlag))
+    for i, (ev, _) in enumerate(days):
+        x = np.bincount(((ev[a] - S0) // bin_s).astype(int), minlength=nb)[:nb].astype(float)
+        y = np.bincount(((ev[b] - S0) // bin_s).astype(int), minlength=nb)[:nb].astype(float)
+        out[i] = np.fft.irfft(np.conj(np.fft.rfft(x, 2 * nb)) * np.fft.rfft(y, 2 * nb), 2 * nb)[:maxlag]
     return out
 
 
-# ------------------------------------------------------------------ S2: placing a district's commuters
-def class_addr(W):
-    bz, bc, ba, bo, outer = W["bz"], W["bc"], W["ba"], W["bo"], W["outer"]
-    zs = np.where(outer)[0]
-    return zs, np.array([[ba[(bz == z) & bo & (bc == c)].sum() for c in range(3)] for z in zs])
+def transit_peak(acc, bin_s):
+    L = np.arange(len(acc))
+    lo = int(240 / bin_s)
+    k = max(1, int(round(30 / bin_s)))
+    sm = np.convolve(acc, np.ones(k) / k, mode="same")
+    res = sm[lo:-k] - np.polyval(np.polyfit(L[lo:-k], sm[lo:-k], 2), L[lo:-k])
+    return int(np.argmax(res)) + lo
 
 
-def s2_fit(W, E, objective="wlog", dterm="lin", step=0.25, hosts=True):
-    """Per-address intensity of long-distance hybrid commuting, new estate and junction against other."""
-    zs, A = class_addr(W)
-    if not hosts:          # fitted on the outer districts that hold no bidding town
-        keep = np.array([z not in set(W["host_z"].values()) for z in zs])
-        zs, A = zs[keep], A[keep]
-    D = W["Df"]
-    y = np.maximum(E[zs], 1.0)
-    cols = [np.ones(len(zs))] + ([D[zs]] if dterm != "none" else []) + ([D[zs] ** 2] if dterm == "quad" else [])
-    X = np.stack(cols, axis=1)
-    best = (None, 1e300)
-    for tn in np.arange(1.0, 14.01, step):
-        for tj in np.arange(0.5, 8.01, step):
-            x = A[:, 2] + tn * A[:, 0] + tj * A[:, 1]
-            t = np.log(y / x)
-            w = np.ones(len(y)) if objective == "log" else y
-            b = np.linalg.lstsq(X * np.sqrt(w)[:, None], t * np.sqrt(w), rcond=None)[0]
-            if objective == "pois":
-                mu = x * np.exp(X @ b)
-                loss = deviance(y, mu * y.sum() / mu.sum())
-            else:
-                res = t - X @ b
-                loss = float((w * res ** 2).sum())
-            if loss < best[1]:
-                best = (np.array([tn, tj, 1.0]), loss)
-    return best[0]
-
-
-def s2_ols(W, E, distance=False, nnls=False, intercept=False):
-    """The run record's reflex for a pool with sources (precedents.json R102): the districts' commuters regressed
-    on their address counts by class across the outer districts, in levels, by plain or non-negative least squares,
-    with or without distance shifting the per-address rate. Returns the class intensities relative to 'other'."""
-    zs, A = class_addr(W)
-    y = E[zs].astype(float)
-    cols = [A[:, 0], A[:, 1], A[:, 2]]
-    if distance:
-        cols.append(A.sum(axis=1) * (W["Df"][zs] - W["Df"][zs].mean()))
-    if intercept:
-        cols.append(np.ones(len(zs)))
-    X = np.stack(cols, axis=1)
-    b = np.linalg.lstsq(X, y, rcond=None)[0]
-    if nnls and (b[:3] < 0).any():
-        best = (None, 1e300)       # three class rates: the non-negative solution by its active sets
-        for keep in ((0, 1, 2), (0, 1), (0, 2), (1, 2), (0,), (1,), (2,)):
-            idx = list(keep) + list(range(3, X.shape[1]))
-            bb = np.zeros(X.shape[1])
-            bb[idx] = np.linalg.lstsq(X[:, idx], y, rcond=None)[0]
-            if (bb[:3] >= 0).all():
-                loss = float(((y - X @ bb) ** 2).sum())
-                if loss < best[1]:
-                    best = (bb, loss)
-        b = best[0]
-    ref = b[2] if b[2] > 1e-9 else 1e-9
-    return np.array([b[0] / ref, b[1] / ref, 1.0])
-
-
-OLS_MODE = {"ols": dict(), "olsd": dict(distance=True), "nnls": dict(nnls=True), "nnlsd": dict(distance=True, nnls=True),
-            "olsi": dict(intercept=True), "olsdi": dict(distance=True, intercept=True)}
-THETA_MODE = {"addr": np.array([1.0, 1.0, 1.0]), "addr0": np.array([1.0, 1.0, 1.0]),
-              "pop": np.array([1.30, 1.05, 1.0]), "newonly": np.array([1.0, 0.0, 0.0]),
-              "onefact": np.array([1.0, 1.0, 0.0])}
-
-
-def omega(W, theta, mode):
-    """Each member's catchment as a share of each district's eligible commuters: with the homes to come, and
-    among the homes occupied now."""
-    bz, bc, ba, bm, bo = W["bz"], W["bc"], W["ba"], W["bm"], W["bo"]
-    om, now = {}, {}
-    for m, name in enumerate(MEMBERS):
-        zones = [W["host_z"][m]] + ([W["nb_zone"][m]] if m in W["nb_zone"] else [])
-        om[name], now[name] = {}, {}
-        for z in zones:
-            inz = bz == z
-            den = (theta[bc[inz & bo]] * ba[inz & bo]).sum()
-            cur = inz & (bm == m) & bo
-            sel = cur if mode == "addr0" else inz & (bm == m)
-            om[name][z] = float((theta[bc[sel]] * ba[sel]).sum() / den)
-            now[name][z] = float((theta[bc[cur]] * ba[cur]).sum() / den)
-    return om, now
-
-
-# ------------------------------------------------------------------ one route, end to end
-_RUNS = {}
-
-
-def run(W, m1="gold", m2="gold", o1=None, o2=None):
-    o1, o2 = o1 or {}, o2 or {}
-    key = (m1, m2, tuple(sorted(o1.items())), tuple(sorted(o2.items())))
-    if key not in _RUNS:
-        _RUNS[key] = _run(W, m1, m2, o1, o2)
-    return _RUNS[key]
-
-
-def _run(W, m1, m2, o1, o2):
-    N, Nw, p = s1(W, m1, **o1)
-    E = N[:, :, :4].sum(axis=(1, 2))
-    o2 = dict(o2)
-    yvar = o2.pop("yvar", "elig")     # the placing fitted on the eligible commuters, or on every long-distance one
-    Efit = E if yvar == "elig" else N.sum(axis=(1, 2))
-    tscale = o2.pop("tscale", None)   # the forcing block's perturbation of the fitted placing weights only
-    if m2 == "gold":
-        theta = s2_fit(W, Efit, **o2)
-    elif m2 in OLS_MODE:
-        theta = s2_ols(W, Efit, **OLS_MODE[m2])
+def through_peak(acc, n, bin_s, win=0.20, bg="quad_wide"):
+    """The golden: the pairs one transit apart over what chance alone pairs. The transit time is the correlogram's
+    own peak; chance is a smooth curve fitted to the lags either side of it."""
+    L = np.arange(len(acc), dtype=float)
+    pk = transit_peak(acc, bin_s)
+    w = win * pk
+    lo, hi = int(np.floor(pk - w)), int(np.ceil(pk + w))
+    if bg == "quad_wide":
+        f0, f1, order = 1.3 * w, 4.0 * w, 2
+    elif bg == "quad_narrow":
+        f0, f1, order = 1.2 * w, 3.0 * w, 2
     else:
-        theta = THETA_MODE[m2]
-    if tscale is not None:
-        theta = theta * np.array([tscale[0], tscale[1], 1.0])
-    om, now = omega(W, theta, m2)
-    away = (N[:, :, :4] * AWAY[None, None, :4]).sum(axis=(1, 2))
-    desks = {name: RHO * sum(sh * away[z] for z, sh in om[name].items()) for name in MEMBERS}
-    # the same desks on the homes occupied in the records year alone (the return's second desk line)
-    desks_now = {name: RHO * sum(sh * away[z] for z, sh in now[name].items()) for name in MEMBERS}
-    out = dict(desks=desks, desks_now=desks_now, C1=float(N[W["zA"], :, 0].sum()), C2=now[OPENS["S2"]][W["zC"]],
-               theta=theta, p=p)
-    out["fal"] = falsify(W, N, Nw, p, theta, E)
+        f0, f1, order = 1.15 * w, 2.2 * w, 1
+    mask = ((L >= pk - f1) & (L <= pk - f0)) | ((L >= pk + f0) & (L <= pk + f1))
+    coef = np.polyfit(L[mask], acc[mask], order)
+    area = float((acc[lo:hi + 1] - np.polyval(coef, L[lo:hi + 1])).sum() / n)
+    se = float(np.sqrt(acc[lo:hi + 1].sum() * (1 + order * (hi - lo + 1) / float(mask.sum()))) / n)
+    return area, pk * bin_s, se
+
+
+def through_fit(acc, n, bin_s, order=2, span=0.8):
+    """The golden: the correlogram either side of the transit time fitted as a bell (the vehicles that passed
+    straight through, spread by their speeds) on a smooth curve (the pairs chance alone makes); the bell's area is
+    the through vehicles. Returns (area a day, transit seconds, standard error a day)."""
+    L = np.arange(len(acc), dtype=float)
+    pk = transit_peak(acc, bin_s)
+    lo, hi = max(int(pk * (1 - span)), 1), min(int(pk * (1 + span)), len(acc) - 1)
+    x, y = L[lo:hi + 1], acc[lo:hi + 1]
+    B = np.column_stack([((x - pk) / pk) ** k for k in range(order + 1)])
+    best = None
+    for c in pk + np.arange(-8, 9) * (5.0 / bin_s):
+        for sd in pk * np.arange(0.025, 0.1051, 0.005):
+            X = np.column_stack([np.exp(-0.5 * ((x - c) / sd) ** 2), B])
+            beta = np.linalg.lstsq(X, y, rcond=None)[0]
+            sse = float(((y - X @ beta) ** 2).sum())
+            if best is None or sse < best[0]:
+                best = (sse, beta, c, sd)
+    _, beta, c, sd = best
+    amp = beta[0]
+    for _ in range(8):                                  # Gauss-Newton from the grid's best
+        g = np.exp(-0.5 * ((x - c) / sd) ** 2)
+        J = np.column_stack([g, amp * g * (x - c) ** 2 / sd ** 3, amp * g * (x - c) / sd ** 2, B])
+        r = y - (amp * g + B @ beta[1:])
+        step = np.linalg.lstsq(J, r, rcond=None)[0]
+        amp, sd, c = amp + step[0], max(sd + step[1], 0.5), c + step[2]
+        beta = np.concatenate([[amp], beta[1:] + step[3:]])
+    g = np.exp(-0.5 * ((x - c) / sd) ** 2)
+    J = np.column_stack([g, amp * g * (x - c) ** 2 / sd ** 3, amp * g * (x - c) / sd ** 2, B])
+    JtJi = np.linalg.pinv(J.T @ J)
+    cov = JtJi @ (J.T * np.maximum(y, 1.0)) @ J @ JtJi          # counts: the variance of a bin is its count
+    r = y - (amp * g + B @ beta[1:])
+    cov = cov * max(1.0, float((r ** 2 / np.maximum(y, 1.0)).sum()) / (len(y) - J.shape[1]))   # and what the fit leaves
+    grad = np.zeros(J.shape[1])
+    grad[0], grad[1] = sd * np.sqrt(2 * np.pi), amp * np.sqrt(2 * np.pi)
+    return float(amp * sd * np.sqrt(2 * np.pi) / n), c * bin_s, float(np.sqrt(grad @ cov @ grad) / n)
+
+
+def through_window_match(days, a, b, tau, win=0.25):
+    """The cut rule: an entry passed through if an unused exit at the far end falls inside the transit window."""
+    tot = 0
+    for ev, _ in days:
+        x, y = ev[a], ev[b]
+        j, ny = 0, len(y)
+        for t in x:
+            lo, hi = t + tau * (1 - win), t + tau * (1 + win)
+            while j < ny and y[j] < lo:
+                j += 1
+            if j < ny and y[j] <= hi:
+                tot += 1
+                j += 1
+    return tot / float(len(days))
+
+
+def accumulation(days, a, b):
+    """The mean daily peak of what has come in at one end less what has gone out at it (the cordon reading)."""
+    out = []
+    for ev, _ in days:
+        t = np.concatenate([ev[a], ev[b]])
+        s = np.concatenate([np.ones(len(ev[a])), -np.ones(len(ev[b]))])
+        out.append(max(0.0, float(np.cumsum(s[np.argsort(t, kind="stable")]).max())) if len(t) else 0.0)
+    return float(np.mean(out))
+
+
+def fit_on_parks_days(days, weekend, activity):
+    """Each gateway's daily entries fitted on the valley's car-park activity that day with a weekend term; the
+    share of the entries that move with the visits (per-gateway rates fitted to the day's totals)."""
+    X = np.column_stack([np.ones(len(days)), weekend, activity])
+    b = {}
+    for key in ("inW", "inE"):
+        y = np.array([len(ev[key]) for ev, _ in days], dtype=float)
+        b[key] = max(float(np.linalg.lstsq(X, y, rcond=None)[0][2]), 0.0)
+    return b["inW"] / max(b["inW"] + b["inE"], 1e-9)
+
+
+def vehicle_hours(days):
+    """Vehicle-hours a survey day inside the valley: everything in at either end less everything out, over time."""
+    out = []
+    for ev, _ in days:
+        t = np.concatenate([ev["inW"], ev["inE"], ev["outW"], ev["outE"]])
+        s = np.concatenate([np.ones(len(ev["inW"]) + len(ev["inE"])), -np.ones(len(ev["outW"]) + len(ev["outE"]))])
+        o = np.argsort(t, kind="stable")
+        t, n = t[o], np.cumsum(s[o])
+        out.append(float((n[:-1] * np.diff(t)).sum()) / 3600.0)
+    return float(np.mean(out))
+
+
+def entries(days, key):
+    return float(np.mean([len(ev[key]) for ev, _ in days]))
+
+
+def share_w(in_w, in_e, th_we, th_ew):
+    dw, de = max(in_w - th_we, 0.0), max(in_e - th_ew, 0.0)
+    return dw / max(dw + de, 1e-9)
+
+
+# ---------------------------------------------------------------- the estimates, valley by valley
+S1_VARIANTS = [("ma3", 1), ("d1", 1), ("d2", 1), ("ma5", 1), ("ma7", 1), ("d2", 2)]
+S2_VARIANTS = ([("fit", b, o, sp) for b in (5.0, 10.0) for o, sp in ((2, 0.8), (2, 0.6), (2, 0.9), (1, 0.5))] +
+               [("box", b, win, "quad_wide") for b in (5.0, 10.0) for win in (0.15, 0.20, 0.25)] +
+               [("box", 5.0, 0.20, "quad_narrow"), ("box", 5.0, 0.20, "linear"), ("box", 5.0, 0.15, "linear"),
+                ("box", 10.0, 0.20, "linear")])
+S2_GOLDEN = ("fit", 5.0, 2, 0.8)
+NVAR = len(S2_VARIANTS)
+
+
+def _hourly_max(by_poll):
+    return float(by_poll.reshape(-1, PPH).sum(axis=1).max())
+
+
+def estimate(W):
+    T, P, S, X = {}, {}, {}, {}
+    for v in VALLEYS:
+        parks = W[v]["parks"]
+        occs = [p["occ"] for p in parks]
+        t = {"truth": sum(p["arr_day"].mean() for p in parks),
+             "rises": sum(arr_rises(o).mean() for o in occs),
+             "rich": sum(arr_richardson(o) for o in occs),
+             "across": sum(rates_across_days(o)[0].sum() for o in occs),
+             "borrowed": sum(arr_borrowed(o) for o in occs),
+             "fill": sum(o.max(axis=1).mean() for o in occs)}
+        for i, (mode, step) in enumerate(S1_VARIANTS):
+            t["v%d" % i] = sum(arr_qv(o, mode, step).mean() for o in occs)
+        t["golden"] = t["v0"]
+        t["se"] = 0.5 * float(np.sqrt(sum(movement_se(o) ** 2 for o in occs)))
+        prof = sum(slot_rates(o)[0] for o in occs).reshape(-1, PPH).sum(axis=1)
+        h0 = int(np.argmax(prof)) * PPH
+        wts = np.zeros(NB)
+        wts[h0:h0 + PPH] = 1.0
+        rises_h = _hourly_max(sum(np.maximum(_changes(o), 0).mean(axis=0) for o in occs))
+        p = {"truth": _hourly_max(sum(pk["arr_bin"].mean(axis=0) for pk in parks)),
+             "golden": _hourly_max(sum(slot_rates(o, "ma3")[0] for o in occs)),
+             "alt": _hourly_max(sum(slot_rates(o, "d1")[0] for o in occs)),
+             "rises": rises_h,
+             "across": _hourly_max(sum(rates_across_days(o)[0] for o in occs))}
+        p["se"] = 0.5 * float(np.sqrt(sum(movement_se(o, "ma3", wts) ** 2 for o in occs)))
+        p["rich"] = rises_h * t["rich"] / t["rises"]
+        p["borrowed"] = rises_h * t["borrowed"] / t["rises"]
+        p["fill"] = rises_h
+        days = W[v]["road"]
+        in_w, in_e = entries(days, "inW"), entries(days, "inE")
+        tw, te = float(np.mean([tr["WE"] for _, tr in days])), float(np.mean([tr["EW"] for _, tr in days]))
+        cg = {(d, b): correlograms(days, a_, b_, b).sum(axis=0)
+              for d, a_, b_ in (("WE", "inW", "outE"), ("EW", "inE", "outW")) for b in (5.0, 10.0)}
+        s = {"truth": share_w(in_w, in_e, tw, te), "raw": in_w / (in_w + in_e)}
+        thr = {}
+        for i, (kind, b, p1, p2) in enumerate(S2_VARIANTS):
+            fn = through_fit if kind == "fit" else through_peak
+            a1, tau1, e1 = fn(cg[("WE", b)], len(days), b, p1, p2)
+            a2, tau2, e2 = fn(cg[("EW", b)], len(days), b, p1, p2)
+            thr[i] = (a1, a2, tau1, tau2, e1, e2)
+            s["v%d" % i] = share_w(in_w, in_e, a1, a2)
+        g = S2_VARIANTS.index(S2_GOLDEN)
+        s["golden"] = s["v%d" % g]
+        dw, de = in_w - thr[g][0], in_e - thr[g][1]
+        s["se"] = float(np.sqrt((de * thr[g][4]) ** 2 + (dw * thr[g][5]) ** 2) / (dw + de) ** 2)
+        m1 = through_window_match(days, "inW", "outE", thr[g][2])
+        m2 = through_window_match(days, "inE", "outW", thr[g][3])
+        s["match"] = share_w(in_w, in_e, m1, m2)
+        # the cut rule with its window dated from the data: the bell's width at half its height (0.07 of the
+        # transit either side) and two of its standard deviations (0.12)
+        for tag, wn in (("match07", 0.07), ("match12", 0.12)):
+            s[tag] = share_w(in_w, in_e, through_window_match(days, "inW", "outE", thr[g][2], wn),
+                             through_window_match(days, "inE", "outW", thr[g][3], wn))
+        # the same cut rule at a lag no through vehicle makes (1.8 transits): what it pairs there is chance alone
+        mp = (through_window_match(days, "inW", "outE", 1.8 * thr[g][2]),
+              through_window_match(days, "inE", "outW", 1.8 * thr[g][3]))
+        acc_w, acc_e = accumulation(days, "inW", "outW"), accumulation(days, "inE", "outE")
+        s["accum"] = acc_w / max(acc_w + acc_e, 1e-9)
+        car_hours = sum(o[SURVEY0:SURVEY0 + RDAYS].sum(axis=1) for o in occs) * POLL / 60.0
+        s["regress"] = fit_on_parks_days(days, W[v]["weekend"], car_hours)
+        # routes that put a road figure in S1's place (they need S2 made first)
+        dest = in_w + in_e - thr[g][0] - thr[g][1]
+        stay_valley = (vehicle_hours(days) - (thr[g][0] + thr[g][1]) * thr[g][2] / 3600.0) / dest
+        season_car_hours = sum(o.sum() for o in occs) * POLL / 60.0 / DAYS
+        t["roadsub"] = dest
+        t["valleystay"] = season_car_hours / stay_valley
+        p["roadsub"] = p["golden"] * dest / t["golden"]
+        p["valleystay"] = rises_h * t["valleystay"] / t["rises"]
+        T[v], P[v], S[v] = t, p, s
+        X[v] = {"in_w": in_w, "in_e": in_e, "through_truth": (tw, te), "through_golden": thr[g][:2],
+                "transit": thr[g][2:4], "through_match": (m1, m2), "match_placebo": mp, "accum": (acc_w, acc_e), "dest": dest,
+                "stay_valley": stay_valley,
+                "stay_h": sum(o.sum() for o in occs) * POLL / 60.0 / DAYS / t["truth"],
+                "through_se": thr[g][4:6], "through_all": {i: thr[i][:2] for i in thr},
+                "golden_s2_index": g}
+    return T, P, S, X
+
+
+def site_figures(T, S, tk, sk, valley_value=None):
+    """{member: figure}: the valley's figure (arrivals, or the busiest hour's) on estimator tk, split by share sk."""
+    out = {}
+    for v in VALLEYS:
+        base = (valley_value or T)[v][tk]
+        w = S[v][sk]
+        out["%s West" % v] = base * w
+        out["%s East" % v] = base * (1 - w)
     return out
 
 
-def falsify(W, N, Nw, p, theta, E):
-    """Three statistics of the shipped records that a route's own model has to reproduce; none observes the target.
-    F1 the band shares at each city anchor implied by the route's office-day counts and chance of being seen;
-    F2 across the outer districts, whether what the placing weights leave unexplained in the districts' eligible
-       commuters per weighted address still follows the weighted new-estate and junction shares;
-    F3 the one-day commuters counted twice, district by district and site by site: the two have to agree."""
-    nm, T1, D = W["n_metro"], W["T1"], W["Df"]
-    Bw = T1.sum(axis=0)[:nm]
-    f1 = float(np.mean([np.abs(M_of(p[a]) @ Nw[a] - Bw[a]).sum() / Bw[a].sum() for a in range(nm)]))
-    zs, Acl = class_addr(W)
-    th = np.where(theta > 0, theta, 1e-6)
-    y = np.maximum(E[zs], 1.0)
-    x = (Acl * th[None, :]).sum(axis=1)
-    t = np.log(y / x)
-    X = np.stack([np.ones(len(zs)), D[zs]], axis=1)
-    sw = np.sqrt(y)
-    res = t - X @ np.linalg.lstsq(X * sw[:, None], t * sw, rcond=None)[0]
-
-    def wcorr(a):
-        a = a - np.average(a, weights=y)
-        r = res - np.average(res, weights=y)
-        return abs(float((y * a * r).sum() / math.sqrt((y * a * a).sum() * (y * r * r).sum())))
-
-    f2 = wcorr(Acl[:, 0] * th[0] / x) + wcorr(Acl[:, 1] * th[1] / x)
-    f3 = abs(float(N[:, :, 0].sum() - Nw[:nm, 0].sum())) / max(float(Nw[:nm, 0].sum()), 1e-9)
-    return dict(F1=f1, F2=f2, F3=f3, index=f1 + f2 + f3)
+def klass(x):
+    return CLASSES[sum(1 for l in LINES if x >= l)]
 
 
-HURRIED = {"S1": "face", "S2": "addr"}
-VARIANTS = [
-    dict(),
-    dict(o1=dict(p_rule="class")),
-    dict(o1=dict(p_rule="shrunk")),
-    dict(o1=dict(iters=60)),
-    dict(o1=dict(kappa=15.0)),
-    dict(o1=dict(kappa=40.0)),
-    dict(o2=dict(objective="pois")),
-    dict(o2=dict(objective="log")),
-    dict(o2=dict(dterm="quad")),
-    dict(o2=dict(dterm="none")),
-    dict(o2=dict(yvar="all")),
-    dict(o2=dict(step=0.5)),
-    dict(o2=dict(step=0.1)),
-    dict(o2=dict(hosts=False)),
-    dict(o1=dict(p_rule="class"), o2=dict(objective="pois")),
-    dict(o1=dict(p_rule="shrunk"), o2=dict(objective="log")),
-    dict(o1=dict(kappa=15.0), o2=dict(yvar="all")),
-    dict(o1=dict(p_rule="class", kappa=40.0), o2=dict(objective="log", dterm="quad")),
-    dict(o1=dict(p_rule="shrunk", iters=60), o2=dict(objective="pois", dterm="quad", step=0.5)),
-    dict(o1=dict(kappa=40.0), o2=dict(dterm="quad", yvar="all")),
-    dict(o1=dict(kappa=15.0), o2=dict(hosts=False, step=0.1)),
-    dict(o1=dict(p_rule="class"), o2=dict(hosts=False, objective="log")),
-    dict(o1=dict(p_rule="shrunk"), o2=dict(dterm="none", step=0.1)),
-]
+def falsification(W, T, v, rng):
+    """Corvendale's own log: the rises a five-minute poll shows a day, against what each candidate arrival series
+    would show through the same poll. No file observes an arrival."""
+    occs = [p["occ"] for p in W[v]["parks"]]
+    obs = sum(arr_rises(o).mean() for o in occs)
+    pred = {k: 0.0 for k in ("golden", "rises", "across", "borrowed", "rich")}
+    for o in occs:
+        a, d = slot_rates(o)
+        qd = arr_qv(o)
+        sc = qd / qd.mean()
+        pred["golden"] += expected_rises(a, d, sc, rng)
+        D = _changes(o)
+        ra, rd = np.maximum(D, 0).mean(axis=0), np.maximum(-D, 0).mean(axis=0)
+        rs = arr_rises(o)
+        pred["rises"] += expected_rises(ra, rd, rs / rs.mean(), rng)
+        aa, ad = rates_across_days(o)
+        pred["across"] += expected_rises(aa, ad, np.ones(o.shape[0]), rng)
+        f = arr_borrowed(o) / qd.mean()
+        pred["borrowed"] += expected_rises(a * f, d * f, sc, rng)
+        f = arr_richardson(o) / rs.mean()
+        pred["rich"] += expected_rises(ra * f, rd * f, rs / rs.mean(), rng)
+    return obs, pred
 
 
-def build_spec(verbose=False):
+def main(verbose=True):
     W = build_world()
-    gold = run(W)
-    fam = [run(W, **v) for v in VARIANTS[1:]]
-    lat = {"S1": run(W, HURRIED["S1"], "gold"), "S2": run(W, "gold", HURRIED["S2"]),
-           "S1+S2": run(W, HURRIED["S1"], HURRIED["S2"])}
-    routes = {
-        "direct": run(W, "face", "addr0"),
-        "rigorous": run(W, "pool", "pop"),
-        "generous": run(W, "over", "newonly"),
-        "hedge": lat["S1+S2"],
-        "cutoff": run(W, "cut", "onefact"),
+    T, P, S, X = estimate(W)
+    say = print if verbose else (lambda *a, **k: None)
+
+    say("== S1: honeypot car-park arrivals on a season day, by valley (truth 1.00) ==")
+    for v in VALLEYS:
+        t = T[v]
+        fam = [t["v%d" % i] for i in range(len(S1_VARIANTS))]
+        say("  %-11s truth %6.0f  golden %6.0f (%.3f)  family %.3f to %.3f | rises %.2f  grid to zero %.2f  "
+            "across days %.2f  borrowed stay %.2f  day's fill %.2f | mean stay %.2f h" % (
+                v, t["truth"], t["golden"], t["golden"] / t["truth"], min(fam) / t["truth"], max(fam) / t["truth"],
+                t["rises"] / t["truth"], t["rich"] / t["truth"], t["across"] / t["truth"],
+                t["borrowed"] / t["truth"], t["fill"] / t["truth"], X[v]["stay_h"]))
+    say("== busiest hour's arrivals, by valley ==")
+    for v in VALLEYS:
+        p = P[v]
+        say("  %-11s truth %5.0f  golden %5.0f  alt %5.0f | rises %5.0f  across days %5.0f" % (
+            v, p["truth"], p["golden"], p["alt"], p["rises"], p["across"]))
+    say("== S2's cut rule at a lag no through vehicle makes (1.8 transits), pairs a day W>E / E>W: %s ==" % "; ".join(
+        "%s %.0f/%.0f" % (v, X[v]["match_placebo"][0], X[v]["match_placebo"][1]) for v in VALLEYS))
+    say("== S2: the west gateway's share of the entries that do not pass through ==")
+    for v in VALLEYS:
+        s, x = S[v], X[v]
+        fam = [s["v%d" % i] for i in range(NVAR)]
+        say("  %-11s entries W %5.0f E %5.0f | through truth %4.0f/%4.0f golden %4.0f/%4.0f match %4.0f/%4.0f "
+            "transit %3.0f/%3.0f s | share truth %.3f golden %.3f (se %.3f) family %.3f to %.3f | raw %.3f  "
+            "accumulation %.3f  fit on the car parks' days %.3f  window match %.3f (%.3f at the bell's half-height "
+            "width, %.3f at two deviations) | entries not through %5.0f, stay in the valley %.2f h" % (
+                v, x["in_w"], x["in_e"], x["through_truth"][0], x["through_truth"][1], x["through_golden"][0],
+                x["through_golden"][1], x["through_match"][0], x["through_match"][1], x["transit"][0],
+                x["transit"][1], s["truth"], s["golden"], s["se"], min(fam), max(fam), s["raw"], s["accum"],
+                s["regress"], s["match"], s["match07"], s["match12"], x["dest"], x["stay_valley"]))
+
+    def variant(i, base=None):
+        tk, sk = "v%d" % (i % len(S1_VARIANTS)), "v%d" % i
+        if base is None:
+            return site_figures(T, S, tk, sk)
+        return site_figures(T, S, "golden" if i % 2 == 0 else "alt", sk, valley_value=base)
+
+    truth = site_figures(T, S, "truth", "truth")
+    golden = site_figures(T, S, "golden", "golden")
+    fam = [variant(i) for i in range(NVAR)]
+    lattice = {"S1": site_figures(T, S, "rises", "golden"), "S2": site_figures(T, S, "golden", "raw"),
+               "S1+S2": site_figures(T, S, "rises", "raw")}
+    # every route as (S1 estimator, S2 estimator)
+    ROUTES = {
+        "direct": ("rises", "raw"),
+        "rigorous": ("rich", "regress"),
+        "rigorous_accumulation": ("rich", "accum"),
+        "generous": ("across", "match"),
+        "hedge": ("rises", "raw"),
+        "cutoff": ("rich", "match"),
+        "cutoff:S1 fitted, S2 by the window match": ("golden", "match"),
+        "cutoff:S1 fitted, S2 by the window match at the bell's half-height width": ("golden", "match07"),
+        "cutoff:S1 fitted, S2 by the window match at two standard deviations": ("golden", "match12"),
+        "cutoff:S2 fitted, S1 by the grid carried to zero": ("rich", "golden"),
+        "cutoff:S2 fitted, S1 by the day's fill": ("fill", "golden"),
+        "generous:S2 fitted, S1 by the variance across days": ("across", "golden"),
+        "generous:S2 fitted, S1 by a borrowed stay": ("borrowed", "golden"),
+        "generous:S2 fitted, S1 by the stay the road logs give": ("valleystay", "golden"),
+        "generous:S2 fitted, the road's own entries in S1's place": ("roadsub", "golden"),
+        "generous:a borrowed stay and the window match": ("borrowed", "match"),
+        "hedge:S1 fitted, S2 by what accumulates at each end": ("golden", "accum"),
+        "hedge:S1 fitted, S2 by the fit on the car parks' days": ("golden", "regress"),
+        "hedge:the variance across days, S2 by the fit on the car parks' days": ("across", "regress"),
     }
-    over = {"S1": run(W, "over", "gold"), "S2": run(W, "gold", "newonly")}
-    onef = {"S1": run(W, "onefact", "gold"), "S2": run(W, "gold", "onefact")}
-    coarse = run(W, "gold", "gold", o1=dict(grain="all"))   # the district step pooled across site types: a rival
-    comp_of = {"S1": "C1", "S2": "C2"}
+    route_fig = {r: site_figures(T, S, tk, sk) for r, (tk, sk) in ROUTES.items()}
+    member_routes = ("direct", "rigorous", "rigorous_accumulation")
+
+    def band_of(g, family, se):
+        """The band the blocks will state: the battery's range, and BAND_SE standard errors of the estimate itself."""
+        return [min(family + [g - BAND_SE * se]), max(family + [g + BAND_SE * se])]
+
+    ph_truth = site_figures(T, S, "truth", "truth", valley_value=P)
+    ph_golden = site_figures(T, S, "golden", "golden", valley_value=P)
+    se_site, se_ph = {}, {}
+    for v in VALLEYS:
+        for e in ENDS:
+            m = "%s %s" % (v, e)
+            w = S[v]["golden"] if e == "West" else 1 - S[v]["golden"]
+            se_site[m] = golden[m] * float(np.hypot(T[v]["se"] / T[v]["golden"], S[v]["se"] / w))
+            se_ph[m] = ph_golden[m] * float(np.hypot(P[v]["se"] / P[v]["golden"], S[v]["se"] / w))
+    bands = {}
 
     members = {}
-    for name in MEMBERS:
-        members[name] = {"lines": [LINE], "truth": W["truth"][name], "golden": gold["desks"][name],
-                         "family": [f["desks"][name] for f in fam],
-                         "routes": {"direct": routes["direct"]["desks"][name],
-                                    "rigorous": routes["rigorous"]["desks"][name]}}
-    said = {
-        "S1": "the days-seen bands are not days worked: a day at the anchor is seen with a chance under one that "
-              "differs by site, so most one-day commuters fall below the eight-day label and everyone else sits a "
-              "band or two low",
-        "S2": "the product stops at the district, and long-distance commuters sit in the new estates and by the "
-              "junctions, not evenly over the district's addresses",
-    }
-    stumps = {
-        "S1": {"axis": "what", "steps_left": 5, "precedents": ["L57", "L56", "L53"]},
-        "S2": {"axis": "unit", "steps_left": 4, "precedents": ["N21", "N27"]},
-    }
-    for s in stumps:
-        stumps[s]["opens"] = OPENS[s]
-        stumps[s]["said_out_loud"] = said[s]
-        stumps[s]["sides"] = {"over": dict(over[s]["desks"])}
-        stumps[s]["one_fact_shortcut"] = {"members": dict(onef[s]["desks"]), "component": onef[s][comp_of[s]]}
+    for m in MEMBERS:
+        members[m] = {"lines": LINES, "truth": truth[m], "golden": golden[m], "family": [f[m] for f in fam],
+                      "routes": {r: route_fig[r][m] for r in member_routes}}
 
-    def fig(cid):
-        return {"id": cid, "block": "component", "golden": gold[cid], "family": [f[cid] for f in fam],
-                "lattice": {k: v[cid] for k, v in lat.items()},
-                "routes": {r: routes[r][cid] for r in ("rigorous", "generous", "hedge", "cutoff")}}
+    # the graded figures beside the members: each stump's own figure, and the busiest hour at every funded gateway
+    funded = [m for m in MEMBERS if golden[m] >= LINES[1]]
+    figs = []
+    c1v, c2v = "Corvendale", "Thrangill"
 
-    def now_fig(n):
-        return {"id": "now_" + n, "block": "ask", "ecf": False, "golden": gold["desks_now"][n],
-                "family": [f["desks_now"][n] for f in fam],
-                "lattice": {k: v["desks_now"][n] for k, v in lat.items()},
-                "routes": {r: routes[r]["desks_now"][n] for r in ("rigorous", "generous", "hedge", "cutoff")}}
+    def c1(tk):
+        return T[c1v][tk]
 
-    figures = ([fig("C1"), fig("C2")]
-               + [{"id": "desks_" + n, "block": "ask", "member": n, "ecf": False} for n in MEMBERS]
-               + [now_fig(n) for n in MEMBERS])
-    rivals = {r: routes[r]["fal"]["index"] for r in routes}
-    rivals.update({"S1 lost alone": lat["S1"]["fal"]["index"], "S2 lost alone": lat["S2"]["fal"]["index"],
-                   "S1 one-fact": onef["S1"]["fal"]["index"], "S2 one-fact": onef["S2"]["fal"]["index"],
-                   "district step pooled across site types": coarse["fal"]["index"]})
+    def c2(sk):
+        return 100.0 * (1 - S[c2v][sk])
+
+    figs.append({"id": "C1_corvendale_arrivals_a_day", "block": "component", "golden": c1("golden"),
+                 "family": [c1("v%d" % (i % len(S1_VARIANTS))) for i in range(NVAR)],
+                 "lattice": {"S1": c1("rises"), "S2": c1("golden"), "S1+S2": c1("rises")},
+                 "routes": {r: c1(tk) for r, (tk, sk) in ROUTES.items()}, "truth": c1("truth")})
+    figs[-1]["band"] = band_of(figs[-1]["golden"], figs[-1]["family"], T[c1v]["se"])
+    figs.append({"id": "C2_thrangill_east_split_pct", "block": "component", "golden": c2("golden"),
+                 "family": [c2("v%d" % i) for i in range(NVAR)],
+                 "lattice": {"S1": c2("golden"), "S2": c2("raw"), "S1+S2": c2("raw")},
+                 "routes": {r: c2(sk) for r, (tk, sk) in ROUTES.items()}, "truth": c2("truth")})
+    figs[-1]["band"] = band_of(figs[-1]["golden"], figs[-1]["family"], 100.0 * S[c2v]["se"])
+    # the prompt asks for both quantities valley by valley: the other valleys' figures are graded asks
+    for v in VALLEYS:
+        if v != c1v:
+            figs.append({"id": "arrivals_a_day_" + v, "block": "ask", "golden": T[v]["golden"],
+                         "family": [T[v]["v%d" % (i % len(S1_VARIANTS))] for i in range(NVAR)],
+                         "lattice": {"S1": T[v]["rises"], "S2": T[v]["golden"], "S1+S2": T[v]["rises"]},
+                         "routes": {r: T[v][tk] for r, (tk, sk) in ROUTES.items()}, "truth": T[v]["truth"],
+                         "sentence": "A3 arrivals " + v})
+            figs[-1]["band"] = band_of(figs[-1]["golden"], figs[-1]["family"], T[v]["se"])
+        if v != c2v:
+            figs.append({"id": "west_gateway_split_" + v, "block": "ask", "golden": 100.0 * S[v]["golden"],
+                         "family": [100.0 * S[v]["v%d" % i] for i in range(NVAR)],
+                         "lattice": {"S1": 100.0 * S[v]["golden"], "S2": 100.0 * S[v]["raw"],
+                                     "S1+S2": 100.0 * S[v]["raw"]},
+                         "routes": {r: 100.0 * S[v][sk] for r, (tk, sk) in ROUTES.items()},
+                         "truth": 100.0 * S[v]["truth"], "sentence": "A3 split " + v})
+            figs[-1]["band"] = band_of(figs[-1]["golden"], figs[-1]["family"], 100.0 * S[v]["se"])
+    for m in MEMBERS:
+        bands[m] = band_of(golden[m], members[m]["family"], se_site[m])
+        figs.append({"id": "users_" + m.replace(" ", "_"), "block": "ask", "member": m, "sentence": "A1 " + m,
+                     "band": bands[m]})
+    ph_lat = {"S1": site_figures(T, S, "rises", "golden", valley_value=P),
+              "S2": site_figures(T, S, "golden", "raw", valley_value=P),
+              "S1+S2": site_figures(T, S, "rises", "raw", valley_value=P)}
+    ph_route = {r: site_figures(T, S, tk if tk in P[c1v] else "rises", sk, valley_value=P)
+                for r, (tk, sk) in ROUTES.items()}
+    ph_fam = [variant(i, base=P) for i in range(NVAR)]
+    for m in funded:
+        figs.append({"id": "busiest_hour_" + m.replace(" ", "_"), "block": "ask", "golden": ph_golden[m],
+                     "family": [f[m] for f in ph_fam], "lattice": {k: x[m] for k, x in ph_lat.items()},
+                     "routes": {r: ph_route[r][m] for r in ROUTES}, "truth": ph_truth[m], "sentence": "A2 " + m})
+        figs[-1]["band"] = band_of(ph_golden[m], figs[-1]["family"], se_ph[m])
+
+    rng = np.random.default_rng(SEED + 1)
+    obs, pred = falsification(W, T, c1v, rng)
+
     spec = {
-        "task": "task31", "v4_hardened": True,
-        "members": members, "stumps": stumps,
-        "lattice": {k: dict(v["desks"]) for k, v in lat.items()},
+        "task": "task31",
+        "call": "lines",
+        "members": members,
+        "stumps": {
+            "S1": {"axis": "what", "opens": "Corvendale West",
+                   "said_out_loud": "The sign controllers keep the number of occupied bays at each five-minute mark "
+                                    "and nothing else, so a car that arrives while another leaves inside the same "
+                                    "five minutes never shows: the rises of the log undercount the visits, by more "
+                                    "at the busier car parks.",
+                   "steps_left": 4, "precedents": ["L22", "L57", "L56"],
+                   "sides": {"over": site_figures(T, S, "across", "golden")},
+                   "one_fact_shortcut": {"members": site_figures(T, S, "rich", "golden"), "component": c1("rich")}},
+            "S2": {"axis": "when", "opens": "Thrangill West",
+                   "said_out_loud": "The road loggers carry no plate, and a vehicle that passes straight through is "
+                                    "logged in at one end and out at the other one transit later, so the entries at "
+                                    "a gateway are visitors and through traffic together and neither log says which.",
+                   "steps_left": 4, "precedents": ["N27", "N21", "L58"],
+                   "sides": {"over": site_figures(T, S, "golden", "match")},
+                   "one_fact_shortcut": {"members": site_figures(T, S, "golden", "match"), "component": c2("match")}},
+        },
+        "lattice": lattice,
         "falsification": {
-            "check": "three statistics of the shipped records that a route's own model has to reproduce: the band "
-                     "shares at each city anchor, whether the outer districts' eligible commuters per weighted "
-                     "address still follow the address classes once distance is taken out, and whether the "
-                     "one-day commuters counted district by district add to those counted site by site",
-            "observes_target": False, "truth": 0.0, "golden": gold["fal"]["index"], "rivals": rivals,
-        },
-        "run_routes": {
-            "generous": dict(routes["generous"]["desks"]), "hedge": dict(routes["hedge"]["desks"]),
-            "cutoff": dict(routes["cutoff"]["desks"]),
-            "calibrated": {"none": "no shipped record observes the eligible commuters of any town, district or "
-                                   "site, so there is no slice to calibrate the chain on"},
-        },
-        "figures": figures,
+            "check": "Corvendale's own controller log: the rises a five-minute poll shows on a season day, against "
+                     "the rises each candidate arrival series would show through the same poll when cars come and "
+                     "go one by one; the fitted series reproduces the count and every rival's misses it",
+            "observes_target": False, "truth": obs, "golden": pred["golden"],
+            "rivals": {"rises are the arrivals": pred["rises"], "variance across days": pred["across"],
+                       "borrowed stay": pred["borrowed"], "grid carried to zero": pred["rich"]}},
+        "run_routes": dict(
+            {"generous": route_fig["generous"],
+             "calibrated": {"none": "no file observes an arrival at any honeypot car park or a through vehicle on "
+                                    "any valley road, so there is no slice to calibrate the chain on"},
+             "hedge": route_fig["hedge"], "cutoff": route_fig["cutoff"]},
+            **{r: route_fig[r] for r in ROUTES if ":" in r}),
+        "figures": figs,
     }
-    if verbose:
-        np.set_printoptions(precision=3, suppress=True)
-        g = gold["desks"]
-        print("truth      ", {n: round(W["truth"][n], 1) for n in MEMBERS})
-        print("golden     ", {n: round(g[n], 1) for n in MEMBERS})
-        print("truth now  ", {n: round(W["truth_now"][n], 1) for n in MEMBERS})
-        print("golden now ", {n: round(gold["desks_now"][n], 1) for n in MEMBERS})
-        for k, v in list(lat.items()) + list(routes.items()):
-            print("now %-9s" % k, {n: round(v["desks_now"][n], 1) for n in MEMBERS})
-        for k, v in lat.items():
-            print("lost %-6s" % k, {n: round(100 * (v["desks"][n] / g[n] - 1)) for n in MEMBERS},
-                  {n: round(v["desks"][n], 1) for n in MEMBERS}, "C1 %.0f C2 %.3f" % (v["C1"], v["C2"]))
-        for k, v in routes.items():
-            print("route %-9s" % k, {n: round(v["desks"][n], 1) for n in MEMBERS},
-                  "C1 %.0f C2 %.3f" % (v["C1"], v["C2"]), {a: round(b, 2) for a, b in v["fal"].items()})
-        for s in over:
-            print("over %s" % s, {n: round(over[s]["desks"][n], 1) for n in MEMBERS})
-            print("one-fact %s" % s, {n: round(onef[s]["desks"][n], 1) for n in MEMBERS},
-                  "comp %.3f" % onef[s][comp_of[s]], {a: round(b, 2) for a, b in onef[s]["fal"].items()})
-        print("coarse rival", {n: round(100 * (coarse["desks"][n] / g[n] - 1), 1) for n in MEMBERS},
-              "C1 %.0f" % coarse["C1"], {a: round(b, 3) for a, b in coarse["fal"].items()})
-        for a_, b_ in (("pool", "gold"), ("gold", "pop")):
-            v = run(W, a_, b_)
-            print("single %s/%s" % (a_, b_), {n: round(100 * (v["desks"][n] / g[n] - 1)) for n in MEMBERS},
-                  "C1 %.0f C2 %.3f" % (v["C1"], v["C2"]))
-        sp = {n: max(abs(f["desks"][n] - g[n]) for f in fam) for n in MEMBERS}
-        print("family spread %", {n: round(100 * sp[n] / g[n], 1) for n in MEMBERS})
-        for v, f in zip(VARIANTS[1:], fam):
-            print("  variant", {n[:4]: round(100 * (f["desks"][n] / g[n] - 1), 1) for n in MEMBERS},
-                  "C1 %.0f C2 %.3f" % (f["C1"], f["C2"]), v)
-        print("C1 gold %.0f truth %.0f fam %s" % (gold["C1"], W["truth_C1"], np.round([f["C1"] for f in fam])))
-        print("C2 gold %.3f truth %.3f fam %s" % (gold["C2"], W["truth_C2"], np.round([f["C2"] for f in fam], 3)))
-        print("theta", gold["theta"], "fal", {a: round(b, 3) for a, b in gold["fal"].items()})
-        # the run record's reflex for S2 (R102): least squares of district commuters on address counts by class,
-        # each version priced on corelib's two rubrics (its own scorers, called and never changed)
-        sp_ = {n: max(abs(f["desks"][n] - g[n]) for f in fam) for n in MEMBERS}
-        lat_ = {corelib._key(k.split("+")): v for k, v in spec["lattice"].items()}
-        figs_, _ = corelib._figures(spec, lat_)
-        gcall_ = corelib._calls(spec, {n: g[n] for n in MEMBERS})
-        print("truth C1 %.0f C2 %.4f; structural share at the world's intensities %.4f" % (
-            W["truth_C1"], W["truth_C2"], omega(W, BETA / BETA[2], "gold")[1][OPENS["S2"]][W["zC"]]))
-        for m1_ in ("face", "gold"):
-            for m2_ in ("ols", "olsd", "nnls", "nnlsd", "olsi", "olsdi"):
-                v = run(W, m1_, m2_)
-                val_ = {"C1": v["C1"], "C2": v["C2"]}
-                val_.update({"desks_" + n: v["desks"][n] for n in MEMBERS})
-                val_.update({"now_" + n: v["desks_now"][n] for n in MEMBERS})
-                right_ = corelib._calls(spec, dict(v["desks"])) == gcall_
-                landed_ = [f["id"] for f in figs_ if corelib._earned(f, val_[f["id"]])]
-                print("R102 %-4s %-5s" % (m1_, m2_), "theta", np.round(v["theta"], 2),
-                      {n: round(v["desks"][n], 2) for n in MEMBERS},
-                      "call", tuple(int(v["desks"][n] >= LINE) for n in sorted(MEMBERS)), "right" if right_ else "wrong",
-                      "C1 %.0f C2 %.4f" % (v["C1"], v["C2"]),
-                      "house %.0f v4 %.0f" % (corelib._score(figs_, right_, lambda f: val_[f["id"]]),
-                                              corelib._score_v4(figs_, right_, lambda f: val_[f["id"]])),
-                      "figures landed %d of %d" % (len(landed_), len(figs_)),
-                      "margin in spreads: Clonarra %.1f Rathmulkeen %.1f" % (
-                          (LINE - v["desks"]["Clonarra"]) / sp_["Clonarra"],
-                          (LINE - v["desks"]["Rathmulkeen"]) / sp_["Rathmulkeen"]),
-                      {a: round(b, 3) for a, b in v["fal"].items()})
-        # where the golden sits against the truth, district by district: the away-day total of the host district
-        # (S1's part) and the catchment's share of it (S2's part), among the homes occupied in the records year
-        N_g = s1(W, "gold")[0]
-        away_g = (N_g[:, :, :4] * AWAY[None, None, :4]).sum(axis=(1, 2))
-        om_g, now_g = omega(W, gold["theta"], "gold")
-        for m, n in enumerate(MEMBERS):
-            z = W["host_z"][m]
-            inz = (W["bz"] == z) & W["bo"]
-            t_aw = float(sum((W["work"][b] * AWAY[None, :]).sum() for b in np.where(inz)[0]))
-            t_in = float(sum((W["work"][b] * AWAY[None, :]).sum() for b in np.where(inz & (W["bm"] == m))[0]))
-            print("split %-11s district away-days golden %.0f truth %.0f (%+.1f%%); catchment share golden %.4f truth %.4f (%+.1f%%)"
-                  % (n, away_g[z], t_aw, 100 * (away_g[z] / t_aw - 1), now_g[n][z], t_in / t_aw,
-                     100 * (now_g[n][z] / (t_in / t_aw) - 1)))
-        # forcing: each fitted input moved by its spread (the chance of being seen by the site-to-site jitter the
-        # fit shows, 0.012; each placing weight by 20 per cent), the golden's other choices held
-        for lab, kw in (("seen -0.012", dict(o1=dict(p_shift=-0.012))), ("seen +0.012", dict(o1=dict(p_shift=0.012))),
-                        ("new estate weight x0.8", dict(o2=dict(tscale=(0.8, 1.0)))),
-                        ("new estate weight x1.2", dict(o2=dict(tscale=(1.2, 1.0)))),
-                        ("junction weight x0.8", dict(o2=dict(tscale=(1.0, 0.8)))),
-                        ("junction weight x1.2", dict(o2=dict(tscale=(1.0, 1.2))))):
-            v = run(W, **kw)
-            print("forcing %-22s" % lab, {n: round(v["desks"][n], 1) for n in MEMBERS},
-                  "call", tuple(int(v["desks"][n] >= LINE) for n in sorted(MEMBERS)),
-                  "C1 %.0f C2 %.3f" % (v["C1"], v["C2"]))
-        nm = W["n_metro"]
-        # the sizes the build cuts the files to (counts for the Step-by-Step, never graded figures)
-        print("sizes: districts %d (outer %d), work sites %d (city %d), product cells with devices %d, labelled "
-              "devices per edition %s" % (W["nZ"], int(W["outer"].sum()), W["nA"], nm, int((W["dev_ed"] > 0).sum()),
-                                          [int(W["dev_ed"][e].sum()) for e in range(EDITIONS)]))
-        print("sizes: address blocks %d, addresses %d, of them not yet occupied %d" % (
-            len(W["bz"]), int(W["ba"].sum()), int(W["ba"][~W["bo"]].sum())))
-        for m, n in enumerate(MEMBERS):
-            z = W["host_z"][m]
-            inz, cat = W["bz"] == z, W["bm"] == m
-            print("sizes: %-11s district %d (%.0f km, subscriber share %.3f), occupied addresses in the district %d, "
-                  "in the catchment %d, homes to come in the catchment %d, neighbouring district %s" % (
-                      n, z, W["D"][z], W["s_share"][z], int(W["ba"][inz & W["bo"]].sum()),
-                      int(W["ba"][cat & W["bo"]].sum()), int(W["ba"][cat & ~W["bo"]].sum()), W["nb_zone"].get(m)))
-        print("p fitted by type", {c: round(float(np.mean(gold["p"][:nm][W["a_cls"][:nm] == c])), 3) for c in TYPES},
-              "true", {c: round(float(np.mean(W["p_det"][:nm][W["a_cls"][:nm] == c])), 3) for c in TYPES},
-              "pooled", _S1["p_all"])
+
+    # ------------------------------------------------------------ what the design note quotes
+    say("== members: daily hub users on a season day (lines %s) ==" % ", ".join("%.0f" % l for l in LINES))
+    for m in MEMBERS:
+        f = members[m]["family"]
+        lo, hi = min(f + [golden[m]]), max(f + [golden[m]])
+        band = bands[m]
+        say("  %-16s truth %5.0f golden %5.0f %-8s band %5.0f to %5.0f (truth %s) spread %4.0f | S1 lost %5.0f %-8s "
+            "S2 lost %5.0f %-8s reflex %5.0f %-8s rigorous %5.0f %-8s accumulation %5.0f %-8s" % (
+                m, truth[m], golden[m], klass(golden[m]), band[0], band[1],
+                "inside" if band[0] <= truth[m] <= band[1] else "OUTSIDE", hi - lo,
+                lattice["S1"][m], klass(lattice["S1"][m]), lattice["S2"][m], klass(lattice["S2"][m]),
+                lattice["S1+S2"][m], klass(lattice["S1+S2"][m]), route_fig["rigorous"][m],
+                klass(route_fig["rigorous"][m]), route_fig["rigorous_accumulation"][m],
+                klass(route_fig["rigorous_accumulation"][m])))
+    say("== the other graded figures ==")
+    for f in figs:
+        if "member" in f:
+            continue
+        band = f["band"]
+        say("  %-32s truth %7.1f golden %7.1f band %7.1f to %7.1f (truth %s) | S1 lost %7.1f S2 lost %7.1f reflex "
+            "%7.1f rigorous %7.1f" % (f["id"], f["truth"], f["golden"], band[0], band[1],
+                                     "inside" if band[0] <= f["truth"] <= band[1] else "OUTSIDE",
+                                     f["lattice"]["S1"], f["lattice"]["S2"], f["lattice"]["S1+S2"],
+                                     f["routes"]["rigorous"]))
+    zs = [(m, (truth[m] - golden[m]) / se_site[m]) for m in MEMBERS]
+    zs += [("C1", (T[c1v]["truth"] - T[c1v]["golden"]) / T[c1v]["se"]),
+           ("C2", (S[c2v]["golden"] - S[c2v]["truth"]) / S[c2v]["se"])]
+    zs += [("busiest hour " + m, (ph_truth[m] - ph_golden[m]) / se_ph[m]) for m in funded]
+    say("== the truth against the golden, in the golden's own standard errors: %s ==" % "; ".join(
+        "%s %+.1f" % kv for kv in zs))
+    gcall = tuple(klass(golden[m]) for m in MEMBERS)
+    say("== the call under every variant of the battery (%d): %s ==" % (
+        NVAR, "held" if all(tuple(klass(f[m]) for m in MEMBERS) == gcall for f in fam) else "MOVES"))
+    say("== each stump's likeliest recorded routes on the member it opens, margin in battery spreads ==")
+    for sid, m, routes in (
+            ("S1", "Corvendale West", [("rises at five minutes", ("rises", "golden")),
+                                       ("the grid carried to zero", ("rich", "golden")),
+                                       ("the day's fill", ("fill", "golden")),
+                                       ("the variance across days", ("across", "golden")),
+                                       ("a borrowed stay", ("borrowed", "golden")),
+                                       ("the stay the road logs give", ("valleystay", "golden")),
+                                       ("the road's own entries", ("roadsub", "golden"))]),
+            ("S2", "Thrangill West", [("raw entries", ("golden", "raw")),
+                                    ("what accumulates at each end", ("golden", "accum")),
+                                    ("the fit on the car parks' days", ("golden", "regress")),
+                                    ("the window match", ("golden", "match")),
+                                    ("the match at half-height width", ("golden", "match07")),
+                                    ("the match at two deviations", ("golden", "match12"))])):
+        f = members[m]["family"]
+        spread = max(f + [golden[m]]) - min(f + [golden[m]])
+        for label, (tk, sk) in routes:
+            x = site_figures(T, S, tk, sk)[m]
+            say("  %s %-16s %-30s files %6.0f (%-8s) against %5.0f (%-8s): %+6.1f spreads" % (
+                sid, m, label, x, klass(x), golden[m], klass(golden[m]), (x - golden[m]) / spread))
+    say("== routes off the lattice, priced on the rubric (house / v4 with error carried forward) ==")
+    lat = {corelib._key(k.split("+")): v for k, v in lattice.items()}
+    cfigs, _ = corelib._figures(spec, lat)
+    for r, (tk, sk) in ROUTES.items():
+        if True:
+            vals = {f["id"]: (route_fig[r][f["member"]] if f["member"] is not None else f["routes"].get(r))
+                    for f in cfigs}
+        right = tuple(klass(route_fig[r][m]) for m in MEMBERS) == gcall
+        wrong_members = [m for m in MEMBERS if klass(route_fig[r][m]) != klass(golden[m])]
+        say("  %-52s call %-5s (%d of 8 classes wrong%s)  %5.1f / %5.1f" % (
+            r, "RIGHT" if right else "wrong", len(wrong_members),
+            ": " + ", ".join("%s %.0f" % (m, route_fig[r][m]) for m in wrong_members) if len(wrong_members) <= 2 else "",
+            corelib._score(cfigs, right, lambda f: vals[f["id"]]),
+            corelib._score_v4(cfigs, right, lambda f: vals[f["id"]])))
+    say("== falsification: Corvendale's rises a day through a five-minute poll: observed %.0f; fitted %.0f; %s ==" % (
+        obs, pred["golden"], "; ".join("%s %.0f" % (k, pred[k]) for k in ("rises", "across", "borrowed", "rich"))))
+    for f in figs:
+        f.pop("truth", None)
     return spec
 
 
 if __name__ == "__main__":
-    spec = build_spec(verbose="-v" in sys.argv)
-    sys.exit(corelib.run(spec))
+    sys.exit(corelib.run(main()))

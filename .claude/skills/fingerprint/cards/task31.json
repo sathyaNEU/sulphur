@@ -1,155 +1,167 @@
 {
   "task": "task31",
   "project": "sulfur",
-  "architecture": "v1",
-  "drawn": "2026-12-04",
-  "slot_note": "new slot, first architecture; one of four builds drawn together on 2026-12-04 (task29 to task32)",
+  "architecture": "v2",
+  "drawn": "2026-12-05",
+  "slot_note": "second architecture of the slot: the first (work hubs from a days-seen commuting product) was refused on paper and is carried in lineage; a fresh world, fresh lessons and a fresh decision form",
   "domain": "urban-regional-science",
   "subdomain": "accessibility-agglomeration-location-analysis",
-  "niche": "sizing publicly funded work hubs in commuter towns from a mobile operator's days-seen commuting product and an address register",
+  "niche": "sizing park-and-ride gateway hubs at the two ends of four valley roads in a protected landscape from bay-sensor occupancy logs of the honeypot car parks and plateless per-vehicle road loggers",
   "objective": "opportunity-sizing-decision",
-  "shape": "13",
-  "decision_type": "designation_set",
-  "answer_unit": "set_of_items",
-  "answer": "Fund work hubs at Dunaveel (33.8 desks), Ballyskerry (82.6) and Kilteeran (66.4); do not fund Clonarra (26.7), Rathmulkeen (26.1), Tullynure (20.2) or Carrigmoy (17.2), each under the 30-desk floor.",
-  "answer_source": "task31/generator/core.py, the golden estimator on the world's arrays (seed 31071)",
+  "shape": "10",
+  "decision_type": "quantity_figure",
+  "answer_unit": "count",
+  "answer": "Build three hub modules at Corvendale West (2,163 users a season day) and at Thrangill West (1,692), two each at Corvendale East (1,213), Stanraw West (1,208) and Wythebeck East (1,193), one at Stanraw East (612), and none at Thrangill East (274) or Wythebeck West (247).",
+  "answer_source": "task31/generator/core.py, the golden estimators on the world's arrays (seed 3107)",
   "gap": [
-    "population",
-    "time"
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G12",
-    "G2",
-    "G16"
+    "G16",
+    "G3",
+    "G2"
   ],
   "gate_g": "method_or_model_selection",
   "calibration_form": "none",
-  "stump_strategy": "classification_error",
+  "stump_strategy": "other",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "other",
+  "context_artifact": "monitoring_export",
   "stump_class": "analytical",
-  "analyst_test": "The careful but hurried pass reads the operator's days-seen bands as days worked and spreads each district's commuters over the catchment by address count, so it funds Clonarra at 35.9 desks and refuses Dunaveel at 18.9, because both readings reproduce the product's own totals and nothing shipped contradicts them at face value.",
-  "domain_test": "The deciding analysis is a commuting model (origin to destination flows by attendance frequency, recovered from a days-seen record whose coverage differs by work site) and a change of spatial unit (a district's flows placed in a 15-minute catchment by fitted address-class intensities); with shops or patients swapped in, neither the site-specific chance of being seen at a workplace nor the placing of long-distance commuters by where the new estates and junctions are has a counterpart.",
+  "analyst_test": "The careful but hurried pass counts every rise of the bay count as an arrival and splits each valley's arrivals by the vehicles entering at each end, so it gives Corvendale West one module at 722 users a day where the visits make it three at 2,163, and Thrangill West one at 824 where it takes three at 1,692, because the rises reconcile with the peak fill and the entry counts are exact, and nothing shipped contradicts either at face value.",
+  "domain_test": "The deciding analysis is flow interception on a road network: the load a gateway intercepts is a flow of parking acts that a periodic count of occupied bays hides whenever arrivals and departures offset inside one reading, and the share of a gateway's traffic that is bound for the valley rather than passing along the road, which only the transit lag between the two ends separates; with shop footfall or bed occupancy swapped in there is no through movement between two cordon points and no transit time to separate it by.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:truncated-days-seen-mixture-with-site-coverage-and-address-class-placing",
+  "layer2_pattern": "own:movements-from-the-variance-of-polled-occupancy-changes-and-through-traffic-from-the-excess-of-entry-exit-pairs-one-transit-apart",
   "layer1": [
-    "four quarterly editions in one annual delivery, the band label written two ways and one district re-coded from the second edition",
-    "work site names spelled two ways across editions",
-    "one block of the product delivered twice",
-    "small-area codes with and without leading zeros",
-    "duplicate address rows left by a register refresh"
+    "controller marks repeated after a re-sent poll and stretches out of time order",
+    "overnight rows outside the day window with the odd bay held by a stuck sensor until the morning reset",
+    "one road logger left on UTC while the rest hold local time",
+    "direction coded as compass letters at some stations and as plus or minus at others",
+    "car park names spelled two ways between the register and the controller export"
   ],
-  "stakeholder_role": "none stated in the prompt (the implied asker sizes hubs for the Assembly's Town Work Hubs Fund)",
-  "role_family": "capacity_planner",
-  "scoring_unit": "units served",
+  "stakeholder_role": "none stated in the prompt (the implied asker sizes the hubs for the trust's Valley Gateways scheme)",
+  "role_family": "programme_officer",
+  "scoring_unit": "other",
   "spine": {
-    "file": "tallis_regular_journeys_2026.csv",
-    "rows": 63854,
-    "entity": "one row is the count of the operator's devices for one home district, one work site and one days-seen band in one quarterly edition",
-    "grain": "edition x home district x work site x days-seen band",
+    "file": "bay_counts_2026.csv",
+    "rows": 730422,
+    "entity": "one row is one honeypot car park's count of occupied bays at one five-minute mark",
+    "grain": "car park x five-minute mark",
     "source": "synthetic"
   },
-  "forum": "council_or_assembly",
-  "forcing_event": "launch_or_rollout",
-  "org_family": "local_government",
+  "forum": "funder_or_donor",
+  "forcing_event": "season_or_peak",
+  "org_family": "nonprofit_or_charity",
   "world": {
-    "geography": "Ireland (an invented region around an invented city)",
-    "currency": "EUR",
-    "org_type": "regional assembly",
+    "geography": "England (an invented upland protected landscape)",
+    "currency": "GBP",
+    "org_type": "conservation trust that owns the land and the free honeypot car parks",
     "invented_names": [
-      "Lough Corran Regional Assembly",
-      "Town Work Hubs Fund",
-      "Tallis Mobile",
-      "Corranmore",
-      "Dunaveel",
-      "Rathmulkeen",
-      "Clonarra",
-      "Tullynure",
-      "Ballyskerry",
-      "Carrigmoy",
-      "Kilteeran"
+      "Skelder Fells Trust",
+      "Valley Gateways scheme",
+      "Corvendale",
+      "Thrangill",
+      "Wythebeck",
+      "Stanraw"
     ],
     "people": [
-      "Paula Leyden",
-      "Pearce Paten",
-      "Robyn McEnry",
-      "Tonicha Curneen"
+      "Russell Thompson",
+      "Patrick Smith",
+      "Gail Harris",
+      "Claire Miller"
     ]
   },
   "deliverables": [
-    "work_hub_sizing_2028.xlsx",
-    "hub_sizing_return_2028.csv"
+    "gateway_hub_sizing_2027.xlsx",
+    "gateway_hub_sizing_2027.csv"
   ],
   "opening_move": "question-first",
   "question_form": "how-many",
-  "driver": "The decisive quantities are a latent frequency mix recovered from a thresholded count record whose per-occasion chance of being counted differs by site and is fitted jointly with the mix, and a sub-area's share of each unit's total set by per-class intensities fitted across the units; the first lifts one candidate over a filed line and the second takes another back under it.",
-  "driver_concrete": "A truncated binomial mixture fitted to the operator's days-seen bands with each work site's own chance of being seen recovers the one-day-a-week commuters the eight-day label hides (Dunaveel's hub clears 30 desks at 33.8), and per-address intensities by address class fitted across 55 outer districts place each district's commuters in the 15-minute catchment and weight the homes not yet occupied (Clonarra falls to 26.7).",
-  "stump": "A competent solver funds Clonarra at 35.9 desks and refuses Dunaveel at 18.9 by reading days seen as days worked and splitting each district's commuters over the catchment in proportion to addresses.",
-  "answer_shape": "allocation-sensitivity",
-  "weight": "synthesis",
+  "driver": "The decisive quantities are a flow that a periodic count of what is present hides whenever entries and exits offset inside one reading interval, recovered from the second moments of the count's changes and never from its rises, and the part of each entry point's traffic that only passes along the link, recovered from the excess of entry and exit pairs one transit apart in two logs that carry no identity; losing the first takes one site down two steps of a filed standard and losing the second takes another down one.",
+  "driver_concrete": "With cars coming and going one by one, the variance of a five-minute change in occupied bays is the arrivals plus the departures in it, so the squared changes with the drift taken out count Corvendale's visits at 3,376 a season day where the rises show 1,273; and the pairs of an entry at one end and an exit at the other one transit apart, over what chance alone pairs, count the vehicles that passed straight through, which leaves 13.9 per cent of Thrangill's visiting entries at its east gateway where the raw entries put 32.8.",
+  "stump": "A competent solver gives Corvendale West one hub module (722 users a day) and Thrangill West one (824) by counting the rises of the bay count as arrivals and splitting each valley by raw entries at its two ends.",
+  "answer_shape": "distribution-cut",
+  "weight": "modeling",
   "chain_signature": [
     "assembly-reconciliation",
-    "missingness-measurement",
     "modeling",
-    "forecasting",
+    "decomposition-attribution",
+    "uncertainty",
     "synthesis",
-    "validation"
+    "modeling",
+    "self-verification"
   ],
-  "results": "R1 the four editions conformed and pooled by home district, work site and band; R2 each site's chance of being seen and the office-day mix behind the bands (the one-day-a-week eligible commuters of Dunaveel's host district, 1,269); R3 placing weights by address class fitted across 55 outer districts (Clonarra's catchment share of its district's eligible commuters, 0.311); R4 homes not yet occupied carried into 2028 at the fitted intensity; R5 desks by town in 2028 and on today's occupied homes, against the 30-desk floor; R6 the three checks a route's own model has to pass on the shipped records",
-  "one_fact_test": "\"A day at the workplace is seen with a chance under one that differs by site, so most one-day commuters fall under the eight-day label\" rescues none of the 16 graded figures by its one-step fix (the lowest band divided by a pooled chance to the eighth): it files Rathmulkeen 34.4 and Clonarra 32.7 over the floor and the component at 982 against 1,202 to 1,296; 0 of 6 results.",
+  "results": "R1 the controller export and the eight road logs conformed (repeated marks, clocks, direction codes; Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the bay counts (Corvendale 3,376, Component 1; Ask 3); R3 the vehicles that pass straight through each valley road and the split of the visiting entries between its gateways (Thrangill East 13.9 per cent, Component 2; Ask 3); R4 the range each figure could sit in, from the estimates' own standard errors and 18 rebuilds; R5 hub users a season day and modules at each of the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals and missed by every rival series, and the window match refuted at a placebo lag (Step-by-Step)",
+  "one_fact_test": "\"A car that arrives while another leaves inside the same five minutes never shows in the bay count\": its one-step fix (the rises counted on finer and coarser grids and carried to a zero interval) rescues none of the 21 graded figures (Corvendale's arrivals at 1,311 against 3,312 to 3,448, Corvendale West at one module); executed in full as the fitted estimator it rescues 2 of 7 results and earns 27 on the rubric.",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "differentiation": {
-    "task16": "against its v2 lineage (follow-ups missed by a linked record in two ways): nothing here is linked across channels and no follow-up is missed; the quantity is a latent attendance-frequency mix behind a thresholded days-seen count whose daily chance of being seen differs by work site, fitted as a truncated mixture, and a district total placed in a sub-area by per-class intensities fitted across districts",
-    "task6": "against its v2 lineage (a stock read through collectors who choose where to sample): no observer chooses where to look and nothing declines; the record is one operator's full device base whose labelling rule hides low-frequency commuters at a rate that differs by site, and the second judgment is a change of spatial unit, not a sample design"
+    "ag_task4": "same domain and analysis type by assignment and nothing else: ag_task4 allocates a capital envelope across corridors on a snapshot's cycle phase, a censored slippage model and a one-reader experiment; here nothing is budgeted, scheduled or tested, and each gateway's module count rests on a flow no record holds (parking acts behind a polled count of occupied bays) and on through traffic that two plateless loggers see one transit apart",
+    "task8": "against its v18 lineage (a level's expected score built from borrowed parts whose two features cancel on the target population): nothing is borrowed across populations and no two features of a unit offset; here a flow is hidden because entries and exits offset inside one reading of a count of what is present, and it is recovered from the variance of that count's changes",
+    "task27": "shares the lesson key turnover_not_stock_driver: task27 prices a cost per unit present where turnover ran at another level and reads the turnover from its records; here the turnover is the estimand itself and no record holds it, so it is recovered from the second moments of the stock record",
+    "task26": "shares the lesson key asynchronous_measurement_covariance: task26 recovers a synchronised peak across units from registers with no timestamps; here two timestamped logs with no identity are tied by the excess of entry and exit pairs at the transit lag, which counts the vehicles that passed straight through",
+    "task28": "shares the lesson key asynchronous_measurement_covariance: task28 reads an assay variance through composites struck over different hours; here the covariance is between two stations' vehicle logs at the transit lag and its integral is a count of through vehicles, not a variance correction",
+    "task17": "shares the answer shape only (loads cut by filed lines): task17's total comes out of a simulation fed by four fitted inputs and cut at a confidence; here nothing is simulated and the eight loads are estimates of flows no record holds, each cut at the programme's module lines",
+    "task32": "same batch, a spent architecture: task32 apportioned an unlabelled pool by a varying mix; here no pool is apportioned by a fitted rate, the split between gateways is a filed proportional rule on entries once the through vehicles are counted out",
+    "task5": "shares the decision form count_to_standard only: task5 counts officers a standard needs from citizens' registers read for completeness; here the count is hub modules and both inputs are flows recovered from second moments, with no register and no completeness correction"
   },
-  "lineage": [],
-  "notes": "Level 4 on two stumps (what, unit); level 5 was aimed at and nine third-stump candidates were rejected on paper or measured (design note, Tried and rejected). Lessons: latent_structure_estimation and record_algorithm_inversion label S1 (the band record is a labelling algorithm's output and the office-day mix behind it is latent); unlabelled_pool_apportioned_by_varying_mix labels S2 (a district's commuters are one pool, each address class a source with its own per-address rate fitted across districts). Context artifact other: the seven towns' hub applications (bid forms naming the site and its catchment small areas, with no desk claim). Forcing event: the 2028 round's hubs are commissioned in 2027. Architecture 1 is spent (2026-12-05): its first architecture was refused on paper (its second stump was a regression of a pool's totals on counts the runs make, and the learners replacement was refused) and the build was paused mid re-root. The card stays on file for the screen only; a new draw is registered over it with this architecture carried into its lineage.",
+  "lineage": [
+    {
+      "architecture": "v1",
+      "fate": "refused on paper 2026-12-05 before any pack: its second stump's golden was a regression of a pool's totals on counts, which the runs make by reflex (R102), and the learners replacement was refused (a filter held the call, its component was not independent, and it read the first stump's instrument); the slot was re-rooted in a fresh world",
+      "driver": "The decisive quantities are a latent frequency mix recovered from a thresholded count record whose per-occasion chance of being counted differs by site and is fitted jointly with the mix, and a sub-area's share of each unit's total set by per-class intensities fitted across the units; the first lifts one candidate over a filed line and the second takes another back under it."
+    }
+  ],
+  "notes": "Level 4 on two stumps (what, when), each on its own instrument (the car parks' sign controllers; the road loggers). Stump strategy other: a flow recovered from the second moments of a stock record, and unlabelled through movement separated by its transit lag. Context artifact: the sign controllers' five-minute export. Forum: the sizing return goes to the transport fund that pays for the hubs. Forcing event: the hubs open for the 2027 season. Decision form count_to_standard: how many 120-bay hub modules each gateway needs under the scheme's filed rule (one for every full 500 users a season day, three at most). Redrawn on the guard's first check of 2026-12-05: the organisation family (a conservation trust, which is also why the car parks are free and sell no ticket), the generator order (the choice of estimator leads, G16, which is what both steps turn on) and the decision form (off banded_call_on_figure, on four live builds). Forced at register: ban.pairing against ag_task4 (urban-regional-science with opportunity sizing) cannot be redrawn, because the slot's domain and analysis type are assigned (the coordinator's brief of 2026-12-05) and ag_task4 was filed by another session after the slot was drawn; every other BLOCK was cleared by a redraw and the two builds share no lesson, decision form, mechanism or file arrangement.",
   "skeleton": {
-    "decision_form": "set_over_threshold",
+    "decision_form": "count_to_standard",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "latent_structure_estimation",
-      "unlabelled_pool_apportioned_by_varying_mix",
-      "record_algorithm_inversion"
+      "turnover_not_stock_driver",
+      "asynchronous_measurement_covariance"
     ],
     "mechanisms": [
-      "days_seen_label_threshold_with_site_specific_daily_detection",
-      "office_day_mixture_behind_days_seen_bands",
-      "long_distance_commuters_concentrated_in_new_estates_and_junction_zones",
-      "homes_not_yet_occupied_in_the_operating_year"
+      "bay_count_polled_every_five_minutes_hides_offsetting_arrivals_and_departures",
+      "through_vehicles_logged_at_both_ends_one_transit_apart_without_plates",
+      "touring_through_traffic_rises_on_the_visiting_days",
+      "tidal_through_traffic_bends_what_accumulates_at_each_end"
     ],
     "detection": [
       "naive_depends_on_what_it_should_not",
-      "residual_by_subgroup",
-      "second_source_at_other_grain"
+      "measurement_at_another_network_point",
+      "layout_or_physics"
     ],
     "moves": [
-      "em_latent_fit",
-      "source_rates_fitted_to_pool_totals",
-      "invert_recording_algorithm"
+      "variance_components",
+      "lagged_pair_detection"
     ],
     "file_roles": [
       "governing_standard",
       "shortlist_or_candidates",
       "primary_record",
-      "reference_register",
       "second_grain_source",
-      "field_legend_or_dictionary",
+      "reference_register",
+      "calendar_or_closures",
+      "notes_file_or_email",
       "unused_distractor"
     ]
   },
   "client_domain": "urban-regional-science",
-  "registered": "2026-12-05T02:48:45Z",
+  "lineage_shells": [
+    {
+      "question form": "how-many",
+      "second-sentence opener": "demand",
+      "deliverable set": "csv+xlsx"
+    }
+  ],
+  "registered": "2026-12-05T15:02:07Z",
   "shell": {
     "question form": "how-many",
-    "second-sentence opener": "demand",
+    "second-sentence opener": "the",
     "deliverable set": "csv+xlsx"
-  },
-  "architecture_spent": true
+  }
 }
