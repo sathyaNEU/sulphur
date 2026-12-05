@@ -1,19 +1,19 @@
 {
  "task": "task31",
- "status": "READY",
+ "status": "BUILD",
  "domain": "urban-regional-science",
  "subdomain": "accessibility-agglomeration-location-analysis",
  "objective": "opportunity-sizing-decision",
- "stage": 5,
- "stage_name": "ready",
- "updated": "2026-12-05T14:16:37-05:00",
+ "stage": 3,
+ "stage_name": "build",
+ "updated": "2026-12-05T14:31:23-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Fund 13 modules: three at Corvendale West (2,235 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,104) and Corvendale East (1,090), one each at Thrangill West (828) and Stanraw East (727), and none at Wythebeck West (382)",
  "chain": "R1 the controller export and the eight road logs conformed (reflex, Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the second moments of the polled bay count: Corvendale 3,325 (Component 1, S1; Ask 3); R3 the vehicles that pass straight through each road from the entry and exit pairs one transit apart, and the split of the rest: Thrangill East 62.5 per cent (Component 2, S2; Ask 3); R4 the range of every figure (18 rebuilds and the estimates' standard errors); R5 hub users a season day and modules at the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals (off by 2.37, rivals by 23.7 to 172) and the window match refuted at a placebo lag (Step-by-Step)",
- "resume": "READY: the author rewrites the prompt in their own words (voice-check.py task31 --rewrite), uploads it with target.zip, generates the two runs and runs /triage-runs task31; the heart's two window BLOCKs against ag_task6 are the author's to override",
+ "resume": "stage 3: the architect (a5ce086116992e4f9) drops road passages after 23:00 instead of clamping them to 22:59:55; then the rebuild, the writeup counts, the box checks, every gate, one re-judge, READY again",
  "history": [
   {
    "date": "2026-12-04",
@@ -66,6 +66,10 @@
   {
    "date": "2026-12-05T14:16:37-05:00",
    "event": "stage 4 closed and READY: the judge's first FIX_NOW repaired in the core (lane headways, rebuilds behind every range) and the blocks; the pack rebuilt (only the road logs moved), every gate re-run, the pass-2 re-judge DETERMINISTIC with one step-2 sentence corrected (the ten-minute grid from 05:00); audit_containers PASS; heart BLOCK against ag_task6 left for the author"
+  },
+  {
+   "date": "2026-12-05T14:31:23-05:00",
+   "event": "READY withdrawn before upload: the 22:59 close-out pile in the road logs sent to the architect (drop passages after 23:00, do not clamp)"
   }
  ],
  "draw": {
@@ -535,5 +539,11 @@
   "submission_md5": "9989d89817cbdacf5146104ab56b6634",
   "prompt_md5": "2ece1f3fc57fa9de0c69e72db2b6d410",
   "pair_estimate": "careful but hurried 22.2 on effort.py; a run that loses S1 alone keeps 32, S2 alone 46"
+ },
+ "ready_withdrawn": {
+  "date": "2026-12-05",
+  "ready_commit": "1418efc",
+  "why": "a close-out pile in the road logs: on the outbound lanes the 22:59 minute holds 5.7 to 12.7 passages a day against 0.07 to 0.15 a minute over 22:00 to 22:58 (over 3x on 74 to 83 of 84 days), the day's last passage at exactly 22:59:55 on 81 to 84 days; build_world clamps visitors' exits and residents' returns to 22:59:55 and the headway pass spreads them back, where HTS-2611 1.1's loggers recording 05:00 to 23:00 would not record them; a generator-setting tell construction_tells.py does not test",
+  "also_measured": "the bay counts' last poll drops 1.4 cars at Corvendale Head against 0.1 a poll over the hour before (the car-park departure clamp), left to the architect; site 03 '+' carries 10 lane-hours over 1,800 vehicles (busiest 2,708) and site 07 E 4, out of scope, flagged for the author"
  }
 }
