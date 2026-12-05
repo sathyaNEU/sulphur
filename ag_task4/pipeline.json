@@ -1,7 +1,7 @@
 {
   "task": "ag_task4",
-  "stage": "DRAWN",
-  "status": "DRAWN",
+  "stage": "READY",
+  "status": "READY",
   "domain": "urban-regional-science",
   "subdomain": "municipal-service-demand-resource-allocation",
   "objective": "opportunity-sizing-decision",
@@ -10,5 +10,41 @@
   "deliverables": [
     "kmma_capital_allocation_model_2027.xlsx"
   ],
-  "drawn_at": "2026-12-05T01:18:00Z"
+  "drawn_at": "2026-12-05T01:28:00Z",
+  "ready_at": "2026-12-05T02:41:00Z",
+  "gates": {
+    "full_suite": "PASS (13 gates, 0 FAIL)",
+    "corelib": "CORE PASS level 5",
+    "figures_check": "PASS (0 absent)",
+    "audit_containers": "PASS (0 FAIL, 0 WARN)",
+    "rebuild": "PASS (byte-identical)",
+    "verify": "PASS (independent from target.zip and golden.zip)"
+  },
+  "stage4_reviews": {
+    "leak_reader": {
+      "pass": 2,
+      "verdict": "CLEAR",
+      "report": "ag_task4/leak_check_report.md",
+      "prompt_md5": "fb45284d4bb9033b1883f76856de8a26",
+      "target_zip_md5": "dd3b352fea861c35bf5dd56fd7618822",
+      "pass1_fixes_verified": [
+        "Removed 'channel-elasticity specifications' telegraph from Standard KMMA-CAP-2027 Section 5.1",
+        "Restored bold Section 5 heading and tightened Section 2.2 cutoff wording, Valuation Date header, Head of Capital Analytics sign-off, and Board Brief Section 3 archive wording"
+      ]
+    },
+    "determinism_judge": {
+      "pass": 2,
+      "mode": "determinism",
+      "verdict": "DETERMINISTIC",
+      "report": "ag_task4/determinism_check_report_pass2.md",
+      "tier_flips": 0,
+      "rivals_tested": "756/864 simultaneous Cartesian cross-stream combinations + 500 joint bootstrap resamples",
+      "bands_verified": "13/13 PASS",
+      "final_prose_fixes_applied": [
+        "Updated stated F1 evaluation slice in Q3 and Step 2.1 to exact code thresholds (phi >= 0.72, ambient_temp_c <= 4.0 C)",
+        "Aligned Step 2.1 F1 baseline label ('direct observed corridor means') with Q3 and clarified F2 70th percentile of all 180 works"
+      ],
+      "prompt_target_unchanged_after_pass2": true
+    }
+  }
 }

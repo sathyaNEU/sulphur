@@ -11,7 +11,7 @@
   "shape": "05",
   "decision_type": "allocation_to_total",
   "answer_unit": "currency",
-  "answer": "Full Depot Conversion (>= 42.0M): ANGE-05 (54.4M), HAGA-01 (50.7M), LIND-02 (49.1M) [SEK 259.4M allocated]; Standard Fleet Upgrade (25.0 to < 42.0M): MOLO-03 (36.0M), FRID-04 (31.1M), PART-06 (28.3M) [SEK 160.6M allocated]; Defer (< 25.0M): TORSL-07 (12.1M) [SEK 0.0M]; Total Network Value: SEK 261.6M",
+  "answer": "Full Depot & E-Bus Conversion (>= 42.0M): ANGE-05 (54.45M), HAGA-01 (53.58M), LIND-02 (49.31M) [SEK 157.35M cohort value, SEK 260.81M allocated]; Standard E-Bus Fleet Upgrade (25.0 to < 42.0M): MOLO-03 (35.65M), FRID-04 (32.57M), PART-06 (27.83M) [SEK 159.19M allocated]; Defer to 2028 (< 25.0M): TORSL-07 (11.62M) [SEK 0.00M]; Total Network Value: SEK 265.01M",
   "answer_source": "ag_task4/generator/figures.json",
   "gap": [
     "time",

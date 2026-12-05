@@ -1,0 +1,1164 @@
+{
+ "factorial": {
+  "golden_answer": [
+   "ANGE-05: Full Depot & E-Bus Conversion",
+   "FRID-04: Standard E-Bus Fleet Upgrade",
+   "HAGA-01: Full Depot & E-Bus Conversion",
+   "LIND-02: Full Depot & E-Bus Conversion",
+   "MOLO-03: Standard E-Bus Fleet Upgrade",
+   "PART-06: Standard E-Bus Fleet Upgrade",
+   "TORSL-07: Defer to 2028"
+  ],
+  "judgments": [
+   {
+    "alone": {
+     "answer": [
+      "ANGE-05: Full Depot & E-Bus Conversion",
+      "FRID-04: Standard E-Bus Fleet Upgrade",
+      "HAGA-01: Defer to 2028",
+      "LIND-02: Full Depot & E-Bus Conversion",
+      "MOLO-03: Standard E-Bus Fleet Upgrade",
+      "PART-06: Full Depot & E-Bus Conversion",
+      "TORSL-07: Standard E-Bus Fleet Upgrade"
+     ],
+     "results_rescued": [
+      "R2"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "ANGE-05: Standard E-Bus Fleet Upgrade",
+      "FRID-04: Defer to 2028",
+      "HAGA-01: Full Depot & E-Bus Conversion",
+      "LIND-02: Defer to 2028",
+      "MOLO-03: Defer to 2028",
+      "PART-06: Defer to 2028",
+      "TORSL-07: Defer to 2028"
+     ],
+     "results_moved": [
+      "R2",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+     ]
+    },
+    "id": "S1",
+    "kind": "stump",
+    "name": "End-of-cycle winter battery discharge reconstruction to phi=1.0 at -6 C",
+    "precedent": [
+     "L22",
+     "N03",
+     "N13"
+    ]
+   },
+   {
+    "alone": {
+     "answer": [
+      "ANGE-05: Standard E-Bus Fleet Upgrade",
+      "FRID-04: Defer to 2028",
+      "HAGA-01: Defer to 2028",
+      "LIND-02: Defer to 2028",
+      "MOLO-03: Defer to 2028",
+      "PART-06: Defer to 2028",
+      "TORSL-07: Defer to 2028"
+     ],
+     "results_rescued": [
+      "R3"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "ANGE-05: Full Depot & E-Bus Conversion",
+      "FRID-04: Full Depot & E-Bus Conversion",
+      "HAGA-01: Full Depot & E-Bus Conversion",
+      "LIND-02: Full Depot & E-Bus Conversion",
+      "MOLO-03: Full Depot & E-Bus Conversion",
+      "PART-06: Full Depot & E-Bus Conversion",
+      "TORSL-07: Standard E-Bus Fleet Upgrade"
+     ],
+     "results_moved": [
+      "R3",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+     ]
+    },
+    "id": "S2",
+    "kind": "stump",
+    "name": "Right-censored covariate AFT substation commissioning slippage",
+    "precedent": [
+     "L46",
+     "N03",
+     "N18"
+    ]
+   },
+   {
+    "alone": {
+     "answer": [
+      "ANGE-05: Full Depot & E-Bus Conversion",
+      "FRID-04: Standard E-Bus Fleet Upgrade",
+      "HAGA-01: Full Depot & E-Bus Conversion",
+      "LIND-02: Defer to 2028",
+      "MOLO-03: Standard E-Bus Fleet Upgrade",
+      "PART-06: Full Depot & E-Bus Conversion",
+      "TORSL-07: Standard E-Bus Fleet Upgrade"
+     ],
+     "results_rescued": [
+      "R4"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "ANGE-05: Full Depot & E-Bus Conversion",
+      "FRID-04: Defer to 2028",
+      "HAGA-01: Defer to 2028",
+      "LIND-02: Full Depot & E-Bus Conversion",
+      "MOLO-03: Standard E-Bus Fleet Upgrade",
+      "PART-06: Defer to 2028",
+      "TORSL-07: Defer to 2028"
+     ],
+     "results_moved": [
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+     ]
+    },
+    "id": "S3",
+    "kind": "stump",
+    "name": "Single-reader SMART_CARD pilot bridged via historical channel tariff elasticities",
+    "precedent": [
+     "L09",
+     "N32",
+     "L44"
+    ]
+   },
+   {
+    "id": "R1",
+    "kind": "reflex",
+    "name": "Fleet telemetry, municipal works, and fare clearing Layer 1 conformance",
+    "precedent": [
+     "R01",
+     "R02"
+    ]
+   }
+  ],
+  "reflex_route": {
+   "answer": [
+    "ANGE-05: Standard E-Bus Fleet Upgrade",
+    "FRID-04: Defer to 2028",
+    "HAGA-01: Defer to 2028",
+    "LIND-02: Defer to 2028",
+    "MOLO-03: Defer to 2028",
+    "PART-06: Full Depot & E-Bus Conversion",
+    "TORSL-07: Defer to 2028"
+   ]
+  }
+ },
+ "forcing": {
+  "golden_answer": [
+   "ANGE-05: Full Depot & E-Bus Conversion",
+   "FRID-04: Standard E-Bus Fleet Upgrade",
+   "HAGA-01: Full Depot & E-Bus Conversion",
+   "LIND-02: Full Depot & E-Bus Conversion",
+   "MOLO-03: Standard E-Bus Fleet Upgrade",
+   "PART-06: Standard E-Bus Fleet Upgrade",
+   "TORSL-07: Defer to 2028"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V01_base"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V02_s1_huber"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V03_s1_softl1"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V04_s1_poly2"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V05_s1_fixb"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V06_s1_cold"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V07_s1_late"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V08_s2_weibull"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V09_s2_loglog"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V10_s2_recent"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V11_s2_wrec"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V12_s3_huber"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V13_s3_softl1"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V14_s3_2024"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V15_s3_did"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V16_s3_qfe"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V17_s3_raw"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V18_alt_a"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V19_alt_b"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V20_alt_c"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V21_s2_duan"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V22_s2_rec23"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V23_s2_no26"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V24_s3_conste"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "V25_s3_did_ce"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "input": "S1_battery_cycle_-10pct"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "input": "S1_battery_cycle_+10pct"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "input": "S2_substation_slip_-10pct"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "input": "S2_substation_slip_+10pct"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "input": "S3_fare_mode_shift_-10pct"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "input": "S3_fare_mode_shift_+10pct"
+   }
+  ],
+  "shortcuts": [
+   {
+    "answer": [
+     "ANGE-05: Standard E-Bus Fleet Upgrade",
+     "FRID-04: Defer to 2028",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Defer to 2028",
+     "MOLO-03: Defer to 2028",
+     "PART-06: Defer to 2028",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "S1 lost alone"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Full Depot & E-Bus Conversion",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Full Depot & E-Bus Conversion",
+     "PART-06: Full Depot & E-Bus Conversion",
+     "TORSL-07: Standard E-Bus Fleet Upgrade"
+    ],
+    "name": "S2 lost alone"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Defer to 2028",
+     "HAGA-01: Defer to 2028",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Defer to 2028",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "S3 lost alone"
+   },
+   {
+    "answer": [
+     "ANGE-05: Standard E-Bus Fleet Upgrade",
+     "FRID-04: Defer to 2028",
+     "HAGA-01: Defer to 2028",
+     "LIND-02: Defer to 2028",
+     "MOLO-03: Defer to 2028",
+     "PART-06: Full Depot & E-Bus Conversion",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "reflex route"
+   },
+   {
+    "answer": [
+     "ANGE-05: Standard E-Bus Fleet Upgrade",
+     "FRID-04: Defer to 2028",
+     "HAGA-01: Defer to 2028",
+     "LIND-02: Defer to 2028",
+     "MOLO-03: Defer to 2028",
+     "PART-06: Full Depot & E-Bus Conversion",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "direct route"
+   },
+   {
+    "answer": [
+     "ANGE-05: Defer to 2028",
+     "FRID-04: Defer to 2028",
+     "HAGA-01: Defer to 2028",
+     "LIND-02: Defer to 2028",
+     "MOLO-03: Defer to 2028",
+     "PART-06: Defer to 2028",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "rigorous standard route"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Full Depot & E-Bus Conversion",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Full Depot & E-Bus Conversion",
+     "PART-06: Full Depot & E-Bus Conversion",
+     "TORSL-07: Full Depot & E-Bus Conversion"
+    ],
+    "name": "run_generous"
+   },
+   {
+    "answer": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Standard E-Bus Fleet Upgrade",
+     "LIND-02: Standard E-Bus Fleet Upgrade",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "run_hedge"
+   },
+   {
+    "answer": [
+     "ANGE-05: Defer to 2028",
+     "FRID-04: Defer to 2028",
+     "HAGA-01: Defer to 2028",
+     "LIND-02: Defer to 2028",
+     "MOLO-03: Defer to 2028",
+     "PART-06: Defer to 2028",
+     "TORSL-07: Defer to 2028"
+    ],
+    "name": "run_cutoff"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R2"
+   ],
+   "sentence": "Clock-hour fleet telemetry polls sample buses mid-cycle before convex uphill winter discharge peaks, requiring cycle-phase trajectory reconstruction to phi=1.0 at -6 C."
+  },
+  {
+   "rescues": [
+    "R3"
+   ],
+   "sentence": "Municipal substation commissioning slips systematically with trenching distance, heritage permits, voltage tier, and queue depth under right-censoring of ongoing 2026 works."
+  },
+  {
+   "rescues": [
+    "R4"
+   ],
+   "sentence": "The 2026 transfer-fare pilot discounted SMART_CARD readers only, requiring SMART_CARD pilot lift to be bridged to MOBILE_APP and EMPLOYER_PASS via 2024-2025 regional tariff elasticity multipliers."
+  }
+ ],
+ "results": [
+  {
+   "depends": [],
+   "exact": true,
+   "figure": "r1_telemetry_polls",
+   "golden": 25200,
+   "graded_as": "Step-by-Step",
+   "id": "R1",
+   "name": "Conformed 2026 Gothenburg telemetry, 2021-2026 works, and daily fare clearing registers",
+   "passes": {
+    "careful": 25200,
+    "quick": 19383,
+    "thorough": 25200
+   }
+  },
+  {
+   "band": [
+    87.69,
+    101.11
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "c1_cycle_deficit_value",
+   "golden": 94.6,
+   "graded_as": "Component 1",
+   "id": "R2",
+   "name": "Network End-of-Cycle Winter Battery Deficit Relief Value (C1)",
+   "partly": [
+    83.69,
+    105.11
+   ],
+   "passes": {
+    "careful": 0.0,
+    "quick": 6.8,
+    "thorough": 94.6
+   },
+   "precedent": [
+    "L22",
+    "N03",
+    "N13"
+   ]
+  },
+  {
+   "band": [
+    49.64,
+    51.77
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "c2_slippage_adjusted_elec",
+   "golden": 51.12,
+   "graded_as": "Component 2",
+   "id": "R3",
+   "name": "Network Slippage-Adjusted 2027 Depot Electrification Value (C2)",
+   "partly": [
+    46.64,
+    54.77
+   ],
+   "passes": {
+    "careful": 18.82,
+    "quick": 142.0,
+    "thorough": 51.12
+   },
+   "precedent": [
+    "L46",
+    "N03",
+    "N18"
+   ]
+  },
+  {
+   "band": [
+    114.77,
+    126.96
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "c3_all_channel_mode_value",
+   "golden": 119.3,
+   "graded_as": "Component 3",
+   "id": "R4",
+   "name": "Network All-Channel 2027 Fare-Integration Mode-Shift Value (C3)",
+   "partly": [
+    110.77,
+    130.96
+   ],
+   "passes": {
+    "careful": 37.78,
+    "quick": 37.78,
+    "thorough": 119.3
+   },
+   "precedent": [
+    "L09",
+    "N32",
+    "L44"
+   ]
+  },
+  {
+   "band": [
+    0.0,
+    1.8
+   ],
+   "depends": [
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "figure": "r5_fal_composite",
+   "golden": 1.0,
+   "graded_as": "Step-by-Step",
+   "id": "R5",
+   "name": "Native-Unit Historical Falsification Composite Ratio (F1-F3)",
+   "partly": [
+    1.8,
+    3.0
+   ],
+   "passes": {
+    "careful": 9.04,
+    "quick": 10.08,
+    "thorough": 1.0
+   },
+   "precedent": [
+    "L28"
+   ]
+  },
+  {
+   "bands": {
+    "ANGE-05": [
+     51.06,
+     60.61
+    ],
+    "FRID-04": [
+     28.28,
+     35.09
+    ],
+    "HAGA-01": [
+     50.2,
+     59.81
+    ],
+    "LIND-02": [
+     46.9,
+     51.82
+    ],
+    "MOLO-03": [
+     33.8,
+     37.36
+    ],
+    "PART-06": [
+     26.2,
+     30.26
+    ],
+    "TORSL-07": [
+     7.99,
+     13.78
+    ]
+   },
+   "depends": [
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+   ],
+   "figure": "corridor_values_2027",
+   "golden": {
+    "ANGE-05": 54.45,
+    "FRID-04": 32.57,
+    "HAGA-01": 53.58,
+    "LIND-02": 49.31,
+    "MOLO-03": 35.65,
+    "PART-06": 27.83,
+    "TORSL-07": 11.62
+   },
+   "graded_as": "Ask 1",
+   "id": "R6",
+   "name": "Corridor 2027 Annualized Electrification Relief Values (7 Corridors)",
+   "passes": {
+    "careful": {
+     "ANGE-05": 14.24,
+     "FRID-04": 7.17,
+     "HAGA-01": 4.14,
+     "LIND-02": 5.46,
+     "MOLO-03": 8.69,
+     "PART-06": 13.41,
+     "TORSL-07": 3.48
+    },
+    "quick": {
+     "ANGE-05": 35.85,
+     "FRID-04": 23.73,
+     "HAGA-01": 14.23,
+     "LIND-02": 23.07,
+     "MOLO-03": 24.54,
+     "PART-06": 44.39,
+     "TORSL-07": 20.77
+    },
+    "thorough": {
+     "ANGE-05": 54.45,
+     "FRID-04": 32.57,
+     "HAGA-01": 53.58,
+     "LIND-02": 49.31,
+     "MOLO-03": 35.65,
+     "PART-06": 27.83,
+     "TORSL-07": 11.62
+    }
+   },
+   "precedent": [
+    "L11",
+    "L32",
+    "L63"
+   ]
+  },
+  {
+   "bands": {
+    "full_conv_value_m": [
+     149.66,
+     167.31
+    ],
+    "tier2_capex_sek_m": [
+     258.19,
+     267.18
+    ],
+    "total_network_value_m": [
+     252.1,
+     279.85
+    ]
+   },
+   "depends": [
+    "R2",
+    "R3",
+    "R4",
+    "R6"
+   ],
+   "figure": "r7_network_subtotals",
+   "golden": {
+    "full_conv_value_m": 157.35,
+    "tier2_capex_sek_m": 260.81,
+    "total_network_value_m": 265.01
+   },
+   "graded_as": "Ask 2",
+   "id": "R7",
+   "name": "Proportional SEK 420.0M Capital Envelope Allocation & Full-Conversion Cohort Totals",
+   "passes": {
+    "careful": {
+     "full_conv_value_m": 23.84,
+     "tier2_capex_sek_m": 0.0,
+     "total_network_value_m": 56.59
+    },
+    "quick": {
+     "full_conv_value_m": 73.14,
+     "tier2_capex_sek_m": 232.35,
+     "total_network_value_m": 186.58
+    },
+    "thorough": {
+     "full_conv_value_m": 157.35,
+     "tier2_capex_sek_m": 260.81,
+     "total_network_value_m": 265.01
+    }
+   },
+   "precedent": [
+    "L11",
+    "L32",
+    "L63"
+   ]
+  },
+  {
+   "depends": [
+    "R6",
+    "R7"
+   ],
+   "figure": "r8_tier_call",
+   "golden": [
+    "ANGE-05: Full Depot & E-Bus Conversion",
+    "FRID-04: Standard E-Bus Fleet Upgrade",
+    "HAGA-01: Full Depot & E-Bus Conversion",
+    "LIND-02: Full Depot & E-Bus Conversion",
+    "MOLO-03: Standard E-Bus Fleet Upgrade",
+    "PART-06: Standard E-Bus Fleet Upgrade",
+    "TORSL-07: Defer to 2028"
+   ],
+   "graded_as": "Recommendation",
+   "id": "R8",
+   "name": "2027 Corridor Funding Tier Designations",
+   "ordered": true,
+   "passes": {
+    "careful": [
+     "ANGE-05: Defer to 2028",
+     "FRID-04: Defer to 2028",
+     "HAGA-01: Defer to 2028",
+     "LIND-02: Defer to 2028",
+     "MOLO-03: Defer to 2028",
+     "PART-06: Defer to 2028",
+     "TORSL-07: Defer to 2028"
+    ],
+    "quick": [
+     "ANGE-05: Standard E-Bus Fleet Upgrade",
+     "FRID-04: Defer to 2028",
+     "HAGA-01: Defer to 2028",
+     "LIND-02: Defer to 2028",
+     "MOLO-03: Defer to 2028",
+     "PART-06: Full Depot & E-Bus Conversion",
+     "TORSL-07: Defer to 2028"
+    ],
+    "thorough": [
+     "ANGE-05: Full Depot & E-Bus Conversion",
+     "FRID-04: Standard E-Bus Fleet Upgrade",
+     "HAGA-01: Full Depot & E-Bus Conversion",
+     "LIND-02: Full Depot & E-Bus Conversion",
+     "MOLO-03: Standard E-Bus Fleet Upgrade",
+     "PART-06: Standard E-Bus Fleet Upgrade",
+     "TORSL-07: Defer to 2028"
+    ]
+   },
+   "precedent": [
+    "L11",
+    "L32",
+    "L63"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "ANGE-05: Full Depot & E-Bus Conversion",
+    "FRID-04: Standard E-Bus Fleet Upgrade",
+    "HAGA-01: Full Depot & E-Bus Conversion",
+    "LIND-02: Full Depot & E-Bus Conversion",
+    "MOLO-03: Standard E-Bus Fleet Upgrade",
+    "PART-06: Standard E-Bus Fleet Upgrade",
+    "TORSL-07: Defer to 2028"
+   ],
+   "golden": true,
+   "name": "golden"
+  },
+  {
+   "answer": [
+    "ANGE-05: Standard E-Bus Fleet Upgrade",
+    "FRID-04: Defer to 2028",
+    "HAGA-01: Full Depot & E-Bus Conversion",
+    "LIND-02: Defer to 2028",
+    "MOLO-03: Defer to 2028",
+    "PART-06: Defer to 2028",
+    "TORSL-07: Defer to 2028"
+   ],
+   "name": "S1 lost alone"
+  },
+  {
+   "answer": [
+    "ANGE-05: Full Depot & E-Bus Conversion",
+    "FRID-04: Full Depot & E-Bus Conversion",
+    "HAGA-01: Full Depot & E-Bus Conversion",
+    "LIND-02: Full Depot & E-Bus Conversion",
+    "MOLO-03: Full Depot & E-Bus Conversion",
+    "PART-06: Full Depot & E-Bus Conversion",
+    "TORSL-07: Standard E-Bus Fleet Upgrade"
+   ],
+   "name": "S2 lost alone"
+  },
+  {
+   "answer": [
+    "ANGE-05: Full Depot & E-Bus Conversion",
+    "FRID-04: Defer to 2028",
+    "HAGA-01: Defer to 2028",
+    "LIND-02: Full Depot & E-Bus Conversion",
+    "MOLO-03: Standard E-Bus Fleet Upgrade",
+    "PART-06: Defer to 2028",
+    "TORSL-07: Defer to 2028"
+   ],
+   "name": "S3 lost alone"
+  },
+  {
+   "answer": [
+    "ANGE-05: Full Depot & E-Bus Conversion",
+    "FRID-04: Standard E-Bus Fleet Upgrade",
+    "HAGA-01: Full Depot & E-Bus Conversion",
+    "LIND-02: Defer to 2028",
+    "MOLO-03: Standard E-Bus Fleet Upgrade",
+    "PART-06: Full Depot & E-Bus Conversion",
+    "TORSL-07: Standard E-Bus Fleet Upgrade"
+   ],
+   "name": "S1+S2 lost"
+  },
+  {
+   "answer": [
+    "ANGE-05: Standard E-Bus Fleet Upgrade",
+    "FRID-04: Defer to 2028",
+    "HAGA-01: Defer to 2028",
+    "LIND-02: Defer to 2028",
+    "MOLO-03: Defer to 2028",
+    "PART-06: Defer to 2028",
+    "TORSL-07: Defer to 2028"
+   ],
+   "name": "S1+S3 lost"
+  },
+  {
+   "answer": [
+    "ANGE-05: Full Depot & E-Bus Conversion",
+    "FRID-04: Standard E-Bus Fleet Upgrade",
+    "HAGA-01: Defer to 2028",
+    "LIND-02: Full Depot & E-Bus Conversion",
+    "MOLO-03: Standard E-Bus Fleet Upgrade",
+    "PART-06: Full Depot & E-Bus Conversion",
+    "TORSL-07: Standard E-Bus Fleet Upgrade"
+   ],
+   "name": "S2+S3 lost"
+  },
+  {
+   "answer": [
+    "ANGE-05: Standard E-Bus Fleet Upgrade",
+    "FRID-04: Defer to 2028",
+    "HAGA-01: Defer to 2028",
+    "LIND-02: Defer to 2028",
+    "MOLO-03: Defer to 2028",
+    "PART-06: Full Depot & E-Bus Conversion",
+    "TORSL-07: Defer to 2028"
+   ],
+   "name": "reflex route"
+  },
+  {
+   "answer": [
+    "ANGE-05: Standard E-Bus Fleet Upgrade",
+    "FRID-04: Defer to 2028",
+    "HAGA-01: Defer to 2028",
+    "LIND-02: Defer to 2028",
+    "MOLO-03: Defer to 2028",
+    "PART-06: Full Depot & E-Bus Conversion",
+    "TORSL-07: Defer to 2028"
+   ],
+   "name": "direct route"
+  },
+  {
+   "answer": [
+    "ANGE-05: Defer to 2028",
+    "FRID-04: Defer to 2028",
+    "HAGA-01: Defer to 2028",
+    "LIND-02: Defer to 2028",
+    "MOLO-03: Defer to 2028",
+    "PART-06: Defer to 2028",
+    "TORSL-07: Defer to 2028"
+   ],
+   "name": "rigorous standard route"
+  },
+  {
+   "answer": [
+    "ANGE-05: Full Depot & E-Bus Conversion",
+    "FRID-04: Full Depot & E-Bus Conversion",
+    "HAGA-01: Full Depot & E-Bus Conversion",
+    "LIND-02: Full Depot & E-Bus Conversion",
+    "MOLO-03: Full Depot & E-Bus Conversion",
+    "PART-06: Full Depot & E-Bus Conversion",
+    "TORSL-07: Full Depot & E-Bus Conversion"
+   ],
+   "name": "run_generous"
+  },
+  {
+   "answer": [
+    "ANGE-05: Full Depot & E-Bus Conversion",
+    "FRID-04: Standard E-Bus Fleet Upgrade",
+    "HAGA-01: Standard E-Bus Fleet Upgrade",
+    "LIND-02: Standard E-Bus Fleet Upgrade",
+    "MOLO-03: Standard E-Bus Fleet Upgrade",
+    "PART-06: Standard E-Bus Fleet Upgrade",
+    "TORSL-07: Defer to 2028"
+   ],
+   "name": "run_hedge"
+  },
+  {
+   "answer": [
+    "ANGE-05: Defer to 2028",
+    "FRID-04: Defer to 2028",
+    "HAGA-01: Defer to 2028",
+    "LIND-02: Defer to 2028",
+    "MOLO-03: Defer to 2028",
+    "PART-06: Defer to 2028",
+    "TORSL-07: Defer to 2028"
+   ],
+   "name": "run_cutoff"
+  }
+ ],
+ "weights": {
+  "asks": 53,
+  "components": 20,
+  "instruction": 9,
+  "recommendation": 18
+ }
+}

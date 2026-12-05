@@ -479,10 +479,15 @@ def _norm_sf(z):
     return 0.5 * erfc(z / np.sqrt(2.0))
 
 
-def fit_s2_golden(data, family="lognormal", use_all_vintages=True):
+def fit_s2_golden(data, family="lognormal", use_all_vintages=True, smearing=False, min_vintage=None, max_vintage=None):
     """Blindly fit right-censored AFT commissioning slippage model on 2021-2026 municipal works log."""
     lg = data["s2"]
-    mask = np.ones(len(lg["obs_slip"]), dtype=bool) if use_all_vintages else (lg["vintage_year"] >= 2022)
+    if min_vintage is not None or max_vintage is not None:
+        lo_v = 2021 if min_vintage is None else min_vintage
+        hi_v = 2026 if max_vintage is None else max_vintage
+        mask = (lg["vintage_year"] >= lo_v) & (lg["vintage_year"] <= hi_v)
+    else:
+        mask = np.ones(len(lg["obs_slip"]), dtype=bool) if use_all_vintages else (lg["vintage_year"] >= 2022)
     X = np.column_stack([
         np.ones(mask.sum()),
         lg["trench_km"][mask],
@@ -504,8 +509,14 @@ def fit_s2_golden(data, family="lognormal", use_all_vintages=True):
         sol = minimize(nll, x0=[0.3, 0.5, 0.5, 0.3, 0.1, np.log(0.25)], method="BFGS")
         beta = sol.x[:5]
         sig = float(np.exp(sol.x[5]))
-        def pred_slip(Xm):
-            return np.exp(Xm @ beta + 0.5 * sig * sig)
+        if smearing:
+            res_ev = y[ev == 1] - (X[ev == 1] @ beta)
+            sm_f = float(np.mean(np.exp(res_ev)))
+            def pred_slip(Xm):
+                return np.exp(Xm @ beta) * sm_f
+        else:
+            def pred_slip(Xm):
+                return np.exp(Xm @ beta + 0.5 * sig * sig)
         pdict = {"beta": [float(v) for v in beta], "sig": sig}
     elif family == "weibull":
         # Weibull AFT: log T = X@beta + sig * W where W ~ standard extreme value (Gumbel min)
@@ -626,14 +637,16 @@ def _blind_pilot_lift(y_series, pilot_on, seas_mode="fourier", ctrl_series=None)
         return float(np.exp(beta[1]) - 1.0)
 
 
-def fit_s3_golden(data, tariff_mode="all", loss="linear", seas_mode="fourier"):
+def fit_s3_golden(data, tariff_mode="all", loss="linear", seas_mode="fourier", lift_form="linear"):
     """Blindly identify SMART_CARD elasticity from 2026 pilot + relative channel multipliers from 2024-2025 tariff ledger."""
     e_card_hat = {}
+    lift_c_hat = {}
     for r in CORRIDORS:
         sp = data["s3_pilot"][r]
         y_c = sp["ch_board"][:, 0]
         ctrl = sp["ch_board"][:, 1] + sp["ch_board"][:, 2]
         lift_c = _blind_pilot_lift(y_c, sp["pilot_on"], seas_mode=seas_mode, ctrl_series=ctrl)
+        lift_c_hat[r] = max(0.01, lift_c)
         e_card_hat[r] = max(0.05, lift_c / TRUE_PILOT_DISC)
 
     trows = data["s3_tariff"]
@@ -669,7 +682,12 @@ def fit_s3_golden(data, tariff_mode="all", loss="linear", seas_mode="fourier"):
         off = sp["pilot_on"] == 0
         sh = sp["ch_board"][off].sum(axis=0)
         sh = sh / sh.sum()
-        lift_27 = float(np.sum(sh * e_card_hat[r] * mult_hat * TRUE_PILOT_DISC))
+        if lift_form == "const_elast":
+            # Exact constant-elasticity power law: (1 - d)^(-e_ch) - 1 = exp(mult_ch * log(1 + lift_card)) - 1
+            ch_lifts = np.exp(mult_hat * np.log(1.0 + lift_c_hat[r])) - 1.0
+            lift_27 = float(np.sum(sh * ch_lifts))
+        else:
+            lift_27 = float(np.sum(sh * e_card_hat[r] * mult_hat * TRUE_PILOT_DISC))
         out[r] = cp["annual_mode_rev_m"] * lift_27
 
     return out, {"mult_hat": mult_hat.tolist(), "e_card_hat": e_card_hat}, f3_rmse
@@ -694,7 +712,7 @@ def fit_s3_shortcuts(data):
             f3_did.append((pred - t["dlog_q"]) ** 2)
     out["pilot_total_did"] = (d_did, float(np.sqrt(np.mean(f3_did))))
 
-    # 2. One-Fact Shortcut: Gross up SMART_CARD pilot lift linearly by 1 / share_card (assumes mult = [1, 1, 1]!)
+    # 2. One-Fact Shortcut: Apply SMART_CARD pilot elasticity uniformly across all channels (assumes mult = [1, 1, 1]!)
     d_ofs, f3_ofs = {}, []
     e_card_map = {}
     for r in CORRIDORS:
@@ -755,8 +773,8 @@ def combine_eval(g_map, e_map, m_map):
     return vals, figs
 
 
-def run_variant_battery(data):
-    """20 genuine blind estimation-family variants across S1, S2, S3."""
+def run_variant_battery(data, return_cartesian=False):
+    """25 genuine blind estimation-family variants across S1, S2, S3."""
     s1_base, _, _ = fit_s1_golden(data, loss="linear", form="power", sub_mask_mode="all")
     s1_hub, _, _ = fit_s1_golden(data, loss="huber", form="power", sub_mask_mode="all")
     s1_soft, _, _ = fit_s1_golden(data, loss="soft_l1", form="power", sub_mask_mode="all")
@@ -770,6 +788,9 @@ def run_variant_battery(data):
     s2_ll, _, _ = fit_s2_golden(data, family="loglogistic", use_all_vintages=True)
     s2_rec, _, _ = fit_s2_golden(data, family="lognormal", use_all_vintages=False)
     s2_wrec, _, _ = fit_s2_golden(data, family="weibull", use_all_vintages=False)
+    s2_duan, _, _ = fit_s2_golden(data, family="lognormal", use_all_vintages=True, smearing=True)
+    s2_r23, _, _ = fit_s2_golden(data, family="lognormal", min_vintage=2023)
+    s2_no26, _, _ = fit_s2_golden(data, family="lognormal", max_vintage=2025)
 
     s3_all, _, _ = fit_s3_golden(data, tariff_mode="all", loss="linear", seas_mode="fourier")
     s3_hub, _, _ = fit_s3_golden(data, tariff_mode="all", loss="huber", seas_mode="fourier")
@@ -778,6 +799,8 @@ def run_variant_battery(data):
     s3_did, _, _ = fit_s3_golden(data, tariff_mode="all", loss="linear", seas_mode="control_did")
     s3_qfe, _, _ = fit_s3_golden(data, tariff_mode="all", loss="linear", seas_mode="quarter_fe")
     s3_raw, _, _ = fit_s3_golden(data, tariff_mode="all", loss="linear", seas_mode="raw_diff")
+    s3_ce, _, _ = fit_s3_golden(data, tariff_mode="all", loss="linear", seas_mode="fourier", lift_form="const_elast")
+    s3_did_ce, _, _ = fit_s3_golden(data, tariff_mode="all", loss="linear", seas_mode="control_did", lift_form="const_elast")
 
     combos = [
         ("V01_base", s1_base, s2_ln, s3_all),
@@ -800,12 +823,23 @@ def run_variant_battery(data):
         ("V18_alt_a", s1_hub, s2_wb, s3_did),
         ("V19_alt_b", s1_poly, s2_ll, s3_qfe),
         ("V20_alt_c", s1_cold, s2_rec, s3_hub),
+        ("V21_s2_duan", s1_base, s2_duan, s3_all),
+        ("V22_s2_rec23", s1_base, s2_r23, s3_all),
+        ("V23_s2_no26", s1_base, s2_no26, s3_all),
+        ("V24_s3_conste", s1_base, s2_ln, s3_ce),
+        ("V25_s3_did_ce", s1_base, s2_ln, s3_did_ce),
     ]
     out = {}
     for name, g, e, m in combos:
         vals, figs = combine_eval(g, e, m)
         out[name] = {"vals": vals, "figs": figs}
-    return out
+    if not return_cartesian:
+        return out
+    s1_pool = [s1_base, s1_hub, s1_soft, s1_poly, s1_fixb, s1_cold, s1_late]
+    s2_pool = [s2_ln, s2_wb, s2_ll, s2_rec, s2_wrec, s2_duan, s2_r23, s2_no26]
+    s3_pool = [s3_all, s3_hub, s3_soft, s3_24, s3_did, s3_qfe, s3_raw, s3_ce, s3_did_ce]
+    cart = [combine_eval(g, e, m) for g in s1_pool for e in s2_pool for m in s3_pool]
+    return out, cart
 
 
 def build_spec():
