@@ -72,6 +72,11 @@ with many genuine patterns and noise, not one effect added for the solver to fin
    by unit; no response is a clean step at a round value and no pattern repeats exactly across past cases. The client's
    reviewers marked "a clean step at a round 60 minutes, which reads like a generator setting" and "one unit in every
    past launch" as weak on otherwise strong tasks (`guidelines/client/depth-scale-2026-11-09.md`).
+7. **The physics' limits hold in every row.** A log of physical events keeps their minimum separation and their
+   capacity: no two vehicles in one lane at one second at the log's resolution, and no lane carrying more in an
+   hour than a lane can. A generator that floors timestamps without a headway ships same-second rows that read as
+   duplicates, and the judge prices the dedup fork (task31's first pass). Where the world needs more than one lane
+   carries, the log says which lane each row came from.
 
 **Blocking:** never fabricate, corrupt, pad or truncate to make difficulty; never ship a long generated PDF, DOCX or
 PPTX (constructed documents are two to four pages of operational content); AI may write transforms and simulators,

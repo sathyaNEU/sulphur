@@ -216,7 +216,9 @@ and every trap dies at test 15 or 18 however good it is.
    where under-correcting does, so no blanket adjustment lands the call, and each stump on its own: pushed past its
    fitted value to the far end a run might set, it files a wrong call too. A route with a free setting is priced at
    every setting (every cut of the filter that replaces the stump's fit, every slice a calibration could be matched
-   on), because the run picks the setting that matches its target. `core.py` implements the four (`run_routes`) and `corelib.py` refuses a core where one files the right
+   on, every width of a matching window both as a share of the scale and in the field's absolute units), because the run
+   picks the setting that matches its target: task31's window match, priced at one wide width, landed the whole answer
+   anywhere from 4 to 30 seconds either side. `core.py` implements the four (`run_routes`) and `corelib.py` refuses a core where one files the right
    call, earns over 50, or the misses fall on one side only. The strongest arrangement of two stumps corrects in
    opposite directions on shared members, so each fixed alone moves the call to the other wrong side: the run that
    solves one lands across the line one way and the run that solves neither the other way (L06, L63, one step fitted

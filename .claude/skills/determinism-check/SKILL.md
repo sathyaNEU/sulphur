@@ -27,6 +27,12 @@ row of the design note's `## Results chain`, not only to the recommendation:
   methods differ, use a band"). A band that excludes a defensible rival is a Gate C failure on that result; a band
   wide enough to hold the careful but hurried figure grades nothing, so the hurried figure sits outside every band by
   a margin `checks.py` asserts.
+- **A band is set by the rebuilds the blocks admit, each described as its code runs it.** A setting the blocks' own
+  named check refuses never widens a band; it is ruled out by its figure instead (task31: a box level read half a
+  transit either side, refused by its own bend check, would have lifted a load band's top past the admitted
+  family). The blocks name every choice a rebuild's code makes (the grid and its phase, how end terms are filled),
+  because the judge executes the sentence: task31's step 2 put a ten-minute rebuild on the grid from 05:05 where
+  the code ran it from 05:00, and the literal reading fell 4 under a floor.
 - **The grader compares every figure to the golden.** A later result built on a wrong earlier figure is wrong, and
   the design uses that: most graded figures sit downstream of two stumps or more (`supplemental-stumping` Part 1),
   recorded in the `Depends on` column. So each graded figure is forced on its own account: its band is what the
