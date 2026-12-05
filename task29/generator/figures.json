@@ -1,0 +1,727 @@
+{
+ "answer": [
+  "branch: over trigger",
+  "online: over trigger",
+  "broker: over trigger",
+  "comparison: within appetite",
+  "motor: over limit",
+  "retail: within appetite"
+ ],
+ "approval_share": {
+  "max": 0.802,
+  "min": 0.22
+ },
+ "approved_rate": {
+  "branch": 6.78,
+  "comparison": 9.97,
+  "motor": 11.29,
+  "retail": 10.9
+ },
+ "band": {
+  "branch": [
+   6.202,
+   6.837
+  ],
+  "broker": [
+   3.433,
+   3.795
+  ],
+  "comparison": [
+   3.689,
+   4.103
+  ],
+  "motor": [
+   4.156,
+   4.555
+  ],
+  "online": [
+   3.52,
+   3.679
+  ],
+  "retail": [
+   4.346,
+   4.752
+  ]
+ },
+ "big_cad": 10000,
+ "call": {
+  "branch": "over trigger",
+  "broker": "over trigger",
+  "comparison": "within appetite",
+  "motor": "over limit",
+  "online": "over trigger",
+  "retail": "within appetite"
+ },
+ "cap_pct": 45,
+ "cc_branch": 6.619,
+ "cc_broker": 3.701,
+ "cc_online": 3.598,
+ "check": {
+  "critical_95": 7.81,
+  "f1": 0.49,
+  "f1_rivals": {
+   "arr": 7.1,
+   "flat": 5.9,
+   "raw": 4.2
+  },
+  "f2": 0.21,
+  "f2_rivals": {
+   "cut": 16.8,
+   "flag": 20.1
+  },
+  "f3": 0.8,
+  "f3_face": 64.1,
+  "golden": 0.92,
+  "rivals": {
+   "S1 lost (the approved loans' rate for everyone referred)": 35.1,
+   "S1 over (the declined at their starter loans' arrears rate)": 51.8,
+   "S1 raw (the declined at their starter-loan rate)": 18.4,
+   "S2 cut (two payments or fewer is fraud)": 284.0,
+   "S2 lost (confirmed fraud only)": 405.2,
+   "S3 flat (one haircut from the hub-checked pairs)": 4103.8,
+   "S3 lost (income at face value)": 4103.8,
+   "direct": 4542.3,
+   "rigorous": 4525.5
+  }
+ },
+ "check_golden": 0.92,
+ "conf_95": 95,
+ "conv_threshold": 20,
+ "conventions": {
+  "broker": {
+   "high": 72,
+   "max": 0.446,
+   "mid": 21,
+   "min": 0.001,
+   "n": 130,
+   "near": 37
+  },
+  "comparison site": {
+   "high": 3,
+   "max": 0.418,
+   "mid": 0,
+   "min": 0.027,
+   "n": 4,
+   "near": 1
+  },
+  "motor dealer": {
+   "high": 49,
+   "max": 0.394,
+   "mid": 14,
+   "min": 0.008,
+   "n": 80,
+   "near": 17
+  },
+  "retail partner": {
+   "high": 44,
+   "max": 0.411,
+   "mid": 7,
+   "min": 0.028,
+   "n": 60,
+   "near": 9
+  }
+ },
+ "counts": {
+  "applications_rows": 895300,
+  "approved": 56832,
+  "confirmed": 7777,
+  "declined": 47283,
+  "first_applications": 880000,
+  "introducers": 274,
+  "investigations": 11096,
+  "loan_rows": 726464,
+  "pairs": 15300,
+  "pairs_hub_second": 2940,
+  "referrals": 104115,
+  "repeat_rows": 15300,
+  "standard_defaults": 50678,
+  "standard_loans": 695439,
+  "starter_arrears": 18162,
+  "starter_defaults": 5231,
+  "starter_loans": 36613,
+  "underwriters": 64
+ },
+ "dpd_default": 90,
+ "family": {
+  "branch": [
+   6.308,
+   6.731
+  ],
+  "broker": [
+   3.493,
+   3.734
+  ],
+  "comparison": [
+   3.758,
+   4.034
+  ],
+  "motor": [
+   4.222,
+   4.488
+  ],
+  "online": [
+   3.547,
+   3.653
+  ],
+  "retail": [
+   4.413,
+   4.684
+  ]
+ },
+ "fraud_conf": {
+  "branch": 0.01,
+  "broker": 0.01,
+  "comparison": 1.57,
+  "motor": 1.46,
+  "online": 2.3,
+  "retail": 1.58
+ },
+ "fraud_est": {
+  "branch": 0.01,
+  "broker": 0.01,
+  "comparison": 3.8,
+  "motor": 3.5,
+  "online": 4.94,
+  "retail": 3.75
+ },
+ "lattice": {
+  "S1": {
+   "branch": 3.991,
+   "broker": 3.701,
+   "comparison": 3.18,
+   "motor": 3.64,
+   "online": 3.598,
+   "retail": 3.732
+  },
+  "S1+S2": {
+   "branch": 3.991,
+   "broker": 3.701,
+   "comparison": 4.76,
+   "motor": 5.199,
+   "online": 6.21,
+   "retail": 5.355
+  },
+  "S1+S2+S3": {
+   "branch": 3.991,
+   "broker": 7.272,
+   "comparison": 7.622,
+   "motor": 7.502,
+   "online": 6.21,
+   "retail": 7.678
+  },
+  "S1+S3": {
+   "branch": 3.991,
+   "broker": 7.272,
+   "comparison": 5.993,
+   "motor": 6.014,
+   "online": 3.576,
+   "retail": 6.035
+  },
+  "S2": {
+   "branch": 6.629,
+   "broker": 3.701,
+   "comparison": 5.53,
+   "motor": 5.916,
+   "online": 6.21,
+   "retail": 6.184
+  },
+  "S2+S3": {
+   "branch": 6.858,
+   "broker": 7.272,
+   "comparison": 8.347,
+   "motor": 8.176,
+   "online": 6.21,
+   "retail": 8.473
+  },
+  "S3": {
+   "branch": 6.831,
+   "broker": 7.272,
+   "comparison": 6.741,
+   "motor": 6.695,
+   "online": 3.576,
+   "retail": 6.834
+  }
+ },
+ "lines": {
+  "branch": [
+   6.0,
+   7.25
+  ],
+  "broker": [
+   3.25,
+   4.0
+  ],
+  "comparison": [
+   4.5,
+   5.0
+  ],
+  "motor": [
+   3.25,
+   3.75
+  ],
+  "online": [
+   3.25,
+   4.0
+  ],
+  "retail": [
+   5.0,
+   5.5
+  ]
+ },
+ "margin_to_line": 0.243,
+ "n_variants": 196,
+ "partly": {
+  "branch": [
+   5.993,
+   6.946
+  ],
+  "broker": [
+   3.299,
+   3.842
+  ],
+  "comparison": [
+   3.554,
+   4.174
+  ],
+  "motor": [
+   4.048,
+   4.646
+  ],
+  "online": [
+   3.482,
+   3.72
+  ],
+  "retail": [
+   4.233,
+   4.841
+  ]
+ },
+ "partner_rates": {
+  "comparison": 3.96,
+  "motor": 4.372,
+  "retail": 4.572
+ },
+ "perturb": {
+  "+1": {
+   "branch": 6.78,
+   "broker": 3.7,
+   "comparison": 4.02,
+   "motor": 4.43,
+   "online": 3.6,
+   "retail": 4.63
+  },
+  "+2": {
+   "branch": 6.94,
+   "broker": 3.7,
+   "comparison": 4.07,
+   "motor": 4.48,
+   "online": 3.6,
+   "retail": 4.69
+  },
+  "-1": {
+   "branch": 6.46,
+   "broker": 3.7,
+   "comparison": 3.91,
+   "motor": 4.32,
+   "online": 3.6,
+   "retail": 4.51
+  },
+  "-2": {
+   "branch": 6.29,
+   "broker": 3.7,
+   "comparison": 3.85,
+   "motor": 4.26,
+   "online": 3.6,
+   "retail": 4.45
+  }
+ },
+ "r1_counts": {
+  "approved": 56832,
+  "confirmed": 7777,
+  "declined": 47283,
+  "first_applications": 880000,
+  "investigations": 11096,
+  "pairs": 15300,
+  "referrals": 104115,
+  "standard_loans": 695439,
+  "starter_loans": 36613
+ },
+ "rate": {
+  "branch": 6.619,
+  "broker": 3.701,
+  "comparison": 3.96,
+  "motor": 4.372,
+  "online": 3.598,
+  "retail": 4.572
+ },
+ "rate_1dp": {
+  "branch": 6.6,
+  "broker": 3.7,
+  "comparison": 4.0,
+  "motor": 4.4,
+  "online": 3.6,
+  "retail": 4.6
+ },
+ "ratio": 0.494,
+ "ratio_pct_se": 4.3,
+ "ratio_se": 0.0213,
+ "recorded_rate": {
+  "branch": 3.44,
+  "broker": 7.29,
+  "comparison": 8.69,
+  "motor": 8.44,
+  "online": 8.36,
+  "retail": 8.75
+ },
+ "refer_rate": {
+  "branch": 13.93,
+  "comparison": 17.17,
+  "motor": 18.5,
+  "retail": 18.67
+ },
+ "refer_share": {
+  "branch": 36.7,
+  "comparison": 10.8,
+  "motor": 10.1,
+  "retail": 10.8
+ },
+ "repeat_days": 120,
+ "route_calls": {
+  "calibrated": {
+   "branch": "within appetite",
+   "broker": "over limit",
+   "comparison": "within appetite",
+   "motor": "over limit",
+   "online": "over limit",
+   "retail": "within appetite"
+  },
+  "cutoff": {
+   "branch": "within appetite",
+   "broker": "over limit",
+   "comparison": "over limit",
+   "motor": "over limit",
+   "online": "over limit",
+   "retail": "over limit"
+  },
+  "direct": {
+   "branch": "within appetite",
+   "broker": "over limit",
+   "comparison": "over limit",
+   "motor": "over limit",
+   "online": "over limit",
+   "retail": "over limit"
+  },
+  "generous": {
+   "branch": "over limit",
+   "broker": "within appetite",
+   "comparison": "within appetite",
+   "motor": "over trigger",
+   "online": "within appetite",
+   "retail": "within appetite"
+  },
+  "reflex": {
+   "branch": "within appetite",
+   "broker": "over limit",
+   "comparison": "over limit",
+   "motor": "over limit",
+   "online": "over limit",
+   "retail": "over limit"
+  },
+  "rigorous": {
+   "branch": "within appetite",
+   "broker": "over limit",
+   "comparison": "over limit",
+   "motor": "over limit",
+   "online": "over limit",
+   "retail": "over limit"
+  }
+ },
+ "routes": {
+  "calibrated": {
+   "branch": 3.971,
+   "broker": 5.586,
+   "comparison": 3.954,
+   "motor": 4.632,
+   "online": 4.999,
+   "retail": 4.878
+  },
+  "cutoff": {
+   "branch": 4.07,
+   "broker": 5.102,
+   "comparison": 6.103,
+   "motor": 5.429,
+   "online": 4.82,
+   "retail": 6.282
+  },
+  "direct": {
+   "branch": 4.002,
+   "broker": 7.285,
+   "comparison": 9.001,
+   "motor": 8.79,
+   "online": 8.364,
+   "retail": 9.069
+  },
+  "generous": {
+   "branch": 9.263,
+   "broker": 1.477,
+   "comparison": 3.701,
+   "motor": 3.739,
+   "online": 2.001,
+   "retail": 4.06
+  },
+  "reflex": {
+   "branch": 3.991,
+   "broker": 7.272,
+   "comparison": 7.622,
+   "motor": 7.502,
+   "online": 6.21,
+   "retail": 7.678
+  },
+  "rigorous": {
+   "branch": 4.995,
+   "broker": 7.272,
+   "comparison": 7.717,
+   "motor": 7.59,
+   "online": 6.21,
+   "retail": 7.813
+  }
+ },
+ "routes_1dp": {
+  "calibrated": {
+   "branch": 4.0,
+   "broker": 5.6,
+   "comparison": 4.0,
+   "motor": 4.6,
+   "online": 5.0,
+   "retail": 4.9
+  },
+  "cutoff": {
+   "branch": 4.1,
+   "broker": 5.1,
+   "comparison": 6.1,
+   "motor": 5.4,
+   "online": 4.8,
+   "retail": 6.3
+  },
+  "direct": {
+   "branch": 4.0,
+   "broker": 7.3,
+   "comparison": 9.0,
+   "motor": 8.8,
+   "online": 8.4,
+   "retail": 9.1
+  },
+  "generous": {
+   "branch": 9.3,
+   "broker": 1.5,
+   "comparison": 3.7,
+   "motor": 3.7,
+   "online": 2.0,
+   "retail": 4.1
+  },
+  "reflex": {
+   "branch": 4.0,
+   "broker": 7.3,
+   "comparison": 7.6,
+   "motor": 7.5,
+   "online": 6.2,
+   "retail": 7.7
+  },
+  "rigorous": {
+   "branch": 5.0,
+   "broker": 7.3,
+   "comparison": 7.7,
+   "motor": 7.6,
+   "online": 6.2,
+   "retail": 7.8
+  }
+ },
+ "scatter": 0.028,
+ "score_bands": [
+  560,
+  619,
+  620
+ ],
+ "singles": {
+  "S1 six most lenient, approvals only": {
+   "branch": 4.605,
+   "broker": 3.701,
+   "comparison": 3.325,
+   "motor": 3.711,
+   "online": 3.598,
+   "retail": 3.945
+  },
+  "S1 six most lenient, declines at the starter default rate": {
+   "branch": 5.369,
+   "broker": 3.701,
+   "comparison": 3.582,
+   "motor": 3.933,
+   "online": 3.598,
+   "retail": 4.199
+  },
+  "S1 standard book carried to everyone approved": {
+   "branch": 5.557,
+   "broker": 3.701,
+   "comparison": 3.564,
+   "motor": 4.258,
+   "online": 3.598,
+   "retail": 4.171
+  },
+  "S1 starter arrears rate": {
+   "branch": 10.474,
+   "broker": 3.701,
+   "comparison": 5.259,
+   "motor": 5.654,
+   "online": 3.598,
+   "retail": 5.98
+  },
+  "S1 starter default rate": {
+   "branch": 4.995,
+   "broker": 3.701,
+   "comparison": 3.41,
+   "motor": 3.87,
+   "online": 3.598,
+   "retail": 4.016
+  },
+  "S2 confirmation rate carried": {
+   "branch": 6.508,
+   "broker": 3.685,
+   "comparison": 4.762,
+   "motor": 5.12,
+   "online": 4.999,
+   "retail": 5.397
+  },
+  "S2 one payment or fewer": {
+   "branch": 6.071,
+   "broker": 3.255,
+   "comparison": 4.508,
+   "motor": 4.854,
+   "online": 4.82,
+   "retail": 5.148
+  },
+  "S3 hub-checked pairs": {
+   "branch": 6.647,
+   "broker": 5.608,
+   "comparison": 3.932,
+   "motor": 4.602,
+   "online": 3.572,
+   "retail": 4.844
+  },
+  "S3 introducer ratios against the direct channels": {
+   "branch": 6.662,
+   "broker": 5.352,
+   "comparison": 4.55,
+   "motor": 4.81,
+   "online": 3.572,
+   "retail": 4.909
+  },
+  "S3 one haircut": {
+   "branch": 6.726,
+   "broker": 4.748,
+   "comparison": 5.487,
+   "motor": 5.05,
+   "online": 3.59,
+   "retail": 5.406
+  }
+ },
+ "singles_2dp": {
+  "S1 six most lenient, approvals only": {
+   "branch": 4.61,
+   "broker": 3.7,
+   "comparison": 3.33,
+   "motor": 3.71,
+   "online": 3.6,
+   "retail": 3.95
+  },
+  "S1 six most lenient, declines at the starter default rate": {
+   "branch": 5.37,
+   "broker": 3.7,
+   "comparison": 3.58,
+   "motor": 3.93,
+   "online": 3.6,
+   "retail": 4.2
+  },
+  "S1 standard book carried to everyone approved": {
+   "branch": 5.56,
+   "broker": 3.7,
+   "comparison": 3.56,
+   "motor": 4.26,
+   "online": 3.6,
+   "retail": 4.17
+  },
+  "S1 starter arrears rate": {
+   "branch": 10.47,
+   "broker": 3.7,
+   "comparison": 5.26,
+   "motor": 5.65,
+   "online": 3.6,
+   "retail": 5.98
+  },
+  "S1 starter default rate": {
+   "branch": 5.0,
+   "broker": 3.7,
+   "comparison": 3.41,
+   "motor": 3.87,
+   "online": 3.6,
+   "retail": 4.02
+  },
+  "S2 confirmation rate carried": {
+   "branch": 6.51,
+   "broker": 3.69,
+   "comparison": 4.76,
+   "motor": 5.12,
+   "online": 5.0,
+   "retail": 5.4
+  },
+  "S2 one payment or fewer": {
+   "branch": 6.07,
+   "broker": 3.26,
+   "comparison": 4.51,
+   "motor": 4.85,
+   "online": 4.82,
+   "retail": 5.15
+  },
+  "S3 hub-checked pairs": {
+   "branch": 6.65,
+   "broker": 5.61,
+   "comparison": 3.93,
+   "motor": 4.6,
+   "online": 3.57,
+   "retail": 4.84
+  },
+  "S3 introducer ratios against the direct channels": {
+   "branch": 6.66,
+   "broker": 5.35,
+   "comparison": 4.55,
+   "motor": 4.81,
+   "online": 3.57,
+   "retail": 4.91
+  },
+  "S3 one haircut": {
+   "branch": 6.73,
+   "broker": 4.75,
+   "comparison": 5.49,
+   "motor": 5.05,
+   "online": 3.59,
+   "retail": 5.41
+  }
+ },
+ "starter_arrears_rate": {
+  "branch": 45.53,
+  "comparison": 52.47,
+  "motor": 54.99,
+  "retail": 56.75
+ },
+ "starter_default_rate": {
+  "branch": 12.78,
+  "comparison": 14.66,
+  "motor": 16.28,
+  "retail": 16.7
+ },
+ "takeup": {
+  "branch": 0.852,
+  "comparison": 0.703,
+  "motor": 0.55,
+  "retail": 0.646
+ }
+}

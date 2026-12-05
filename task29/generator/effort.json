@@ -1,0 +1,2822 @@
+{
+ "factorial": {
+  "golden_answer": [
+   "branch: over trigger",
+   "online: over trigger",
+   "broker: over trigger",
+   "comparison: within appetite",
+   "motor: over limit",
+   "retail: within appetite"
+  ],
+  "judgments": [
+   {
+    "alone": {
+     "answer": [
+      "branch: over trigger",
+      "online: over limit",
+      "broker: over limit",
+      "comparison: over limit",
+      "motor: over limit",
+      "retail: over limit"
+     ],
+     "results_rescued": [
+      "R4"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "branch: within appetite",
+      "online: over trigger",
+      "broker: over trigger",
+      "comparison: within appetite",
+      "motor: over trigger",
+      "retail: within appetite"
+     ],
+     "results_moved": [
+      "R4",
+      "R5",
+      "R6",
+      "R7"
+     ]
+    },
+    "id": "S1",
+    "kind": "stump",
+    "name": "the refer band's default rate with everyone approved, from both loan books across underwriters",
+    "precedent": [
+     "L13",
+     "L51",
+     "N40"
+    ]
+   },
+   {
+    "alone": {
+     "answer": [
+      "branch: within appetite",
+      "online: over trigger",
+      "broker: over limit",
+      "comparison: over limit",
+      "motor: over limit",
+      "retail: over limit"
+     ],
+     "results_rescued": [
+      "R3"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "branch: over trigger",
+      "online: over limit",
+      "broker: over trigger",
+      "comparison: over limit",
+      "motor: over limit",
+      "retail: over limit"
+     ],
+     "results_moved": [
+      "R3",
+      "R5",
+      "R6",
+      "R7"
+     ]
+    },
+    "id": "S2",
+    "kind": "stump",
+    "name": "the application fraud share of recorded defaults by channel, linked class and score band",
+    "precedent": [
+     "L57",
+     "L56",
+     "L53"
+    ]
+   },
+   {
+    "alone": {
+     "answer": [
+      "branch: within appetite",
+      "online: over limit",
+      "broker: over trigger",
+      "comparison: over trigger",
+      "motor: over limit",
+      "retail: over trigger"
+     ],
+     "results_rescued": [
+      "R2"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "branch: over trigger",
+      "online: over trigger",
+      "broker: over limit",
+      "comparison: over limit",
+      "motor: over limit",
+      "retail: over limit"
+     ],
+     "results_moved": [
+      "R2",
+      "R5",
+      "R6",
+      "R7"
+     ]
+    },
+    "id": "S3",
+    "kind": "stump",
+    "name": "each introducer's income convention and each loan's chance of passing on the verification basis",
+    "precedent": [
+     "L07",
+     "N14",
+     "N35"
+    ]
+   },
+   {
+    "id": "J4",
+    "kind": "reflex",
+    "name": "repeat applications inside 120 days out of the reference population",
+    "precedent": [
+     "R01"
+    ]
+   },
+   {
+    "id": "J5",
+    "kind": "reflex",
+    "name": "the default flag and the fraud exclusion as the Statement defines them",
+    "precedent": [
+     "R01"
+    ]
+   },
+   {
+    "id": "J6",
+    "kind": "reflex",
+    "name": "the Standard's score rules and the recorded test applied row by row",
+    "precedent": [
+     "R01"
+    ]
+   },
+   {
+    "id": "J7",
+    "kind": "reflex",
+    "name": "a hold-out, a bootstrap interval and a placebo month on every rate",
+    "precedent": [
+     "R03",
+     "R04"
+    ]
+   }
+  ],
+  "reflex_route": {
+   "answer": [
+    "branch: within appetite",
+    "online: over limit",
+    "broker: over limit",
+    "comparison: over limit",
+    "motor: over limit",
+    "retail: over limit"
+   ]
+  }
+ },
+ "forcing": {
+  "golden_answer": [
+   "branch: over trigger",
+   "online: over trigger",
+   "broker: over trigger",
+   "comparison: within appetite",
+   "motor: over limit",
+   "retail: within appetite"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 0"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 1"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 2"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 3"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 4"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 5"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 6"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 7"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 8"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 9"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 10"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 11"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 12"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 13"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 14"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 15"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 16"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 17"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 18"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 19"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 20"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 21"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 22"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 23"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 24"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 25"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 26"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 27"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 28"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 29"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 30"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 31"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 32"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 33"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 34"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 35"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 36"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 37"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 38"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 39"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 40"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 41"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 42"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 43"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 44"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 45"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 46"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 47"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 48"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 49"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 50"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 51"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 52"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 53"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 54"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 55"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 56"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 57"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 58"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 59"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 60"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 61"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 62"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 63"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 64"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 65"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 66"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 67"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 68"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 69"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 70"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 71"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 72"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 73"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 74"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 75"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 76"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 77"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 78"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 79"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 80"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 81"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 82"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 83"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 84"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 85"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 86"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 87"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 88"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 89"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 90"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 91"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 92"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 93"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 94"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 95"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 96"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 97"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 98"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 99"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 100"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 101"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 102"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 103"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 104"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 105"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 106"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 107"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 108"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 109"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 110"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 111"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 112"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 113"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 114"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 115"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 116"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 117"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 118"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 119"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 120"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 121"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 122"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 123"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 124"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 125"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 126"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 127"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 128"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 129"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 130"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 131"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 132"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 133"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 134"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 135"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 136"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 137"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 138"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 139"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 140"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 141"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 142"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 143"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 144"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 145"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 146"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 147"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 148"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 149"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 150"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 151"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 152"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 153"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 154"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 155"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 156"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 157"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 158"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 159"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 160"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 161"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 162"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 163"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 164"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 165"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 166"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 167"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 168"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 169"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 170"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 171"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 172"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 173"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 174"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 175"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 176"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 177"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 178"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 179"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 180"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 181"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 182"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 183"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 184"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 185"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 186"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 187"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 188"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 189"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 190"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 191"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 192"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 193"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 194"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "name": "variant 195"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "input": "the two loans' ratio moved -2 standard errors"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "input": "the two loans' ratio moved -1 standard errors"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "input": "the two loans' ratio moved +1 standard errors"
+   },
+   {
+    "answer": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ],
+    "input": "the two loans' ratio moved +2 standard errors"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R4"
+   ],
+   "sentence": "the declined referrals' outcomes sit on the starter book, at another rate than the standard loan's"
+  }
+ ],
+ "results": [
+  {
+   "depends": [],
+   "figure": "r1_counts",
+   "golden": {
+    "approved": 56832,
+    "confirmed": 7777,
+    "declined": 47283,
+    "first_applications": 880000,
+    "investigations": 11096,
+    "pairs": 15300,
+    "referrals": 104115,
+    "standard_loans": 695439,
+    "starter_loans": 36613
+   },
+   "graded_as": "Step-by-Step",
+   "id": "R1",
+   "independent": "",
+   "name": "the reference book assembled",
+   "partly_share": 0.5,
+   "passes": {
+    "careful": {
+     "approved": 56832,
+     "confirmed": 7777,
+     "declined": 47283,
+     "first_applications": 880000,
+     "investigations": 11096,
+     "pairs": 15300,
+     "referrals": 104115,
+     "standard_loans": 695439,
+     "starter_loans": 36613
+    },
+    "quick": {
+     "approved": 56832,
+     "confirmed": 7777,
+     "declined": 47283,
+     "first_applications": 895300,
+     "investigations": 11096,
+     "pairs": 0,
+     "referrals": 104115,
+     "standard_loans": 726464,
+     "starter_loans": 36613
+    },
+    "thorough": {
+     "approved": 56832,
+     "confirmed": 7777,
+     "declined": 47283,
+     "first_applications": 880000,
+     "investigations": 11096,
+     "pairs": 15300,
+     "referrals": 104115,
+     "standard_loans": 695439,
+     "starter_loans": 36613
+    }
+   }
+  },
+  {
+   "band": [
+    3.433,
+    3.795
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "cc_broker",
+   "golden": 3.701,
+   "graded_as": "Component 3, Ask 1",
+   "id": "R2",
+   "independent": "the two income readings of customers evidenced twice",
+   "name": "income conventions and broker's rate",
+   "partly": [
+    3.299,
+    3.842
+   ],
+   "passes": {
+    "careful": 7.272,
+    "quick": 7.285,
+    "thorough": 3.701
+   },
+   "precedent": [
+    "L07",
+    "N14",
+    "N35"
+   ]
+  },
+  {
+   "band": [
+    3.52,
+    3.679
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "cc_online",
+   "golden": 3.598,
+   "graded_as": "Component 2, Ask 1",
+   "id": "R3",
+   "independent": "payments made before default on the loan book",
+   "name": "the fraud share and online's rate",
+   "partly": [
+    3.482,
+    3.72
+   ],
+   "passes": {
+    "careful": 6.21,
+    "quick": 8.364,
+    "thorough": 3.598
+   },
+   "precedent": [
+    "L57",
+    "L56",
+    "L53"
+   ]
+  },
+  {
+   "band": [
+    6.202,
+    6.837
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "cc_branch",
+   "golden": 6.619,
+   "graded_as": "Component 1, Ask 1",
+   "id": "R4",
+   "independent": "the two loan books' outcomes by underwriter",
+   "name": "the two-book ratio and branch's rate",
+   "partly": [
+    5.993,
+    6.946
+   ],
+   "passes": {
+    "careful": 3.991,
+    "quick": 3.444,
+    "thorough": 6.619
+   },
+   "precedent": [
+    "L13",
+    "L51",
+    "N40"
+   ]
+  },
+  {
+   "band": [
+    0.0,
+    7.81
+   ],
+   "depends": [
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "figure": "check_golden",
+   "golden": 0.92,
+   "graded_as": "Step-by-Step",
+   "id": "R5",
+   "independent": "",
+   "name": "the three checks",
+   "partly": [
+    0.0,
+    11.34
+   ],
+   "passes": {
+    "careful": 4542.3,
+    "quick": null,
+    "thorough": 0.92
+   },
+   "precedent": [
+    "L51"
+   ]
+  },
+  {
+   "bands": {
+    "comparison": [
+     3.689,
+     4.103
+    ],
+    "motor": [
+     4.156,
+     4.555
+    ],
+    "retail": [
+     4.346,
+     4.752
+    ]
+   },
+   "depends": [
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "figure": "partner_rates",
+   "golden": {
+    "comparison": 3.96,
+    "motor": 4.372,
+    "retail": 4.572
+   },
+   "graded_as": "Ask 1",
+   "id": "R6",
+   "independent": "",
+   "name": "the partner channels' rates",
+   "partly_share": 0.5,
+   "passes": {
+    "careful": {
+     "comparison": 7.622,
+     "motor": 7.502,
+     "retail": 7.678
+    },
+    "quick": {
+     "comparison": 8.687,
+     "motor": 8.442,
+     "retail": 8.751
+    },
+    "thorough": {
+     "comparison": 3.96,
+     "motor": 4.372,
+     "retail": 4.572
+    }
+   },
+   "precedent": [
+    "L63",
+    "L11"
+   ]
+  },
+  {
+   "depends": [
+    "R6"
+   ],
+   "figure": "answer",
+   "golden": [
+    "branch: over trigger",
+    "online: over trigger",
+    "broker: over trigger",
+    "comparison: within appetite",
+    "motor: over limit",
+    "retail: within appetite"
+   ],
+   "graded_as": "Recommendation",
+   "id": "R7",
+   "independent": "",
+   "name": "each channel's class",
+   "passes": {
+    "careful": [
+     "branch: within appetite",
+     "online: over limit",
+     "broker: over limit",
+     "comparison: over limit",
+     "motor: over limit",
+     "retail: over limit"
+    ],
+    "quick": [
+     "branch: within appetite",
+     "online: over limit",
+     "broker: over limit",
+     "comparison: over limit",
+     "motor: over limit",
+     "retail: over limit"
+    ],
+    "thorough": [
+     "branch: over trigger",
+     "online: over trigger",
+     "broker: over trigger",
+     "comparison: within appetite",
+     "motor: over limit",
+     "retail: within appetite"
+    ]
+   },
+   "precedent": [
+    "L26"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "branch: over trigger",
+    "online: over trigger",
+    "broker: over trigger",
+    "comparison: within appetite",
+    "motor: over limit",
+    "retail: within appetite"
+   ],
+   "golden": true,
+   "name": "the golden"
+  },
+  {
+   "answer": [
+    "branch: within appetite",
+    "online: over limit",
+    "broker: over limit",
+    "comparison: over limit",
+    "motor: over limit",
+    "retail: over limit"
+   ],
+   "name": "reflex"
+  },
+  {
+   "answer": [
+    "branch: within appetite",
+    "online: over limit",
+    "broker: over limit",
+    "comparison: over limit",
+    "motor: over limit",
+    "retail: over limit"
+   ],
+   "name": "direct"
+  },
+  {
+   "answer": [
+    "branch: within appetite",
+    "online: over limit",
+    "broker: over limit",
+    "comparison: over limit",
+    "motor: over limit",
+    "retail: over limit"
+   ],
+   "name": "rigorous"
+  },
+  {
+   "answer": [
+    "branch: over limit",
+    "online: within appetite",
+    "broker: within appetite",
+    "comparison: within appetite",
+    "motor: over trigger",
+    "retail: within appetite"
+   ],
+   "name": "generous"
+  },
+  {
+   "answer": [
+    "branch: within appetite",
+    "online: over limit",
+    "broker: over limit",
+    "comparison: within appetite",
+    "motor: over limit",
+    "retail: within appetite"
+   ],
+   "name": "calibrated"
+  },
+  {
+   "answer": [
+    "branch: within appetite",
+    "online: over limit",
+    "broker: over limit",
+    "comparison: over limit",
+    "motor: over limit",
+    "retail: over limit"
+   ],
+   "name": "cutoff"
+  },
+  {
+   "answer": [
+    "branch: within appetite",
+    "online: over trigger",
+    "broker: over trigger",
+    "comparison: within appetite",
+    "motor: over trigger",
+    "retail: within appetite"
+   ],
+   "name": "lost S1"
+  },
+  {
+   "answer": [
+    "branch: over trigger",
+    "online: over limit",
+    "broker: over trigger",
+    "comparison: over limit",
+    "motor: over limit",
+    "retail: over limit"
+   ],
+   "name": "lost S2"
+  },
+  {
+   "answer": [
+    "branch: over trigger",
+    "online: over trigger",
+    "broker: over limit",
+    "comparison: over limit",
+    "motor: over limit",
+    "retail: over limit"
+   ],
+   "name": "lost S3"
+  },
+  {
+   "answer": [
+    "branch: within appetite",
+    "online: over limit",
+    "broker: over trigger",
+    "comparison: over trigger",
+    "motor: over limit",
+    "retail: over trigger"
+   ],
+   "name": "lost S1+S2"
+  },
+  {
+   "answer": [
+    "branch: within appetite",
+    "online: over trigger",
+    "broker: over limit",
+    "comparison: over limit",
+    "motor: over limit",
+    "retail: over limit"
+   ],
+   "name": "lost S1+S3"
+  },
+  {
+   "answer": [
+    "branch: over trigger",
+    "online: over limit",
+    "broker: over limit",
+    "comparison: over limit",
+    "motor: over limit",
+    "retail: over limit"
+   ],
+   "name": "lost S2+S3"
+  }
+ ],
+ "weights": {
+  "asks": 53,
+  "components": 20,
+  "instruction": 9,
+  "recommendation": 18
+ }
+}

@@ -1,0 +1,152 @@
+{
+  "task": "task29",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-04",
+  "slot_note": "new slot, first architecture; one of four builds drawn together on 2026-12-04 (task29 to task32)",
+  "domain": "banking-credit-financial-risk",
+  "subdomain": "credit-scoring-pd-modeling",
+  "niche": "forecasting each origination channel's 12-month credit default rate under a lending standard that approves a referred score band automatically, tests affordability on verified income and counts genuine accounts only, from a reference window decided under the old rules",
+  "objective": "forecasting",
+  "shape": "02",
+  "decision_type": "go_hold_or_stop",
+  "answer_unit": "rate_or_share",
+  "answer": "Under the 2027 Lending Standard the 12-month credit default rate is 6.6 per cent in branch (over its 6.00 trigger, under its 7.25 limit), 3.6 in online and 3.7 in broker (each over its 3.25 trigger, under its 4.00 limit), 4.4 in motor (over its 3.75 limit), and 4.0 in comparison and 4.6 in retail (within appetite at triggers of 4.50 and 5.00); the reference book read as recorded puts branch within appetite at 4.0 and every other channel over its limit.",
+  "answer_source": "task29/generator/core.py, the golden estimator on the world's arrays (seed 29291)",
+  "gap": [
+    "population",
+    "time"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G9",
+    "G3",
+    "G16"
+  ],
+  "gate_g": "forecasting",
+  "calibration_form": "none",
+  "stump_strategy": "population_selection",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "operations_log",
+  "stump_class": "analytical",
+  "analyst_test": "The careful but hurried pass reads the reference book as recorded (confirmed fraud removed, income as submitted, the refer band at the approved referrals' rate or the declined at their starter loans' default rate), so it files branch within appetite at 4.0 to 5.0 per cent and every other channel over its limit, because each of those readings reproduces a rate the lender already reports and passes a hold-out of the same book.",
+  "domain_test": "The deciding analysis is reject inference (the default rate of applicants the underwriters turned away, identified from a second product's outcomes across underwriters of different strictness), a bad definition separated from application fraud by a payment-timing mixture, and an affordability test re-run on incomes put on one verification basis, which are credit scoring's own problems; in another field there is no accept or reject decision, no bad definition and no affordability test for the figures to be about.",
+  "layer2_family": "estimand_identification",
+  "layer2_pattern": "own:reject-inference-by-two-book-identity-with-fraud-timing-mixture-and-income-basis-network",
+  "layer1": [
+    "application ids written with and without the channel prefix across the origination system's two releases",
+    "dates in two layouts either side of the March 2025 release",
+    "one month of account performance delivered twice",
+    "introducer names spelled two ways between the register and the applications",
+    "underwriter ids recycled after leavers, told apart by the rota's start and end dates",
+    "a migration week whose instalment records were refilled later with a different timestamp layout"
+  ],
+  "stakeholder_role": "none stated in the prompt (the implied asker prepares the Credit Risk Committee's paper on the 2027 Lending Standard)",
+  "role_family": "portfolio_manager",
+  "scoring_unit": "per boarded entity",
+  "spine": {
+    "file": "applications_2024_2025.csv",
+    "rows": 895300,
+    "entity": "one row is one personal loan application in the reference window, with its channel, score, submitted income, who evidenced it and the decision",
+    "grain": "application",
+    "source": "synthetic"
+  },
+  "forum": "committee_or_panel",
+  "forcing_event": "vote_or_meeting",
+  "org_family": "financial_institution",
+  "world": {
+    "geography": "Canada (a fictional non-bank personal lender with branches in Ontario, the Prairies and the Atlantic provinces, and two underwriting hubs)",
+    "currency": "CAD",
+    "org_type": "non-bank personal loan lender originating through six channels",
+    "invented_names": [
+      "Northmere Financial",
+      "Lending Standard 2027",
+      "Northmere Credit Hub",
+      "Starter Loan",
+      "Risk Appetite Statement 2027"
+    ],
+    "people": [
+      "Rhonda Castillo",
+      "Katie Phelps",
+      "John Coleman",
+      "Chelsea Jackson",
+      "Brian Glover"
+    ]
+  },
+  "deliverables": [
+    "ls27_channel_default_forecast.xlsx",
+    "ls27_credit_risk_committee.pptx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "which",
+  "driver": "The decisive quantities are the outcome rate of units a gatekeeper turned away, identified from a second record of those units on another outcome scale through an identity that holds across gatekeepers of different strictness, the share of recorded events that belong to a second unlabelled kind recovered as a mixture on an event-timing profile anchored where that kind is absent, and each unit's chance of passing a threshold once readings taken by sources with their own conventions are put on one basis through the units read twice.",
+  "driver_concrete": "Across rota-assigned underwriters the standard-loan defaults per referral plus a fitted ratio times the starter-loan arrears per referral is one constant, which gives the refer band's default rate with everyone approved (branch 6.6 per cent against 4.0 at the approved referrals' rate); a two-profile mixture on payments made before default removes the application fraud the investigations never reached (online 3.6 against 6.2); and introducers' income conventions recovered from customers evidenced twice re-run the 45 per cent test on the verification basis (broker 3.8 against 5.4).",
+  "stump": "A competent solver files branch within appetite at 4.0 to 5.0 per cent by giving the declined referrals the approved loans' rate or their starter loans' default rate, and files online and broker over their limits at 6.2 and 7.3 by removing only confirmed fraud and testing affordability on income as submitted.",
+  "answer_shape": "flagged-set",
+  "weight": "validation",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "missingness-measurement",
+    "modeling",
+    "causal-reasoning",
+    "validation",
+    "forecasting",
+    "synthesis"
+  ],
+  "results": "R1 the reference book assembled across applications, hub decisions, both loan books, investigations and second income readings; R2 each introducer's income convention and each loan's chance of passing the 45 per cent test on the verification basis (broker 3.7 per cent); R3 the application fraud share of recorded defaults by channel, cluster and score band (online 3.6); R4 the ratio between one borrower's two loans and the refer band's default rate with everyone approved (branch 6.6); R5 the three hold-out checks that rule between the readings; R6 each channel's 2027 credit default rate with its band; R7 each channel's class against its trigger and limit",
+  "one_fact_test": "\"The declined referrals' outcomes sit on the starter book, at another rate than the standard loan's\" rescues none of the 9 graded figures by its one-step fix (the most lenient underwriters' approvals plus their declines at the starter default rate files branch 5.4, within appetite); fixed in full it rescues one stump's own component and its member's ask, 2 of 9 figures and 24 of 100 points.",
+  "strategy_label": "UNTESTED",
+  "mechanism_source": "design_note",
+  "differentiation": {
+    "task10": "against its v1 loop 3 lineage (a closed pool of volunteers carried forward on survival by tenure): nothing here is a pool leaving at its members' own rates; the units a gate turned away are priced from a second product's outcomes through a ratio fitted across gatekeepers of different strictness, beside a second unlabelled kind of event split out by a timing mixture and readings from sources with their own conventions put on one basis"
+  },
+  "lineage": [],
+  "notes": "Level 5 on three stumps (who, what, against), each with its own critical component (branch, online, broker). Lessons: conservation_residual_attribution labels S1 (the two books' defaults per referral close to one constant across underwriters once the starter book is scaled by a fitted ratio); the nearest closed card is outcomes hidden by the intervention, whose own fix (a comparison where it did not run: the most lenient underwriters' approvals) files branch 4.5 to 4.6 because 17 per cent of referrals are declined by every underwriter. latent_structure_estimation labels S2 (fraud never labelled, a mixture on payments made before default) and local_standards_linked_by_shared_raters S3 (introducers' income conventions linked through customers read twice). answer_shape flagged-set: the answer is six channels each flagged against its own trigger and limit with its rate as the evidence; forecast-bands-drivers was avoided as already on three builds.",
+  "skeleton": {
+    "decision_form": "banded_call_on_figure",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "local_standards_linked_by_shared_raters",
+      "latent_structure_estimation",
+      "conservation_residual_attribution"
+    ],
+    "mechanisms": [
+      "starter_loan_offered_to_every_declined_referral",
+      "underwriter_strictness_on_a_rota",
+      "file_checks_decline_whatever_the_underwriter",
+      "unflagged_application_fraud_in_recorded_defaults",
+      "introducer_income_conventions",
+      "customers_evidenced_twice_inside_120_days"
+    ],
+    "detection": [
+      "natural_experiment_in_record",
+      "residual_by_subgroup",
+      "conflict_marker_in_linked_pairs"
+    ],
+    "moves": [
+      "network_adjustment_of_pairwise_links",
+      "em_latent_fit",
+      "instrument_on_assignment",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "primary_record",
+      "second_grain_source",
+      "reference_register",
+      "field_legend_or_dictionary",
+      "unused_distractor"
+    ]
+  },
+  "client_domain": "banking-credit-financial-risk",
+  "registered": "2026-12-05T03:15:42Z",
+  "shell": {
+    "question form": "which",
+    "second-sentence opener": "the",
+    "deliverable set": "pptx+xlsx"
+  }
+}
