@@ -1,139 +1,143 @@
 {
-  "task": "task29",
-  "status": "BUILD",
-  "domain": "banking-credit-financial-risk",
-  "subdomain": "credit-scoring-pd-modeling",
-  "objective": "forecasting",
-  "stage": 4,
-  "stage_name": "check",
-  "updated": "2026-12-05",
-  "doctrine": "throughout",
-  "architecture": 1,
-  "loops": 0,
-  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
-  "call": "Under Lending Standard 2027 the 12-month credit default rate is 6.6 per cent in branch (over its 6.00 trigger, under its 7.25 limit), 3.6 in online and 3.7 in broker (each over its 3.25 trigger, under its 4.00 limit) and 4.4 in motor (over its 3.75 limit), with comparison at 4.0 and retail at 4.6 within appetite (triggers 4.50 and 5.00). The reference book read as recorded, with the Standard's rules applied on the recorded fields, puts branch within appetite at 4.0 and every other channel over its limit.",
-  "chain": "R1 the reference book assembled across applications, both loan books, the hub's decisions, the investigations and the repeat income readings (reflex, Step-by-Step only); R2 each introducer's income convention and each loan's chance of passing the 45 per cent test on the verification basis: broker's 2027 rate 3.701 (Component 3, S3); R3 the application fraud share of recorded defaults by channel, linked-application class and score band: online's 2027 rate 3.598 (Component 2, S2); R4 the ratio between one borrower's two loans (0.494) and the refer band's default rate with everyone approved: branch's 2027 rate 6.619 (Component 1, S1); R5 three checks on a half the fits did not use, the golden at 0.92 on three degrees of freedom and every rejected reading at 18.4 or more (Step-by-Step only); R6 the partner channels' rates, comparison 3.96, motor 4.372, retail 4.572 (Ask 1, each downstream of all three stumps); R7 each channel's class against its trigger and limit (Recommendation)",
-  "resume": "stage 4, judge SEND_BACK: the stump-architect (the core repair's agent) resumed 2026-12-05 07:20 with the reconciliation (pipeline.json judge.build_diagnosis): close the S2 weighting fork (refuted by a named figure, pinned in a governing document, or the world moved), extend the battery with the judge's rivals and re-derive the bands, decide the ratio's coupling, re-price the rubric; then the build rebuilds, re-runs gates.py --full, fixes the blocks' FIX_NOW list and re-judges once",
-  "history": [
-    {
-      "date": "2026-12-04",
-      "event": "intake: one of four new builds the author asked for with no assigned domain (\"anything except biology\"); lane taken from client domains never built in, the analysis types all different"
-    },
-    {
-      "date": "2026-12-04",
-      "event": "draw and design by the stump-architect: the core proved in generator/core.py (CORE PASS level 5, three stumps: the refer band's rate from two loan books across underwriters, the fraud share of recorded defaults by a timing mixture, introducers' income conventions from customers evidenced twice; each stump lost alone earns 40 on the house rubric and 45 on the v4-ECF rubric, the reflex route 9 and 7); card registered (guard WARN, no BLOCK); DESIGN_NOTE.md to precut.py exit 0 (116 checks, 0 FAIL, 2 WARN); prompt.txt to voice-check.py exit 0"
-    },
-    {
-      "date": "2026-12-05",
-      "event": "core repair by a stump-architect, sent back by the build on two construction tells (introducer conventions drawn with an empty band, frauds piled on score 621): conventions now continuous, the cut-off clearance spread, a ratio floor smoothed, and the introducers' clienteles given their own commitments after a one-group-by catch in S3 was found; call unchanged, every figure moved; CORE PASS level 5, precut 0 FAIL 0 WARN, 0 tells"
-    },
-    {
-      "date": "2026-12-05",
-      "event": "stage 3 build green on the repaired core: target/ (17 files), the golden workbook and deck, submission.md, metadata.json; gates.py --full 13 gates 0 FAIL; R6 and the factorial's rescue lists aligned with corelib's earning rule (S1 fixed alone files branch 6.858, 0.021 over its band top, inside its earned range to 6.946)"
-    },
-    {
-      "date": "2026-12-05",
-      "event": "stage 4: leak reader no leak (rulings in leak_check_report.md and the note's Pre-ship check); determinism judge NOT_DETERMINISTIC, SEND_BACK on the partner channels' combination rule (pipeline.json judge); the fix touches the core's estimator family and margins, so it goes to the architect after the usage limit resets"
-    },
-    {
-      "date": "2026-12-05",
-      "event": "stage 4: the judge's figures reconciled to the S2 mixture's fit population and specification; the architect resumed on the send-back"
-    }
-  ],
-  "draw": {
-    "answer_shape": "flagged-set",
-    "weight": "validation",
-    "depth_level": 5,
-    "depth_note": "level 5 on corelib's lattice: three stumps on three axes (who, what, against), each with its own critical component (branch, online, broker), opening three channels from both sides of a line; seven distinct wrong calls",
-    "decision_form": "banded_call_on_figure",
-    "world": "Northmere Financial, a fictional Canadian non-bank lender of unsecured instalment loans (CAD) originating through branch, online, broker, comparison sites, motor dealers and retail partners, with two Credit Hubs underwriting the referred score band; the 2027 Lending Standard approves that band automatically in four channels, tests affordability on the verification basis as well, and the credit default measure counts genuine accounts only",
-    "stumps": {
-      "S1": "who: the refer band's default rate with everyone approved, from the standard and starter loan books across rota-assigned underwriters (branch 6.638 against 3.991)",
-      "S2": "what: the application fraud share of recorded defaults, a payment-timing mixture anchored on the face-to-face channels (online 3.628 against 6.21)",
-      "S3": "against: each introducer's income convention from customers evidenced twice, and each loan's chance of passing on the verification basis (broker 3.752 against 5.381)"
-    },
-    "deliverables": "a workbook and a deck",
-    "seed": 29291,
-    "seed_rule": "the first seed from 29291 upward whose golden figures all sit within 0.1 of the world's truth on every channel"
+ "task": "task29",
+ "status": "BUILD",
+ "domain": "banking-credit-financial-risk",
+ "subdomain": "credit-scoring-pd-modeling",
+ "objective": "forecasting",
+ "stage": 4,
+ "stage_name": "check",
+ "updated": "2026-12-05T08:46:44-05:00",
+ "doctrine": "throughout",
+ "architecture": 1,
+ "loops": 0,
+ "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
+ "call": "Under Lending Standard 2027 the 12-month credit default rate is 6.6 per cent in branch (over its 6.00 trigger, under its 7.25 limit), 3.6 in online and 3.7 in broker (each over its 3.25 trigger, under its 4.00 limit) and 4.4 in motor (over its 3.75 limit), with comparison at 4.0 and retail at 4.6 within appetite (triggers 4.50 and 5.00). The reference book read as recorded, with the Standard's rules applied on the recorded fields, puts branch within appetite at 4.0 and every other channel over its limit.",
+ "chain": "R1 the reference book assembled across applications, both loan books, the hub's decisions, the investigations and the repeat income readings (reflex, Step-by-Step only); R2 each introducer's income convention and each loan's chance of passing the 45 per cent test on the verification basis: broker's 2027 rate 3.701 (Component 3, S3); R3 the application fraud share of recorded defaults by channel, linked-application class and score band: online's 2027 rate 3.598 (Component 2, S2); R4 the ratio between one borrower's two loans (0.494) and the refer band's default rate with everyone approved: branch's 2027 rate 6.619 (Component 1, S1); R5 three checks on a half the fits did not use, the golden at 0.92 on three degrees of freedom and every rejected reading at 18.4 or more (Step-by-Step only); R6 the partner channels' rates, comparison 3.96, motor 4.372, retail 4.572 (Ask 1, each downstream of all three stumps); R7 each channel's class against its trigger and limit (Recommendation)",
+ "resume": "stage 4: the determinism judge re-runs once (determinism mode) on the re-cut pack; then every gate on the final cut, the zips, READY",
+ "history": [
+  {
+   "date": "2026-12-04",
+   "event": "intake: one of four new builds the author asked for with no assigned domain (\"anything except biology\"); lane taken from client domains never built in, the analysis types all different"
   },
-  "core": {
-    "exit": 0,
-    "last_line": "CORE PASS level 5  task29",
-    "date": "2026-12-05",
-    "rows": "37 PASS, 0 FAIL",
-    "output_md5": "e190c02f6b7438507a1457d77220658d",
-    "v4_hardened": true,
-    "rubric": {
-      "house": {
-        "one stump lost": 40,
-        "one stump fixed alone": 24,
-        "reflex": 9,
-        "rigorous": 9,
-        "calibrated": 27,
-        "cutoff": 9,
-        "generous": 18,
-        "hedge": 9
-      },
-      "v4_ecf": {
-        "one stump lost": 45,
-        "one stump fixed alone": 26,
-        "reflex": 7,
-        "rigorous": 7,
-        "calibrated": 22,
-        "cutoff": 7,
-        "generous": 14,
-        "hedge": 7
-      }
-    }
+  {
+   "date": "2026-12-04",
+   "event": "draw and design by the stump-architect: the core proved in generator/core.py (CORE PASS level 5, three stumps: the refer band's rate from two loan books across underwriters, the fraud share of recorded defaults by a timing mixture, introducers' income conventions from customers evidenced twice; each stump lost alone earns 40 on the house rubric and 45 on the v4-ECF rubric, the reflex route 9 and 7); card registered (guard WARN, no BLOCK); DESIGN_NOTE.md to precut.py exit 0 (116 checks, 0 FAIL, 2 WARN); prompt.txt to voice-check.py exit 0"
   },
-  "precut": {
-    "exit": 0,
-    "date": "2026-12-05",
-    "last_line": "PASS  task29: 116 checks, 0 FAIL, 0 WARN"
+  {
+   "date": "2026-12-05",
+   "event": "core repair by a stump-architect, sent back by the build on two construction tells (introducer conventions drawn with an empty band, frauds piled on score 621): conventions now continuous, the cut-off clearance spread, a ratio floor smoothed, and the introducers' clienteles given their own commitments after a one-group-by catch in S3 was found; call unchanged, every figure moved; CORE PASS level 5, precut 0 FAIL 0 WARN, 0 tells"
   },
-  "guard": {
-    "verdict": "WARN, no BLOCK",
-    "date": "2026-12-04",
-    "nearest": "task8 lineage v19 and task32 at 0.05 (driver); skeleton severity none against every build and the client's library",
-    "warns": [
-      "overuse.forum",
-      "skeleton.house_lesson x2"
-    ],
-    "notes": [
-      "test.same_driver_older, differentiated against task10's v1 loop 3"
-    ]
+  {
+   "date": "2026-12-05",
+   "event": "stage 3 build green on the repaired core: target/ (17 files), the golden workbook and deck, submission.md, metadata.json; gates.py --full 13 gates 0 FAIL; R6 and the factorial's rescue lists aligned with corelib's earning rule (S1 fixed alone files branch 6.858, 0.021 over its band top, inside its earned range to 6.946)"
   },
-  "voice_check": {
-    "exit": 0,
-    "date": "2026-12-04",
-    "words": 90,
-    "chars": 546
+  {
+   "date": "2026-12-05",
+   "event": "stage 4: leak reader no leak (rulings in leak_check_report.md and the note's Pre-ship check); determinism judge NOT_DETERMINISTIC, SEND_BACK on the partner channels' combination rule (pipeline.json judge); the fix touches the core's estimator family and margins, so it goes to the architect after the usage limit resets"
   },
-  "gates": {
-    "date": "2026-12-05",
-    "last_line": "PASS  task29: 13 gates in 43s wall, 0 FAIL, 2 WARN",
-    "warns": [
-      "leak REVIEW: one section number in the 2024 credit policy, five policy documents sharing the domain's vocabulary",
-      "heart: overuse.forum (committee_or_panel decides in 5 builds), skeleton.house_lesson latent_structure_estimation (5 live builds) and conservation_residual_attribution (4)"
-    ],
-    "checks": "84 assertions, 0 failed",
-    "verify": "12 checks, 0 failed",
-    "rebuild": "byte-identical",
-    "effort": "careful pass 26.7, one stump lost 40, level 5"
+  {
+   "date": "2026-12-05",
+   "event": "stage 4: the judge's figures reconciled to the S2 mixture's fit population and specification; the architect resumed on the send-back"
   },
-  "judge": {
-    "date": "2026-12-05",
-    "mode": "determinism",
-    "verdict": "NOT_DETERMINISTIC",
-    "disposition": "SEND_BACK",
-    "scope": {
-      "prompt.txt": "e6e1e0693043ed2fd8ff18d9a59b9f6b",
-      "target.zip": "42fd64de67e2577ad9543d29a6396362",
-      "submission.md": "0ff624d9c4c9f4111b32bf91a2cd628c"
-    },
-    "reproduced": "every count, the hurried route, the ratio (0.493), the band rates, the conventions, online's fraud share; branch 6.609 to 6.679, online 3.598, broker 3.706",
-    "finding": "the partner channels do not reproduce (comparison 4.38 to 4.41, motor 4.77 to 4.79, retail 4.94 to 4.96 on the judge's rule) and retail partner sits 0.04 to 0.06 under its 5.00 trigger on it, crossed by a split-half IV ratio, coarse payment bins or take-up by underwriter and channel; the branch and online bands are short of variants that hold the call; three closing-passage claims do not reproduce (motor with S1 lost, branch and online with the other two steps lost, the nearest figure 0.24 from a line)",
-    "build_diagnosis": "reconciled on the pack (scratchpad recon29): the judge's combination formula is assemble()'s; his partner figures are the S2 mixture fitted on all booked defaults instead of the pass-chance-weighted book (comparison 4.224, motor 4.637, retail 4.802 in the golden frame) plus his mixture specification (two linked classes, confirmed cases not set to 1, no screen, profile from confirmed 4+ only: 4.383, 4.756, 4.936), his assembly 0.03 or less; the world's truth sits by the golden (3.920, 4.303, 4.521 against 3.960, 4.372, 4.572); an unweighted mixture with the pass-chance group as a cell converges on the golden (retail 4.802 pooled, 4.710, 4.688, 4.654, 4.626 at 2 to 5 groups); under the golden's weighted mixture all 48 stacked rivals (ratio OLS, IV, plus or minus 2 SE; three binnings; take-up by channel or underwriter and channel; the golden or the judge's mixture specification) hold every call, retail at most 4.790 and comparison at most 4.085; under the unweighted mixture retail flips in 24 of 48 and comparison in 8; bands short of call-holding variants: branch top 6.837 against 6.949, online top 3.679 against 3.820, retail top 4.752 against 4.790; branch couples to S2 and S3 through the ratio fitted on the weighted referral tables (6.831 with S3 lost, 6.858 with S2 and S3 lost, 6.191 with mixture cells by channel only); the motor shortcut (S1 lost) is 3.640 on the golden frame and 3.884 to 4.279 on others",
-    "report": "task29/determinism_check_report.md"
+  {
+   "date": "2026-12-05T08:46:44-05:00",
+   "event": "re-cut on the repaired core: results.py carries the closures, the 48 stacks, six corners, the lost-step frames and the files' own dates; checks.py asserts them (battery 738, SF9 at 0.14); the blocks state the partner channels' combination, the fits' weights with the figures that refute the unweighted fits, the extract date as the files carry it, and only the lost-step figures that hold in every frame; gates green but heart (the author's override); the judge re-runs once"
   }
+ ],
+ "draw": {
+  "answer_shape": "flagged-set",
+  "weight": "validation",
+  "depth_level": 5,
+  "depth_note": "level 5 on corelib's lattice: three stumps on three axes (who, what, against), each with its own critical component (branch, online, broker), opening three channels from both sides of a line; seven distinct wrong calls",
+  "decision_form": "banded_call_on_figure",
+  "world": "Northmere Financial, a fictional Canadian non-bank lender of unsecured instalment loans (CAD) originating through branch, online, broker, comparison sites, motor dealers and retail partners, with two Credit Hubs underwriting the referred score band; the 2027 Lending Standard approves that band automatically in four channels, tests affordability on the verification basis as well, and the credit default measure counts genuine accounts only",
+  "stumps": {
+   "S1": "who: the refer band's default rate with everyone approved, from the standard and starter loan books across rota-assigned underwriters (branch 6.638 against 3.991)",
+   "S2": "what: the application fraud share of recorded defaults, a payment-timing mixture anchored on the face-to-face channels (online 3.628 against 6.21)",
+   "S3": "against: each introducer's income convention from customers evidenced twice, and each loan's chance of passing on the verification basis (broker 3.752 against 5.381)"
+  },
+  "deliverables": "a workbook and a deck",
+  "seed": 29291,
+  "seed_rule": "the first seed from 29291 upward whose golden figures all sit within 0.1 of the world's truth on every channel"
+ },
+ "core": {
+  "exit": 0,
+  "last_line": "CORE PASS level 5  task29",
+  "date": "2026-12-05",
+  "rows": "37 PASS, 0 FAIL",
+  "output_md5": "e190c02f6b7438507a1457d77220658d",
+  "v4_hardened": true,
+  "rubric": {
+   "house": {
+    "one stump lost": 40,
+    "one stump fixed alone": 24,
+    "reflex": 9,
+    "rigorous": 9,
+    "calibrated": 27,
+    "cutoff": 9,
+    "generous": 18,
+    "hedge": 9
+   },
+   "v4_ecf": {
+    "one stump lost": 45,
+    "one stump fixed alone": 26,
+    "reflex": 7,
+    "rigorous": 7,
+    "calibrated": 22,
+    "cutoff": 7,
+    "generous": 14,
+    "hedge": 7
+   }
+  }
+ },
+ "precut": {
+  "exit": 0,
+  "date": "2026-12-05",
+  "last_line": "PASS  task29: 116 checks, 0 FAIL, 0 WARN"
+ },
+ "guard": {
+  "verdict": "WARN, no BLOCK",
+  "date": "2026-12-04",
+  "nearest": "task8 lineage v19 and task32 at 0.05 (driver); skeleton severity none against every build and the client's library",
+  "warns": [
+   "overuse.forum",
+   "skeleton.house_lesson x2"
+  ],
+  "notes": [
+   "test.same_driver_older, differentiated against task10's v1 loop 3"
+  ]
+ },
+ "voice_check": {
+  "exit": 0,
+  "date": "2026-12-04",
+  "words": 90,
+  "chars": 546
+ },
+ "gates": {
+  "date": "2026-12-05",
+  "result": "9 PASS, leak REVIEW (the six ruled lines), heart BLOCK ban.strategy against ag_task2 (author's override)",
+  "checks": "105 PASS",
+  "verify": "0 failed",
+  "effort": {
+   "careful": 26.7,
+   "one_stump_lost": 40
+  },
+  "target_digest": "7e571acb72b31a67",
+  "golden_digest": "2ee50023fae66d9c"
+ },
+ "judge": {
+  "date": "2026-12-05",
+  "mode": "determinism",
+  "verdict": "NOT_DETERMINISTIC",
+  "disposition": "SEND_BACK",
+  "scope": {
+   "prompt.txt": "e6e1e0693043ed2fd8ff18d9a59b9f6b",
+   "target.zip": "42fd64de67e2577ad9543d29a6396362",
+   "submission.md": "0ff624d9c4c9f4111b32bf91a2cd628c"
+  },
+  "reproduced": "every count, the hurried route, the ratio (0.493), the band rates, the conventions, online's fraud share; branch 6.609 to 6.679, online 3.598, broker 3.706",
+  "finding": "the partner channels do not reproduce (comparison 4.38 to 4.41, motor 4.77 to 4.79, retail 4.94 to 4.96 on the judge's rule) and retail partner sits 0.04 to 0.06 under its 5.00 trigger on it, crossed by a split-half IV ratio, coarse payment bins or take-up by underwriter and channel; the branch and online bands are short of variants that hold the call; three closing-passage claims do not reproduce (motor with S1 lost, branch and online with the other two steps lost, the nearest figure 0.24 from a line)",
+  "build_diagnosis": "reconciled on the pack (scratchpad recon29): the judge's combination formula is assemble()'s; his partner figures are the S2 mixture fitted on all booked defaults instead of the pass-chance-weighted book (comparison 4.224, motor 4.637, retail 4.802 in the golden frame) plus his mixture specification (two linked classes, confirmed cases not set to 1, no screen, profile from confirmed 4+ only: 4.383, 4.756, 4.936), his assembly 0.03 or less; the world's truth sits by the golden (3.920, 4.303, 4.521 against 3.960, 4.372, 4.572); an unweighted mixture with the pass-chance group as a cell converges on the golden (retail 4.802 pooled, 4.710, 4.688, 4.654, 4.626 at 2 to 5 groups); under the golden's weighted mixture all 48 stacked rivals (ratio OLS, IV, plus or minus 2 SE; three binnings; take-up by channel or underwriter and channel; the golden or the judge's mixture specification) hold every call, retail at most 4.790 and comparison at most 4.085; under the unweighted mixture retail flips in 24 of 48 and comparison in 8; bands short of call-holding variants: branch top 6.837 against 6.949, online top 3.679 against 3.820, retail top 4.752 against 4.790; branch couples to S2 and S3 through the ratio fitted on the weighted referral tables (6.831 with S3 lost, 6.858 with S2 and S3 lost, 6.191 with mixture cells by channel only); the motor shortcut (S1 lost) is 3.640 on the golden frame and 3.884 to 4.279 on others",
+  "report": "task29/determinism_check_report.md"
+ }
 }

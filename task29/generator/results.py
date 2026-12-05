@@ -5,6 +5,7 @@ import os
 import sys
 
 import numpy as np
+import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -79,6 +80,24 @@ def run(target):
     }
     fz = core.falsification(R, C)
     e1, e2, e3 = fz["parts"]
+    cz = core.closures(R, C)                   # the rebuilds the battery leaves out, each with its ruling figure
+    # each lost-step figure read in the frames the two made steps can be rebuilt in (core.py's CORE_DIAG frames):
+    # the answer blocks state a lost-step figure only where every frame agrees on it
+    frames_kw = [({}, {}), ({"split": "iv"}, {}), ({"rw": "recorded"}, {}), ({"rw": "recorded", "split": "iv"}, {}),
+                 ({"phi_by": "uwch"}, {}), ({}, core.SPEC4), ({}, {"bins": core.BINS3}),
+                 ({}, {"weights": "all", "groups": 2}), ({}, {"weights": "all"}),
+                 ({"rw": "recorded"}, dict(core.SPEC4, weights="all"))]
+    frames = {}
+    for lost_ in ("S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3"):
+        ls_ = lost_.split("+")
+        rows_ = [fig(s1=LOST["S1"] if "S1" in ls_ else ("gold", f1), s2=LOST["S2"] if "S2" in ls_ else ("gold", f2),
+                     s3=LOST["S3"] if "S3" in ls_ else G) for f1, f2 in frames_kw]
+        frames[lost_] = {m: [min(r_[m] for r_ in rows_), max(r_[m] for r_ in rows_),
+                             len({cls(r_[m], m) for r_ in rows_}) == 1] for m in CH}
+    dates = extract_dates(target)
+    stacks = [fig(s1=("gold", a1), s2=("gold", a2), s3=("gold", a3)) for a1, a2, a3 in core.stack_settings()]
+    corners = [(lab, fig(s1=("gold", a1), s2=("gold", a2), s3=("gold", a3)))
+               for lab, a1, a2, a3 in core.corner_settings()]
 
     # the two-book fit, on the golden's weights
     w = C.g("gold") * C.a("gold")
@@ -191,7 +210,47 @@ def run(target):
                 routes=routes, singles=singles, fz=fz, parts=(e1, e2, e3), bref=bref, ratio=ratio, se=se,
                 perturb=perturb, phi=fr["phi"][0], apr=apr, st_arr=st_def, st_def=st_dflt, leniency=p,
                 fraud_est=fraud_est, fraud_conf=fraud_conf, conv=conv, sig=sig, share=share, recorded=recorded,
-                counts=counts, book=book, uw_table=uw_table, cells=cells, intro_rows=intro_rows)
+                counts=counts, book=book, uw_table=uw_table, cells=cells, intro_rows=intro_rows, cz=cz,
+                stacks=stacks, corners=corners, frames=frames, dates=dates)
+
+
+def to_day(s):
+    """A date column in any of the systems' layouts: ISO, day-first with a time, or the migration week's eight
+    digits."""
+    s = pd.Series(s, dtype=str).str.slice(0, 10)
+    out = pd.Series(pd.NaT, index=s.index, dtype="datetime64[ns]")
+    for pat, fmt in ((r"^\d{4}-\d{2}-\d{2}$", "%Y-%m-%d"), (r"^\d{2}/\d{2}/\d{4}$", "%d/%m/%Y"),
+                     (r"^\d{8}$", "%Y%m%d")):
+        hit = s.str.match(pat)
+        out[hit] = pd.to_datetime(s[hit], format=fmt)
+    return out
+
+
+def extract_dates(target):
+    """The dates the files themselves carry for the extract: the latest booking in each loan book and the
+    investigations register's latest closure."""
+    def col(name, c):
+        return to_day(pd.read_csv(os.path.join(target, name), dtype=str, keep_default_na=False, usecols=[c])[c])
+    def day(t):
+        return "%d %s %d" % (t.day, t.strftime("%B"), t.year)
+    return {"last_standard": day(col("loan_accounts.csv", "booking_date").max()),
+            "last_starter": day(col("starter_loans.csv", "booking_date").max()),
+            "last_closure": day(col("fraud_investigations.csv", "closed").max())}
+
+
+def plain(o):
+    """numpy scalars and tuples as JSON numbers and lists, floats to six decimals."""
+    if isinstance(o, dict):
+        return {str(k): plain(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [plain(v) for v in o]
+    if isinstance(o, (bool, np.bool_)):
+        return bool(o)
+    if isinstance(o, (int, np.integer)):
+        return int(o)
+    if isinstance(o, (float, np.floating)):
+        return round(float(o), 6)
+    return o
 
 
 # ------------------------------------------------------------------------------------------------ figures.json
@@ -245,6 +304,18 @@ def figures(X):
     F["r1_counts"] = {k: F["counts"][k] for k in ("first_applications", "standard_loans", "referrals", "approved",
                                                    "declined", "starter_loans", "investigations", "confirmed", "pairs")}
     F["check_golden"] = F["check"]["golden"]
+    F["closures"] = plain(X["cz"])
+    F["frames"] = {k: {m: [r3(v[m][0]), r3(v[m][1]), bool(v[m][2])] for m in CH} for k, v in X["frames"].items()}
+    F["dates"] = X["dates"]
+    gc = call_of(gold)
+    F["stacks"] = {"n": len(X["stacks"]),
+                   "range": {m: [r3(min(s_[m] for s_ in X["stacks"])), r3(max(s_[m] for s_ in X["stacks"]))]
+                             for m in CH},
+                   "calls_moved": sum(1 for s_ in X["stacks"] if call_of(s_) != gc),
+                   "outside_band": sum(1 for s_ in X["stacks"] for m in CH
+                                       if not band[m][0] <= s_[m] <= band[m][1])}
+    F["corners"] = [{"label": lab, "rate": {m: r3(v[m]) for m in CH}, "same_call": call_of(v) == gc}
+                    for lab, v in X["corners"]]
     return F
 
 

@@ -7,6 +7,8 @@ NAME = {"branch": "branch", "online": "online", "broker": "broker", "comparison"
 CAP = {"branch": "Branch", "online": "Online", "broker": "Broker", "comparison": "Comparison site",
        "motor": "Motor dealer", "retail": "Retail partner"}
 CH = ["branch", "online", "broker", "comparison", "motor", "retail"]
+PART = ["comparison", "motor", "retail"]
+WORD = {4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine"}
 
 
 def c(n):
@@ -42,33 +44,22 @@ def nearest_line(F):
 
 
 def independence(F):
-    """Each component with one other step lost, then with both, stated as the lattice has it."""
-    lat, band = F["lattice"], F["band"]
+    """Each component with another step lost, or both others, read in every frame the made steps can be rebuilt in:
+    stated in words, since those figures move with the frame while staying inside the band."""
+    fr, band = F["frames"], F["band"]
     own = {"branch": "S1", "online": "S2", "broker": "S3"}
+    for m, s_ in own.items():
+        for k, v in fr.items():
+            if s_ not in k.split("+"):
+                assert band[m][0] <= v[m][0] and v[m][1] <= band[m][1], (m, k, v[m], band[m])
+    return ("Each critical component stays inside its band whenever its own step is made, whichever of the other "
+            "two steps is lost, and with both lost.")
 
-    def inb(m, x):
-        return band[m][0] <= x <= band[m][1]
-    one, two = {}, {}
-    for m, s in own.items():
-        others = [o for o in ("S1", "S2", "S3") if o != s]
-        one[m] = [lat[o][m] for o in others]
-        two[m] = lat["+".join(others)][m]
-    assert all(inb(m, x) for m in one for x in one[m]), one
-    txt = ("Each critical component stays in its band when either other step is lost: branch %s and %s, online %s "
-           "and %s, broker %s and %s." % (f3(one["branch"][0]), f3(one["branch"][1]), f3(one["online"][0]),
-                                          f3(one["online"][1]), f3(one["broker"][0]), f3(one["broker"][1])))
-    inside = [m for m in own if inb(m, two[m])]
-    outside = [m for m in own if not inb(m, two[m])]
-    if not outside:
-        return txt + " With both other steps lost they still hold: %s." % ", ".join(
-            "%s %s" % (NAME[m], f3(two[m])) for m in own)
-    assert all(cls_of(two[m], F["lines"][m]) == F["call"][m] for m in outside), two
-    return txt + " With both other steps lost, %s %s inside %s band%s, and %s." % (
-        " and ".join("%s %s" % (NAME[m], f3(two[m])) for m in inside), "stay" if len(inside) > 1 else "stays",
-        "their" if len(inside) > 1 else "its", "s" if len(inside) > 1 else "",
-        "; ".join("%s moves to %s, past its band's top of %s but %s as the golden is" % (
-            NAME[m], f3(two[m]), f3(band[m][1]), F["call"][m]) for m in outside))
 
+def rng1(lo, hi):
+    """A lost-step figure that moves with the frame, as the tenths it spans."""
+    a, b = f1(lo), f1(hi)
+    return a if a == b else "%s to %s" % (a, b)
 
 def write(path, F):
     r, b, L, call = F["rate"], F["band"], F["lines"], F["call"]
@@ -81,6 +72,8 @@ def write(path, F):
     near = nearest_line(F)
     cv = F["conventions"]
     reflex = rt["reflex"]
+    cz = F["closures"]
+    pop, rr = cz["population"], cz["ratio"]
 
     def line_txt(m):
         if call[m] == "over limit":
@@ -143,11 +136,14 @@ def write(path, F):
         "leaving %s standard loans and %s credit-or-fraud defaults on the Statement's 90-day flag; "
         "`hub_decisions.csv` holds %s referrals (%s approved, %s declined) across %s underwriters, two reissued ids "
         "told apart by `underwriter_rota.csv`; `starter_loans.csv` holds %s Starter Loans; "
-        "`fraud_investigations.csv` holds %s cases, %s confirmed." % (
+        "`fraud_investigations.csv` holds %s cases, %s confirmed. The records run to %s, the investigations "
+        "register's latest closure, every account still active or in collections carrying all twelve months of "
+        "days past due; the latest standard loan was booked on %s and the latest Starter Loan on %s, so every "
+        "reference loan's twelve loan months are closed." % (
             c(k["applications_rows"]), c(k["repeat_rows"]), c(k["first_applications"]), c(k["loan_rows"]),
             c(k["standard_loans"]), c(k["standard_defaults"]), c(k["referrals"]), c(k["approved"]),
             c(k["declined"]), k["underwriters"], c(k["starter_loans"]), c(k["investigations"]),
-            c(k["confirmed"])),
+            c(k["confirmed"]), F["dates"]["last_closure"], F["dates"]["last_standard"], F["dates"]["last_starter"]),
         "Re-decided every first application as the Standard does (score %d and over; %d to %d in branch, "
         "comparison site, motor dealer and retail partner; %d per cent of income on both bases) and read the book "
         "on its recorded fields, the hurried route: the refer band at the approved referrals' rate, confirmed fraud "
@@ -194,10 +190,22 @@ def write(path, F):
             f2(F["refer_rate"]["retail"]), f3(r["branch"]), f3(lat["S1"]["branch"]),
             f3(sg["S1 starter default rate"]["branch"]), f3(sg["S1 starter arrears rate"]["branch"]),
             f3(sg["S1 six most lenient, approvals only"]["branch"])),
-        "Carried the three estimates together into the partner channels: comparison site %s, motor dealer %s and "
-        "retail partner %s; the refer band with everyone approved alone leaves them at %s, %s and %s, over their "
-        "limits." % (f3(r["comparison"]), f3(r["motor"]), f3(r["retail"]), f3(lat["S2+S3"]["comparison"]),
-                     f3(lat["S2+S3"]["motor"]), f3(lat["S2+S3"]["retail"])),
+        "Carried the three estimates together into the partner channels, where a channel's rate is its expected "
+        "genuine defaults over its expected genuine accounts under the Standard, each account counted by its "
+        "chance of being genuine times its chance of passing the %d per cent test on the verification basis and "
+        "the refer band's accounts at the fitted refer rate: comparison site %s, motor dealer %s and retail "
+        "partner %s. The fraud share and the two-book ratio are fitted on those same weights, because the "
+        "accounts the Standard drops are not like the ones it keeps: confirmed frauds pass on the verification "
+        "basis with chance %s against the other defaults' %s (z %s), so the mixture's fraud share among the "
+        "defaults the 2027 book keeps is %s against %s among those it drops (comparison site, motor dealer and "
+        "retail partner in that order); and the ratio is %s on the referrals weighted as the 2027 book against "
+        "%s on the referrals as recorded (z %s), and in the partner channels %s of the dropped referrals' Starter "
+        "loans fell two instalments behind against %s of the kept." % (
+            F["cap_pct"], f3(r["comparison"]), f3(r["motor"]), f3(r["retail"]),
+            ", ".join(f3(pop[m]["conf"]) for m in PART), ", ".join(f3(pop[m]["other"]) for m in PART),
+            ", ".join(f1(pop[m]["z"]) for m in PART), ", ".join(f3(pop[m]["kept"]) for m in PART),
+            ", ".join(f3(pop[m]["dropped"]) for m in PART), f3(rr["kept"]), f3(rr["recorded"]), f2(rr["z"]),
+            f3(rr["arrears_dropped"]), f3(rr["arrears_kept"])),
         "Checked each fit on the random half of the book it did not use, in standard errors: the two books' total "
         "per referral, lenient less strict underwriters, %s; the share of online defaults with four or more "
         "instalments paid, %s; the same customer's income gap between the brokers ranked highest and lowest, %s; "
@@ -211,23 +219,41 @@ def write(path, F):
             f1(rv["S2 cut (two payments or fewer is fraud)"]), f1(rv["S2 lost (confirmed fraud only)"]),
             "{:,.1f}".format(rv["S3 lost (income at face value)"])),
         "Rebuilt the three estimates under %d defensible variants of their conventions: every one files the same "
-        "call, the nearest figure %s from a line (%s against its %s %s), and the ratio moved two standard "
-        "errors either way puts branch at %s and %s." % (
-            F["n_variants"], f2(near[0]), NAME[near[1]], f2(near[3]), near[2], f2(F["perturb"]["-2"]["branch"]),
-            f2(F["perturb"]["+2"]["branch"])),
+        "call, the nearest figure %s from a line (%s against its %s %s), the %d stacked rebuilds and the %s "
+        "corners with every switch pushed one way hold every call too, and the ratio moved two standard errors "
+        "either way puts branch at %s and %s. Five other rebuilds are refused by the files: one fraud share for "
+        "the defaults the book keeps and drops and the ratio on the referrals as recorded (the figures above); "
+        "one fraud share for a whole channel (likelihood ratio %s to %s on %d degrees of freedom against a share "
+        "for each linked class and score band); the frauds taken out of the defaults and the accounts at full "
+        "weight (it leaves %s of the partner channels' %s defaults with a weight under zero); and one Starter "
+        "take-up for every channel (the four take-ups above differ, chi-square %s on 3 degrees of freedom)." % (
+            F["n_variants"], f2(near[0]), NAME[near[1]], f2(near[3]), near[2], F["stacks"]["n"],
+            WORD[len(F["corners"])], f2(F["perturb"]["-2"]["branch"]), f2(F["perturb"]["+2"]["branch"]),
+            "{:,.0f}".format(min(cz["linked classes"]["lr"].values())),
+            "{:,.0f}".format(max(cz["linked classes"]["lr"].values())), cz["linked classes"]["df"],
+            c(cz["negative"]["n"]), c(cz["negative"]["of"]), "{:,.0f}".format(cz["take-up"]["chi_channels"])),
         "Placed each rate against the Risk Appetite Statement 2027, section 4: branch, online and broker over "
         "trigger, motor dealer over limit, comparison site and retail partner within appetite.",
     ]
     for i, s in enumerate(steps, 1):
         out.append("%d. %s" % (i, s))
     out.append("")
+    fr = F["frames"]
+    for lost_, m in (("S1", "branch"), ("S2", "online"), ("S3", "broker")):
+        assert fr[lost_][m][2] and abs(fr[lost_][m][1] - fr[lost_][m][0]) < 0.02, (lost_, m, fr[lost_][m])
+    for lost_ in ("S2", "S3"):
+        assert all(fr[lost_][m][2] and fr[lost_][m][0] >= L[m][1] for m in PART), (lost_, fr[lost_])
+    assert cls_of(lat["S1"]["branch"], L["branch"]) == "within appetite"
+    assert cls_of(lat["S2"]["online"], L["online"]) == cls_of(lat["S3"]["broker"], L["broker"]) == "over limit"
     out.append(
         "No other conclusion survives. Each reading that keeps one record as it stands scores %s or more on the "
         "same check and files a different wrong call: with the refer band at the approved referrals' rate and the "
-        "other two steps made, branch is %s (within appetite) and motor dealer %s (under its limit); with confirmed "
-        "fraud only, online is %s and comparison site %s (over their limits); with income as submitted, broker is "
-        "%s and retail partner %s (over their limits). %s" % (
-            f1(min(rv.values())), f3(lat["S1"]["branch"]), f3(lat["S1"]["motor"]), f3(lat["S2"]["online"]),
-            f3(lat["S2"]["comparison"]), f3(lat["S3"]["broker"]), f3(lat["S3"]["retail"]), independence(F)))
+        "other two steps made, branch is %s, within appetite; with confirmed fraud only, online is %s and "
+        "comparison site, motor dealer and retail partner run %s, %s and %s, all over their limits; with income as "
+        "submitted, broker is %s and the three partner channels run %s, %s and %s, all over their limits. %s" % (
+            f1(min(rv.values())), f2(lat["S1"]["branch"]), f2(lat["S2"]["online"]),
+            rng1(*fr["S2"]["comparison"][:2]), rng1(*fr["S2"]["motor"][:2]), rng1(*fr["S2"]["retail"][:2]),
+            f2(lat["S3"]["broker"]), rng1(*fr["S3"]["comparison"][:2]), rng1(*fr["S3"]["motor"][:2]),
+            rng1(*fr["S3"]["retail"][:2]), independence(F)))
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(out) + "\n")

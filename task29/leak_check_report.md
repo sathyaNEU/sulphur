@@ -1,20 +1,20 @@
 # leak check, task29
 
-**Verdict: REVIEW.** 17 files read, 33 golden figures and 1 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 17 files read, 32 golden figures and 1 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: reflex, closed, recorded, branch, online, broker, confirmed, income, comparison, retail, introducer, approved, reference, checked, referred, referrals, underwriter, convention, inside, applicants, funded, identity, underwriters, lineage, nothing
+Stump terms swept: reflex, closed, recorded, branch, online, broker, confirmed, income, comparison, retail, introducer, referrals, approved, reference, checked, nothing, builds, underwriters, window, statement, record, referred, underwriter, convention, inside
 
 ## 3 answer figures in the pack (REVIEW 1)
 - **REVIEW** `credit_policy_2024.pdf`: golden figure 4.4 appears: ...which time-stamps allocation and decision in UTC. 4.4 Starter Loan: every declined referral is offered...
 
 ## 4 design-note vocabulary (REVIEW 5)
 - **REVIEW** `credit_policy_2024.pdf`: 15 of 25 stump-paragraph terms appear (closed, branch, online, broker, income, comparison); read whether the document names the move
-- **REVIEW** `fraud_operations_procedure.pdf`: 6 of 25 stump-paragraph terms appear (closed, confirmed, approved, reference, inside, identity); read whether the document names the move
-- **REVIEW** `income_verification_standard.pdf`: 8 of 25 stump-paragraph terms appear (branch, broker, income, comparison, retail, introducer); read whether the document names the move
-- **REVIEW** `lending_standard_2027.pdf`: 12 of 25 stump-paragraph terms appear (closed, recorded, branch, online, broker, income); read whether the document names the move
-- **REVIEW** `risk_appetite_statement_2027.pdf`: 7 of 25 stump-paragraph terms appear (branch, online, broker, income, comparison, retail); read whether the document names the move
+- **REVIEW** `fraud_operations_procedure.pdf`: 5 of 25 stump-paragraph terms appear (closed, confirmed, approved, reference, inside); read whether the document names the move
+- **REVIEW** `income_verification_standard.pdf`: 10 of 25 stump-paragraph terms appear (branch, broker, income, comparison, retail, introducer); read whether the document names the move
+- **REVIEW** `lending_standard_2027.pdf`: 14 of 25 stump-paragraph terms appear (closed, recorded, branch, online, broker, income); read whether the document names the move
+- **REVIEW** `risk_appetite_statement_2027.pdf`: 8 of 25 stump-paragraph terms appear (branch, online, broker, income, comparison, retail); read whether the document names the move
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
@@ -38,6 +38,7 @@ Stump terms swept: reflex, closed, recorded, branch, online, broker, confirmed, 
 ## 9 dates after the setting (clean)
 
 ## 11 prompt gate (clean)
+
 
 ## Solver's-eye read
 

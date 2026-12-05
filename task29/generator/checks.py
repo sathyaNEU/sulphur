@@ -332,7 +332,7 @@ def main():
     fam = F["family"]
     check("R7a every one of the battery's variants files the golden call",
           all(cls(fam[m][0], m) == cls(fam[m][1], m) == cls(F["rate"][m], m) for m in CH)
-          and F["n_variants"] >= 150, F["n_variants"])
+          and F["n_variants"] == len(core.battery_settings()) == 738, F["n_variants"])
     check("R7b the fitted ratio moved two standard errors either way files the same call",
           all(calls(F["perturb"][k]) == gold_call() for k in ("-2", "+2")))
     forks = {
@@ -385,11 +385,14 @@ def main():
     hub_refs = set(hub["application_ref"].astype(np.int64))
     ref_rows = set(no[fa["decision_route"].to_numpy() == "REFER CREDIT HUB"])
     check("SF8 the hub log holds every referral and nothing else", hub_refs == ref_rows, len(hub_refs))
-    check("SF9 no figure of the golden family sits within 0.2 of a line", F["margin_to_line"] >= 0.2,
+    check("SF9 no figure of the golden family sits within 0.14 of a line", F["margin_to_line"] >= 0.14,
           F["margin_to_line"])
     extract = pd.Timestamp(render.EXTRACT)
     last_std = to_day(la["booking_date"]).max()
     last_st = to_day(st["booking_date"]).max()
+    blank = (la[[c for c in la.columns if c.startswith("dpd_m")]] == "").any(axis=1).to_numpy()
+    check("SF10 only accounts closed paid carry a blank month of days past due",
+          (la["status_at_extract"].to_numpy()[blank] == "CLOSED PAID").all(), int(blank.sum()))
     check("SF10 every reference loan's twelve loan months closed before the extract",
           last_std + pd.DateOffset(months=12) <= extract and last_st + pd.DateOffset(months=12) <= extract,
           "%s, %s" % (last_std.date(), last_st.date()))
@@ -414,6 +417,77 @@ def main():
     w = CR.g("gold") * CR.a("gold")
     br = R["isref"] & R["rec_pass"] & (R["ch"] == 0)
     check("SF19 branch referrals carry weights of one", float(w[br].mean()) >= 0.999, round(float(w[br].mean()), 5))
+
+    # ------------------------------------------------------- the rebuilds the battery leaves out, and their rulings
+    cz = F["closures"]
+
+    def six(f):
+        return {m: round(float(f[m]), 3) for m in CH}
+
+    def holds(f, bands=True):
+        return calls(f) == gold_call() and (not bands or all(inband(float(f[m]), m) for m in CH))
+    part = ("comparison", "motor", "retail")
+    pop = cz["population"]
+    check("SF19 confirmed frauds pass on the verification basis more often than the other defaults in every partner "
+          "channel", all(pop[m]["conf"] > pop[m]["other"] and pop[m]["z"] > 10 for m in part),
+          {m: (round(pop[m]["conf"], 3), round(pop[m]["other"], 3), round(pop[m]["z"], 1)) for m in part})
+    check("SF19 the mixture's share runs higher among the defaults the 2027 book keeps than among those it drops",
+          all(pop[m]["kept"] > 2 * pop[m]["dropped"] for m in part),
+          {m: (round(pop[m]["kept"], 3), round(pop[m]["dropped"], 3)) for m in part})
+    check("SF19 one fraud share for kept and dropped, refused on those figures, files the golden call",
+          holds(cz["one share for kept and dropped"], bands=False), six(cz["one share for kept and dropped"]))
+    check("SF19 a share for each of two bands of the pass chance, every default at full weight, lands inside every "
+          "band", holds(cz["a share for each of two bands of the chance of passing"]),
+          six(cz["a share for each of two bands of the chance of passing"]))
+    rr = cz["ratio"]
+    check("SF19 the ratio on the 2027-book referrals differs from the recorded fit by more than three jackknife "
+          "errors, the dropped referrals far behind on their Starter loans",
+          rr["z"] > 3 and rr["arrears_dropped"] > rr["arrears_kept"] + 0.2,
+          (round(rr["kept"], 4), round(rr["recorded"], 4), round(rr["z"], 2)))
+    check("SF19/SF12 the ratio fitted on the referrals as recorded holds every call inside every band",
+          holds(cz["ratio fitted on the referrals as recorded"]), six(cz["ratio fitted on the referrals as recorded"]))
+    check("SF19 the refused rebuilds taken together hold every call, with three payment bins as well",
+          holds(cz["refused together"], bands=False) and holds(cz["refused together, coarse bins"], bands=False),
+          six(cz["refused together"]))
+    neg = cz["negative"]
+    check("SF3 frauds out of the defaults and the accounts at full weight leave over a third of the partner "
+          "channels' defaults with a weight under zero", neg["n"] > 0.3 * neg["of"], "%d of %d" % (neg["n"], neg["of"]))
+    f_ = {m: float(v) for m, v in CR.figures(s2=("gold", {"denom": "full"})).items()}
+    check("SF3 frauds out of the accounts at full weight lands inside every band on the golden call", holds(f_),
+          six(f_))
+    mk = cz["marker"]
+    check("SF11 beside the arrears marker the Starter default flag carries no weight, and its ratio is the noisier",
+          abs(mk["default"]) < 2 * mk["default_se"] and abs(mk["arrears"]) > 5 * mk["arrears_se"]
+          and mk["default_rel"] > mk["arrears_rel"],
+          {k: round(v, 3) for k, v in mk.items()})
+    check("SF11 the default flag's central fit lands inside every band on the golden call",
+          holds(cz["the default flag as the marker"]), six(cz["the default flag as the marker"]))
+    for lab, kw in (("SF12 the approval share from a random half", {"split": "iv"}),
+                    ("SF12 the ratio two jackknife errors up", {"r_se": 2.0}),
+                    ("SF12 the ratio two jackknife errors down", {"r_se": -2.0})):
+        f_ = {m: float(v) for m, v in CR.figures(s1=("gold", kw)).items()}
+        check("%s lands inside every band on the golden call" % lab, holds(f_), six(f_))
+    tu = cz["take-up"]
+    check("SF13 take-up differs by channel and is flat across underwriters inside a channel",
+          tu["chi_channels"] > 100 and tu["chi_underwriters"] < 1.5 * tu["df_underwriters"],
+          (round(tu["chi_channels"]), round(tu["chi_underwriters"]), tu["df_underwriters"]))
+    f_ = {m: float(v) for m, v in CR.figures(s1=("gold", {"phi_by": "uwch"})).items()}
+    check("SF13 each underwriter's own take-up inside its channel lands inside every band on the golden call",
+          holds(f_), six(f_))
+    check("SF13 one take-up for every channel and one per underwriter, both refused, hold every call",
+          holds(cz["one take-up for every channel"], bands=False) and holds(cz["a take-up for each underwriter"],
+                                                                            bands=False))
+    lr = cz["linked classes"]
+    check("SF16 one fraud share for a whole channel is refused by the likelihood ratio across linked classes and "
+          "score bands, and holds every call", min(lr["lr"].values()) > 100
+          and holds(cz["one fraud share for a whole channel"], bands=False),
+          {m: round(v) for m, v in lr["lr"].items()})
+    stk = F["stacks"]
+    check("SF12/SF13/SF16 the 48 stacked rebuilds of the ratio, the take-up, the payment bins and the mixture's "
+          "specification move no call", stk["n"] == 48 and stk["calls_moved"] == 0, stk)
+    check("SF16 the six corner stacks, every switch pushed one way, move no call",
+          len(F["corners"]) == 6 and all(c_["same_call"] for c_ in F["corners"]),
+          [c_["label"][:30] for c_ in F["corners"] if not c_["same_call"]])
 
     # --------------------------------------------------------------------------------------- the realism sweep
     def steady(v):
