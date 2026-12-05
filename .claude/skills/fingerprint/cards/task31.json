@@ -109,7 +109,7 @@
     "task6": "against its v2 lineage (a stock read through collectors who choose where to sample): no observer chooses where to look and nothing declines; the record is one operator's full device base whose labelling rule hides low-frequency commuters at a rate that differs by site, and the second judgment is a change of spatial unit, not a sample design"
   },
   "lineage": [],
-  "notes": "Level 4 on two stumps (what, unit); level 5 was aimed at and nine third-stump candidates were rejected on paper or measured (design note, Tried and rejected). Lessons: latent_structure_estimation and record_algorithm_inversion label S1 (the band record is a labelling algorithm's output and the office-day mix behind it is latent); unlabelled_pool_apportioned_by_varying_mix labels S2 (a district's commuters are one pool, each address class a source with its own per-address rate fitted across districts). Context artifact other: the seven towns' hub applications (bid forms naming the site and its catchment small areas, with no desk claim). Forcing event: the 2028 round's hubs are commissioned in 2027.",
+  "notes": "Level 4 on two stumps (what, unit); level 5 was aimed at and nine third-stump candidates were rejected on paper or measured (design note, Tried and rejected). Lessons: latent_structure_estimation and record_algorithm_inversion label S1 (the band record is a labelling algorithm's output and the office-day mix behind it is latent); unlabelled_pool_apportioned_by_varying_mix labels S2 (a district's commuters are one pool, each address class a source with its own per-address rate fitted across districts). Context artifact other: the seven towns' hub applications (bid forms naming the site and its catchment small areas, with no desk claim). Forcing event: the 2028 round's hubs are commissioned in 2027. Architecture 1 is spent (2026-12-05): its first architecture was refused on paper (its second stump was a regression of a pool's totals on counts the runs make, and the learners replacement was refused) and the build was paused mid re-root. The card stays on file for the screen only; a new draw is registered over it with this architecture carried into its lineage.",
   "skeleton": {
     "decision_form": "set_over_threshold",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
@@ -150,5 +150,6 @@
     "question form": "how-many",
     "second-sentence opener": "demand",
     "deliverable set": "csv+xlsx"
-  }
+  },
+  "architecture_spent": true
 }

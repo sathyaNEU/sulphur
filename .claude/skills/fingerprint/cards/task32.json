@@ -123,7 +123,7 @@
     "task28": "task28 diagnoses parallel process units against an anomalous-hour criterion from physical measurement models; nothing here is a per-unit physical diagnosis."
   },
   "lineage": [],
-  "notes": "Depth level 5 on corelib's lattice (three stumps on the axes unit, who and what, opening Northgate, Railyard and Exhibition). The route stump moves the call only against an all-on-the-quickest reading; a soft split of journeys between the two offered routes leaves the call and most norms and costs its own component (generator/core.py prints the softer single losses). decision_form is set_over_threshold because the call is a designation over a filed line; the answer shape is the monitoring rule's norm table, assigned at intake. Organisation: the metro authority itself (ticketing, lost property and its own policing command in one body), drawn that way after ban.org_family against task30.",
+  "notes": "Depth level 5 on corelib's lattice (three stumps on the axes unit, who and what, opening Northgate, Railyard and Exhibition). The route stump moves the call only against an all-on-the-quickest reading; a soft split of journeys between the two offered routes leaves the call and most norms and costs its own component (generator/core.py prints the softer single losses). decision_form is set_over_threshold because the call is a designation over a filed line; the answer shape is the monitoring rule's norm table, assigned at intake. Organisation: the metro authority itself (ticketing, lost property and its own policing command in one body), drawn that way after ban.org_family against task30. Architecture 1 is spent (2026-12-05): its call was withdrawn with its core at the coordinator's review, on the recorded run routes it is one stump, and the redraw and decision C's attempt both stopped without a core. The card stays on file for the screen only; a new draw is registered over it with this architecture carried into its lineage.",
   "depth_level": 5,
   "doctrine": "throughout",
   "skeleton": {
@@ -168,5 +168,6 @@
     "question form": "whether",
     "second-sentence opener": "the",
     "deliverable set": "csv+xlsx"
-  }
+  },
+  "architecture_spent": true
 }

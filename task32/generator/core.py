@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""task32/generator/core.py: the stump core of the Carrow Vale further-offending comparison (architecture 2).
+"""task32/generator/core.py: the best core of the coordinator's decision C, the Carrow Vale further-offending
+comparison. It does NOT stand: it ends on CORE FAIL with one failing check (the second stump is a catch, landed by
+keeping the releases whose name key nobody else carries), and task32 is not drawn (DESIGN_NOTE.md, Tried and rejected).
 
 Arithmetic on this world's own arrays: no prompt is read and nothing is solved. The script simulates the process
 that makes the probation service's records (who is released, who offends again, whether the offence ends in a court
@@ -13,7 +15,7 @@ one-fact shortcuts and the falsification check, and hands the spec to stumping/c
     CORE_DETAIL=1 python3 task32/generator/core.py     # the same, after the figures the design note quotes
     CORE_SEEDS=8 python3 task32/generator/core.py      # the golden's error against the truth on other seeds
 
-The build's generator imports world() and expands its arrays into rows; it may not move a number fixed here.
+Kept for the first stump (the review model, em_fit) and for the measured routes; no build reads it.
 """
 import os
 import sys
@@ -35,20 +37,21 @@ U = len(UNITS)
 IDX = {u: i for i, u in enumerate(UNITS)}
 DIV = np.array([0] * 6 + [1] * 6)                           # 0 North, 1 South
 MEMBERS = {"G": "N2", "W": "S4", "Q": "S1", "V": "S2", "P": "N4", "K": "N6"}      # the watch list
-N_REL = np.array([5200, 6100, 4300, 5600, 3900, 4800, 5400, 6000, 4500, 6600, 4100, 5000])   # released 2023-24
-THETA = np.array([.385, .440, .390, .405, .380, .410, .400, .405, .385, .415, .390, .385])  # offend again in 12 months
+N_REL = np.array([5200, 6100, 4300, 5600, 3900, 4800, 5400, 6000, 4500, 6600, 4100, 5000]) * 2   # released April 2022 to March 2024
+BAR = 42.0                                                  # the board's bar, per cent of releases (filed)
+THETA = np.array([.415, .450, .415, .350, .410, .355, .390, .392, .395, .381, .395, .395])  # offend again in 12 months
 KAPPA = np.array([.24, .28, .22, .26, .21, .25, .14, .16, .13, .17, .12, .15])    # of those, dealt with out of court only
 ALSO = 0.15                                                 # convicted and also given an out-of-court disposal
 ONSET = np.array([.38, .27, .20, .15])                      # the quarter after release in which the disposal falls
-A_FY = np.array([.012, .013, .014, .015, .012, .017, .038, .024, .027, .024, .030, .025])   # a tick with no disposal behind it
+A_FY = np.array([.012, .013, .014, .015, .012, .012, .050, .026, .027, .010, .030, .025])   # a tick with no disposal behind it
 B_FN = np.array([.28, .36, .26, .30, .24, .28, .15, .18, .16, .20, .13, .16])     # a disposal the review does not record
-REV_A = np.array([1.10, 1.00, 0.95, 0.95])                  # the first review's ticks are a little looser
-REV_B = np.array([0.95, 1.00, 1.00, 1.05])
-S_NAME = np.array([.24, .25, .22, .26, .21, .23, .36, .34, .36, .52, .37, .35])   # releases with no record number
+REV_A = np.array([1.05, 1.00, 0.98, 0.97])                  # the first review's ticks are a little looser
+REV_B = np.array([0.97, 1.00, 1.00, 1.03])
+S_NAME = np.array([.24, .25, .22, .26, .21, .23, .18, .34, .36, .52, .37, .35])   # releases with no record number
 ZIPF = np.array([.92, .95, .90, .96, .93, .94, 1.10, 1.05, 1.08, 1.22, 1.07, 1.05])   # how few surnames a district has
-COURT = np.array([10500, 12800, 9000, 11500, 8200, 9800, 11000, 12400, 9300, 13800, 8500, 10200]) * 2.0  # court persons
+COURT = np.array([10500, 12800, 9000, 11500, 8200, 9800, 11000, 12400, 9300, 13800, 8500, 10200]) * 2.5  # court persons a year
 DELTA = 0.30                                                # releases with no record number offend again less
-IDX_MULT = 7                                                # the person index holds about seven cohorts of names
+IDX_MULT = 4                                                # the person index holds about five times the cohort's names
 YEARS = np.arange(1960, 2000)
 DEC = (YEARS - 1960) // 10
 N_SUR, N_INI = 1500, 22
@@ -133,7 +136,7 @@ def world(seed=SEED):
 def chance_rate(w, mode="joint", band="decade", loo=True, form="exp"):
     """Each release's chance of sharing its name key with someone in the court register (0 where a number exists)."""
     unit, yi, sur, ini, name = w["unit"], w["yi"], w["sur"], w["ini"], w["name"]
-    lam = np.zeros(len(unit))
+    lam, lbin = np.zeros(len(unit)), np.zeros(len(unit))
     bw = {"decade": 10, "five": 5, "all": 40}[band]
     nb = 40 // bw
     bnd = (YEARS[yi] - 1960) // bw
@@ -151,7 +154,8 @@ def chance_rate(w, mode="joint", band="decade", loo=True, form="exp"):
             fi = np.bincount(xb[a] * N_INI + w["ix_ini"][a], minlength=nb * N_INI) / np.maximum(tot, 1.0).repeat(N_INI)
             f = fs[sur[b]] * fi[bnd[b] * N_INI + ini[b]]
         lam[b] += w["court"][d, yi[b]] / 12.0 * f
-    out = 1.0 - np.exp(-lam) if form == "exp" else np.minimum(lam, 0.95)
+        lbin[b] += w["court"][d, yi[b]] / 12.0 * np.log1p(-np.minimum(f, 0.5))
+    out = 1.0 - np.exp(-lam) if form == "exp" else 1.0 - np.exp(lbin)       # Poisson, or one draw per court person
     return np.where(name, out, 0.0)
 
 
@@ -288,7 +292,7 @@ def estimate(w, rev="fit", link="joint", **kw):
     q_nm = q[:, 1] if link == "idonly" else q[:, 3]         # the not-convicted name-key releases' own share
     num = ng[:, 0] + own + ng[:, 1] * q[:, 1] + (n_nm - own) * q_nm
     return {"rate": 100 * num / N_REL, "ooc": (ng * q).sum(1), "own": ng[:, 0] + own, "chance": ng[:, 2] - own,
-            "chi": chi, "ab": ab, "q": q}
+            "chi": chi, "ab": ab, "q": q, "model": link in ("joint", "product")}
 
 
 def truth(w):
@@ -298,20 +302,28 @@ def truth(w):
 
 
 def gradient(w, e):
-    """The matched rate of name-key releases across fifths of how common their key is, about the route's chance
-    matches spread by the golden's commonness (chi-square per degree of freedom; numbered releases have no key)."""
+    """Inside each unit and birth decade, the matched rate of the name-key releases whose key is commoner than the
+    cell's median less the rate of the rest, against what the route's reading predicts: a fitted chance predicts
+    (1 - own rate) x the difference in chance, a rule that takes no account of the key predicts none (squared
+    error over its sampling variance, averaged over the cells; numbered releases have no key)."""
     phi = chance_rate(w)
-    nm = w["name"]
-    cut = np.quantile(phi[nm], [0.2, 0.4, 0.6, 0.8])
-    bin_ = np.searchsorted(cut, phi[nm])
-    mt = w["matched"][nm].astype(float)
-    share = e["chance"].sum() / max(((1 - mt.mean()) * phi[nm]).sum(), 1e-9)
-    x2 = 0.0
-    for b in range(5):
-        k = bin_ == b
-        pred = mt.mean() + share * (1 - mt.mean()) * (phi[nm][k].mean() - phi[nm].mean())
-        x2 += (mt[k].mean() - pred) ** 2 * k.sum() / max(mt.mean() * (1 - mt.mean()), 1e-9)
-    return x2 / 4.0
+    unit, dec, nm, mt = w["unit"], DEC[w["yi"]], w["name"], w["matched"].astype(float)
+    out = []
+    for u in range(U):
+        for d in range(4):
+            b = nm & (unit == u) & (dec == d)
+            if b.sum() < 80:
+                continue
+            hi = phi[b] > np.median(phi[b])
+            m, x = mt[b], phi[b]
+            if hi.sum() < 20 or (~hi).sum() < 20:
+                continue
+            obs = m[hi].mean() - m[~hi].mean()
+            var = max(m.mean() * (1 - m.mean()), 1e-6) * (1.0 / hi.sum() + 1.0 / (~hi).sum())
+            t = np.clip((m.mean() - x.mean()) / max(1 - x.mean(), 1e-9), 0.0, 1.0)
+            pred = (1 - t) * (x[hi].mean() - x[~hi].mean()) if e["model"] else 0.0
+            out.append((obs - pred) ** 2 / var)
+    return float(np.mean(out))
 
 
 def dispersion(w, e):
@@ -330,7 +342,10 @@ def dispersion(w, e):
 # ----------------------------------------------------------------------------------------------------------------
 GOLD = dict(rev="fit", link="joint")
 LOST = {"S1": dict(rev="ever"), "S2": dict(link="face")}
-SHORTCUT = {"S1": dict(rev="last"), "S2": dict(link="typegap")}
+# The coded one-fact shortcuts are the obvious one-step fixes once each mechanism is named: for S1 the tick at the
+# last review (the status as it stands), for S2 the releases whose name key nobody else in the index carries (a
+# filter). The second one lands the call and the component, which is why this core does not stand (see the note).
+SHORTCUT = {"S1": dict(rev="last"), "S2": dict(link="unique")}
 OVER = {"S1": dict(rev="two"), "S2": dict(link="idonly")}
 ROUTES = {
     "direct": dict(rev="ever", link="face"),
@@ -341,11 +356,11 @@ ROUTES = {
 }
 EXTRA = {"S1 last review": dict(rev="last"), "S1 two ticks": dict(rev="two"), "S1 confirmed": dict(rev="conf"),
          "S1 unbroken": dict(rev="strict"), "S2 numbered only": dict(link="idonly"), "S2 type gap": dict(link="typegap"),
-         "S2 unique keys": dict(link="unique")}
+         "S2 unique keys": dict(link="unique")}                 # "S1 confirmed" (two ticks, or one at the last review) lands the call
 VARIANTS = [dict(hazard="geom"), dict(a_by="review"), dict(fit_on="nonconv"), dict(ab="type"),
-            dict(link="product"), dict(band="five"), dict(loo=False), dict(form="lin"), dict(strata="all"), dict(how="each"),
+            dict(link="product"), dict(band="five"), dict(loo=False), dict(form="binom"), dict(strata="all"), dict(how="each"),
             dict(hazard="geom", link="product"), dict(a_by="review", band="five"), dict(fit_on="nonconv", how="each"),
-            dict(ab="type", strata="all"), dict(link="product", band="five", form="lin"), dict(hazard="geom", loo=False)]
+            dict(ab="type", strata="all"), dict(link="product", band="five", form="binom"), dict(hazard="geom", loo=False)]
 SIDS = ["S1", "S2"]
 COMP = {"S1": "C1_out_of_court_disposals", "S2": "C2_own_convictions"}
 
@@ -372,14 +387,14 @@ def build_spec(w):
     short = {s: run(w, SHORTCUT[s]) for s in SIDS}
     routes = {k: run(w, v) for k, v in ROUTES.items()}
     extra = {k: run(w, v) for k, v in EXTRA.items()}
-    members = {m: {"truth": round(float(t["rate"][IDX[u]]), 3), "golden": members_of(g)[m],
+    members = {m: {"lines": [BAR], "truth": round(float(t["rate"][IDX[u]]), 3), "golden": members_of(g)[m],
                    "family": [members_of(e)[m] for e in fam],
                    "routes": {"direct": members_of(routes["direct"])[m], "rigorous": members_of(routes["rigorous"])[m]}}
                for m, u in MEMBERS.items()}
-    text = {"S1": ("what", "G", "A tick on a review form is not always a disposal and a disposal is not always ticked, at "
+    text = {"S1": ("what", "Q", "A tick on a review form is not always a disposal and a disposal is not always ticked, at "
                    "rates that differ from unit to unit.", 4, ["L54", "N13", "L57"]),
             "S2": ("who", "W", "A release with no record number is matched to the court register on surname, initial and "
-                   "month of birth, and the conviction it picks up can be a namesake's.", 4, ["L56", "L53", "N27"])}
+                   "year of birth, and the conviction it picks up can be a namesake's.", 4, ["L56", "L53", "N27"])}
     stumps = {s: {"axis": text[s][0], "opens": text[s][1], "said_out_loud": text[s][2], "steps_left": text[s][3],
                   "precedents": text[s][4], "sides": {"over": members_of(over[s])},
                   "one_fact_shortcut": {"members": members_of(short[s]), "component": figs_of(short[s])[COMP[s]]}}
@@ -391,7 +406,7 @@ def build_spec(w):
                 "routes": {k: figs_of(routes[k])[f] for k in rn}} for f in gf]
     figures += [{"id": "rate_%s" % m, "block": "ask", "member": m} for m in MEMBERS]
     gd = dispersion(w, g)
-    spec = {"task": "task32", "v4_hardened": True, "call": "top_k", "k": 1, "members": members, "stumps": stumps,
+    spec = {"task": "task32", "v4_hardened": True, "call": "lines", "members": members, "stumps": stumps,
             "lattice": {k: members_of(v) for k, v in lat.items()},
             "falsification": {"check": "chi-square per degree of freedom of the sixteen review patterns unit by unit about "
                               "each route's reading of a tick, and of the matched rate of name-key releases across fifths "
@@ -432,7 +447,8 @@ def print_detail(w, d):
     for f in ("ooc", "own"):
         print("%-7s | %s | family %.0f..%.0f" % (f, " ".join("%9.0f" % c[1][f].sum() for c in cols),
               min(e[f].sum() for e in d["fam"]), max(e[f].sum() for e in d["fam"])))
-    print("leaders: " + ", ".join("%s %s" % (c[0], UNITS[int(np.argmax(np.where(wl, c[1]["rate"], -1)))]) for c in cols))
+    print("over the bar of %.1f on the watch list: " % BAR + "; ".join("%s %s" % (c[0], ",".join(
+        m for m, x in MEMBERS.items() if c[1]["rate"][IDX[x]] >= BAR) or "none") for c in cols))
     print("variant deviations on the watch list (points): " + "; ".join(
         "%s %s" % (",".join("%s=%s" % kv for kv in v.items()), np.round((fam[i] - g["rate"])[wl], 2)) for i, v in enumerate(VARIANTS)))
     print("dispersion golden %s; %s" % (np.round(d["gd"], 2), {k: [round(float(x), 2) for x in dispersion(w, v)] for k, v in
@@ -441,13 +457,14 @@ def print_detail(w, d):
 
 def seeds(n):
     wl = [IDX[u] for u in MEMBERS.values()]
-    print("golden minus truth on other seeds (points; G W Q V P K), the leader, and the two components against the truth")
+    print("golden minus truth on other seeds (points; G W Q V P K), the set over the bar, and the two components against the truth")
     for s in range(n):
         w = world(SEED + 1 + s)
         t, g = truth(w), run(w, {})
-        print("seed %d: %s leader %s (truth %s)  C1 %.0f/%.0f  C2 %.0f/%.0f" % (
-            SEED + 1 + s, np.round((g["rate"] - t["rate"])[wl], 2), UNITS[wl[int(np.argmax(g["rate"][wl]))]],
-            UNITS[wl[int(np.argmax(t["rate"][wl]))]], g["ooc"].sum(), t["ooc"].sum(), g["own"].sum(), t["own"].sum()))
+        over = lambda e: ",".join(m for m, x in MEMBERS.items() if e["rate"][IDX[x]] >= BAR)
+        print("seed %d: %s over the bar %s (truth %s)  C1 %.0f/%.0f  C2 %.0f/%.0f" % (
+            SEED + 1 + s, np.round((g["rate"] - t["rate"])[wl], 2), over(g), over(t), g["ooc"].sum(), t["ooc"].sum(),
+            g["own"].sum(), t["own"].sum()))
 
 
 if __name__ == "__main__":
