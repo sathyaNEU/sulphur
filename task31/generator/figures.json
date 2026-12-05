@@ -1,18 +1,18 @@
 {
- "C1": 3325.246187363834,
- "C2": 62.444453374941844,
+ "C1": 3324.650404606287,
+ "C2": 62.43049833199025,
  "accum": {
   "Corvendale": [
    2930.3333333333335,
    2.511904761904762
   ],
   "Stanraw": [
-   1308.9642857142858,
+   1308.9404761904761,
    272.6666666666667
   ],
   "Thrangill": [
    393.32142857142856,
-   2919.5714285714284
+   2919.5119047619046
   ],
   "Wythebeck": [
    279.70238095238096,
@@ -30,40 +30,40 @@
   "Stanraw East: 1"
  ],
  "arrivals": {
-  "Corvendale": 3325.246187363834,
-  "Stanraw": 1939.1960784313724,
-  "Thrangill": 2203.5778089013384,
-  "Wythebeck": 1486.3289760348584
+  "Corvendale": 3324.650404606287,
+  "Stanraw": 1939.4953314659197,
+  "Thrangill": 2204.0204637410516,
+  "Wythebeck": 1486.5280112044818
  },
  "arrivals_band": {
   "Corvendale": [
-   3261.5162451423507,
-   3471.7810457516343
+   3260.918018312443,
+   3471.799019607843
   ],
   "Stanraw": [
-   1919.9970677524148,
-   1961.890522875817
+   1920.2867303457401,
+   1962.2679738562094
   ],
   "Thrangill": [
-   2181.9090131078915,
-   2253.1650326797385
+   2182.326640866019,
+   2253.578431372549
   ],
   "Wythebeck": [
-   1453.3878841647424,
-   1542.861111111111
+   1453.6099982351934,
+   1542.9493464052289
   ]
  },
  "arrivals_band_print": {
   "Corvendale": [
-   3261.0,
+   3260.0,
    3472.0
   ],
   "Stanraw": [
-   1919.0,
-   1962.0
+   1920.0,
+   1963.0
   ],
   "Thrangill": [
-   2181.0,
+   2182.0,
    2254.0
   ],
   "Wythebeck": [
@@ -72,28 +72,28 @@
   ]
  },
  "arrivals_se": {
-  "Corvendale": 25.491976888593342,
-  "Stanraw": 7.679604271583044,
-  "Thrangill": 8.667518317378722,
-  "Wythebeck": 13.176436748046436
+  "Corvendale": 25.492954517537548,
+  "Stanraw": 7.683440448071841,
+  "Thrangill": 8.677529150013171,
+  "Wythebeck": 13.167205187715389
  },
- "band_margin_to_line": 25.479161854148742,
+ "band_margin_to_line": 25.52740150309546,
  "bell_sd": {
   "Corvendale": [
-   35.18746602123803,
-   41.84161398153413
+   35.18012500832552,
+   41.81518897453259
   ],
   "Stanraw": [
-   52.74518841376395,
-   57.898587335833625
+   52.74382494180251,
+   57.830734097196114
   ],
   "Thrangill": [
-   50.31242248252419,
-   50.879241435669286
+   50.36585135742223,
+   50.88372752406801
   ],
   "Wythebeck": [
-   41.13392068628698,
-   43.59490276849935
+   41.091222451800945,
+   43.59809874394374
   ]
  },
  "bootstrap_reflex": {
@@ -103,7 +103,7 @@
   ],
   "Corvendale West": [
    948.0,
-   1109.0
+   1108.0
   ],
   "Stanraw East": [
    268.0,
@@ -133,21 +133,21 @@
  "box": {
   "bend": {
    "excess": [
-    137.97513772574908,
-    146.39903477733574
+    137.72682673318124,
+    146.16836609064293
    ],
    "floor": 140.0,
    "z": [
-    2.6207232241242204,
-    2.689450991141652
+    2.6160114946290123,
+    2.685218040100374
    ]
   },
   "groupings": {
    "all days": {
     "admitted": 4,
     "admitted_margin": [
-     0.3015374856651982,
-     0.38343784534018516
+     0.3023478614961643,
+     0.3840973424409108
     ],
     "admitted_outside": 0,
     "admitted_settings": [
@@ -167,8 +167,8 @@
    "weekday": {
     "admitted": 4,
     "admitted_margin": [
-     0.3015374856651982,
-     0.38343784534018516
+     0.3023478614961643,
+     0.3840973424409108
     ],
     "admitted_outside": 0,
     "admitted_settings": [
@@ -188,8 +188,8 @@
    "weekend flag": {
     "admitted": 6,
     "admitted_margin": [
-     0.3015374856651982,
-     0.38343784534018516
+     0.3023478614961643,
+     0.3840973424409108
     ],
     "admitted_outside": 0,
     "admitted_settings": [
@@ -210,24 +210,24 @@
    }
   },
   "rival_c2": [
-   62.364955212933125,
-   64.18428224176279
+   62.345454158964785,
+   64.17443263085916
   ],
   "rival_c2_print": [
-   62.4,
+   62.3,
    64.2
   ],
   "rival_forms": 6,
   "rival_outside_where_check1_passes": 0,
   "strip60": {
-   "excess": 611.3258283530207,
+   "excess": 611.261103810177,
    "floor": 600.0,
-   "z": 21.968120915985487
+   "z": 21.965803066116308
   },
   "two_se": 2.0,
   "weak": [
    {
-    "C2": 61.10870236920532,
+    "C2": 61.090849219931044,
     "bins": 5.0,
     "box": "3 deviations",
     "check1": true,
@@ -236,13 +236,13 @@
     "flip": false,
     "grouping": "weekday",
     "outside": {
-     "west_gateway_split_Corvendale": 65.32933398051847
+     "west_gateway_split_Corvendale": 65.32624456259062
     },
-    "z2": 2.6207232241242204,
+    "z2": 2.6160114946290123,
     "z2_road": "Corvendale west to east"
    },
    {
-    "C2": 62.31084075853788,
+    "C2": 62.29347477857028,
     "bins": 5.0,
     "box": "120 s",
     "check1": true,
@@ -251,13 +251,13 @@
     "flip": false,
     "grouping": "weekday",
     "outside": {
-     "west_gateway_split_Corvendale": 65.09931080806217
+     "west_gateway_split_Corvendale": 65.09532644811951
     },
-    "z2": 2.773291034796426,
+    "z2": 2.769792778034445,
     "z2_road": "Corvendale west to east"
    },
    {
-    "C2": 61.18990793561701,
+    "C2": 61.172799602187965,
     "bins": 5.0,
     "box": "150 s",
     "check1": true,
@@ -266,14 +266,14 @@
     "flip": false,
     "grouping": "weekday",
     "outside": {
-     "users_Corvendale_West": 2159.694743929869,
-     "west_gateway_split_Corvendale": 64.94841651535032
+     "users_Corvendale_West": 2159.2653457605425,
+     "west_gateway_split_Corvendale": 64.94713978855916
     },
-    "z2": 3.0051101946831813,
+    "z2": 2.9978989316742193,
     "z2_road": "Corvendale west to east"
    },
    {
-    "C2": 61.29665524199053,
+    "C2": 61.27948637675975,
     "bins": 10.0,
     "box": "3 deviations",
     "check1": true,
@@ -282,13 +282,13 @@
     "flip": false,
     "grouping": "weekday",
     "outside": {
-     "west_gateway_split_Corvendale": 65.22863745691919
+     "west_gateway_split_Corvendale": 65.22524178929974
     },
-    "z2": 2.689450991141652,
+    "z2": 2.685218040100374,
     "z2_road": "Corvendale west to east"
    },
    {
-    "C2": 62.16944934149122,
+    "C2": 62.151891705274956,
     "bins": 10.0,
     "box": "120 s",
     "check1": true,
@@ -297,13 +297,13 @@
     "flip": false,
     "grouping": "weekday",
     "outside": {
-     "west_gateway_split_Corvendale": 65.19471215999204
+     "west_gateway_split_Corvendale": 65.1904457857921
     },
-    "z2": 2.794694182503333,
+    "z2": 2.7916853465588836,
     "z2_road": "Corvendale west to east"
    },
    {
-    "C2": 61.29665524199053,
+    "C2": 61.27948637675975,
     "bins": 10.0,
     "box": "150 s",
     "check1": true,
@@ -312,15 +312,15 @@
     "flip": false,
     "grouping": "weekday",
     "outside": {
-     "busiest_hour_Corvendale_East": 174.48007103901094,
-     "users_Corvendale_West": 2151.5474387353806,
-     "west_gateway_split_Corvendale": 64.7034029213058
+     "busiest_hour_Corvendale_East": 174.48620940250106,
+     "users_Corvendale_West": 2151.1206626535695,
+     "west_gateway_split_Corvendale": 64.70216115574745
     },
-    "z2": 3.0193933069085728,
+    "z2": 3.0116810078390133,
     "z2_road": "Corvendale west to east"
    },
    {
-    "C2": 61.10870236920532,
+    "C2": 61.090849219931044,
     "bins": 5.0,
     "box": "3 deviations",
     "check1": true,
@@ -329,13 +329,13 @@
     "flip": false,
     "grouping": "weekend flag",
     "outside": {
-     "west_gateway_split_Corvendale": 65.32933398051847
+     "west_gateway_split_Corvendale": 65.32624456259062
     },
-    "z2": 2.319230560527316,
+    "z2": 2.3222406272627087,
     "z2_road": "Thrangill east to west"
    },
    {
-    "C2": 62.31084075853788,
+    "C2": 62.29347477857028,
     "bins": 5.0,
     "box": "120 s",
     "check1": true,
@@ -344,13 +344,13 @@
     "flip": false,
     "grouping": "weekend flag",
     "outside": {
-     "west_gateway_split_Corvendale": 65.09931080806217
+     "west_gateway_split_Corvendale": 65.09532644811951
     },
-    "z2": 2.2568144514913095,
+    "z2": 2.2533295598768577,
     "z2_road": "Corvendale west to east"
    },
    {
-    "C2": 61.18990793561701,
+    "C2": 61.172799602187965,
     "bins": 5.0,
     "box": "150 s",
     "check1": true,
@@ -359,14 +359,14 @@
     "flip": false,
     "grouping": "weekend flag",
     "outside": {
-     "users_Corvendale_West": 2159.694743929869,
-     "west_gateway_split_Corvendale": 64.94841651535032
+     "users_Corvendale_West": 2159.2653457605425,
+     "west_gateway_split_Corvendale": 64.94713978855916
     },
-    "z2": 2.452725628479752,
+    "z2": 2.4456511402644447,
     "z2_road": "Corvendale west to east"
    },
    {
-    "C2": 61.29665524199053,
+    "C2": 61.27948637675975,
     "bins": 10.0,
     "box": "3 deviations",
     "check1": true,
@@ -375,13 +375,13 @@
     "flip": false,
     "grouping": "weekend flag",
     "outside": {
-     "west_gateway_split_Corvendale": 65.22863745691919
+     "west_gateway_split_Corvendale": 65.22524178929974
     },
-    "z2": 2.2895545098239003,
+    "z2": 2.292567752361398,
     "z2_road": "Thrangill east to west"
    },
    {
-    "C2": 62.16944934149122,
+    "C2": 62.151891705274956,
     "bins": 10.0,
     "box": "120 s",
     "check1": true,
@@ -390,13 +390,13 @@
     "flip": false,
     "grouping": "weekend flag",
     "outside": {
-     "west_gateway_split_Corvendale": 65.19471215999204
+     "west_gateway_split_Corvendale": 65.1904457857921
     },
-    "z2": 2.2539047005300987,
+    "z2": 2.2508983009033323,
     "z2_road": "Corvendale west to east"
    },
    {
-    "C2": 61.29665524199053,
+    "C2": 61.27948637675975,
     "bins": 10.0,
     "box": "150 s",
     "check1": true,
@@ -405,15 +405,15 @@
     "flip": false,
     "grouping": "weekend flag",
     "outside": {
-     "busiest_hour_Corvendale_East": 174.48007103901094,
-     "users_Corvendale_West": 2151.5474387353806,
-     "west_gateway_split_Corvendale": 64.7034029213058
+     "busiest_hour_Corvendale_East": 174.48620940250106,
+     "users_Corvendale_West": 2151.1206626535695,
+     "west_gateway_split_Corvendale": 64.70216115574745
     },
-    "z2": 2.4880274406000993,
+    "z2": 2.4803684288065884,
     "z2_road": "Corvendale west to east"
    },
    {
-    "C2": 61.10870236920532,
+    "C2": 61.090849219931044,
     "bins": 5.0,
     "box": "3 deviations",
     "check1": true,
@@ -422,13 +422,13 @@
     "flip": false,
     "grouping": "all days",
     "outside": {
-     "west_gateway_split_Corvendale": 65.32933398051847
+     "west_gateway_split_Corvendale": 65.32624456259062
     },
-    "z2": 2.46936424690704,
+    "z2": 2.4752194819978954,
     "z2_road": "Thrangill east to west"
    },
    {
-    "C2": 62.31084075853788,
+    "C2": 62.29347477857028,
     "bins": 5.0,
     "box": "120 s",
     "check1": true,
@@ -437,13 +437,13 @@
     "flip": false,
     "grouping": "all days",
     "outside": {
-     "west_gateway_split_Corvendale": 65.09931080806217
+     "west_gateway_split_Corvendale": 65.09532644811951
     },
-    "z2": 2.2130512023005546,
+    "z2": 2.2086161979363195,
     "z2_road": "Corvendale west to east"
    },
    {
-    "C2": 61.18990793561701,
+    "C2": 61.172799602187965,
     "bins": 5.0,
     "box": "150 s",
     "check1": true,
@@ -452,14 +452,14 @@
     "flip": false,
     "grouping": "all days",
     "outside": {
-     "users_Corvendale_West": 2159.694743929869,
-     "west_gateway_split_Corvendale": 64.94841651535032
+     "users_Corvendale_West": 2159.2653457605425,
+     "west_gateway_split_Corvendale": 64.94713978855916
     },
-    "z2": 2.4569457351413044,
+    "z2": 2.4488760011212927,
     "z2_road": "Corvendale west to east"
    },
    {
-    "C2": 61.29665524199053,
+    "C2": 61.27948637675975,
     "bins": 10.0,
     "box": "3 deviations",
     "check1": true,
@@ -468,13 +468,13 @@
     "flip": false,
     "grouping": "all days",
     "outside": {
-     "west_gateway_split_Corvendale": 65.22863745691919
+     "west_gateway_split_Corvendale": 65.22524178929974
     },
-    "z2": 2.448802106185906,
+    "z2": 2.4546964720900384,
     "z2_road": "Thrangill east to west"
    },
    {
-    "C2": 62.16944934149122,
+    "C2": 62.151891705274956,
     "bins": 10.0,
     "box": "120 s",
     "check1": true,
@@ -483,13 +483,13 @@
     "flip": false,
     "grouping": "all days",
     "outside": {
-     "west_gateway_split_Corvendale": 65.19471215999204
+     "west_gateway_split_Corvendale": 65.1904457857921
     },
-    "z2": 2.21705200752874,
+    "z2": 2.2131507569811166,
     "z2_road": "Corvendale west to east"
    },
    {
-    "C2": 61.29665524199053,
+    "C2": 61.27948637675975,
     "bins": 10.0,
     "box": "150 s",
     "check1": true,
@@ -498,42 +498,42 @@
     "flip": false,
     "grouping": "all days",
     "outside": {
-     "busiest_hour_Corvendale_East": 174.48007103901094,
-     "users_Corvendale_West": 2151.5474387353806,
-     "west_gateway_split_Corvendale": 64.7034029213058
+     "busiest_hour_Corvendale_East": 174.48620940250106,
+     "users_Corvendale_West": 2151.1206626535695,
+     "west_gateway_split_Corvendale": 64.70216115574745
     },
-    "z2": 2.4981348519870807,
+    "z2": 2.489671814303053,
     "z2_road": "Corvendale west to east"
    }
   ]
  },
  "busiest": {
-  "Corvendale East": 162.0475794824666,
-  "Corvendale West": 332.27789515183156,
-  "Stanraw West": 258.252283943757,
-  "Thrangill East": 270.59088214706236,
-  "Wythebeck East": 184.36871330101806
+  "Corvendale East": 162.0852878475195,
+  "Corvendale West": 332.2401867867786,
+  "Stanraw West": 258.182571692021,
+  "Thrangill East": 270.53041068516967,
+  "Wythebeck East": 184.36521261016796
  },
  "busiest_band": {
   "Corvendale East": [
-   150.42619118341085,
-   173.66896778152235
+   150.46056370919814,
+   173.71001198584088
   ],
   "Corvendale West": [
-   314.86145291800847,
-   349.69433738565465
+   314.8236585863691,
+   349.65671498718814
   ],
   "Stanraw West": [
-   247.73439945896988,
-   271.6208707623244
+   247.66144074699616,
+   271.5816055355504
   ],
   "Thrangill East": [
-   258.2403011087824,
-   282.94146318534234
+   258.16480351079474,
+   282.8960178595446
   ],
   "Wythebeck East": [
-   174.76416852339787,
-   200.5998949981845
+   174.76035214692112,
+   200.60290317432157
   ]
  },
  "busiest_band_print": {
@@ -565,24 +565,24 @@
   "Wythebeck": 10
  },
  "busiest_quick": {
-  "Corvendale East": 70.65596993282415,
-  "Corvendale West": 288.27213464233927,
-  "Stanraw East": 80.71063075612368,
-  "Stanraw West": 279.39394440727494,
-  "Thrangill East": 300.82426360646474,
-  "Thrangill West": 68.03848149157452,
-  "Wythebeck East": 161.18127330179337,
-  "Wythebeck West": 28.29585088121318
+  "Corvendale East": 70.65593092231664,
+  "Corvendale West": 288.2721736528468,
+  "Stanraw East": 80.71584417059769,
+  "Stanraw West": 279.38873099280096,
+  "Thrangill East": 300.8291429804057,
+  "Thrangill West": 68.03360211763355,
+  "Wythebeck East": 161.18756777988415,
+  "Wythebeck West": 28.289556403122386
  },
  "busiest_reflex": {
-  "Corvendale East": 70.65596993282415,
-  "Corvendale West": 288.27213464233927,
-  "Stanraw East": 80.71063075612368,
-  "Stanraw West": 279.39394440727494,
-  "Thrangill East": 300.82426360646474,
-  "Thrangill West": 68.03848149157452,
-  "Wythebeck East": 161.18127330179337,
-  "Wythebeck West": 28.29585088121318
+  "Corvendale East": 70.65593092231664,
+  "Corvendale West": 288.2721736528468,
+  "Stanraw East": 80.71584417059769,
+  "Stanraw West": 279.38873099280096,
+  "Thrangill East": 300.8291429804057,
+  "Thrangill West": 68.03360211763355,
+  "Wythebeck East": 161.18756777988415,
+  "Wythebeck West": 28.289556403122386
  },
  "busiest_valley": {
   "Corvendale": 494.32547463429813,
@@ -590,7 +590,7 @@
   "Thrangill": 433.33053221288503,
   "Wythebeck": 248.1273731714908
  },
- "check_fitted_rises": 1270.6122004357298,
+ "check_fitted_rises": 1274.3992374727668,
  "counts": {
   "bay_rows": 807041,
   "bay_rows_kept": 730422,
@@ -599,52 +599,52 @@
   "overnight_rows": 76041,
   "repeats_dropped": 578,
   "road_repeats": 0,
-  "road_rows": 3003016,
+  "road_rows": 2996744,
   "season_days": 153,
   "stations": 8,
   "survey_days": 84
  },
  "entries": {
   "Corvendale": [
-   4128.559523809524,
-   1011.9166666666666
+   4127.202380952381,
+   1011.5833333333334
   ],
   "Stanraw": [
-   2211.309523809524,
-   638.797619047619
+   2210.6309523809523,
+   638.6547619047619
   ],
   "Thrangill": [
-   1045.1666666666667,
-   4621.083333333333
+   1044.654761904762,
+   4619.226190476191
   ],
   "Wythebeck": [
-   629.9404761904761,
-   3588.3214285714284
+   629.6190476190476,
+   3587.4285714285716
   ]
  },
  "falsification": {
-  "golden": 1270.6122004357298,
-  "observed": 1272.986928104575,
+  "golden": 1274.3992374727668,
+  "observed": 1272.9607843137255,
   "rivals": {
-   "borrowed stay": 1445.0255991285403,
-   "grid carried to zero": 1249.2587145969499,
-   "rises are the arrivals": 1215.6650326797385,
-   "variance across days": 1332.2592592592591
+   "borrowed stay": 1441.122549019608,
+   "grid carried to zero": 1250.9226579520696,
+   "rises are the arrivals": 1215.3169934640523,
+   "variance across days": 1334.0065359477126
   }
  },
  "falsification_off": {
-  "golden": 2.374727668845253,
+  "golden": 1.4384531590412735,
   "rivals": {
-   "borrowed stay": 172.0386710239652,
-   "grid carried to zero": 23.72821350762524,
-   "rises are the arrivals": 57.32189542483661,
-   "variance across days": 59.272331154684025
+   "borrowed stay": 168.16176470588243,
+   "grid carried to zero": 22.03812636165594,
+   "rises are the arrivals": 57.64379084967322,
+   "variance across days": 61.04575163398704
   }
  },
  "family": {
   "c2_range": [
-   73.12884829804912,
-   91.0325656250381
+   73.12159077170351,
+   91.06184848892202
   ],
   "call_right": 0,
   "max_house": 44.10526315789474,
@@ -663,37 +663,37 @@
   1000.0,
   1500.0
  ],
- "margin_to_line": 53.95416743561873,
+ "margin_to_line": 53.78217128441156,
  "match": {
   "Corvendale": [
-   3098.75,
+   3098.654761904762,
    921.3095238095239
   ],
   "Stanraw": [
-   1786.5833333333333,
-   552.1547619047619
+   1786.4880952380952,
+   552.1428571428571
   ],
   "Thrangill": [
-   957.6071428571429,
-   3732.2261904761904
+   957.5833333333334,
+   3732.1428571428573
   ],
   "Wythebeck": [
-   592.4404761904761,
-   2485.7023809523807
+   592.4285714285714,
+   2485.6309523809523
   ]
  },
  "match_placebo": {
   "Corvendale": [
-   3132.0,
+   3131.8809523809523,
    955.7261904761905
   ],
   "Stanraw": [
-   1797.8095238095239,
-   579.0833333333334
+   1797.702380952381,
+   579.0714285714286
   ],
   "Thrangill": [
-   994.2738095238095,
-   3747.5476190476193
+   994.2380952380952,
+   3747.440476190476
   ],
   "Wythebeck": [
    611.0119047619048,
@@ -702,36 +702,36 @@
  },
  "member_band": {
   "Corvendale East": [
-   1025.4791618541487,
-   1196.3111119684481
+   1025.5274015030955,
+   1196.3806627250945
   ],
   "Corvendale West": [
-   2160.5443259044378,
-   2375.1253311399205
+   2159.884958706613,
+   2374.9560827552177
   ],
   "Stanraw East": [
-   672.5840275714816,
-   771.5305012733365
+   672.9506827058717,
+   771.9977183506169
   ],
   "Stanraw West": [
-   1166.64185697774,
-   1279.2781300279894
+   1166.474871245403,
+   1279.339285536876
   ],
   "Thrangill East": [
-   1314.8487362027465,
-   1443.2732372008754
+   1314.7163481910309,
+   1443.4605636422614
   ],
   "Thrangill West": [
-   770.9601495461042,
-   908.7281883314758
+   771.3330770885493,
+   909.3003475714686
   ],
   "Wythebeck East": [
-   1068.979108886479,
-   1167.0310435052388
+   1069.1112192234325,
+   1167.1152869876973
   ],
   "Wythebeck West": [
-   354.95617063695073,
-   408.89622039398745
+   355.02084282070166,
+   408.97578131487796
   ]
  },
  "member_band_print": {
@@ -740,8 +740,8 @@
    1197.0
   ],
   "Corvendale West": [
-   2160.0,
-   2376.0
+   2159.0,
+   2375.0
   ],
   "Stanraw East": [
    672.0,
@@ -756,27 +756,27 @@
    1444.0
   ],
   "Thrangill West": [
-   770.0,
-   909.0
+   771.0,
+   910.0
   ],
   "Wythebeck East": [
-   1068.0,
+   1069.0,
    1168.0
   ],
   "Wythebeck West": [
-   354.0,
+   355.0,
    409.0
   ]
  },
  "members": {
-  "Corvendale East": 1090.0674221660327,
-  "Corvendale West": 2235.1787651978016,
-  "Stanraw East": 726.9973447578168,
-  "Stanraw West": 1212.1987336735556,
-  "Thrangill East": 1376.0121174599612,
-  "Thrangill West": 827.5656914413769,
-  "Wythebeck East": 1104.4027805193894,
-  "Wythebeck West": 381.9261955154691
+  "Corvendale East": 1090.1257278347696,
+  "Corvendale West": 2234.524676771517,
+  "Stanraw East": 727.4368032855999,
+  "Stanraw West": 1212.0585281803196,
+  "Thrangill East": 1375.980958852581,
+  "Thrangill West": 828.0395048884707,
+  "Wythebeck East": 1104.529699136692,
+  "Wythebeck West": 381.9983120677898
  },
  "modules": {
   "Corvendale East": 2,
@@ -793,69 +793,69 @@
   "Corvendale": [
    {
     "code": "CV01",
-    "golden": 1910.2090725178957,
+    "golden": 1909.7145191409898,
     "peak": 1848.0,
-    "rises": 702.2679738562091
+    "rises": 702.2549019607843
    },
    {
     "code": "CV02",
-    "golden": 1415.0371148459385,
+    "golden": 1414.9358854652971,
     "peak": 1516.0,
-    "rises": 570.718954248366
+    "rises": 570.7058823529412
    }
   ],
   "Stanraw": [
    {
     "code": "SR01",
-    "golden": 263.7780890133831,
+    "golden": 263.801976346094,
     "peak": 493.0,
     "rises": 170.5032679738562
    },
    {
     "code": "SR02",
-    "golden": 240.97766884531586,
+    "golden": 240.9720666044195,
     "peak": 425.0,
     "rises": 157.91503267973857
    },
    {
     "code": "SR03",
-    "golden": 230.4837379396203,
+    "golden": 230.49307500778087,
     "peak": 390.0,
-    "rises": 151.0653594771242
+    "rises": 151.05882352941177
    },
    {
     "code": "SR04",
-    "golden": 227.89122315592905,
+    "golden": 227.95720510426392,
     "peak": 379.0,
     "rises": 153.23529411764707
    },
    {
     "code": "SR05",
-    "golden": 214.27878929349518,
+    "golden": 214.40203859321508,
     "peak": 376.0,
     "rises": 143.40522875816993
    },
    {
     "code": "SR06",
-    "golden": 205.66503267973857,
+    "golden": 205.68246187363832,
     "peak": 346.0,
     "rises": 137.50980392156862
    },
    {
     "code": "SR07",
-    "golden": 194.4807033924681,
+    "golden": 194.51820728291312,
     "peak": 390.0,
     "rises": 131.00653594771242
    },
    {
     "code": "SR08",
-    "golden": 188.83403361344537,
+    "golden": 188.83022097727977,
     "peak": 354.0,
     "rises": 128.08496732026143
    },
    {
     "code": "SR09",
-    "golden": 172.80680049797695,
+    "golden": 172.83807967631498,
     "peak": 317.0,
     "rises": 121.58823529411765
    }
@@ -863,55 +863,55 @@
   "Thrangill": [
    {
     "code": "TG01",
-    "golden": 275.031279178338,
+    "golden": 275.1140678493619,
     "peak": 437.0,
     "rises": 165.3921568627451
    },
    {
     "code": "TG02",
-    "golden": 266.30477746654213,
+    "golden": 266.3782290694055,
     "peak": 402.0,
     "rises": 160.22875816993465
    },
    {
     "code": "TG03",
-    "golden": 256.33317771553067,
+    "golden": 256.3089013383131,
     "peak": 420.0,
-    "rises": 155.30065359477123
+    "rises": 155.28758169934642
    },
    {
     "code": "TG04",
-    "golden": 249.68495175848116,
+    "golden": 249.7467320261438,
     "peak": 392.0,
     "rises": 156.65359477124184
    },
    {
     "code": "TG05",
-    "golden": 244.81349206349208,
+    "golden": 244.82617491441022,
     "peak": 375.0,
     "rises": 151.51633986928104
    },
    {
     "code": "TG06",
-    "golden": 241.98148148148147,
+    "golden": 242.031746031746,
     "peak": 380.0,
     "rises": 147.6143790849673
    },
    {
     "code": "TG07",
-    "golden": 230.6569405539994,
+    "golden": 230.69887955182074,
     "peak": 381.0,
     "rises": 142.67320261437908
    },
    {
     "code": "TG08",
-    "golden": 228.01563958916898,
+    "golden": 228.12605042016804,
     "peak": 374.0,
     "rises": 140.63398692810458
    },
    {
     "code": "TG09",
-    "golden": 210.7560690943044,
+    "golden": 210.7896825396825,
     "peak": 306.0,
     "rises": 132.18954248366012
    }
@@ -919,25 +919,25 @@
   "Wythebeck": [
    {
     "code": "WB01",
-    "golden": 843.3805633364457,
+    "golden": 843.4973544973545,
     "peak": 970.0,
     "rises": 383.75816993464053
    },
    {
     "code": "WB02",
-    "golden": 642.9484126984127,
+    "golden": 643.0306567071273,
     "peak": 700.0,
-    "rises": 294.16993464052285
+    "rises": 294.16339869281046
    }
   ]
  },
  "process": {
   "Corvendale": {
    "a_core": 0.8351764830689791,
-   "a_pack": 0.9317087540783551,
+   "a_pack": 0.931687115931597,
    "brief": 0.55,
    "busier_west": true,
-   "exits_before_14": 0.5762781702543381,
+   "exits_before_14": 0.5802889666664436,
    "gateway": "West",
    "kinds": [
     "tour",
@@ -953,10 +953,10 @@
   },
   "Stanraw": {
    "a_core": 0.8279717166760482,
-   "a_pack": 0.9311391009241271,
+   "a_pack": 0.9311168001493418,
    "brief": 0.6,
    "busier_west": true,
-   "exits_before_14": 0.6648563259657689,
+   "exits_before_14": 0.6690401744659608,
    "gateway": "West",
    "kinds": [
     "tour",
@@ -972,10 +972,10 @@
   },
   "Thrangill": {
    "a_core": 0.8184997610236627,
-   "a_pack": 0.9220076338725078,
+   "a_pack": 0.9220095235633562,
    "brief": 0.6,
    "busier_west": false,
-   "exits_before_14": 0.6579368543576313,
+   "exits_before_14": 0.6620882951724907,
    "gateway": "East",
    "kinds": [
     "tour",
@@ -991,10 +991,10 @@
   },
   "Wythebeck": {
    "a_core": 0.8717717701375666,
-   "a_pack": 0.9368715953302772,
+   "a_pack": 0.9368766822107513,
    "brief": 0.45,
    "busier_west": false,
-   "exits_before_14": 0.5764735831154104,
+   "exits_before_14": 0.581235270784236,
    "gateway": "East",
    "kinds": [
     "tour",
@@ -1010,21 +1010,21 @@
   }
  },
  "quick": {
-  "Corvendale East": 240.96701582068675,
-  "Corvendale West": 983.1310233949994,
-  "Stanraw East": 265.88832284358625,
-  "Stanraw West": 920.4188666988974,
-  "Thrangill East": 986.9110422863655,
-  "Thrangill West": 223.2131407201702,
-  "Wythebeck East": 537.0855812677902,
-  "Wythebeck West": 94.28696775181764
+  "Corvendale East": 240.96688277820516,
+  "Corvendale West": 983.131156437481,
+  "Stanraw East": 265.90549760752754,
+  "Stanraw West": 920.4016919349561,
+  "Thrangill East": 986.9270499978581,
+  "Thrangill West": 223.1971330086776,
+  "Wythebeck East": 537.1065556238982,
+  "Wythebeck West": 94.26599339570964
  },
  "reflex_modules_total": 7,
  "road_rows_by_valley": {
-  "Corvendale": 863600,
-  "Stanraw": 478818,
-  "Thrangill": 951930,
-  "Wythebeck": 708668
+  "Corvendale": 861751,
+  "Stanraw": 477900,
+  "Thrangill": 950172,
+  "Wythebeck": 706921
  },
  "route_answers": {
   "cutoff": [
@@ -1250,272 +1250,272 @@
  },
  "routes": {
   "cutoff": {
-   "Corvendale East": 105.91374361570558,
-   "Corvendale West": 1203.7790668418108,
-   "Stanraw East": 231.24964155374616,
-   "Stanraw West": 1133.5934957011555,
-   "Thrangill East": 1311.100988795279,
-   "Thrangill West": 129.15391316550523,
-   "Wythebeck East": 687.3740872911065,
-   "Wythebeck West": 23.37754669582148
+   "Corvendale East": 105.67244797707347,
+   "Corvendale West": 1203.9942186895933,
+   "Stanraw East": 231.22089019623084,
+   "Stanraw West": 1133.6091751632462,
+   "Thrangill East": 1311.5108331681954,
+   "Thrangill West": 128.73099689716403,
+   "Wythebeck East": 687.550346335207,
+   "Wythebeck West": 23.20782359943365
   },
   "cutoff:S1 fitted, S2 by the window match": {
-   "Corvendale East": 268.90983086677016,
-   "Corvendale West": 3056.3363564970637,
-   "Stanraw East": 328.564056776243,
-   "Stanraw West": 1610.6320216551294,
-   "Thrangill East": 2005.9734149868875,
-   "Thrangill West": 197.60439391445098,
-   "Wythebeck East": 1437.4416806969678,
-   "Wythebeck West": 48.88729533789081
+   "Corvendale East": 268.25447716165496,
+   "Corvendale West": 3056.395927444632,
+   "Stanraw East": 328.57705032667775,
+   "Stanraw West": 1610.9182811392418,
+   "Thrangill East": 2007.021775356713,
+   "Thrangill West": 196.99868838433864,
+   "Wythebeck East": 1437.9895893910218,
+   "Wythebeck West": 48.538421813460104
   },
   "cutoff:S1 fitted, S2 by the window match at the bell's half-height width": {
-   "Corvendale East": 468.4804438199008,
-   "Corvendale West": 2856.7657435439332,
-   "Stanraw East": 474.0955590553253,
-   "Stanraw West": 1465.100519376047,
-   "Thrangill East": 1876.8342496676078,
-   "Thrangill West": 326.74355923373054,
-   "Wythebeck East": 1346.9903712449407,
-   "Wythebeck West": 139.33860478991784
+   "Corvendale East": 468.1307801829118,
+   "Corvendale West": 2856.5196244233753,
+   "Stanraw East": 474.32719836432904,
+   "Stanraw West": 1465.1681331015907,
+   "Thrangill East": 1877.5475451788889,
+   "Thrangill West": 326.47291856216276,
+   "Wythebeck East": 1346.1160903167238,
+   "Wythebeck West": 140.41192088775807
   },
   "cutoff:S1 fitted, S2 by the window match at two standard deviations": {
-   "Corvendale East": 357.43754438150495,
-   "Corvendale West": 2967.808642982329,
-   "Stanraw East": 401.89178072969395,
-   "Stanraw West": 1537.3042977016785,
-   "Thrangill East": 1950.4421382417383,
-   "Thrangill West": 253.13567065959995,
-   "Wythebeck East": 1396.041084591764,
-   "Wythebeck West": 90.2878914430945
+   "Corvendale East": 356.92983058574697,
+   "Corvendale West": 2967.72057402054,
+   "Stanraw East": 402.71252805296075,
+   "Stanraw West": 1536.7828034129589,
+   "Thrangill East": 1951.3634562288546,
+   "Thrangill West": 252.65700751219703,
+   "Wythebeck East": 1396.5398701023792,
+   "Wythebeck West": 89.98814110210253
   },
   "cutoff:S2 fitted, S1 by the day's fill": {
-   "Corvendale East": 401.2783772693157,
-   "Corvendale West": 822.8196619463705,
-   "Stanraw East": 444.74212095257974,
-   "Stanraw West": 741.565068589904,
-   "Thrangill East": 755.6554312364121,
-   "Thrangill West": 454.46875177012356,
-   "Wythebeck East": 469.13544035255086,
-   "Wythebeck West": 162.23710866705696
+   "Corvendale East": 401.37175448350325,
+   "Corvendale West": 822.726284732183,
+   "Stanraw East": 444.942297965347,
+   "Stanraw West": 741.3648915771366,
+   "Thrangill East": 755.4865578869059,
+   "Thrangill West": 454.63762511962983,
+   "Wythebeck East": 469.1265326690611,
+   "Wythebeck West": 162.24601635054674
   },
   "cutoff:S2 fitted, S1 by the grid carried to zero": {
-   "Corvendale East": 429.3376746509757,
-   "Corvendale West": 880.3551358065406,
-   "Stanraw East": 511.6745788790316,
-   "Stanraw West": 853.16855837587,
-   "Thrangill East": 899.3593007352162,
-   "Thrangill West": 540.8956012255678,
-   "Wythebeck East": 528.1173236142664,
-   "Wythebeck West": 182.6343103726616
+   "Corvendale East": 429.4290089095874,
+   "Corvendale West": 880.2376577570793,
+   "Stanraw East": 511.8999791676581,
+   "Stanraw West": 852.9300861918189,
+   "Thrangill East": 899.15015169558,
+   "Thrangill West": 541.0916783697794,
+   "Wythebeck East": 528.1121523978233,
+   "Wythebeck West": 182.64601753681737
   },
   "generous": {
-   "Corvendale East": 555.8228199852865,
-   "Corvendale West": 6317.2903981089685,
-   "Stanraw East": 443.57837624729996,
-   "Stanraw West": 2174.4360716371166,
-   "Thrangill East": 2707.005803533328,
-   "Thrangill West": 266.66168012680333,
-   "Wythebeck East": 2291.2996601262653,
-   "Wythebeck West": 77.92694806086952
+   "Corvendale East": 554.5643724908728,
+   "Corvendale West": 6318.508855923299,
+   "Stanraw East": 443.52117988930917,
+   "Stanraw West": 2174.4561162923214,
+   "Thrangill East": 2707.9915805339874,
+   "Thrangill West": 265.80219311582334,
+   "Wythebeck East": 2292.0223613447047,
+   "Wythebeck West": 77.365753550376
   },
   "generous:S2 fitted, S1 by a borrowed stay": {
-   "Corvendale East": 1242.9518045839018,
-   "Corvendale West": 2548.6675624611617,
-   "Stanraw East": 1274.3080887413578,
-   "Stanraw West": 2124.7871984963444,
-   "Thrangill East": 2183.538828504146,
-   "Thrangill West": 1313.2310373369278,
-   "Wythebeck East": 1409.244539270868,
-   "Wythebeck West": 487.3470213299806
+   "Corvendale East": 1242.1014443868532,
+   "Corvendale West": 2546.0424037956946,
+   "Stanraw East": 1273.6392829085733,
+   "Stanraw West": 2122.1435974950514,
+   "Thrangill East": 2180.9095246154525,
+   "Thrangill West": 1312.4304019984672,
+   "Wythebeck East": 1407.8841931707686,
+   "Wythebeck West": 486.9125617885253
   },
   "generous:S2 fitted, S1 by the stay the road logs give": {
-   "Corvendale East": 967.4448235294386,
-   "Corvendale West": 1983.7416310971723,
-   "Stanraw East": 1076.9542432423677,
-   "Stanraw West": 1795.718484113107,
-   "Thrangill East": 1866.1905321294958,
-   "Thrangill West": 1122.3703908465293,
-   "Wythebeck East": 909.4603072837821,
-   "Wythebeck West": 314.5109024172057
+   "Corvendale East": 966.5114839372848,
+   "Corvendale West": 1981.1419050998359,
+   "Stanraw East": 1076.2522944220464,
+   "Stanraw West": 1793.2564946342477,
+   "Thrangill East": 1862.2952671861099,
+   "Thrangill West": 1120.6943243479436,
+   "Wythebeck East": 908.2816515872703,
+   "Wythebeck West": 314.12650837697674
   },
   "generous:S2 fitted, S1 by the variance across days": {
-   "Corvendale East": 2253.113419503796,
-   "Corvendale West": 4619.999798590458,
-   "Stanraw East": 981.4838083259509,
-   "Stanraw West": 1636.5306395584657,
-   "Thrangill East": 1856.8904053599572,
-   "Thrangill West": 1116.777078300174,
-   "Wythebeck East": 1760.4315706356972,
-   "Wythebeck West": 608.7950375514375
+   "Corvendale East": 2253.624605223403,
+   "Corvendale West": 4619.4486231907695,
+   "Stanraw East": 981.9116367602908,
+   "Stanraw West": 1636.06565942134,
+   "Thrangill East": 1856.5542722552748,
+   "Thrangill West": 1117.2395013945359,
+   "Wythebeck East": 1760.518148300889,
+   "Wythebeck West": 608.869966594192
   },
   "generous:S2 fitted, the road's own entries in S1's place": {
-   "Corvendale East": 872.2390989340477,
-   "Corvendale West": 1788.5226844396918,
-   "Stanraw East": 541.6002415617291,
-   "Stanraw West": 903.0667466840988,
-   "Thrangill East": 1566.2640239406983,
-   "Thrangill West": 941.987612976056,
-   "Wythebeck East": 1535.6494015306007,
-   "Wythebeck West": 531.0605368961151
+   "Corvendale East": 872.020675734145,
+   "Corvendale West": 1787.4559501069427,
+   "Stanraw East": 541.5435951490248,
+   "Stanraw West": 902.3224146993049,
+   "Thrangill East": 1564.1972219572988,
+   "Thrangill West": 941.3045179764069,
+   "Wythebeck East": 1534.8108196711476,
+   "Wythebeck West": 530.8097581405115
   },
   "generous:a borrowed stay and the window match": {
-   "Corvendale East": 306.6250332314711,
-   "Corvendale West": 3484.994333813592,
-   "Stanraw East": 575.9193458390403,
-   "Stanraw West": 2823.1759413986615,
-   "Thrangill East": 3183.199322878332,
-   "Thrangill West": 313.57054296274174,
-   "Wythebeck East": 1834.21019466274,
-   "Wythebeck West": 62.38136593810872
+   "Corvendale East": 305.6521509748597,
+   "Corvendale West": 3482.4916972076885,
+   "Stanraw East": 575.292089798185,
+   "Stanraw West": 2820.4907906054395,
+   "Thrangill East": 3181.0999111761876,
+   "Thrangill West": 312.2400154377324,
+   "Wythebeck East": 1832.92745720656,
+   "Wythebeck West": 61.869297752734006
   },
   "golden": {
-   "Corvendale East": 1090.0674221660327,
-   "Corvendale West": 2235.1787651978016,
-   "Stanraw East": 726.9973447578168,
-   "Stanraw West": 1212.1987336735556,
-   "Thrangill East": 1376.0121174599612,
-   "Thrangill West": 827.5656914413769,
-   "Wythebeck East": 1104.4027805193894,
-   "Wythebeck West": 381.9261955154691
+   "Corvendale East": 1090.1257278347696,
+   "Corvendale West": 2234.524676771517,
+   "Stanraw East": 727.4368032855999,
+   "Stanraw West": 1212.0585281803196,
+   "Thrangill East": 1375.980958852581,
+   "Thrangill West": 828.0395048884707,
+   "Wythebeck East": 1104.529699136692,
+   "Wythebeck West": 381.9983120677898
   },
   "hedge": {
-   "Corvendale East": 250.5909260672001,
-   "Corvendale West": 1022.3960020373751,
-   "Stanraw East": 290.09594541591355,
-   "Stanraw West": 1004.2177800742825,
-   "Thrangill East": 1102.7824336372291,
-   "Thrangill West": 249.42018074185577,
-   "Wythebeck East": 576.6886930211077,
-   "Wythebeck West": 101.23941155405569
+   "Corvendale East": 250.58564123794807,
+   "Corvendale West": 1022.3751430757775,
+   "Stanraw East": 290.11321884091933,
+   "Stanraw West": 1004.1939707015641,
+   "Thrangill East": 1102.7896598890995,
+   "Thrangill West": 249.39988259456047,
+   "Wythebeck East": 576.7056538552999,
+   "Wythebeck West": 101.2159147721511
   },
   "hedge:S1 fitted, S2 by the fit on the car parks' days": {
-   "Corvendale East": 637.4133065599367,
-   "Corvendale West": 2687.8328808038973,
-   "Stanraw East": 466.3947173606962,
-   "Stanraw West": 1472.8013610706762,
-   "Thrangill East": 1770.1214079957062,
-   "Thrangill West": 433.4564009056321,
-   "Wythebeck East": 1276.3790862321464,
-   "Wythebeck West": 209.94988980271202
+   "Corvendale East": 637.3833758267274,
+   "Corvendale West": 2687.2670287795595,
+   "Stanraw East": 466.4857392266315,
+   "Stanraw West": 1473.0095922392882,
+   "Thrangill East": 1770.382916290837,
+   "Thrangill West": 433.6375474502145,
+   "Wythebeck East": 1276.6551781215055,
+   "Wythebeck West": 209.8728330829763
   },
   "hedge:S1 fitted, S2 by what accumulates at each end": {
-   "Corvendale East": 2.8479858480255817,
-   "Corvendale West": 3322.3982015158085,
-   "Stanraw East": 334.30942276577184,
-   "Stanraw West": 1604.8866556656005,
-   "Thrangill East": 1941.9592147784801,
-   "Thrangill West": 261.6185941228581,
-   "Wythebeck East": 1309.667911393383,
-   "Wythebeck West": 176.66106464147538
+   "Corvendale East": 2.8474755757731276,
+   "Corvendale West": 3321.802929030514,
+   "Stanraw East": 334.36604623006605,
+   "Stanraw West": 1605.1292852358536,
+   "Thrangill East": 1942.344614045637,
+   "Thrangill West": 261.6758496954147,
+   "Wythebeck East": 1309.8432897780458,
+   "Wythebeck West": 176.68472142643597
   },
   "hedge:the variance across days, S2 by the fit on the car parks' days": {
-   "Corvendale East": 1317.500592694286,
-   "Corvendale West": 5555.612625399969,
-   "Stanraw East": 629.6568573173728,
-   "Stanraw West": 1988.3575905670439,
-   "Thrangill East": 2388.7300243379773,
-   "Thrangill West": 584.9374593221542,
-   "Wythebeck East": 2034.5639101392726,
-   "Wythebeck West": 334.66269804786225
+   "Corvendale East": 1317.6671479688139,
+   "Corvendale West": 5555.406080445358,
+   "Stanraw East": 629.6736344112646,
+   "Stanraw West": 1988.303661770366,
+   "Thrangill East": 2388.7045424729945,
+   "Thrangill West": 585.0892311768164,
+   "Wythebeck East": 2034.8702365920392,
+   "Wythebeck West": 334.5178783030415
   },
   "lost S1": {
-   "Corvendale East": 417.30491548058757,
-   "Corvendale West": 855.6820126239875,
-   "Stanraw East": 485.23336664135627,
-   "Stanraw West": 809.0803588488398,
-   "Thrangill East": 844.3755310706923,
-   "Thrangill West": 507.8270833083925,
-   "Wythebeck East": 503.7281084853792,
-   "Wythebeck West": 174.19999608978415
+   "Corvendale East": 417.3934497240628,
+   "Corvendale West": 855.5673345896628,
+   "Stanraw East": 485.4493172297164,
+   "Stanraw West": 808.857872312767,
+   "Thrangill East": 844.1786697656079,
+   "Thrangill West": 508.0108727180521,
+   "Wythebeck East": 503.7136875931714,
+   "Wythebeck West": 174.2078810342796
   },
   "lost S2": {
-   "Corvendale East": 654.5837220289793,
-   "Corvendale West": 2670.662465334855,
-   "Stanraw East": 434.6341297634969,
-   "Stanraw West": 1504.5619486678754,
-   "Thrangill East": 1797.1174385911597,
-   "Thrangill West": 406.4603703101785,
-   "Wythebeck East": 1264.3658063506493,
-   "Wythebeck West": 221.96316968420908
+   "Corvendale East": 654.4660792354364,
+   "Corvendale West": 2670.1843253708507,
+   "Stanraw East": 434.7292807184433,
+   "Stanraw West": 1504.7660507474764,
+   "Thrangill East": 1797.5075987743642,
+   "Thrangill West": 406.51286496668746,
+   "Wythebeck East": 1264.5845011416343,
+   "Wythebeck West": 221.9435100628476
   },
   "reflex": {
-   "Corvendale East": 250.5909260672001,
-   "Corvendale West": 1022.3960020373751,
-   "Stanraw East": 290.09594541591355,
-   "Stanraw West": 1004.2177800742825,
-   "Thrangill East": 1102.7824336372291,
-   "Thrangill West": 249.42018074185577,
-   "Wythebeck East": 576.6886930211077,
-   "Wythebeck West": 101.23941155405569
+   "Corvendale East": 250.58564123794807,
+   "Corvendale West": 1022.3751430757775,
+   "Stanraw East": 290.11321884091933,
+   "Stanraw West": 1004.1939707015641,
+   "Thrangill East": 1102.7896598890995,
+   "Thrangill West": 249.39988259456047,
+   "Wythebeck East": 576.7056538552999,
+   "Wythebeck West": 101.2159147721511
   },
   "rigorous": {
-   "Corvendale East": 251.05378003705684,
-   "Corvendale West": 1058.6390304204594,
-   "Stanraw East": 328.25748583227306,
-   "Stanraw West": 1036.5856514226286,
-   "Thrangill East": 1156.9484974086918,
-   "Thrangill West": 283.3064045520922,
-   "Wythebeck East": 610.3551338589823,
-   "Wythebeck West": 100.39650012794569
+   "Corvendale East": 251.08196640801143,
+   "Corvendale West": 1058.5847002586554,
+   "Stanraw East": 328.26774657752503,
+   "Stanraw West": 1036.562318781952,
+   "Thrangill East": 1156.8765232547926,
+   "Thrangill West": 283.36530681056695,
+   "Wythebeck East": 610.4110324190897,
+   "Wythebeck West": 100.34713751555091
   },
   "rigorous_accumulation": {
-   "Corvendale East": 1.1217174245979336,
-   "Corvendale West": 1308.5710930329183,
-   "Stanraw East": 235.2933395732725,
-   "Stanraw West": 1129.5497976816291,
-   "Thrangill East": 1269.2614107813647,
-   "Thrangill West": 170.99349117941932,
-   "Wythebeck East": 626.2736063225773,
-   "Wythebeck West": 84.47802766435078
+   "Corvendale East": 1.1216950331291045,
+   "Corvendale West": 1308.5449716335377,
+   "Stanraw East": 235.29462810578045,
+   "Stanraw West": 1129.5354372536965,
+   "Thrangill East": 1269.246818517449,
+   "Thrangill West": 170.99501154791042,
+   "Wythebeck East": 626.2793654251229,
+   "Wythebeck West": 84.4788045095176
   }
  },
  "s1_family": {
   "Corvendale": [
-   3325.246187363834,
-   3366.349673202614,
-   3353.2309368191723,
-   3336.5969399881164,
-   3389.2469654528477,
-   3339.074618736383
+   3324.650404606287,
+   3365.1037581699347,
+   3353.235294117647,
+   3335.500267379679,
+   3387.618067226891,
+   3339.449346405229
   ],
   "Stanraw": [
-   1939.1960784313724,
-   1946.190359477124,
-   1941.7064270152505,
-   1940.508140225787,
-   1947.9673513849984,
-   1933.0680827886708
+   1939.4953314659197,
+   1946.1503267973853,
+   1942.3093681917212,
+   1940.51045751634,
+   1947.7056800497976,
+   1933.5980392156866
   ],
   "Thrangill": [
-   2203.5778089013384,
-   2216.549836601307,
-   2213.6192810457514,
-   2204.845068330362,
-   2220.8233271086215,
-   2221.467864923747
+   2204.0204637410516,
+   2216.6666666666665,
+   2214.3545751633987,
+   2205.0239156268567,
+   2220.7624649859945,
+   2221.9787581699347
   ],
   "Wythebeck": [
-   1486.3289760348584,
-   1494.9452614379084,
-   1489.2434640522874,
-   1487.7367795603088,
-   1504.861577964519,
-   1507.0446623093683
+   1486.5280112044818,
+   1494.9093137254904,
+   1489.6824618736382,
+   1487.7539215686274,
+   1504.6384064737008,
+   1507.223311546841
   ]
  },
  "s1_rivals": {
   "across": {
-   "Corvendale": 6873.113218094255,
-   "Stanraw": 2618.0144478844168,
-   "Thrangill": 2973.6674836601314,
-   "Wythebeck": 2369.226608187135
+   "Corvendale": 6873.073228414172,
+   "Stanraw": 2617.9772961816307,
+   "Thrangill": 2973.7937736498106,
+   "Wythebeck": 2369.388114895081
   },
   "borrowed": {
-   "Corvendale": 3791.6193670450634,
-   "Stanraw": 3399.095287237702,
-   "Thrangill": 3496.7698658410736,
-   "Wythebeck": 1896.5915606008487
+   "Corvendale": 3788.143848182548,
+   "Stanraw": 3395.7828804036244,
+   "Thrangill": 3493.33992661392,
+   "Wythebeck": 1894.7967549592938
   },
   "fill": {
    "Corvendale": 1224.0980392156862,
@@ -1524,155 +1524,155 @@
    "Wythebeck": 631.3725490196078
   },
   "rich": {
-   "Corvendale": 1309.6928104575163,
-   "Stanraw": 1364.8431372549016,
-   "Thrangill": 1440.254901960784,
-   "Wythebeck": 710.751633986928
+   "Corvendale": 1309.6666666666667,
+   "Stanraw": 1364.830065359477,
+   "Thrangill": 1440.2418300653594,
+   "Wythebeck": 710.7581699346406
   },
   "rises": {
-   "Corvendale": 1272.986928104575,
-   "Stanraw": 1294.313725490196,
-   "Thrangill": 1352.202614379085,
-   "Wythebeck": 677.9281045751634
+   "Corvendale": 1272.9607843137255,
+   "Stanraw": 1294.3071895424835,
+   "Thrangill": 1352.18954248366,
+   "Wythebeck": 677.921568627451
   },
   "roadsub": {
-   "Corvendale": 2660.7617833737395,
-   "Stanraw": 1444.666988245828,
-   "Thrangill": 2508.2516369167543,
-   "Wythebeck": 2066.709938426716
+   "Corvendale": 2659.4766258410878,
+   "Stanraw": 1443.8660098483297,
+   "Thrangill": 2505.5017399337057,
+   "Wythebeck": 2065.620577811659
   },
   "valleystay": {
-   "Corvendale": 2951.186454626611,
-   "Stanraw": 2872.6727273554748,
-   "Thrangill": 2988.5609229760253,
-   "Wythebeck": 1223.9712097009879
+   "Corvendale": 2947.6533890371206,
+   "Stanraw": 2869.508789056294,
+   "Thrangill": 2982.9895915340535,
+   "Wythebeck": 1222.408159964247
   }
  },
  "s2_family": {
   "Corvendale": [
-   67.21844456785291,
-   67.14994951411882,
-   67.22332357807083,
-   66.6505342844708,
-   67.09223983309447,
-   66.93230081069974,
-   67.08587339812433,
-   66.52606551020277,
-   68.05358349987529,
-   68.41230192342704,
-   68.19821040905822,
-   68.08229367570378,
-   68.22556319020437,
-   68.12954479684721,
-   67.77854408118415,
-   67.21319376719867,
-   67.28704408729003,
-   67.34254244202421
+   67.21081632148734,
+   67.1432084221159,
+   67.21943599766277,
+   66.64717297051651,
+   67.08423844242962,
+   66.92525166478246,
+   67.08157360659604,
+   66.52207279875448,
+   68.04869430171344,
+   68.40707279834075,
+   68.19315121338101,
+   68.07785418269897,
+   68.21954256400838,
+   68.12477271139117,
+   67.77026463074549,
+   67.20861704469299,
+   67.34891800839003,
+   67.33745084096279
   ],
   "Stanraw": [
-   62.51037464216154,
-   62.94995746342944,
-   62.612044531310026,
-   62.31238393164723,
-   62.58966113331367,
-   62.93796105058016,
-   62.69791655666749,
-   62.29722986069331,
-   63.93186163411904,
-   64.39136918805907,
-   63.33449718273908,
-   64.23055271168795,
-   64.2920876776748,
-   62.86015426524399,
-   65.20639735558602,
-   63.22872753314262,
-   63.794779358124885,
-   63.19490966425212
+   62.49350068113932,
+   62.933208116918074,
+   62.595734699683234,
+   62.2953365450974,
+   62.57312000786507,
+   62.921522451614464,
+   62.68184934664871,
+   62.28047147137783,
+   63.922031517394764,
+   64.38280508225685,
+   63.32069316998016,
+   64.22070474245562,
+   64.28350547702512,
+   62.8483947543418,
+   65.19697118751544,
+   63.26364067831638,
+   63.65121369103166,
+   63.3079023690172
   ],
   "Thrangill": [
-   62.444453374941844,
-   62.467743969614155,
-   62.69233740318481,
-   61.83943283320046,
-   62.46219154273827,
-   62.480086162991455,
-   62.79842121932971,
-   61.87117004536808,
-   62.411467843259274,
-   62.754961559484016,
-   62.910414747606524,
-   62.6343177823383,
-   62.61955469108042,
-   63.56787123143317,
-   61.80427960076229,
-   61.71405557752075,
-   61.43829182846823,
-   61.52676440696532
+   62.43049833199025,
+   62.453825309247705,
+   62.67980784373799,
+   61.82464337987766,
+   62.44856572942279,
+   62.466564585079645,
+   62.78654203516075,
+   61.85745218403389,
+   62.398359570560714,
+   62.72852303555757,
+   62.88376327604427,
+   62.62347531378845,
+   62.59640056535298,
+   63.54513535443446,
+   61.78340515380408,
+   61.690660976046004,
+   61.426159915712745,
+   61.50265685330012
   ],
   "Wythebeck": [
-   25.69593957149039,
-   24.959460226847195,
-   25.5133926025289,
-   25.559108790538797,
-   25.796754726714475,
-   25.121298730933,
-   25.51269800093597,
-   25.626787770789118,
-   24.4068760078381,
-   25.443742860413664,
-   25.729273341213865,
-   24.359293581209883,
-   25.65799359889287,
-   25.619465921287276,
-   25.110597498644804,
-   25.22065383824983,
-   24.630132507879885,
-   25.344349524589326
+   25.697350415769826,
+   24.970722625269104,
+   25.513064341515264,
+   25.56185734244681,
+   25.79858756573487,
+   25.132700817732097,
+   25.51261998000521,
+   25.629706120887963,
+   24.40569823463404,
+   25.468852053323864,
+   25.74088190095892,
+   24.358159280675768,
+   25.6074828616713,
+   25.631833840631046,
+   25.109149574212374,
+   25.222363524235046,
+   24.626936023565847,
+   25.346209529448515
   ]
  },
  "s2_rivals": {
   "accum": {
    "Corvendale": 99.91435263172849,
-   "Stanraw": 82.76041157033502,
-   "Thrangill": 88.1275536055023,
+   "Stanraw": 82.7601520454631,
+   "Thrangill": 88.12734028561367,
    "Wythebeck": 11.885731052136347
   },
   "match": {
-   "Corvendale": 91.9130850555172,
-   "Stanraw": 83.05668723082297,
-   "Thrangill": 91.0325656250381,
-   "Wythebeck": 3.289130207789495
+   "Corvendale": 91.93134782562431,
+   "Stanraw": 83.05863154213777,
+   "Thrangill": 91.06184848892202,
+   "Wythebeck": 3.265220799581914
   },
   "match07": {
-   "Corvendale": 85.91140572989275,
-   "Stanraw": 75.55195349617125,
-   "Thrangill": 85.17213424850023,
-   "Wythebeck": 9.374681314606221
+   "Corvendale": 85.91939833630872,
+   "Stanraw": 75.5437824124165,
+   "Thrangill": 85.18739168110919,
+   "Wythebeck": 9.445628997867802
   },
   "match12": {
-   "Corvendale": 89.25079455049698,
-   "Stanraw": 79.2753406837133,
-   "Thrangill": 88.51251498190533,
-   "Wythebeck": 6.074556366650354
+   "Corvendale": 89.26413946888303,
+   "Stanraw": 79.23622080860693,
+   "Thrangill": 88.53653985211449,
+   "Wythebeck": 6.053578568572568
   },
   "raw": {
-   "Corvendale": 80.31472904122279,
-   "Stanraw": 77.58689105255023,
-   "Thrangill": 81.55452606809324,
-   "Wythebeck": 14.933650171871736
+   "Corvendale": 80.31473990983604,
+   "Stanraw": 77.58544330241497,
+   "Thrangill": 81.55584888369492,
+   "Wythebeck": 14.93032814652544
   },
   "regress": {
-   "Corvendale": 80.83109428161586,
-   "Stanraw": 75.94906866055723,
-   "Thrangill": 80.32942611989067,
-   "Wythebeck": 14.125398427123722
+   "Corvendale": 80.82855944963008,
+   "Stanraw": 75.94808651206962,
+   "Thrangill": 80.32515783840915,
+   "Wythebeck": 14.118323469257984
   }
  },
  "split": {
-  "Corvendale": 67.21844456785291,
-  "Stanraw": 62.51037464216154,
-  "Thrangill": 62.444453374941844,
-  "Wythebeck": 25.69593957149039
+  "Corvendale": 67.21081632148734,
+  "Stanraw": 62.49350068113932,
+  "Thrangill": 62.43049833199025,
+  "Wythebeck": 25.697350415769826
  },
  "split_1dp": {
   "Corvendale": 67.2,
@@ -1682,20 +1682,20 @@
  },
  "split_band": {
   "Corvendale": [
-   65.38050147960978,
-   69.05638765609605
+   65.3722821270163,
+   69.04935051595838
   ],
   "Stanraw": [
-   60.24409266504604,
-   65.20639735558602
+   60.22617581955924,
+   65.19697118751544
   ],
   "Thrangill": [
-   59.66881363986438,
-   64.98657029007394
+   59.65082311257051,
+   64.97664818780429
   ],
   "Wythebeck": [
-   23.973083740706635,
-   27.418795402274142
+   23.974076369742765,
+   27.420624461796887
   ]
  },
  "split_band_print": {
@@ -1705,7 +1705,7 @@
   ],
   "Stanraw": [
    60.2,
-   65.3
+   65.2
   ],
   "Thrangill": [
    59.6,
@@ -1745,86 +1745,86 @@
  },
  "through": {
   "Corvendale": [
-   2340.0368393698323,
-   139.6775677326193
+   2339.7464308454378,
+   139.56265759918813
   ],
   "Stanraw": [
-   1308.2427771254252,
-   97.1973774858899
+   1308.3085376816473,
+   97.11116675573719
   ],
   "Thrangill": [
-   103.17905369061071,
-   3054.8193093926348
+   103.3502439283548,
+   3055.028968518892
   ],
   "Wythebeck": [
-   98.87993929436111,
-   2052.6720270408277
+   98.80928947853627,
+   2052.6177517574242
   ]
  },
  "through_se": {
   "Corvendale": [
-   49.907230461504845,
-   15.952516869905448
+   49.899361264845616,
+   15.942962070220961
   ],
   "Stanraw": [
-   29.136147986098585,
-   11.55745385526
+   29.13549889998135,
+   11.545666713866995
   ],
   "Thrangill": [
-   18.240208080358524,
-   60.76475301007564
+   18.256490535222127,
+   60.769113486466004
   ],
   "Wythebeck": [
-   11.772848792400154,
-   43.74075291041976
+   11.761823627393712,
+   43.743676094139374
   ]
  },
  "through_share_of_entries": {
-  "Corvendale": 0.4823900189824129,
-  "Stanraw": 0.49311835807070936,
-  "Thrangill": 0.5573348092800786,
-  "Wythebeck": 0.5100565149609009
+  "Corvendale": 0.4824698335936056,
+  "Stanraw": 0.4932533432470139,
+  "Thrangill": 0.5576351690653992,
+  "Wythebeck": 0.5101737603147674
  },
  "transit": {
   "Corvendale": [
-   718.5163520251313,
-   715.2812462382719
+   718.5233529840569,
+   715.2764128690832
   ],
   "Stanraw": [
-   899.6762151511314,
-   906.7775819775705
+   899.6789415884155,
+   906.8187753259886
   ],
   "Thrangill": [
-   837.9194349338154,
-   839.0403962222882
+   837.9334757821211,
+   839.0448163974196
   ],
   "Wythebeck": [
-   597.2259398938797,
-   599.102714857376
+   597.182543197409,
+   599.0997841516132
   ]
  },
  "visiting": {
   "Corvendale": [
-   1788.5226844396916,
-   872.2390989340473
+   1787.455950106943,
+   872.0206757341452
   ],
   "Stanraw": [
-   903.0667466840987,
-   541.6002415617291
+   902.322414699305,
+   541.5435951490248
   ],
   "Thrangill": [
-   941.987612976056,
-   1566.2640239406983
+   941.3045179764072,
+   1564.197221957299
   ],
   "Wythebeck": [
-   531.0605368961151,
-   1535.6494015306007
+   530.8097581405113,
+   1534.8108196711473
   ]
  },
  "west_share": {
-  "Corvendale": 0.6721844456785292,
-  "Stanraw": 0.6251037464216154,
-  "Thrangill": 0.3755554662505815,
-  "Wythebeck": 0.2569593957149039
+  "Corvendale": 0.6721081632148734,
+  "Stanraw": 0.6249350068113931,
+  "Thrangill": 0.3756950166800975,
+  "Wythebeck": 0.25697350415769826
  }
 }

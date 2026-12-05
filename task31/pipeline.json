@@ -1,19 +1,19 @@
 {
  "task": "task31",
- "status": "BUILD",
+ "status": "READY",
  "domain": "urban-regional-science",
  "subdomain": "accessibility-agglomeration-location-analysis",
  "objective": "opportunity-sizing-decision",
- "stage": 3,
- "stage_name": "build",
- "updated": "2026-12-05T14:31:23-05:00",
+ "stage": 5,
+ "stage_name": "ready",
+ "updated": "2026-12-05T15:04:22-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "call": "Fund 13 modules: three at Corvendale West (2,235 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,104) and Corvendale East (1,090), one each at Thrangill West (828) and Stanraw East (727), and none at Wythebeck West (382)",
+ "call": "Fund 13 modules: three at Corvendale West (2,235 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,105) and Corvendale East (1,090), one each at Thrangill West (828) and Stanraw East (727), and none at Wythebeck West (382)",
  "chain": "R1 the controller export and the eight road logs conformed (reflex, Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the second moments of the polled bay count: Corvendale 3,325 (Component 1, S1; Ask 3); R3 the vehicles that pass straight through each road from the entry and exit pairs one transit apart, and the split of the rest: Thrangill East 62.5 per cent (Component 2, S2; Ask 3); R4 the range of every figure (18 rebuilds and the estimates' standard errors); R5 hub users a season day and modules at the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals (off by 2.37, rivals by 23.7 to 172) and the window match refuted at a placebo lag (Step-by-Step)",
- "resume": "stage 3: the architect (a5ce086116992e4f9) drops road passages after 23:00 instead of clamping them to 22:59:55; then the rebuild, the writeup counts, the box checks, every gate, one re-judge, READY again",
+ "resume": "stage 5 READY, owed by the author: the prompt rewrite in their own words (voice-check.py task31 --rewrite), the heart window override (ban.weight and ban.forum against ag_task6, drawn after this card), the upload of target.zip, the two runs, then /triage-runs task31",
  "history": [
   {
    "date": "2026-12-04",
@@ -70,6 +70,10 @@
   {
    "date": "2026-12-05T14:31:23-05:00",
    "event": "READY withdrawn before upload: the 22:59 close-out pile in the road logs sent to the architect (drop passages after 23:00, do not clamp)"
+  },
+  {
+   "date": "2026-12-05T15:04:22-05:00",
+   "event": "READY again after the realism repair: road passages at or after 23:00 dropped, car-park departures by each car's own dusk; full rebuild byte-identical (target 580d773e, golden 6477e70a); gates as before (heart BLOCK for the author, leak and precut WARN); the note synced to the core output; judge pass 3 DETERMINISTIC, APPROVE"
   }
  ],
  "draw": {
@@ -141,10 +145,10 @@
   "last_line": "CORE PASS level 4  task31",
   "date": "2026-12-05",
   "rows": "32 PASS, 0 FAIL",
-  "output_md5": "ae021658a5dea6b5ce6f03d6da3a87b5",
-  "core_md5": "dece04f08f60048b34750fa3c5551bc3",
+  "output_md5": "97479e4c26d2e7b9be42c2ed81110d76",
+  "core_md5": "8f8da91c458029cefd7cb0ef108473bf",
   "v4_hardened": true,
-  "after": "the stage 4 core repair: lane headways (no same-second passages), the eight arrival and 51 split rebuilds behind every stated range, the full cross 8 x 51 holding the call; the family 204 routes all wrong, dearest 44.1 house and 45.3 v4"
+  "after": "the realism repair (architect, 2026-12-05): road passages at or after 23:00 are dropped as the loggers would (6,272, none a through vehicle; the headway pass forward only), and each car-park visitor leaves by a dusk of its own instead of a 23:00 clamp; the earlier repair's lane headways, the eight arrival and 51 split rebuilds and the 8 x 51 cross holding the call all kept; the family 204 routes all wrong, dearest 44.1 house and 45.3 v4; every corelib price unchanged"
  },
  "precut": {
   "exit": 0,
@@ -477,7 +481,7 @@
  "gates": {
   "date": "2026-12-05",
   "command": "gates.py task31 --full",
-  "cut": "final",
+  "cut": "final, after the realism repair",
   "summary": "13 gates, 1 FAIL (heart), 2 WARN (precut, leak)",
   "pass": [
    "effort (careful 22.2, S1 lost 32, S2 lost 46; note agrees)",
@@ -487,7 +491,7 @@
    "stump",
    "containers",
    "surface",
-   "checks (160, 0 FAIL)",
+   "checks (159, 0 FAIL)",
    "verify",
    "rebuild (byte-identical)"
   ],
@@ -498,14 +502,15 @@
   "fail": {
    "heart": "two window BLOCKs against ag_task6, a card registered after this one (ban.weight, ban.forum); the author's ruling, no override recorded"
   },
-  "core_on_pack": "CORE PASS level 4; the 204-route window-match family every one a wrong call, dearest 44.1 house and 45.3 v4; no lane holds two passages in one second",
-  "box_rule": "156 settings per grouping; admitted 4 weekday, 6 weekend flag, 4 all days, all inside every range; every setting outside a range or flipping the call refused; predictor rival C2 62.4 to 64.2; strip at 60 s 611 pairs a day (z 22.0); bend at Corvendale 138 and 146 (z 2.62 and 2.69)",
-  "audit_containers": "PASS: 0 FAIL, 0 WARN on the final zips"
+  "core_on_pack": "CORE PASS level 4; the 204-route window-match family every one a wrong call, dearest 44.1 house and 45.3 v4; no lane holds two passages in one second; no passage at or after 23:00",
+  "box_rule": "156 settings per grouping; admitted 4 weekday, 6 weekend flag, 4 all days, all inside every range; every setting outside a range or flipping the call refused; predictor rival C2 62.3 to 64.2; strip at 60 s 611 pairs a day (z 22.0); bend at Corvendale 138 and 146 (z 2.62 and 2.69)",
+  "audit_containers": "PASS: 0 FAIL, 0 WARN on the final zips",
+  "close_out": "the 22:59 minute 0.00 to 0.11 passages a day against 0.01 to 0.15 a minute over 22:00 to 22:58; a lane's last passage in the final 10 s on 0 to 2 of 84 days; the bay counts' last poll falls by nothing, cars on 59, 11, 1.2 and 0 per cent of controller-days at 21:00, 22:00, 22:30 and 22:55; ins over outs 9 to 19 a valley-day on average"
  },
  "leak": {
   "date": "2026-12-05",
   "leak_py": "REVIEW (three lines, each ruled harmless in the note)",
-  "reader": "the isolated reader answered none to questions 1 to 4 and found no one thing; not re-run, since every document is byte-identical after the repair (only the eight road logs changed)"
+  "reader": "the isolated reader answered none to questions 1 to 4 and found no one thing; not re-run, since the prompt and every document are byte-identical through both repairs (only the road logs and the bay counts changed)"
  },
  "judge": {
   "date": "2026-12-05",
@@ -526,17 +531,25 @@
    "finding": "step 2 placed the ten-minute third difference on the grid from 05:05 (Thrangill 2,177 read that way, under the 2,181 floor)",
    "fixed": "the sentence was wrong, not the band: core.py's rebuild runs on the grid from 05:00 with its first and last terms repeated (3,339, 2,221, 1,507, 1,933, inside every range); step 2 names that grid and end rule, and the 1,310 shortcut's grid is corrected to 05:00; only submission.md moved",
    "review_risk": "a one-second debounce (15.5 per cent of passages) moves the allocation; no file invites it, HTS-2611 3.1 and 3.3 contradict it, and the excess at 1 to 4 s is a minimum headway"
+  },
+  "pass3": {
+   "report": "determinism_check_report_pass3.md",
+   "target_md5": "94b908291f95d6d757e4bc4efd2be3e2",
+   "verdict": "DETERMINISTIC",
+   "disposition": "APPROVE",
+   "finding": "none owed; every figure reproduces (loads 2,236, 1,089, 825, 1,378, 380, 1,106, 1,213, 727; 13 modules 3 2 1 2 0 2 2 1); the 39-variant through battery and the 8 x 39 load cross file one allocation inside every band; the day's-end readings pinned (ins over outs are the vehicles in the valley at 23:00, VG-2 2.4 counts a visitor where it enters; censoring at 23:00 moves no load by more than 1)",
+   "review_risk": "the one-second debounce (15.4 per cent of passages) kept as a note; optional: the arrival band tops sit on the ten-minute second-difference rebuild (its 3,472.2 and 1,543.2 against the stated 3,472 and 1,543), left as a review risk"
   }
  },
  "ready": {
   "date": "2026-12-05",
-  "target_zip_md5": "41b7ffa28aec64914126203d7191491d",
-  "golden_zip_md5": "21d08845d68138d15cd46b20de49bb3b",
+  "target_zip_md5": "94b908291f95d6d757e4bc4efd2be3e2",
+  "golden_zip_md5": "f319da19594c77755e458a4656779c34",
   "golden_zip_files": [
    "gateway_hub_sizing_2027.csv",
    "gateway_hub_sizing_2027.xlsx"
   ],
-  "submission_md5": "9989d89817cbdacf5146104ab56b6634",
+  "submission_md5": "f0d6857c57a6e0a6a5d30477a27cf360",
   "prompt_md5": "2ece1f3fc57fa9de0c69e72db2b6d410",
   "pair_estimate": "careful but hurried 22.2 on effort.py; a run that loses S1 alone keeps 32, S2 alone 46"
  },
@@ -544,6 +557,7 @@
   "date": "2026-12-05",
   "ready_commit": "1418efc",
   "why": "a close-out pile in the road logs: on the outbound lanes the 22:59 minute holds 5.7 to 12.7 passages a day against 0.07 to 0.15 a minute over 22:00 to 22:58 (over 3x on 74 to 83 of 84 days), the day's last passage at exactly 22:59:55 on 81 to 84 days; build_world clamps visitors' exits and residents' returns to 22:59:55 and the headway pass spreads them back, where HTS-2611 1.1's loggers recording 05:00 to 23:00 would not record them; a generator-setting tell construction_tells.py does not test",
-  "also_measured": "the bay counts' last poll drops 1.4 cars at Corvendale Head against 0.1 a poll over the hour before (the car-park departure clamp), left to the architect; site 03 '+' carries 10 lane-hours over 1,800 vehicles (busiest 2,708) and site 07 E 4, out of scope, flagged for the author"
+  "also_measured": "the bay counts' last poll drops 1.4 cars at Corvendale Head against 0.1 a poll over the hour before (the car-park departure clamp), left to the architect; site 03 '+' carries 10 lane-hours over 1,800 vehicles (busiest 2,708) and site 07 E 4, out of scope, flagged for the author",
+  "resolved": "READY again the same day: the architect's repair drops what the loggers would not record and gives each car a dusk of its own; rebuilt, every gate re-run, re-judged once (pass 3 DETERMINISTIC, APPROVE)"
  }
 }

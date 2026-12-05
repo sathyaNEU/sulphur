@@ -11,7 +11,7 @@
   "shape": "10",
   "decision_type": "quantity_figure",
   "answer_unit": "count",
-  "answer": "Build three hub modules at Corvendale West (2,235 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,104) and Corvendale East (1,090), one each at Thrangill West (828) and Stanraw East (727), and none at Wythebeck West (382).",
+  "answer": "Build three hub modules at Corvendale West (2,235 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,105) and Corvendale East (1,090), one each at Thrangill West (828) and Stanraw East (727), and none at Wythebeck West (382).",
   "answer_source": "task31/generator/core.py, the golden estimators on the world's arrays (seed 3107)",
   "gap": [
     "population"
@@ -96,7 +96,7 @@
     "self-verification"
   ],
   "results": "R1 the controller export and the eight road logs conformed (repeated marks, clocks, direction codes; Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the bay counts (Corvendale 3,325, Component 1; Ask 3); R3 the vehicles that pass straight through each valley road and the split of the visiting entries between its gateways (Thrangill East 62.4 per cent, Component 2; Ask 3); R4 the range each figure could sit in, from the estimates' own standard errors and 18 rebuilds; R5 hub users a season day and modules at each of the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals and missed by every rival series, and the window match refuted at a placebo lag (Step-by-Step)",
-  "one_fact_test": "\"A car that arrives while another leaves inside the same five minutes never shows in the bay count\": its one-step fix (the rises counted on finer and coarser grids and carried to a zero interval) rescues none of the 21 graded figures (Corvendale's arrivals at 1,310 against 3,261 to 3,472, Corvendale West at one module); executed in full as the fitted estimator it rescues 2 of 7 results and earns 27 on the rubric.",
+  "one_fact_test": "\"A car that arrives while another leaves inside the same five minutes never shows in the bay count\": its one-step fix (the rises counted on finer and coarser grids and carried to a zero interval) rescues none of the 21 graded figures (Corvendale's arrivals at 1,310 against 3,260 to 3,472, Corvendale West at one module); executed in full as the fitted estimator it rescues 2 of 7 results and earns 27 on the rubric.",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "differentiation": {

@@ -93,16 +93,13 @@ def _tn(rng, mu, sd, lo, hi, n):
     return x
 
 
-def _headway(t, gap, cap):
+def _headway(t, gap):
     """One lane's passages in time order (a logger's entries, or its exits, on one day), each vehicle held at least
-    its own gap behind the one ahead: a pass forward moves a vehicle that would overrun its leader back behind it,
-    and a pass backward from the window's close keeps the day's last passages inside the window."""
+    its own gap behind the one ahead: a vehicle that would overrun its leader passes that much later."""
     if len(t) == 0:
         return t
     c = np.cumsum(gap)
-    w = np.maximum.accumulate(t - c)
-    w[-1] = min(w[-1] + c[-1], cap) - c[-1]
-    return np.minimum.accumulate(w[::-1])[::-1] + c
+    return np.maximum.accumulate(t - c) + c
 
 
 def build_world(seed=SEED):
@@ -112,6 +109,7 @@ def build_world(seed=SEED):
     W = {}
     for vi, v in enumerate(VALLEYS):
         rng = np.random.default_rng([seed, 1, vi])                               # the valley's car parks
+        dk = np.random.default_rng([seed, 4, vi])                                # and nightfall at them
         theta = region * rng.gamma(30.0, 1 / 30.0, DAYS)
         parks = []
         for mean_day, short_share in WORLD[v]["parks"]:
@@ -121,7 +119,8 @@ def build_world(seed=SEED):
             short = rng.random(N) < short_share
             t = np.where(short, _tn(rng, 13.2 * 60, 150, T0 + 1, 20.5 * 60, N), _tn(rng, 9.9 * 60, 95, T0 + 1, 20.5 * 60, N))
             stay = np.where(short, 15 + rng.lognormal(np.log(30), 0.6, N), 15 + rng.lognormal(np.log(190), 0.45, N))
-            dep = np.minimum(t + stay, T1 - 0.5)
+            night = _tn(dk, 21.5 * 60, 30, 20.0 * 60, T1 - 0.5, N)               # each party's own last light:
+            dep = np.minimum(t + stay, np.maximum(night, t + 15))                # nobody is out on the fell past it
             a = np.bincount(day * NB + ((t - T0) // POLL).astype(int), minlength=DAYS * NB).reshape(DAYS, NB)
             d = np.bincount(day * NB + ((dep - T0) // POLL).astype(int), minlength=DAYS * NB).reshape(DAYS, NB)
             parks.append({"occ": np.cumsum(a - d, axis=1).astype(float), "arr_day": n.astype(float),
@@ -129,7 +128,8 @@ def build_world(seed=SEED):
         vis, p_w, tau0, res, spread, brief, res_w = WORLD[v]["road"]
         rng = np.random.default_rng([seed, 2, vi])                               # the valley's road
         hw = np.random.default_rng([seed, 3, vi])                                # the headways on it
-        moved = {"rows": 0, "shared": 0, "capped": 0, "moved": 0, "over2": 0, "over30": 0, "max": 0.0, "max_body": 0.0}
+        moved = {"rows": 0, "shared": 0, "moved": 0, "over2": 0, "over30": 0, "max": 0.0,
+                 "late": {"inW": 0, "outW": 0, "inE": 0, "outE": 0}, "late_days": 0, "through_last_exit": 0.0}
         days = []
         for i in range(RDAYS):
             d_ = SURVEY0 + i
@@ -146,37 +146,41 @@ def build_world(seed=SEED):
                 ev[a_].append(t)
                 ev[b_].append(t + tau0 * np.exp(rng.normal(0, spread, n)))
                 tr[key] += n
+                if n:
+                    moved["through_last_exit"] = max(moved["through_last_exit"], float(ev[b_][-1].max()))
             n = rng.poisson(vis * f_vis)
             t = _tn(rng, 10.8 * 3600, 7200, S0 + 5, 19 * 3600, n)
             stay = 1500 + np.where(rng.random(n) < brief, rng.lognormal(np.log(2700.0), 0.5, n),
                                    rng.lognormal(np.log(4.2 * 3600), 0.45, n))    # a brief stop, or the day out
             w = rng.random(n) < p_w
             same = rng.random(n) < 0.85
-            tout = np.minimum(t + stay, S1_ - 5)
+            tout = t + stay                              # a visitor still in the valley at 23:00 leaves unrecorded
             ev["inW"].append(t[w]); ev["inE"].append(t[~w])
             ex_w = (w & same) | (~w & ~same)
             ev["outW"].append(tout[ex_w]); ev["outE"].append(tout[~ex_w])
             n = rng.poisson(res)
             t = _tn(rng, 8.0 * 3600, 3600, S0 + 5, 12 * 3600, n)
-            back = np.minimum(t + rng.lognormal(np.log(6 * 3600), 0.4, n), S1_ - 5)
+            back = t + rng.lognormal(np.log(6 * 3600), 0.4, n)       # and so does a resident home after 23:00
             w = rng.random(n) < res_w
             ev["outW"].append(t[w]); ev["inW"].append(back[w]); ev["outE"].append(t[~w]); ev["inE"].append(back[~w])
-            lanes = {}
+            lanes, late = {}, 0
             for k in ("inW", "outW", "inE", "outE"):                             # each end's in and out is a lane
                 x0 = np.sort(np.concatenate(ev[k]))
-                x = _headway(x0, HEADWAY_S + hw.gamma(HEADWAY_GAMMA[0], HEADWAY_GAMMA[1], len(x0)), S1_ - 5)
-                dx = np.abs(x - x0)
-                moved["rows"] += len(x0)
-                moved["shared"] += int((np.diff(np.floor(x0)) < 1).sum())
-                moved["capped"] += int((x0 >= S1_ - 5).sum())
+                x = _headway(x0, HEADWAY_S + hw.gamma(HEADWAY_GAMMA[0], HEADWAY_GAMMA[1], len(x0)))
+                keep = x < S1_                               # the loggers record 05:00 to 23:00 and nothing after
+                dx = (x - x0)[keep]
+                moved["rows"] += int(keep.sum())
+                moved["shared"] += int((np.diff(np.floor(x0[keep])) < 1).sum())
                 moved["moved"] += int((dx > 0).sum())
                 moved["over2"] += int((dx > 2.0).sum())
                 moved["over30"] += int((dx > 30.0).sum())
                 moved["max"] = max(moved["max"], float(dx.max()) if len(dx) else 0.0)
-                body = x0 < S1_ - 65                                             # away from the close-out pile
-                moved["max_body"] = max(moved["max_body"], float(dx[body].max()) if body.any() else 0.0)
+                moved["late"][k] += int((~keep).sum())
+                late += int((~keep).sum())
+                x = x[keep]
                 assert len(x) < 2 or (np.diff(np.floor(x)) >= 1).all(), "two passages in one lane share a second"
                 lanes[k] = x
+            moved["late_days"] += int(late > 0)
             days.append((lanes, tr))
         W[v] = {"parks": parks, "road": days, "weekend": (dow[SURVEY0:SURVEY0 + RDAYS] >= 5).astype(float),
                 "headway": moved}
@@ -1038,14 +1042,25 @@ def main(verbose=True):
     if same_second:
         BAND_FAILS.append("%d passages share a second with the one ahead in their lane" % same_second)
     if all("headway" in W[v] for v in VALLEYS):             # how the headway got them there, where the world says
-        hd = {k: sum(W[v]["headway"][k] for v in VALLEYS)
-              for k in ("rows", "shared", "capped", "moved", "over2", "over30")}
-        say("== the headway: without it %d passages would share a second with the one ahead and %d would sit at the "
-            "window's close; it moves %d (%.2f per cent), %d of them by more than two seconds and %d by more than "
-            "thirty, the furthest %.0f s (%.0f s away from the close) ==" % (
-                hd["shared"], hd["capped"], hd["moved"], 100.0 * hd["moved"] / hd["rows"], hd["over2"],
-                hd["over30"], max(W[v]["headway"]["max"] for v in VALLEYS),
-                max(W[v]["headway"]["max_body"] for v in VALLEYS)))
+        hd = {k: sum(W[v]["headway"][k] for v in VALLEYS) for k in ("rows", "shared", "moved", "over2", "over30")}
+        say("== the headway: without it %d of the recorded passages would share a second with the one ahead; it moves "
+            "%d (%.2f per cent), %d of them by more than two seconds and %d by more than thirty, the furthest %.0f s "
+            "==" % (hd["shared"], hd["moved"], 100.0 * hd["moved"] / hd["rows"], hd["over2"], hd["over30"],
+                    max(W[v]["headway"]["max"] for v in VALLEYS)))
+        late = {k: sum(W[v]["headway"]["late"][k + e] for v in VALLEYS for e in "WE") for k in ("in", "out")}
+        nd = sum(len(W[v]["road"]) for v in VALLEYS)
+        say("== passages at or after 23:00, which no logger records: %d (%d outbound, %d inbound), %.1f a valley-day "
+            "over %d valley-days (a day, by lane: %s); the last through vehicle leaves at %s, so no through vehicle "
+            "loses a record ==" % (
+                    late["in"] + late["out"], late["out"], late["in"], (late["in"] + late["out"]) / float(nd), nd,
+                    "; ".join("%s %s, on %d of %d days" % (
+                        v, " ".join("%s %.1f" % (k, W[v]["headway"]["late"][k] / float(len(W[v]["road"])))
+                                    for k in ("outW", "outE", "inW", "inE")),
+                        W[v]["headway"]["late_days"], len(W[v]["road"])) for v in VALLEYS),
+                    "%02d:%02d:%02d" % (lambda x: (x // 3600, x % 3600 // 60, x % 60))(
+                        int(max(W[v]["headway"]["through_last_exit"] for v in VALLEYS)))))
+        if max(W[v]["headway"]["through_last_exit"] for v in VALLEYS) >= S1_ - 120:
+            BAND_FAILS.append("a through vehicle reaches its exit within two minutes of 23:00")
     # the rivals the blocks call refuted, against the bands: each on the figures its own stump moves
     def inside(x, band, g, stretch=1.0):
         return g - stretch * (g - band[0]) <= x <= g + stretch * (band[1] - g)
