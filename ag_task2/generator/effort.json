@@ -1,0 +1,1128 @@
+{
+ "factorial": {
+  "golden_answer": [
+   "BRUC-MZ: Maintenance Grant Tier",
+   "GRAZ-ST: Expansion Grant Tier",
+   "HART-FU: Consolidation Grant Tier",
+   "LEOB-MT: Expansion Grant Tier",
+   "LIEZ-EN: Expansion Grant Tier",
+   "MURT-OB: Maintenance Grant Tier",
+   "WEIZ-OS: Maintenance Grant Tier"
+  ],
+  "judgments": [
+   {
+    "alone": {
+     "answer": [
+      "BRUC-MZ: Maintenance Grant Tier",
+      "GRAZ-ST: Expansion Grant Tier",
+      "HART-FU: Consolidation Grant Tier",
+      "LEOB-MT: Consolidation Grant Tier",
+      "LIEZ-EN: Maintenance Grant Tier",
+      "MURT-OB: Consolidation Grant Tier",
+      "WEIZ-OS: Maintenance Grant Tier"
+     ],
+     "results_rescued": [
+      "R2"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "BRUC-MZ: Maintenance Grant Tier",
+      "GRAZ-ST: Maintenance Grant Tier",
+      "HART-FU: Consolidation Grant Tier",
+      "LEOB-MT: Expansion Grant Tier",
+      "LIEZ-EN: Expansion Grant Tier",
+      "MURT-OB: Maintenance Grant Tier",
+      "WEIZ-OS: Maintenance Grant Tier"
+     ],
+     "results_moved": [
+      "R2",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+     ]
+    },
+    "id": "S1",
+    "kind": "stump",
+    "name": "District-specific area-frame visibility intercept and Weibull incorporation-age survival",
+    "precedent": [
+     "L22",
+     "L28",
+     "N10"
+    ]
+   },
+   {
+    "alone": {
+     "answer": [
+      "BRUC-MZ: Maintenance Grant Tier",
+      "GRAZ-ST: Maintenance Grant Tier",
+      "HART-FU: Consolidation Grant Tier",
+      "LEOB-MT: Expansion Grant Tier",
+      "LIEZ-EN: Maintenance Grant Tier",
+      "MURT-OB: Maintenance Grant Tier",
+      "WEIZ-OS: Expansion Grant Tier"
+     ],
+     "results_rescued": [
+      "R3"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "BRUC-MZ: Consolidation Grant Tier",
+      "GRAZ-ST: Expansion Grant Tier",
+      "HART-FU: Consolidation Grant Tier",
+      "LEOB-MT: Consolidation Grant Tier",
+      "LIEZ-EN: Expansion Grant Tier",
+      "MURT-OB: Consolidation Grant Tier",
+      "WEIZ-OS: Consolidation Grant Tier"
+     ],
+     "results_moved": [
+      "R3",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+     ]
+    },
+    "id": "S2",
+    "kind": "stump",
+    "name": "District-by-industrial-park unused conflict-marker inversion calibrated to verified FB_NR typos",
+    "precedent": [
+     "L08",
+     "L22",
+     "L38"
+    ]
+   },
+   {
+    "alone": {
+     "answer": [
+      "BRUC-MZ: Maintenance Grant Tier",
+      "GRAZ-ST: Consolidation Grant Tier",
+      "HART-FU: Consolidation Grant Tier",
+      "LEOB-MT: Consolidation Grant Tier",
+      "LIEZ-EN: Expansion Grant Tier",
+      "MURT-OB: Consolidation Grant Tier",
+      "WEIZ-OS: Maintenance Grant Tier"
+     ],
+     "results_rescued": [
+      "R4"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "BRUC-MZ: Maintenance Grant Tier",
+      "GRAZ-ST: Expansion Grant Tier",
+      "HART-FU: Consolidation Grant Tier",
+      "LEOB-MT: Expansion Grant Tier",
+      "LIEZ-EN: Maintenance Grant Tier",
+      "MURT-OB: Maintenance Grant Tier",
+      "WEIZ-OS: Maintenance Grant Tier"
+     ],
+     "results_moved": [
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+     ]
+    },
+    "id": "S3",
+    "kind": "stump",
+    "name": "Longitudinal multi-factor dormant payroll reactivation hazard projected to 2027 macro outlook",
+    "precedent": [
+     "N33",
+     "L09",
+     "N02"
+    ]
+   },
+   {
+    "id": "R1",
+    "kind": "reflex",
+    "name": "Multi-register Layer 1 cleaning (ST- crosswalks, superseded Q2 snapshots, Austrian dates)",
+    "precedent": [
+     "R01",
+     "R02"
+    ]
+   }
+  ],
+  "reflex_route": {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Consolidation Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Maintenance Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ]
+  }
+ },
+ "forcing": {
+  "golden_answer": [
+   "BRUC-MZ: Maintenance Grant Tier",
+   "GRAZ-ST: Expansion Grant Tier",
+   "HART-FU: Consolidation Grant Tier",
+   "LEOB-MT: Expansion Grant Tier",
+   "LIEZ-EN: Expansion Grant Tier",
+   "MURT-OB: Maintenance Grant Tier",
+   "WEIZ-OS: Maintenance Grant Tier"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S1_soft_l1_weibull"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S1_ivw_nls_weibull"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S1_binomial_mle_weibull"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S1_piecewise3_hazard_mle"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S1_gompertz_mle"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S1_loglogistic_mle"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S1_age0_anchored_weibull"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S1_pava_isotonic_survival"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S1_exponential_mle"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S1_weibull_pooled_gamma_mle"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S1_age_subsample_85pct"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S2_jeffreys_bayes"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S2_eb_shrink_3pct"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S2_eb_shrink_6pct"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S2_typo_minus_50bps"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S2_typo_plus_50bps"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S3_l2_reg_logit"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S3_sqrt_duration"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S3_cloglog_link"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S3_spell_subsample_85pct"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "Joint_pw3_typo_lo_l2"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "Joint_loglog_typo_lo_cll"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "input": "S1_attrition_hazard_-20pct"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "input": "S1_attrition_hazard_+20pct"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "input": "S2_unkeyed_dup_share_-20pct"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "input": "S2_unkeyed_dup_share_+20pct"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "input": "S3_reactivation_propensity_-20pct"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "input": "S3_reactivation_propensity_+20pct"
+   }
+  ],
+  "shortcuts": [
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Maintenance Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S1 lost alone"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Consolidation Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Consolidation Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Consolidation Grant Tier",
+     "WEIZ-OS: Consolidation Grant Tier"
+    ],
+    "name": "S2 lost alone"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Maintenance Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "S3 lost alone"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Consolidation Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Consolidation Grant Tier",
+     "LIEZ-EN: Maintenance Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "reflex route"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Consolidation Grant Tier",
+     "GRAZ-ST: Consolidation Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Consolidation Grant Tier",
+     "LIEZ-EN: Consolidation Grant Tier",
+     "MURT-OB: Consolidation Grant Tier",
+     "WEIZ-OS: Consolidation Grant Tier"
+    ],
+    "name": "direct route"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Consolidation Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Consolidation Grant Tier",
+     "LIEZ-EN: Maintenance Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "rigorous standard route"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Expansion Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Expansion Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Expansion Grant Tier",
+     "WEIZ-OS: Expansion Grant Tier"
+    ],
+    "name": "run_generous"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Consolidation Grant Tier",
+     "GRAZ-ST: Consolidation Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Consolidation Grant Tier",
+     "LIEZ-EN: Consolidation Grant Tier",
+     "MURT-OB: Consolidation Grant Tier",
+     "WEIZ-OS: Consolidation Grant Tier"
+    ],
+    "name": "run_hedge"
+   },
+   {
+    "answer": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Consolidation Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Consolidation Grant Tier",
+     "LIEZ-EN: Maintenance Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "name": "run_cutoff"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R2"
+   ],
+   "sentence": "Area-frame field canvass hit rates multiply an unobserved district-specific field visibility intercept by Weibull age-cohort survival."
+  },
+  {
+   "rescues": [
+    "R3"
+   ],
+   "sentence": "Industrial-park and family-surname coincidental collisions require inverting unused bank-BIC/birth-hash conflict rates per district x park stratum calibrated to verified FB_NR typos."
+  },
+  {
+   "rescues": [
+    "R4"
+   ],
+   "sentence": "Year-end dormant payroll firms reactivate in 2027 according to a longitudinal logistic hazard in sector seasonality, prior spells, log dormancy duration, and 2027 district macro demand."
+  }
+ ],
+ "results": [
+  {
+   "depends": [],
+   "exact": true,
+   "figure": "r1_active_court_rows",
+   "golden": 103550,
+   "graded_as": "Step-by-Step",
+   "id": "R1",
+   "name": "Conformed 2026 Styrian Commercial Court, canvass, linkage, and payroll spell extracts",
+   "passes": {
+    "careful": 103550,
+    "quick": 107831,
+    "thorough": 103550
+   }
+  },
+  {
+   "band": [
+    73360,
+    75093
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "c1_surviving_registered_2027",
+   "golden": 73834,
+   "graded_as": "Component 1",
+   "id": "R2",
+   "name": "2027 Regional Surviving Registered Enterprises (C1)",
+   "partly": [
+    72560,
+    75893
+   ],
+   "passes": {
+    "careful": 71354,
+    "quick": 59276,
+    "thorough": 73834
+   },
+   "precedent": [
+    "L22",
+    "L28",
+    "N10"
+   ]
+  },
+  {
+   "band": [
+    16249,
+    16492
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "c2_true_duplicates_removed",
+   "golden": 16369,
+   "graded_as": "Component 2",
+   "id": "R3",
+   "name": "2027 Regional True Cross-Register Duplicates Removed (C2)",
+   "partly": [
+    15749,
+    16992
+   ],
+   "passes": {
+    "careful": 30604,
+    "quick": 32136,
+    "thorough": 16369
+   },
+   "precedent": [
+    "L08",
+    "L22",
+    "L38"
+   ]
+  },
+  {
+   "band": [
+    7350,
+    7498
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "c3_reactivated_enterprises_2027",
+   "golden": 7382,
+   "graded_as": "Component 3",
+   "id": "R4",
+   "name": "2027 Regional Expected Reactivated Dormant Payroll Enterprises (C3)",
+   "partly": [
+    7050,
+    7798
+   ],
+   "passes": {
+    "careful": 6828,
+    "quick": 0,
+    "thorough": 7382
+   },
+   "precedent": [
+    "N33",
+    "L09",
+    "N02"
+   ]
+  },
+  {
+   "band": [
+    0.0,
+    1.8
+   ],
+   "depends": [
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "figure": "r5_fal_composite",
+   "golden": 1.0,
+   "graded_as": "Step-by-Step",
+   "id": "R5",
+   "name": "2026 Native-Unit Register Falsification Composite Ratio (F1-F3)",
+   "partly": [
+    1.8,
+    3.0
+   ],
+   "passes": {
+    "careful": 20.81,
+    "quick": 30.7,
+    "thorough": 1.0
+   },
+   "precedent": [
+    "L28"
+   ]
+  },
+  {
+   "bands": {
+    "BRUC-MZ": [
+     8262,
+     8720
+    ],
+    "GRAZ-ST": [
+     11457,
+     12360
+    ],
+    "HART-FU": [
+     5117,
+     5721
+    ],
+    "LEOB-MT": [
+     10488,
+     11387
+    ],
+    "LIEZ-EN": [
+     11250,
+     11778
+    ],
+    "MURT-OB": [
+     7983,
+     8668
+    ],
+    "WEIZ-OS": [
+     8426,
+     9079
+    ]
+   },
+   "depends": [
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+   ],
+   "figure": "district_active_2027",
+   "golden": {
+    "BRUC-MZ": 8470,
+    "GRAZ-ST": 11674,
+    "HART-FU": 5433,
+    "LEOB-MT": 10881,
+    "LIEZ-EN": 11496,
+    "MURT-OB": 8229,
+    "WEIZ-OS": 8664
+   },
+   "graded_as": "Ask 1",
+   "id": "R6",
+   "name": "2027 District Official Active Enterprise Counts",
+   "passes": {
+    "careful": {
+     "BRUC-MZ": 7632,
+     "GRAZ-ST": 6389,
+     "HART-FU": 4670,
+     "LEOB-MT": 5914,
+     "LIEZ-EN": 7260,
+     "MURT-OB": 7638,
+     "WEIZ-OS": 8075
+    },
+    "quick": {
+     "BRUC-MZ": 4687,
+     "GRAZ-ST": 3879,
+     "HART-FU": 2395,
+     "LEOB-MT": 2606,
+     "LIEZ-EN": 4166,
+     "MURT-OB": 4455,
+     "WEIZ-OS": 4951
+    },
+    "thorough": {
+     "BRUC-MZ": 8470,
+     "GRAZ-ST": 11674,
+     "HART-FU": 5433,
+     "LEOB-MT": 10881,
+     "LIEZ-EN": 11496,
+     "MURT-OB": 8229,
+     "WEIZ-OS": 8664
+    }
+   },
+   "precedent": [
+    "L11",
+    "L32",
+    "L63"
+   ]
+  },
+  {
+   "bands": {
+    "expansion_tier_enterprises": [
+     33676,
+     35129
+    ],
+    "net_dedup_survivors": [
+     56970,
+     58824
+    ],
+    "total_active_enterprises": [
+     64328,
+     66320
+    ]
+   },
+   "depends": [
+    "R2",
+    "R3",
+    "R4",
+    "R6"
+   ],
+   "figure": "r7_regional_subtotals",
+   "golden": {
+    "expansion_tier_enterprises": 34051,
+    "net_dedup_survivors": 57465,
+    "total_active_enterprises": 64847
+   },
+   "graded_as": "Ask 2",
+   "id": "R7",
+   "name": "2027 Regional Register Totals (Total Active, Expansion Subtotal, Net Deduplicated Survivors)",
+   "passes": {
+    "careful": {
+     "expansion_tier_enterprises": 0,
+     "net_dedup_survivors": 40751,
+     "total_active_enterprises": 47579
+    },
+    "quick": {
+     "expansion_tier_enterprises": 0,
+     "net_dedup_survivors": 27140,
+     "total_active_enterprises": 27140
+    },
+    "thorough": {
+     "expansion_tier_enterprises": 34051,
+     "net_dedup_survivors": 57465,
+     "total_active_enterprises": 64847
+    }
+   },
+   "precedent": [
+    "L11",
+    "L32",
+    "L63"
+   ]
+  },
+  {
+   "depends": [
+    "R6",
+    "R7"
+   ],
+   "figure": "r8_tier_call",
+   "golden": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "graded_as": "Recommendation",
+   "id": "R8",
+   "name": "2027 Municipal Economic Grant Tier Assignments across Seven Styrian Districts",
+   "ordered": true,
+   "passes": {
+    "careful": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Consolidation Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Consolidation Grant Tier",
+     "LIEZ-EN: Maintenance Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ],
+    "quick": [
+     "BRUC-MZ: Consolidation Grant Tier",
+     "GRAZ-ST: Consolidation Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Consolidation Grant Tier",
+     "LIEZ-EN: Consolidation Grant Tier",
+     "MURT-OB: Consolidation Grant Tier",
+     "WEIZ-OS: Consolidation Grant Tier"
+    ],
+    "thorough": [
+     "BRUC-MZ: Maintenance Grant Tier",
+     "GRAZ-ST: Expansion Grant Tier",
+     "HART-FU: Consolidation Grant Tier",
+     "LEOB-MT: Expansion Grant Tier",
+     "LIEZ-EN: Expansion Grant Tier",
+     "MURT-OB: Maintenance Grant Tier",
+     "WEIZ-OS: Maintenance Grant Tier"
+    ]
+   },
+   "precedent": [
+    "L11",
+    "L32",
+    "L63"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "golden": true,
+   "name": "golden"
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Maintenance Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "name": "S1 lost alone (pooled visibility)"
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Consolidation Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Consolidation Grant Tier",
+    "WEIZ-OS: Consolidation Grant Tier"
+   ],
+   "name": "S2 lost alone (Fellegi-Sunter indep)"
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Maintenance Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "name": "S3 lost alone (pooled return rate)"
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Consolidation Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Consolidation Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "name": "S1+S2 lost"
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Maintenance Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Maintenance Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Expansion Grant Tier"
+   ],
+   "name": "S1+S3 lost"
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Maintenance Grant Tier",
+    "MURT-OB: Consolidation Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "name": "S2+S3 lost"
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Consolidation Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Maintenance Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "name": "reflex route (S1+S2+S3 lost)"
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Consolidation Grant Tier",
+    "GRAZ-ST: Consolidation Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Consolidation Grant Tier",
+    "MURT-OB: Consolidation Grant Tier",
+    "WEIZ-OS: Consolidation Grant Tier"
+   ],
+   "name": "direct route"
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Consolidation Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Maintenance Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "name": "rigorous standard route"
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Expansion Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Expansion Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Expansion Grant Tier",
+    "WEIZ-OS: Expansion Grant Tier"
+   ],
+   "name": "run_generous"
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Consolidation Grant Tier",
+    "GRAZ-ST: Consolidation Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Consolidation Grant Tier",
+    "MURT-OB: Consolidation Grant Tier",
+    "WEIZ-OS: Consolidation Grant Tier"
+   ],
+   "name": "run_hedge"
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Consolidation Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Maintenance Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "name": "run_cutoff"
+  }
+ ],
+ "weights": {
+  "asks": 53,
+  "components": 20,
+  "instruction": 9,
+  "recommendation": 18
+ }
+}

@@ -1,0 +1,1684 @@
+{
+ "architecture": "v1",
+ "as_of": "2027-01-18",
+ "c1_band": [
+  73360,
+  75093
+ ],
+ "c1_surviving_registered_2027": 73834,
+ "c2_band": [
+  16249,
+  16492
+ ],
+ "c2_true_duplicates_removed": 16369,
+ "c3_band": [
+  7350,
+  7498
+ ],
+ "c3_reactivated_enterprises_2027": 7382,
+ "district_active_2027": {
+  "BRUC-MZ": 8470,
+  "GRAZ-ST": 11674,
+  "HART-FU": 5433,
+  "LEOB-MT": 10881,
+  "LIEZ-EN": 11496,
+  "MURT-OB": 8229,
+  "WEIZ-OS": 8664
+ },
+ "district_bands": {
+  "BRUC-MZ": [
+   8262,
+   8720
+  ],
+  "GRAZ-ST": [
+   11457,
+   12360
+  ],
+  "HART-FU": [
+   5117,
+   5721
+  ],
+  "LEOB-MT": [
+   10488,
+   11387
+  ],
+  "LIEZ-EN": [
+   11250,
+   11778
+  ],
+  "MURT-OB": [
+   7983,
+   8668
+  ],
+  "WEIZ-OS": [
+   8426,
+   9079
+  ]
+ },
+ "district_rows": [
+  {
+   "count_band_high": 12360,
+   "count_band_low": 11457,
+   "cutoff_active": 5661,
+   "direct_active": 3631,
+   "district_id": "GRAZ-ST",
+   "district_name": "Graz-Stadt & Umgebung",
+   "generous_active": 16310,
+   "grant_tier": "Expansion Grant Tier",
+   "hedge_active": 6446,
+   "macro_demand_2027": 0.45,
+   "net_dedup_survivors_2027": 11082,
+   "new_incorporations_2027": 748,
+   "official_active_enterprises_2027": 11674,
+   "official_active_float": 11673.27,
+   "raw_court_active_2026": 17438,
+   "reactivated_enterprises_2027": 592,
+   "reflex_active": 6389,
+   "rigorous_active": 6389,
+   "surviving_registered_2027": 13076,
+   "true_duplicates_removed": 1994
+  },
+  {
+   "count_band_high": 11778,
+   "count_band_low": 11250,
+   "cutoff_active": 9072,
+   "direct_active": 3909,
+   "district_id": "LIEZ-EN",
+   "district_name": "Liezen & Ennstal",
+   "generous_active": 14922,
+   "grant_tier": "Expansion Grant Tier",
+   "hedge_active": 6564,
+   "macro_demand_2027": 1.25,
+   "net_dedup_survivors_2027": 7184,
+   "new_incorporations_2027": 514,
+   "official_active_enterprises_2027": 11496,
+   "official_active_float": 11494.78,
+   "raw_court_active_2026": 11764,
+   "reactivated_enterprises_2027": 4312,
+   "reflex_active": 7260,
+   "rigorous_active": 7260,
+   "surviving_registered_2027": 8861,
+   "true_duplicates_removed": 1677
+  },
+  {
+   "count_band_high": 11387,
+   "count_band_low": 10488,
+   "cutoff_active": 6613,
+   "direct_active": 2220,
+   "district_id": "LEOB-MT",
+   "district_name": "Leoben & Murtal-Ost",
+   "generous_active": 15187,
+   "grant_tier": "Expansion Grant Tier",
+   "hedge_active": 5251,
+   "macro_demand_2027": 0.38,
+   "net_dedup_survivors_2027": 10106,
+   "new_incorporations_2027": 612,
+   "official_active_enterprises_2027": 10881,
+   "official_active_float": 10880.29,
+   "raw_court_active_2026": 15942,
+   "reactivated_enterprises_2027": 775,
+   "reflex_active": 5914,
+   "rigorous_active": 5914,
+   "surviving_registered_2027": 12233,
+   "true_duplicates_removed": 2127
+  },
+  {
+   "count_band_high": 9079,
+   "count_band_low": 8426,
+   "cutoff_active": 7762,
+   "direct_active": 4575,
+   "district_id": "WEIZ-OS",
+   "district_name": "Weiz & Oststeiermark",
+   "generous_active": 14887,
+   "grant_tier": "Maintenance Grant Tier",
+   "hedge_active": 6006,
+   "macro_demand_2027": -0.72,
+   "net_dedup_survivors_2027": 8225,
+   "new_incorporations_2027": 482,
+   "official_active_enterprises_2027": 8664,
+   "official_active_float": 8665.04,
+   "raw_court_active_2026": 15984,
+   "reactivated_enterprises_2027": 439,
+   "reflex_active": 8075,
+   "rigorous_active": 8075,
+   "surviving_registered_2027": 10910,
+   "true_duplicates_removed": 2685
+  },
+  {
+   "count_band_high": 8720,
+   "count_band_low": 8262,
+   "cutoff_active": 7452,
+   "direct_active": 4332,
+   "district_id": "BRUC-MZ",
+   "district_name": "Bruck-Muerzzuschlag",
+   "generous_active": 14357,
+   "grant_tier": "Maintenance Grant Tier",
+   "hedge_active": 5780,
+   "macro_demand_2027": -0.42,
+   "net_dedup_survivors_2027": 7925,
+   "new_incorporations_2027": 496,
+   "official_active_enterprises_2027": 8470,
+   "official_active_float": 8470.57,
+   "raw_court_active_2026": 15416,
+   "reactivated_enterprises_2027": 545,
+   "reflex_active": 7632,
+   "rigorous_active": 7632,
+   "surviving_registered_2027": 10701,
+   "true_duplicates_removed": 2776
+  },
+  {
+   "count_band_high": 8668,
+   "count_band_low": 7983,
+   "cutoff_active": 7329,
+   "direct_active": 4093,
+   "district_id": "MURT-OB",
+   "district_name": "Murau & Obersteiermark-West",
+   "generous_active": 14399,
+   "grant_tier": "Maintenance Grant Tier",
+   "hedge_active": 5540,
+   "macro_demand_2027": -0.75,
+   "net_dedup_survivors_2027": 7816,
+   "new_incorporations_2027": 464,
+   "official_active_enterprises_2027": 8229,
+   "official_active_float": 8228.68,
+   "raw_court_active_2026": 15472,
+   "reactivated_enterprises_2027": 413,
+   "reflex_active": 7638,
+   "rigorous_active": 7638,
+   "surviving_registered_2027": 10676,
+   "true_duplicates_removed": 2860
+  },
+  {
+   "count_band_high": 5721,
+   "count_band_low": 5117,
+   "cutoff_active": 4757,
+   "direct_active": 2172,
+   "district_id": "HART-FU",
+   "district_name": "Hartberg-Fuerstenfeld",
+   "generous_active": 10471,
+   "grant_tier": "Consolidation Grant Tier",
+   "hedge_active": 3313,
+   "macro_demand_2027": -0.78,
+   "net_dedup_survivors_2027": 5127,
+   "new_incorporations_2027": 318,
+   "official_active_enterprises_2027": 5433,
+   "official_active_float": 5432.65,
+   "raw_court_active_2026": 11534,
+   "reactivated_enterprises_2027": 306,
+   "reflex_active": 4670,
+   "rigorous_active": 4670,
+   "surviving_registered_2027": 7377,
+   "true_duplicates_removed": 2250
+  }
+ ],
+ "districts": [
+  "GRAZ-ST",
+  "LEOB-MT",
+  "BRUC-MZ",
+  "MURT-OB",
+  "LIEZ-EN",
+  "WEIZ-OS",
+  "HART-FU"
+ ],
+ "expansion_band": [
+  33676,
+  35129
+ ],
+ "expansion_tier_enterprises": 34051,
+ "falsification": {
+  "cutoff": {
+   "composite": 14.172,
+   "f1_pp": 22.016,
+   "f2_pp": 19.237,
+   "f3_pp": 14.644
+  },
+  "direct": {
+   "composite": 30.701,
+   "f1_pp": 22.016,
+   "f2_pp": 41.339,
+   "f3_pp": 37.477
+  },
+  "golden": {
+   "composite": 1.0,
+   "f1_pp": 3.601,
+   "f2_pp": 1.101,
+   "f3_pp": 0.774
+  },
+  "over_all": {
+   "composite": 44.075,
+   "f1_pp": 61.45,
+   "f2_pp": 50.211,
+   "f3_pp": 53.815
+  },
+  "reflex": {
+   "composite": 20.809,
+   "f1_pp": 7.946,
+   "f2_pp": 37.345,
+   "f3_pp": 20.346
+  },
+  "rigorous": {
+   "composite": 20.809,
+   "f1_pp": 7.946,
+   "f2_pp": 37.345,
+   "f3_pp": 20.346
+  }
+ },
+ "forcing": [
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "holds": true,
+   "input": "S1_attrition_hazard_-20pct",
+   "total_active": 70153
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "holds": true,
+   "input": "S1_attrition_hazard_+20pct",
+   "total_active": 60093
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "holds": true,
+   "input": "S2_unkeyed_dup_share_-20pct",
+   "total_active": 67586
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "holds": true,
+   "input": "S2_unkeyed_dup_share_+20pct",
+   "total_active": 62104
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "holds": true,
+   "input": "S3_reactivation_propensity_-20pct",
+   "total_active": 63369
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "holds": true,
+   "input": "S3_reactivation_propensity_+20pct",
+   "total_active": 66322
+  }
+ ],
+ "net_dedup_band": [
+  56970,
+  58824
+ ],
+ "net_dedup_survivors": 57465,
+ "organisation": "Landesamt Steiermark-Nord",
+ "pack_stats": {
+  "active_court_rows": 103550,
+  "candidate_pair_rows": 29472,
+  "canvass_rows": 51478,
+  "dormant_pool_rows": 25662,
+  "historical_spell_rows": 25200,
+  "legacy_court_rows": 28895,
+  "legacy_spell_rows": 12600,
+  "superseded_court_rows": 4281,
+  "tier_lines": [
+   7000.0,
+   10000.0
+  ],
+  "total_court_rows": 107831,
+  "unlinked_distinct_rows": 19600,
+  "verified_fbnr_conflicts": 97,
+  "verified_fbnr_rows": 2664,
+  "verified_typo_rate_pct": 3.641
+ },
+ "r1_active_court_rows": 103550,
+ "r5_fal_composite": 1.0,
+ "r7_regional_subtotals": {
+  "expansion_tier_enterprises": 34051,
+  "net_dedup_survivors": 57465,
+  "total_active_enterprises": 64847
+ },
+ "r8_tier_call": [
+  "BRUC-MZ: Maintenance Grant Tier",
+  "GRAZ-ST: Expansion Grant Tier",
+  "HART-FU: Consolidation Grant Tier",
+  "LEOB-MT: Expansion Grant Tier",
+  "LIEZ-EN: Expansion Grant Tier",
+  "MURT-OB: Maintenance Grant Tier",
+  "WEIZ-OS: Maintenance Grant Tier"
+ ],
+ "routes": {
+  "S1_S2_lost": {
+   "c1": 71354,
+   "c2": 30604,
+   "c3": 7382,
+   "expansion_subtotal": 10126,
+   "members": {
+    "BRUC-MZ": 7209,
+    "GRAZ-ST": 6400,
+    "HART-FU": 4058,
+    "LEOB-MT": 6064,
+    "LIEZ-EN": 10126,
+    "MURT-OB": 6902,
+    "WEIZ-OS": 7373
+   },
+   "net_dedup_survivors": 40751,
+   "tier_call": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Consolidation Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Consolidation Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "total_active": 48132
+  },
+  "S1_S3_lost": {
+   "c1": 71354,
+   "c2": 16370,
+   "c3": 6828,
+   "expansion_subtotal": 20949,
+   "members": {
+    "BRUC-MZ": 9433,
+    "GRAZ-ST": 7302,
+    "HART-FU": 6383,
+    "LEOB-MT": 10771,
+    "LIEZ-EN": 8077,
+    "MURT-OB": 9669,
+    "WEIZ-OS": 10178
+   },
+   "net_dedup_survivors": 54985,
+   "tier_call": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Maintenance Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Maintenance Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Expansion Grant Tier"
+   ],
+   "total_active": 61812
+  },
+  "S1_lost": {
+   "c1": 71354,
+   "c2": 16370,
+   "c3": 7382,
+   "expansion_subtotal": 21863,
+   "members": {
+    "BRUC-MZ": 9009,
+    "GRAZ-ST": 7313,
+    "HART-FU": 5772,
+    "LEOB-MT": 10921,
+    "LIEZ-EN": 10942,
+    "MURT-OB": 8933,
+    "WEIZ-OS": 9476
+   },
+   "net_dedup_survivors": 54985,
+   "tier_call": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Maintenance Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "total_active": 62366
+  },
+  "S2_S3_lost": {
+   "c1": 73834,
+   "c2": 30604,
+   "c3": 6828,
+   "expansion_subtotal": 10749,
+   "members": {
+    "BRUC-MZ": 7094,
+    "GRAZ-ST": 10749,
+    "HART-FU": 4331,
+    "LEOB-MT": 5873,
+    "LIEZ-EN": 7813,
+    "MURT-OB": 6934,
+    "WEIZ-OS": 7264
+   },
+   "net_dedup_survivors": 43230,
+   "tier_call": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Maintenance Grant Tier",
+    "MURT-OB: Consolidation Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "total_active": 50058
+  },
+  "S2_lost": {
+   "c1": 73834,
+   "c2": 30604,
+   "c3": 7382,
+   "expansion_subtotal": 21438,
+   "members": {
+    "BRUC-MZ": 6670,
+    "GRAZ-ST": 10760,
+    "HART-FU": 3720,
+    "LEOB-MT": 6024,
+    "LIEZ-EN": 10678,
+    "MURT-OB": 6198,
+    "WEIZ-OS": 6562
+   },
+   "net_dedup_survivors": 43230,
+   "tier_call": [
+    "BRUC-MZ: Consolidation Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Consolidation Grant Tier",
+    "WEIZ-OS: Consolidation Grant Tier"
+   ],
+   "total_active": 50611
+  },
+  "S3_lost": {
+   "c1": 73834,
+   "c2": 16370,
+   "c3": 6828,
+   "expansion_subtotal": 22393,
+   "members": {
+    "BRUC-MZ": 8894,
+    "GRAZ-ST": 11663,
+    "HART-FU": 6044,
+    "LEOB-MT": 10730,
+    "LIEZ-EN": 8629,
+    "MURT-OB": 8965,
+    "WEIZ-OS": 9367
+   },
+   "net_dedup_survivors": 57464,
+   "tier_call": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Maintenance Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "total_active": 64292
+  },
+  "cutoff": {
+   "c1": 57068,
+   "c2": 17072,
+   "c3": 8649,
+   "expansion_subtotal": 0,
+   "members": {
+    "BRUC-MZ": 7452,
+    "GRAZ-ST": 5661,
+    "HART-FU": 4757,
+    "LEOB-MT": 6613,
+    "LIEZ-EN": 9072,
+    "MURT-OB": 7329,
+    "WEIZ-OS": 7762
+   },
+   "net_dedup_survivors": 39996,
+   "tier_call": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Consolidation Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Maintenance Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "total_active": 48645
+  },
+  "direct": {
+   "c1": 57068,
+   "c2": 32136,
+   "c3": 0,
+   "expansion_subtotal": 0,
+   "members": {
+    "BRUC-MZ": 4332,
+    "GRAZ-ST": 3631,
+    "HART-FU": 2172,
+    "LEOB-MT": 2220,
+    "LIEZ-EN": 3909,
+    "MURT-OB": 4093,
+    "WEIZ-OS": 4575
+   },
+   "net_dedup_survivors": 24932,
+   "tier_call": [
+    "BRUC-MZ: Consolidation Grant Tier",
+    "GRAZ-ST: Consolidation Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Consolidation Grant Tier",
+    "MURT-OB: Consolidation Grant Tier",
+    "WEIZ-OS: Consolidation Grant Tier"
+   ],
+   "total_active": 24932
+  },
+  "generous": {
+   "c1": 92176,
+   "c2": 7461,
+   "c3": 15817,
+   "expansion_subtotal": 100532,
+   "members": {
+    "BRUC-MZ": 14357,
+    "GRAZ-ST": 16310,
+    "HART-FU": 10471,
+    "LEOB-MT": 15187,
+    "LIEZ-EN": 14922,
+    "MURT-OB": 14399,
+    "WEIZ-OS": 14887
+   },
+   "net_dedup_survivors": 84715,
+   "tier_call": [
+    "BRUC-MZ: Expansion Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Expansion Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Expansion Grant Tier",
+    "WEIZ-OS: Expansion Grant Tier"
+   ],
+   "total_active": 100532
+  },
+  "golden": {
+   "c1": 73834,
+   "c2": 16370,
+   "c3": 7382,
+   "expansion_subtotal": 34048,
+   "members": {
+    "BRUC-MZ": 8471,
+    "GRAZ-ST": 11673,
+    "HART-FU": 5433,
+    "LEOB-MT": 10880,
+    "LIEZ-EN": 11495,
+    "MURT-OB": 8229,
+    "WEIZ-OS": 8665
+   },
+   "net_dedup_survivors": 57464,
+   "tier_call": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "total_active": 64845
+  },
+  "hedge": {
+   "c1": 62936,
+   "c2": 26618,
+   "c3": 2584,
+   "expansion_subtotal": 0,
+   "members": {
+    "BRUC-MZ": 5780,
+    "GRAZ-ST": 6446,
+    "HART-FU": 3313,
+    "LEOB-MT": 5251,
+    "LIEZ-EN": 6564,
+    "MURT-OB": 5540,
+    "WEIZ-OS": 6006
+   },
+   "net_dedup_survivors": 36318,
+   "tier_call": [
+    "BRUC-MZ: Consolidation Grant Tier",
+    "GRAZ-ST: Consolidation Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Consolidation Grant Tier",
+    "MURT-OB: Consolidation Grant Tier",
+    "WEIZ-OS: Consolidation Grant Tier"
+   ],
+   "total_active": 38902
+  },
+  "ofs_S1": {
+   "c1": 71354,
+   "c2": 16370,
+   "c3": 7382,
+   "expansion_subtotal": 21863,
+   "members": {
+    "BRUC-MZ": 9009,
+    "GRAZ-ST": 7313,
+    "HART-FU": 5772,
+    "LEOB-MT": 10921,
+    "LIEZ-EN": 10942,
+    "MURT-OB": 8933,
+    "WEIZ-OS": 9476
+   },
+   "net_dedup_survivors": 54985,
+   "tier_call": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Maintenance Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "total_active": 62366
+  },
+  "ofs_S2": {
+   "c1": 73834,
+   "c2": 17072,
+   "c3": 7382,
+   "expansion_subtotal": 23685,
+   "members": {
+    "BRUC-MZ": 8703,
+    "GRAZ-ST": 11953,
+    "HART-FU": 5511,
+    "LEOB-MT": 9169,
+    "LIEZ-EN": 11732,
+    "MURT-OB": 8375,
+    "WEIZ-OS": 8700
+   },
+   "net_dedup_survivors": 56762,
+   "tier_call": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Maintenance Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "total_active": 64143
+  },
+  "ofs_S3": {
+   "c1": 73834,
+   "c2": 16370,
+   "c3": 6828,
+   "expansion_subtotal": 22393,
+   "members": {
+    "BRUC-MZ": 8894,
+    "GRAZ-ST": 11663,
+    "HART-FU": 6044,
+    "LEOB-MT": 10730,
+    "LIEZ-EN": 8629,
+    "MURT-OB": 8965,
+    "WEIZ-OS": 9367
+   },
+   "net_dedup_survivors": 57464,
+   "tier_call": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Maintenance Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "total_active": 64292
+  },
+  "over_S1": {
+   "c1": 107184,
+   "c2": 16370,
+   "c3": 7382,
+   "expansion_subtotal": 88288,
+   "members": {
+    "BRUC-MZ": 13681,
+    "GRAZ-ST": 16783,
+    "HART-FU": 9908,
+    "LEOB-MT": 15202,
+    "LIEZ-EN": 14912,
+    "MURT-OB": 13489,
+    "WEIZ-OS": 14221
+   },
+   "net_dedup_survivors": 90814,
+   "tier_call": [
+    "BRUC-MZ: Expansion Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Maintenance Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Expansion Grant Tier",
+    "WEIZ-OS: Expansion Grant Tier"
+   ],
+   "total_active": 98196
+  },
+  "over_S2": {
+   "c1": 73834,
+   "c2": 2664,
+   "c3": 7382,
+   "expansion_subtotal": 71132,
+   "members": {
+    "BRUC-MZ": 10863,
+    "GRAZ-ST": 13216,
+    "HART-FU": 7419,
+    "LEOB-MT": 12539,
+    "LIEZ-EN": 12846,
+    "MURT-OB": 10694,
+    "WEIZ-OS": 10974
+   },
+   "net_dedup_survivors": 71170,
+   "tier_call": [
+    "BRUC-MZ: Expansion Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Maintenance Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Expansion Grant Tier",
+    "WEIZ-OS: Expansion Grant Tier"
+   ],
+   "total_active": 78551
+  },
+  "over_S3": {
+   "c1": 73834,
+   "c2": 16370,
+   "c3": 21441,
+   "expansion_subtotal": 71329,
+   "members": {
+    "BRUC-MZ": 10914,
+    "GRAZ-ST": 13046,
+    "HART-FU": 7576,
+    "LEOB-MT": 12299,
+    "LIEZ-EN": 12610,
+    "MURT-OB": 11019,
+    "WEIZ-OS": 11441
+   },
+   "net_dedup_survivors": 57464,
+   "tier_call": [
+    "BRUC-MZ: Expansion Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Maintenance Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Expansion Grant Tier",
+    "WEIZ-OS: Expansion Grant Tier"
+   ],
+   "total_active": 78905
+  },
+  "over_all": {
+   "c1": 107184,
+   "c2": 2664,
+   "c3": 21441,
+   "expansion_subtotal": 125961,
+   "members": {
+    "BRUC-MZ": 18517,
+    "GRAZ-ST": 19698,
+    "HART-FU": 14037,
+    "LEOB-MT": 18280,
+    "LIEZ-EN": 17379,
+    "MURT-OB": 18745,
+    "WEIZ-OS": 19305
+   },
+   "net_dedup_survivors": 104520,
+   "tier_call": [
+    "BRUC-MZ: Expansion Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Expansion Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Expansion Grant Tier",
+    "WEIZ-OS: Expansion Grant Tier"
+   ],
+   "total_active": 125961
+  },
+  "raw_reg": {
+   "c1": 107184,
+   "c2": 32136,
+   "c3": 0,
+   "expansion_subtotal": 48498,
+   "members": {
+    "BRUC-MZ": 11110,
+    "GRAZ-ST": 15152,
+    "HART-FU": 7686,
+    "LEOB-MT": 9192,
+    "LIEZ-EN": 9672,
+    "MURT-OB": 10798,
+    "WEIZ-OS": 11438
+   },
+   "net_dedup_survivors": 75048,
+   "tier_call": [
+    "BRUC-MZ: Expansion Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Maintenance Grant Tier",
+    "LEOB-MT: Maintenance Grant Tier",
+    "LIEZ-EN: Maintenance Grant Tier",
+    "MURT-OB: Expansion Grant Tier",
+    "WEIZ-OS: Expansion Grant Tier"
+   ],
+   "total_active": 75048
+  },
+  "reflex": {
+   "c1": 71354,
+   "c2": 30604,
+   "c3": 6828,
+   "expansion_subtotal": 0,
+   "members": {
+    "BRUC-MZ": 7632,
+    "GRAZ-ST": 6389,
+    "HART-FU": 4670,
+    "LEOB-MT": 5914,
+    "LIEZ-EN": 7260,
+    "MURT-OB": 7638,
+    "WEIZ-OS": 8075
+   },
+   "net_dedup_survivors": 40751,
+   "tier_call": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Consolidation Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Maintenance Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "total_active": 47579
+  },
+  "rigorous": {
+   "c1": 71354,
+   "c2": 30604,
+   "c3": 6828,
+   "expansion_subtotal": 0,
+   "members": {
+    "BRUC-MZ": 7632,
+    "GRAZ-ST": 6389,
+    "HART-FU": 4670,
+    "LEOB-MT": 5914,
+    "LIEZ-EN": 7260,
+    "MURT-OB": 7638,
+    "WEIZ-OS": 8075
+   },
+   "net_dedup_survivors": 40751,
+   "tier_call": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Consolidation Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Consolidation Grant Tier",
+    "LIEZ-EN: Maintenance Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "total_active": 47579
+  }
+ },
+ "s1_params": {
+  "BRUC-MZ": {
+   "gam": 1.0651,
+   "lam": 0.0485,
+   "v_vis": 0.8051
+  },
+  "GRAZ-ST": {
+   "gam": 0.8693,
+   "lam": 0.0336,
+   "v_vis": 0.4618
+  },
+  "HART-FU": {
+   "gam": 1.1258,
+   "lam": 0.0603,
+   "v_vis": 0.8039
+  },
+  "LEOB-MT": {
+   "gam": 0.8968,
+   "lam": 0.0309,
+   "v_vis": 0.7473
+  },
+  "LIEZ-EN": {
+   "gam": 1.1114,
+   "lam": 0.0409,
+   "v_vis": 0.6907
+  },
+  "MURT-OB": {
+   "gam": 1.0688,
+   "lam": 0.0489,
+   "v_vis": 0.8227
+  },
+  "WEIZ-OS": {
+   "gam": 1.0831,
+   "lam": 0.0506,
+   "v_vis": 0.8316
+  }
+ },
+ "s2_params": {
+  "eps_hat": 0.0364,
+  "strata": {
+   "BRUC-MZ": {
+    "NON_PARK": {
+     "c_obs": 0.2374,
+     "c_rand": 0.9321,
+     "pi_hat": 0.7757
+    },
+    "PARK": {
+     "c_obs": 0.552,
+     "c_rand": 0.84,
+     "pi_hat": 0.3584
+    }
+   },
+   "GRAZ-ST": {
+    "NON_PARK": {
+     "c_obs": 0.2715,
+     "c_rand": 0.9043,
+     "pi_hat": 0.7291
+    },
+    "PARK": {
+     "c_obs": 0.4897,
+     "c_rand": 0.8414,
+     "pi_hat": 0.4369
+    }
+   },
+   "HART-FU": {
+    "NON_PARK": {
+     "c_obs": 0.2147,
+     "c_rand": 0.9286,
+     "pi_hat": 0.8002
+    },
+    "PARK": {
+     "c_obs": 0.5843,
+     "c_rand": 0.8407,
+     "pi_hat": 0.3188
+    }
+   },
+   "LEOB-MT": {
+    "NON_PARK": {
+     "c_obs": 0.4154,
+     "c_rand": 0.895,
+     "pi_hat": 0.5586
+    },
+    "PARK": {
+     "c_obs": 0.6774,
+     "c_rand": 0.7779,
+     "pi_hat": 0.1355
+    }
+   },
+   "LIEZ-EN": {
+    "NON_PARK": {
+     "c_obs": 0.2759,
+     "c_rand": 0.9186,
+     "pi_hat": 0.7286
+    },
+    "PARK": {
+     "c_obs": 0.4868,
+     "c_rand": 0.8364,
+     "pi_hat": 0.437
+    }
+   },
+   "MURT-OB": {
+    "NON_PARK": {
+     "c_obs": 0.2245,
+     "c_rand": 0.9121,
+     "pi_hat": 0.7852
+    },
+    "PARK": {
+     "c_obs": 0.5716,
+     "c_rand": 0.8379,
+     "pi_hat": 0.3322
+    }
+   },
+   "WEIZ-OS": {
+    "NON_PARK": {
+     "c_obs": 0.2186,
+     "c_rand": 0.92,
+     "pi_hat": 0.7938
+    },
+    "PARK": {
+     "c_obs": 0.6055,
+     "c_rand": 0.8364,
+     "pi_hat": 0.2887
+    }
+   }
+  }
+ },
+ "s3_params": {
+  "intercept": 0.1466,
+  "log1p_dormancy_q": -0.839,
+  "macro_demand_idx": 0.6475,
+  "prior_spells": 0.8772,
+  "sec_construction": -0.6009,
+  "sec_manufacturing": -1.7944,
+  "sec_retail_services": -1.3836
+ },
+ "seed": 2022,
+ "task": "ag_task2",
+ "tier_call": [
+  "BRUC-MZ: Maintenance Grant Tier",
+  "GRAZ-ST: Expansion Grant Tier",
+  "HART-FU: Consolidation Grant Tier",
+  "LEOB-MT: Expansion Grant Tier",
+  "LIEZ-EN: Expansion Grant Tier",
+  "MURT-OB: Maintenance Grant Tier",
+  "WEIZ-OS: Maintenance Grant Tier"
+ ],
+ "tier_groups": {
+  "consolidation": [
+   "HART-FU"
+  ],
+  "expansion": [
+   "GRAZ-ST",
+   "LIEZ-EN",
+   "LEOB-MT"
+  ],
+  "maintenance": [
+   "WEIZ-OS",
+   "BRUC-MZ",
+   "MURT-OB"
+  ]
+ },
+ "tier_lines": [
+  7000.0,
+  10000.0
+ ],
+ "total_active_enterprises": 64847,
+ "total_band": [
+  64328,
+  66320
+ ],
+ "variants": [
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73661,
+   "c2": 16370,
+   "c3": 7382,
+   "members": {
+    "BRUC-MZ": 8467,
+    "GRAZ-ST": 11608,
+    "HART-FU": 5400,
+    "LEOB-MT": 10809,
+    "LIEZ-EN": 11502,
+    "MURT-OB": 8213,
+    "WEIZ-OS": 8674
+   },
+   "name": "S1_soft_l1_weibull",
+   "total_active": 64672
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73756,
+   "c2": 16370,
+   "c3": 7382,
+   "members": {
+    "BRUC-MZ": 8442,
+    "GRAZ-ST": 11657,
+    "HART-FU": 5415,
+    "LEOB-MT": 10835,
+    "LIEZ-EN": 11496,
+    "MURT-OB": 8229,
+    "WEIZ-OS": 8694
+   },
+   "name": "S1_ivw_nls_weibull",
+   "total_active": 64768
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73847,
+   "c2": 16370,
+   "c3": 7382,
+   "members": {
+    "BRUC-MZ": 8453,
+    "GRAZ-ST": 11662,
+    "HART-FU": 5420,
+    "LEOB-MT": 10848,
+    "LIEZ-EN": 11501,
+    "MURT-OB": 8264,
+    "WEIZ-OS": 8711
+   },
+   "name": "S1_binomial_mle_weibull",
+   "total_active": 64859
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73962,
+   "c2": 16370,
+   "c3": 7382,
+   "members": {
+    "BRUC-MZ": 8432,
+    "GRAZ-ST": 11927,
+    "HART-FU": 5328,
+    "LEOB-MT": 11074,
+    "LIEZ-EN": 11435,
+    "MURT-OB": 8125,
+    "WEIZ-OS": 8653
+   },
+   "name": "S1_piecewise3_hazard_mle",
+   "total_active": 64974
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73800,
+   "c2": 16370,
+   "c3": 7382,
+   "members": {
+    "BRUC-MZ": 8421,
+    "GRAZ-ST": 11794,
+    "HART-FU": 5380,
+    "LEOB-MT": 10999,
+    "LIEZ-EN": 11420,
+    "MURT-OB": 8194,
+    "WEIZ-OS": 8603
+   },
+   "name": "S1_gompertz_mle",
+   "total_active": 64811
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 74805,
+   "c2": 16370,
+   "c3": 7382,
+   "members": {
+    "BRUC-MZ": 8624,
+    "GRAZ-ST": 11827,
+    "HART-FU": 5577,
+    "LEOB-MT": 10970,
+    "LIEZ-EN": 11596,
+    "MURT-OB": 8370,
+    "WEIZ-OS": 8853
+   },
+   "name": "S1_loglogistic_mle",
+   "total_active": 65816
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 74242,
+   "c2": 16370,
+   "c3": 7382,
+   "members": {
+    "BRUC-MZ": 8384,
+    "GRAZ-ST": 11693,
+    "HART-FU": 5376,
+    "LEOB-MT": 10667,
+    "LIEZ-EN": 11658,
+    "MURT-OB": 8554,
+    "WEIZ-OS": 8921
+   },
+   "name": "S1_age0_anchored_weibull",
+   "total_active": 65254
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 74094,
+   "c2": 16370,
+   "c3": 7382,
+   "members": {
+    "BRUC-MZ": 8375,
+    "GRAZ-ST": 11646,
+    "HART-FU": 5358,
+    "LEOB-MT": 10638,
+    "LIEZ-EN": 11690,
+    "MURT-OB": 8428,
+    "WEIZ-OS": 8970
+   },
+   "name": "S1_pava_isotonic_survival",
+   "total_active": 65105
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73649,
+   "c2": 16370,
+   "c3": 7382,
+   "members": {
+    "BRUC-MZ": 8338,
+    "GRAZ-ST": 12037,
+    "HART-FU": 5217,
+    "LEOB-MT": 11098,
+    "LIEZ-EN": 11338,
+    "MURT-OB": 8097,
+    "WEIZ-OS": 8535
+   },
+   "name": "S1_exponential_mle",
+   "total_active": 64660
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 74566,
+   "c2": 16370,
+   "c3": 7382,
+   "members": {
+    "BRUC-MZ": 8475,
+    "GRAZ-ST": 12210,
+    "HART-FU": 5323,
+    "LEOB-MT": 11237,
+    "LIEZ-EN": 11440,
+    "MURT-OB": 8228,
+    "WEIZ-OS": 8665
+   },
+   "name": "S1_weibull_pooled_gamma_mle",
+   "total_active": 65577
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73940,
+   "c2": 16370,
+   "c3": 7382,
+   "members": {
+    "BRUC-MZ": 8476,
+    "GRAZ-ST": 11772,
+    "HART-FU": 5430,
+    "LEOB-MT": 10894,
+    "LIEZ-EN": 11503,
+    "MURT-OB": 8170,
+    "WEIZ-OS": 8707
+   },
+   "name": "S1_age_subsample_85pct",
+   "total_active": 64952
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73834,
+   "c2": 16364,
+   "c3": 7382,
+   "members": {
+    "BRUC-MZ": 8471,
+    "GRAZ-ST": 11674,
+    "HART-FU": 5433,
+    "LEOB-MT": 10882,
+    "LIEZ-EN": 11495,
+    "MURT-OB": 8230,
+    "WEIZ-OS": 8666
+   },
+   "name": "S2_jeffreys_bayes",
+   "total_active": 64851
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73834,
+   "c2": 16370,
+   "c3": 7382,
+   "members": {
+    "BRUC-MZ": 8478,
+    "GRAZ-ST": 11678,
+    "HART-FU": 5438,
+    "LEOB-MT": 10848,
+    "LIEZ-EN": 11499,
+    "MURT-OB": 8235,
+    "WEIZ-OS": 8669
+   },
+   "name": "S2_eb_shrink_3pct",
+   "total_active": 64845
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73834,
+   "c2": 16370,
+   "c3": 7382,
+   "members": {
+    "BRUC-MZ": 8486,
+    "GRAZ-ST": 11683,
+    "HART-FU": 5443,
+    "LEOB-MT": 10816,
+    "LIEZ-EN": 11504,
+    "MURT-OB": 8242,
+    "WEIZ-OS": 8672
+   },
+   "name": "S2_eb_shrink_6pct",
+   "total_active": 64845
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73834,
+   "c2": 16289,
+   "c3": 7382,
+   "members": {
+    "BRUC-MZ": 8484,
+    "GRAZ-ST": 11682,
+    "HART-FU": 5444,
+    "LEOB-MT": 10891,
+    "LIEZ-EN": 11503,
+    "MURT-OB": 8243,
+    "WEIZ-OS": 8678
+   },
+   "name": "S2_typo_minus_50bps",
+   "total_active": 64926
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73834,
+   "c2": 16451,
+   "c3": 7382,
+   "members": {
+    "BRUC-MZ": 8457,
+    "GRAZ-ST": 11664,
+    "HART-FU": 5421,
+    "LEOB-MT": 10870,
+    "LIEZ-EN": 11487,
+    "MURT-OB": 8214,
+    "WEIZ-OS": 8651
+   },
+   "name": "S2_typo_plus_50bps",
+   "total_active": 64764
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73834,
+   "c2": 16370,
+   "c3": 7378,
+   "members": {
+    "BRUC-MZ": 8472,
+    "GRAZ-ST": 11675,
+    "HART-FU": 5434,
+    "LEOB-MT": 10880,
+    "LIEZ-EN": 11484,
+    "MURT-OB": 8230,
+    "WEIZ-OS": 8666
+   },
+   "name": "S3_l2_reg_logit",
+   "total_active": 64842
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73834,
+   "c2": 16370,
+   "c3": 7380,
+   "members": {
+    "BRUC-MZ": 8472,
+    "GRAZ-ST": 11675,
+    "HART-FU": 5432,
+    "LEOB-MT": 10884,
+    "LIEZ-EN": 11487,
+    "MURT-OB": 8229,
+    "WEIZ-OS": 8666
+   },
+   "name": "S3_sqrt_duration",
+   "total_active": 64844
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73834,
+   "c2": 16370,
+   "c3": 7473,
+   "members": {
+    "BRUC-MZ": 8477,
+    "GRAZ-ST": 11647,
+    "HART-FU": 5465,
+    "LEOB-MT": 10842,
+    "LIEZ-EN": 11541,
+    "MURT-OB": 8266,
+    "WEIZ-OS": 8699
+   },
+   "name": "S3_cloglog_link",
+   "total_active": 64937
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73834,
+   "c2": 16370,
+   "c3": 7374,
+   "members": {
+    "BRUC-MZ": 8468,
+    "GRAZ-ST": 11673,
+    "HART-FU": 5431,
+    "LEOB-MT": 10880,
+    "LIEZ-EN": 11498,
+    "MURT-OB": 8226,
+    "WEIZ-OS": 8663
+   },
+   "name": "S3_spell_subsample_85pct",
+   "total_active": 64838
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 73962,
+   "c2": 16289,
+   "c3": 7378,
+   "members": {
+    "BRUC-MZ": 8447,
+    "GRAZ-ST": 11938,
+    "HART-FU": 5341,
+    "LEOB-MT": 11085,
+    "LIEZ-EN": 11432,
+    "MURT-OB": 8141,
+    "WEIZ-OS": 8668
+   },
+   "name": "Joint_pw3_typo_lo_l2",
+   "total_active": 65051
+  },
+  {
+   "answer": [
+    "BRUC-MZ: Maintenance Grant Tier",
+    "GRAZ-ST: Expansion Grant Tier",
+    "HART-FU: Consolidation Grant Tier",
+    "LEOB-MT: Expansion Grant Tier",
+    "LIEZ-EN: Expansion Grant Tier",
+    "MURT-OB: Maintenance Grant Tier",
+    "WEIZ-OS: Maintenance Grant Tier"
+   ],
+   "c1": 74805,
+   "c2": 16289,
+   "c3": 7473,
+   "members": {
+    "BRUC-MZ": 8644,
+    "GRAZ-ST": 11810,
+    "HART-FU": 5621,
+    "LEOB-MT": 10942,
+    "LIEZ-EN": 11650,
+    "MURT-OB": 8422,
+    "WEIZ-OS": 8900
+   },
+   "name": "Joint_loglog_typo_lo_cll",
+   "total_active": 65988
+  }
+ ],
+ "writeup_metrics": {
+  "consolidation_count": 1,
+  "dormancy_over_quarters": 8,
+  "eps_hat_pct": 3.64,
+  "expansion_count": 3,
+  "f2_plugin_pp": 0.0,
+  "graz_s1_gap": 4361,
+  "graz_vis_pct": 46.2,
+  "leob_park_cobs_pct": 67.7,
+  "leob_park_crand_pct": 77.8,
+  "leob_park_pi_pct": 13.5,
+  "leob_s2_gap": 4857,
+  "maintenance_count": 3,
+  "max_age_years": 24,
+  "min_boundary_margin": 881,
+  "perturbation_count": 6,
+  "perturbation_pct": 20,
+  "rural_vis_max_pct": 83.2,
+  "rural_vis_min_pct": 69.1,
+  "variant_count": 22
+ }
+}

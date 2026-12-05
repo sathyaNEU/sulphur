@@ -11,7 +11,7 @@
   "shape": "15",
   "decision_type": "conformed_dataset",
   "answer_unit": "dataset",
-  "answer": "Expansion Grant Tier (>= 10,000): LIEZ-EN (11,475), GRAZ-ST (11,353), LEOB-MT (11,256); Maintenance Grant Tier (7,000 to < 10,000): WEIZ-OS (8,807), BRUC-MZ (8,712), MURT-OB (8,301); Consolidation Grant Tier (< 7,000): HART-FU (5,044); Total Official Active Enterprises: 64,948",
+  "answer": "Expansion Grant Tier (>= 10,000): GRAZ-ST (11,674), LIEZ-EN (11,496), LEOB-MT (10,881); Maintenance Grant Tier (7,000 to < 10,000): WEIZ-OS (8,664), BRUC-MZ (8,470), MURT-OB (8,229); Consolidation Grant Tier (< 7,000): HART-FU (5,433); Total Official Active Enterprises: 64,847",
   "answer_source": "ag_task2/generator/figures.json",
   "gap": [
     "population",
@@ -77,7 +77,8 @@
       "Raphael Grill",
       "Liliane Brandtner",
       "Mariam Leonhartsberger",
-      "Michelle Berger"
+      "Michelle Berger",
+      "Kerstin Hofbauer"
     ]
   },
   "deliverables": [

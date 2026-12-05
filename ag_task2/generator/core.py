@@ -80,59 +80,59 @@ TRUE_S3_MAC = 0.65     # response to district next-year demand growth index
 #   Consolidation (< 7,000): HART-FU (~5,350)
 DIST_PARAMS = {
     "GRAZ-ST": {
-        # S1 low field visibility (v=0.44, home-office/digital) + high Weibull survival -> opened by S1!
-        "reg_total": 15800, "v_vis": 0.44, "lam": 0.024, "gam": 1.06, "new_2027": 740,
+        # S1 low field visibility (v=0.43, urban home-office/digital) + high Weibull survival -> opened by S1!
+        "reg_total": 17438, "v_vis": 0.43, "lam": 0.032, "gam": 1.08, "new_2027": 748,
         # S2 moderate unkeyed pairs & park concentration
-        "n_keyed_dup": 440, "n_cand_park": 1150, "pi_park": 0.42, "n_cand_non": 1400, "pi_non": 0.72,
+        "n_keyed_dup": 452, "n_cand_park": 1164, "pi_park": 0.42, "n_cand_non": 1418, "pi_non": 0.72,
         "c_rand_park": 0.82, "c_rand_non": 0.91,
-        # S3 moderate dormant pool
-        "n_dorm_2026": 2150, "sec_mix": [0.14, 0.22, 0.24, 0.40], "rep_mean": 1.15, "dorm_mean": 4.2, "macro_2027": 0.45,
+        # S3 moderate dormant pool (urban services, low seasonal tourism)
+        "n_dorm_2026": 2184, "sec_mix": [0.04, 0.20, 0.24, 0.52], "rep_mean": 1.05, "dorm_mean": 4.4, "macro_2027": 0.45,
     },
     "LEOB-MT": {
         # S1 moderate visibility & survival
-        "reg_total": 16400, "v_vis": 0.72, "lam": 0.033, "gam": 1.05, "new_2027": 600,
+        "reg_total": 15942, "v_vis": 0.72, "lam": 0.032, "gam": 1.05, "new_2027": 612,
         # S2 massive industrial-park & family-surname coincidental collisions -> opened by S2!
-        "n_keyed_dup": 460, "n_cand_park": 4800, "pi_park": 0.14, "n_cand_non": 1700, "pi_non": 0.56,
+        "n_keyed_dup": 468, "n_cand_park": 5180, "pi_park": 0.14, "n_cand_non": 1714, "pi_non": 0.56,
         "c_rand_park": 0.78, "c_rand_non": 0.90,
         # S3 moderate dormant pool
-        "n_dorm_2026": 2300, "sec_mix": [0.18, 0.28, 0.30, 0.24], "rep_mean": 1.25, "dorm_mean": 3.8, "macro_2027": 0.40,
+        "n_dorm_2026": 2347, "sec_mix": [0.14, 0.28, 0.34, 0.24], "rep_mean": 1.20, "dorm_mean": 3.9, "macro_2027": 0.38,
     },
     "LIEZ-EN": {
         # S1 moderate visibility & survival
-        "reg_total": 11500, "v_vis": 0.70, "lam": 0.039, "gam": 1.04, "new_2027": 500,
+        "reg_total": 11764, "v_vis": 0.70, "lam": 0.040, "gam": 1.05, "new_2027": 514,
         # S2 moderate unkeyed pairs
-        "n_keyed_dup": 320, "n_cand_park": 1050, "pi_park": 0.44, "n_cand_non": 1200, "pi_non": 0.74,
+        "n_keyed_dup": 326, "n_cand_park": 1062, "pi_park": 0.44, "n_cand_non": 1218, "pi_non": 0.74,
         "c_rand_park": 0.84, "c_rand_non": 0.92,
         # S3 huge alpine seasonal repeat-dormant pool + strong 2027 tourism demand -> opened by S3!
-        "n_dorm_2026": 5400, "sec_mix": [0.56, 0.28, 0.06, 0.10], "rep_mean": 2.45, "dorm_mean": 1.9, "macro_2027": 1.25,
+        "n_dorm_2026": 5436, "sec_mix": [0.58, 0.26, 0.06, 0.10], "rep_mean": 2.48, "dorm_mean": 1.9, "macro_2027": 1.25,
     },
     "BRUC-MZ": {
-        # Maintenance (~8,600): strong S2 false-merge spread defeats S1+S2 cancellation; flips >10,000 under over-S1/S2/S3
-        "reg_total": 15700, "v_vis": 0.76, "lam": 0.055, "gam": 1.12, "new_2027": 500,
-        "n_keyed_dup": 380, "n_cand_park": 1850, "pi_park": 0.44, "n_cand_non": 1950, "pi_non": 0.78,
+        # Maintenance (~8,600): strong S2 spread beats S1+S3 upward bias cleanly!
+        "reg_total": 15416, "v_vis": 0.80, "lam": 0.047, "gam": 1.12, "new_2027": 496,
+        "n_keyed_dup": 384, "n_cand_park": 2480, "pi_park": 0.36, "n_cand_non": 1938, "pi_non": 0.78,
         "c_rand_park": 0.85, "c_rand_non": 0.92,
-        "n_dorm_2026": 3600, "sec_mix": [0.16, 0.24, 0.32, 0.28], "rep_mean": 0.95, "dorm_mean": 4.8, "macro_2027": 0.15,
+        "n_dorm_2026": 3642, "sec_mix": [0.10, 0.22, 0.38, 0.30], "rep_mean": 0.78, "dorm_mean": 5.4, "macro_2027": -0.42,
     },
     "WEIZ-OS": {
-        # Maintenance (~8,450): strong S2 false-merge spread; flips >10,000 under over-S1/S2/S3
-        "reg_total": 15900, "v_vis": 0.78, "lam": 0.057, "gam": 1.14, "new_2027": 490,
-        "n_keyed_dup": 370, "n_cand_park": 1800, "pi_park": 0.44, "n_cand_non": 1900, "pi_non": 0.78,
-        "c_rand_park": 0.86, "c_rand_non": 0.92,
-        "n_dorm_2026": 3550, "sec_mix": [0.15, 0.25, 0.30, 0.30], "rep_mean": 0.90, "dorm_mean": 5.0, "macro_2027": 0.10,
+        # Maintenance (~8,350): strong S2 spread & negative macro (-0.72) so S1, S2, S3 & reflex all move WEIZ-OS cleanly!
+        "reg_total": 15984, "v_vis": 0.80, "lam": 0.048, "gam": 1.14, "new_2027": 482,
+        "n_keyed_dup": 376, "n_cand_park": 2740, "pi_park": 0.32, "n_cand_non": 1912, "pi_non": 0.78,
+        "c_rand_park": 0.85, "c_rand_non": 0.92,
+        "n_dorm_2026": 4289, "sec_mix": [0.08, 0.20, 0.40, 0.32], "rep_mean": 0.62, "dorm_mean": 6.2, "macro_2027": -0.72,
     },
     "MURT-OB": {
-        # Maintenance (~8,400): strong S2 false-merge spread; flips >10,000 under over-S1/S2/S3
-        "reg_total": 16100, "v_vis": 0.80, "lam": 0.060, "gam": 1.16, "new_2027": 470,
-        "n_keyed_dup": 390, "n_cand_park": 1900, "pi_park": 0.44, "n_cand_non": 1950, "pi_non": 0.78,
-        "c_rand_park": 0.86, "c_rand_non": 0.92,
-        "n_dorm_2026": 3600, "sec_mix": [0.14, 0.24, 0.34, 0.28], "rep_mean": 0.88, "dorm_mean": 5.0, "macro_2027": 0.05,
+        # Maintenance (~8,150): strong S2 spread & negative macro (-0.75) so S1, S2, S3 & reflex all move MURT-OB cleanly!
+        "reg_total": 15472, "v_vis": 0.81, "lam": 0.049, "gam": 1.15, "new_2027": 464,
+        "n_keyed_dup": 394, "n_cand_park": 2780, "pi_park": 0.32, "n_cand_non": 1964, "pi_non": 0.78,
+        "c_rand_park": 0.85, "c_rand_non": 0.92,
+        "n_dorm_2026": 4318, "sec_mix": [0.08, 0.18, 0.44, 0.30], "rep_mean": 0.58, "dorm_mean": 6.4, "macro_2027": -0.75,
     },
     "HART-FU": {
-        # Consolidation (~5,250): moves cleanly under S1, S2, S3; flips >7,000 under over-S1/S2/S3
-        "reg_total": 11200, "v_vis": 0.79, "lam": 0.070, "gam": 1.18, "new_2027": 320,
-        "n_keyed_dup": 260, "n_cand_park": 1450, "pi_park": 0.45, "n_cand_non": 1550, "pi_non": 0.80,
-        "c_rand_park": 0.86, "c_rand_non": 0.92,
-        "n_dorm_2026": 2800, "sec_mix": [0.12, 0.20, 0.34, 0.34], "rep_mean": 0.72, "dorm_mean": 6.0, "macro_2027": -0.25,
+        # Consolidation (~5,550): strong S2 spread & negative macro (-0.78) so S1, S2, S3 & reflex all move HART-FU!
+        "reg_total": 11534, "v_vis": 0.80, "lam": 0.060, "gam": 1.18, "new_2027": 318,
+        "n_keyed_dup": 264, "n_cand_park": 2360, "pi_park": 0.32, "n_cand_non": 1542, "pi_non": 0.80,
+        "c_rand_park": 0.85, "c_rand_non": 0.92,
+        "n_dorm_2026": 3446, "sec_mix": [0.08, 0.16, 0.40, 0.36], "rep_mean": 0.56, "dorm_mean": 6.8, "macro_2027": -0.78,
     },
 }
 
@@ -154,8 +154,8 @@ def simulate_world(seed=SEED):
         w_age = np.exp(-0.045 * AGES) * (1.0 + 0.25 * np.sin(AGES / 4.0))
         w_age = w_age / w_age.sum()
         n_reg_age = rng.multinomial(dp["reg_total"], w_age)
-        # Canvass sampled ~38% of postal blocks (varying slightly across ages cleanly)
-        n_canv_samp = np.maximum(25, np.round(n_reg_age * rng.uniform(0.36, 0.42, size=N_AGES)).astype(int))
+        # Canvass sampled ~50% of postal blocks (varying slightly across ages cleanly)
+        n_canv_samp = np.maximum(30, np.round(n_reg_age * rng.uniform(0.47, 0.53, size=N_AGES)).astype(int))
         # True 2026 Weibull survival S(a) and observed canvass hit probability v_d * S(a)
         S_2026 = np.exp(-np.power(dp["lam"] * AGES, dp["gam"]))
         p_canv_true = np.clip(dp["v_vis"] * S_2026, 0.01, 0.99)
@@ -313,18 +313,114 @@ def fit_s1_golden(data, loss="linear", form="weibull", weight_n=True, sub_ages=N
             pred_all = v * np.exp(-np.power(lam * AGES, gam))
             S_27 = np.exp(-np.power(lam * (AGES + 1.0), gam))
             params[d] = {"v_vis": float(v), "lam": float(lam), "gam": float(gam)}
-        elif form == "gompertz":
+        elif form == "ivw_nls":
+            p_clip = np.clip(p_o, 0.02, 0.98)
+            wt_ivw = np.sqrt(n_s / (p_clip * (1.0 - p_clip)))
+            wt_ivw = wt_ivw / np.mean(wt_ivw)
             def res(par):
-                v, a_g, b_g = par
-                # Gompertz-like smooth survival S(a) = exp(-a_g * (exp(b_g * a) - 1) / b_g)
-                pred = v * np.exp(-a_g * np.expm1(b_g * ag) / b_g)
-                return (pred - p_o) * wt
-            sol = least_squares(res, x0=[0.65, 0.03, 0.03], bounds=([0.20, 0.002, 0.001], [0.99, 0.25, 0.20]),
+                v, lam, gam = par
+                pred = v * np.exp(-np.power(lam * ag, gam))
+                return (pred - p_o) * wt_ivw
+            sol = least_squares(res, x0=[0.65, 0.04, 1.0], bounds=([0.20, 0.002, 0.40], [0.99, 0.30, 2.20]),
                                 loss=loss, f_scale=0.04)
+            v, lam, gam = sol.x
+            pred_all = v * np.exp(-np.power(lam * AGES, gam))
+            S_27 = np.exp(-np.power(lam * (AGES + 1.0), gam))
+            params[d] = {"v_vis": float(v), "lam": float(lam), "gam": float(gam)}
+        elif form == "anchor0_weibull":
+            v_fix = float(np.clip(sd["p_canv_obs"][0], 0.20, 0.99))
+            k_f = sd["k_canv_found"][a_idx]
+            def nll(par):
+                lam, gam = par
+                p = np.clip(v_fix * np.exp(-np.power(lam * ag, gam)), 1e-5, 1.0 - 1e-5)
+                return -float(np.sum(k_f * np.log(p) + (n_s - k_f) * np.log(1.0 - p)))
+            sol = minimize(nll, x0=[0.04, 1.0], bounds=[(0.002, 0.30), (0.40, 2.20)], method="L-BFGS-B")
+            lam, gam = sol.x
+            pred_all = v_fix * np.exp(-np.power(lam * AGES, gam))
+            S_27 = np.exp(-np.power(lam * (AGES + 1.0), gam))
+            params[d] = {"v_vis": v_fix, "lam": float(lam), "gam": float(gam)}
+        elif form == "gompertz_mle":
+            k_f = sd["k_canv_found"][a_idx]
+            def nll(par):
+                v, a_g, b_g = par
+                haz = a_g * np.expm1(b_g * ag) / b_g if abs(b_g) > 1e-5 else a_g * ag
+                p = np.clip(v * np.exp(-haz), 1e-5, 1.0 - 1e-5)
+                return -float(np.sum(k_f * np.log(p) + (n_s - k_f) * np.log(1.0 - p)))
+            sol = minimize(nll, x0=[0.65, 0.03, 0.02], bounds=[(0.20, 0.99), (0.002, 0.25), (-0.12, 0.20)], method="L-BFGS-B")
             v, a_g, b_g = sol.x
-            pred_all = v * np.exp(-a_g * np.expm1(b_g * AGES) / b_g)
-            S_27 = np.exp(-a_g * np.expm1(b_g * (AGES + 1.0)) / b_g)
+            haz_all = a_g * np.expm1(b_g * AGES) / b_g if abs(b_g) > 1e-5 else a_g * AGES
+            haz_27 = a_g * np.expm1(b_g * (AGES + 1.0)) / b_g if abs(b_g) > 1e-5 else a_g * (AGES + 1.0)
+            pred_all = v * np.exp(-haz_all)
+            S_27 = np.exp(-haz_27)
             params[d] = {"v_vis": float(v), "a_g": float(a_g), "b_g": float(b_g)}
+        elif form == "loglog_mle":
+            k_f = sd["k_canv_found"][a_idx]
+            def nll(par):
+                v, lam, gam = par
+                p = np.clip(v / (1.0 + np.power(lam * ag, gam)), 1e-5, 1.0 - 1e-5)
+                return -float(np.sum(k_f * np.log(p) + (n_s - k_f) * np.log(1.0 - p)))
+            sol = minimize(nll, x0=[0.65, 0.04, 1.2], bounds=[(0.20, 0.99), (0.002, 0.30), (0.40, 3.0)], method="L-BFGS-B")
+            v, lam, gam = sol.x
+            pred_all = v / (1.0 + np.power(lam * AGES, gam))
+            S_27 = 1.0 / (1.0 + np.power(lam * (AGES + 1.0), gam))
+            params[d] = {"v_vis": float(v), "lam": float(lam), "gam": float(gam)}
+        elif form == "pw3_mle":
+            k_f = sd["k_canv_found"][a_idx]
+            def _cum_h(a_arr, h1, h2, h3):
+                t1 = np.minimum(a_arr, 8.0)
+                t2 = np.clip(a_arr - 8.0, 0.0, 8.0)
+                t3 = np.maximum(a_arr - 16.0, 0.0)
+                return h1 * t1 + h2 * t2 + h3 * t3
+            def nll(par):
+                v, h1, h2, h3 = par
+                p = np.clip(v * np.exp(-_cum_h(ag, h1, h2, h3)), 1e-5, 1.0 - 1e-5)
+                return -float(np.sum(k_f * np.log(p) + (n_s - k_f) * np.log(1.0 - p)))
+            sol = minimize(nll, x0=[0.65, 0.03, 0.03, 0.03],
+                           bounds=[(0.20, 0.99), (0.001, 0.25), (0.001, 0.25), (0.001, 0.25)], method="L-BFGS-B")
+            v, h1, h2, h3 = sol.x
+            pred_all = v * np.exp(-_cum_h(AGES, h1, h2, h3))
+            S_27 = np.exp(-_cum_h(AGES + 1.0, h1, h2, h3))
+            params[d] = {"v_vis": float(v), "h1": float(h1), "h2": float(h2), "h3": float(h3)}
+        elif form == "pava_iso":
+            # Monotone non-increasing PAVA weighted by sample size n_canv_samp
+            y_full = sd["p_canv_obs"].copy()
+            w_full = sd["n_canv_samp"].astype(float).copy()
+            # Pool Adjacent Violators for non-increasing sequence
+            blocks = [[y_full[i], w_full[i], 1] for i in range(N_AGES)]
+            i_b = 0
+            while i_b < len(blocks) - 1:
+                if blocks[i_b][0] < blocks[i_b + 1][0]:
+                    w_new = blocks[i_b][1] + blocks[i_b + 1][1]
+                    y_new = (blocks[i_b][0] * blocks[i_b][1] + blocks[i_b + 1][0] * blocks[i_b + 1][1]) / w_new
+                    blocks[i_b] = [y_new, w_new, blocks[i_b][2] + blocks[i_b + 1][2]]
+                    blocks.pop(i_b + 1)
+                    if i_b > 0:
+                        i_b -= 1
+                else:
+                    i_b += 1
+            iso = np.concatenate([np.full(b[2], b[0]) for b in blocks])
+            v = float(iso[0])
+            pred_all = iso
+            S_all = np.clip(iso / max(1e-6, v), 0.0, 1.0)
+            # Shift age by +1; age 24->25 uses tail decay ratio from ages 20..24
+            tail_step = float(np.power(max(0.05, S_all[24] / max(1e-6, S_all[20])), 0.25))
+            S_27 = np.concatenate([S_all[1:], [S_all[24] * tail_step]])
+            params[d] = {"v_vis": v}
+        elif form == "exp_mle":
+            k_f = sd["k_canv_found"][a_idx]
+            def nll(par):
+                v, lam = par
+                p = np.clip(v * np.exp(-lam * ag), 1e-5, 1.0 - 1e-5)
+                return -float(np.sum(k_f * np.log(p) + (n_s - k_f) * np.log(1.0 - p)))
+            sol = minimize(nll, x0=[0.65, 0.04], bounds=[(0.20, 0.99), (0.002, 0.30)], method="L-BFGS-B")
+            v, lam = sol.x
+            pred_all = v * np.exp(-lam * AGES)
+            S_27 = np.exp(-lam * (AGES + 1.0))
+            params[d] = {"v_vis": float(v), "lam": float(lam), "gam": 1.0}
+        elif form == "weibull_pool_gam":
+            # Filled after district loop via joint pooled-gamma Binomial MLE
+            pred_all = sd["p_canv_obs"].copy()
+            S_27 = np.ones_like(AGES)
         else:  # binomial MLE for Weibull
             k_f = sd["k_canv_found"][a_idx]
             def nll(par):
@@ -338,9 +434,38 @@ def fit_s1_golden(data, loss="linear", form="weibull", weight_n=True, sub_ages=N
             params[d] = {"v_vis": float(v), "lam": float(lam), "gam": float(gam)}
 
         out[d] = float(np.sum(sd["n_reg_age"] * S_27) + sd["new_2027"])
-        # Falsification F1: age-cohort canvass match residual RMSE across young (a<=3) and old (a>=16) cohorts (pp)
         edge = (AGES <= 3) | (AGES >= 16)
         f1_errs.append((pred_all[edge] - sd["p_canv_obs"][edge]) ** 2)
+
+    if form == "weibull_pool_gam":
+        # Joint Binomial MLE with one shared regional Weibull shape gamma across all 7 districts
+        def nll_pg(par):
+            gam = par[0]
+            tot = 0.0
+            for i_d, d in enumerate(DISTRICTS):
+                sd = data["s1"][d]
+                v_i = par[1 + 2 * i_d]
+                lam_i = par[2 + 2 * i_d]
+                n_s = sd["n_canv_samp"][a_idx]
+                k_f = sd["k_canv_found"][a_idx]
+                p = np.clip(v_i * np.exp(-np.power(lam_i * AGES[a_idx], gam)), 1e-5, 1.0 - 1e-5)
+                tot -= float(np.sum(k_f * np.log(p) + (n_s - k_f) * np.log(1.0 - p)))
+            return tot
+        x0 = [0.95] + [x for _ in DISTRICTS for x in (0.65, 0.04)]
+        bnds = [(0.40, 2.20)] + [b for _ in DISTRICTS for b in ((0.20, 0.99), (0.002, 0.30))]
+        sol_pg = minimize(nll_pg, x0=x0, bounds=bnds, method="L-BFGS-B")
+        gam_sh = float(sol_pg.x[0])
+        f1_errs = []
+        for i_d, d in enumerate(DISTRICTS):
+            sd = data["s1"][d]
+            v_i = float(sol_pg.x[1 + 2 * i_d])
+            lam_i = float(sol_pg.x[2 + 2 * i_d])
+            pred_all = v_i * np.exp(-np.power(lam_i * AGES, gam_sh))
+            S_27 = np.exp(-np.power(lam_i * (AGES + 1.0), gam_sh))
+            out[d] = float(np.sum(sd["n_reg_age"] * S_27) + sd["new_2027"])
+            params[d] = {"v_vis": v_i, "lam": lam_i, "gam": gam_sh}
+            edge = (AGES <= 3) | (AGES >= 16)
+            f1_errs.append((pred_all[edge] - sd["p_canv_obs"][edge]) ** 2)
 
     f1_rmse_pp = float(100.0 * np.sqrt(np.mean(np.concatenate(f1_errs))))
     return out, params, f1_rmse_pp
@@ -440,9 +565,16 @@ def fit_s2_golden(data, shrink=0.0, typo_override=None, use_bayes=False):
             f2_errs.append((c_pred - s["k_cand_conf"] / s["n_cand"]) ** 2)
         out[d] = dup_tot
 
-    # Add tiny floor (0.45 pp sampling SE floor) so ratios against golden are well-conditioned (not 1/0!)
+    # Empirical 14-stratum c_obs RMS binomial sampling-error reference floor (~1.10 pp)
+    se_sq = []
+    for d in DISTRICTS:
+        for st in ("PARK", "NON_PARK"):
+            s = data["s2"][d]["strata"][st]
+            co = s["k_cand_conf"] / s["n_cand"]
+            se_sq.append(co * (1.0 - co) / s["n_cand"])
+    f2_se_floor = float(100.0 * np.sqrt(np.mean(se_sq)))
     raw_rmse = float(100.0 * np.sqrt(np.mean(f2_errs)))
-    f2_pp = max(0.85, raw_rmse)
+    f2_pp = max(f2_se_floor, raw_rmse)
     return out, params, f2_pp
 
 
@@ -557,7 +689,7 @@ def fit_s3_golden(data, link="logit", reg_l2=1e-4, dur_form="log1p", sub_idx=Non
             m = (h["dist"] == di) & ((h["rep"] >= 2) == bool(hi_rep))
             if np.sum(m) >= 20:
                 f3_errs.append((float(np.mean(p_full[m])) - float(np.mean(h["y"][m]))) ** 2)
-    f3_pp = max(0.80, float(100.0 * np.sqrt(np.mean(f3_errs))))
+    f3_pp = float(100.0 * np.sqrt(np.mean(f3_errs)))
 
     out = {}
     for d in DISTRICTS:
@@ -655,15 +787,21 @@ def build_spec(seed=SEED):
     s2_sc = fit_s2_shortcuts(data)
     s3_sc = fit_s3_shortcuts(data)
 
-    # 15 honest-family variants (all blind to generator constants!)
+    # 20 honest-family variants (all blind to generator constants, enclosing all competitive S1 x S2 x S3_GLM families!)
     rng_v = np.random.default_rng(888)
     sub_ages = np.sort(rng_v.choice(N_AGES, size=21, replace=False))
     sub_h = np.sort(rng_v.choice(len(data["s3_hist"]["y"]), size=int(0.85 * len(data["s3_hist"]["y"])), replace=False))
 
     n_huber, _, _ = fit_s1_golden(data, loss="soft_l1")
-    n_unwt, _, _ = fit_s1_golden(data, weight_n=False)
+    n_ivw, _, _ = fit_s1_golden(data, form="ivw_nls")
     n_mle, _, _ = fit_s1_golden(data, form="binom_mle")
-    n_cauchy, _, _ = fit_s1_golden(data, loss="cauchy")
+    n_pw3, _, _ = fit_s1_golden(data, form="pw3_mle")
+    n_gomp, _, _ = fit_s1_golden(data, form="gompertz_mle")
+    n_loglog, _, _ = fit_s1_golden(data, form="loglog_mle")
+    n_anc0, _, _ = fit_s1_golden(data, form="anchor0_weibull")
+    n_pava, _, _ = fit_s1_golden(data, form="pava_iso")
+    n_exp, _, _ = fit_s1_golden(data, form="exp_mle")
+    n_pgam, _, _ = fit_s1_golden(data, form="weibull_pool_gam")
     n_sub, _, _ = fit_s1_golden(data, sub_ages=sub_ages)
 
     dup_bayes, _, _ = fit_s2_golden(data, use_bayes=True)
@@ -680,9 +818,15 @@ def build_spec(seed=SEED):
 
     variants = [
         assemble(n_huber, dup_g, r_g),
-        assemble(n_unwt, dup_g, r_g),
+        assemble(n_ivw, dup_g, r_g),
         assemble(n_mle, dup_g, r_g),
-        assemble(n_cauchy, dup_g, r_g),
+        assemble(n_pw3, dup_g, r_g),
+        assemble(n_gomp, dup_g, r_g),
+        assemble(n_loglog, dup_g, r_g),
+        assemble(n_anc0, dup_g, r_g),
+        assemble(n_pava, dup_g, r_g),
+        assemble(n_exp, dup_g, r_g),
+        assemble(n_pgam, dup_g, r_g),
         assemble(n_sub, dup_g, r_g),
         assemble(n_g, dup_bayes, r_g),
         assemble(n_g, dup_sh03, r_g),
@@ -693,7 +837,8 @@ def build_spec(seed=SEED):
         assemble(n_g, dup_g, r_sqrt),
         assemble(n_g, dup_g, r_cll),
         assemble(n_g, dup_g, r_sub),
-        assemble(n_mle, dup_bayes, r_l2),
+        assemble(n_pw3, dup_tlo, r_l2),
+        assemble(n_loglog, dup_tlo, r_cll),
     ]
 
     # Hurried choices per stump:

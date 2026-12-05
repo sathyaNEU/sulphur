@@ -1,11 +1,18 @@
 {
   "task": "ag_task2",
-  "status": "DRAWN",
+  "status": "READY",
   "v4_hardened": true,
   "domain": "survey-research-official-statistics",
   "subdomain": "census-register-administrative-data-quality",
   "objective": "etl",
   "drawn": "2026-12-04",
+  "ready": "2026-12-05",
+  "gates": {
+    "corelib": "CORE PASS level 5 (22 variants, v4-ECF 43/34/48, 23/27/23, reflex 12)",
+    "gates_full": "0 FAIL across all 13 gates (precut, effort, tells, voice, leak 0 LEAK, figures 0 absent, stump, containers 0 FAIL 0 WARN, heart, surface, checks LibreOffice Calc + PPTX, verify, rebuild byte-identical)",
+    "leak_reader": "CLEAR - Pass 2 isolated review (86423628b8b33233ed609580df8deca3)",
+    "determinism_judge": "DETERMINISTIC - Pass 2 Holistic Audit v4 determinism mode (b86d9755ef8e56bf7820dd959626cc59); solution-only S1 parsimonious models (exp_mle, weibull_pool_gam) added to variant battery and empirical F2/F3/direct diagnostics aligned with identical prompt.txt & target.zip MD5s"
+  },
   "history": [
     {
       "stage": "INTAKE",
@@ -16,6 +23,11 @@
       "stage": "DRAWN",
       "at": "2026-12-05T00:22:00Z",
       "note": "core.py CORE PASS level 5 (v4_hardened, 0 FAIL, 0 WARN), card registered (0 BLOCK), precut.py PASS (0 FAIL), voice-check.py PASS."
+    },
+    {
+      "stage": "READY",
+      "at": "2026-12-05T01:54:00Z",
+      "note": "Pass 2 leak-reader CLEAR, Pass 2 determinism-judge DETERMINISTIC, solution-only bands widened to cover Exponential MLE & Weibull Pooled-Gamma MLE and empirical F1-F3 composites reconciled (prompt.txt & target.zip unchanged), all 13 gates 0 FAIL, audit_containers 0 FAIL 0 WARN."
     }
   ]
 }
