@@ -1,0 +1,13 @@
+{
+  "task": "ag_task6",
+  "stage": "DRAWN",
+  "architecture": "v1",
+  "domain": "economics-econometrics",
+  "subdomain": "panel-data-estimation",
+  "objective": "experiment-causal",
+  "shape": "11",
+  "card": ".claude/skills/fingerprint/cards/ag_task6.json",
+  "core_level": 5,
+  "v4_hardened": true,
+  "updated": "2026-12-05"
+}

@@ -1,0 +1,140 @@
+{
+  "task": "ag_task6",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-05",
+  "slot_note": "v4-hardened Level 5 econometrics causal evaluation of industrial district chilled-water management across 6 interlinked zero-pin production datasets",
+  "domain": "economics-econometrics",
+  "subdomain": "panel-data-estimation",
+  "niche": "true causal 2027 annual net utility savings (SGD M) across seven Singapore industrial estates unwinding grant-lottery IV noncompliance, central bypass-valve chiller COP conservation losses, and asynchronous cross-meter coincident-peak electricity demand charges",
+  "objective": "experiment-causal",
+  "shape": "11",
+  "decision_type": "go_hold_or_stop",
+  "answer_unit": "currency",
+  "answer": "Full Expansion: TAMP-WAF 6.02, TUAS-STH 5.17, JURONG-W 4.95; Targeted Pilot: PUNG-DIG 4.23, CHANG-BIZ 3.98, WOODL-IND 3.77; Hold: SELET-AERO 1.90 (SGD M/yr; portfolio total 30.03)",
+  "answer_source": "ag_task6/generator/figures.json",
+  "gap": [
+    "rule",
+    "objective"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G3",
+    "G7",
+    "G14"
+  ],
+  "gate_g": "signal_vs_noise_or_hold",
+  "calibration_form": "counterparty_acknowledgement",
+  "stump_strategy": "causal_design",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "filed_model",
+  "stump_class": "analytical",
+  "analyst_test": "Unwinding six linked tenant-meter, chiller-plant, lottery-enrolment, bypass-valve, electric-subbill, and tariff tables, a hurried analyst uses as-treated OLS or raw ITT instead of two-sided noncompliance 2SLS IV, reads tenant chilled-water savings at nominal rate without replaying central bypass-valve recirculation and chiller COP efficiency losses, and prices peak demand savings from non-coincident or unaligned tenant meters instead of reconstructing asynchronous cross-meter coincident-peak covariance.",
+  "domain_test": "Every decisive judgment is panel econometrics and industrial utility physics: estate-specific Wald/2SLS IV under two-sided enrollment noncompliance, thermal energy conservation replay across central bypass valves and chiller plant dispatch, and coincident-peak demand-charge valuation across asynchronous chilled-water and electrical billing intervals.",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:two_sided_iv_bypass_thermal_replay_async_coincident_peak",
+  "layer1": [
+    "re_keyed_identifiers",
+    "mixed_date_formats",
+    "unit_normalization"
+  ],
+  "stakeholder_role": "Chief Economist, Industrial Infrastructure Board",
+  "role_family": "policy_adviser",
+  "scoring_unit": "per active unit per period",
+  "spine": {
+    "file": "estate_chilled_water_meters_2025_2026.csv",
+    "rows": 43680,
+    "entity": "weekly industrial tenant chilled-water meter reading",
+    "grain": "meter_id x week_start",
+    "source": "synthetic"
+  },
+  "forum": "funder_or_donor",
+  "forcing_event": "purchase_order_or_contract",
+  "org_family": "government_agency",
+  "world": {
+    "geography": "Singapore (Jurong, Tuas, Woodlands, Changi, Punggol, Tampines, Seletar; fictional Straits Industrial Park Authority)",
+    "currency": "SGD",
+    "org_type": "industrial estate infrastructure authority",
+    "invented_names": [
+      "Straits Industrial Park Authority",
+      "JURONG-W",
+      "TUAS-STH",
+      "WOODL-IND",
+      "CHANG-BIZ",
+      "PUNG-DIG",
+      "TAMP-WAF",
+      "SELET-AERO"
+    ],
+    "people": [
+      "Wei-Jie Lim",
+      "Kavitha Nair",
+      "Marcus Chew",
+      "Farah Abdullah",
+      "Desmond Goh",
+      "Rachel Yeo"
+    ]
+  },
+  "deliverables": [
+    "sipa_district_cooling_evaluation_2027.pptx",
+    "sipa_cooling_causal_model_2027.xlsx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "whether",
+  "driver": "Measured utility savings from an industrial efficiency rollout diverge from true causal net bill reductions across six linked meter, plant, enrollment, valve, electric, and tariff logs: voluntary uptake with exogenous grant waves exhibits estate-varying two-sided noncompliance requiring IV scaling, automated loop valves trigger central bypass recirculation whose plant energy penalty never appears on tenant meters, and billing-cycle demand charges depend on the joint coincident peak across asynchronous thermal and backup-electric feeds.",
+  "driver_concrete": "Each Straits Industrial Park estate's true causal 2027 annual net utility savings (SGD M) unwinds six linked datasets (weekly chilled-water meters, daily chiller plant dispatch, grant-wave eligibility/installation log, loop bypass-valve inspections, biweekly staggered tenant electric subbills, and 2027 tariff schedules) through (1) two-sided noncompliance 2SLS IV estimation, (2) bypass-valve pressure-state thermal plant conservation replay, and (3) asynchronous cross-meter coincident-peak demand-charge covariance reconstruction.",
+  "stump": "Hurried analysts run as-treated OLS or unscaled ITT, ignore or flatten central bypass-valve chiller COP penalties, and regress unaligned billing intervals without reconstructing asynchronous thermal-electric peak coincidence, misclassifying which industrial estates clear the SGD 4.50 M expansion hurdle.",
+  "answer_shape": "scenarios-flip",
+  "weight": "modeling",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "causal-reasoning",
+    "modeling",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 six-table meter/plant/enrolment/valve/electric/tariff conformance; R2 2SLS IV causal chilled-water commodity savings on Jurong West (C1); R3 high-pressure vs Tuas South bypass-valve and plant COP conservation penalty spread (C2); R4 asynchronous cross-meter coincident-peak demand savings on Tampines Wafer (C3); R5 native-unit instrument/plant/peak falsification F1-F3; R6 seven-estate true net savings and expansion calls; R7 cohort and portfolio totals; R8 cross-specification stability.",
+  "one_fact_test": "Using pooled-compliance IV scaling (S1), subtracting a flat system distribution loss factor (S2), or running per-estate unaligned biweekly billing regressions (S3) all still misclassify the open estates and miss C1, C2, and C3.",
+  "strategy_label": "WORKS IN FORM",
+  "mechanism_source": "design_note",
+  "differentiation": {},
+  "lineage": [],
+  "notes": "ag_task6 drawn (CORE PASS level 5)",
+  "skeleton": {
+    "decision_form": "go_hold_stop_on_figure",
+    "answer_pattern": "each_correction_alone_flips",
+    "lessons": [
+      "instrument_noncompliance",
+      "device_setting_replay",
+      "asynchronous_measurement_covariance"
+    ],
+    "mechanisms": [
+      "two_sided_noncompliance_2sls_iv",
+      "bypass_valve_pressure_thermal_plant_replay",
+      "asynchronous_thermal_electric_coincident_peak_covariance"
+    ],
+    "detection": [
+      "natural_experiment_in_record",
+      "flow_step_at_dated_operation",
+      "second_source_at_other_grain",
+      "naive_ignores_what_it_should_depend_on"
+    ],
+    "moves": [
+      "instrument_on_assignment",
+      "replay_event_by_event",
+      "compute_on_joint_path",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "primary_record",
+      "second_grain_source",
+      "test_or_trial_register",
+      "event_timeline",
+      "quotes_or_costs",
+      "unused_distractor"
+    ]
+  }
+}
