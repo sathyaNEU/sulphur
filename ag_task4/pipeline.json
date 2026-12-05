@@ -1,0 +1,14 @@
+{
+  "task": "ag_task4",
+  "stage": "DRAWN",
+  "status": "DRAWN",
+  "domain": "urban-regional-science",
+  "subdomain": "municipal-service-demand-resource-allocation",
+  "objective": "opportunity-sizing-decision",
+  "core_level": 5,
+  "v4_hardened": true,
+  "deliverables": [
+    "kmma_capital_allocation_model_2027.xlsx"
+  ],
+  "drawn_at": "2026-12-05T01:18:00Z"
+}

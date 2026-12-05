@@ -1,0 +1,148 @@
+{
+  "task": "ag_task4",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-04",
+  "slot_note": "v4-hardened Level 5 urban transit electrification capital allocation with zero closed strategies",
+  "domain": "urban-regional-science",
+  "subdomain": "municipal-service-demand-resource-allocation",
+  "niche": "2027 SEK 420M metropolitan electric-bus and charging-depot capital allocation across seven Gothenburg transit corridors combining end-of-cycle battery telemetry reconstruction, right-censored substation slippage AFT modeling, and single-reader fare-pilot multi-channel elasticity bridging",
+  "objective": "opportunity-sizing-decision",
+  "shape": "05",
+  "decision_type": "allocation_to_total",
+  "answer_unit": "currency",
+  "answer": "Full Depot Conversion (>= 42.0M): ANGE-05 (54.4M), HAGA-01 (50.7M), LIND-02 (49.1M) [SEK 259.4M allocated]; Standard Fleet Upgrade (25.0 to < 42.0M): MOLO-03 (36.0M), FRID-04 (31.1M), PART-06 (28.3M) [SEK 160.6M allocated]; Defer (< 25.0M): TORSL-07 (12.1M) [SEK 0.0M]; Total Network Value: SEK 261.6M",
+  "answer_source": "ag_task4/generator/figures.json",
+  "gap": [
+    "time",
+    "objective"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G4",
+    "G9",
+    "G15"
+  ],
+  "gate_g": "binding_constraint",
+  "calibration_form": "pilot_log",
+  "stump_strategy": "binding_constraint",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "operations_log",
+  "stump_class": "analytical",
+  "analyst_test": "After harmonizing fleet telemetry, municipal works logs, and transit fare records, a careful analyst in a hurry reads polled battery SoC troughs or phase-averaged temperature regressions instead of reconstructing convex end-of-cycle winter draw at phi=1.0 (dropping steep long-cycle LIND-02 below SEK 42.0M), takes scheduled 2027 depot commissioning dates at face value or applies one pooled completed-project delay instead of right-censored covariate slippage AFT modeling (falsely pushing heritage-trenching PART-06 above SEK 42.0M), and prices the 2027 all-channel fare rollout from corridor-level 2026 pilot DiD or a flat 1/share_card gross-up instead of bridging single-reader SMART_CARD pilot lifts with historical channel price elasticities (dropping mobile-app-heavy HAGA-01 below SEK 42.0M), misallocating the SEK 420M capital envelope.",
+  "domain_test": "Every decisive quantity is a municipal transit electrification and capital-planning calculation: reconstructing end-of-cycle electric-bus state-of-charge depletion under uphill return gradients and Scandinavian winter cabin heating from clock-hour fleet polls, modeling municipal substation trenching and heritage-permit commissioning slippage with right-censored ongoing works, and bridging a smart-card-only transit transfer pilot to mobile-app and employer-pass commuter channels via regional fare-tariff adjustments; swapping Gothenburg transit corridors and bus depots for finance or medicine breaks every domain model.",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:transit_cycle_soc_aft_slippage_single_reader_fare_bridge",
+  "layer1": [
+    "mixed_date_formats",
+    "re_keyed_identifiers",
+    "superseded_versions",
+    "unit_normalization",
+    "schema_drift"
+  ],
+  "stakeholder_role": "Chief Capital Planning Officer",
+  "role_family": "capacity_planner",
+  "scoring_unit": "units served",
+  "spine": {
+    "file": "fleet_battery_telemetry_2026.csv",
+    "rows": 25200,
+    "entity": "one clock-hour electric bus telemetry poll recording corridor, cycle elapsed minutes, ambient temperature, payload, and state-of-charge",
+    "grain": "poll_id (vehicle telemetry poll)",
+    "source": "synthetic"
+  },
+  "forum": "board_of_directors",
+  "forcing_event": "launch_or_rollout",
+  "org_family": "local_government",
+  "world": {
+    "geography": "Sweden (Gothenburg / West Sweden, fictional Kattegat Metropolitan Mobility Agency)",
+    "currency": "SEK",
+    "org_type": "metropolitan public transit and municipal mobility agency",
+    "invented_names": [
+      "Kattegat Metropolitan Mobility Agency",
+      "HAGA-01",
+      "LIND-02",
+      "MOLO-03",
+      "FRID-04",
+      "ANGE-05",
+      "PART-06",
+      "TORSL-07"
+    ],
+    "people": [
+      "Christoffer Jansson",
+      "Adnan Bengtsson",
+      "Charlotte Hansson",
+      "Marianne Martinsson",
+      "Valter Karlsson",
+      "Henrik Sjoberg"
+    ]
+  },
+  "deliverables": [
+    "kmma_capital_allocation_model_2027.xlsx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "what",
+  "driver": "Allocating a fixed capital envelope across infrastructure corridors requires correcting three independent observation distortions: periodic snapshots catch operating assets mid-cycle rather than at end-of-cycle depletion peak so end-state demand must be rebuilt from phase-dependent trajectory curves; planned commissioning schedules ignore covariate-driven permitting delays whose historical record is right-censored by ongoing works; and a field experiment reached only one transaction reader channel so full-rollout demand must bridge that single reader's measured response to untreated channels via independent price-change episodes.",
+  "driver_concrete": "Allocating Kattegat Metropolitan Mobility Agency's SEK 420.0M 2027 electric fleet and depot capital envelope across seven Gothenburg transit corridors under Standard KMMA-CAP-2027 (Full Conversion >= 42.0M, Standard Upgrade 25.0 to < 42.0M, Defer < 25.0M) requires (1) reconstructing end-of-cycle winter (-6 C) battery discharge deficits from clock-hour mid-cycle telemetry polls with convex return-leg phase curvature (opening LIND-02), (2) fitting a right-censored AFT commissioning slippage model on 2021-2026 municipal substation works by trenching length, heritage permit, voltage tier, and queue depth (opening PART-06 downward from schedule >= 42M to Standard Upgrade), and (3) bridging the SMART_CARD-only 2026 transfer-fare pilot to MOBILE_APP and EMPLOYER_PASS channels using relative channel elasticities from 2024-2025 regional tariff adjustments (opening HAGA-01).",
+  "stump": "Careful solvers read polled SoC troughs or phase-averaged OLS (dropping LIND-02 below SEK 42.0M), take optimistic depot commissioning schedules or pooled completed-works delays at face value (falsely pushing heritage-trenching PART-06 above SEK 42.0M), and evaluate the 2027 all-channel fare rollout from corridor-level pilot DiD or flat 1/share_card gross-ups (dropping mobile-app-heavy HAGA-01 below SEK 42.0M), failing native-unit historical falsification checks by 6.5x to 10.1x.",
+  "answer_shape": "allocation-sensitivity",
+  "weight": "allocation",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "modeling",
+    "decomposition-attribution",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 conformed Gothenburg fleet telemetry, municipal works log, and fare-pilot/tariff registers; R2 end-of-cycle winter battery deficit relief value via cycle-phase trajectory fit (C1); R3 slippage-adjusted 2027 depot electrification value via right-censored AFT model (C2); R4 all-channel fare-integration mode-shift value via single-reader pilot and tariff elasticity bridge (C3); R5 native-unit historical falsification F1-F3; R6 corridor 2027 annualized relief values and funding tiers; R7 proportional SEK 420.0M capital envelope allocation across funded corridors; R8 Full Conversion cohort and full-network totals.",
+  "one_fact_test": "Using linear phase extrapolation beta=1 (S1), pooled completed-works average slippage (S2), or flat 1/share_card pilot gross-up (S3) still misclassifies LIND-02, PART-06, and HAGA-01 respectively and misses C1, C2, and C3, rescuing zero of the three open corridors.",
+  "strategy_label": "WORKS IN FORM",
+  "mechanism_source": "design_note",
+  "differentiation": {},
+  "lineage": [],
+  "notes": "ag_task4 v1 (core.py CORE PASS level 5, v4_hardened=True, 15 variants, falsification 6.5x-10.1x, v4-ECF 1-stump lost 34/34/34, 2-stump lost 27/23/27, reflex 12, 0 silent figures, 100% coupled non-ECF asks, all 3 coded one-fact shortcuts fail)",
+  "skeleton": {
+    "decision_form": "allocation_under_budget",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "uncounted_state_rebuilt_from_own_cycle",
+      "scheduled_completion_slippage",
+      "experiment_reaches_one_reader"
+    ],
+    "mechanisms": [
+      "clock_hour_cycle_phase_winter_battery_discharge_reconstruction",
+      "right_censored_aft_substation_commissioning_slippage",
+      "single_reader_smart_card_pilot_tariff_elasticity_channel_bridge"
+    ],
+    "detection": [
+      "record_time_against_event_time",
+      "residual_by_subgroup",
+      "natural_experiment_in_record",
+      "naive_ignores_what_it_should_depend_on"
+    ],
+    "moves": [
+      "fit_on_producing_state_read_at_target",
+      "empirical_completion_from_past_works",
+      "add_each_readers_loss_from_its_own_record",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "primary_record",
+      "second_grain_source",
+      "test_or_trial_register",
+      "event_timeline",
+      "governing_standard",
+      "schedule_or_plan",
+      "unused_distractor"
+    ]
+  },
+  "registered": "2026-12-05T01:33:45Z",
+  "shell": {
+    "question form": "which",
+    "second-sentence opener": "build",
+    "deliverable set": "xlsx"
+  }
+}
