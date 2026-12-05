@@ -1,0 +1,21 @@
+{
+  "task": "ag_task2",
+  "status": "DRAWN",
+  "v4_hardened": true,
+  "domain": "survey-research-official-statistics",
+  "subdomain": "census-register-administrative-data-quality",
+  "objective": "etl",
+  "drawn": "2026-12-04",
+  "history": [
+    {
+      "stage": "INTAKE",
+      "at": "2026-12-05T00:15:00Z",
+      "note": "Assigned Survey Research & Official Statistics / census-register-administrative-data-quality / etl (Landesamt Steiermark-Nord, Graz/Styria, Austria, EUR)."
+    },
+    {
+      "stage": "DRAWN",
+      "at": "2026-12-05T00:22:00Z",
+      "note": "core.py CORE PASS level 5 (v4_hardened, 0 FAIL, 0 WARN), card registered (0 BLOCK), precut.py PASS (0 FAIL), voice-check.py PASS."
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "task": "ag_task2",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-04",
+  "slot_note": "v4-hardened Level 5 official statistics business-register ETL with zero closed strategies",
+  "domain": "survey-research-official-statistics",
+  "subdomain": "census-register-administrative-data-quality",
+  "niche": "conformed 2027 regional official active enterprise register counts from Weibull silent-exit attrition with district canvass visibility intercepts, district-by-industrial-park conflict-marker linkage deduplication, and multi-factor dormant payroll reactivation modeling",
+  "objective": "etl",
+  "shape": "15",
+  "decision_type": "conformed_dataset",
+  "answer_unit": "dataset",
+  "answer": "Expansion Grant Tier (>= 10,000): LIEZ-EN (11,475), GRAZ-ST (11,353), LEOB-MT (11,256); Maintenance Grant Tier (7,000 to < 10,000): WEIZ-OS (8,807), BRUC-MZ (8,712), MURT-OB (8,301); Consolidation Grant Tier (< 7,000): HART-FU (5,044); Total Official Active Enterprises: 64,948",
+  "answer_source": "ag_task2/generator/figures.json",
+  "gap": [
+    "population",
+    "objective"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G10",
+    "G2",
+    "G16"
+  ],
+  "gate_g": "etl_conformance",
+  "calibration_form": "physical_verification",
+  "stump_strategy": "population_selection",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "published_series",
+  "stump_class": "analytical",
+  "analyst_test": "After cleaning all administrative register feeds and resolving schema rules, a careful analyst in a hurry scales registered firms by raw canvass hit rates or fits a single regional visibility intercept (mistaking urban home-office non-visibility in GRAZ-ST for silent attrition), removes duplicates using deterministic linkage or independent Fellegi-Sunter marginal frequencies (over-deduplicating correlated industrial-park family-trade pairs in LEOB-MT), and omits dormant payroll returners or applies one pooled historical reactivation rate (under-counting seasonal alpine repeat reactivations in LIEZ-EN), misclassifying all three Expansion-tier districts.",
+  "domain_test": "Every decisive quantity is an official business-register statistical production calculation: separating area-frame field canvass visibility from Weibull cohort survival on the Commercial Court Register, inverting unused bank-BIC/birth-hash conflict markers calibrated to verified FB_NR clerical typo rates under correlated trade-park joint frequencies, and fitting a longitudinal dormant-spell payroll reactivation hazard across sector seasonality and prior spells; swapping statistical districts and enterprise registers for factories or routers breaks every official-statistics model.",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:official_enterprise_register_canvass_conflict_reactivation_etl",
+  "layer1": [
+    "mixed_date_formats",
+    "re_keyed_identifiers",
+    "superseded_versions",
+    "schema_drift",
+    "character_encoding_normalization"
+  ],
+  "stakeholder_role": "Director of Business Registers",
+  "role_family": "statistical_office_head",
+  "scoring_unit": "other",
+  "spine": {
+    "file": "commercial_court_register_2026.csv",
+    "rows": 98600,
+    "entity": "one registered Styrian commercial-court enterprise record with incorporation year, postal zone, trade sector, and filing status",
+    "grain": "enterprise_id (register snapshot)",
+    "source": "synthetic"
+  },
+  "forum": "regulator_or_inspector",
+  "forcing_event": "budget_or_appropriation",
+  "org_family": "research_or_statistics_office",
+  "world": {
+    "geography": "Austria (Styria, Graz, fictional statistical agency Landesamt Steiermark-Nord)",
+    "currency": "EUR",
+    "org_type": "regional official statistics office and enterprise register authority",
+    "invented_names": [
+      "Landesamt Steiermark-Nord",
+      "GRAZ-ST",
+      "LEOB-MT",
+      "BRUC-MZ",
+      "MURT-OB",
+      "LIEZ-EN",
+      "WEIZ-OS",
+      "HART-FU"
+    ],
+    "people": [
+      "Lena Rinner",
+      "Nelly Kurz",
+      "Raphael Grill",
+      "Liliane Brandtner",
+      "Mariam Leonhartsberger",
+      "Michelle Berger"
+    ]
+  },
+  "deliverables": [
+    "steiermark_active_enterprise_register_2027.csv",
+    "steiermark_register_conformation_2027.xlsx",
+    "steiermark_grant_tier_briefing_2027.pptx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "how-many",
+  "driver": "Each administrative unit's conformed active count reconciles three unobservable register gaps across linked sources: formal registers retain silent exits indefinitely while partial physical verification misses hidden units at a unit-specific visibility intercept entangled with age-dependent survival; unkeyed cross-register matches suffer correlated local joint-frequency collisions whose true duplicate rate must be inverted from an unused conflict marker stratified by concentration zone and calibrated against verified clerical error; and temporarily stopped payroll units form a heterogeneous reactivation pool governed by dormancy duration, prior return spells, sector seasonality, and forward local demand.",
+  "driver_concrete": "Each Styrian district's 2027 Official Active Enterprise Register count under Standard STMK-REG-2027 (Expansion >= 10,000, Maintenance 7,000 to < 10,000, Consolidation < 7,000) is conformed by (1) jointly fitting district-specific area-frame canvass visibility intercepts v_d and Weibull incorporation-age survival S_d(a) on the 2026 Commercial Court Register and partial area-frame canvass (opening GRAZ-ST), (2) inverting unused bank-BIC/birth-hash conflict markers stratified by district x industrial-park concentration and calibrated to the verified FB_NR clerical typo rate rather than deterministic or independent Fellegi-Sunter linkage (opening LEOB-MT), and (3) modeling 2027 reactivation of temporarily dormant payroll firms by sector seasonality, prior spells, log dormancy duration, and 2027 district macro demand on 2022-2025 transitions (opening LIEZ-EN).",
+  "stump": "Careful solvers scale registered firms by raw canvass hit rates or a pooled visibility intercept (dropping GRAZ-ST below 10,000), deduplicate via deterministic matching, independent Fellegi-Sunter frequencies, or one pooled conflict rate (dropping LEOB-MT below 10,000), and ignore dormant payroll returners or apply a pooled historical reactivation rate (dropping LIEZ-EN below 10,000), failing native-unit 2026 register falsification checks by 14.1x to 42.5x.",
+  "answer_shape": "reconciled-table",
+  "weight": "assembly",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "missingness-measurement",
+    "modeling",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 conformed multi-register Styrian extracts (Commercial Court, Trade License, Payroll Spells, Area-Frame Canvass); R2 2027 surviving registered enterprises via district visibility + Weibull survival fit (C1); R3 true cross-register duplicates removed via stratified conflict-marker inversion (C2); R4 2027 expected reactivated dormant payroll enterprises via longitudinal logistic hazard (C3); R5 native-unit 2026 register falsification F1-F3; R6 district active enterprise counts; R7 regional & Expansion subtotals; R8 2027 Municipal Grant Tier assignments.",
+  "one_fact_test": "Using a single pooled regional conflict-marker rate instead of district-by-industrial-park conflict inversion still misclassifies LEOB-MT below 10,000 and misses C2, rescuing 0 of 7 district active counts.",
+  "strategy_label": "WORKS IN FORM",
+  "mechanism_source": "design_note",
+  "differentiation": {},
+  "lineage": [],
+  "notes": "ag_task2 v1 (core.py CORE PASS level 5, v4_hardened=True, 15 variants, falsification 14.1x-42.5x, v4-ECF 1-stump lost 34/34/48, 2-stump lost 23/27/23, reflex 12, 100% coupled non-ECF asks, all 3 coded one-fact shortcuts fail)",
+  "skeleton": {
+    "decision_form": "reconciled_record_or_table",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "stopped_units_return",
+      "attrition_from_age_structure_of_survivors",
+      "coincidental_agreement_joint_frequencies"
+    ],
+    "mechanisms": [
+      "district_canvass_visibility_weibull_age_survival",
+      "stratified_industrial_park_conflict_marker_dedup_inversion",
+      "longitudinal_repeat_spell_dormant_payroll_reactivation"
+    ],
+    "detection": [
+      "conflict_marker_in_linked_pairs",
+      "residual_by_subgroup",
+      "second_source_at_other_grain",
+      "naive_ignores_what_it_should_depend_on"
+    ],
+    "moves": [
+      "chance_agreement_on_joint_distribution",
+      "frame_reconciliation_with_register",
+      "censored_survival_model",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "primary_record",
+      "second_grain_source",
+      "frame_or_roster",
+      "panel_or_survey_sample",
+      "governing_standard",
+      "schedule_or_plan",
+      "unused_distractor"
+    ]
+  },
+  "registered": "2026-12-05T00:19:55Z"
+}
