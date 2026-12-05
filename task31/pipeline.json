@@ -6,7 +6,7 @@
  "objective": "opportunity-sizing-decision",
  "stage": 2,
  "stage_name": "design",
- "updated": "2026-12-05T10:12:37-05:00",
+ "updated": "2026-12-05T10:14:45-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
@@ -42,6 +42,10 @@
   {
    "date": "2026-12-05T10:12:37-05:00",
    "event": "the architect's hand-back verified by the build: core.py CORE PASS level 4 (exit 0), precut exit 0 (118 checks, 5 WARN), heart BLOCK on ban.pairing against ag_task4 alone (the card forced); stage 3 held for the author's ruling and the window-match sweep"
+  },
+  {
+   "date": "2026-12-05T10:14:45-05:00",
+   "event": "the window-match route swept in core.py's own estimator: right call at 0.005 to 0.04 of the transit, priced up to 100; the stump-architect resumed for one round on it"
   }
  ],
  "draw": {
@@ -145,7 +149,234 @@
   "owed": [
    "the author's ruling on ban.pairing against ag_task4 (override, or a different domain or analysis type)",
    "the author's view on two adjacencies to approved builds: S2's lesson asynchronous_measurement_covariance also sits on approved task26 (v3) and on task28 (v3); precut's nearest-chain WARN names approved task2 (and task17)",
-   "the window-match route swept across every width in core.py's own estimator and priced on corelib (the architect's scan at 0.05 of the transit was outside core.py)"
+   "the architect's round on the window-match bypass (the sweep above): every width the runs could pick files a wrong call at 50 or under, swept in core.py"
   ]
+ },
+ "window_match_sweep": {
+  "date": "2026-12-05",
+  "method": "core.py's own through_window_match (greedy, one exit per entry, window tau(1-w) to tau(1+w)) with S1 fitted, every width from 0.25 of the transit down to 0.002, each priced on corelib's _score and _score_v4 over core.py's own figures",
+  "rows": [
+   {
+    "w": 0.25,
+    "call": "wrong",
+    "house": 27.4,
+    "v4": 31.1,
+    "C2": 0.82,
+    "Corvendale East": 893,
+    "Stanraw East": 423,
+    "Thrangill West": 1950
+   },
+   {
+    "w": 0.2,
+    "call": "wrong",
+    "house": 27.4,
+    "v4": 31.1,
+    "C2": 1.0,
+    "Corvendale East": 897,
+    "Stanraw East": 426,
+    "Thrangill West": 1946
+   },
+   {
+    "w": 0.15,
+    "call": "wrong",
+    "house": 27.4,
+    "v4": 31.1,
+    "C2": 1.23,
+    "Corvendale East": 902,
+    "Stanraw East": 431,
+    "Thrangill West": 1942
+   },
+   {
+    "w": 0.12,
+    "call": "wrong",
+    "house": 27.4,
+    "v4": 31.1,
+    "C2": 1.4,
+    "Corvendale East": 910,
+    "Stanraw East": 437,
+    "Thrangill West": 1938
+   },
+   {
+    "w": 0.1,
+    "call": "wrong",
+    "house": 27.4,
+    "v4": 31.1,
+    "C2": 1.57,
+    "Corvendale East": 917,
+    "Stanraw East": 444,
+    "Thrangill West": 1935
+   },
+   {
+    "w": 0.09,
+    "call": "wrong",
+    "house": 27.4,
+    "v4": 31.1,
+    "C2": 1.68,
+    "Corvendale East": 923,
+    "Stanraw East": 449,
+    "Thrangill West": 1933
+   },
+   {
+    "w": 0.08,
+    "call": "wrong",
+    "house": 27.4,
+    "v4": 31.1,
+    "C2": 1.83,
+    "Corvendale East": 931,
+    "Stanraw East": 456,
+    "Thrangill West": 1930
+   },
+   {
+    "w": 0.07,
+    "call": "wrong",
+    "house": 27.4,
+    "v4": 31.1,
+    "C2": 2.06,
+    "Corvendale East": 941,
+    "Stanraw East": 468,
+    "Thrangill West": 1925
+   },
+   {
+    "w": 0.06,
+    "call": "wrong",
+    "house": 27.4,
+    "v4": 31.1,
+    "C2": 2.42,
+    "Corvendale East": 957,
+    "Stanraw East": 483,
+    "Thrangill West": 1918
+   },
+   {
+    "w": 0.05,
+    "call": "wrong",
+    "house": 27.4,
+    "v4": 31.1,
+    "C2": 3.08,
+    "Corvendale East": 980,
+    "Stanraw East": 505,
+    "Thrangill West": 1905
+   },
+   {
+    "w": 0.045,
+    "call": "wrong",
+    "house": 30.2,
+    "v4": 33.5,
+    "C2": 3.55,
+    "Corvendale East": 995,
+    "Stanraw East": 519,
+    "Thrangill West": 1896
+   },
+   {
+    "w": 0.04,
+    "call": "right",
+    "house": 59.3,
+    "v4": 56.9,
+    "C2": 4.21,
+    "Corvendale East": 1017,
+    "Stanraw East": 537,
+    "Thrangill West": 1883
+   },
+   {
+    "w": 0.035,
+    "call": "right",
+    "house": 62.1,
+    "v4": 59.3,
+    "C2": 5.12,
+    "Corvendale East": 1042,
+    "Stanraw East": 557,
+    "Thrangill West": 1865
+   },
+   {
+    "w": 0.03,
+    "call": "right",
+    "house": 70.5,
+    "v4": 66.4,
+    "C2": 6.31,
+    "Corvendale East": 1077,
+    "Stanraw East": 582,
+    "Thrangill West": 1842
+   },
+   {
+    "w": 0.025,
+    "call": "right",
+    "house": 81.6,
+    "v4": 75.9,
+    "C2": 7.92,
+    "Corvendale East": 1119,
+    "Stanraw East": 609,
+    "Thrangill West": 1810
+   },
+   {
+    "w": 0.02,
+    "call": "right",
+    "house": 100.0,
+    "v4": 100.0,
+    "C2": 10.18,
+    "Corvendale East": 1168,
+    "Stanraw East": 637,
+    "Thrangill West": 1766
+   },
+   {
+    "w": 0.015,
+    "call": "right",
+    "house": 100.0,
+    "v4": 100.0,
+    "C2": 13.21,
+    "Corvendale East": 1227,
+    "Stanraw East": 670,
+    "Thrangill West": 1706
+   },
+   {
+    "w": 0.01,
+    "call": "right",
+    "house": 86.1,
+    "v4": 88.2,
+    "C2": 17.39,
+    "Corvendale East": 1300,
+    "Stanraw East": 704,
+    "Thrangill West": 1624
+   },
+   {
+    "w": 0.0075,
+    "call": "right",
+    "house": 59.3,
+    "v4": 56.9,
+    "C2": 20.12,
+    "Corvendale East": 1340,
+    "Stanraw East": 722,
+    "Thrangill West": 1570
+   },
+   {
+    "w": 0.005,
+    "call": "right",
+    "house": 48.2,
+    "v4": 47.5,
+    "C2": 23.45,
+    "Corvendale East": 1380,
+    "Stanraw East": 741,
+    "Thrangill West": 1505
+   },
+   {
+    "w": 0.0035,
+    "call": "wrong",
+    "house": 30.2,
+    "v4": 33.5,
+    "C2": 25.8,
+    "Corvendale East": 1406,
+    "Stanraw East": 751,
+    "Thrangill West": 1459
+   },
+   {
+    "w": 0.002,
+    "call": "wrong",
+    "house": 27.4,
+    "v4": 31.1,
+    "C2": 28.53,
+    "Corvendale East": 1432,
+    "Stanraw East": 763,
+    "Thrangill West": 1405
+   }
+  ],
+  "finding": "the route files the golden call at every width from 0.005 to 0.04 of the transit (about 4 to 29 seconds either side at Corvendale's 720 s, 4 to 34 at Thrangill's 840 s), priced 56.9 to 100 (100 at 0.015 and 0.02, where C2 lands at 13.2 and 10.2); wrong above 0.045 (Corvendale East under 1,000) and below 0.0035 (Thrangill West under 1,500); a width a run could pick as a round tolerance (15 or 30 seconds) lands it, so the S2 stump has a crude bypass: the architect resumed for one round"
  }
 }
