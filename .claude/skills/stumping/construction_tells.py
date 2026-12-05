@@ -15,6 +15,13 @@ catch the exact synthetic construction tells that Holistic Audit v4 and human re
      std on a single sharp threshold with no smooth ramp or overlapping competing noise).
   5. Unchecked one-fact catches (checks core.py for one_fact_shortcut presence on builds from
      V4_HARDENED_FROM onward).
+  6. A pile at a recording window's edge: events held at the window's last second instead of dropped.
+     In an event log (times to the second) most days end on the same second and the last minute holds
+     several times the hour before it (task31's road logs: 22:59:55 on 81 to 84 of 84 days, 6 to 13
+     passages in the 22:59 minute against 0.1 a minute before it): FAIL. In a polled grid the last
+     poll's change dwarfs the polls before it (task31's bay counts, a fall of 1.4 cars at 23:00 against
+     0.1 a poll): WARN, since a real closing can do it. A logger does not record what passes after its
+     window, so the generator drops those events; it never clamps them.
 
 Cutover, the one corelib.py uses: a build whose card was registered from V4_HARDENED_FROM
 (2026-11-23T21:00:00Z; guard.py register re-stamps the card when a slot is re-rooted, so a new
@@ -207,6 +214,92 @@ def scan_target_zip(zpath):
     return findings
 
 
+TS_RE = re.compile(r"(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2}):(\d{2})")
+
+
+def _clock(v):
+    m = TS_RE.match(v.strip()) if v else None
+    return (m.group(1), int(m.group(2)) * 3600 + int(m.group(3)) * 60 + int(m.group(4))) if m else None
+
+
+def scan_window_edges(zpath):
+    """6. A pile at a recording window's edge, file by file, streamed so a large log stays cheap."""
+    findings = []
+    if not os.path.isfile(zpath):
+        return findings
+    with zipfile.ZipFile(zpath) as z:
+        for name in sorted(n for n in z.namelist() if n.lower().endswith(".csv") and not n.startswith("__MACOSX")):
+            with z.open(name) as fh:
+                rd = csv.reader(io.TextIOWrapper(fh, encoding="utf-8", errors="ignore"))
+                head = next(rd, None)
+                sample = [r for _, r in zip(range(400), rd)]
+                if not head or len(sample) < 400:
+                    continue
+                tc = next((i for i in range(len(head))
+                           if sum(1 for r in sample if i < len(r) and _clock(r[i])) >= 0.4 * len(sample)), None)
+                if tc is None:
+                    continue
+                # the unit a polled grid is kept by: the first text column that is not the clock
+                ent = next((i for i in range(len(head)) if i != tc
+                            and all(_parse_float(r[i]) is None for r in sample if i < len(r) and r[i].strip())), None)
+                nums = [i for i in range(len(head)) if i not in (tc, ent)
+                        and sum(1 for r in sample if i < len(r) and _parse_float(r[i]) is not None) >= 0.9 * len(sample)][:3]
+                sc = [c for c in (_clock(r[tc]) for r in sample if tc < len(r)) if c]
+                polled = sum(1 for c in sc if c[1] % 60) < 0.5 * len(sc)
+                by_day, grid, n, odd_sec = {}, {}, 0, 0
+                for r in __import__("itertools").chain(sample, rd):
+                    c = _clock(r[tc]) if tc < len(r) else None
+                    if not c:
+                        continue
+                    n += 1
+                    odd_sec += c[1] % 60 != 0
+                    by_day.setdefault(c[0], []).append(c[1])
+                    if polled and ent is not None and nums and max([ent] + nums) < len(r):
+                        grid.setdefault((r[ent], c[0]), {})[c[1]] = [_parse_float(r[i]) for i in nums]
+            base = os.path.basename(name)
+            if n < 2000 or len(by_day) < 20:
+                continue
+            if odd_sec >= 0.5 * n:
+                # an event log: the day's last event on one second most days, with a pile in the minute before it
+                ends = {d: max(v) for d, v in by_day.items()}
+                top = max(set(ends.values()), key=list(ends.values()).count)
+                n_top = sum(1 for e in ends.values() if e == top)
+                piles = [sum(1 for s in v if s > ends[d] - 60) for d, v in by_day.items()]
+                rates = [sum(1 for s in v if ends[d] - 3660 < s <= ends[d] - 60) / 60.0 for d, v in by_day.items()]
+                pile, rate = statistics.mean(piles), statistics.mean(rates)
+                if n_top >= 0.5 * len(ends) and pile >= 3 and pile >= 3 * rate:
+                    findings.append((
+                        "FAIL",
+                        "%s: %d of %d days end at exactly %02d:%02d:%02d and the last minute holds %.1f rows a day against "
+                        "%.2f a minute in the hour before it: events held at the recording window's edge instead of dropped "
+                        "(a logger does not record what passes after its window)"
+                        % (base, n_top, len(ends), top // 3600, top % 3600 // 60, top % 60, pile, rate),
+                    ))
+            elif grid:
+                # a polled grid: the last poll's change against the twelve changes before it, unit by unit and day by day
+                for k, col in enumerate(nums):
+                    last, prior = [], []
+                    for pts in grid.values():
+                        ts = sorted(pts)
+                        vals = [pts[t][k] for t in ts[-14:]]
+                        if len(vals) < 14 or any(v is None for v in vals):
+                            continue
+                        ch = [abs(b - a) for a, b in zip(vals, vals[1:])]
+                        last.append(ch[-1])
+                        prior.append(statistics.mean(ch[:-1]))
+                    if len(last) < 20:
+                        continue
+                    lm, pm = statistics.mean(last), statistics.mean(prior)
+                    if lm >= 0.2 and lm >= 5 * pm:
+                        findings.append((
+                            "WARN",
+                            "%s:%s the last poll of a unit's day moves %.2f on average against %.3f a poll over the twelve "
+                            "before it: read whether the window's end is a real closing or values held to it"
+                            % (base, head[col], lm, pm),
+                        ))
+    return findings
+
+
 def main(argv):
     if not argv:
         print(__doc__)
@@ -219,6 +312,7 @@ def main(argv):
     findings = []
     findings += scan_core_source(os.path.join(d, "generator", "core.py"))
     findings += scan_target_zip(os.path.join(d, "target.zip"))
+    findings += scan_window_edges(os.path.join(d, "target.zip"))
 
     fails, warns = 0, 0
     for sev, msg in findings:

@@ -77,6 +77,12 @@ with many genuine patterns and noise, not one effect added for the solver to fin
    hour than a lane can. A generator that floors timestamps without a headway ships same-second rows that read as
    duplicates, and the judge prices the dedup fork (task31's first pass). Where the world needs more than one lane
    carries, the log says which lane each row came from.
+8. **A recording window cuts; it never clamps.** An event after the logger's window is simply not in the file. A
+   generator that holds late events at the window's last second piles them into its last minute on every day:
+   task31's road logs ended at 22:59:55 on 81 to 84 of 84 days, with 6 to 13 passages in the 22:59 minute against
+   0.1 a minute before it. Drop what the logger would not see. Where a count must return to zero by the window's
+   end, give it a process of its own that empties it first, such as a dusk or a closing sweep, never a last-poll
+   sweep. `construction_tells.py` test 6 fails the event-log pile and warns on the polled one.
 
 **Blocking:** never fabricate, corrupt, pad or truncate to make difficulty; never ship a long generated PDF, DOCX or
 PPTX (constructed documents are two to four pages of operational content); AI may write transforms and simulators,
