@@ -6,14 +6,14 @@
  "objective": "opportunity-sizing-decision",
  "stage": 2,
  "stage_name": "design",
- "updated": "2026-12-05T11:29:52-05:00",
+ "updated": "2026-12-05",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Build three hub modules at Corvendale West (2,233 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,104) and Corvendale East (1,092), one each at Thrangill West (827) and Stanraw East (727), and none at Wythebeck West (382). Counting the rises of the bay count as arrivals and splitting each valley by raw entries gives Corvendale West two modules (1,022 users) and Thrangill West none (249).",
  "chain": "R1 the controller export and the eight road logs conformed (reflex, Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the second moments of the polled bay count: Corvendale 3,325 (Component 1, S1; Ask 3); R3 the vehicles that pass straight through each road from the entry and exit pairs one transit apart, and the split of the rest: Thrangill East 62.5 per cent (Component 2, S2; Ask 3); R4 the range of every figure (18 rebuilds and the estimates' standard errors); R5 hub users a season day and modules at the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals (off by 2.37, rivals by 23.7 to 172) and the window match refuted at a placebo lag (Step-by-Step)",
- "resume": "stage 3 by an Opus build agent executing the Build brief; then stage 4 (leak reader and judge) from the build thread",
+ "resume": "stage 3 by the Opus build agent, resumed with the amended ruling_s2_box_excess (the two-check admission rule and the shift-predictor rival); then stage 4 (leak reader and judge) from the build thread",
  "history": [
   {
    "date": "2026-12-04",
@@ -54,6 +54,10 @@
   {
    "date": "2026-12-05T11:29:52-05:00",
    "event": "the window-match round verified by the build (core.py CORE PASS level 4, md5 4323c83d, the 204-route family at 50 or under; precut exit 0); the two-flank box excess ruled S2 made, not a bypass; stage 3 handed to an Opus build agent"
+  },
+  {
+   "date": "2026-12-05",
+   "event": "the box excess's ruling amended: widening reverted (C2 53.4 to 71.1, 144 of 972 crossed settings flipped), the box admitted by a two-check rule measured on the road logs; no range moves, core.py unchanged"
   }
  ],
  "draw": {
@@ -436,8 +440,25 @@
  },
  "ruling_s2_box_excess": {
   "date": "2026-12-05",
-  "by": "the coordinator (the build thread)",
-  "finding": "the architect's item 1: all pairs in a box at the transit less the same box at two flank lags (0.5 and 1.5, or 0.6 and 1.4 transits; boxes of 2 to 4 deviations) files the golden call with C2 at 59.8 to 63.7, inside its band; from one flank lag only it keeps the call but leaves the band and gives a negative minor-direction count (SF13)",
-  "ruling": "not a bypass: it is S2 made in its shortest correct form (through traffic as the excess of pairs over chance at the transit lag); the window-match family, the hurried form, files a wrong call at all 204 settings at 50 or under. The two-flank box family is a band rival: the build states it in the Step-by-Step and asserts it inside C2's band; a setting outside the band is handed back, never closed by widening"
+  "by": "the coordinator (the build thread), amended after the build agent's hand-back",
+  "finding": "the build agent (stage 3, before any code): at flanks 0.5 and 1.5 transits with boxes of 3 and 4 deviations the two-flank box keeps C2 inside (60.00, 59.77) but puts Corvendale's west split at 65.13 and 64.90 (range 65.27 to 69.03) and Corvendale East at 1,159.45 and 1,167.17 users (range 1,026.36 to 1,158.39); the ruling of the morning checked C2 only",
+  "tried": "widening the ranges to take the box at every setting (330 settings: flank offsets 0.25 to 0.7 transits and 180 to 420 s, boxes of 2 to 5 deviations and 60 to 150 s, bins of 5 and 10 s): C2's range went to 53.4 to 71.1, every member's range widened, and crossed with S1's six variants the call flipped in 144 of 972 settings (the 24 boxes of 60 s either side, times 6); reverted, core.py back at b64062d9 (HEAD)",
+  "ruling": "not a bypass: the box is S2 made in its crudest form, and it is admitted only where two checks measured on the road logs without the fitted bell both pass, on every road and direction. Check 1, the box holds the whole peak: the pairs in a strip one bell deviation wide just outside the box on each side, over the chance level there, within two standard errors of nil. Check 2, the straight level is the chance level at the transit: the shift predictor's own bend between the flank boxes and the box at the transit, times the straight level, within two standard errors of the box's excess. No range moves and core.py is unchanged",
+  "shift_predictor": "for each road and direction, each survey day's entries at one end against the exits at the other end on every other survey day of the same weekday, at the same lags, summed and divided by the number of other days, so it holds only pairs chance makes; scaled to the observed correlogram by the ratio of their sums over the off-peak lags (0.2 to 1.8 transits, more than four bell deviations from the transit). Check 1's chance level in the strip is the predictor's strip times the observed flank boxes over the predictor's flank boxes. The weekend-flag and all-days groupings and an affine scaling were also run and give the same partition",
+  "standard_errors": "check 1: the square root of the strip's pair count (with a quarter of the flank boxes' count scaled to the strip), a day; check 2: the square root of the box's count plus a quarter of the two flank boxes' counts, a day",
+  "measured_on_core": {
+   "settings": "156 admissible on all four roads (a flank box three deviations clear of the transit and above lag zero): flank offsets 0.3 to 0.7 transits and 180 to 420 s, box half-widths 2 to 5 deviations and 60 to 150 s, bins of 5 and 10 s",
+   "admitted": "2 with the weekday predictor (flanks 300 s, box 2.5 deviations, both bins), 6 with the weekend flag, 4 with all days; every admitted setting inside every range, the closest figure 31 to 47 per cent of its half-width inside",
+   "refused": "all 98 settings that leave a range or flip the call fail a check: the 24 flips (every box of 60 s either side) fail check 1, the strip outside a 60 s box holding about 620 pairs a day over chance on Thrangill's east-to-west road (z 22.3; the box keeps 2,425 of the bell's 3,054); the rest fail check 2, the predictor sitting 140 to 150 pairs a day above the straight level at Corvendale's west-to-east transit with flanks half a transit out and a box of three deviations (z 2.7; 185 to 190 on Thrangill's east-to-west, z 3.1); less that bend the box returns 2,330 to 2,350 against the bell's 2,345",
+   "weakest_refusals": "flanks 360 s with a box of 3 deviations or 120 to 150 s: check 2 at z 2.7 (weekday), 2.3 (weekend flag), 2.2 (all days), while Corvendale's west split sits 0.07 to 0.3 under its range; thin on both sides, a review risk the blocks close by stating the rule exactly",
+   "shift_predictor_rival": "the excess over the scaled predictor in a box at the transit, in six forms (three groupings, ratio or affine scaling), bins of 5 and 10 s, boxes from 2 deviations to 240 s: wherever its box passes check 1 it keeps the call and lands inside every range (C2 62.0 to 64.2); the boxes of 60 and 90 s either side fall outside and fail check 1 (z 6 to 23)"
+  },
+  "for_the_build": "the Step-by-Step names the predictor and both checks with their two-standard-error thresholds exactly as above, states the predictor rival's C2 range, and states the two refusal figures in words or as floors (about 600 pairs a day left outside a box of 60 s either side on Thrangill's east-to-west road; about 140 pairs a day under the straight level at Corvendale's transit with flanks half a transit out and a box of three deviations), each word asserted in writeup.py and each floor in figures.json. checks.py re-measures the whole partition on the cut pack under all three groupings (no admitted setting outside a range; every setting outside a range or flipping the call fails a check) and the predictor rival in its six forms; any failure is handed back, never closed by widening",
+  "superseded": {
+   "date": "2026-12-05",
+   "by": "the coordinator (the build thread)",
+   "finding": "the architect's item 1: all pairs in a box at the transit less the same box at two flank lags (0.5 and 1.5, or 0.6 and 1.4 transits; boxes of 2 to 4 deviations) files the golden call with C2 at 59.8 to 63.7, inside its band; from one flank lag only it keeps the call but leaves the band and gives a negative minor-direction count (SF13)",
+   "ruling": "not a bypass: it is S2 made in its shortest correct form (through traffic as the excess of pairs over chance at the transit lag); the window-match family, the hurried form, files a wrong call at all 204 settings at 50 or under. The two-flank box family is a band rival: the build states it in the Step-by-Step and asserts it inside C2's band; a setting outside the band is handed back, never closed by widening"
+  }
  }
 }
