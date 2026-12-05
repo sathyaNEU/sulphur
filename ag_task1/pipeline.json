@@ -1,0 +1,21 @@
+{
+  "task": "ag_task1",
+  "status": "DRAWN",
+  "v4_hardened": true,
+  "domain": "quantitative-finance",
+  "subdomain": "volatility-derivatives-pricing",
+  "objective": "forecasting",
+  "drawn": "2026-12-04",
+  "history": [
+    {
+      "stage": "INTAKE",
+      "at": "2026-12-04T23:50:00Z",
+      "note": "Assigned Quantitative Finance / volatility-derivatives-pricing / forecasting (Limmat Clearing & Treasury AG, Zurich, CHF)."
+    },
+    {
+      "stage": "DRAWN",
+      "at": "2026-12-05T00:02:00Z",
+      "note": "core.py CORE PASS level 5 (v4_hardened, 0 FAIL, 0 WARN), card registered (0 BLOCK, 0 WARN), precut.py PASS, voice-check.py PASS."
+    }
+  ]
+}
