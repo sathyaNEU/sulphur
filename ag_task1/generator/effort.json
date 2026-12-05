@@ -1,0 +1,1057 @@
+{
+ "factorial": {
+  "golden_answer": [
+   "AARE-HY: Step Down",
+   "ALPEN-IR: Expand Credit Line",
+   "JURA-CM: Expand Credit Line",
+   "NORD-EQ: Expand Credit Line",
+   "RHEIN-FX: Maintain / Renew",
+   "SUD-CR: Maintain / Renew"
+  ],
+  "judgments": [
+   {
+    "alone": {
+     "answer": [
+      "AARE-HY: Step Down",
+      "ALPEN-IR: Maintain / Renew",
+      "JURA-CM: Maintain / Renew",
+      "NORD-EQ: Maintain / Renew",
+      "RHEIN-FX: Step Down",
+      "SUD-CR: Step Down"
+     ],
+     "results_rescued": [
+      "R2"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "AARE-HY: Step Down",
+      "ALPEN-IR: Expand Credit Line",
+      "JURA-CM: Expand Credit Line",
+      "NORD-EQ: Maintain / Renew",
+      "RHEIN-FX: Maintain / Renew",
+      "SUD-CR: Maintain / Renew"
+     ],
+     "results_moved": [
+      "R2",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+     ]
+    },
+    "id": "S1",
+    "kind": "stump",
+    "name": "Nonlinear volatility-congested intraday variation-margin stock-flow peak reconstruction",
+    "precedent": [
+     "L22",
+     "L28",
+     "N05"
+    ]
+   },
+   {
+    "alone": {
+     "answer": [
+      "AARE-HY: Step Down",
+      "ALPEN-IR: Expand Credit Line",
+      "JURA-CM: Maintain / Renew",
+      "NORD-EQ: Maintain / Renew",
+      "RHEIN-FX: Step Down",
+      "SUD-CR: Maintain / Renew"
+     ],
+     "results_rescued": [
+      "R3"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "AARE-HY: Step Down",
+      "ALPEN-IR: Maintain / Renew",
+      "JURA-CM: Expand Credit Line",
+      "NORD-EQ: Expand Credit Line",
+      "RHEIN-FX: Maintain / Renew",
+      "SUD-CR: Maintain / Renew"
+     ],
+     "results_moved": [
+      "R3",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+     ]
+    },
+    "id": "S2",
+    "kind": "stump",
+    "name": "Multi-hop ultimate-parent wrong-way convex collateral haircut modeling at V=44",
+    "precedent": [
+     "L08",
+     "L38",
+     "N04"
+    ]
+   },
+   {
+    "alone": {
+     "answer": [
+      "AARE-HY: Step Down",
+      "ALPEN-IR: Maintain / Renew",
+      "JURA-CM: Maintain / Renew",
+      "NORD-EQ: Maintain / Renew",
+      "RHEIN-FX: Step Down",
+      "SUD-CR: Maintain / Renew"
+     ],
+     "results_rescued": [
+      "R4"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "AARE-HY: Step Down",
+      "ALPEN-IR: Expand Credit Line",
+      "JURA-CM: Maintain / Renew",
+      "NORD-EQ: Expand Credit Line",
+      "RHEIN-FX: Maintain / Renew",
+      "SUD-CR: Maintain / Renew"
+     ],
+     "results_moved": [
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+     ]
+    },
+    "id": "S3",
+    "kind": "stump",
+    "name": "Omnibus cross-margin delivery-encumbrance contention saturation at 2027 peak overlap",
+    "precedent": [
+     "L15",
+     "L57",
+     "N02"
+    ]
+   },
+   {
+    "id": "R1",
+    "kind": "reflex",
+    "name": "Multi-source Layer 1 cleaning (dates, legacy crosswalk, CHF_K units, superseded versions)",
+    "precedent": [
+     "R01",
+     "R02"
+    ]
+   }
+  ],
+  "reflex_route": {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Step Down",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Step Down"
+   ]
+  }
+ },
+ "forcing": {
+  "golden_answer": [
+   "AARE-HY: Step Down",
+   "ALPEN-IR: Expand Credit Line",
+   "JURA-CM: Expand Credit Line",
+   "NORD-EQ: Expand Credit Line",
+   "RHEIN-FX: Maintain / Renew",
+   "SUD-CR: Maintain / Renew"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V01_S1_Huber_NLS"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V02_S1_Cauchy_NLS"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V03_S1_HighVol_WLS"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V04_S1_MonteCarlo_Peak"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V05_S1_Subsample_85pct"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V06_S1_IndepP_Book"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V07_S1_ProfileCI_LowP"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V08_S1_ProfileCI_HighP"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V09_S2_Huber_NLS"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V10_S2_Softplus_Free"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V11_S2_Quadratic_OLS"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V12_S2_FixedV0_Power"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V13_S2_MV_Weighted_NLS"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V14_S2_Subsample_85pct"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V15_S2_HighVol_Weeks"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V16_S3_Huber_NLS"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V17_S3_Inverse_WLS"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V18_S3_Hill_FreeExp"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V19_S3_Exp_Saturation"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V20_S3_Delivery_Days_MM"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V21_S3_Subsample_85pct"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "V22_Joint_Huber_All"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "input": "S1_intraday_draw_-20pct"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "input": "S1_intraday_draw_+20pct"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "input": "S2_haircut_gap_-20pct"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "input": "S2_haircut_gap_+20pct"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "input": "S3_cross_margin_offset_-20pct"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "input": "S3_cross_margin_offset_+20pct"
+   }
+  ],
+  "shortcuts": [
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Maintain / Renew",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "S1 lost alone"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Maintain / Renew",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "S2 lost alone"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Maintain / Renew",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ],
+    "name": "S3 lost alone"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Step Down",
+     "JURA-CM: Maintain / Renew",
+     "NORD-EQ: Maintain / Renew",
+     "RHEIN-FX: Step Down",
+     "SUD-CR: Step Down"
+    ],
+    "name": "reflex route"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Step Down",
+     "JURA-CM: Step Down",
+     "NORD-EQ: Step Down",
+     "RHEIN-FX: Step Down",
+     "SUD-CR: Step Down"
+    ],
+    "name": "direct route"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Maintain / Renew",
+     "JURA-CM: Maintain / Renew",
+     "NORD-EQ: Maintain / Renew",
+     "RHEIN-FX: Step Down",
+     "SUD-CR: Step Down"
+    ],
+    "name": "rigorous standard route"
+   },
+   {
+    "answer": [
+     "AARE-HY: Maintain / Renew",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Expand Credit Line",
+     "SUD-CR: Expand Credit Line"
+    ],
+    "name": "run_generous"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Maintain / Renew",
+     "JURA-CM: Maintain / Renew",
+     "NORD-EQ: Maintain / Renew",
+     "RHEIN-FX: Step Down",
+     "SUD-CR: Step Down"
+    ],
+    "name": "run_hedge"
+   },
+   {
+    "answer": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Maintain / Renew",
+     "JURA-CM: Maintain / Renew",
+     "NORD-EQ: Maintain / Renew",
+     "RHEIN-FX: Step Down",
+     "SUD-CR: Step Down"
+    ],
+    "name": "run_cutoff"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R2"
+   ],
+   "sentence": "Intraday client-wire clearance slows nonlinearly under high market volatility, so 11:00 and 15:00 snapshots must be fitted with a volatility-congested stock-flow model."
+  },
+  {
+   "rescues": [
+    "R3"
+   ],
+   "sentence": "Pledged SPV and covered-bond securities inherit consolidated leverage and book-factor alignment across multi-hop corporate guarantee chains with convex stress sensitivity at V=44."
+  },
+  {
+   "rescues": [
+    "R4"
+   ],
+   "sentence": "Omnibus cross-margin relief saturates hyperbolically against free headroom after planned delivery/IMM encumbrances and collapses at 2027 peak overlap."
+  }
+ ],
+ "results": [
+  {
+   "depends": [],
+   "exact": true,
+   "figure": "r1_hourly_call_rows",
+   "golden": 36288,
+   "graded_as": "Step-by-Step",
+   "id": "R1",
+   "name": "Conformed 2026 clearing calls, snapshots, collateral inventory, guarantee chains, and omnibus lots",
+   "passes": {
+    "careful": 36288,
+    "quick": 24192,
+    "thorough": 36288
+   }
+  },
+  {
+   "band": [
+    275.7,
+    281.05
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "c1_intraday_draw_2027_chf_m",
+   "golden": 278.08,
+   "graded_as": "Component 1",
+   "id": "R2",
+   "name": "2027 Pool Gross 5-Day ES95 Intraday Variation-Margin Draw (CHF M)",
+   "partly": [
+    271.7,
+    285.05
+   ],
+   "passes": {
+    "careful": 214.17,
+    "quick": 153.8,
+    "thorough": 278.08
+   },
+   "precedent": [
+    "L22",
+    "L28",
+    "N05"
+   ]
+  },
+  {
+   "band": [
+    107.66,
+    138.36
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "c2_haircut_gap_2027_chf_m",
+   "golden": 126.26,
+   "graded_as": "Component 2",
+   "id": "R3",
+   "name": "2027 Pool Stressed Wrong-Way Collateral Haircut Gap at V=44 (CHF M)",
+   "partly": [
+    103.66,
+    142.36
+   ],
+   "passes": {
+    "careful": 57.42,
+    "quick": 40.65,
+    "thorough": 126.26
+   },
+   "precedent": [
+    "L08",
+    "L38",
+    "N04"
+   ]
+  },
+  {
+   "band": [
+    15.73,
+    23.26
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "c3_cross_margin_offset_pct",
+   "golden": 21.32,
+   "graded_as": "Component 3",
+   "id": "R4",
+   "name": "2027 Delivery-Window Schedule-Weighted Effective Omnibus Cross-Margin Offset (%)",
+   "partly": [
+    15.23,
+    23.76
+   ],
+   "passes": {
+    "careful": 40.9,
+    "quick": 40.9,
+    "thorough": 21.32
+   },
+   "precedent": [
+    "L15",
+    "L57",
+    "N02"
+   ]
+  },
+  {
+   "band": [
+    0.0,
+    1.5
+   ],
+   "depends": [
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "figure": "r5_fal_composite",
+   "golden": 1.0,
+   "graded_as": "Step-by-Step",
+   "id": "R5",
+   "name": "2026 Native-Unit Out-of-Regime Falsification Composite Ratio (F1-F3)",
+   "partly": [
+    1.5,
+    2.5
+   ],
+   "passes": {
+    "careful": 8.85,
+    "quick": 7.87,
+    "thorough": 1.0
+   },
+   "precedent": [
+    "L28"
+   ]
+  },
+  {
+   "bands": {
+    "AARE-HY": [
+     24.13,
+     26.5
+    ],
+    "ALPEN-IR": [
+     70.84,
+     83.84
+    ],
+    "JURA-CM": [
+     70.73,
+     80.21
+    ],
+    "NORD-EQ": [
+     71.33,
+     77.87
+    ],
+    "RHEIN-FX": [
+     44.0,
+     48.49
+    ],
+    "SUD-CR": [
+     46.86,
+     52.26
+    ]
+   },
+   "depends": [
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+   ],
+   "figure": "book_reserves_chf_m",
+   "golden": {
+    "AARE-HY": 25.43,
+    "ALPEN-IR": 78.79,
+    "JURA-CM": 74.12,
+    "NORD-EQ": 73.99,
+    "RHEIN-FX": 46.37,
+    "SUD-CR": 49.55
+   },
+   "graded_as": "Ask 1",
+   "id": "R6",
+   "name": "2027 Book-Level 5-Day ES95 Stress Liquidity Reserves (CHF M)",
+   "passes": {
+    "careful": {
+     "AARE-HY": 14.91,
+     "ALPEN-IR": 34.01,
+     "JURA-CM": 36.83,
+     "NORD-EQ": 40.85,
+     "RHEIN-FX": 28.29,
+     "SUD-CR": 29.86
+    },
+    "quick": {
+     "AARE-HY": 11.86,
+     "ALPEN-IR": 28.37,
+     "JURA-CM": 28.87,
+     "NORD-EQ": 19.68,
+     "RHEIN-FX": 20.78,
+     "SUD-CR": 21.41
+    },
+    "thorough": {
+     "AARE-HY": 25.43,
+     "ALPEN-IR": 78.79,
+     "JURA-CM": 74.12,
+     "NORD-EQ": 73.99,
+     "RHEIN-FX": 46.37,
+     "SUD-CR": 49.55
+    }
+   },
+   "precedent": [
+    "L11",
+    "L32",
+    "L63"
+   ]
+  },
+  {
+   "bands": {
+    "expand_tier_reserve_chf_m": [
+     213.26,
+     240.16
+    ],
+    "pool_net_vm_draw_chf_m": [
+     216.49,
+     238.25
+    ],
+    "pool_total_reserve_chf_m": [
+     328.25,
+     367.41
+    ]
+   },
+   "depends": [
+    "R2",
+    "R3",
+    "R4",
+    "R6"
+   ],
+   "figure": "r7_pool_subtotals",
+   "golden": {
+    "expand_tier_reserve_chf_m": 226.9,
+    "pool_net_vm_draw_chf_m": 221.99,
+    "pool_total_reserve_chf_m": 348.25
+   },
+   "graded_as": "Ask 2",
+   "id": "R7",
+   "name": "2027 Pool Reserve Totals (Total Pool Reserve, Expand-Tier Subtotal, Pool Net VM Draw, CHF M)",
+   "passes": {
+    "careful": {
+     "expand_tier_reserve_chf_m": 0.0,
+     "pool_net_vm_draw_chf_m": 127.34,
+     "pool_total_reserve_chf_m": 184.76
+    },
+    "quick": {
+     "expand_tier_reserve_chf_m": 0.0,
+     "pool_net_vm_draw_chf_m": 90.31,
+     "pool_total_reserve_chf_m": 130.97
+    },
+    "thorough": {
+     "expand_tier_reserve_chf_m": 226.9,
+     "pool_net_vm_draw_chf_m": 221.99,
+     "pool_total_reserve_chf_m": 348.25
+    }
+   },
+   "precedent": [
+    "L11",
+    "L32",
+    "L63"
+   ]
+  },
+  {
+   "depends": [
+    "R6",
+    "R7"
+   ],
+   "figure": "r8_tier_call",
+   "golden": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "graded_as": "Recommendation",
+   "id": "R8",
+   "name": "2027 Credit-Line Facility Renewal Tiers across Six Clearing Books",
+   "ordered": true,
+   "passes": {
+    "careful": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Step Down",
+     "JURA-CM: Maintain / Renew",
+     "NORD-EQ: Maintain / Renew",
+     "RHEIN-FX: Step Down",
+     "SUD-CR: Step Down"
+    ],
+    "quick": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Step Down",
+     "JURA-CM: Step Down",
+     "NORD-EQ: Step Down",
+     "RHEIN-FX: Step Down",
+     "SUD-CR: Step Down"
+    ],
+    "thorough": [
+     "AARE-HY: Step Down",
+     "ALPEN-IR: Expand Credit Line",
+     "JURA-CM: Expand Credit Line",
+     "NORD-EQ: Expand Credit Line",
+     "RHEIN-FX: Maintain / Renew",
+     "SUD-CR: Maintain / Renew"
+    ]
+   },
+   "precedent": [
+    "L11",
+    "L32",
+    "L63"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "golden": true,
+   "name": "golden"
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "name": "S1 lost alone (const-rate stock-flow)"
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Maintain / Renew",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "name": "S2 lost alone (standalone issuer OLS)"
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "name": "S3 lost alone (2026 mean offset)"
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Maintain / Renew",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "name": "S1+S2 lost"
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "name": "S1+S3 lost"
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Maintain / Renew",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Step Down"
+   ],
+   "name": "S2+S3 lost"
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Step Down",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Step Down"
+   ],
+   "name": "reflex route (S1+S2+S3 lost)"
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Step Down",
+    "JURA-CM: Step Down",
+    "NORD-EQ: Step Down",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Step Down"
+   ],
+   "name": "direct route"
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Maintain / Renew",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Step Down"
+   ],
+   "name": "rigorous standard route"
+  },
+  {
+   "answer": [
+    "AARE-HY: Maintain / Renew",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Expand Credit Line",
+    "SUD-CR: Expand Credit Line"
+   ],
+   "name": "run_generous"
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Maintain / Renew",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Step Down"
+   ],
+   "name": "run_hedge"
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Maintain / Renew",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Step Down"
+   ],
+   "name": "run_cutoff"
+  }
+ ],
+ "weights": {
+  "asks": 53,
+  "components": 20,
+  "instruction": 9,
+  "recommendation": 18
+ }
+}

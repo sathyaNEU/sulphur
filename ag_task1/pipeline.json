@@ -1,11 +1,18 @@
 {
   "task": "ag_task1",
-  "status": "DRAWN",
+  "status": "READY",
   "v4_hardened": true,
   "domain": "quantitative-finance",
   "subdomain": "volatility-derivatives-pricing",
   "objective": "forecasting",
   "drawn": "2026-12-04",
+  "ready": "2026-12-05",
+  "gates": {
+    "corelib": "CORE PASS level 5 (22 variants, v4-ECF 40/40/40, 23/28/23, reflex 12)",
+    "gates_full": "0 FAIL across all 13 gates (precut, effort, tells, voice, leak 0 LEAK, figures 221/0 absent, stump, containers 0 FAIL 0 WARN, heart, surface, checks LibreOffice Calc, verify, rebuild byte-identical)",
+    "leak_reader": "PASS (clean) - Pass 2 isolated review (1afb29cf4c1240243fc3d4d1b8cb0af1)",
+    "determinism_judge": "DETERMINISTIC - Pass 2 Holistic Audit v4 determinism mode (6c9ddfdfbe6af5dea304f2daea086163); solution-only C1 band widened to [275.70, 281.05] covering all 95% parameter-uncertainty CIs with identical prompt.txt & target.zip MD5s"
+  },
   "history": [
     {
       "stage": "INTAKE",
@@ -16,6 +23,11 @@
       "stage": "DRAWN",
       "at": "2026-12-05T00:02:00Z",
       "note": "core.py CORE PASS level 5 (v4_hardened, 0 FAIL, 0 WARN), card registered (0 BLOCK, 0 WARN), precut.py PASS, voice-check.py PASS."
+    },
+    {
+      "stage": "READY",
+      "at": "2026-12-05T01:41:00Z",
+      "note": "Pass 2 leak-reader PASS (clean), Pass 2 determinism-judge DETERMINISTIC, solution-only C1 band widened to [275.70, 281.05] (target.zip & prompt.txt unchanged), all 13 gates 0 FAIL, audit_containers 0 FAIL 0 WARN."
     }
   ]
 }

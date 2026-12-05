@@ -1,0 +1,1425 @@
+{
+ "architecture": "v1",
+ "as_of": "2027-01-12",
+ "book_bands": {
+  "AARE-HY": [
+   24.13,
+   26.5
+  ],
+  "ALPEN-IR": [
+   70.84,
+   83.84
+  ],
+  "JURA-CM": [
+   70.73,
+   80.21
+  ],
+  "NORD-EQ": [
+   71.33,
+   77.87
+  ],
+  "RHEIN-FX": [
+   44.0,
+   48.49
+  ],
+  "SUD-CR": [
+   46.86,
+   52.26
+  ]
+ },
+ "book_reserves_chf_m": {
+  "AARE-HY": 25.43,
+  "ALPEN-IR": 78.79,
+  "JURA-CM": 74.12,
+  "NORD-EQ": 73.99,
+  "RHEIN-FX": 46.37,
+  "SUD-CR": 49.55
+ },
+ "book_rows": [
+  {
+   "book_id": "ALPEN-IR",
+   "book_name": "Swiss & Euro Interest-Rate Swaps & Bunds",
+   "cutoff_reserve_chf_m": 35.91,
+   "direct_reserve_chf_m": 32.32,
+   "effective_offset_2027_pct": 19.96,
+   "existing_facility_2026_chf_m": 45.0,
+   "generous_reserve_chf_m": 108.27,
+   "gross_intraday_draw_2027_chf_m": 34.5,
+   "hedge_reserve_chf_m": 48.12,
+   "net_vm_draw_2027_chf_m": 27.61,
+   "reflex_reserve_chf_m": 34.01,
+   "renewal_tier": "Expand Credit Line",
+   "reserve_band_high_chf_m": 83.84,
+   "reserve_band_low_chf_m": 70.84,
+   "rigorous_reserve_chf_m": 35.22,
+   "stress_reserve_2027_chf_m": 78.79,
+   "stressed_haircut_gap_2027_chf_m": 51.18
+  },
+  {
+   "book_id": "JURA-CM",
+   "book_name": "Power & Metals Exchange-Cleared Forwards",
+   "cutoff_reserve_chf_m": 37.34,
+   "direct_reserve_chf_m": 33.61,
+   "effective_offset_2027_pct": 8.75,
+   "existing_facility_2026_chf_m": 46.0,
+   "generous_reserve_chf_m": 111.89,
+   "gross_intraday_draw_2027_chf_m": 62.17,
+   "hedge_reserve_chf_m": 46.61,
+   "net_vm_draw_2027_chf_m": 56.73,
+   "reflex_reserve_chf_m": 36.83,
+   "renewal_tier": "Expand Credit Line",
+   "reserve_band_high_chf_m": 80.21,
+   "reserve_band_low_chf_m": 70.73,
+   "rigorous_reserve_chf_m": 40.62,
+   "stress_reserve_2027_chf_m": 74.12,
+   "stressed_haircut_gap_2027_chf_m": 17.39
+  },
+  {
+   "book_id": "NORD-EQ",
+   "book_name": "Nordic Equity Index Options & Futures",
+   "cutoff_reserve_chf_m": 50.08,
+   "direct_reserve_chf_m": 22.84,
+   "effective_offset_2027_pct": 19.67,
+   "existing_facility_2026_chf_m": 48.0,
+   "generous_reserve_chf_m": 101.07,
+   "gross_intraday_draw_2027_chf_m": 73.75,
+   "hedge_reserve_chf_m": 39.01,
+   "net_vm_draw_2027_chf_m": 59.24,
+   "reflex_reserve_chf_m": 40.85,
+   "renewal_tier": "Expand Credit Line",
+   "reserve_band_high_chf_m": 77.87,
+   "reserve_band_low_chf_m": 71.33,
+   "rigorous_reserve_chf_m": 42.43,
+   "stress_reserve_2027_chf_m": 73.99,
+   "stressed_haircut_gap_2027_chf_m": 14.75
+  },
+  {
+   "book_id": "SUD-CR",
+   "book_name": "European Investment-Grade Credit Index CDS",
+   "cutoff_reserve_chf_m": 26.21,
+   "direct_reserve_chf_m": 24.81,
+   "effective_offset_2027_pct": 25.92,
+   "existing_facility_2026_chf_m": 52.0,
+   "generous_reserve_chf_m": 95.25,
+   "gross_intraday_draw_2027_chf_m": 43.32,
+   "hedge_reserve_chf_m": 33.04,
+   "net_vm_draw_2027_chf_m": 32.09,
+   "reflex_reserve_chf_m": 29.86,
+   "renewal_tier": "Maintain / Renew",
+   "reserve_band_high_chf_m": 52.26,
+   "reserve_band_low_chf_m": 46.86,
+   "rigorous_reserve_chf_m": 31.37,
+   "stress_reserve_2027_chf_m": 49.55,
+   "stressed_haircut_gap_2027_chf_m": 17.46
+  },
+  {
+   "book_id": "RHEIN-FX",
+   "book_name": "G10 FX Forward & Cross-Currency Basis",
+   "cutoff_reserve_chf_m": 24.1,
+   "direct_reserve_chf_m": 24.09,
+   "effective_offset_2027_pct": 27.33,
+   "existing_facility_2026_chf_m": 48.0,
+   "generous_reserve_chf_m": 92.21,
+   "gross_intraday_draw_2027_chf_m": 41.29,
+   "hedge_reserve_chf_m": 31.54,
+   "net_vm_draw_2027_chf_m": 30.01,
+   "reflex_reserve_chf_m": 28.29,
+   "renewal_tier": "Maintain / Renew",
+   "reserve_band_high_chf_m": 48.49,
+   "reserve_band_low_chf_m": 44.0,
+   "rigorous_reserve_chf_m": 28.96,
+   "stress_reserve_2027_chf_m": 46.37,
+   "stressed_haircut_gap_2027_chf_m": 16.36
+  },
+  {
+   "book_id": "AARE-HY",
+   "book_name": "Sub-Investment-Grade & Sovereign Spreads",
+   "cutoff_reserve_chf_m": 13.01,
+   "direct_reserve_chf_m": 13.76,
+   "effective_offset_2027_pct": 29.24,
+   "existing_facility_2026_chf_m": 38.0,
+   "generous_reserve_chf_m": 51.76,
+   "gross_intraday_draw_2027_chf_m": 23.06,
+   "hedge_reserve_chf_m": 17.7,
+   "net_vm_draw_2027_chf_m": 16.32,
+   "reflex_reserve_chf_m": 14.91,
+   "renewal_tier": "Step Down",
+   "reserve_band_high_chf_m": 26.5,
+   "reserve_band_low_chf_m": 24.13,
+   "rigorous_reserve_chf_m": 15.27,
+   "stress_reserve_2027_chf_m": 25.43,
+   "stressed_haircut_gap_2027_chf_m": 9.11
+  }
+ ],
+ "books": [
+  "NORD-EQ",
+  "ALPEN-IR",
+  "RHEIN-FX",
+  "SUD-CR",
+  "JURA-CM",
+  "AARE-HY"
+ ],
+ "c1_band": [
+  275.7,
+  281.05
+ ],
+ "c1_intraday_draw_2027_chf_m": 278.08,
+ "c2_band": [
+  107.66,
+  138.36
+ ],
+ "c2_haircut_gap_2027_chf_m": 126.26,
+ "c3_band": [
+  15.73,
+  23.26
+ ],
+ "c3_cross_margin_offset_pct": 21.32,
+ "expand_band": [
+  213.26,
+  240.16
+ ],
+ "expand_tier_reserve_chf_m": 226.9,
+ "falsification": {
+  "cutoff": {
+   "composite": 7.757,
+   "f1_chf_m": 2.257,
+   "f2_pp": 2.695,
+   "f3_pp": 3.328
+  },
+  "direct": {
+   "composite": 7.872,
+   "f1_chf_m": 2.856,
+   "f2_pp": 1.952,
+   "f3_pp": 4.437
+  },
+  "golden": {
+   "composite": 1.0,
+   "f1_chf_m": 0.232,
+   "f2_pp": 0.243,
+   "f3_pp": 1.349
+  },
+  "over_all": {
+   "composite": 25.575,
+   "f1_chf_m": 7.113,
+   "f2_pp": 4.293,
+   "f3_pp": 38.376
+  },
+  "reflex": {
+   "composite": 8.854,
+   "f1_chf_m": 1.795,
+   "f2_pp": 3.779,
+   "f3_pp": 4.437
+  },
+  "rigorous": {
+   "composite": 8.8,
+   "f1_chf_m": 1.795,
+   "f2_pp": 3.779,
+   "f3_pp": 4.216
+  }
+ },
+ "forcing": [
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "holds": true,
+   "input": "S1_intraday_draw_-20pct",
+   "pool_total_chf_m": 303.85
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "holds": true,
+   "input": "S1_intraday_draw_+20pct",
+   "pool_total_chf_m": 392.65
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "holds": true,
+   "input": "S2_haircut_gap_-20pct",
+   "pool_total_chf_m": 323.0
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "holds": true,
+   "input": "S2_haircut_gap_+20pct",
+   "pool_total_chf_m": 373.5
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "holds": true,
+   "input": "S3_cross_margin_offset_-20pct",
+   "pool_total_chf_m": 359.46
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "holds": true,
+   "input": "S3_cross_margin_offset_+20pct",
+   "pool_total_chf_m": 337.03
+  }
+ ],
+ "net_vm_band": [
+  216.49,
+  238.25
+ ],
+ "organisation": "Limmat Clearing & Treasury AG",
+ "pack_stats": {
+  "active_bonds": 288,
+  "active_subaccounts": 18,
+  "chf_k_converted_rows": 12096,
+  "daily_lot_rows": 21420,
+  "expired_hierarchy_rows": 31,
+  "h_avail_2027_chf_m": 62.0,
+  "hourly_call_rows": 36288,
+  "peak_encumbrance_2027_chf_m": 178.0,
+  "peak_encumbrance_date_2027": "2027-09-15",
+  "superseded_pledge_rows": 43,
+  "trading_days": 252,
+  "weekly_haircut_rows": 14976
+ },
+ "pool_net_vm_draw_chf_m": 221.99,
+ "pool_total_reserve_chf_m": 348.25,
+ "r1_hourly_call_rows": 36288,
+ "r5_fal_composite": 1.0,
+ "r7_pool_subtotals": {
+  "expand_tier_reserve_chf_m": 226.9,
+  "pool_net_vm_draw_chf_m": 221.99,
+  "pool_total_reserve_chf_m": 348.25
+ },
+ "r8_tier_call": [
+  "AARE-HY: Step Down",
+  "ALPEN-IR: Expand Credit Line",
+  "JURA-CM: Expand Credit Line",
+  "NORD-EQ: Expand Credit Line",
+  "RHEIN-FX: Maintain / Renew",
+  "SUD-CR: Maintain / Renew"
+ ],
+ "routes": {
+  "S1_S2_lost": {
+   "c1": 214.17,
+   "c2": 57.42,
+   "c3": 21.32,
+   "expand_reserve": 0.0,
+   "members": {
+    "AARE-HY": 17.82,
+    "ALPEN-IR": 38.91,
+    "JURA-CM": 51.3,
+    "NORD-EQ": 49.62,
+    "RHEIN-FX": 33.94,
+    "SUD-CR": 36.71
+   },
+   "net_vm_draw": 170.88,
+   "tier_call": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Maintain / Renew",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "total_reserve": 228.29
+  },
+  "S1_S3_lost": {
+   "c1": 214.17,
+   "c2": 126.26,
+   "c3": 40.9,
+   "expand_reserve": 67.74,
+   "members": {
+    "AARE-HY": 18.81,
+    "ALPEN-IR": 67.74,
+    "JURA-CM": 47.21,
+    "NORD-EQ": 48.87,
+    "RHEIN-FX": 34.52,
+    "SUD-CR": 36.45
+   },
+   "net_vm_draw": 127.34,
+   "tier_call": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "total_reserve": 253.6
+  },
+  "S1_lost": {
+   "c1": 214.17,
+   "c2": 126.26,
+   "c3": 21.32,
+   "expand_reserve": 134.32,
+   "members": {
+    "AARE-HY": 21.71,
+    "ALPEN-IR": 72.64,
+    "JURA-CM": 61.68,
+    "NORD-EQ": 57.64,
+    "RHEIN-FX": 40.18,
+    "SUD-CR": 43.29
+   },
+   "net_vm_draw": 170.88,
+   "tier_call": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "total_reserve": 297.13
+  },
+  "S2_S3_lost": {
+   "c1": 278.08,
+   "c2": 57.42,
+   "c3": 40.9,
+   "expand_reserve": 0.0,
+   "members": {
+    "AARE-HY": 17.77,
+    "ALPEN-IR": 38.76,
+    "JURA-CM": 45.21,
+    "NORD-EQ": 53.86,
+    "RHEIN-FX": 33.01,
+    "SUD-CR": 34.47
+   },
+   "net_vm_draw": 165.66,
+   "tier_call": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Maintain / Renew",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Step Down"
+   ],
+   "total_reserve": 223.08
+  },
+  "S2_lost": {
+   "c1": 278.08,
+   "c2": 57.42,
+   "c3": 21.32,
+   "expand_reserve": 129.71,
+   "members": {
+    "AARE-HY": 21.54,
+    "ALPEN-IR": 45.06,
+    "JURA-CM": 63.74,
+    "NORD-EQ": 65.97,
+    "RHEIN-FX": 40.14,
+    "SUD-CR": 42.97
+   },
+   "net_vm_draw": 221.99,
+   "tier_call": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Maintain / Renew",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "total_reserve": 279.41
+  },
+  "S3_lost": {
+   "c1": 278.08,
+   "c2": 126.26,
+   "c3": 40.9,
+   "expand_reserve": 134.37,
+   "members": {
+    "AARE-HY": 21.67,
+    "ALPEN-IR": 72.49,
+    "JURA-CM": 55.59,
+    "NORD-EQ": 61.88,
+    "RHEIN-FX": 39.24,
+    "SUD-CR": 41.05
+   },
+   "net_vm_draw": 165.66,
+   "tier_call": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "total_reserve": 291.92
+  },
+  "cutoff": {
+   "c1": 208.59,
+   "c2": 58.79,
+   "c3": 39.63,
+   "expand_reserve": 0.0,
+   "members": {
+    "AARE-HY": 13.01,
+    "ALPEN-IR": 35.91,
+    "JURA-CM": 37.34,
+    "NORD-EQ": 50.08,
+    "RHEIN-FX": 24.1,
+    "SUD-CR": 26.21
+   },
+   "net_vm_draw": 127.87,
+   "tier_call": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Maintain / Renew",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Step Down"
+   ],
+   "total_reserve": 186.66
+  },
+  "direct": {
+   "c1": 180.94,
+   "c2": 45.17,
+   "c3": 40.9,
+   "expand_reserve": 0.0,
+   "members": {
+    "AARE-HY": 13.76,
+    "ALPEN-IR": 32.32,
+    "JURA-CM": 33.61,
+    "NORD-EQ": 22.84,
+    "RHEIN-FX": 24.09,
+    "SUD-CR": 24.81
+   },
+   "net_vm_draw": 106.25,
+   "tier_call": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Step Down",
+    "JURA-CM: Step Down",
+    "NORD-EQ: Step Down",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Step Down"
+   ],
+   "total_reserve": 151.42
+  },
+  "generous": {
+   "c1": 370.29,
+   "c2": 216.59,
+   "c3": 7.46,
+   "expand_reserve": 508.7,
+   "members": {
+    "AARE-HY": 51.76,
+    "ALPEN-IR": 108.27,
+    "JURA-CM": 111.89,
+    "NORD-EQ": 101.07,
+    "RHEIN-FX": 92.21,
+    "SUD-CR": 95.25
+   },
+   "net_vm_draw": 343.86,
+   "tier_call": [
+    "AARE-HY: Maintain / Renew",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Expand Credit Line",
+    "SUD-CR: Expand Credit Line"
+   ],
+   "total_reserve": 560.45
+  },
+  "golden": {
+   "c1": 278.08,
+   "c2": 126.26,
+   "c3": 21.32,
+   "expand_reserve": 226.9,
+   "members": {
+    "AARE-HY": 25.43,
+    "ALPEN-IR": 78.79,
+    "JURA-CM": 74.12,
+    "NORD-EQ": 73.99,
+    "RHEIN-FX": 46.37,
+    "SUD-CR": 49.55
+   },
+   "net_vm_draw": 221.99,
+   "tier_call": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "total_reserve": 348.25
+  },
+  "hedge": {
+   "c1": 214.94,
+   "c2": 73.55,
+   "c3": 34.05,
+   "expand_reserve": 0.0,
+   "members": {
+    "AARE-HY": 17.7,
+    "ALPEN-IR": 48.12,
+    "JURA-CM": 46.61,
+    "NORD-EQ": 39.01,
+    "RHEIN-FX": 31.54,
+    "SUD-CR": 33.04
+   },
+   "net_vm_draw": 142.47,
+   "tier_call": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Maintain / Renew",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Step Down"
+   ],
+   "total_reserve": 216.02
+  },
+  "ofs_S1": {
+   "c1": 214.17,
+   "c2": 126.26,
+   "c3": 21.32,
+   "expand_reserve": 134.32,
+   "members": {
+    "AARE-HY": 21.71,
+    "ALPEN-IR": 72.64,
+    "JURA-CM": 61.68,
+    "NORD-EQ": 57.64,
+    "RHEIN-FX": 40.18,
+    "SUD-CR": 43.29
+   },
+   "net_vm_draw": 170.88,
+   "tier_call": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "total_reserve": 297.13
+  },
+  "ofs_S2": {
+   "c1": 278.08,
+   "c2": 58.79,
+   "c3": 21.32,
+   "expand_reserve": 130.83,
+   "members": {
+    "AARE-HY": 21.14,
+    "ALPEN-IR": 48.09,
+    "JURA-CM": 64.6,
+    "NORD-EQ": 66.23,
+    "RHEIN-FX": 39.06,
+    "SUD-CR": 41.66
+   },
+   "net_vm_draw": 221.99,
+   "tier_call": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Maintain / Renew",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "total_reserve": 280.78
+  },
+  "ofs_S3": {
+   "c1": 278.08,
+   "c2": 126.26,
+   "c3": 39.63,
+   "expand_reserve": 135.55,
+   "members": {
+    "AARE-HY": 21.81,
+    "ALPEN-IR": 73.01,
+    "JURA-CM": 56.94,
+    "NORD-EQ": 62.54,
+    "RHEIN-FX": 39.56,
+    "SUD-CR": 41.69
+   },
+   "net_vm_draw": 169.31,
+   "tier_call": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "total_reserve": 295.56
+  },
+  "over_S1": {
+   "c1": 445.74,
+   "c2": 126.26,
+   "c3": 21.32,
+   "expand_reserve": 440.17,
+   "members": {
+    "AARE-HY": 40.43,
+    "ALPEN-IR": 96.38,
+    "JURA-CM": 112.06,
+    "NORD-EQ": 85.45,
+    "RHEIN-FX": 71.52,
+    "SUD-CR": 74.76
+   },
+   "net_vm_draw": 354.35,
+   "tier_call": [
+    "AARE-HY: Maintain / Renew",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Expand Credit Line",
+    "SUD-CR: Expand Credit Line"
+   ],
+   "total_reserve": 480.6
+  },
+  "over_S2": {
+   "c1": 278.08,
+   "c2": 290.49,
+   "c3": 21.32,
+   "expand_reserve": 466.19,
+   "members": {
+    "AARE-HY": 46.29,
+    "ALPEN-IR": 103.81,
+    "JURA-CM": 96.05,
+    "NORD-EQ": 92.81,
+    "RHEIN-FX": 85.09,
+    "SUD-CR": 88.42
+   },
+   "net_vm_draw": 221.99,
+   "tier_call": [
+    "AARE-HY: Maintain / Renew",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Expand Credit Line",
+    "SUD-CR: Expand Credit Line"
+   ],
+   "total_reserve": 512.49
+  },
+  "over_S3": {
+   "c1": 278.08,
+   "c2": 126.26,
+   "c3": 0.0,
+   "expand_reserve": 314.51,
+   "members": {
+    "AARE-HY": 32.17,
+    "ALPEN-IR": 85.68,
+    "JURA-CM": 79.56,
+    "NORD-EQ": 88.49,
+    "RHEIN-FX": 57.65,
+    "SUD-CR": 60.78
+   },
+   "net_vm_draw": 278.08,
+   "tier_call": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Expand Credit Line"
+   ],
+   "total_reserve": 404.33
+  },
+  "reflex": {
+   "c1": 214.17,
+   "c2": 57.42,
+   "c3": 40.9,
+   "expand_reserve": 0.0,
+   "members": {
+    "AARE-HY": 14.91,
+    "ALPEN-IR": 34.01,
+    "JURA-CM": 36.83,
+    "NORD-EQ": 40.85,
+    "RHEIN-FX": 28.29,
+    "SUD-CR": 29.86
+   },
+   "net_vm_draw": 127.34,
+   "tier_call": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Step Down",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Step Down"
+   ],
+   "total_reserve": 184.76
+  },
+  "rigorous": {
+   "c1": 214.17,
+   "c2": 57.42,
+   "c3": 36.89,
+   "expand_reserve": 0.0,
+   "members": {
+    "AARE-HY": 15.27,
+    "ALPEN-IR": 35.22,
+    "JURA-CM": 40.62,
+    "NORD-EQ": 42.43,
+    "RHEIN-FX": 28.96,
+    "SUD-CR": 31.37
+   },
+   "net_vm_draw": 136.46,
+   "tier_call": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Maintain / Renew",
+    "JURA-CM: Maintain / Renew",
+    "NORD-EQ: Maintain / Renew",
+    "RHEIN-FX: Step Down",
+    "SUD-CR: Step Down"
+   ],
+   "total_reserve": 193.88
+  }
+ },
+ "s1_params": {
+  "AARE-HY": {
+   "alpha0": 0.6149085598288757,
+   "gamma": 0.3173142645156207,
+   "kappa": 0.2286611899996538,
+   "p": 2.6500000000000004
+  },
+  "ALPEN-IR": {
+   "alpha0": 0.48593129360842946,
+   "gamma": 0.3232822014660536,
+   "kappa": 0.2767064690061058,
+   "p": 2.6500000000000004
+  },
+  "JURA-CM": {
+   "alpha0": 0.4697021346831978,
+   "gamma": 0.27869769286553403,
+   "kappa": 0.2578809244379374,
+   "p": 2.6500000000000004
+  },
+  "NORD-EQ": {
+   "alpha0": 0.9155386063916137,
+   "gamma": 0.1643770226692835,
+   "kappa": 1.9948894763548208,
+   "p": 2.6500000000000004
+  },
+  "RHEIN-FX": {
+   "alpha0": 0.5593016295742227,
+   "gamma": 0.36393564703171,
+   "kappa": 0.24390707452730087,
+   "p": 2.6500000000000004
+  },
+  "SUD-CR": {
+   "alpha0": 0.5370803761643993,
+   "gamma": 0.3555269931626831,
+   "kappa": 0.25584997444347385,
+   "p": 2.6500000000000004
+  }
+ },
+ "s2_params": {
+  "b_dur": 0.23641124115389545,
+  "b_lev": 0.03331584162550492,
+  "b_ww": 0.09683397153671276,
+  "q": 2.5230289787753497,
+  "v0": 8.94871892545244
+ },
+ "s3_params": {
+  "AARE-HY": {
+   "psi": 2.6159168183932864,
+   "theta_max": 0.4959306557454137
+  },
+  "ALPEN-IR": {
+   "psi": 3.4553535418941315,
+   "theta_max": 0.444315862468317
+  },
+  "JURA-CM": {
+   "psi": 11.82535013960881,
+   "theta_max": 0.655064080436922
+  },
+  "NORD-EQ": {
+   "psi": 2.88838400967462,
+   "theta_max": 0.4165549217991677
+  },
+  "RHEIN-FX": {
+   "psi": 2.410105852125674,
+   "theta_max": 0.49638168045494624
+  },
+  "SUD-CR": {
+   "psi": 2.862056785543721,
+   "theta_max": 0.522440608884854
+  }
+ },
+ "seed": 1011,
+ "task": "ag_task1",
+ "tier_call": [
+  "AARE-HY: Step Down",
+  "ALPEN-IR: Expand Credit Line",
+  "JURA-CM: Expand Credit Line",
+  "NORD-EQ: Expand Credit Line",
+  "RHEIN-FX: Maintain / Renew",
+  "SUD-CR: Maintain / Renew"
+ ],
+ "tier_groups": {
+  "expand": [
+   "ALPEN-IR",
+   "JURA-CM",
+   "NORD-EQ"
+  ],
+  "renew": [
+   "SUD-CR",
+   "RHEIN-FX"
+  ],
+  "step_down": [
+   "AARE-HY"
+  ]
+ },
+ "tier_lines": [
+  35.0,
+  60.0
+ ],
+ "total_band": [
+  328.25,
+  367.41
+ ],
+ "variants": [
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 277.94,
+   "c2": 126.26,
+   "c3": 21.32,
+   "members": {
+    "AARE-HY": 25.42,
+    "ALPEN-IR": 78.8,
+    "JURA-CM": 74.13,
+    "NORD-EQ": 73.89,
+    "RHEIN-FX": 46.35,
+    "SUD-CR": 49.56
+   },
+   "name": "V01_S1_Huber_NLS",
+   "total_reserve": 348.14
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 277.84,
+   "c2": 126.26,
+   "c3": 21.32,
+   "members": {
+    "AARE-HY": 25.41,
+    "ALPEN-IR": 78.8,
+    "JURA-CM": 74.14,
+    "NORD-EQ": 73.82,
+    "RHEIN-FX": 46.34,
+    "SUD-CR": 49.56
+   },
+   "name": "V02_S1_Cauchy_NLS",
+   "total_reserve": 348.06
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 279.03,
+   "c2": 126.26,
+   "c3": 21.32,
+   "members": {
+    "AARE-HY": 25.54,
+    "ALPEN-IR": 78.93,
+    "JURA-CM": 74.35,
+    "NORD-EQ": 74.08,
+    "RHEIN-FX": 46.48,
+    "SUD-CR": 49.64
+   },
+   "name": "V03_S1_HighVol_WLS",
+   "total_reserve": 349.01
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 278.2,
+   "c2": 126.26,
+   "c3": 21.32,
+   "members": {
+    "AARE-HY": 25.43,
+    "ALPEN-IR": 78.83,
+    "JURA-CM": 74.15,
+    "NORD-EQ": 73.98,
+    "RHEIN-FX": 46.39,
+    "SUD-CR": 49.57
+   },
+   "name": "V04_S1_MonteCarlo_Peak",
+   "total_reserve": 348.35
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 279.0,
+   "c2": 126.26,
+   "c3": 21.32,
+   "members": {
+    "AARE-HY": 25.48,
+    "ALPEN-IR": 78.79,
+    "JURA-CM": 74.44,
+    "NORD-EQ": 74.02,
+    "RHEIN-FX": 46.54,
+    "SUD-CR": 49.72
+   },
+   "name": "V05_S1_Subsample_85pct",
+   "total_reserve": 348.99
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 278.57,
+   "c2": 126.26,
+   "c3": 21.32,
+   "members": {
+    "AARE-HY": 25.77,
+    "ALPEN-IR": 79.0,
+    "JURA-CM": 74.17,
+    "NORD-EQ": 74.14,
+    "RHEIN-FX": 46.3,
+    "SUD-CR": 49.25
+   },
+   "name": "V06_S1_IndepP_Book",
+   "total_reserve": 348.63
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 276.59,
+   "c2": 126.26,
+   "c3": 21.32,
+   "members": {
+    "AARE-HY": 25.33,
+    "ALPEN-IR": 78.65,
+    "JURA-CM": 73.81,
+    "NORD-EQ": 73.68,
+    "RHEIN-FX": 46.2,
+    "SUD-CR": 49.39
+   },
+   "name": "V07_S1_ProfileCI_LowP",
+   "total_reserve": 347.06
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 280.16,
+   "c2": 126.26,
+   "c3": 21.32,
+   "members": {
+    "AARE-HY": 25.58,
+    "ALPEN-IR": 79.03,
+    "JURA-CM": 74.61,
+    "NORD-EQ": 74.26,
+    "RHEIN-FX": 46.63,
+    "SUD-CR": 49.81
+   },
+   "name": "V08_S1_ProfileCI_HighP",
+   "total_reserve": 349.91
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 278.08,
+   "c2": 125.85,
+   "c3": 21.32,
+   "members": {
+    "AARE-HY": 25.4,
+    "ALPEN-IR": 78.63,
+    "JURA-CM": 74.06,
+    "NORD-EQ": 73.94,
+    "RHEIN-FX": 46.31,
+    "SUD-CR": 49.49
+   },
+   "name": "V09_S2_Huber_NLS",
+   "total_reserve": 347.84
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 278.08,
+   "c2": 115.88,
+   "c3": 21.32,
+   "members": {
+    "AARE-HY": 24.69,
+    "ALPEN-IR": 74.52,
+    "JURA-CM": 72.66,
+    "NORD-EQ": 72.78,
+    "RHEIN-FX": 45.06,
+    "SUD-CR": 48.17
+   },
+   "name": "V10_S2_Softplus_Free",
+   "total_reserve": 337.87
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 278.08,
+   "c2": 112.78,
+   "c3": 21.32,
+   "members": {
+    "AARE-HY": 24.52,
+    "ALPEN-IR": 73.01,
+    "JURA-CM": 72.31,
+    "NORD-EQ": 72.42,
+    "RHEIN-FX": 44.75,
+    "SUD-CR": 47.76
+   },
+   "name": "V11_S2_Quadratic_OLS",
+   "total_reserve": 334.77
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 278.08,
+   "c2": 133.25,
+   "c3": 21.32,
+   "members": {
+    "AARE-HY": 25.92,
+    "ALPEN-IR": 81.68,
+    "JURA-CM": 75.09,
+    "NORD-EQ": 74.81,
+    "RHEIN-FX": 47.25,
+    "SUD-CR": 50.49
+   },
+   "name": "V12_S2_FixedV0_Power",
+   "total_reserve": 355.24
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 278.08,
+   "c2": 126.06,
+   "c3": 21.32,
+   "members": {
+    "AARE-HY": 25.41,
+    "ALPEN-IR": 78.7,
+    "JURA-CM": 74.09,
+    "NORD-EQ": 73.97,
+    "RHEIN-FX": 46.35,
+    "SUD-CR": 49.53
+   },
+   "name": "V13_S2_MV_Weighted_NLS",
+   "total_reserve": 348.05
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 278.08,
+   "c2": 126.6,
+   "c3": 21.32,
+   "members": {
+    "AARE-HY": 25.45,
+    "ALPEN-IR": 78.95,
+    "JURA-CM": 74.17,
+    "NORD-EQ": 74.03,
+    "RHEIN-FX": 46.41,
+    "SUD-CR": 49.59
+   },
+   "name": "V14_S2_Subsample_85pct",
+   "total_reserve": 348.59
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 278.08,
+   "c2": 123.06,
+   "c3": 21.32,
+   "members": {
+    "AARE-HY": 25.2,
+    "ALPEN-IR": 77.49,
+    "JURA-CM": 73.66,
+    "NORD-EQ": 73.62,
+    "RHEIN-FX": 45.96,
+    "SUD-CR": 49.13
+   },
+   "name": "V15_S2_HighVol_Weeks",
+   "total_reserve": 345.05
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 278.08,
+   "c2": 126.26,
+   "c3": 21.39,
+   "members": {
+    "AARE-HY": 25.35,
+    "ALPEN-IR": 78.79,
+    "JURA-CM": 74.1,
+    "NORD-EQ": 73.85,
+    "RHEIN-FX": 46.42,
+    "SUD-CR": 49.53
+   },
+   "name": "V16_S3_Huber_NLS",
+   "total_reserve": 348.03
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 278.08,
+   "c2": 126.26,
+   "c3": 21.37,
+   "members": {
+    "AARE-HY": 25.4,
+    "ALPEN-IR": 78.78,
+    "JURA-CM": 74.11,
+    "NORD-EQ": 73.99,
+    "RHEIN-FX": 46.31,
+    "SUD-CR": 49.53
+   },
+   "name": "V17_S3_Inverse_WLS",
+   "total_reserve": 348.12
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 278.08,
+   "c2": 126.26,
+   "c3": 21.58,
+   "members": {
+    "AARE-HY": 24.85,
+    "ALPEN-IR": 78.84,
+    "JURA-CM": 74.33,
+    "NORD-EQ": 76.42,
+    "RHEIN-FX": 44.9,
+    "SUD-CR": 49.05
+   },
+   "name": "V18_S3_Hill_FreeExp",
+   "total_reserve": 348.4
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 278.08,
+   "c2": 126.26,
+   "c3": 16.99,
+   "members": {
+    "AARE-HY": 26.11,
+    "ALPEN-IR": 80.26,
+    "JURA-CM": 78.63,
+    "NORD-EQ": 76.78,
+    "RHEIN-FX": 47.74,
+    "SUD-CR": 51.36
+   },
+   "name": "V19_S3_Exp_Saturation",
+   "total_reserve": 360.88
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 278.08,
+   "c2": 126.26,
+   "c3": 22.0,
+   "members": {
+    "AARE-HY": 24.89,
+    "ALPEN-IR": 79.01,
+    "JURA-CM": 73.94,
+    "NORD-EQ": 73.7,
+    "RHEIN-FX": 44.94,
+    "SUD-CR": 49.87
+   },
+   "name": "V20_S3_Delivery_Days_MM",
+   "total_reserve": 346.37
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 278.08,
+   "c2": 126.26,
+   "c3": 21.32,
+   "members": {
+    "AARE-HY": 25.31,
+    "ALPEN-IR": 78.83,
+    "JURA-CM": 74.08,
+    "NORD-EQ": 74.2,
+    "RHEIN-FX": 46.23,
+    "SUD-CR": 49.65
+   },
+   "name": "V21_S3_Subsample_85pct",
+   "total_reserve": 348.3
+  },
+  {
+   "answer": [
+    "AARE-HY: Step Down",
+    "ALPEN-IR: Expand Credit Line",
+    "JURA-CM: Expand Credit Line",
+    "NORD-EQ: Expand Credit Line",
+    "RHEIN-FX: Maintain / Renew",
+    "SUD-CR: Maintain / Renew"
+   ],
+   "c1": 277.94,
+   "c2": 125.85,
+   "c3": 21.39,
+   "members": {
+    "AARE-HY": 25.31,
+    "ALPEN-IR": 78.63,
+    "JURA-CM": 74.05,
+    "NORD-EQ": 73.7,
+    "RHEIN-FX": 46.35,
+    "SUD-CR": 49.48
+   },
+   "name": "V22_Joint_Huber_All",
+   "total_reserve": 347.52
+  }
+ ],
+ "writeup_metrics": {
+  "div_k": 1000,
+  "draw_weighted_offset_pct": 20.17,
+  "es_pct": 95,
+  "es_top_k": 13,
+  "es_windows": 248,
+  "f1_rig_ratio": 7.7,
+  "f2_rig_ratio": 15.5,
+  "k_pool_chf_m": 240.0,
+  "min_boundary_margin": 9.57,
+  "other_offset_max_pct": 29.24,
+  "other_offset_min_pct": 19.67,
+  "pct_scale_divisor": 100,
+  "perturbation_count": 6,
+  "perturbation_pct": 20,
+  "rolling_window_days": 5,
+  "v_stress_2027": 44.0,
+  "variant_count": 22,
+  "vol_scale_2027": 1.18
+ }
+}

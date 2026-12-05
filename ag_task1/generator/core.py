@@ -162,6 +162,35 @@ def _sim_stock_path(c_pos, c_neg, alpha_d, gamma, eps=None):
     return U
 
 
+def trading_dates_2026():
+    """Exact 252 Swiss/Eurex trading days strictly within calendar-year 2026 (2026-01-02 to 2026-12-30)."""
+    import datetime as dt
+    holidays = {
+        dt.date(2026, 1, 1), dt.date(2026, 4, 3), dt.date(2026, 4, 6),
+        dt.date(2026, 5, 1), dt.date(2026, 5, 14), dt.date(2026, 5, 25),
+        dt.date(2026, 8, 1), dt.date(2026, 12, 24), dt.date(2026, 12, 25), dt.date(2026, 12, 31),
+    }
+    days = []
+    cur = dt.date(2026, 1, 2)
+    while cur <= dt.date(2026, 12, 31):
+        if cur.weekday() < 5 and cur not in holidays:
+            days.append(cur)
+        cur += dt.timedelta(days=1)
+    assert len(days) == DAYS_2026, f"Expected {DAYS_2026} trading days, got {len(days)}"
+    return days
+
+
+def _soft_floor(x, lo, s=0.5):
+    z = (x - lo) / s
+    return lo + s * (math.log1p(math.exp(z)) if z < 20.0 else z)
+
+
+def _soft_box(x, lo, hi, s=0.45):
+    v = _soft_floor(x, lo, s)
+    z = (hi - v) / s
+    return hi - s * (math.log1p(math.exp(z)) if z < 20.0 else z)
+
+
 def simulate_world(seed=SEED):
     """Generate the complete 2026 market, clearing, collateral, and omnibus world."""
     rng = np.random.default_rng(seed)
@@ -177,11 +206,16 @@ def simulate_world(seed=SEED):
         burst = sum(h * math.exp(-0.5 * ((d - c) / w) ** 2)
                     for c, h, w in zip(burst_centers, burst_heights, burst_widths))
         v_cur = 15.6 + 0.72 * (v_cur - 15.6) + rng.normal(0.0, 1.35)
-        V[d] = max(12.2, v_cur + burst)
+        V[d] = _soft_floor(v_cur + burst, 12.2, s=0.55)
     v_med = float(np.median(V))
 
-    # Weekly Friday volatility V_w (52 weeks, aligned to trading days)
-    week_days = np.linspace(4, DAYS_2026 - 1, N_WEEKS_2026).round().astype(int)
+    # Weekly Friday / week-end haircut valuation dates (52 full ISO weeks 2026-W02..2026-W53)
+    dates_2026 = trading_dates_2026()
+    wk_last = {}
+    for d_i, d_dt in enumerate(dates_2026):
+        wk_last[d_dt.isocalendar()[:2]] = d_i
+    week_days = np.array([v for _, v in sorted(wk_last.items())][1:], dtype=int)
+    assert len(week_days) == N_WEEKS_2026
     V_w = V[week_days].copy()
 
     # 2. S1: Intraday hourly CCP calls (positive calls & negative reversals) + stock-flow snapshots
@@ -277,8 +311,8 @@ def simulate_world(seed=SEED):
             ult_p = int(rng.choice(cand_p))
             # Standalone issuer rating deliberately looks safe (AA-/A+ covered/SPV funding entities)
             issuer_lev_standalone = float(rng.uniform(1.8, 4.5))
-            dur = float(np.clip(rng.normal(bp["dur_mean"], 1.3), 1.5, 9.5))
-            base_hc = float(np.clip(bp["base_hc"] + rng.normal(0.0, 0.75), 1.5, 10.0))
+            dur = float(_soft_box(rng.normal(bp["dur_mean"], 1.3), 1.45, 9.65, s=0.45))
+            base_hc = float(_soft_box(bp["base_hc"] + rng.normal(0.0, 0.75), 1.45, 10.1, s=0.35))
             rho = float(np.clip(np.dot(book_fmap[b], parent_factors[ult_p]), 0.0, 1.0))
             lev_ult = float(parent_lev[ult_p])
 
@@ -372,7 +406,7 @@ def simulate_world(seed=SEED):
 
 # ------------------------------------------------------------------ Blind Estimators (Zero Generator Constants!)
 
-def fit_s1_golden(data, loss="linear", w_hi=1.0, fixed_p=None, mc_draws=0, sub_idx=None):
+def fit_s1_golden(data, loss="linear", w_hi=1.0, fixed_p=None, mc_draws=0, sub_idx=None, indep_p=False):
     """Estimate S1 nonlinear congestion stock-flow parameters blindly from 11:00/15:00 snapshots."""
     V = data["V"]
     v_med = data["v_med"]
@@ -403,7 +437,28 @@ def fit_s1_golden(data, loss="linear", w_hi=1.0, fixed_p=None, mc_draws=0, sub_i
         )
         return sol.x, float(np.sum(sol.fun ** 2))
 
-    if fixed_p is None:
+    def _fit_book_free_p(b):
+        sd = data["s1"][b]
+        cp, cn = sd["c_pos"][idx], sd["c_neg"][idx]
+        s11, s15 = sd["snap_11"][idx], sd["snap_15"][idx]
+        vr = V_ratio[idx]
+
+        def res(par):
+            a0, kap, gam, pv = par
+            alp = a0 / (1.0 + kap * (vr ** pv))
+            U = _sim_stock_path(cp, cn, alp, gam)
+            return np.concatenate([(U[:, SNAP_H1] - s11) * w_day, (U[:, SNAP_H2] - s15) * w_day])
+
+        sol = least_squares(
+            res, x0=[0.45, 0.25, 0.30, 2.6],
+            bounds=([0.05, 0.0, 0.0, 1.0], [0.95, 3.0, 0.95, 4.5]),
+            loss=loss, f_scale=0.35,
+        )
+        return sol.x, float(np.sum(sol.fun ** 2))
+
+    if indep_p:
+        p_hat_map = {}
+    elif fixed_p is None:
         # Fast coarse-to-fine profile likelihood over shared congestion exponent p (blind to TRUE_P_VOL)
         p_grid = np.linspace(1.6, 3.6, 6)
         best_p, best_sse = 2.6, float("inf")
@@ -415,9 +470,9 @@ def fit_s1_golden(data, loss="linear", w_hi=1.0, fixed_p=None, mc_draws=0, sub_i
             sse = sum(_fit_book(b, pg)[1] for b in BOOKS)
             if sse < best_sse:
                 best_sse, best_p = sse, pg
-        p_hat = float(best_p)
+        p_hat_map = {b: float(best_p) for b in BOOKS}
     else:
-        p_hat = float(fixed_p)
+        p_hat_map = {b: float(fixed_p) for b in BOOKS}
 
     out = {}
     params = {}
@@ -426,10 +481,15 @@ def fit_s1_golden(data, loss="linear", w_hi=1.0, fixed_p=None, mc_draws=0, sub_i
 
     rng_mc = np.random.default_rng(909)
     for b in BOOKS:
-        (a0, kap, gam), _ = _fit_book(b, p_hat)
-        params[b] = {"alpha0": float(a0), "kappa": float(kap), "gamma": float(gam), "p": p_hat}
+        if indep_p:
+            (a0, kap, gam, pv), _ = _fit_book_free_p(b)
+            p_b = float(pv)
+        else:
+            p_b = p_hat_map[b]
+            (a0, kap, gam), _ = _fit_book(b, p_b)
+        params[b] = {"alpha0": float(a0), "kappa": float(kap), "gamma": float(gam), "p": p_b}
         sd = data["s1"][b]
-        alp_26 = a0 / (1.0 + kap * (V_ratio ** p_hat))
+        alp_26 = a0 / (1.0 + kap * (V_ratio ** p_b))
         U_26 = _sim_stock_path(sd["c_pos"], sd["c_neg"], alp_26, gam)
         res_15_hi = U_26[hi_mask, SNAP_H2] - sd["snap_15"][hi_mask]
         f1_sq_errs.append(res_15_hi ** 2)
@@ -438,7 +498,7 @@ def fit_s1_golden(data, loss="linear", w_hi=1.0, fixed_p=None, mc_draws=0, sub_i
         res_all = np.concatenate([U_26[:, SNAP_H1] - sd["snap_11"], U_26[:, SNAP_H2] - sd["snap_15"]])
         sig_e = float(np.std(res_all) * 0.5)
 
-        alp_27 = a0 / (1.0 + kap * (V_ratio_2027 ** p_hat))
+        alp_27 = a0 / (1.0 + kap * (V_ratio_2027 ** p_b))
         m27 = BOOK_PARAMS[b]["sched_notional_2027"]
         if mc_draws > 0:
             vals = []
@@ -545,27 +605,62 @@ def fit_s2_golden(data, loss="linear", form="power", weight_mv=False, sub_weeks=
             return np.power(np.maximum(0.05, (v_arr - v0) / 10.0), q)
         pdict = {"b_dur": float(bd), "b_lev": float(bl), "b_ww": float(bw), "q": float(q), "v0": float(v0)}
     elif form == "softplus_quad":
-        # Smooth softplus-power variant (free exponent q, smooth onset around v0)
+        # Smooth softplus-power variant (free scale sc, free exponent q, smooth onset around vh)
         def res(par):
-            bd, bl, bw, q, vh = par
-            sc = 1.5
+            bd, bl, bw, q, vh, sc = par
             sp = sc * np.logaddexp(0.0, (Vw_sub - vh) / sc) / 10.0
             g = np.power(np.maximum(0.05, sp), q)
             pred = bd * dur * ((Vw_sub - 14.0) / 30.0) + (bl * ult_lev + bw * ww_lev) * g
             return ((pred - dh_obs) * wt).ravel()
         sol = least_squares(
-            res, x0=[0.20, 0.05, 0.10, 2.2, 10.5],
-            bounds=([0.0, 0.0, 0.0, 1.0, 6.0], [2.0, 1.0, 1.5, 4.0, 14.0]),
+            res, x0=[0.20, 0.05, 0.10, 2.1, 11.5, 2.5],
+            bounds=([0.0, 0.0, 0.0, 1.0, 6.0, 0.4], [2.0, 1.0, 1.5, 4.0, 16.0, 6.0]),
             loss=loss, f_scale=0.5,
         )
-        bd, bl, bw, q, vh = sol.x
+        bd, bl, bw, q, vh, sc = sol.x
         def eval_g(v_arr):
-            sc = 1.5
             sp = sc * np.logaddexp(0.0, (v_arr - vh) / sc) / 10.0
             return np.power(np.maximum(0.05, sp), q)
-        pdict = {"b_dur": float(bd), "b_lev": float(bl), "b_ww": float(bw), "q": float(q), "vh": float(vh)}
-    else:  # fixed_v0_power (v0 fixed at min observed V_w - 2)
-        v0_fix = float(np.min(V_w) - 2.0)
+        pdict = {"b_dur": float(bd), "b_lev": float(bl), "b_ww": float(bw), "q": float(q), "vh": float(vh), "sc": float(sc)}
+    elif form == "quad_ols":
+        # General quadratic-in-(V-14) OLS across duration, ultimate leverage, and wrong-way leverage
+        dV1 = (Vw_sub - 14.0) / 10.0
+        dV2 = dV1 ** 2
+        n_b = len(bonds)
+        n_w = len(w_idx)
+        X = np.column_stack([
+            np.ones(n_b * n_w),
+            (dur * ((Vw_sub - 14.0) / 30.0)).ravel(),
+            (ult_lev * dV1).ravel(),
+            (ult_lev * dV2).ravel(),
+            (ww_lev * dV1).ravel(),
+            (ww_lev * dV2).ravel(),
+        ])
+        coef, *_ = np.linalg.lstsq(X, dh_obs.ravel(), rcond=None)
+        dV1_26 = (V_w[None, :] - 14.0) / 10.0
+        dV2_26 = dV1_26 ** 2
+        pred_26 = (
+            coef[0] + coef[1] * dur * ((V_w[None, :] - 14.0) / 30.0)
+            + coef[2] * ult_lev * dV1_26 + coef[3] * ult_lev * dV2_26
+            + coef[4] * ww_lev * dV1_26 + coef[5] * ww_lev * dV2_26
+        )
+        stress_w = V_w > 26.0
+        hi_ww = (ww_lev[:, 0] > np.median(ww_lev[:, 0]))
+        f2_rmse = float(np.sqrt(np.mean((pred_26[hi_ww][:, stress_w] - (hc_obs - base_hc)[hi_ww][:, stress_w]) ** 2)))
+        d1_27 = (V_STRESS_2027 - 14.0) / 10.0
+        d2_27 = d1_27 ** 2
+        dh_27 = np.maximum(
+            0.0,
+            coef[0] + coef[1] * dur[:, 0] * ((V_STRESS_2027 - 14.0) / 30.0)
+            + coef[2] * ult_lev[:, 0] * d1_27 + coef[3] * ult_lev[:, 0] * d2_27
+            + coef[4] * ww_lev[:, 0] * d1_27 + coef[5] * ww_lev[:, 0] * d2_27,
+        )
+        out = {b: 0.0 for b in BOOKS}
+        for j, x in enumerate(bonds):
+            out[x["book"]] += float(x["mv_2027"] * dh_27[j] / 100.0)
+        return out, {"coef": [float(c) for c in coef]}, f2_rmse
+    else:  # fixed_v0_power (lower volatility onset anchor at min observed V_w - 4.7, ~7.5)
+        v0_fix = float(np.min(V_w) - 4.7)
         def res(par):
             bd, bl, bw, q = par
             g = np.power(np.maximum(0.05, (Vw_sub - v0_fix) / 10.0), q)
@@ -711,6 +806,16 @@ def fit_s3_golden(data, loss="linear", form="mm", sub_idx=None):
             pred_26 = tmax * H_avail / (H_avail + psi * L)
             out[b] = float(tmax * H_AVAIL_2027 / (H_AVAIL_2027 + psi * BOOK_PARAMS[b]["l_stress_2027"]))
             params[b] = {"theta_max": float(tmax), "psi": float(psi)}
+        elif form == "exp_sat":
+            # Exponential headroom saturation: theta = tmax * exp(-psi * L / H)
+            def res(par):
+                tmax, psi = par
+                return tmax * np.exp(-psi * Li / Hi) - thi
+            sol = least_squares(res, x0=[0.45, 2.5], bounds=([0.05, 0.05], [0.95, 20.0]), loss=loss, f_scale=0.02)
+            tmax, psi = sol.x
+            pred_26 = tmax * np.exp(-psi * L / H_avail)
+            out[b] = float(tmax * math.exp(-psi * BOOK_PARAMS[b]["l_stress_2027"] / H_AVAIL_2027))
+            params[b] = {"theta_max": float(tmax), "psi": float(psi)}
         else:  # hill (free contention exponent nu)
             def res(par):
                 tmax, psi, nu = par
@@ -823,26 +928,35 @@ def build_spec(seed=SEED):
     s2_sc = fit_s2_shortcuts(data)
     s3_sc = fit_s3_shortcuts(data)
 
-    # 14 honest-family variants (all blind to generator constants)
+    # 20 honest-family variants (all blind to generator constants, enclosing unrefuted OOS rivals & sampling CIs)
     rng_sub = np.random.default_rng(777)
     sub_days_85 = np.sort(rng_sub.choice(DAYS_2026, size=int(0.85 * DAYS_2026), replace=False))
     sub_weeks_85 = np.sort(rng_sub.choice(N_WEEKS_2026, size=int(0.85 * N_WEEKS_2026), replace=False))
+    deliv_days = np.where(data["is_delivery_day"])[0]
+    sub_weeks_hi = np.sort(np.where(data["V_w"] >= np.percentile(data["V_w"], 18))[0])
 
     d_huber, _, _ = fit_s1_golden(data, loss="soft_l1")
     d_cauchy, _, _ = fit_s1_golden(data, loss="cauchy")
     d_whi, _, _ = fit_s1_golden(data, w_hi=1.6)
     d_mc, _, _ = fit_s1_golden(data, mc_draws=40)
     d_sub, _, _ = fit_s1_golden(data, sub_idx=sub_days_85)
+    d_indp, _, _ = fit_s1_golden(data, indep_p=True)
+    d_plo, _, _ = fit_s1_golden(data, fixed_p=2.48)
+    d_phi, _, _ = fit_s1_golden(data, fixed_p=2.92)
 
     h_huber, _, _ = fit_s2_golden(data, loss="soft_l1")
     h_sp2, _, _ = fit_s2_golden(data, form="softplus_quad")
+    h_quad, _, _ = fit_s2_golden(data, form="quad_ols")
     h_fixv, _, _ = fit_s2_golden(data, form="fixed_v0_power")
     h_wmv, _, _ = fit_s2_golden(data, weight_mv=True)
     h_sub, _, _ = fit_s2_golden(data, sub_weeks=sub_weeks_85)
+    h_hiw, _, _ = fit_s2_golden(data, sub_weeks=sub_weeks_hi)
 
     th_huber, _, _ = fit_s3_golden(data, loss="soft_l1")
     th_inv, _, _ = fit_s3_golden(data, form="inv_wls")
     th_hill, _, _ = fit_s3_golden(data, form="hill")
+    th_exp, _, _ = fit_s3_golden(data, form="exp_sat")
+    th_del, _, _ = fit_s3_golden(data, sub_idx=deliv_days)
     th_sub, _, _ = fit_s3_golden(data, sub_idx=sub_days_85)
 
     variants = [
@@ -851,14 +965,21 @@ def build_spec(seed=SEED):
         assemble(d_whi, h_g, th_g),
         assemble(d_mc, h_g, th_g),
         assemble(d_sub, h_g, th_g),
+        assemble(d_indp, h_g, th_g),
+        assemble(d_plo, h_g, th_g),
+        assemble(d_phi, h_g, th_g),
         assemble(d_g, h_huber, th_g),
         assemble(d_g, h_sp2, th_g),
+        assemble(d_g, h_quad, th_g),
         assemble(d_g, h_fixv, th_g),
         assemble(d_g, h_wmv, th_g),
         assemble(d_g, h_sub, th_g),
+        assemble(d_g, h_hiw, th_g),
         assemble(d_g, h_g, th_huber),
         assemble(d_g, h_g, th_inv),
         assemble(d_g, h_g, th_hill),
+        assemble(d_g, h_g, th_exp),
+        assemble(d_g, h_g, th_del),
         assemble(d_g, h_g, th_sub),
         assemble(d_huber, h_huber, th_huber),
     ]
