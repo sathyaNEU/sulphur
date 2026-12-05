@@ -1,6 +1,7 @@
 {
   "task": "ag_task5",
-  "stage": "DRAWN",
+  "stage": "READY",
+  "status": "READY",
   "architecture": "v1",
   "domain": "human-factors-ergonomics",
   "subdomain": "workload-fatigue-shift-analysis",
@@ -9,5 +10,45 @@
   "card": ".claude/skills/fingerprint/cards/ag_task5.json",
   "core_level": 5,
   "v4_hardened": true,
-  "updated": "2026-12-05"
+  "deliverables": [
+    "tasman_control_fatigue_summary_2027.csv",
+    "tasman_control_fatigue_reconciliation_2027.xlsx"
+  ],
+  "updated": "2026-12-05",
+  "gates": {
+    "full_suite": "PASS (13 gates, 0 FAIL, 3 WARN)",
+    "corelib": "CORE PASS level 5",
+    "figures_check": "PASS (0 absent)",
+    "audit_containers": "PASS (0 FAIL, 0 WARN)",
+    "rebuild": "PASS (byte-identical)",
+    "verify": "PASS (independent from target.zip and golden.zip)"
+  },
+  "stage4_reviews": {
+    "leak_reader": {
+      "pass": 1,
+      "verdict": "CLEAR",
+      "report": "ag_task5/leak_check_report.md",
+      "prompt_md5": "a65882fb90571136384eb00f283b2572",
+      "target_zip_md5": "6f95ba6ea1d0d7fe07df805384716c7c",
+      "unchanged_in_pass2": true
+    },
+    "determinism_judge": {
+      "pass": 2,
+      "mode": "determinism",
+      "verdict": "DETERMINISTIC",
+      "disposition": "APPROVE",
+      "report": "ag_task5/determinism_judge_report.md",
+      "submission_md5": "41bd301d19f848e5bf670a31c7b4de61",
+      "figures_checked": 82,
+      "mismatches": 0,
+      "forks_tested": 55,
+      "unpinned_forks": 0,
+      "defensible_tier_flips": 0,
+      "pass1_fixes_verified": [
+        "Aligned Step 3 BALL-COR lambda prose to exact /10 Poisson MLE (0.540)",
+        "Added cooperative Shapley night attribution, desk-specific additive GLMs, and Ridge L2 interaction logit to 26-variant battery",
+        "Zero changes to prompt.txt or target.zip"
+      ]
+    }
+  }
 }

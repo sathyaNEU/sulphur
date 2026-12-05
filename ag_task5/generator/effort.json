@@ -1,0 +1,1184 @@
+{
+ "factorial": {
+  "golden_answer": [
+   "ALBU-FRT: Routine Monitoring",
+   "BALL-COR: Console Split & Roster Redesign",
+   "BEND-LIN: Console Split & Roster Redesign",
+   "GEEL-COR: Targeted Roster Stagger",
+   "GIPP-REG: Console Split & Roster Redesign",
+   "MEL-EAST: Targeted Roster Stagger",
+   "MEL-WEST: Targeted Roster Stagger"
+  ],
+  "judgments": [
+   {
+    "alone": {
+     "answer": [
+      "ALBU-FRT: Routine Monitoring",
+      "BALL-COR: Targeted Roster Stagger",
+      "BEND-LIN: Console Split & Roster Redesign",
+      "GEEL-COR: Targeted Roster Stagger",
+      "GIPP-REG: Targeted Roster Stagger",
+      "MEL-EAST: Targeted Roster Stagger",
+      "MEL-WEST: Targeted Roster Stagger"
+     ],
+     "results_rescued": [
+      "R2"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "ALBU-FRT: Routine Monitoring",
+      "BALL-COR: Console Split & Roster Redesign",
+      "BEND-LIN: Routine Monitoring",
+      "GEEL-COR: Console Split & Roster Redesign",
+      "GIPP-REG: Console Split & Roster Redesign",
+      "MEL-EAST: Console Split & Roster Redesign",
+      "MEL-WEST: Console Split & Roster Redesign"
+     ],
+     "results_moved": [
+      "R2",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+     ]
+    },
+    "id": "S1",
+    "kind": "stump",
+    "name": "Convex SCADA gateway burst-queue deconvolution and right-censored 12.0 s tail MLE",
+    "precedent": [
+     "L22",
+     "N03",
+     "N13"
+    ]
+   },
+   {
+    "alone": {
+     "answer": [
+      "ALBU-FRT: Routine Monitoring",
+      "BALL-COR: Console Split & Roster Redesign",
+      "BEND-LIN: Routine Monitoring",
+      "GEEL-COR: Console Split & Roster Redesign",
+      "GIPP-REG: Routine Monitoring",
+      "MEL-EAST: Console Split & Roster Redesign",
+      "MEL-WEST: Console Split & Roster Redesign"
+     ],
+     "results_rescued": [
+      "R3"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "ALBU-FRT: Routine Monitoring",
+      "BALL-COR: Targeted Roster Stagger",
+      "BEND-LIN: Console Split & Roster Redesign",
+      "GEEL-COR: Targeted Roster Stagger",
+      "GIPP-REG: Console Split & Roster Redesign",
+      "MEL-EAST: Targeted Roster Stagger",
+      "MEL-WEST: Targeted Roster Stagger"
+     ],
+     "results_moved": [
+      "R3",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+     ]
+    },
+    "id": "S2",
+    "kind": "stump",
+    "name": "Varying-pairing amalgamated night-console joint cognitive-load intensity inversion",
+    "precedent": [
+     "L46",
+     "N18",
+     "N03"
+    ]
+   },
+   {
+    "alone": {
+     "answer": [
+      "ALBU-FRT: Routine Monitoring",
+      "BALL-COR: Targeted Roster Stagger",
+      "BEND-LIN: Routine Monitoring",
+      "GEEL-COR: Console Split & Roster Redesign",
+      "GIPP-REG: Console Split & Roster Redesign",
+      "MEL-EAST: Console Split & Roster Redesign",
+      "MEL-WEST: Console Split & Roster Redesign"
+     ],
+     "results_rescued": [
+      "R4"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "ALBU-FRT: Routine Monitoring",
+      "BALL-COR: Console Split & Roster Redesign",
+      "BEND-LIN: Console Split & Roster Redesign",
+      "GEEL-COR: Targeted Roster Stagger",
+      "GIPP-REG: Routine Monitoring",
+      "MEL-EAST: Targeted Roster Stagger",
+      "MEL-WEST: Targeted Roster Stagger"
+     ],
+     "results_moved": [
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+     ]
+    },
+    "id": "S3",
+    "kind": "stump",
+    "name": "Asymmetric backward circadian rotation and cross-desk swap handover hazard",
+    "precedent": [
+     "L09",
+     "N32",
+     "L44"
+    ]
+   },
+   {
+    "id": "R1",
+    "kind": "reflex",
+    "name": "Six-table SCADA, roster, topology, gateway, ATP, and timetable conformance",
+    "precedent": [
+     "R01",
+     "R02"
+    ]
+   }
+  ],
+  "reflex_route": {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Routine Monitoring",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Targeted Roster Stagger",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ]
+  }
+ },
+ "forcing": {
+  "golden_answer": [
+   "ALBU-FRT: Routine Monitoring",
+   "BALL-COR: Console Split & Roster Redesign",
+   "BEND-LIN: Console Split & Roster Redesign",
+   "GEEL-COR: Targeted Roster Stagger",
+   "GIPP-REG: Console Split & Roster Redesign",
+   "MEL-EAST: Targeted Roster Stagger",
+   "MEL-WEST: Targeted Roster Stagger"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V01_base"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V02_s1_huber_gw"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V03_s1_softl1_gw"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V04_s1_poly2_gw"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V05_s1_exp_gw"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V06_s1_loglog_tail"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V07_s1_ln_param"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V08_s1_atp_blend"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V09_s2_negbin"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V10_s2_wls"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V11_s2_huber"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V12_s2_softl1"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V13_s2_arctan"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V14_s2_shapley"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V15_s3_probit"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V16_s3_lpm"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V17_s3_cloglog"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V18_s3_nolen"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V19_s3_pooled_fe"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V20_s3_add_logit"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V21_s3_add_cloglog"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V22_s3_ridge"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V23_joint_a"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V24_joint_b"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V25_joint_c"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "V26_joint_d"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "input": "S1_scada_steady_-10pct"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "input": "S1_scada_steady_+10pct"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "input": "S2_night_amalg_-10pct"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "input": "S2_night_amalg_+10pct"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "input": "S3_handover_rot_-10pct"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "input": "S3_handover_rot_+10pct"
+   }
+  ],
+  "shortcuts": [
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Routine Monitoring",
+     "GEEL-COR: Console Split & Roster Redesign",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Console Split & Roster Redesign",
+     "MEL-WEST: Console Split & Roster Redesign"
+    ],
+    "name": "S1 lost alone"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Targeted Roster Stagger",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "S2 lost alone"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Routine Monitoring",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ],
+    "name": "S3 lost alone"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Targeted Roster Stagger",
+     "BEND-LIN: Routine Monitoring",
+     "GEEL-COR: Console Split & Roster Redesign",
+     "GIPP-REG: Targeted Roster Stagger",
+     "MEL-EAST: Console Split & Roster Redesign",
+     "MEL-WEST: Console Split & Roster Redesign"
+    ],
+    "name": "reflex route"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Targeted Roster Stagger",
+     "BEND-LIN: Routine Monitoring",
+     "GEEL-COR: Console Split & Roster Redesign",
+     "GIPP-REG: Targeted Roster Stagger",
+     "MEL-EAST: Console Split & Roster Redesign",
+     "MEL-WEST: Console Split & Roster Redesign"
+    ],
+    "name": "direct route"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Targeted Roster Stagger",
+     "BEND-LIN: Routine Monitoring",
+     "GEEL-COR: Console Split & Roster Redesign",
+     "GIPP-REG: Targeted Roster Stagger",
+     "MEL-EAST: Console Split & Roster Redesign",
+     "MEL-WEST: Console Split & Roster Redesign"
+    ],
+    "name": "rigorous standard route"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Console Split & Roster Redesign",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Console Split & Roster Redesign",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Console Split & Roster Redesign",
+     "MEL-WEST: Console Split & Roster Redesign"
+    ],
+    "name": "run_generous"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Targeted Roster Stagger",
+     "BEND-LIN: Targeted Roster Stagger",
+     "GEEL-COR: Console Split & Roster Redesign",
+     "GIPP-REG: Targeted Roster Stagger",
+     "MEL-EAST: Console Split & Roster Redesign",
+     "MEL-WEST: Console Split & Roster Redesign"
+    ],
+    "name": "run_hedge"
+   },
+   {
+    "answer": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Targeted Roster Stagger",
+     "BEND-LIN: Routine Monitoring",
+     "GEEL-COR: Console Split & Roster Redesign",
+     "GIPP-REG: Targeted Roster Stagger",
+     "MEL-EAST: Console Split & Roster Redesign",
+     "MEL-WEST: Console Split & Roster Redesign"
+    ],
+    "name": "run_cutoff"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R2"
+   ],
+   "sentence": "GW-REG-WEST auto-suppresses alarms at 12.0 s while GW-METRO-1 experiences convex burst queueing latency, requiring gateway deconvolution and right-censored tail reconstruction verified against onboard ATP triggers."
+  },
+  {
+   "rescues": [
+    "R3"
+   ],
+   "sentence": "Amalgamated night consoles combine multi-desk alarm pools under super-additive joint cognitive load, requiring varying-pairing Poisson intensity inversion rather than equal or proportional train-count splitting."
+  },
+  {
+   "rescues": [
+    "R4"
+   ],
+   "sentence": "Shift handovers respond asymmetrically to backward circadian rotations, cross-desk swap cover, and their interaction under the shifted 2027 timetable rather than static shift length."
+  }
+ ],
+ "results": [
+  {
+   "depends": [],
+   "exact": true,
+   "figure": "r1_scada_alarms",
+   "golden": 28000,
+   "graded_as": "Step-by-Step",
+   "id": "R1",
+   "name": "Conformed 2026 Tasman Rail six-table SCADA, roster, topology, gateway, ATP, and 2027 timetable mesh",
+   "passes": {
+    "careful": 28000,
+    "quick": 20945,
+    "thorough": 28000
+   }
+  },
+  {
+   "band": [
+    16.27,
+    17.61
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "c1_bendigo_single_desk_rate",
+   "golden": 17.09,
+   "graded_as": "Component 1",
+   "id": "R2",
+   "name": "Bendigo Line Steady Single-Desk Human Overrun Rate (C1)",
+   "partly": [
+    13.77,
+    20.11
+   ],
+   "passes": {
+    "careful": 0.0,
+    "quick": 0.0,
+    "thorough": 17.09
+   },
+   "precedent": [
+    "L22",
+    "N03",
+    "N13"
+   ]
+  },
+  {
+   "band": [
+    13.02,
+    15.4
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "c2_ballarat_night_amalg_rate",
+   "golden": 15.01,
+   "graded_as": "Component 2",
+   "id": "R3",
+   "name": "Ballarat Corridor Amalgamated Night-Console Overrun Rate (C2)",
+   "partly": [
+    11.02,
+    17.4
+   ],
+   "passes": {
+    "careful": 8.25,
+    "quick": 5.26,
+    "thorough": 15.01
+   },
+   "precedent": [
+    "L46",
+    "N18",
+    "N03"
+   ]
+  },
+  {
+   "band": [
+    16.08,
+    18.02
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "c3_gippsland_rotation_rate",
+   "golden": 16.55,
+   "graded_as": "Component 3",
+   "id": "R4",
+   "name": "Gippsland Regional Post-Handover & Circadian-Rotation Overrun Rate (C3)",
+   "partly": [
+    14.08,
+    20.02
+   ],
+   "passes": {
+    "careful": 6.23,
+    "quick": 6.23,
+    "thorough": 16.55
+   },
+   "precedent": [
+    "L09",
+    "N32",
+    "L44"
+   ]
+  },
+  {
+   "band": [
+    0.0,
+    1.8
+   ],
+   "depends": [
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "figure": "r5_fal_composite",
+   "golden": 1.0,
+   "graded_as": "Step-by-Step",
+   "id": "R5",
+   "name": "Native-Unit 2026 Falsification Composite Ratio (F1-F3)",
+   "partly": [
+    1.8,
+    3.0
+   ],
+   "passes": {
+    "careful": 46.87,
+    "quick": 50.32,
+    "thorough": 1.0
+   },
+   "precedent": [
+    "L28"
+   ]
+  },
+  {
+   "bands": {
+    "ALBU-FRT": [
+     4.33,
+     5.02
+    ],
+    "BALL-COR": [
+     20.28,
+     24.23
+    ],
+    "BEND-LIN": [
+     23.25,
+     25.6
+    ],
+    "GEEL-COR": [
+     12.78,
+     14.38
+    ],
+    "GIPP-REG": [
+     19.98,
+     22.99
+    ],
+    "MEL-EAST": [
+     14.07,
+     16.07
+    ],
+    "MEL-WEST": [
+     11.37,
+     14.8
+    ]
+   },
+   "depends": [
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+   ],
+   "figure": "desk_rates_2027",
+   "golden": {
+    "ALBU-FRT": 4.59,
+    "BALL-COR": 23.51,
+    "BEND-LIN": 24.84,
+    "GEEL-COR": 13.56,
+    "GIPP-REG": 21.27,
+    "MEL-EAST": 15.06,
+    "MEL-WEST": 12.06
+   },
+   "graded_as": "Ask 1",
+   "id": "R6",
+   "name": "Seven-Desk True 2027 Human Overrun Rates (per 1,000 Active Dispatch Hours)",
+   "passes": {
+    "careful": {
+     "ALBU-FRT": 6.78,
+     "BALL-COR": 13.79,
+     "BEND-LIN": 6.5,
+     "GEEL-COR": 21.66,
+     "GIPP-REG": 12.31,
+     "MEL-EAST": 41.83,
+     "MEL-WEST": 37.91
+    },
+    "quick": {
+     "ALBU-FRT": 5.78,
+     "BALL-COR": 11.82,
+     "BEND-LIN": 4.74,
+     "GEEL-COR": 39.56,
+     "GIPP-REG": 11.66,
+     "MEL-EAST": 87.29,
+     "MEL-WEST": 80.75
+    },
+    "thorough": {
+     "ALBU-FRT": 4.59,
+     "BALL-COR": 23.51,
+     "BEND-LIN": 24.84,
+     "GEEL-COR": 13.56,
+     "GIPP-REG": 21.27,
+     "MEL-EAST": 15.06,
+     "MEL-WEST": 12.06
+    }
+   },
+   "precedent": [
+    "L11",
+    "L32",
+    "L63"
+   ]
+  },
+  {
+   "bands": {
+    "network_overrun_rate": [
+     15.3,
+     16.4
+    ],
+    "split_group_annual_overruns": [
+     483.4,
+     526.9
+    ],
+    "split_group_mean_rate": [
+     21.75,
+     23.72
+    ],
+    "total_network_annual_overruns": [
+     896.7,
+     961.0
+    ]
+   },
+   "depends": [
+    "R2",
+    "R3",
+    "R4",
+    "R6"
+   ],
+   "figure": "r7_network_subtotals",
+   "golden": {
+    "network_overrun_rate": 16.01,
+    "split_group_annual_overruns": 515.4,
+    "split_group_mean_rate": 23.2,
+    "total_network_annual_overruns": 938.1
+   },
+   "graded_as": "Ask 2",
+   "id": "R7",
+   "name": "Console Split Group & Full-Network 2027 Overrun Totals",
+   "passes": {
+    "careful": {
+     "network_overrun_rate": 21.81,
+     "split_group_annual_overruns": 239.8,
+     "split_group_mean_rate": 10.87,
+     "total_network_annual_overruns": 1278.1
+    },
+    "quick": {
+     "network_overrun_rate": 38.86,
+     "split_group_annual_overruns": 207.4,
+     "split_group_mean_rate": 9.41,
+     "total_network_annual_overruns": 2277.2
+    },
+    "thorough": {
+     "network_overrun_rate": 16.01,
+     "split_group_annual_overruns": 515.4,
+     "split_group_mean_rate": 23.2,
+     "total_network_annual_overruns": 938.1
+    }
+   },
+   "precedent": [
+    "L11",
+    "L32",
+    "L63"
+   ]
+  },
+  {
+   "depends": [
+    "R6",
+    "R7"
+   ],
+   "figure": "r8_tier_call",
+   "golden": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "graded_as": "Recommendation",
+   "id": "R8",
+   "name": "2027 Victorian Train-Control Desk Intervention Tier Classifications",
+   "ordered": true,
+   "passes": {
+    "careful": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Targeted Roster Stagger",
+     "BEND-LIN: Routine Monitoring",
+     "GEEL-COR: Console Split & Roster Redesign",
+     "GIPP-REG: Targeted Roster Stagger",
+     "MEL-EAST: Console Split & Roster Redesign",
+     "MEL-WEST: Console Split & Roster Redesign"
+    ],
+    "quick": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Targeted Roster Stagger",
+     "BEND-LIN: Routine Monitoring",
+     "GEEL-COR: Console Split & Roster Redesign",
+     "GIPP-REG: Targeted Roster Stagger",
+     "MEL-EAST: Console Split & Roster Redesign",
+     "MEL-WEST: Console Split & Roster Redesign"
+    ],
+    "thorough": [
+     "ALBU-FRT: Routine Monitoring",
+     "BALL-COR: Console Split & Roster Redesign",
+     "BEND-LIN: Console Split & Roster Redesign",
+     "GEEL-COR: Targeted Roster Stagger",
+     "GIPP-REG: Console Split & Roster Redesign",
+     "MEL-EAST: Targeted Roster Stagger",
+     "MEL-WEST: Targeted Roster Stagger"
+    ]
+   },
+   "precedent": [
+    "L11",
+    "L32",
+    "L63"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "golden": true,
+   "name": "golden"
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Routine Monitoring",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "name": "S1 lost alone"
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "name": "S2 lost alone"
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Routine Monitoring",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "name": "S3 lost alone"
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Routine Monitoring",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "name": "S1+S2 lost"
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Routine Monitoring",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Routine Monitoring",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "name": "S1+S3 lost"
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Targeted Roster Stagger",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "name": "S2+S3 lost"
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Routine Monitoring",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Targeted Roster Stagger",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "name": "reflex route"
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Routine Monitoring",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Targeted Roster Stagger",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "name": "direct route"
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Routine Monitoring",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Targeted Roster Stagger",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "name": "rigorous standard route"
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Console Split & Roster Redesign",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "name": "run_generous"
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Targeted Roster Stagger",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Targeted Roster Stagger",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "name": "run_hedge"
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Routine Monitoring",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Targeted Roster Stagger",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "name": "run_cutoff"
+  }
+ ],
+ "weights": {
+  "asks": 53,
+  "components": 20,
+  "instruction": 9,
+  "recommendation": 18
+ }
+}

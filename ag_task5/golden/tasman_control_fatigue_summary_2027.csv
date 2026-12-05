@@ -1,0 +1,8 @@
+desk_id,corridor_name,steady_single_desk_rate,night_amalgamation_rate,handover_rotation_rate,total_overrun_rate_2027,band_low,band_high,annual_overruns_2027,intervention_tier
+BEND-LIN,Bendigo Regional & Echuca Line Control,17.09,1.61,6.14,24.84,23.25,25.60,188.8,Console Split & Roster Redesign
+BALL-COR,Ballarat Corridor & Ararat Freight Control,3.04,15.01,5.46,23.51,20.28,24.23,169.3,Console Split & Roster Redesign
+GIPP-REG,Gippsland Regional & Bairnsdale Line Control,3.64,1.08,16.55,21.27,19.98,22.99,157.4,Console Split & Roster Redesign
+MEL-EAST,Melbourne Eastern Suburban & Box Hill Control,10.76,1.05,3.25,15.06,14.07,16.07,156.6,Targeted Roster Stagger
+GEEL-COR,Geelong Interurban & Warrnambool Control,7.92,1.65,3.99,13.56,12.78,14.38,111.2,Targeted Roster Stagger
+MEL-WEST,Melbourne Western Suburban & Sunshine Control,9.26,0.14,2.66,12.06,11.37,14.80,118.2,Targeted Roster Stagger
+ALBU-FRT,Albury-Wodonga Interstate Freight Control,1.44,1.43,1.71,4.59,4.33,5.02,36.7,Routine Monitoring

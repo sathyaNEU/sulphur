@@ -1,0 +1,1813 @@
+{
+ "architecture": "v1",
+ "as_of": "2027-01-18",
+ "c1_band": [
+  16.27,
+  17.61
+ ],
+ "c1_bendigo_single_desk_rate": 17.09,
+ "c2_ballarat_night_amalg_rate": 15.01,
+ "c2_band": [
+  13.02,
+  15.4
+ ],
+ "c3_band": [
+  16.08,
+  18.02
+ ],
+ "c3_gippsland_rotation_rate": 16.55,
+ "desk_bands": {
+  "ALBU-FRT": [
+   4.33,
+   5.02
+  ],
+  "BALL-COR": [
+   20.28,
+   24.23
+  ],
+  "BEND-LIN": [
+   23.25,
+   25.6
+  ],
+  "GEEL-COR": [
+   12.78,
+   14.38
+  ],
+  "GIPP-REG": [
+   19.98,
+   22.99
+  ],
+  "MEL-EAST": [
+   14.07,
+   16.07
+  ],
+  "MEL-WEST": [
+   11.37,
+   14.8
+  ]
+ },
+ "desk_rates_2027": {
+  "ALBU-FRT": 4.59,
+  "BALL-COR": 23.51,
+  "BEND-LIN": 24.84,
+  "GEEL-COR": 13.56,
+  "GIPP-REG": 21.27,
+  "MEL-EAST": 15.06,
+  "MEL-WEST": 12.06
+ },
+ "desk_rows": [
+  {
+   "active_dispatch_hours_k": 7.6,
+   "annual_overruns_2027": 188.8,
+   "band_high": 25.6,
+   "band_low": 23.25,
+   "control_zone": "Northern Regional",
+   "corridor_name": "Bendigo Regional & Echuca Line Control",
+   "cutoff_rate": 4.74,
+   "desk_id": "BEND-LIN",
+   "direct_rate": 4.74,
+   "generous_rate": 82.01,
+   "handover_rotation_rate": 6.14,
+   "intervention_tier": "Console Split & Roster Redesign",
+   "night_amalgamation_rate": 1.61,
+   "rigorous_rate": 6.5,
+   "steady_single_desk_rate": 17.09,
+   "total_overrun_rate_2027": 24.84
+  },
+  {
+   "active_dispatch_hours_k": 7.2,
+   "annual_overruns_2027": 169.3,
+   "band_high": 24.23,
+   "band_low": 20.28,
+   "control_zone": "Central Highlands",
+   "corridor_name": "Ballarat Corridor & Ararat Freight Control",
+   "cutoff_rate": 11.82,
+   "desk_id": "BALL-COR",
+   "direct_rate": 11.82,
+   "generous_rate": 65.81,
+   "handover_rotation_rate": 5.46,
+   "intervention_tier": "Console Split & Roster Redesign",
+   "night_amalgamation_rate": 15.01,
+   "rigorous_rate": 13.79,
+   "steady_single_desk_rate": 3.04,
+   "total_overrun_rate_2027": 23.51
+  },
+  {
+   "active_dispatch_hours_k": 7.4,
+   "annual_overruns_2027": 157.4,
+   "band_high": 22.99,
+   "band_low": 19.98,
+   "control_zone": "Eastern Regional",
+   "corridor_name": "Gippsland Regional & Bairnsdale Line Control",
+   "cutoff_rate": 11.66,
+   "desk_id": "GIPP-REG",
+   "direct_rate": 11.66,
+   "generous_rate": 53.58,
+   "handover_rotation_rate": 16.55,
+   "intervention_tier": "Console Split & Roster Redesign",
+   "night_amalgamation_rate": 1.08,
+   "rigorous_rate": 12.31,
+   "steady_single_desk_rate": 3.64,
+   "total_overrun_rate_2027": 21.27
+  },
+  {
+   "active_dispatch_hours_k": 10.4,
+   "annual_overruns_2027": 156.6,
+   "band_high": 16.07,
+   "band_low": 14.07,
+   "control_zone": "Metropolitan East",
+   "corridor_name": "Melbourne Eastern Suburban & Box Hill Control",
+   "cutoff_rate": 87.29,
+   "desk_id": "MEL-EAST",
+   "direct_rate": 87.29,
+   "generous_rate": 147.19,
+   "handover_rotation_rate": 3.25,
+   "intervention_tier": "Targeted Roster Stagger",
+   "night_amalgamation_rate": 1.05,
+   "rigorous_rate": 41.83,
+   "steady_single_desk_rate": 10.76,
+   "total_overrun_rate_2027": 15.06
+  },
+  {
+   "active_dispatch_hours_k": 8.2,
+   "annual_overruns_2027": 111.2,
+   "band_high": 14.38,
+   "band_low": 12.78,
+   "control_zone": "South-West Corridor",
+   "corridor_name": "Geelong Interurban & Warrnambool Control",
+   "cutoff_rate": 39.56,
+   "desk_id": "GEEL-COR",
+   "direct_rate": 39.56,
+   "generous_rate": 89.59,
+   "handover_rotation_rate": 3.99,
+   "intervention_tier": "Targeted Roster Stagger",
+   "night_amalgamation_rate": 1.65,
+   "rigorous_rate": 21.66,
+   "steady_single_desk_rate": 7.92,
+   "total_overrun_rate_2027": 13.56
+  },
+  {
+   "active_dispatch_hours_k": 9.8,
+   "annual_overruns_2027": 118.2,
+   "band_high": 14.8,
+   "band_low": 11.37,
+   "control_zone": "Metropolitan West",
+   "corridor_name": "Melbourne Western Suburban & Sunshine Control",
+   "cutoff_rate": 80.75,
+   "desk_id": "MEL-WEST",
+   "direct_rate": 80.75,
+   "generous_rate": 140.42,
+   "handover_rotation_rate": 2.66,
+   "intervention_tier": "Targeted Roster Stagger",
+   "night_amalgamation_rate": 0.14,
+   "rigorous_rate": 37.91,
+   "steady_single_desk_rate": 9.26,
+   "total_overrun_rate_2027": 12.06
+  },
+  {
+   "active_dispatch_hours_k": 8.0,
+   "annual_overruns_2027": 36.7,
+   "band_high": 5.02,
+   "band_low": 4.33,
+   "control_zone": "North-East Freight",
+   "corridor_name": "Albury-Wodonga Interstate Freight Control",
+   "cutoff_rate": 5.78,
+   "desk_id": "ALBU-FRT",
+   "direct_rate": 5.78,
+   "generous_rate": 31.97,
+   "handover_rotation_rate": 1.71,
+   "intervention_tier": "Routine Monitoring",
+   "night_amalgamation_rate": 1.43,
+   "rigorous_rate": 6.78,
+   "steady_single_desk_rate": 1.44,
+   "total_overrun_rate_2027": 4.59
+  }
+ ],
+ "desks": [
+  "MEL-EAST",
+  "MEL-WEST",
+  "GEEL-COR",
+  "BEND-LIN",
+  "BALL-COR",
+  "GIPP-REG",
+  "ALBU-FRT"
+ ],
+ "falsification": {
+  "cutoff": {
+   "composite": 50.32,
+   "f1_s": 4.249,
+   "f2_pool": 1.918,
+   "f3_pp": 6.701
+  },
+  "direct": {
+   "composite": 50.32,
+   "f1_s": 4.249,
+   "f2_pool": 1.918,
+   "f3_pp": 6.701
+  },
+  "golden": {
+   "composite": 1.0,
+   "f1_s": 0.983,
+   "f2_pool": 0.075,
+   "f3_pp": 0.055
+  },
+  "over_all": {
+   "composite": 76.68,
+   "f1_s": 10.243,
+   "f2_pool": 1.916,
+   "f3_pp": 10.743
+  },
+  "rigorous": {
+   "composite": 46.87,
+   "f1_s": 2.761,
+   "f2_pool": 1.261,
+   "f3_pp": 6.697
+  }
+ },
+ "forcing": [
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "holds": true,
+   "input": "S1_scada_steady_-10pct",
+   "network_overrun_rate": 15.23,
+   "total_annual_overruns": 892.3
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "holds": true,
+   "input": "S1_scada_steady_+10pct",
+   "network_overrun_rate": 16.79,
+   "total_annual_overruns": 983.9
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "holds": true,
+   "input": "S2_night_amalg_-10pct",
+   "network_overrun_rate": 15.73,
+   "total_annual_overruns": 921.5
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "holds": true,
+   "input": "S2_night_amalg_+10pct",
+   "network_overrun_rate": 16.29,
+   "total_annual_overruns": 954.6
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "holds": true,
+   "input": "S3_handover_rot_-10pct",
+   "network_overrun_rate": 15.47,
+   "total_annual_overruns": 906.6
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "holds": true,
+   "input": "S3_handover_rot_+10pct",
+   "network_overrun_rate": 16.55,
+   "total_annual_overruns": 969.6
+  }
+ ],
+ "net_rate_band": [
+  15.3,
+  16.4
+ ],
+ "network_overrun_rate": 16.01,
+ "organisation": "Tasman Rail Operations Control",
+ "pack_stats": {
+  "atp_trigger_rows": 770,
+  "draft_timetable_excluded": 3,
+  "gateway_ping_rows": 1560,
+  "geel_switch_week": 28,
+  "ms_converted_pings": 130,
+  "night_amalg_blocks": 960,
+  "roster_handover_rows": 16800,
+  "s1_legacy_rows": 7055,
+  "s3_legacy_rows": 4144,
+  "scada_alarm_rows": 28000,
+  "total_2027_hours_k": 58.6
+ },
+ "r1_scada_alarms": 28000,
+ "r5_fal_composite": 1.0,
+ "r7_network_subtotals": {
+  "network_overrun_rate": 16.01,
+  "split_group_annual_overruns": 515.4,
+  "split_group_mean_rate": 23.2,
+  "total_network_annual_overruns": 938.1
+ },
+ "r8_tier_call": [
+  "ALBU-FRT: Routine Monitoring",
+  "BALL-COR: Console Split & Roster Redesign",
+  "BEND-LIN: Console Split & Roster Redesign",
+  "GEEL-COR: Targeted Roster Stagger",
+  "GIPP-REG: Console Split & Roster Redesign",
+  "MEL-EAST: Targeted Roster Stagger",
+  "MEL-WEST: Targeted Roster Stagger"
+ ],
+ "routes": {
+  "S1_S2_lost": {
+   "c1": 0.0,
+   "c2": 8.25,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 6.95,
+    "BALL-COR": 16.87,
+    "BEND-LIN": 9.59,
+    "GEEL-COR": 23.35,
+    "GIPP-REG": 22.63,
+    "MEL-EAST": 43.28,
+    "MEL-WEST": 38.58
+   },
+   "network_rate": 24.52,
+   "split_mean": 16.36,
+   "split_overruns": 361.8,
+   "tier_call": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Routine Monitoring",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "total_overruns": 1437.0
+  },
+  "S1_S3_lost": {
+   "c1": 0.0,
+   "c2": 15.01,
+   "c3": 6.23,
+   "members": {
+    "ALBU-FRT": 4.31,
+    "BALL-COR": 20.55,
+    "BEND-LIN": 4.66,
+    "GEEL-COR": 19.78,
+    "GIPP-REG": 10.83,
+    "MEL-EAST": 41.91,
+    "MEL-WEST": 35.93
+   },
+   "network_rate": 21.3,
+   "split_mean": 12.01,
+   "split_overruns": 263.5,
+   "tier_call": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Routine Monitoring",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Routine Monitoring",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "total_overruns": 1248.0
+  },
+  "S1_lost": {
+   "c1": 0.0,
+   "c2": 15.01,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.47,
+    "BALL-COR": 23.63,
+    "BEND-LIN": 7.75,
+    "GEEL-COR": 21.48,
+    "GIPP-REG": 21.15,
+    "MEL-EAST": 43.36,
+    "MEL-WEST": 36.59
+   },
+   "network_rate": 24.01,
+   "split_mean": 17.51,
+   "split_overruns": 385.5,
+   "tier_call": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Routine Monitoring",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "total_overruns": 1406.9
+  },
+  "S2_S3_lost": {
+   "c1": 17.09,
+   "c2": 8.25,
+   "c3": 6.23,
+   "members": {
+    "ALBU-FRT": 6.89,
+    "BALL-COR": 13.67,
+    "BEND-LIN": 23.58,
+    "GEEL-COR": 13.74,
+    "GIPP-REG": 12.43,
+    "MEL-EAST": 13.53,
+    "MEL-WEST": 13.38
+   },
+   "network_rate": 13.81,
+   "split_mean": 16.56,
+   "split_overruns": 369.7,
+   "tier_call": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Targeted Roster Stagger",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "total_overruns": 809.3
+  },
+  "S2_lost": {
+   "c1": 17.09,
+   "c2": 8.25,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 7.06,
+    "BALL-COR": 16.75,
+    "BEND-LIN": 26.68,
+    "GEEL-COR": 15.43,
+    "GIPP-REG": 22.75,
+    "MEL-EAST": 14.98,
+    "MEL-WEST": 14.04
+   },
+   "network_rate": 16.52,
+   "split_mean": 22.06,
+   "split_overruns": 491.7,
+   "tier_call": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "total_overruns": 968.2
+  },
+  "S3_lost": {
+   "c1": 17.09,
+   "c2": 15.01,
+   "c3": 6.23,
+   "members": {
+    "ALBU-FRT": 4.42,
+    "BALL-COR": 20.43,
+    "BEND-LIN": 21.74,
+    "GEEL-COR": 11.86,
+    "GIPP-REG": 10.95,
+    "MEL-EAST": 13.61,
+    "MEL-WEST": 11.39
+   },
+   "network_rate": 13.3,
+   "split_mean": 17.71,
+   "split_overruns": 393.4,
+   "tier_call": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Routine Monitoring",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "total_overruns": 779.2
+  },
+  "cutoff": {
+   "c1": 0.0,
+   "c2": 5.26,
+   "c3": 6.23,
+   "members": {
+    "ALBU-FRT": 5.78,
+    "BALL-COR": 11.82,
+    "BEND-LIN": 4.74,
+    "GEEL-COR": 39.56,
+    "GIPP-REG": 11.66,
+    "MEL-EAST": 87.29,
+    "MEL-WEST": 80.75
+   },
+   "network_rate": 38.86,
+   "split_mean": 9.41,
+   "split_overruns": 207.4,
+   "tier_call": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Routine Monitoring",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Targeted Roster Stagger",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "total_overruns": 2277.2
+  },
+  "direct": {
+   "c1": 0.0,
+   "c2": 5.26,
+   "c3": 6.23,
+   "members": {
+    "ALBU-FRT": 5.78,
+    "BALL-COR": 11.82,
+    "BEND-LIN": 4.74,
+    "GEEL-COR": 39.56,
+    "GIPP-REG": 11.66,
+    "MEL-EAST": 87.29,
+    "MEL-WEST": 80.75
+   },
+   "network_rate": 38.86,
+   "split_mean": 9.41,
+   "split_overruns": 207.4,
+   "tier_call": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Routine Monitoring",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Targeted Roster Stagger",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "total_overruns": 2277.2
+  },
+  "generous": {
+   "c1": 47.39,
+   "c2": 19.0,
+   "c3": 28.54,
+   "members": {
+    "ALBU-FRT": 31.97,
+    "BALL-COR": 65.81,
+    "BEND-LIN": 82.01,
+    "GEEL-COR": 89.59,
+    "GIPP-REG": 53.58,
+    "MEL-EAST": 147.19,
+    "MEL-WEST": 140.42
+   },
+   "network_rate": 91.99,
+   "split_mean": 67.13,
+   "split_overruns": 1493.6,
+   "tier_call": [
+    "ALBU-FRT: Console Split & Roster Redesign",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "total_overruns": 5390.8
+  },
+  "golden": {
+   "c1": 17.09,
+   "c2": 15.01,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.59,
+    "BALL-COR": 23.51,
+    "BEND-LIN": 24.84,
+    "GEEL-COR": 13.56,
+    "GIPP-REG": 21.27,
+    "MEL-EAST": 15.06,
+    "MEL-WEST": 12.06
+   },
+   "network_rate": 16.01,
+   "split_mean": 23.2,
+   "split_overruns": 515.4,
+   "tier_call": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "total_overruns": 938.1
+  },
+  "hedge": {
+   "c1": 5.98,
+   "c2": 10.61,
+   "c3": 9.85,
+   "members": {
+    "ALBU-FRT": 6.01,
+    "BALL-COR": 17.19,
+    "BEND-LIN": 12.92,
+    "GEEL-COR": 18.82,
+    "GIPP-REG": 15.45,
+    "MEL-EAST": 32.46,
+    "MEL-WEST": 28.86
+   },
+   "network_rate": 19.78,
+   "split_mean": 15.18,
+   "split_overruns": 336.2,
+   "tier_call": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Targeted Roster Stagger",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Targeted Roster Stagger",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "total_overruns": 1159.1
+  },
+  "ofs_S1": {
+   "c1": 41.71,
+   "c2": 15.01,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.47,
+    "BALL-COR": 23.63,
+    "BEND-LIN": 49.46,
+    "GEEL-COR": 21.48,
+    "GIPP-REG": 21.15,
+    "MEL-EAST": 43.36,
+    "MEL-WEST": 36.59
+   },
+   "network_rate": 29.42,
+   "split_mean": 31.41,
+   "split_overruns": 702.5,
+   "tier_call": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "total_overruns": 1723.9
+  },
+  "ofs_S2": {
+   "c1": 17.09,
+   "c2": 5.14,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 6.12,
+    "BALL-COR": 13.64,
+    "BEND-LIN": 26.68,
+    "GEEL-COR": 15.27,
+    "GIPP-REG": 23.57,
+    "MEL-EAST": 17.26,
+    "MEL-WEST": 15.24
+   },
+   "network_rate": 16.7,
+   "split_mean": 21.3,
+   "split_overruns": 475.4,
+   "tier_call": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "total_overruns": 978.4
+  },
+  "ofs_S3": {
+   "c1": 17.09,
+   "c2": 15.01,
+   "c3": 10.49,
+   "members": {
+    "ALBU-FRT": 4.48,
+    "BALL-COR": 21.35,
+    "BEND-LIN": 22.87,
+    "GEEL-COR": 12.74,
+    "GIPP-REG": 15.21,
+    "MEL-EAST": 14.37,
+    "MEL-WEST": 11.74
+   },
+   "network_rate": 14.42,
+   "split_mean": 19.81,
+   "split_overruns": 440.1,
+   "tier_call": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Targeted Roster Stagger",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "total_overruns": 844.9
+  },
+  "over_S1": {
+   "c1": 47.39,
+   "c2": 15.01,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 14.46,
+    "BALL-COR": 37.21,
+    "BEND-LIN": 55.13,
+    "GEEL-COR": 76.96,
+    "GIPP-REG": 35.83,
+    "MEL-EAST": 139.14,
+    "MEL-WEST": 131.91
+   },
+   "network_rate": 75.75,
+   "split_mean": 42.73,
+   "split_overruns": 952.1,
+   "tier_call": [
+    "ALBU-FRT: Targeted Roster Stagger",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "total_overruns": 4438.7
+  },
+  "over_S2": {
+   "c1": 17.09,
+   "c2": 19.0,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 12.69,
+    "BALL-COR": 27.5,
+    "BEND-LIN": 31.53,
+    "GEEL-COR": 20.33,
+    "GIPP-REG": 27.03,
+    "MEL-EAST": 16.22,
+    "MEL-WEST": 16.45
+   },
+   "network_rate": 21.09,
+   "split_mean": 28.69,
+   "split_overruns": 637.7,
+   "tier_call": [
+    "ALBU-FRT: Targeted Roster Stagger",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "total_overruns": 1235.8
+  },
+  "over_S3": {
+   "c1": 17.09,
+   "c2": 15.01,
+   "c3": 28.54,
+   "members": {
+    "ALBU-FRT": 13.99,
+    "BALL-COR": 48.11,
+    "BEND-LIN": 45.02,
+    "GEEL-COR": 19.41,
+    "GIPP-REG": 33.26,
+    "MEL-EAST": 21.95,
+    "MEL-WEST": 16.18
+   },
+   "network_rate": 27.18,
+   "split_mean": 42.13,
+   "split_overruns": 934.6,
+   "tier_call": [
+    "ALBU-FRT: Targeted Roster Stagger",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "total_overruns": 1592.5
+  },
+  "over_all": {
+   "c1": 47.39,
+   "c2": 19.0,
+   "c3": 28.54,
+   "members": {
+    "ALBU-FRT": 31.97,
+    "BALL-COR": 65.81,
+    "BEND-LIN": 82.01,
+    "GEEL-COR": 89.59,
+    "GIPP-REG": 53.58,
+    "MEL-EAST": 147.19,
+    "MEL-WEST": 140.42
+   },
+   "network_rate": 91.99,
+   "split_mean": 67.13,
+   "split_overruns": 1493.6,
+   "tier_call": [
+    "ALBU-FRT: Console Split & Roster Redesign",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "total_overruns": 5390.8
+  },
+  "reflex": {
+   "c1": 0.0,
+   "c2": 8.25,
+   "c3": 6.23,
+   "members": {
+    "ALBU-FRT": 6.78,
+    "BALL-COR": 13.79,
+    "BEND-LIN": 6.5,
+    "GEEL-COR": 21.66,
+    "GIPP-REG": 12.31,
+    "MEL-EAST": 41.83,
+    "MEL-WEST": 37.91
+   },
+   "network_rate": 21.81,
+   "split_mean": 10.87,
+   "split_overruns": 239.8,
+   "tier_call": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Routine Monitoring",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Targeted Roster Stagger",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "total_overruns": 1278.1
+  },
+  "rigorous": {
+   "c1": 0.0,
+   "c2": 8.25,
+   "c3": 6.23,
+   "members": {
+    "ALBU-FRT": 6.78,
+    "BALL-COR": 13.79,
+    "BEND-LIN": 6.5,
+    "GEEL-COR": 21.66,
+    "GIPP-REG": 12.31,
+    "MEL-EAST": 41.83,
+    "MEL-WEST": 37.91
+   },
+   "network_rate": 21.81,
+   "split_mean": 10.87,
+   "split_overruns": 239.8,
+   "tier_call": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Targeted Roster Stagger",
+    "BEND-LIN: Routine Monitoring",
+    "GEEL-COR: Console Split & Roster Redesign",
+    "GIPP-REG: Targeted Roster Stagger",
+    "MEL-EAST: Console Split & Roster Redesign",
+    "MEL-WEST: Console Split & Roster Redesign"
+   ],
+   "total_overruns": 1278.1
+  }
+ },
+ "s1_params": {
+  "desks": {
+   "ALBU-FRT": {
+    "mu": 1.8457033272580063,
+    "p15": 0.00975,
+    "sig": 0.37823962441812226
+   },
+   "BALL-COR": {
+    "mu": 1.875626189259508,
+    "p15": 0.01925,
+    "sig": 0.40227100416693534
+   },
+   "BEND-LIN": {
+    "mu": 2.13698675964012,
+    "p15": 0.09935199753065616,
+    "sig": 0.44431997216604535
+   },
+   "GEEL-COR": {
+    "mu": 2.0415519243578197,
+    "p15": 0.044,
+    "sig": 0.3926717452197654
+   },
+   "GIPP-REG": {
+    "mu": 1.9018492938868632,
+    "p15": 0.02275,
+    "sig": 0.39671879974486773
+   },
+   "MEL-EAST": {
+    "mu": 2.086260708646255,
+    "p15": 0.05725,
+    "sig": 0.3895696723919842
+   },
+   "MEL-WEST": {
+    "mu": 2.072157182526241,
+    "p15": 0.04925,
+    "sig": 0.39677741196791705
+   }
+  },
+  "gw": {
+   "0": [
+    0.4638307136950392,
+    2.8791255886841123,
+    0.8303685606397185
+   ],
+   "1": [
+    0.28443406328769605,
+    0.5553197109903212,
+    0.5909548215301521
+   ],
+   "2": [
+    0.28880265409627726,
+    1.0858005794487058,
+    0.14396229141679592
+   ]
+  }
+ },
+ "s2_params": {
+  "kappa_hat": 0.06194232807301316,
+  "lam_hat": [
+   0.1651344032192683,
+   0.02126775556561094,
+   0.2913837281864906,
+   0.26944097511031656,
+   1.5129234673732237,
+   0.19438241591493682,
+   0.28633303523834275
+  ]
+ },
+ "s3_params": {
+  "ALBU-FRT": [
+   -4.840488863272278,
+   1.5207207534830534,
+   1.9045833182993446,
+   -0.6282558100534142,
+   -0.07910692887443972
+  ],
+  "BALL-COR": [
+   -4.554640011683438,
+   0.9237284450362627,
+   1.0487465022634839,
+   1.3137869466146435,
+   0.19735455480817082
+  ],
+  "BEND-LIN": [
+   -4.340624240707446,
+   1.1264485724005444,
+   0.979007703310545,
+   0.7640990162709861,
+   0.25313468331602546
+  ],
+  "GEEL-COR": [
+   -4.590445462404696,
+   1.442620376775148,
+   1.4666901930285619,
+   -0.7857558602197919,
+   -0.033007694620214224
+  ],
+  "GIPP-REG": [
+   -4.396516885916707,
+   1.6330896909141965,
+   1.676599465973525,
+   -0.5567499745210014,
+   0.0024752312625057915
+  ],
+  "MEL-EAST": [
+   -5.256695238297498,
+   1.7184632526157324,
+   1.6372357978259025,
+   -0.7578466512864249,
+   0.40497387546181784
+  ],
+  "MEL-WEST": [
+   -4.391202772003446,
+   0.6441444851578992,
+   0.37604576611226276,
+   0.44237533794342937,
+   0.18641785132356017
+  ]
+ },
+ "seed": 5057,
+ "split_group_annual_overruns": 515.4,
+ "split_group_mean_rate": 23.2,
+ "split_mean_band": [
+  21.75,
+  23.72
+ ],
+ "split_ov_band": [
+  483.4,
+  526.9
+ ],
+ "task": "ag_task5",
+ "tier_call": [
+  "ALBU-FRT: Routine Monitoring",
+  "BALL-COR: Console Split & Roster Redesign",
+  "BEND-LIN: Console Split & Roster Redesign",
+  "GEEL-COR: Targeted Roster Stagger",
+  "GIPP-REG: Console Split & Roster Redesign",
+  "MEL-EAST: Targeted Roster Stagger",
+  "MEL-WEST: Targeted Roster Stagger"
+ ],
+ "tier_groups": {
+  "routine": [
+   "ALBU-FRT"
+  ],
+  "split": [
+   "BEND-LIN",
+   "BALL-COR",
+   "GIPP-REG"
+  ],
+  "stagger": [
+   "MEL-EAST",
+   "GEEL-COR",
+   "MEL-WEST"
+  ]
+ },
+ "tier_lines": [
+  11.0,
+  18.0
+ ],
+ "tot_ov_band": [
+  896.7,
+  961.0
+ ],
+ "total_network_annual_overruns": 938.1,
+ "variants": [
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 15.01,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.59,
+    "BALL-COR": 23.51,
+    "BEND-LIN": 24.84,
+    "GEEL-COR": 13.56,
+    "GIPP-REG": 21.27,
+    "MEL-EAST": 15.06,
+    "MEL-WEST": 12.06
+   },
+   "name": "V01_base",
+   "network_rate": 16.01,
+   "split_mean": 23.2,
+   "split_overruns": 515.4,
+   "total_overruns": 938.1
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.1,
+   "c2": 15.01,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.59,
+    "BALL-COR": 23.51,
+    "BEND-LIN": 24.85,
+    "GEEL-COR": 13.56,
+    "GIPP-REG": 21.27,
+    "MEL-EAST": 15.06,
+    "MEL-WEST": 12.06
+   },
+   "name": "V02_s1_huber_gw",
+   "network_rate": 16.01,
+   "split_mean": 23.21,
+   "split_overruns": 515.5,
+   "total_overruns": 938.2
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.1,
+   "c2": 15.01,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.59,
+    "BALL-COR": 23.51,
+    "BEND-LIN": 24.85,
+    "GEEL-COR": 13.56,
+    "GIPP-REG": 21.27,
+    "MEL-EAST": 15.06,
+    "MEL-WEST": 12.06
+   },
+   "name": "V03_s1_softl1_gw",
+   "network_rate": 16.01,
+   "split_mean": 23.21,
+   "split_overruns": 515.5,
+   "total_overruns": 938.2
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 15.01,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.59,
+    "BALL-COR": 23.51,
+    "BEND-LIN": 24.84,
+    "GEEL-COR": 13.56,
+    "GIPP-REG": 21.27,
+    "MEL-EAST": 15.06,
+    "MEL-WEST": 12.06
+   },
+   "name": "V04_s1_poly2_gw",
+   "network_rate": 16.01,
+   "split_mean": 23.21,
+   "split_overruns": 515.4,
+   "total_overruns": 938.1
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 15.01,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.59,
+    "BALL-COR": 23.51,
+    "BEND-LIN": 24.84,
+    "GEEL-COR": 13.65,
+    "GIPP-REG": 21.27,
+    "MEL-EAST": 15.44,
+    "MEL-WEST": 12.25
+   },
+   "name": "V05_s1_exp_gw",
+   "network_rate": 16.12,
+   "split_mean": 23.2,
+   "split_overruns": 515.4,
+   "total_overruns": 944.6
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.39,
+   "c2": 15.01,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.59,
+    "BALL-COR": 23.51,
+    "BEND-LIN": 25.13,
+    "GEEL-COR": 13.56,
+    "GIPP-REG": 21.27,
+    "MEL-EAST": 15.06,
+    "MEL-WEST": 12.06
+   },
+   "name": "V06_s1_loglog_tail",
+   "network_rate": 16.05,
+   "split_mean": 23.3,
+   "split_overruns": 517.7,
+   "total_overruns": 940.3
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 15.01,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.82,
+    "BALL-COR": 23.51,
+    "BEND-LIN": 24.84,
+    "GEEL-COR": 13.71,
+    "GIPP-REG": 21.0,
+    "MEL-EAST": 14.68,
+    "MEL-WEST": 13.05
+   },
+   "name": "V07_s1_ln_param",
+   "network_rate": 16.12,
+   "split_mean": 23.12,
+   "split_overruns": 513.4,
+   "total_overruns": 944.9
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 16.49,
+   "c2": 15.01,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.59,
+    "BALL-COR": 23.51,
+    "BEND-LIN": 24.24,
+    "GEEL-COR": 13.56,
+    "GIPP-REG": 21.27,
+    "MEL-EAST": 15.06,
+    "MEL-WEST": 12.06
+   },
+   "name": "V08_s1_atp_blend",
+   "network_rate": 15.93,
+   "split_mean": 23.01,
+   "split_overruns": 510.9,
+   "total_overruns": 933.5
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 15.0,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.58,
+    "BALL-COR": 23.51,
+    "BEND-LIN": 24.84,
+    "GEEL-COR": 13.56,
+    "GIPP-REG": 21.27,
+    "MEL-EAST": 15.06,
+    "MEL-WEST": 12.06
+   },
+   "name": "V09_s2_negbin",
+   "network_rate": 16.01,
+   "split_mean": 23.21,
+   "split_overruns": 515.4,
+   "total_overruns": 938.1
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 14.99,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.58,
+    "BALL-COR": 23.49,
+    "BEND-LIN": 24.85,
+    "GEEL-COR": 13.54,
+    "GIPP-REG": 21.14,
+    "MEL-EAST": 15.05,
+    "MEL-WEST": 12.06
+   },
+   "name": "V10_s2_wls",
+   "network_rate": 15.98,
+   "split_mean": 23.16,
+   "split_overruns": 514.4,
+   "total_overruns": 936.7
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 14.55,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.66,
+    "BALL-COR": 23.06,
+    "BEND-LIN": 24.8,
+    "GEEL-COR": 13.31,
+    "GIPP-REG": 20.95,
+    "MEL-EAST": 15.16,
+    "MEL-WEST": 12.09
+   },
+   "name": "V11_s2_huber",
+   "network_rate": 15.9,
+   "split_mean": 22.94,
+   "split_overruns": 509.5,
+   "total_overruns": 932.0
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 14.63,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.58,
+    "BALL-COR": 23.13,
+    "BEND-LIN": 24.74,
+    "GEEL-COR": 13.2,
+    "GIPP-REG": 20.9,
+    "MEL-EAST": 15.08,
+    "MEL-WEST": 12.1
+   },
+   "name": "V12_s2_softl1",
+   "network_rate": 15.86,
+   "split_mean": 22.92,
+   "split_overruns": 509.2,
+   "total_overruns": 929.5
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 13.88,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.47,
+    "BALL-COR": 22.39,
+    "BEND-LIN": 24.58,
+    "GEEL-COR": 13.18,
+    "GIPP-REG": 21.0,
+    "MEL-EAST": 14.96,
+    "MEL-WEST": 12.15
+   },
+   "name": "V13_s2_arctan",
+   "network_rate": 15.73,
+   "split_mean": 22.66,
+   "split_overruns": 503.4,
+   "total_overruns": 922.0
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 13.42,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.59,
+    "BALL-COR": 21.92,
+    "BEND-LIN": 24.86,
+    "GEEL-COR": 13.56,
+    "GIPP-REG": 21.34,
+    "MEL-EAST": 14.92,
+    "MEL-WEST": 12.21
+   },
+   "name": "V14_s2_shapley",
+   "network_rate": 15.82,
+   "split_mean": 22.7,
+   "split_overruns": 504.6,
+   "total_overruns": 927.3
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 15.01,
+   "c3": 16.56,
+   "members": {
+    "ALBU-FRT": 4.59,
+    "BALL-COR": 23.53,
+    "BEND-LIN": 24.86,
+    "GEEL-COR": 13.56,
+    "GIPP-REG": 21.28,
+    "MEL-EAST": 15.09,
+    "MEL-WEST": 12.06
+   },
+   "name": "V15_s3_probit",
+   "network_rate": 16.02,
+   "split_mean": 23.22,
+   "split_overruns": 515.7,
+   "total_overruns": 938.7
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 15.01,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.59,
+    "BALL-COR": 23.57,
+    "BEND-LIN": 24.89,
+    "GEEL-COR": 13.56,
+    "GIPP-REG": 21.27,
+    "MEL-EAST": 15.14,
+    "MEL-WEST": 12.07
+   },
+   "name": "V16_s3_lpm",
+   "network_rate": 16.04,
+   "split_mean": 23.24,
+   "split_overruns": 516.3,
+   "total_overruns": 939.9
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 15.01,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.59,
+    "BALL-COR": 23.5,
+    "BEND-LIN": 24.82,
+    "GEEL-COR": 13.56,
+    "GIPP-REG": 21.27,
+    "MEL-EAST": 15.06,
+    "MEL-WEST": 12.06
+   },
+   "name": "V17_s3_cloglog",
+   "network_rate": 16.0,
+   "split_mean": 23.19,
+   "split_overruns": 515.2,
+   "total_overruns": 937.8
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 15.01,
+   "c3": 16.55,
+   "members": {
+    "ALBU-FRT": 4.59,
+    "BALL-COR": 23.57,
+    "BEND-LIN": 24.87,
+    "GEEL-COR": 13.56,
+    "GIPP-REG": 21.27,
+    "MEL-EAST": 15.12,
+    "MEL-WEST": 12.06
+   },
+   "name": "V18_s3_nolen",
+   "network_rate": 16.03,
+   "split_mean": 23.24,
+   "split_overruns": 516.1,
+   "total_overruns": 939.4
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 15.01,
+   "c3": 16.72,
+   "members": {
+    "ALBU-FRT": 4.56,
+    "BALL-COR": 22.53,
+    "BEND-LIN": 24.51,
+    "GEEL-COR": 13.96,
+    "GIPP-REG": 21.44,
+    "MEL-EAST": 15.1,
+    "MEL-WEST": 13.09
+   },
+   "name": "V19_s3_pooled_fe",
+   "network_rate": 16.1,
+   "split_mean": 22.83,
+   "split_overruns": 507.1,
+   "total_overruns": 943.5
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 15.01,
+   "c3": 17.69,
+   "members": {
+    "ALBU-FRT": 4.6,
+    "BALL-COR": 22.85,
+    "BEND-LIN": 24.49,
+    "GEEL-COR": 13.8,
+    "GIPP-REG": 22.41,
+    "MEL-EAST": 15.26,
+    "MEL-WEST": 11.99
+   },
+   "name": "V20_s3_add_logit",
+   "network_rate": 16.09,
+   "split_mean": 23.25,
+   "split_overruns": 516.5,
+   "total_overruns": 942.6
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 15.01,
+   "c3": 17.7,
+   "members": {
+    "ALBU-FRT": 4.6,
+    "BALL-COR": 22.92,
+    "BEND-LIN": 24.53,
+    "GEEL-COR": 13.79,
+    "GIPP-REG": 22.42,
+    "MEL-EAST": 15.25,
+    "MEL-WEST": 11.99
+   },
+   "name": "V21_s3_add_cloglog",
+   "network_rate": 16.1,
+   "split_mean": 23.29,
+   "split_overruns": 517.4,
+   "total_overruns": 943.3
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 15.01,
+   "c3": 16.4,
+   "members": {
+    "ALBU-FRT": 4.57,
+    "BALL-COR": 23.12,
+    "BEND-LIN": 24.55,
+    "GEEL-COR": 13.42,
+    "GIPP-REG": 21.12,
+    "MEL-EAST": 14.92,
+    "MEL-WEST": 11.94
+   },
+   "name": "V22_s3_ridge",
+   "network_rate": 15.84,
+   "split_mean": 22.93,
+   "split_overruns": 509.3,
+   "total_overruns": 928.1
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.1,
+   "c2": 15.0,
+   "c3": 16.56,
+   "members": {
+    "ALBU-FRT": 4.58,
+    "BALL-COR": 23.52,
+    "BEND-LIN": 24.87,
+    "GEEL-COR": 13.56,
+    "GIPP-REG": 21.28,
+    "MEL-EAST": 15.08,
+    "MEL-WEST": 12.06
+   },
+   "name": "V23_joint_a",
+   "network_rate": 16.02,
+   "split_mean": 23.22,
+   "split_overruns": 515.9,
+   "total_overruns": 938.8
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.09,
+   "c2": 13.42,
+   "c3": 17.69,
+   "members": {
+    "ALBU-FRT": 4.6,
+    "BALL-COR": 21.26,
+    "BEND-LIN": 24.51,
+    "GEEL-COR": 13.79,
+    "GIPP-REG": 22.48,
+    "MEL-EAST": 15.12,
+    "MEL-WEST": 12.14
+   },
+   "name": "V24_joint_b",
+   "network_rate": 15.9,
+   "split_mean": 22.75,
+   "split_overruns": 505.7,
+   "total_overruns": 931.9
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 16.49,
+   "c2": 14.99,
+   "c3": 16.4,
+   "members": {
+    "ALBU-FRT": 4.56,
+    "BALL-COR": 23.1,
+    "BEND-LIN": 23.96,
+    "GEEL-COR": 13.4,
+    "GIPP-REG": 20.99,
+    "MEL-EAST": 14.91,
+    "MEL-WEST": 11.94
+   },
+   "name": "V25_joint_c",
+   "network_rate": 15.74,
+   "split_mean": 22.68,
+   "split_overruns": 503.8,
+   "total_overruns": 922.2
+  },
+  {
+   "answer": [
+    "ALBU-FRT: Routine Monitoring",
+    "BALL-COR: Console Split & Roster Redesign",
+    "BEND-LIN: Console Split & Roster Redesign",
+    "GEEL-COR: Targeted Roster Stagger",
+    "GIPP-REG: Console Split & Roster Redesign",
+    "MEL-EAST: Targeted Roster Stagger",
+    "MEL-WEST: Targeted Roster Stagger"
+   ],
+   "c1": 17.1,
+   "c2": 13.88,
+   "c3": 17.7,
+   "members": {
+    "ALBU-FRT": 4.48,
+    "BALL-COR": 21.8,
+    "BEND-LIN": 24.29,
+    "GEEL-COR": 13.41,
+    "GIPP-REG": 22.15,
+    "MEL-EAST": 15.15,
+    "MEL-WEST": 12.08
+   },
+   "name": "V26_joint_d",
+   "network_rate": 15.82,
+   "split_mean": 22.75,
+   "split_overruns": 505.5,
+   "total_overruns": 927.3
+  }
+ ],
+ "writeup_metrics": {
+  "ball_lam_per10": 0.54,
+  "bendigo_p15_pct": 9.94,
+  "f1_rig_ratio": 2.8,
+  "f2_rig_ratio": 16.8,
+  "f3_rig_ratio": 121.8,
+  "hours_divisor": 1000,
+  "min_boundary_margin": 1.06,
+  "ms_divisor": 1000,
+  "perturbation_count": 6,
+  "perturbation_pct": 10,
+  "routine_count": 1,
+  "sla_sec": 15.0,
+  "split_count": 3,
+  "stagger_count": 3,
+  "suppress_cap_sec": 12.0,
+  "tier_split_min": 18.0,
+  "tier_stagger_min": 11.0,
+  "total_desks": 7,
+  "variant_count": 26,
+  "weeks_per_year": 52
+ }
+}

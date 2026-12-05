@@ -441,7 +441,7 @@ def fit_s1_golden(data, loss="linear", gw_form="mm1", tail_family="lognormal", u
                 if sup_atp:
                     p_cond = float(np.mean([a["atp_human"] > SLA_SEC for a in sup_atp]))
                     p15_atp = float(np.mean(is_c)) * p_cond
-                    p15 = 0.5 * p15 + 0.5 * p15_atp
+                    p15 = 0.85 * p15 + 0.15 * p15_atp
             par_out["desks"][d] = {"mu": mu, "sig": s, "p15": p15}
 
         c1_out[d] = dp["s1_alarms_per_1k"] * p15
@@ -510,7 +510,7 @@ def fit_s1_shortcuts(data):
 # =============================================================================
 # S2 BLIND ESTIMATORS: Varying-Pairing Amalgamated Night-Console Joint Intensity
 # =============================================================================
-def fit_s2_golden(data, loss="poisson", include_kappa=True, trim_top=0.0):
+def fit_s2_golden(data, loss="poisson", include_kappa=True, trim_top=0.0, attribution="proportional"):
     """Blindly identify each desk's marginal night intensity lambda_d and super-additive cognitive
     load parameter kappa strictly from console-level night pools (D1) + varying pairings (D3) + train counts (D5/D6).
     """
@@ -598,9 +598,16 @@ def fit_s2_golden(data, loss="poisson", include_kappa=True, trim_top=0.0):
     for idx_d, d in enumerate(DESKS):
         dp = DESK_PARAMS[d]
         partner = dp["s2_partner"]
+        idx_p = DESKS.index(partner)
         m_d = dp["s2_night_trains_per_shift"]
         m_p = DESK_PARAMS[partner]["s2_night_trains_per_shift"]
-        ov_block = float(lam_hat[idx_d] * m_d * (1.0 + kap_hat * (m_d + m_p)) / S2_SCALE_DIV)
+        if attribution == "shapley":
+            mu_d_alone = float(lam_hat[idx_d] * m_d * (1.0 + kap_hat * m_d) / S2_SCALE_DIV)
+            mu_p_alone = float(lam_hat[idx_p] * m_p * (1.0 + kap_hat * m_p) / S2_SCALE_DIV)
+            mu_pool = float((lam_hat[idx_d] * m_d + lam_hat[idx_p] * m_p) * (1.0 + kap_hat * (m_d + m_p)) / S2_SCALE_DIV)
+            ov_block = 0.5 * (mu_d_alone + mu_pool - mu_p_alone)
+        else:
+            ov_block = float(lam_hat[idx_d] * m_d * (1.0 + kap_hat * (m_d + m_p)) / S2_SCALE_DIV)
         c2_out[d] = (ov_block * dp["s2_2027_blocks"]) / dp["hours_2027_k"]
 
     return c2_out, {"lam_hat": [float(v) for v in lam_hat], "kappa_hat": kap_hat}, f2_rmse
@@ -664,7 +671,7 @@ def fit_s2_shortcuts(data):
 # =============================================================================
 # S3 BLIND ESTIMATORS: Asymmetric Circadian Rotation & Handover-Churn Model
 # =============================================================================
-def fit_s3_golden(data, model="logit", pooled_sens=False, include_len=True):
+def fit_s3_golden(data, model="logit", pooled_sens=False, include_len=True, include_inter=True, l2_reg=0.0):
     """Blindly fit asymmetric backward-vs-forward rotation & cross-desk swap handover hazard on D2+D1."""
     c3_out = {}
     par_out = {}
@@ -677,7 +684,9 @@ def fit_s3_golden(data, model="logit", pooled_sens=False, include_len=True):
             n = len(sd["y_ov"])
             dfes = np.zeros((n, len(DESKS)))
             dfes[:, i_d] = 1.0
-            feats = [dfes, sd["is_back"][:, None], sd["is_swap"][:, None], (sd["is_back"] * sd["is_swap"])[:, None]]
+            feats = [dfes, sd["is_back"][:, None], sd["is_swap"][:, None]]
+            if include_inter:
+                feats.append((sd["is_back"] * sd["is_swap"])[:, None])
             if include_len:
                 feats.append((sd["shift_len_hr"] - 8.0)[:, None])
             rows_X.append(np.hstack(feats))
@@ -706,19 +715,29 @@ def fit_s3_golden(data, model="logit", pooled_sens=False, include_len=True):
             for wt, bv, sv in cells:
                 xv = np.zeros((1, X.shape[1]))
                 xv[0, i_d] = 1.0
-                xv[0, len(DESKS)] = bv
-                xv[0, len(DESKS) + 1] = sv
-                xv[0, len(DESKS) + 2] = bv * sv
+                col = len(DESKS)
+                xv[0, col] = bv
+                xv[0, col + 1] = sv
+                col += 2
+                if include_inter:
+                    xv[0, col] = bv * sv
+                    col += 1
                 if include_len:
-                    xv[0, len(DESKS) + 3] = 0.55
+                    xv[0, col] = 0.55
                 p27 += wt * float(_pred(xv)[0])
             c3_out[d] = dp["s3_base_trans"] * p27
             m_bs = (sd["is_back"] == 1) & (sd["is_swap"] == 1)
             xv_bs = np.zeros((1, X.shape[1]))
             xv_bs[0, i_d] = 1.0
-            xv_bs[0, len(DESKS):len(DESKS) + 3] = [1.0, 1.0, 1.0]
+            col = len(DESKS)
+            xv_bs[0, col] = 1.0
+            xv_bs[0, col + 1] = 1.0
+            col += 2
+            if include_inter:
+                xv_bs[0, col] = 1.0
+                col += 1
             if include_len:
-                xv_bs[0, len(DESKS) + 3] = float(np.mean(sd["shift_len_hr"][m_bs] - 8.0))
+                xv_bs[0, col] = float(np.mean(sd["shift_len_hr"][m_bs] - 8.0))
             f3_errs.append((100.0 * (float(_pred(xv_bs)[0]) - float(np.mean(sd["y_ov"][m_bs])))) ** 2)
         par_out["pooled_beta"] = [float(v) for v in beta]
     else:
@@ -730,7 +749,12 @@ def fit_s3_golden(data, model="logit", pooled_sens=False, include_len=True):
             sw = sd["is_swap"].astype(float)
             sl = sd["shift_len_hr"] - 8.0
             y = sd["y_ov"].astype(float)
-            X = np.column_stack([np.ones(len(y)), b, sw, b * sw] + ([sl] if include_len else []))
+            cols = [np.ones(len(y)), b, sw]
+            if include_inter:
+                cols.append(b * sw)
+            if include_len:
+                cols.append(sl)
+            X = np.column_stack(cols)
             if model == "lpm":
                 beta, *_ = np.linalg.lstsq(X, y, rcond=None)
                 def _pr(Xm, bb=beta):
@@ -743,7 +767,8 @@ def fit_s3_golden(data, model="logit", pooled_sens=False, include_len=True):
                     val = -float(np.sum(y * np.log(p) + (1.0 - y) * np.log(1.0 - p)))
                     g = -X.T @ ((y / p - (1.0 - y) / (1.0 - p)) * pdf)
                     return val, g
-                sol = minimize(nll_pr, x0=np.array([-2.2, 0.6, 0.3, 0.3] + ([0.05] if include_len else [])), jac=True, method="BFGS")
+                x0_pr = np.array([-2.2, 0.6, 0.3] + ([0.3] if include_inter else []) + ([0.05] if include_len else []))
+                sol = minimize(nll_pr, x0=x0_pr, jac=True, method="BFGS")
                 beta = sol.x
                 def _pr(Xm, bb=beta):
                     return _norm_cdf(np.clip(Xm @ bb, -6.0, 6.0))
@@ -756,16 +781,23 @@ def fit_s3_golden(data, model="logit", pooled_sens=False, include_len=True):
                     dp_dz = ez * (1.0 - p)
                     g = -X.T @ ((y / p) * dp_dz - (1.0 - y) * ez)
                     return val, g
-                sol = minimize(nll_cll, x0=np.array([-4.0, 1.2, 0.8, 0.4] + ([0.05] if include_len else [])), jac=True, method="BFGS")
+                x0_cl = np.array([-4.0, 1.2, 0.8] + ([0.4] if include_inter else []) + ([0.05] if include_len else []))
+                sol = minimize(nll_cll, x0=x0_cl, jac=True, method="BFGS")
                 beta = sol.x
                 def _pr(Xm, bb=beta):
                     return 1.0 - np.exp(-np.exp(np.clip(Xm @ bb, -12.0, 2.5)))
-            else:  # logit MLE (default)
+            else:  # logit MLE (default, optional L2 ridge penalty on non-intercept slopes)
                 def nll_lg(bb):
                     z = np.clip(X @ bb, -15.0, 15.0)
                     p = 1.0 / (1.0 + np.exp(-z))
-                    return float(np.sum(np.logaddexp(0.0, z) - y * z)), X.T @ (p - y)
-                sol = minimize(nll_lg, x0=np.array([-4.0, 1.5, 0.8, 0.5] + ([0.1] if include_len else [])), jac=True, method="BFGS")
+                    val = float(np.sum(np.logaddexp(0.0, z) - y * z))
+                    g = X.T @ (p - y)
+                    if l2_reg > 0.0:
+                        val += 0.5 * l2_reg * float(np.sum(bb[1:] ** 2))
+                        g[1:] += l2_reg * bb[1:]
+                    return val, g
+                x0_lg = np.array([-4.0, 1.5, 0.8] + ([0.5] if include_inter else []) + ([0.1] if include_len else []))
+                sol = minimize(nll_lg, x0=x0_lg, jac=True, method="BFGS")
                 beta = sol.x
                 def _pr(Xm, bb=beta):
                     return 1.0 / (1.0 + np.exp(-np.clip(Xm @ bb, -15.0, 15.0)))
@@ -774,7 +806,7 @@ def fit_s3_golden(data, model="logit", pooled_sens=False, include_len=True):
             cells = [((1 - b27) * (1 - sw27), 0, 0), ((1 - b27) * sw27, 0, 1), (b27 * (1 - sw27), 1, 0), (b27 * sw27, 1, 1)]
             p27 = 0.0
             for wt, bv, sv in cells:
-                xv = np.array([[1.0, bv, sv, bv * sv] + ([0.55] if include_len else [])])
+                xv = np.array([[1.0, bv, sv] + ([bv * sv] if include_inter else []) + ([0.55] if include_len else [])])
                 p27 += wt * float(_pr(xv)[0])
             c3_out[d] = dp["s3_base_trans"] * p27
             par_out[d] = [float(v) for v in beta]
@@ -782,7 +814,7 @@ def fit_s3_golden(data, model="logit", pooled_sens=False, include_len=True):
             for bv, sv in ((0, 0), (0, 1), (1, 0), (1, 1)):
                 m_c = (sd["is_back"] == bv) & (sd["is_swap"] == sv)
                 if np.sum(m_c) >= 15:
-                    xv = np.array([[1.0, bv, sv, bv * sv] + ([float(np.mean(sl[m_c]))] if include_len else [])])
+                    xv = np.array([[1.0, bv, sv] + ([bv * sv] if include_inter else []) + ([float(np.mean(sl[m_c]))] if include_len else [])])
                     f3_errs.append((100.0 * (float(_pr(xv)[0]) - float(np.mean(y[m_c])))) ** 2)
 
     f3_pp = float(np.sqrt(np.mean(f3_errs)))
@@ -875,7 +907,7 @@ def assemble(c1, c2, c3):
 
 
 def run_variant_battery(data, return_cartesian=False):
-    """22 estimand-faithful blind variants across S1, S2, S3."""
+    """26 estimand-faithful blind variants across S1, S2, S3 (including Shapley S2, additive GLMs, and Ridge S3)."""
     c1_base, _, _ = fit_s1_golden(data, loss="linear", gw_form="mm1", tail_family="lognormal")
     c1_hub, _, _ = fit_s1_golden(data, loss="huber", gw_form="mm1", tail_family="lognormal")
     c1_soft, _, _ = fit_s1_golden(data, loss="soft_l1", gw_form="mm1", tail_family="lognormal")
@@ -891,6 +923,7 @@ def run_variant_battery(data, return_cartesian=False):
     c2_hub, _, _ = fit_s2_golden(data, loss="huber", include_kappa=True)
     c2_soft, _, _ = fit_s2_golden(data, loss="soft_l1", include_kappa=True)
     c2_arc, _, _ = fit_s2_golden(data, loss="arctan", include_kappa=True)
+    c2_shap, _, _ = fit_s2_golden(data, loss="poisson", include_kappa=True, attribution="shapley")
 
     c3_lg, _, _ = fit_s3_golden(data, model="logit", pooled_sens=False, include_len=True)
     c3_pr, _, _ = fit_s3_golden(data, model="probit", pooled_sens=False, include_len=True)
@@ -898,6 +931,9 @@ def run_variant_battery(data, return_cartesian=False):
     c3_cll, _, _ = fit_s3_golden(data, model="cloglog", pooled_sens=False, include_len=True)
     c3_nolen, _, _ = fit_s3_golden(data, model="logit", pooled_sens=False, include_len=False)
     c3_pool, _, _ = fit_s3_golden(data, model="logit", pooled_sens=True, include_len=True)
+    c3_add_lg, _, _ = fit_s3_golden(data, model="logit", pooled_sens=False, include_len=True, include_inter=False)
+    c3_add_cll, _, _ = fit_s3_golden(data, model="cloglog", pooled_sens=False, include_len=True, include_inter=False)
+    c3_ridge, _, _ = fit_s3_golden(data, model="logit", pooled_sens=False, include_len=True, include_inter=True, l2_reg=1.0)
 
     combos = [
         ("V01_base", c1_base, c2_pois, c3_lg),
@@ -913,15 +949,19 @@ def run_variant_battery(data, return_cartesian=False):
         ("V11_s2_huber", c1_base, c2_hub, c3_lg),
         ("V12_s2_softl1", c1_base, c2_soft, c3_lg),
         ("V13_s2_arctan", c1_base, c2_arc, c3_lg),
-        ("V14_s3_probit", c1_base, c2_pois, c3_pr),
-        ("V15_s3_lpm", c1_base, c2_pois, c3_lpm),
-        ("V16_s3_cloglog", c1_base, c2_pois, c3_cll),
-        ("V17_s3_nolen", c1_base, c2_pois, c3_nolen),
-        ("V18_s3_pooled_fe", c1_base, c2_pois, c3_pool),
-        ("V19_joint_a", c1_hub, c2_nb, c3_pr),
-        ("V20_joint_b", c1_poly, c2_hub, c3_lpm),
-        ("V21_joint_c", c1_atp, c2_ols, c3_nolen),
-        ("V22_joint_d", c1_soft, c2_arc, c3_cll),
+        ("V14_s2_shapley", c1_base, c2_shap, c3_lg),
+        ("V15_s3_probit", c1_base, c2_pois, c3_pr),
+        ("V16_s3_lpm", c1_base, c2_pois, c3_lpm),
+        ("V17_s3_cloglog", c1_base, c2_pois, c3_cll),
+        ("V18_s3_nolen", c1_base, c2_pois, c3_nolen),
+        ("V19_s3_pooled_fe", c1_base, c2_pois, c3_pool),
+        ("V20_s3_add_logit", c1_base, c2_pois, c3_add_lg),
+        ("V21_s3_add_cloglog", c1_base, c2_pois, c3_add_cll),
+        ("V22_s3_ridge", c1_base, c2_pois, c3_ridge),
+        ("V23_joint_a", c1_hub, c2_nb, c3_pr),
+        ("V24_joint_b", c1_poly, c2_shap, c3_add_lg),
+        ("V25_joint_c", c1_atp, c2_ols, c3_ridge),
+        ("V26_joint_d", c1_soft, c2_arc, c3_add_cll),
     ]
     out = {}
     for name, a1, a2, a3 in combos:
@@ -930,8 +970,8 @@ def run_variant_battery(data, return_cartesian=False):
     if not return_cartesian:
         return out
     s1_pool = [c1_base, c1_hub, c1_soft, c1_poly, c1_exp, c1_ll, c1_lnp, c1_atp]
-    s2_pool = [c2_pois, c2_nb, c2_ols, c2_hub, c2_soft, c2_arc]
-    s3_pool = [c3_lg, c3_pr, c3_lpm, c3_cll, c3_nolen, c3_pool]
+    s2_pool = [c2_pois, c2_nb, c2_ols, c2_hub, c2_soft, c2_arc, c2_shap]
+    s3_pool = [c3_lg, c3_pr, c3_lpm, c3_cll, c3_nolen, c3_pool, c3_add_lg, c3_add_cll, c3_ridge]
     cart = [assemble(a1, a2, a3) for a1 in s1_pool for a2 in s2_pool for a3 in s3_pool]
     return out, cart
 

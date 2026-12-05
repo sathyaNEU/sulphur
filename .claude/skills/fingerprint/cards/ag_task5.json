@@ -102,7 +102,7 @@
   "mechanism_source": "design_note",
   "differentiation": {},
   "lineage": [],
-  "notes": "ag_task5 drawn (CORE PASS level 5)",
+  "notes": "READY (2026-12-05): 13/13 gates PASS, isolated leak-reader CLEAR, Pass 2 determinism-judge DETERMINISTIC (82/82 figures, 55 forks, 0 flips).",
   "skeleton": {
     "decision_form": "per_unit_diagnosis",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
