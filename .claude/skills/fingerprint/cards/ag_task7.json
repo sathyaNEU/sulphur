@@ -11,7 +11,7 @@
   "shape": "03",
   "decision_type": "structural_verdict",
   "answer_unit": "currency",
-  "answer": "Remediation (>=11,500 CAD): PG-NORTH 12,240, KAML-RIV 12,084, VERN-VAL 12,035; Watchlist (9,800-11,500 CAD): NANA-REG 10,278, KELO-MED 10,243, VICT-GEN 10,156; Benchmark (<9,800 CAD): COUR-BAY 8,043 (system weighted 10,668 CAD/episode, total spend CAD 277.4M)",
+  "answer": "Remediation (>=11,500 CAD): PG-NORTH 12,240, KAML-RIV 12,084, VERN-VAL 12,035; Watchlist (9,800-11,500 CAD): NANA-REG 10,278, KELO-MED 10,243, VICT-GEN 10,156; Benchmark (<9,800 CAD): COUR-BAY 8,043 (Remediation avg 12,120, Watchlist avg 10,226, system weighted 10,671 CAD/episode, total spend CAD 277.4M)",
   "answer_source": "ag_task7/generator/figures.json",
   "gap": [
     "population",
@@ -54,7 +54,7 @@
   },
   "forum": "trustees_or_governors",
   "forcing_event": "period_close",
-  "org_family": "nonprofit_or_charity",
+  "org_family": "hospital_or_health_provider",
   "world": {
     "geography": "Canada (British Columbia Interior & Vancouver Island, fictional Pacific Cascade Health Authority)",
     "currency": "CAD",
@@ -100,7 +100,7 @@
   "mechanism_source": "design_note",
   "differentiation": {},
   "lineage": [],
-  "notes": "ag_task7 candidate",
+  "notes": "READY (CORE PASS level 5; 13/13 gates PASS; Pass 2 leak-reader CLEAR; Pass 2 determinism-judge DETERMINISTIC/APPROVE, 104/104 figures CAD 0 error, 0 tier flips across 28 rivals, min margin 9.31 sigma)",
   "skeleton": {
     "decision_form": "ranked_causes_bridge",
     "answer_pattern": "naive_leader_drops_winner_climbs",

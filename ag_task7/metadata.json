@@ -1,0 +1,49 @@
+{
+  "task": "ag_task7",
+  "domain": "healthcare-delivery-health-economics",
+  "subdomain": "provider-quality-risk-adjustment",
+  "objective": "comparative-explanation",
+  "organisation": "Pacific Cascade Health Authority (British Columbia, Canada)",
+  "currency": "CAD",
+  "as_of": "2027-01-20",
+  "as_of_date": "2027-01-20",
+  "source": "Synthetic in-house deterministic hospital cost-accounting simulator (ag_task7/generator/core.py & pack.py, Seed 7077)",
+  "pull_date": "2026-12-05",
+  "license": "CC0-1.0 (in-house synthetic)",
+  "file_count": 13,
+  "usable_files": [
+    "inpatient_episode_abstracts_2026.csv",
+    "shared_diagnostic_orders_2026.csv",
+    "interhospital_transfer_chains_2026.csv",
+    "regional_diagnostic_hub_gl_2026.csv",
+    "travelling_auditor_chart_reviews_2026.tsv",
+    "hospital_code_crosswalk.csv",
+    "auditor_panel_roster_2026.csv",
+    "pcha_2027_hospital_gl_and_capacity.xlsx",
+    "pcha_2027_benchmarking_circular.pdf",
+    "regional_clinical_systems_note.pdf"
+  ],
+  "distractor_files": [
+    "hospital_parking_passes_2026.csv",
+    "cafeteria_food_service_2026.xlsx",
+    "volunteer_auxiliary_report_2026.pdf"
+  ],
+  "deliverables": [
+    "pcha_hospital_benchmarking_model_2027.xlsx"
+  ],
+  "files": [
+    "auditor_panel_roster_2026.csv",
+    "cafeteria_food_service_2026.xlsx",
+    "hospital_code_crosswalk.csv",
+    "hospital_parking_passes_2026.csv",
+    "inpatient_episode_abstracts_2026.csv",
+    "interhospital_transfer_chains_2026.csv",
+    "pcha_2027_benchmarking_circular.pdf",
+    "pcha_2027_hospital_gl_and_capacity.xlsx",
+    "regional_clinical_systems_note.pdf",
+    "regional_diagnostic_hub_gl_2026.csv",
+    "shared_diagnostic_orders_2026.csv",
+    "travelling_auditor_chart_reviews_2026.tsv",
+    "volunteer_auxiliary_report_2026.pdf"
+  ]
+}

@@ -262,8 +262,9 @@ def simulate_world(seed=SEED):
                 "transport_cad": TRANSFER_TRANSPORT_CAD,
             })
 
-    # 4. D5 (S3): Connected bipartite travelling-auditor chart reviews linked 1:1 to real D1 episode_ids!
+    # 4. D5 (S3): Connected bipartite travelling-auditor chart reviews linked 1:1 to distinct D1 episode_ids!
     audits = []
+    used_ep = {h: set() for h in HOSPITALS}
     for a_name, a_len, h_list in AUDITORS:
         for h in h_list:
             cnt = 65
@@ -275,7 +276,9 @@ def simulate_world(seed=SEED):
                 cnt = 35
             up_h = HOSP_PARAMS[h]["true_upcode"]
             n_ep = HOSP_PARAMS[h]["episodes_2027"]
-            ep_idx = rng.choice(n_ep, size=cnt, replace=False)
+            avail = np.array([ix for ix in range(n_ep) if ix not in used_ep[h]], dtype=int)
+            ep_idx = rng.choice(avail, size=cnt, replace=False)
+            used_ep[h].update(int(ix) for ix in ep_idx)
             coded_cmi = ep_cmi_by_h[h][ep_idx]
             true_cmi = np.maximum(0.45, coded_cmi - up_h)
             aud_cmi = np.maximum(0.35, true_cmi + a_len + rng.normal(0.0, 0.032, size=cnt))
@@ -317,12 +320,32 @@ def true_components(data):
 # =============================================================================
 # S1 BLIND ESTIMATORS: Regional Diagnostic Hub GL Conservation across Modalities
 # =============================================================================
-def fit_s1_golden(data, loss="linear", weighted=False, trim_pct=0.0, with_intercept=False):
+def fit_s1_golden(data, loss="linear", weighted=False, trim_pct=0.0, with_intercept=False, hub_specific=False):
     """Blindly invert 156 hub-week GL statements (D4) joined to D2 modality counts for the 4 unit costs."""
     hw = data["hub_weeks"]
     Q = np.vstack([r["q_mod"] for r in hw])
     y = np.array([r["actual_gl_cad"] for r in hw])
     w = 1.0 / np.sqrt(np.maximum(1.0, y)) if weighted else np.ones_like(y)
+
+    if hub_specific:
+        c_by_hub = {}
+        pred_all = np.zeros_like(y)
+        for hh in range(3):
+            idx = np.array([r["hub_id"] == hh for r in hw])
+            Qh, yh, wh = Q[idx], y[idx], w[idx]
+            sol = least_squares(
+                lambda c: wh * (Qh @ c - yh),
+                x0=[500.0, 1000.0, 400.0, 30.0],
+                bounds=([5.0, 5.0, 5.0, 1.0], [5000.0, 8000.0, 4000.0, 500.0]),
+                loss=loss, f_scale=2500.0 if not weighted else 5.0,
+            )
+            c_by_hub[hh] = sol.x
+            pred_all[idx] = Qh @ sol.x
+        pet_share = Q[:, 1] / np.sum(Q, axis=1)
+        m_hi = pet_share >= np.quantile(pet_share, 0.70)
+        f1_k = float(np.sqrt(np.mean(((pred_all[m_hi] - y[m_hi]) / 1000.0) ** 2)))
+        c1_out = {h: float(data["d2_orders"][h]["orders_per_ep_obs"] @ c_by_hub[HOSP_PARAMS[h]["hub_id"]]) for h in HOSPITALS}
+        return c1_out, {"mod_costs_by_hub": {str(k): [float(v) for v in arr] for k, arr in c_by_hub.items()}}, f1_k
 
     if trim_pct > 0.0:
         b0, *_ = np.linalg.lstsq(Q, y, rcond=None)
@@ -675,6 +698,7 @@ def run_variant_battery(data, return_cartesian=False):
     c1_soft, _, _ = fit_s1_golden(data, loss="soft_l1", weighted=False)
     c1_trm3, _, _ = fit_s1_golden(data, loss="linear", trim_pct=0.03)
     c1_int, _, _ = fit_s1_golden(data, loss="linear", with_intercept=True)
+    c1_hsp, _, _ = fit_s1_golden(data, loss="linear", hub_specific=True)
 
     c2_pow, _, _ = fit_s2_golden(data, loss="linear", form="power", free_thresh=True)
     c2_hub, _, _ = fit_s2_golden(data, loss="huber", form="power", free_thresh=True)
@@ -716,7 +740,7 @@ def run_variant_battery(data, return_cartesian=False):
         ("V21_joint_c", c1_trm3, c2_cub, c3_trm2),
         ("V22_joint_d", c1_soft, c2_exp, c3_l2),
         ("V23_joint_e", c1_int, c2_trm, c3_trm5),
-        ("V24_joint_f", c1_wls, c2_fix, c3_ols),
+        ("V24_s1_hubspec", c1_hsp, c2_pow, c3_ols),
     ]
     out = {}
     for name, a1, a2, a3 in combos:
@@ -724,7 +748,7 @@ def run_variant_battery(data, return_cartesian=False):
         out[name] = {"vals": m, "figs": f}
     if not return_cartesian:
         return out
-    s1_pool = [c1_ols, c1_wls, c1_hub, c1_soft, c1_trm3, c1_int]
+    s1_pool = [c1_ols, c1_wls, c1_hub, c1_soft, c1_trm3, c1_int, c1_hsp]
     s2_pool = [c2_pow, c2_hub, c2_soft, c2_fix, c2_quad, c2_cub, c2_exp, c2_trm]
     s3_pool = [c3_ols, c3_hub, c3_soft, c3_trm2, c3_trm5, c3_l2]
     cart = [assemble(data, a1, a2, a3) for a1 in s1_pool for a2 in s2_pool for a3 in s3_pool]

@@ -1,0 +1,2171 @@
+{
+  "task": "ag_task7",
+  "seed": 7077,
+  "conformance": {
+    "d1_rows": 26000,
+    "d1_legacy_q1": 6520,
+    "d2_requisitions": 46711,
+    "d2_total_units": 150719,
+    "d2_legacy_q1": 11668,
+    "d3_transfers": 3868,
+    "d3_legacy_q1": 966,
+    "d4_hub_weeks": 156,
+    "d4_cadk_rows": 39,
+    "d5_audits": 1910,
+    "d5_legacy_q1": 384,
+    "d6_approved_hospitals": 7,
+    "d6_drafts_excluded": 4,
+    "d6_daily_occ_rows": 2555,
+    "total_episodes_2027": 26000
+  },
+  "writeup_metrics": {
+    "tier_watch_min": 9800,
+    "tier_rem_min": 11500,
+    "alc_bed_day_cad": 640,
+    "transport_cad": 820,
+    "nominal_flat_cad": 305.0,
+    "d2_total_units_thousands": 150.72,
+    "d2_total_units": 150719,
+    "pg_xfer_rate_pct": 44.0,
+    "pg_recv_occ_2027_pct": 97.2,
+    "pg_recv_occ_2026_pct": 89.0,
+    "s2_thresh_pct": 91.2,
+    "aud_lenient_lo": 0.18,
+    "aud_lenient_hi": 0.22,
+    "f2_occ_cutoff": 0.95,
+    "pet_top_pct": 30,
+    "n_variants": 24,
+    "n_perturbations": 6,
+    "pert_pct": 10,
+    "cadk_mult": 1000,
+    "n_hubs": 3,
+    "n_weeks": 52,
+    "n_hub_weeks": 156,
+    "cmi_scale": 100
+  },
+  "r1_episodes": 26000,
+  "r2_c1_kamloops": 2996.0,
+  "r3_c2_princegeorge": 2830.0,
+  "r4_c3_vernon": 2233.0,
+  "r5_fal_composite": 1.0,
+  "r6_hospital_costs": {
+    "VICT-GEN": 10156.0,
+    "NANA-REG": 10278.0,
+    "KELO-MED": 10243.0,
+    "KAML-RIV": 12084.0,
+    "PG-NORTH": 12240.0,
+    "VERN-VAL": 12035.0,
+    "COUR-BAY": 8043.0
+  },
+  "r7_system_subtotals": {
+    "remediation_cohort_mean": 12120.0,
+    "watchlist_cohort_mean": 10226.0,
+    "system_weighted_episode_cost": 10671.0,
+    "system_total_spend_m": 277.4
+  },
+  "r8_tier_call": [
+    "COUR-BAY: Benchmark Efficient",
+    "KAML-RIV: Remediation Required",
+    "KELO-MED: Peer Watchlist",
+    "NANA-REG: Peer Watchlist",
+    "PG-NORTH: Remediation Required",
+    "VERN-VAL: Remediation Required",
+    "VICT-GEN: Peer Watchlist"
+  ],
+  "parameters": {
+    "s1_mod_costs": [
+      688.714409505809,
+      1538.9621638212222,
+      519.9227344094594,
+      26.206178392390342
+    ],
+    "s1_flat_unit_cad": 188.95149390587784,
+    "s2_alc_curve": {
+      "form": "power",
+      "thresh": 0.9120390542718365,
+      "a0": 0.8426283567610949,
+      "a1": 6562.557430579821,
+      "gamma": 2.3876023894225704
+    },
+    "s3_alpha_hat": {
+      "VICT-GEN": 0.02559464499279255,
+      "NANA-REG": 0.04362529462783167,
+      "KELO-MED": 0.02971592643577823,
+      "KAML-RIV": 0.034093945877773466,
+      "PG-NORTH": 0.04126822996931982,
+      "VERN-VAL": 0.23902722743280386,
+      "COUR-BAY": 0.0208845171718283
+    },
+    "s3_delta_hat": {
+      "PROV-REF-PANEL": 0.0,
+      "AUD-01": -0.18986122799990773,
+      "AUD-02": -0.17829939610389617,
+      "AUD-03": -0.15843339700511747,
+      "AUD-04": -0.0534617045647168,
+      "AUD-05": 0.01596892435639511,
+      "AUD-06": 0.061331444361368226,
+      "AUD-07": 0.07711070330816167,
+      "AUD-08": 0.17376752056308345,
+      "AUD-09": 0.20299191581295298,
+      "AUD-10": 0.21810429301263332,
+      "AUD-11": 0.19553751367587996,
+      "AUD-12": -0.10763218814845868
+    }
+  },
+  "hospitals": {
+    "VICT-GEN": {
+      "episodes_2027": 5200,
+      "raw_cmi": 1.320000026923077,
+      "base_direct_cost": 9179.999856468534,
+      "orders_per_ep": [
+        0.31634615384615383,
+        0.07673076923076923,
+        0.25634615384615383,
+        7.749807692307693
+      ],
+      "total_orders": 43676,
+      "c1_hub_diag": 672.3309413470138,
+      "xfer_count": 468,
+      "xfer_rate": 0.09,
+      "recv_occ_2026_mean": 0.8463638888888889,
+      "recv_occ_2027": 0.82,
+      "own_occ_base": 0.84,
+      "alc_days_2026_emp": 0.9263489316239316,
+      "alc_days_2027_hat": 0.8426283567610949,
+      "c2_xfer_alc": 122.33539334943907,
+      "raw_audit_gap": 0.15798106493506492,
+      "bipartite_alpha": 0.02559464499279255,
+      "true_cmi_hat": 1.2944053819302843,
+      "c3_coding_bias": 181.51874261355104,
+      "true_episode_cost": 10156.184933778537,
+      "band": [
+        10136.407612851452,
+        10158.603625476911
+      ],
+      "vband": [
+        10142.547197381455,
+        10158.096812474478
+      ],
+      "min_margin": 356.184933778537,
+      "tier": "Peer Watchlist",
+      "total_spend_m": 52.812161655648396
+    },
+    "NANA-REG": {
+      "episodes_2027": 3800,
+      "raw_cmi": 1.1799999868421052,
+      "base_direct_cost": 8560.00010660125,
+      "orders_per_ep": [
+        0.5492105263157895,
+        0.2844736842105263,
+        0.4905263157894737,
+        3.8442105263157895
+      ],
+      "total_orders": 19640,
+      "c1_hub_diag": 1171.8212901643776,
+      "xfer_count": 608,
+      "xfer_rate": 0.16,
+      "recv_occ_2026_mean": 0.8724071710526315,
+      "recv_occ_2027": 0.875,
+      "own_occ_base": 0.87,
+      "alc_days_2026_emp": 2.149090789473684,
+      "alc_days_2027_hat": 0.8426283567610949,
+      "c2_xfer_alc": 217.48514373233616,
+      "raw_audit_gap": 0.021289384615384613,
+      "bipartite_alpha": 0.04362529462783167,
+      "true_cmi_hat": 1.1363746922142735,
+      "c3_coding_bias": 328.6174262972209,
+      "true_episode_cost": 10277.923966795186,
+      "band": [
+        10255.019675999805,
+        10280.247157105412
+      ],
+      "vband": [
+        10262.142470543744,
+        10279.346156212197
+      ],
+      "min_margin": 477.92396679518606,
+      "tier": "Peer Watchlist",
+      "total_spend_m": 39.05611107382171
+    },
+    "KELO-MED": {
+      "episodes_2027": 4800,
+      "raw_cmi": 1.2799999666666666,
+      "base_direct_cost": 9160.000249934905,
+      "orders_per_ep": [
+        0.355625,
+        0.10208333333333333,
+        0.2735416666666667,
+        7.326458333333333
+      ],
+      "total_orders": 38677,
+      "c1_hub_diag": 736.2454548132555,
+      "xfer_count": 456,
+      "xfer_rate": 0.095,
+      "recv_occ_2026_mean": 0.8492969078947369,
+      "recv_occ_2027": 0.83,
+      "own_occ_base": 0.85,
+      "alc_days_2026_emp": 1.2288063596491228,
+      "alc_days_2027_hat": 0.8426283567610949,
+      "c2_xfer_alc": 129.1318040910746,
+      "raw_audit_gap": 0.09389187012987013,
+      "bipartite_alpha": 0.02971592643577823,
+      "true_cmi_hat": 1.2502840402308883,
+      "c3_coding_bias": 217.70884440667484,
+      "true_episode_cost": 10243.086353245908,
+      "band": [
+        10216.096972602674,
+        10243.962814144397
+      ],
+      "vband": [
+        10226.506476913966,
+        10243.621322526255
+      ],
+      "min_margin": 443.08635324590796,
+      "tier": "Peer Watchlist",
+      "total_spend_m": 49.16681449558036
+    },
+    "KAML-RIV": {
+      "episodes_2027": 3400,
+      "raw_cmi": 1.2400000117647059,
+      "base_direct_cost": 8679.99989867173,
+      "orders_per_ep": [
+        0.9161764705882353,
+        1.181764705882353,
+        0.9761764705882353,
+        1.4664705882352942
+      ],
+      "total_orders": 15438,
+      "c1_hub_diag": 2995.642035533447,
+      "xfer_count": 408,
+      "xfer_rate": 0.12,
+      "recv_occ_2026_mean": 0.8685672549019607,
+      "recv_occ_2027": 0.855,
+      "own_occ_base": 0.86,
+      "alc_days_2026_emp": 1.804031862745098,
+      "alc_days_2027_hat": 0.8426283567610949,
+      "c2_xfer_alc": 163.11385779925212,
+      "raw_audit_gap": -0.04145302564102565,
+      "bipartite_alpha": 0.034093945877773466,
+      "true_cmi_hat": 1.2059060658869325,
+      "c3_coding_bias": 245.40505694092778,
+      "true_episode_cost": 12084.160848945356,
+      "band": [
+        12053.943030015665,
+        12090.777110895562
+      ],
+      "vband": [
+        12061.570215157482,
+        12090.101360225652
+      ],
+      "min_margin": 584.1608489453556,
+      "tier": "Remediation Required",
+      "total_spend_m": 41.086146886414205
+    },
+    "PG-NORTH": {
+      "episodes_2027": 2900,
+      "raw_cmi": 1.2199999413793103,
+      "base_direct_cost": 8150.000391605447,
+      "orders_per_ep": [
+        0.47620689655172416,
+        0.2203448275862069,
+        0.4303448275862069,
+        3.1924137931034484
+      ],
+      "total_orders": 12526,
+      "c1_hub_diag": 974.4799290720822,
+      "xfer_count": 1276,
+      "xfer_rate": 0.44,
+      "recv_occ_2026_mean": 0.890065094043887,
+      "recv_occ_2027": 0.972,
+      "own_occ_base": 0.86,
+      "alc_days_2026_emp": 2.3262472570532915,
+      "alc_days_2027_hat": 8.769630317518844,
+      "c2_xfer_alc": 2830.327897413307,
+      "raw_audit_gap": -0.062459743589743585,
+      "bipartite_alpha": 0.04126822996931982,
+      "true_cmi_hat": 1.1787317114099904,
+      "c3_coding_bias": 285.33727153950673,
+      "true_episode_cost": 12240.145489630342,
+      "band": [
+        12050.213821147425,
+        12272.455073798033
+      ],
+      "vband": [
+        12055.02416177112,
+        12269.729627245773
+      ],
+      "min_margin": 740.1454896303421,
+      "tier": "Remediation Required",
+      "total_spend_m": 35.49642191992799
+    },
+    "VERN-VAL": {
+      "episodes_2027": 3100,
+      "raw_cmi": 1.1799998774193547,
+      "base_direct_cost": 8790.000932258163,
+      "orders_per_ep": [
+        0.4338709677419355,
+        0.17935483870967742,
+        0.37193548387096775,
+        3.071290322580645
+      ],
+      "total_orders": 12575,
+      "c1_hub_diag": 848.6979939090219,
+      "xfer_count": 372,
+      "xfer_rate": 0.12,
+      "recv_occ_2026_mean": 0.8703418279569892,
+      "recv_occ_2027": 0.86,
+      "own_occ_base": 0.88,
+      "alc_days_2026_emp": 1.7759994623655913,
+      "alc_days_2027_hat": 0.8426283567610949,
+      "c2_xfer_alc": 163.11385779925212,
+      "raw_audit_gap": 0.041426916666666674,
+      "bipartite_alpha": 0.23902722743280386,
+      "true_cmi_hat": 0.940972649986551,
+      "c3_coding_bias": 2232.8486933169193,
+      "true_episode_cost": 12034.661477283355,
+      "band": [
+        11995.337958373966,
+        12036.993518031502
+      ],
+      "vband": [
+        12002.528348742224,
+        12036.317767361592
+      ],
+      "min_margin": 534.6614772833545,
+      "tier": "Remediation Required",
+      "total_spend_m": 37.3074505795784
+    },
+    "COUR-BAY": {
+      "episodes_2027": 2800,
+      "raw_cmi": 1.0799999357142858,
+      "base_direct_cost": 7280.000410185209,
+      "orders_per_ep": [
+        0.2825,
+        0.08285714285714285,
+        0.19071428571428573,
+        2.367857142857143
+      ],
+      "total_orders": 8187,
+      "c1_hub_diag": 483.28500815779205,
+      "xfer_count": 280,
+      "xfer_rate": 0.1,
+      "recv_occ_2026_mean": 0.8371591428571429,
+      "recv_occ_2027": 0.82,
+      "own_occ_base": 0.81,
+      "alc_days_2026_emp": 0.9989917857142858,
+      "alc_days_2027_hat": 0.8426283567610949,
+      "c2_xfer_alc": 135.9282148327101,
+      "raw_audit_gap": 0.08912923076923077,
+      "bipartite_alpha": 0.0208845171718283,
+      "true_cmi_hat": 1.0591154185424574,
+      "c3_coding_bias": 143.55309243506764,
+      "true_episode_cost": 8042.766725610779,
+      "band": [
+        8006.956393709181,
+        8043.690699664576
+      ],
+      "vband": [
+        8015.832902637214,
+        8043.329851169037
+      ],
+      "min_margin": 1757.2332743892212,
+      "tier": "Benchmark Efficient",
+      "total_spend_m": 22.519746831710183
+    }
+  },
+  "golden": {
+    "C1_kamloops_hub_diag_cost": 2995.642035533447,
+    "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+    "C3_vernon_coding_bias_cost": 2232.8486933169193,
+    "A_remediation_cohort_mean": 12119.655938619684,
+    "A_watchlist_cohort_mean": 10225.73175127321,
+    "A_system_weighted_episode_cost": 10670.955901641586,
+    "A_system_total_spend_m": 277.4448534426813,
+    "A_VICT_GEN": 10156.184933778537,
+    "A_NANA_REG": 10277.923966795186,
+    "A_KELO_MED": 10243.086353245908,
+    "A_KAML_RIV": 12084.160848945356,
+    "A_PG_NORTH": 12240.145489630342,
+    "A_VERN_VAL": 12034.661477283355,
+    "A_COUR_BAY": 8042.766725610779
+  },
+  "bands": {
+    "C1_kamloops_hub_diag_cost": [
+      2995.43033906786,
+      3001.5825468137423
+    ],
+    "C2_princegeorge_transfer_alc_cost": [
+      2651.7367486646467,
+      2859.912035028738
+    ],
+    "C3_vernon_coding_bias_cost": [
+      2200.715564775789,
+      2232.8486933169193
+    ],
+    "A_remediation_cohort_mean": [
+      12033.438630364124,
+      12133.408567575032
+    ],
+    "A_watchlist_cohort_mean": [
+      10203.160148868003,
+      10226.86808105261
+    ],
+    "A_system_weighted_episode_cost": [
+      10626.612397020886,
+      10675.969067482652
+    ],
+    "A_system_total_spend_m": [
+      276.29192232254303,
+      277.575195754549
+    ],
+    "A_VICT_GEN": [
+      10136.407612851452,
+      10158.603625476911
+    ],
+    "A_NANA_REG": [
+      10255.019675999805,
+      10280.247157105412
+    ],
+    "A_KELO_MED": [
+      10216.096972602674,
+      10243.962814144397
+    ],
+    "A_KAML_RIV": [
+      12053.943030015665,
+      12090.777110895562
+    ],
+    "A_PG_NORTH": [
+      12050.213821147425,
+      12272.455073798033
+    ],
+    "A_VERN_VAL": [
+      11995.337958373966,
+      12036.993518031502
+    ],
+    "A_COUR_BAY": [
+      8006.956393709181,
+      8043.690699664576
+    ]
+  },
+  "vbands": {
+    "C1_kamloops_hub_diag_cost": [
+      2995.43033906786,
+      3001.5825468137423
+    ],
+    "C2_princegeorge_transfer_alc_cost": [
+      2651.7367486646467,
+      2859.912035028738
+    ],
+    "C3_vernon_coding_bias_cost": [
+      2200.715564775789,
+      2232.8486933169193
+    ],
+    "A_remediation_cohort_mean": [
+      12047.853523772943,
+      12129.967818271434
+    ],
+    "A_watchlist_cohort_mean": [
+      10210.398714946388,
+      10226.379345665207
+    ],
+    "A_system_weighted_episode_cost": [
+      10640.503938368329,
+      10674.817063701386
+    ],
+    "A_system_total_spend_m": [
+      276.65310239757656,
+      277.54524365623604
+    ],
+    "A_VICT_GEN": [
+      10142.547197381455,
+      10158.096812474478
+    ],
+    "A_NANA_REG": [
+      10262.142470543744,
+      10279.346156212197
+    ],
+    "A_KELO_MED": [
+      10226.506476913966,
+      10243.621322526255
+    ],
+    "A_KAML_RIV": [
+      12061.570215157482,
+      12090.101360225652
+    ],
+    "A_PG_NORTH": [
+      12055.02416177112,
+      12269.729627245773
+    ],
+    "A_VERN_VAL": [
+      12002.528348742224,
+      12036.317767361592
+    ],
+    "A_COUR_BAY": [
+      8015.832902637214,
+      8043.329851169037
+    ]
+  },
+  "tiers": {
+    "VICT-GEN": "Peer Watchlist",
+    "NANA-REG": "Peer Watchlist",
+    "KELO-MED": "Peer Watchlist",
+    "KAML-RIV": "Remediation Required",
+    "PG-NORTH": "Remediation Required",
+    "VERN-VAL": "Remediation Required",
+    "COUR-BAY": "Benchmark Efficient"
+  },
+  "min_margin_hospital": "VICT-GEN",
+  "min_margin_cad": 356.184933778537,
+  "falsification": {
+    "F1_golden_k": 3.2236177677232827,
+    "F1_flat_k": 106.71481953935624,
+    "F1_direct_k": 77.71403775510365,
+    "F1_ofs_k": 71.37761872001265,
+    "F1_over_k": 299.60355299491397,
+    "F2_golden_d": 0.8241382209866854,
+    "F2_emp26_d": 7.285271529179565,
+    "F2_linear_d": 4.8329973231264045,
+    "F2_direct_d": 9.170295475633596,
+    "F2_ofs_d": 8.405186546729388,
+    "F2_over_d": 6.583313873747839,
+    "F3_golden_pt": 0.11443815301374849,
+    "F3_raw_pt": 10.326087328758124,
+    "F3_direct_pt": 12.716593199524988,
+    "F3_ofs_pt": 3.9996655563435533,
+    "F3_over_pt": 23.39911074629761,
+    "composite_golden": 1.0,
+    "composite_rigorous": 44.058942989944825,
+    "composite_direct": 48.78560437903102,
+    "composite_over": 101.79925629590838
+  },
+  "routes": {
+    "direct": {
+      "members": {
+        "VICT-GEN": 11741.765241083918,
+        "NANA-REG": 10136.368527653882,
+        "KELO-MED": 11617.601291601572,
+        "KAML-RIV": 10064.879310436436,
+        "PG-NORTH": 9467.39004677786,
+        "VERN-VAL": 10027.218674193646,
+        "COUR-BAY": 8171.798624470924
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 1384.879411764706,
+        "C2_princegeorge_transfer_alc_cost": 0.0,
+        "C3_vernon_coding_bias_cost": 0.0,
+        "A_remediation_cohort_mean": 9853.16267713598,
+        "A_watchlist_cohort_mean": 11165.245020113123,
+        "A_system_weighted_episode_cost": 10422.357718771815,
+        "A_system_total_spend_m": 270.9813006880672,
+        "A_VICT_GEN": 11741.765241083918,
+        "A_NANA_REG": 10136.368527653882,
+        "A_KELO_MED": 11617.601291601572,
+        "A_KAML_RIV": 10064.879310436436,
+        "A_PG_NORTH": 9467.39004677786,
+        "A_VERN_VAL": 10027.218674193646,
+        "A_COUR_BAY": 8171.798624470924
+      },
+      "tiers": {
+        "VICT-GEN": "Remediation Required",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Remediation Required",
+        "KAML-RIV": "Peer Watchlist",
+        "PG-NORTH": "Benchmark Efficient",
+        "VERN-VAL": "Peer Watchlist",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "rigorous": {
+      "members": {
+        "VICT-GEN": 12142.261974838015,
+        "NANA-REG": 10045.123680438937,
+        "KELO-MED": 11560.229872970855,
+        "KAML-RIV": 9494.115891735322,
+        "PG-NORTH": 9585.081596212838,
+        "VERN-VAL": 10111.093999951787,
+        "COUR-BAY": 8633.255611627183
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 857.9509302702771,
+        "C2_princegeorge_transfer_alc_cost": 1015.8712275862068,
+        "C3_vernon_coding_bias_cost": 319.82371676897515,
+        "A_remediation_cohort_mean": 9730.097162633316,
+        "A_watchlist_cohort_mean": 11249.205176082602,
+        "A_system_weighted_episode_cost": 10476.714362246526,
+        "A_system_total_spend_m": 272.3945734184097,
+        "A_VICT_GEN": 12142.261974838015,
+        "A_NANA_REG": 10045.123680438937,
+        "A_KELO_MED": 11560.229872970855,
+        "A_KAML_RIV": 9494.115891735322,
+        "A_PG_NORTH": 9585.081596212838,
+        "A_VERN_VAL": 10111.093999951787,
+        "A_COUR_BAY": 8633.255611627183
+      },
+      "tiers": {
+        "VICT-GEN": "Remediation Required",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Remediation Required",
+        "KAML-RIV": "Benchmark Efficient",
+        "PG-NORTH": "Benchmark Efficient",
+        "VERN-VAL": "Peer Watchlist",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "linear_occ_s2": {
+      "members": {
+        "VICT-GEN": 10123.194277206709,
+        "NANA-REG": 10393.91658601117,
+        "KELO-MED": 10227.116353053781,
+        "KAML-RIV": 12123.525492809067,
+        "PG-NORTH": 11173.89841574176,
+        "VERN-VAL": 12085.933576284137,
+        "COUR-BAY": 8006.110440530969
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 1764.0808235247234,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 11794.45249494499,
+        "A_watchlist_cohort_mean": 10248.075738757221,
+        "A_system_weighted_episode_cost": 10566.747967851728,
+        "A_system_total_spend_m": 274.73544716414494,
+        "A_VICT_GEN": 10123.194277206709,
+        "A_NANA_REG": 10393.91658601117,
+        "A_KELO_MED": 10227.116353053781,
+        "A_KAML_RIV": 12123.525492809067,
+        "A_PG_NORTH": 11173.89841574176,
+        "A_VERN_VAL": 12085.933576284137,
+        "A_COUR_BAY": 8006.110440530969
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Peer Watchlist",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "ofs_s1": {
+      "members": {
+        "VICT-GEN": 10575.474877146635,
+        "NANA-REG": 9777.825661397734,
+        "KELO-MED": 11482.669803286235,
+        "KAML-RIV": 10201.915465313421,
+        "PG-NORTH": 12242.398650213432,
+        "VERN-VAL": 12180.645099580031,
+        "COUR-BAY": 7939.495266512667
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 1113.3966519015112,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 11541.653071702296,
+        "A_watchlist_cohort_mean": 10611.990113943533,
+        "A_system_weighted_episode_cost": 10670.96450587946,
+        "A_system_total_spend_m": 277.44507715286596,
+        "A_VICT_GEN": 10575.474877146635,
+        "A_NANA_REG": 9777.825661397734,
+        "A_KELO_MED": 11482.669803286235,
+        "A_KAML_RIV": 10201.915465313421,
+        "A_PG_NORTH": 12242.398650213432,
+        "A_VERN_VAL": 12180.645099580031,
+        "A_COUR_BAY": 7939.495266512667
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Benchmark Efficient",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Peer Watchlist",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "ofs_s2": {
+      "members": {
+        "VICT-GEN": 10156.184933778537,
+        "NANA-REG": 10277.923966795186,
+        "KELO-MED": 10243.086353245908,
+        "KAML-RIV": 12084.160848945356,
+        "PG-NORTH": 10007.901737480961,
+        "VERN-VAL": 12034.661477283355,
+        "COUR-BAY": 8042.766725610779
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 598.0841452639244,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 11375.574687903223,
+        "A_watchlist_cohort_mean": 10225.73175127321,
+        "A_system_weighted_episode_cost": 10421.974867748002,
+        "A_system_total_spend_m": 270.97134656144806,
+        "A_VICT_GEN": 10156.184933778537,
+        "A_NANA_REG": 10277.923966795186,
+        "A_KELO_MED": 10243.086353245908,
+        "A_KAML_RIV": 12084.160848945356,
+        "A_PG_NORTH": 10007.901737480961,
+        "A_VERN_VAL": 12034.661477283355,
+        "A_COUR_BAY": 8042.766725610779
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Peer Watchlist",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "ofs_s3": {
+      "members": {
+        "VICT-GEN": 10383.144168795154,
+        "NANA-REG": 10164.910294182077,
+        "KELO-MED": 10316.758645685477,
+        "KAML-RIV": 11979.597261811005,
+        "PG-NORTH": 12118.963640622349,
+        "VERN-VAL": 11022.525966335546,
+        "COUR-BAY": 8273.546571575998
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 1220.71318236911,
+        "A_remediation_cohort_mean": 11707.0289562563,
+        "A_watchlist_cohort_mean": 10288.271036220902,
+        "A_system_weighted_episode_cost": 10590.416786112775,
+        "A_system_total_spend_m": 275.35083643893216,
+        "A_VICT_GEN": 10383.144168795154,
+        "A_NANA_REG": 10164.910294182077,
+        "A_KELO_MED": 10316.758645685477,
+        "A_KAML_RIV": 11979.597261811005,
+        "A_PG_NORTH": 12118.963640622349,
+        "A_VERN_VAL": 11022.525966335546,
+        "A_COUR_BAY": 8273.546571575998
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Peer Watchlist",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "generous": {
+      "members": {
+        "VICT-GEN": 15843.407364899784,
+        "NANA-REG": 15675.42061849112,
+        "KELO-MED": 15945.552072420847,
+        "KAML-RIV": 16572.085948188716,
+        "PG-NORTH": 15262.992545981295,
+        "VERN-VAL": 13934.303475045921,
+        "COUR-BAY": 11339.447645923237
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 5011.232984886678,
+        "C2_princegeorge_transfer_alc_cost": 2726.411169865471,
+        "C3_vernon_coding_bias_cost": 2303.262578330121,
+        "A_remediation_cohort_mean": 15256.46065640531,
+        "A_watchlist_cohort_mean": 15821.460018603917,
+        "A_system_weighted_episode_cost": 15155.597360914615,
+        "A_system_total_spend_m": 394.04553138378003,
+        "A_VICT_GEN": 15843.407364899784,
+        "A_NANA_REG": 15675.42061849112,
+        "A_KELO_MED": 15945.552072420847,
+        "A_KAML_RIV": 16572.085948188716,
+        "A_PG_NORTH": 15262.992545981295,
+        "A_VERN_VAL": 13934.303475045921,
+        "A_COUR_BAY": 11339.447645923237
+      },
+      "tiers": {
+        "VICT-GEN": "Remediation Required",
+        "NANA-REG": "Remediation Required",
+        "KELO-MED": "Remediation Required",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Peer Watchlist"
+      }
+    }
+  },
+  "lattice": {
+    "none": {
+      "members": {
+        "VICT-GEN": 10156.184933778537,
+        "NANA-REG": 10277.923966795186,
+        "KELO-MED": 10243.086353245908,
+        "KAML-RIV": 12084.160848945356,
+        "PG-NORTH": 12240.145489630342,
+        "VERN-VAL": 12034.661477283355,
+        "COUR-BAY": 8042.766725610779
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 12119.655938619684,
+        "A_watchlist_cohort_mean": 10225.73175127321,
+        "A_system_weighted_episode_cost": 10670.955901641586,
+        "A_system_total_spend_m": 277.4448534426813,
+        "A_VICT_GEN": 10156.184933778537,
+        "A_NANA_REG": 10277.923966795186,
+        "A_KELO_MED": 10243.086353245908,
+        "A_KAML_RIV": 12084.160848945356,
+        "A_PG_NORTH": 12240.145489630342,
+        "A_VERN_VAL": 12034.661477283355,
+        "A_COUR_BAY": 8042.766725610779
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "S1": {
+      "members": {
+        "VICT-GEN": 11070.901193937892,
+        "NANA-REG": 10082.683555660135,
+        "KELO-MED": 11029.356925473827,
+        "KAML-RIV": 9946.469743682186,
+        "PG-NORTH": 12081.805702856545,
+        "VERN-VAL": 11952.436075589305,
+        "COUR-BAY": 8111.962389098495
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 857.9509302702771,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 11326.903840709347,
+        "A_watchlist_cohort_mean": 10727.647225023951,
+        "A_system_weighted_episode_cost": 10670.96450587946,
+        "A_system_total_spend_m": 277.44507715286596,
+        "A_VICT_GEN": 11070.901193937892,
+        "A_NANA_REG": 10082.683555660135,
+        "A_KELO_MED": 11029.356925473827,
+        "A_KAML_RIV": 9946.469743682186,
+        "A_PG_NORTH": 12081.805702856545,
+        "A_VERN_VAL": 11952.436075589305,
+        "A_COUR_BAY": 8111.962389098495
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Peer Watchlist",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "S2": {
+      "members": {
+        "VICT-GEN": 10161.007238890637,
+        "NANA-REG": 10411.705719904956,
+        "KELO-MED": 10266.5659758215,
+        "KAML-RIV": 12157.996638204928,
+        "PG-NORTH": 10425.688819803243,
+        "VERN-VAL": 12106.34437819378,
+        "COUR-BAY": 8052.773985063783
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 1015.8712275862068,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 11563.343278733984,
+        "A_watchlist_cohort_mean": 10279.759644872365,
+        "A_system_weighted_episode_cost": 10512.706036143032,
+        "A_system_total_spend_m": 273.33035693971885,
+        "A_VICT_GEN": 10161.007238890637,
+        "A_NANA_REG": 10411.705719904956,
+        "A_KELO_MED": 10266.5659758215,
+        "A_KAML_RIV": 12157.996638204928,
+        "A_PG_NORTH": 10425.688819803243,
+        "A_VERN_VAL": 12106.34437819378,
+        "A_COUR_BAY": 8052.773985063783
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Peer Watchlist",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "S3": {
+      "members": {
+        "VICT-GEN": 11222.723409566559,
+        "NANA-REG": 10106.582338464219,
+        "KELO-MED": 10750.479678167343,
+        "KAML-RIV": 11557.97120773892,
+        "PG-NORTH": 11557.878052813734,
+        "VERN-VAL": 10121.63650073541,
+        "COUR-BAY": 8554.052688686463
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 319.82371676897515,
+        "A_remediation_cohort_mean": 11079.161920429355,
+        "A_watchlist_cohort_mean": 10693.261808732706,
+        "A_system_weighted_episode_cost": 10634.955623507209,
+        "A_system_total_spend_m": 276.5088462111874,
+        "A_VICT_GEN": 11222.723409566559,
+        "A_NANA_REG": 10106.582338464219,
+        "A_KELO_MED": 10750.479678167343,
+        "A_KAML_RIV": 11557.97120773892,
+        "A_PG_NORTH": 11557.878052813734,
+        "A_VERN_VAL": 10121.63650073541,
+        "A_COUR_BAY": 8554.052688686463
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Peer Watchlist",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "S1+S2": {
+      "members": {
+        "VICT-GEN": 11075.723499049993,
+        "NANA-REG": 10216.465308769904,
+        "KELO-MED": 11052.83654804942,
+        "KAML-RIV": 10020.305532941758,
+        "PG-NORTH": 10267.349033029446,
+        "VERN-VAL": 12024.11897649973,
+        "COUR-BAY": 8121.969648551499
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 857.9509302702771,
+        "C2_princegeorge_transfer_alc_cost": 1015.8712275862068,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 10770.591180823647,
+        "A_watchlist_cohort_mean": 10781.675118623105,
+        "A_system_weighted_episode_cost": 10512.714640380906,
+        "A_system_total_spend_m": 273.33058064990354,
+        "A_VICT_GEN": 11075.723499049993,
+        "A_NANA_REG": 10216.465308769904,
+        "A_KELO_MED": 11052.83654804942,
+        "A_KAML_RIV": 10020.305532941758,
+        "A_PG_NORTH": 10267.349033029446,
+        "A_VERN_VAL": 12024.11897649973,
+        "A_COUR_BAY": 8121.969648551499
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Peer Watchlist",
+        "PG-NORTH": "Peer Watchlist",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "S1+S3": {
+      "members": {
+        "VICT-GEN": 12137.439669725914,
+        "NANA-REG": 9911.341927329167,
+        "KELO-MED": 11536.750250395262,
+        "KAML-RIV": 9420.28010247575,
+        "PG-NORTH": 11399.538266039937,
+        "VERN-VAL": 10039.411099041361,
+        "COUR-BAY": 8623.24835217418
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 857.9509302702771,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 319.82371676897515,
+        "A_remediation_cohort_mean": 10286.409822519016,
+        "A_watchlist_cohort_mean": 11195.177282483448,
+        "A_system_weighted_episode_cost": 10634.964227745082,
+        "A_system_total_spend_m": 276.5090699213721,
+        "A_VICT_GEN": 12137.439669725914,
+        "A_NANA_REG": 9911.341927329167,
+        "A_KELO_MED": 11536.750250395262,
+        "A_KAML_RIV": 9420.28010247575,
+        "A_PG_NORTH": 11399.538266039937,
+        "A_VERN_VAL": 10039.411099041361,
+        "A_COUR_BAY": 8623.24835217418
+      },
+      "tiers": {
+        "VICT-GEN": "Remediation Required",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Remediation Required",
+        "KAML-RIV": "Benchmark Efficient",
+        "PG-NORTH": "Peer Watchlist",
+        "VERN-VAL": "Peer Watchlist",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "S2+S3": {
+      "members": {
+        "VICT-GEN": 11227.54571467866,
+        "NANA-REG": 10240.364091573989,
+        "KELO-MED": 10773.959300742936,
+        "KAML-RIV": 11631.806996998492,
+        "PG-NORTH": 9743.421382986635,
+        "VERN-VAL": 10193.319401645836,
+        "COUR-BAY": 8564.059948139467
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 1015.8712275862068,
+        "C3_vernon_coding_bias_cost": 319.82371676897515,
+        "A_remediation_cohort_mean": 10522.849260543655,
+        "A_watchlist_cohort_mean": 10747.28970233186,
+        "A_system_weighted_episode_cost": 10476.705758008655,
+        "A_system_total_spend_m": 272.39434970822504,
+        "A_VICT_GEN": 11227.54571467866,
+        "A_NANA_REG": 10240.364091573989,
+        "A_KELO_MED": 10773.959300742936,
+        "A_KAML_RIV": 11631.806996998492,
+        "A_PG_NORTH": 9743.421382986635,
+        "A_VERN_VAL": 10193.319401645836,
+        "A_COUR_BAY": 8564.059948139467
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Benchmark Efficient",
+        "VERN-VAL": "Peer Watchlist",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "S1+S2+S3": {
+      "members": {
+        "VICT-GEN": 12142.261974838015,
+        "NANA-REG": 10045.123680438937,
+        "KELO-MED": 11560.229872970855,
+        "KAML-RIV": 9494.115891735322,
+        "PG-NORTH": 9585.081596212838,
+        "VERN-VAL": 10111.093999951787,
+        "COUR-BAY": 8633.255611627183
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 857.9509302702771,
+        "C2_princegeorge_transfer_alc_cost": 1015.8712275862068,
+        "C3_vernon_coding_bias_cost": 319.82371676897515,
+        "A_remediation_cohort_mean": 9730.097162633316,
+        "A_watchlist_cohort_mean": 11249.205176082602,
+        "A_system_weighted_episode_cost": 10476.714362246526,
+        "A_system_total_spend_m": 272.3945734184097,
+        "A_VICT_GEN": 12142.261974838015,
+        "A_NANA_REG": 10045.123680438937,
+        "A_KELO_MED": 11560.229872970855,
+        "A_KAML_RIV": 9494.115891735322,
+        "A_PG_NORTH": 9585.081596212838,
+        "A_VERN_VAL": 10111.093999951787,
+        "A_COUR_BAY": 8633.255611627183
+      },
+      "tiers": {
+        "VICT-GEN": "Remediation Required",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Remediation Required",
+        "KAML-RIV": "Benchmark Efficient",
+        "PG-NORTH": "Benchmark Efficient",
+        "VERN-VAL": "Peer Watchlist",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    }
+  },
+  "variants": {
+    "V01_base": {
+      "vals": {
+        "VICT-GEN": 10156.184933778537,
+        "NANA-REG": 10277.923966795186,
+        "KELO-MED": 10243.086353245908,
+        "KAML-RIV": 12084.160848945356,
+        "PG-NORTH": 12240.145489630342,
+        "VERN-VAL": 12034.661477283355,
+        "COUR-BAY": 8042.766725610779
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 12119.655938619684,
+        "A_watchlist_cohort_mean": 10225.73175127321,
+        "A_system_weighted_episode_cost": 10670.955901641586,
+        "A_system_total_spend_m": 277.4448534426813,
+        "A_VICT_GEN": 10156.184933778537,
+        "A_NANA_REG": 10277.923966795186,
+        "A_KELO_MED": 10243.086353245908,
+        "A_KAML_RIV": 12084.160848945356,
+        "A_PG_NORTH": 12240.145489630342,
+        "A_VERN_VAL": 12034.661477283355,
+        "A_COUR_BAY": 8042.766725610779
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V02_s1_wls": {
+      "vals": {
+        "VICT-GEN": 10156.40973812786,
+        "NANA-REG": 10277.459684017947,
+        "KELO-MED": 10243.247657790516,
+        "KAML-RIV": 12083.949152479769,
+        "PG-NORTH": 12239.663252927427,
+        "VERN-VAL": 12034.238434900573,
+        "COUR-BAY": 8042.569907909036
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.43033906786,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 12119.283613435924,
+        "A_watchlist_cohort_mean": 10225.705693312108,
+        "A_system_weighted_episode_cost": 10670.809678353284,
+        "A_system_total_spend_m": 277.4410516371854,
+        "A_VICT_GEN": 10156.40973812786,
+        "A_NANA_REG": 10277.459684017947,
+        "A_KELO_MED": 10243.247657790516,
+        "A_KAML_RIV": 12083.949152479769,
+        "A_PG_NORTH": 12239.663252927427,
+        "A_VERN_VAL": 12034.238434900573,
+        "A_COUR_BAY": 8042.569907909036
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V03_s1_huber": {
+      "vals": {
+        "VICT-GEN": 10156.705968797918,
+        "NANA-REG": 10277.386069209293,
+        "KELO-MED": 10243.412156699176,
+        "KAML-RIV": 12085.775736645091,
+        "PG-NORTH": 12239.521440820132,
+        "VERN-VAL": 12034.003697185113,
+        "COUR-BAY": 8042.202099914178
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2997.2569232331825,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 12119.76695821678,
+        "A_watchlist_cohort_mean": 10225.834731568795,
+        "A_system_weighted_episode_cost": 10671.043979880991,
+        "A_system_total_spend_m": 277.44714347690575,
+        "A_VICT_GEN": 10156.705968797918,
+        "A_NANA_REG": 10277.386069209293,
+        "A_KELO_MED": 10243.412156699176,
+        "A_KAML_RIV": 12085.775736645091,
+        "A_PG_NORTH": 12239.521440820132,
+        "A_VERN_VAL": 12034.003697185113,
+        "A_COUR_BAY": 8042.202099914178
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V04_s1_softl1": {
+      "vals": {
+        "VICT-GEN": 10156.664101589742,
+        "NANA-REG": 10277.649316293335,
+        "KELO-MED": 10243.42784486405,
+        "KAML-RIV": 12085.47412287263,
+        "PG-NORTH": 12239.793080635915,
+        "VERN-VAL": 12034.277195268096,
+        "COUR-BAY": 8042.420513149371
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2996.9553094607218,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 12119.848132925546,
+        "A_watchlist_cohort_mean": 10225.913754249043,
+        "A_system_weighted_episode_cost": 10671.123964588047,
+        "A_system_total_spend_m": 277.4492230792892,
+        "A_VICT_GEN": 10156.664101589742,
+        "A_NANA_REG": 10277.649316293335,
+        "A_KELO_MED": 10243.42784486405,
+        "A_KAML_RIV": 12085.47412287263,
+        "A_PG_NORTH": 12239.793080635915,
+        "A_VERN_VAL": 12034.277195268096,
+        "A_COUR_BAY": 8042.420513149371
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V05_s1_trim3": {
+      "vals": {
+        "VICT-GEN": 10156.140627324401,
+        "NANA-REG": 10279.346156212197,
+        "KELO-MED": 10243.174676445235,
+        "KAML-RIV": 12089.113035904475,
+        "PG-NORTH": 12241.350551987638,
+        "VERN-VAL": 12035.633002589273,
+        "COUR-BAY": 8043.127574106317
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 3000.5942224925657,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 12122.03219682713,
+        "A_watchlist_cohort_mean": 10226.220486660612,
+        "A_system_weighted_episode_cost": 10672.107905422852,
+        "A_system_total_spend_m": 277.47480554099417,
+        "A_VICT_GEN": 10156.140627324401,
+        "A_NANA_REG": 10279.346156212197,
+        "A_KELO_MED": 10243.174676445235,
+        "A_KAML_RIV": 12089.113035904475,
+        "A_PG_NORTH": 12241.350551987638,
+        "A_VERN_VAL": 12035.633002589273,
+        "A_COUR_BAY": 8043.127574106317
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V06_s1_intercept": {
+      "vals": {
+        "VICT-GEN": 10156.15872929754,
+        "NANA-REG": 10277.893260312883,
+        "KELO-MED": 10243.059478414554,
+        "KAML-RIV": 12084.113437399725,
+        "PG-NORTH": 12240.119035743734,
+        "VERN-VAL": 12034.637558750961,
+        "COUR-BAY": 8042.751666569529
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.5946239878162,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 12119.623343964806,
+        "A_watchlist_cohort_mean": 10225.703822674994,
+        "A_system_weighted_episode_cost": 10670.927587202485,
+        "A_system_total_spend_m": 277.44411726726463,
+        "A_VICT_GEN": 10156.15872929754,
+        "A_NANA_REG": 10277.893260312883,
+        "A_KELO_MED": 10243.059478414554,
+        "A_KAML_RIV": 12084.113437399725,
+        "A_PG_NORTH": 12240.119035743734,
+        "A_VERN_VAL": 12034.637558750961,
+        "A_COUR_BAY": 8042.751666569529
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V07_s2_huber": {
+      "vals": {
+        "VICT-GEN": 10155.943516718682,
+        "NANA-REG": 10277.494780910998,
+        "KELO-MED": 10242.831524127172,
+        "KAML-RIV": 12083.838959532215,
+        "PG-NORTH": 12232.365684199083,
+        "VERN-VAL": 12034.339587870214,
+        "COUR-BAY": 8042.498484433161
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 2822.5480919820466,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 12116.848077200504,
+        "A_watchlist_cohort_mean": 10225.42327391895,
+        "A_system_weighted_episode_cost": 10669.820738292568,
+        "A_system_total_spend_m": 277.41533919560675,
+        "A_VICT_GEN": 10155.943516718682,
+        "A_NANA_REG": 10277.494780910998,
+        "A_KELO_MED": 10242.831524127172,
+        "A_KAML_RIV": 12083.838959532215,
+        "A_PG_NORTH": 12232.365684199083,
+        "A_VERN_VAL": 12034.339587870214,
+        "A_COUR_BAY": 8042.498484433161
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V08_s2_softl1": {
+      "vals": {
+        "VICT-GEN": 10156.030529164047,
+        "NANA-REG": 10277.649469702757,
+        "KELO-MED": 10242.923370597278,
+        "KAML-RIV": 12083.954976126035,
+        "PG-NORTH": 12233.22622154821,
+        "VERN-VAL": 12034.455604464034,
+        "COUR-BAY": 8042.5951649280105
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 2823.408629331173,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 12117.212267379427,
+        "A_watchlist_cohort_mean": 10225.534456488029,
+        "A_system_weighted_episode_cost": 10670.01310432099,
+        "A_system_total_spend_m": 277.4203407123457,
+        "A_VICT_GEN": 10156.030529164047,
+        "A_NANA_REG": 10277.649469702757,
+        "A_KELO_MED": 10242.923370597278,
+        "A_KAML_RIV": 12083.954976126035,
+        "A_PG_NORTH": 12233.22622154821,
+        "A_VERN_VAL": 12034.455604464034,
+        "A_COUR_BAY": 8042.5951649280105
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V09_s2_fix_thr": {
+      "vals": {
+        "VICT-GEN": 10156.181959917685,
+        "NANA-REG": 10277.918679931448,
+        "KELO-MED": 10243.083214170565,
+        "KAML-RIV": 12084.156883797554,
+        "PG-NORTH": 12240.045263917042,
+        "VERN-VAL": 12034.657512135553,
+        "COUR-BAY": 8042.763421320943
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 2830.227671700005,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 12119.619886616716,
+        "A_watchlist_cohort_mean": 10225.727951339899,
+        "A_system_weighted_episode_cost": 10670.94142849693,
+        "A_system_total_spend_m": 277.4444771409202,
+        "A_VICT_GEN": 10156.181959917685,
+        "A_NANA_REG": 10277.918679931448,
+        "A_KELO_MED": 10243.083214170565,
+        "A_KAML_RIV": 12084.156883797554,
+        "A_PG_NORTH": 12240.045263917042,
+        "A_VERN_VAL": 12034.657512135553,
+        "A_COUR_BAY": 8042.763421320943
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V10_s2_quad": {
+      "vals": {
+        "VICT-GEN": 10156.69174678097,
+        "NANA-REG": 10278.8249676884,
+        "KELO-MED": 10243.621322526255,
+        "KAML-RIV": 12084.836599615266,
+        "PG-NORTH": 12269.729627245773,
+        "VERN-VAL": 12035.337227953265,
+        "COUR-BAY": 8043.329851169037
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 2859.912035028738,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 12129.967818271434,
+        "A_watchlist_cohort_mean": 10226.379345665207,
+        "A_system_weighted_episode_cost": 10674.817063701386,
+        "A_system_total_spend_m": 277.54524365623604,
+        "A_VICT_GEN": 10156.69174678097,
+        "A_NANA_REG": 10278.8249676884,
+        "A_KELO_MED": 10243.621322526255,
+        "A_KAML_RIV": 12084.836599615266,
+        "A_PG_NORTH": 12269.729627245773,
+        "A_VERN_VAL": 12035.337227953265,
+        "A_COUR_BAY": 8043.329851169037
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V11_s2_cubic": {
+      "vals": {
+        "VICT-GEN": 10156.213150371806,
+        "NANA-REG": 10277.974129627664,
+        "KELO-MED": 10243.116137427693,
+        "KAML-RIV": 12084.198471069714,
+        "PG-NORTH": 12236.627120806033,
+        "VERN-VAL": 12034.699099407713,
+        "COUR-BAY": 8042.798077381078
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 2826.8095285889976,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 12118.50823042782,
+        "A_watchlist_cohort_mean": 10225.767805809053,
+        "A_system_weighted_episode_cost": 10670.59472349911,
+        "A_system_total_spend_m": 277.43546281097684,
+        "A_VICT_GEN": 10156.213150371806,
+        "A_NANA_REG": 10277.974129627664,
+        "A_KELO_MED": 10243.116137427693,
+        "A_KAML_RIV": 12084.198471069714,
+        "A_PG_NORTH": 12236.627120806033,
+        "A_VERN_VAL": 12034.699099407713,
+        "A_COUR_BAY": 8042.798077381078
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V12_s2_exp": {
+      "vals": {
+        "VICT-GEN": 10150.08965570267,
+        "NANA-REG": 10274.73542690279,
+        "KELO-MED": 10236.65244861027,
+        "KAML-RIV": 12076.745360269126,
+        "PG-NORTH": 12061.554340881683,
+        "VERN-VAL": 12028.128867013338,
+        "COUR-BAY": 8035.99419441537
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 2651.7367486646467,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 12055.47618938805,
+        "A_watchlist_cohort_mean": 10220.492510405244,
+        "A_system_weighted_episode_cost": 10645.685293491924,
+        "A_system_total_spend_m": 276.7878176307901,
+        "A_VICT_GEN": 10150.08965570267,
+        "A_NANA_REG": 10274.73542690279,
+        "A_KELO_MED": 10236.65244861027,
+        "A_KAML_RIV": 12076.745360269126,
+        "A_PG_NORTH": 12061.554340881683,
+        "A_VERN_VAL": 12028.128867013338,
+        "A_COUR_BAY": 8035.99419441537
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V13_s2_trim2": {
+      "vals": {
+        "VICT-GEN": 10156.301819295724,
+        "NANA-REG": 10278.131763270183,
+        "KELO-MED": 10243.209732402938,
+        "KAML-RIV": 12084.316696301605,
+        "PG-NORTH": 12208.553982634789,
+        "VERN-VAL": 12034.817324639604,
+        "COUR-BAY": 8042.896598407652
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 2798.7363904177532,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 12109.229334525333,
+        "A_watchlist_cohort_mean": 10225.881104989616,
+        "A_system_weighted_episode_cost": 10667.561706741888,
+        "A_system_total_spend_m": 277.35660437528907,
+        "A_VICT_GEN": 10156.301819295724,
+        "A_NANA_REG": 10278.131763270183,
+        "A_KELO_MED": 10243.209732402938,
+        "A_KAML_RIV": 12084.316696301605,
+        "A_PG_NORTH": 12208.553982634789,
+        "A_VERN_VAL": 12034.817324639604,
+        "A_COUR_BAY": 8042.896598407652
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V14_s3_huber": {
+      "vals": {
+        "VICT-GEN": 10148.996491937929,
+        "NANA-REG": 10263.190929155498,
+        "KELO-MED": 10231.176202854316,
+        "KAML-RIV": 12071.81668848947,
+        "PG-NORTH": 12231.347183673386,
+        "VERN-VAL": 12021.080171891697,
+        "COUR-BAY": 8031.713985555375
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 2219.267387925261,
+        "A_remediation_cohort_mean": 12108.081348018184,
+        "A_watchlist_cohort_mean": 10214.454541315914,
+        "A_system_weighted_episode_cost": 10659.760935711736,
+        "A_system_total_spend_m": 277.15378432850514,
+        "A_VICT_GEN": 10148.996491937929,
+        "A_NANA_REG": 10263.190929155498,
+        "A_KELO_MED": 10231.176202854316,
+        "A_KAML_RIV": 12071.81668848947,
+        "A_PG_NORTH": 12231.347183673386,
+        "A_VERN_VAL": 12021.080171891697,
+        "A_COUR_BAY": 8031.713985555375
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V15_s3_softl1": {
+      "vals": {
+        "VICT-GEN": 10149.954612968142,
+        "NANA-REG": 10262.205528801247,
+        "KELO-MED": 10231.907165707558,
+        "KAML-RIV": 12073.37240074661,
+        "PG-NORTH": 12229.429018706294,
+        "VERN-VAL": 12021.423502722,
+        "COUR-BAY": 8034.794498195211
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 2219.610718755564,
+        "A_remediation_cohort_mean": 12108.0749740583,
+        "A_watchlist_cohort_mean": 10214.689102492317,
+        "A_system_weighted_episode_cost": 10660.305660094109,
+        "A_system_total_spend_m": 277.16794716244686,
+        "A_VICT_GEN": 10149.954612968142,
+        "A_NANA_REG": 10262.205528801247,
+        "A_KELO_MED": 10231.907165707558,
+        "A_KAML_RIV": 12073.37240074661,
+        "A_PG_NORTH": 12229.429018706294,
+        "A_VERN_VAL": 12021.423502722,
+        "A_COUR_BAY": 8034.794498195211
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V16_s3_trim2": {
+      "vals": {
+        "VICT-GEN": 10151.397911491627,
+        "NANA-REG": 10272.13820303228,
+        "KELO-MED": 10231.732270601397,
+        "KAML-RIV": 12066.108557165142,
+        "PG-NORTH": 12236.256761005749,
+        "VERN-VAL": 12024.146439232816,
+        "COUR-BAY": 8034.961225554339
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 2222.33365526638,
+        "A_remediation_cohort_mean": 12108.837252467902,
+        "A_watchlist_cohort_mean": 10218.422795041768,
+        "A_system_weighted_episode_cost": 10662.168011716072,
+        "A_system_total_spend_m": 277.2163683046179,
+        "A_VICT_GEN": 10151.397911491627,
+        "A_NANA_REG": 10272.13820303228,
+        "A_KELO_MED": 10231.732270601397,
+        "A_KAML_RIV": 12066.108557165142,
+        "A_PG_NORTH": 12236.256761005749,
+        "A_VERN_VAL": 12024.146439232816,
+        "A_COUR_BAY": 8034.961225554339
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V17_s3_trim5": {
+      "vals": {
+        "VICT-GEN": 10142.547197381455,
+        "NANA-REG": 10262.142470543744,
+        "KELO-MED": 10226.506476913966,
+        "KAML-RIV": 12061.570215157482,
+        "PG-NORTH": 12229.873550438855,
+        "VERN-VAL": 12002.528348742224,
+        "COUR-BAY": 8015.832902637214
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 2200.715564775789,
+        "A_remediation_cohort_mean": 12097.99070477952,
+        "A_watchlist_cohort_mean": 10210.398714946388,
+        "A_system_weighted_episode_cost": 10652.029228458847,
+        "A_system_total_spend_m": 276.95275993993005,
+        "A_VICT_GEN": 10142.547197381455,
+        "A_NANA_REG": 10262.142470543744,
+        "A_KELO_MED": 10226.506476913966,
+        "A_KAML_RIV": 12061.570215157482,
+        "A_PG_NORTH": 12229.873550438855,
+        "A_VERN_VAL": 12002.528348742224,
+        "A_COUR_BAY": 8015.832902637214
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V18_s3_ridge": {
+      "vals": {
+        "VICT-GEN": 10152.976232433992,
+        "NANA-REG": 10272.638365098783,
+        "KELO-MED": 10239.149902967538,
+        "KAML-RIV": 12078.047183817187,
+        "PG-NORTH": 12233.967719514207,
+        "VERN-VAL": 12023.50833276475,
+        "COUR-BAY": 8039.144356943954
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.642035533447,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 2221.695548798314,
+        "A_remediation_cohort_mean": 12111.841078698715,
+        "A_watchlist_cohort_mean": 10221.588166833439,
+        "A_system_weighted_episode_cost": 10665.60648357153,
+        "A_system_total_spend_m": 277.3057685728598,
+        "A_VICT_GEN": 10152.976232433992,
+        "A_NANA_REG": 10272.638365098783,
+        "A_KELO_MED": 10239.149902967538,
+        "A_KAML_RIV": 12078.047183817187,
+        "A_PG_NORTH": 12233.967719514207,
+        "A_VERN_VAL": 12023.50833276475,
+        "A_COUR_BAY": 8039.144356943954
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V19_joint_a": {
+      "vals": {
+        "VICT-GEN": 10148.979879227398,
+        "NANA-REG": 10262.297460494072,
+        "KELO-MED": 10231.082678280189,
+        "KAML-RIV": 12071.283102610743,
+        "PG-NORTH": 12223.085141539212,
+        "VERN-VAL": 12020.335240095776,
+        "COUR-BAY": 8031.248926676015
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.43033906786,
+        "C2_princegeorge_transfer_alc_cost": 2822.5480919820466,
+        "C3_vernon_coding_bias_cost": 2219.267387925261,
+        "A_remediation_cohort_mean": 12104.901161415242,
+        "A_watchlist_cohort_mean": 10214.120006000552,
+        "A_system_weighted_episode_cost": 10658.479549074416,
+        "A_system_total_spend_m": 277.1204682759348,
+        "A_VICT_GEN": 10148.979879227398,
+        "A_NANA_REG": 10262.297460494072,
+        "A_KELO_MED": 10231.082678280189,
+        "A_KAML_RIV": 12071.283102610743,
+        "A_PG_NORTH": 12223.085141539212,
+        "A_VERN_VAL": 12020.335240095776,
+        "A_COUR_BAY": 8031.248926676015
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V20_joint_b": {
+      "vals": {
+        "VICT-GEN": 10150.982460989957,
+        "NANA-REG": 10262.568632108569,
+        "KELO-MED": 10232.767938441173,
+        "KAML-RIV": 12075.663039116256,
+        "PG-NORTH": 12258.389107511515,
+        "VERN-VAL": 12021.44147329367,
+        "COUR-BAY": 8034.792998056869
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2997.2569232331825,
+        "C2_princegeorge_transfer_alc_cost": 2859.912035028738,
+        "C3_vernon_coding_bias_cost": 2219.610718755564,
+        "A_remediation_cohort_mean": 12118.497873307148,
+        "A_watchlist_cohort_mean": 10215.4396771799,
+        "A_system_weighted_episode_cost": 10664.254900393316,
+        "A_system_total_spend_m": 277.2706274102262,
+        "A_VICT_GEN": 10150.982460989957,
+        "A_NANA_REG": 10262.568632108569,
+        "A_KELO_MED": 10232.767938441173,
+        "A_KAML_RIV": 12075.663039116256,
+        "A_PG_NORTH": 12258.389107511515,
+        "A_VERN_VAL": 12021.44147329367,
+        "A_COUR_BAY": 8034.792998056869
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V21_joint_c": {
+      "vals": {
+        "VICT-GEN": 10151.38182163076,
+        "NANA-REG": 10273.61055528177,
+        "KELO-MED": 10231.850377982508,
+        "KAML-RIV": 12071.09836624862,
+        "PG-NORTH": 12233.943454538736,
+        "VERN-VAL": 12025.155586663093,
+        "COUR-BAY": 8035.353425820176
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 3000.5942224925657,
+        "C2_princegeorge_transfer_alc_cost": 2826.8095285889976,
+        "C3_vernon_coding_bias_cost": 2222.33365526638,
+        "A_remediation_cohort_mean": 12110.065802483483,
+        "A_watchlist_cohort_mean": 10218.947584965012,
+        "A_system_weighted_episode_cost": 10662.958837354861,
+        "A_system_total_spend_m": 277.2369297712264,
+        "A_VICT_GEN": 10151.38182163076,
+        "A_NANA_REG": 10273.61055528177,
+        "A_KELO_MED": 10231.850377982508,
+        "A_KAML_RIV": 12071.09836624862,
+        "A_PG_NORTH": 12233.943454538736,
+        "A_VERN_VAL": 12025.155586663093,
+        "A_COUR_BAY": 8035.353425820176
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V22_joint_d": {
+      "vals": {
+        "VICT-GEN": 10147.36012216933,
+        "NANA-REG": 10269.175174704535,
+        "KELO-MED": 10233.057489950043,
+        "KAML-RIV": 12071.944969068232,
+        "PG-NORTH": 12055.02416177112,
+        "VERN-VAL": 12016.591440479475,
+        "COUR-BAY": 8032.025613287137
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2996.9553094607218,
+        "C2_princegeorge_transfer_alc_cost": 2651.7367486646467,
+        "C3_vernon_coding_bias_cost": 2221.695548798314,
+        "A_remediation_cohort_mean": 12047.853523772943,
+        "A_watchlist_cohort_mean": 10216.530928941304,
+        "A_system_weighted_episode_cost": 10640.503938368329,
+        "A_system_total_spend_m": 276.65310239757656,
+        "A_VICT_GEN": 10147.36012216933,
+        "A_NANA_REG": 10269.175174704535,
+        "A_KELO_MED": 10233.057489950043,
+        "A_KAML_RIV": 12071.944969068232,
+        "A_PG_NORTH": 12055.02416177112,
+        "A_VERN_VAL": 12016.591440479475,
+        "A_COUR_BAY": 8032.025613287137
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V23_joint_e": {
+      "vals": {
+        "VICT-GEN": 10142.637878417645,
+        "NANA-REG": 10262.319560536438,
+        "KELO-MED": 10226.602981239643,
+        "KAML-RIV": 12061.6786509681,
+        "PG-NORTH": 12198.255589556693,
+        "VERN-VAL": 12002.66027756608,
+        "COUR-BAY": 8015.947716392838
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 2995.5946239878162,
+        "C2_princegeorge_transfer_alc_cost": 2798.7363904177532,
+        "C3_vernon_coding_bias_cost": 2200.715564775789,
+        "A_remediation_cohort_mean": 12087.531506030291,
+        "A_watchlist_cohort_mean": 10210.520140064575,
+        "A_system_weighted_episode_cost": 10648.60671912005,
+        "A_system_total_spend_m": 276.86377469712124,
+        "A_VICT_GEN": 10142.637878417645,
+        "A_NANA_REG": 10262.319560536438,
+        "A_KELO_MED": 10226.602981239643,
+        "A_KAML_RIV": 12061.6786509681,
+        "A_PG_NORTH": 12198.255589556693,
+        "A_VERN_VAL": 12002.66027756608,
+        "A_COUR_BAY": 8015.947716392838
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    },
+    "V24_s1_hubspec": {
+      "vals": {
+        "VICT-GEN": 10158.096812474478,
+        "NANA-REG": 10273.989712143644,
+        "KELO-MED": 10239.110753570254,
+        "KAML-RIV": 12090.101360225652,
+        "PG-NORTH": 12242.870936182602,
+        "VERN-VAL": 12036.317767361592,
+        "COUR-BAY": 8040.662747878155
+      },
+      "figs": {
+        "C1_kamloops_hub_diag_cost": 3001.5825468137423,
+        "C2_princegeorge_transfer_alc_cost": 2830.327897413307,
+        "C3_vernon_coding_bias_cost": 2232.8486933169193,
+        "A_remediation_cohort_mean": 12123.096687923282,
+        "A_watchlist_cohort_mean": 10223.732426062792,
+        "A_system_weighted_episode_cost": 10671.081040797188,
+        "A_system_total_spend_m": 277.4481070607269,
+        "A_VICT_GEN": 10158.096812474478,
+        "A_NANA_REG": 10273.989712143644,
+        "A_KELO_MED": 10239.110753570254,
+        "A_KAML_RIV": 12090.101360225652,
+        "A_PG_NORTH": 12242.870936182602,
+        "A_VERN_VAL": 12036.317767361592,
+        "A_COUR_BAY": 8040.662747878155
+      },
+      "tiers": {
+        "VICT-GEN": "Peer Watchlist",
+        "NANA-REG": "Peer Watchlist",
+        "KELO-MED": "Peer Watchlist",
+        "KAML-RIV": "Remediation Required",
+        "PG-NORTH": "Remediation Required",
+        "VERN-VAL": "Remediation Required",
+        "COUR-BAY": "Benchmark Efficient"
+      }
+    }
+  },
+  "perturbations": {
+    "C1_-10": {
+      "flips": [],
+      "n_flips": 0,
+      "sys_weighted": 10561.423761257684,
+      "sys_spend_m": 274.5970177926998,
+      "members": {
+        "VICT-GEN": 10088.951839643838,
+        "NANA-REG": 10160.741837778747,
+        "KELO-MED": 10169.461807764583,
+        "KAML-RIV": 11784.596645392012,
+        "PG-NORTH": 12142.697496723134,
+        "VERN-VAL": 11949.791677892454,
+        "COUR-BAY": 7994.438224795
+      }
+    },
+    "C1_+10": {
+      "flips": [],
+      "n_flips": 0,
+      "sys_weighted": 10780.48804202549,
+      "sys_spend_m": 280.2926890926627,
+      "members": {
+        "VICT-GEN": 10223.41802791324,
+        "NANA-REG": 10395.106095811623,
+        "KELO-MED": 10316.710898727233,
+        "KAML-RIV": 12383.725052498701,
+        "PG-NORTH": 12337.59348253755,
+        "VERN-VAL": 12119.531276674257,
+        "COUR-BAY": 8091.095226426559
+      }
+    },
+    "C2_-10": {
+      "flips": [],
+      "n_flips": 0,
+      "sys_weighted": 10625.835862291731,
+      "sys_spend_m": 276.27173241958496,
+      "members": {
+        "VICT-GEN": 10143.951394443595,
+        "NANA-REG": 10256.175452421952,
+        "KELO-MED": 10230.173172836801,
+        "KAML-RIV": 12067.84946316543,
+        "PG-NORTH": 11957.112699889012,
+        "VERN-VAL": 12018.35009150343,
+        "COUR-BAY": 8029.173904127508
+      }
+    },
+    "C2_+10": {
+      "flips": [],
+      "n_flips": 0,
+      "sys_weighted": 10716.075940991443,
+      "sys_spend_m": 278.61797446577754,
+      "members": {
+        "VICT-GEN": 10168.418473113481,
+        "NANA-REG": 10299.67248116842,
+        "KELO-MED": 10255.999533655016,
+        "KAML-RIV": 12100.472234725281,
+        "PG-NORTH": 12523.178279371674,
+        "VERN-VAL": 12050.97286306328,
+        "COUR-BAY": 8056.35954709405
+      }
+    },
+    "C3_-10": {
+      "flips": [],
+      "n_flips": 0,
+      "sys_weighted": 10623.94328231914,
+      "sys_spend_m": 276.22252534029764,
+      "members": {
+        "VICT-GEN": 10138.033059517182,
+        "NANA-REG": 10245.062224165464,
+        "KELO-MED": 10221.315468805242,
+        "KAML-RIV": 12059.620343251263,
+        "PG-NORTH": 12211.61176247639,
+        "VERN-VAL": 11811.376607951663,
+        "COUR-BAY": 8028.411416367272
+      }
+    },
+    "C3_+10": {
+      "flips": [],
+      "n_flips": 0,
+      "sys_weighted": 10717.968520964034,
+      "sys_spend_m": 278.66718154506486,
+      "members": {
+        "VICT-GEN": 10174.336808039892,
+        "NANA-REG": 10310.785709424907,
+        "KELO-MED": 10264.857237686576,
+        "KAML-RIV": 12108.701354639448,
+        "PG-NORTH": 12268.679216784292,
+        "VERN-VAL": 12257.946346615048,
+        "COUR-BAY": 8057.122034854286
+      }
+    }
+  },
+  "figures": [
+    {
+      "id": "C1_kamloops_hub_diag_cost",
+      "golden": 2996.0,
+      "exact": 2995.642035533447,
+      "band": [
+        2995.43033906786,
+        3001.5825468137423
+      ]
+    },
+    {
+      "id": "C2_princegeorge_transfer_alc_cost",
+      "golden": 2830.0,
+      "exact": 2830.327897413307,
+      "band": [
+        2651.7367486646467,
+        2859.912035028738
+      ]
+    },
+    {
+      "id": "C3_vernon_coding_bias_cost",
+      "golden": 2233.0,
+      "exact": 2232.8486933169193,
+      "band": [
+        2200.715564775789,
+        2232.8486933169193
+      ]
+    },
+    {
+      "id": "A_remediation_cohort_mean",
+      "golden": 12120.0,
+      "exact": 12119.655938619684,
+      "band": [
+        12033.438630364124,
+        12133.408567575032
+      ]
+    },
+    {
+      "id": "A_watchlist_cohort_mean",
+      "golden": 10226.0,
+      "exact": 10225.73175127321,
+      "band": [
+        10203.160148868003,
+        10226.86808105261
+      ]
+    },
+    {
+      "id": "A_system_weighted_episode_cost",
+      "golden": 10671.0,
+      "exact": 10670.955901641586,
+      "band": [
+        10626.612397020886,
+        10675.969067482652
+      ]
+    },
+    {
+      "id": "A_system_total_spend_m",
+      "golden": 277.4,
+      "exact": 277.4448534426813,
+      "band": [
+        276.29192232254303,
+        277.575195754549
+      ]
+    },
+    {
+      "id": "A_VICT_GEN",
+      "golden": 10156.0,
+      "exact": 10156.184933778537,
+      "band": [
+        10136.407612851452,
+        10158.603625476911
+      ]
+    },
+    {
+      "id": "A_NANA_REG",
+      "golden": 10278.0,
+      "exact": 10277.923966795186,
+      "band": [
+        10255.019675999805,
+        10280.247157105412
+      ]
+    },
+    {
+      "id": "A_KELO_MED",
+      "golden": 10243.0,
+      "exact": 10243.086353245908,
+      "band": [
+        10216.096972602674,
+        10243.962814144397
+      ]
+    },
+    {
+      "id": "A_KAML_RIV",
+      "golden": 12084.0,
+      "exact": 12084.160848945356,
+      "band": [
+        12053.943030015665,
+        12090.777110895562
+      ]
+    },
+    {
+      "id": "A_PG_NORTH",
+      "golden": 12240.0,
+      "exact": 12240.145489630342,
+      "band": [
+        12050.213821147425,
+        12272.455073798033
+      ]
+    },
+    {
+      "id": "A_VERN_VAL",
+      "golden": 12035.0,
+      "exact": 12034.661477283355,
+      "band": [
+        11995.337958373966,
+        12036.993518031502
+      ]
+    },
+    {
+      "id": "A_COUR_BAY",
+      "golden": 8043.0,
+      "exact": 8042.766725610779,
+      "band": [
+        8006.956393709181,
+        8043.690699664576
+      ]
+    }
+  ]
+}

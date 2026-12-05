@@ -1,0 +1,1223 @@
+{
+  "weights": {
+    "recommendation": 18,
+    "components": 20,
+    "asks": 53,
+    "instruction": 9
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed 2026 PCHA six-table clinical/diagnostic/transfer/GL/audit mesh",
+      "graded_as": "Step-by-Step",
+      "figure": "r1_episodes",
+      "depends": [],
+      "golden": 26000,
+      "exact": true,
+      "passes": {
+        "quick": 19480,
+        "careful": 26000,
+        "thorough": 26000
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Kamloops Riverside Shared Diagnostic Hub Cost per Episode (C1)",
+      "graded_as": "Component 1",
+      "figure": "r2_c1_kamloops",
+      "depends": [
+        "R1"
+      ],
+      "precedent": [
+        "L22",
+        "N03",
+        "N13"
+      ],
+      "golden": 2996.0,
+      "band": [
+        2995.0,
+        3002.0
+      ],
+      "partly": [
+        2745.0,
+        3252.0
+      ],
+      "passes": {
+        "quick": 1385.0,
+        "careful": 858.0,
+        "thorough": 2996.0
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Prince George Northern Transfer & Step-Down ALC Congestion Cost (C2)",
+      "graded_as": "Component 2",
+      "figure": "r3_c2_princegeorge",
+      "depends": [
+        "R1"
+      ],
+      "precedent": [
+        "L46",
+        "N18",
+        "N03"
+      ],
+      "golden": 2830.0,
+      "band": [
+        2652.0,
+        2860.0
+      ],
+      "partly": [
+        2402.0,
+        3110.0
+      ],
+      "passes": {
+        "quick": 0.0,
+        "careful": 1016.0,
+        "thorough": 2830.0
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Vernon Valley Bipartite Auditor-Adjusted Coding-Bias Cost Impact (C3)",
+      "graded_as": "Component 3",
+      "figure": "r4_c3_vernon",
+      "depends": [
+        "R1"
+      ],
+      "precedent": [
+        "L09",
+        "N32",
+        "L44"
+      ],
+      "golden": 2233.0,
+      "band": [
+        2201.0,
+        2233.0
+      ],
+      "partly": [
+        1951.0,
+        2483.0
+      ],
+      "passes": {
+        "quick": 0.0,
+        "careful": 320.0,
+        "thorough": 2233.0
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Native-Unit 2026 Falsification Composite Index (F1-F3)",
+      "graded_as": "Step-by-Step",
+      "figure": "r5_fal_composite",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "precedent": [
+        "L28"
+      ],
+      "golden": 1.0,
+      "band": [
+        0.0,
+        1.8
+      ],
+      "partly": [
+        0.0,
+        3.5
+      ],
+      "passes": {
+        "quick": 48.79,
+        "careful": 44.06,
+        "thorough": 1.0
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Seven-Hospital True 2027 Risk-Adjusted Acute Episode Costs (CAD)",
+      "graded_as": "Ask 1",
+      "figure": "r6_hospital_costs",
+      "depends": [
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "precedent": [
+        "L11",
+        "L32",
+        "L63"
+      ],
+      "golden": {
+        "VICT-GEN": 10156.0,
+        "NANA-REG": 10278.0,
+        "KELO-MED": 10243.0,
+        "KAML-RIV": 12084.0,
+        "PG-NORTH": 12240.0,
+        "VERN-VAL": 12035.0,
+        "COUR-BAY": 8043.0
+      },
+      "bands": {
+        "VICT-GEN": [
+          10136.0,
+          10159.0
+        ],
+        "NANA-REG": [
+          10255.0,
+          10280.0
+        ],
+        "KELO-MED": [
+          10216.0,
+          10244.0
+        ],
+        "KAML-RIV": [
+          12054.0,
+          12091.0
+        ],
+        "PG-NORTH": [
+          12050.0,
+          12272.0
+        ],
+        "VERN-VAL": [
+          11995.0,
+          12037.0
+        ],
+        "COUR-BAY": [
+          8007.0,
+          8044.0
+        ]
+      },
+      "passes": {
+        "quick": {
+          "VICT-GEN": 11742.0,
+          "NANA-REG": 10136.0,
+          "KELO-MED": 11618.0,
+          "KAML-RIV": 10065.0,
+          "PG-NORTH": 9467.0,
+          "VERN-VAL": 10027.0,
+          "COUR-BAY": 8172.0
+        },
+        "careful": {
+          "VICT-GEN": 12142.0,
+          "NANA-REG": 10045.0,
+          "KELO-MED": 11560.0,
+          "KAML-RIV": 9494.0,
+          "PG-NORTH": 9585.0,
+          "VERN-VAL": 10111.0,
+          "COUR-BAY": 8633.0
+        },
+        "thorough": {
+          "VICT-GEN": 10156.0,
+          "NANA-REG": 10278.0,
+          "KELO-MED": 10243.0,
+          "KAML-RIV": 12084.0,
+          "PG-NORTH": 12240.0,
+          "VERN-VAL": 12035.0,
+          "COUR-BAY": 8043.0
+        }
+      }
+    },
+    {
+      "id": "R7",
+      "name": "Remediation, Watchlist, and Full-System 2027 Cost Totals",
+      "graded_as": "Ask 2",
+      "figure": "r7_system_subtotals",
+      "depends": [
+        "R2",
+        "R3",
+        "R4",
+        "R6"
+      ],
+      "precedent": [
+        "L11",
+        "L32",
+        "L63"
+      ],
+      "golden": {
+        "remediation_cohort_mean": 12120.0,
+        "watchlist_cohort_mean": 10226.0,
+        "system_weighted_episode_cost": 10671.0,
+        "system_total_spend_m": 277.4
+      },
+      "bands": {
+        "remediation_cohort_mean": [
+          12033.0,
+          12133.0
+        ],
+        "watchlist_cohort_mean": [
+          10203.0,
+          10227.0
+        ],
+        "system_weighted_episode_cost": [
+          10627.0,
+          10676.0
+        ],
+        "system_total_spend_m": [
+          276.3,
+          277.6
+        ]
+      },
+      "passes": {
+        "quick": {
+          "remediation_cohort_mean": 9853.0,
+          "watchlist_cohort_mean": 11165.0,
+          "system_weighted_episode_cost": 10422.0,
+          "system_total_spend_m": 271.0
+        },
+        "careful": {
+          "remediation_cohort_mean": 9730.0,
+          "watchlist_cohort_mean": 11249.0,
+          "system_weighted_episode_cost": 10477.0,
+          "system_total_spend_m": 272.4
+        },
+        "thorough": {
+          "remediation_cohort_mean": 12120.0,
+          "watchlist_cohort_mean": 10226.0,
+          "system_weighted_episode_cost": 10671.0,
+          "system_total_spend_m": 277.4
+        }
+      }
+    },
+    {
+      "id": "R8",
+      "name": "2027 BC Hospital Benchmarking Tier Decisions",
+      "graded_as": "Recommendation",
+      "figure": "r8_tier_call",
+      "depends": [
+        "R6",
+        "R7"
+      ],
+      "precedent": [
+        "L11",
+        "L32",
+        "L63"
+      ],
+      "ordered": true,
+      "golden": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Remediation Required",
+        "KELO-MED: Peer Watchlist",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Remediation Required",
+        "VERN-VAL: Remediation Required",
+        "VICT-GEN: Peer Watchlist"
+      ],
+      "passes": {
+        "quick": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Peer Watchlist",
+          "KELO-MED: Remediation Required",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Benchmark Efficient",
+          "VERN-VAL: Peer Watchlist",
+          "VICT-GEN: Remediation Required"
+        ],
+        "careful": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Benchmark Efficient",
+          "KELO-MED: Remediation Required",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Benchmark Efficient",
+          "VERN-VAL: Peer Watchlist",
+          "VICT-GEN: Remediation Required"
+        ],
+        "thorough": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Regional diagnostic hubs bill flat CAD 305 chargebacks leaving weekly GL variances driven by modality mix across MRI_3T, PET_CT, MOLECULAR_PATH, and ROUTINE_LAB in D2+D4.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Inter-hospital acute-to-step-down transfers hit a nonlinear occupancy bed-block cliff above 91% receiving-site occupancy when evaluated at 2027 budgeted step-down consolidation loads in D3+D6.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Travelling physician chart auditors carry opposing leniency biases anchored only via PROV-REF-PANEL on VICT-GEN and KELO-MED, requiring connected bipartite fixed effects on D5+D1.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Remediation Required",
+        "KELO-MED: Peer Watchlist",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Remediation Required",
+        "VERN-VAL: Remediation Required",
+        "VICT-GEN: Peer Watchlist"
+      ],
+      "golden": true
+    },
+    {
+      "name": "S1 lost alone",
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Peer Watchlist",
+        "KELO-MED: Peer Watchlist",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Remediation Required",
+        "VERN-VAL: Remediation Required",
+        "VICT-GEN: Peer Watchlist"
+      ]
+    },
+    {
+      "name": "S2 lost alone",
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Remediation Required",
+        "KELO-MED: Peer Watchlist",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Peer Watchlist",
+        "VERN-VAL: Remediation Required",
+        "VICT-GEN: Peer Watchlist"
+      ]
+    },
+    {
+      "name": "S3 lost alone",
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Remediation Required",
+        "KELO-MED: Peer Watchlist",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Remediation Required",
+        "VERN-VAL: Peer Watchlist",
+        "VICT-GEN: Peer Watchlist"
+      ]
+    },
+    {
+      "name": "S1+S2 lost",
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Peer Watchlist",
+        "KELO-MED: Peer Watchlist",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Peer Watchlist",
+        "VERN-VAL: Remediation Required",
+        "VICT-GEN: Peer Watchlist"
+      ]
+    },
+    {
+      "name": "S1+S3 lost",
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Benchmark Efficient",
+        "KELO-MED: Remediation Required",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Peer Watchlist",
+        "VERN-VAL: Peer Watchlist",
+        "VICT-GEN: Remediation Required"
+      ]
+    },
+    {
+      "name": "S2+S3 lost",
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Remediation Required",
+        "KELO-MED: Peer Watchlist",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Benchmark Efficient",
+        "VERN-VAL: Peer Watchlist",
+        "VICT-GEN: Peer Watchlist"
+      ]
+    },
+    {
+      "name": "reflex route",
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Benchmark Efficient",
+        "KELO-MED: Remediation Required",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Benchmark Efficient",
+        "VERN-VAL: Peer Watchlist",
+        "VICT-GEN: Remediation Required"
+      ]
+    },
+    {
+      "name": "direct route",
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Peer Watchlist",
+        "KELO-MED: Remediation Required",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Benchmark Efficient",
+        "VERN-VAL: Peer Watchlist",
+        "VICT-GEN: Remediation Required"
+      ]
+    },
+    {
+      "name": "rigorous standard route",
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Benchmark Efficient",
+        "KELO-MED: Remediation Required",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Benchmark Efficient",
+        "VERN-VAL: Peer Watchlist",
+        "VICT-GEN: Remediation Required"
+      ]
+    },
+    {
+      "name": "run_generous",
+      "answer": [
+        "COUR-BAY: Peer Watchlist",
+        "KAML-RIV: Remediation Required",
+        "KELO-MED: Remediation Required",
+        "NANA-REG: Remediation Required",
+        "PG-NORTH: Remediation Required",
+        "VERN-VAL: Remediation Required",
+        "VICT-GEN: Remediation Required"
+      ]
+    },
+    {
+      "name": "run_hedge",
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Peer Watchlist",
+        "KELO-MED: Peer Watchlist",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Peer Watchlist",
+        "VERN-VAL: Peer Watchlist",
+        "VICT-GEN: Peer Watchlist"
+      ]
+    },
+    {
+      "name": "run_cutoff",
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Peer Watchlist",
+        "KELO-MED: Remediation Required",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Benchmark Efficient",
+        "VERN-VAL: Peer Watchlist",
+        "VICT-GEN: Remediation Required"
+      ]
+    },
+    {
+      "name": "ofs_S1_hub_flat",
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Peer Watchlist",
+        "KELO-MED: Peer Watchlist",
+        "NANA-REG: Benchmark Efficient",
+        "PG-NORTH: Remediation Required",
+        "VERN-VAL: Remediation Required",
+        "VICT-GEN: Peer Watchlist"
+      ]
+    },
+    {
+      "name": "ofs_S2_own_occ",
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Remediation Required",
+        "KELO-MED: Peer Watchlist",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Peer Watchlist",
+        "VERN-VAL: Remediation Required",
+        "VICT-GEN: Peer Watchlist"
+      ]
+    },
+    {
+      "name": "ofs_S3_naive_demean",
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Remediation Required",
+        "KELO-MED: Peer Watchlist",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Remediation Required",
+        "VERN-VAL: Peer Watchlist",
+        "VICT-GEN: Peer Watchlist"
+      ]
+    },
+    {
+      "name": "s2_linear_occ",
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Remediation Required",
+        "KELO-MED: Peer Watchlist",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Peer Watchlist",
+        "VERN-VAL: Remediation Required",
+        "VICT-GEN: Peer Watchlist"
+      ]
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_answer": [
+      "COUR-BAY: Benchmark Efficient",
+      "KAML-RIV: Remediation Required",
+      "KELO-MED: Peer Watchlist",
+      "NANA-REG: Peer Watchlist",
+      "PG-NORTH: Remediation Required",
+      "VERN-VAL: Remediation Required",
+      "VICT-GEN: Peer Watchlist"
+    ],
+    "golden_family": [
+      {
+        "name": "V01_base",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V02_s1_wls",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V03_s1_huber",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V04_s1_softl1",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V05_s1_trim3",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V06_s1_intercept",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V07_s2_huber",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V08_s2_softl1",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V09_s2_fix_thr",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V10_s2_quad",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V11_s2_cubic",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V12_s2_exp",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V13_s2_trim2",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V14_s3_huber",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V15_s3_softl1",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V16_s3_trim2",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V17_s3_trim5",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V18_s3_ridge",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V19_joint_a",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V20_joint_b",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V21_joint_c",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V22_joint_d",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V23_joint_e",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "V24_s1_hubspec",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "S1 lost alone",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Peer Watchlist",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "S2 lost alone",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Peer Watchlist",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "S3 lost alone",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Peer Watchlist",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "reflex route",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Benchmark Efficient",
+          "KELO-MED: Remediation Required",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Benchmark Efficient",
+          "VERN-VAL: Peer Watchlist",
+          "VICT-GEN: Remediation Required"
+        ]
+      },
+      {
+        "name": "direct route",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Peer Watchlist",
+          "KELO-MED: Remediation Required",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Benchmark Efficient",
+          "VERN-VAL: Peer Watchlist",
+          "VICT-GEN: Remediation Required"
+        ]
+      },
+      {
+        "name": "run_generous",
+        "answer": [
+          "COUR-BAY: Peer Watchlist",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Remediation Required",
+          "NANA-REG: Remediation Required",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Remediation Required"
+        ]
+      },
+      {
+        "name": "run_hedge",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Peer Watchlist",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Peer Watchlist",
+          "VERN-VAL: Peer Watchlist",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "ofs_S1_hub_flat",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Peer Watchlist",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Benchmark Efficient",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "ofs_S2_own_occ",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Peer Watchlist",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "ofs_S3_naive_demean",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Peer Watchlist",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "name": "s2_linear_occ",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Peer Watchlist",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "C1_-10",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "input": "C1_+10",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "input": "C2_-10",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "input": "C2_+10",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "input": "C3_-10",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      },
+      {
+        "input": "C3_+10",
+        "answer": [
+          "COUR-BAY: Benchmark Efficient",
+          "KAML-RIV: Remediation Required",
+          "KELO-MED: Peer Watchlist",
+          "NANA-REG: Peer Watchlist",
+          "PG-NORTH: Remediation Required",
+          "VERN-VAL: Remediation Required",
+          "VICT-GEN: Peer Watchlist"
+        ]
+      }
+    ]
+  },
+  "factorial": {
+    "golden_answer": [
+      "COUR-BAY: Benchmark Efficient",
+      "KAML-RIV: Remediation Required",
+      "KELO-MED: Peer Watchlist",
+      "NANA-REG: Peer Watchlist",
+      "PG-NORTH: Remediation Required",
+      "VERN-VAL: Remediation Required",
+      "VICT-GEN: Peer Watchlist"
+    ],
+    "reflex_route": {
+      "answer": [
+        "COUR-BAY: Benchmark Efficient",
+        "KAML-RIV: Benchmark Efficient",
+        "KELO-MED: Remediation Required",
+        "NANA-REG: Peer Watchlist",
+        "PG-NORTH: Benchmark Efficient",
+        "VERN-VAL: Peer Watchlist",
+        "VICT-GEN: Remediation Required"
+      ]
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "Regional diagnostic hub 1:1 weekly GL modality conservation",
+        "kind": "stump",
+        "precedent": [
+          "L22",
+          "N03",
+          "N13"
+        ],
+        "dropped": {
+          "answer": [
+            "COUR-BAY: Benchmark Efficient",
+            "KAML-RIV: Peer Watchlist",
+            "KELO-MED: Peer Watchlist",
+            "NANA-REG: Peer Watchlist",
+            "PG-NORTH: Remediation Required",
+            "VERN-VAL: Remediation Required",
+            "VICT-GEN: Peer Watchlist"
+          ],
+          "results_moved": [
+            "R2",
+            "R5",
+            "R6",
+            "R7",
+            "R8"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "COUR-BAY: Benchmark Efficient",
+            "KAML-RIV: Remediation Required",
+            "KELO-MED: Peer Watchlist",
+            "NANA-REG: Peer Watchlist",
+            "PG-NORTH: Benchmark Efficient",
+            "VERN-VAL: Peer Watchlist",
+            "VICT-GEN: Peer Watchlist"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Referral-graph nonlinear step-down ALC occupancy bed-block",
+        "kind": "stump",
+        "precedent": [
+          "L46",
+          "N18",
+          "N03"
+        ],
+        "dropped": {
+          "answer": [
+            "COUR-BAY: Benchmark Efficient",
+            "KAML-RIV: Remediation Required",
+            "KELO-MED: Peer Watchlist",
+            "NANA-REG: Peer Watchlist",
+            "PG-NORTH: Peer Watchlist",
+            "VERN-VAL: Remediation Required",
+            "VICT-GEN: Peer Watchlist"
+          ],
+          "results_moved": [
+            "R3",
+            "R5",
+            "R6",
+            "R7",
+            "R8"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "COUR-BAY: Benchmark Efficient",
+            "KAML-RIV: Benchmark Efficient",
+            "KELO-MED: Remediation Required",
+            "NANA-REG: Peer Watchlist",
+            "PG-NORTH: Peer Watchlist",
+            "VERN-VAL: Peer Watchlist",
+            "VICT-GEN: Remediation Required"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Connected bipartite travelling-auditor EHR coding-bias fixed effects",
+        "kind": "stump",
+        "precedent": [
+          "L09",
+          "N32",
+          "L44"
+        ],
+        "dropped": {
+          "answer": [
+            "COUR-BAY: Benchmark Efficient",
+            "KAML-RIV: Remediation Required",
+            "KELO-MED: Peer Watchlist",
+            "NANA-REG: Peer Watchlist",
+            "PG-NORTH: Remediation Required",
+            "VERN-VAL: Peer Watchlist",
+            "VICT-GEN: Peer Watchlist"
+          ],
+          "results_moved": [
+            "R4",
+            "R5",
+            "R6",
+            "R7",
+            "R8"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "COUR-BAY: Benchmark Efficient",
+            "KAML-RIV: Peer Watchlist",
+            "KELO-MED: Peer Watchlist",
+            "NANA-REG: Peer Watchlist",
+            "PG-NORTH: Peer Watchlist",
+            "VERN-VAL: Remediation Required",
+            "VICT-GEN: Peer Watchlist"
+          ],
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      }
+    ]
+  }
+}
