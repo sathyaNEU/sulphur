@@ -1,0 +1,2482 @@
+{
+ "factorial": {
+  "golden_answer": [
+   "Corvendale West: 3",
+   "Corvendale East: 2",
+   "Thrangill West: 1",
+   "Thrangill East: 2",
+   "Wythebeck West: 0",
+   "Wythebeck East: 2",
+   "Stanraw West: 2",
+   "Stanraw East: 1"
+  ],
+  "judgments": [
+   {
+    "alone": {
+     "answer": [
+      "Corvendale West: 3",
+      "Corvendale East: 1",
+      "Thrangill West: 0",
+      "Thrangill East: 3",
+      "Wythebeck West: 0",
+      "Wythebeck East: 2",
+      "Stanraw West: 3",
+      "Stanraw East: 0"
+     ],
+     "results_rescued": [
+      "R2",
+      "R7"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Corvendale West: 1",
+      "Corvendale East: 0",
+      "Thrangill West: 1",
+      "Thrangill East: 1",
+      "Wythebeck West: 0",
+      "Wythebeck East: 1",
+      "Stanraw West: 1",
+      "Stanraw East: 0"
+     ],
+     "results_moved": [
+      "R2",
+      "R4",
+      "R5",
+      "R6",
+      "R7"
+     ]
+    },
+    "id": "S1",
+    "kind": "stump",
+    "name": "arrivals from the second moments of the bay count's changes, the drift taken out",
+    "precedent": [
+     "L22",
+     "L57",
+     "L56"
+    ]
+   },
+   {
+    "alone": {
+     "answer": [
+      "Corvendale West: 1",
+      "Corvendale East: 0",
+      "Thrangill West: 1",
+      "Thrangill East: 1",
+      "Wythebeck West: 0",
+      "Wythebeck East: 1",
+      "Stanraw West: 1",
+      "Stanraw East: 0"
+     ],
+     "results_rescued": [
+      "R3"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Corvendale West: 3",
+      "Corvendale East: 1",
+      "Thrangill West: 0",
+      "Thrangill East: 3",
+      "Wythebeck West: 0",
+      "Wythebeck East: 2",
+      "Stanraw West: 3",
+      "Stanraw East: 0"
+     ],
+     "results_moved": [
+      "R3",
+      "R4",
+      "R5",
+      "R6"
+     ]
+    },
+    "id": "S2",
+    "kind": "stump",
+    "name": "through vehicles from the pairs one transit apart between the two ends' logs",
+    "precedent": [
+     "N27",
+     "N21",
+     "L58"
+    ]
+   },
+   {
+    "id": "J3",
+    "kind": "reflex",
+    "name": "the export's re-sent marks, overnight rows, two time formats and controller ids conformed",
+    "precedent": [
+     "R01"
+    ]
+   },
+   {
+    "id": "J4",
+    "kind": "reflex",
+    "name": "site 06 put back on local time and each station's direction code read",
+    "precedent": [
+     "R01",
+     "R46"
+    ]
+   },
+   {
+    "id": "J5",
+    "kind": "reflex",
+    "name": "a day-resampled interval round every figure",
+    "precedent": [
+     "R04"
+    ]
+   },
+   {
+    "id": "J6",
+    "kind": "reflex",
+    "name": "a sweep of matching windows on the two ends' logs",
+    "precedent": [
+     "R32"
+    ]
+   }
+  ],
+  "reflex_route": {
+   "answer": [
+    "Corvendale West: 2",
+    "Corvendale East: 0",
+    "Thrangill West: 0",
+    "Thrangill East: 2",
+    "Wythebeck West: 0",
+    "Wythebeck East: 1",
+    "Stanraw West: 2",
+    "Stanraw East: 0"
+   ]
+  }
+ },
+ "family": [
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.0015 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, first unused exit, 0.0015 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.0025 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 0.0025 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.004 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 0.004 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.006 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 0.006 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.008 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 0.008 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.01 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 0.01 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.0125 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 0.0125 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.015 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 0.015 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.02 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 0.02 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.025 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 0.025 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.03 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, first unused exit, 0.03 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.035 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, first unused exit, 0.035 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.04 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, first unused exit, 0.04 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.05 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, first unused exit, 0.05 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.06 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, first unused exit, 0.06 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.07 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 17.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.07 of the transit, S1 lost",
+   "v4": 14.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.09 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 0.09 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.12 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 0.12 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.15 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 0.15 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.2 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 0.2 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 0.25 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 0.25 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 1 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 9.0,
+   "route": "cutoff:the window match, first unused exit, 1 s, S1 lost",
+   "v4": 7.0
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 2 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, first unused exit, 2 s, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 3 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 3 s, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 4 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 4 s, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 5 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 5 s, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 10 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 10 s, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 15 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 15 s, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 20 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 20 s, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 30 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, first unused exit, 30 s, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 45 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 17.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 45 s, S1 lost",
+   "v4": 14.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 60 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 17.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 60 s, S1 lost",
+   "v4": 14.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 90 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 90 s, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, first unused exit, 120 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, first unused exit, 120 s, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.0015 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, any exit, reused, 0.0015 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.0025 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, any exit, reused, 0.0025 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 41.315789473684205,
+   "route": "cutoff:the window match, any exit, reused, 0.004 of the transit, S1 fitted",
+   "v4": 42.94736842105263
+  },
+  {
+   "call_right": false,
+   "house": 17.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.004 of the transit, S1 lost",
+   "v4": 14.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 41.315789473684205,
+   "route": "cutoff:the window match, any exit, reused, 0.006 of the transit, S1 fitted",
+   "v4": 42.94736842105263
+  },
+  {
+   "call_right": false,
+   "house": 17.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.006 of the transit, S1 lost",
+   "v4": 14.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 35.73684210526316,
+   "route": "cutoff:the window match, any exit, reused, 0.008 of the transit, S1 fitted",
+   "v4": 38.21052631578947
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, any exit, reused, 0.008 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.01 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, any exit, reused, 0.01 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.0125 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 17.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.0125 of the transit, S1 lost",
+   "v4": 14.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.015 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 17.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.015 of the transit, S1 lost",
+   "v4": 14.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.02 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 17.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.02 of the transit, S1 lost",
+   "v4": 14.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.025 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, any exit, reused, 0.025 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.03 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, any exit, reused, 0.03 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.035 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, any exit, reused, 0.035 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.04 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, any exit, reused, 0.04 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.05 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, any exit, reused, 0.05 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.06 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, any exit, reused, 0.06 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.07 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 9.0,
+   "route": "cutoff:the window match, any exit, reused, 0.07 of the transit, S1 lost",
+   "v4": 7.0
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.09 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, any exit, reused, 0.09 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.12 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, any exit, reused, 0.12 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 0.15 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, any exit, reused, 0.15 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 30.157894736842103,
+   "route": "cutoff:the window match, any exit, reused, 0.2 of the transit, S1 fitted",
+   "v4": 33.473684210526315
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, any exit, reused, 0.2 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 35.73684210526316,
+   "route": "cutoff:the window match, any exit, reused, 0.25 of the transit, S1 fitted",
+   "v4": 38.21052631578947
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, any exit, reused, 0.25 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 1 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, any exit, reused, 1 s, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 2 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, any exit, reused, 2 s, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 35.73684210526316,
+   "route": "cutoff:the window match, any exit, reused, 3 s, S1 fitted",
+   "v4": 38.21052631578947
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, any exit, reused, 3 s, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 41.315789473684205,
+   "route": "cutoff:the window match, any exit, reused, 4 s, S1 fitted",
+   "v4": 42.94736842105263
+  },
+  {
+   "call_right": false,
+   "house": 17.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 4 s, S1 lost",
+   "v4": 14.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 41.315789473684205,
+   "route": "cutoff:the window match, any exit, reused, 5 s, S1 fitted",
+   "v4": 42.94736842105263
+  },
+  {
+   "call_right": false,
+   "house": 17.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 5 s, S1 lost",
+   "v4": 14.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 10 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 17.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 10 s, S1 lost",
+   "v4": 14.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 15 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 17.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 15 s, S1 lost",
+   "v4": 14.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 20 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, any exit, reused, 20 s, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 30 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, any exit, reused, 30 s, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 45 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, any exit, reused, 45 s, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 60 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, any exit, reused, 60 s, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 90 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, any exit, reused, 90 s, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, any exit, reused, 120 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, any exit, reused, 120 s, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.0015 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.0015 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.0025 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 14.578947368421051,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.0025 of the transit, S1 lost",
+   "v4": 11.736842105263158
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.004 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.004 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.006 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.006 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.008 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.008 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.01 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.01 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.0125 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.0125 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.015 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.015 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.02 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 9.0,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.02 of the transit, S1 lost",
+   "v4": 7.0
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.025 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 9.0,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.025 of the transit, S1 lost",
+   "v4": 7.0
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.03 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 9.0,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.03 of the transit, S1 lost",
+   "v4": 7.0
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.035 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 9.0,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.035 of the transit, S1 lost",
+   "v4": 7.0
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.04 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 9.0,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.04 of the transit, S1 lost",
+   "v4": 7.0
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.05 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 9.0,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.05 of the transit, S1 lost",
+   "v4": 7.0
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.06 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 9.0,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.06 of the transit, S1 lost",
+   "v4": 7.0
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.07 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 9.0,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.07 of the transit, S1 lost",
+   "v4": 7.0
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.09 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.09 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.12 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.12 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.15 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.15 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.2 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.2 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.25 of the transit, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 0.25 of the transit, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 1 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 9.0,
+   "route": "cutoff:the window match, nearest exit, one to one, 1 s, S1 lost",
+   "v4": 7.0
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 2 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 2 s, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 3 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 3 s, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 4 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 4 s, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 5 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 5 s, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 10 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 10 s, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 15 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 15 s, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 20 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 9.0,
+   "route": "cutoff:the window match, nearest exit, one to one, 20 s, S1 lost",
+   "v4": 7.0
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 30 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 9.0,
+   "route": "cutoff:the window match, nearest exit, one to one, 30 s, S1 lost",
+   "v4": 7.0
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 45 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 45 s, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 60 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 60 s, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 90 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 90 s, S1 lost",
+   "v4": 9.368421052631579
+  },
+  {
+   "call_right": false,
+   "house": 27.36842105263158,
+   "route": "cutoff:the window match, nearest exit, one to one, 120 s, S1 fitted",
+   "v4": 31.105263157894736
+  },
+  {
+   "call_right": false,
+   "house": 11.789473684210526,
+   "route": "cutoff:the window match, nearest exit, one to one, 120 s, S1 lost",
+   "v4": 9.368421052631579
+  }
+ ],
+ "forcing": {
+  "golden_answer": [
+   "Corvendale West: 3",
+   "Corvendale East: 2",
+   "Thrangill West: 1",
+   "Thrangill East: 2",
+   "Wythebeck West: 0",
+   "Wythebeck East: 2",
+   "Stanraw West: 2",
+   "Stanraw East: 1"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 0"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 1"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 2"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 3"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 4"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 5"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 6"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 7"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 8"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 9"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 10"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 11"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 12"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 13"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 14"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 15"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 16"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "name": "variant 17"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "input": "every valley's arrivals moved -2 standard errors"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "input": "every valley's west share moved -2 standard errors"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "input": "every valley's arrivals moved -1 standard errors"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "input": "every valley's west share moved -1 standard errors"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "input": "every valley's arrivals moved +1 standard errors"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "input": "every valley's west share moved +1 standard errors"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "input": "every valley's arrivals moved +2 standard errors"
+   },
+   {
+    "answer": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ],
+    "input": "every valley's west share moved +2 standard errors"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R2",
+    "R7"
+   ],
+   "sentence": "a car that arrives while another leaves inside the same five minutes never shows in the bay count"
+  }
+ ],
+ "results": [
+  {
+   "depends": [],
+   "figure": "counts",
+   "golden": {
+    "bay_rows": 807041,
+    "bay_rows_kept": 730422,
+    "car_parks": 22,
+    "marks_a_day": 217,
+    "overnight_rows": 76041,
+    "repeats_dropped": 578,
+    "road_rows": 3003016,
+    "season_days": 153,
+    "stations": 8,
+    "survey_days": 84
+   },
+   "graded_as": "Step-by-Step",
+   "id": "R1",
+   "independent": "",
+   "name": "the two logs conformed",
+   "partly_share": 0.5,
+   "passes": {
+    "careful": {
+     "bay_rows": 807041,
+     "bay_rows_kept": 730422,
+     "car_parks": 22,
+     "marks_a_day": 217,
+     "overnight_rows": 76041,
+     "repeats_dropped": 578,
+     "road_rows": 3003016,
+     "season_days": 153,
+     "stations": 8,
+     "survey_days": 84
+    },
+    "quick": {
+     "bay_rows": 807041,
+     "bay_rows_kept": 807041,
+     "car_parks": 22,
+     "marks_a_day": 217,
+     "overnight_rows": 0,
+     "repeats_dropped": 0,
+     "road_rows": 3003016,
+     "season_days": 153,
+     "stations": 8,
+     "survey_days": 84
+    },
+    "thorough": {
+     "bay_rows": 807041,
+     "bay_rows_kept": 730422,
+     "car_parks": 22,
+     "marks_a_day": 217,
+     "overnight_rows": 76041,
+     "repeats_dropped": 578,
+     "road_rows": 3003016,
+     "season_days": 153,
+     "stations": 8,
+     "survey_days": 84
+    }
+   }
+  },
+  {
+   "bands": {
+    "Corvendale": [
+     3261.5162451423507,
+     3389.2469654528477
+    ],
+    "Stanraw": [
+     1919.9970677524148,
+     1958.39508911033
+    ],
+    "Thrangill": [
+     2181.9090131078915,
+     2225.246604694785
+    ],
+    "Wythebeck": [
+     1453.3878841647424,
+     1519.2700679049744
+    ]
+   },
+   "depends": [
+    "R1"
+   ],
+   "figure": "arrivals",
+   "golden": {
+    "Corvendale": 3325.246187363834,
+    "Stanraw": 1939.1960784313724,
+    "Thrangill": 2203.5778089013384,
+    "Wythebeck": 1486.3289760348584
+   },
+   "graded_as": "Component 1; Ask 3",
+   "id": "R2",
+   "independent": "",
+   "name": "arrivals by valley (Component 1)",
+   "passes": {
+    "careful": {
+     "Corvendale": 1272.986928104575,
+     "Stanraw": 1294.313725490196,
+     "Thrangill": 1352.202614379085,
+     "Wythebeck": 677.9281045751634
+    },
+    "quick": {
+     "Corvendale": 1224.0980392156862,
+     "Stanraw": 1186.3071895424837,
+     "Thrangill": 1210.1241830065358,
+     "Wythebeck": 631.3725490196078
+    },
+    "thorough": {
+     "Corvendale": 3325.246187363834,
+     "Stanraw": 1939.1960784313724,
+     "Thrangill": 2203.5778089013384,
+     "Wythebeck": 1486.3289760348584
+    }
+   },
+   "precedent": [
+    "L22",
+    "L57",
+    "L56"
+   ]
+  },
+  {
+   "bands": {
+    "Corvendale": [
+     65.26640271055146,
+     69.03171182833412
+    ],
+    "Stanraw": [
+     60.22626679366249,
+     65.20587030062794
+    ],
+    "Thrangill": [
+     59.761991959096925,
+     65.16589983065924
+    ],
+    "Wythebeck": [
+     23.976098553169233,
+     27.445745477453034
+    ]
+   },
+   "depends": [
+    "R1"
+   ],
+   "figure": "split",
+   "golden": {
+    "Corvendale": 67.14905726944279,
+    "Stanraw": 62.495024814139164,
+    "Thrangill": 62.46394589487808,
+    "Wythebeck": 25.710922015311134
+   },
+   "graded_as": "Component 2; Ask 3",
+   "id": "R3",
+   "independent": "",
+   "name": "through vehicles and the split (Component 2)",
+   "passes": {
+    "careful": {
+     "Corvendale": 80.31472904122279,
+     "Stanraw": 77.58689105255023,
+     "Thrangill": 81.55452606809324,
+     "Wythebeck": 14.933650171871736
+    },
+    "quick": {
+     "Corvendale": 80.31472904122279,
+     "Stanraw": 77.58689105255023,
+     "Thrangill": 81.55452606809324,
+     "Wythebeck": 14.933650171871736
+    },
+    "thorough": {
+     "Corvendale": 67.14905726944279,
+     "Stanraw": 62.495024814139164,
+     "Thrangill": 62.46394589487808,
+     "Wythebeck": 25.710922015311134
+    }
+   },
+   "precedent": [
+    "L22",
+    "L26",
+    "N27",
+    "N21",
+    "L58"
+   ]
+  },
+  {
+   "depends": [
+    "R2",
+    "R3"
+   ],
+   "figure": "member_band_print",
+   "golden": {
+    "Corvendale East": [
+     1026.0,
+     1159.0
+    ],
+    "Corvendale West": [
+     2157.0,
+     2309.0
+    ],
+    "Stanraw East": [
+     675.0,
+     772.0
+    ],
+    "Stanraw West": [
+     1166.0,
+     1267.0
+    ],
+    "Thrangill East": [
+     1315.0,
+     1438.0
+    ],
+    "Thrangill West": [
+     767.0,
+     888.0
+    ],
+    "Wythebeck East": [
+     1068.0,
+     1140.0
+    ],
+    "Wythebeck West": [
+     355.0,
+     410.0
+    ]
+   },
+   "graded_as": "Asks 1 to 3, the range stated with each figure",
+   "id": "R4",
+   "independent": "",
+   "name": "the range of every figure",
+   "passes": {
+    "careful": {
+     "Corvendale East": [
+      230.0,
+      275.0
+     ],
+     "Corvendale West": [
+      948.0,
+      1109.0
+     ],
+     "Stanraw East": [
+      268.0,
+      312.0
+     ],
+     "Stanraw West": [
+      932.0,
+      1071.0
+     ],
+     "Thrangill East": [
+      1023.0,
+      1191.0
+     ],
+     "Thrangill West": [
+      229.0,
+      269.0
+     ],
+     "Wythebeck East": [
+      536.0,
+      621.0
+     ],
+     "Wythebeck West": [
+      92.0,
+      109.0
+     ]
+    },
+    "quick": null,
+    "thorough": {
+     "Corvendale East": [
+      1026.0,
+      1159.0
+     ],
+     "Corvendale West": [
+      2157.0,
+      2309.0
+     ],
+     "Stanraw East": [
+      675.0,
+      772.0
+     ],
+     "Stanraw West": [
+      1166.0,
+      1267.0
+     ],
+     "Thrangill East": [
+      1315.0,
+      1438.0
+     ],
+     "Thrangill West": [
+      767.0,
+      888.0
+     ],
+     "Wythebeck East": [
+      1068.0,
+      1140.0
+     ],
+     "Wythebeck West": [
+      355.0,
+      410.0
+     ]
+    }
+   },
+   "precedent": [
+    "L28",
+    "L31"
+   ]
+  },
+  {
+   "depends": [
+    "R2",
+    "R3"
+   ],
+   "figure": "answer",
+   "golden": [
+    "Corvendale West: 3",
+    "Corvendale East: 2",
+    "Thrangill West: 1",
+    "Thrangill East: 2",
+    "Wythebeck West: 0",
+    "Wythebeck East: 2",
+    "Stanraw West: 2",
+    "Stanraw East: 1"
+   ],
+   "graded_as": "Recommendation; Ask 1",
+   "id": "R5",
+   "independent": "",
+   "name": "loads and modules by gateway",
+   "passes": {
+    "careful": [
+     "Corvendale West: 2",
+     "Corvendale East: 0",
+     "Thrangill West: 0",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 1",
+     "Stanraw West: 2",
+     "Stanraw East: 0"
+    ],
+    "quick": [
+     "Corvendale West: 1",
+     "Corvendale East: 0",
+     "Thrangill West: 0",
+     "Thrangill East: 1",
+     "Wythebeck West: 0",
+     "Wythebeck East: 1",
+     "Stanraw West: 1",
+     "Stanraw East: 0"
+    ],
+    "thorough": [
+     "Corvendale West: 3",
+     "Corvendale East: 2",
+     "Thrangill West: 1",
+     "Thrangill East: 2",
+     "Wythebeck West: 0",
+     "Wythebeck East: 2",
+     "Stanraw West: 2",
+     "Stanraw East: 1"
+    ]
+   },
+   "precedent": [
+    "L63"
+   ]
+  },
+  {
+   "bands": {
+    "Corvendale East": [
+     150.58616529156575,
+     174.19499185777102
+    ],
+    "Corvendale West": [
+     314.4151402040756,
+     349.4546519151839
+    ],
+    "Stanraw West": [
+     247.66241250659738,
+     269.388321987751
+    ],
+    "Thrangill East": [
+     257.70247000129115,
+     283.6482283735963
+    ],
+    "Wythebeck East": [
+     174.71529012056288,
+     193.94778539289467
+    ]
+   },
+   "depends": [
+    "R2",
+    "R3"
+   ],
+   "figure": "busiest",
+   "golden": {
+    "Corvendale East": 162.39057857466838,
+    "Corvendale West": 331.93489605962975,
+    "Stanraw West": 258.18886842005213,
+    "Thrangill East": 270.6753491874437,
+    "Wythebeck East": 184.33153775672878
+   },
+   "graded_as": "Ask 2",
+   "id": "R6",
+   "independent": "",
+   "name": "the busiest hour",
+   "passes": {
+    "careful": {
+     "Corvendale East": 70.65596993282415,
+     "Corvendale West": 288.27213464233927,
+     "Stanraw West": 279.39394440727494,
+     "Thrangill East": 300.82426360646474,
+     "Wythebeck East": 161.18127330179337
+    },
+    "quick": {
+     "Corvendale East": 70.65596993282415,
+     "Corvendale West": 288.27213464233927,
+     "Stanraw West": 279.39394440727494,
+     "Thrangill East": 300.82426360646474,
+     "Wythebeck East": 161.18127330179337
+    },
+    "thorough": {
+     "Corvendale East": 162.39057857466838,
+     "Corvendale West": 331.93489605962975,
+     "Stanraw West": 258.18886842005213,
+     "Thrangill East": 270.6753491874437,
+     "Wythebeck East": 184.33153775672878
+    }
+   },
+   "precedent": [
+    "L22",
+    "L57"
+   ]
+  },
+  {
+   "band": [
+    1267.986928104575,
+    1277.986928104575
+   ],
+   "depends": [
+    "R2",
+    "R3"
+   ],
+   "figure": "check_fitted_rises",
+   "golden": 1270.6122004357298,
+   "graded_as": "Step-by-Step",
+   "id": "R7",
+   "independent": "",
+   "name": "the checks on the records themselves",
+   "passes": {
+    "careful": 1215.6650326797385,
+    "quick": null,
+    "thorough": 1270.6122004357298
+   },
+   "precedent": [
+    "L28"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "Corvendale West: 3",
+    "Corvendale East: 2",
+    "Thrangill West: 1",
+    "Thrangill East: 2",
+    "Wythebeck West: 0",
+    "Wythebeck East: 2",
+    "Stanraw West: 2",
+    "Stanraw East: 1"
+   ],
+   "golden": true,
+   "name": "the golden"
+  },
+  {
+   "answer": [
+    "Corvendale West: 2",
+    "Corvendale East: 0",
+    "Thrangill West: 0",
+    "Thrangill East: 2",
+    "Wythebeck West: 0",
+    "Wythebeck East: 1",
+    "Stanraw West: 2",
+    "Stanraw East: 0"
+   ],
+   "name": "reflex"
+  },
+  {
+   "answer": [
+    "Corvendale West: 1",
+    "Corvendale East: 0",
+    "Thrangill West: 1",
+    "Thrangill East: 1",
+    "Wythebeck West: 0",
+    "Wythebeck East: 1",
+    "Stanraw West: 1",
+    "Stanraw East: 0"
+   ],
+   "name": "lost S1"
+  },
+  {
+   "answer": [
+    "Corvendale West: 3",
+    "Corvendale East: 1",
+    "Thrangill West: 0",
+    "Thrangill East: 3",
+    "Wythebeck West: 0",
+    "Wythebeck East: 2",
+    "Stanraw West: 3",
+    "Stanraw East: 0"
+   ],
+   "name": "lost S2"
+  },
+  {
+   "answer": [
+    "Corvendale West: 3",
+    "Corvendale East: 1",
+    "Thrangill West: 0",
+    "Thrangill East: 3",
+    "Wythebeck West: 0",
+    "Wythebeck East: 3",
+    "Stanraw West: 3",
+    "Stanraw East: 0"
+   ],
+   "name": "generous"
+  },
+  {
+   "answer": [
+    "Corvendale West: 2",
+    "Corvendale East: 0",
+    "Thrangill West: 0",
+    "Thrangill East: 2",
+    "Wythebeck West: 0",
+    "Wythebeck East: 1",
+    "Stanraw West: 2",
+    "Stanraw East: 0"
+   ],
+   "name": "hedge"
+  },
+  {
+   "answer": [
+    "Corvendale West: 2",
+    "Corvendale East: 0",
+    "Thrangill West: 0",
+    "Thrangill East: 2",
+    "Wythebeck West: 0",
+    "Wythebeck East: 1",
+    "Stanraw West: 2",
+    "Stanraw East: 0"
+   ],
+   "name": "cutoff"
+  },
+  {
+   "answer": [
+    "Corvendale West: 3",
+    "Corvendale East: 0",
+    "Thrangill West: 0",
+    "Thrangill East: 3",
+    "Wythebeck West: 0",
+    "Wythebeck East: 2",
+    "Stanraw West: 3",
+    "Stanraw East: 0"
+   ],
+   "name": "cutoff:S1 fitted, S2 by the window match"
+  },
+  {
+   "answer": [
+    "Corvendale West: 3",
+    "Corvendale East: 0",
+    "Thrangill West: 0",
+    "Thrangill East: 3",
+    "Wythebeck West: 0",
+    "Wythebeck East: 2",
+    "Stanraw West: 2",
+    "Stanraw East: 0"
+   ],
+   "name": "cutoff:S1 fitted, S2 by the window match at the bell's half-height width"
+  },
+  {
+   "answer": [
+    "Corvendale West: 3",
+    "Corvendale East: 0",
+    "Thrangill West: 0",
+    "Thrangill East: 3",
+    "Wythebeck West: 0",
+    "Wythebeck East: 2",
+    "Stanraw West: 3",
+    "Stanraw East: 0"
+   ],
+   "name": "cutoff:S1 fitted, S2 by the window match at two standard deviations"
+  },
+  {
+   "answer": [
+    "Corvendale West: 1",
+    "Corvendale East: 0",
+    "Thrangill West: 1",
+    "Thrangill East: 1",
+    "Wythebeck West: 0",
+    "Wythebeck East: 1",
+    "Stanraw West: 1",
+    "Stanraw East: 1"
+   ],
+   "name": "cutoff:S2 fitted, S1 by the grid carried to zero"
+  },
+  {
+   "answer": [
+    "Corvendale West: 1",
+    "Corvendale East: 0",
+    "Thrangill West: 0",
+    "Thrangill East: 1",
+    "Wythebeck West: 0",
+    "Wythebeck East: 0",
+    "Stanraw West: 1",
+    "Stanraw East: 0"
+   ],
+   "name": "cutoff:S2 fitted, S1 by the day's fill"
+  },
+  {
+   "answer": [
+    "Corvendale West: 3",
+    "Corvendale East: 3",
+    "Thrangill West: 2",
+    "Thrangill East: 3",
+    "Wythebeck West: 1",
+    "Wythebeck East: 3",
+    "Stanraw West: 3",
+    "Stanraw East: 1"
+   ],
+   "name": "generous:S2 fitted, S1 by the variance across days"
+  },
+  {
+   "answer": [
+    "Corvendale West: 3",
+    "Corvendale East: 2",
+    "Thrangill West: 2",
+    "Thrangill East: 3",
+    "Wythebeck West: 0",
+    "Wythebeck East: 2",
+    "Stanraw West: 3",
+    "Stanraw East: 2"
+   ],
+   "name": "generous:S2 fitted, S1 by a borrowed stay"
+  },
+  {
+   "answer": [
+    "Corvendale West: 3",
+    "Corvendale East: 1",
+    "Thrangill West: 2",
+    "Thrangill East: 3",
+    "Wythebeck West: 0",
+    "Wythebeck East: 1",
+    "Stanraw West: 3",
+    "Stanraw East: 2"
+   ],
+   "name": "generous:S2 fitted, S1 by the stay the road logs give"
+  },
+  {
+   "answer": [
+    "Corvendale West: 3",
+    "Corvendale East: 1",
+    "Thrangill West: 1",
+    "Thrangill East: 3",
+    "Wythebeck West: 1",
+    "Wythebeck East: 3",
+    "Stanraw West: 1",
+    "Stanraw East: 1"
+   ],
+   "name": "generous:S2 fitted, the road's own entries in S1's place"
+  },
+  {
+   "answer": [
+    "Corvendale West: 3",
+    "Corvendale East: 0",
+    "Thrangill West: 0",
+    "Thrangill East: 3",
+    "Wythebeck West: 0",
+    "Wythebeck East: 3",
+    "Stanraw West: 3",
+    "Stanraw East: 1"
+   ],
+   "name": "generous:a borrowed stay and the window match"
+  },
+  {
+   "answer": [
+    "Corvendale West: 3",
+    "Corvendale East: 0",
+    "Thrangill West: 0",
+    "Thrangill East: 3",
+    "Wythebeck West: 0",
+    "Wythebeck East: 2",
+    "Stanraw West: 3",
+    "Stanraw East: 0"
+   ],
+   "name": "hedge:S1 fitted, S2 by what accumulates at each end"
+  },
+  {
+   "answer": [
+    "Corvendale West: 3",
+    "Corvendale East: 1",
+    "Thrangill West: 0",
+    "Thrangill East: 3",
+    "Wythebeck West: 0",
+    "Wythebeck East: 2",
+    "Stanraw West: 2",
+    "Stanraw East: 0"
+   ],
+   "name": "hedge:S1 fitted, S2 by the fit on the car parks' days"
+  },
+  {
+   "answer": [
+    "Corvendale West: 3",
+    "Corvendale East: 2",
+    "Thrangill West: 1",
+    "Thrangill East: 3",
+    "Wythebeck West: 0",
+    "Wythebeck East: 3",
+    "Stanraw West: 3",
+    "Stanraw East: 1"
+   ],
+   "name": "hedge:the variance across days, S2 by the fit on the car parks' days"
+  },
+  {
+   "answer": [
+    "Corvendale West: 2",
+    "Corvendale East: 0",
+    "Thrangill West: 0",
+    "Thrangill East: 2",
+    "Wythebeck West: 0",
+    "Wythebeck East: 1",
+    "Stanraw West: 2",
+    "Stanraw East: 0"
+   ],
+   "name": "rigorous"
+  },
+  {
+   "answer": [
+    "Corvendale West: 2",
+    "Corvendale East: 0",
+    "Thrangill West: 0",
+    "Thrangill East: 2",
+    "Wythebeck West: 0",
+    "Wythebeck East: 1",
+    "Stanraw West: 2",
+    "Stanraw East: 0"
+   ],
+   "name": "rigorous_accumulation"
+  }
+ ],
+ "weights": {
+  "asks": 53,
+  "components": 20,
+  "instruction": 9,
+  "recommendation": 18
+ }
+}

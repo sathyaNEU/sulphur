@@ -275,7 +275,7 @@ Measured by: task31/generator/core.py on .claude/skills/stumping/corelib.py at s
 
 Largest single hint: "a car that arrives while another leaves inside the same five minutes never shows in the bay count"; executed in full as the fitted estimator it rescues 2 of 7 results (R2 and R7) and earns 27 on the rubric; by its one-step fix it rescues none.
 
-Pair estimate: 9 on the house rubric and 7 on the v4-ECF rubric for the careful but hurried pass (the reflex route); a run that loses one stump earns 27 and 31, and the dearest route off the lattice 41.3 and 42.9.
+Pair estimate: 22.2 for the careful but hurried pass (the reflex route), measured by effort.py on the cut pack, where R1's counts carry an ask's weight; on the rubric the blocks generate, which grades no count, core.py prices the same pass at 9 on the house rubric and 7 on the v4-ECF rubric. A run that loses one stump keeps 32 (S1) and 46 (S2) on effort.py's weights (27 and 31 on corelib's), and the dearest route off the lattice, the 204-route window-match family included, earns 41.3 and 42.9 on the cut pack.
 
 ## Data provenance
 
@@ -350,7 +350,7 @@ Every constant the golden's estimator uses that the world also holds, with its h
 
 | Constant | Golden value | Home |
 |---|---|---|
-| the poll interval | 5 minutes | the controller export note (a text file) and the marks of `bay_counts_2026.csv` |
+| the poll interval | 5 minutes | `tl82_tl86_controller_data_sheet.pdf`, section 2.1 (Tarnlite data sheet TD-41), and the marks of `bay_counts_2026.csv` |
 | the season and the day | 4 May to 3 October 2026, 153 days; 05:00 to 23:00 | `vg2_sizing_guidance.pdf`, section 2.3 |
 | the honeypot car parks | 22, by valley | `car_park_register.csv`, the `scheme` column |
 | the survey days | 11 June to 2 September 2026, 84 days | `vg2_sizing_guidance.pdf`, section 2.4, and the road logs' own dates (.csv) |
@@ -427,6 +427,14 @@ Never filed: a count of arrivals, entries, visits, tickets or barrier lifts at a
 Goldens: `gateway_hub_sizing_2027.csv`, one row per gateway in the annex's layout (users a season day with low and high, modules, the busiest hour's users with low and high for the five gateways at two or more modules, blank for the rest). `gateway_hub_sizing_2027.xlsx`: first sheet the call (three modules at Corvendale West; two at Corvendale East, Stanraw West, Thrangill East and Wythebeck East; one at Stanraw East and Thrangill West; none at Wythebeck West) with a chart of the eight loads and their ranges against the three lines; then arrivals by valley and car park with ranges (Component 1 on Corvendale's row); the through vehicles by road and direction, the entries and the split with ranges (Component 2 on Thrangill's row); the busiest hour; and a checks sheet with the rises a five-minute poll shows against each candidate series, the window match at the transit and at 1.8 transits, and every rejected route's figures on the same footing as the golden's (the rises, the grid carried to zero, the day's fill, the variance across days, the borrowed stay; raw entries, the cordon reading, the fit on the car parks' days, the window match). Every figure from figures.json; one set of numbers in both files; each graded figure's band in the answer blocks is core.py's.
 
 Free: the names and codes of the 22 car parks, the stations and the gateway towns; the people beyond the four placed; whether the road logs ship as eight CSVs or a database; the further distractors and the calendar's contents; the Layer 1 texture within the reversible kinds listed; the documents' genre and layout; the map; the workbook's design. The build may not add a field, a file or a sentence that the Never filed list covers, and may not move a dial, a line, a band or an estimator convention.
+
+## Leak rulings
+
+leak.py on the cut pack (stage 3) leaves three REVIEW lines and no LEAK; each is ruled here for the stage 4 reader.
+
+- `atc_installation_and_delivery_report.pdf`, design-note vocabulary (corvendale, thrangill, record, second, counts, survey): harmless. The words are the valley names and the survey's own description of its rows (one vehicle, its time to the second and its direction, no plate, class or speed); the report never says the two ends' logs can be paired, lagged, matched or correlated and states no through share or journey time (checks.py, the NF rows).
+- `vg2_sizing_guidance.pdf`, design-note vocabulary (corvendale, thrangill, record, counts, arrivals, guidance): harmless. These are the definitions the fork table files (SF2 to SF11: the arrival, the season day, the visiting vehicle, the split's period, the module rule, the busiest hour); the guidance says what each quantity is and never how to get it from the records.
+- `vg2_sizing_guidance.pdf`, the eight candidates named beside numbers: harmless. Section 4 lists the candidate gateways by valley and end, and the numbers beside them are section numbers, dates and the module rule's 500 and 120; it carries no load, traffic figure or order of preference.
 
 ## Tried and rejected
 

@@ -1,11 +1,11 @@
 {
  "task": "task31",
- "status": "DESIGN",
+ "status": "BUILD",
  "domain": "urban-regional-science",
  "subdomain": "accessibility-agglomeration-location-analysis",
  "objective": "opportunity-sizing-decision",
- "stage": 2,
- "stage_name": "design",
+ "stage": 3,
+ "stage_name": "build",
  "updated": "2026-12-05",
  "doctrine": "throughout",
  "architecture": 2,
@@ -13,7 +13,7 @@
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Build three hub modules at Corvendale West (2,233 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,104) and Corvendale East (1,092), one each at Thrangill West (827) and Stanraw East (727), and none at Wythebeck West (382). Counting the rises of the bay count as arrivals and splitting each valley by raw entries gives Corvendale West two modules (1,022 users) and Thrangill West none (249).",
  "chain": "R1 the controller export and the eight road logs conformed (reflex, Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the second moments of the polled bay count: Corvendale 3,325 (Component 1, S1; Ask 3); R3 the vehicles that pass straight through each road from the entry and exit pairs one transit apart, and the split of the rest: Thrangill East 62.5 per cent (Component 2, S2; Ask 3); R4 the range of every figure (18 rebuilds and the estimates' standard errors); R5 hub users a season day and modules at the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals (off by 2.37, rivals by 23.7 to 172) and the window match refuted at a placebo lag (Step-by-Step)",
- "resume": "stage 3 by the Opus build agent, resumed with the amended ruling_s2_box_excess (the two-check admission rule and the shift-predictor rival); then stage 4 (leak reader and judge) from the build thread",
+ "resume": "stage 4: leak reader and judge from the coordinator",
  "history": [
   {
    "date": "2026-12-04",
@@ -58,6 +58,10 @@
   {
    "date": "2026-12-05",
    "event": "the box excess's ruling amended: widening reverted (C2 53.4 to 71.1, 144 of 972 crossed settings flipped), the box admitted by a two-check rule measured on the road logs; no range moves, core.py unchanged"
+  },
+  {
+   "date": "2026-12-05",
+   "event": "stage 3 by the Opus build agent: the pack cut from core.py's world (19 files, 3,003,016 road passages, 807,041 export rows), read back equal to core.py's arrays; core.py on the cut pack CORE PASS level 4 with the golden equal to the last digit; the 204 window-match routes re-priced (every one wrong, dearest 41.3 and 42.9); the box excess measured under the two-check rule on the cut pack (no admitted setting outside a range, every outside or flipping setting refused, the predictor rival inside every range); goldens, figures.json, effort.json (careful 22.2), submission.md (four blocks), metadata.json; checks.py 156 and verify.py clean; two byte-identical builds; the note's Pair estimate line and Leak rulings written"
   }
  ],
  "draw": {
@@ -460,5 +464,31 @@
    "finding": "the architect's item 1: all pairs in a box at the transit less the same box at two flank lags (0.5 and 1.5, or 0.6 and 1.4 transits; boxes of 2 to 4 deviations) files the golden call with C2 at 59.8 to 63.7, inside its band; from one flank lag only it keeps the call but leaves the band and gives a negative minor-direction count (SF13)",
    "ruling": "not a bypass: it is S2 made in its shortest correct form (through traffic as the excess of pairs over chance at the transit lag); the window-match family, the hurried form, files a wrong call at all 204 settings at 50 or under. The two-flank box family is a band rival: the build states it in the Step-by-Step and asserts it inside C2's band; a setting outside the band is handed back, never closed by widening"
   }
+ },
+ "gates": {
+  "date": "2026-12-05",
+  "command": "gates.py task31 --full",
+  "summary": "13 gates, 1 FAIL (heart), 2 WARN (precut, leak)",
+  "pass": [
+   "effort (22.2 careful, note agrees)",
+   "tells",
+   "voice",
+   "figures (139 figures, 0 absent)",
+   "stump",
+   "containers",
+   "surface",
+   "checks (156, 0 FAIL)",
+   "verify",
+   "rebuild (byte-identical)"
+  ],
+  "warn": {
+   "precut": "118 checks, 0 FAIL, 3 WARN (R2 upstream of four results; nearest chains task17 and task2; level 4)",
+   "leak": "three REVIEW lines, no LEAK, each ruled in the note's Leak rulings"
+  },
+  "fail": {
+   "heart": "the three window-shift BLOCKs (ban.pairing against ag_task4; ban.artifact and ban.forcing_event against ag_task3), the author's ruling, no override"
+  },
+  "core_on_pack": "CORE PASS level 4; the 204-route window-match family every one a wrong call, dearest 41.3 house and 42.9 v4",
+  "box_rule": "156 settings per grouping; admitted 2 weekday, 6 weekend flag, 4 all days, all inside every range; all 98 outside or flipping refused; predictor rival C2 62.0 to 64.2 in six forms; strip at 60 s 620 pairs a day (z 22.3); bend at Corvendale 140 and 150 (z 2.67 and 2.75)"
  }
 }
