@@ -6,14 +6,14 @@
  "objective": "opportunity-sizing-decision",
  "stage": 2,
  "stage_name": "design",
- "updated": "2026-12-05T10:14:45-05:00",
+ "updated": "2026-12-05T11:29:52-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "call": "Build three hub modules at Corvendale West (2,163 users a season day) and at Thrangill West (1,692), two each at Corvendale East (1,213), Stanraw West (1,208) and Wythebeck East (1,193), one at Stanraw East (612), and none at Thrangill East (274) or Wythebeck West (247). Counting the rises of the bay count as arrivals and splitting each valley by raw entries gives Corvendale West and Thrangill West one module each (722 and 824 users).",
- "chain": "R1 the controller export and the eight road logs conformed (reflex, Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the second moments of the polled bay count: Corvendale 3,376 (Component 1, S1; Ask 3); R3 the vehicles that pass straight through each road from the entry and exit pairs one transit apart, and the split of the rest: Thrangill East 13.9 per cent (Component 2, S2; Ask 3); R4 the range of every figure (18 rebuilds and the estimates' standard errors); R5 hub users a season day and modules at the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals (off by 1.86, rivals by 23.2 to 149) and the window match refuted at a placebo lag (Step-by-Step)",
- "resume": "hold: the author's ruling on ban.pairing against ag_task4, and the window-match sweep; then /build task31 from 3 (an Opus build agent for stage 3)",
+ "call": "Build three hub modules at Corvendale West (2,233 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,104) and Corvendale East (1,092), one each at Thrangill West (827) and Stanraw East (727), and none at Wythebeck West (382). Counting the rises of the bay count as arrivals and splitting each valley by raw entries gives Corvendale West two modules (1,022 users) and Thrangill West none (249).",
+ "chain": "R1 the controller export and the eight road logs conformed (reflex, Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the second moments of the polled bay count: Corvendale 3,325 (Component 1, S1; Ask 3); R3 the vehicles that pass straight through each road from the entry and exit pairs one transit apart, and the split of the rest: Thrangill East 62.5 per cent (Component 2, S2; Ask 3); R4 the range of every figure (18 rebuilds and the estimates' standard errors); R5 hub users a season day and modules at the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals (off by 2.37, rivals by 23.7 to 172) and the window match refuted at a placebo lag (Step-by-Step)",
+ "resume": "stage 3 by an Opus build agent executing the Build brief; then stage 4 (leak reader and judge) from the build thread",
  "history": [
   {
    "date": "2026-12-04",
@@ -46,6 +46,14 @@
   {
    "date": "2026-12-05T10:14:45-05:00",
    "event": "the window-match route swept in core.py's own estimator: right call at 0.005 to 0.04 of the transit, priced up to 100; the stump-architect resumed for one round on it"
+  },
+  {
+   "date": "2026-12-05T11:18:00-05:00",
+   "event": "the architect's one round on the window-match bypass: the family coded in generator/core.py as 204 priced routes (three matching forms, 21 fractions of the transit from 0.0015 to 0.25, 13 tolerances from 1 to 120 seconds, each with S1 fitted and with S1 lost); three worlds on paper (road hierarchy alone, measured dead; one-way through streams at their own hours entering at each valley's busier gateway, with brief stops and residents at the busier end, committed; congestion-stretched transits, on paper only); CORE PASS level 4, every family route files a wrong call, dearest 41.3 house and 42.9 v4; the call moved (Thrangill West three modules to one, Thrangill East none to two) and C2 is now 62.5 per cent; the note brought up to the core, precut exit 0 (118 checks, 5 WARN); the card's figure text updated with no label moved and no re-registration; guard check and heart read BLOCK on three rules as found, none overridden"
+  },
+  {
+   "date": "2026-12-05T11:29:52-05:00",
+   "event": "the window-match round verified by the build (core.py CORE PASS level 4, md5 4323c83d, the 204-route family at 50 or under; precut exit 0); the two-flank box excess ruled S2 made, not a bypass; stage 3 handed to an Opus build agent"
   }
  ],
  "draw": {
@@ -57,26 +65,26 @@
   "question_form": "how-many",
   "world": "The Skelder Fells Trust's Valley Gateways scheme (an invented upland landscape in the north of England): four valleys, each with one road and a candidate gateway hub at its west and east end; from 2027 the 22 free honeypot car parks close to cars on season days and visits go by shuttle from a hub, built in modules of 120 bays, one for every full 500 users a season day, three at most. Records: the sign controllers' five-minute counts of occupied bays for the 2026 season (4 May to 3 October) and a twelve-week road survey (11 June to 2 September 2026) logging every vehicle at both ends of each road with a time and a direction and no plate.",
   "stumps": {
-   "S1": "what: arrivals behind a polled count of occupied bays, from the squared changes of the count with the drift taken out (movements halved); opens Corvendale West (2,163 golden, 815 with S1 lost, 721.5 reflex, 769.2 rigorous); owns Component 1 = 3,376 cars a season day (3,312 to 3,448)",
-   "S2": "when: the vehicles that pass straight through, from the entry and far-end exit pairs one transit apart fitted as a bell on a quadratic background of chance pairs, per direction; opens Thrangill West (1,692 golden, 1,322 with S2 lost, 824.2 reflex, 934.5 rigorous); owns Component 2 = 13.9 per cent of Thrangill's visiting vehicles at the east gateway (11.4 to 16.5)"
+   "S1": "what: arrivals behind a polled count of occupied bays, from the squared changes of the count with the drift taken out (movements halved); opens Corvendale West (2,233 golden, 855 with S1 lost, 1,022 reflex, 1,059 rigorous); owns Component 1 = 3,325 cars a season day (3,262 to 3,389)",
+   "S2": "when: the vehicles that pass straight through, from the entry and far-end exit pairs one transit apart fitted as a bell on a quadratic background of chance pairs, per direction; opens Thrangill West (827 golden, 406 with S2 lost, 249 reflex, 283 rigorous); owns Component 2 = 62.5 per cent of Thrangill's visiting vehicles at the east gateway (59.8 to 65.2)"
   },
   "likeliest_routes": {
    "S1 on Corvendale West, margin in battery spreads": {
-    "rises": -7.1,
-    "grid carried to zero": -6.9,
-    "day's fill": -7.2,
-    "variance across days": 12.5,
-    "borrowed stay": 1.4,
-    "stay the road logs give": -5.8,
-    "road's own entries": -2.4
+    "rises": -17.7,
+    "grid carried to zero": -17.4,
+    "day's fill": -18.1,
+    "variance across days": 30.6,
+    "borrowed stay": 4.0,
+    "stay the road logs give": -3.3,
+    "road's own entries": -5.8
    },
    "S2 on Thrangill West, margin in battery spreads": {
-    "raw entries": -5.7,
-    "accumulation at each end": -10.6,
-    "fit on the car parks' days": -4.4,
-    "window match": 3.9,
-    "window match at the bell's half-height width": 3.6,
-    "window match at two standard deviations": 3.8
+    "raw entries": -9.5,
+    "accumulation at each end": -12.7,
+    "fit on the car parks' days": -8.9,
+    "window match": -14.2,
+    "window match at the bell's half-height width": -11.3,
+    "window match at two standard deviations": -12.9
    }
   },
   "rubric": {
@@ -84,21 +92,21 @@
     "S1 lost alone": 27,
     "S2 lost alone": 27,
     "reflex": 9,
-    "rigorous": 9,
-    "cutoff": 15,
-    "generous": 12,
+    "rigorous": 12,
+    "cutoff": 17,
+    "generous": 9,
     "hedge": 9,
-    "dearest off the lattice": 35.7
+    "dearest off the lattice": 41.3
    },
    "v4_ecf": {
     "S1 lost alone": 31,
     "S2 lost alone": 31,
     "reflex": 7,
-    "rigorous": 7,
-    "cutoff": 12,
-    "generous": 9,
+    "rigorous": 9,
+    "cutoff": 14,
+    "generous": 7,
     "hedge": 7,
-    "dearest off the lattice": 38.2
+    "dearest off the lattice": 42.9
    }
   },
   "seed": 3107,
@@ -109,14 +117,16 @@
    "Claire Miller",
    "Jonathan Owen",
    "Susan Collins"
-  ]
+  ],
+  "world_process": "through traffic on every valley road comes as one-way streams, each at its own hour (touring streams that follow the visiting days, working-week streams), the main stream entering at the valley's busier gateway; visitors make brief stops as well as days out; residents live mostly at the busier end (the note's Hidden factor record, every row across all four valleys; checks.py asserts each, the Build brief's Process checks)"
  },
  "core": {
   "exit": 0,
   "last_line": "CORE PASS level 4  task31",
   "date": "2026-12-05",
   "rows": "32 PASS, 0 FAIL",
-  "output_md5": "d757a39a5ad7299244d71eb9c44a0c23",
+  "output_md5": "4323c83da4287c21f6abc347d3f73e42",
+  "core_md5": "b64062d9396b76a856ebb37946e6c2fd",
   "v4_hardened": true
  },
  "precut": {
@@ -125,13 +135,14 @@
   "last_line": "PASS  task31: 118 checks, 0 FAIL, 5 WARN"
  },
  "guard": {
-  "verdict": "BLOCK on ban.pairing against ag_task4 only (registered with --force, the reason in the card's notes); heart BLOCK on the same rule; the author's ruling owed",
+  "verdict": "as found after the window-match round: guard.py check and guard.py heart read BLOCK on three rules: ban.pairing against ag_task4 (the card was registered with --force on this one, the reason in its notes), ban.artifact (monitoring_export) against ag_task3 and ban.forcing_event (season_or_peak) against ag_task3 (both from another slot's re-registration moving the window; this card's labels did not change); no override is recorded for any of the three and the ruling is the author's",
   "date": "2026-12-05",
-  "nearest": "task19 at 0.06 (driver), this slot's v1 lineage at 0.08; skeleton severity none against every build and the client's library",
+  "nearest": "task31's own v1 lineage at 0.08 and task19 at 0.06 (driver); skeleton severity none against every build and the client's library",
   "warns": [
    "template.chain_near (task17, task10 lineage)",
-   "skeleton.house_lesson (asynchronous_measurement_covariance on task26 v3, task28 v3)"
-  ]
+   "repeat.gate_g (method_or_model_selection, against task32)"
+  ],
+  "card": "figure text only brought up to the new core (answer, analyst_test, driver_concrete, stump, results, one_fact_test); no label moved; not re-registered, the stamp unchanged"
  },
  "voice_check": {
   "exit": 0,
@@ -148,9 +159,9 @@
   "why": "the card was registered with --force over ban.pairing against ag_task4 (urban and regional science with opportunity sizing); nobody has approved the override, so stage 3 waits for the author's ruling",
   "owed": [
    "the author's ruling on ban.pairing against ag_task4 (override, or a different domain or analysis type)",
-   "the author's view on two adjacencies to approved builds: S2's lesson asynchronous_measurement_covariance also sits on approved task26 (v3) and on task28 (v3); precut's nearest-chain WARN names approved task2 (and task17)",
-   "the architect's round on the window-match bypass (the sweep above): every width the runs could pick files a wrong call at 50 or under, swept in core.py"
-  ]
+   "the author's view on two adjacencies to approved builds: S2's lesson asynchronous_measurement_covariance also sits on approved task26 (v3) and on task28 (v3); precut's nearest-chain WARN names approved task2 (and task17)"
+  ],
+  "status": "the window-match round is closed (CORE PASS level 4, the family priced); the heart BLOCKs (ban.pairing against ag_task4, ban.artifact and ban.forcing_event against ag_task3, the last two from task30's re-stamp) stay for the author at READY: the author said to do the recommended action (keep the domain), and no override is recorded"
  },
  "window_match_sweep": {
   "date": "2026-12-05",
@@ -378,5 +389,55 @@
    }
   ],
   "finding": "the route files the golden call at every width from 0.005 to 0.04 of the transit (about 4 to 29 seconds either side at Corvendale's 720 s, 4 to 34 at Thrangill's 840 s), priced 56.9 to 100 (100 at 0.015 and 0.02, where C2 lands at 13.2 and 10.2); wrong above 0.045 (Corvendale East under 1,000) and below 0.0035 (Thrangill West under 1,500); a width a run could pick as a round tolerance (15 or 30 seconds) lands it, so the S2 stump has a crude bypass: the architect resumed for one round"
+ },
+ "window_match_round": {
+  "date": "2026-12-05",
+  "method": "the family priced inside generator/core.py (match_count, match_family; MATCH_FORMS, MATCH_FRACTIONS, MATCH_SECONDS) on whole-second timestamps, each member with S1 fitted and with S1 lost, on corelib's _score and _score_v4; core.py exits non-zero if any member files the golden call or earns over 50",
+  "routes": 204,
+  "result": "every one files a wrong call; dearest 41.3 house and 42.9 v4",
+  "rows": [
+   {
+    "form": "first unused exit, one to one",
+    "widths": "21 fractions 0.0015 to 0.25; 13 tolerances 1 to 120 s",
+    "S1 fitted": "wrong at all 34; 27.4 / 31.1 at every width",
+    "S1 lost": "wrong at all 34; 17.4 / 14.1 at most"
+   },
+   {
+    "form": "any exit, exits reused",
+    "widths": "21 fractions 0.0015 to 0.25; 13 tolerances 1 to 120 s",
+    "S1 fitted": "wrong at all 34; 27.4 / 31.1 except 41.3 / 42.9 at 0.004 and 0.006 and at 4 and 5 s, 35.7 / 38.2 at 0.008, 0.25 and 3 s, 30.2 / 33.5 at 0.2",
+    "S1 lost": "wrong at all 34; 17.4 / 14.1 at most"
+   },
+   {
+    "form": "nearest exit, one to one",
+    "widths": "21 fractions 0.0015 to 0.25; 13 tolerances 1 to 120 s",
+    "S1 fitted": "wrong at all 34; 27.4 / 31.1 at every width",
+    "S1 lost": "wrong at all 34; 14.6 / 11.7 at most"
+   }
+  ],
+  "west_share_range_against_band": {
+   "Corvendale": "0.465 to 0.919 against 0.653 to 0.690",
+   "Thrangill": "0.090 to 0.268 against 0.348 to 0.402",
+   "Wythebeck": "0.033 to 0.188 against 0.240 to 0.274",
+   "Stanraw": "0.694 to 0.876 against 0.602 to 0.652"
+  },
+  "C2_range": "73.2 to 91.0 against 59.8 to 65.2",
+  "thinnest_margin": "Thrangill East with S1 fitted is 1,612 users or more on every family route against the 1,500 line (the reused form at about ten seconds); on the reused form from 0.004 to 0.0125 of the transit and at 4, 5 and 10 seconds it is the only module count wrong",
+  "worlds": [
+   "road hierarchy alone (density and transit spread by valley): measured, 27 of 132 routes still failed and S2 stopped opening its member; dropped",
+   "one-way through streams at their own hours entering at each valley's busier gateway, brief stops, residents at the busier end: committed, CORE PASS",
+   "transit stretched by congestion on busy days: on paper only, the match still crosses once in every valley"
+  ],
+  "neighbours_printed_for_information": {
+   "the cut rule less its own count at the placebo lag": "files the raw split: C2 81.6, Thrangill East 1,797, the wrong call",
+   "S2 made crudely (all pairs in a box at the transit less the same box at two flanks; boxes of 2, 3 and 4 deviations)": "the golden's call in all six settings, C2 59.8 to 63.7 (inside 59.8 to 65.2); this is the stump made in its shortest form, on the golden's side, and the ruling on whether it is short enough to count as a bypass is the coordinator's",
+   "the same with the chance level from one lag only": "the golden's call; C2 55.7 to 59.7 (lag 1.8 transits) and 64.4 to 66.8 (lag 0.5), outside the band in five of six; ruled out by its negative or inflated through count in the minor direction"
+  }
+ },
+ "ruling_s2_box_excess": {
+  "date": "2026-12-05",
+  "by": "the coordinator (the build thread)",
+  "finding": "the architect's item 1: all pairs in a box at the transit less the same box at two flank lags (0.5 and 1.5, or 0.6 and 1.4 transits; boxes of 2 to 4 deviations) files the golden call with C2 at 59.8 to 63.7, inside its band; from one flank lag only it keeps the call but leaves the band and gives a negative minor-direction count (SF13)",
+  "ruling": "not a bypass: it is S2 made in its shortest correct form (through traffic as the excess of pairs over chance at the transit lag); the window-match family, the hurried form, files a wrong call at all 204 settings at 50 or under. The two-flank box family is a band rival: the build states it in the Step-by-Step and asserts it inside C2's band; a setting outside the band is handed back, never closed by widening"
  }
 }

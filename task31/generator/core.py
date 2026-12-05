@@ -16,8 +16,10 @@ at a gateway, three at most (so the lines are 500, 1,000 and 1,500).
 S1 (what): the controller log holds what is present, the hub is sized on what enters. Arrivals offset by departures
 inside a poll never show, so the rises of the log are neither the visits nor a fixed share of them.
 S2 (when): the two loggers see a through vehicle one transit apart and carry no plate, so which entries passed
-straight through is in neither log; raw entries pull every split towards a half and the tide of the through
-traffic bends what accumulates at each end.
+straight through is in neither log. Each valley's through traffic comes as one-way streams at their own hours, the
+main one entering at the busier gateway, so raw entries over-state that gateway's share; a window match trades the
+through vehicles it misses against the visitors it pairs by chance, and with the stream one way both errors push
+the split the same way, so no tolerance lands it (the window-match family, priced below at every width).
 
 Nothing here reads a prompt or solves a task: it is arithmetic on this world's arrays (CLAUDE.md, the STOP block).
 """
@@ -47,21 +49,31 @@ BAND_SE = 2.5                   # a stated band: the battery's range and this ma
 
 SURVEY0 = 38                    # 11 June is the season's day 38 (4 May is day 0)
 
-# valley: car parks (mean arrivals a season day, share of short stays); road (commuting through W>E and E>W a day,
-# leisure through each way a day, entries a day that do not pass through, share of them at the west end, transit
-# seconds, residents' return trips a day, share of the W>E through traffic that runs in the morning: the tide; the
-# E>W traffic runs the other way round)
+# valley: car parks (mean arrivals a season day, share of short stays); road (entries a day that do not pass
+# through, share of them at the west end, transit seconds, residents' return trips a day, spread of the transit as a
+# share of it, share of the visiting vehicles that make a brief stop, share of the residents who live at the west
+# end); streams of through traffic, each one way at
+# its own hour (direction, vehicles a day, clock centre in hours, clock spread in hours, kind: "tour" follows the
+# visiting days, "work" the working week)
 WORLD = {
     "Corvendale": {"parks": [(1900, 0.58), (1400, 0.52)],
-                   "road": (700, 650, 1100, 2475, 0.66, 720.0, 150, 0.75)},
-    "Thrangill": {"parks": [(228, 0.25), (221, 0.25), (217, 0.27), (212, 0.23), (207, 0.25), (203, 0.25), (195, 0.25),
-                          (190, 0.25), (177, 0.25)],
-                "road": (700, 680, 2000, 4050, 0.90, 840.0, 200, 0.25)},
+                   "road": (2475, 0.66, 720.0, 150, 0.05, 0.55, 0.8),
+                   "streams": [("WE", 2200, 10.5, 1.6, "tour"), ("EW", 60, 15.0, 1.6, "tour"),
+                               ("WE", 60, 8.2, 1.5, "work"), ("EW", 60, 16.4, 1.9, "work")]},
+    "Thrangill": {"parks": [(257, 0.25), (249, 0.25), (244, 0.27), (239, 0.23), (233, 0.25), (228, 0.25), (219, 0.25),
+                            (214, 0.25), (199, 0.25)],
+                  "road": (2400, 0.37, 840.0, 200, 0.06, 0.60, 0.2),
+                  "streams": [("EW", 2800, 17.5, 1.6, "tour"), ("WE", 40, 11.0, 1.6, "tour"),
+                              ("WE", 40, 8.2, 1.5, "work"), ("EW", 40, 16.4, 1.9, "work")]},
     "Wythebeck": {"parks": [(800, 0.45), (600, 0.45)],
-                  "road": (100, 95, 500, 2030, 0.15, 600.0, 100, 0.30)},
-    "Stanraw": {"parks": [(228, 0.15), (210, 0.15), (206, 0.18), (197, 0.12), (188, 0.15), (179, 0.15), (170, 0.15),
-                          (166, 0.15), (156, 0.15)],
-                "road": (400, 380, 600, 1330, 0.68, 900.0, 80, 0.30)},
+                  "road": (1900, 0.25, 600.0, 100, 0.07, 0.45, 0.2),
+                  "streams": [("EW", 1800, 17.0, 1.6, "tour"), ("WE", 40, 11.0, 1.6, "tour"),
+                              ("WE", 60, 8.2, 1.5, "work"), ("EW", 60, 16.4, 1.9, "work")]},
+    "Stanraw": {"parks": [(257, 0.15), (236, 0.15), (232, 0.18), (222, 0.12), (212, 0.15), (201, 0.15), (191, 0.15),
+                          (187, 0.15), (176, 0.15)],
+                "road": (1330, 0.60, 900.0, 80, 0.06, 0.60, 0.8),
+                "streams": [("WE", 1250, 17.5, 1.6, "tour"), ("EW", 40, 11.0, 1.6, "tour"),
+                            ("WE", 40, 16.4, 1.9, "work"), ("EW", 40, 8.2, 1.5, "work")]},
 }
 VALLEYS = list(WORLD)
 ENDS = ("West", "East")
@@ -78,11 +90,12 @@ def _tn(rng, mu, sd, lo, hi, n):
 
 
 def build_world(seed=SEED):
-    rng = np.random.default_rng(seed)
     dow = np.arange(DAYS) % 7
+    rng = np.random.default_rng([seed, 0])
     region = np.where(dow >= 5, 1.45, 0.82) * rng.gamma(5.0, 1 / 5.0, DAYS)     # weekends and weather, shared
     W = {}
-    for v in VALLEYS:
+    for vi, v in enumerate(VALLEYS):
+        rng = np.random.default_rng([seed, 1, vi])                               # the valley's car parks
         theta = region * rng.gamma(30.0, 1 / 30.0, DAYS)
         parks = []
         for mean_day, short_share in WORLD[v]["parks"]:
@@ -97,35 +110,28 @@ def build_world(seed=SEED):
             d = np.bincount(day * NB + ((dep - T0) // POLL).astype(int), minlength=DAYS * NB).reshape(DAYS, NB)
             parks.append({"occ": np.cumsum(a - d, axis=1).astype(float), "arr_day": n.astype(float),
                           "arr_bin": a.astype(float)})
-        c_we, c_ew, lth, vis, p_w, tau0, res, tide = WORLD[v]["road"]
+        vis, p_w, tau0, res, spread, brief, res_w = WORLD[v]["road"]
+        rng = np.random.default_rng([seed, 2, vi])                               # the valley's road
         days = []
         for i in range(RDAYS):
             d_ = SURVEY0 + i
             wk = dow[d_] >= 5
-            f_c = (0.6 if wk else 1.16) * rng.gamma(40, 1 / 40)        # commuters: weekdays
-            f_l = region[d_] * rng.gamma(20, 1 / 20)                    # touring traffic: the same days as the visits
-            f_vis = theta[d_] * rng.gamma(60, 1 / 60)                   # the valley's own visiting day
+            f = {"work": (0.6 if wk else 1.16) * rng.gamma(40, 1 / 40),     # the working week
+                 "tour": region[d_] * rng.gamma(20, 1 / 20)}                 # touring traffic: the visiting days
+            f_vis = theta[d_] * rng.gamma(60, 1 / 60)                        # the valley's own visiting day
             ev = {"inW": [], "outW": [], "inE": [], "outE": []}
             tr = {"WE": 0, "EW": 0}
-            for key, mean, a_, b_, am in (("WE", c_we, "inW", "outE", tide), ("EW", c_ew, "inE", "outW", 1 - tide)):
-                n = rng.poisson(mean * f_c)
-                morning = rng.random(n) < am
-                t = np.where(morning, _tn(rng, 8.2 * 3600, 5400, S0 + 5, S1_ - 3600, n),
-                             _tn(rng, 16.4 * 3600, 7000, S0 + 5, S1_ - 3600, n))
+            for key, mean, hour, sd_h, kind in WORLD[v]["streams"]:
+                a_, b_ = ("inW", "outE") if key == "WE" else ("inE", "outW")
+                n = rng.poisson(mean * f[kind])
+                t = _tn(rng, hour * 3600, sd_h * 3600, S0 + 5, S1_ - 3600, n)
                 ev[a_].append(t)
-                ev[b_].append(t + tau0 * np.exp(rng.normal(0, 0.06, n)))
-                tr[key] += n
-            for key, a_, b_, am in (("WE", "inW", "outE", tide), ("EW", "inE", "outW", 1 - tide)):
-                n = rng.poisson(lth * f_l)
-                morning = rng.random(n) < am
-                t = np.where(morning, _tn(rng, 10.0 * 3600, 5760, S0 + 5, S1_ - 3600, n),
-                             _tn(rng, 16.5 * 3600, 5760, S0 + 5, S1_ - 3600, n))
-                ev[a_].append(t)
-                ev[b_].append(t + tau0 * np.exp(rng.normal(0, 0.06, n)))
+                ev[b_].append(t + tau0 * np.exp(rng.normal(0, spread, n)))
                 tr[key] += n
             n = rng.poisson(vis * f_vis)
             t = _tn(rng, 10.8 * 3600, 7200, S0 + 5, 19 * 3600, n)
-            stay = 1500 + rng.lognormal(np.log(4.2 * 3600), 0.45, n)
+            stay = 1500 + np.where(rng.random(n) < brief, rng.lognormal(np.log(2700.0), 0.5, n),
+                                   rng.lognormal(np.log(4.2 * 3600), 0.45, n))    # a brief stop, or the day out
             w = rng.random(n) < p_w
             same = rng.random(n) < 0.85
             tout = np.minimum(t + stay, S1_ - 5)
@@ -135,7 +141,7 @@ def build_world(seed=SEED):
             n = rng.poisson(res)
             t = _tn(rng, 8.0 * 3600, 3600, S0 + 5, 12 * 3600, n)
             back = np.minimum(t + rng.lognormal(np.log(6 * 3600), 0.4, n), S1_ - 5)
-            w = rng.random(n) < 0.5
+            w = rng.random(n) < res_w
             ev["outW"].append(t[w]); ev["inW"].append(back[w]); ev["outE"].append(t[~w]); ev["inE"].append(back[~w])
             days.append(({k: np.sort(np.concatenate(x)) for k, x in ev.items()}, tr))
         W[v] = {"parks": parks, "road": days, "weekend": (dow[SURVEY0:SURVEY0 + RDAYS] >= 5).astype(float)}
@@ -249,19 +255,19 @@ def transit_peak(acc, bin_s):
     return int(np.argmax(res)) + lo
 
 
-def through_peak(acc, n, bin_s, win=0.20, bg="quad_wide"):
+def through_peak(acc, n, bin_s, win=3.0, bg="quad_wide", sd_s=None):
     """The golden: the pairs one transit apart over what chance alone pairs. The transit time is the correlogram's
     own peak; chance is a smooth curve fitted to the lags either side of it."""
     L = np.arange(len(acc), dtype=float)
     pk = transit_peak(acc, bin_s)
-    w = win * pk
-    lo, hi = int(np.floor(pk - w)), int(np.ceil(pk + w))
+    w = win * sd_s / bin_s                      # the window is `win` standard deviations of the fitted bell
+    lo, hi = max(int(np.floor(pk - w)), 0), min(int(np.ceil(pk + w)), len(acc) - 1)
     if bg == "quad_wide":
-        f0, f1, order = 1.3 * w, 4.0 * w, 2
-    elif bg == "quad_narrow":
         f0, f1, order = 1.2 * w, 3.0 * w, 2
+    elif bg == "quad_narrow":
+        f0, f1, order = 1.1 * w, 2.4 * w, 2
     else:
-        f0, f1, order = 1.15 * w, 2.2 * w, 1
+        f0, f1, order = 1.1 * w, 1.9 * w, 1
     mask = ((L >= pk - f1) & (L <= pk - f0)) | ((L >= pk + f0) & (L <= pk + f1))
     coef = np.polyfit(L[mask], acc[mask], order)
     area = float((acc[lo:hi + 1] - np.polyval(coef, L[lo:hi + 1])).sum() / n)
@@ -280,7 +286,7 @@ def through_fit(acc, n, bin_s, order=2, span=0.8):
     B = np.column_stack([((x - pk) / pk) ** k for k in range(order + 1)])
     best = None
     for c in pk + np.arange(-8, 9) * (5.0 / bin_s):
-        for sd in pk * np.arange(0.025, 0.1051, 0.005):
+        for sd in pk * np.arange(0.02, 0.1801, 0.005):
             X = np.column_stack([np.exp(-0.5 * ((x - c) / sd) ** 2), B])
             beta = np.linalg.lstsq(X, y, rcond=None)[0]
             sse = float(((y - X @ beta) ** 2).sum())
@@ -303,7 +309,7 @@ def through_fit(acc, n, bin_s, order=2, span=0.8):
     cov = cov * max(1.0, float((r ** 2 / np.maximum(y, 1.0)).sum()) / (len(y) - J.shape[1]))   # and what the fit leaves
     grad = np.zeros(J.shape[1])
     grad[0], grad[1] = sd * np.sqrt(2 * np.pi), amp * np.sqrt(2 * np.pi)
-    return float(amp * sd * np.sqrt(2 * np.pi) / n), c * bin_s, float(np.sqrt(grad @ cov @ grad) / n)
+    return float(amp * sd * np.sqrt(2 * np.pi) / n), c * bin_s, float(np.sqrt(grad @ cov @ grad) / n), sd * bin_s
 
 
 def through_window_match(days, a, b, tau, win=0.25):
@@ -320,6 +326,59 @@ def through_window_match(days, a, b, tau, win=0.25):
                 tot += 1
                 j += 1
     return tot / float(len(days))
+
+
+MATCH_FORMS = ("first unused exit", "any exit, reused", "nearest exit, one to one")
+MATCH_FRACTIONS = (0.0015, 0.0025, 0.004, 0.006, 0.008, 0.01, 0.0125, 0.015, 0.02, 0.025, 0.03, 0.035, 0.04, 0.05, 0.06,
+                   0.07, 0.09, 0.12, 0.15, 0.2, 0.25)        # of the transit, from the loggers' one second up
+MATCH_SECONDS = (1, 2, 3, 4, 5, 10, 15, 20, 30, 45, 60, 90, 120)    # one tolerance for every valley
+
+
+def match_count(days, a, b, tau, h, form):
+    """The window-match family on the timestamps as the logs hold them (whole seconds): an entry passed through
+    if a far-end exit falls within h seconds of one transit later. Three forms a run writes: the first unused exit
+    in the window (one to one), any exit in the window (exits reused), the nearest exit to the expected time (one
+    to one, the closest entry keeps it)."""
+    tot = 0
+    for ev, _ in days:
+        x, y = np.floor(ev[a]), np.floor(ev[b])
+        if not len(x) or not len(y):
+            continue
+        if form == "any exit, reused":
+            tot += int((np.searchsorted(y, x + tau + h, "right") > np.searchsorted(y, x + tau - h, "left")).sum())
+        elif form == "nearest exit, one to one":
+            tgt = x + tau
+            i = np.searchsorted(y, tgt)
+            i0, i1 = np.clip(i - 1, 0, len(y) - 1), np.clip(i, 0, len(y) - 1)
+            pick = np.where(np.abs(y[i1] - tgt) < np.abs(y[i0] - tgt), i1, i0)
+            tot += len(np.unique(pick[np.abs(y[pick] - tgt) <= h]))
+        else:
+            j, ny = 0, len(y)
+            for t in x:
+                lo, hi = t + tau - h, t + tau + h
+                while j < ny and y[j] < lo:
+                    j += 1
+                if j < ny and y[j] <= hi:
+                    tot += 1
+                    j += 1
+    return tot / float(len(days))
+
+
+def match_family(W, X):
+    """{(form, kind, width): {valley: west share}} for every member of the family."""
+    out = {}
+    for form in MATCH_FORMS:
+        for kind, widths in (("fraction", MATCH_FRACTIONS), ("seconds", MATCH_SECONDS)):
+            for wd in widths:
+                sh = {}
+                for v in VALLEYS:
+                    days, x = W[v]["road"], X[v]
+                    h1 = wd * x["transit"][0] if kind == "fraction" else float(wd)
+                    h2 = wd * x["transit"][1] if kind == "fraction" else float(wd)
+                    sh[v] = share_w(x["in_w"], x["in_e"], match_count(days, "inW", "outE", x["transit"][0], h1, form),
+                                    match_count(days, "inE", "outW", x["transit"][1], h2, form))
+                out[(form, kind, wd)] = sh
+    return out
 
 
 def accumulation(days, a, b):
@@ -359,6 +418,23 @@ def entries(days, key):
     return float(np.mean([len(ev[key]) for ev, _ in days]))
 
 
+CRUDE_LEVELS = (("flanks at 0.6 and 1.4 transits", (0.6, 1.4)), ("flanks at 0.5 and 1.5 transits", (0.5, 1.5)),
+                ("one lag, 1.8 transits", (1.8,)), ("one lag, 0.5 transits", (0.5,)))
+CRUDE_BOXES = (2.0, 3.0, 4.0)                          # deviations of the fitted bell either side of the transit
+
+
+def pair_excess_box(acc, n, bin_s, tau, sd_s, k, lags):
+    """The golden's idea in its crudest form: all pairs a day in a box of k deviations either side of the transit,
+    less the mean of the same box at other lags (multiples of the transit) as the level chance alone makes."""
+    h = int(round(k * sd_s / bin_s))
+
+    def box(c):
+        m = int(round(c / bin_s))
+        return float(acc[max(m - h, 0):m + h + 1].sum()) / n
+
+    return box(tau) - float(np.mean([box(f * tau) for f in lags]))
+
+
 def share_w(in_w, in_e, th_we, th_ew):
     dw, de = max(in_w - th_we, 0.0), max(in_e - th_ew, 0.0)
     return dw / max(dw + de, 1e-9)
@@ -367,9 +443,9 @@ def share_w(in_w, in_e, th_we, th_ew):
 # ---------------------------------------------------------------- the estimates, valley by valley
 S1_VARIANTS = [("ma3", 1), ("d1", 1), ("d2", 1), ("ma5", 1), ("ma7", 1), ("d2", 2)]
 S2_VARIANTS = ([("fit", b, o, sp) for b in (5.0, 10.0) for o, sp in ((2, 0.8), (2, 0.6), (2, 0.9), (1, 0.5))] +
-               [("box", b, win, "quad_wide") for b in (5.0, 10.0) for win in (0.15, 0.20, 0.25)] +
-               [("box", 5.0, 0.20, "quad_narrow"), ("box", 5.0, 0.20, "linear"), ("box", 5.0, 0.15, "linear"),
-                ("box", 10.0, 0.20, "linear")])
+               [("box", b, win, "quad_wide") for b in (5.0, 10.0) for win in (2.5, 3.0, 3.5)] +
+               [("box", 5.0, 3.0, "quad_narrow"), ("box", 5.0, 3.0, "linear"), ("box", 5.0, 2.5, "linear"),
+                ("box", 10.0, 3.0, "linear")])
 S2_GOLDEN = ("fit", 5.0, 2, 0.8)
 NVAR = len(S2_VARIANTS)
 
@@ -414,13 +490,18 @@ def estimate(W):
               for d, a_, b_ in (("WE", "inW", "outE"), ("EW", "inE", "outW")) for b in (5.0, 10.0)}
         s = {"truth": share_w(in_w, in_e, tw, te), "raw": in_w / (in_w + in_e)}
         thr = {}
+        g = S2_VARIANTS.index(S2_GOLDEN)
+        gfit = {d: through_fit(cg[(d, S2_GOLDEN[1])], len(days), S2_GOLDEN[1], S2_GOLDEN[2], S2_GOLDEN[3])
+                for d in ("WE", "EW")}
         for i, (kind, b, p1, p2) in enumerate(S2_VARIANTS):
-            fn = through_fit if kind == "fit" else through_peak
-            a1, tau1, e1 = fn(cg[("WE", b)], len(days), b, p1, p2)
-            a2, tau2, e2 = fn(cg[("EW", b)], len(days), b, p1, p2)
+            if kind == "fit":
+                a1, tau1, e1, _ = through_fit(cg[("WE", b)], len(days), b, p1, p2)
+                a2, tau2, e2, _ = through_fit(cg[("EW", b)], len(days), b, p1, p2)
+            else:
+                a1, tau1, e1 = through_peak(cg[("WE", b)], len(days), b, p1, p2, gfit["WE"][3])
+                a2, tau2, e2 = through_peak(cg[("EW", b)], len(days), b, p1, p2, gfit["EW"][3])
             thr[i] = (a1, a2, tau1, tau2, e1, e2)
             s["v%d" % i] = share_w(in_w, in_e, a1, a2)
-        g = S2_VARIANTS.index(S2_GOLDEN)
         s["golden"] = s["v%d" % g]
         dw, de = in_w - thr[g][0], in_e - thr[g][1]
         s["se"] = float(np.sqrt((de * thr[g][4]) ** 2 + (dw * thr[g][5]) ** 2) / (dw + de) ** 2)
@@ -435,6 +516,17 @@ def estimate(W):
         # the same cut rule at a lag no through vehicle makes (1.8 transits): what it pairs there is chance alone
         mp = (through_window_match(days, "inW", "outE", 1.8 * thr[g][2]),
               through_window_match(days, "inE", "outW", 1.8 * thr[g][3]))
+        # the pair excess over a crude level of chance pairs (the road's own bell width, from its larger stream)
+        sd_road = gfit["WE" if thr[g][0] >= thr[g][1] else "EW"][3]
+        crude = {}
+        for tag, lags in CRUDE_LEVELS:
+            for k in CRUDE_BOXES:
+                ex = [pair_excess_box(cg[(d, 5.0)], len(days), 5.0, thr[g][2 + j], sd_road, k, lags)
+                      for j, d in enumerate(("WE", "EW"))]
+                s[("crude", tag, k)] = share_w(in_w, in_e, max(ex[0], 0.0), max(ex[1], 0.0))
+                crude[(tag, k)] = tuple(ex)
+        # the cut rule less its own count at the placebo lag
+        s["match_less_placebo"] = share_w(in_w, in_e, max(m1 - mp[0], 0.0), max(m2 - mp[1], 0.0))
         acc_w, acc_e = accumulation(days, "inW", "outW"), accumulation(days, "inE", "outE")
         s["accum"] = acc_w / max(acc_w + acc_e, 1e-9)
         car_hours = sum(o[SURVEY0:SURVEY0 + RDAYS].sum(axis=1) for o in occs) * POLL / 60.0
@@ -452,8 +544,8 @@ def estimate(W):
                 "transit": thr[g][2:4], "through_match": (m1, m2), "match_placebo": mp, "accum": (acc_w, acc_e), "dest": dest,
                 "stay_valley": stay_valley,
                 "stay_h": sum(o.sum() for o in occs) * POLL / 60.0 / DAYS / t["truth"],
-                "through_se": thr[g][4:6], "through_all": {i: thr[i][:2] for i in thr},
-                "golden_s2_index": g}
+                "through_se": thr[g][4:6], "bell_sd": (gfit["WE"][3], gfit["EW"][3]), "through_all": {i: thr[i][:2] for i in thr},
+                "golden_s2_index": g, "crude": crude}
     return T, P, S, X
 
 
@@ -563,6 +655,18 @@ def main(verbose=True):
         "hedge:S1 fitted, S2 by the fit on the car parks' days": ("golden", "regress"),
         "hedge:the variance across days, S2 by the fit on the car parks' days": ("across", "regress"),
     }
+    # the window-match family (three forms, thirteen fractions of the transit, nine tolerances in seconds), each
+    # with S1 fitted and with S1 lost
+    fam_routes = {}
+    for (form, kind, wd), sh in match_family(W, X).items():
+        tag = "fam|%s|%s|%s" % (form, kind, wd)
+        for v in VALLEYS:
+            S[v][tag] = sh[v]
+        label = "the window match, %s, %s" % (form, ("%.4g of the transit" % wd) if kind == "fraction"
+                                              else ("%d s" % wd))
+        fam_routes[(form, kind, wd)] = (tag, "cutoff:%s, S1 fitted" % label, "cutoff:%s, S1 lost" % label)
+        ROUTES["cutoff:%s, S1 fitted" % label] = ("golden", tag)
+        ROUTES["cutoff:%s, S1 lost" % label] = ("rises", tag)
     route_fig = {r: site_figures(T, S, tk, sk) for r, (tk, sk) in ROUTES.items()}
     member_routes = ("direct", "rigorous", "rigorous_accumulation")
 
@@ -738,17 +842,79 @@ def main(verbose=True):
     say("== routes off the lattice, priced on the rubric (house / v4 with error carried forward) ==")
     lat = {corelib._key(k.split("+")): v for k, v in lattice.items()}
     cfigs, _ = corelib._figures(spec, lat)
-    for r, (tk, sk) in ROUTES.items():
-        if True:
-            vals = {f["id"]: (route_fig[r][f["member"]] if f["member"] is not None else f["routes"].get(r))
-                    for f in cfigs}
+    def price(r):
+        vals = {f["id"]: (route_fig[r][f["member"]] if f["member"] is not None else f["routes"].get(r)) for f in cfigs}
         right = tuple(klass(route_fig[r][m]) for m in MEMBERS) == gcall
-        wrong_members = [m for m in MEMBERS if klass(route_fig[r][m]) != klass(golden[m])]
+        wrong = [m for m in MEMBERS if klass(route_fig[r][m]) != klass(golden[m])]
+        return (right, wrong, corelib._score(cfigs, right, lambda f: vals[f["id"]]),
+                corelib._score_v4(cfigs, right, lambda f: vals[f["id"]]))
+
+    for r in ROUTES:
+        if "the window match, " in r:
+            continue
+        right, wrong, hs, v4 = price(r)
         say("  %-52s call %-5s (%d of 8 classes wrong%s)  %5.1f / %5.1f" % (
-            r, "RIGHT" if right else "wrong", len(wrong_members),
-            ": " + ", ".join("%s %.0f" % (m, route_fig[r][m]) for m in wrong_members) if len(wrong_members) <= 2 else "",
-            corelib._score(cfigs, right, lambda f: vals[f["id"]]),
-            corelib._score_v4(cfigs, right, lambda f: vals[f["id"]])))
+            r, "RIGHT" if right else "wrong", len(wrong),
+            ": " + ", ".join("%s %.0f" % (m, route_fig[r][m]) for m in wrong) if len(wrong) <= 2 else "", hs, v4))
+    say("== the window-match family, priced (house / v4): with S1 fitted, with S1 lost, and the valleys whose split "
+        "each lands ==")
+    split_band = {v: next(f["band"] for f in figs if f["id"] == ("C2_thrangill_east_split_pct" if v == c2v
+                                                                else "west_gateway_split_" + v)) for v in VALLEYS}
+    global FAMILY_FAILS
+    FAMILY_FAILS, top = [], [0.0, 0.0]
+    for (form, kind, wd), (tag, ra, rb) in fam_routes.items():
+        ra_, rb_ = price(ra), price(rb)
+        inband = [v for v in VALLEYS if split_band[v][0] <= 100.0 * ((1 - S[v][tag]) if v == c2v else S[v][tag])
+                  <= split_band[v][1]]
+        for r_, x in ((ra, ra_), (rb, rb_)):
+            top = [max(top[0], x[2]), max(top[1], x[3])]
+            if x[0] or x[2] > 50.0 or x[3] > 50.0:
+                FAMILY_FAILS.append(r_)
+        say("  %-24s %-9s | fitted: %-5s %5.1f / %5.1f  wrong: %-46s | S1 lost: %-5s %5.1f / %5.1f | lands: %s" % (
+            form, ("%.4g" % wd) if kind == "fraction" else ("%d s" % wd), "RIGHT" if ra_[0] else "wrong", ra_[2],
+            ra_[3], ", ".join("%s %.0f" % (m.replace("endale", "").replace("angill", "").replace("ebeck", "")
+                                           .replace("anraw", ""), route_fig[ra][m]) for m in ra_[1][:3]) or "-",
+            "RIGHT" if rb_[0] else "wrong", rb_[2], rb_[3], ", ".join(inband) or "-"))
+    def wband(v):                                    # a valley's band as a west share
+        lo, hi = split_band[v]
+        return ((100 - hi) / 100.0, (100 - lo) / 100.0) if v == c2v else (lo / 100.0, hi / 100.0)
+
+    say("== the family's range of each valley's west share, every form and width, against its band: %s ==" % "; ".join(
+        "%s %.3f to %.3f (band %.3f to %.3f)" % ((v, min(S[v][t[0]] for t in fam_routes.values()),
+                                                  max(S[v][t[0]] for t in fam_routes.values())) + wband(v))
+        for v in VALLEYS))
+    c2s = [100.0 * (1 - S[c2v][t[0]]) for t in fam_routes.values()]
+    say("== C2 across the family: %.1f to %.1f against %.1f to %.1f; %s East with S1 fitted: %.0f users or more ==" % (
+        min(c2s), max(c2s), split_band[c2v][0], split_band[c2v][1], c2v,
+        min(route_fig[t[1]][c2v + " East"] for t in fam_routes.values())))
+    dearest = max(fam_routes.values(), key=lambda x: (price(x[1])[3], price(x[1])[2]))
+    spec["stumps"]["S2"]["one_fact_shortcut"] = {            # the family member that earns most with S1 fitted
+        "members": dict(route_fig[dearest[1]]),
+        "component": 100.0 * (1 - S[c2v][dearest[0]])}
+    say("== S2's one-fact shortcut is the family's dearest member: %s; it files C2 at %.1f ==" % (
+        dearest[1], 100.0 * (1 - S[c2v][dearest[0]])))
+    say("== the window-match family: %d routes; %s; dearest %.1f / %.1f ==" % (
+        2 * len(fam_routes), "every one files a wrong call at 50 or under" if not FAMILY_FAILS
+        else "%d FILE THE GOLDEN CALL OR EARN OVER 50" % len(FAMILY_FAILS), top[0], top[1]))
+    # information only, on the golden's side of S2: the pair excess with a crude level of chance pairs, and the cut
+    # rule less its own count at the placebo lag
+    say("== S2 made crudely: all pairs in a box at the transit less the same box at other lags (boxes of 2, 3 and 4 "
+        "deviations of the bell), S1 fitted ==")
+    for tag, _ in CRUDE_LEVELS:
+        for k in CRUDE_BOXES:
+            key = ("crude", tag, k)
+            f = site_figures(T, S, "golden", key)
+            same = tuple(klass(f[m]) for m in MEMBERS) == gcall
+            say("  %-30s box %.0f dev | call %-9s | C2 %5.1f (%s) | west share %s | through W>E / E>W in %s %4.0f / %4.0f" % (
+                tag, k, "golden's" if same else "DIFFERENT", 100.0 * (1 - S[c2v][key]),
+                "in band" if split_band[c2v][0] <= 100.0 * (1 - S[c2v][key]) <= split_band[c2v][1] else "outside",
+                "  ".join("%s %.3f%s" % (v[:4], S[v][key], "*" if wband(v)[0] <= S[v][key] <= wband(v)[1] else " ")
+                          for v in VALLEYS), c2v, X[c2v]["crude"][(tag, k)][0], X[c2v]["crude"][(tag, k)][1]))
+    f = site_figures(T, S, "golden", "match_less_placebo")
+    say("== the cut rule less its own count at the placebo lag, S1 fitted: west share %s; C2 %.1f; %s East %.0f; "
+        "call %s ==" % ("  ".join("%s %.3f" % (v[:4], S[v]["match_less_placebo"]) for v in VALLEYS),
+                        100.0 * (1 - S[c2v]["match_less_placebo"]), c2v, f[c2v + " East"],
+                        "golden's" if tuple(klass(f[m]) for m in MEMBERS) == gcall else "wrong"))
     say("== falsification: Corvendale's rises a day through a five-minute poll: observed %.0f; fitted %.0f; %s ==" % (
         obs, pred["golden"], "; ".join("%s %.0f" % (k, pred[k]) for k in ("rises", "across", "borrowed", "rich"))))
     for f in figs:
@@ -756,5 +922,12 @@ def main(verbose=True):
     return spec
 
 
+FAMILY_FAILS = []
+
+
 if __name__ == "__main__":
-    sys.exit(corelib.run(main()))
+    rc = corelib.run(main())
+    if FAMILY_FAILS:
+        print("CORE FAIL  task31: the window-match family, %d routes file the golden call or earn over 50" % len(FAMILY_FAILS))
+        rc = rc or 1
+    sys.exit(rc)

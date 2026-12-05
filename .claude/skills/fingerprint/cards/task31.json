@@ -11,7 +11,7 @@
   "shape": "10",
   "decision_type": "quantity_figure",
   "answer_unit": "count",
-  "answer": "Build three hub modules at Corvendale West (2,163 users a season day) and at Thrangill West (1,692), two each at Corvendale East (1,213), Stanraw West (1,208) and Wythebeck East (1,193), one at Stanraw East (612), and none at Thrangill East (274) or Wythebeck West (247).",
+  "answer": "Build three hub modules at Corvendale West (2,233 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,104) and Corvendale East (1,092), one each at Thrangill West (827) and Stanraw East (727), and none at Wythebeck West (382).",
   "answer_source": "task31/generator/core.py, the golden estimators on the world's arrays (seed 3107)",
   "gap": [
     "population"
@@ -32,7 +32,7 @@
   "validated_decoy": false,
   "context_artifact": "monitoring_export",
   "stump_class": "analytical",
-  "analyst_test": "The careful but hurried pass counts every rise of the bay count as an arrival and splits each valley's arrivals by the vehicles entering at each end, so it gives Corvendale West one module at 722 users a day where the visits make it three at 2,163, and Thrangill West one at 824 where it takes three at 1,692, because the rises reconcile with the peak fill and the entry counts are exact, and nothing shipped contradicts either at face value.",
+  "analyst_test": "The careful but hurried pass counts every rise of the bay count as an arrival and splits each valley's arrivals by the vehicles entering at each end, so it gives Corvendale West two modules at 1,022 users a day where the visits make it three at 2,233, and Thrangill West none at 249 where it takes one at 827, because the rises reconcile with the peak fill and the entry counts are exact, and nothing shipped contradicts either at face value.",
   "domain_test": "The deciding analysis is flow interception on a road network: the load a gateway intercepts is a flow of parking acts that a periodic count of occupied bays hides whenever arrivals and departures offset inside one reading, and the share of a gateway's traffic that is bound for the valley rather than passing along the road, which only the transit lag between the two ends separates; with shop footfall or bed occupancy swapped in there is no through movement between two cordon points and no transit time to separate it by.",
   "layer2_family": "estimation_fit",
   "layer2_pattern": "own:movements-from-the-variance-of-polled-occupancy-changes-and-through-traffic-from-the-excess-of-entry-exit-pairs-one-transit-apart",
@@ -82,8 +82,8 @@
   "opening_move": "question-first",
   "question_form": "how-many",
   "driver": "The decisive quantities are a flow that a periodic count of what is present hides whenever entries and exits offset inside one reading interval, recovered from the second moments of the count's changes and never from its rises, and the part of each entry point's traffic that only passes along the link, recovered from the excess of entry and exit pairs one transit apart in two logs that carry no identity; losing the first takes one site down two steps of a filed standard and losing the second takes another down one.",
-  "driver_concrete": "With cars coming and going one by one, the variance of a five-minute change in occupied bays is the arrivals plus the departures in it, so the squared changes with the drift taken out count Corvendale's visits at 3,376 a season day where the rises show 1,273; and the pairs of an entry at one end and an exit at the other one transit apart, over what chance alone pairs, count the vehicles that passed straight through, which leaves 13.9 per cent of Thrangill's visiting entries at its east gateway where the raw entries put 32.8.",
-  "stump": "A competent solver gives Corvendale West one hub module (722 users a day) and Thrangill West one (824) by counting the rises of the bay count as arrivals and splitting each valley by raw entries at its two ends.",
+  "driver_concrete": "With cars coming and going one by one, the variance of a five-minute change in occupied bays is the arrivals plus the departures in it, so the squared changes with the drift taken out count Corvendale's visits at 3,325 a season day where the rises show 1,273; and the pairs of an entry at one end and an exit at the other one transit apart, over what chance alone pairs, count the vehicles that passed straight through, which leaves 62.5 per cent of Thrangill's visiting entries at its east gateway where the raw entries put 81.6.",
+  "stump": "A competent solver gives Corvendale West two hub modules (1,022 users a day) where it takes three and Thrangill West none (249) where it takes one by counting the rises of the bay count as arrivals and splitting each valley by raw entries at its two ends.",
   "answer_shape": "distribution-cut",
   "weight": "modeling",
   "chain_signature": [
@@ -95,8 +95,8 @@
     "modeling",
     "self-verification"
   ],
-  "results": "R1 the controller export and the eight road logs conformed (repeated marks, clocks, direction codes; Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the bay counts (Corvendale 3,376, Component 1; Ask 3); R3 the vehicles that pass straight through each valley road and the split of the visiting entries between its gateways (Thrangill East 13.9 per cent, Component 2; Ask 3); R4 the range each figure could sit in, from the estimates' own standard errors and 18 rebuilds; R5 hub users a season day and modules at each of the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals and missed by every rival series, and the window match refuted at a placebo lag (Step-by-Step)",
-  "one_fact_test": "\"A car that arrives while another leaves inside the same five minutes never shows in the bay count\": its one-step fix (the rises counted on finer and coarser grids and carried to a zero interval) rescues none of the 21 graded figures (Corvendale's arrivals at 1,311 against 3,312 to 3,448, Corvendale West at one module); executed in full as the fitted estimator it rescues 2 of 7 results and earns 27 on the rubric.",
+  "results": "R1 the controller export and the eight road logs conformed (repeated marks, clocks, direction codes; Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the bay counts (Corvendale 3,325, Component 1; Ask 3); R3 the vehicles that pass straight through each valley road and the split of the visiting entries between its gateways (Thrangill East 62.5 per cent, Component 2; Ask 3); R4 the range each figure could sit in, from the estimates' own standard errors and 18 rebuilds; R5 hub users a season day and modules at each of the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals and missed by every rival series, and the window match refuted at a placebo lag (Step-by-Step)",
+  "one_fact_test": "\"A car that arrives while another leaves inside the same five minutes never shows in the bay count\": its one-step fix (the rises counted on finer and coarser grids and carried to a zero interval) rescues none of the 21 graded figures (Corvendale's arrivals at 1,310 against 3,262 to 3,389, Corvendale West at one module); executed in full as the fitted estimator it rescues 2 of 7 results and earns 27 on the rubric.",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "differentiation": {
