@@ -1,0 +1,15 @@
+{
+  "task": "ag_task3",
+  "stage": "DRAWN",
+  "status": "DRAWN",
+  "domain": "epidemiology-public-health",
+  "subdomain": "disease-surveillance-outbreak-anomaly-detection",
+  "objective": "anomaly-detection",
+  "core_level": 5,
+  "v4_hardened": true,
+  "deliverables": [
+    "osph_winter_surveillance_model_2027.xlsx",
+    "osph_winter_preparedness_briefing_2027.pptx"
+  ],
+  "drawn_at": "2026-12-05T01:18:00Z"
+}

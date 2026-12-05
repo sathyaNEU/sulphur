@@ -1,0 +1,149 @@
+{
+  "task": "ag_task3",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-04",
+  "slot_note": "v4-hardened Level 5 epidemiology multi-instrument surveillance anomaly detection with zero closed strategies",
+  "domain": "epidemiology-public-health",
+  "subdomain": "disease-surveillance-outbreak-anomaly-detection",
+  "niche": "peak winter 2027 true respiratory infection incidence across seven southern New Zealand catchments reconstructed from blind Hui-Walter tripartite swab EM, deconvolved storm-water-diluted wastewater RNA shedding, and transfer-aliquot-linked regional DBS IgG serology",
+  "objective": "anomaly-detection",
+  "shape": "04",
+  "decision_type": "designation_set",
+  "answer_unit": "set_of_items",
+  "answer": "Outbreak Alert (>= 95.0/100k): CLUT-05 (108.5), FIOR-07 (107.9), QUEE-03 (107.6); Elevated Watch (60.0 to < 95.0/100k): INVE-02 (79.1), DUNE-01 (76.9), OAMA-04 (75.9); Baseline (< 60.0/100k): GORE-06 (42.0); Regional Population-Weighted Mean Incidence: 83.95/100k (261.1 weekly cases)",
+  "answer_source": "ag_task3/generator/figures.json",
+  "gap": [
+    "population",
+    "time"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G8",
+    "G11",
+    "G14"
+  ],
+  "gate_g": "signal_vs_noise_or_hold",
+  "calibration_form": "parallel_run_overlap",
+  "stump_strategy": "classification_error",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "monitoring_export",
+  "stump_class": "analytical",
+  "analyst_test": "After harmonizing regional clinic, wastewater, and serology feeds, a careful analyst in a hurry computes raw swab positivity or pooled-platform Rogan-Gladen prevalence without blind tripartite Hui-Walter EM (understating rapid-antigen-heavy QUEE-03 below 95/100k), takes raw wastewater RNA or linear flow-ratio averages without estimating nonlinear storm-water pipe dilution and deconvolving the multi-day fecal shedding kernel (dropping alpine FIOR-07 below 95/100k), and applies raw IgG cutoffs or additive lab-mean offsets without affine slope-plus-intercept calibration through blinded inter-lab transfer aliquots (dropping CLUT-05 below 95/100k), misclassifying all three Outbreak Alert catchments.",
+  "domain_test": "Every decisive quantity is a public-health infectious-disease surveillance reconstruction: blind Hui-Walter/Dawid-Skene latent-class EM across three imperfect respiratory diagnostic assays without gold-standard labels, Tikhonov deconvolution of an 11-day viral fecal shedding kernel under power-law storm-water inflow dilution, and affine dried-blood-spot IgG optical-density calibration linked across regional laboratories via blinded transfer aliquots; swapping epidemiology catchments and biological shedding for finance or logistics destroys every surveillance estimator.",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:surveillance_tripartite_em_wastewater_deconv_interlab_serology",
+  "layer1": [
+    "mixed_date_formats",
+    "re_keyed_identifiers",
+    "superseded_versions",
+    "unit_normalization",
+    "missing_sentinel_cleanup"
+  ],
+  "stakeholder_role": "Chief Medical Officer of Health",
+  "role_family": "field_unit_lead",
+  "scoring_unit": "per episode",
+  "spine": {
+    "file": "clinical_swab_register_2026.csv",
+    "rows": 29400,
+    "entity": "one symptomatic respiratory clinic swab specimen with catchment, assay platform, collection date, and binary test readout",
+    "grain": "specimen_id (swab test record)",
+    "source": "synthetic"
+  },
+  "forum": "minister_or_cabinet",
+  "forcing_event": "season_or_peak",
+  "org_family": "hospital_or_health_provider",
+  "world": {
+    "geography": "New Zealand (Otago and Southland, Dunedin, fictional Otago & Southland Public Health Directorate)",
+    "currency": "NZD",
+    "org_type": "regional public health surveillance directorate",
+    "invented_names": [
+      "Otago & Southland Public Health Directorate",
+      "DUNE-01",
+      "INVE-02",
+      "QUEE-03",
+      "OAMA-04",
+      "CLUT-05",
+      "GORE-06",
+      "FIOR-07"
+    ],
+    "people": [
+      "Andrew Enright",
+      "Hamish Godfrey",
+      "Tessa Carter",
+      "Steven Kennedy",
+      "Paul Doyle",
+      "Maddison Russell"
+    ]
+  },
+  "deliverables": [
+    "osph_winter_surveillance_model_2027.xlsx",
+    "osph_winter_preparedness_briefing_2027.pptx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "which",
+  "driver": "Each monitored area's true incident rate sums three partially observed detection streams whose instruments fail on different axes: clinical tests span three imperfect assays with no gold-standard label column so platform error rates must be recovered jointly via latent-class EM on paired multi-test subsamples; environmental effluent readings convolve multi-day biological excretion tails with nonlinear storm-water dilution requiring joint dilution-exponent estimation and kernel deconvolution; and unlinked regional serology labs drift in both slope and offset requiring affine harmonization strictly through blinded inter-laboratory transfer aliquots.",
+  "driver_concrete": "Each Otago-Southland catchment's peak winter 2027 true incident respiratory infection rate under Standard OSPH-SURV-2027 (Outbreak Alert >= 95.0/100k, Elevated Watch 60.0 to < 95.0/100k, Baseline < 60.0/100k) combines (1) blind Hui-Walter tripartite latent-class EM recovery of platform (Se, Sp) and platform-aware clinical incidence on 29,400 clinic swabs plus 4,500 tripartite paired swabs (opening QUEE-03), (2) joint nonlinear storm-water infiltration exponent estimation and regularized 11-day fecal shedding deconvolution on daily municipal wastewater RNA and inflow gauges (opening FIOR-07), and (3) affine optical-density calibration of three regional DBS IgG serology labs through 36 blinded inter-lab transfer aliquots (opening CLUT-05).",
+  "stump": "Careful solvers use raw swab positivity or pooled-platform Rogan-Gladen inversion (dropping QUEE-03 below 95/100k), read raw wastewater RNA or linear flow-mean scaling without nonlinear dilution and shedding deconvolution (dropping FIOR-07 below 95/100k), and apply raw assay cutoffs or additive lab-mean shifts without affine inter-lab transfer calibration (dropping CLUT-05 below 95/100k), failing native-unit 2026 surveillance falsification checks by 6.2x to 16.1x.",
+  "answer_shape": "flagged-set",
+  "weight": "hard-to-measure",
+  "chain_signature": [
+    "missingness-measurement",
+    "modeling",
+    "validation",
+    "uncertainty",
+    "synthesis"
+  ],
+  "results": "R1 conformed Otago-Southland clinical swab, wastewater gauge, and DBS serology registers; R2 regional clinical respiratory incidence via blind Hui-Walter tripartite EM (C1); R3 deconvolved subclinical wastewater shedding incidence under nonlinear storm-water dilution (C2); R4 unreported community serology incidence via affine inter-lab transfer-aliquot calibration (C3); R5 native-unit 2026 surveillance falsification F1-F3; R6 catchment 2027 total incident rates; R7 regional population-weighted incidence and weekly community case totals; R8 2027 Winter Outbreak Alert and Elevated Watch catchment designations.",
+  "one_fact_test": "Applying pooled-platform Rogan-Gladen inversion (S1), linear flow-ratio wastewater scaling (S2), or additive lab-mean serology offsets (S3) still misclassifies QUEE-03, FIOR-07, and CLUT-05 respectively and misses C1, C2, and C3, rescuing zero of the three Outbreak Alert catchments.",
+  "strategy_label": "WORKS IN FORM",
+  "mechanism_source": "design_note",
+  "differentiation": {},
+  "lineage": [],
+  "notes": "ag_task3 v1 (core.py CORE PASS level 5, v4_hardened=True, 15 variants, falsification 6.2x-16.1x, v4-ECF 1-stump lost 34/43/39, 2-stump lost 32/32/32, reflex 12, 0 silent figures, 89% coupled non-ECF asks, all 3 coded one-fact shortcuts fail)",
+  "skeleton": {
+    "decision_form": "per_unit_diagnosis",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "noisy_label_information",
+      "served_state_outlives_source_failure",
+      "local_standards_linked_by_shared_raters"
+    ],
+    "mechanisms": [
+      "tripartite_hui_walter_latent_class_em_swab_inversion",
+      "nonlinear_inflow_dilution_fecal_shedding_kernel_deconvolution",
+      "affine_interlab_transfer_aliquot_serology_calibration"
+    ],
+    "detection": [
+      "second_source_at_other_grain",
+      "residual_by_subgroup",
+      "layout_or_physics",
+      "naive_ignores_what_it_should_depend_on"
+    ],
+    "moves": [
+      "em_latent_fit",
+      "invert_recording_algorithm",
+      "network_adjustment_of_pairwise_links",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "primary_record",
+      "second_grain_source",
+      "panel_or_survey_sample",
+      "governing_standard",
+      "schedule_or_plan",
+      "crosswalk_or_migration_map",
+      "unused_distractor"
+    ]
+  },
+  "registered": "2026-12-05T01:33:44Z",
+  "shell": {
+    "question form": "which",
+    "second-sentence opener": "put",
+    "deliverable set": "pptx+xlsx"
+  }
+}
