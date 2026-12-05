@@ -1,19 +1,19 @@
 {
  "task": "task31",
- "status": "READY",
+ "status": "BUILD",
  "domain": "urban-regional-science",
  "subdomain": "accessibility-agglomeration-location-analysis",
  "objective": "opportunity-sizing-decision",
- "stage": 5,
- "stage_name": "ready",
- "updated": "2026-12-05T15:04:22-05:00",
+ "stage": 3,
+ "stage_name": "build",
+ "updated": "2026-12-05T15:13:31-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Fund 13 modules: three at Corvendale West (2,235 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,105) and Corvendale East (1,090), one each at Thrangill West (828) and Stanraw East (727), and none at Wythebeck West (382)",
  "chain": "R1 the controller export and the eight road logs conformed (reflex, Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the second moments of the polled bay count: Corvendale 3,325 (Component 1, S1; Ask 3); R3 the vehicles that pass straight through each road from the entry and exit pairs one transit apart, and the split of the rest: Thrangill East 62.5 per cent (Component 2, S2; Ask 3); R4 the range of every figure (18 rebuilds and the estimates' standard errors); R5 hub users a season day and modules at the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals (off by 2.37, rivals by 23.7 to 172) and the window match refuted at a placebo lag (Step-by-Step)",
- "resume": "stage 5 READY, owed by the author: the prompt rewrite in their own words (voice-check.py task31 --rewrite), the heart window override (ban.weight and ban.forum against ag_task6, drawn after this card), the upload of target.zip, the two runs, then /triage-runs task31",
+ "resume": "stage 3: one architect feasibility round on build_world (a5ce086116992e4f9): every one-way lane-hour physical for a cattle-grid site and the minimum headway near 2 s, with the 204-route window-match family still all wrong at 50 or under; stop rule, if any family member lands once the flows are physical, report it and do not tune around it (then the author decides); room on the arrival band tops folded in; then the rebuild, every gate, one re-judge, READY",
  "history": [
   {
    "date": "2026-12-04",
@@ -74,6 +74,10 @@
   {
    "date": "2026-12-05T15:04:22-05:00",
    "event": "READY again after the realism repair: road passages at or after 23:00 dropped, car-park departures by each car's own dusk; full rebuild byte-identical (target 580d773e, golden 6477e70a); gates as before (heart BLOCK for the author, leak and precut WARN); the note synced to the core output; judge pass 3 DETERMINISTIC, APPROVE"
+  },
+  {
+   "date": "2026-12-05T15:13:31-05:00",
+   "event": "READY withdrawn before upload a second time: lane loads beyond a lane's capacity at the cattle-grid stations and 1-s headways (the debounce note's root) go to the architect for one feasibility round with a stop rule"
   }
  ],
  "draw": {
@@ -559,5 +563,11 @@
   "why": "a close-out pile in the road logs: on the outbound lanes the 22:59 minute holds 5.7 to 12.7 passages a day against 0.07 to 0.15 a minute over 22:00 to 22:58 (over 3x on 74 to 83 of 84 days), the day's last passage at exactly 22:59:55 on 81 to 84 days; build_world clamps visitors' exits and residents' returns to 22:59:55 and the headway pass spreads them back, where HTS-2611 1.1's loggers recording 05:00 to 23:00 would not record them; a generator-setting tell construction_tells.py does not test",
   "also_measured": "the bay counts' last poll drops 1.4 cars at Corvendale Head against 0.1 a poll over the hour before (the car-park departure clamp), left to the architect; site 03 '+' carries 10 lane-hours over 1,800 vehicles (busiest 2,708) and site 07 E 4, out of scope, flagged for the author",
   "resolved": "READY again the same day: the architect's repair drops what the loggers would not record and gives each car a dusk of its own; rebuilt, every gate re-run, re-judged once (pass 3 DETERMINISTIC, APPROVE)"
+ },
+ "ready_withdrawn_2": {
+  "date": "2026-12-05",
+  "ready_commit": "fa7386e",
+  "why": "the road logs carry more than a lane can, against dataset-generation item 7: site 03 '+' peaks at 2,708 vehicles one way in an hour (10 lane-hours over 1,800, 19 over 1,500), site 07 E 4 over 1,800 (8 over 1,500), at stations HTS-2611 section 2 puts at cattle grids; 15.4 per cent of passages sit exactly 1 s behind the one ahead, the root of the judge's debounce note on passes 2 and 3, which the platform's audit may read as an unpinned fork (the debounce moves Corvendale East to one module and Thrangill East to three)",
+  "also": "the arrival band tops sit on the ten-minute second-difference rebuild: the judge's own gives 3,472.2, 2,254.0, 1,543.2 and 1,962.7 against core.py's 3,471.8, 2,253.6, 1,543.0 and 1,962.3 (stated 3,472, 2,254, 1,543, 1,963)"
  }
 }
