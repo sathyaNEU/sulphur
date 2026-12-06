@@ -1,19 +1,19 @@
 {
  "task": "task30",
- "status": "DRAWING",
+ "status": "DESIGN",
  "domain": "business-operations-analytics",
  "subdomain": "workforce-labour-planning",
  "objective": "forecasting",
- "stage": 1,
- "stage_name": "draw",
- "updated": "2026-12-06T14:10:01-05:00",
+ "stage": 2,
+ "stage_name": "design",
+ "updated": "2026-12-06T14:56:51-05:00",
  "doctrine": "throughout",
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "call": "not fixed: the core is at CORE FAIL on one row. As it stands the golden names Wexbourne (38,857 engineer hours against a roster line of 35,200), Pennar (50,301 against 49,280) and Stowick (55,876 against 51,040) short in 2026, with Harnsea (48,752 against 56,320), Colby Vale (40,675 against 42,240) and Thirlmoss (54,910 against 63,360) covered.",
- "chain": "owed with the full note; the two decisive steps are S1 (which call-outs are controller faults, by latent classes over three records of cause with the close-code table free by depot; components: the call-outs the desk clears at Wexbourne and Pennar) and S2 (what a job and a site visit take, from engineer-day totals on site visits and jobs; components: the planned-visit hours at Stowick and Colby Vale).",
- "resume": "the stump architect (a369239b48cce9422) on the coordinator's word: one further measured variant of architecture 3 (the proposed dial in checkpoint_cap_2026_12_06), then the card refreshed, the note in full to precut exit 0 and prompt.txt re-checked; /build task30 from 3 only after the status reads DESIGN",
+ "call": "Wexbourne (38,668 engineer hours against a roster line of 35,200), Pennar (50,219 against 49,280) and Stowick (55,918 against 51,040) are short in 2026; Harnsea (48,820 against 56,320), Colby Vale (41,536 against 42,240) and Thirlmoss (55,011 against 63,360) are not. The reflex route names Colby Vale, Wexbourne and Stowick.",
+ "chain": "R1 the linked panel (engineer-days with job lines, site visits and drive; gateway call-outs with three records of cause); R2 the call-outs the desk clears (S1's component: Wexbourne 1,043, Pennar 1,140), by latent classes over the close code, the parts issue and the event class with the close-code table free by depot; R3 the hours the planned visits take (S2's component: Stowick 39,070, Colby Vale 26,903), from day totals less the vehicle record's drive fitted on site visits and jobs by depot; R4 the checks on the depots' own records; R5 each depot's 2026 hours and the desk hours freed (19,856); R6 the short depots. Level 4.",
+ "resume": "stage 3: the build agent (Opus) executes the Build brief on core.py 9f8389b7; then stage 4 from the coordinator",
  "history": [
   {
    "date": "2026-12-04",
@@ -92,6 +92,10 @@
    "date": "2026-12-06T14:10:01-05:00",
    "status": "DRAWING",
    "event": "architecture 3 drawn (business-operations-analytics, workforce and labour planning, forecasting); the core measured in three variants, CORE PASS level 4 as first measured on the third, then CORE FAIL on one row once the golden was set to plain maximum likelihood and a fit each depot alone was coded as a route; the card registered with no force (WARN); the prompt drafted (voice-check PASS); handed back at the cap"
+  },
+  {
+   "date": "2026-12-06T14:56:51-05:00",
+   "event": "design: architecture 3 at its fourth measured variant (granted, ruling_fourth_variant_2026_12_06). CORE PASS level 4, 33 rows, output md5 a7b5f2d4aa471da9e099f2c6eb13b237; Colby Vale opened by S2 and Pennar by S1; no coded route or battery member files the golden's call; one stump lost alone 19 and 24; dearest wrong route 49 and 50 (any controller sign with the hours fitted in full), reported as a review risk and not dialled. The battery is the full cross of admitted rebuilds (89) under two data tests. Card figures refreshed in place (registration kept, no force), DESIGN_NOTE.md in full to precut exit 0 (119 checks, 0 FAIL, 5 WARN), prompt.txt unchanged and voice-check PASS. Nothing committed by the architect."
   }
  ],
  "draw": {
@@ -104,14 +108,13 @@
   "analysis_type": "Forecasting & Predictive Modeling",
   "answer_shape": "schedule-capacity",
   "weight": "measurement",
-  "card": "registered 2026-12-06T18:52:16Z with no force, verdict WARN (its figures are the first measurement of variant 3 and are refreshed when the core passes)",
+  "card": "registered 2026-12-06T18:52:16Z with no force, verdict WARN; its figure sentences refreshed in place to the passing core (measured variant 4), the registration kept; a fresh draft checked today BLOCKs on ban.weight and ban.forcing_event against task3 v3, a window shift",
   "prompt": "drafted, voice-check PASS"
  },
  "precut": {
-  "exit": 1,
+  "exit": 0,
   "date": "2026-12-06",
-  "line": "FAIL  task30: 74 checks, 56 FAIL, 3 WARN",
-  "why": "generator/core.py exit 1: CORE FAIL  task30 architecture 3: 1 failing checks (run routes land wrong); the note is a checkpoint body, not the note in full"
+  "line": "PASS  task30: 119 checks, 0 FAIL, 5 WARN"
  },
  "ruling": {
   "date": "2026-12-05",
@@ -219,5 +222,42 @@
   "pass": "CORE PASS level 4 with Colby Vale still opened by S2 and a second member by S1, every call-landing route gone; then the card refreshed, the note in full to precut exit 0, the status DESIGN",
   "fail": "hand back with the rows; no fifth variant",
   "flag_for_the_author": "the card registered weight measurement and strategy grain_or_unit after dry runs BLOCKed modeling (task32 v2), hard-to-measure and classification_error (task31 v3); the labels fit the design, and the choice is flagged as a possible relabel"
+ },
+ "core": {
+  "last_line": "CORE PASS level 4  task30 architecture 3",
+  "rows": "33 PASS",
+  "output_md5": "a7b5f2d4aa471da9e099f2c6eb13b237",
+  "core_py_md5": "9f8389b74772c1099d42b1032b862991",
+  "variant": "architecture 3, measured variant 4 (PLACE[1] -0.010, ACCESS 0.50 kept); afterwards no dial of the world moved: the golden's hours fit each depot's own, the battery the full cross of admitted rebuilds (89), the call-outs on lifts off the gateway drawn after every other array for the all-records rebuild",
+  "rubric": "one stump lost alone 19 house and 24 v4-ECF (either stump); reflex, rigorous and the four run routes 9 and 7; each stump fixed alone 19",
+  "open_members": "2: Pennar by S1; Colby Vale by S2"
+ },
+ "review_risks_2026_12_06": [
+  "Dearest wrong route: any controller sign counted with the hours fitted in full (generous family, also S1's far side) earns 49.3 on the house rubric and 49.7 on v4-ECF, printed 49 and 50: at the 50 line, not dialled. It lands S2's two component figures and four depots' hours and misses Pennar by 5.38 per cent. If the printed 50 is read as not under 50, this is the one failing row and the status goes back.",
+  "Other families: cut-off 42 and 43 (latent classes with unmixed days), calibrated 34 and 37, hedge 27 and 30. No coded route, battery member or one-fact shortcut files the golden's call.",
+  "Thin margins: the nearest admitted rebuild leaves Colby Vale 1.36 per cent under its line (golden 1.67, 704 hours, family spread 424); Pennar's nearest is 1.44 over (golden 1.90, 939 hours, spread 274). The code calibrated on agreed cases with the hours fitted in full is wrong by 0.72 per cent at Colby Vale (0.40 on trimmed days); parts then event then code with the hours fitted in full is wrong only through Pennar, 0.66 per cent under; the drive-out half measure beside the depot-alone latent fit is wrong by 1.58 per cent at Colby Vale.",
+  "S2 once named is one regression with a site-visit term on day totals (next to the closed margin card and reflex R102); the day totals score any form a run fits. It is priced on the forms a run fits without the visit term, all coded and wrong.",
+  "The keyed days fitted on visits and jobs with weights for how days come to be keyed file the golden's call (Colby Vale 1.44 under, or 0.54 under each depot alone) with Colby Vale's hours outside its band each depot alone; ruled out of the battery by the paid-hours identity (10.0 and 10.2 standard errors).",
+  "Five latent classes gain 44.8 in twice the log likelihood on 30 parameters (AIC and BIC both prefer four); the best five-class fit files the same shares, but a local maximum that splits the controller class would put Pennar's desk figure above its band (seen once in scratch, not printed by core.py).",
+  "The golden's desk hours freed (19,856) sit 6.6 per cent above the world's own (18,627), which is just under the band's foot (18,771); the call and the component bands hold the world's values.",
+  "Guard: the filed card checks WARN with no BLOCK; a fresh draft of the same card BLOCKs on ban.weight and ban.forcing_event against task3 v3, registered 86 seconds after it (a window shift, nothing relabelled, no force). latent_structure_estimation is on five live builds; the sibling task31 v3 shares both abstract estimator forms. Level 4, not 5; two distinct wrong calls among the single drops."
+ ],
+ "ruling_design_2026_12_06": {
+  "by": "the coordinator",
+  "accepted": "architecture 3, fourth measured variant (Corvane Lift Services, six depots' 2026 engineer hours; business-operations-analytics, workforce and labour planning; forecasting) at CORE PASS level 4, core.py md5 9f8389b74772c1099d42b1032b862991, output a7b5f2d4aa471da9e099f2c6eb13b237; precut 119 checks, 0 FAIL; guard WARN on the filed card, nothing forced",
+  "the_generous_family": "its dearest setting (any controller sign counted, the hours fitted in full) prices at 49.3 / 49.7 and files a wrong call: accepted. The house bar for a run that loses one stump is 50 or under and it holds unrounded; the route rose from 42 / 43 because the auditor's rebuilds widened Wexbourne's band, and a band is never thinned to buy price.",
+  "beyond_the_two_dials": "the golden's hours fit made each depot's own (the 0.7 shrink was a constant only core.py knew, a fork an auditor finds), the battery made the full cross of admitted rebuilds (89), and the call-outs off the gateway drawn after every other array: accepted as repairs of determinism, not a fifth variant",
+  "no_dictionary": "the first Build brief's data_dictionary.docx does not ship (dataset-generation section 3; leak.py's first sweep). Its pins are re-homed with no change of content: columns named for grain, unit and clock; lookup tables (close codes and gateway event codes with their cause groups, job kinds with planning standard hours, a depot register with earlier codes, the parts catalogue's class); SF5 and SF8 in the planning brief; the basis values (STD, MAN) in one sentence of a time recording procedure written as a real procedure; the raising event in the remote desk agreement. The note's fork table, pinning list, literal reader and Build brief are brought to it.",
+  "review_risks": [
+   "the generous family at 49.3 / 49.7",
+   "S2 once named is one regression with a site-visit term, next to the closed margin card",
+   "a second route (keyed days with weights) files the golden's call and is rejected only by the paid-hours identity",
+   "a five-class local maximum could lift Pennar's desk figure above its band: for the stage 4 judge",
+   "desk hours freed: the world's value (18,627) is just under the band's foot (18,771)",
+   "Colby Vale 1.67 per cent under its line and Pennar 1.90 over, the nearest admitted rebuilds at 1.36 and 1.44",
+   "a fresh draft of the card BLOCKs on ban.weight and ban.forcing_event against task3 v3, registered 86 seconds after it: a window shift, for the author at READY",
+   "level 4; latent_structure_estimation on five live builds; task31 v3 shares both abstract estimator forms"
+  ],
+  "then": "stage 3 by a build agent on Opus, executing the Build brief"
  }
 }
