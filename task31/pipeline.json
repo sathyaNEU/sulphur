@@ -6,14 +6,14 @@
  "objective": "comparative-explanation",
  "stage": 2,
  "stage_name": "design",
- "updated": "2026-12-06T14:10:00-05:00",
+ "updated": "2026-12-06T15:20:00-05:00",
  "doctrine": "throughout",
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Re-tender Rutas Cierzo (4.05 per cent of carriage under the 2027 draft award) and Galaica de Portes (4.39), put Cargas Levantia (3.21) and B\u00e9tica Trans (2.89) on an improvement notice, and renew Transportes Arlanz\u00f3n Norte (2.00) and Meseta Carga (2.21); the earlier stamp with the counted lanes' loss rate would re-tender Cargas Levantia, put Meseta Carga and Rutas Cierzo on a notice and renew B\u00e9tica Trans.",
  "chain": "R1 the transport file, the handheld events, the goods-in log and the stock system conformed (reflex, Step-by-Step only); R2 each carrier's 2026 on-time share at the branch gate from the two late stamps: Cargas Levantia 89.51 per cent (Component 1, S1), Meseta Carga 93.33 (Component 2, S1); R3 each carrier's units lost per 1,000 on cross-dock lanes from the count losses against its deliveries: Rutas Cierzo 9.851 (Component 3, S2), B\u00e9tica Trans 7.842 (Component 4, S2); R4 the check on the two-stamp rows (the golden off by 0.232 points, every rival by 1.753 or more; Step-by-Step); R5 the loss estimator read at the counting branches, where it has to read nil (0.22 per 1,000 against 1.15 to 2.93; Step-by-Step); R6 each carrier's 2027 service failure charge, per cent of carriage: 2.003, 3.206, 4.053, 2.205, 2.889, 4.390 (Ask 1, under both stumps); R7 the call against the 2.5 and 3.5 lines (Recommendation).",
- "resume": "/build task31 from 3",
+ "resume": "stage 3: the build agent (Opus) executes the Build brief on core.py 06f40679; then stage 4 from the coordinator",
  "history": [
   {
    "date": "2026-12-04",
@@ -111,6 +111,11 @@
    "date": "2026-12-06T14:10:00-05:00",
    "status": "DESIGN",
    "event": "the fresh draw: architecture 3, the carrier service review (supply-chain-logistics, transportation-network, comparative explanation); core.py CORE PASS level 4 on the third measured variant (output md5 d1fb1c6fc7052d14f51fe3c32bcdee99), the card registered with no BLOCK and nothing forced, the note to precut exit 0, prompt.txt to voice-check PASS; stage 3 owed"
+  },
+  {
+   "date": "2026-12-06T15:20:00-05:00",
+   "status": "DESIGN",
+   "event": "the battery-completion pass: 30 readings of the stamps and 24 fits of the loss, admitted or refused by the data, the family their cross (340 rebuilds, one call); CORE PASS level 4 (output md5 fed866745e7c27067f1054d1ce5ac4bd), every corelib price unchanged, bands re-read, precut exit 0; three call-right rungs priced over 50 reported for a ruling"
   }
  ],
  "draw": {
@@ -141,8 +146,8 @@
   "date": "2026-12-06",
   "seed": 3106,
   "rows": "corelib 33 PASS, 0 FAIL",
-  "output_md5": "d1fb1c6fc7052d14f51fe3c32bcdee99",
-  "core_md5": "aff42330ba148be765642e51fd7c6f8f",
+  "output_md5": "fed866745e7c27067f1054d1ce5ac4bd",
+  "core_md5": "06f4067988658bf75214892fa1ef6492",
   "v4_hardened": true,
   "rubric": {
    "house": {
@@ -173,33 +178,41 @@
    "generous": "generous:meanres_only and generous:flat_only 45.5 and 46.5 (S2 made in full, a one-step S1), then generous:pooled_only 32.8 and 40.0"
   },
   "bands": {
-   "OT_K2": "89.38 to 90.12",
-   "OT_K4": "93.05 to 93.68",
-   "LX_K3": "8.174 to 10.48",
-   "LX_K5": "6.294 to 8.392",
-   "R27_K1": "1.865 to 2.07",
-   "R27_K2": "2.986 to 3.31",
-   "R27_K3": "3.763 to 4.154",
-   "R27_K4": "2.136 to 2.269",
-   "R27_K5": "2.638 to 2.972",
-   "R27_K6": "4.21 to 4.459"
+   "OT_K2": "89.33 to 89.89",
+   "OT_K4": "93.13 to 93.62",
+   "LX_K3": "8.212 to 10.29",
+   "LX_K5": "6.319 to 8.267",
+   "R27_K1": "1.869 to 2.044",
+   "R27_K2": "3.035 to 3.321",
+   "R27_K3": "3.748 to 4.141",
+   "R27_K4": "2.092 to 2.305",
+   "R27_K5": "2.628 to 2.974",
+   "R27_K6": "4.187 to 4.474"
   },
   "thin": [
    "level 4, not 5",
-   "the generous family's two dearest settings earn 45.5 (house) and 46.5 (v4-ECF) with a wrong call, over the round's 45 line by 0.5 and 1.5, under 50",
-   "the partial rung (S1 made, S2 fitted with no stock term) files the golden's call and earns 45.8 and 45.5; ruled out by its counting-branch reading (1.15 per 1,000 against 0.22) and the stock term (t 39.2)",
-   "S2 has two honest routes to its figure (the joint fit with a stock term; the contrast less its own counting-branch reading, inside the bands and in the battery)",
-   "one-fact shortcut of S1 misses the call through Meseta Carga alone (2.631, 0.131 over 2.5); the plain contrast with golden stamps through Cargas Levantia alone (3.665, 0.165 over 3.5)",
-   "delay rates up a fifth leave Meseta Carga 0.042 and Cargas Levantia 0.070 under their lines",
-   "the truth of Meseta Carga's rate (2.289) sits 0.020 above its band top and of its on-time share (92.954) 0.10 under its band bottom: the golden family reads that carrier's on-time share about 0.37 point high (sampling noise in the deconvolution), and the on-time bands are about 0.3 point wide each side"
-  ]
+   "the generous family's two dearest settings earn 45.5 (house) and 46.5 (v4-ECF) with a wrong call (unchanged)",
+   "three rungs make S1 in full, fit S2 from the stock counts with a control set the counting branches refuse, file the golden's call and earn 54.7 to 59.7 (house) and 53.0 to 61.5 (v4-ECF); S2 is lost outright only by a run that stays on the booked shortages or the claims",
+   "Meseta Carga's on-time band (93.13 to 93.62) still excludes the world's value (92.95): every admitted reading of the records, the mixture of normals included, gives 93.2 to 93.5; the difference is the draw of the stamps",
+   "refused rebuilds a judge could still run land outside the stated on-time band of Cargas Levantia: a fixed weight of 60 gaps on the desk cells reads 90.00 (inside the band stretched by half, 90.08) and desk cells pooled to lane type and clerks 90.45 (outside); the Step-by-Step has to state both refusals with the gap's likelihood",
+   "the no-stock-term rung lands Cargas Levantia's rate by 0.001 inside the stretched band",
+   "delay rates up a fifth leave Meseta Carga 0.042 and Cargas Levantia 0.070 under their lines (unchanged)"
+  ],
+  "after": "the battery-completion pass of 2026-12-06 (ruling_design_2026_12_06): no world dial and no golden figure moved; the accepted DRAWN core was output d1fb1c6fc7052d14f51fe3c32bcdee99, file aff42330ba148be765642e51fd7c6f8f",
+  "runtime_seconds": 104,
+  "battery": "30 readings of the stamps (20 admitted) and 24 fits of the loss (17 admitted), each admitted or refused by the data; the family is the cross of the admitted, 340 rebuilds, one call",
+  "rungs_call_right": {
+   "no stock term": "54.7 house, 53.0 v4-ECF (was 45.8 and 45.5)",
+   "each carrier's deliveries on their own": "54.7 and 53.0 (new)",
+   "sales and stock slopes common to a category": "59.7 and 61.5 (new); Cargas Levantia at 3.468, 0.032 under its line"
+  }
  },
  "precut": {
   "exit": 0,
   "date": "2026-12-06",
   "last_line": "PASS  task31: 116 checks, 0 FAIL, 1 WARN",
   "warn": "stump factorial: depth level on paper, level 4 (2 necessary stumps)",
-  "note": "the row on effort measured on the cut pack reads generator/effort.json, which is still the dead architecture 2 pack's file (seven results, a reflex route at 9.0, so it agrees with the new note by coincidence of shape); it is a measurement of nothing in architecture 3 until stage 3 rewrites effort.json. The fork table carries SF1 to SF19 because the dead build's generator/checks.py asserts those ids; the build rewrites checks.py against the new table"
+  "note": "after the battery-completion pass; the row on effort measured on the cut pack still reads the dead architecture 2 pack's generator/effort.json until stage 3 rewrites it; the fork table carries SF1 to SF19 because the dead build's generator/checks.py asserts those ids"
  },
  "guard": {
   "date": "2026-12-06",
@@ -903,5 +916,85 @@
    "Meseta Carga's on-time band excludes the world's value",
    "family resemblance to task30 v3 on latent_structure_estimation"
   ]
+ },
+ "battery_pass_2026_12_06": {
+  "date": "2026-12-06",
+  "by": "the stump-architect (a5ce086116992e4f9), under ruling_design_2026_12_06",
+  "moved": "no world dial, no golden figure; core.py's estimators gained the rebuilds' switches, the tests and the cross",
+  "admission": "a delay-cell rebuild by the gap's own likelihood (twice the log-likelihood given up against the 1 per cent point of chi-square on the cells it moves); every reading of the stamps by the three two-stamp statistics (2.576 standard errors); a lateness family by the earlier stamp's histogram; a loss fit by its reading at the counting branches (chi-square on six carriers, clustered on the branch, against 16.8) or by the joint fit it nests in",
+  "added_admitted": {
+   "S1": [
+    "driver cells drawn toward the carrier's, weights from the cells' own spread",
+    "the same with fixed weights",
+    "driver cells by lane type as well",
+    "desk cells drawn toward the lane type's, weights from the cells' own spread",
+    "desk cells by half-year as well",
+    "both sets drawn toward their pools",
+    "thin-cell floors halved",
+    "a Weibull shape fitted to the gap (0.996)",
+    "grid of 1 minute",
+    "25 and 100 iterations",
+    "kernel classes 3 by 3 and 10 by 10",
+    "lateness fitted half-year by half-year",
+    "lateness a mixture of three normals (histogram chi-square 146 on 137 against 178)"
+   ],
+   "S2": [
+    "the per-unit-sold form (14.5 against 16.8)",
+    "a trend beside sales and stock (15.9)",
+    "count-cycle effects by category (12.0)",
+    "the fit category by category (15.6)"
+   ]
+  },
+  "refused": {
+   "S1": [
+    "delays fitted on the odd days: the gap's likelihood gives up 1,979 against 1,547",
+    "delays fitted on the even days: 1,910 against 1,549",
+    "thin-cell floors doubled: 777 against 413",
+    "desk cells drawn toward the lane type's with a fixed weight of 60 gaps: 1,382 against 1,103",
+    "driver cells with the handheld generations together: 1,613 against 501, and 3.6 standard errors on a two-stamp statistic",
+    "driver cells pooled to carrier and handheld generation: 6,222 against 756",
+    "desk cells with one and two clerks together: 6,497 against 1,115, and 10.4 standard errors",
+    "desk cells pooled to lane type and clerks: 15,613 against 1,104",
+    "lateness one normal: histogram chi-square 9,480 on 176 against 223, and 19.6 standard errors",
+    "lateness a mixture of two normals: 288 on 188 against 236"
+   ],
+   "S2": [
+    "slopes by branch, categories stacked: 27.4 against 16.8 at the counting branches",
+    "the same trimmed: 40.4",
+    "the same weighted by sales: 33.7",
+    "sales and stock slopes common to a category: 45.4",
+    "no stock term: 285.9",
+    "a branch's deliveries on its main carrier: 12,182 on 6 against the joint fit",
+    "each carrier's deliveries on their own: the other carriers' deliveries at the same branches add 751 to 43,635 on 5"
+   ]
+  },
+  "left_the_old_battery": "seven of the accepted 16 are refused by the data: driver cells without the handheld generation, driver cells pooled to the carrier, desk cells without the clerks, the fixed-weight desk cells, the odd and the even days, and slopes by branch (three settings)",
+  "bands_old_new": {
+   "OT_K2": "89.38 to 90.12 -> 89.33 to 89.89",
+   "OT_K4": "93.05 to 93.68 -> 93.13 to 93.62",
+   "LX_K3": "8.174 to 10.48 -> 8.212 to 10.29",
+   "LX_K5": "6.294 to 8.392 -> 6.319 to 8.267",
+   "R27_K1": "1.865 to 2.07 -> 1.869 to 2.044",
+   "R27_K2": "2.986 to 3.31 -> 3.035 to 3.321",
+   "R27_K3": "3.763 to 4.154 -> 3.748 to 4.141",
+   "R27_K4": "2.136 to 2.269 -> 2.092 to 2.305",
+   "R27_K5": "2.638 to 2.972 -> 2.628 to 2.974",
+   "R27_K6": "4.21 to 4.459 -> 4.187 to 4.474"
+  },
+  "prices": "every corelib row unchanged (one stump lost 19 and 24 each, reflex 9 and 7, rigorous 9 and 7, calibrated 19 and 24, cutoff, generous and hedge 9 and 7); every family setting unchanged (dearest 45.5 and 46.5); the no-stock-term rung 45.8 and 45.5 -> 54.7 and 53.0; two rungs priced for the first time, each with the golden's call: each carrier on its own 54.7 and 53.0, slopes common to a category 59.7 and 61.5",
+  "stop_conditions": "none met as written (no admitted rebuild moves the call; no one-stump-lost or run route and no family passes 50); the three call-right rungs over 50 are reported to the coordinator as the decision owed",
+  "meseta_on_time_band_holds_world_value": false
+ },
+ "ruling_battery_pass_2026_12_06": {
+  "by": "the coordinator",
+  "accepted": "the battery pass: 340 admitted rebuilds (20 readings of the stamps by 17 fits of the loss), each admitted only where the data do not reject it, every one filing the golden's call; core.py md5 06f4067988658bf75214892fa1ef6492, output fed866745e7c27067f1054d1ce5ac4bd, CORE PASS level 4; precut 116 checks, 0 FAIL; every corelib price unchanged",
+  "the_three_rungs": "S1 in full with S2 fitted from the stock counts by a specification the counting branches refuse (no stock term 54.7 / 53.0; each carrier's deliveries on their own 54.7 / 53.0; sales and stock slopes common to a category 59.7 / 61.5) files the golden's call. Ruled: accepted, no dial. Each is a run that has made S1 in full and S2 in substance (it left the booked shortages for the stock counts and fitted the carriers), so it is the careful run earning more, not a run that lost a stump; S2 lost outright stays at 19 / 24. Keeping the call the same under every stock-count fit is also the safer side on determinism: no textbook specification moves the call, so none has to be refuted to pin it.",
+  "review_risks": [
+   "a run that makes S1 in full and fits S2 by the textbook panel specification prices at 59.7 / 61.5 with the call right",
+   "Cargas Levantia sits 0.032 under its line on that rung",
+   "Meseta Carga's on-time band (93.13 to 93.62) does not hold the world's value (92.95): the draw of the stamps, which no rebuild on the same records moves",
+   "two rejected rebuilds an auditor could still run land above Cargas Levantia's on-time band (90.00 and 90.45 against 89.89); each refusal is stated with its figure in the Step-by-Step"
+  ],
+  "then": "stage 3 by a build agent on Opus, executing the Build brief; the folder's other generator files, blocks, reports and cut artifacts are the dead architecture's and are replaced"
  }
 }

@@ -19,6 +19,7 @@ count cycle, net of what moves with sales and stock in each branch and category.
 
 Nothing here reads a prompt or solves a task: every estimator below is arithmetic on this world's own arrays.
 """
+import math
 import os
 import sys
 
@@ -150,7 +151,7 @@ def world(seed=SEED):
 
 
 # ============================================================ S1: the arrival behind two late stamps
-def fit_delays(w, drv_cell="driver_dev", mu_cell="site_clerks", tail="mean", rows=None):
+def fit_delays(w, drv_cell="driver_dev", mu_cell="site_clerks", tail="mean", rows=None, floors=1.0):
     """The two delays from the gap between the stamps. Left of zero the gap falls at the desk's rate whatever the
     driver; right of zero at the driver's rate whatever the desk; the share right of zero then gives the share of
     confirmations made at once. Returns per row (lam, pi, mu)."""
@@ -175,25 +176,41 @@ def fit_delays(w, drv_cell="driver_dev", mu_cell="site_clerks", tail="mean", row
         return 1.0 / np.where(m > 0, m, np.nan), cnt
 
     # the desk's rate
+    half = (w["day"] >= DAYS // 2).astype(int)
     if mu_cell == "site":
         gm, ngm = w["brn"], J
+    elif mu_cell == "site_clerks_half":                # a freer desk cell: each half of the year apart
+        gm, ngm = (w["brn"] * 2 + (w["clerks"] - 1)) * 2 + half, 4 * J
     else:
         gm, ngm = w["brn"] * 2 + (w["clerks"] - 1), 2 * J
     neg = use & (D < 0)
     mu_g, cnt = rate(-D[neg], gm[neg], ngm)
     st_g = w["st"] * 2 + (w["clerks"] - 1)
     mu_s, _ = rate(-D[neg], st_g[neg], 4)
-    thin = (cnt < 25) | ~np.isfinite(mu_g)
-    if mu_cell == "site_shrunk":
-        wgt = cnt / (cnt + 60.0)
-        back = mu_s[(np.arange(ngm) // 2 >= JD).astype(int) * 2 + np.arange(ngm) % 2]
+    thin = (cnt < 25 * floors) | ~np.isfinite(mu_g)
+    if mu_cell in ("site_shrunk", "site_eb"):
+        strat = (np.arange(ngm) // 2 >= JD).astype(int) * 2 + np.arange(ngm) % 2
+        back = mu_s[strat]
+        if mu_cell == "site_shrunk":                   # a fixed prior weight of 60 gaps
+            wgt = cnt / (cnt + 60.0)
+        else:                                          # the weight the cells' own spread gives (between-cell variance over sampling variance)
+            wgt = np.zeros(ngm)
+            for q in range(4):
+                r = (strat == q) & ~thin
+                noise = (1.0 / back[r]) ** 2 / cnt[r]
+                between = max(np.var(1.0 / mu_g[r]) - noise.mean(), 0.0)
+                wgt[r] = between / (between + noise)
         mu_g = 1.0 / (wgt / np.where(thin, back, mu_g) + (1 - wgt) / back)
     mu = np.where(thin[gm], mu_s[st_g], mu_g[gm])
+    if mu_cell == "lane_clerks":                       # the most pooled desk cell: lane type by clerks on duty
+        mu = mu_s[st_g]
     # the driver's rate and the share confirmed at once
     if drv_cell == "driver":
         gd, ngd = w["drv"], C * NDRV
     elif drv_cell == "carrier_dev":
         gd, ngd = car * 2 + w["new"], 2 * C
+    elif drv_cell == "driver_dev_lane":                # a freer driver cell: each lane type apart
+        gd, ngd = (w["drv"] * 2 + w["new"]) * 2 + w["st"], 4 * C * NDRV
     else:
         gd, ngd = w["drv"] * 2 + w["new"], 2 * C * NDRV
     gc = car * 2 + w["new"]
@@ -209,18 +226,53 @@ def fit_delays(w, drv_cell="driver_dev", mu_cell="site_clerks", tail="mean", row
 
     lam_c, pi_c, _, _ = lam_pi(gc, 2 * C)
     lam_d, pi_d, cp, ca = lam_pi(gd, ngd)
-    thin_d = (cp < 12) | (ca < 40) | ~np.isfinite(lam_d)
+    thin_d = (cp < 12 * floors) | (ca < 40 * floors) | ~np.isfinite(lam_d)
+    if drv_cell in ("driver_dev_shrunk", "driver_dev_eb"):   # each driver cell drawn toward its carrier and handheld generation
+        cell = np.arange(ngd)
+        back = (cell // 2) // NDRV * 2 + cell % 2
+        if drv_cell == "driver_dev_shrunk":            # fixed prior weights of 30 gaps and 100 consignments
+            wl, wp = cp / (cp + 30.0), ca / (ca + 100.0)
+        else:                                          # the weights the cells' own spread gives
+            wl, wp = np.zeros(ngd), np.zeros(ngd)
+            for q in range(2 * C):
+                r = (back == q) & ~thin_d
+                if r.sum() < 3:
+                    continue
+                nl = (1.0 / lam_c[q]) ** 2 / cp[r]
+                bl = max(np.var(1.0 / lam_d[r]) - nl.mean(), 0.0)
+                wl[r] = bl / (bl + nl)
+                npi = pi_c[q] * (1 - pi_c[q]) / ca[r]
+                bp = max(np.var(pi_d[r]) - npi.mean(), 0.0)
+                wp[r] = bp / (bp + npi)
+        lam_d = 1.0 / (wl / np.where(np.isfinite(lam_d), lam_d, lam_c[back]) + (1 - wl) / lam_c[back])
+        pi_d = wp * pi_d + (1 - wp) * pi_c[back]
     lam = np.where(thin_d[gd], lam_c[gc], lam_d[gd])
     pi = np.where(thin_d[gd], pi_c[gc], pi_d[gd])
     return lam, pi, mu
 
 
-def kernels(rho, a, h, KE):
-    """Mass of the residual (the earlier stamp less the arrival) on each cell difference, per class."""
+def gap_loglik(w, fit):
+    """The log-likelihood of the gap between the stamps under fitted delays (lam, pi, mu) per row: its sign is a
+    draw with the chance (1 - pi) mu / (lam + mu) of the desk coming first, and its size falls at the driver's rate
+    on that side and at the desk's on the other. Rows stamped in the same second are left out."""
+    lam, pi, mu = fit
+    D = w["oP"] - w["oR"]
+    ppos = np.clip((1 - pi) * mu / (lam + mu), 1e-9, 1 - 1e-9)
+    ll = np.where(D > 0, np.log(ppos) + np.log(lam) - lam * D, np.log(1 - ppos) + np.log(mu) + mu * D)
+    return float(ll[D != 0].sum())
+
+
+def kernels(rho, a, h, KE, shape=1.0):
+    """Mass of the residual (the earlier stamp less the arrival) on each cell difference, per class. shape other
+    than 1 gives the delays a Weibull form of that shape with the same mean residual."""
     ke = np.arange(KE + 1)
     lo = np.maximum(ke * h - h / 2.0, 0.0)
     hi = ke * h + h / 2.0
-    kv = (1 - a)[:, None] * (np.exp(-rho[:, None] * lo[None]) - np.exp(-rho[:, None] * hi[None]))
+    if shape == 1.0:
+        kv = (1 - a)[:, None] * (np.exp(-rho[:, None] * lo[None]) - np.exp(-rho[:, None] * hi[None]))
+    else:
+        sc = rho[:, None] * math.gamma(1.0 + 1.0 / shape)
+        kv = (1 - a)[:, None] * (np.exp(-(sc * lo[None]) ** shape) - np.exp(-(sc * hi[None]) ** shape))
     kv[:, 0] += a
     return kv
 
@@ -241,15 +293,24 @@ def classes(rho, a, nr=6, na=6):
     return cls, ncl, np.where(cnt > 0, rm, 1.0), am
 
 
-def deconvolve(o, rho, a, wt, h=2.0, iters=45, flat=False, sub=None):
+def _erf(x):
+    """The error function to 1.5e-7 (Abramowitz and Stegun 7.1.26); numpy carries none."""
+    t = 1.0 / (1.0 + 0.3275911 * np.abs(x))
+    y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * np.exp(-x * x)
+    return np.sign(x) * y
+
+
+def deconvolve(o, rho, a, wt, h=2.0, iters=45, flat=False, nr=6, na=6, par=0, shape=1.0):
     """The lateness distribution of one carrier and lane type from the earlier stamp, by expectation-maximisation
-    on a grid of h minutes. Returns the on-time share, the late share of carriage, and the model's own prediction of
-    the share of rows whose earlier stamp falls after the slot (all rows and each subset in sub) beside the observed."""
+    on a grid of h minutes; with par > 0 the distribution is a mixture of that many normals fitted by the same
+    iteration. Returns the on-time share, the late share of carriage, the model's own prediction of the share of
+    rows whose earlier stamp falls after the slot, and the chi-square of the earlier stamp's histogram in
+    ten-minute bins against the fitted model, with its number of bins."""
     kmin, kmax, KE = -int(260 / h), int(420 / h), int(160 / h)
     G = kmax - kmin + 1
     ko = np.clip(np.ceil(o / h).astype(int), kmin, kmax) - kmin
-    cls, ncl, rm, am = classes(rho, a)
-    kv = kernels(rm, am, h, KE)
+    cls, ncl, rm, am = classes(rho, a, nr, na)
+    kv = kernels(rm, am, h, KE, shape)
     nn = np.zeros((ncl, G)); nw = np.zeros((ncl, G))
     np.add.at(nn, (cls, ko), 1.0)
     np.add.at(nw, (cls, ko), wt)
@@ -257,6 +318,21 @@ def deconvolve(o, rho, a, wt, h=2.0, iters=45, flat=False, sub=None):
     ok = kk >= 0
     kkc = np.where(ok, kk, 0)
     g = np.full(G, 1.0 / G)
+    if par:
+        mo = float(np.median(o)); so = float(np.quantile(o, 0.75) - np.quantile(o, 0.25)) / 1.349
+        init = [(mo - 4.0, so, 1.0), (mo + 1.5 * so, 2.5 * so, 0.08), (mo + 4.0 * so, 4.0 * so, 0.03), (mo - so, 0.6 * so, 0.3)][:par]
+        pm_, ps_, pw_ = (np.array(v, float) for v in zip(*init))
+        pw_ = pw_ / pw_.sum()
+        x = (np.arange(G) + kmin - 0.5) * h
+        edges = (np.arange(G + 1) + kmin - 1) * h
+
+        def mix():
+            cdf = 0.5 * (1.0 + _erf((edges[None, :] - pm_[:, None]) / (ps_[:, None] * np.sqrt(2.0))))
+            mass = np.diff(cdf, axis=1)
+            mass[:, 0] += cdf[:, 0]; mass[:, -1] += 1.0 - cdf[:, -1]
+            return pw_[:, None] * mass
+
+        comp = mix(); g = comp.sum(0)
     zero = -kmin                              # cells at or below this index are on time
     for it in range(1 if flat else iters):
         gn = np.zeros(G)
@@ -267,7 +343,14 @@ def deconvolve(o, rho, a, wt, h=2.0, iters=45, flat=False, sub=None):
             s = jt.sum(1, keepdims=True)
             r = jt / np.where(s > 0, s, 1.0)
             gn += np.bincount(kkc.ravel(), weights=(nn[c][:, None] * r).ravel(), minlength=G)
-        g = gn / gn.sum()
+        if par:
+            gam = comp / np.maximum(comp.sum(0), 1e-300) * gn[None, :]
+            nj = np.maximum(gam.sum(1), 1e-9)
+            pw_ = nj / nj.sum(); pm_ = (gam * x[None, :]).sum(1) / nj
+            ps_ = np.maximum(np.sqrt((gam * (x[None, :] - pm_[:, None]) ** 2).sum(1) / nj), h)
+            comp = mix(); g = comp.sum(0)
+        else:
+            g = gn / gn.sum()
     latec = 0.0; laten = 0.0
     for c in range(ncl):
         jt = (kv[c][None, :] * ok) if flat else (g[kkc] * kv[c][None, :] * ok)
@@ -278,13 +361,28 @@ def deconvolve(o, rho, a, wt, h=2.0, iters=45, flat=False, sub=None):
     cdf_e = np.cumsum(kv, 1)
     need = np.clip(zero - np.arange(G), -1, KE)   # the earlier stamp is after the slot when the residual passes this many cells
     pm = np.zeros(ncl)
+    exp_o = np.zeros(G)
     for c in range(ncl):
         pm[c] = (g * np.where(need < 0, 1.0, 1.0 - cdf_e[c][np.maximum(need, 0)])).sum()
-    return 1.0 - laten / nn.sum(), latec / nw.sum(), pm[cls]
+        pc = np.convolve(g, kv[c])
+        pc[G - 1] += pc[G:].sum()
+        exp_o += nn[c].sum() * pc[:G]
+    nbin = max(1, int(round(10.0 / h)))
+    idx = np.arange(G) // nbin
+    E = np.bincount(idx, weights=exp_o); O = np.bincount(idx, weights=nn.sum(0))
+    big = E >= 10.0
+    x2 = float(((O[big] - E[big]) ** 2 / E[big]).sum())
+    if E[~big].sum() > 0:
+        x2 += float((O[~big].sum() - E[~big].sum()) ** 2 / E[~big].sum())
+    return 1.0 - laten / nn.sum(), latec / nw.sum(), pm[cls], (x2, int(big.sum()) + int(E[~big].sum() > 0))
 
 
-def s1_golden(w, drv_cell="driver_dev", mu_cell="site_clerks", tail="mean", h=2.0, rows=None, flat=False, want_check=False, scale=1.0):
-    lam, pi, mu = fit_delays(w, drv_cell, mu_cell, tail, rows)
+def s1_golden(w, drv_cell="driver_dev", mu_cell="site_clerks", tail="mean", h=2.0, rows=None, flat=False, scale=1.0,
+              floors=1.0, iters=45, nr=6, na=6, par=0, halves=False, shape=1.0):
+    """One reading of the two stamps: the on-time share and the late share of carriage by carrier and lane type, the
+    three statistics of the two-stamp rows as this reading predicts them, and the chi-square of the earlier stamp's
+    histogram (summed over carriers and lane types, with its bins)."""
+    lam, pi, mu = fit_delays(w, drv_cell, mu_cell, tail, rows, floors)
     lam, mu = lam * scale, mu * scale          # scale moves both fitted delay rates together (the forcing table only)
     D = w["oP"] - w["oR"]
     o = np.minimum(w["oP"], w["oR"])
@@ -292,20 +390,29 @@ def s1_golden(w, drv_cell="driver_dev", mu_cell="site_clerks", tail="mean", h=2.
     a = np.where(D < 0, pi / (pi + (1 - pi) * lam / rho), 0.0)
     ont = np.zeros((C, 2)); late = np.zeros((C, 2))
     pred = np.zeros(w["n"])
+    x2 = 0.0; nb = 0
+    first = w["day"] < DAYS // 2
     for c in range(C):
         for t in (0, 1):
             m = (w["car"] == c) & (w["st"] == t)
-            ont[c, t], late[c, t], pred[m] = deconvolve(o[m], rho[m], a[m], w["charge"][m], h=h, flat=flat)
-    return ont, late, (check_stat(w, pred) if want_check else None)
+            on = 0.0; la = 0.0
+            for q in ([m & first, m & ~first] if halves else [m]):
+                o_, l_, pred[q], (x2q, nbq) = deconvolve(o[q], rho[q], a[q], w["charge"][q], h=h, iters=iters, flat=flat, nr=nr, na=na, par=par, shape=shape)
+                on += o_ * q.sum(); la += l_ * w["charge"][q].sum()
+                x2 += x2q; nb += nbq
+            ont[c, t], late[c, t] = on / m.sum(), la / w["charge"][m].sum()
+    return ont, late, check_stat(w, pred), (x2, nb)
 
 
 def check_stat(w, pred):
     """Three statistics of the two-stamp rows that no arrival time enters, as a model of arrival and stamps predicts
-    them and as the record holds them, in points: the share of rows whose earlier stamp is after the slot end; that
-    share's gap between one-clerk and two-clerk days at the same branch; and its gap between a driver's old and new
-    handheld. pred is the model's probability, row by row, that the earlier stamp is after the slot end."""
+    them and as the record holds them, in points, each with the record's own standard error: the share of rows whose
+    earlier stamp is after the slot end; that share's gap between one-clerk and two-clerk days at the same branch;
+    and its gap between a driver's old and new handheld. pred is the model's probability, row by row, that the
+    earlier stamp is after the slot end."""
     obs = (np.minimum(w["oP"], w["oR"]) > 0).astype(float)
-    out = {"level": (100 * pred.mean(), 100 * obs.mean())}
+    pbar = obs.mean()
+    out = {"level": (100 * pred.mean(), 100 * pbar, 100 * np.sqrt(pbar * (1 - pbar) / len(obs)))}
     for tag, cell, flag in (("one clerk less two", w["brn"], w["clerks"] == 1), ("old handheld less new", w["drv"] * 2 + w["st"], w["new"] == 0)):
         ng = int(cell.max()) + 1
         n1 = np.bincount(cell[flag], minlength=ng).astype(float); n0 = np.bincount(cell[~flag], minlength=ng).astype(float)
@@ -316,6 +423,8 @@ def check_stat(w, pred):
             m1 = np.bincount(cell[flag], weights=v[flag], minlength=ng) / np.maximum(n1, 1)
             m0 = np.bincount(cell[~flag], weights=v[~flag], minlength=ng) / np.maximum(n0, 1)
             res.append(100 * (wg * (m1 - m0)).sum() / wg.sum())
+        var = m1 * (1 - m1) / np.maximum(n1, 1) + m0 * (1 - m0) / np.maximum(n0, 1)
+        res.append(100 * np.sqrt((wg ** 2 * var).sum()) / wg.sum())
         out[tag] = tuple(res)
     return out
 
@@ -373,35 +482,63 @@ def s1_routes(w, fit):
 
 
 # ============================================================ S2: the loss the door never counted
-def s2_golden(w, controls="SK", weight=False, drop_first=False, trim=False, diff=False, level="bc", primary_only=False, mask=None):
+def _fit_cluster(X, y, bid, nb, k=C):
+    """Least squares with its covariance clustered on the branch: the first k coefficients, their covariance, and
+    each branch's influence on them."""
+    b, *_ = np.linalg.lstsq(X, y, rcond=None)
+    A = np.linalg.pinv(X.T @ X)
+    e = y - X @ b
+    sc = np.stack([np.bincount(bid, weights=X[:, q] * e, minlength=nb) for q in range(X.shape[1])], 1)
+    psi = sc @ A
+    return b[:k], (psi.T @ psi)[:k, :k], psi[:, :k]
+
+
+def _wald(b, V):
+    """A Wald chi-square of b against nil and its degrees of freedom (the rank of V)."""
+    return float(b @ np.linalg.pinv(V) @ b), int(np.linalg.matrix_rank(V))
+
+
+def s2_golden(w, controls="SK", weight=False, drop_first=False, trim=False, diff=False, level="bc", primary_only=False, mask=None,
+              wpow=0.5, cyc=False, common=False, bycat=False, apart=None, cov=False, test=False):
     """The delivery coefficient of the count losses at the by-exception branches, by carrier: within each branch and
     category the loss, and each carrier's deliveries, are taken net of what moves with sales and stock there, and
-    the pooled remainder is regressed. mask runs the same estimator on another set of branches."""
+    the pooled remainder is regressed. mask runs the same estimator on another set of branches; cov returns the
+    coefficients with their covariance clustered on the branch. The other switches are the rebuilds of the battery:
+    a trend beside sales and stock (controls "SKt"), the per-unit-sold form (weight with wpow 1), count-cycle effects
+    by category (cyc), sales and stock slopes common to a category (common), the fit category by category (bycat),
+    and the carriers taken apart (apart "main": all of a branch's deliveries on its main carrier; apart "alone": each
+    carrier's deliveries on their own). test returns the chi-square that takes an apart model against the joint fit."""
     ex = w["ex"] if mask is None else mask
     S, K, Y = w["S"][ex], w["K"][ex], w["Y"][ex].astype(float)
     Uc = np.moveaxis(w["Uc"][:, ex], 0, -1)            # (Jx, cat, win, C)
+    prim, sec = w["region"][ex], w["second"][ex]
     if primary_only:
         keep = (w["second"][ex] < 0)
-        S, K, Y, Uc = S[keep], K[keep], Y[keep], Uc[keep]
+        S, K, Y, Uc, prim, sec = S[keep], K[keep], Y[keep], Uc[keep], prim[keep], sec[keep]
     if drop_first:
         S, K, Y, Uc = S[..., 1:], K[..., 1:], Y[..., 1:], Uc[..., 1:, :]
+    wk = Uc.sum((0, 2)) / Uc.sum((0, 1, 2))            # each category's share of a carrier's deliveries (cat, C)
     if diff:
         S, K, Y, Uc = np.diff(S, axis=-1), np.diff(K, axis=-1), np.diff(Y, axis=-1), np.diff(Uc, axis=-2)
+    ncat = S.shape[1]
     if level == "b":                                   # one set of slopes per branch, categories stacked
         sh = S.shape
         S = S.reshape(sh[0], 1, -1); K = K.reshape(sh[0], 1, -1); Y = Y.reshape(sh[0], 1, -1)
         Uc = Uc.reshape(sh[0], 1, sh[1] * sh[2], C)
         cat = np.tile(np.repeat(np.arange(sh[1]), sh[2]), (sh[0], 1)).reshape(sh[0], 1, -1)
-    nw = S.shape[-1]
+    nb, nw = S.shape[0], S.shape[-1]
     cols = [np.ones_like(S)] if not diff else []
-    cols.append(S)
-    if "K" in controls:
-        cols.append(K)
+    if not common:
+        cols.append(S)
+        if "K" in controls:
+            cols.append(K)
+        if "t" in controls:
+            cols.append(np.broadcast_to(np.arange(nw, dtype=float), S.shape).copy())
     if level == "b":
         for k in range(1, NCAT):
             cols.append((cat == k).astype(float))
     Z = np.stack(cols, -1)                             # (.., win, p)
-    wgt = 1.0 / np.sqrt(np.maximum(np.abs(S), 1.0)) if weight else np.ones_like(S)
+    wgt = np.maximum(np.abs(S), 1.0) ** (-wpow) if weight else np.ones_like(S)
     Zw = Z * wgt[..., None]
     ZtZ = np.einsum("...wp,...wq->...pq", Zw, Zw)
     inv = np.linalg.pinv(ZtZ)
@@ -413,12 +550,53 @@ def s2_golden(w, controls="SK", weight=False, drop_first=False, trim=False, diff
 
     ry = resid(Y).ravel()
     ru = np.stack([resid(Uc[..., c]).ravel() for c in range(C)], 1)
+    bid = np.repeat(np.arange(nb), ry.size // nb)
+    X = ru
+    if apart == "main":                                # a branch's whole deliveries, on its main carrier
+        X = np.stack([ru.sum(1) * (prim[bid] == c) for c in range(C)], 1)
+        if test:
+            b12, V12, _ = _fit_cluster(np.concatenate([X, ru], 1), ry, bid, nb, k=2 * C)
+            return _wald(b12[C:], V12[C:, C:])
+    if apart == "alone" and test:                      # at the branches a carrier serves, do the others' deliveries add nothing
+        out = []
+        for c in range(C):
+            rows_ = ((prim == c) | (sec == c))[bid]
+            oth = [q for q in range(C) if q != c and np.abs(ru[rows_, q]).sum() > 0]
+            bq, Vq, _ = _fit_cluster(ru[rows_][:, [c] + oth], ry[rows_], bid[rows_], nb, k=1 + len(oth))
+            out.append(_wald(bq[1:], Vq[1:, 1:]))
+        return out
+    if common:                                         # sales and stock slopes common to a category, a level per branch and category
+        rs, rk = resid(S), resid(K)
+        ext = []
+        for k in range(ncat):
+            for v in (rs, rk):
+                z = np.zeros_like(v); z[:, k] = v[:, k]; ext.append(z.ravel())
+        X = np.concatenate([X, np.stack(ext, 1)], 1)
+    if cyc:                                            # a count-cycle effect by category, through each unit's own projection
+        M = (np.eye(nw)[None, None] - np.einsum("...wp,...pq,...vq->...wv", Zw, inv, Zw)) * wgt[..., None, :]
+        Xd = np.zeros((nb, ncat, nw, ncat * nw))
+        for k in range(ncat):
+            Xd[:, k, :, k * nw:(k + 1) * nw] = M[:, k]
+        X = np.concatenate([X, Xd.reshape(-1, ncat * nw)], 1)
+    cid = (np.arange(ry.size) // nw) % ncat
     if trim:
         cap = np.quantile(np.abs(ry), 0.99)
         k2 = np.abs(ry) <= cap
-        ry, ru = ry[k2], ru[k2]
-    beta, *_ = np.linalg.lstsq(ru, ry, rcond=None)
-    return beta
+        ry, X, bid, cid = ry[k2], X[k2], bid[k2], cid[k2]
+    if bycat:                                          # six coefficients per category, weighted by the category's deliveries
+        beta = np.zeros(C); psi = np.zeros((nb, C))
+        for k in range(ncat):
+            r = cid == k
+            bk, _, pk = _fit_cluster(X[r], ry[r], bid[r], nb)
+            beta += wk[k] * bk; psi += pk * wk[k][None, :]
+        V = psi.T @ psi
+    elif apart == "alone":
+        beta = np.array([(X[:, c] @ ry) / (X[:, c] @ X[:, c]) for c in range(C)])
+        psi = np.stack([np.bincount(bid, weights=X[:, c] * (ry - beta[c] * X[:, c]), minlength=nb) / (X[:, c] @ X[:, c]) for c in range(C)], 1)
+        V = psi.T @ psi
+    else:
+        beta, V, _ = _fit_cluster(X, ry, bid, nb)
+    return (beta, V) if cov else beta
 
 
 def wald(w, cut, mask):
@@ -503,6 +681,42 @@ def figures_for(ont, late, lx, ld, W26, W27, N):
     return f
 
 
+def chi2_point(df, z=2.3263):
+    """The 1 per cent point of chi-square on df degrees of freedom (Wilson and Hilferty)."""
+    return df * (1.0 - 2.0 / (9.0 * df) + z * math.sqrt(2.0 / (9.0 * df))) ** 3
+
+
+def cells_moved(w, fit, fit0):
+    """How many of the golden's delay cells (a rate and an at-once share per driver and handheld generation, a rate
+    per site and clerks on duty) a rebuild's delays leave changed."""
+    gd, gm = w["drv"] * 2 + w["new"], w["brn"] * 2 + (w["clerks"] - 1)
+    n = 0
+    for v, v0, g in ((fit[0], fit0[0], gd), (fit[1], fit0[1], gd), (fit[2], fit0[2], gm)):
+        ch = (np.abs(v - v0) > 1e-9 * np.abs(v0)).astype(float)
+        n += int((np.bincount(g, weights=ch) > 0).sum())
+    return n
+
+
+def gap_shape(w):
+    """The spread of each side of the gap inside the golden's cells (its coefficient of variation, 1 for an
+    exponential), and the Weibull shape with that coefficient of variation over both sides."""
+    D = w["oP"] - w["oR"]
+    cvs = []; dev = []
+    for m, g in ((D > 0, w["drv"] * 2 + w["new"]), (D < 0, w["brn"] * 2 + (w["clerks"] - 1))):
+        x, gg = np.abs(D[m]), g[m]
+        mean, cnt = gmean(x, gg, int(gg.max()) + 1)
+        ok = cnt[gg] >= 40
+        d = (x[ok] / mean[gg][ok] - 1.0) ** 2
+        cvs.append(float(np.sqrt(d.mean()))); dev.append(d)
+    cv = float(np.sqrt(np.concatenate(dev).mean()))
+    lo, hi = 0.5, 2.0
+    for _ in range(60):
+        k = 0.5 * (lo + hi)
+        c = math.sqrt(math.gamma(1 + 2 / k) / math.gamma(1 + 1 / k) ** 2 - 1)
+        lo, hi = (k, hi) if c > cv else (lo, k)
+    return cvs, 0.5 * (lo + hi)
+
+
 FIG_IDS = ["OT_K2", "OT_K4", "LX_K3", "LX_K5"]
 R26_IDS = ["R26_" + m for m in NAMES]          # the same charge on the 2026 lane mix: printed for the note, never graded
 
@@ -518,28 +732,118 @@ def main():
     t_ont, t_late = by_group(w, (w["L"] > 0).astype(float))
     t_lx = w["short"][:, ex].sum((1, 2, 3)) / w["Uc"][:, ex].sum((1, 2, 3))
     t_ld = w["short"][:, ~ex].sum((1, 2, 3)) / w["Uc"][:, ~ex].sum((1, 2, 3))
-    # ---- the golden and its battery: fourteen rebuilds of each estimator's conventions, paired in order
-    v1 = [dict(), dict(drv_cell="driver"), dict(drv_cell="carrier_dev"), dict(mu_cell="site"), dict(mu_cell="site_shrunk"),
-          dict(tail="median"), dict(tail="trim"), dict(h=3.0), dict(rows=(w["day"] % 2 == 0)), dict(rows=(w["day"] % 2 == 1)),
-          dict(drv_cell="driver", tail="trim"), dict(mu_cell="site_shrunk", tail="median"), dict(h=3.0, tail="trim"),
-          dict(drv_cell="driver", mu_cell="site_shrunk")]
-    v2 = [dict(), dict(weight=True, drop_first=True), dict(weight=True), dict(drop_first=True), dict(trim=True), dict(diff=True),
-          dict(level="b"), dict(primary_only=True), dict(weight=True, trim=True), dict(level="b", trim=True),
-          dict(level="b", weight=True), dict(diff=True, trim=True), dict(primary_only=True, weight=True),
-          dict(drop_first=True, trim=True)]
-    s1 = [s1_golden(w, want_check=(i == 0), **v) for i, v in enumerate(v1)]
-    s2 = [s2_golden(w, **v) for v in v2]
+    # ---- the golden and its battery. Each estimator's conventions are moved one at a time (and a few together), and
+    # a rebuild sets the bands only where the data do not reject it: a delay-cell rebuild by the gap's own likelihood
+    # (twice the log-likelihood it gives up against the 1 per cent point of chi-square on the cells it moves), every
+    # reading of the stamps by the three statistics of the two-stamp rows (2.576 standard errors), a lateness family
+    # by the earlier stamp's histogram, and a rebuild of the loss fit by its reading at the counting branches, where
+    # the true value is nil (a chi-square on six carriers, clustered on the branch), or by the joint fit it nests in.
+    cvs, shp = gap_shape(w)
+    odd = (w["day"] % 2 == 1)
+    V1 = [("the golden", dict()),
+          ("driver cells drawn toward the carrier's, weights from the cells' own spread", dict(drv_cell="driver_dev_eb")),
+          ("driver cells drawn toward the carrier's, fixed weights", dict(drv_cell="driver_dev_shrunk")),
+          ("driver cells by lane type as well", dict(drv_cell="driver_dev_lane")),
+          ("desk cells drawn toward the lane type's, weights from the cells' own spread", dict(mu_cell="site_eb")),
+          ("desk cells by half-year as well", dict(mu_cell="site_clerks_half")),
+          ("thin-cell floors halved", dict(floors=0.5)),
+          ("delay rates from the median", dict(tail="median")),
+          ("delay rates from the trimmed mean", dict(tail="trim")),
+          ("delays of a Weibull shape fitted to the gap", dict(shape=shp)),
+          ("grid of 1 minute", dict(h=1.0)),
+          ("grid of 3 minutes", dict(h=3.0)),
+          ("25 iterations", dict(iters=25)),
+          ("100 iterations", dict(iters=100)),
+          ("kernel classes 3 by 3", dict(nr=3, na=3)),
+          ("kernel classes 10 by 10", dict(nr=10, na=10)),
+          ("lateness fitted half-year by half-year", dict(halves=True)),
+          ("lateness a mixture of three normals", dict(par=3, iters=200)),
+          ("grid of 3 minutes with the trimmed mean", dict(h=3.0, tail="trim")),
+          ("driver and desk cells both drawn toward their pools", dict(drv_cell="driver_dev_eb", mu_cell="site_eb")),
+          ("delays fitted on the odd days", dict(rows=odd)),
+          ("delays fitted on the even days", dict(rows=~odd)),
+          ("thin-cell floors doubled", dict(floors=2.0)),
+          ("desk cells drawn toward the lane type's, a fixed weight of 60 gaps", dict(mu_cell="site_shrunk")),
+          ("driver cells with the handheld generations together", dict(drv_cell="driver")),
+          ("driver cells pooled to carrier and handheld generation", dict(drv_cell="carrier_dev")),
+          ("desk cells with one and two clerks together", dict(mu_cell="site")),
+          ("desk cells pooled to lane type and clerks", dict(mu_cell="lane_clerks")),
+          ("lateness one normal", dict(par=1, iters=100)),
+          ("lateness a mixture of two normals", dict(par=2, iters=200))]
+    fit = fit_delays(w)
+    ll0 = gap_loglik(w, fit)
+    dkeys = ("drv_cell", "mu_cell", "tail", "rows", "floors")
+    s1 = []; adm1 = []; why1 = []
+    for name, v in V1:
+        res = s1_golden(w, **v)
+        fv = fit_delays(w, **{k: x for k, x in v.items() if k in dkeys})
+        lr, mv = 2.0 * (ll0 - gap_loglik(w, fv)), cells_moved(w, fv, fit)
+        zmax = max(abs(p_ - o_) / se for p_, o_, se in res[2].values())
+        x2, nb = res[3]
+        why = []
+        if mv > 0 and lr > chi2_point(mv):
+            why.append("the gap's likelihood gives up %.0f against %.0f on %d cells" % (lr, chi2_point(mv), mv))
+        if zmax > 2.576:
+            why.append("a two-stamp statistic misses by %.1f standard errors" % zmax)
+        par = v.get("par", 0)
+        if par:
+            df = nb - 12 * (3 * par - 1)
+            if x2 > chi2_point(df):
+                why.append("the earlier stamp's histogram: chi-square %.0f on %d against %.0f" % (x2, df, chi2_point(df)))
+            else:
+                why.append("ok: histogram chi-square %.0f on %d against %.0f" % (x2, df, chi2_point(df)))
+        s1.append(res); adm1.append(not [x for x in why if not x.startswith("ok")])
+        why1.append("; ".join(why) if why else "gap %.0f on %d cells, check %.1f" % (lr, mv, zmax))
+    V2 = [("the golden", dict()),
+          ("weighted by sales", dict(weight=True)),
+          ("weighted by sales, first cycle out", dict(weight=True, drop_first=True)),
+          ("first cycle out", dict(drop_first=True)),
+          ("trimmed", dict(trim=True)),
+          ("first differences", dict(diff=True)),
+          ("single-carrier branches", dict(primary_only=True)),
+          ("weighted by sales, trimmed", dict(weight=True, trim=True)),
+          ("first differences, trimmed", dict(diff=True, trim=True)),
+          ("single-carrier branches, weighted by sales", dict(primary_only=True, weight=True)),
+          ("first cycle out, trimmed", dict(drop_first=True, trim=True)),
+          ("per unit sold", dict(weight=True, wpow=1.0)),
+          ("a trend beside sales and stock", dict(controls="SKt")),
+          ("count-cycle effects by category", dict(cyc=True)),
+          ("fitted category by category", dict(bycat=True)),
+          ("slopes by branch, categories stacked", dict(level="b")),
+          ("slopes by branch, trimmed", dict(level="b", trim=True)),
+          ("slopes by branch, weighted by sales", dict(level="b", weight=True)),
+          ("sales and stock slopes common to a category", dict(common=True)),
+          ("no stock term", dict(controls="S")),
+          ("a branch's deliveries on its main carrier", dict(apart="main")),
+          ("each carrier's deliveries on their own", dict(apart="alone"))]
+    s2 = []; adm2 = []; why2 = []; name2 = []
+    for name, v in V2:
+        b = s2_golden(w, **v)
+        chi, df = _wald(*s2_golden(w, mask=~ex, cov=True, **v))
+        why = "counting branches %.1f against %.1f" % (chi, chi2_point(df))
+        ok = chi <= chi2_point(df)
+        if v.get("apart") == "main":
+            c2, d2 = s2_golden(w, test=True, **v)
+            ok = ok and c2 <= chi2_point(d2)
+            why += "; against the joint fit %.0f on %d" % (c2, d2)
+        if v.get("apart") == "alone":
+            tests = s2_golden(w, test=True, **v)
+            ok = ok and all(c2 <= chi2_point(d2) for c2, d2 in tests)
+            why += "; the other carriers' deliveries at the same branches %.0f to %.0f on 5" % (min(t[0] for t in tests), max(t[0] for t in tests))
+        s2.append(b); adm2.append(ok); why2.append(why); name2.append(name)
     # two more rebuilds of the second estimator: the heavy-against-light contrast less its own reading at the counting
     # branches, where every transit loss is booked at the door and the contrast should read nothing
     for cut in (1.25, 1.5):
-        s2.append(wald(w, cut, ex) - wald(w, cut, ~ex))
-    s1 = s1 + [s1[0], s1[3]]
+        s2.append(wald(w, cut, ex) - wald(w, cut, ~ex)); adm2.append(True); name2.append("heavy against light at %.2f, less its counting-branch reading" % cut)
+        why2.append("its counting-branch reading is taken out by construction")
+    waldcal = s2[len(V2)]
+    a1 = [i for i in range(len(s1)) if adm1[i]]
+    a2 = [i for i in range(len(s2)) if adm2[i]]
     r2 = s2_routes(w)
-    r2["waldcal"] = s2[-2]
+    r2["waldcal"] = waldcal
     g_ld = r2["door"]
-    fit = fit_delays(w)
     r1, (al, be) = s1_routes(w, fit)
-    f_ont, f_late, f_chk = s1_golden(w, flat=True, want_check=True)
+    f_ont, f_late, f_chk, _ = s1_golden(w, flat=True)
     r1["flat"] = (f_ont, f_late)
     r1["gold"] = (s1[0][0], s1[0][1])
     r2["gold"] = s2[0]
@@ -553,7 +857,8 @@ def main():
 
     truth = figures_for(t_ont, t_late, t_lx, t_ld, W26, W27, N)
     gold = F("gold", "gold")
-    fam = [figures_for(s1[i][0], s1[i][1], s2[i], g_ld, W26, W27, N) for i in range(len(s2))]
+    # the family is every admitted reading of the stamps crossed with every admitted fit of the loss
+    fam = [figures_for(s1[i][0], s1[i][1], s2[k], g_ld, W26, W27, N) for i in a1 for k in a2]
     lat = {"S1": F("min", "gold"), "S2": F("gold", "transfer"), "S1+S2": F("min", "transfer")}
     named = {"direct": F("P", "booked"), "rigorous": F("shift", "transfer")}
     runs = {
@@ -580,7 +885,7 @@ def main():
 
     # ---- the falsification check: three statistics of the two-stamp rows, each model's own prediction against the record
     def miss(chk):
-        return sum(abs(p - o) for p, o in chk.values())
+        return sum(abs(v[0] - v[1]) for v in chk.values())
 
     g_chk = s1[0][2]
     om = np.minimum(w["oP"], w["oR"])
@@ -640,8 +945,28 @@ def main():
     print("2027 service failure charge, per cent of carriage      " + "  ".join("%7s" % m for m in NAMES))
     line("truth", truth); line("golden", gold)
     print("%-34s %s" % ("family spread", "  ".join("%7.3f" % max(abs(f[m] - gold[m]) for f in fam) for m in NAMES)))
-    for i, f in enumerate(fam):
-        line("  rebuild %2d" % (i + 1), f)
+    print("the battery: %d readings of the stamps (%d admitted) and %d fits of the loss (%d admitted); the family is their cross, %d rebuilds" % (
+        len(s1), len(a1), len(s2), len(a2), len(fam)))
+    print("delays' form: coefficient of variation of the gap's sides inside the golden's cells, driver side %.3f, desk side %.3f (an exponential's is 1); "
+          "Weibull shape fitted %.3f" % (cvs[0], cvs[1], shp))
+
+    def otc_(o):
+        return 100.0 * (o * N).sum(1) / N.sum(1)
+
+    print("readings of the stamps: on-time share at the gate K1 to K6, the 2027 rate with the golden's loss fit K1 to K6")
+    for i, (name, v) in enumerate(V1):
+        f = figures_for(s1[i][0], s1[i][1], s2[0], g_ld, W26, W27, N)
+        print("  %-8s %-78s %s | %s | %s" % ("admitted" if adm1[i] else "REJECTED", name, " ".join("%6.2f" % x for x in otc_(s1[i][0])),
+              " ".join("%6.3f" % f[m] for m in NAMES), why1[i]))
+    print("fits of the by-exception loss: units lost per 1,000 K1 to K6, the 2027 rate with the golden's reading of the stamps K1 to K6")
+    for i in range(len(s2)):
+        f = figures_for(s1[0][0], s1[0][1], s2[i], g_ld, W26, W27, N)
+        print("  %-8s %-78s %s | %s | %s" % ("admitted" if adm2[i] else "REJECTED", name2[i], " ".join("%6.2f" % (1000 * x) for x in s2[i]),
+              " ".join("%6.3f" % f[m] for m in NAMES), why2[i]))
+    print("%-34s %s" % ("family low", "  ".join("%7.3f" % min(f[m] for f in fam) for m in NAMES)))
+    print("%-34s %s" % ("family high", "  ".join("%7.3f" % max(f[m] for f in fam) for m in NAMES)))
+    print("%-34s %s" % ("components, family low", "  ".join("%9.3f" % min(f[i] for f in fam) for i in FIG_IDS)))
+    print("%-34s %s" % ("components, family high", "  ".join("%9.3f" % max(f[i] for f in fam) for i in FIG_IDS)))
     for k in ("S1", "S2", "S1+S2"):
         line("lattice " + k, lat[k])
     line("direct (carrier stamp, booked)", named["direct"]); line("rigorous (shift, door rate)", named["rigorous"])
@@ -661,7 +986,7 @@ def main():
           (1000 * s2[0]).round(2).tolist(), (1000 * g_ld).round(2).tolist()))
     print("readings of the by-exception loss per 1,000: " + "; ".join("%s %s" % (k, (1000 * r2[k]).round(2).tolist()) for k in
           ("transfer", "claims", "excess", "pooled", "all_loss", "wald1.25", "wald1.5", "waldcal", "sales_only")))
-    print("check, predicted and observed (points): golden %s" % "; ".join("%s %.3f against %.3f" % (k, p_, o_) for k, (p_, o_) in g_chk.items()))
+    print("check, predicted and observed (points): golden %s" % "; ".join("%s %.3f against %.3f (standard error %.3f)" % (k, p_, o_, se_) for k, (p_, o_, se_) in g_chk.items()))
     print("check misses: golden %.3f; %s" % (fals["golden"], "; ".join("%s %.3f" % kv for kv in rivals.items())))
     pl = {"golden": s2_golden(w, mask=~ex), "no stock term": s2_golden(w, controls="S", mask=~ex), "heavy against light": wald(w, 1.25, ~ex),
           "pooled": pooled(w, ~ex)}
@@ -671,8 +996,8 @@ def main():
     # ---- forcing: each fitted input moved by its spread across the rebuilds, and by a fifth, with the call under each
     lam0, _, mu0 = fit
     dev = 0.0
-    for v in v1:
-        fv = fit_delays(w, **{k: x for k, x in v.items() if k in ("drv_cell", "mu_cell", "tail", "rows")})
+    for i in a1:
+        fv = fit_delays(w, **{k: x for k, x in V1[i][1].items() if k in dkeys})
         dev = max(dev, abs((1.0 / fv[0]).mean() / (1.0 / lam0).mean() - 1.0), abs((1.0 / fv[2]).mean() / (1.0 / mu0).mean() - 1.0))
     print("mean fitted delays across the rebuilds: within %.1f per cent of the golden's" % (100 * dev))
 
@@ -681,7 +1006,7 @@ def main():
 
     for tag, sc in (("delay rates down by their spread", 1 - dev), ("delay rates up by their spread", 1 + dev),
                     ("delay rates down a fifth", 0.8), ("delay rates up a fifth", 1.2)):
-        o_, l_, _ = s1_golden(w, scale=sc)
+        o_, l_, _, _ = s1_golden(w, scale=sc)
         f = figures_for(o_, l_, r2["gold"], g_ld, W26, W27, N)
         print("%-34s %s  call %s" % (tag, "  ".join("%7.3f" % f[m] for m in NAMES), "holds" if klass(f) == klass(gold) else "moves"))
     for tag, sc in (("loss rates down a fifth", 0.8), ("loss rates up a fifth", 1.2)):
@@ -717,10 +1042,10 @@ def main():
                    ("meanres", "earlier stamp less its mean residual"), ("flat", "delay model, one kernel"), ("generous", "both mean delays off"),
                    ("cut20", "stamps within 20 minutes"), ("cut45", "stamps within 45 minutes"), ("ties", "stamps within 2 minutes")):
         print("  on-time share, %-38s %s" % (tag, otc(r1[k][0])))
-    print("on-time share at the gate across the rebuilds, K1 to K6: low %s high %s" % (
-        np.min([otc(x[0]) for x in s1], axis=0).round(2).tolist(), np.max([otc(x[0]) for x in s1], axis=0).round(2).tolist()))
-    print("by-exception loss per 1,000 across the rebuilds, K1 to K6: low %s high %s" % (
-        (1000 * np.min(s2, axis=0)).round(2).tolist(), (1000 * np.max(s2, axis=0)).round(2).tolist()))
+    print("on-time share at the gate across the admitted rebuilds, K1 to K6: low %s high %s" % (
+        np.min([otc(s1[i][0]) for i in a1], axis=0).round(2).tolist(), np.max([otc(s1[i][0]) for i in a1], axis=0).round(2).tolist()))
+    print("by-exception loss per 1,000 across the admitted rebuilds, K1 to K6: low %s high %s" % (
+        (1000 * np.min([s2[i] for i in a2], axis=0)).round(2).tolist(), (1000 * np.max([s2[i] for i in a2], axis=0)).round(2).tolist()))
     # ---- every coded route priced on both rubrics (corelib's own scoring, on the figures and bands of the spec)
     lat_k = {corelib._key(k.split("+")): v for k, v in spec["lattice"].items()}
     figs_, _ = corelib._figures(spec, lat_k)
@@ -736,9 +1061,15 @@ def main():
     priced.update({"one fact S1 (mean residual)": ofs["S1"], "one fact S2 (excess rate)": ofs["S2"],
                    "S1 over (both mean delays off)": sides["S1"]["over"], "S2 over (all count loss)": sides["S2"]["over"],
                    "direct": named["direct"], "rigorous": named["rigorous"], "partial: no stock term": F("gold", "sales_only")})
+    for i, (name, v) in enumerate(V1):                 # a rebuild the data reject, filed all the same beside the other step's golden
+        if not adm1[i]:
+            priced["rejected reading: " + name[:44]] = figures_for(s1[i][0], s1[i][1], s2[0], g_ld, W26, W27, N)
+    for i in range(len(s2)):
+        if not adm2[i]:
+            priced["rejected fit: " + name2[i][:44]] = figures_for(s1[0][0], s1[0][1], s2[i], g_ld, W26, W27, N)
     for k in sorted(priced):
         right, hs, v4, landed = price(priced[k])
-        print("priced %-32s call %-5s house %5.1f  v4-ECF %5.1f  lands %s" % (k, "right" if right else "wrong", hs, v4, ", ".join(landed) or "none"))
+        print("priced %-60s call %-5s house %5.1f  v4-ECF %5.1f  lands %s" % (k, "right" if right else "wrong", hs, v4, ", ".join(landed) or "none"))
     line("partial: no stock term", F("gold", "sales_only"))
     print("%-34s %s" % ("partial: no stock term", "  ".join("%9.3f" % F("gold", "sales_only")[i] for i in FIG_IDS)))
     return spec
