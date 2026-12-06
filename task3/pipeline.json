@@ -1,0 +1,39 @@
+{
+ "task": "task3",
+ "status": "DRAWING",
+ "domain": "political-science-public-policy",
+ "subdomain": "election-polling-forecasting",
+ "objective": "forecasting",
+ "stage": 1,
+ "stage_name": "draw",
+ "updated": "2026-12-06",
+ "doctrine": "throughout",
+ "architecture": 1,
+ "loops": 0,
+ "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
+ "resume": "stump-architect redraw from stage 1: keep S1 as proved in generator/core.py, find a second stump on an independent record (DESIGN_NOTE.md, What a second stump has to be) or take another task type in the subdomain; no card registered, no prompt drafted",
+ "history": [
+  {
+   "date": "2026-12-06",
+   "event": "intake: first of four new builds; the lane taken because no build has been drawn in political science and public policy; analysis type Forecasting & Predictive Modeling"
+  },
+  {
+   "date": "2026-12-06",
+   "event": "draw stopped short of a passing core: S1 proved (LIB, 15.9 times the family's spread), S2 dropped as unpinned once the study-level regression family was coded; core.py prints CORE FAIL on seed 3122 and on 8 of 8 other seeds"
+  }
+ ],
+ "core": {
+  "verdict": "CORE FAIL",
+  "seed": 3122,
+  "failing": [
+   "falsification check"
+  ],
+  "seed_sweep": "0 of 8 other seeds pass",
+  "proved": "S1 (recalled 2022 vote: misreport by switchers tangled with differential response), opens LIB",
+  "dropped": "S2 (leaning of respondents who name no party): not pinned, a regression on the study's own tables files LNK 4.67 to 4.90 against 6.32"
+ },
+ "precut": {
+  "exit": null,
+  "note": "not run: the core does not pass and the draw is not fixed"
+ }
+}
