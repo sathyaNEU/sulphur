@@ -12,8 +12,13 @@ Two records, two instruments, two judgments:
       stop order after the team boards, the hours into the sweep), tangled with each other and with where and when
       the teams work; the rate with no inspector about is a joint fit read at the reference condition.
 
+Every rebuild of either fit is admitted or refused by a test printed here, the battery is the cross of the admitted
+rebuilds over the two steps, and the arrays are held at the precision the pack ships.
+
 Standard library and numpy only. Nothing here reads a prompt: it is arithmetic on this world's arrays.
 """
+import datetime
+import math
 import os
 import sys
 
@@ -113,39 +118,113 @@ def basis(x, kn=KN):
     return np.array([np.clip((x - kn[k]) / (kn[k + 1] - kn[k]), 0, 1) for k in range(len(kn) - 1)])
 
 
+def gform(x, form):
+    """A miss curve's basis at load x: the piecewise-linear curve on knots, or one of the rival families."""
+    k = form[0]
+    if k == "spline":
+        return basis(x, form[1])
+    if k == "lin":                                 # a straight line above a break
+        return np.maximum(x - form[1], 0.0)[None, :] / 10.0
+    if k == "pow":                                 # a power of the load above a break
+        return (np.maximum(x - form[2], 0.0) ** form[1])[None, :] / 10.0 ** form[1]
+    if k == "log":                                 # the log of the load above a break
+        return np.log(np.maximum(x, form[1]) / form[1])[None, :]
+    if k == "poly":                                # a polynomial of the load above a break
+        d = np.maximum(x - form[2], 0.0) / 10.0
+        return np.array([d ** j for j in range(1, form[1] + 1)])
+    raise KeyError(form)
+
+
+def loads(W, per="rdbt"):
+    """Passages per door per stop on a trip, the load a miss is read against, for every cell as (in side, out side).
+    rdbt: the year's mean on the route, direction, band and sensor type; rdb: the same over all sensor types;
+    month: the month's own mean; side: each side's own passages (doubled, so the scale is the same)."""
+    cache = W.setdefault("_loads", {})
+    if per in cache:
+        return cache[per]
+    cells = W["cells"]; acc = {}
+    for j, c in enumerate(cells):
+        c["i"] = j
+        key = (c["route"], c["d"], c["band"]) + (() if per == "rdb" else (c["vt"],))
+        a = acc.setdefault(key, [0, 0.0, 0.0, 0]); a[0] += c["n"]; a[1] = a[1] + c["on"]; a[2] = a[2] + c["off"]; a[3] += c["n"] * c["doors"]
+    out = []
+    for c in cells:
+        n, o, f, nd = acc[(c["route"], c["d"], c["band"]) + (() if per == "rdb" else (c["vt"],))]
+        if per == "rdbt":
+            x = (o + f) / n / c["doors"]; out.append((x, x)); c["x"] = x
+        elif per == "rdb":
+            x = (o + f) / nd; out.append((x, x))
+        elif per == "month":
+            x = (c["on"] + c["off"]) / c["n"] / c["doors"]; out.append((x, x))
+        elif per == "side":
+            out.append((2 * o / n / c["doors"], 2 * f / n / c["doors"]))
+        else:
+            raise KeyError(per)
+    cache[per] = out
+    return out
+
+
 def intensity(W, per="rdbt"):
-    acc = {}
-    for c in W["cells"]:
-        key = (c["route"], c["d"], c["band"], c["vt"]) if per == "rdbt" else (c["route"], c["d"], c["band"])
-        a = acc.setdefault(key, [0, 0.0, 0.0]); a[0] += c["n"]; a[1] = a[1] + c["on"] + c["off"]; a[2] += c["n"] * c["doors"]
-    for c in W["cells"]:
-        key = (c["route"], c["d"], c["band"], c["vt"]) if per == "rdbt" else (c["route"], c["d"], c["band"])
-        n, s, nd = acc[key]; c["x"] = s / n / c["doors"] if per == "rdbt" else s / nd
+    loads(W, per)
 
 
-def fit_miss(W, kn=KN, pool=False, group="rdbt", wt="sqrt", months=None, per="rdbt", ridge=0.0):
-    """The miss by passages per door, a piecewise-linear curve per sensor type for boardings and for alightings,
-    fitted so that every (route, direction, band, type) group's corrected boardings equal its corrected alightings."""
-    intensity(W, per); K = len(kn) - 1; agg = {}
-    for c in W["cells"]:
+def fit_miss(W, kn=KN, form=None, pool=False, pool_s=False, group="rdbt", wt="sqrt", months=None, per="rdbt", ridge=0.0,
+             par="add", lean=1.0, close="mean"):
+    """The miss by load on a door, one curve per sensor type for the way in and one for the way out, fitted by weighted
+    least squares so that every (route, direction, band, type) group's corrected passages in equal its corrected
+    passages out. par="add" reads true = recorded x (1 + curve); par="frac" reads true = recorded / (1 - curve)."""
+    form = form or ("spline", np.asarray(kn, float)); xs = loads(W, per); loads(W, "rdbt"); agg = {}
+    for j, c in enumerate(W["cells"]):
         if months is not None and c["month"] not in months:
             continue
         key = (c["route"], c["d"], c["band"], c["vt"]) + ((c["month"],) if group == "month" else ())
-        Bm = basis(c["x"], kn); a = agg.setdefault(key, [np.zeros(K), np.zeros(K), 0.0, 0.0, c["vt"]])
-        a[0] += Bm @ c["on"]; a[1] += Bm @ c["off"]; a[2] += c["on"].sum(); a[3] += c["off"].sum()
+        go = gform(xs[j][0], form); gf = go if xs[j][1] is xs[j][0] else gform(xs[j][1], form)
+        a = agg.get(key)
+        if a is None:
+            a = agg[key] = [np.zeros(len(go)), np.zeros(len(go)), 0.0, 0.0, c["vt"], 0, []]
+        a[0] += go @ c["on"]; a[1] += gf @ c["off"]; a[2] += c["on"].sum(); a[3] += c["off"].sum(); a[5] += c["n"]
+        if par == "frac":
+            a[6].append((c["on"], go, c["off"], gf))
     C = {}
     for t in ([None] if pool else range(4)):
         rows = [v for v in agg.values() if pool or v[4] == t]
-        A = np.array([v[0] for v in rows]); Bf = np.array([v[1] for v in rows])
-        on = np.array([v[2] for v in rows]); off = np.array([v[3] for v in rows])
-        y = -(on - off); X = np.hstack([A, -Bf])
-        ww = 1 / np.sqrt(on + off) if wt == "sqrt" else (1 / (on + off) if wt == "inv" else np.ones(len(y)))
-        Xw = X * ww[:, None]; yw = y * ww
-        if ridge:
-            Xw = np.vstack([Xw, ridge * np.eye(X.shape[1])]); yw = np.r_[yw, np.zeros(X.shape[1])]
-        co = np.linalg.lstsq(Xw, yw, rcond=None)[0]
-        C[t] = (co[:K], co[K:])
-    return dict(C=C, kn=kn, pool=pool, per=per)
+        A = np.array([v[0] for v in rows]); Bf = np.array([v[1] for v in rows]); K = A.shape[1]
+        on = np.array([v[2] for v in rows]); off = np.array([v[3] for v in rows]); n = np.array([v[5] for v in rows], float)
+        ww = {"sqrt": 1 / np.sqrt(on + off), "inv": 1 / (on + off), "none": np.ones(len(on)), "pertrip": 1 / n,
+              "sqrtn": 1 / np.sqrt(n)}[wt]
+        if par == "add":
+            y = -(on - off); X = (A - Bf) if pool_s else np.hstack([A, -Bf])
+            Xw = X * ww[:, None]; yw = y * ww
+            if ridge:
+                Xw = np.vstack([Xw, ridge * np.eye(X.shape[1])]); yw = np.r_[yw, np.zeros(X.shape[1])]
+            co = np.linalg.lstsq(Xw, yw, rcond=None)[0]
+            C[t] = (co, co) if pool_s else (co[:K], co[K:])
+        else:                                      # Gauss-Newton on the same closing condition
+            co = np.zeros(2 * K)
+            for _ in range(40):
+                res = np.empty(len(rows)); J = np.empty((len(rows), 2 * K))
+                for i_, v in enumerate(rows):
+                    ro = fo = 0.0; jo = np.zeros(K); jf = np.zeros(K)
+                    for on_, go, off_, gf in v[6]:
+                        do = np.maximum(1 - co[:K] @ go, 0.2); df = np.maximum(1 - co[K:] @ gf, 0.2)
+                        ro += (on_ / do).sum(); fo += (off_ / df).sum(); jo += go @ (on_ / do ** 2); jf += gf @ (off_ / df ** 2)
+                    res[i_] = ro - fo; J[i_, :K] = jo; J[i_, K:] = -jf
+                step = np.linalg.lstsq(J * ww[:, None], -res * ww, rcond=None)[0]; co = co + 0.7 * step
+                if np.abs(step).max() < 1e-7:
+                    break
+            C[t] = (co[:K], co[K:])
+    if lean != 1.0:                            # the fitted curves leaned up or down together
+        C = {t: (lean * co[0], lean * co[1]) for t, co in C.items()}
+    return dict(C=C, form=form, pool=pool, per=per, par=par, xs=xs, close=close)
+
+
+def miss_at(F, x=1.0):
+    """The largest fitted miss (per cent of passages) at load x over the sensor types and the two sides."""
+    g = gform(np.array([x]), F["form"])[:, 0]; out = 0.0
+    for co in F["C"].values():
+        for s in (0, 1):
+            v = float(co[s] @ g); out = max(out, abs(v if F["par"] == "frac" else 1 - 1 / (1 + v)))
+    return 100 * out
 
 
 def xref(W):
@@ -160,35 +239,41 @@ def xref(W):
     return ref
 
 
-def corrected(c, how, F=None, ref=None):
+def sides(c, how, F=None, ref=None):
+    """A cell's passages in and out after a route's corrections and before the two sides are set equal."""
     on, off = c["on"], c["off"]
     if how == "truth":
         return c["b"], c["a"]
-    if how == "raw":
+    if how in ("raw", "to_mean", "to_max"):
         return on, off
-    if how == "to_mean":                       # the textbook balance: both sides scaled to their mean
-        s = (on.sum() + off.sum()) / 2; return on * s / max(on.sum(), 1), off * s / max(off.sum(), 1)
-    if how == "to_max":                        # the larger side taken as right
-        s = max(on.sum(), off.sum()); return on * s / max(on.sum(), 1), off * s / max(off.sum(), 1)
     if how == "vendor":                        # the usual counter specification as one multiplication
         return on * 1.02, off * 1.02
-    if how == "crowd_flat":                    # busy doors raised by a flat tenth, then closed on the mean
-        m = c["x"] > 5.0; o = on * np.where(m, 1.10, 1.0); f = off * np.where(m, 1.10, 1.0)
-        s = (o.sum() + f.sum()) / 2; return o * s / max(o.sum(), 1), f * s / max(f.sum(), 1)
+    if how == "crowd_flat":                    # busy doors raised by a flat tenth
+        m = c["x"] > 5.0; return on * np.where(m, 1.10, 1.0), off * np.where(m, 1.10, 1.0)
     if how == "golden":
-        co = F["C"][None if F["pool"] else c["vt"]]; Bm = basis(c["x"], F["kn"])
-        o = on * (1 + co[0] @ Bm); f = off * (1 + co[1] @ Bm)
-        s = (o.sum() + f.sum()) / 2; return o * s / max(o.sum(), 1), f * s / max(f.sum(), 1)
-    if how == "xtype_bal":                     # every sensor type scaled stop by stop to the newest type, then balanced
+        co = F["C"][None if F["pool"] else c["vt"]]; xo, xf = F["xs"][c["i"]]
+        go = co[0] @ gform(xo, F["form"]); gf = co[1] @ gform(xf, F["form"])
+        if F["par"] == "frac":
+            return on / np.maximum(1 - go, 0.2), off / np.maximum(1 - gf, 0.2)
+        return on * (1 + go), off * (1 + gf)
+    if how == "xtype_bal":                     # every sensor type scaled stop by stop to the newest type
         k = ref.get((c["route"], c["d"], c["band"]))
         if k is None:
-            o, f = on, off
-        else:
-            mine = ref[(c["route"], c["d"], c["band"], c["vt"])]
-            so = np.where(mine[0] > 0, k[0] / np.maximum(mine[0], 1e-9), 1.0); sf = np.where(mine[1] > 0, k[1] / np.maximum(mine[1], 1e-9), 1.0)
-            o, f = on * so, off * sf
-        s = (o.sum() + f.sum()) / 2; return o * s / max(o.sum(), 1), f * s / max(f.sum(), 1)
+            return on, off
+        mine = ref[(c["route"], c["d"], c["band"], c["vt"])]
+        so = np.where(mine[0] > 0, k[0] / np.maximum(mine[0], 1e-9), 1.0); sf = np.where(mine[1] > 0, k[1] / np.maximum(mine[1], 1e-9), 1.0)
+        return on * so, off * sf
     raise KeyError(how)
+
+
+def corrected(c, how, F=None, ref=None):
+    """The same after the route's closing step: nothing (as recorded, the specification), the larger side, or the
+    mean of the two sides (every other route, the golden included)."""
+    o, f = sides(c, how, F, ref); close = F["close"] if how == "golden" else "mean"
+    if how in ("truth", "raw", "vendor") or close == "in":
+        return o, f
+    s = max(o.sum(), f.sum()) if how == "to_max" or close == "max" else (o.sum() + f.sum()) / 2
+    return o * s / max(o.sum(), 1), f * s / max(f.sum(), 1)
 
 
 def boardings(W, how, **kw):
@@ -199,42 +284,88 @@ def boardings(W, how, **kw):
     return out / 1e3
 
 
-def symmetry(W, how, **kw):
-    """At one stop over a month, both directions together, people boarding and people alighting match: the gap per
-    100 passages. A statistic of the counters' own rows; no file holds the true boardings."""
-    acc = {}
+def counter_stats(W, how, **kw):
+    """Two statistics of the counter rows themselves, for any way of restoring the counts, and the boardings it gives.
+    closing gap: over the trip groups (route, direction, band, sensor type, month), the sum of |passages in - passages
+        out| after the corrections and before the two sides are set equal, per 100 corrected passages (in plus out).
+    type disagreement: for each older sensor type (A, B, C) and band, over the (route, direction, month) groups in
+        which both that type and type D ran, the sum of the type's restored boardings per trip over the sum of type
+        D's restored boardings per trip; the statistic is the largest distance of those twelve ratios from 1, per 100.
+    No file holds the true boardings; both are identities the restored counts have to meet."""
+    out = np.zeros((R, B)); num = den = 0.0; acc = {}
     for c in W["cells"]:
-        o, f = corrected(c, how, **kw)
-        a = acc.setdefault((c["route"], c["month"]), [np.zeros(len(o)), np.zeros(len(o))])
-        a[0][c["stop"]] += o; a[1][c["stop"]] += f
-    num = sum(np.abs(a[0] - a[1]).sum() for a in acc.values()); den = sum((a[0] + a[1]).sum() for a in acc.values())
-    return 100 * num / den
+        o, f = sides(c, how, **kw); num += abs(o.sum() - f.sum()); den += o.sum() + f.sum()
+        s = corrected(c, how, **kw)[0].sum(); out[W["corr"][c["route"]], c["band"]] += s
+        acc.setdefault((c["route"], c["d"], c["month"], c["band"]), {})[c["vt"]] = s / c["n"]
+    tab = np.zeros((3, B))
+    for t in range(3):
+        for b in range(B):
+            pairs = [(v[t], v[3]) for k, v in acc.items() if k[3] == b and t in v and 3 in v]
+            tab[t, b] = sum(p[0] for p in pairs) / sum(p[1] for p in pairs)
+    return dict(B=out / 1e3, gap=100 * num / den, tab=tab, dev=100 * float(np.abs(tab - 1).max()))
 
 
-def type_spread(W, how, **kw):
-    """Sensor types on the same stop, band and direction carry the same riders: the spread of boardings and
-    alightings per trip between each older type and the newest, per 100. Again the counters' own rows."""
-    acc = {}
-    for c in W["cells"]:
-        o, f = corrected(c, how, **kw)
-        a = acc.setdefault((c["route"], c["d"], c["band"], c["vt"]), [0, 0.0, 0.0]); a[0] += c["n"]; a[1] = a[1] + o; a[2] = a[2] + f
-    num = den = 0.0
-    for (r_, d, b, t), (n, o, f) in acc.items():
-        k = acc.get((r_, d, b, 3))
-        if t == 3 or k is None or k[0] < 200 or n < 200:
-            continue
-        w = min(n, k[0]); num += w * (np.abs(o / n - k[1] / k[0]).sum() + np.abs(f / n - k[2] / k[0]).sum())
-        den += w * (o / n + k[1] / k[0] + f / n + k[2] / k[0]).sum() / 2
-    return 100 * num / den
+GAP_MAX, DEV_MAX, QUIET_MAX = 1.25, 5.0, 1.0   # the admission test of a counter rebuild (see counter_table)
+_K = lambda *a: np.array(a, float)
+REB_B = [("base", {}),
+         # the fit's conventions
+         ("weights none", dict(wt="none")), ("weights one over passages", dict(wt="inv")), ("weights one over trips", dict(wt="pertrip")),
+         ("weights one over root trips", dict(wt="sqrtn")), ("month groups", dict(group="month")),
+         ("month groups, weights one over trips", dict(group="month", wt="pertrip")), ("load by month", dict(per="month")),
+         ("load by month, month groups", dict(per="month", group="month")),
+         ("load by month, month groups, one over trips", dict(per="month", group="month", wt="pertrip")),
+         ("load over all sensor types", dict(per="rdb")), ("load each side's own", dict(per="side")),
+         ("first half year", dict(months=range(0, 6))), ("second half year", dict(months=range(6, 12))), ("light ridge", dict(ridge=0.5)),
+         ("miss as a share of true passages", dict(par="frac")), ("miss as a share, load by month", dict(par="frac", per="month")),
+         # a leaning: every fitted curve scaled together
+         ("curves leaned to 0.90", dict(lean=0.90)), ("curves leaned to 0.93", dict(lean=0.93)), ("curves leaned to 0.95", dict(lean=0.95)),
+         ("curves leaned to 0.98", dict(lean=0.98)), ("curves leaned to 1.02", dict(lean=1.02)), ("curves leaned to 1.05", dict(lean=1.05)),
+         ("curves leaned to 1.07", dict(lean=1.07)), ("curves leaned to 1.10", dict(lean=1.10)),
+         # the closing step after the curve
+         ("corrected way in, no closing", dict(close="in")), ("closed on the larger corrected side", dict(close="max")),
+         # a more pooled curve
+         ("sensor types pooled", dict(pool=True)), ("in and out pooled", dict(pool_s=True)),
+         # the knots: where the curve starts, how fine it is, where it ends
+         ("knots 2,5,9,14,24", dict(kn=_K(2, 5, 9, 14, 24))), ("knots 1.5,3,5,8,12,24", dict(kn=_K(1.5, 3, 5, 8, 12, 24))),
+         ("knots 2.5,4.5,7.5,11,16,24", dict(kn=_K(2.5, 4.5, 7.5, 11, 16, 24))), ("knots 2,3.5,5.5,8,11,15,24", dict(kn=_K(2, 3.5, 5.5, 8, 11, 15, 24))),
+         ("knots 1,2,4,7,11,16,24", dict(kn=_K(1, 2, 4, 7, 11, 16, 24))), ("knots 0.5,1,2,4,7,11,16,24", dict(kn=_K(0.5, 1, 2, 4, 7, 11, 16, 24))),
+         ("knots 0,1,2,4,7,11,16,24", dict(kn=_K(0, 1, 2, 4, 7, 11, 16, 24))), ("knots 0,2,4,7,11,16,24", dict(kn=_K(0, 2, 4, 7, 11, 16, 24))),
+         ("knots 3,5,8,12,17,24", dict(kn=_K(3, 5, 8, 12, 17, 24))), ("knots 3,6,10,15,24", dict(kn=_K(3, 6, 10, 15, 24))),
+         ("knots 2,4,7,11,16,24,40", dict(kn=_K(2, 4, 7, 11, 16, 24, 40))), ("knots 2,4,7,11,16", dict(kn=_K(2, 4, 7, 11, 16))),
+         ("knots every 2 from 2 to 24", dict(kn=np.arange(2.0, 25.0, 2.0))), ("knots 1,3,5,8,12,17,24", dict(kn=_K(1, 3, 5, 8, 12, 17, 24))),
+         # another family of curve
+         ("quadratic above 2", dict(form=("poly", 2, 2.0))), ("cubic above 2", dict(form=("poly", 3, 2.0))), ("cubic above 1", dict(form=("poly", 3, 1.0))),
+         ("quartic above 0", dict(form=("poly", 4, 0.0))),
+         ("linear above 0", dict(form=("lin", 0.0))), ("linear above 1", dict(form=("lin", 1.0))), ("linear above 2", dict(form=("lin", 2.0))),
+         ("linear above 3", dict(form=("lin", 3.0))), ("power 0.8 above 1", dict(form=("pow", 0.8, 1.0))),
+         ("power 0.65 above 1", dict(form=("pow", 0.65, 1.0))), ("square root above 1", dict(form=("pow", 0.5, 1.0))),
+         ("square root above 3", dict(form=("pow", 0.5, 3.0))), ("power 0.25 above 3", dict(form=("pow", 0.25, 3.0))),
+         ("power 0.25 above 5", dict(form=("pow", 0.25, 5.0))),
+         ("log above 1", dict(form=("log", 1.0))), ("log above 2", dict(form=("log", 2.0))), ("log above 3", dict(form=("log", 3.0))),
+         ("log above 4", dict(form=("log", 4.0))), ("log above 5", dict(form=("log", 5.0))),
+         # the one-parameter families as a share of true passages on the month's load, weights one over trips
+         ("linear above 1, as a share, by month", dict(form=("lin", 1.0), par="frac", per="month", group="month", wt="pertrip")),
+         ("square root above 1, as a share, by month", dict(form=("pow", 0.5, 1.0), par="frac", per="month", group="month", wt="pertrip")),
+         ("log above 1, as a share, by month", dict(form=("log", 1.0), par="frac", per="month", group="month", wt="pertrip")),
+         ("log above 3, as a share, by month", dict(form=("log", 3.0), par="frac", per="month", group="month", wt="pertrip")),
+         ("log above 5, as a share, by month", dict(form=("log", 5.0), par="frac", per="month", group="month", wt="pertrip"))]
 
 
-FAM_B = [("base", {}), ("pooled types", dict(pool=True)), ("monthly cells", dict(group="month")), ("unweighted", dict(wt="none")),
-         ("inverse weights", dict(wt="inv")), ("knots 2,5,9,14,24", dict(kn=np.array([2.0, 5, 9, 14, 24]))),
-         ("knots 1.5,3,5,8,12,24", dict(kn=np.array([1.5, 3, 5, 8, 12, 24.0]))),
-         ("knots 2.5,4.5,7.5,11,16,24", dict(kn=np.array([2.5, 4.5, 7.5, 11, 16, 24.0]))),
-         ("first half year", dict(months=range(0, 6))), ("second half year", dict(months=range(6, 12))),
-         ("intensity over all types", dict(per="rdb")), ("light ridge", dict(ridge=0.5)),
-         ("knots 2,3.5,5.5,8,11,15,24", dict(kn=np.array([2, 3.5, 5.5, 8, 11, 15, 24.0])))]
+def counter_table(W):
+    """Every rebuild of the counter fit with the test that admits or refuses it. A rebuild is inside the battery when
+    its closing gap is no more than GAP_MAX times the base fit's, no older sensor type sits more than DEV_MAX per cent
+    off type D in any band, and it leaves no more than QUIET_MAX per cent missed at one passage per door (the filed
+    bench test counted single-file passages within 1 per cent)."""
+    T = []
+    for nm, kw in REB_B:
+        F = fit_miss(W, **kw); s = counter_stats(W, "golden", F=F)
+        T.append(dict(name=nm, kw=kw, F=F, B=s["B"], gap=s["gap"], dev=s["dev"], tab=s["tab"], quiet=miss_at(F)))
+    for t in T:
+        t["ratio"] = t["gap"] / T[0]["gap"]
+        t["admitted"] = bool(t["ratio"] <= GAP_MAX and t["dev"] <= DEV_MAX and t["quiet"] <= QUIET_MAX)
+    assert T[0]["admitted"]
+    return T
+
 
 # --------------------------------------------------------------------------------------------- inspection world
 D0, S1, S0, LAM = 0.22, 0.17, 0.09, 0.13
@@ -254,7 +385,7 @@ def p_natural(a, dep):
     return 1 / (1 + np.exp(-(a[:, None] + dep["cb"][None, :] + dep["dev"])))
 
 
-def inspection_rows(seed, p0, dep, scale=9.0):
+def inspection_rows(seed, p0, dep, scale=9.0, with_sweep=False):
     """One row per team, vehicle and stop over three years of sweeps: corridor, band, uniformed, stop order, hours
     into the sweep, riders checked, riders with no valid fare (and the mean the world drew them from, kept out of
     every estimator). A sweep is opened by a uniformed team; on a share of sweeps a plain-clothes pair is sent out
@@ -262,7 +393,7 @@ def inspection_rows(seed, p0, dep, scale=9.0):
     r = np.random.default_rng(seed + 11)
     trunk = dep["trunk"]
     nsw = (r.uniform(70, 130, R) * (0.6 + 0.9 * trunk) * scale).astype(int)
-    out = []
+    out = []; sweep = []
     for i in range(R):
         ns = int(nsw[i])
         dur = np.clip(r.gamma(4, (0.5 + 1.3 * trunk[i]) / 4 * 2.4, ns), 0.5, 6.5)
@@ -273,7 +404,7 @@ def inspection_rows(seed, p0, dep, scale=9.0):
             t0 = np.zeros(len(idx)) if u else r.uniform(1.0, 2.5, len(idx))
             gaps = r.uniform(0.2, 0.45, (len(idx), 36)); t = t0[:, None] + np.cumsum(gaps, 1) - gaps
             ok = t < dur[idx][:, None]
-            sh = t[ok]; bs = bstart[np.repeat(idx, ok.sum(1))]
+            sh = t[ok]; sw = np.repeat(idx, ok.sum(1)); bs = bstart[sw]
             sb = np.minimum(B - 1, bs + ((sh > 3.0) & (bs < 2)))
             K = 1 + r.poisson((0.3 + 3.2 * trunk[i]) * (1.0 if u else 0.5), len(sh))
             fr = np.exp(r.normal(-0.02, 0.20, len(sh)))          # the vehicle's own riders
@@ -282,7 +413,9 @@ def inspection_rows(seed, p0, dep, scale=9.0):
             h = sh[rep]; b = sb[rep]
             pr = np.minimum(0.95, p0[i, b] * fr[rep] * (1 - dep["d0"][i] * u) * np.exp(-(S1 if u else S0) * k) * np.exp(-LAM * h))
             out.append(np.column_stack([np.full(len(k), i), b, np.full(len(k), u), k, h, n, r.binomial(n, pr), pr * n]))
-    return np.vstack(out).astype(float)
+            sweep.append(i * 100000 + sw[rep])
+    rows = np.vstack(out).astype(float)
+    return (rows, np.concatenate(sweep)) if with_sweep else rows
 
 
 def glm(X, y, n, link="log", it=40):
@@ -309,17 +442,19 @@ def design(D, v, terms):
             cols += [((i == j) & (b == 3)).astype(float) for j in range(1, R)]
     else:                                         # one level per corridor and band
         cols = [np.ones(len(D))] + [((i == j // B) & (b == j % B)).astype(float) for j in range(1, R * B)]
-    hh = np.minimum(h, 5.0) if "cap5" in v else h; extra = []
+    hh = np.minimum(h, 5.0) if "cap5" in v else (np.minimum(h, 3.0) if "cap3" in v else h); extra = []
     if "u" in terms:
         extra.append(u)
     if "k" in terms:
-        extra += [(k == 1).astype(float), (k == 2).astype(float), (k >= 3) * np.maximum(k - 2, 1.0)] if "kcat" in v else [k]
+        extra += [(k == 1).astype(float), (k == 2).astype(float), (k >= 3).astype(float), (k >= 3) * (k - 3.0)] if "kcat" in v else [k]
     if "uk" in terms:
         extra.append(u * k)
     if "h" in terms:
         extra.append(hh)
         if "hq" in v:
             extra.append(hh * hh)
+        if "hpw" in v:                           # the hours effect free to bend at 1, 2 and 4 hours
+            extra += [np.maximum(hh - z, 0.0) for z in (1.0, 2.0, 4.0)]
     if "uh" in v:
         extra.append(u * hh)
     # a condition's effect left free to differ by corridor (pooled against per group)
@@ -329,6 +464,8 @@ def design(D, v, terms):
         extra += [((i == j) * hh).astype(float) for j in range(1, R)]
     if "corr_stop" in v:
         extra += [((i == j) * k).astype(float) for j in range(1, R)]
+    if "band_cond" in v:                          # every condition's effect left free to differ by band
+        extra += [((b == j) * z).astype(float) for j in range(1, B) for z in (u, k, hh)]
     return np.column_stack(cols + extra), len(cols)
 
 
@@ -411,13 +548,86 @@ def e_routes(D):
     return o
 
 
-FAM_E = ["base", "add", "inter", "logit", "kcat", "uh", "kcat_uh", "logit_kcat", "cap5", "hq", "add_kcat", "logit_uh", "first5",
-         "corr_dress", "corr_hours", "corr_stop", "corr_dress_hours"]
+# every rebuild of the condition fit: (label, design switches, condition terms)
+_T = ("u", "k", "uk", "h")
+REB_E = [("base", "base", _T),
+         # a more pooled model
+         ("corridor and band as separate effects", "add", _T), ("separate effects, evening by corridor", "inter", _T),
+         ("no dress by stop order term", "base", ("u", "k", "h")), ("hours capped at 3", "cap3", _T), ("hours capped at 5", "cap5", _T),
+         ("separate effects, stop order by step", "add_kcat", _T),
+         # a freer model
+         ("stop order by step", "kcat", _T), ("dress by hours", "uh", _T), ("stop order by step, dress by hours", "kcat_uh", _T),
+         ("hours squared", "hq", _T), ("hours bending at 1, 2 and 4", "hpw", _T), ("dress effect by corridor", "corr_dress", _T), ("hours effect by corridor", "corr_hours", _T),
+         ("stop order effect by corridor", "corr_stop", _T), ("dress and hours effects by corridor", "corr_dress_hours", _T),
+         ("all three effects by corridor", "corr_dress_hours+corr_stop", _T), ("all three effects by band", "band_cond", _T),
+         # a leaning: the four fitted condition effects scaled together, the corridor and band levels refitted
+         ("condition effects leaned to 0.95", "lean:0.95", _T), ("condition effects leaned to 0.97", "lean:0.97", _T),
+         ("condition effects leaned to 0.98", "lean:0.98", _T), ("condition effects leaned to 0.99", "lean:0.99", _T),
+         ("condition effects leaned to 1.01", "lean:1.01", _T), ("condition effects leaned to 1.02", "lean:1.02", _T),
+         ("condition effects leaned to 1.03", "lean:1.03", _T), ("condition effects leaned to 1.05", "lean:1.05", _T),
+         # another link, another window
+         ("logit link", "logit", _T), ("logit link, stop order by step", "logit_kcat", _T), ("logit link, dress by hours", "logit_uh", _T),
+         ("fitted on the first five hours", "first5", _T)]
+P_MIN = 0.05                                     # a rebuild that fits worse than the base is refused when the rows reject it at 5 per cent
+
+
+def chi2_sf(x, k):
+    """The upper tail of chi-square on k degrees of freedom (series and continued fraction)."""
+    if x <= 0:
+        return 1.0
+    a, z = k / 2.0, x / 2.0; lead = math.exp(-z + a * math.log(z) - math.lgamma(a))
+    if z < a + 1:
+        term = s = 1.0 / a; n = a
+        for _ in range(5000):
+            n += 1; term *= z / n; s += term
+            if abs(term) < abs(s) * 1e-15:
+                break
+        return max(0.0, 1.0 - s * lead)
+    tiny = 1e-300; b = z + 1 - a; c = 1 / tiny; d = 1 / b; h = d
+    for i in range(1, 5000):
+        an = -i * (i - a); b += 2; d = an * d + b; d = tiny if abs(d) < tiny else d
+        c = b + an / c; c = tiny if abs(c) < tiny else c; d = 1 / d; delta = d * c; h *= delta
+        if abs(delta - 1) < 1e-15:
+            break
+    return h * lead
+
+
+def deviance(y, mu):
+    """The Poisson deviance of fitted counts mu against recorded counts y."""
+    return float(2 * (np.where(y > 0, y * np.log(np.maximum(y, 1e-12) / mu), 0.0) - (y - mu)).sum())
+
+
+def cond_table(D):
+    """Every rebuild of the condition fit with the test that admits or refuses it. The deviance is the Poisson deviance
+    of the rebuild's fitted no-fare counts on every check row; the scale is the base fit's Pearson statistic over its
+    residual degrees of freedom. A rebuild whose scaled deviance sits above the base's is refused when chi-square
+    rejects the difference at P_MIN (on the terms it gives up, one at least); a rebuild that fits at least as well
+    cannot be rejected by the rows and is admitted, its extra terms' test printed beside it."""
+    y = D[:, 6]; n = D[:, 5]; T = []
+    Xb, nc = design(D, "base", _T); bb = glm(Xb, y, n, "log"); off = Xb[:, nc:] @ bb[nc:]
+    cell = D[:, 0].astype(int) * B + D[:, 1].astype(int)
+    for nm, v, terms in REB_E:
+        if v.startswith("lean:"):
+            o = float(v[5:]) * off; rate = (np.bincount(cell, y, R * B) / np.bincount(cell, n * np.exp(o), R * B)).reshape(R, B)
+            T.append(dict(name=nm, v=v, terms=terms, rate=rate, mu=n * rate.ravel()[cell] * np.exp(o), p=Xb.shape[1] - 1))
+        else:
+            rate, mu = model(D, v, terms); T.append(dict(name=nm, v=v, terms=terms, rate=rate, mu=mu, p=design(D, v, terms)[0].shape[1]))
+        T[-1]["dev"] = deviance(y, T[-1]["mu"])
+    scale = float(((y - T[0]["mu"]) ** 2 / T[0]["mu"]).sum() / (len(y) - T[0]["p"]))
+    for t in T:
+        t["df"] = t["p"] - T[0]["p"]; t["d"] = (t["dev"] - T[0]["dev"]) / scale
+        t["pval"] = chi2_sf(t["d"], max(1, -t["df"])) if t["d"] > 0 else (chi2_sf(-t["d"], t["df"]) if t["df"] > 0 else 1.0)
+        t["admitted"] = bool(t["d"] <= 0 or t["pval"] >= P_MIN)
+        t["gap"] = profile_gap(D, t["mu"])
+    assert T[0]["admitted"]
+    return T, scale
 
 
 def profile_gap(D, fitted):
-    """Recorded against fitted no-fare counts over the recording conditions (team dress x stop order x hours into
-    the sweep), per 100 recorded: a statistic of the check rows' own cells; no file holds the natural rate."""
+    """Recorded against fitted no-fare riders over the 32 recording conditions (team dress: uniformed or plain; stop
+    order after the team boards: 0, 1, 2, 3 or more; hours into the sweep: under 1, 1 to under 2, 2 to under 4, 4 or
+    more): the sum of |recorded - fitted| over the 32 cells per 100 recorded. A statistic of the check rows' own
+    cells; no file holds the rate with no inspector about."""
     kk = np.minimum(D[:, 3], 3).astype(int); hb = np.digitize(D[:, 4], [1.0, 2.0, 4.0]); key = (D[:, 2].astype(int) * 4 + kk) * 4 + hb
     obs = np.bincount(key, D[:, 6], 32); fit = np.bincount(key, fitted, 32)
     return 100 * np.abs(obs - fit).sum() / obs.sum()
@@ -428,22 +638,41 @@ def const_fit(D, rate):
 
 
 # ------------------------------------------------------------------------------------------------- build the world
-def build(seed):
+def sweep_days(seed, sweep):
+    """The organisation's record around the sweeps: the day each sweep ran (2024 to 2026, fewer at weekends and over
+    the year end) and the 19 days the handheld application was down and checks were written on paper sheets."""
+    q = np.random.default_rng(93_000 + seed)
+    d0 = datetime.date(2024, 1, 1); allday = [d0 + datetime.timedelta(d) for d in range((datetime.date(2026, 12, 31) - d0).days + 1)]
+    wt = np.array([{5: 0.55, 6: 0.35}.get(d.weekday(), 1.0) * (0.45 if (d.month == 12 and d.day >= 22) or (d.month == 1 and d.day <= 2) else 1.0)
+                   * (1 + 0.12 * np.cos(2 * np.pi * (d.timetuple().tm_yday - 40) / 365.25)) for d in allday])
+    wt = wt / wt.sum()
+    outage = set(np.sort(q.choice(len(allday), 19, replace=False)).tolist())
+    q.choice(np.arange(1, 40), 15, replace=False); q.choice(np.arange(1, 20), 6, replace=False)   # the team rosters
+    ids = np.unique(sweep); day = np.array([int(q.choice(len(allday), p=wt)) for _ in ids])
+    return ids, day, outage
+
+
+def recorded_hours(seed, hours, sweep):
+    """Hours into the sweep as the check log holds them: minutes since the sweep began to the hundredth from the
+    handhelds, whole minutes on the rows keyed from paper sheets. Returns (hours as recorded, paper rows)."""
+    ids, day, outage = sweep_days(seed, sweep)
+    paper = np.isin(sweep, ids[np.array([d in outage for d in day])])
+    mins = hours * 60.0
+    rec = np.where(paper, np.floor(mins + 0.5), np.array([float("%.2f" % m) for m in mins]))
+    return rec / 60.0, paper
+
+
+def arrays(seed):
+    """The world's records and filed tables at the precision the organisation's systems hold them."""
     W = counters_world(seed)
     r = np.random.default_rng(seed + 3)
-    F0 = fit_miss(W); ref = xref(W)
-    Bt = boardings(W, "truth")
-    Brt = {h: boardings(W, h) for h in ("raw", "to_mean", "to_max", "vendor", "crowd_flat")}
-    Brt["xtype_bal"] = boardings(W, "xtype_bal", ref=ref)
-    Brt["golden"] = boardings(W, "golden", F=F0)
-    Brt["top_flat"] = Brt["raw"] * (Brt["golden"].sum(1) / Brt["raw"].sum(1)).max()   # the busiest corridor's gross-up laid flat
-    BF = [boardings(W, "golden", F=fit_miss(W, **kw)) for nm, kw in FAM_B]
+    Bt = boardings(W, "truth"); Braw = boardings(W, "raw")
     stops = np.array([sum(W["routes"][k]["S"] for k in range(16) if W["corr"][k] == c) for c in range(R)])
     growth = np.round(r.uniform(0.97, 1.06, R), 3)          # the 2027 service plan's boardings factor (filed)
     fare = np.round(r.uniform(1.62, 2.08, R), 2)            # average fare per paid boarding in 2026, CAD (finance's fare table)
     cost = TEAM_COST + STOP_COST * stops                    # the program's yearly cost on the corridor, CAD thousand
     line = cost / RHO                                       # the lost revenue at which the program pays for itself
-    rawerr = Brt["raw"].sum(1) / Bt.sum(1) - 1
+    rawerr = Braw.sum(1) / Bt.sum(1) - 1
     dep = deployment(seed, -rawerr)
     # roles by the world's own ranks: M1 the corridor the counters miss most; M2 the middle corridor of the rest by
     # how heavily it is swept; then the busiest left and the least swept left, both short of their lines
@@ -466,9 +695,30 @@ def build(seed):
     for _ in range(60):
         cur = (wt * p_natural(a, dep)).sum(1); a += np.log(want / cur)
     p0 = p_natural(a, dep)
-    D = inspection_rows(seed, p0, dep)
-    return dict(W=W, F0=F0, ref=ref, Bt=Bt, Brt=Brt, BF=BF, growth=growth, fare=fare, cost=cost, line=line, dep=dep, p0=p0, D=D,
-                m1=m1, m2=m2, near=near, near2=near2, stops=stops, rawerr=rawerr)
+    Dw, sweep = inspection_rows(seed, p0, dep, with_sweep=True)
+    D = Dw.copy(); D[:, 4], paper = recorded_hours(seed, Dw[:, 4], sweep)
+    return dict(W=W, growth=growth, fare=fare, cost=cost, line=line, dep=dep, p0=p0, D=D, Dw=Dw, sweep=sweep, paper=paper,
+                m1=m1, m2=m2, near=near, near2=near2, stops=stops)
+
+
+def estimates(G):
+    """Everything read from the records: the counter routes, the counter rebuilds with their tests. G needs W (cells
+    with the world's true passages b and a beside the recorded ones), D, growth, fare, cost, line and the roles."""
+    W = G["W"]; loads(W, "rdbt")
+    G["ref"] = ref = xref(W)
+    G["Bt"] = Bt = boardings(W, "truth")
+    Brt = {h: boardings(W, h) for h in ("raw", "to_mean", "to_max", "vendor", "crowd_flat")}
+    Brt["xtype_bal"] = boardings(W, "xtype_bal", ref=ref)
+    G["BT"] = BT = counter_table(W)
+    G["F0"] = BT[0]["F"]; Brt["golden"] = BT[0]["B"]
+    Brt["top_flat"] = Brt["raw"] * (Brt["golden"].sum(1) / Brt["raw"].sum(1)).max()   # the busiest corridor's gross-up laid flat
+    G["Brt"] = Brt; G["BF"] = [t["B"] for t in BT if t["admitted"]]
+    G["rawerr"] = Brt["raw"].sum(1) / Bt.sum(1) - 1
+    return G
+
+
+def build(seed):
+    return estimates(arrays(seed))
 
 
 def loss(Bcb, rate, G):
@@ -480,17 +730,28 @@ def share(Bcb, rate):
     return (Bcb * rate).sum(1) / Bcb.sum(1)
 
 
+def funded(v, line):
+    return "".join(n[0] for n, x, ln in zip(NAMES, v, line) if x >= ln)
+
+
 def core(seed, verbose=True):
-    G = build(seed); D = G["D"]; Brt = G["Brt"]; Bg = Brt["golden"]
+    G = build(seed); D = G["D"]; Brt = G["Brt"]; Bg = Brt["golden"]; W = G["W"]; line = G["line"]
     ER = e_routes(D)
-    eg, fit_g = model(D, "base")
-    EF = [model(D, v)[0] for v in FAM_E]
+    ET, scale = cond_table(D)
+    eg, fit_g = ET[0]["rate"], ET[0]["mu"]
+    BA = [t for t in G["BT"] if t["admitted"]]; EA = [t for t in ET if t["admitted"]]
     truth = loss(G["Bt"], G["p0"], G); golden = loss(Bg, eg, G)
-    family = [loss(bf, eg, G) for bf in G["BF"][1:]] + [loss(Bg, ef, G) for ef in EF[1:]]
+    # the battery: every admitted counter rebuild crossed with every admitted condition rebuild
+    cross = [(tb, te) for tb in BA for te in EA if not (tb is BA[0] and te is EA[0])]
+    family = [loss(tb["B"], te["rate"], G) for tb, te in cross]
     m1, m2, near = G["m1"], G["m2"], G["near"]
     lat = {"SB": loss(Brt["raw"], eg, G), "SE": loss(Bg, ER["stratified"], G), "SB+SE": loss(Brt["raw"], ER["stratified"], G)}
     routes = {"direct": loss(Brt["raw"], ER["raw"], G), "rigorous": loss(Brt["to_mean"], ER["standard_reg"], G)}
-    run = {"generous": loss(Brt["to_max"], ER["network_factor"], G),
+    # the joint fit's network-wide factor weighted by a route's own boardings (the other natural weighting)
+    nfb = lambda Bx: ER["stratified"] * (Bx * eg).sum() / (Bx * ER["stratified"]).sum()
+    ER["network_factor_b"] = nfb(Bg)
+    run = {"generous": loss(Brt["to_max"], nfb(Brt["to_max"]), G),
+           "generous:the network factor weighted by checks": loss(Brt["to_max"], ER["network_factor"], G),
            "generous:each condition's ratio multiplied": loss(Brt["to_max"], ER["marginal_ratios"], G),
            "generous:the largest corridor correction on every corridor": loss(Brt["top_flat"], ER["network_factor"], G),
            "cutoff:first stop, first hour": loss(Brt["crowd_flat"], ER["cut_early_first"], G),
@@ -509,47 +770,51 @@ def core(seed, verbose=True):
     b1g = Bg[m1].sum()
     sb_one = min(("to_max", "crowd_flat", "vendor"), key=lambda h: abs(Brt[h][m1].sum() - b1g))
     e2g = share(Bg, eg)[m2]
-    se_one = min(("cut_clean_cell", "cut_plain", "cut_first_stop", "cut_early_first", "pooled_clean_ratio", "network_factor"), key=lambda h: abs(share(Bg, ER[h])[m2] - e2g))
+    se_one = min(("cut_clean_cell", "cut_plain", "cut_first_stop", "cut_early_first", "pooled_clean_ratio", "network_factor", "network_factor_b"),
+                 key=lambda h: abs(share(Bg, ER[h])[m2] - e2g))
     over_b = Bg * Bg / Brt["raw"]; over_e = eg * eg / ER["stratified"]
-    # falsification: the counters' stop symmetry plus the check rows' condition profile
-    W = G["W"]
-    both = lambda h, **kw: symmetry(W, h, **kw) + type_spread(W, h, **kw)
-    sym = {h: both(h) for h in ("truth", "raw", "to_mean", "to_max", "crowd_flat")}
-    sym["golden"] = both("golden", F=G["F0"]); sym["xtype_bal"] = both("xtype_bal", ref=G["ref"])
+    # falsification: the counters' closing gap and type disagreement plus the check rows' condition profile
+    cs = {h: counter_stats(W, h) for h in ("truth", "raw", "to_mean", "to_max", "vendor", "crowd_flat")}
+    cs["xtype_bal"] = counter_stats(W, "xtype_bal", ref=G["ref"]); cs["golden"] = dict(B=Bg, gap=BA[0]["gap"], dev=BA[0]["dev"], tab=BA[0]["tab"])
+    cs["top_flat"] = cs["raw"]
+    sym = {h: v["gap"] + v["dev"] for h, v in cs.items()}
     pg = {"truth": profile_gap(D, D[:, 7]), "golden": profile_gap(D, fit_g)}
-    for h in ("stratified", "standard_reg", "marginal_ratios", "network_factor", "pooled_clean_ratio", "cut_first_stop"):
+    for h in ("stratified", "standard_reg", "marginal_ratios", "network_factor", "network_factor_b", "pooled_clean_ratio", "cut_first_stop",
+              "cut_plain", "cut_clean_cell", "cut_early_first"):
         pg[h] = profile_gap(D, const_fit(D, ER[h])) if h != "standard_reg" else profile_gap(D, model(D, "base", terms=())[1])
     for h, tm in (("k_only", ("k",)), ("uniform_only", ("u",)), ("hours_only", ("h",))):
         pg[h] = profile_gap(D, model(D, "base", terms=tm)[1])
-    fals = {"check": "at one stop over a month, both directions, boardings against alightings (gap per 100 passages), the spread "
-                     "between sensor types on the same stops (per 100), plus the "
-                     "recorded against fitted no-fare counts over team dress, stop order and hours into the sweep (gap per 100 "
-                     "recorded); statistics of the counter rows and the check rows themselves",
+    fals = {"check": "the counter rows' closing gap (passages in against passages out over the trip groups, before the two sides are set "
+                     "equal, per 100 passages) plus their type disagreement (the largest distance from 1, per 100, of an older sensor "
+                     "type's restored boardings per trip over type D's on the same routes, directions and months, by band), plus the "
+                     "check rows' condition profile (recorded against fitted no-fare riders over team dress, stop order and hours "
+                     "into the sweep, per 100 recorded); statistics of the counter rows and the check rows themselves",
             "observes_target": False, "truth": sym["truth"] + pg["truth"], "golden": sym["golden"] + pg["golden"],
             "rivals": {"SB lost": sym["raw"] + pg["golden"], "SE lost": sym["golden"] + pg["stratified"],
                        "reflex": sym["raw"] + pg["stratified"], "rigorous": sym["to_mean"] + pg["standard_reg"],
-                       "generous": sym["to_max"] + pg["network_factor"], "calibrated": sym["xtype_bal"] + pg["pooled_clean_ratio"],
+                       "generous": sym["to_max"] + pg["network_factor_b"], "generous, weighted by checks": sym["to_max"] + pg["network_factor"],
+                       "calibrated": sym["xtype_bal"] + pg["pooled_clean_ratio"],
                        "cutoff": sym["crowd_flat"] + pg["cut_first_stop"], "one condition, stop order": sym["golden"] + pg["k_only"],
                        "one condition, team dress": sym["golden"] + pg["uniform_only"], "one condition, hours": sym["golden"] + pg["hours_only"]}}
     members = {}
     for c, nm in enumerate(NAMES):
-        members[nm] = {"lines": [float(G["line"][c])], "truth": float(truth[c]), "golden": float(golden[c]),
+        members[nm] = {"lines": [float(line[c])], "truth": float(truth[c]), "golden": float(golden[c]),
                        "family": [float(f[c]) for f in family], "routes": {k: float(v[c]) for k, v in routes.items()}}
     M = lambda arr: {nm: float(arr[c]) for c, nm in enumerate(NAMES)}
-    nB, nE = len(G["BF"]) - 1, len(EF) - 1
-    b1_fam = [float(bf[m1].sum()) for bf in G["BF"][1:]] + [float(b1g)] * nE
-    e2_fam = [float(share(bf, eg)[m2]) for bf in G["BF"][1:]] + [float(share(Bg, ef)[m2]) for ef in EF[1:]]
+    b1_fam = [float(tb["B"][m1].sum()) for tb, te in cross]
+    e2_fam = [float(share(tb["B"], te["rate"])[m2]) for tb, te in cross]
     comp_routes_b = {"rigorous": "to_mean", "generous": "to_max", "calibrated": "xtype_bal", "hedge": "raw", "cutoff": "crowd_flat"}
     comp_routes_e = {"rigorous": ("to_mean", "standard_reg"), "generous": ("to_max", "network_factor"), "calibrated": ("xtype_bal", "pooled_clean_ratio"),
                      "hedge": ("raw", "stratified"), "cutoff": ("crowd_flat", "cut_first_stop")}
+    e_run = {k: float(share(Brt[hb], ER[he])[m2]) for k, (hb, he) in comp_routes_e.items()}
+    e_run["generous"] = float(share(Brt["to_max"], nfb(Brt["to_max"]))[m2])
+    b_run = {k: float(Brt[h][m1].sum()) for k, h in comp_routes_b.items()}
     figures = [
         {"id": "C1 %s boardings 2026 (thousand)" % NAMES[m1], "block": "component", "golden": float(b1g), "family": b1_fam,
-         "lattice": {"SB": float(Brt["raw"][m1].sum()), "SE": float(b1g), "SB+SE": float(Brt["raw"][m1].sum())},
-         "routes": {k: float(Brt[h][m1].sum()) for k, h in comp_routes_b.items()}},
+         "lattice": {"SB": float(Brt["raw"][m1].sum()), "SE": float(b1g), "SB+SE": float(Brt["raw"][m1].sum())}, "routes": b_run},
         {"id": "C2 %s no-fare rate, no inspector about" % NAMES[m2], "block": "component", "golden": float(e2g), "family": e2_fam,
          "lattice": {"SB": float(share(Brt["raw"], eg)[m2]), "SE": float(share(Bg, ER["stratified"])[m2]),
-                     "SB+SE": float(share(Brt["raw"], ER["stratified"])[m2])},
-         "routes": {k: float(share(Brt[hb], ER[he])[m2]) for k, (hb, he) in comp_routes_e.items()}},
+                     "SB+SE": float(share(Brt["raw"], ER["stratified"])[m2])}, "routes": e_run},
     ] + [{"id": "lost fares 2027 %s" % nm, "block": "ask", "member": nm} for nm in NAMES]
     spec = {
         "task": "task3", "call": "lines", "v4_hardened": True, "members": members,
@@ -572,32 +837,108 @@ def core(seed, verbose=True):
     }
     if verbose:
         pct = lambda a, b: np.round(100 * (a / b - 1), 1)
-        print("seed %d  checks %d in %d rows; roles: counters member %s, inspection member %s, near misses %s and %s" % (
-            seed, int(D[:, 5].sum()), len(D), NAMES[m1], NAMES[m2], NAMES[near], NAMES[G["near2"]]))
+        print("seed %d  checks %d in %d rows (%d rows in %d sweeps keyed from paper); roles: counters member %s, inspection member %s, near misses %s and %s" % (
+            seed, int(D[:, 5].sum()), len(D), int(G["paper"].sum()) if "paper" in G else -1,
+            len(np.unique(G["sweep"][G["paper"]])) if "paper" in G else -1, NAMES[m1], NAMES[m2], NAMES[near], NAMES[G["near2"]]))
         print("  %-8s %8s %8s %8s %7s | boardings k: truth golden raw%% | no-fare %%: truth golden recorded%%" % ("corridor", "line", "truth", "golden", "g/line"))
         et, egs, es = share(G["Bt"], G["p0"]), share(Bg, eg), share(Bg, ER["stratified"])
         for c, nm in enumerate(NAMES):
             print("  %-8s %8.1f %8.1f %8.1f %7.3f | %7.0f %7.0f %6.1f | %5.2f %5.2f %6.1f" % (
-                nm, G["line"][c], truth[c], golden[c], golden[c] / G["line"][c], G["Bt"][c].sum(), Bg[c].sum(), 100 * G["rawerr"][c],
+                nm, line[c], truth[c], golden[c], golden[c] / line[c], G["Bt"][c].sum(), Bg[c].sum(), 100 * G["rawerr"][c],
                 100 * et[c], 100 * egs[c], 100 * (es[c] / egs[c] - 1)))
-        fam = np.array(family)
+        # ---- the counter step: every rebuild, its test and where it lands
+        print("  COUNTER REBUILDS (admitted: closing gap within %.2f of the base's, type disagreement at most %.1f per 100, at most %.1f per cent "
+              "missed at one passage per door)" % (GAP_MAX, DEV_MAX, QUIET_MAX))
+        print("     %-46s %7s %6s %6s %6s %-8s %6s %s" % ("rebuild", "gap/100", "ratio", "type", "quiet", "verdict", NAMES[m1][:5] + " k", "loss % off golden by corridor; call"))
+        for t in G["BT"]:
+            L = loss(t["B"], eg, G)
+            print("     %-46s %7.2f %6.2f %6.1f %6.2f %-8s %6.0f %s %s" % (t["name"][:46], t["gap"], t["ratio"], t["dev"], t["quiet"],
+                  "ADMITTED" if t["admitted"] else "REFUSED", t["B"][m1].sum(), pct(L, golden).tolist(), funded(L, line)))
+        ta = [t for t in G["BT"] if t["admitted"]]; tr = [t for t in G["BT"] if not t["admitted"]]
+        print("     admitted %d of %d: largest gap ratio %.2f, largest type disagreement %.1f; refused: smallest gap ratio among those refused on the gap %.2f, "
+              "smallest type disagreement among those refused on type %.1f" % (len(ta), len(G["BT"]), max(t["ratio"] for t in ta), max(t["dev"] for t in ta),
+              min([t["ratio"] for t in tr if t["ratio"] > GAP_MAX] or [float("nan")]), min([t["dev"] for t in tr if t["dev"] > DEV_MAX] or [float("nan")])))
+        print("     the base curve (per cent of true passages missed, by load on a door 4, 7, 11, 16, 24; way in then way out):")
+        for tt in range(4):
+            co = G["F0"]["C"][tt]; g = gform(np.array([4.0, 7.0, 11.0, 16.0, 24.0]), G["F0"]["form"])
+            print("        type %s  in %s  out %s" % ("ABCD"[tt], np.round(100 * (1 - 1 / (1 + co[0] @ g)), 1).tolist(), np.round(100 * (1 - 1 / (1 + co[1] @ g)), 1).tolist()))
+        ng = len(set((c["route"], c["d"], c["band"], c["vt"]) for c in W["cells"]))
+        below = np.mean([c["off"].sum() < c["on"].sum() for c in W["cells"]])
+        agg = [(sum(c["on"].sum() for c in W["cells"] if c["vt"] == tt), sum(c["off"].sum() for c in W["cells"] if c["vt"] == tt)) for tt in range(4)]
+        print("     the counter rows as recorded: %d trip groups in %d year groups (route, direction, band, sensor type) of %d stop rows; passages out below passages "
+              "in on %.1f per cent of trip groups; out under in by sensor type A to D, per cent of passages in: %s" % (
+                  len(W["cells"]), ng, sum(len(c["on"]) for c in W["cells"]), 100 * below, "  ".join("%.1f" % (100 * (1 - f_ / o_)) for o_, f_ in agg)))
+        print("  COUNTER ROUTES, the same two statistics (closing gap per 100; type disagreement per 100; type A over D by band):")
+        for h in ("truth", "golden", "raw", "to_mean", "to_max", "vendor", "crowd_flat", "xtype_bal"):
+            print("     %-12s gap %6.2f  type %5.1f  A/D %s  %s boardings %.0f" % (h, cs[h]["gap"], cs[h]["dev"], np.round(cs[h]["tab"][0], 3).tolist(), NAMES[m1], cs[h]["B"][m1].sum()))
+        # ---- the condition step
+        print("  CONDITION REBUILDS (base deviance %.1f on %d terms, scale %.3f; a rebuild that fits worse is refused below p %.2f; one that fits no worse shows the test of its extra terms)" % (ET[0]["dev"], ET[0]["p"], scale, P_MIN))
+        print("     %-46s %5s %9s %9s %-8s %7s %6s %s" % ("rebuild", "terms", "scaled d", "p", "verdict", "profile", NAMES[m2][:5] + " %", "loss % off golden by corridor; call"))
+        for t in ET:
+            L = loss(Bg, t["rate"], G)
+            print("     %-46s %+5d %+9.1f %9.2g %-8s %7.2f %6.2f %s %s" % (t["name"][:46], t["df"], t["d"], t["pval"], "ADMITTED" if t["admitted"] else "REFUSED",
+                  t["gap"], 100 * share(Bg, t["rate"])[m2], pct(L, golden).tolist(), funded(L, line)))
+        print("  CONDITION ROUTES, the condition profile per 100 recorded: %s" % "  ".join("%s %.2f" % kv for kv in pg.items()))
+        # ---- the cross
+        fam = np.array(family); calls = sorted(set(funded(f, line) for f in family))
+        print("  THE BATTERY: %d admitted counter rebuilds x %d admitted condition rebuilds = %d variants beside the golden; calls filed: %s" % (
+            len(BA), len(EA), len(family), ", ".join(calls)))
+        print("     %-8s %8s %8s %8s %8s   least room to the line (per cent), the variant" % ("corridor", "golden", "min", "max", "line"))
+        for c, nm in enumerate(NAMES):
+            side = fam[:, c] - line[c]; j = int(np.argmin(np.abs(side)))
+            print("     %-8s %8.1f %8.1f %8.1f %8.1f   %+5.1f  %s x %s" % (nm, golden[c], fam[:, c].min(), fam[:, c].max(), line[c], 100 * side[j] / line[c],
+                  cross[j][0]["name"], cross[j][1]["name"]))
         print("  family spread %% of golden (max abs): %s" % np.round(100 * np.abs(fam / golden - 1).max(0), 1).tolist())
         print("  routes, %% off the golden by corridor:")
         for k, v in list(lat.items()) + list(routes.items()) + list(run.items()):
-            print("     %-46s %s" % (k, pct(v, golden).tolist()))
+            print("     %-58s %s %s" % (k, pct(v, golden).tolist(), funded(v, line)))
         print("  the same in CAD thousand by corridor, with the truth, the family's range, the one-fact shortcuts and the over-corrections:")
-        ext = [("truth", truth), ("family min", fam.min(0)), ("family max", fam.max(0))] + list(lat.items()) + list(routes.items()) + list(run.items()) + [
+        ext = [("truth", truth), ("golden", golden), ("family min", fam.min(0)), ("family max", fam.max(0))] + list(lat.items()) + list(routes.items()) + list(run.items()) + [
             ("one-fact SB", loss(Brt[sb_one], eg, G)), ("one-fact SE", loss(Bg, ER[se_one], G)), ("over SB", loss(over_b, eg, G)), ("over SE", loss(Bg, over_e, G))]
         for k, v in ext:
-            print("     %-46s %s" % (k, np.round(v, 1).tolist()))
+            print("     %-58s %s" % (k, np.round(v, 1).tolist()))
         print("  %s boardings 2026 (thousand) by counter route: %s" % (NAMES[m1], "  ".join("%s %.0f" % (h, Brt[h][m1].sum()) for h in Brt)))
         print("  %s no-fare rate (per cent) by inspection route: %s" % (NAMES[m2], "  ".join("%s %.2f" % (h, 100 * share(Bg, ER[h])[m2]) for h in ER)))
         print("  across the battery: %s boardings %.0f to %.0f thousand; %s rate %.2f to %.2f per cent (with SB lost it reads %.2f)" % (
             NAMES[m1], min(b1_fam), max(b1_fam), NAMES[m2], 100 * min(e2_fam), 100 * max(e2_fam), 100 * share(Brt["raw"], eg)[m2]))
-        print("  one-fact shortcuts: SB %s (%s boardings %+.1f%%), SE %s (%s rate %+.1f%%)" % (
-            sb_one, NAMES[m1], 100 * (Brt[sb_one][m1].sum() / b1g - 1), se_one, NAMES[m2], 100 * (share(Bg, ER[se_one])[m2] / e2g - 1)))
-        print("  counters stop symmetry and type spread per 100: %s" % "  ".join("%s %.2f" % kv for kv in sym.items()))
-        print("  inspection condition profile per 100: %s" % "  ".join("%s %.2f" % kv for kv in pg.items()))
+        n_all, f_all = cells(D, np.ones(len(D), bool))
+        print("  the recorded rate: fewest riders checked in a corridor and band %d (no band falls back); the network factor weighted by the golden "
+              "boardings %.3f, by checks %.3f, by the larger-side boardings %.3f" % (int(n_all.min()), (Bg * eg).sum() / (Bg * ER["stratified"]).sum(),
+              (eg[D[:, 0].astype(int), D[:, 1].astype(int)] * D[:, 5]).sum() / D[:, 6].sum(), (Brt["to_max"] * eg).sum() / (Brt["to_max"] * ER["stratified"]).sum()))
+        up = egs / es - 1
+        print("  the recorded rate under the fitted by corridor %.1f to %.1f per cent (the fitted over the recorded by %.1f to %.1f per cent)" % (
+            100 * (1 - es / egs).min(), 100 * (1 - es / egs).max(), 100 * up.min(), 100 * up.max()))
+        print("  one-fact shortcuts: SB %s (%s boardings %+.1f%%), SE %s (%s rate %+.1f%%, call %s)" % (
+            sb_one, NAMES[m1], 100 * (Brt[sb_one][m1].sum() / b1g - 1), se_one, NAMES[m2], 100 * (share(Bg, ER[se_one])[m2] / e2g - 1),
+            funded(loss(Bg, ER[se_one], G), line)))
+        print("  falsification, counters part (closing gap + type disagreement, per 100): %s" % "  ".join("%s %.2f" % kv for kv in sym.items()))
+        # ---- every route and setting on the bands (the battery's range and a quarter of its width each side; a figure is
+        # taken as earned inside its band stretched by half again about the golden, as corelib prices it)
+        def band(g, fam_):
+            lo, hi = min(min(fam_), g), max(max(fam_), g); return lo - 0.25 * (hi - lo), hi + 0.25 * (hi - lo)
+        bands = [band(golden[c], fam[:, c]) for c in range(R)]; bc1 = band(b1g, b1_fam); bc2 = band(e2g, e2_fam)
+        got = lambda x, g, bd: g - 1.5 * (g - bd[0]) <= x <= g + 1.5 * (bd[1] - g)
+        print("  BANDS from the battery: C1 %.0f to %.0f; C2 %.2f to %.2f; %s" % (bc1[0], bc1[1], 100 * bc2[0], 100 * bc2[1],
+              "; ".join("%s %.1f to %.1f" % (nm, bands[c][0], bands[c][1]) for c, nm in enumerate(NAMES))))
+        print("  EVERY ROUTE AND SETTING ON THE BANDS (house rubric: 9 kept, 18 the call, 10 a component, 53 over the eight asks):")
+        priced = [("SB lost (boardings as recorded, the golden rate)", Brt["raw"], eg), ("SE lost (the golden boardings, the recorded rate)", Bg, ER["stratified"]),
+                  ("reflex (both lost)", Brt["raw"], ER["stratified"]), ("direct", Brt["raw"], ER["raw"]), ("rigorous", Brt["to_mean"], ER["standard_reg"]),
+                  ("generous (larger side, the network factor weighted by boardings)", Brt["to_max"], nfb(Brt["to_max"])),
+                  ("generous, the network factor weighted by checks", Brt["to_max"], ER["network_factor"]),
+                  ("generous, each condition's ratio multiplied", Brt["to_max"], ER["marginal_ratios"]),
+                  ("generous, the largest corridor correction everywhere", Brt["top_flat"], ER["network_factor"]),
+                  ("calibrated", Brt["xtype_bal"], ER["pooled_clean_ratio"]), ("calibrated, own clean cell", Brt["xtype_bal"], ER["cut_clean_cell"]),
+                  ("hedge", Brt["raw"], ER["stratified"]), ("cutoff", Brt["crowd_flat"], ER["cut_first_stop"]),
+                  ("cutoff, first stop in the first hour", Brt["crowd_flat"], ER["cut_early_first"]), ("cutoff, plain clothes only", Brt["crowd_flat"], ER["cut_plain"]),
+                  ("cutoff, clean cell", Brt["crowd_flat"], ER["cut_clean_cell"]), ("cutoff, larger side and first stop", Brt["to_max"], ER["cut_first_stop"]),
+                  ("one-fact SB (%s) with the golden rate" % sb_one, Brt[sb_one], eg), ("one-fact SE (%s) with the golden boardings" % se_one, Bg, ER[se_one]),
+                  ("the golden with the first refused log curve (log above 3)", [x for x in G["BT"] if x["name"] == "log above 3"][0]["B"], eg)]
+        for nm, Bx, rt in priced:
+            L = loss(Bx, rt, G); ok = funded(L, line) == funded(golden, line)
+            asks = [NAMES[c][0] for c in range(R) if got(L[c], golden[c], bands[c])]
+            k1 = got(Bx[m1].sum(), b1g, bc1); k2 = got(share(Bx, rt)[m2], e2g, bc2)
+            print("     %-68s call %-5s %-5s C1 %-3s C2 %-3s asks %-8s earns %2.0f" % (nm, funded(L, line), "right" if ok else "wrong", "yes" if k1 else "no",
+                  "yes" if k2 else "no", "".join(asks) or "none", 9 + 18 * ok + 10 * k1 + 10 * k2 + 53 * len(asks) / 8.0))
     return spec
 
 

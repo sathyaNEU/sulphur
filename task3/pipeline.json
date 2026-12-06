@@ -11,7 +11,7 @@
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "resume": "/build resume task3: stage 3 green (gates.py task3 --full 0 FAIL, 4 WARN answered in the note's Pre-ship check; audit_containers 0 FAIL; two byte-identical builds); next: stage 4, the leak reader and the determinism judge together on the cut pack",
+ "resume": "/build resume task3 from 3: the architect's ruling on the stage 4 judge's findings is in (DESIGN_NOTE.md, Build brief, Addendum 1 to 11). The world did not move: every array and every data file of the pack is as cut. Next: (1) results.py onto core.py's new interface (core.estimates, REB_B, REB_E, counter_table, cond_table, counter_stats; CORE_MD5 from core.md5 here; NOTE bands from Addendum 4) and world.py and pack.py onto G['Dw']; (2) section 3.3 of the policy reworded in docs.py as Addendum 11 says (the Board's vote at a scheduled meeting, no budget round named), so target.zip is re-cut with revenue_protection_policy.pdf as the only file whose content differs, every other file byte-identical to the committed zip's; (3) submission.md, the goldens' rivals sheet, figures.json and effort.json to the new bands, the Step 3 and Step 4 statements, the closing gap and type disagreement in place of the stop symmetry and type spread, the redefined shortcut figures and the three sentence corrections; (4) gates.py task3 --full, with guard.py heart and surface to no BLOCK and the heart line of the note's Pre-ship check refreshed; (5) the leak reader on the policy again and the one re-judge on the final cut, then READY. If the author keeps the budget sentence instead: the card's forcing_event back to budget_or_appropriation, the pack untouched, and the guard's BLOCK against task30 (v3) is the author's to rule on",
  "call": "fund the 2027 fare inspection program on Ashby, Brook, Garrow and Holt; not on Dunmore, Calder, Elm or Fenner",
  "core": {
   "exit": 0,
@@ -19,40 +19,86 @@
   "date": "2026-12-06",
   "seed": 3301,
   "rows": "corelib 33 PASS, 0 FAIL",
-  "output_md5": "654af127410014065d4f2c980cd55443",
+  "md5": "69370018a56edf9d325f3f3db240bad5",
+  "output_md5": "d7ed443cb673aad87cacd327c434a3ee",
   "v4_hardened": true,
   "stumps": {
-   "SB": "door counters' miss by load on the door, closed on the trip balance; opens Holt; component Holt boardings 2026, 1,982 thousand (1,869 to 2,035)",
-   "SE": "the no-fare rate read with no inspector about, from a joint fit of dress, stop order and hours; opens Garrow; component Garrow rate 11.12 per cent (10.35 to 11.38)"
+   "SB": "door counters' miss by load on the door, closed on the trip balance; opens Holt; component Holt boardings 2026, 1,982 thousand (1,918 to 2,029)",
+   "SE": "the no-fare rate read with no inspector about, from a joint fit of dress, stop order and hours; opens Garrow; component Garrow rate 11.12 per cent (10.34 to 11.42)"
   },
+  "battery": "594 variants, one call: the cross of 35 admitted fits of the counter step (of 67 rebuilds tried) with 17 of the condition step (of 30), each rebuild admitted or refused by a printed test; nearest approaches Holt 224.0 against 217.5 and Calder 183.0 against 189.0",
+  "bands": {
+   "C1 Holt boardings 2026 (thousand)": [
+    1918,
+    2029
+   ],
+   "C2 Garrow no-fare rate (per cent)": [
+    10.34,
+    11.42
+   ],
+   "Ashby": [
+    505.6,
+    548.1
+   ],
+   "Brook": [
+    428.1,
+    458.9
+   ],
+   "Calder": [
+    161.7,
+    187.2
+   ],
+   "Dunmore": [
+    175.3,
+    188.3
+   ],
+   "Elm": [
+    138.7,
+    154.8
+   ],
+   "Fenner": [
+    113.5,
+    123.6
+   ],
+   "Garrow": [
+    232.3,
+    265.4
+   ],
+   "Holt": [
+    219.9,
+    244.5
+   ]
+  },
+  "falsification": "closing gap plus type disagreement of the counter rows plus the condition profile of the check rows: the golden off the world's value by 0.78 per 100, every rival by 13 or more",
+  "arrays": "native to the pack: core.core() on the arrays reader.py reads back from target/ prints the same lines as on the world's arrays (0 differing lines)",
   "rubric": {
    "house": {
-    "SB lost alone": 19,
+    "SB lost alone": 26,
     "SE lost alone": 19,
     "reflex": 9,
     "rigorous": 9,
     "calibrated": 9,
     "cutoff": 9,
-    "generous": 29,
+    "generous": 46,
     "hedge": 9
    },
    "v4_ecf": {
-    "SB lost alone": 24,
+    "SB lost alone": 30,
     "SE lost alone": 24,
     "reflex": 7,
     "rigorous": 7,
     "calibrated": 7,
     "cutoff": 7,
-    "generous": 24,
+    "generous": 46,
     "hedge": 7
    }
   },
-  "seed_sweep": "14 of 17 other seeds pass (3302 to 3318); 7 of 8 on 3302 to 3309; 3308 fails one check (the generous route earns 52), 3316 two (SB worth 2.9 times the family's spread; one open member), 3317 three (a variant moves the call; SB worth 2.7 times; one open member)"
+  "seed_sweep": "seed 3301 and 12 of the 16 seeds 3302 to 3317 pass every check under the complete battery; 3303, 3304 and 3316 fail two checks each (the counters' stump worth 2.95, 2.9 and 2.4 times the family's spread, under the floor of three, so one member open) and 3313 fails one (a variant of the cross moves the call)"
  },
  "precut": {
   "exit": 0,
   "date": "2026-12-06",
-  "last_line": "PASS  task3: 116 checks, 0 FAIL, 3 WARN"
+  "last_line": "PASS  task3: 117 checks, 0 FAIL, 2 WARN"
  },
  "prompt": {
   "voice_check": 0,
@@ -62,7 +108,7 @@
  },
  "card": {
   "file": ".claude/skills/fingerprint/cards/task3.json",
-  "guard": "WARN, no BLOCK",
+  "guard": "WARN, no BLOCK on 2026-12-06 after the ruling (check exit 0, heart WARN). The re-check had shown BLOCK ban.weight and BLOCK ban.forcing_event against task30 (v3), registered 18:52:16Z by a concurrent draw, 86 seconds before task3's 18:53:42Z; the card's weight was refiled from measurement to hard-to-measure and its forcing event from budget_or_appropriation to vote_or_meeting (the policy's section 3.3 follows in the build, Addendum 11)",
   "registered": "2026-12-06"
  },
  "history": [
@@ -109,6 +155,10 @@
   {
    "date": "2026-12-06",
    "event": "stage 3 green: generator (world, pack, docs, build, reader, results, deliver, writeup, metadata, checks, verify, make) cut; gates 0 FAIL; next stage 4"
+  },
+  {
+   "date": "2026-12-06",
+   "event": "the architect's ruling on the stage 4 judge's findings: the world and the data files frozen; core.py's battery rebuilt as the cross of the admitted rebuilds over both steps (594 variants, one call), each rebuild admitted or refused by a printed test; all ten bands re-derived; the stop symmetry and type spread replaced by the closing gap and the type disagreement; core.py's arrays held at the shipped precision; CORE PASS level 4 on seed 3301 (12 of the 16 seeds 3302 to 3317 also pass), precut exit 0; the card refiled to no BLOCK (weight hard-to-measure, forcing event vote_or_meeting, one policy sentence for the build); the note's Build brief carries Addendum 1 to 11 for the build"
   }
  ],
  "build": {

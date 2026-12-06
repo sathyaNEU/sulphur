@@ -56,7 +56,7 @@
     "source": "synthetic"
   },
   "forum": "board_of_directors",
-  "forcing_event": "budget_or_appropriation",
+  "forcing_event": "vote_or_meeting",
   "org_family": "government_agency",
   "world": {
     "geography": "Canada; an invented regional transit commission, its corridors and its people are fictional",
@@ -90,7 +90,7 @@
   "driver_concrete": "Each corridor's 2027 lost fare revenue is boardings times the no-fare rate times the average fare: boardings come from door counters whose miss is fitted against passages per door on the boarding and alighting balance of every trip (Holt 1,982 thousand against 1,620 recorded), and the no-fare rate is read from a joint fit of team dress, stop order and hours into the sweep at plain clothes, first stop and the start of a sweep (Garrow 11.1 per cent against 6.5 recorded).",
   "stump": "A competent solver funds Ashby and Brook only, on recorded or balanced counts and the recorded no-fare rate; correcting the rate alone still leaves Holt out, correcting the counts alone leaves Garrow and Holt out, and a flat network correction funds Calder.",
   "answer_shape": "flagged-set",
-  "weight": "measurement",
+  "weight": "hard-to-measure",
   "chain_signature": [
     "assembly-reconciliation",
     "missingness-measurement",
@@ -113,7 +113,7 @@
     "task7": "task7's fifth architecture reads what security fetches at failure against an index rolled forward from an older inspection; here nothing ages between an inspection and a failure: a counter's miss is a curve in the load on a door, closed on a trip's balance, and a rate is lowered by the recorders' own presence under three conditions fitted together."
   },
   "lineage": [],
-  "notes": "Depth level 4 on corelib's lattice (two stumps on the axes what and when, opening Holt and Garrow). Two instruments, one stump each, the decision quantity their product. The slot's two earlier draws (an election forecast in political-science-public-policy and a population estimate) never reached a core or a card; their record is DESIGN_NOTE.md, Tried and rejected.",
+  "notes": "Depth level 4 on corelib's lattice (two stumps on the axes what and when, opening Holt and Garrow). Two instruments, one stump each, the decision quantity their product. The slot's two earlier draws (an election forecast in political-science-public-policy and a population estimate) never reached a core or a card; their record is DESIGN_NOTE.md, Tried and rejected. Refiled on the guard's re-check of 2026-12-06 (a concurrent draw, task30 architecture 3, was registered 86 seconds earlier with the same weight and forcing event): the weight is the estimate of a quantity no record holds, and the call is forced by the Board's vote at a scheduled meeting, which section 3.3 of the shipped policy states once the build has reworded it (DESIGN_NOTE.md, Build brief, Addendum 11).",
   "skeleton": {
     "decision_form": "set_over_threshold",
     "answer_pattern": "no_single_correction_clears",

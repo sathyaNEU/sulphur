@@ -140,7 +140,7 @@ def policy(out):
     ]
     O.build(os.path.join(out, FILES["policy"]), s, title="RP-1 Revenue Protection Policy", author=PEOPLE["lead"],
             subject="Valid fares, fare inspection and the funding rule for the fare inspection program",
-            footer="RP-1 | Revenue Protection", created=dt.datetime(2024, 2, 23, 10, 14, 0, tzinfo=EST),
+            footer="RP-1 | Revenue Protection", created=dt.datetime(2026, 9, 25, 9, 41, 0, tzinfo=EDT),
             modified=dt.datetime(2026, 9, 25, 9, 41, 0, tzinfo=EDT),
             header=ORG + " | RP-1 Revenue Protection Policy")
 
