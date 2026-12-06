@@ -87,7 +87,12 @@ out loud leaves one step. Keep the three that sit on different axes and bear on 
 
 **35 to 55 minutes: `generator/core.py`.** Standard library and numpy, seeded, a few hundred lines:
 1. the world's process on arrays, with the observation process generating what each file will hold (so every
-   estimator below reads only what ships);
+   estimator below reads only what ships). **The arrays are native to the pack**: each is held at the precision its
+   system records (hours to the hundredth, a clock to the second or the minute, planned counts whole) and closes on
+   every identity its file will show (a day's lines sum to the day's paid hours on every basis), and any constant a
+   rebuild needs is one a shipped file gives. The golden is computed from those arrays, so the pack reproduces it
+   exactly and nothing ships at four decimals to protect a figure. task30's first core drew a keyed day's lines
+   apart from its paid hours and fed the golden an unrounded schedule; the build stopped before its first file;
 2. the truth per member, the golden estimator, and one function per route;
 3. the lattice: every member's figure with each subset of stumps made the hurried way (each alone, all together, all
    but one), which is also the routes sheet the golden workbook will carry;
