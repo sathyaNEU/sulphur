@@ -1,17 +1,70 @@
 {
   "task": "task3",
-  "status": "DRAWING",
-  "domain": "political-science-public-policy",
-  "subdomain": "election-polling-forecasting",
-  "objective": "forecasting",
-  "stage": 1,
-  "stage_name": "draw",
+  "status": "DESIGN",
+  "domain": "urban-regional-science",
+  "subdomain": "municipal-service-demand-resource-allocation",
+  "objective": "opportunity-sizing-decision",
+  "stage": 2,
+  "stage_name": "design",
   "updated": "2026-12-06",
   "doctrine": "throughout",
-  "architecture": 2,
+  "architecture": 3,
   "loops": 0,
   "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
-  "resume": "stump-architect round four ended with NO PAIR (2026-12-06 15:10 UTC), stage 1, status DRAWING: the counters side S_B passed its five-seed pin test against every reflex family (peak-section loads: account 0.3 to 0.5 per cent rms against 7.8 to 19.3; boardings shares 0.05 to 0.10 against 2.2 to 20) and is parked for a level decision; the register side S_A failed at unit level and is dropped; no independent second side survived paper (about forty second sides and twenty-five fresh two-part worlds, each with its reason in DESIGN_NOTE.md Tried and rejected); generator/core.py is still the dead election core (CORE FAIL), and there is no card, Stump core, Build brief or prompt; next: a new draw that finds its second stump before either lead (S_B in level form, or the support effect in a spatial world) is drawn",
+  "resume": "/build task3 from 3",
+  "call": "fund the 2027 fare inspection program on Ashby, Brook, Garrow and Holt; not on Dunmore, Calder, Elm or Fenner",
+  "core": {
+    "exit": 0,
+    "last_line": "CORE PASS level 4  task3",
+    "date": "2026-12-06",
+    "seed": 3301,
+    "rows": "corelib 33 PASS, 0 FAIL",
+    "output_md5": "654af127410014065d4f2c980cd55443",
+    "v4_hardened": true,
+    "stumps": {
+      "SB": "door counters' miss by load on the door, closed on the trip balance; opens Holt; component Holt boardings 2026, 1,982 thousand (1,869 to 2,035)",
+      "SE": "the no-fare rate read with no inspector about, from a joint fit of dress, stop order and hours; opens Garrow; component Garrow rate 11.12 per cent (10.35 to 11.38)"
+    },
+    "rubric": {
+      "house": {
+        "SB lost alone": 19,
+        "SE lost alone": 19,
+        "reflex": 9,
+        "rigorous": 9,
+        "calibrated": 9,
+        "cutoff": 9,
+        "generous": 29,
+        "hedge": 9
+      },
+      "v4_ecf": {
+        "SB lost alone": 24,
+        "SE lost alone": 24,
+        "reflex": 7,
+        "rigorous": 7,
+        "calibrated": 7,
+        "cutoff": 7,
+        "generous": 24,
+        "hedge": 7
+      }
+    },
+    "seed_sweep": "14 of 17 other seeds pass (3302 to 3318); 7 of 8 on 3302 to 3309; 3308 fails one check (the generous route earns 52), 3316 two (SB worth 2.9 times the family's spread; one open member), 3317 three (a variant moves the call; SB worth 2.7 times; one open member)"
+  },
+  "precut": {
+    "exit": 0,
+    "date": "2026-12-06",
+    "last_line": "PASS  task3: 116 checks, 0 FAIL, 3 WARN"
+  },
+  "prompt": {
+    "voice_check": 0,
+    "words": 107,
+    "chars": 581,
+    "md5": "30977d7161c12fb0869f8545e11b0314"
+  },
+  "card": {
+    "file": ".claude/skills/fingerprint/cards/task3.json",
+    "guard": "WARN, no BLOCK",
+    "registered": "2026-12-06"
+  },
   "history": [
     {
       "date": "2026-12-06",
@@ -28,33 +81,26 @@
     {
       "date": "2026-12-06",
       "event": "round four (transit association, movements per resident, two record systems) stopped at the pin test with no pair: S_B (door counters closed on the trip balance, two-sided curves by vehicle type) holds on five seeds in share and level form; S_A (residents by the stock-flow account) fails at unit level (best reflex inside the stretched band on 49 to 59 per cent of 240 units, 2.0 to 3.6 times the account's error); step 6 of the brief searched on paper from about 13:30 to 15:10 UTC and found no second side on another record with its own account"
+    },
+    {
+      "date": "2026-12-06",
+      "event": "round five opened on the author's word (finish once it can stump): the search form changed to prototypes first; the leading pair is the pump-station latch log with the time-paced composite, both to be pin-tested at unit level"
+    },
+    {
+      "date": "2026-12-06",
+      "event": "round five ended with no pair: the latch log is a catch (a top-state filter lands at 0.8 to 1.9 per cent against the account's 0.4 to 0.9), the composite moves under 5 per cent with no identified account, the irregular reads have no precise account (5 to 16 per cent), and the support effect is matched by the standard kriged block map"
+    },
+    {
+      "date": "2026-12-06",
+      "event": "round five continued on the changed search form and found the pair: SB (door counters closed on the trip balance) with SE (the fare inspection check log, a no-fare rate lowered by team dress, stop order and hours into the sweep, fitted jointly and read where no row sits); both passed their pin tests at unit level in one transit world, so the slot's lane was reset to urban-regional-science, municipal-service-demand-resource-allocation, Opportunity Sizing & Decision Support (architecture 3)"
+    },
+    {
+      "date": "2026-12-06",
+      "event": "core proved: generator/core.py prints CORE PASS level 4 on seed 3301 (33 PASS, 0 FAIL) and on 14 of the 17 seeds 3302 to 3318 (seven of the eight seeds 3302 to 3309); seeds 3308, 3316 and 3317 fail and are named in the note's Forcing line; funds Ashby, Brook, Garrow, Holt"
+    },
+    {
+      "date": "2026-12-06",
+      "event": "card registered (guard WARN, no BLOCK); DESIGN_NOTE.md to precut exit 0 with Stump core and Build brief; prompt.txt through voice-check exit 0; status DESIGN, stage 2"
     }
-  ],
-  "core": {
-    "verdict": "CORE FAIL",
-    "seed": 3122,
-    "failing": [
-      "falsification check"
-    ],
-    "seed_sweep": "0 of 8 other seeds pass",
-    "proved": "S1 (recalled 2022 vote: misreport by switchers tangled with differential response), opens LIB",
-    "dropped": "S2 (leaning of respondents who name no party): not pinned, a regression on the study's own tables files LNK 4.67 to 4.90 against 6.32"
-  },
-  "precut": {
-    "exit": null,
-    "note": "not run: the core does not pass and the draw is not fixed"
-  },
-  "redraw": {
-    "verdict": "NO PAIR",
-    "round": 4,
-    "alive": "S_B (boardings and alightings from door counters whose miss rises with passages per door, corrected by one curve per vehicle type for each side fitted on the trip balance; strongest in level form)",
-    "dead": "S_A at unit level (the pooled exposure fit times the unit's own census ratio lands inside the account's stretched band on about half the 240 units); every second side tried for the counters on paper",
-    "why": "in a transit association every other hidden quantity is a functional of the counters' own account, exact in its record, answered by a closed card's fix or escapable by a filter; fresh two-part worlds died at the partner, at a named textbook chain or at weak separation",
-    "earlier": {
-      "verdict": "NO PAIR",
-      "alive": "S_A (ghost stock at the register date rebuilt from each municipality's own verification rounds, removal log, census gap and mirror emigration by citizenship)",
-      "dead": "S_B (housing pipeline against the plan: stage medians land, unexplained share 0.08 to 0.12 against the golden's 0.07 to 0.09); S_F (persons per new dwelling: a group-by)",
-      "why": "every other hidden quantity of a register world sits inside S_A's own stock-flow account (nested) or is answered by a closed card (lag completion, completeness gross-up, checked cases, displacement, queue replay)"
-    }
-  }
+  ]
 }

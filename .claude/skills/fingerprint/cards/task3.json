@@ -1,0 +1,159 @@
+{
+  "task": "task3",
+  "project": "sulfur",
+  "architecture": "v3",
+  "drawn": "2026-12-06",
+  "slot_note": "Architecture 3, drawn 2026-12-06 after two draws that stopped short of a core (an election forecast, then a population estimate and four rounds of pin tests): urban-regional-science (municipal-service-demand-resource-allocation) x opportunity-sizing-decision. On which of eight corridors of an invented regional transit commission the 2027 fare inspection program pays for itself, from two records that each misread their own quantity (generator/core.py, seed 3301, CORE PASS level 4).",
+  "domain": "urban-regional-science",
+  "client_domain": "urban-regional-science",
+  "subdomain": "municipal-service-demand-resource-allocation",
+  "niche": "where a transit commission's fare inspection program pays for itself: lost fare revenue by corridor as boardings from door counters that miss passages in a crowd times the share of riders without a fare when no inspector is about, which the inspection log records only under its own teams' presence",
+  "objective": "opportunity-sizing-decision",
+  "shape": "09",
+  "decision_type": "designation_set",
+  "answer_unit": "set_of_items",
+  "answer": "The 2027 program pays for itself on four of the eight corridors: Ashby (CAD 525.0 thousand of fares lost against a line of 198.5), Brook (443.4 against 195.3), Garrow (254.8 against 204.8) and Holt (231.7 against 217.5). It does not on Dunmore (181.9 against 204.8), Calder (168.5 against 189.0), Elm (149.6) or Fenner (117.8). Holt carried 1,982 thousand boardings in 2026; 11.1 per cent of Garrow's riders travel without a valid fare when no inspector is about. The recorded figures fund Ashby and Brook only.",
+  "answer_source": "task3/generator/core.py on the world's arrays (seed 3301, CORE PASS level 4; 14 of the 17 seeds 3302 to 3318 also pass, the three that fail are named in the design note); the build re-derives it from target/ in verify.py",
+  "gap": [
+    "objective",
+    "time"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G14",
+    "G3",
+    "G16"
+  ],
+  "gate_g": "method_or_model_selection",
+  "calibration_form": "none",
+  "stump_strategy": "other",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "register",
+  "stump_class": "analytical",
+  "analyst_test": "The careful but hurried pass takes boardings as the door counters recorded them (or balances each trip's boardings and alightings to their mean) and reads the no-fare rate from the check log by corridor and time band (or from a regression left at each corridor's own inspection conditions), which files Ashby and Brook only, because the counters miss more passages the more people use a door and the log's rate falls with the team's dress, the stop order and the hours into a sweep, all three tangled with where the teams work.",
+  "domain_test": "The figures are a transit planner's own: boardings from automatic passenger counters closed on the boarding and alighting balance of a trip, and a fare evasion rate from proof-of-payment inspections read at the conditions under which nobody is inspecting; in another field there is no vehicle door, no trip that must empty and no inspector whose presence changes what is recorded.",
+  "layer2_family": "estimation_fit",
+  "layer2_pattern": "own:door-counter-miss-closed-on-the-trip-balance-and-no-fare-rate-read-with-no-inspector-about",
+  "layer1": [
+    "counter rows duplicated where a vehicle's log was uploaded twice after a depot outage",
+    "route codes renumbered in the 2026 spring service change, both numbers in use",
+    "check rows keyed on paper during handheld outages with the stop order written as text",
+    "stop names in two spellings across the counter and inspection systems",
+    "runs out of service logged by the counters with zero passages and a not-in-service flag"
+  ],
+  "stakeholder_role": "Revenue protection lead at the Harrowmere Regional Transit Commission, setting where the 2027 fare inspection program runs",
+  "role_family": "finance_controller",
+  "scoring_unit": "per boarded entity",
+  "spine": {
+    "file": "the fare inspection check log, 2024 to 2026",
+    "rows": 226409,
+    "entity": "one row is one team's check of one vehicle at one stop of its ride: corridor, time band, team dress, stop order, hours into the sweep, riders checked and riders with no valid fare",
+    "grain": "team x vehicle x stop; beside it the door counter record by trip and stop",
+    "source": "synthetic"
+  },
+  "forum": "board_of_directors",
+  "forcing_event": "budget_or_appropriation",
+  "org_family": "government_agency",
+  "world": {
+    "geography": "Canada; an invented regional transit commission, its corridors and its people are fictional",
+    "currency": "CAD",
+    "org_type": "a regional transit commission running sixteen bus routes on eight corridors under proof of payment, with door counters on its fleet and its own fare inspection teams",
+    "invented_names": [
+      "Harrowmere Regional Transit Commission",
+      "Ashby",
+      "Brook",
+      "Calder",
+      "Dunmore",
+      "Elm",
+      "Fenner",
+      "Garrow",
+      "Holt"
+    ],
+    "people": [
+      "Javier Robinson",
+      "Timothy Garza",
+      "Preston Austin",
+      "Jessica Warren"
+    ]
+  },
+  "deliverables": [
+    "corridor_lost_fares_2027.csv",
+    "inspection_program_2027.xlsx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "where",
+  "driver": "A set of units is designated over each unit's own line on a product of two quantities, each read from a different record that misreads it: a count whose miss rises with the load on the counting point, closed on a balance each run must satisfy, and a rate that the act of recording lowers under three conditions tangled with each other and with where the recorders work, read at the condition where none of them acts.",
+  "driver_concrete": "Each corridor's 2027 lost fare revenue is boardings times the no-fare rate times the average fare: boardings come from door counters whose miss is fitted against passages per door on the boarding and alighting balance of every trip (Holt 1,982 thousand against 1,620 recorded), and the no-fare rate is read from a joint fit of team dress, stop order and hours into the sweep at plain clothes, first stop and the start of a sweep (Garrow 11.1 per cent against 6.5 recorded).",
+  "stump": "A competent solver funds Ashby and Brook only, on recorded or balanced counts and the recorded no-fare rate; correcting the rate alone still leaves Holt out, correcting the counts alone leaves Garrow and Holt out, and a flat network correction funds Calder.",
+  "answer_shape": "flagged-set",
+  "weight": "measurement",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "missingness-measurement",
+    "modeling",
+    "forecasting",
+    "synthesis"
+  ],
+  "results": "R1 the counter record and the check log conformed to corridors, bands and trips; R2 boardings carried in 2026 by corridor (Holt 1,982 thousand); R3 the share of riders without a valid fare when no inspector is about, by corridor (Garrow 11.1 per cent); R4 fare revenue lost in 2027 by corridor (eight figures); R5 the corridors where the program pays for itself: Ashby, Brook, Garrow, Holt",
+  "one_fact_test": "Telling a run that fewer riders are recorded without a fare once a uniformed team has been seen, at later stops and later in a sweep leaves the joint fit to do: Garrow's own cleanest cell files its rate 19.4 per cent under the fitted one and the network factor laid flat files it 4.2 per cent over while funding Calder, so it rescues none of the ten graded figures; telling it the counters miss passages in a crowd leaves the miss curve to fit on the trip balance (the larger side taken as right files Holt 11.9 per cent low) and rescues none.",
+  "strategy_label": "UNTESTED",
+  "mechanism_source": "design_note",
+  "depth_level": 4,
+  "doctrine": "throughout",
+  "differentiation": {
+    "task22": "task22 reads a residual of a balance after putting two instrument families on one basis and separates unrecorded draws from lawful falls; here no residual is the answer: the balance of a trip only identifies how one counter's miss grows with the load on a door, and the second quantity is a rate lowered by the recorders' own presence, fitted on another record. The decision is a product over each unit's own line, not a reconciled table.",
+    "task5": "task5 rebuilds a head count from movements each reported twice at unknown capture rates; here nothing is captured twice and no stock is rebuilt: one counter's miss is a curve in its own load, and a rate is read at a recording condition the log never holds.",
+    "task32": "task32 ranks desks on what leaves unseen through two partial recordings split by a hashed check and on a rate stamped at the end of a window; here the two stumps sit on two different instruments (a door counter and an inspection log), the count's correction comes from a physical balance, and the recording conditions are three that travel together with no randomised half. One lesson key is shared and honest on both cards; the pair should be read side by side.",
+    "task28": "task28 diagnoses process units against an anomalous-hour criterion from four physical measurement models; here a count and a rate are multiplied into revenue for a funding set, and neither stump is a per-unit physical diagnosis.",
+    "ag_task11": "ag_task11 decides a rollout on pilot lift under price endogeneity; here nothing is a treatment effect: both stumps are how an instrument misreads its own quantity.",
+    "task7": "task7's fifth architecture reads what security fetches at failure against an index rolled forward from an older inspection; here nothing ages between an inspection and a failure: a counter's miss is a curve in the load on a door, closed on a trip's balance, and a rate is lowered by the recorders' own presence under three conditions fitted together."
+  },
+  "lineage": [],
+  "notes": "Depth level 4 on corelib's lattice (two stumps on the axes what and when, opening Holt and Garrow). Two instruments, one stump each, the decision quantity their product. The slot's two earlier draws (an election forecast in political-science-public-policy and a population estimate) never reached a core or a card; their record is DESIGN_NOTE.md, Tried and rejected.",
+  "skeleton": {
+    "decision_form": "set_over_threshold",
+    "answer_pattern": "no_single_correction_clears",
+    "lessons": [
+      "conservation_residual_attribution",
+      "recording_effects_separated_jointly"
+    ],
+    "mechanisms": [
+      "door_counter_miss_rises_with_passages_per_door",
+      "alightings_missed_more_than_boardings",
+      "uniformed_team_lowers_recorded_no_fare",
+      "later_stops_of_a_ride_record_fewer",
+      "recorded_no_fare_falls_with_hours_into_sweep",
+      "plain_clothes_pairs_join_sweeps_under_way"
+    ],
+    "detection": [
+      "conservation_residual_sign",
+      "naive_depends_on_what_it_should_not",
+      "second_source_at_other_grain"
+    ],
+    "moves": [
+      "weighted_balance_reconciliation",
+      "joint_fit_of_recording_effects",
+      "fixed_plus_covariate_fit",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "primary_record",
+      "second_grain_source",
+      "schedule_or_plan",
+      "quotes_or_costs",
+      "reference_register",
+      "field_legend_or_dictionary",
+      "unused_distractor"
+    ]
+  },
+  "registered": "2026-12-06T18:53:42Z",
+  "shell": {
+    "question form": "where",
+    "second-sentence opener": "i",
+    "deliverable set": "csv+xlsx"
+  }
+}
