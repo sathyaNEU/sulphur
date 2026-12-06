@@ -6,14 +6,14 @@
  "objective": "opportunity-sizing-decision",
  "stage": 2,
  "stage_name": "design",
- "updated": "2026-12-06T03:09:37-05:00",
+ "updated": "2026-12-06T03:53:18-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Fund 13 modules: three at Corvendale West (2,235 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,105) and Corvendale East (1,090), one each at Thrangill West (828) and Stanraw East (727), and none at Wythebeck West (382)",
  "chain": "R1 the controller export and the eight road logs conformed (reflex, Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the second moments of the polled bay count: Corvendale 3,325 (Component 1, S1; Ask 3); R3 the vehicles that pass straight through each road from the entry and exit pairs one transit apart, and the split of the rest: Thrangill East 62.5 per cent (Component 2, S2; Ask 3); R4 the range of every figure (18 rebuilds and the estimates' standard errors); R5 hub users a season day and modules at the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals (off by 2.37, rivals by 23.7 to 172) and the window match refuted at a placebo lag (Step-by-Step)",
- "resume": "stage 2, one architect round under ruling_s2_closed_card (a5ce086116992e4f9): S1 frozen; a new deciding step on another member, cleared on paper by the closed-card and taught-twice gate before any code; at most three measured variants",
+ "resume": "stage 2, the v3 re-root under ruling_reroot_2026_12_06 at the next free Fable slot (architect a5ce086116992e4f9, resumed); the note's body, the card and prompt.txt are stale until then",
  "history": [
   {
    "date": "2026-12-04",
@@ -91,6 +91,11 @@
    "date": "2026-12-06T03:09:37-05:00",
    "status": "DESIGN",
    "event": "variant 4 met its conditions, then failed on the closed card's own fix (64.3 / 71.0); S2's linkage ruled the closed placebo-baseline card; the next round gates on paper first"
+  },
+  {
+   "date": "2026-12-06T03:53:18-05:00",
+   "status": "DESIGN",
+   "event": "the paper round cleared none of eleven candidates for a second step in the gateway-split decision; re-root of the decision form ruled, queued"
   }
  ],
  "draw": {
@@ -678,5 +683,100 @@
   "date": "2026-12-06",
   "by": "the coordinator, with the advisor",
   "decision": "S2's linkage cannot be a deciding step: it is the closed card 'Chance coincidences counted as caused (placebo baseline)', whose first accepted example is ride-back offers matched to rides by station and time without a customer key and whose fix is a placebo baseline shifted to other days or windows, which is the golden's own estimator; same mechanism and the same kind of fix is the same lesson. No grid-cut variant, no re-key. The linkage may stay only as a supporting step whose omission alone leaves the call standing. The next round runs the closed-card and taught-twice gate on paper first: each candidate's honest key against skeleton.py closed and the accepted examples, a drafted skeleton through guard.py check as a dry run, and every resembling closed card's own fix coded as a direct route; nothing is measured until a candidate clears; hand back on paper if none does"
+ },
+ "s2_paper_round_2026_12_06": {
+  "agent": "a5ce086116992e4f9",
+  "under": "ruling_s2_closed_card",
+  "measured": 0,
+  "coded": "nothing; generator/core.py untouched (file md5 5ac84694fec7edea15f13b2b79b4aec6, exit 1, output md5 6bbb5f85985ab9ff808d0160182bab1d)",
+  "screened": 11,
+  "cleared": 0,
+  "candidates": [
+   {
+    "candidate": "road entries paired with bay changes, any baseline",
+    "key": "chance_coincidence_baseline",
+    "nearest_card": "chance coincidences counted as caused (placebo baseline)",
+    "on_file": "the card, 2 accepted tasks",
+    "verdict": "closed (the ruling)"
+   },
+   {
+    "candidate": "the cordon's account closed part by part",
+    "key": "conservation_residual_attribution",
+    "nearest_card": "credit only the excess (a without-it baseline); R102 at day level",
+    "on_file": "0 accepted, 6 live builds of ours",
+    "verdict": "dead: subtraction with every term metered, the R102 reflex otherwise"
+   },
+   {
+    "candidate": "gateway plate reads matched to the car parks, read failures tangled",
+    "key": "recording_effects_separated_jointly",
+    "nearest_card": "recorded less completely (gross-up); dependent capture",
+    "on_file": "1 accepted as deciding (example 17)",
+    "verdict": "dead: the factor is handed over three ways, bounds without them, and the car-park read replaces S1"
+   },
+   {
+    "candidate": "a second recorder inverted at other sites",
+    "key": "record_algorithm_inversion",
+    "nearest_card": "recorded less completely (near)",
+    "on_file": "0 accepted, 4 live builds of ours",
+    "verdict": "dead: S1's lesson on another device, or a count; the split is still needed"
+   },
+   {
+    "candidate": "a valley-full trigger replayed, the hub as overflow",
+    "key": "device_setting_replay",
+    "nearest_card": "values at a limit; a projection that holds fixed what the change moves",
+    "on_file": "0 accepted, 2 live builds of ours",
+    "verdict": "dead: two closed cards, and it falls with S1"
+   },
+   {
+    "candidate": "what is parked outside the counted car parks, as a stock",
+    "key": "stock_flow_accounting / uncounted_state_rebuilt_from_own_cycle",
+    "nearest_card": "credit only the excess (the residents' quiet-day baseline)",
+    "on_file": "0 accepted, 3 live builds of ours (task30 v2 among them)",
+    "verdict": "dead: a stock, the battery's first move; as hub users it removes S1 by conservation"
+   },
+   {
+    "candidate": "parties counted twice between car parks",
+    "key": "chance_coincidence_baseline / length_biased_sampling",
+    "nearest_card": "placebo baseline; rows are occurrences",
+    "on_file": "closed cards",
+    "verdict": "closed"
+   },
+   {
+    "candidate": "people per party from trailhead beam counters",
+    "key": "variance_beyond_sampling_noise",
+    "nearest_card": "units vary beyond the stated error",
+    "on_file": "closed card",
+    "verdict": "closed, and S1 drops out"
+   },
+   {
+    "candidate": "keeper districts of patrol-noted plates through a route choice",
+    "key": "length_biased_sampling / transport_effect_modifiers",
+    "nearest_card": "rows are occurrences; the pooled effect does not transfer",
+    "on_file": "closed cards",
+    "verdict": "closed, and the gravity reflex"
+   },
+   {
+    "candidate": "each day's own busiest hour",
+    "key": "support_effect / selection_on_noisy_means",
+    "nearest_card": "shrinkage (selection on noisy means)",
+    "on_file": "0 accepted, 2 live builds of ours",
+    "verdict": "dead: reads S1's instrument, falls with S1"
+   },
+   {
+    "candidate": "the 2027 roads re-signed or one gateway closed to visitors",
+    "key": "forward_window_structure_change",
+    "nearest_card": "a projection that holds fixed what the change moves (near)",
+    "on_file": "near card",
+    "verdict": "dead: a filed rule applied"
+   }
+  ],
+  "guard_dry_run": "six drafted skeletons through guard.py check, nothing registered: no skeleton BLOCK on any; the pairing's honest key passes only as a closed supporting lesson (WARN skeleton.lesson_closed_support); house-lesson WARNs on the open keys; every draft, like the filed card, BLOCKs on three window bans (ban.weight and ban.forum against ag_task6, ban.forcing_event against ag_task9)",
+  "finding": "with the honeypot arrivals fixed by S1 a gateway hub's load has one more unknown, the gateway of entry; unkeyed it is the closed placebo card, keyed it is a sample remedied by a closed card's fix and its car-park end counts the arrivals, and a second throughput instrument at a gateway removes S1 by conservation or calibrates it; so no second deciding step exists for this decision form, whatever the roads' dials",
+  "owed": "the coordinator's ruling on the decision form: a second step needs a second unknown that is not a route share, which means a re-root of the decision (v3) screened on paper first"
+ },
+ "ruling_reroot_2026_12_06": {
+  "date": "2026-12-06",
+  "by": "the coordinator",
+  "decision": "the gateway-split decision form is exhausted on paper (s2_paper_round_2026_12_06, eleven candidates): with S1 fixing arrivals, the one unknown left in a gateway hub's load is the gateway, identified only by the closed coincidence card or by a keyed sample whose remedy is a closed gross-up, calibration or transport, and any instrument that sees gateway throughput makes S1 redundant by conservation. The build is re-rooted (v3) to a new decision form in the same subdomain, never retired: its two or more deciding steps screened together on paper under the closed-card and taught-twice gate (skeleton.py closed, the accepted examples, guard.py check as a dry run) before any code, on the approved anatomy (a quantity the primary record does not hold, several partial instruments each with its own blind spot, each part of the estimand assigned to the one that sees it, the target reaching units or periods no instrument covers); the world, the road log and S1's lesson kept only where the new second step's instrument cannot count arrivals; labels change only with the decision form; queued for the next free Fable slot after task32's round; a paper screen first, then at most three measured variants"
  }
 }
