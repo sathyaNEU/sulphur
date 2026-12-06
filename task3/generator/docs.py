@@ -126,7 +126,8 @@ def policy(out):
         p("3.1 " + LITERAL["rule"] + " Sixty per cent is the share of lost fare revenue the program's business case "
           "counts as recoverable."),
         p("3.2 " + LITERAL["scope"]),
-        p("3.3 The Manager, Revenue Protection, brings the corridor figures to the Board with the annual budget."),
+        p("3.3 The Manager, Revenue Protection, brings the corridor figures to the Board's regular February meeting, at "
+          "which the Board votes on the corridors the program runs on in the coming year."),
         Paragraph("4. Penalties and appeals", h2),
         p("4.1 A rider without a valid fare may be issued a penalty fare of CAD 150, reduced to CAD 75 if paid within "
           "21 days. A rider who holds a pass but cannot show it may have the penalty cancelled by presenting the pass "

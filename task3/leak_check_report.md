@@ -4,11 +4,11 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: recorded, factor, garrow, vehicle, conditions, missed, service, sensor, condition, decision, calder, component, evidence, counter, boarding, record, product, counters, balance, result, passages, records, people, dunmore, fenner
+Stump terms swept: garrow, factor, recorded, condition, sensor, passages, conditions, calder, counter, golden, closing, vehicle, component, counters, checks, balance, cleanest, larger, missed, record, service, nothing, no-fare, profile, reflex
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `counting_standard.pdf`: 11 of 25 stump-paragraph terms appear (recorded, vehicle, conditions, service, sensor, condition); read whether the document names the move
-- **REVIEW** `revenue_protection_policy.pdf`: 12 of 25 stump-paragraph terms appear (recorded, factor, garrow, vehicle, service, decision); read whether the document names the move
+- **REVIEW** `counting_standard.pdf`: 8 of 25 stump-paragraph terms appear (recorded, condition, sensor, passages, conditions, vehicle); read whether the document names the move
+- **REVIEW** `revenue_protection_policy.pdf`: 9 of 25 stump-paragraph terms appear (garrow, factor, recorded, calder, vehicle, checks); read whether the document names the move
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
@@ -34,6 +34,7 @@ Stump terms swept: recorded, factor, garrow, vehicle, conditions, missed, servic
 ## 9 dates after the setting (clean)
 
 ## 11 prompt gate (clean)
+
 
 ## Solver's-eye read
 

@@ -219,7 +219,6 @@ pairs = [("Holt recorded", Braw[holt].sum(), S["holt_recorded"], 0), ("Holt to t
                                                                         S["holt_to_mean"], 0),
          ("Holt larger side", Bmax[holt].sum(), S["holt_larger_side"], 0),
          ("Garrow recorded share", 100 * share(Bg, strat)[garrow], S["garrow_recorded_pct"], 2),
-         ("Garrow at observed conditions", 100 * share(Bg, rate_obs)[garrow], S["garrow_observed_mix_pct"], 2),
          ("network recorded share", 100 * y.sum() / n.sum(), S["recorded_rate_network_pct"], 2)]
 for nm, v, want, dp in pairs:
     say(round(v, dp) == want, "%s: %.3f against %s" % (nm, v, want))
@@ -229,6 +228,81 @@ for nm, v in (("reflex", lost(Braw, strat)), ("sb_lost", lost(Braw, rate)), ("se
 direct = lost(Braw, np.repeat((np.bincount(ci, y, NC) / np.bincount(ci, n, NC))[:, None], NB, 1))
 say(all(round(direct[i], 1) == S["direct"][cn] for i, cn in enumerate(CORR)), "direct route by corridor agrees")
 say(fund(lost(Braw, strat)) == ["Ashby", "Brook"], "the records read as they stand fund Ashby and Brook only")
+# ------------------------------------------------------------------------------------------------ the records' own checks
+# read at the conditions observed, the joint fit returns the recorded counts in every corridor and band
+fitted = n * np.exp(np.hstack([L, cond]) @ beta)
+fc = np.zeros((NC, NB))
+np.add.at(fc, (ci, cb), fitted)
+say(np.allclose(fc, yy, rtol=1e-6), "the joint fit's counts equal the recorded counts in every corridor and band")
+say(round(100 * share(Bg, strat)[garrow], 2) == S["garrow_recorded_pct"] and int(nn.min()) == S["smallest_cell_riders"],
+    "Garrow's recorded share %.2f; the smallest corridor and band holds %d riders checked" % (
+        100 * share(Bg, strat)[garrow], nn.min()))
+below = 1 - share(Bg, strat) / share(Bg, rate)
+above = share(Bg, rate) / share(Bg, strat) - 1
+say([round(100 * below.min(), 1), round(100 * below.max(), 1)] == S["recorded_below_fitted_pct"] and
+    [round(100 * above.min(), 1), round(100 * above.max(), 1)] == S["fitted_above_recorded_pct"],
+    "recorded shares %.1f to %.1f per cent below the fitted (fitted %.1f to %.1f above)" % (
+        100 * below.min(), 100 * below.max(), 100 * above.min(), 100 * above.max()))
+nfac = (Bg * rate).sum() / (Bg * strat).sum()
+nfl = lost(Bg, strat * nfac)
+say(round(nfac, 3) == S["network_factor"] and round(100 * share(Bg, strat * nfac)[garrow], 2) == S["garrow_network_factor_pct"]
+    and all(round(nfl[i], 1) == S["network_factor_lost"][cn] for i, cn in enumerate(CORR)),
+    "the network factor %.3f: Garrow %.2f, Calder %.1f, Holt %.1f" % (nfac, 100 * share(Bg, strat * nfac)[garrow],
+                                                                     nfl[CORR.index("Calder")], nfl[holt]))
+# the condition profile: recorded against fitted no-fare riders over dress x stop order x hours, per 100 recorded
+pkey = (u.astype(int) * 4 + np.minimum(k, 3).astype(int)) * 4 + np.digitize(h, [1.0, 2.0, 4.0])
+
+
+def profile(fit_):
+    o_, f_ = np.bincount(pkey, y, 32), np.bincount(pkey, fit_, 32)
+    return 100 * np.abs(o_ - f_).sum() / o_.sum()
+
+
+pc = S["condition_check"]
+for nm, v in (("golden", profile(fitted)), ("recorded", profile(strat[ci, cb] * n)),
+              ("corridor_rate", profile((np.bincount(ci, y, NC) / np.bincount(ci, n, NC))[ci] * n)),
+              ("network_factor", profile(strat[ci, cb] * nfac * n))):
+    say(round(v, 2) == pc[nm], "condition profile, %s: %.2f against %s" % (nm, v, pc[nm]))
+# the counters' closing gap and type disagreement
+trips = ct.set_index(cell)["trips"]
+cs2 = cs.set_index(cell)
+cs2["n"] = trips.reindex(cs2.index).to_numpy(float)
+
+
+def counter_stat(o_, f_, board):
+    gap = 100 * np.abs(o_ - f_).sum() / (o_ + f_).sum()
+    d = pd.DataFrame({"s": board / cs2["n"].to_numpy()}, index=cs2.index).reset_index()
+    wide = d.pivot_table(index=["rt", "direction_id", "service_month", "b"], columns="typ", values="s", aggfunc="sum")
+    tab = np.zeros((3, NB))
+    for j, t in enumerate("ABC"):
+        for b in range(NB):
+            m = wide.index.get_level_values("b") == b
+            sub = wide[m][[t, "D"]].dropna()
+            tab[j, b] = sub[t].sum() / sub["D"].sum()
+    return gap, 100 * np.abs(tab - 1).max(), tab
+
+
+cc = S["counter_check"]
+for nm, o_, f_, board in (("golden", cs2["o"], cs2["f"], (cs2["o"] + cs2["f"]) / 2),
+                          ("raw", cs2["on"], cs2["off"], cs2["on"]),
+                          ("to_mean", cs2["on"], cs2["off"], (cs2["on"] + cs2["off"]) / 2),
+                          ("to_max", cs2["on"], cs2["off"], np.maximum(cs2["on"], cs2["off"]))):
+    g_, dv, tab = counter_stat(o_.to_numpy(), f_.to_numpy(), board.to_numpy())
+    say(round(g_, 2) == cc[nm]["closing_gap"] and round(dv, 1) == cc[nm]["type_disagreement"] and
+        [round(x, 3) for x in tab[0]] == cc[nm]["a_over_d"],
+        "counter checks, %s: closing gap %.2f, type disagreement %.1f, A over D %s" % (
+            nm, g_, dv, np.round(tab[0], 3).tolist()))
+# the fitted miss, per cent of true passages, at the stated loads
+cv = S["curve"]
+for t in "ABCD":
+    for side, key in ((0, "miss_in_pct"), (1, "miss_out_pct")):
+        v = coef[t][side] @ basis(np.array(cv["loads"])).T
+        say([round(100 * (1 - 1 / (1 + x)), 1) for x in v] == cv[key][t], "fitted miss, type %s, %s" % (t, key[5:-4]))
+cr = S["counter_record"]
+below_cells = (cs["off"] < cs["on"]).mean()
+say(round(100 * below_cells, 1) == cr["out_below_in_pct"] and len(cs) == cr["trip_groups"] and
+    st.groupby(grp).ngroups == cr["load_groups"], "passages out below in on %.1f per cent of %d trip groups; %d load groups" % (
+        100 * below_cells, len(cs), st.groupby(grp).ngroups))
 # ------------------------------------------------------------------------------------------------ the deliverables
 rows = {r_["corridor"]: r_ for r_ in csv.DictReader(open(os.path.join(GD, "corridor_lost_fares_2027.csv"),
                                                          encoding="utf-8"))}

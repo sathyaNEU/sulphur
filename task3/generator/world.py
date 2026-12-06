@@ -168,7 +168,7 @@ def sweeps():
     the stop of each check."""
     w = world()
     G = w["G"]
-    D = G["D"]
+    D = G["Dw"]
     dep, p0 = G["dep"], G["p0"]
     r = np.random.default_rng(SEED + 11)
     trunk = dep["trunk"]
@@ -222,7 +222,7 @@ def check_record():
     """Everything the handhelds hold about each check row beyond core.py's columns, row-aligned with core.py's D."""
     w = world()
     G = w["G"]
-    D = G["D"]
+    D = G["Dw"]
     S = sweeps()
     q = np.random.default_rng(93_000 + SEED)
     allday = days()

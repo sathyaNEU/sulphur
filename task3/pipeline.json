@@ -11,7 +11,7 @@
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "resume": "/build resume task3 from 3: the architect's ruling on the stage 4 judge's findings is in (DESIGN_NOTE.md, Build brief, Addendum 1 to 11). The world did not move: every array and every data file of the pack is as cut. Next: (1) results.py onto core.py's new interface (core.estimates, REB_B, REB_E, counter_table, cond_table, counter_stats; CORE_MD5 from core.md5 here; NOTE bands from Addendum 4) and world.py and pack.py onto G['Dw']; (2) section 3.3 of the policy reworded in docs.py as Addendum 11 says (the Board's vote at a scheduled meeting, no budget round named), so target.zip is re-cut with revenue_protection_policy.pdf as the only file whose content differs, every other file byte-identical to the committed zip's; (3) submission.md, the goldens' rivals sheet, figures.json and effort.json to the new bands, the Step 3 and Step 4 statements, the closing gap and type disagreement in place of the stop symmetry and type spread, the redefined shortcut figures and the three sentence corrections; (4) gates.py task3 --full, with guard.py heart and surface to no BLOCK and the heart line of the note's Pre-ship check refreshed; (5) the leak reader on the policy again and the one re-judge on the final cut, then READY. If the author keeps the budget sentence instead: the card's forcing_event back to budget_or_appropriation, the pack untouched, and the guard's BLOCK against task30 (v3) is the author's to rule on",
+ "resume": "/build resume task3 at stage 4: the second build pass is done (Addendum 1 to 11 applied: results.py on core.py's new interface, the ten bands of Addendum 4, Steps 3 and 4 stating the curve and the condition fit with every refusal, the closing gap, type disagreement and condition profile in place of the stop symmetry and type spread, the dropped and redefined figures, the three corrected sentences, effort.json on core.py's prices, RP-1 section 3.3 naming the Board's February vote; gates.py task3 --full 0 FAIL, guard heart and surface no BLOCK). Next, in the main thread: (1) the leak reader on the policy again (revenue_protection_policy.pdf is the only file of target.zip that changed); (2) the one re-judge of the determinism judge on the final cut (the answer blocks changed); fix any finding in the generator in one pass; then READY.",
  "call": "fund the 2027 fare inspection program on Ashby, Brook, Garrow and Holt; not on Dunmore, Calder, Elm or Fenner",
  "core": {
   "exit": 0,
@@ -164,11 +164,11 @@
  "build": {
   "date": "2026-12-06",
   "entry": "python3 task3/generator/make.py",
-  "target_digest": "2f2c0d2055d204df",
-  "golden_digest": "c48d3dc030150143",
-  "core_md5": "59c6e5bbaa2a05512561b717798fc280",
-  "core_on_pack": "CORE PASS level 4  task3 (output md5 a99cfd60cfc5d985579f9b552fbff6cb; graded figures equal the world's)",
-  "checks": 108,
+  "target_digest": "e61626460ed455fc",
+  "golden_digest": "71da34371cedec8e",
+  "core_md5": "69370018a56edf9d325f3f3db240bad5",
+  "core_on_pack": "CORE PASS level 4  task3 (output md5 d7ed443cb673aad87cacd327c434a3ee, byte for byte the world's run; graded figures equal the world's)",
+  "checks": 157,
   "verify": "PASS",
   "effort": {
    "careful": 9.0,
@@ -176,7 +176,30 @@
    "SE lost": 19,
    "quick": 9.0
   },
-  "gates": "0 FAIL, 4 WARN (precut level 4, effort conservative reading, leak REVIEW ruled, heart WARN)",
-  "departure": "data_dictionary.docx not shipped (leak.py and dataset-generation section 3); definitions in RP-1 2.2 and PCS-2 1 and 2"
+  "gates": "0 FAIL, 4 WARN (precut level 4 and nearest chain task6, effort conservative reading, leak REVIEW ruled, heart WARN: template.chain_near, repeat.decision, repeat.deliverables, skeleton.house_lesson, skeleton.house_shell; no BLOCK)",
+  "departure": "data_dictionary.docx not shipped (leak.py and dataset-generation section 3); definitions in RP-1 2.2 and PCS-2 1 and 2",
+  "target_zip_md5": "665f50e2a021aa7c2b0dcd2977fc875b",
+  "golden_zip_md5": "07adc90272b57300c7c4ab957d429b19",
+  "submission_md5": "3c43b8215b83eabd2c743f410a93dcff",
+  "core_prices": {
+   "SB lost": [
+    26,
+    30
+   ],
+   "SE lost": [
+    19,
+    24
+   ],
+   "generous": [
+    46,
+    46
+   ],
+   "reflex, rigorous, calibrated, cutoff, hedge": [
+    9,
+    7
+   ]
+  },
+  "pack_vs_stage3": "every file byte-identical but revenue_protection_policy.pdf (section 3.3 reworded, Addendum 11)",
+  "policy_3_3": "3.3 The Manager, Revenue Protection, brings the corridor figures to the Board's regular February meeting, at which the Board votes on the corridors the program runs on in the coming year."
  }
 }

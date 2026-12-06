@@ -160,7 +160,7 @@ APC_HEAD = ["service_month", "route", "direction_id", "time_band", "sensor_type"
 # --------------------------------------------------------------------------------------------- the check log
 def check_rows(w):
     G = w["G"]
-    D = G["D"]
+    D = G["Dw"]
     S = WD.sweeps()
     C = WD.check_record()
     routes = w["routes"]

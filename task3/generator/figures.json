@@ -460,13 +460,13 @@
  },
  "garrow_no_fare_pct": 11.12,
  "garrow_no_fare_pct_band": [
-  10.35,
-  11.38
+  10.34,
+  11.42
  ],
  "holt_boardings_2026": 1982.0,
  "holt_boardings_2026_band": [
-  1869,
-  2035
+  1918,
+  2029
  ],
  "lost_2027": {
   "Ashby": 525.0,
@@ -480,36 +480,36 @@
  },
  "lost_2027_bands": {
   "Ashby": [
-   495.3,
-   543.4
+   505.6,
+   548.1
   ],
   "Brook": [
-   421.0,
-   451.6
+   428.1,
+   458.9
   ],
   "Calder": [
-   160.8,
-   185.6
+   161.7,
+   187.2
   ],
   "Dunmore": [
-   176.8,
-   186.1
+   175.3,
+   188.3
   ],
   "Elm": [
-   140.7,
-   152.8
+   138.7,
+   154.8
   ],
   "Fenner": [
-   111.5,
-   122.4
+   113.5,
+   123.6
   ],
   "Garrow": [
-   237.2,
-   260.8
+   232.3,
+   265.4
   ],
   "Holt": [
-   218.0,
-   240.9
+   219.9,
+   244.5
   ]
  },
  "rejected": [
@@ -525,14 +525,335 @@
   "c2_both_lost_pct": 6.53,
   "c2_sb_lost_pct": 11.09,
   "c2_se_lost_pct": 6.53,
-  "calder_network_factor": 207.8,
   "cells": 5651,
   "check_rows": 226409,
   "condition_check": {
-   "cleanest_cell": 40.33,
+   "cleanest_cell_factor": 40.33,
+   "corridor_rate": 17.89,
+   "dress_only": 16.7,
+   "first_stop": 21.46,
    "golden": 0.68,
-   "network_factor": 77.34,
-   "recorded": 18.45
+   "hours_only": 16.22,
+   "network_factor": 69.76,
+   "own_cleanest_cell": 43.9,
+   "plain_only": 23.31,
+   "recorded": 18.45,
+   "stop_order_only": 12.94
+  },
+  "condition_rebuilds": {
+   "admitted": 17,
+   "base_deviance": 204330.5,
+   "base_terms": 36,
+   "calder_admitted_max": 181.5,
+   "calder_admitted_move_pct": 7.7,
+   "garrow_admitted_max": 11.23,
+   "garrow_admitted_min": 10.52,
+   "p_min": 0.05,
+   "refused": 13,
+   "rows": [
+    {
+     "admitted": true,
+     "calder": 168.5,
+     "calder_move_pct": 0.0,
+     "garrow_pct": 11.12,
+     "name": "base",
+     "p": 1.0,
+     "scaled_deviance": 0.0,
+     "terms": 0
+    },
+    {
+     "admitted": false,
+     "calder": 168.5,
+     "calder_move_pct": -0.0,
+     "garrow_pct": 11.04,
+     "name": "corridor and band as separate effects",
+     "p": 4.6e-33,
+     "scaled_deviance": 209.6,
+     "terms": -21
+    },
+    {
+     "admitted": false,
+     "calder": 168.0,
+     "calder_move_pct": -0.3,
+     "garrow_pct": 11.05,
+     "name": "separate effects, evening by corridor",
+     "p": 1.7e-27,
+     "scaled_deviance": 163.1,
+     "terms": -14
+    },
+    {
+     "admitted": false,
+     "calder": 175.2,
+     "calder_move_pct": 4.0,
+     "garrow_pct": 11.53,
+     "name": "no dress by stop order term",
+     "p": 1.4e-23,
+     "scaled_deviance": 100.2,
+     "terms": -1
+    },
+    {
+     "admitted": false,
+     "calder": 173.3,
+     "calder_move_pct": 2.8,
+     "garrow_pct": 11.49,
+     "name": "hours capped at 3",
+     "p": 1.1e-130,
+     "scaled_deviance": 591.7,
+     "terms": 0
+    },
+    {
+     "admitted": false,
+     "calder": 169.5,
+     "calder_move_pct": 0.6,
+     "garrow_pct": 11.21,
+     "name": "hours capped at 5",
+     "p": 2.2e-08,
+     "scaled_deviance": 31.3,
+     "terms": 0
+    },
+    {
+     "admitted": false,
+     "calder": 168.4,
+     "calder_move_pct": -0.1,
+     "garrow_pct": 11.04,
+     "name": "separate effects, stop order by step",
+     "p": 2.8e-34,
+     "scaled_deviance": 207.8,
+     "terms": -18
+    },
+    {
+     "admitted": true,
+     "calder": 168.5,
+     "calder_move_pct": -0.0,
+     "garrow_pct": 11.12,
+     "name": "stop order by step",
+     "p": 0.62,
+     "scaled_deviance": -1.8,
+     "terms": 3
+    },
+    {
+     "admitted": true,
+     "calder": 167.4,
+     "calder_move_pct": -0.7,
+     "garrow_pct": 11.05,
+     "name": "dress by hours",
+     "p": 0.62,
+     "scaled_deviance": -0.2,
+     "terms": 1
+    },
+    {
+     "admitted": true,
+     "calder": 167.3,
+     "calder_move_pct": -0.7,
+     "garrow_pct": 11.05,
+     "name": "stop order by step, dress by hours",
+     "p": 0.73,
+     "scaled_deviance": -2.0,
+     "terms": 4
+    },
+    {
+     "admitted": true,
+     "calder": 167.9,
+     "calder_move_pct": -0.4,
+     "garrow_pct": 11.07,
+     "name": "hours squared",
+     "p": 0.33,
+     "scaled_deviance": -0.9,
+     "terms": 1
+    },
+    {
+     "admitted": true,
+     "calder": 167.9,
+     "calder_move_pct": -0.4,
+     "garrow_pct": 11.07,
+     "name": "hours bending at 1, 2 and 4",
+     "p": 0.74,
+     "scaled_deviance": -1.3,
+     "terms": 3
+    },
+    {
+     "admitted": true,
+     "calder": 174.4,
+     "calder_move_pct": 3.5,
+     "garrow_pct": 10.6,
+     "name": "dress effect by corridor",
+     "p": 0.022,
+     "scaled_deviance": -16.4,
+     "terms": 7
+    },
+    {
+     "admitted": true,
+     "calder": 169.9,
+     "calder_move_pct": 0.8,
+     "garrow_pct": 11.21,
+     "name": "hours effect by corridor",
+     "p": 0.68,
+     "scaled_deviance": -4.8,
+     "terms": 7
+    },
+    {
+     "admitted": true,
+     "calder": 167.8,
+     "calder_move_pct": -0.4,
+     "garrow_pct": 11.11,
+     "name": "stop order effect by corridor",
+     "p": 0.92,
+     "scaled_deviance": -2.6,
+     "terms": 7
+    },
+    {
+     "admitted": true,
+     "calder": 181.5,
+     "calder_move_pct": 7.7,
+     "garrow_pct": 10.52,
+     "name": "dress and hours effects by corridor",
+     "p": 0.11,
+     "scaled_deviance": -20.7,
+     "terms": 14
+    },
+    {
+     "admitted": true,
+     "calder": 181.0,
+     "calder_move_pct": 7.4,
+     "garrow_pct": 10.53,
+     "name": "all three effects by corridor",
+     "p": 0.3,
+     "scaled_deviance": -24.0,
+     "terms": 21
+    },
+    {
+     "admitted": true,
+     "calder": 169.5,
+     "calder_move_pct": 0.6,
+     "garrow_pct": 11.19,
+     "name": "all three effects by band",
+     "p": 0.99,
+     "scaled_deviance": -2.3,
+     "terms": 9
+    },
+    {
+     "admitted": false,
+     "calder": 165.6,
+     "calder_move_pct": -1.8,
+     "garrow_pct": 10.84,
+     "name": "condition effects leaned to 0.95",
+     "p": 5.5e-06,
+     "scaled_deviance": 20.7,
+     "terms": -1
+    },
+    {
+     "admitted": false,
+     "calder": 166.7,
+     "calder_move_pct": -1.1,
+     "garrow_pct": 10.95,
+     "name": "condition effects leaned to 0.97",
+     "p": 0.0064,
+     "scaled_deviance": 7.4,
+     "terms": -1
+    },
+    {
+     "admitted": true,
+     "calder": 167.3,
+     "calder_move_pct": -0.7,
+     "garrow_pct": 11.01,
+     "name": "condition effects leaned to 0.98",
+     "p": 0.069,
+     "scaled_deviance": 3.3,
+     "terms": -1
+    },
+    {
+     "admitted": true,
+     "calder": 167.9,
+     "calder_move_pct": -0.4,
+     "garrow_pct": 11.06,
+     "name": "condition effects leaned to 0.99",
+     "p": 0.36,
+     "scaled_deviance": 0.8,
+     "terms": -1
+    },
+    {
+     "admitted": true,
+     "calder": 169.1,
+     "calder_move_pct": 0.4,
+     "garrow_pct": 11.18,
+     "name": "condition effects leaned to 1.01",
+     "p": 0.36,
+     "scaled_deviance": 0.8,
+     "terms": -1
+    },
+    {
+     "admitted": true,
+     "calder": 169.7,
+     "calder_move_pct": 0.7,
+     "garrow_pct": 11.23,
+     "name": "condition effects leaned to 1.02",
+     "p": 0.07,
+     "scaled_deviance": 3.3,
+     "terms": -1
+    },
+    {
+     "admitted": false,
+     "calder": 170.4,
+     "calder_move_pct": 1.1,
+     "garrow_pct": 11.29,
+     "name": "condition effects leaned to 1.03",
+     "p": 0.0065,
+     "scaled_deviance": 7.4,
+     "terms": -1
+    },
+    {
+     "admitted": false,
+     "calder": 171.6,
+     "calder_move_pct": 1.8,
+     "garrow_pct": 11.41,
+     "name": "condition effects leaned to 1.05",
+     "p": 5.9e-06,
+     "scaled_deviance": 20.5,
+     "terms": -1
+    },
+    {
+     "admitted": false,
+     "calder": 168.5,
+     "calder_move_pct": -0.0,
+     "garrow_pct": 11.01,
+     "name": "logit link",
+     "p": 0.0038,
+     "scaled_deviance": 8.4,
+     "terms": 0
+    },
+    {
+     "admitted": false,
+     "calder": 168.4,
+     "calder_move_pct": -0.1,
+     "garrow_pct": 11.02,
+     "name": "logit link, stop order by step",
+     "p": 0.019,
+     "scaled_deviance": 5.5,
+     "terms": 3
+    },
+    {
+     "admitted": false,
+     "calder": 168.0,
+     "calder_move_pct": -0.3,
+     "garrow_pct": 10.98,
+     "name": "logit link, dress by hours",
+     "p": 0.004,
+     "scaled_deviance": 8.3,
+     "terms": 1
+    },
+    {
+     "admitted": true,
+     "calder": 168.2,
+     "calder_move_pct": -0.2,
+     "garrow_pct": 11.09,
+     "name": "fitted on the first five hours",
+     "p": 0.35,
+     "scaled_deviance": 0.9,
+     "terms": 0
+    }
+   ],
+   "scale": 0.972,
+   "tried": 30
   },
   "costs": {
    "Ashby": 119.1,
@@ -545,12 +866,1094 @@
    "Holt": 130.5
   },
   "counter_check": {
-   "golden": 5.41,
-   "larger_side": 12.37,
-   "recorded": 17.16,
-   "to_mean": 16.26
+   "crowd_flat": {
+    "a_over_d": [
+     0.797,
+     0.827,
+     0.813,
+     0.987
+    ],
+    "b_over_d": [
+     0.885,
+     0.897,
+     0.899,
+     0.997
+    ],
+    "c_over_d": [
+     0.921,
+     0.958,
+     0.925,
+     0.995
+    ],
+    "closing_gap": 5.53,
+    "label": "a flat tenth on busy doors",
+    "type_disagreement": 20.3
+   },
+   "golden": {
+    "a_over_d": [
+     0.998,
+     0.993,
+     1.009,
+     1.014
+    ],
+    "b_over_d": [
+     0.994,
+     1.004,
+     1.005,
+     0.991
+    ],
+    "c_over_d": [
+     1.001,
+     1.008,
+     1.002,
+     1.0
+    ],
+    "closing_gap": 0.62,
+    "label": "the fitted curve",
+    "type_disagreement": 1.4
+   },
+   "raw": {
+    "a_over_d": [
+     0.87,
+     0.849,
+     0.793,
+     0.958
+    ],
+    "b_over_d": [
+     0.924,
+     0.906,
+     0.888,
+     0.962
+    ],
+    "c_over_d": [
+     0.951,
+     0.96,
+     0.918,
+     0.986
+    ],
+    "closing_gap": 7.42,
+    "label": "as recorded",
+    "type_disagreement": 20.7
+   },
+   "to_max": {
+    "a_over_d": [
+     0.875,
+     0.896,
+     0.866,
+     0.98
+    ],
+    "b_over_d": [
+     0.925,
+     0.937,
+     0.923,
+     0.978
+    ],
+    "c_over_d": [
+     0.954,
+     0.978,
+     0.948,
+     0.991
+    ],
+    "closing_gap": 7.42,
+    "label": "the larger side",
+    "type_disagreement": 13.4
+   },
+   "to_mean": {
+    "a_over_d": [
+     0.8,
+     0.827,
+     0.815,
+     0.953
+    ],
+    "b_over_d": [
+     0.885,
+     0.895,
+     0.899,
+     0.958
+    ],
+    "c_over_d": [
+     0.923,
+     0.954,
+     0.927,
+     0.986
+    ],
+    "closing_gap": 7.42,
+    "label": "balanced to the mean",
+    "type_disagreement": 20.0
+   },
+   "vendor": {
+    "a_over_d": [
+     0.87,
+     0.849,
+     0.793,
+     0.958
+    ],
+    "b_over_d": [
+     0.924,
+     0.906,
+     0.888,
+     0.962
+    ],
+    "c_over_d": [
+     0.951,
+     0.96,
+     0.918,
+     0.986
+    ],
+    "closing_gap": 7.42,
+    "label": "the specification's flat 2 per cent",
+    "type_disagreement": 20.7
+   },
+   "xtype_bal": {
+    "a_over_d": [
+     0.903,
+     0.962,
+     0.923,
+     0.968
+    ],
+    "b_over_d": [
+     0.949,
+     0.977,
+     0.962,
+     0.978
+    ],
+    "c_over_d": [
+     0.966,
+     0.989,
+     0.971,
+     0.995
+    ],
+    "closing_gap": 5.66,
+    "label": "sensor types scaled to type D",
+    "type_disagreement": 9.7
+   }
+  },
+  "counter_rebuilds": {
+   "admitted": 35,
+   "admitted_besides_base": 34,
+   "dev_max": 5.0,
+   "families": {
+    "a log above 1 to 5": {
+     "closing_gap": [
+      1.25,
+      1.76
+     ],
+     "type_disagreement": [
+      5.2,
+      21.8
+     ]
+    },
+    "one curve for all sensor types": {
+     "closing_gap": [
+      1.76,
+      1.76
+     ],
+     "type_disagreement": [
+      17.5,
+      17.5
+     ]
+    },
+    "one curve for both sides": {
+     "closing_gap": [
+      2.64,
+      2.64
+     ],
+     "type_disagreement": [
+      14.5,
+      14.5
+     ]
+    },
+    "powers of the load (0.8, 0.65, a square root, 0.25)": {
+     "closing_gap": [
+      1.33,
+      1.72
+     ],
+     "type_disagreement": [
+      5.9,
+      20.4
+     ]
+    },
+    "straight line above 0 to 3": {
+     "closing_gap": [
+      1.92,
+      2.01
+     ],
+     "type_disagreement": [
+      6.7,
+      10.3
+     ]
+    }
+   },
+   "gap_max": 1.25,
+   "holt_admitted": [
+    1936.0,
+    2010.0
+   ],
+   "max_admitted_dev": 4.6,
+   "max_admitted_ratio": 1.21,
+   "quiet_max": 1.0,
+   "refused": 32,
+   "rows": [
+    {
+     "admitted": true,
+     "closing_gap": 0.62,
+     "gap_ratio": 1.0,
+     "holt_boardings": 1982.0,
+     "missed_at_one_pct": 0.0,
+     "name": "base",
+     "refused_on": [],
+     "type_disagreement": 1.4
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.62,
+     "gap_ratio": 1.0,
+     "holt_boardings": 1983.0,
+     "missed_at_one_pct": 0.0,
+     "name": "weights none",
+     "refused_on": [],
+     "type_disagreement": 1.7
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.68,
+     "gap_ratio": 1.09,
+     "holt_boardings": 1974.0,
+     "missed_at_one_pct": 0.0,
+     "name": "weights one over passages",
+     "refused_on": [],
+     "type_disagreement": 1.1
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.69,
+     "gap_ratio": 1.11,
+     "holt_boardings": 1974.0,
+     "missed_at_one_pct": 0.0,
+     "name": "weights one over trips",
+     "refused_on": [],
+     "type_disagreement": 1.1
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.62,
+     "gap_ratio": 1.0,
+     "holt_boardings": 1981.0,
+     "missed_at_one_pct": 0.0,
+     "name": "weights one over root trips",
+     "refused_on": [],
+     "type_disagreement": 1.3
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.62,
+     "gap_ratio": 1.0,
+     "holt_boardings": 1975.0,
+     "missed_at_one_pct": 0.0,
+     "name": "month groups",
+     "refused_on": [],
+     "type_disagreement": 1.3
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.66,
+     "gap_ratio": 1.07,
+     "holt_boardings": 1949.0,
+     "missed_at_one_pct": 0.0,
+     "name": "month groups, weights one over trips",
+     "refused_on": [],
+     "type_disagreement": 3.4
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.68,
+     "gap_ratio": 1.09,
+     "holt_boardings": 1981.0,
+     "missed_at_one_pct": 0.0,
+     "name": "load by month",
+     "refused_on": [],
+     "type_disagreement": 1.4
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.68,
+     "gap_ratio": 1.1,
+     "holt_boardings": 1970.0,
+     "missed_at_one_pct": 0.0,
+     "name": "load by month, month groups",
+     "refused_on": [],
+     "type_disagreement": 1.2
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.74,
+     "gap_ratio": 1.19,
+     "holt_boardings": 1936.0,
+     "missed_at_one_pct": 0.0,
+     "name": "load by month, month groups, one over trips",
+     "refused_on": [],
+     "type_disagreement": 4.6
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.7,
+     "gap_ratio": 1.12,
+     "holt_boardings": 2008.0,
+     "missed_at_one_pct": 0.0,
+     "name": "load over all sensor types",
+     "refused_on": [],
+     "type_disagreement": 2.3
+    },
+    {
+     "admitted": false,
+     "closing_gap": 0.82,
+     "gap_ratio": 1.33,
+     "holt_boardings": 1858.0,
+     "missed_at_one_pct": 0.0,
+     "name": "load each side's own",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 7.8
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.62,
+     "gap_ratio": 1.01,
+     "holt_boardings": 1980.0,
+     "missed_at_one_pct": 0.0,
+     "name": "first half year",
+     "refused_on": [],
+     "type_disagreement": 1.4
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.62,
+     "gap_ratio": 1.01,
+     "holt_boardings": 1982.0,
+     "missed_at_one_pct": 0.0,
+     "name": "second half year",
+     "refused_on": [],
+     "type_disagreement": 1.3
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.62,
+     "gap_ratio": 1.0,
+     "holt_boardings": 1982.0,
+     "missed_at_one_pct": 0.0,
+     "name": "light ridge",
+     "refused_on": [],
+     "type_disagreement": 1.4
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.62,
+     "gap_ratio": 1.01,
+     "holt_boardings": 1982.0,
+     "missed_at_one_pct": 0.0,
+     "name": "miss as a share of true passages",
+     "refused_on": [],
+     "type_disagreement": 1.8
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.68,
+     "gap_ratio": 1.09,
+     "holt_boardings": 1982.0,
+     "missed_at_one_pct": 0.0,
+     "name": "miss as a share, load by month",
+     "refused_on": [],
+     "type_disagreement": 1.8
+    },
+    {
+     "admitted": false,
+     "closing_gap": 0.87,
+     "gap_ratio": 1.41,
+     "holt_boardings": 1941.0,
+     "missed_at_one_pct": 0.0,
+     "name": "curves leaned to 0.90",
+     "refused_on": [
+      "closing gap"
+     ],
+     "type_disagreement": 2.3
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.75,
+     "gap_ratio": 1.21,
+     "holt_boardings": 1953.0,
+     "missed_at_one_pct": 0.0,
+     "name": "curves leaned to 0.93",
+     "refused_on": [],
+     "type_disagreement": 1.9
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.69,
+     "gap_ratio": 1.11,
+     "holt_boardings": 1961.0,
+     "missed_at_one_pct": 0.0,
+     "name": "curves leaned to 0.95",
+     "refused_on": [],
+     "type_disagreement": 1.5
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.63,
+     "gap_ratio": 1.02,
+     "holt_boardings": 1973.0,
+     "missed_at_one_pct": 0.0,
+     "name": "curves leaned to 0.98",
+     "refused_on": [],
+     "type_disagreement": 1.3
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.63,
+     "gap_ratio": 1.02,
+     "holt_boardings": 1990.0,
+     "missed_at_one_pct": 0.0,
+     "name": "curves leaned to 1.02",
+     "refused_on": [],
+     "type_disagreement": 1.5
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.69,
+     "gap_ratio": 1.12,
+     "holt_boardings": 2002.0,
+     "missed_at_one_pct": 0.0,
+     "name": "curves leaned to 1.05",
+     "refused_on": [],
+     "type_disagreement": 1.7
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.75,
+     "gap_ratio": 1.21,
+     "holt_boardings": 2010.0,
+     "missed_at_one_pct": 0.0,
+     "name": "curves leaned to 1.07",
+     "refused_on": [],
+     "type_disagreement": 2.1
+    },
+    {
+     "admitted": false,
+     "closing_gap": 0.87,
+     "gap_ratio": 1.4,
+     "holt_boardings": 2022.0,
+     "missed_at_one_pct": 0.0,
+     "name": "curves leaned to 1.10",
+     "refused_on": [
+      "closing gap"
+     ],
+     "type_disagreement": 2.6
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.62,
+     "gap_ratio": 1.0,
+     "holt_boardings": 1983.0,
+     "missed_at_one_pct": 0.0,
+     "name": "corrected way in, no closing",
+     "refused_on": [],
+     "type_disagreement": 1.0
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.62,
+     "gap_ratio": 1.0,
+     "holt_boardings": 1995.0,
+     "missed_at_one_pct": 0.0,
+     "name": "closed on the larger corrected side",
+     "refused_on": [],
+     "type_disagreement": 2.5
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.76,
+     "gap_ratio": 2.83,
+     "holt_boardings": 1897.0,
+     "missed_at_one_pct": 0.0,
+     "name": "sensor types pooled",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 17.5
+    },
+    {
+     "admitted": false,
+     "closing_gap": 2.64,
+     "gap_ratio": 4.26,
+     "holt_boardings": 1836.0,
+     "missed_at_one_pct": 0.0,
+     "name": "in and out pooled",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 14.5
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.63,
+     "gap_ratio": 1.02,
+     "holt_boardings": 1978.0,
+     "missed_at_one_pct": 0.0,
+     "name": "knots 2,5,9,14,24",
+     "refused_on": [],
+     "type_disagreement": 0.9
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.65,
+     "gap_ratio": 1.04,
+     "holt_boardings": 1979.0,
+     "missed_at_one_pct": 0.0,
+     "name": "knots 1.5,3,5,8,12,24",
+     "refused_on": [],
+     "type_disagreement": 1.3
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.62,
+     "gap_ratio": 1.0,
+     "holt_boardings": 1981.0,
+     "missed_at_one_pct": 0.0,
+     "name": "knots 2.5,4.5,7.5,11,16,24",
+     "refused_on": [],
+     "type_disagreement": 1.6
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.61,
+     "gap_ratio": 0.98,
+     "holt_boardings": 1980.0,
+     "missed_at_one_pct": 0.0,
+     "name": "knots 2,3.5,5.5,8,11,15,24",
+     "refused_on": [],
+     "type_disagreement": 1.1
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.62,
+     "gap_ratio": 1.0,
+     "holt_boardings": 1981.0,
+     "missed_at_one_pct": 0.0,
+     "name": "knots 1,2,4,7,11,16,24",
+     "refused_on": [],
+     "type_disagreement": 1.8
+    },
+    {
+     "admitted": false,
+     "closing_gap": 0.62,
+     "gap_ratio": 0.99,
+     "holt_boardings": 1961.0,
+     "missed_at_one_pct": 5.86,
+     "name": "knots 0.5,1,2,4,7,11,16,24",
+     "refused_on": [
+      "missed at one passage per door"
+     ],
+     "type_disagreement": 2.4
+    },
+    {
+     "admitted": false,
+     "closing_gap": 0.61,
+     "gap_ratio": 0.99,
+     "holt_boardings": 1914.0,
+     "missed_at_one_pct": 10.95,
+     "name": "knots 0,1,2,4,7,11,16,24",
+     "refused_on": [
+      "type disagreement",
+      "missed at one passage per door"
+     ],
+     "type_disagreement": 6.6
+    },
+    {
+     "admitted": false,
+     "closing_gap": 0.62,
+     "gap_ratio": 1.0,
+     "holt_boardings": 1970.0,
+     "missed_at_one_pct": 1.96,
+     "name": "knots 0,2,4,7,11,16,24",
+     "refused_on": [
+      "missed at one passage per door"
+     ],
+     "type_disagreement": 1.6
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.61,
+     "gap_ratio": 0.98,
+     "holt_boardings": 1977.0,
+     "missed_at_one_pct": 0.0,
+     "name": "knots 3,5,8,12,17,24",
+     "refused_on": [],
+     "type_disagreement": 1.4
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.63,
+     "gap_ratio": 1.02,
+     "holt_boardings": 1972.0,
+     "missed_at_one_pct": 0.0,
+     "name": "knots 3,6,10,15,24",
+     "refused_on": [],
+     "type_disagreement": 1.1
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.62,
+     "gap_ratio": 1.0,
+     "holt_boardings": 1982.0,
+     "missed_at_one_pct": 0.0,
+     "name": "knots 2,4,7,11,16,24,40",
+     "refused_on": [],
+     "type_disagreement": 1.4
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.62,
+     "gap_ratio": 1.0,
+     "holt_boardings": 1981.0,
+     "missed_at_one_pct": 0.0,
+     "name": "knots 2,4,7,11,16",
+     "refused_on": [],
+     "type_disagreement": 1.6
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.59,
+     "gap_ratio": 0.96,
+     "holt_boardings": 1982.0,
+     "missed_at_one_pct": 0.0,
+     "name": "knots every 2 from 2 to 24",
+     "refused_on": [],
+     "type_disagreement": 1.2
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.61,
+     "gap_ratio": 0.98,
+     "holt_boardings": 1983.0,
+     "missed_at_one_pct": 0.0,
+     "name": "knots 1,3,5,8,12,17,24",
+     "refused_on": [],
+     "type_disagreement": 1.1
+    },
+    {
+     "admitted": false,
+     "closing_gap": 0.93,
+     "gap_ratio": 1.5,
+     "holt_boardings": 2026.0,
+     "missed_at_one_pct": 0.0,
+     "name": "quadratic above 2",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 8.4
+    },
+    {
+     "admitted": false,
+     "closing_gap": 0.79,
+     "gap_ratio": 1.27,
+     "holt_boardings": 2024.0,
+     "missed_at_one_pct": 0.0,
+     "name": "cubic above 2",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 9.2
+    },
+    {
+     "admitted": false,
+     "closing_gap": 0.85,
+     "gap_ratio": 1.37,
+     "holt_boardings": 2065.0,
+     "missed_at_one_pct": 0.0,
+     "name": "cubic above 1",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 10.9
+    },
+    {
+     "admitted": false,
+     "closing_gap": 0.68,
+     "gap_ratio": 1.1,
+     "holt_boardings": 1991.0,
+     "missed_at_one_pct": 2.88,
+     "name": "quartic above 0",
+     "refused_on": [
+      "missed at one passage per door"
+     ],
+     "type_disagreement": 3.5
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.94,
+     "gap_ratio": 3.13,
+     "holt_boardings": 2036.0,
+     "missed_at_one_pct": 4.02,
+     "name": "linear above 0",
+     "refused_on": [
+      "closing gap",
+      "type disagreement",
+      "missed at one passage per door"
+     ],
+     "type_disagreement": 6.7
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.92,
+     "gap_ratio": 3.09,
+     "holt_boardings": 1992.0,
+     "missed_at_one_pct": 0.0,
+     "name": "linear above 1",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 8.2
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.95,
+     "gap_ratio": 3.14,
+     "holt_boardings": 1961.0,
+     "missed_at_one_pct": 0.0,
+     "name": "linear above 2",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 9.5
+    },
+    {
+     "admitted": false,
+     "closing_gap": 2.01,
+     "gap_ratio": 3.24,
+     "holt_boardings": 1942.0,
+     "missed_at_one_pct": 0.0,
+     "name": "linear above 3",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 10.3
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.72,
+     "gap_ratio": 2.77,
+     "holt_boardings": 2046.0,
+     "missed_at_one_pct": 0.0,
+     "name": "power 0.8 above 1",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 6.0
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.62,
+     "gap_ratio": 2.61,
+     "holt_boardings": 2108.0,
+     "missed_at_one_pct": 0.0,
+     "name": "power 0.65 above 1",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 10.2
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.68,
+     "gap_ratio": 2.7,
+     "holt_boardings": 2209.0,
+     "missed_at_one_pct": 0.0,
+     "name": "square root above 1",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 17.1
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.4,
+     "gap_ratio": 2.26,
+     "holt_boardings": 2010.0,
+     "missed_at_one_pct": 0.0,
+     "name": "square root above 3",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 9.7
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.6,
+     "gap_ratio": 2.58,
+     "holt_boardings": 2058.0,
+     "missed_at_one_pct": 0.0,
+     "name": "power 0.25 above 3",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 20.4
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.33,
+     "gap_ratio": 2.14,
+     "holt_boardings": 1988.0,
+     "missed_at_one_pct": 0.0,
+     "name": "power 0.25 above 5",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 5.9
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.76,
+     "gap_ratio": 2.84,
+     "holt_boardings": 2227.0,
+     "missed_at_one_pct": 0.0,
+     "name": "log above 1",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 21.8
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.34,
+     "gap_ratio": 2.16,
+     "holt_boardings": 2056.0,
+     "missed_at_one_pct": 0.0,
+     "name": "log above 2",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 12.4
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.25,
+     "gap_ratio": 2.02,
+     "holt_boardings": 1997.0,
+     "missed_at_one_pct": 0.0,
+     "name": "log above 3",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 7.2
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.28,
+     "gap_ratio": 2.07,
+     "holt_boardings": 1975.0,
+     "missed_at_one_pct": 0.0,
+     "name": "log above 4",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 5.2
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.39,
+     "gap_ratio": 2.24,
+     "holt_boardings": 1959.0,
+     "missed_at_one_pct": 0.0,
+     "name": "log above 5",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 6.2
+    },
+    {
+     "admitted": false,
+     "closing_gap": 2.74,
+     "gap_ratio": 4.41,
+     "holt_boardings": 1868.0,
+     "missed_at_one_pct": 0.0,
+     "name": "linear above 1, as a share, by month",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 14.8
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.94,
+     "gap_ratio": 3.13,
+     "holt_boardings": 2044.0,
+     "missed_at_one_pct": 0.0,
+     "name": "square root above 1, as a share, by month",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 7.9
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.61,
+     "gap_ratio": 2.6,
+     "holt_boardings": 2112.0,
+     "missed_at_one_pct": 0.0,
+     "name": "log above 1, as a share, by month",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 9.5
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.6,
+     "gap_ratio": 2.58,
+     "holt_boardings": 1938.0,
+     "missed_at_one_pct": 0.0,
+     "name": "log above 3, as a share, by month",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 9.5
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.99,
+     "gap_ratio": 3.21,
+     "holt_boardings": 1891.0,
+     "missed_at_one_pct": 0.0,
+     "name": "log above 5, as a share, by month",
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 11.4
+    }
+   ],
+   "start_at_zero_missed_pct": [
+    1.96,
+    10.95
+   ],
+   "tried": 67
+  },
+  "counter_record": {
+   "load_groups": 502,
+   "out_below_in_pct": 57.1,
+   "out_under_in_by_type_pct": {
+    "A": 6.9,
+    "B": 4.6,
+    "C": 3.4,
+    "D": 1.7
+   },
+   "stop_rows": 113462,
+   "trip_groups": 5651
   },
   "counter_rows": 117574,
+  "curve": {
+   "coefficients": 40,
+   "knots": [
+    2.0,
+    4.0,
+    7.0,
+    11.0,
+    16.0,
+    24.0
+   ],
+   "loads": [
+    4.0,
+    7.0,
+    11.0,
+    16.0,
+    24.0
+   ],
+   "miss_in_pct": {
+    "A": [
+     4.2,
+     11.6,
+     30.6,
+     35.9,
+     35.7
+    ],
+    "B": [
+     0.7,
+     8.3,
+     19.0,
+     25.1,
+     25.5
+    ],
+    "C": [
+     2.4,
+     7.9,
+     19.1,
+     25.1,
+     25.5
+    ],
+    "D": [
+     1.3,
+     5.3,
+     12.2,
+     18.1,
+     17.7
+    ]
+   },
+   "miss_out_pct": {
+    "A": [
+     5.3,
+     16.2,
+     40.5,
+     45.0,
+     44.5
+    ],
+    "B": [
+     2.0,
+     10.3,
+     25.1,
+     31.7,
+     32.1
+    ],
+    "C": [
+     2.9,
+     9.8,
+     24.8,
+     32.3,
+     31.3
+    ],
+    "D": [
+     1.4,
+     6.8,
+     15.8,
+     23.3,
+     18.5
+    ]
+   }
+  },
   "direct": {
    "Ashby": 287.7,
    "Brook": 220.4,
@@ -562,49 +1965,54 @@
    "Holt": 111.0
   },
   "falsification": {
-   "golden": 6.09,
+   "golden": 2.68,
    "rivals": {
-    "SB lost": 17.85,
-    "SE lost": 23.86,
-    "calibrated": 43.32,
-    "cutoff": 37.69,
-    "generous": 89.71,
-    "one condition, hours": 21.63,
-    "one condition, stop order": 18.35,
-    "one condition, team dress": 22.11,
-    "reflex": 35.61,
-    "rigorous": 34.71
+    "SB lost": 28.85,
+    "SE lost": 20.45,
+    "calibrated": 55.65,
+    "cutoff": 47.32,
+    "generous": 90.59,
+    "generous, weighted by checks": 98.17,
+    "one condition, hours": 18.22,
+    "one condition, stop order": 14.94,
+    "one condition, team dress": 18.7,
+    "reflex": 46.61,
+    "rigorous": 45.91
    },
-   "truth": 6.03
+   "truth": 1.9
   },
   "family_max": {
-   "Ashby": 535.4,
-   "Brook": 446.5,
-   "Calder": 181.5,
-   "Dunmore": 184.5,
-   "Elm": 150.8,
-   "Fenner": 120.6,
-   "Garrow": 256.9,
-   "Holt": 237.1
+   "Ashby": 541.0,
+   "Brook": 453.8,
+   "Calder": 183.0,
+   "Dunmore": 186.2,
+   "Elm": 152.1,
+   "Fenner": 121.9,
+   "Garrow": 259.9,
+   "Holt": 240.4
   },
   "family_min": {
-   "Ashby": 503.3,
-   "Brook": 426.1,
-   "Calder": 164.9,
-   "Dunmore": 178.3,
-   "Elm": 142.7,
-   "Fenner": 113.3,
-   "Garrow": 241.2,
-   "Holt": 221.8
+   "Ashby": 512.7,
+   "Brook": 433.2,
+   "Calder": 166.0,
+   "Dunmore": 177.5,
+   "Elm": 141.4,
+   "Fenner": 115.2,
+   "Garrow": 237.9,
+   "Holt": 224.0
   },
   "fare_range": [
    1.68,
    2.04
   ],
+  "fit_equals_recorded": true,
+  "fitted_above_recorded_pct": [
+   43.8,
+   85.7
+  ],
   "garrow_cleanest_cell_pct": 8.96,
   "garrow_first_stop_pct": 7.32,
-  "garrow_network_factor_pct": 11.59,
-  "garrow_observed_mix_pct": 6.4,
+  "garrow_network_factor_pct": 11.09,
   "garrow_plain_only_pct": 7.33,
   "garrow_recorded_pct": 6.53,
   "growth_range": [
@@ -641,9 +2049,22 @@
    10.8,
    18.3
   ],
+  "model_rows": 226409,
+  "network_factor": 1.698,
+  "network_factor_lost": {
+   "Ashby": 541.5,
+   "Brook": 408.2,
+   "Calder": 198.9,
+   "Dunmore": 172.9,
+   "Elm": 165.5,
+   "Fenner": 114.1,
+   "Garrow": 254.2,
+   "Holt": 211.8
+  },
   "no_valid_fare": 145717,
   "out_of_service_rows": 683,
   "paper_rows": 5295,
+  "paper_sweeps": 140,
   "perturb_max": {
    "Ashby": 535.1,
    "Brook": 451.6,
@@ -667,7 +2088,7 @@
   "perturbations": 12,
   "plain_earliest_min": 60.0,
   "plain_rows": 32656,
-  "rate_gap_range_pct": [
+  "recorded_below_fitted_pct": [
    30.5,
    46.2
   ],
@@ -769,14 +2190,14 @@
     "Holt": 132.5
    },
    "generous": {
-    "Ashby": 541.8,
-    "Brook": 378.7,
-    "Calder": 191.3,
-    "Dunmore": 158.0,
-    "Elm": 158.0,
-    "Fenner": 106.7,
-    "Garrow": 239.1,
-    "Holt": 195.7
+    "Ashby": 517.6,
+    "Brook": 361.8,
+    "Calder": 182.8,
+    "Dunmore": 151.0,
+    "Elm": 150.9,
+    "Fenner": 101.9,
+    "Garrow": 228.4,
+    "Holt": 187.0
    },
    "generous:each condition's ratio multiplied": {
     "Ashby": 460.3,
@@ -828,6 +2249,16 @@
     "Garrow": 283.7,
     "Holt": 220.8
    },
+   "generous:the network factor weighted by checks": {
+    "Ashby": 541.8,
+    "Brook": 378.7,
+    "Calder": 191.3,
+    "Dunmore": 158.0,
+    "Elm": 158.0,
+    "Fenner": 106.7,
+    "Garrow": 239.1,
+    "Holt": 195.7
+   },
    "hedge": {
     "Ashby": 279.4,
     "Brook": 203.8,
@@ -869,6 +2300,7 @@
    "Garrow": 149.7,
    "Holt": 124.7
   },
+  "smallest_cell_riders": 3821,
   "stop_cost": 1.9,
   "stop_rows_kept": 113462,
   "stops_range": [
@@ -878,7 +2310,7 @@
   "sweeps": 6518,
   "team_cost": 45.0,
   "uniform_rows": 193753,
-  "variants": 28
+  "variants": 594
  },
  "steps_r1": {
   "check rows": 226409,

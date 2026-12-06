@@ -1,10 +1,10 @@
 """Every owed figure, computed from the cut pack. reader.py reads target/ back into core.py's arrays and core.core()
-runs on what the pack holds (its golden, the 28 variants, the lattice of lost stumps, the rigorous and run routes,
-the falsification statistics), never on the world's records: core.build() is replaced for the run by the pack's
-arrays, and the world is read only for what no estimator touches (the true boardings, the expected no-fare counts,
-the deployment pattern and the roles core.py assigns by the world's own ranks). corelib then grades the spec, and the
-run must end on core.py's own verdict. The check log ships hours into the sweep to the hundredth of a minute (whole
-minutes on paper-keyed rows), so a few of core.py's ungraded printed digits differ from the world's run; every graded
+runs on what the pack holds (its golden, the battery of admitted counter and condition rebuilds, the lattice of lost
+stumps, the rigorous and run routes, the falsification statistics), never on the world's records: core.build() is
+replaced for the run by core.estimates() on the pack's arrays, and the world is read only for what no estimator
+touches (the true passages, the expected no-fare counts, the deployment pattern and the roles core.py assigns by the
+world's own ranks). corelib then grades the spec, and the run must end on core.py's own verdict. core.py's arrays hold
+the recorded fields at the precision the pack ships them, so every printed line equals the world's run; every graded
 figure is asserted equal to the design note's at its stated precision, and every call to the note's.
 
 Writes nothing; make.py writes figures.json and effort.json from run() and finish().
@@ -12,7 +12,9 @@ Writes nothing; make.py writes figures.json and effort.json from run() and finis
 import contextlib
 import hashlib
 import io
+import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,16 +28,18 @@ import reader  # noqa: E402
 
 corelib = core.corelib
 NAMES, R, B = core.NAMES, core.R, core.B
-CORE_MD5 = "59c6e5bbaa2a05512561b717798fc280"   # core.py as the architect froze it at DRAWN (3e2b0b8)
+with open(os.path.join(HERE, "..", "pipeline.json"), encoding="utf-8") as _f:
+    CORE_MD5 = json.load(_f)["core"]["md5"]       # core.py as the architect last froze it (pipeline.json's core block)
 BAND_LABEL = ["AM peak", "Midday", "PM peak", "Evening"]
-# the design note's graded figures at their stated precision (## Stump core), and its bands as stated
+# the design note's graded figures at their stated precision (## Stump core), and its bands (Build brief, Addendum 4)
 NOTE = {
-    "C1": (1982, (1869, 2035)),
-    "C2": (11.12, (10.35, 11.38)),
-    "lost": {"Ashby": (525.0, (495.3, 543.4)), "Brook": (443.4, (421.0, 451.6)), "Calder": (168.5, (160.8, 185.6)),
-             "Dunmore": (181.9, (176.8, 186.1)), "Elm": (149.6, (140.7, 152.8)), "Fenner": (117.8, (111.5, 122.4)),
-             "Garrow": (254.8, (237.2, 260.8)), "Holt": (231.7, (218.0, 240.9))},
+    "C1": (1982, (1918, 2029)),
+    "C2": (11.12, (10.34, 11.42)),
+    "lost": {"Ashby": (525.0, (505.6, 548.1)), "Brook": (443.4, (428.1, 458.9)), "Calder": (168.5, (161.7, 187.2)),
+             "Dunmore": (181.9, (175.3, 188.3)), "Elm": (149.6, (138.7, 154.8)), "Fenner": (117.8, (113.5, 123.6)),
+             "Garrow": (254.8, (232.3, 265.4)), "Holt": (231.7, (219.9, 244.5))},
 }
+VARIANTS = 594                                    # the battery beside the golden (Addendum 4)
 CALL = ["Ashby", "Brook", "Garrow", "Holt"]
 LATTICE_CALLS = {"SB": ["Ashby", "Brook", "Garrow"], "SE": ["Ashby", "Brook"], "SB+SE": ["Ashby", "Brook"]}
 
@@ -50,7 +54,9 @@ def md5_core():
 
 
 def pack_G(P, w, order):
-    """core.build()'s dictionary, every estimator input from the pack (cells, D, the filed plan, fare and cost)."""
+    """core.arrays()'s dictionary with every recorded field from the pack (the counter cells, the check rows, the filed
+    plan, fare and cost) and the world beside them only where no estimator reads (the true passages b and a, the
+    expected no-fare counts, dep, p0 and the roles); core.estimates() then fills the counter routes and rebuilds."""
     G0 = w["G"]
     W0 = G0["W"]
     newk = {R_["k"]: R_["new"] for R_ in w["routes"]}
@@ -58,36 +64,30 @@ def pack_G(P, w, order):
     cells = P["cells"]
     for c in cells:
         t = truth[(c["route"], c["d"], c["band"], c["vt"], c["month"])]
-        c["b"], c["a"] = t["b"], t["a"]                  # the world's true passages, for Bt and the truth's statistic
+        c["b"], c["a"] = t["b"], t["a"]                  # the world's true passages, for Bt and the truth's statistics
     W = dict(cells=cells, routes=None, corr=P["corr"])
-    F0 = core.fit_miss(W)
-    ref = core.xref(W)
-    Bt = core.boardings(W, "truth")
-    Brt = {h: core.boardings(W, h) for h in ("raw", "to_mean", "to_max", "vendor", "crowd_flat")}
-    Brt["xtype_bal"] = core.boardings(W, "xtype_bal", ref=ref)
-    Brt["golden"] = core.boardings(W, "golden", F=F0)
-    Brt["top_flat"] = Brt["raw"] * (Brt["golden"].sum(1) / Brt["raw"].sum(1)).max()
-    BF = [core.boardings(W, "golden", F=core.fit_miss(W, **kw)) for nm, kw in core.FAM_B]
     fl = P["filed"]
     cost = fl["cost"]
     line = cost / fl["rho"]
-    D7 = np.empty((len(P["D"]), 8))
-    D7[np.asarray(order), :7] = P["D"]
-    D7[:, 7] = G0["D"][:, 7]                               # the world's expected counts, read by the truth's statistic only
-    sweeps = np.empty(len(P["D"]), dtype=P["sweeps"].dtype)
-    sweeps[np.asarray(order)] = P["sweeps"]
-    P["sweeps_core_order"] = sweeps
-    return dict(W=W, F0=F0, ref=ref, Bt=Bt, Brt=Brt, BF=BF, growth=fl["growth"], fare=fl["fare"], cost=cost, line=line,
-                dep=G0["dep"], p0=G0["p0"], D=D7, m1=G0["m1"], m2=G0["m2"], near=G0["near"], near2=G0["near2"],
-                stops=fl["stops"], rawerr=Brt["raw"].sum(1) / Bt.sum(1) - 1)
+    idx = np.asarray(order)
+    D8 = np.empty((len(P["D"]), 8))
+    D8[idx, :7] = P["D"]
+    D8[:, 7] = G0["D"][:, 7]                               # the world's expected counts, read by the truth's statistic only
+    sweep = np.empty(len(P["D"]), dtype=P["sweeps"].dtype)
+    sweep[idx] = P["sweeps"]
+    paper = np.empty(len(P["D"]), bool)
+    paper[idx] = P["paper"]
+    P["sweeps_core_order"] = sweep
+    return dict(W=W, growth=fl["growth"], fare=fl["fare"], cost=cost, line=line, dep=G0["dep"], p0=G0["p0"], D=D8,
+                sweep=sweep, paper=paper, m1=G0["m1"], m2=G0["m2"], near=G0["near"], near2=G0["near2"], stops=fl["stops"])
 
 
 def run(target, w, order):
     """core.core() and corelib on the pack's arrays: returns X with the spec, the printed output and the pieces the
-    deliverables need."""
+    deliverables need (the counter and condition rebuild tables with their tests)."""
     assert md5_core() == CORE_MD5, "core.py has changed since the draw"
     P = reader.read_all(target)
-    Gp = pack_G(P, w, order)
+    Gp = core.estimates(pack_G(P, w, order))
     cap = {}
     b0, r0 = core.build, corelib.run
 
@@ -107,7 +107,8 @@ def run(target, w, order):
     X = dict(P=P, G=Gp, spec=spec, out=out, md5=hashlib.md5(out.encode()).hexdigest(), w=w)
     D = Gp["D"]
     X["ER"] = core.e_routes(D)
-    X["eg"], X["fit_g"] = core.model(D, "base")
+    X["ET"], X["scale"] = core.cond_table(D)
+    X["eg"], X["fit_g"] = X["ET"][0]["rate"], X["ET"][0]["mu"]
     X["Bg"] = Gp["Brt"]["golden"]
     assert_note(X)
     return X
@@ -138,7 +139,7 @@ def assert_note(X):
         assert funded([spec["members"][n]["routes"][k] for n in NAMES], G["line"]) != CALL, k
     # every variant of the family files the golden call
     nf = len(spec["members"]["Ashby"]["family"])
-    assert nf == 28
+    assert nf == VARIANTS, nf
     for i in range(nf):
         assert funded([spec["members"][n]["family"][i] for n in NAMES], G["line"]) == CALL, i
     # bands: corelib's numeric bands round to the note's stated ones
@@ -207,15 +208,16 @@ def rate_moves(X, sweeps):
 
 def counter_moves(X):
     """The miss curve refitted with each route left out (a delete-one-route jackknife); every corridor and band's
-    boardings moved by plus or minus two jackknife standard errors."""
+    boardings moved by plus or minus two jackknife standard errors. Each refit runs on copies of the cells, and its
+    curves are read at the full record's loads (a route's load is its own, so leaving another route out moves none)."""
     W = X["G"]["W"]
+    xs = core.loads(W, "rdbt")
     routes = sorted({c["route"] for c in W["cells"]})
     reps = []
     for rt in routes:
-        Wj = dict(cells=[c for c in W["cells"] if c["route"] != rt], routes=None, corr=W["corr"])
+        Wj = dict(cells=[dict(c) for c in W["cells"] if c["route"] != rt], routes=None, corr=W["corr"])
         Fj = core.fit_miss(Wj)
-        reps.append(core.boardings(W, "golden", F=Fj))
-    core.intensity(W)
+        reps.append(core.boardings(W, "golden", F=dict(Fj, xs=xs)))
     A = np.array(reps)
     n = len(reps)
     se = np.sqrt((n - 1) / n * ((A - A.mean(0)) ** 2).sum(0))
@@ -306,6 +308,120 @@ def figures(X):
     return F
 
 
+def miss_pct(F, t, side, xs):
+    """The fitted miss, per cent of true passages, at loads xs for sensor type t and one side (0 in, 1 out)."""
+    co = F["C"][None if F["pool"] else t][side]
+    v = co @ core.gform(np.asarray(xs, float), F["form"])
+    return [r(100 * (1 - 1 / (1 + x)), 1) for x in v]
+
+
+LOADS = [4.0, 7.0, 11.0, 16.0, 24.0]
+COUNTER_ROUTES = [("golden", "the fitted curve"), ("raw", "as recorded"), ("to_mean", "balanced to the mean"),
+                  ("to_max", "the larger side"), ("vendor", "the specification's flat 2 per cent"),
+                  ("crowd_flat", "a flat tenth on busy doors"), ("xtype_bal", "sensor types scaled to type D")]
+
+
+def counter_part(X):
+    """The two counter statistics (Addendum 7) for every counter route, and the counter rows as recorded."""
+    G = X["G"]
+    W = G["W"]
+    out = {}
+    for h, lab in COUNTER_ROUTES:
+        if h == "golden":
+            t = G["BT"][0]
+            st = dict(gap=t["gap"], dev=t["dev"], tab=t["tab"])
+        else:
+            st = core.counter_stats(W, h, ref=G["ref"]) if h == "xtype_bal" else core.counter_stats(W, h)
+        out[h] = {"label": lab, "closing_gap": r(st["gap"], 2), "type_disagreement": r(st["dev"], 1),
+                  "a_over_d": [r(x, 3) for x in st["tab"][0]], "b_over_d": [r(x, 3) for x in st["tab"][1]],
+                  "c_over_d": [r(x, 3) for x in st["tab"][2]]}
+    cells = W["cells"]
+    agg = [(sum(c["on"].sum() for c in cells if c["vt"] == t), sum(c["off"].sum() for c in cells if c["vt"] == t))
+           for t in range(4)]
+    rec = {"trip_groups": len(cells), "load_groups": len({(c["route"], c["d"], c["band"], c["vt"]) for c in cells}),
+           "stop_rows": int(sum(len(c["on"]) for c in cells)),
+           "out_below_in_pct": r(100 * np.mean([c["off"].sum() < c["on"].sum() for c in cells]), 1),
+           "out_under_in_by_type_pct": {"ABCD"[t]: r(100 * (1 - f_ / o_), 1) for t, (o_, f_) in enumerate(agg)}}
+    return out, rec
+
+
+def counter_rebuilds(X):
+    """core.py's table of counter rebuilds with the admission test (closing gap ratio, type disagreement, the miss at
+    one passage per door) and where each files Holt."""
+    G = X["G"]
+    m1 = G["m1"]
+    rows = []
+    for t in G["BT"]:
+        why = []
+        if t["ratio"] > core.GAP_MAX:
+            why.append("closing gap")
+        if t["dev"] > core.DEV_MAX:
+            why.append("type disagreement")
+        if t["quiet"] > core.QUIET_MAX:
+            why.append("missed at one passage per door")
+        rows.append({"name": t["name"], "closing_gap": r(t["gap"], 2), "gap_ratio": r(t["ratio"], 2),
+                     "type_disagreement": r(t["dev"], 1), "missed_at_one_pct": r(t["quiet"], 2),
+                     "admitted": t["admitted"], "refused_on": why, "holt_boardings": r(t["B"][m1].sum(), 0)})
+    adm = [x for x in rows[1:] if x["admitted"]]
+    ref = [x for x in rows if not x["admitted"]]
+
+    def span(names, key, dp):
+        v = [x[key] for x in rows if x["name"] in names]
+        return [r(min(v), dp), r(max(v), dp)]
+    fam = {"straight line above 0 to 3": ["linear above %d" % j for j in range(4)],
+           "powers of the load (0.8, 0.65, a square root, 0.25)": ["power 0.8 above 1", "power 0.65 above 1",
+                                                                     "square root above 1", "square root above 3",
+                                                                     "power 0.25 above 3", "power 0.25 above 5"],
+           "a log above 1 to 5": ["log above %d" % j for j in range(1, 6)],
+           "one curve for all sensor types": ["sensor types pooled"], "one curve for both sides": ["in and out pooled"]}
+    families = {k: {"closing_gap": span(v, "closing_gap", 2), "type_disagreement": span(v, "type_disagreement", 1)}
+                for k, v in fam.items()}
+    start = [x for x in rows if x["name"].startswith("knots 0")]
+    return {"rows": rows, "tried": len(rows), "admitted": len(adm) + 1, "admitted_besides_base": len(adm),
+            "refused": len(ref), "holt_admitted": [min(x["holt_boardings"] for x in adm), max(x["holt_boardings"] for x in adm)],
+            "families": families, "start_at_zero_missed_pct": [min(x["missed_at_one_pct"] for x in start),
+                                                               max(x["missed_at_one_pct"] for x in start)],
+            "gap_max": core.GAP_MAX, "dev_max": core.DEV_MAX, "quiet_max": core.QUIET_MAX,
+            "max_admitted_ratio": max(x["gap_ratio"] for x in adm), "max_admitted_dev": max(x["type_disagreement"] for x in adm)}
+
+
+def condition_rebuilds(X):
+    """core.py's table of condition rebuilds with the scaled-deviance test and where each files Garrow and Calder."""
+    G, Bg = X["G"], X["Bg"]
+    m2 = G["m2"]
+    ci = NAMES.index("Calder")
+    golden = loss(Bg, X["eg"], G)
+    rows = []
+    for t in X["ET"]:
+        L = loss(Bg, t["rate"], G)
+        rows.append({"name": t["name"], "terms": int(t["df"]), "scaled_deviance": r(t["d"], 1), "p": float("%.2g" % t["pval"]),
+                     "admitted": t["admitted"], "garrow_pct": r(100 * core.share(Bg, t["rate"])[m2], 2),
+                     "calder": r(L[ci], 1), "calder_move_pct": r(100 * (L[ci] / golden[ci] - 1), 1)})
+    adm = [x for x in rows if x["admitted"]]
+    top = max(adm, key=lambda x: x["calder_move_pct"])
+    return {"rows": rows, "tried": len(rows), "admitted": len(adm), "refused": len(rows) - len(adm),
+            "base_terms": int(X["ET"][0]["p"]), "base_deviance": r(X["ET"][0]["dev"], 1), "scale": r(X["scale"], 3),
+            "p_min": core.P_MIN, "garrow_admitted_min": min(x["garrow_pct"] for x in adm),
+            "garrow_admitted_max": max(x["garrow_pct"] for x in adm),
+            "calder_admitted_max": top["calder"], "calder_admitted_move_pct": top["calder_move_pct"]}
+
+
+def condition_part(X):
+    """The condition profile (Addendum 7) of the joint fit and of every other reading of the check rows."""
+    D, ER = X["G"]["D"], X["ER"]
+    Bg, eg = X["Bg"], X["eg"]
+    nfb = ER["stratified"] * (Bg * eg).sum() / (Bg * ER["stratified"]).sum()
+    cf = lambda rate: core.profile_gap(D, core.const_fit(D, rate))
+    return {"golden": r(core.profile_gap(D, X["fit_g"]), 2), "recorded": r(cf(ER["stratified"]), 2),
+            "cleanest_cell_factor": r(cf(ER["pooled_clean_ratio"]), 2), "own_cleanest_cell": r(cf(ER["cut_clean_cell"]), 2),
+            "first_stop": r(cf(ER["cut_first_stop"]), 2), "plain_only": r(cf(ER["cut_plain"]), 2),
+            "network_factor": r(cf(nfb), 2),
+            "stop_order_only": r(core.profile_gap(D, core.model(D, "base", terms=("k",))[1]), 2),
+            "dress_only": r(core.profile_gap(D, core.model(D, "base", terms=("u",))[1]), 2),
+            "hours_only": r(core.profile_gap(D, core.model(D, "base", terms=("h",))[1]), 2),
+            "corridor_rate": r(cf(ER["raw"]), 2)}, nfb
+
+
 def steps(X):
     G, spec, Bg, eg, ER, P = X["G"], X["spec"], X["Bg"], X["eg"], X["ER"], X["P"]
     Brt = G["Brt"]
@@ -315,9 +431,12 @@ def steps(X):
     fz = spec["falsification"]
     fig = {f["id"][:2]: f for f in spec["figures"] if f.get("member") is None}
     golden = loss(Bg, eg, G)
+    D = G["D"]
+    paper = G["paper"]
     S = {
         "counter_rows": ci["rows"], "out_of_service_rows": ci["out_of_service_rows"], "reposted_rows": ci["reposted_rows"],
         "stop_rows_kept": ci["stop_rows"], "cells": ci["cells"], "check_rows": di["rows"], "paper_rows": di["paper_rows"],
+        "paper_sweeps": int(len(np.unique(G["sweep"][paper]))),
         "riders_checked": di["riders_checked"], "no_valid_fare": di["no_valid_fare"], "sweeps": di["sweeps"],
         "renumbered_routes": sum(1 for R_ in X["w"]["routes"] if R_["renumbered"]),
         "recorded_rate_network_pct": r(100 * di["no_valid_fare"] / di["riders_checked"], 2),
@@ -326,15 +445,10 @@ def steps(X):
         "holt_busy_tenth": r(Brt["crowd_flat"][m1].sum(), 0), "holt_types_to_newest": r(Brt["xtype_bal"][m1].sum(), 0),
         "garrow_recorded_pct": r(100 * core.share(Bg, ER["stratified"])[m2], 2),
         "garrow_cleanest_cell_pct": r(100 * core.share(Bg, ER["cut_clean_cell"])[m2], 2),
-        "garrow_network_factor_pct": r(100 * core.share(Bg, ER["network_factor"])[m2], 2),
-        "garrow_observed_mix_pct": r(100 * core.share(Bg, ER["standard_reg"])[m2], 2),
         "garrow_first_stop_pct": r(100 * core.share(Bg, ER["cut_first_stop"])[m2], 2),
         "garrow_plain_only_pct": r(100 * core.share(Bg, ER["cut_plain"])[m2], 2),
-        "calder_network_factor": r(loss(Bg, ER["network_factor"], G)[2], 1),
         "miss_range_pct": [r(100 * min(1 - Brt["raw"][c].sum() / Bg[c].sum() for c in range(R)), 1),
                            r(100 * max(1 - Brt["raw"][c].sum() / Bg[c].sum() for c in range(R)), 1)],
-        "rate_gap_range_pct": [r(100 * min(1 - core.share(Bg, ER["stratified"])[c] / core.share(Bg, eg)[c] for c in range(R)), 1),
-                               r(100 * max(1 - core.share(Bg, ER["stratified"])[c] / core.share(Bg, eg)[c] for c in range(R)), 1)],
         "lines": {n: r(G["line"][c], 1) for c, n in enumerate(NAMES)},
         "costs": {n: r(G["cost"][c], 1) for c, n in enumerate(NAMES)},
         "margins": {n: r(golden[c] - G["line"][c], 1) for c, n in enumerate(NAMES)},
@@ -357,17 +471,36 @@ def steps(X):
         "family_min": {n: r(min(spec["members"][n]["family"]), 1) for n in NAMES},
         "family_max": {n: r(max(spec["members"][n]["family"]), 1) for n in NAMES},
     }
-    # the counter and inspection parts of the falsification check, separately (core.py's printed statistics)
-    W = G["W"]
-    part = lambda h, **kw: core.symmetry(W, h, **kw) + core.type_spread(W, h, **kw)
-    S["counter_check"] = {"golden": r(part("golden", F=G["F0"]), 2), "recorded": r(part("raw"), 2),
-                          "to_mean": r(part("to_mean"), 2), "larger_side": r(part("to_max"), 2)}
-    D = G["D"]
-    S["condition_check"] = {"golden": r(core.profile_gap(D, X["fit_g"]), 2),
-                            "recorded": r(core.profile_gap(D, core.const_fit(D, ER["stratified"])), 2),
-                            "cleanest_cell": r(core.profile_gap(D, core.const_fit(D, ER["pooled_clean_ratio"])), 2),
-                            "network_factor": r(core.profile_gap(D, core.const_fit(D, ER["network_factor"])), 2)}
-    # plain-clothes rows: none before an hour into a sweep (the reference condition holds no row)
+    # the recorded share against the fitted, by corridor, both ways round (Addendum 9)
+    below = [1 - core.share(Bg, ER["stratified"])[c] / core.share(Bg, eg)[c] for c in range(R)]
+    above = [core.share(Bg, eg)[c] / core.share(Bg, ER["stratified"])[c] - 1 for c in range(R)]
+    S["recorded_below_fitted_pct"] = [r(100 * min(below), 1), r(100 * max(below), 1)]
+    S["fitted_above_recorded_pct"] = [r(100 * min(above), 1), r(100 * max(above), 1)]
+    # the counter step: the curve, its fit and closing, the counter rows as recorded, the rebuilds and their test
+    F0 = G["F0"]
+    S["curve"] = {"knots": [float(x) for x in core.KN], "coefficients": int(sum(len(F0["C"][t][0]) + len(F0["C"][t][1])
+                                                                                   for t in F0["C"])),
+                  "loads": LOADS, "miss_in_pct": {"ABCD"[t]: miss_pct(F0, t, 0, LOADS) for t in range(4)},
+                  "miss_out_pct": {"ABCD"[t]: miss_pct(F0, t, 1, LOADS) for t in range(4)}}
+    S["counter_check"], S["counter_record"] = counter_part(X)
+    S["counter_rebuilds"] = counter_rebuilds(X)
+    # the condition step: the fit, its test, the rebuilds, the profile
+    S["condition_rebuilds"] = condition_rebuilds(X)
+    S["condition_check"], nfb = condition_part(X)
+    n_all, f_all = core.cells(D, np.ones(len(D), bool))
+    S["smallest_cell_riders"] = int(n_all.min())
+    S["network_factor"] = r((Bg * eg).sum() / (Bg * ER["stratified"]).sum(), 3)
+    S["garrow_network_factor_pct"] = r(100 * core.share(Bg, nfb)[m2], 2)
+    nf_lost = loss(Bg, nfb, G)
+    S["network_factor_lost"] = {n: r(nf_lost[c], 1) for c, n in enumerate(NAMES)}
+    # read at the conditions observed, the joint fit returns the recorded counts in every corridor and band
+    fit_n, fit_f = core.cells(D, np.ones(len(D), bool))
+    fc = np.zeros((R, B))
+    np.add.at(fc, (D[:, 0].astype(int), D[:, 1].astype(int)), X["fit_g"])
+    S["fit_equals_recorded"] = bool(np.allclose(fc, f_all, rtol=1e-6))
+    assert S["fit_equals_recorded"]
+    S["model_rows"] = len(D)
+    # plain-clothes rows: none before an hour into a sweep (the condition the policy defines holds no row)
     pl = D[:, 2] == 0
     S["plain_rows"] = int(pl.sum())
     S["plain_earliest_min"] = r(60 * D[pl, 4].min(), 0)
@@ -418,10 +551,10 @@ def effort(X, F, pert):
     F["steps_r1"] = r1
     fam = spec["members"]
     golden_family = []
-    fb = [nm for nm, _ in core.FAM_B][1:]
-    fe = core.FAM_E[1:]
-    names = ["counter fit: %s" % x for x in fb] + ["condition fit: %s" % x for x in fe]
-    assert len(names) == len(fam["Ashby"]["family"])
+    BA = [t["name"] for t in G["BT"] if t["admitted"]]
+    EA = [t["name"] for t in X["ET"] if t["admitted"]]
+    names = ["counter fit: %s; condition fit: %s" % (b, e) for b in BA for e in EA if not (b == BA[0] and e == EA[0])]
+    assert len(names) == len(fam["Ashby"]["family"]) == VARIANTS
     for i, nm in enumerate(names):
         golden_family.append({"name": nm, "answer": funded([fam[n]["family"][i] for n in NAMES], line)})
     shortcuts = [{"name": "the reflex route (recorded boardings, the rate by corridor and band from all checks)",
@@ -430,7 +563,7 @@ def effort(X, F, pert):
                  {"name": "SE lost (the golden boardings, the recorded rate)", "answer": funded([lat["SE"][n] for n in NAMES], line)},
                  {"name": "direct (recorded boardings times each corridor's recorded share)",
                   "answer": funded([direct[n] for n in NAMES], line)},
-                 {"name": "rigorous (trips balanced to the mean, a regression at observed conditions)",
+                 {"name": "rigorous (trips balanced to the mean, the joint fit read at each corridor's average conditions)",
                   "answer": funded([fam[n]["routes"]["rigorous"] for n in NAMES], line)}]
     shortcuts += [{"name": "run route %s" % k, "answer": funded([v[n] for n in NAMES], line)}
                   for k, v in spec["run_routes"].items()]
@@ -466,7 +599,22 @@ def effort(X, F, pert):
                "spread": X.get("perturb_info")}
     return {"results": results,
             "hints": [{"sentence": spec["stumps"]["SE"]["said_out_loud"], "rescues": ["R3"]}],
-            "routes": routes, "weights": WEIGHTS, "factorial": factorial, "forcing": forcing}
+            "routes": routes, "weights": WEIGHTS, "factorial": factorial, "forcing": forcing,
+            "core_prices": core_prices(X["out"]),
+            "falsification": {"counters": {h: {k: v for k, v in d.items() if k in ("closing_gap", "type_disagreement")}
+                                           for h, d in S["counter_check"].items()},
+                              "condition_profile": S["condition_check"]}}
+
+
+def core_prices(out):
+    """core.py's rubric table on the pack (house rubric and v4-ECF, per route), read from its printed output."""
+    rows = {}
+    for ln in out.splitlines():
+        m = re.match(r"\| ([^|]+?) \| (right|wrong) \| (\d+) \| (\d+) \|$", ln)
+        if m:
+            rows[m.group(1)] = {"call": m.group(2), "house": int(m.group(3)), "v4_ecf": int(m.group(4))}
+    assert rows.get("golden", {}).get("house") == 100 and len(rows) >= 8, rows
+    return rows
 
 
 def finish(X):

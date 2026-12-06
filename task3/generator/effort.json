@@ -1,4 +1,51 @@
 {
+ "core_prices": {
+  "SB lost alone": {
+   "call": "wrong",
+   "house": 26,
+   "v4_ecf": 30
+  },
+  "SE lost alone": {
+   "call": "wrong",
+   "house": 19,
+   "v4_ecf": 24
+  },
+  "calibrated run route": {
+   "call": "wrong",
+   "house": 9,
+   "v4_ecf": 7
+  },
+  "cutoff run route": {
+   "call": "wrong",
+   "house": 9,
+   "v4_ecf": 7
+  },
+  "generous run route": {
+   "call": "wrong",
+   "house": 46,
+   "v4_ecf": 46
+  },
+  "golden": {
+   "call": "right",
+   "house": 100,
+   "v4_ecf": 100
+  },
+  "hedge run route": {
+   "call": "wrong",
+   "house": 9,
+   "v4_ecf": 7
+  },
+  "reflex route (every stump lost)": {
+   "call": "wrong",
+   "house": 9,
+   "v4_ecf": 7
+  },
+  "rigorous standard route": {
+   "call": "wrong",
+   "house": 9,
+   "v4_ecf": 7
+  }
+ },
  "factorial": {
   "golden_answer": "Ashby, Brook, Garrow, Holt",
   "judgments": [
@@ -80,6 +127,51 @@
    "answer": "Ashby, Brook"
   }
  },
+ "falsification": {
+  "condition_profile": {
+   "cleanest_cell_factor": 40.33,
+   "corridor_rate": 17.89,
+   "dress_only": 16.7,
+   "first_stop": 21.46,
+   "golden": 0.68,
+   "hours_only": 16.22,
+   "network_factor": 69.76,
+   "own_cleanest_cell": 43.9,
+   "plain_only": 23.31,
+   "recorded": 18.45,
+   "stop_order_only": 12.94
+  },
+  "counters": {
+   "crowd_flat": {
+    "closing_gap": 5.53,
+    "type_disagreement": 20.3
+   },
+   "golden": {
+    "closing_gap": 0.62,
+    "type_disagreement": 1.4
+   },
+   "raw": {
+    "closing_gap": 7.42,
+    "type_disagreement": 20.7
+   },
+   "to_max": {
+    "closing_gap": 7.42,
+    "type_disagreement": 13.4
+   },
+   "to_mean": {
+    "closing_gap": 7.42,
+    "type_disagreement": 20.0
+   },
+   "vendor": {
+    "closing_gap": 7.42,
+    "type_disagreement": 20.7
+   },
+   "xtype_bal": {
+    "closing_gap": 5.66,
+    "type_disagreement": 9.7
+   }
+  }
+ },
  "forcing": {
   "golden_answer": [
    "Ashby",
@@ -95,7 +187,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "counter fit: pooled types"
+    "name": "counter fit: base; condition fit: stop order by step"
    },
    {
     "answer": [
@@ -104,7 +196,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "counter fit: monthly cells"
+    "name": "counter fit: base; condition fit: dress by hours"
    },
    {
     "answer": [
@@ -113,7 +205,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "counter fit: unweighted"
+    "name": "counter fit: base; condition fit: stop order by step, dress by hours"
    },
    {
     "answer": [
@@ -122,7 +214,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "counter fit: inverse weights"
+    "name": "counter fit: base; condition fit: hours squared"
    },
    {
     "answer": [
@@ -131,7 +223,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "counter fit: knots 2,5,9,14,24"
+    "name": "counter fit: base; condition fit: hours bending at 1, 2 and 4"
    },
    {
     "answer": [
@@ -140,7 +232,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "counter fit: knots 1.5,3,5,8,12,24"
+    "name": "counter fit: base; condition fit: dress effect by corridor"
    },
    {
     "answer": [
@@ -149,7 +241,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24"
+    "name": "counter fit: base; condition fit: hours effect by corridor"
    },
    {
     "answer": [
@@ -158,7 +250,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "counter fit: first half year"
+    "name": "counter fit: base; condition fit: stop order effect by corridor"
    },
    {
     "answer": [
@@ -167,7 +259,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "counter fit: second half year"
+    "name": "counter fit: base; condition fit: dress and hours effects by corridor"
    },
    {
     "answer": [
@@ -176,7 +268,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "counter fit: intensity over all types"
+    "name": "counter fit: base; condition fit: all three effects by corridor"
    },
    {
     "answer": [
@@ -185,7 +277,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "counter fit: light ridge"
+    "name": "counter fit: base; condition fit: all three effects by band"
    },
    {
     "answer": [
@@ -194,7 +286,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24"
+    "name": "counter fit: base; condition fit: condition effects leaned to 0.98"
    },
    {
     "answer": [
@@ -203,7 +295,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "condition fit: add"
+    "name": "counter fit: base; condition fit: condition effects leaned to 0.99"
    },
    {
     "answer": [
@@ -212,7 +304,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "condition fit: inter"
+    "name": "counter fit: base; condition fit: condition effects leaned to 1.01"
    },
    {
     "answer": [
@@ -221,7 +313,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "condition fit: logit"
+    "name": "counter fit: base; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -230,7 +322,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "condition fit: kcat"
+    "name": "counter fit: base; condition fit: fitted on the first five hours"
    },
    {
     "answer": [
@@ -239,7 +331,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "condition fit: uh"
+    "name": "counter fit: weights none; condition fit: base"
    },
    {
     "answer": [
@@ -248,7 +340,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "condition fit: kcat_uh"
+    "name": "counter fit: weights none; condition fit: stop order by step"
    },
    {
     "answer": [
@@ -257,7 +349,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "condition fit: logit_kcat"
+    "name": "counter fit: weights none; condition fit: dress by hours"
    },
    {
     "answer": [
@@ -266,7 +358,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "condition fit: cap5"
+    "name": "counter fit: weights none; condition fit: stop order by step, dress by hours"
    },
    {
     "answer": [
@@ -275,7 +367,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "condition fit: hq"
+    "name": "counter fit: weights none; condition fit: hours squared"
    },
    {
     "answer": [
@@ -284,7 +376,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "condition fit: add_kcat"
+    "name": "counter fit: weights none; condition fit: hours bending at 1, 2 and 4"
    },
    {
     "answer": [
@@ -293,7 +385,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "condition fit: logit_uh"
+    "name": "counter fit: weights none; condition fit: dress effect by corridor"
    },
    {
     "answer": [
@@ -302,7 +394,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "condition fit: first5"
+    "name": "counter fit: weights none; condition fit: hours effect by corridor"
    },
    {
     "answer": [
@@ -311,7 +403,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "condition fit: corr_dress"
+    "name": "counter fit: weights none; condition fit: stop order effect by corridor"
    },
    {
     "answer": [
@@ -320,7 +412,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "condition fit: corr_hours"
+    "name": "counter fit: weights none; condition fit: dress and hours effects by corridor"
    },
    {
     "answer": [
@@ -329,7 +421,7 @@
      "Garrow",
      "Holt"
     ],
-    "name": "condition fit: corr_stop"
+    "name": "counter fit: weights none; condition fit: all three effects by corridor"
    },
    {
     "answer": [
@@ -338,7 +430,5101 @@
      "Garrow",
      "Holt"
     ],
-    "name": "condition fit: corr_dress_hours"
+    "name": "counter fit: weights none; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights none; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights none; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights none; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights none; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights none; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over passages; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over trips; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: weights one over root trips; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: month groups, weights one over trips; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load by month, month groups, one over trips; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: curves leaned to 1.07; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: fitted on the first five hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: base"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: stop order by step"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: stop order by step, dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: hours squared"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: dress effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: hours effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: stop order effect by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: dress and hours effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: all three effects by corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: all three effects by band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: condition effects leaned to 0.98"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: condition effects leaned to 0.99"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: condition effects leaned to 1.01"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: condition effects leaned to 1.02"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: fitted on the first five hours"
    }
   ],
   "kind": "set",
@@ -606,7 +5792,15 @@
     "answer": [
      "Ashby"
     ],
-    "name": "rigorous (trips balanced to the mean, a regression at observed conditions)"
+    "name": "rigorous (trips balanced to the mean, the joint fit read at each corridor's average conditions)"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow"
+    ],
+    "name": "run route generous"
    },
    {
     "answer": [
@@ -615,7 +5809,7 @@
      "Calder",
      "Garrow"
     ],
-    "name": "run route generous"
+    "name": "run route generous:the network factor weighted by checks"
    },
    {
     "answer": [
@@ -742,8 +5936,7 @@
      "Ashby",
      "Brook",
      "Calder",
-     "Garrow",
-     "Holt"
+     "Garrow"
     ],
     "name": "SE one-fact shortcut"
    },
@@ -830,8 +6023,8 @@
   },
   {
    "band": [
-    1869,
-    2035
+    1918,
+    2029
    ],
    "depends": [
     "R1"
@@ -855,8 +6048,8 @@
   },
   {
    "band": [
-    10.35,
-    11.38
+    10.34,
+    11.42
    ],
    "depends": [
     "R1"
@@ -881,36 +6074,36 @@
   {
    "bands": {
     "Ashby": [
-     495.3,
-     543.4
+     505.6,
+     548.1
     ],
     "Brook": [
-     421.0,
-     451.6
+     428.1,
+     458.9
     ],
     "Calder": [
-     160.8,
-     185.6
+     161.7,
+     187.2
     ],
     "Dunmore": [
-     176.8,
-     186.1
+     175.3,
+     188.3
     ],
     "Elm": [
-     140.7,
-     152.8
+     138.7,
+     154.8
     ],
     "Fenner": [
-     111.5,
-     122.4
+     113.5,
+     123.6
     ],
     "Garrow": [
-     237.2,
-     260.8
+     232.3,
+     265.4
     ],
     "Holt": [
-     218.0,
-     240.9
+     219.9,
+     244.5
     ]
    },
    "depends": [
@@ -1034,7 +6227,15 @@
    "answer": [
     "Ashby"
    ],
-   "name": "rigorous (trips balanced to the mean, a regression at observed conditions)"
+   "name": "rigorous (trips balanced to the mean, the joint fit read at each corridor's average conditions)"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook",
+    "Garrow"
+   ],
+   "name": "run route generous"
   },
   {
    "answer": [
@@ -1043,7 +6244,7 @@
     "Calder",
     "Garrow"
    ],
-   "name": "run route generous"
+   "name": "run route generous:the network factor weighted by checks"
   },
   {
    "answer": [
@@ -1170,8 +6371,7 @@
     "Ashby",
     "Brook",
     "Calder",
-    "Garrow",
-    "Holt"
+    "Garrow"
    ],
    "name": "SE one-fact shortcut"
   },

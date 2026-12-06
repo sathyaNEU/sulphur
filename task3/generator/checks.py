@@ -244,6 +244,71 @@ def main():
     ok(heads == ["Tags", "Final Recommendation", "Supplementary Questions", "Critical Components", "Step-by-Step"],
        "submission.md holds the four blocks after the Tags, and no stump block before the runs: %s" % heads)
     ok("\u2014" not in SUB and not re.search(r"\$\d", SUB), "no em dash, no dollar sign before a digit")
+    # ------------------------------------------------------------------ the design's ruling on the judge's findings
+    PJ = json.load(open(os.path.join(TASK, "pipeline.json"), encoding="utf-8"))["core"]["bands"]
+    ok([F["holt_boardings_2026_band"], F["garrow_no_fare_pct_band"]] == [PJ["C1 Holt boardings 2026 (thousand)"],
+                                                                         PJ["C2 Garrow no-fare rate (per cent)"]] and
+       all(F["lost_2027_bands"][n] == PJ[n] for n in NAMES), "figures.json carries core.py's ten bands (Addendum 4)")
+    hb, gb = F["holt_boardings_2026_band"], F["garrow_no_fare_pct_band"]
+    ok("band **%s to %s thousand**" % ("{:,}".format(hb[0]), "{:,}".format(hb[1])) in SUB and
+       "band **%.2f to %.2f per cent**" % tuple(gb) in SUB, "submission.md states both components' bands")
+    S_ = F["steps"]
+    ok(S_["variants"] == 594 and "594 pairs" in SUB, "the battery is 594 variants, one call")
+    gold_txt = xlsx_text(os.path.join(GD, "inspection_program_2027.xlsx")) + " " + \
+        open(os.path.join(GD, "corridor_lost_fares_2027.csv"), encoding="utf-8").read()
+    # 207.8 was the network factor's Holt; the only 207.8 left is a refused condition rebuild's scaled deviance (+207.8)
+    sub_n = SUB.replace("| +207.8 |", "")
+    gold_n = gold_txt
+    wb_rb = openpyxl.load_workbook(os.path.join(GD, "inspection_program_2027.xlsx"), data_only=True)["5 Rebuilds"]
+    sd = [r_[2] for r_ in wb_rb.iter_rows(values_only=True) if r_ and r_[0] == "separate effects, stop order by step"]
+    ok(sd == [207.8], "207.8 stands in the goldens only as the scaled deviance of a refused condition rebuild")
+    gold_n = re.sub(r"separate effects, stop order by step -18 207\.8", "", gold_n)
+    for fig in ("6.40", "16.26", "12.37", "5.41", "11.59", "207.8", "77.34", "1.773", "191.3", "195.7",
+                "1,869", "2,035", "10.35", "11.38", "495.3", "543.4", "421.0", "451.6", "160.8", "185.6", "176.8",
+                "186.1", "140.7", "152.8", "111.5", "122.4", "237.2", "260.8", "218.0", "240.9"):
+        pat = r"(?<![\d.,])%s(?![\d])" % re.escape(fig)
+        ok(not re.search(pat, sub_n) and not re.search(pat, gold_n), "dropped figure %s appears in neither submission.md "
+           "nor the goldens" % fig)
+    for sent in ("passages out fall below passages in on %.1f per cent of the %s trip groups, and for every sensor type "
+                 "only in aggregate" % (S_["counter_record"]["out_below_in_pct"], "{:,}".format(S_["counter_record"]["trip_groups"])),
+                 "the recorded shares sit %.1f to %.1f per cent below the fitted by corridor (the fitted %.1f to %.1f per "
+                 "cent above the recorded)" % tuple(S_["recorded_below_fitted_pct"] + S_["fitted_above_recorded_pct"]),
+                 "%s check rows in %d sweeps were keyed from paper" % ("{:,}".format(S_["paper_rows"]), S_["paper_sweeps"]),
+                 "its fitted counts equal the recorded counts in every corridor and band, so it returns the recorded %.2f"
+                 % S_["garrow_recorded_pct"]):
+        ok(sent.lower() in SUB.lower(), "corrected sentence stated: %s" % sent[:70])
+    for defn in ("the sum of the absolute difference between passages in and passages out after the corrections and "
+                 "before the two sides are set equal, per 100 corrected passages",
+                 "the type's restored boardings per trip summed over type D's; the largest distance of the twelve ratios "
+                 "from 1, per 100",
+                 "over the 32 cells of team dress by stop order (0, 1, 2, 3 or more) by hours into the sweep (under 1, 1 "
+                 "to under 2, 2 to under 4, 4 or more), per 100 recorded"):
+        ok(defn in SUB, "falsification statistic defined in the Step-by-Step: %s" % defn[:60])
+    cc_, pc_ = S_["counter_check"], S_["condition_check"]
+    ok((cc_["golden"]["closing_gap"], cc_["golden"]["type_disagreement"], pc_["golden"]) == (0.62, 1.4, 0.68) and
+       (cc_["raw"]["closing_gap"], cc_["raw"]["type_disagreement"], pc_["recorded"]) == (7.42, 20.7, 18.45) and
+       "The closing gap falls to 0.62 and the type disagreement to 1.4" in SUB and "The joint fit leaves 0.68" in SUB,
+       "the falsification statistics as core.py prints them, stated in the Step-by-Step")
+    ok(not re.search(r"symmetr|type spread", SUB, re.I) and not re.search(r"symmetr|type spread", gold_txt, re.I),
+       "no stop symmetry or type spread left in submission.md or the goldens")
+    cb_, eb_ = S_["counter_rebuilds"], S_["condition_rebuilds"]
+    ok(all("| %s |" % x["name"] in SUB for x in cb_["rows"] if not x["admitted"]) and
+       all("| %s |" % x["name"] in SUB for x in eb_["rows"] if not x["admitted"]),
+       "every refused rebuild of both fits is tabled in the Step-by-Step (%d and %d)" % (cb_["refused"], eb_["refused"]))
+    ok(all(round(v, 1) == v for t in "ABCD" for v in S_["curve"]["miss_in_pct"][t] + S_["curve"]["miss_out_pct"][t]) and
+       "type A %s" % ", ".join("%.1f" % v for v in S_["curve"]["miss_in_pct"]["A"]) in SUB,
+       "the fitted miss table stated from core.py's curve")
+    wbr = openpyxl.load_workbook(os.path.join(GD, "inspection_program_2027.xlsx"), data_only=True)
+    riv = [r_ for r_ in wbr["4 Other readings"].iter_rows(values_only=True) if r_ and r_[0] and
+           str(r_[0]).startswith("This workbook:")][0]
+    ok(list(riv[11:14]) == [0.62, 1.4, 0.68], "the rivals sheet carries the closing gap, type disagreement and condition "
+       "profile on the golden row")
+    ok("5 Rebuilds" in wbr.sheetnames, "the workbook carries every rebuild with its test")
+    ok("brings the corridor figures to the Board's regular February meeting, at which the Board votes on the corridors "
+       "the program runs on in the coming year" in pol, "RP-1 section 3.3 names the Board's vote at its February meeting")
+    prm = open(os.path.join(TASK, "prompt.txt"), encoding="utf-8").read().lower()
+    ok(not any(re.search(r"budget|appropriation|allocation round", v) for v in list(blob.values()) + [prm]),
+       "no budget, appropriation or allocation round named in the pack or the prompt")
     # ------------------------------------------------------------------ realism sweep
     fl_rows = list(csv.DictReader(open(os.path.join(T, pack.FILES["fleet"]), encoding="utf-8")))
     nums = sorted(int(r_["fleet_no"]) for r_ in fl_rows)

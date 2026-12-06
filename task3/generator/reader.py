@@ -83,7 +83,8 @@ def seq(s):
 
 
 def checks(target, reg=None):
-    """core.py's D (seven columns) from the check log, in file order."""
+    """core.py's D (seven columns) from the check log, in file order, with each row's sweep and whether it was keyed
+    from a paper sheet."""
     reg = reg or registers(target)
     c = pd.read_csv(os.path.join(target, "inspection_checks_2024_2026.csv"), dtype={"ride_stop_seq": str})
     i = c["route"].map(reg["to_new"]).map(reg["corr"])
@@ -94,7 +95,7 @@ def checks(target, reg=None):
                          c["riders_checked"].to_numpy(float), c["riders_no_valid_fare"].to_numpy(float)])
     info = {"rows": len(c), "paper_rows": int((c["entry"] == "PAPER").sum()), "riders_checked": int(c["riders_checked"].sum()),
             "no_valid_fare": int(c["riders_no_valid_fare"].sum()), "sweeps": int(c["sweep_ref"].nunique())}
-    return D, info, c["sweep_ref"].to_numpy(str)
+    return D, info, c["sweep_ref"].to_numpy(str), (c["entry"] == "PAPER").to_numpy()
 
 
 def _sheet(path, name):
@@ -131,11 +132,11 @@ def filed(target):
 def read_all(target):
     reg = registers(target)
     cells, ci = counters(target, reg)
-    D, di, sweeps = checks(target, reg)
+    D, di, sweeps, paper = checks(target, reg)
     corr = {rt: reg["corr"][new] for rt, new in reg["to_new"].items()}
     # stops covered: the corridor routes' stops in the stop register
     stops_reg = np.zeros(8, int)
     for rt, s in reg["S"].items():
         stops_reg[corr[rt]] += s
-    return dict(cells=cells, D=D, sweeps=sweeps, corr=corr, reg=reg, filed=filed(target), stops_register=stops_reg,
+    return dict(cells=cells, D=D, sweeps=sweeps, paper=paper, corr=corr, reg=reg, filed=filed(target), stops_register=stops_reg,
                 info={"counters": ci, "checks": di})
