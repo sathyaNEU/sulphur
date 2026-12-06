@@ -1,0 +1,2188 @@
+{
+  "task": "ag_task12",
+  "r1_ledger_rows": 25040,
+  "r2_c1_kuop_lien_pct": 39.2,
+  "r3_c2_joen_insolv_pct": 31.05,
+  "r4_c3_tamp_vel_pct": 45.18,
+  "r5_fal_composite": 1.0,
+  "r6_pool_recoveries": {
+    "KUOP-SAVO": 10.73,
+    "JOEN-KARJ": 21.08,
+    "TAMP-PIRK": 30.24,
+    "JYVA-KESK": 39.7,
+    "PORI-SATA": 51.45,
+    "VAAS-POHJ": 65.39,
+    "KOUV-KYMI": 74.42
+  },
+  "r7_portfolio_subtotals": {
+    "sale_group_mean_pct": 20.68,
+    "legal_group_mean_pct": 69.9,
+    "portfolio_mean_recovery_pct": 41.86,
+    "total_recovery_shortfall_pp": 136.8
+  },
+  "r8_channel_call": [
+    "JOEN-KARJ: External Sale",
+    "JYVA-KESK: Hybrid Agency",
+    "KOUV-KYMI: Internal Legal",
+    "KUOP-SAVO: External Sale",
+    "PORI-SATA: Hybrid Agency",
+    "TAMP-PIRK: External Sale",
+    "VAAS-POHJ: Internal Legal"
+  ],
+  "desc_order": [
+    "KOUV-KYMI",
+    "VAAS-POHJ",
+    "PORI-SATA",
+    "JYVA-KESK",
+    "TAMP-PIRK",
+    "JOEN-KARJ",
+    "KUOP-SAVO"
+  ],
+  "conformance": {
+    "d1_ledger_rows": 25040,
+    "d1_legacy_rows": 10016,
+    "d1_active_accounts": 2504,
+    "d2a_lien_rows": 5446,
+    "d2a_legacy_rows": 4178,
+    "d2b_liquidated_loans": 1266,
+    "d3a_employers_registered": 420,
+    "d3b_garnishment_actuals": 1252,
+    "d5a_remittance_rows": 22785,
+    "d5a_legacy_rows": 11737,
+    "d5b_intake_rows": 161,
+    "d5b_legacy_rows": 84,
+    "d6_register_total_rows": 11,
+    "d6_draft_rows_excluded": 4,
+    "d6_active_pools": 7
+  },
+  "writeup_metrics": {
+    "hurdle_sale": 35.0,
+    "hurdle_legal": 58.0,
+    "monthly_discount_r": 0.005,
+    "monthly_discount_pct": 0.5,
+    "horizon_months": 24,
+    "vel_scale_eur": 1000,
+    "n_pools": 7,
+    "n_variants": 18,
+    "n_cart_combos": 216,
+    "n_cart_flips": 0,
+    "n_cart_rank_swaps": 0,
+    "n_perturbations": 6,
+    "n_pert_flips": 0,
+    "hybrid_group_mean_pct": 45.574869116065244,
+    "hybrid_group_band_low_pct": 44.28171589940623,
+    "hybrid_group_band_high_pct": 46.47948713536394,
+    "kuop_flat_c1_pct": 3.1278969063653292,
+    "kuop_same_c1_pct": 13.006646291345803,
+    "joen_flat_c2_pct": 2.6375493717614344,
+    "joen_konk_c2_pct": 17.007505950280795,
+    "tamp_6yr_c3_pct": 25.61462436468451,
+    "tamp_drop2122_c3_pct": 31.55169561389242,
+    "kuop_c1_bias_pp": 36.07040980050875,
+    "joen_c2_bias_pp": 28.411634560121538,
+    "tamp_c3_bias_pp": 19.564277744770244
+  },
+  "pools": {
+    "KUOP-SAVO": {
+      "rank": 7,
+      "pool_name": "Kuopio North Savo Pool",
+      "court_code": "CAR-KUO",
+      "court_name": "Pohjois-Savon Karajaoikeus",
+      "region": "North Savo",
+      "pool_ead_eur_m": 42.5,
+      "gross_book_pct": 81.5,
+      "garn_base_pct": 36.0,
+      "court_share_pct": 38.0,
+      "c1_lien_haircut_pct": 39.19830670687408,
+      "c2_insolvency_loss_pct": 11.831640048468564,
+      "c3_velocity_discount_pct": 19.737469634893692,
+      "net_recovery_pct": 10.732583609763665,
+      "band_low_pct": 9.782368797045304,
+      "band_high_pct": 15.543544868936454,
+      "shortfall_below_58_pp": 47.267416390236335,
+      "workout_channel": "External Sale",
+      "min_margin_pp": 24.267416390236335,
+      "reflex_recovery_pct": 59.62469435424771,
+      "direct_recovery_pct": 81.5,
+      "n_active": 368,
+      "n_liq": 184,
+      "n_liq_holdout": 44,
+      "ead_share_clean_pct": 15.335692238624338,
+      "ead_share_same_lien_pct": 24.997282349104495,
+      "ead_share_coob_lien_pct": 59.667025412271165,
+      "hc_clean_pct": 3.1278969063653292,
+      "hc_same_lien_pct": 42.64719043202482,
+      "hc_coob_lien_pct": 47.024270547511634,
+      "f1_holdout_rmse_pp": 2.9999552443768236,
+      "n_garn_actuals": 176,
+      "n_garn_holdout": 79,
+      "ead_share_solvent_pct": 64.54879701006637,
+      "ead_share_konkurssi_pct": 19.68219249250705,
+      "ead_share_saneeraus_pct": 15.769010497426583,
+      "loss_solvent_pct": 6.279761280014965,
+      "loss_konkurssi_pct": 92.07694398902377,
+      "loss_saneeraus_pct": 67.78735472688572,
+      "weighted_garn_loss_rate_pct": 32.86566680130157,
+      "f2_holdout_rmse_pp": 3.115874050867522,
+      "n_months": 70,
+      "vel_ewma_hl6": 0.029422468181586812,
+      "vel_ewma_per_1000": 29.42246818158681,
+      "vel_6yr_mean_per_1000": 37.708740358215174,
+      "vel_2021_mean_per_1000": 44.204148352812894,
+      "vel_recent12_per_1000": 28.537226501068083,
+      "vel_holdout_6m_per_1000": 29.15612047759036,
+      "pv_24m_factor": 0.4805929043449028,
+      "f3_holdout_rmse_per_1000": 1.3294128553188524,
+      "backlog_2021q1": 374,
+      "backlog_2026q3": 625,
+      "med_disp_2026q3_mo": 13.2
+    },
+    "JOEN-KARJ": {
+      "rank": 6,
+      "pool_name": "Joensuu North Karelia Pool",
+      "court_code": "CAR-JOE",
+      "court_name": "Pohjois-Karjalan Karajaoikeus",
+      "region": "North Karelia",
+      "pool_ead_eur_m": 36.8,
+      "gross_book_pct": 86.2,
+      "garn_base_pct": 46.0,
+      "court_share_pct": 34.0,
+      "c1_lien_haircut_pct": 16.628613152991957,
+      "c2_insolvency_loss_pct": 31.049183931882972,
+      "c3_velocity_discount_pct": 17.446172185359327,
+      "net_recovery_pct": 21.076030729765744,
+      "band_low_pct": 20.198150957411517,
+      "band_high_pct": 22.895234144075932,
+      "shortfall_below_58_pp": 36.92396927023425,
+      "workout_channel": "External Sale",
+      "min_margin_pp": 13.923969270234256,
+      "reflex_recovery_pct": 65.86019483953537,
+      "direct_recovery_pct": 86.2,
+      "n_active": 344,
+      "n_liq": 172,
+      "n_liq_holdout": 41,
+      "ead_share_clean_pct": 64.34598227387451,
+      "ead_share_same_lien_pct": 18.61283937573777,
+      "ead_share_coob_lien_pct": 17.041178350387717,
+      "hc_clean_pct": 3.0334773713316867,
+      "hc_same_lien_pct": 40.49190199228075,
+      "hc_coob_lien_pct": 41.89850910859134,
+      "f1_holdout_rmse_pp": 3.290755134448537,
+      "n_garn_actuals": 192,
+      "n_garn_holdout": 86,
+      "ead_share_solvent_pct": 17.751288589757806,
+      "ead_share_konkurssi_pct": 36.25483424963967,
+      "ead_share_saneeraus_pct": 45.99387716060253,
+      "loss_solvent_pct": 5.733802982090074,
+      "loss_konkurssi_pct": 91.8989632615636,
+      "loss_saneeraus_pct": 72.10217373269495,
+      "weighted_garn_loss_rate_pct": 67.49822593887602,
+      "f2_holdout_rmse_pp": 3.1230991891871023,
+      "n_months": 70,
+      "vel_ewma_hl6": 0.029979650561055032,
+      "vel_ewma_per_1000": 29.97965056105503,
+      "vel_6yr_mean_per_1000": 37.9686667469519,
+      "vel_2021_mean_per_1000": 43.45641116599025,
+      "vel_recent12_per_1000": 29.118584070969266,
+      "vel_holdout_6m_per_1000": 29.437708876539745,
+      "pv_24m_factor": 0.4868772886659022,
+      "f3_holdout_rmse_per_1000": 2.0876786528960016,
+      "backlog_2021q1": 422,
+      "backlog_2026q3": 629,
+      "med_disp_2026q3_mo": 15.1
+    },
+    "TAMP-PIRK": {
+      "rank": 5,
+      "pool_name": "Tampere Pirkanmaa Pool",
+      "court_code": "CAR-TMP",
+      "court_name": "Pirkanmaan Karajaoikeus",
+      "region": "Pirkanmaa",
+      "pool_ead_eur_m": 51.2,
+      "gross_book_pct": 98.0,
+      "garn_base_pct": 34.0,
+      "court_share_pct": 59.0,
+      "c1_lien_haircut_pct": 12.847238357873975,
+      "c2_insolvency_loss_pct": 9.736215986405506,
+      "c3_velocity_discount_pct": 45.178902109454754,
+      "net_recovery_pct": 30.23764354626576,
+      "band_low_pct": 24.668509335224705,
+      "band_high_pct": 32.781206285926594,
+      "shortfall_below_58_pp": 27.76235645373424,
+      "workout_channel": "External Sale",
+      "min_margin_pp": 4.762356453734242,
+      "reflex_recovery_pct": 67.31415473316494,
+      "direct_recovery_pct": 98.0,
+      "n_active": 392,
+      "n_liq": 196,
+      "n_liq_holdout": 47,
+      "ead_share_clean_pct": 72.80545093324147,
+      "ead_share_same_lien_pct": 11.331612240927935,
+      "ead_share_coob_lien_pct": 15.862936825830603,
+      "hc_clean_pct": 3.0675433840013615,
+      "hc_same_lien_pct": 37.98180002956262,
+      "hc_coob_lien_pct": 39.77793855189159,
+      "f1_holdout_rmse_pp": 3.5150656689208346,
+      "n_garn_actuals": 184,
+      "n_garn_holdout": 83,
+      "ead_share_solvent_pct": 68.78551266756823,
+      "ead_share_konkurssi_pct": 14.745535355050505,
+      "ead_share_saneeraus_pct": 16.468951977381266,
+      "loss_solvent_pct": 5.89316917102704,
+      "loss_konkurssi_pct": 90.37311325517871,
+      "loss_saneeraus_pct": 68.34851054323448,
+      "weighted_garn_loss_rate_pct": 28.6359293717809,
+      "f2_holdout_rmse_pp": 2.8068150703454777,
+      "n_months": 70,
+      "vel_ewma_hl6": 0.01186952138011537,
+      "vel_ewma_per_1000": 11.869521380115371,
+      "vel_6yr_mean_per_1000": 37.67822002163365,
+      "vel_2021_mean_per_1000": 56.35246223197843,
+      "vel_recent12_per_1000": 9.274071426378573,
+      "vel_holdout_6m_per_1000": 8.40825519638551,
+      "pv_24m_factor": 0.23425589644991937,
+      "f3_holdout_rmse_per_1000": 6.9459198141001846,
+      "backlog_2021q1": 334,
+      "backlog_2026q3": 778,
+      "med_disp_2026q3_mo": 48.0
+    },
+    "JYVA-KESK": {
+      "rank": 4,
+      "pool_name": "Jyvaskyla Central Finland Pool",
+      "court_code": "CAR-JYV",
+      "court_name": "Keski-Suomen Karajaoikeus",
+      "region": "Central Finland",
+      "pool_ead_eur_m": 38.4,
+      "gross_book_pct": 97.0,
+      "garn_base_pct": 36.0,
+      "court_share_pct": 44.0,
+      "c1_lien_haircut_pct": 19.6059502599831,
+      "c2_insolvency_loss_pct": 11.388875964794005,
+      "c3_velocity_discount_pct": 26.30342030947164,
+      "net_recovery_pct": 39.701753465751246,
+      "band_low_pct": 37.75716117131202,
+      "band_high_pct": 41.09999455269461,
+      "shortfall_below_58_pp": 18.298246534248754,
+      "workout_channel": "Hybrid Agency",
+      "min_margin_pp": 4.701753465751246,
+      "reflex_recovery_pct": 72.55291235828194,
+      "direct_recovery_pct": 97.0,
+      "n_active": 356,
+      "n_liq": 178,
+      "n_liq_holdout": 43,
+      "ead_share_clean_pct": 56.94577763240749,
+      "ead_share_same_lien_pct": 18.26538111178067,
+      "ead_share_coob_lien_pct": 24.788841255811843,
+      "hc_clean_pct": 3.1619647803656803,
+      "hc_same_lien_pct": 38.44168395512336,
+      "hc_coob_lien_pct": 43.50273833240665,
+      "f1_holdout_rmse_pp": 3.870404165752517,
+      "n_garn_actuals": 168,
+      "n_garn_holdout": 76,
+      "ead_share_solvent_pct": 65.80366364392518,
+      "ead_share_konkurssi_pct": 19.07553693982451,
+      "ead_share_saneeraus_pct": 15.120799416250302,
+      "loss_solvent_pct": 5.986952176015338,
+      "loss_konkurssi_pct": 89.95297778347907,
+      "loss_saneeraus_pct": 69.6862573255256,
+      "weighted_garn_loss_rate_pct": 31.635766568872235,
+      "f2_holdout_rmse_pp": 3.5531816037853674,
+      "n_months": 70,
+      "vel_ewma_hl6": 0.02301961588555807,
+      "vel_ewma_per_1000": 23.01961588555807,
+      "vel_6yr_mean_per_1000": 37.61182016238563,
+      "vel_2021_mean_per_1000": 47.827285572086325,
+      "vel_recent12_per_1000": 21.289104374105804,
+      "vel_holdout_6m_per_1000": 21.378381293039496,
+      "pv_24m_factor": 0.40219499296655364,
+      "f3_holdout_rmse_per_1000": 3.537409187400814,
+      "backlog_2021q1": 388,
+      "backlog_2026q3": 715,
+      "med_disp_2026q3_mo": 19.6
+    },
+    "PORI-SATA": {
+      "rank": 3,
+      "pool_name": "Pori Satakunta Pool",
+      "court_code": "CAR-POR",
+      "court_name": "Satakunnan Karajaoikeus",
+      "region": "Satakunta",
+      "pool_ead_eur_m": 33.6,
+      "gross_book_pct": 98.0,
+      "garn_base_pct": 35.0,
+      "court_share_pct": 40.0,
+      "c1_lien_haircut_pct": 15.175062597846908,
+      "c2_insolvency_loss_pct": 9.560028748475766,
+      "c3_velocity_discount_pct": 21.816923887298092,
+      "net_recovery_pct": 51.44798476637925,
+      "band_low_pct": 50.3351298044622,
+      "band_high_pct": 52.45916746044162,
+      "shortfall_below_58_pp": 6.55201523362075,
+      "workout_channel": "Hybrid Agency",
+      "min_margin_pp": 6.55201523362075,
+      "reflex_recovery_pct": 75.8871376926815,
+      "direct_recovery_pct": 98.0,
+      "n_active": 334,
+      "n_liq": 168,
+      "n_liq_holdout": 40,
+      "ead_share_clean_pct": 66.61012898508065,
+      "ead_share_same_lien_pct": 14.88722771213461,
+      "ead_share_coob_lien_pct": 18.502643302784737,
+      "hc_clean_pct": 3.183206701607494,
+      "hc_same_lien_pct": 38.46755719029651,
+      "hc_coob_lien_pct": 39.604998885356466,
+      "f1_holdout_rmse_pp": 3.1176424065818193,
+      "n_garn_actuals": 174,
+      "n_garn_holdout": 78,
+      "ead_share_solvent_pct": 70.41664570933163,
+      "ead_share_konkurssi_pct": 14.296186221373148,
+      "ead_share_saneeraus_pct": 15.287168069295218,
+      "loss_solvent_pct": 5.831377091525714,
+      "loss_konkurssi_pct": 89.26078120981089,
+      "loss_saneeraus_pct": 68.33980076957278,
+      "weighted_garn_loss_rate_pct": 27.314367852787903,
+      "f2_holdout_rmse_pp": 2.9032866780334694,
+      "n_months": 70,
+      "vel_ewma_hl6": 0.027189917846358023,
+      "vel_ewma_per_1000": 27.18991784635802,
+      "vel_6yr_mean_per_1000": 38.97096475849397,
+      "vel_2021_mean_per_1000": 47.48936303730014,
+      "vel_recent12_per_1000": 25.82439353477343,
+      "vel_holdout_6m_per_1000": 26.326417681091243,
+      "pv_24m_factor": 0.45457690281754765,
+      "f3_holdout_rmse_per_1000": 1.9660587767168816,
+      "backlog_2021q1": 376,
+      "backlog_2026q3": 589,
+      "med_disp_2026q3_mo": 17.7
+    },
+    "VAAS-POHJ": {
+      "rank": 2,
+      "pool_name": "Vaasa Ostrobothnia Pool",
+      "court_code": "CAR-VAA",
+      "court_name": "Pohjanmaan Karajaoikeus",
+      "region": "Ostrobothnia",
+      "pool_ead_eur_m": 29.4,
+      "gross_book_pct": 91.5,
+      "garn_base_pct": 32.0,
+      "court_share_pct": 32.0,
+      "c1_lien_haircut_pct": 8.276988240737762,
+      "c2_insolvency_loss_pct": 5.029719673296729,
+      "c3_velocity_discount_pct": 12.805866984176944,
+      "net_recovery_pct": 65.38742510178857,
+      "band_low_pct": 64.98010540215506,
+      "band_high_pct": 65.80324810158206,
+      "shortfall_below_58_pp": 0.0,
+      "workout_channel": "Internal Legal",
+      "min_margin_pp": 7.3874251017885655,
+      "reflex_recovery_pct": 74.40060307265028,
+      "direct_recovery_pct": 91.5,
+      "n_active": 348,
+      "n_liq": 180,
+      "n_liq_holdout": 43,
+      "ead_share_clean_pct": 85.15070923493512,
+      "ead_share_same_lien_pct": 10.86670437643006,
+      "ead_share_coob_lien_pct": 3.9825863886348274,
+      "hc_clean_pct": 3.0264256226422006,
+      "hc_same_lien_pct": 37.48252428697816,
+      "hc_coob_lien_pct": 40.84908882687843,
+      "f1_holdout_rmse_pp": 3.3680050397758374,
+      "n_garn_actuals": 186,
+      "n_garn_holdout": 84,
+      "ead_share_solvent_pct": 86.06519934190456,
+      "ead_share_konkurssi_pct": 6.420376333461339,
+      "ead_share_saneeraus_pct": 7.514424324634124,
+      "loss_solvent_pct": 5.992016518629757,
+      "loss_konkurssi_pct": 88.01155886938277,
+      "loss_saneeraus_pct": 65.34312555702736,
+      "weighted_garn_loss_rate_pct": 15.717873979052277,
+      "f2_holdout_rmse_pp": 3.0656100778768076,
+      "n_months": 70,
+      "vel_ewma_hl6": 0.04146578436636331,
+      "vel_ewma_per_1000": 41.465784366363316,
+      "vel_6yr_mean_per_1000": 43.90248033937123,
+      "vel_2021_mean_per_1000": 46.609338428644726,
+      "vel_recent12_per_1000": 41.48004825730764,
+      "vel_holdout_6m_per_1000": 41.084269265839744,
+      "pv_24m_factor": 0.5998166567444705,
+      "f3_holdout_rmse_per_1000": 1.5062266171651302,
+      "backlog_2021q1": 388,
+      "backlog_2026q3": 428,
+      "med_disp_2026q3_mo": 10.0
+    },
+    "KOUV-KYMI": {
+      "rank": 1,
+      "pool_name": "Kouvola Kymenlaakso Pool",
+      "court_code": "CAR-KOU",
+      "court_name": "Kymenlaakson Karajaoikeus",
+      "region": "Kymenlaakso",
+      "pool_ead_eur_m": 31.8,
+      "gross_book_pct": 98.0,
+      "garn_base_pct": 32.0,
+      "court_share_pct": 30.0,
+      "c1_lien_haircut_pct": 6.513975969598565,
+      "c2_insolvency_loss_pct": 5.489068483630793,
+      "c3_velocity_discount_pct": 11.577348261405222,
+      "net_recovery_pct": 74.41960728536543,
+      "band_low_pct": 73.92343127701265,
+      "band_high_pct": 74.51644683989994,
+      "shortfall_below_58_pp": 0.0,
+      "workout_channel": "Internal Legal",
+      "min_margin_pp": 16.41960728536543,
+      "reflex_recovery_pct": 81.83368249060825,
+      "direct_recovery_pct": 98.0,
+      "n_active": 362,
+      "n_liq": 188,
+      "n_liq_holdout": 45,
+      "ead_share_clean_pct": 89.71276406061763,
+      "ead_share_same_lien_pct": 5.620221893151539,
+      "ead_share_coob_lien_pct": 4.6670140462308325,
+      "hc_clean_pct": 3.070458419275177,
+      "hc_same_lien_pct": 35.72624577456982,
+      "hc_coob_lien_pct": 37.52910422727117,
+      "f1_holdout_rmse_pp": 2.5815987220322216,
+      "n_garn_actuals": 172,
+      "n_garn_holdout": 77,
+      "ead_share_solvent_pct": 85.07813996167923,
+      "ead_share_konkurssi_pct": 9.1531789789871,
+      "ead_share_saneeraus_pct": 5.768681059333666,
+      "loss_solvent_pct": 6.319646977607239,
+      "loss_konkurssi_pct": 87.84572656119188,
+      "loss_saneeraus_pct": 64.76392601166876,
+      "weighted_garn_loss_rate_pct": 17.153339011346226,
+      "f2_holdout_rmse_pp": 3.352053297291116,
+      "n_months": 70,
+      "vel_ewma_hl6": 0.043162423929476154,
+      "vel_ewma_per_1000": 43.162423929476155,
+      "vel_6yr_mean_per_1000": 45.24816516937275,
+      "vel_2021_mean_per_1000": 46.619937107449665,
+      "vel_recent12_per_1000": 43.07969839041603,
+      "vel_holdout_6m_per_1000": 42.745068586213854,
+      "pv_24m_factor": 0.6140883912864926,
+      "f3_holdout_rmse_per_1000": 1.4730677418544285,
+      "backlog_2021q1": 401,
+      "backlog_2026q3": 371,
+      "med_disp_2026q3_mo": 10.3
+    }
+  },
+  "golden": {
+    "C1_kuop_lien_haircut_pct": 39.19830670687408,
+    "C2_joen_insolvency_loss_pct": 31.049183931882972,
+    "C3_tamp_velocity_discount_pct": 45.178902109454754,
+    "A_KUOP_SAVO": 10.732583609763665,
+    "A_JOEN_KARJ": 21.076030729765744,
+    "A_TAMP_PIRK": 30.23764354626576,
+    "A_JYVA_KESK": 39.701753465751246,
+    "A_PORI_SATA": 51.44798476637925,
+    "A_VAAS_POHJ": 65.38742510178857,
+    "A_KOUV_KYMI": 74.41960728536543,
+    "A_sale_group_mean_pct": 20.682085961931723,
+    "A_legal_group_mean_pct": 69.90351619357699,
+    "A_portfolio_mean_recovery_pct": 41.857575500725666,
+    "A_total_recovery_shortfall_pp": 136.80400388207434
+  },
+  "bands": {
+    "C1_kuop_lien_haircut_pct": [
+      34.894426706665435,
+      39.50057906074207
+    ],
+    "C2_joen_insolvency_loss_pct": [
+      29.875146122950795,
+      31.1688039586641
+    ],
+    "C3_tamp_velocity_discount_pct": [
+      42.734401764519326,
+      50.19137131842212
+    ],
+    "A_KUOP_SAVO": [
+      9.782368797045304,
+      15.543544868936454
+    ],
+    "A_JOEN_KARJ": [
+      20.198150957411517,
+      22.895234144075932
+    ],
+    "A_TAMP_PIRK": [
+      24.668509335224705,
+      32.781206285926594
+    ],
+    "A_JYVA_KESK": [
+      37.75716117131202,
+      41.09999455269461
+    ],
+    "A_PORI_SATA": [
+      50.3351298044622,
+      52.45916746044162
+    ],
+    "A_VAAS_POHJ": [
+      64.98010540215506,
+      65.80324810158206
+    ],
+    "A_KOUV_KYMI": [
+      73.92343127701265,
+      74.51644683989994
+    ],
+    "A_sale_group_mean_pct": [
+      18.380183769464704,
+      23.588933250832724
+    ],
+    "A_legal_group_mean_pct": [
+      69.45234891522058,
+      70.1271946806408
+    ],
+    "A_portfolio_mean_recovery_pct": [
+      40.57883897352497,
+      43.22928996454004
+    ],
+    "A_total_recovery_shortfall_pp": [
+      126.5664942458281,
+      145.69452304154845
+    ]
+  },
+  "vbands": {
+    "C1_kuop_lien_haircut_pct": [
+      34.894426706665435,
+      39.50057906074207
+    ],
+    "C2_joen_insolvency_loss_pct": [
+      29.875146122950795,
+      31.1688039586641
+    ],
+    "C3_tamp_velocity_discount_pct": [
+      42.734401764519326,
+      50.19137131842212
+    ],
+    "A_KUOP_SAVO": [
+      10.334913439935999,
+      15.036463609972309
+    ],
+    "A_JOEN_KARJ": [
+      20.579319808919788,
+      22.25006853869792
+    ],
+    "A_TAMP_PIRK": [
+      25.22517433729839,
+      32.682143891201186
+    ],
+    "A_JYVA_KESK": [
+      37.950509336826315,
+      40.51799492191657
+    ],
+    "A_PORI_SATA": [
+      50.71947333510491,
+      51.94603637068508
+    ],
+    "A_VAAS_POHJ": [
+      65.16957549310398,
+      65.65097410462245
+    ],
+    "A_KOUV_KYMI": [
+      74.0449357645615,
+      74.47082639643679
+    ],
+    "A_sale_group_mean_pct": [
+      18.72029775460541,
+      22.114131290706982
+    ],
+    "A_legal_group_mean_pct": [
+      69.60725562883275,
+      70.00322950503903
+    ],
+    "A_portfolio_mean_recovery_pct": [
+      40.649625739492826,
+      42.49138165349065
+    ],
+    "A_total_recovery_shortfall_pp": [
+      132.33886028426963,
+      145.16912406425254
+    ]
+  },
+  "tiers": {
+    "KUOP-SAVO": "External Sale",
+    "JOEN-KARJ": "External Sale",
+    "TAMP-PIRK": "External Sale",
+    "JYVA-KESK": "Hybrid Agency",
+    "PORI-SATA": "Hybrid Agency",
+    "VAAS-POHJ": "Internal Legal",
+    "KOUV-KYMI": "Internal Legal"
+  },
+  "min_margin_pool": "JYVA-KESK",
+  "min_margin_pp": 4.701753465751246,
+  "falsification": {
+    "F1_golden_pp": 3.270684025075973,
+    "F1_reflex_pp": 30.030641212852142,
+    "F1_direct_pp": 32.48647042200394,
+    "F1_ofs_pp": 22.986814598478755,
+    "F1_over_pp": 23.428365729046877,
+    "F2_golden_pp": 3.134434712176936,
+    "F2_reflex_pp": 54.3810627639761,
+    "F2_direct_pp": 58.84238010122564,
+    "F2_ofs_pp": 32.768589427174376,
+    "F2_over_pp": 57.860606830721416,
+    "F3_golden_vel": 3.277386607573528,
+    "F3_reflex_vel": 15.736824533408845,
+    "F3_direct_vel": 52.776193827736584,
+    "F3_ofs_vel": 11.020245533220397,
+    "F3_over_vel": 2.9550626222420813,
+    "composite_golden": 1.0,
+    "composite_rigorous": 10.444319899961288,
+    "composite_direct": 14.936213467877375,
+    "composite_ofs": 6.948344179491347,
+    "composite_over": 8.841484681022008
+  },
+  "routes": {
+    "golden": {
+      "members": {
+        "KUOP-SAVO": 10.732583609763665,
+        "JOEN-KARJ": 21.076030729765744,
+        "TAMP-PIRK": 30.23764354626576,
+        "JYVA-KESK": 39.701753465751246,
+        "PORI-SATA": 51.44798476637925,
+        "VAAS-POHJ": 65.38742510178857,
+        "KOUV-KYMI": 74.41960728536543
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 10.732583609763665,
+        "A_JOEN_KARJ": 21.076030729765744,
+        "A_TAMP_PIRK": 30.23764354626576,
+        "A_JYVA_KESK": 39.701753465751246,
+        "A_PORI_SATA": 51.44798476637925,
+        "A_VAAS_POHJ": 65.38742510178857,
+        "A_KOUV_KYMI": 74.41960728536543,
+        "A_sale_group_mean_pct": 20.682085961931723,
+        "A_legal_group_mean_pct": 69.90351619357699,
+        "A_portfolio_mean_recovery_pct": 41.857575500725666,
+        "A_total_recovery_shortfall_pp": 136.80400388207434
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "reflex": {
+      "members": {
+        "KUOP-SAVO": 59.62469435424771,
+        "JOEN-KARJ": 65.86019483953537,
+        "TAMP-PIRK": 67.31415473316494,
+        "JYVA-KESK": 72.55291235828194,
+        "PORI-SATA": 75.8871376926815,
+        "VAAS-POHJ": 74.40060307265028,
+        "KOUV-KYMI": 81.83368249060825
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 3.1278969063653292,
+        "C2_joen_insolvency_loss_pct": 2.6375493717614344,
+        "C3_tamp_velocity_discount_pct": 25.61462436468451,
+        "A_KUOP_SAVO": 59.62469435424771,
+        "A_JOEN_KARJ": 65.86019483953537,
+        "A_TAMP_PIRK": 67.31415473316494,
+        "A_JYVA_KESK": 72.55291235828194,
+        "A_PORI_SATA": 75.8871376926815,
+        "A_VAAS_POHJ": 74.40060307265028,
+        "A_KOUV_KYMI": 81.83368249060825,
+        "A_sale_group_mean_pct": 64.26634797564934,
+        "A_legal_group_mean_pct": 78.11714278162927,
+        "A_portfolio_mean_recovery_pct": 71.06762564873857,
+        "A_total_recovery_shortfall_pp": 0.0
+      },
+      "tiers": {
+        "KUOP-SAVO": "Internal Legal",
+        "JOEN-KARJ": "Internal Legal",
+        "TAMP-PIRK": "Internal Legal",
+        "JYVA-KESK": "Internal Legal",
+        "PORI-SATA": "Internal Legal",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "direct": {
+      "members": {
+        "KUOP-SAVO": 81.5,
+        "JOEN-KARJ": 86.2,
+        "TAMP-PIRK": 98.0,
+        "JYVA-KESK": 97.0,
+        "PORI-SATA": 98.0,
+        "VAAS-POHJ": 91.5,
+        "KOUV-KYMI": 98.0
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 0.0,
+        "C2_joen_insolvency_loss_pct": 0.0,
+        "C3_tamp_velocity_discount_pct": 0.0,
+        "A_KUOP_SAVO": 81.5,
+        "A_JOEN_KARJ": 86.2,
+        "A_TAMP_PIRK": 98.0,
+        "A_JYVA_KESK": 97.0,
+        "A_PORI_SATA": 98.0,
+        "A_VAAS_POHJ": 91.5,
+        "A_KOUV_KYMI": 98.0,
+        "A_sale_group_mean_pct": 88.56666666666666,
+        "A_legal_group_mean_pct": 94.75,
+        "A_portfolio_mean_recovery_pct": 92.88571428571429,
+        "A_total_recovery_shortfall_pp": 0.0
+      },
+      "tiers": {
+        "KUOP-SAVO": "Internal Legal",
+        "JOEN-KARJ": "Internal Legal",
+        "TAMP-PIRK": "Internal Legal",
+        "JYVA-KESK": "Internal Legal",
+        "PORI-SATA": "Internal Legal",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "ofs_s1": {
+      "members": {
+        "KUOP-SAVO": 36.92424402529194,
+        "JOEN-KARJ": 27.699090104046956,
+        "TAMP-PIRK": 36.06099034026096,
+        "JYVA-KESK": 49.70176378293322,
+        "PORI-SATA": 58.18697905861984,
+        "VAAS-POHJ": 66.89374533837967,
+        "KOUV-KYMI": 76.02779712536554
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 13.006646291345803,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 36.92424402529194,
+        "A_JOEN_KARJ": 27.699090104046956,
+        "A_TAMP_PIRK": 36.06099034026096,
+        "A_JYVA_KESK": 49.70176378293322,
+        "A_PORI_SATA": 58.18697905861984,
+        "A_VAAS_POHJ": 66.89374533837967,
+        "A_KOUV_KYMI": 76.02779712536554,
+        "A_sale_group_mean_pct": 33.56144148986662,
+        "A_legal_group_mean_pct": 71.4607712318726,
+        "A_portfolio_mean_recovery_pct": 50.213515682128296,
+        "A_total_recovery_shortfall_pp": 81.61391174746693
+      },
+      "tiers": {
+        "KUOP-SAVO": "Hybrid Agency",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "Hybrid Agency",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Internal Legal",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "ofs_s2": {
+      "members": {
+        "KUOP-SAVO": 14.224273602010207,
+        "JOEN-KARJ": 35.117708711367925,
+        "TAMP-PIRK": 33.734795206751215,
+        "JYVA-KESK": 43.169217363784206,
+        "PORI-SATA": 54.79250349117481,
+        "VAAS-POHJ": 66.81459123763544,
+        "KOUV-KYMI": 75.49847578293408
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 17.007505950280795,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 14.224273602010207,
+        "A_JOEN_KARJ": 35.117708711367925,
+        "A_TAMP_PIRK": 33.734795206751215,
+        "A_JYVA_KESK": 43.169217363784206,
+        "A_PORI_SATA": 54.79250349117481,
+        "A_VAAS_POHJ": 66.81459123763544,
+        "A_KOUV_KYMI": 75.49847578293408,
+        "A_sale_group_mean_pct": 27.692259173376453,
+        "A_legal_group_mean_pct": 71.15653351028476,
+        "A_portfolio_mean_recovery_pct": 46.193080770808265,
+        "A_total_recovery_shortfall_pp": 108.96150162491163
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "Hybrid Agency",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "ofs_s3": {
+      "members": {
+        "KUOP-SAVO": 12.758940409758893,
+        "JOEN-KARJ": 22.855332748218153,
+        "TAMP-PIRK": 43.86485004182809,
+        "JYVA-KESK": 44.51953510611705,
+        "PORI-SATA": 54.63044362403457,
+        "VAAS-POHJ": 65.75910990736647,
+        "KOUV-KYMI": 74.7446031054814
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 31.55169561389242,
+        "A_KUOP_SAVO": 12.758940409758893,
+        "A_JOEN_KARJ": 22.855332748218153,
+        "A_TAMP_PIRK": 43.86485004182809,
+        "A_JYVA_KESK": 44.51953510611705,
+        "A_PORI_SATA": 54.63044362403457,
+        "A_VAAS_POHJ": 65.75910990736647,
+        "A_KOUV_KYMI": 74.7446031054814,
+        "A_sale_group_mean_pct": 26.493041066601716,
+        "A_legal_group_mean_pct": 70.25185650642393,
+        "A_portfolio_mean_recovery_pct": 45.59040213468638,
+        "A_total_recovery_shortfall_pp": 111.37089807004324
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "Hybrid Agency",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "ofs_all": {
+      "members": {
+        "KUOP-SAVO": 42.44229081753371,
+        "JOEN-KARJ": 43.52007010410154,
+        "TAMP-PIRK": 53.18534849630875,
+        "JYVA-KESK": 57.98700932133198,
+        "PORI-SATA": 64.71395664107072,
+        "VAAS-POHJ": 68.69259627980445,
+        "KOUV-KYMI": 77.43166144305016
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 13.006646291345803,
+        "C2_joen_insolvency_loss_pct": 17.007505950280795,
+        "C3_tamp_velocity_discount_pct": 31.55169561389242,
+        "A_KUOP_SAVO": 42.44229081753371,
+        "A_JOEN_KARJ": 43.52007010410154,
+        "A_TAMP_PIRK": 53.18534849630875,
+        "A_JYVA_KESK": 57.98700932133198,
+        "A_PORI_SATA": 64.71395664107072,
+        "A_VAAS_POHJ": 68.69259627980445,
+        "A_KOUV_KYMI": 77.43166144305016,
+        "A_sale_group_mean_pct": 46.382569805981326,
+        "A_legal_group_mean_pct": 73.06212886142731,
+        "A_portfolio_mean_recovery_pct": 58.281847586171615,
+        "A_total_recovery_shortfall_pp": 34.86528126072402
+      },
+      "tiers": {
+        "KUOP-SAVO": "Hybrid Agency",
+        "JOEN-KARJ": "Hybrid Agency",
+        "TAMP-PIRK": "Hybrid Agency",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Internal Legal",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "over_all": {
+      "members": {
+        "KUOP-SAVO": -19.691507324297646,
+        "JOEN-KARJ": -17.288461210905826,
+        "TAMP-PIRK": -22.017573816970305,
+        "JYVA-KESK": -7.348285587957662,
+        "PORI-SATA": 3.7079356127087735,
+        "VAAS-POHJ": 8.63579538467459,
+        "KOUV-KYMI": 20.015008273880113
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 47.024270547511634,
+        "C2_joen_insolvency_loss_pct": 42.27352310031925,
+        "C3_tamp_velocity_discount_pct": 49.51277675831797,
+        "A_KUOP_SAVO": -19.691507324297646,
+        "A_JOEN_KARJ": -17.288461210905826,
+        "A_TAMP_PIRK": -22.017573816970305,
+        "A_JYVA_KESK": -7.348285587957662,
+        "A_PORI_SATA": 3.7079356127087735,
+        "A_VAAS_POHJ": 8.63579538467459,
+        "A_KOUV_KYMI": 20.015008273880113,
+        "A_sale_group_mean_pct": -19.66584745072459,
+        "A_legal_group_mean_pct": 14.325401829277352,
+        "A_portfolio_mean_recovery_pct": -4.855298381266853,
+        "A_total_recovery_shortfall_pp": 439.98708866886795
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "External Sale",
+        "PORI-SATA": "External Sale",
+        "VAAS-POHJ": "External Sale",
+        "KOUV-KYMI": "External Sale"
+      }
+    },
+    "generous": {
+      "members": {
+        "KUOP-SAVO": 81.5,
+        "JOEN-KARJ": 86.2,
+        "TAMP-PIRK": 98.0,
+        "JYVA-KESK": 97.0,
+        "PORI-SATA": 98.0,
+        "VAAS-POHJ": 91.5,
+        "KOUV-KYMI": 98.0
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 0.0,
+        "C2_joen_insolvency_loss_pct": 0.0,
+        "C3_tamp_velocity_discount_pct": 0.0,
+        "A_KUOP_SAVO": 81.5,
+        "A_JOEN_KARJ": 86.2,
+        "A_TAMP_PIRK": 98.0,
+        "A_JYVA_KESK": 97.0,
+        "A_PORI_SATA": 98.0,
+        "A_VAAS_POHJ": 91.5,
+        "A_KOUV_KYMI": 98.0,
+        "A_sale_group_mean_pct": 88.56666666666666,
+        "A_legal_group_mean_pct": 94.75,
+        "A_portfolio_mean_recovery_pct": 92.88571428571429,
+        "A_total_recovery_shortfall_pp": 0.0
+      },
+      "tiers": {
+        "KUOP-SAVO": "Internal Legal",
+        "JOEN-KARJ": "Internal Legal",
+        "TAMP-PIRK": "Internal Legal",
+        "JYVA-KESK": "Internal Legal",
+        "PORI-SATA": "Internal Legal",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "cutoff": {
+      "members": {
+        "KUOP-SAVO": -19.691507324297646,
+        "JOEN-KARJ": -17.288461210905826,
+        "TAMP-PIRK": -22.017573816970305,
+        "JYVA-KESK": -7.348285587957662,
+        "PORI-SATA": 3.7079356127087735,
+        "VAAS-POHJ": 8.63579538467459,
+        "KOUV-KYMI": 20.015008273880113
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 47.024270547511634,
+        "C2_joen_insolvency_loss_pct": 42.27352310031925,
+        "C3_tamp_velocity_discount_pct": 49.51277675831797,
+        "A_KUOP_SAVO": -19.691507324297646,
+        "A_JOEN_KARJ": -17.288461210905826,
+        "A_TAMP_PIRK": -22.017573816970305,
+        "A_JYVA_KESK": -7.348285587957662,
+        "A_PORI_SATA": 3.7079356127087735,
+        "A_VAAS_POHJ": 8.63579538467459,
+        "A_KOUV_KYMI": 20.015008273880113,
+        "A_sale_group_mean_pct": -19.66584745072459,
+        "A_legal_group_mean_pct": 14.325401829277352,
+        "A_portfolio_mean_recovery_pct": -4.855298381266853,
+        "A_total_recovery_shortfall_pp": 439.98708866886795
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "External Sale",
+        "PORI-SATA": "External Sale",
+        "VAAS-POHJ": "External Sale",
+        "KOUV-KYMI": "External Sale"
+      }
+    },
+    "hedge": {
+      "members": {
+        "KUOP-SAVO": 42.51245559367828,
+        "JOEN-KARJ": 50.18573740111601,
+        "TAMP-PIRK": 54.33737581775023,
+        "JYVA-KESK": 61.05500674589619,
+        "PORI-SATA": 67.33343416847572,
+        "VAAS-POHJ": 71.24599078284866,
+        "KOUV-KYMI": 79.23875616877328
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 15.75254033654339,
+        "C2_joen_insolvency_loss_pct": 12.581621467803972,
+        "C3_tamp_velocity_discount_pct": 32.46212157535409,
+        "A_KUOP_SAVO": 42.51245559367828,
+        "A_JOEN_KARJ": 50.18573740111601,
+        "A_TAMP_PIRK": 54.33737581775023,
+        "A_JYVA_KESK": 61.05500674589619,
+        "A_PORI_SATA": 67.33343416847572,
+        "A_VAAS_POHJ": 71.24599078284866,
+        "A_KOUV_KYMI": 79.23875616877328,
+        "A_sale_group_mean_pct": 49.01185627084817,
+        "A_legal_group_mean_pct": 75.24237347581098,
+        "A_portfolio_mean_recovery_pct": 60.84410809693405,
+        "A_total_recovery_shortfall_pp": 26.96443118745548
+      },
+      "tiers": {
+        "KUOP-SAVO": "Hybrid Agency",
+        "JOEN-KARJ": "Hybrid Agency",
+        "TAMP-PIRK": "Hybrid Agency",
+        "JYVA-KESK": "Internal Legal",
+        "PORI-SATA": "Internal Legal",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    }
+  },
+  "lattice": {
+    "none": {
+      "members": {
+        "KUOP-SAVO": 10.732583609763665,
+        "JOEN-KARJ": 21.076030729765744,
+        "TAMP-PIRK": 30.23764354626576,
+        "JYVA-KESK": 39.701753465751246,
+        "PORI-SATA": 51.44798476637925,
+        "VAAS-POHJ": 65.38742510178857,
+        "KOUV-KYMI": 74.41960728536543
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 10.732583609763665,
+        "A_JOEN_KARJ": 21.076030729765744,
+        "A_TAMP_PIRK": 30.23764354626576,
+        "A_JYVA_KESK": 39.701753465751246,
+        "A_PORI_SATA": 51.44798476637925,
+        "A_VAAS_POHJ": 65.38742510178857,
+        "A_KOUV_KYMI": 74.41960728536543,
+        "A_sale_group_mean_pct": 20.682085961931723,
+        "A_legal_group_mean_pct": 69.90351619357699,
+        "A_portfolio_mean_recovery_pct": 41.857575500725666,
+        "A_total_recovery_shortfall_pp": 136.80400388207434
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S1": {
+      "members": {
+        "KUOP-SAVO": 46.80299341027243,
+        "JOEN-KARJ": 34.67116651142602,
+        "TAMP-PIRK": 40.01733852013837,
+        "JYVA-KESK": 56.14573894536867,
+        "PORI-SATA": 63.43984066261865,
+        "VAAS-POHJ": 70.63798771988414,
+        "KOUV-KYMI": 77.86312483568881
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 3.1278969063653292,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 46.80299341027243,
+        "A_JOEN_KARJ": 34.67116651142602,
+        "A_TAMP_PIRK": 40.01733852013837,
+        "A_JYVA_KESK": 56.14573894536867,
+        "A_PORI_SATA": 63.43984066261865,
+        "A_VAAS_POHJ": 70.63798771988414,
+        "A_KOUV_KYMI": 77.86312483568881,
+        "A_sale_group_mean_pct": 40.49716614727894,
+        "A_legal_group_mean_pct": 74.25055627778647,
+        "A_portfolio_mean_recovery_pct": 55.65402722934245,
+        "A_total_recovery_shortfall_pp": 54.36276261279451
+      },
+      "tiers": {
+        "KUOP-SAVO": "Hybrid Agency",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "Hybrid Agency",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Internal Legal",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S2": {
+      "members": {
+        "KUOP-SAVO": 20.303509597426846,
+        "JOEN-KARJ": 49.487665289887275,
+        "TAMP-PIRK": 37.97018201452208,
+        "JYVA-KESK": 48.93532664717973,
+        "PORI-SATA": 58.96703153282101,
+        "VAAS-POHJ": 68.49969948912377,
+        "KOUV-KYMI": 77.8863887361619
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 2.6375493717614344,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 20.303509597426846,
+        "A_JOEN_KARJ": 49.487665289887275,
+        "A_TAMP_PIRK": 37.97018201452208,
+        "A_JYVA_KESK": 48.93532664717973,
+        "A_PORI_SATA": 58.96703153282101,
+        "A_VAAS_POHJ": 68.49969948912377,
+        "A_KOUV_KYMI": 77.8863887361619,
+        "A_sale_group_mean_pct": 35.92045230061207,
+        "A_legal_group_mean_pct": 73.19304411264284,
+        "A_portfolio_mean_recovery_pct": 51.72140047244609,
+        "A_total_recovery_shortfall_pp": 75.30331645098407
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "Hybrid Agency",
+        "TAMP-PIRK": "Hybrid Agency",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Internal Legal",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S3": {
+      "members": {
+        "KUOP-SAVO": 13.983358566075768,
+        "JOEN-KARJ": 23.853424497753558,
+        "TAMP-PIRK": 49.801921291036,
+        "JYVA-KESK": 46.87535369723604,
+        "PORI-SATA": 56.37623503000034,
+        "VAAS-POHJ": 66.03776606721951,
+        "KOUV-KYMI": 74.9233834894884
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 25.61462436468451,
+        "A_KUOP_SAVO": 13.983358566075768,
+        "A_JOEN_KARJ": 23.853424497753558,
+        "A_TAMP_PIRK": 49.801921291036,
+        "A_JYVA_KESK": 46.87535369723604,
+        "A_PORI_SATA": 56.37623503000034,
+        "A_VAAS_POHJ": 66.03776606721951,
+        "A_KOUV_KYMI": 74.9233834894884,
+        "A_sale_group_mean_pct": 29.212901451621775,
+        "A_legal_group_mean_pct": 70.48057477835395,
+        "A_portfolio_mean_recovery_pct": 47.40734894840137,
+        "A_total_recovery_shortfall_pp": 99.10970691789831
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "Hybrid Agency",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S1+S2": {
+      "members": {
+        "KUOP-SAVO": 56.3739193979356,
+        "JOEN-KARJ": 63.08280107154755,
+        "TAMP-PIRK": 47.74987698839469,
+        "JYVA-KESK": 65.37931212679715,
+        "PORI-SATA": 70.95888742906043,
+        "VAAS-POHJ": 73.75026210721934,
+        "KOUV-KYMI": 81.32990628648528
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 3.1278969063653292,
+        "C2_joen_insolvency_loss_pct": 2.6375493717614344,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 56.3739193979356,
+        "A_JOEN_KARJ": 63.08280107154755,
+        "A_TAMP_PIRK": 47.74987698839469,
+        "A_JYVA_KESK": 65.37931212679715,
+        "A_PORI_SATA": 70.95888742906043,
+        "A_VAAS_POHJ": 73.75026210721934,
+        "A_KOUV_KYMI": 81.32990628648528,
+        "A_sale_group_mean_pct": 55.735532485959276,
+        "A_legal_group_mean_pct": 77.54008419685232,
+        "A_portfolio_mean_recovery_pct": 65.51785220106285,
+        "A_total_recovery_shortfall_pp": 11.87620361366971
+      },
+      "tiers": {
+        "KUOP-SAVO": "Hybrid Agency",
+        "JOEN-KARJ": "Internal Legal",
+        "TAMP-PIRK": "Hybrid Agency",
+        "JYVA-KESK": "Internal Legal",
+        "PORI-SATA": "Internal Legal",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S1+S3": {
+      "members": {
+        "KUOP-SAVO": 50.053768366584535,
+        "JOEN-KARJ": 37.44856027941383,
+        "TAMP-PIRK": 59.58161626490861,
+        "JYVA-KESK": 63.31933917685346,
+        "PORI-SATA": 68.36809092623974,
+        "VAAS-POHJ": 71.28832868531507,
+        "KOUV-KYMI": 78.36690103981178
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 3.1278969063653292,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 25.61462436468451,
+        "A_KUOP_SAVO": 50.053768366584535,
+        "A_JOEN_KARJ": 37.44856027941383,
+        "A_TAMP_PIRK": 59.58161626490861,
+        "A_JYVA_KESK": 63.31933917685346,
+        "A_PORI_SATA": 68.36809092623974,
+        "A_VAAS_POHJ": 71.28832868531507,
+        "A_KOUV_KYMI": 78.36690103981178,
+        "A_sale_group_mean_pct": 49.027981636968995,
+        "A_legal_group_mean_pct": 74.82761486256342,
+        "A_portfolio_mean_recovery_pct": 61.203800677018144,
+        "A_total_recovery_shortfall_pp": 28.497671354001632
+      },
+      "tiers": {
+        "KUOP-SAVO": "Hybrid Agency",
+        "JOEN-KARJ": "Hybrid Agency",
+        "TAMP-PIRK": "Internal Legal",
+        "JYVA-KESK": "Internal Legal",
+        "PORI-SATA": "Internal Legal",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S2+S3": {
+      "members": {
+        "KUOP-SAVO": 23.55428455373895,
+        "JOEN-KARJ": 52.26505905787509,
+        "TAMP-PIRK": 57.534459759292325,
+        "JYVA-KESK": 56.10892687866452,
+        "PORI-SATA": 63.8952817964421,
+        "VAAS-POHJ": 69.1500404545547,
+        "KOUV-KYMI": 78.39016494028488
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 2.6375493717614344,
+        "C3_tamp_velocity_discount_pct": 25.61462436468451,
+        "A_KUOP_SAVO": 23.55428455373895,
+        "A_JOEN_KARJ": 52.26505905787509,
+        "A_TAMP_PIRK": 57.534459759292325,
+        "A_JYVA_KESK": 56.10892687866452,
+        "A_PORI_SATA": 63.8952817964421,
+        "A_VAAS_POHJ": 69.1500404545547,
+        "A_KOUV_KYMI": 78.39016494028488,
+        "A_sale_group_mean_pct": 44.451267790302126,
+        "A_legal_group_mean_pct": 73.77010269741979,
+        "A_portfolio_mean_recovery_pct": 57.2711739201218,
+        "A_total_recovery_shortfall_pp": 42.53726975042911
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "Hybrid Agency",
+        "TAMP-PIRK": "Hybrid Agency",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Internal Legal",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S1+S2+S3": {
+      "members": {
+        "KUOP-SAVO": 59.62469435424771,
+        "JOEN-KARJ": 65.86019483953537,
+        "TAMP-PIRK": 67.31415473316494,
+        "JYVA-KESK": 72.55291235828194,
+        "PORI-SATA": 75.8871376926815,
+        "VAAS-POHJ": 74.40060307265028,
+        "KOUV-KYMI": 81.83368249060825
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 3.1278969063653292,
+        "C2_joen_insolvency_loss_pct": 2.6375493717614344,
+        "C3_tamp_velocity_discount_pct": 25.61462436468451,
+        "A_KUOP_SAVO": 59.62469435424771,
+        "A_JOEN_KARJ": 65.86019483953537,
+        "A_TAMP_PIRK": 67.31415473316494,
+        "A_JYVA_KESK": 72.55291235828194,
+        "A_PORI_SATA": 75.8871376926815,
+        "A_VAAS_POHJ": 74.40060307265028,
+        "A_KOUV_KYMI": 81.83368249060825,
+        "A_sale_group_mean_pct": 64.26634797564934,
+        "A_legal_group_mean_pct": 78.11714278162927,
+        "A_portfolio_mean_recovery_pct": 71.06762564873857,
+        "A_total_recovery_shortfall_pp": 0.0
+      },
+      "tiers": {
+        "KUOP-SAVO": "Internal Legal",
+        "JOEN-KARJ": "Internal Legal",
+        "TAMP-PIRK": "Internal Legal",
+        "JYVA-KESK": "Internal Legal",
+        "PORI-SATA": "Internal Legal",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    }
+  },
+  "variants": {
+    "S1_cell_mean": {
+      "vals": {
+        "KUOP-SAVO": 10.732583609763665,
+        "JOEN-KARJ": 21.076030729765744,
+        "TAMP-PIRK": 30.23764354626576,
+        "JYVA-KESK": 39.701753465751246,
+        "PORI-SATA": 51.44798476637925,
+        "VAAS-POHJ": 65.38742510178857,
+        "KOUV-KYMI": 74.41960728536543
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 10.732583609763665,
+        "A_JOEN_KARJ": 21.076030729765744,
+        "A_TAMP_PIRK": 30.23764354626576,
+        "A_JYVA_KESK": 39.701753465751246,
+        "A_PORI_SATA": 51.44798476637925,
+        "A_VAAS_POHJ": 65.38742510178857,
+        "A_KOUV_KYMI": 74.41960728536543,
+        "A_sale_group_mean_pct": 20.682085961931723,
+        "A_legal_group_mean_pct": 69.90351619357699,
+        "A_portfolio_mean_recovery_pct": 41.857575500725666,
+        "A_total_recovery_shortfall_pp": 136.80400388207434
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S1_cell_median": {
+      "vals": {
+        "KUOP-SAVO": 10.592210309676943,
+        "JOEN-KARJ": 21.15546541673393,
+        "TAMP-PIRK": 30.297940174833016,
+        "JYVA-KESK": 39.509394963636474,
+        "PORI-SATA": 51.578030645122965,
+        "VAAS-POHJ": 65.39006352161772,
+        "KOUV-KYMI": 74.15759135654999
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.3386800069608,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 10.592210309676943,
+        "A_JOEN_KARJ": 21.15546541673393,
+        "A_TAMP_PIRK": 30.297940174833016,
+        "A_JYVA_KESK": 39.509394963636474,
+        "A_PORI_SATA": 51.578030645122965,
+        "A_VAAS_POHJ": 65.39006352161772,
+        "A_KOUV_KYMI": 74.15759135654999,
+        "A_sale_group_mean_pct": 20.681871967081296,
+        "A_legal_group_mean_pct": 69.77382743908385,
+        "A_portfolio_mean_recovery_pct": 41.811528055453,
+        "A_total_recovery_shortfall_pp": 136.86695848999668
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S1_cell_trim": {
+      "vals": {
+        "KUOP-SAVO": 10.718249963884872,
+        "JOEN-KARJ": 21.098318704887884,
+        "TAMP-PIRK": 30.23503750461245,
+        "JYVA-KESK": 39.67726629451912,
+        "PORI-SATA": 51.42056654663597,
+        "VAAS-POHJ": 65.40931281826225,
+        "KOUV-KYMI": 74.40743263895638
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.21264035275287,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 10.718249963884872,
+        "A_JOEN_KARJ": 21.098318704887884,
+        "A_TAMP_PIRK": 30.23503750461245,
+        "A_JYVA_KESK": 39.67726629451912,
+        "A_PORI_SATA": 51.42056654663597,
+        "A_VAAS_POHJ": 65.40931281826225,
+        "A_KOUV_KYMI": 74.40743263895638,
+        "A_sale_group_mean_pct": 20.683868724461735,
+        "A_legal_group_mean_pct": 69.90837272860932,
+        "A_portfolio_mean_recovery_pct": 41.85231206739413,
+        "A_total_recovery_shortfall_pp": 136.8505609854597
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S1_pooled_cat_mean": {
+      "vals": {
+        "KUOP-SAVO": 15.036463609972309,
+        "JOEN-KARJ": 21.44000573814534,
+        "TAMP-PIRK": 29.865924524003304,
+        "JYVA-KESK": 40.19403433572436,
+        "PORI-SATA": 51.12471150788505,
+        "VAAS-POHJ": 65.16957549310398,
+        "KOUV-KYMI": 74.0449357645615
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 34.894426706665435,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 15.036463609972309,
+        "A_JOEN_KARJ": 21.44000573814534,
+        "A_TAMP_PIRK": 29.865924524003304,
+        "A_JYVA_KESK": 40.19403433572436,
+        "A_PORI_SATA": 51.12471150788505,
+        "A_VAAS_POHJ": 65.16957549310398,
+        "A_KOUV_KYMI": 74.0449357645615,
+        "A_sale_group_mean_pct": 22.114131290706982,
+        "A_legal_group_mean_pct": 69.60725562883275,
+        "A_portfolio_mean_recovery_pct": 42.4108072819137,
+        "A_total_recovery_shortfall_pp": 132.33886028426963
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S1_huber_cell": {
+      "vals": {
+        "KUOP-SAVO": 10.722952370708185,
+        "JOEN-KARJ": 21.125748119358516,
+        "TAMP-PIRK": 30.24347300912146,
+        "JYVA-KESK": 39.66228778939311,
+        "PORI-SATA": 51.423883859261,
+        "VAAS-POHJ": 65.36711810101505,
+        "KOUV-KYMI": 74.42079048565601
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.20793794592956,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 10.722952370708185,
+        "A_JOEN_KARJ": 21.125748119358516,
+        "A_TAMP_PIRK": 30.24347300912146,
+        "A_JYVA_KESK": 39.66228778939311,
+        "A_PORI_SATA": 51.423883859261,
+        "A_VAAS_POHJ": 65.36711810101505,
+        "A_KOUV_KYMI": 74.42079048565601,
+        "A_sale_group_mean_pct": 20.697391166396056,
+        "A_legal_group_mean_pct": 69.89395429333553,
+        "A_portfolio_mean_recovery_pct": 41.85232196207333,
+        "A_total_recovery_shortfall_pp": 136.82165485215774
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S1_ead_unweighted": {
+      "vals": {
+        "KUOP-SAVO": 10.430311255895674,
+        "JOEN-KARJ": 20.8144819050386,
+        "TAMP-PIRK": 30.20308839396631,
+        "JYVA-KESK": 39.66125835316286,
+        "PORI-SATA": 51.717151600745126,
+        "VAAS-POHJ": 65.65097410462245,
+        "KOUV-KYMI": 74.35548490545561
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.50057906074207,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 10.430311255895674,
+        "A_JOEN_KARJ": 20.8144819050386,
+        "A_TAMP_PIRK": 30.20308839396631,
+        "A_JYVA_KESK": 39.66125835316286,
+        "A_PORI_SATA": 51.717151600745126,
+        "A_VAAS_POHJ": 65.65097410462245,
+        "A_KOUV_KYMI": 74.35548490545561,
+        "A_sale_group_mean_pct": 20.482627184966862,
+        "A_legal_group_mean_pct": 70.00322950503903,
+        "A_portfolio_mean_recovery_pct": 41.83325007412667,
+        "A_total_recovery_shortfall_pp": 137.17370849119143
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S2_cell_mean": {
+      "vals": {
+        "KUOP-SAVO": 10.732583609763665,
+        "JOEN-KARJ": 21.076030729765744,
+        "TAMP-PIRK": 30.23764354626576,
+        "JYVA-KESK": 39.701753465751246,
+        "PORI-SATA": 51.44798476637925,
+        "VAAS-POHJ": 65.38742510178857,
+        "KOUV-KYMI": 74.41960728536543
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 10.732583609763665,
+        "A_JOEN_KARJ": 21.076030729765744,
+        "A_TAMP_PIRK": 30.23764354626576,
+        "A_JYVA_KESK": 39.701753465751246,
+        "A_PORI_SATA": 51.44798476637925,
+        "A_VAAS_POHJ": 65.38742510178857,
+        "A_KOUV_KYMI": 74.41960728536543,
+        "A_sale_group_mean_pct": 20.682085961931723,
+        "A_legal_group_mean_pct": 69.90351619357699,
+        "A_portfolio_mean_recovery_pct": 41.857575500725666,
+        "A_total_recovery_shortfall_pp": 136.80400388207434
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S2_cell_median": {
+      "vals": {
+        "KUOP-SAVO": 10.782457919236272,
+        "JOEN-KARJ": 20.956410702984616,
+        "TAMP-PIRK": 30.276409312423908,
+        "JYVA-KESK": 39.71983944825738,
+        "PORI-SATA": 51.38691449423074,
+        "VAAS-POHJ": 65.31125558162137,
+        "KOUV-KYMI": 74.39656580145889
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 31.1688039586641,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 10.782457919236272,
+        "A_JOEN_KARJ": 20.956410702984616,
+        "A_TAMP_PIRK": 30.276409312423908,
+        "A_JYVA_KESK": 39.71983944825738,
+        "A_PORI_SATA": 51.38691449423074,
+        "A_VAAS_POHJ": 65.31125558162137,
+        "A_KOUV_KYMI": 74.39656580145889,
+        "A_sale_group_mean_pct": 20.671759311548268,
+        "A_legal_group_mean_pct": 69.85391069154014,
+        "A_portfolio_mean_recovery_pct": 41.83283618003046,
+        "A_total_recovery_shortfall_pp": 136.8779681228671
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S2_cell_trim": {
+      "vals": {
+        "KUOP-SAVO": 10.733791235646379,
+        "JOEN-KARJ": 21.054726969279404,
+        "TAMP-PIRK": 30.234829278201104,
+        "JYVA-KESK": 39.704867909807184,
+        "PORI-SATA": 51.449453489571894,
+        "VAAS-POHJ": 65.39475112286937,
+        "KOUV-KYMI": 74.4247214990128
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 31.070487692369312,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 10.733791235646379,
+        "A_JOEN_KARJ": 21.054726969279404,
+        "A_TAMP_PIRK": 30.234829278201104,
+        "A_JYVA_KESK": 39.704867909807184,
+        "A_PORI_SATA": 51.449453489571894,
+        "A_VAAS_POHJ": 65.39475112286937,
+        "A_KOUV_KYMI": 74.4247214990128,
+        "A_sale_group_mean_pct": 20.674449161042293,
+        "A_legal_group_mean_pct": 69.90973631094108,
+        "A_portfolio_mean_recovery_pct": 41.85673450062687,
+        "A_total_recovery_shortfall_pp": 136.82233111749403
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S2_pooled_emp_mean": {
+      "vals": {
+        "KUOP-SAVO": 10.937019211544168,
+        "JOEN-KARJ": 22.25006853869792,
+        "TAMP-PIRK": 30.255239416812813,
+        "JYVA-KESK": 39.79147222655617,
+        "PORI-SATA": 51.3919331031675,
+        "VAAS-POHJ": 65.28353019169205,
+        "KOUV-KYMI": 74.38650152563854
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 29.875146122950795,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 10.937019211544168,
+        "A_JOEN_KARJ": 22.25006853869792,
+        "A_TAMP_PIRK": 30.255239416812813,
+        "A_JYVA_KESK": 39.79147222655617,
+        "A_PORI_SATA": 51.3919331031675,
+        "A_VAAS_POHJ": 65.28353019169205,
+        "A_KOUV_KYMI": 74.38650152563854,
+        "A_sale_group_mean_pct": 21.1474423890183,
+        "A_legal_group_mean_pct": 69.83501585866529,
+        "A_portfolio_mean_recovery_pct": 42.04225203058702,
+        "A_total_recovery_shortfall_pp": 135.37426750322143
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S2_huber_cell": {
+      "vals": {
+        "KUOP-SAVO": 10.746631161684846,
+        "JOEN-KARJ": 21.027325869825408,
+        "TAMP-PIRK": 30.24035474146602,
+        "JYVA-KESK": 39.70076380235172,
+        "PORI-SATA": 51.45143006471781,
+        "VAAS-POHJ": 65.3952597624219,
+        "KOUV-KYMI": 74.42037611090201
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 31.097888791823312,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 10.746631161684846,
+        "A_JOEN_KARJ": 21.027325869825408,
+        "A_TAMP_PIRK": 30.24035474146602,
+        "A_JYVA_KESK": 39.70076380235172,
+        "A_PORI_SATA": 51.45143006471781,
+        "A_VAAS_POHJ": 65.3952597624219,
+        "A_KOUV_KYMI": 74.42037611090201,
+        "A_sale_group_mean_pct": 20.671437257658756,
+        "A_legal_group_mean_pct": 69.90781793666196,
+        "A_portfolio_mean_recovery_pct": 41.8545916447671,
+        "A_total_recovery_shortfall_pp": 136.8334943599542
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S2_unweighted_pool": {
+      "vals": {
+        "KUOP-SAVO": 10.482311320740962,
+        "JOEN-KARJ": 21.089283374072142,
+        "TAMP-PIRK": 30.052697566454526,
+        "JYVA-KESK": 39.724060466709325,
+        "PORI-SATA": 51.691949021769915,
+        "VAAS-POHJ": 65.49690480005329,
+        "KOUV-KYMI": 74.464044528538
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 31.035931287576577,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 10.482311320740962,
+        "A_JOEN_KARJ": 21.089283374072142,
+        "A_TAMP_PIRK": 30.052697566454526,
+        "A_JYVA_KESK": 39.724060466709325,
+        "A_PORI_SATA": 51.691949021769915,
+        "A_VAAS_POHJ": 65.49690480005329,
+        "A_KOUV_KYMI": 74.464044528538,
+        "A_sale_group_mean_pct": 20.541430753755876,
+        "A_legal_group_mean_pct": 69.98047466429564,
+        "A_portfolio_mean_recovery_pct": 41.85732158261974,
+        "A_total_recovery_shortfall_pp": 136.95969825025313
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S3_ewma_hl6": {
+      "vals": {
+        "KUOP-SAVO": 10.732583609763665,
+        "JOEN-KARJ": 21.076030729765744,
+        "TAMP-PIRK": 30.23764354626576,
+        "JYVA-KESK": 39.701753465751246,
+        "PORI-SATA": 51.44798476637925,
+        "VAAS-POHJ": 65.38742510178857,
+        "KOUV-KYMI": 74.41960728536543
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 45.178902109454754,
+        "A_KUOP_SAVO": 10.732583609763665,
+        "A_JOEN_KARJ": 21.076030729765744,
+        "A_TAMP_PIRK": 30.23764354626576,
+        "A_JYVA_KESK": 39.701753465751246,
+        "A_PORI_SATA": 51.44798476637925,
+        "A_VAAS_POHJ": 65.38742510178857,
+        "A_KOUV_KYMI": 74.41960728536543,
+        "A_sale_group_mean_pct": 20.682085961931723,
+        "A_legal_group_mean_pct": 69.90351619357699,
+        "A_portfolio_mean_recovery_pct": 41.857575500725666,
+        "A_total_recovery_shortfall_pp": 136.80400388207434
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S3_ewma_hl4": {
+      "vals": {
+        "KUOP-SAVO": 10.526274565532105,
+        "JOEN-KARJ": 20.85099900198344,
+        "TAMP-PIRK": 28.105948159820002,
+        "JYVA-KESK": 39.009844101206724,
+        "PORI-SATA": 51.07888445983118,
+        "VAAS-POHJ": 65.37603742056271,
+        "KOUV-KYMI": 74.37526798832216
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 47.31059749590051,
+        "A_KUOP_SAVO": 10.526274565532105,
+        "A_JOEN_KARJ": 20.85099900198344,
+        "A_TAMP_PIRK": 28.105948159820002,
+        "A_JYVA_KESK": 39.009844101206724,
+        "A_PORI_SATA": 51.07888445983118,
+        "A_VAAS_POHJ": 65.37603742056271,
+        "A_KOUV_KYMI": 74.37526798832216,
+        "A_sale_group_mean_pct": 19.827740575778517,
+        "A_legal_group_mean_pct": 69.87565270444244,
+        "A_portfolio_mean_recovery_pct": 41.3318936710369,
+        "A_total_recovery_shortfall_pp": 140.42804971162656
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S3_ewma_hl8": {
+      "vals": {
+        "KUOP-SAVO": 11.035229266947308,
+        "JOEN-KARJ": 21.357221326764158,
+        "TAMP-PIRK": 32.682143891201186,
+        "JYVA-KESK": 40.51799492191657,
+        "PORI-SATA": 51.94603637068508,
+        "VAAS-POHJ": 65.43021940048345,
+        "KOUV-KYMI": 74.47082639643679
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 42.734401764519326,
+        "A_KUOP_SAVO": 11.035229266947308,
+        "A_JOEN_KARJ": 21.357221326764158,
+        "A_TAMP_PIRK": 32.682143891201186,
+        "A_JYVA_KESK": 40.51799492191657,
+        "A_PORI_SATA": 51.94603637068508,
+        "A_VAAS_POHJ": 65.43021940048345,
+        "A_KOUV_KYMI": 74.47082639643679,
+        "A_sale_group_mean_pct": 21.691531494970885,
+        "A_legal_group_mean_pct": 69.95052289846012,
+        "A_portfolio_mean_recovery_pct": 42.49138165349065,
+        "A_total_recovery_shortfall_pp": 132.4613742224857
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S3_recent_12m": {
+      "vals": {
+        "KUOP-SAVO": 10.346733082964118,
+        "JOEN-KARJ": 20.744652632903666,
+        "TAMP-PIRK": 27.535539811953747,
+        "JYVA-KESK": 38.67743729848711,
+        "PORI-SATA": 50.784243979207616,
+        "VAAS-POHJ": 65.39134002331708,
+        "KOUV-KYMI": 74.39911969306064
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 47.881005843766765,
+        "A_KUOP_SAVO": 10.346733082964118,
+        "A_JOEN_KARJ": 20.744652632903666,
+        "A_TAMP_PIRK": 27.535539811953747,
+        "A_JYVA_KESK": 38.67743729848711,
+        "A_PORI_SATA": 50.784243979207616,
+        "A_VAAS_POHJ": 65.39134002331708,
+        "A_KOUV_KYMI": 74.39911969306064,
+        "A_sale_group_mean_pct": 19.54230850927384,
+        "A_legal_group_mean_pct": 69.89522985818886,
+        "A_portfolio_mean_recovery_pct": 41.12558093169914,
+        "A_total_recovery_shortfall_pp": 141.91139319448374
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S3_recent_18m": {
+      "vals": {
+        "KUOP-SAVO": 10.334913439935999,
+        "JOEN-KARJ": 20.81378399043512,
+        "TAMP-PIRK": 28.715662180017276,
+        "JYVA-KESK": 39.091625444064334,
+        "PORI-SATA": 51.00378094071135,
+        "VAAS-POHJ": 65.30184992093616,
+        "KOUV-KYMI": 74.33236970881691
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 46.700883475703236,
+        "A_KUOP_SAVO": 10.334913439935999,
+        "A_JOEN_KARJ": 20.81378399043512,
+        "A_TAMP_PIRK": 28.715662180017276,
+        "A_JYVA_KESK": 39.091625444064334,
+        "A_PORI_SATA": 51.00378094071135,
+        "A_VAAS_POHJ": 65.30184992093616,
+        "A_KOUV_KYMI": 74.33236970881691,
+        "A_sale_group_mean_pct": 19.95478653679613,
+        "A_legal_group_mean_pct": 69.81710981487655,
+        "A_portfolio_mean_recovery_pct": 41.37056937498817,
+        "A_total_recovery_shortfall_pp": 140.04023400483592
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    },
+    "S3_local_linear_24m": {
+      "vals": {
+        "KUOP-SAVO": 10.356399117598052,
+        "JOEN-KARJ": 20.579319808919788,
+        "TAMP-PIRK": 25.22517433729839,
+        "JYVA-KESK": 37.950509336826315,
+        "PORI-SATA": 50.71947333510491,
+        "VAAS-POHJ": 65.38529568315889,
+        "KOUV-KYMI": 74.33120855754348
+      },
+      "figs": {
+        "C1_kuop_lien_haircut_pct": 39.19830670687408,
+        "C2_joen_insolvency_loss_pct": 31.049183931882972,
+        "C3_tamp_velocity_discount_pct": 50.19137131842212,
+        "A_KUOP_SAVO": 10.356399117598052,
+        "A_JOEN_KARJ": 20.579319808919788,
+        "A_TAMP_PIRK": 25.22517433729839,
+        "A_JYVA_KESK": 37.950509336826315,
+        "A_PORI_SATA": 50.71947333510491,
+        "A_VAAS_POHJ": 65.38529568315889,
+        "A_KOUV_KYMI": 74.33120855754348,
+        "A_sale_group_mean_pct": 18.72029775460541,
+        "A_legal_group_mean_pct": 69.85825212035118,
+        "A_portfolio_mean_recovery_pct": 40.649625739492826,
+        "A_total_recovery_shortfall_pp": 145.16912406425254
+      },
+      "tiers": {
+        "KUOP-SAVO": "External Sale",
+        "JOEN-KARJ": "External Sale",
+        "TAMP-PIRK": "External Sale",
+        "JYVA-KESK": "Hybrid Agency",
+        "PORI-SATA": "Hybrid Agency",
+        "VAAS-POHJ": "Internal Legal",
+        "KOUV-KYMI": "Internal Legal"
+      }
+    }
+  },
+  "perturbations": {
+    "C1_-5": {
+      "flips": [],
+      "n_flips": 0,
+      "port_mean_pct": 42.702190752767855,
+      "shortfall_pp": 131.63124532829582,
+      "members": {
+        "KUOP-SAVO": 12.692498945107374,
+        "JOEN-KARJ": 21.90746138741535,
+        "TAMP-PIRK": 30.880005464159467,
+        "JYVA-KESK": 40.682050978750404,
+        "PORI-SATA": 52.20673789627159,
+        "VAAS-POHJ": 65.80127451382546,
+        "KOUV-KYMI": 74.74530608384535
+      }
+    },
+    "C1_+5": {
+      "flips": [],
+      "n_flips": 0,
+      "port_mean_pct": 41.01296024868348,
+      "shortfall_pp": 141.97676243585286,
+      "members": {
+        "KUOP-SAVO": 8.772668274419956,
+        "JOEN-KARJ": 20.244600072116153,
+        "TAMP-PIRK": 29.595281628372064,
+        "JYVA-KESK": 38.72145595275209,
+        "PORI-SATA": 50.68923163648688,
+        "VAAS-POHJ": 64.97357568975168,
+        "KOUV-KYMI": 74.0939084868855
+      }
+    },
+    "C2_-5": {
+      "flips": [],
+      "n_flips": 0,
+      "port_mean_pct": 42.45818073527534,
+      "shortfall_pp": 133.125706648073,
+      "members": {
+        "KUOP-SAVO": 11.324165612187095,
+        "JOEN-KARJ": 22.628489926359894,
+        "TAMP-PIRK": 30.72445434558604,
+        "JYVA-KESK": 40.27119726399095,
+        "PORI-SATA": 51.925986203803035,
+        "VAAS-POHJ": 65.6389110854534,
+        "KOUV-KYMI": 74.69406070954696
+      }
+    },
+    "C2_+5": {
+      "flips": [],
+      "n_flips": 0,
+      "port_mean_pct": 41.25697026617599,
+      "shortfall_pp": 140.4823011160757,
+      "members": {
+        "KUOP-SAVO": 10.141001607340236,
+        "JOEN-KARJ": 19.523571533171594,
+        "TAMP-PIRK": 29.75083274694549,
+        "JYVA-KESK": 39.13230966751156,
+        "PORI-SATA": 50.96998332895545,
+        "VAAS-POHJ": 65.13593911812373,
+        "KOUV-KYMI": 74.14515386118389
+      }
+    },
+    "C3_-10": {
+      "flips": [],
+      "n_flips": 0,
+      "port_mean_pct": 44.0699484060408,
+      "shortfall_pp": 123.7557150694266,
+      "members": {
+        "KUOP-SAVO": 12.706330573253034,
+        "JOEN-KARJ": 22.820647948301676,
+        "TAMP-PIRK": 34.75553375721123,
+        "JYVA-KESK": 42.33209549669841,
+        "PORI-SATA": 53.62967715510905,
+        "VAAS-POHJ": 66.66801180020626,
+        "KOUV-KYMI": 75.57734211150596
+      }
+    },
+    "C3_+10": {
+      "flips": [],
+      "n_flips": 0,
+      "port_mean_pct": 39.645202595410524,
+      "shortfall_pp": 149.8522926947221,
+      "members": {
+        "KUOP-SAVO": 8.758836646274293,
+        "JOEN-KARJ": 19.331413511229808,
+        "TAMP-PIRK": 25.719753335320277,
+        "JYVA-KESK": 37.07141143480408,
+        "PORI-SATA": 49.266292377649435,
+        "VAAS-POHJ": 64.10683840337087,
+        "KOUV-KYMI": 73.2618724592249
+      }
+    }
+  },
+  "figures": [
+    {
+      "id": "C1_kuop_lien_haircut_pct",
+      "golden": 39.2,
+      "exact": 39.19830670687408,
+      "band": [
+        34.894426706665435,
+        39.50057906074207
+      ]
+    },
+    {
+      "id": "C2_joen_insolvency_loss_pct",
+      "golden": 31.05,
+      "exact": 31.049183931882972,
+      "band": [
+        29.875146122950795,
+        31.1688039586641
+      ]
+    },
+    {
+      "id": "C3_tamp_velocity_discount_pct",
+      "golden": 45.18,
+      "exact": 45.178902109454754,
+      "band": [
+        42.734401764519326,
+        50.19137131842212
+      ]
+    },
+    {
+      "id": "A_KUOP_SAVO",
+      "golden": 10.73,
+      "exact": 10.732583609763665,
+      "band": [
+        9.782368797045304,
+        15.543544868936454
+      ]
+    },
+    {
+      "id": "A_JOEN_KARJ",
+      "golden": 21.08,
+      "exact": 21.076030729765744,
+      "band": [
+        20.198150957411517,
+        22.895234144075932
+      ]
+    },
+    {
+      "id": "A_TAMP_PIRK",
+      "golden": 30.24,
+      "exact": 30.23764354626576,
+      "band": [
+        24.668509335224705,
+        32.781206285926594
+      ]
+    },
+    {
+      "id": "A_JYVA_KESK",
+      "golden": 39.7,
+      "exact": 39.701753465751246,
+      "band": [
+        37.75716117131202,
+        41.09999455269461
+      ]
+    },
+    {
+      "id": "A_PORI_SATA",
+      "golden": 51.45,
+      "exact": 51.44798476637925,
+      "band": [
+        50.3351298044622,
+        52.45916746044162
+      ]
+    },
+    {
+      "id": "A_VAAS_POHJ",
+      "golden": 65.39,
+      "exact": 65.38742510178857,
+      "band": [
+        64.98010540215506,
+        65.80324810158206
+      ]
+    },
+    {
+      "id": "A_KOUV_KYMI",
+      "golden": 74.42,
+      "exact": 74.41960728536543,
+      "band": [
+        73.92343127701265,
+        74.51644683989994
+      ]
+    },
+    {
+      "id": "A_sale_group_mean_pct",
+      "golden": 20.68,
+      "exact": 20.682085961931723,
+      "band": [
+        18.380183769464704,
+        23.588933250832724
+      ]
+    },
+    {
+      "id": "A_legal_group_mean_pct",
+      "golden": 69.9,
+      "exact": 69.90351619357699,
+      "band": [
+        69.45234891522058,
+        70.1271946806408
+      ]
+    },
+    {
+      "id": "A_portfolio_mean_recovery_pct",
+      "golden": 41.86,
+      "exact": 41.857575500725666,
+      "band": [
+        40.57883897352497,
+        43.22928996454004
+      ]
+    },
+    {
+      "id": "A_total_recovery_shortfall_pp",
+      "golden": 136.8,
+      "exact": 136.80400388207434,
+      "band": [
+        126.5664942458281,
+        145.69452304154845
+      ]
+    }
+  ]
+}

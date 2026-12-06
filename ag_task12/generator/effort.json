@@ -1,0 +1,1127 @@
+{
+  "weights": {
+    "recommendation": 18,
+    "components": 20,
+    "asks": 53,
+    "instruction": 9
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed 2021-2026 Savo-Karjala six-table account, collateral, employer, court, audit, and credit-pool mesh",
+      "graded_as": "Step-by-Step",
+      "figure": "r1_ledger_rows",
+      "depends": [],
+      "golden": 25040,
+      "exact": true,
+      "passes": {
+        "quick": 18040,
+        "careful": 25040,
+        "thorough": 25040
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Kuopio North Savo Cross-Collateralized Co-Obligor Lien Haircut (C1)",
+      "graded_as": "Component 1",
+      "figure": "r2_c1_kuop_lien_pct",
+      "depends": [
+        "R1"
+      ],
+      "precedent": [
+        "L02",
+        "L09",
+        "L10"
+      ],
+      "golden": 39.2,
+      "band": [
+        34.89,
+        39.5
+      ],
+      "partly": [
+        32.39,
+        42.0
+      ],
+      "passes": {
+        "quick": 0.0,
+        "careful": 3.13,
+        "thorough": 39.2
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Joensuu North Karelia Linked Employer-Insolvency Garnishment Loss (C2)",
+      "graded_as": "Component 2",
+      "figure": "r3_c2_joen_insolv_pct",
+      "depends": [
+        "R1"
+      ],
+      "precedent": [
+        "N03",
+        "L21",
+        "N12"
+      ],
+      "golden": 31.05,
+      "band": [
+        29.88,
+        31.17
+      ],
+      "partly": [
+        27.38,
+        33.67
+      ],
+      "passes": {
+        "quick": 0.0,
+        "careful": 2.64,
+        "thorough": 31.05
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Tampere Pirkanmaa Recency-Weighted Post-Reform Court Velocity Discount (C3)",
+      "graded_as": "Component 3",
+      "figure": "r4_c3_tamp_vel_pct",
+      "depends": [
+        "R1"
+      ],
+      "precedent": [
+        "L34",
+        "L39",
+        "N31"
+      ],
+      "golden": 45.18,
+      "band": [
+        42.73,
+        50.19
+      ],
+      "partly": [
+        39.73,
+        53.19
+      ],
+      "passes": {
+        "quick": 0.0,
+        "careful": 25.61,
+        "thorough": 45.18
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Native-Unit 2025-2026 Liquidation, Garnishment & Court-Velocity Falsification (F1-F3)",
+      "graded_as": "Step-by-Step",
+      "figure": "r5_fal_composite",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "precedent": [
+        "L28"
+      ],
+      "golden": 1.0,
+      "band": [
+        0.0,
+        1.8
+      ],
+      "partly": [
+        0.0,
+        3.0
+      ],
+      "passes": {
+        "quick": 14.94,
+        "careful": 10.44,
+        "thorough": 1.0
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Seven-Pool Projected 2027 24-Month Net Discounted Cash Recovery Rates (% EAD)",
+      "graded_as": "Ask 1",
+      "figure": "r6_pool_recoveries",
+      "depends": [
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "precedent": [
+        "L11",
+        "L32",
+        "L63"
+      ],
+      "golden": {
+        "KUOP-SAVO": 10.73,
+        "JOEN-KARJ": 21.08,
+        "TAMP-PIRK": 30.24,
+        "JYVA-KESK": 39.7,
+        "PORI-SATA": 51.45,
+        "VAAS-POHJ": 65.39,
+        "KOUV-KYMI": 74.42
+      },
+      "bands": {
+        "KUOP-SAVO": [
+          9.78,
+          15.54
+        ],
+        "JOEN-KARJ": [
+          20.2,
+          22.9
+        ],
+        "TAMP-PIRK": [
+          24.67,
+          32.78
+        ],
+        "JYVA-KESK": [
+          37.76,
+          41.1
+        ],
+        "PORI-SATA": [
+          50.34,
+          52.46
+        ],
+        "VAAS-POHJ": [
+          64.98,
+          65.8
+        ],
+        "KOUV-KYMI": [
+          73.92,
+          74.52
+        ]
+      },
+      "passes": {
+        "quick": {
+          "KUOP-SAVO": 81.5,
+          "JOEN-KARJ": 86.2,
+          "TAMP-PIRK": 98.0,
+          "JYVA-KESK": 97.0,
+          "PORI-SATA": 98.0,
+          "VAAS-POHJ": 91.5,
+          "KOUV-KYMI": 98.0
+        },
+        "careful": {
+          "KUOP-SAVO": 59.62,
+          "JOEN-KARJ": 65.86,
+          "TAMP-PIRK": 67.31,
+          "JYVA-KESK": 72.55,
+          "PORI-SATA": 75.89,
+          "VAAS-POHJ": 74.4,
+          "KOUV-KYMI": 81.83
+        },
+        "thorough": {
+          "KUOP-SAVO": 10.73,
+          "JOEN-KARJ": 21.08,
+          "TAMP-PIRK": 30.24,
+          "JYVA-KESK": 39.7,
+          "PORI-SATA": 51.45,
+          "VAAS-POHJ": 65.39,
+          "KOUV-KYMI": 74.42
+        }
+      }
+    },
+    {
+      "id": "R7",
+      "name": "External-Sale/Internal-Legal Means, Portfolio Mean Recovery & Total Shortfall",
+      "graded_as": "Ask 2",
+      "figure": "r7_portfolio_subtotals",
+      "depends": [
+        "R2",
+        "R3",
+        "R4",
+        "R6"
+      ],
+      "precedent": [
+        "L11",
+        "L32",
+        "L63"
+      ],
+      "golden": {
+        "sale_group_mean_pct": 20.68,
+        "legal_group_mean_pct": 69.9,
+        "portfolio_mean_recovery_pct": 41.86,
+        "total_recovery_shortfall_pp": 136.8
+      },
+      "bands": {
+        "sale_group_mean_pct": [
+          18.38,
+          23.59
+        ],
+        "legal_group_mean_pct": [
+          69.45,
+          70.13
+        ],
+        "portfolio_mean_recovery_pct": [
+          40.58,
+          43.23
+        ],
+        "total_recovery_shortfall_pp": [
+          126.57,
+          145.69
+        ]
+      },
+      "passes": {
+        "quick": {
+          "sale_group_mean_pct": 88.57,
+          "legal_group_mean_pct": 94.75,
+          "portfolio_mean_recovery_pct": 92.89,
+          "total_recovery_shortfall_pp": 0.0
+        },
+        "careful": {
+          "sale_group_mean_pct": 64.27,
+          "legal_group_mean_pct": 78.12,
+          "portfolio_mean_recovery_pct": 71.07,
+          "total_recovery_shortfall_pp": 0.0
+        },
+        "thorough": {
+          "sale_group_mean_pct": 20.68,
+          "legal_group_mean_pct": 69.9,
+          "portfolio_mean_recovery_pct": 41.86,
+          "total_recovery_shortfall_pp": 136.8
+        }
+      }
+    },
+    {
+      "id": "R8",
+      "name": "2027 Distressed-Credit Pool Workout-Channel Allocation Table",
+      "graded_as": "Recommendation",
+      "figure": "r8_channel_call",
+      "depends": [
+        "R6",
+        "R7"
+      ],
+      "precedent": [
+        "L11",
+        "L32",
+        "L63"
+      ],
+      "ordered": true,
+      "golden": [
+        "JOEN-KARJ: External Sale",
+        "JYVA-KESK: Hybrid Agency",
+        "KOUV-KYMI: Internal Legal",
+        "KUOP-SAVO: External Sale",
+        "PORI-SATA: Hybrid Agency",
+        "TAMP-PIRK: External Sale",
+        "VAAS-POHJ: Internal Legal"
+      ],
+      "passes": {
+        "quick": [
+          "JOEN-KARJ: Internal Legal",
+          "JYVA-KESK: Internal Legal",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: Internal Legal",
+          "PORI-SATA: Internal Legal",
+          "TAMP-PIRK: Internal Legal",
+          "VAAS-POHJ: Internal Legal"
+        ],
+        "careful": [
+          "JOEN-KARJ: Internal Legal",
+          "JYVA-KESK: Internal Legal",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: Internal Legal",
+          "PORI-SATA: Internal Legal",
+          "TAMP-PIRK: Internal Legal",
+          "VAAS-POHJ: Internal Legal"
+        ],
+        "thorough": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Shared co-obligor master-facility loans carry senior liens on pledged assets in Kuopio North Savo across D1+D2+D6.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Linked regional employer bankruptcies (KONKURSSI) and court restructurings (SANEERAUS) wipe out payroll-garnishment flows in Joensuu North Karelia across D1+D3+D6.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Post-reform urban Pirkanmaa district-court docket backlogs slowed enforcement remittance velocity well below 6-year pooled averages across D5+D6.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": [
+        "JOEN-KARJ: External Sale",
+        "JYVA-KESK: Hybrid Agency",
+        "KOUV-KYMI: Internal Legal",
+        "KUOP-SAVO: External Sale",
+        "PORI-SATA: Hybrid Agency",
+        "TAMP-PIRK: External Sale",
+        "VAAS-POHJ: Internal Legal"
+      ],
+      "golden": true
+    },
+    {
+      "name": "S1 lost alone",
+      "answer": [
+        "JOEN-KARJ: External Sale",
+        "JYVA-KESK: Hybrid Agency",
+        "KOUV-KYMI: Internal Legal",
+        "KUOP-SAVO: Hybrid Agency",
+        "PORI-SATA: Internal Legal",
+        "TAMP-PIRK: Hybrid Agency",
+        "VAAS-POHJ: Internal Legal"
+      ]
+    },
+    {
+      "name": "S2 lost alone",
+      "answer": [
+        "JOEN-KARJ: Hybrid Agency",
+        "JYVA-KESK: Hybrid Agency",
+        "KOUV-KYMI: Internal Legal",
+        "KUOP-SAVO: External Sale",
+        "PORI-SATA: Internal Legal",
+        "TAMP-PIRK: Hybrid Agency",
+        "VAAS-POHJ: Internal Legal"
+      ]
+    },
+    {
+      "name": "S3 lost alone",
+      "answer": [
+        "JOEN-KARJ: External Sale",
+        "JYVA-KESK: Hybrid Agency",
+        "KOUV-KYMI: Internal Legal",
+        "KUOP-SAVO: External Sale",
+        "PORI-SATA: Hybrid Agency",
+        "TAMP-PIRK: Hybrid Agency",
+        "VAAS-POHJ: Internal Legal"
+      ]
+    },
+    {
+      "name": "S1+S2 lost",
+      "answer": [
+        "JOEN-KARJ: Internal Legal",
+        "JYVA-KESK: Internal Legal",
+        "KOUV-KYMI: Internal Legal",
+        "KUOP-SAVO: Hybrid Agency",
+        "PORI-SATA: Internal Legal",
+        "TAMP-PIRK: Hybrid Agency",
+        "VAAS-POHJ: Internal Legal"
+      ]
+    },
+    {
+      "name": "S1+S3 lost",
+      "answer": [
+        "JOEN-KARJ: Hybrid Agency",
+        "JYVA-KESK: Internal Legal",
+        "KOUV-KYMI: Internal Legal",
+        "KUOP-SAVO: Hybrid Agency",
+        "PORI-SATA: Internal Legal",
+        "TAMP-PIRK: Internal Legal",
+        "VAAS-POHJ: Internal Legal"
+      ]
+    },
+    {
+      "name": "S2+S3 lost",
+      "answer": [
+        "JOEN-KARJ: Hybrid Agency",
+        "JYVA-KESK: Hybrid Agency",
+        "KOUV-KYMI: Internal Legal",
+        "KUOP-SAVO: External Sale",
+        "PORI-SATA: Internal Legal",
+        "TAMP-PIRK: Hybrid Agency",
+        "VAAS-POHJ: Internal Legal"
+      ]
+    },
+    {
+      "name": "reflex route",
+      "answer": [
+        "JOEN-KARJ: Internal Legal",
+        "JYVA-KESK: Internal Legal",
+        "KOUV-KYMI: Internal Legal",
+        "KUOP-SAVO: Internal Legal",
+        "PORI-SATA: Internal Legal",
+        "TAMP-PIRK: Internal Legal",
+        "VAAS-POHJ: Internal Legal"
+      ]
+    },
+    {
+      "name": "direct route",
+      "answer": [
+        "JOEN-KARJ: Internal Legal",
+        "JYVA-KESK: Internal Legal",
+        "KOUV-KYMI: Internal Legal",
+        "KUOP-SAVO: Internal Legal",
+        "PORI-SATA: Internal Legal",
+        "TAMP-PIRK: Internal Legal",
+        "VAAS-POHJ: Internal Legal"
+      ]
+    },
+    {
+      "name": "run_generous",
+      "answer": [
+        "JOEN-KARJ: Internal Legal",
+        "JYVA-KESK: Internal Legal",
+        "KOUV-KYMI: Internal Legal",
+        "KUOP-SAVO: Internal Legal",
+        "PORI-SATA: Internal Legal",
+        "TAMP-PIRK: Internal Legal",
+        "VAAS-POHJ: Internal Legal"
+      ]
+    },
+    {
+      "name": "run_hedge",
+      "answer": [
+        "JOEN-KARJ: Hybrid Agency",
+        "JYVA-KESK: Internal Legal",
+        "KOUV-KYMI: Internal Legal",
+        "KUOP-SAVO: Hybrid Agency",
+        "PORI-SATA: Internal Legal",
+        "TAMP-PIRK: Hybrid Agency",
+        "VAAS-POHJ: Internal Legal"
+      ]
+    },
+    {
+      "name": "run_cutoff",
+      "answer": [
+        "JOEN-KARJ: External Sale",
+        "JYVA-KESK: External Sale",
+        "KOUV-KYMI: External Sale",
+        "KUOP-SAVO: External Sale",
+        "PORI-SATA: External Sale",
+        "TAMP-PIRK: External Sale",
+        "VAAS-POHJ: External Sale"
+      ]
+    },
+    {
+      "name": "ofs_S1_same_borrower_only",
+      "answer": [
+        "JOEN-KARJ: External Sale",
+        "JYVA-KESK: Hybrid Agency",
+        "KOUV-KYMI: Internal Legal",
+        "KUOP-SAVO: Hybrid Agency",
+        "PORI-SATA: Internal Legal",
+        "TAMP-PIRK: Hybrid Agency",
+        "VAAS-POHJ: Internal Legal"
+      ]
+    },
+    {
+      "name": "ofs_S2_konkurssi_only",
+      "answer": [
+        "JOEN-KARJ: Hybrid Agency",
+        "JYVA-KESK: Hybrid Agency",
+        "KOUV-KYMI: Internal Legal",
+        "KUOP-SAVO: External Sale",
+        "PORI-SATA: Hybrid Agency",
+        "TAMP-PIRK: External Sale",
+        "VAAS-POHJ: Internal Legal"
+      ]
+    },
+    {
+      "name": "ofs_S3_drop_2021_22",
+      "answer": [
+        "JOEN-KARJ: External Sale",
+        "JYVA-KESK: Hybrid Agency",
+        "KOUV-KYMI: Internal Legal",
+        "KUOP-SAVO: External Sale",
+        "PORI-SATA: Hybrid Agency",
+        "TAMP-PIRK: Hybrid Agency",
+        "VAAS-POHJ: Internal Legal"
+      ]
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_answer": [
+      "JOEN-KARJ: External Sale",
+      "JYVA-KESK: Hybrid Agency",
+      "KOUV-KYMI: Internal Legal",
+      "KUOP-SAVO: External Sale",
+      "PORI-SATA: Hybrid Agency",
+      "TAMP-PIRK: External Sale",
+      "VAAS-POHJ: Internal Legal"
+    ],
+    "golden_family": [
+      {
+        "name": "S1_cell_mean",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S1_cell_median",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S1_cell_trim",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S1_pooled_cat_mean",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S1_huber_cell",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S1_ead_unweighted",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S2_cell_mean",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S2_cell_median",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S2_cell_trim",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S2_pooled_emp_mean",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S2_huber_cell",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S2_unweighted_pool",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S3_ewma_hl6",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S3_ewma_hl4",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S3_ewma_hl8",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S3_recent_12m",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S3_recent_18m",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S3_local_linear_24m",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "S1 lost alone",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: Hybrid Agency",
+          "PORI-SATA: Internal Legal",
+          "TAMP-PIRK: Hybrid Agency",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S2 lost alone",
+        "answer": [
+          "JOEN-KARJ: Hybrid Agency",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Internal Legal",
+          "TAMP-PIRK: Hybrid Agency",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "S3 lost alone",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: Hybrid Agency",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "reflex route",
+        "answer": [
+          "JOEN-KARJ: Internal Legal",
+          "JYVA-KESK: Internal Legal",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: Internal Legal",
+          "PORI-SATA: Internal Legal",
+          "TAMP-PIRK: Internal Legal",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "direct route",
+        "answer": [
+          "JOEN-KARJ: Internal Legal",
+          "JYVA-KESK: Internal Legal",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: Internal Legal",
+          "PORI-SATA: Internal Legal",
+          "TAMP-PIRK: Internal Legal",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "run_generous",
+        "answer": [
+          "JOEN-KARJ: Internal Legal",
+          "JYVA-KESK: Internal Legal",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: Internal Legal",
+          "PORI-SATA: Internal Legal",
+          "TAMP-PIRK: Internal Legal",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "run_hedge",
+        "answer": [
+          "JOEN-KARJ: Hybrid Agency",
+          "JYVA-KESK: Internal Legal",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: Hybrid Agency",
+          "PORI-SATA: Internal Legal",
+          "TAMP-PIRK: Hybrid Agency",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "run_cutoff",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: External Sale",
+          "KOUV-KYMI: External Sale",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: External Sale",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: External Sale"
+        ]
+      },
+      {
+        "name": "ofs_S1_same_borrower_only",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: Hybrid Agency",
+          "PORI-SATA: Internal Legal",
+          "TAMP-PIRK: Hybrid Agency",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "ofs_S2_konkurssi_only",
+        "answer": [
+          "JOEN-KARJ: Hybrid Agency",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "name": "ofs_S3_drop_2021_22",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: Hybrid Agency",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "C1_-5",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "input": "C1_+5",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "input": "C2_-5",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "input": "C2_+5",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "input": "C3_-10",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      },
+      {
+        "input": "C3_+10",
+        "answer": [
+          "JOEN-KARJ: External Sale",
+          "JYVA-KESK: Hybrid Agency",
+          "KOUV-KYMI: Internal Legal",
+          "KUOP-SAVO: External Sale",
+          "PORI-SATA: Hybrid Agency",
+          "TAMP-PIRK: External Sale",
+          "VAAS-POHJ: Internal Legal"
+        ]
+      }
+    ]
+  },
+  "factorial": {
+    "golden_answer": [
+      "JOEN-KARJ: External Sale",
+      "JYVA-KESK: Hybrid Agency",
+      "KOUV-KYMI: Internal Legal",
+      "KUOP-SAVO: External Sale",
+      "PORI-SATA: Hybrid Agency",
+      "TAMP-PIRK: External Sale",
+      "VAAS-POHJ: Internal Legal"
+    ],
+    "reflex_route": {
+      "answer": [
+        "JOEN-KARJ: Internal Legal",
+        "JYVA-KESK: Internal Legal",
+        "KOUV-KYMI: Internal Legal",
+        "KUOP-SAVO: Internal Legal",
+        "PORI-SATA: Internal Legal",
+        "TAMP-PIRK: Internal Legal",
+        "VAAS-POHJ: Internal Legal"
+      ]
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "Cross-collateralized co-obligor master-facility senior lien waterfall inheritance",
+        "kind": "stump",
+        "precedent": [
+          "L02",
+          "L09",
+          "L10"
+        ],
+        "dropped": {
+          "answer": [
+            "JOEN-KARJ: External Sale",
+            "JYVA-KESK: Hybrid Agency",
+            "KOUV-KYMI: Internal Legal",
+            "KUOP-SAVO: Hybrid Agency",
+            "PORI-SATA: Internal Legal",
+            "TAMP-PIRK: Hybrid Agency",
+            "VAAS-POHJ: Internal Legal"
+          ],
+          "results_moved": [
+            "R2",
+            "R5",
+            "R6",
+            "R7",
+            "R8"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "JOEN-KARJ: Hybrid Agency",
+            "JYVA-KESK: Hybrid Agency",
+            "KOUV-KYMI: Internal Legal",
+            "KUOP-SAVO: External Sale",
+            "PORI-SATA: Internal Legal",
+            "TAMP-PIRK: Hybrid Agency",
+            "VAAS-POHJ: Internal Legal"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Linked employer Y-tunnus bankruptcy (KONKURSSI) & restructuring (SANEERAUS) garnishment loss",
+        "kind": "stump",
+        "precedent": [
+          "N03",
+          "L21",
+          "N12"
+        ],
+        "dropped": {
+          "answer": [
+            "JOEN-KARJ: Hybrid Agency",
+            "JYVA-KESK: Hybrid Agency",
+            "KOUV-KYMI: Internal Legal",
+            "KUOP-SAVO: External Sale",
+            "PORI-SATA: Internal Legal",
+            "TAMP-PIRK: Hybrid Agency",
+            "VAAS-POHJ: Internal Legal"
+          ],
+          "results_moved": [
+            "R3",
+            "R5",
+            "R6",
+            "R7",
+            "R8"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "JOEN-KARJ: Hybrid Agency",
+            "JYVA-KESK: Internal Legal",
+            "KOUV-KYMI: Internal Legal",
+            "KUOP-SAVO: Hybrid Agency",
+            "PORI-SATA: Internal Legal",
+            "TAMP-PIRK: Internal Legal",
+            "VAAS-POHJ: Internal Legal"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Recency-weighted post-reform district-court enforcement remittance velocity drift",
+        "kind": "stump",
+        "precedent": [
+          "L34",
+          "L39",
+          "N31"
+        ],
+        "dropped": {
+          "answer": [
+            "JOEN-KARJ: External Sale",
+            "JYVA-KESK: Hybrid Agency",
+            "KOUV-KYMI: Internal Legal",
+            "KUOP-SAVO: External Sale",
+            "PORI-SATA: Hybrid Agency",
+            "TAMP-PIRK: Hybrid Agency",
+            "VAAS-POHJ: Internal Legal"
+          ],
+          "results_moved": [
+            "R4",
+            "R5",
+            "R6",
+            "R7",
+            "R8"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "JOEN-KARJ: Internal Legal",
+            "JYVA-KESK: Internal Legal",
+            "KOUV-KYMI: Internal Legal",
+            "KUOP-SAVO: Hybrid Agency",
+            "PORI-SATA: Internal Legal",
+            "TAMP-PIRK: Hybrid Agency",
+            "VAAS-POHJ: Internal Legal"
+          ],
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      }
+    ]
+  }
+}

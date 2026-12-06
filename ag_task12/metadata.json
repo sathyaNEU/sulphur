@@ -1,0 +1,144 @@
+{
+  "task": "ag_task12",
+  "organization": "Savo-Karjala Osuusluotto",
+  "jurisdiction": "Finland",
+  "currency": "EUR / % of Pool EAD",
+  "timezone": "Europe/Helsinki",
+  "as_of": "2026-10-31",
+  "as_of_date": "2026-10-31",
+  "usable_file_count": 10,
+  "distractor_file_count": 3,
+  "total_file_count": 13,
+  "files": [
+    {
+      "filename": "SKO_Recovery_Valuation_Standard_2027.pdf",
+      "format": "pdf",
+      "role": "usable",
+      "size_bytes": 41809,
+      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Savo-Karjala Osuusluotto Credit Risk Standard SKO-2027-03 defining 24-month discounted recovery accounting, channel hurdles, and deliverable schemas."
+    },
+    {
+      "filename": "Core_Banking_Migration_Note_2024.pdf",
+      "format": "pdf",
+      "role": "usable",
+      "size_bytes": 45250,
+      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Systems Note IT-2024-06 documenting the 2024 identifier cutover across regional credit accounts, collateral, registry, and judicial feeds."
+    },
+    {
+      "filename": "regional_credit_pool_master.xlsx",
+      "format": "xlsx",
+      "role": "usable",
+      "size_bytes": 9356,
+      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Master regional credit pool register, identifier crosswalk, and Finnish district court directory."
+    },
+    {
+      "filename": "delinquent_account_ledger_2021_2026.csv",
+      "format": "csv",
+      "role": "usable",
+      "size_bytes": 3202214,
+      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Delinquent loan account balance and historical snapshot ledger across Finnish regional portfolios (2022-2026)."
+    },
+    {
+      "filename": "collateral_lien_registry_2024_2026.csv",
+      "format": "csv",
+      "role": "usable",
+      "size_bytes": 691741,
+      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Pledged collateral asset registry recording Savo-Karjala and third-party facility security registrations by pledged asset."
+    },
+    {
+      "filename": "foreclosure_liquidation_log_2024_2026.tsv",
+      "format": "tsv",
+      "role": "usable",
+      "size_bytes": 91402,
+      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Closed 2024-2025 judicial foreclosure auction log recording gross collateral appraisals and net realized proceeds."
+    },
+    {
+      "filename": "prh_employer_insolvency_register_2026.csv",
+      "format": "csv",
+      "role": "usable",
+      "size_bytes": 34120,
+      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Finnish Patent and Registration Office (PRH) corporate Y-tunnus standing extract across regional employers."
+    },
+    {
+      "filename": "payroll_garnishment_remittances_2025_2026.csv",
+      "format": "csv",
+      "role": "usable",
+      "size_bytes": 78617,
+      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "National Enforcement Authority (Ulosottolaitos) 2025-2026 payroll-garnishment remittance advices by employer business ID."
+    },
+    {
+      "filename": "enforcement_remittance_ledger_2021_2026.csv",
+      "format": "csv",
+      "role": "usable",
+      "size_bytes": 1275384,
+      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Monthly Finnish district-office docket balance and remittance ledger spanning January 2021 through October 2026."
+    },
+    {
+      "filename": "district_court_case_intake_2021_2026.csv",
+      "format": "csv",
+      "role": "usable",
+      "size_bytes": 5346,
+      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Quarterly Finnish district-court enforcement case intake, closed dockets, pending backlog, and median disposition times (2021-Q1 to 2026-Q3)."
+    },
+    {
+      "filename": "branch_atm_cash_servicing_2026.csv",
+      "format": "csv",
+      "role": "distractor",
+      "size_bytes": 6433,
+      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Regional cooperative branch ATM cash replenishment and armored courier fee log (2026)."
+    },
+    {
+      "filename": "member_shareholder_meetings_2026.csv",
+      "format": "csv",
+      "role": "distractor",
+      "size_bytes": 829,
+      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Regional chapter spring and autumn cooperative member assembly attendance and venue costs (2026)."
+    },
+    {
+      "filename": "headquarters_it_licenses_2026.json",
+      "format": "json",
+      "role": "distractor",
+      "size_bytes": 1845,
+      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Quarterly headquarters corporate software seat counts and license renewal invoices (2026)."
+    }
+  ]
+}

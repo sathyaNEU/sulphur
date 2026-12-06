@@ -1,0 +1,27 @@
+{
+  "task": "ag_task12",
+  "stage": "ready",
+  "domain": "banking-credit-financial-risk",
+  "subdomain": "collections-recovery",
+  "analysis_type": "descriptive-distribution",
+  "answer_shape": "16 (ranked-list-cap)",
+  "seed": 1237,
+  "core_pass": true,
+  "v4_hardened": true,
+  "deliverables": [
+    "savokarjala_recovery_review_2027.csv",
+    "savokarjala_recovery_model_2027.xlsx"
+  ],
+  "card": ".claude/skills/fingerprint/cards/ag_task12.json",
+  "core": "ag_task12/generator/core.py",
+  "stage4_pass2": {
+    "gates": "13/13 PASS (0 FAIL, 2 WARN)",
+    "leak_reader": "CLEAR (all 10 REVIEW lines harmless)",
+    "determinism_judge": "DETERMINISTIC / APPROVE (0/122 mismatches, 0 unpinned forks across 32 forks & 637 Cartesian combos, giveaway_check CLEAN)",
+    "manifest_md5": {
+      "prompt.txt": "22dc6c000777f3c8020475bd30663b8e",
+      "target.zip": "161bc3f293cfd105a93ba5ecea155393",
+      "submission.md": "033ed79bc7a06aff1278a2b199cd6c58"
+    }
+  }
+}

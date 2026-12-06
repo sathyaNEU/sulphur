@@ -1,0 +1,146 @@
+{
+  "task": "ag_task12",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-06",
+  "slot_note": "v4-hardened Level 5 banking collections & recovery 2027 distressed-loan portfolio valuation & workout allocation across 6 interlinked zero-pin production datasets",
+  "domain": "banking-credit-financial-risk",
+  "client_domain": "banking-credit-financial-risk",
+  "subdomain": "collections-recovery",
+  "niche": "projected 2027 24-month net discounted cash recovery rate (% of pool EAD) and legal-workout vs external-sale allocation across seven Finnish regional cooperative-bank distressed-credit pools unwinding cross-collateralized co-obligor lien inheritance, linked employer-insolvency wage-garnishment priority loss, and post-reform district-court enforcement velocity drift",
+  "objective": "opportunity-sizing-decision",
+  "shape": "10",
+  "decision_type": "designation_set",
+  "answer_unit": "rate_or_share",
+  "answer": "Internal Legal (>=58%): 1. KOUV-KYMI 74.42%, 2. VAAS-POHJ 65.39%; Hybrid Agency (35% to <58%): 3. PORI-SATA 51.45%, 4. JYVA-KESK 39.70%; External Sale (<35%): 5. TAMP-PIRK 30.24%, 6. JOEN-KARJ 21.07%, 7. KUOP-SAVO 10.73% (portfolio mean 41.86%, shortfall below 58% target 136.81 pp)",
+  "answer_source": "ag_task12/generator/figures.json",
+  "gap": [
+    "time",
+    "rule"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G11",
+    "G12",
+    "G9"
+  ],
+  "gate_g": "method_or_model_selection",
+  "calibration_form": "closed_decision_corpus",
+  "stump_strategy": "decomposition_attribution",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "planning_thread",
+  "stump_class": "analytical",
+  "analyst_test": "Unwinding six linked delinquent account-ledger, collateral-lien, employer-insolvency, district-court enforcement remittance, liquidation/garnishment audit, and credit-pool master tables, a hurried analyst values collateral recovery from standalone loan LTVs rather than tracing cross-collateralized co-obligor senior liens on shared pledged assets, forecasts wage-garnishment cash flows without linking active municipal employer bankruptcy (KONKURSSI) and restructuring (SANEERAUS) filings, and projects court collection timelines from 6-year pooled averages rather than exponentially recency-weighted post-reform enforcement velocity.",
+  "domain_test": "Every decisive calculation is banking collections and workout credit risk: cross-collateralized master-facility senior lien waterfall inheritance validated on 2025-2026 liquidated pool haircuts, linked employer-insolvency wage-garnishment priority loss validated on 2026 payroll garnishment audits, and recency-weighted district-court enforcement remittance velocity discounting 24-month PV recovery validated on Q2-Q3 2026 closed court velocity audits.",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:coobligor_lien_inheritance_employer_insolvency_link_court_velocity_drift",
+  "layer1": [
+    "re_keyed_identifiers",
+    "mixed_date_formats",
+    "superseded_versions"
+  ],
+  "stakeholder_role": "Head of Distressed Debt & Credit Recovery",
+  "role_family": "procurement_lead",
+  "scoring_unit": "per resolved case",
+  "spine": {
+    "file": "delinquent_account_ledger_2021_2026.csv",
+    "rows": 25200,
+    "entity": "distressed loan account & payment history record",
+    "grain": "ledger_row_id",
+    "source": "synthetic"
+  },
+  "forum": "auditor",
+  "forcing_event": "audit_or_inspection",
+  "org_family": "cooperative_or_member_body",
+  "world": {
+    "geography": "Finland (North Savo, North Karelia, Pirkanmaa, Central Finland, Satakunta, Ostrobothnia, Kymenlaakso; fictional Savo-Karjala Osuusluotto)",
+    "currency": "EUR",
+    "org_type": "regional cooperative credit union and SME/retail lender",
+    "invented_names": [
+      "Savo-Karjala Osuusluotto",
+      "KUOP-SAVO",
+      "JOEN-KARJ",
+      "TAMP-PIRK",
+      "JYVA-KESK",
+      "PORI-SATA",
+      "VAAS-POHJ",
+      "KOUV-KYMI"
+    ],
+    "people": [
+      "Mikko Korhonen",
+      "Sanna Virtanen",
+      "Jari Makinen",
+      "Laura Heikkinen",
+      "Antti Laine",
+      "Kaisa Nieminen"
+    ]
+  },
+  "deliverables": [
+    "savokarjala_recovery_review_2027.csv",
+    "savokarjala_recovery_model_2027.xlsx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "what",
+  "driver": "Book recovery ratios across seven Finnish regional distressed-credit pools misstate projected 2027 24-month net discounted cash recoveries and workout-channel allocation across six interlinked account, collateral, employer-insolvency, court-docket, audit, and pool feeds: standalone loan valuations ignore senior cross-collateralized co-obligor liens encumbering shared pledges, wage-garnishment flows collapse where a borrowers linked employer entered bankruptcy or court restructuring, and statutory debt-restructuring reforms slowed district-court enforcement remittance velocity well below multi-year historical averages.",
+  "driver_concrete": "Each Savo-Karjala Osuusluotto distressed-credit pools projected 2027 24-month net discounted cash recovery rate (% of pool EAD) unwinds six interlinked datasets through (1) cross-collateralized co-obligor senior lien inheritance validated on 2025-2026 liquidated pool haircuts, (2) linked employer-insolvency wage-garnishment loss validated on 2026 payroll garnishment audits, and (3) recency-weighted district-court enforcement velocity discounting validated on Q2-Q3 2026 closed court remittance audits.",
+  "stump": "Hurried analysts price collateral from standalone borrower liens, forecast wage garnishments without linking employer bankruptcy and restructuring filings, and extrapolate 2021-2026 pooled court speeds, misclassifying Kuopio, Joensuu, and Tampere out of External Sale.",
+  "answer_shape": "reconciled-table",
+  "weight": "synthesis",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "decomposition-attribution",
+    "modeling",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 six-table account/lien/employer/court/audit/pool conformance; R2 KUOP-SAVO co-obligor collateral lien haircut (C1); R3 JOEN-KARJ linked employer-insolvency garnishment loss (C2); R4 TAMP-PIRK recency-weighted court velocity discount (C3); R5 native-unit 2025-2026 liquidation/garnishment/court falsification F1-F3; R6 seven-pool 2027 24-month net discounted cash recovery rates; R7 External-Sale/Internal-Legal group averages, portfolio mean recovery, and total recovery shortfall below 58% target; R8 2027 distressed-pool workout allocation slate.",
+  "one_fact_test": "Applying same-borrower liens without tracing cross-collateralized co-obligors (S1), flagging only employer bankruptcies while missing court restructurings (S2), or dropping only 2021-2022 court records rather than estimating recency-weighted velocity drift (S3) all still misclassify the open pools and miss C1, C2, and C3.",
+  "strategy_label": "WORKS IN FORM",
+  "mechanism_source": "design_note",
+  "differentiation": {},
+  "lineage": [],
+  "notes": "Stage 2 registered card for ag_task12",
+  "skeleton": {
+    "decision_form": "ranked_list_under_cap",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "inherited_attribute_from_other_unit",
+      "exposure_seen_only_in_linked_record",
+      "recency_weighted_training_turnover"
+    ],
+    "mechanisms": [
+      "cross_collateral_coobligor_lien_waterfall",
+      "linked_employer_insolvency_garnishment_loss",
+      "recency_weighted_court_enforcement_velocity"
+    ],
+    "detection": [
+      "second_source_at_other_grain",
+      "conflict_marker_in_linked_pairs",
+      "record_time_against_event_time",
+      "back_test_on_held_out_period"
+    ],
+    "moves": [
+      "link_records_by_parsed_key",
+      "weighted_balance_reconciliation",
+      "recency_decay_inverted_from_seasonal_resamples",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "primary_record",
+      "second_grain_source",
+      "reference_register",
+      "event_timeline",
+      "unused_distractor"
+    ]
+  },
+  "shell": {
+    "question form": "what",
+    "second-sentence opener": "prepare",
+    "deliverable set": "csv+xlsx"
+  }
+}
