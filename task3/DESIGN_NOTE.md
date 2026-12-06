@@ -171,3 +171,72 @@ artefact of a missing route.
 - Mortality-adjusted weighting targets from official age tables: the old-basis card and a two-table chain.
 - An interval rule (call a party in only if its interval clears the line): nested in S1, and the clustered-interval
   and overdispersion cards.
+- The election world as a whole (architecture 1): one proved stump (S1) and no second that is identified, not
+  nested and on its own record; the core printed CORE FAIL on the shipped seed and on eight of eight others, so
+  the slot was re-rooted.
+- Redraw (architecture 2), the Political Science & Public Policy paper window, forty-five minutes, each idea
+  counted as unknowns against the equations its records would give before any code:
+  initiative petition validity from a signature sample with duplicates (one stump, a one-multiplication fix, and
+  the state codes file the formula); ceasefire or protest monitoring with uneven observer exposure (the detection
+  function is a fitted form no record pins); election forensics on precinct returns (the planted-defect family,
+  and its checks are the checked-cases and spillover cards); notional results after a boundary review (pooled
+  special votes give one stump and the regression reflex lands it); benefit issuance and renewal worlds (a
+  re-key, censoring or checked cases); sanctions read through mirror trade (the closure-diversion card); campaign
+  spending apportioned across races (rule application, and unpinned); polling-place queues (one equation short
+  for arrivals, and the replay is the held-fixed-intermediate card); residual votes by equipment (a behavioural
+  split no record separates).
+- A referendum quorum on an inflated roll: the denominator is the certified roll, and the resident turnout the
+  numerator needs is read off past votes only once the roll's stale entries at those dates are known, so it is
+  one stump (the register's state at two dates).
+- A population-estimation world for a band review (sociology and demography; 240 municipalities, residents at
+  1 January 2028 against band thresholds; a register, verification rounds on each municipality's own irregular
+  cycle that remove about 62 per cent of departed foreign citizens, the 2021 census, mirror emigration by
+  citizenship group). Its first stump lives and is parked, not rejected: S_A, the departed still on the register
+  at the register date, rebuilt as the census gap plus the municipality's own factor times the mirror outflow of
+  the citizenships it holds, less logged removals, the factor and the hit rate fitted from the municipality's own
+  round-to-round accounts. Prototype, nine seeds, error as per cent of register over all 240 units: the account
+  0.31 to 0.40; the census ratio carried 1.20 to 1.66; a regression on group shares and years since the round
+  plus the unit's own census residual 1.01 to 1.49; a pooled fit on mirror exposure times the unit's own ratio
+  0.68 to 1.19; the balance with the unit factor at 1 1.21 to 1.56; own gap over own exposure with rounds taken
+  to clear the register 2.11 to 3.32; face value 2.9 to 3.7. Held-back removals at the 2022 to 2026 rounds, mean
+  absolute miss as per cent of register: 0.14 to 0.16 for the true stocks, 0.19 to 0.25 for the account fitted on
+  the records before each round, and as multiples of the account's distance from the floor 3.9 to 9.0 for the
+  census ratio carried, 5.5 to 12.2 for the one-step fix, 2.4 to 5.8 for the regression with own residual and
+  2.2 to 3.7 for the pooled exposure fit with own ratio. The world is dropped because nothing else in it is an
+  independent stump (the lines below), and S_A's mechanism sits next to ag_task2's card (a register that keeps
+  silent exits, a partial verification).
+- S_B in that world, persons moving into new dwellings in the window from the building-control stage record
+  against the housing programme's dates (five seeds, unexplained share of the window's move-ins): the programme
+  as filed 0.41 to 0.47, shifted by the mean delay 1.08 to 1.38, realisation ratios 0.42 to 0.51, delay by time
+  since the plan date 0.28 to 0.35, but deterministic stage medians 0.08 to 0.12 against the stage-conditional
+  simulation's 0.07 to 0.09 and a one-line stage filter 0.15 to 0.16: a run that opens the milestone log earns it.
+- S_B with no stage record (completion by time since the plan date from past sites): the estimator itself sits
+  at 0.28 to 0.35 and the programme as filed at 0.41 to 0.47, no separation.
+- S_F, persons per new dwelling by type with the occupancy ramp (0.17 to 0.20 when lost): a group-by, and next to
+  the young-cohorts card.
+- An inspection or connection queue capping completions: the replay is the held-fixed-intermediate card's own
+  fix (queue_or_capacity_replay). Site or developer pace carried from its own record: one multiplication, and
+  the pooling is the shrinkage card.
+- Net persons per new dwelling by following vacancy chains: the displacement card, and a regression of register
+  change on completions lands the pooled figure.
+- Earlier leavers returning as a forward inflow: a distributed-lag regression of returns on departures lands it,
+  and following the departure cohorts is example 16's saturated lesson.
+- Unregistered residents as a mirror-image stock found at rounds: they register themselves within a year or two,
+  so the stock follows recent arrivals and a round is a checked sample (the checked-cases card). Irregular
+  residents cleared at national amnesties: three events, with take-up and exits confounded.
+- Residents struck off in error and not yet reinstated: a lag completion.
+- Internal movers still registered at home: an age cross-tab shows them and an enrolment register counts them.
+- Emigrated nationals who keep an administrative trace, counted by register and census alike and sized from
+  mirror stocks: nationally an identity, by municipality a gross-up of late declarations by a share from an
+  independent source (the completeness card) or a completion of departure cohorts (saturated).
+- Two purge regimes inside every municipality (rounds for foreign citizens, a no-trace rule for nationals): the
+  second is a lag window plus a completeness gross-up, two cards stacked.
+- The same own-cycle rebuild on a second register (dwellings, electors, patients) for a ratio: one sentence names
+  both stumps.
+- The hit rate as a stump of its own beside the accrual: with the census anchor the account lands whether or not
+  rounds are taken to clear the register (0.41 to 0.56 against 0.31 to 0.40, the unit factor moving 4 to 6 per
+  cent), so the hit rate opens nothing, and it reads off the municipalities verified just before the census
+  (checked cases). The balance and the accrual are one chain: the accrual has no route without the balance.
+- What the census gap holds (recent leavers still counted, imputed addresses), an allocation base net of those
+  already gone, joint registry districts, boundary changes, the latest years' group flows read back from recent
+  rounds: each needs S_A's account, so its figure falls with S_A.
