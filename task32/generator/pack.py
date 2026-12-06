@@ -10,7 +10,7 @@ ids, the payment references and the dates investigations booked each reversal on
   reference data      desk_codes.csv                 the desk codes in use and the desk each one belongs to
 
 How the rows come to exist. A crew is a desk's makers on one date with one rostered start. Its approvers are seniors
-of the desk, each clocking on one to five minutes after the start; the release system routes every batch of a
+of the desk, each clocking on around the start (most a few minutes after it); the release system routes every batch of a
 maker's watch to one of them, and an approver takes a maker's batches only while no other maker's batch is waiting
 with them between submit and release, so a busy crew has more approvers. A maker clocks on core.py's off_s before
 the approver (which keeps every release after its submit); every time is held to the second from those clock-ons.
@@ -194,7 +194,8 @@ def plan(W):
         crews.setdefault((md_date[m], int(md_desk[m]), int(md_slot[m])), []).append(m)
     # ---- approvers: the release system routes all of a maker-day's batches to one approver of the crew, who holds no
     # other maker's batch between its submit and its release; first fit over the crew's maker-days in order of their
-    # first submit, a new approver when none is free. Each approver clocks on one to five minutes after the start.
+    # first submit, a new approver when none is free. Each approver clocks on around the start: some a few
+    # minutes early, most a few minutes after, a thinning tail later.
     sub_a = np.asarray(W["ho_s"] + W["L_s"] - W["off_s"]).astype(np.int64)      # submit, on the approver's clock
     rel_a = np.asarray(W["ha_s"]).astype(np.int64)                               # release, on the approver's clock
     assert (rel_a > sub_a).all(), "a release at or before its submit"
@@ -217,7 +218,7 @@ def plan(W):
                 aw_date.append(date)
                 aw_desk.append(dk)
                 aw_slot.append(slot)
-                aw_on.append(start + 60 + int(round(240 * r_ap.beta(1.8, 1.8))))
+                aw_on.append(start + int(round(-360 + r_ap.gamma(5.0, 110.0))))
                 held = []
                 mine.append((aw, held))
             on = aw_on[aw]

@@ -6,7 +6,7 @@
  "objective": "comparative-explanation",
  "stage": 3,
  "stage_name": "build",
- "updated": "2026-12-06T14:30:00-05:00",
+ "updated": "2026-12-06T16:10:00-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
@@ -1165,9 +1165,9 @@
   "verified": "core.py md5 6b3de681980304881e6f37cc56e6880e, output md5 394a5a74927ddbddafc82472c364feb6, CORE PASS level 4; precut 117 checks 0 FAIL 4 WARN"
  },
  "gates": {
-  "date": "2026-12-06T14:20:00-05:00",
+  "date": "2026-12-06T16:00:00-05:00",
   "command": "python3 .claude/skills/build-pipeline/gates.py task32 --full",
-  "summary": "13 gates, 0 FAIL, 5 WARN, on the re-cut pack of core 51eddcc (core output md5 bc00bb154e3ed55b23c84ec35c33d60d on the pack)",
+  "summary": "13 gates, 0 FAIL, 5 WARN, after the three realism fixes (the plans' fifth stint, the outage log, the approvers' clock-on); core output md5 bc00bb154e3ed55b23c84ec35c33d60d on the pack",
   "PASS": [
    "tells",
    "figures (146 figures, 0 absent)",
@@ -1344,6 +1344,13 @@
   ],
   "residual_tells": "approver clock-ons sit within one to five minutes after a rostered start (core's EARLY); 343 batches of a maker-day are released before the maker's earlier batch and 1,166 are submitted before the earlier one is released (one approver, one maker, allowed by the ruling); 54 rests between a person's watches run just under eleven hours (the shortest 10.62); the bench and roster plans head stint 5 'hours 8 to 10' while QS-4 4.1 puts time past the tenth hour in the fifth stint (SF7: leaving those 4,917 batches out holds the call and every band); the outage log says clock times were keyed from paper sheets during terminal outages, and the register shows no trace of it (a distractor's text, the coordinator's call)",
   "effort": "effort.py exit 0: quick 9.0, careful but hurried 9.0, thorough 100; one stump lost 19 and 19; 35.5 on the conservative reading (the two Step-by-Step results priced as asks). corelib on the blocks: reflex 9.0 / 7.0 (house / v4), S1 lost 19.0 / 24.0, S2 lost 29.1 / 32.6, the S1 one-fact 31.6 / 34.7",
-  "golden_digest": "target=cdfc2f259881d06d golden=22e2dd412705eb16; zips 12,089,088 and 59,860 bytes; two builds byte-identical"
+  "golden_digest": "target=c139328b12202a1c golden=22e2dd412705eb16; zips 12,113,937 and 59,860 bytes; two builds byte-identical"
+ },
+ "realism_fixes_2026_12_06": {
+  "by": "the build thread, on the coordinator's three pack-level fixes after ff45ce0",
+  "plans": "the roster and bench plans head stint 5 'Stint 5 (from hour 8)', was 'hours 8 to 10'; no share or figure moved",
+  "outage_log": "the time and attendance terminals' incidents (and their paper-sheet note) become email and intranet incidents with no payment impact; the Saturday-night planned work moves from the keying system and the release workflow to the reporting warehouse and the client portal ('Planned maintenance'); no system in the log writes the ledger, the rejections, the reversals or the register; 102 rows as before",
+  "approver_clock_on": "start + round(-360 + gamma(5, 110)) seconds: 23 per cent early (at most 5.3 minutes), the median 2.6 minutes after, the 99th percentile 15.5, the latest 31.1; makers 18.1 minutes before the start to 23.8 after (off_s unchanged); every array returns exactly, every release after its submit",
+  "unchanged": "golden digest 22e2dd412705eb16, figures.json, submission.md and the leak report byte for byte; effort.json moves only in the 14th significant digit of two swept rivals on Tax's made (summation order)"
  }
 }

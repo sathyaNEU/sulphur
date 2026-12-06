@@ -166,7 +166,7 @@ def _table(ws, r0, header, rows, widths=None, fmt=None):
 
 
 STINT_HEAD = ["Stint 1 (hours 0 to 2)", "Stint 2 (hours 2 to 4)", "Stint 3 (hours 4 to 6)", "Stint 4 (hours 6 to 8)",
-              "Stint 5 (hours 8 to 10)"]
+              "Stint 5 (from hour 8)"]
 
 
 def roster(out):
@@ -338,12 +338,13 @@ def headcount(out, W, P, train_rows):
 
 
 def outages(out, P):
-    """Incidents on the systems around keying and release: the gateways, the client portal, telephony and the
-    reporting warehouse in the working day, and planned work on the keying and release systems on Saturday nights."""
+    """Incidents on the systems around keying and release: the gateways, the client portal, telephony, the reporting
+    warehouse and email in the working day, and planned work on the warehouse and the portal on Saturday nights. None
+    of them writes the ledger, the rejections, the reversals or the watch register."""
     rng = np.random.default_rng(pack.SEED + 19)
     systems = [("SEPA gateway", "SUP PAY TAX SDY", 0.22), ("SWIFT gateway", "XBR TRS", 0.22),
                ("Client portal", "all South", 0.2), ("Telephony", "all South", 0.14),
-               ("Reporting warehouse", "all South", 0.12), ("Time and attendance terminals", "all South", 0.1)]
+               ("Reporting warehouse", "all South", 0.12), ("Email and intranet", "all South", 0.1)]
     days = [d for a, b in pack.PERIODS for d in pack.business_days(a, b)]
     sats = [d for d in (dt.date(2024, 1, 6) + dt.timedelta(days=7 * k) for k in range(157)) if d.year <= 2026]
     rows = []
@@ -353,9 +354,7 @@ def outages(out, P):
         start = dt.datetime.combine(d, dt.time(7, 0)) + dt.timedelta(minutes=int(rng.integers(0, 600)))
         dur = int(np.clip(np.round(rng.lognormal(3.4, 0.8)), 4, 360))
         sev = "P1" if dur > 120 else ("P2" if dur > 30 else "P3")
-        if name == "Time and attendance terminals":
-            note = "Clock-on and clock-off keyed by supervisors from the paper sheet"
-        elif name in ("SEPA gateway", "SWIFT gateway"):
+        if name in ("SEPA gateway", "SWIFT gateway"):
             note = "Released payments queued and sent on restore"
         else:
             note = "No payment impact"
@@ -363,9 +362,9 @@ def outages(out, P):
     for _ in range(18):
         d = sats[int(rng.integers(len(sats)))]
         start = dt.datetime.combine(d, dt.time(3, 0)) + dt.timedelta(minutes=30 * int(rng.integers(0, 4)))
-        name = ["Payment keying system", "Release workflow"][int(rng.integers(2))]
+        name = ["Reporting warehouse", "Client portal"][int(rng.integers(2))]
         rows.append((start, name, "all South", start + dt.timedelta(minutes=60 * int(rng.integers(1, 3))), "P4",
-                     "Planned release of the application", "Planned"))
+                     "Planned maintenance", "Planned"))
     rows.sort()
     out_rows = [["INC%06d" % (40211 + 37 * i), r[1], r[2], r[0].strftime("%Y-%m-%d %H:%M"),
                  r[3].strftime("%Y-%m-%d %H:%M"), r[4], r[6], r[5]] for i, r in enumerate(rows)]
