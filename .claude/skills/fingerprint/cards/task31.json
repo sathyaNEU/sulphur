@@ -1,167 +1,219 @@
 {
   "task": "task31",
   "project": "sulfur",
-  "architecture": "v2",
-  "drawn": "2026-12-05",
-  "slot_note": "second architecture of the slot: the first (work hubs from a days-seen commuting product) was refused on paper and is carried in lineage; a fresh world, fresh lessons and a fresh decision form",
-  "domain": "urban-regional-science",
-  "subdomain": "accessibility-agglomeration-location-analysis",
-  "niche": "sizing park-and-ride gateway hubs at the two ends of four valley roads in a protected landscape from bay-sensor occupancy logs of the honeypot car parks and plateless per-vehicle road loggers",
-  "objective": "opportunity-sizing-decision",
-  "shape": "10",
-  "decision_type": "quantity_figure",
-  "answer_unit": "count",
-  "answer": "Build three hub modules at Corvendale West (2,235 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,105) and Corvendale East (1,090), one each at Thrangill West (828) and Stanraw East (727), and none at Wythebeck West (382).",
-  "answer_source": "task31/generator/core.py, the golden estimators on the world's arrays (seed 3107)",
+  "architecture": "v3",
+  "drawn": "2026-12-06",
+  "slot_note": "third architecture of the slot, a fresh draw from stage 0 in a subdomain never built (the coordinator's ruling of 2026-12-06): the urban hub-sizing worlds of v1 and v2 are carried in lineage; a new world, new lessons and a new decision form",
+  "domain": "supply-chain-logistics",
+  "subdomain": "transportation-network",
+  "client_domain": "general-statistics-data-science",
+  "niche": "a trade distributor's carrier service review: each contracted carrier's service failure charge (a credit on late consignments plus a credit on units lost in transit) under next year's lane award, from arrival confirmations keyed after the event by drivers and by branch goods-in desks, and from fortnightly category stock counts at the branches that book deliveries to the advice note",
+  "objective": "comparative-explanation",
+  "shape": "16",
+  "decision_type": "renew_replace_lapse",
+  "answer_unit": "rate_or_share",
+  "scoring_unit": "other",
+  "answer": "Re-tender Rutas Cierzo (4.05 per cent of carriage under the 2027 draft award) and Galaica de Portes (4.39), put Cargas Levantia (3.21) and Bética Trans (2.89) on an improvement notice, and renew Transportes Arlanzón Norte (2.00) and Meseta Carga (2.21).",
+  "answer_source": "task31/generator/core.py, the golden estimators on the world's arrays (seed 3106)",
   "gap": [
-    "population"
+    "population",
+    "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G16",
+    "G12",
     "G3",
-    "G2"
+    "G17"
   ],
-  "gate_g": "method_or_model_selection",
+  "gate_g": "decomposition_attribution",
   "calibration_form": "none",
-  "stump_strategy": "other",
+  "stump_strategy": "classification_error",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "monitoring_export",
+  "context_artifact": "filed_standard",
   "stump_class": "analytical",
-  "analyst_test": "The careful but hurried pass counts every rise of the bay count as an arrival and splits each valley's arrivals by the vehicles entering at each end, so it gives Corvendale West two modules at 1,022 users a day where the visits make it three at 2,235, and Thrangill West none at 249 where it takes one at 828, because the rises reconcile with the peak fill and the entry counts are exact, and nothing shipped contradicts either at face value.",
-  "domain_test": "The deciding analysis is flow interception on a road network: the load a gateway intercepts is a flow of parking acts that a periodic count of occupied bays hides whenever arrivals and departures offset inside one reading, and the share of a gateway's traffic that is bound for the valley rather than passing along the road, which only the transit lag between the two ends separates; with shop footfall or bed occupancy swapped in there is no through movement between two cordon points and no transit time to separate it by.",
+  "analyst_test": "The careful but hurried pass joins the two systems, takes the earlier of the two arrival stamps as the arrival and prices the cross-dock branches' transit loss at the rate the counting branches book at the door. It files Cargas Levantia at 4.20 per cent (re-tender, where the golden's 3.21 is a notice), Meseta Carga at 3.49 (a notice, where 2.21 renews), Rutas Cierzo at 2.91 (a notice, where 4.05 re-tenders) and Bética Trans at 2.11 (renew, where 2.89 is a notice), because both stamps trail the arrival by delays that differ by driver, handheld and desk staffing, and the branches that receive by exception book no shortage at all.",
+  "domain_test": "The deciding analysis is carrier performance measurement under a carriage contract: on-time delivery against a booked slot measured at the consignee's gate when the only time records are a driver's confirmation and a consignee's check-in, and transit loss on lanes whose consignee receives by exception, read out of the consignee's stock counts. Swap the nouns for call-centre agents or clinic visits and the booked slot, the cross-dock lane, the advice note and the carriage-based credit have no counterpart; the charge is a quantity only a carriage contract defines.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:movements-from-the-variance-of-polled-occupancy-changes-and-through-traffic-from-the-excess-of-entry-exit-pairs-one-transit-apart",
+  "layer2_pattern": "own:arrival-distribution-deconvolved-from-two-delayed-stamps-and-carrier-loss-rates-fitted-to-pooled-count-losses",
   "layer1": [
-    "controller marks repeated after a re-sent poll and stretches out of time order",
-    "overnight rows outside the day window with the odd bay held by a stuck sensor until the morning reset",
-    "one road logger left on UTC while the rest hold local time",
-    "direction coded as compass letters at some stations and as plus or minus at others",
-    "car park names spelled two ways between the register and the controller export"
+    "handheld batches re-sent after a lost connection, repeating scan events",
+    "one carrier's handheld export on UTC while the rest hold local time",
+    "device and driver codes with padding and case drift between the handheld export and the device register",
+    "consignments re-booked to a later slot, both bookings kept with their booking times",
+    "cancelled and refused consignments left in the transport file with no stamps",
+    "branch codes renumbered in March, old codes kept in the stock system until the next count cycle"
   ],
-  "stakeholder_role": "none stated in the prompt (the implied asker sizes the hubs for the trust's Valley Gateways scheme)",
-  "role_family": "programme_officer",
-  "scoring_unit": "other",
+  "stakeholder_role": "none stated in the prompt (the implied asker is the logistics controller who settles the carriers' service failure charges and prepares the carrier review panel)",
+  "role_family": "finance_controller",
   "spine": {
-    "file": "bay_counts_2026.csv",
-    "rows": 730422,
-    "entity": "one row is one honeypot car park's count of occupied bays at one five-minute mark",
-    "grain": "car park x five-minute mark",
+    "file": "handheld_events_2026.csv",
+    "rows": 452000,
+    "entity": "one row is one scan event a driver's handheld recorded for one consignment",
+    "grain": "consignment x scan event",
     "source": "synthetic"
   },
-  "forum": "funder_or_donor",
-  "forcing_event": "season_or_peak",
-  "org_family": "nonprofit_or_charity",
+  "forum": "committee_or_panel",
+  "forcing_event": "purchase_order_or_contract",
+  "org_family": "retailer_or_ecommerce",
   "world": {
-    "geography": "England (an invented upland protected landscape)",
-    "currency": "GBP",
-    "org_type": "conservation trust that owns the land and the free honeypot car parks",
+    "geography": "Spain (an invented trade distributor with branches across six mainland regions)",
+    "currency": "EUR",
+    "org_type": "trade distributor of plumbing, heating and electrical supplies with 300 branches fed from regional distribution centres by six contracted road carriers",
     "invented_names": [
-      "Skelder Fells Trust",
-      "Valley Gateways scheme",
-      "Corvendale",
-      "Thrangill",
-      "Wythebeck",
-      "Stanraw"
+      "Ferralba Suministros",
+      "Transportes Arlanzón Norte",
+      "Cargas Levantia",
+      "Rutas Cierzo",
+      "Meseta Carga",
+      "Bética Trans",
+      "Galaica de Portes"
     ],
     "people": [
-      "Russell Thompson",
-      "Patrick Smith",
-      "Gail Harris",
-      "Claire Miller"
+      "Albano Aznar",
+      "Concha Páez",
+      "Goyo Villalonga",
+      "Apolinar Gallart"
     ]
   },
   "deliverables": [
-    "gateway_hub_sizing_2027.xlsx",
-    "gateway_hub_sizing_2027.csv"
+    "carrier_service_review_2027.xlsx",
+    "carrier_service_review_2027.csv"
   ],
   "opening_move": "question-first",
-  "question_form": "how-many",
-  "driver": "The decisive quantities are a flow that a periodic count of what is present hides whenever entries and exits offset inside one reading interval, recovered from the second moments of the count's changes and never from its rises, and the part of each entry point's traffic that only passes along the link, recovered from the excess of entry and exit pairs one transit apart in two logs that carry no identity; losing the first takes one site down two steps of a filed standard and losing the second takes another down one.",
-  "driver_concrete": "With cars coming and going one by one, the variance of a five-minute change in occupied bays is the arrivals plus the departures in it, so the squared changes with the drift taken out count Corvendale's visits at 3,325 a season day where the rises show 1,273; and the pairs of an entry at one end and an exit at the other one transit apart, over what chance alone pairs, count the vehicles that passed straight through, which leaves 62.4 per cent of Thrangill's visiting entries at its east gateway where the raw entries put 81.6.",
-  "stump": "A competent solver gives Corvendale West two hub modules (1,022 users a day) where it takes three and Thrangill West none (249) where it takes one by counting the rises of the bay count as arrivals and splitting each valley by raw entries at its two ends.",
-  "answer_shape": "distribution-cut",
-  "weight": "modeling",
+  "question_form": "how-much",
+  "driver": "The decisive quantities are the share of events that fell after a booked limit when the only two records of each event's time were both keyed after it, each by its own recorder's delay, so that the two delays are fitted from the gap between the records and the event-time distribution is recovered from the earlier record; and a per-source loss rate at the units that record no loss on receipt, fitted from how those units' pooled count losses move with each source's volume across places and periods. The first takes two members back under a filed line and the second lifts two others over one.",
+  "driver_concrete": "A driver confirms arrival on the handheld and the branch desk checks the consignment in, both some time after the lorry reached the gate; left of zero the gap between the two stamps falls at the desk's rate and right of zero at the driver's, which gives each delay, and deconvolving the earlier stamp puts Cargas Levantia's on-time share at 89.5 per cent where the earlier stamp read raw shows 82.8. The 190 branches that book deliveries to the advice note record no shortage, and the delivery coefficient of their fortnightly count losses, net of what moves with sales and stock in each branch and category, puts Rutas Cierzo's loss there at 9.9 units per 1,000 where the counting branches' door rate is 1.8.",
+  "stump": "A competent solver re-tenders Cargas Levantia (4.20 per cent) and gives Rutas Cierzo only a notice (2.91) by taking the earlier of the two arrival stamps as the arrival and carrying the counting branches' door shortage rate over to the branches that receive by exception.",
+  "answer_shape": "composite-score",
+  "weight": "hard-to-measure",
   "chain_signature": [
     "assembly-reconciliation",
-    "modeling",
+    "missingness-measurement",
     "decomposition-attribution",
-    "uncertainty",
-    "synthesis",
+    "validation",
+    "validation",
     "modeling",
-    "self-verification"
+    "synthesis"
   ],
-  "results": "R1 the controller export and the eight road logs conformed (repeated marks, clocks, direction codes; Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the bay counts (Corvendale 3,325, Component 1; Ask 3); R3 the vehicles that pass straight through each valley road and the split of the visiting entries between its gateways (Thrangill East 62.4 per cent, Component 2; Ask 3); R4 the range each figure could sit in, from the estimates' own standard errors and 18 rebuilds; R5 hub users a season day and modules at each of the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals and missed by every rival series, and the window match refuted at a placebo lag (Step-by-Step)",
-  "one_fact_test": "\"A car that arrives while another leaves inside the same five minutes never shows in the bay count\": its one-step fix (the rises counted on finer and coarser grids and carried to a zero interval) rescues none of the 21 graded figures (Corvendale's arrivals at 1,310 against 3,260 to 3,472, Corvendale West at one module); executed in full as the fitted estimator it rescues 2 of 7 results and earns 27 on the rubric.",
+  "results": "R1 the transport file, the handheld events, the goods-in log and the stock system conformed (re-sent events, clocks, codes, re-bookings; Step-by-Step only); R2 each carrier's 2026 on-time share at the branch gate (Cargas Levantia 89.5 per cent, Component 1; Meseta Carga 93.3, Component 2); R3 each carrier's units lost in transit per 1,000 consigned on cross-dock lanes, where the branches receive by exception (Rutas Cierzo 9.9, Component 3; Bética Trans 7.8, Component 4); R4 the check the reading of the stamps passes on the record's own two-stamp rows (off by 0.23 points, every rival by 1.75 or more; Step-by-Step); R5 the loss estimator read at the counting branches, where it has to read nil (0.22 per 1,000 against 1.15 to 2.93 for the rivals; Step-by-Step); R6 each carrier's 2027 service failure charge under the draft award, per cent of carriage (2.00, 3.21, 4.05, 2.21, 2.89, 4.39; Ask 1); R7 the call on each carrier against the contract's 2.5 and 3.5 lines (Recommendation).",
+  "one_fact_test": "\"Both arrival stamps are keyed after the lorry is at the gate, each by its own delay\": its one-step fix (the earlier stamp less its mean delay) still files Meseta Carga at 2.66 where 2.24 renews and misses both on-time components (88.4 against 89.4 to 90.1; 91.3 against 93.0 to 93.7), and it does nothing for the loss at the by-exception branches, so it rescues none of the 10 graded figures and the full estimator it points to rescues 2 of 10.",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "differentiation": {
-    "ag_task4": "same domain and analysis type by assignment and nothing else: ag_task4 allocates a capital envelope across corridors on a snapshot's cycle phase, a censored slippage model and a one-reader experiment; here nothing is budgeted, scheduled or tested, and each gateway's module count rests on a flow no record holds (parking acts behind a polled count of occupied bays) and on through traffic that two plateless loggers see one transit apart",
-    "task8": "against its v18 lineage (a level's expected score built from borrowed parts whose two features cancel on the target population): nothing is borrowed across populations and no two features of a unit offset; here a flow is hidden because entries and exits offset inside one reading of a count of what is present, and it is recovered from the variance of that count's changes",
-    "task27": "shares the lesson key turnover_not_stock_driver: task27 prices a cost per unit present where turnover ran at another level and reads the turnover from its records; here the turnover is the estimand itself and no record holds it, so it is recovered from the second moments of the stock record",
-    "task26": "shares the lesson key asynchronous_measurement_covariance: task26 recovers a synchronised peak across units from registers with no timestamps; here two timestamped logs with no identity are tied by the excess of entry and exit pairs at the transit lag, which counts the vehicles that passed straight through",
-    "task28": "shares the lesson key asynchronous_measurement_covariance: task28 reads an assay variance through composites struck over different hours; here the covariance is between two stations' vehicle logs at the transit lag and its integral is a count of through vehicles, not a variance correction",
-    "task17": "shares the answer shape only (loads cut by filed lines): task17's total comes out of a simulation fed by four fitted inputs and cut at a confidence; here nothing is simulated and the eight loads are estimates of flows no record holds, each cut at the programme's module lines",
-    "task32": "same batch, a spent architecture: task32 apportioned an unlabelled pool by a varying mix; here no pool is apportioned by a fitted rate, the split between gateways is a filed proportional rule on entries once the through vehicles are counted out",
-    "task5": "shares the decision form count_to_standard only: task5 counts officers a standard needs from citizens' registers read for completeness; here the count is hub modules and both inputs are flows recovered from second moments, with no register and no completeness correction"
+    "task26": "the shared key unlabelled_pool_apportioned_by_varying_mix by mechanism: task26's pool is feeder energy no register labels by cluster, apportioned through a peak's synchronisation; here the pool is a branch's fortnightly count loss, which holds its carriers' transit shortage beside the branch's own shrinkage, and the fix is a delivery coefficient per carrier net of what moves with sales and stock in each branch and category, checked by the same estimator reading nothing at the branches that count at the door. No peak, no network position and no schedule are in this build.",
+    "task1": "same key, other mechanism: task1 apportions payments of payers no record ties to an acquisition channel; here nothing is unattributed by identity, the loss is unrecorded at receipt, and each source's rate is identified by its deliveries rising and falling across count cycles against a stock term the counting branches show",
+    "task7": "task7 fits what a paged fleet delivers from pooled steps at command times and a latent hardware state; here the pooled record is a stock count's loss and the latent quantity is an event time behind two delayed stamps, each with its own fitted delay; no command, reach or hardware state exists in this world",
+    "task28": "task28 diagnoses membrane trains on composite assays and conserved mass flux; the shared pool key is met here by a ledger quantity (book stock less counted stock) regressed on deliveries, with no physical balance, sensor variance law or anomaly criterion",
+    "task29": "the shared key latent_structure_estimation by mechanism: task29 recovers the share of events of an unlabelled kind as a mixture on a timing profile; here the latent object is the distribution of arrival times, never recorded, recovered by expectation-maximisation from the earlier of two stamps once each recorder's delay is fitted from the gap between the stamps. The shared decision form (a banded call on a figure) is the contract's own: three bands on a charge rate, six carriers, with the notice and re-tender lists trading members.",
+    "task5": "task5 fits capture rates of movements reported twice and incompletely to rebuild a head count; here both records are complete and both are late, and the fitted quantities are delay distributions, not capture rates",
+    "task18": "task18 estimates an unmetered loss and stored energy for a dynamic model of a system fall; nothing here is simulated forward and the latent quantity is an event time",
+    "task32": "same analysis type by draw, another domain: task32 separates a routed half's share and events stamped at the end of an exposure window in a payments bureau's shifts; here the stamps are of one instant by two recorders and the second step is a loss at receipt, with a banded call per carrier in place of a top-k list",
+    "task4": "same house domain, another subdomain and analysis type: task4 forecasts returnable container pools from counts taken at a point of each holder's cycle; here nothing circulates or is forecast from a cycle, and the counts are a branch's own stock counts read for what carriers lost",
+    "task27": "same house domain, another subdomain: task27 ranks import corridors for a remediation budget on response shapes disclosed in a charter; here six carriers are banded on a contract charge whose two inputs no record holds",
+    "ag_task12": "the shared deliverable set (a CSV and a workbook) holds other things: a carrier-level scorecard to load into the contract register and a workbook whose first sheet states each carrier's band, against a recovery model and review table",
+    "task30": "the shared key latent_structure_estimation by mechanism and fix: task30 recovers the share of events of one kind as latent classes from three error-prone recordings of a category, whose error table differs by unit; here the latent object is a continuous event time behind two timestamps that are each keyed after it, the fitted quantities are two delay distributions read off the two sides of the gap between the stamps, and the fix is a deconvolution of the earlier stamp. Both builds face several imperfect recordings of one thing; neither estimator can be run on the other's records (no agreement table exists between two times, no gap between three category labels)."
   },
   "lineage": [
     {
       "architecture": "v1",
       "fate": "refused on paper 2026-12-05 before any pack: its second stump's golden was a regression of a pool's totals on counts, which the runs make by reflex (R102), and the learners replacement was refused (a filter held the call, its component was not independent, and it read the first stump's instrument); the slot was re-rooted in a fresh world",
       "driver": "The decisive quantities are a latent frequency mix recovered from a thresholded count record whose per-occasion chance of being counted differs by site and is fitted jointly with the mix, and a sub-area's share of each unit's total set by per-class intensities fitted across the units; the first lifts one candidate over a filed line and the second takes another back under it."
+    },
+    {
+      "architecture": "v2",
+      "fate": "dropped on 2026-12-06 after two measured cores and a paper round of eight decision forms cleared none: the valley shuttle form's second step was held by a coded direct route, and the slot was moved out of the urban subdomain by the coordinator's ruling (ruling_fresh_draw_2026_12_06)",
+      "driver": "The decisive quantities are a flow that a periodic count of what is present hides whenever entries and exits offset inside one reading interval, recovered from the second moments of the count's changes and never from its rises, and the part of each entry point's traffic that only passes along the link, recovered from the excess of entry and exit pairs one transit apart in two logs that carry no identity; losing the first takes one site down two steps of a filed standard and losing the second takes another down one.",
+      "skeleton": {
+        "decision_form": "count_to_standard",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "turnover_not_stock_driver",
+          "asynchronous_measurement_covariance"
+        ],
+        "mechanisms": [
+          "bay_count_polled_every_five_minutes_hides_offsetting_arrivals_and_departures",
+          "through_vehicles_logged_at_both_ends_one_transit_apart_without_plates",
+          "touring_through_traffic_rises_on_the_visiting_days",
+          "tidal_through_traffic_bends_what_accumulates_at_each_end"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "measurement_at_another_network_point",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "variance_components",
+          "lagged_pair_detection"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "shortlist_or_candidates",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "calendar_or_closures",
+          "notes_file_or_email",
+          "unused_distractor"
+        ]
+      }
     }
   ],
-  "notes": "Level 4 on two stumps (what, when), each on its own instrument (the car parks' sign controllers; the road loggers). Stump strategy other: a flow recovered from the second moments of a stock record, and unlabelled through movement separated by its transit lag. Context artifact: the sign controllers' five-minute export. Forum: the sizing return goes to the transport fund that pays for the hubs. Forcing event: the hubs open for the 2027 season. Decision form count_to_standard: how many 120-bay hub modules each gateway needs under the scheme's filed rule (one for every full 500 users a season day, three at most). Redrawn on the guard's first check of 2026-12-05: the organisation family (a conservation trust, which is also why the car parks are free and sell no ticket), the generator order (the choice of estimator leads, G16, which is what both steps turn on) and the decision form (off banded_call_on_figure, on four live builds). Forced at register: ban.pairing against ag_task4 (urban-regional-science with opportunity sizing) cannot be redrawn, because the slot's domain and analysis type are assigned (the coordinator's brief of 2026-12-05) and ag_task4 was filed by another session after the slot was drawn; every other BLOCK was cleared by a redraw and the two builds share no lesson, decision form, mechanism or file arrangement.",
-  "skeleton": {
-    "decision_form": "count_to_standard",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
-    "lessons": [
-      "turnover_not_stock_driver",
-      "asynchronous_measurement_covariance"
-    ],
-    "mechanisms": [
-      "bay_count_polled_every_five_minutes_hides_offsetting_arrivals_and_departures",
-      "through_vehicles_logged_at_both_ends_one_transit_apart_without_plates",
-      "touring_through_traffic_rises_on_the_visiting_days",
-      "tidal_through_traffic_bends_what_accumulates_at_each_end"
-    ],
-    "detection": [
-      "naive_depends_on_what_it_should_not",
-      "measurement_at_another_network_point",
-      "layout_or_physics"
-    ],
-    "moves": [
-      "variance_components",
-      "lagged_pair_detection"
-    ],
-    "file_roles": [
-      "governing_standard",
-      "shortlist_or_candidates",
-      "primary_record",
-      "second_grain_source",
-      "reference_register",
-      "calendar_or_closures",
-      "notes_file_or_email",
-      "unused_distractor"
-    ]
-  },
-  "client_domain": "urban-regional-science",
   "lineage_shells": [
     {
       "question form": "how-many",
       "second-sentence opener": "demand",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "how-many",
+      "second-sentence opener": "the",
+      "deliverable set": "csv+xlsx"
     }
   ],
-  "registered": "2026-12-05T15:02:07Z",
+  "notes": "Level 4 on two stumps (when: the arrival behind two late stamps; who: the loss the by-exception branches never book), each on its own records (the handheld events and the goods-in log; the stock counts and booked receipts) and each with its own fitted estimator. Generators listed with the by-exception step first (G12, absence of a record against a record of absence), then the stamps (G3, record against operation), then G17; the two steps open two members each. Stump strategy classification_error: a consignment is classed late or on time by a stamp that trails the event. Context artifact: the carriage contract and its schedules. Forum: the carrier review panel that signs the 2027 award. Role family finance_controller: the charge is settled by the logistics controller. Gate G: no shipped file ranks the carriers or states an on-time share or a loss rate. Lesson keys taken by mechanism: latent_structure_estimation for an event-time distribution never recorded and recovered by EM from two delayed stamps; unlabelled_pool_apportioned_by_varying_mix for count losses recorded only as a pool and apportioned by how they move with each source's deliveries.",
+  "skeleton": {
+    "decision_form": "banded_call_on_figure",
+    "answer_pattern": "naive_set_swaps_members",
+    "lessons": [
+      "unlabelled_pool_apportioned_by_varying_mix",
+      "latent_structure_estimation"
+    ],
+    "mechanisms": [
+      "by_exception_branches_book_no_shortage_transit_loss_sits_in_stock_counts",
+      "arrival_confirmed_after_the_event_by_driver_handheld_and_by_goods_in_desk",
+      "confirmation_delay_differs_by_driver_and_handheld_generation",
+      "check_in_delay_differs_by_branch_and_clerks_on_duty",
+      "own_shrinkage_moves_with_sales_and_stock_held"
+    ],
+    "detection": [
+      "control_total_gap",
+      "record_time_against_event_time",
+      "second_source_at_other_grain"
+    ],
+    "moves": [
+      "source_rates_fitted_to_pool_totals",
+      "em_latent_fit",
+      "stratify_by_mix_and_reweight_to_target",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "primary_record",
+      "second_grain_source",
+      "schedule_or_plan",
+      "reference_register",
+      "frame_or_roster",
+      "unused_distractor"
+    ]
+  },
+  "registered": "2026-12-06T18:59:45Z",
   "shell": {
-    "question form": "how-many",
-    "second-sentence opener": "the",
+    "question form": "how-much",
+    "second-sentence opener": "late",
     "deliverable set": "csv+xlsx"
   }
 }

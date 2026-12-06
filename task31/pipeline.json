@@ -1,19 +1,19 @@
 {
  "task": "task31",
- "status": "DRAWING",
- "domain": "urban-regional-science",
- "subdomain": "accessibility-agglomeration-location-analysis",
- "objective": "opportunity-sizing-decision",
- "stage": 1,
- "stage_name": "draw",
- "updated": "2026-12-06T12:05:27-05:00",
+ "status": "DESIGN",
+ "domain": "supply-chain-logistics",
+ "subdomain": "transportation-network",
+ "objective": "comparative-explanation",
+ "stage": 2,
+ "stage_name": "design",
+ "updated": "2026-12-06T14:10:00-05:00",
  "doctrine": "throughout",
- "architecture": 2,
+ "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "call": "Fund 13 modules: three at Corvendale West (2,235 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,105) and Corvendale East (1,090), one each at Thrangill West (828) and Stanraw East (727), and none at Wythebeck West (382)",
- "chain": "R1 the controller export and the eight road logs conformed (reflex, Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the second moments of the polled bay count: Corvendale 3,325 (Component 1, S1; Ask 3); R3 the vehicles that pass straight through each road from the entry and exit pairs one transit apart, and the split of the rest: Thrangill East 62.5 per cent (Component 2, S2; Ask 3); R4 the range of every figure (18 rebuilds and the estimates' standard errors); R5 hub users a season day and modules at the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals (off by 2.37, rivals by 23.7 to 172) and the window match refuted at a placebo lag (Step-by-Step)",
- "resume": "stage 0 to 2: the fresh draw under ruling_fresh_draw_2026_12_06 (architect a5ce086116992e4f9); the folder's core.py, card, note body and prompt.txt are the dead architecture's until the draw replaces them",
+ "call": "Re-tender Rutas Cierzo (4.05 per cent of carriage under the 2027 draft award) and Galaica de Portes (4.39), put Cargas Levantia (3.21) and B\u00e9tica Trans (2.89) on an improvement notice, and renew Transportes Arlanz\u00f3n Norte (2.00) and Meseta Carga (2.21); the earlier stamp with the counted lanes' loss rate would re-tender Cargas Levantia, put Meseta Carga and Rutas Cierzo on a notice and renew B\u00e9tica Trans.",
+ "chain": "R1 the transport file, the handheld events, the goods-in log and the stock system conformed (reflex, Step-by-Step only); R2 each carrier's 2026 on-time share at the branch gate from the two late stamps: Cargas Levantia 89.51 per cent (Component 1, S1), Meseta Carga 93.33 (Component 2, S1); R3 each carrier's units lost per 1,000 on cross-dock lanes from the count losses against its deliveries: Rutas Cierzo 9.851 (Component 3, S2), B\u00e9tica Trans 7.842 (Component 4, S2); R4 the check on the two-stamp rows (the golden off by 0.232 points, every rival by 1.753 or more; Step-by-Step); R5 the loss estimator read at the counting branches, where it has to read nil (0.22 per 1,000 against 1.15 to 2.93; Step-by-Step); R6 each carrier's 2027 service failure charge, per cent of carriage: 2.003, 3.206, 4.053, 2.205, 2.889, 4.390 (Ask 1, under both stumps); R7 the call against the 2.5 and 3.5 lines (Recommendation).",
+ "resume": "/build task31 from 3",
  "history": [
   {
    "date": "2026-12-04",
@@ -106,101 +106,122 @@
    "date": "2026-12-06T12:05:27-05:00",
    "status": "DRAWING",
    "event": "the paper round cleared no form; a fresh draw in a subdomain never built ruled, with the round's rules corrected"
+  },
+  {
+   "date": "2026-12-06T14:10:00-05:00",
+   "status": "DESIGN",
+   "event": "the fresh draw: architecture 3, the carrier service review (supply-chain-logistics, transportation-network, comparative explanation); core.py CORE PASS level 4 on the third measured variant (output md5 d1fb1c6fc7052d14f51fe3c32bcdee99), the card registered with no BLOCK and nothing forced, the note to precut exit 0, prompt.txt to voice-check PASS; stage 3 owed"
   }
  ],
  "draw": {
-  "answer_shape": "distribution-cut",
-  "weight": "modeling",
+  "answer_shape": "composite-score",
+  "weight": "hard-to-measure",
   "depth_level": 4,
-  "depth_note": "level 4 on corelib's lattice: two stumps on two axes (what, when) and two instruments, opening Corvendale West and Thrangill West; level 5 was aimed at and no third instrument with an unobserved part of its own was found (the note's Stump screen and Tried and rejected)",
-  "decision_form": "count_to_standard",
-  "question_form": "how-many",
-  "world": "The Skelder Fells Trust's Valley Gateways scheme (an invented upland landscape in the north of England): four valleys, each with one road and a candidate gateway hub at its west and east end; from 2027 the 22 free honeypot car parks close to cars on season days and visits go by shuttle from a hub, built in modules of 120 bays, one for every full 500 users a season day, three at most. Records: the sign controllers' five-minute counts of occupied bays for the 2026 season (4 May to 3 October) and a twelve-week road survey (11 June to 2 September 2026) logging every vehicle at both ends of each road with a time and a direction and no plate.",
+  "depth_note": "level 4 on corelib's lattice: two stumps on two axes (when, who), each on its own records with its own fitted estimator, each opening two members (S1 Cargas Levantia and Meseta Carga; S2 Rutas Cierzo and B\u00e9tica Trans); level 5 was aimed at and no third instrument with an unobserved part of its own was found in this world (the note's Stump screen)",
+  "task_type": "missing data, censoring and measurement error (General Statistics & Data Science, the client domain the house domain sits in)",
+  "decision_form": "banded_call_on_figure",
+  "decision_type": "renew_replace_lapse",
+  "question_form": "how-much",
+  "shape": "16",
+  "world": "Ferralba Suministros (invented), a Spanish trade distributor with 300 branches (110 on direct lanes that count every delivery at the door, 190 on cross-dock lanes that receive by exception) and six contracted road carriers. The carriage contract's service failure charge is 20 per cent of the carriage of consignments that reached the branch gate after their booked slot plus three times the carriage of units lost in transit, by lane type on the 2027 draft award's planned carriage; under 2.5 per cent renew, 2.5 or more an improvement notice, 3.5 or more a re-tender.",
   "stumps": {
-   "S1": "what: arrivals behind a polled count of occupied bays, from the squared changes of the count with the drift taken out (movements halved); opens Corvendale West (2,233 golden, 855 with S1 lost, 1,022 reflex, 1,059 rigorous); owns Component 1 = 3,325 cars a season day (3,262 to 3,389)",
-   "S2": "when: the vehicles that pass straight through, from the entry and far-end exit pairs one transit apart fitted as a bell on a quadratic background of chance pairs, per direction; opens Thrangill West (827 golden, 406 with S2 lost, 249 reflex, 283 rigorous); owns Component 2 = 62.5 per cent of Thrangill's visiting vehicles at the east gateway (59.8 to 65.2)"
+   "S1": "when: no record holds the gate arrival; the driver's handheld confirmation and the desk's check-in each trail it by their own delay. Each delay is fitted from its side of the gap between the two stamps (by driver and handheld generation; by site and clerks on duty), and the lateness distribution of each carrier and lane type is recovered from the earlier stamp by deconvolution. Opens Cargas Levantia (3.206 golden, 4.551 with S1 lost) and Meseta Carga (2.205, 3.683); owns Components 1 and 2 (89.51 per cent, 89.38 to 90.12; 93.33, 93.05 to 93.68)",
+   "S2": "who: the by-exception branches book no shortage, so transit loss sits in the fortnightly category count losses with the branch's own shrinkage. Count loss and each carrier's deliveries are taken net of sales and stock held inside each branch and category and the six carriers are fitted together, read first at the counting branches where the answer is nil. Opens Rutas Cierzo (4.053 golden, 2.630 with S2 lost) and B\u00e9tica Trans (2.889, 1.961); owns Components 3 and 4 (9.851 per 1,000, 8.174 to 10.48; 7.842, 6.294 to 8.392)"
   },
-  "likeliest_routes": {
-   "S1 on Corvendale West, margin in battery spreads": {
-    "rises": -17.7,
-    "grid carried to zero": -17.4,
-    "day's fill": -18.1,
-    "variance across days": 30.6,
-    "borrowed stay": 4.0,
-    "stay the road logs give": -3.3,
-    "road's own entries": -5.8
-   },
-   "S2 on Thrangill West, margin in battery spreads": {
-    "raw entries": -9.5,
-    "accumulation at each end": -12.7,
-    "fit on the car parks' days": -8.9,
-    "window match": -14.2,
-    "window match at the bell's half-height width": -11.3,
-    "window match at two standard deviations": -12.9
-   }
-  },
-  "rubric": {
-   "house": {
-    "S1 lost alone": 27,
-    "S2 lost alone": 27,
-    "reflex": 9,
-    "rigorous": 12,
-    "cutoff": 17,
-    "generous": 9,
-    "hedge": 9,
-    "dearest off the lattice": 41.3
-   },
-   "v4_ecf": {
-    "S1 lost alone": 31,
-    "S2 lost alone": 31,
-    "reflex": 7,
-    "rigorous": 9,
-    "cutoff": 14,
-    "generous": 7,
-    "hedge": 7,
-    "dearest off the lattice": 42.9
-   }
-  },
-  "seed": 3107,
-  "people": [
-   "Russell Thompson",
-   "Gail Harris",
-   "Patrick Smith",
-   "Claire Miller",
-   "Jonathan Owen",
-   "Susan Collins"
-  ],
-  "world_process": "through traffic on every valley road comes as one-way streams, each at its own hour (touring streams that follow the visiting days, working-week streams), the main stream entering at the valley's busier gateway; visitors make brief stops as well as days out; residents live mostly at the busier end (the note's Hidden factor record, every row across all four valleys; checks.py asserts each, the Build brief's Process checks)"
+  "asks": "one ask: each carrier's 2027 charge rate (six figures, every one moved or flipped by both stumps), backed by the two decisive steps' own quantities asked for in the decision's words (the 2026 on-time share at the branch gate; units lost per 1,000 delivered on direct and on cross-dock lanes)",
+  "people": "Albano Aznar, Concha P\u00e1ez, Goyo Villalonga, Apolinar Gallart (guard.py names --geo Spain --seed 3106); none in the prompt",
+  "deliverables": [
+   "carrier_service_review_2027.xlsx",
+   "carrier_service_review_2027.csv"
+  ]
  },
  "core": {
   "exit": 0,
   "last_line": "CORE PASS level 4  task31",
-  "date": "2026-12-05",
-  "rows": "32 PASS, 0 FAIL",
-  "output_md5": "97479e4c26d2e7b9be42c2ed81110d76",
-  "core_md5": "8f8da91c458029cefd7cb0ef108473bf",
+  "date": "2026-12-06",
+  "seed": 3106,
+  "rows": "corelib 33 PASS, 0 FAIL",
+  "output_md5": "d1fb1c6fc7052d14f51fe3c32bcdee99",
+  "core_md5": "aff42330ba148be765642e51fd7c6f8f",
   "v4_hardened": true,
-  "after": "the realism repair (architect, 2026-12-05): road passages at or after 23:00 are dropped as the loggers would (6,272, none a through vehicle; the headway pass forward only), and each car-park visitor leaves by a dusk of its own instead of a 23:00 clamp; the earlier repair's lane headways, the eight arrival and 51 split rebuilds and the 8 x 51 cross holding the call all kept; the family 204 routes all wrong, dearest 44.1 house and 45.3 v4; every corelib price unchanged"
+  "rubric": {
+   "house": {
+    "S1 lost alone": 19,
+    "S2 lost alone": 19,
+    "reflex": 9,
+    "rigorous": 9,
+    "calibrated": 19,
+    "cutoff": 9,
+    "generous": 9,
+    "hedge": 9
+   },
+   "v4_ecf": {
+    "S1 lost alone": 24,
+    "S2 lost alone": 24,
+    "reflex": 7,
+    "rigorous": 7,
+    "calibrated": 24,
+    "cutoff": 7,
+    "generous": 7,
+    "hedge": 7
+   }
+  },
+  "families_dearest": {
+   "hedge": "9 and 7 (all three settings)",
+   "cutoff": "cutoff:wald_only 19 and 24",
+   "calibrated": "19 and 24 (both settings)",
+   "generous": "generous:meanres_only and generous:flat_only 45.5 and 46.5 (S2 made in full, a one-step S1), then generous:pooled_only 32.8 and 40.0"
+  },
+  "bands": {
+   "OT_K2": "89.38 to 90.12",
+   "OT_K4": "93.05 to 93.68",
+   "LX_K3": "8.174 to 10.48",
+   "LX_K5": "6.294 to 8.392",
+   "R27_K1": "1.865 to 2.07",
+   "R27_K2": "2.986 to 3.31",
+   "R27_K3": "3.763 to 4.154",
+   "R27_K4": "2.136 to 2.269",
+   "R27_K5": "2.638 to 2.972",
+   "R27_K6": "4.21 to 4.459"
+  },
+  "thin": [
+   "level 4, not 5",
+   "the generous family's two dearest settings earn 45.5 (house) and 46.5 (v4-ECF) with a wrong call, over the round's 45 line by 0.5 and 1.5, under 50",
+   "the partial rung (S1 made, S2 fitted with no stock term) files the golden's call and earns 45.8 and 45.5; ruled out by its counting-branch reading (1.15 per 1,000 against 0.22) and the stock term (t 39.2)",
+   "S2 has two honest routes to its figure (the joint fit with a stock term; the contrast less its own counting-branch reading, inside the bands and in the battery)",
+   "one-fact shortcut of S1 misses the call through Meseta Carga alone (2.631, 0.131 over 2.5); the plain contrast with golden stamps through Cargas Levantia alone (3.665, 0.165 over 3.5)",
+   "delay rates up a fifth leave Meseta Carga 0.042 and Cargas Levantia 0.070 under their lines",
+   "the truth of Meseta Carga's rate (2.289) sits 0.020 above its band top and of its on-time share (92.954) 0.10 under its band bottom: the golden family reads that carrier's on-time share about 0.37 point high (sampling noise in the deconvolution), and the on-time bands are about 0.3 point wide each side"
+  ]
  },
  "precut": {
   "exit": 0,
-  "date": "2026-12-05",
-  "last_line": "PASS  task31: 118 checks, 0 FAIL, 3 WARN"
+  "date": "2026-12-06",
+  "last_line": "PASS  task31: 116 checks, 0 FAIL, 1 WARN",
+  "warn": "stump factorial: depth level on paper, level 4 (2 necessary stumps)",
+  "note": "the row on effort measured on the cut pack reads generator/effort.json, which is still the dead architecture 2 pack's file (seven results, a reflex route at 9.0, so it agrees with the new note by coincidence of shape); it is a measurement of nothing in architecture 3 until stage 3 rewrites effort.json. The fork table carries SF1 to SF19 because the dead build's generator/checks.py asserts those ids; the build rewrites checks.py against the new table"
  },
  "guard": {
-  "verdict": "as found at READY: guard.py heart reads BLOCK on two window rules against ag_task6 (ban.weight, modeling; ban.forum, funder_or_donor), a card registered after this one, and WARNs on the chain near task17 and task10, the csv+xlsx set against ag_task5, and two house lessons shared with task27 and ag_task5 and with task28 and ag_task6; the earlier BLOCKs against ag_task4 and ag_task3 left the window; no override is recorded and the ruling is the author's",
-  "date": "2026-12-05",
-  "nearest": "task31's own v1 lineage at 0.08 and task19 at 0.06 (driver); skeleton severity none against every build and the client's library",
+  "date": "2026-12-06",
+  "verdict": "WARN, no BLOCK, nothing forced: guard.py check on the draft and again on the registered card (architecture v3, re-registered after the final figures and task30's registration); guard.py heart WARN; skeleton.py check WARN with no pair at severity 1 to 3",
   "warns": [
-   "template.chain_near (task17, task10 lineage)",
-   "repeat.gate_g (method_or_model_selection, against task32)"
+   "driver.near (0.12 against this slot's own v1 lineage)",
+   "overuse.forum (a committee or panel decides in 6 builds)",
+   "repeat.deliverables (csv+xlsx, ag_task12)",
+   "skeleton.lesson_once (unlabelled_pool_apportioned_by_varying_mix, task26 v4)",
+   "skeleton.house_lesson (unlabelled_pool_apportioned_by_varying_mix on task1 v8, task28 v3, task7 v13)",
+   "skeleton.house_lesson (latent_structure_estimation on task18 v1, task5 v5, task7 v13, task29 v1, task30 v3)",
+   "skeleton.house_shell (banded_call_on_figure on task12, task9, task4, task29)"
   ],
-  "card": "figure text brought up to the final goldens (answer, analyst_test, driver_concrete, results, one_fact_test); no label moved; not re-registered, the stamp unchanged"
+  "answered": "each shared key by mechanism and kind of fix in the card's differentiation and the note's Frontier check (Noun swap, Closed strategies); no axis relabelled; overuse.weight against ag_task8 showed at the first check and left the window when task30 registered",
+  "review_risk": "task30 v3 (registered 2026-12-06) and this build both recover a quantity from several imperfect recordings of it (three recordings of a category there, two late stamps of a time here): different estimators on different records, one vocabulary key; a reviewer holding both may read a family likeness"
  },
  "voice_check": {
   "exit": 0,
-  "date": "2026-12-05",
-  "chars": 636
+  "date": "2026-12-06",
+  "chars": 637,
+  "words": 114,
+  "result": "PASS on every row"
  },
  "design_hold": {
   "date": "2026-12-04",
@@ -214,7 +235,8 @@
    "the author's ruling on ban.pairing against ag_task4 (override, or a different domain or analysis type)",
    "the author's view on two adjacencies to approved builds: S2's lesson asynchronous_measurement_covariance also sits on approved task26 (v3) and on task28 (v3); precut's nearest-chain WARN names approved task2 (and task17)"
   ],
-  "status": "the window-match round is closed (CORE PASS level 4, the family priced); the heart BLOCKs (ban.pairing against ag_task4, ban.artifact and ban.forcing_event against ag_task3, the last two from task30's re-stamp) stay for the author at READY: the author said to do the recommended action (keep the domain), and no override is recorded"
+  "status": "the window-match round is closed (CORE PASS level 4, the family priced); the heart BLOCKs (ban.pairing against ag_task4, ban.artifact and ban.forcing_event against ag_task3, the last two from task30's re-stamp) stay for the author at READY: the author said to do the recommended action (keep the domain), and no override is recorded",
+  "resolved": "2026-12-06: the hold was architecture 2's (a forced registration over ban.pairing in the urban subdomain); the slot left that subdomain under ruling_fresh_draw_2026_12_06 and architecture 3's card is registered with no --force and no BLOCK"
  },
  "window_match_sweep": {
   "date": "2026-12-05",
@@ -819,5 +841,67 @@
   "by": "the coordinator",
   "decision": "Twelve decision forms in the subdomain were screened on paper and none cleared; the subdomain's own depth list is mostly closed cards (spillover, displacement, composition). The slot is not retired: it takes a fresh draw from stage 0 in a subdomain never built (supply-chain-logistics, product-analytics or quantitative-finance; the architect picks the subdomain, the task type and the analysis type with guard.py coverage; never biology or health, energy parked), by the architect's own standing contract (the stump screen, core-method, the card, the note to precut exit 0), with nothing of the old world carried over. the round's rules, corrected: (1) a lesson is the same only by mechanism and kind of fix, the client's own test, never by vocabulary key; a closed card met by its fix kills a step, a key shared with live builds is the guard's WARN to answer by mechanism; (2) the field's first move, the hint's rule on fine cells and a calibration are routes coded and priced in core.py before the first measurement, and kill a step on paper only where no real process across every unit could make them miss; (3) one hint must not rescue more than a third of the results; (4) commit early: six forms at most on paper, one world chosen, three measured variants at most, hand back at CORE PASS or the cap",
   "architect": "a5ce086116992e4f9"
+ },
+ "stale_architecture_2": {
+  "date": "2026-12-06",
+  "keys": [
+   "design_hold",
+   "build_hold",
+   "window_match_sweep",
+   "window_match_round",
+   "ruling_s2_box_excess",
+   "gates",
+   "leak",
+   "judge",
+   "ready",
+   "ready_withdrawn",
+   "ready_withdrawn_2",
+   "round_c",
+   "s2_rebuild_round_2026_12_06",
+   "ruling_variant_4",
+   "s2_variant_4_2026_12_06",
+   "ruling_s2_closed_card",
+   "s2_paper_round_2026_12_06",
+   "ruling_reroot_2026_12_06",
+   "reroot_v3_round_2026_12_06",
+   "ruling_new_world_2026_12_06",
+   "new_world_round_2026_12_06"
+  ],
+  "files": "still on disk from the dead architecture's cut and to be replaced by stage 3: target/, target.zip, golden/, task31_golden.zip, submission.md, metadata.json, the leak and determinism reports, and every file of generator/ except core.py (build.py, checks.py, results.py, boxrule.py, effort.json, figures.json and the writers)",
+  "note": "kept as the slot's record; none of it describes architecture 3"
+ },
+ "fresh_draw_round_2026_12_06": {
+  "date": "2026-12-06",
+  "by": "the stump-architect (a5ce086116992e4f9), under ruling_fresh_draw_2026_12_06",
+  "lane": "supply-chain-logistics / transportation-network (never drawn), comparative-explanation; task type missing data, censoring and measurement error",
+  "measured": 3,
+  "result": "variant 3, CORE PASS level 4 on the house and v4-ECF rubrics, dialled inside by placement (the members, never the lines)",
+  "routes_coded_before_measuring": "the field's first moves (each stamp raw, the earlier stamp, the two-way regression on the gap; the door rate carried over, the claims), the one-fact shortcuts (the earlier stamp less its mean residual; the heavy-against-light contrast), a calibration (the contrast less its counting-branch reading), the cut-offs (stamps within 2, 20 and 45 minutes), the over-corrections, and 13 further settings of the four run routes, every one priced on both rubrics",
+  "pass_conditions": {
+   "core": "PASS level 4",
+   "one stump lost alone": "19 and 24 for each stump (50 or under)",
+   "every family wrong at 45 or under": "met by hedge, cutoff and calibrated; the generous family's two dearest settings are at 45.5 and 46.5, reported and not dialled away",
+   "no silent figure": "met (0 of 10 on the reflex route)",
+   "one_fact_shortcuts": "both coded, both miss the call and their component",
+   "bands with room": "met (a quarter of the battery's width each side)",
+   "guard": "WARN, no BLOCK, no --force",
+   "precut": "exit 0",
+   "voice_check": "PASS"
+  },
+  "one_hint": "rescues 2 of 7 results"
+ },
+ "ruling_design_2026_12_06": {
+  "by": "the coordinator",
+  "accepted": "architecture 3 (Ferralba Suministros, six carriers' service failure charge; supply-chain-logistics, transportation-network; comparative analysis) at CORE PASS level 4, core.py md5 aff42330ba148be765642e51fd7c6f8f, output d1fb1c6fc7052d14f51fe3c32bcdee99; precut 116 checks, 0 FAIL; guard WARN, no BLOCK, nothing forced",
+  "the_45_line": "the generous family's two dearest settings price at 45.5 / 46.5, over the coordinator's own 45 margin and under the house's 50: accepted as a review risk, not dialled away",
+  "owed_before_stage_3": "one battery-completion pass by the architect, no world dial moved: the parametric-lateness rebuild it named, and any other estimator family a rigorous auditor would defensibly run on either step, added to the battery; bands and prices re-read; task32's stage 4 judge found five such rebuilds leaving bands by a hair, and closing them after the build cost a core round and a re-cut",
+  "then": "/build task31 from 3 by a build agent on Opus, executing the Build brief",
+  "review_risks": [
+   "the generous family at 45.5 / 46.5",
+   "a partial rung (S1 in full, S2 with no stock term) files the golden's call at 45.8 / 45.5",
+   "S2's figure is also reached by the contrast less its counting-branch reading, so a run that goes to the stock counts and checks itself there makes S2; S2 is lost by a run that stays on the booked shortages",
+   "Meseta Carga's on-time band excludes the world's value",
+   "family resemblance to task30 v3 on latent_structure_estimation"
+  ]
  }
 }
