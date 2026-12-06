@@ -6,14 +6,14 @@
  "objective": "opportunity-sizing-decision",
  "stage": 2,
  "stage_name": "design",
- "updated": "2026-12-05T23:56:49-05:00",
+ "updated": "2026-12-06T03:09:37-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Fund 13 modules: three at Corvendale West (2,235 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,105) and Corvendale East (1,090), one each at Thrangill West (828) and Stanraw East (727), and none at Wythebeck West (382)",
  "chain": "R1 the controller export and the eight road logs conformed (reflex, Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the second moments of the polled bay count: Corvendale 3,325 (Component 1, S1; Ask 3); R3 the vehicles that pass straight through each road from the entry and exit pairs one transit apart, and the split of the rest: Thrangill East 62.5 per cent (Component 2, S2; Ask 3); R4 the range of every figure (18 rebuilds and the estimates' standard errors); R5 hub users a season day and modules at the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals (off by 2.37, rivals by 23.7 to 172) and the window match refuted at a placebo lag (Step-by-Step)",
- "resume": "stage 2, the architect's capped S2 round (a5ce086116992e4f9) under ruling_author_2026_12_05: no retirement: one capped architect round on S2 with S1 frozen. S2 is rebuilt as an observation-process step (how the record came to hold what it holds, the kind S1 is and every approved build decides on), never a mechanism of the world; it opens a member S1 does not; its first measured version must beat the net balance, the hour-of-day cuts and raw entries together, or the round hands back at once. Carried: the third density's physical lanes, the counters' re-arm time filed, room on the arrival tops. Then the build re-cuts the pack, every gate, one re-judge, READY",
+ "resume": "stage 2, one architect round under ruling_s2_closed_card (a5ce086116992e4f9): S1 frozen; a new deciding step on another member, cleared on paper by the closed-card and taught-twice gate before any code; at most three measured variants",
  "history": [
   {
    "date": "2026-12-04",
@@ -86,6 +86,11 @@
   {
    "date": "2026-12-05T23:56:49-05:00",
    "event": "the author's ruling: repair, never retire; one capped S2 round on the kind that held"
+  },
+  {
+   "date": "2026-12-06T03:09:37-05:00",
+   "status": "DESIGN",
+   "event": "variant 4 met its conditions, then failed on the closed card's own fix (64.3 / 71.0); S2's linkage ruled the closed placebo-baseline card; the next round gates on paper first"
   }
  ],
  "draw": {
@@ -649,5 +654,29 @@
   "word": "what is the purpose of retiring tasks in the first place, why not build something that works, you know what kind of stump works, just simply burning tokems you can work on getting something to wrok right",
   "decision": "no retirement: one capped architect round on S2 with S1 frozen. S2 is rebuilt as an observation-process step (how the record came to hold what it holds, the kind S1 is and every approved build decides on), never a mechanism of the world; it opens a member S1 does not; its first measured version must beat the net balance, the hour-of-day cuts and raw entries together, or the round hands back at once",
   "rounds": "every round screens on paper first, codes the full direct-route battery (balances of ins and outs, clock and calendar slices, raw reads, the field's first move, every swept family) before its first measurement, measures at most three variants and hands back to the coordinator with the best one and its failing rows; no round parks a build for the author or retires it"
+ },
+ "s2_rebuild_round_2026_12_06": {
+  "agent": "a5ce086116992e4f9",
+  "measured": 3,
+  "best": "variant 3, exit 1",
+  "s2": "the split of each valley's car-park parties by the gateway they came in through, a link no file holds: the road loggers count every vehicle at a gateway and cannot tell who parked, the bay counts see the parked and not their gateway; estimated by pairing each gateway's entries with each car park's five-minute changes one filed drive later, the day's expected changes taken out; opens Thrangill West (reflex 595, one module, against the golden 185, none)",
+  "failing": "one cause, the golden's box (90 s margin, no level read before it): Stanraw West's band crossed 1,500, Stanraw East silent on the v4 reflex row, C2's stretched band admitted 7 of 204 window matches",
+  "note": "written late: commit 7ca95cb meant to carry this record, but its script never ran (a grep -c with no match exits 1 and short-circuited the chain)"
+ },
+ "ruling_variant_4": {
+  "date": "2026-12-06",
+  "by": "the coordinator",
+  "decision": "one more measured variant: S2's golden the box with the level read on the 30 minutes before it, margin 30 s or 0 s, bands with room in the house form",
+  "note": "sent to the architect at the time; written here late for the same reason as above"
+ },
+ "s2_variant_4_2026_12_06": {
+  "run_1": "CORE PASS level 4, output md5 bbdd3ab57b6e2cc236c3ba8cf63a255e (every condition of ruling_variant_4 met)",
+  "run_2": "the architect priced three one-step routes it had not, after reading the closed card's fix: CORE FAIL, output md5 6bbb5f85985ab9ff808d0160182bab1d; the golden's box and level over the plain mean of the other days of its kind files a wrong call at 64.3 / 71.0 (Thrangill's and Stanraw's asks and C2 land, because the admission grid's wide members file a gateway at nought themselves); S2's coded one-fact shortcut now lands C2",
+  "lesson_key": "chance_coincidence_baseline, a closed card (the architect's own reading)"
+ },
+ "ruling_s2_closed_card": {
+  "date": "2026-12-06",
+  "by": "the coordinator, with the advisor",
+  "decision": "S2's linkage cannot be a deciding step: it is the closed card 'Chance coincidences counted as caused (placebo baseline)', whose first accepted example is ride-back offers matched to rides by station and time without a customer key and whose fix is a placebo baseline shifted to other days or windows, which is the golden's own estimator; same mechanism and the same kind of fix is the same lesson. No grid-cut variant, no re-key. The linkage may stay only as a supporting step whose omission alone leaves the call standing. The next round runs the closed-card and taught-twice gate on paper first: each candidate's honest key against skeleton.py closed and the accepted examples, a drafted skeleton through guard.py check as a dry run, and every resembling closed card's own fix coded as a direct route; nothing is measured until a candidate clears; hand back on paper if none does"
  }
 }

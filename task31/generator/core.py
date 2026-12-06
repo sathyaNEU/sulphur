@@ -22,7 +22,8 @@ stretch of hours or any kind of day, is the split of everything on the road; the
 and cannot tell where they came from, so a car park's place on the road gives only its nearer gateway. What joins
 the two records is time: a party that enters at a gateway changes one car park's count one drive later, so the
 entries at a gateway that are followed, one drive on, by a change in a car park's bays, over the pairs chance alone
-makes, count the parties that came through it.
+makes (read on the half hour of offsets just before, where no party of that gateway can sit), count the parties
+that came through it.
 
 Nothing here reads a prompt or solves a task: it is arithmetic on this world's arrays (CLAUDE.md, the STOP block).
 """
@@ -50,6 +51,11 @@ CLASSES = ["0 mod", "1 mod", "2 mod", "3 mod"]
 TOWN_STAY_H = 1.9               # the town car parks' ticketed mean stay (a figure a run could borrow)
 BAND_SE = 2.5                   # a stated band: the battery's range and this many standard errors of the estimate
 BAND_ROOM = (1.0, 0.01)         # a valley's arrivals band reaches one unit and one per cent above its widest rebuild
+BAND_PCT = 0.01                 # every other graded band runs past its widest rebuild, on each side, by one unit of
+PREC = {"users": 1.0, "share": 0.1}     # the figure's stated precision (whole users; a share in per cent to one
+                                # decimal) plus this share of the figure, so a rebuild the battery did not run still
+                                # lands; where that room would let in the figure of a route with no free setting
+                                # that the battery's band kept out, the band stops one unit of precision short of it
 
 TOUR_SWING = 0.5                # how far a touring stream's day moves with the visiting day (1: in step with it)
 HEADWAY_S = 2.0                 # two vehicles never pass one logger in one lane less than this apart, in seconds
@@ -661,9 +667,11 @@ S1_VARIANTS = [("ma3", 1), ("d1", 1), ("d2", 1), ("ma5", 1), ("ma7", 1), ("d2", 
 # drove straight in sit in a box one drive wide of five minutes; every other pair is chance, and chance pairs follow
 # the day's own curves (more entries and more parking on a busy day, both through the morning). The golden takes
 # from each day's changes what that day was expected to show (the other days' changes at the same poll, per unit of
-# their level, times its own level), pairs what is left with the entries, and sums the box. A quarter of the parties
-# stop on the way and fall outside the box at both gateways alike, so the box counts are a share of the parties
-# and only their proportion between the gateways is read.
+# their level, times its own level), pairs what is left with the entries, sums the box, and takes from it the level
+# of the pairs on the half hour of offsets before the box (a change of the count cannot follow an entry that came
+# after it, so what sits there is chance and the day's own error of level, the same at the box). A quarter of the
+# parties stop on the way and fall outside the box at both gateways alike, so the box counts are a share of the
+# parties and only their proportion between the gateways is read.
 CELL = 30.0                                   # the entries are counted in cells of this many seconds
 NCELL = int((S1_ - S0) / CELL)
 PER = int(POLL * 60 / CELL)                   # cells in one poll
@@ -674,7 +682,8 @@ LEVELS = ("hours", "peak", "noon", "rises", "shift")     # what scales a day's e
 POOLS = ("type", "all")                       # the other days of its kind (weekend or working day), or every other day
 # the battery: (pool, level, half-margin of the box in seconds, width of an additive level read on the offsets before
 # the box or None, drive times as filed or fitted)
-S2_VARIANTS = ([("type", "hours", h, None, "filed") for h in (90, 60, 120, 150)] +
+S2_VARIANTS = ([("type", "hours", 30, 1800, "filed")] +
+               [("type", "hours", h, None, "filed") for h in (90, 60, 120, 150)] +
                [("all", "hours", 90, None, "filed"), ("all", "hours", 120, None, "filed"),
                 ("type", "peak", 90, None, "filed"), ("type", "peak", 120, None, "filed"),
                 ("all", "peak", 60, None, "filed"), ("type", "noon", 90, None, "filed"),
@@ -682,7 +691,7 @@ S2_VARIANTS = ([("type", "hours", h, None, "filed") for h in (90, 60, 120, 150)]
                 ("type", "hours", 90, 1800, "filed"), ("all", "hours", 120, 1800, "filed"),
                 ("type", "peak", 90, 1800, "filed"), ("type", "hours", 60, 1800, "filed"),
                 ("type", "hours", 90, None, "fitted"), ("all", "hours", 90, None, "fitted")])
-S2_GOLDEN = ("type", "hours", 90, None, "filed")
+S2_GOLDEN = ("type", "hours", 30, 1800, "filed")
 NVAR = len(S2_VARIANTS)
 # rebuilds of the arrivals that widen the stated bands and nothing else (the routes and the families stay on the
 # diagonal of S1_VARIANTS against S2_VARIANTS): the two a ten-minute grid gives
@@ -962,23 +971,42 @@ def estimate(W):
         s["golden"] = s["v%d" % S2_VARIANTS.index(S2_GOLDEN)]
         link_w, link_e = float(gl["W"].mean()), float(gl["E"].mean())
         s.update(linkage_shortcuts(L, [arr_rises(o).mean() for o in occs]))
-        s["box0"] = split_of(linked(L, S2_GOLDEN[:2], 0))[0]
-        s["tail"] = split_of(linked(L, S2_GOLDEN[:2], 90, tail=2400.0))[0]
-        ex = linked(L, S2_GOLDEN[:2], 90, exits=True)
+        gh, gf = S2_GOLDEN[2], S2_GOLDEN[3]
+        s["box0"] = split_of(linked(L, S2_GOLDEN[:2], 0, gf))[0]
+        s["tail"] = split_of(linked(L, S2_GOLDEN[:2], gh, gf, tail=2400.0))[0]
+        s["nolevel"], s["nolevel_se"] = split_of(linked(L, S2_GOLDEN[:2], gh))
+        ex = linked(L, S2_GOLDEN[:2], gh, exits=True)
         s["exits_linked"] = split_of(ex)[0]
-        pl = linked(L, S2_GOLDEN[:2], 90)                        # the placebo: the golden's own box, 30 minutes of
-        placebo = {}                                             # offsets before it (in boxes a day, with its error)
+        # the plain placebos a run reaches for once it pairs the two records: the golden's own box and level with
+        # nothing else taken out for chance, or with the plain mean of the other days in the expected changes'
+        # place. Where the box holds less than the level at both gateways the pairing has no figure to give and
+        # the route falls back on the road's own entries; at one gateway alone, it files that gateway at nought.
+        plain = {}
+        for tag, key in (("rawlevel", "raw"), ("shiftlevel", ("type", "shift")), ("shiftlevel_all", ("all", "shift"))):
+            lk = linked(L, key, gh, gf)
+            a_, b_ = float(lk["W"].sum()), float(lk["E"].sum())
+            s[tag] = (in_w / (in_w + in_e) if a_ <= 0 and b_ <= 0
+                      else max(a_, 0.0) / max(max(a_, 0.0) + max(b_, 0.0), 1e-9))
+            plain[tag] = (a_ / nd, b_ / nd)
+        # the two readings of the offsets before the golden's box, in boxes a day with their errors: the level the
+        # golden takes out (the pairs on its half hour), and that half hour's nearer half less its further half
+        placebo, halves = {}, {}
         for tag, key in (("golden", S2_GOLDEN[:2]), ("plain mean of the other days", ("type", "shift")),
                          ("nothing taken out", "raw")):
-            row = []
+            row, hrow = [], []
             for gi, g in enumerate("WE"):
-                tot = np.zeros(nd)
+                tot, dif = np.zeros(nd), np.zeros(nd)
                 for k in range(L["nparks"]):
                     d = L["drives"]["filed"][k][gi]
                     h_ = L["H"][g][:, :, L["names"][key + (k,) if isinstance(key, tuple) else (key, k)]]
-                    tot += h_[:, flank(d, 90, 1800)].mean(axis=1) * (box(d, 90).stop - box(d, 90).start)
+                    n = box(d, gh).stop - box(d, gh).start
+                    fl = flank(d, gh, gf)
+                    mid = (fl.start + fl.stop) // 2
+                    tot += h_[:, fl].mean(axis=1) * n
+                    dif += (h_[:, mid:fl.stop].mean(axis=1) - h_[:, fl.start:mid].mean(axis=1)) * n
                 row.append((float(tot.mean()), float(tot.std(ddof=1) / np.sqrt(nd))))
-            placebo[tag] = row
+                hrow.append((float(dif.mean()), float(dif.std(ddof=1) / np.sqrt(nd))))
+            placebo[tag], halves[tag] = row, hrow
         grid = admission(L)
         # ---- what the road alone gives: every vehicle at a gateway, split every way a run could cut it
         s["raw"] = in_w / (in_w + in_e)
@@ -1052,7 +1080,7 @@ def estimate(W):
                 "direct_truth": (float(sum(pk["direct"][0][SURVEY0:SURVEY0 + RDAYS].mean() for pk in parks)),
                                  float(sum(pk["direct"][1][SURVEY0:SURVEY0 + RDAYS].mean() for pk in parks)))
                 if "direct" in parks[0] else (float("nan"), float("nan")),
-                "placebo": placebo, "grid": grid, "drives": L["drives"],
+                "placebo": placebo, "halves": halves, "plain": plain, "grid": grid, "drives": L["drives"],
                 "park_truth": [pk.get("p_w") for pk in parks]}
         del L
     # the rebuilds for the bands alone: every member of the grid the two checks admit in every valley
@@ -1148,17 +1176,30 @@ def main(verbose=True):
                 s["match"], s["nearer"], s["gravity|1"], s["lagraw"], s["lagrise"], s["lagshare"], s["lagols"],
                 s["lagcorr"]))
         say("  %-11s beside the golden: plain mean of the other days %.4f (every day %.4f) | box with no margin "
-            "%.4f | box carried 40 minutes on %.4f | the exits paired with the falls %.4f (linked out W %6.1f E "
-            "%6.1f) | drives filed %s fitted %s" % (
-                "", s["lagprofile"], s["lagprofile_all"], s["box0"], s["tail"], s["exits_linked"],
+            "%.4f | the same box with no level read before it %.4f (se %.4f) | box carried 40 minutes on %.4f | the "
+            "exits paired with the falls %.4f (linked out W %6.1f E %6.1f) | drives filed %s fitted %s" % (
+                "", s["lagprofile"], s["lagprofile_all"], s["box0"], s["nolevel"], s["nolevel_se"], s["tail"],
+                s["exits_linked"],
                 x["linked_exits"][0], x["linked_exits"][1],
                 " ".join("%.0f/%.0f" % d for d in x["drives"]["filed"]),
                 " ".join("%.0f/%.0f" % d for d in x["drives"]["fitted"])))
-    say("== the placebo: the same box on the 30 minutes of offsets before it, in parties a day (W, E; with its "
-        "standard error) ==")
+    say("== the golden: pool %s, level %s, margin %d s, the level read on the %d s of offsets before the box, drives "
+        "as %s ==" % S2_GOLDEN)
+    say("== before the box: the pairs on the %d s of offsets before it, as a box's worth in parties a day (W, E; "
+        "with its standard error); the golden takes this level out ==" % S2_GOLDEN[3])
     for v in VALLEYS:
         say("  %-11s %s" % (v, " | ".join("%s: W %+7.1f (%.1f) E %+7.1f (%.1f)" % (
             tag, row[0][0], row[0][1], row[1][0], row[1][1]) for tag, row in X[v]["placebo"].items())))
+    say("== the placebo: that stretch's nearer half less its further half, as a box's worth in parties a day (W, E; "
+        "with its standard error) ==")
+    for v in VALLEYS:
+        say("  %-11s %s" % (v, " | ".join("%s: W %+7.1f (%.1f) E %+7.1f (%.1f)" % (
+            tag, row[0][0], row[0][1], row[1][0], row[1][1]) for tag, row in X[v]["halves"].items())))
+    say("== the plain placebos in the golden's box and level, in parties linked a day (W, E) and the west share each "
+        "files: %s ==" % "; ".join("%s %s" % (v, ", ".join(
+            "%s W %+.1f E %+.1f share %.4f" % (lab, X[v]["plain"][k][0], X[v]["plain"][k][1], S[v][k])
+            for lab, k in (("nothing else taken out", "rawlevel"), ("the other days of its kind", "shiftlevel"),
+                           ("every other day", "shiftlevel_all")))) for v in VALLEYS))
 
     def variant(i, base=None):
         tk, sk = "v%d" % (i % len(S1_VARIANTS)), "v%d" % i
@@ -1213,7 +1254,10 @@ def main(verbose=True):
             ("the rises paired one drive on, nothing taken out", "lagrise"),
             ("each rise shared by the entries one drive earlier", "lagshare"),
             ("a regression of the change on the entries one drive earlier", "lagols"),
-            ("the correlation of the change with the entries one drive earlier", "lagcorr")],
+            ("the correlation of the change with the entries one drive earlier", "lagcorr"),
+            ("the pairs in the golden's box less the level before it, nothing else taken out", "rawlevel"),
+            ("the same pairs over the plain mean of the other days of its kind, less the level", "shiftlevel"),
+            ("the same pairs over the plain mean of every other day, less the level", "shiftlevel_all")],
     }
     fam_members = {}
     for name, rows in FAMS.items():
@@ -1275,17 +1319,59 @@ def main(verbose=True):
                   for _, k in FAMS[name]] + ["hours|" + l for l, _, _ in HOUR_CUTS] + [t[0] for t in fam_routes.values()])
     for v in VALLEYS:
         S[v]["road_oracle"] = min((S[v][k] for k in road_keys), key=lambda x: abs(x - S[v]["golden"]))
-    ROUTES["cutoff:S1 fitted, S2 by the road-only split nearest the golden's, valley by valley"] = ("golden", "road_oracle")
-    ROUTES["cutoff:S1 lost, S2 by the road-only split nearest the golden's, valley by valley"] = ("rises", "road_oracle")
+    # (a diagnostic and no route: it picks valley by valley with the golden in hand, so it carries no run-route
+    # prefix, corelib does not read it and no row fails on it)
+    ROUTES["the road-only mix nearest the golden's valley by valley, S1 fitted"] = ("golden", "road_oracle")
+    ROUTES["the road-only mix nearest the golden's valley by valley, S1 lost"] = ("rises", "road_oracle")
     route_fig = {r: site_figures(T, S, tk, sk) for r, (tk, sk) in ROUTES.items()}
     member_routes = ("direct", "rigorous", "rigorous_accumulation")
 
     def band_of(g, family, se, count=False):
-        """The band the blocks will state: the battery's range, and BAND_SE standard errors of the estimate itself."""
+        """The battery's band: the battery's range, and BAND_SE standard errors of the estimate itself."""
         lo, hi = min(family + [g - BAND_SE * se]), max(family + [g + BAND_SE * se])
         if count:                                    # a count: one unit and one per cent above the widest rebuild
             hi = max(hi, max(family + [g]) * (1.0 + BAND_ROOM[1]) + BAND_ROOM[0])
         return [lo, hi]
+
+    def admits(g, band, x):
+        """corelib's test: a value earns a figure inside its band stretched by the near miss about the golden."""
+        return g - corelib.NEAR_MISS * (g - band[0]) <= x <= g + corelib.NEAR_MISS * (band[1] - g)
+
+    def swept(r):
+        """A route with a free setting (a window's width, a stretch of hours, a power, an hour of the balance), a
+        rebuild beside the golden, or the diagnostic mix: none of them holds a band's room back."""
+        return ("the window match, " in r or "the hours " in r or "the inverse drive to the power" in r
+                or "not gone out by" in r or "road-only mix nearest" in r or r.startswith("beside the golden"))
+
+    FIXED = [r for r in ROUTES if not swept(r)]
+    ROOM = {}
+
+    def band_room(fid, g, family, se, prec, fixed, floor=0.0, cap=None):
+        """A graded figure's band: the battery's band, run past the widest rebuild on each side by one unit of the
+        figure's precision plus BAND_PCT of the figure where that is more. Where that room would let in the figure
+        of a route with no free setting that the battery's band kept out, the band stops one unit of precision
+        short of it on that side (never inside the battery's band). A count stops at nought, a share at 100."""
+        b0 = band_of(g, family, se)
+        lo, hi = min(family + [g]), max(family + [g])
+        room = prec + BAND_PCT * abs(g)
+        b0 = [max(b0[0], floor), b0[1] if cap is None else min(b0[1], cap)]
+        b = [max(min(b0[0], lo - room), floor), max(b0[1], hi + room)]
+        if cap is not None:
+            b[1] = min(b[1], cap)
+        held = {}
+        for name, x in fixed:
+            if admits(g, b0, x) or not admits(g, b, x):
+                continue
+            if x < g:
+                edge = min(b0[0], g - (g - (x + prec)) / corelib.NEAR_MISS)
+                if edge > b[0]:
+                    b[0], held["below"] = edge, (name, x)
+            else:
+                edge = max(b0[1], g + ((x - prec) - g) / corelib.NEAR_MISS)
+                if edge < b[1]:
+                    b[1], held["above"] = edge, (name, x)
+        ROOM[fid] = (b0, list(b), room, (lo, hi), held)
+        return b
 
     # what the bands reach over: every rebuild of the arrivals (the ten-minute grid's two with the six of the
     # battery) crossed with every rebuild of the split, for the loads and for the busiest hour alike
@@ -1333,8 +1419,9 @@ def main(verbose=True):
                  "family": [c2("v%d" % i) for i in range(NVAR)],
                  "lattice": {"S1": c2("golden"), "S2": c2("raw"), "S1+S2": c2("raw")},
                  "routes": {r: c2(sk) for r, (tk, sk) in ROUTES.items()}, "truth": c2("truth")})
-    figs[-1]["band"] = band_of(figs[-1]["golden"], figs[-1]["family"] + [c2(sk) for sk in SPLIT_KEYS],
-                               100.0 * S[c2v]["se"])
+    figs[-1]["band"] = band_room(
+        figs[-1]["id"], figs[-1]["golden"], figs[-1]["family"] + [c2(sk) for sk in SPLIT_KEYS], 100.0 * S[c2v]["se"],
+        PREC["share"], [(r, c2(ROUTES[r][1])) for r in FIXED] + [("S2 lost alone", c2("raw"))], cap=100.0)
     for v in VALLEYS:
         if v != c1v:
             shown.append({"id": "arrivals_a_day_" + v, "block": "ask", "golden": T[v]["golden"],
@@ -1350,12 +1437,16 @@ def main(verbose=True):
                                      "S1+S2": 100.0 * S[v]["raw"]},
                          "routes": {r: 100.0 * S[v][sk] for r, (tk, sk) in ROUTES.items()},
                          "truth": 100.0 * S[v]["truth"], "sentence": "A3 split " + v})
-            shown[-1]["band"] = band_of(shown[-1]["golden"], shown[-1]["family"] + [100.0 * S[v][sk] for sk in SPLIT_KEYS],
-                                        100.0 * S[v]["se"])
+            shown[-1]["band"] = band_room(
+                shown[-1]["id"], shown[-1]["golden"], shown[-1]["family"] + [100.0 * S[v][sk] for sk in SPLIT_KEYS],
+                100.0 * S[v]["se"], PREC["share"],
+                [(r, 100.0 * S[v][ROUTES[r][1]]) for r in FIXED] + [("S2 lost alone", 100.0 * S[v]["raw"])], cap=100.0)
+    lat_names = (("S1", "S1 lost alone"), ("S2", "S2 lost alone"), ("S1+S2", "the reflex route"))
     for m in MEMBERS:
-        bands[m] = band_of(golden[m], members[m]["family"] + [f[m] for f in cross], se_site[m])
-        figs.append({"id": "users_" + m.replace(" ", "_"), "block": "ask", "member": m, "sentence": "A1 " + m,
-                     "band": bands[m]})
+        fid = "users_" + m.replace(" ", "_")
+        bands[m] = band_room(fid, golden[m], members[m]["family"] + [f[m] for f in cross], se_site[m], PREC["users"],
+                             [(r, route_fig[r][m]) for r in FIXED] + [(n, lattice[k][m]) for k, n in lat_names])
+        figs.append({"id": fid, "block": "ask", "member": m, "sentence": "A1 " + m, "band": bands[m]})
     ph_lat = {"S1": site_figures(T, S, "rises", "golden", valley_value=P),
               "S2": site_figures(T, S, "golden", "raw", valley_value=P),
               "S1+S2": site_figures(T, S, "rises", "raw", valley_value=P)}
@@ -1366,7 +1457,9 @@ def main(verbose=True):
         figs.append({"id": "busiest_hour_" + m.replace(" ", "_"), "block": "ask", "golden": ph_golden[m],
                      "family": [f[m] for f in ph_fam], "lattice": {k: x[m] for k, x in ph_lat.items()},
                      "routes": {r: ph_route[r][m] for r in ROUTES}, "truth": ph_truth[m], "sentence": "A2 " + m})
-        figs[-1]["band"] = band_of(ph_golden[m], figs[-1]["family"] + [f[m] for f in cross_ph], se_ph[m])
+        figs[-1]["band"] = band_room(
+            figs[-1]["id"], ph_golden[m], figs[-1]["family"] + [f[m] for f in cross_ph], se_ph[m], PREC["users"],
+            [(r, ph_route[r][m]) for r in FIXED] + [(n, ph_lat[k][m]) for k, n in lat_names])
 
     rng = np.random.default_rng(SEED + 1)
     obs, pred = falsification(W, T, c1v, rng)
@@ -1485,6 +1578,13 @@ def main(verbose=True):
             "%s %.0f to %.0f%s" % (m, corner[m][0], corner[m][1],
                                    "" if klass(corner[m][0]) == klass(corner[m][1]) == klass(golden[m]) else " CROSSES")
             for m in MEMBERS))
+    say("== every graded band's room (the battery's band; the band stated; one unit of precision and one per cent "
+        "of the figure; the widest rebuilds; what held a side back) ==")
+    for fid, (b0, b, room, reach, held) in ROOM.items():
+        say("  %-32s battery's band %8.1f to %8.1f | band %8.1f to %8.1f | room %5.1f | rebuilds %8.1f to %8.1f | %s"
+            % (fid, b0[0], b0[1], b[0], b[1], room, reach[0], reach[1],
+               "; ".join("%s: held short of %s at %.1f" % (side, nm, x) for side, (nm, x) in held.items())
+               or "nothing held back"))
     global BAND_FAILS, LANE_FAILS
     BAND_FAILS = [m for m in MEMBERS if not klass(bands[m][0]) == klass(bands[m][1]) == klass(golden[m])]
     if not all(tuple(klass(f[m]) for m in MEMBERS) == gcall for f in cross):
@@ -1599,7 +1699,7 @@ def main(verbose=True):
         return m.replace("endale", "").replace("angill", "").replace("ebeck", "").replace("anraw", "")
 
     for r in ROUTES:
-        if "the window match, " in r or "the hours " in r or ", S2 by " in r:
+        if "the window match, " in r or "the hours " in r or ", S2 by " in r or "road-only mix nearest" in r:
             continue
         right, wrong, hs, v4 = price(r)
         say("  %-66s call %-5s (%d of 8 classes wrong%s)  %5.1f / %5.1f" % (
@@ -1639,13 +1739,11 @@ def main(verbose=True):
         say("== %s: %d routes; %s; dearest %.1f / %.1f (%s) ==" % (
             name, 2 * len(rows), "every one files a wrong call at 50 or under" if not bad
             else "%d FILE THE GOLDEN CALL OR EARN OVER 50" % len(bad), top[0], top[1], top[2]))
-    oracle = ("cutoff:S1 fitted, S2 by the road-only split nearest the golden's, valley by valley",
-              "cutoff:S1 lost, S2 by the road-only split nearest the golden's, valley by valley")
+    oracle = ("the road-only mix nearest the golden's valley by valley, S1 fitted",
+              "the road-only mix nearest the golden's valley by valley, S1 lost")
     or_ = [price(r) for r in oracle]
-    if any(x[0] or x[2] > 50.0 or x[3] > 50.0 for x in or_):
-        OTHER_FAILS["the road-only mix nearest the golden's"] = [r for r, x in zip(oracle, or_)
-                                                                 if x[0] or x[2] > 50.0 or x[3] > 50.0]
-    say("== the mix no road-only route could beat (each valley given, of %d road-only splits, the one nearest the "
+    say("== a diagnostic, no route and no row (it picks valley by valley with the golden in hand): the mix no "
+        "road-only route could beat (each valley given, of %d road-only splits, the one nearest the "
         "golden's): west share %s against the golden's %s; with S1 fitted: call %s, wrong %s, %.1f / %.1f; with S1 "
         "lost: call %s, %.1f / %.1f ==" % (
             len(road_keys), " ".join("%.3f" % S[v]["road_oracle"] for v in VALLEYS),
@@ -1765,6 +1863,19 @@ def main(verbose=True):
                 len(keys) - len(adm), ref_in, sum(1 for k in keys if not g[k][0])))
         if out_:
             GRID_FAILS.append("%s: %d admitted outside the band" % (v, len(out_)))
+    gk = S2_GOLDEN[:4]
+    if gk not in adm:
+        GRID_FAILS.append("the golden's own level and box are refused in %s" % ", ".join(
+            v for v in VALLEYS if not X[v]["grid"][keys.index(gk)][1]))
+    say("== the golden's neighbours on the grid (west share by valley; admitted in every valley, or the valleys that "
+        "refuse it): %s ==" % "; ".join(
+            "%s %s %d s %s: %s, %s" % (nk + (" ".join("%.4f" % X[v]["grid"][keys.index(nk)][2] for v in VALLEYS),
+                                             "admitted" if nk in adm else "refused in " + ", ".join(
+                                                 v for v in VALLEYS if not X[v]["grid"][keys.index(nk)][1])))
+            for nk in (gk, ("type", "hours", 0, 1800), ("type", "hours", 60, 1800), ("type", "hours", 90, 1800),
+                       ("type", "hours", 30, 900), ("type", "hours", 0, 900), ("type", "hours", 30, None),
+                       ("type", "hours", 0, None), ("type", "hours", 90, None), ("all", "hours", 30, 1800),
+                       ("type", "peak", 30, 1800), ("type", "noon", 30, 1800))))
     moved = 0
     for k in adm:
         i = keys.index(k)
