@@ -1,19 +1,19 @@
 {
  "task": "task30",
- "status": "PAUSED",
+ "status": "DESIGN",
  "domain": "economics-econometrics",
  "subdomain": "panel-data-estimation",
  "objective": "root-cause",
  "stage": 2,
  "stage_name": "design",
- "updated": "2026-12-06T02:54:01-05:00",
+ "updated": "2026-12-06T04:22:08-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "name auto parts, machine tools and pumps as the industries whose 2027 short-time hours reach 3.0 per cent of contract hours (10.9, 5.6 and 5.0 per cent); drives (1.9), bearings (1.4), rail vehicles (0.8) and packaging (0.7) stay under the line; nationally 3.76 per cent of contract hours: 1.76 from establishments claiming in December, 1.22 from the change in output, 0.78 from the others at held output",
  "chain": "R1 the establishment panel linked across the claims ledger, the payroll returns, the production survey and the two registers; R2 the balance in pumps' working-time accounts at the end of 2026 (107.5 hours per worker, Component 1); R3 the work in each industry's order books at the end of 2026 in months of its July to December output (machine tools 2.11, Component 2; the six others in Ask 1); R4 each industry's 2027 short-time hours as a per cent of contract hours; R5 the part of each from establishments with no claim in July to December 2026; R6 the checks on the records (the 2026 back-cast off by 0.07 points against 0.50 to 0.80; the emptied accounts replayed, 2.0 months against 9.7 and 16.2; the run-outs with booked work still showing); R7 what the national figure is made of, ranked; R8 the industries named",
- "resume": "the fifth architect round (an observation-process S1, S2 frozen) handed back at once on its first measured version, as the ruling orders: every direct family files a wrong call but the prices stand over the bar (S1 lost alone 52 and 59). Next round: make the spread decide figures in most rows (see the hand-back); generator/core.py holds the measured version with every direct family priced, DESIGN_NOTE.md's body still describes the dead first S1, the card is untouched",
+ "resume": "stage 2: the decision form re-rooted under ruling_s1_closed_2026_12_06 at the next free Fable slot (architect a369239b48cce9422), paper first",
  "history": [
   {
    "date": "2026-12-04",
@@ -62,6 +62,21 @@
   {
    "date": "2026-12-06T02:54:01-05:00",
    "event": "the fifth architect round (the author's ruling: an observation-process S1, S2 frozen, the direct battery priced first) handed back on its first measured version. S1: the ledger and the payroll hold establishment totals of what employees' accounts spilled past their own limits, and the spread of an establishment's hours among its employees is fitted by industry on both records (opens pumps, 3.39 against 1.49 on one account; bearings is its twin with a tight spread, 2.83). Every direct family files a wrong call (panel 30 routes, typed depths 36, two groups typed 20, one spread typed 20, ins and outs, calendar, raw read, calibration); the spread fitted by industry on either record alone lands with the golden. CORE FAIL, 6 checks: a stacked rebuild moves the call (pumps 0.39 over the line, family spread 0.389), S1 lost alone 52 and 59, the books fixed alone over a third, silent figures under the reflex route, 2 of 23 asks coupled. Dearest wrong routes: two groups fitted by industry on the claims 82 and 86, one spread typed 75 and 82. precut 1 FAIL (core.py). Card untouched, nothing registered."
+  },
+  {
+   "date": "2026-12-06T03:06:26-05:00",
+   "status": "DESIGN",
+   "event": "S1 rebuilt as the spread of hours among employees; first measured version CORE FAIL on S1's reach; the round's two remaining variants authorized on the architect's fix"
+  },
+  {
+   "date": "2026-12-06T04:20:09-05:00",
+   "status": "DESIGN",
+   "event": "the lesson-key gate run on paper before variant 2: S1 (the spread of hours among employees) ruled closed in substance on the margin card; three replacements screened with guard dry runs, none clears; nothing measured; handed back for the coordinator's ruling"
+  },
+  {
+   "date": "2026-12-06T04:22:08-05:00",
+   "status": "DESIGN",
+   "event": "the lesson gate ruled S1 the closed margin card and cleared none of three replacements on paper; the decision form is re-rooted, queued"
   }
  ],
  "draw": {
@@ -96,5 +111,41 @@
   "word": "what is the purpose of retiring tasks in the first place, why not build something that works, you know what kind of stump works, just simply burning tokems you can work on getting something to wrok right",
   "decision": "no retirement: queued behind task31 or task32 (two architects at most): one capped round replacing S1 with an observation-process step, S2 (order books net of withdrawals) frozen; the first measured version must beat the common-slope panel regression, partial pooling and the one-parameter cuts of the workforce together, or the round hands back at once",
   "rounds": "every round screens on paper first, codes the full direct-route battery (balances of ins and outs, clock and calendar slices, raw reads, the field's first move, every swept family) before its first measurement, measures at most three variants and hands back to the coordinator with the best one and its failing rows; no round parks a build for the author or retires it"
+ },
+ "s1_round_5_2026_12_06": {
+  "agent": "a369239b48cce9422",
+  "measured": 1,
+  "result": "CORE FAIL, 6 checks (output md5 9e06906a08481494806e930af093a661)",
+  "s1": "the spread of hours among an establishment's employees: the ledger and the payroll hold only each establishment's total of what its employees' accounts spilled past their own limits, so the spread of loadings is fitted by industry on the hours paid out and claimed together, replaying an account at every loading from nil in 2019; opens pumps (golden 3.39 against 1.49 on one account); component the share of pumps' employees in deficit at the end of 2026, 9.4 per cent",
+  "passing": "every direct family files a wrong call; S2's frozen rows hold; S1 worth 4.9 spreads; falsification 0.05 against 0.25 to 0.99; both one-fact shortcuts fail",
+  "failing": "S1 moves only pumps and bearings, so a run that loses it keeps most asks: S1 lost alone 52 / 59, S2 fixed alone 52, panel one account 52 / 61, one spread typed or fitted 75 / 82, two groups fitted on the claims 82 / 86; v4 reflex silent on five figures; coupled 2 of 23; pumps 0.39 over its line against a family spread of 0.389; bearings' band top at the line (3.00)"
+ },
+ "ruling_s1_round_5": {
+  "date": "2026-12-06",
+  "by": "the coordinator",
+  "decision": "the round's two remaining measured variants go to the architect's fix: every industry's accounts interior through 2027 with claims from the tail and a spread of its own, so one account or one common spread misstates most rows; pumps placed about 0.8 over its line; bearings with room under it; machine tools still turning on its books (S2 frozen); then hand back",
+  "note": "written late: the commit d89fa79 meant to carry this record, but its script never ran (a grep -c with no match exits 1 and short-circuited the chain)"
+ },
+ "lesson_gate_2026_12_06": {
+  "agent": "a369239b48cce9422",
+  "measured": 0,
+  "s1_ruling": "closed in substance on the card 'A straight line or an average misprices the margin' (honest key marginal_not_average: a per-employee average put through the account limit, the shape fitted and each employee read at their own point)",
+  "guard_dry_runs": {
+   "support_effect first (five lessons, and two lessons)": "WARN, no BLOCK: skeleton.house_lesson on task28 v3 and ag_task8 v1; live builds teach nothing, so skeleton.lesson_taught does not fire",
+   "nonlinear_functional_of_path first": "WARN skeleton.lesson_closed_near (the margin card)",
+   "marginal_not_average first": "BLOCK skeleton.lesson_closed",
+   "curved_response_at_the_margin first": "BLOCK skeleton.lesson_closed"
+  },
+  "candidates_on_paper": {
+   "the hours return as filed (recording_effects_separated_jointly)": "guard WARN with differentiation lines for two older builds (closed_near the completeness card, lesson_once example 17); fails on paper: the response fitted on untouched returns and carried through output lands it",
+   "one hours return per employer, split by the office (record_algorithm_inversion)": "guard WARN (closed_near the completeness card, on four live builds); fails on paper for the same reason",
+   "the level an account stands still at (unmetered_component)": "guard WARN with a differentiation line for one older build (house_lesson only); passes the two screens that fail the others, but is the books' judgment a second time"
+  },
+  "result": "no candidate clears on paper; variants 2 and 3 not measured; two measured variants remain in the round"
+ },
+ "ruling_s1_closed_2026_12_06": {
+  "date": "2026-12-06",
+  "by": "the coordinator",
+  "decision": "S1's spread of hours is closed in substance: its honest key is marginal_not_average, on the closed card 'A straight line or an average misprices the margin' (one account per establishment is an average put through a threshold; the golden fits the shape that average hides and reads each employee at their own point, the card's fix); support_effect would pass the guard only as a label move. Candidates A and B are not measured (the panel lands their first-order part and the rest is round 5's reach failure); C is not admitted (a term of a balance no file holds is S2's lesson form, so one hint names both and the one-fact test fails). The S1 hunt on and off the hours ledger is exhausted, so the decision form is re-rooted, never retired: S2 kept only where the new decision uses it; paper first with five screens stated up front (closed card and taught-twice with a guard dry run; the field's first move on the shipped records; no two steps sharing one lesson form; reach across most rows; each component not landed by a single typed value on the v4 rubric); queued for the Fable slot task32's round frees"
  }
 }
