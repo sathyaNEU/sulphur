@@ -13,7 +13,7 @@
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Re-tender Rutas Cierzo (4.05 per cent of carriage under the 2027 draft award) and Galaica de Portes (4.39), put Cargas Levantia (3.21) and B\u00e9tica Trans (2.89) on an improvement notice, and renew Transportes Arlanz\u00f3n Norte (2.00) and Meseta Carga (2.21); the earlier stamp with the counted lanes' loss rate would re-tender Cargas Levantia, put Meseta Carga and Rutas Cierzo on a notice and renew B\u00e9tica Trans.",
  "chain": "R1 the transport file, the handheld events, the goods-in log and the stock system conformed (reflex, Step-by-Step only); R2 each carrier's 2026 on-time share at the branch gate from the two late stamps: Cargas Levantia 89.51 per cent (Component 1, S1), Meseta Carga 93.33 (Component 2, S1); R3 each carrier's units lost per 1,000 on cross-dock lanes from the count losses against its deliveries: Rutas Cierzo 9.851 (Component 3, S2), B\u00e9tica Trans 7.842 (Component 4, S2); R4 the check on the two-stamp rows (the golden off by 0.232 points, every rival by 1.753 or more; Step-by-Step); R5 the loss estimator read at the counting branches, where it has to read nil (0.22 per 1,000 against 1.15 to 2.93; Step-by-Step); R6 each carrier's 2027 service failure charge, per cent of carriage: 2.003, 3.206, 4.053, 2.205, 2.889, 4.390 (Ask 1, under both stumps); R7 the call against the 2.5 and 3.5 lines (Recommendation).",
- "resume": "stage 4: leak reader and judge from the coordinator",
+ "resume": "stage 4 fix pass: the architect (the refusals and conventions the judge asked for, printed by core.py), then the build (the blocks, the draft award's decimals, the re-cut), then the pre-ship check and READY",
  "history": [
   {
    "date": "2026-12-04",
@@ -1040,5 +1040,17 @@
    "196 arrival confirmations precede the previous drop's proof of delivery; 178 driver duty days run over 15 hours, the longest 19.5"
   ],
   "then": "stage 4: the leak reader and the determinism judge together"
+ },
+ "stage4_2026_12_06": {
+  "leak_reader": "clean on leaks: no sentence names an estimator, no file ranks the carriers, no helper file, no answer figure, the filed sentences execute to the golden's estimand, no one thing. One realism tell: floating-point residue in the draft award's allocation changes; fixed in the generator (plain decimals), rebuilt with the fix pass (leak_check_report.md, Solver's-eye read)",
+  "judge": "DETERMINISTIC, FIX_NOW, answer blocks only (determinism_check_report.md); audited prompt 64d75b72, target.zip d71bc7d9, submission.md bdaea106; all six calls reproduce, 29 fork rows, every call-moving rival refuted by a figure from the files or a contract clause",
+  "fixes": [
+   "step 4: where the 2-minute grid's cells sit (a grid point at the slot end reads 90.27 and 93.77, outside the two on-time bands; 89.89 at one minute, 89.73 at half a minute)",
+   "step 10: moving both delays together by a fifth puts Meseta Carga at 2.51; either alone holds",
+   "the mean-residual shift has no stated refusal (the same correction gives three answers from three stamps; the earlier stamp's histogram refuses it)",
+   "the two-way regression's constant is not stated, and with the constant matched to the share of earlier stamps after the slot end it passes the three two-stamp checks and moves two calls; the earlier stamp's histogram refuses it and the two shifted stamps disagree by about 24 minutes",
+   "the counted-stock slope's t on clustered errors is 19.2, not 39.2"
+  ],
+  "ruling": "every fix is a stated convention or a refusal with its figure, so the pack and the prompt stay and no second judge pass is owed. The figures are core.py's to print: the architect adds the rivals and the refusals (no dial, no golden figure moved), then the build re-cuts the blocks"
  }
 }
