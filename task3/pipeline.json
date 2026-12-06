@@ -1,106 +1,132 @@
 {
-  "task": "task3",
-  "status": "DESIGN",
-  "domain": "urban-regional-science",
-  "subdomain": "municipal-service-demand-resource-allocation",
-  "objective": "opportunity-sizing-decision",
-  "stage": 2,
-  "stage_name": "design",
-  "updated": "2026-12-06",
-  "doctrine": "throughout",
-  "architecture": 3,
-  "loops": 0,
-  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
-  "resume": "/build task3 from 3",
-  "call": "fund the 2027 fare inspection program on Ashby, Brook, Garrow and Holt; not on Dunmore, Calder, Elm or Fenner",
-  "core": {
-    "exit": 0,
-    "last_line": "CORE PASS level 4  task3",
-    "date": "2026-12-06",
-    "seed": 3301,
-    "rows": "corelib 33 PASS, 0 FAIL",
-    "output_md5": "654af127410014065d4f2c980cd55443",
-    "v4_hardened": true,
-    "stumps": {
-      "SB": "door counters' miss by load on the door, closed on the trip balance; opens Holt; component Holt boardings 2026, 1,982 thousand (1,869 to 2,035)",
-      "SE": "the no-fare rate read with no inspector about, from a joint fit of dress, stop order and hours; opens Garrow; component Garrow rate 11.12 per cent (10.35 to 11.38)"
-    },
-    "rubric": {
-      "house": {
-        "SB lost alone": 19,
-        "SE lost alone": 19,
-        "reflex": 9,
-        "rigorous": 9,
-        "calibrated": 9,
-        "cutoff": 9,
-        "generous": 29,
-        "hedge": 9
-      },
-      "v4_ecf": {
-        "SB lost alone": 24,
-        "SE lost alone": 24,
-        "reflex": 7,
-        "rigorous": 7,
-        "calibrated": 7,
-        "cutoff": 7,
-        "generous": 24,
-        "hedge": 7
-      }
-    },
-    "seed_sweep": "14 of 17 other seeds pass (3302 to 3318); 7 of 8 on 3302 to 3309; 3308 fails one check (the generous route earns 52), 3316 two (SB worth 2.9 times the family's spread; one open member), 3317 three (a variant moves the call; SB worth 2.7 times; one open member)"
+ "task": "task3",
+ "status": "BUILD",
+ "domain": "urban-regional-science",
+ "subdomain": "municipal-service-demand-resource-allocation",
+ "objective": "opportunity-sizing-decision",
+ "stage": 3,
+ "stage_name": "build",
+ "updated": "2026-12-06",
+ "doctrine": "throughout",
+ "architecture": 3,
+ "loops": 0,
+ "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
+ "resume": "/build resume task3: stage 3 green (gates.py task3 --full 0 FAIL, 4 WARN answered in the note's Pre-ship check; audit_containers 0 FAIL; two byte-identical builds); next: stage 4, the leak reader and the determinism judge together on the cut pack",
+ "call": "fund the 2027 fare inspection program on Ashby, Brook, Garrow and Holt; not on Dunmore, Calder, Elm or Fenner",
+ "core": {
+  "exit": 0,
+  "last_line": "CORE PASS level 4  task3",
+  "date": "2026-12-06",
+  "seed": 3301,
+  "rows": "corelib 33 PASS, 0 FAIL",
+  "output_md5": "654af127410014065d4f2c980cd55443",
+  "v4_hardened": true,
+  "stumps": {
+   "SB": "door counters' miss by load on the door, closed on the trip balance; opens Holt; component Holt boardings 2026, 1,982 thousand (1,869 to 2,035)",
+   "SE": "the no-fare rate read with no inspector about, from a joint fit of dress, stop order and hours; opens Garrow; component Garrow rate 11.12 per cent (10.35 to 11.38)"
   },
-  "precut": {
-    "exit": 0,
-    "date": "2026-12-06",
-    "last_line": "PASS  task3: 116 checks, 0 FAIL, 3 WARN"
+  "rubric": {
+   "house": {
+    "SB lost alone": 19,
+    "SE lost alone": 19,
+    "reflex": 9,
+    "rigorous": 9,
+    "calibrated": 9,
+    "cutoff": 9,
+    "generous": 29,
+    "hedge": 9
+   },
+   "v4_ecf": {
+    "SB lost alone": 24,
+    "SE lost alone": 24,
+    "reflex": 7,
+    "rigorous": 7,
+    "calibrated": 7,
+    "cutoff": 7,
+    "generous": 24,
+    "hedge": 7
+   }
   },
-  "prompt": {
-    "voice_check": 0,
-    "words": 107,
-    "chars": 581,
-    "md5": "30977d7161c12fb0869f8545e11b0314"
+  "seed_sweep": "14 of 17 other seeds pass (3302 to 3318); 7 of 8 on 3302 to 3309; 3308 fails one check (the generous route earns 52), 3316 two (SB worth 2.9 times the family's spread; one open member), 3317 three (a variant moves the call; SB worth 2.7 times; one open member)"
+ },
+ "precut": {
+  "exit": 0,
+  "date": "2026-12-06",
+  "last_line": "PASS  task3: 116 checks, 0 FAIL, 3 WARN"
+ },
+ "prompt": {
+  "voice_check": 0,
+  "words": 107,
+  "chars": 581,
+  "md5": "30977d7161c12fb0869f8545e11b0314"
+ },
+ "card": {
+  "file": ".claude/skills/fingerprint/cards/task3.json",
+  "guard": "WARN, no BLOCK",
+  "registered": "2026-12-06"
+ },
+ "history": [
+  {
+   "date": "2026-12-06",
+   "event": "intake: first of four new builds; the lane taken because no build has been drawn in political science and public policy; analysis type Forecasting & Predictive Modeling"
   },
-  "card": {
-    "file": ".claude/skills/fingerprint/cards/task3.json",
-    "guard": "WARN, no BLOCK",
-    "registered": "2026-12-06"
+  {
+   "date": "2026-12-06",
+   "event": "draw stopped short of a passing core: S1 proved (LIB, 15.9 times the family's spread), S2 dropped as unpinned once the study-level regression family was coded; core.py prints CORE FAIL on seed 3122 and on 8 of 8 other seeds"
   },
-  "history": [
-    {
-      "date": "2026-12-06",
-      "event": "intake: first of four new builds; the lane taken because no build has been drawn in political science and public policy; analysis type Forecasting & Predictive Modeling"
-    },
-    {
-      "date": "2026-12-06",
-      "event": "draw stopped short of a passing core: S1 proved (LIB, 15.9 times the family's spread), S2 dropped as unpinned once the study-level regression family was coded; core.py prints CORE FAIL on seed 3122 and on 8 of 8 other seeds"
-    },
-    {
-      "date": "2026-12-06",
-      "event": "redraw (architecture 2) stopped at the pin test: Political Science & Public Policy closed on paper at 45 minutes; in a population-estimation world S_A passed the five-seed pin test (golden 0.31 to 0.40 per cent of register against 1.2 to 1.7 for the census ratio carried, nine seeds) and S_B (housing pipeline) and S_F (persons per new dwelling) failed it; no independent second stump found"
-    },
-    {
-      "date": "2026-12-06",
-      "event": "round four (transit association, movements per resident, two record systems) stopped at the pin test with no pair: S_B (door counters closed on the trip balance, two-sided curves by vehicle type) holds on five seeds in share and level form; S_A (residents by the stock-flow account) fails at unit level (best reflex inside the stretched band on 49 to 59 per cent of 240 units, 2.0 to 3.6 times the account's error); step 6 of the brief searched on paper from about 13:30 to 15:10 UTC and found no second side on another record with its own account"
-    },
-    {
-      "date": "2026-12-06",
-      "event": "round five opened on the author's word (finish once it can stump): the search form changed to prototypes first; the leading pair is the pump-station latch log with the time-paced composite, both to be pin-tested at unit level"
-    },
-    {
-      "date": "2026-12-06",
-      "event": "round five ended with no pair: the latch log is a catch (a top-state filter lands at 0.8 to 1.9 per cent against the account's 0.4 to 0.9), the composite moves under 5 per cent with no identified account, the irregular reads have no precise account (5 to 16 per cent), and the support effect is matched by the standard kriged block map"
-    },
-    {
-      "date": "2026-12-06",
-      "event": "round five continued on the changed search form and found the pair: SB (door counters closed on the trip balance) with SE (the fare inspection check log, a no-fare rate lowered by team dress, stop order and hours into the sweep, fitted jointly and read where no row sits); both passed their pin tests at unit level in one transit world, so the slot's lane was reset to urban-regional-science, municipal-service-demand-resource-allocation, Opportunity Sizing & Decision Support (architecture 3)"
-    },
-    {
-      "date": "2026-12-06",
-      "event": "core proved: generator/core.py prints CORE PASS level 4 on seed 3301 (33 PASS, 0 FAIL) and on 14 of the 17 seeds 3302 to 3318 (seven of the eight seeds 3302 to 3309); seeds 3308, 3316 and 3317 fail and are named in the note's Forcing line; funds Ashby, Brook, Garrow, Holt"
-    },
-    {
-      "date": "2026-12-06",
-      "event": "card registered (guard WARN, no BLOCK); DESIGN_NOTE.md to precut exit 0 with Stump core and Build brief; prompt.txt through voice-check exit 0; status DESIGN, stage 2"
-    }
-  ]
+  {
+   "date": "2026-12-06",
+   "event": "redraw (architecture 2) stopped at the pin test: Political Science & Public Policy closed on paper at 45 minutes; in a population-estimation world S_A passed the five-seed pin test (golden 0.31 to 0.40 per cent of register against 1.2 to 1.7 for the census ratio carried, nine seeds) and S_B (housing pipeline) and S_F (persons per new dwelling) failed it; no independent second stump found"
+  },
+  {
+   "date": "2026-12-06",
+   "event": "round four (transit association, movements per resident, two record systems) stopped at the pin test with no pair: S_B (door counters closed on the trip balance, two-sided curves by vehicle type) holds on five seeds in share and level form; S_A (residents by the stock-flow account) fails at unit level (best reflex inside the stretched band on 49 to 59 per cent of 240 units, 2.0 to 3.6 times the account's error); step 6 of the brief searched on paper from about 13:30 to 15:10 UTC and found no second side on another record with its own account"
+  },
+  {
+   "date": "2026-12-06",
+   "event": "round five opened on the author's word (finish once it can stump): the search form changed to prototypes first; the leading pair is the pump-station latch log with the time-paced composite, both to be pin-tested at unit level"
+  },
+  {
+   "date": "2026-12-06",
+   "event": "round five ended with no pair: the latch log is a catch (a top-state filter lands at 0.8 to 1.9 per cent against the account's 0.4 to 0.9), the composite moves under 5 per cent with no identified account, the irregular reads have no precise account (5 to 16 per cent), and the support effect is matched by the standard kriged block map"
+  },
+  {
+   "date": "2026-12-06",
+   "event": "round five continued on the changed search form and found the pair: SB (door counters closed on the trip balance) with SE (the fare inspection check log, a no-fare rate lowered by team dress, stop order and hours into the sweep, fitted jointly and read where no row sits); both passed their pin tests at unit level in one transit world, so the slot's lane was reset to urban-regional-science, municipal-service-demand-resource-allocation, Opportunity Sizing & Decision Support (architecture 3)"
+  },
+  {
+   "date": "2026-12-06",
+   "event": "core proved: generator/core.py prints CORE PASS level 4 on seed 3301 (33 PASS, 0 FAIL) and on 14 of the 17 seeds 3302 to 3318 (seven of the eight seeds 3302 to 3309); seeds 3308, 3316 and 3317 fail and are named in the note's Forcing line; funds Ashby, Brook, Garrow, Holt"
+  },
+  {
+   "date": "2026-12-06",
+   "event": "card registered (guard WARN, no BLOCK); DESIGN_NOTE.md to precut exit 0 with Stump core and Build brief; prompt.txt through voice-check exit 0; status DESIGN, stage 2"
+  },
+  {
+   "date": "2026-12-06",
+   "event": "stage 3 opened: the build hand executes the Build brief around core.py (seed 3301)"
+  },
+  {
+   "date": "2026-12-06",
+   "event": "stage 3 green: generator (world, pack, docs, build, reader, results, deliver, writeup, metadata, checks, verify, make) cut; gates 0 FAIL; next stage 4"
+  }
+ ],
+ "build": {
+  "date": "2026-12-06",
+  "entry": "python3 task3/generator/make.py",
+  "target_digest": "2f2c0d2055d204df",
+  "golden_digest": "c48d3dc030150143",
+  "core_md5": "59c6e5bbaa2a05512561b717798fc280",
+  "core_on_pack": "CORE PASS level 4  task3 (output md5 a99cfd60cfc5d985579f9b552fbff6cb; graded figures equal the world's)",
+  "checks": 108,
+  "verify": "PASS",
+  "effort": {
+   "careful": 9.0,
+   "SB lost": 19,
+   "SE lost": 19,
+   "quick": 9.0
+  },
+  "gates": "0 FAIL, 4 WARN (precut level 4, effort conservative reading, leak REVIEW ruled, heart WARN)",
+  "departure": "data_dictionary.docx not shipped (leak.py and dataset-generation section 3); definitions in RP-1 2.2 and PCS-2 1 and 2"
+ }
 }

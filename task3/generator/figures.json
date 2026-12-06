@@ -1,0 +1,889 @@
+{
+ "bands": {
+  "Ashby": {
+   "AM peak": {
+    "boardings_2026": 598.3,
+    "boardings_2027": 626.4,
+    "lost_2027": 149.6,
+    "no_fare_pct": 14.21,
+    "recorded_boardings": 543.9,
+    "recorded_no_fare_pct": 8.88,
+    "unpaid_2027": 89.03
+   },
+   "Evening": {
+    "boardings_2026": 61.6,
+    "boardings_2027": 64.5,
+    "lost_2027": 27.3,
+    "no_fare_pct": 25.17,
+    "recorded_boardings": 59.4,
+    "recorded_no_fare_pct": 15.52,
+    "unpaid_2027": 16.24
+   },
+   "Midday": {
+    "boardings_2026": 554.6,
+    "boardings_2027": 580.7,
+    "lost_2027": 165.2,
+    "no_fare_pct": 16.94,
+    "recorded_boardings": 500.3,
+    "recorded_no_fare_pct": 10.42,
+    "unpaid_2027": 98.36
+   },
+   "PM peak": {
+    "boardings_2026": 600.5,
+    "boardings_2027": 628.7,
+    "lost_2027": 182.9,
+    "no_fare_pct": 17.32,
+    "recorded_boardings": 485.3,
+    "recorded_no_fare_pct": 10.13,
+    "unpaid_2027": 108.87
+   }
+  },
+  "Brook": {
+   "AM peak": {
+    "boardings_2026": 490.3,
+    "boardings_2027": 513.8,
+    "lost_2027": 114.2,
+    "no_fare_pct": 11.45,
+    "recorded_boardings": 427.4,
+    "recorded_no_fare_pct": 6.62,
+    "unpaid_2027": 58.85
+   },
+   "Evening": {
+    "boardings_2026": 50.4,
+    "boardings_2027": 52.8,
+    "lost_2027": 22.2,
+    "no_fare_pct": 21.63,
+    "recorded_boardings": 49.0,
+    "recorded_no_fare_pct": 11.78,
+    "unpaid_2027": 11.43
+   },
+   "Midday": {
+    "boardings_2026": 452.3,
+    "boardings_2027": 474.0,
+    "lost_2027": 136.4,
+    "no_fare_pct": 14.84,
+    "recorded_boardings": 400.3,
+    "recorded_no_fare_pct": 8.21,
+    "unpaid_2027": 70.32
+   },
+   "PM peak": {
+    "boardings_2026": 489.8,
+    "boardings_2027": 513.3,
+    "lost_2027": 170.7,
+    "no_fare_pct": 17.14,
+    "recorded_boardings": 381.6,
+    "recorded_no_fare_pct": 8.72,
+    "unpaid_2027": 87.97
+   }
+  },
+  "Calder": {
+   "AM peak": {
+    "boardings_2026": 363.6,
+    "boardings_2027": 353.8,
+    "lost_2027": 46.9,
+    "no_fare_pct": 7.05,
+    "recorded_boardings": 327.0,
+    "recorded_no_fare_pct": 4.88,
+    "unpaid_2027": 24.95
+   },
+   "Evening": {
+    "boardings_2026": 36.9,
+    "boardings_2027": 35.9,
+    "lost_2027": 9.6,
+    "no_fare_pct": 14.29,
+    "recorded_boardings": 36.5,
+    "recorded_no_fare_pct": 9.84,
+    "unpaid_2027": 5.13
+   },
+   "Midday": {
+    "boardings_2026": 334.9,
+    "boardings_2027": 325.8,
+    "lost_2027": 51.5,
+    "no_fare_pct": 8.41,
+    "recorded_boardings": 311.2,
+    "recorded_no_fare_pct": 5.86,
+    "unpaid_2027": 27.4
+   },
+   "PM peak": {
+    "boardings_2026": 365.8,
+    "boardings_2027": 355.9,
+    "lost_2027": 60.5,
+    "no_fare_pct": 9.04,
+    "recorded_boardings": 307.8,
+    "recorded_no_fare_pct": 6.31,
+    "unpaid_2027": 32.17
+   }
+  },
+  "Dunmore": {
+   "AM peak": {
+    "boardings_2026": 530.8,
+    "boardings_2027": 527.1,
+    "lost_2027": 48.8,
+    "no_fare_pct": 4.54,
+    "recorded_boardings": 463.5,
+    "recorded_no_fare_pct": 2.68,
+    "unpaid_2027": 23.94
+   },
+   "Evening": {
+    "boardings_2026": 54.6,
+    "boardings_2027": 54.2,
+    "lost_2027": 10.3,
+    "no_fare_pct": 9.35,
+    "recorded_boardings": 52.8,
+    "recorded_no_fare_pct": 5.16,
+    "unpaid_2027": 5.07
+   },
+   "Midday": {
+    "boardings_2026": 488.9,
+    "boardings_2027": 485.5,
+    "lost_2027": 51.5,
+    "no_fare_pct": 5.2,
+    "recorded_boardings": 427.2,
+    "recorded_no_fare_pct": 2.99,
+    "unpaid_2027": 25.25
+   },
+   "PM peak": {
+    "boardings_2026": 530.1,
+    "boardings_2027": 526.4,
+    "lost_2027": 71.2,
+    "no_fare_pct": 6.63,
+    "recorded_boardings": 404.1,
+    "recorded_no_fare_pct": 3.51,
+    "unpaid_2027": 34.91
+   }
+  },
+  "Elm": {
+   "AM peak": {
+    "boardings_2026": 417.3,
+    "boardings_2027": 427.7,
+    "lost_2027": 39.3,
+    "no_fare_pct": 5.0,
+    "recorded_boardings": 377.1,
+    "recorded_no_fare_pct": 3.3,
+    "unpaid_2027": 21.37
+   },
+   "Evening": {
+    "boardings_2026": 42.7,
+    "boardings_2027": 43.8,
+    "lost_2027": 8.2,
+    "no_fare_pct": 10.13,
+    "recorded_boardings": 42.1,
+    "recorded_no_fare_pct": 6.72,
+    "unpaid_2027": 4.43
+   },
+   "Midday": {
+    "boardings_2026": 383.6,
+    "boardings_2027": 393.2,
+    "lost_2027": 47.4,
+    "no_fare_pct": 6.56,
+    "recorded_boardings": 353.3,
+    "recorded_no_fare_pct": 4.28,
+    "unpaid_2027": 25.78
+   },
+   "PM peak": {
+    "boardings_2026": 418.3,
+    "boardings_2027": 428.8,
+    "lost_2027": 54.7,
+    "no_fare_pct": 6.94,
+    "recorded_boardings": 349.6,
+    "recorded_no_fare_pct": 4.46,
+    "unpaid_2027": 29.74
+   }
+  },
+  "Fenner": {
+   "AM peak": {
+    "boardings_2026": 389.6,
+    "boardings_2027": 402.4,
+    "lost_2027": 32.6,
+    "no_fare_pct": 4.38,
+    "recorded_boardings": 337.9,
+    "recorded_no_fare_pct": 2.61,
+    "unpaid_2027": 17.63
+   },
+   "Evening": {
+    "boardings_2026": 39.7,
+    "boardings_2027": 41.0,
+    "lost_2027": 6.0,
+    "no_fare_pct": 7.85,
+    "recorded_boardings": 38.8,
+    "recorded_no_fare_pct": 4.51,
+    "unpaid_2027": 3.22
+   },
+   "Midday": {
+    "boardings_2026": 359.1,
+    "boardings_2027": 371.0,
+    "lost_2027": 35.4,
+    "no_fare_pct": 5.16,
+    "recorded_boardings": 319.5,
+    "recorded_no_fare_pct": 3.0,
+    "unpaid_2027": 19.15
+   },
+   "PM peak": {
+    "boardings_2026": 388.6,
+    "boardings_2027": 401.5,
+    "lost_2027": 43.8,
+    "no_fare_pct": 5.89,
+    "recorded_boardings": 308.1,
+    "recorded_no_fare_pct": 3.2,
+    "unpaid_2027": 23.65
+   }
+  },
+  "Garrow": {
+   "AM peak": {
+    "boardings_2026": 431.2,
+    "boardings_2027": 423.0,
+    "lost_2027": 69.8,
+    "no_fare_pct": 9.22,
+    "recorded_boardings": 386.6,
+    "recorded_no_fare_pct": 5.66,
+    "unpaid_2027": 38.99
+   },
+   "Evening": {
+    "boardings_2026": 44.3,
+    "boardings_2027": 43.5,
+    "lost_2027": 12.8,
+    "no_fare_pct": 16.43,
+    "recorded_boardings": 43.4,
+    "recorded_no_fare_pct": 9.8,
+    "unpaid_2027": 7.14
+   },
+   "Midday": {
+    "boardings_2026": 397.5,
+    "boardings_2027": 390.0,
+    "lost_2027": 77.8,
+    "no_fare_pct": 11.15,
+    "recorded_boardings": 359.4,
+    "recorded_no_fare_pct": 6.72,
+    "unpaid_2027": 43.49
+   },
+   "PM peak": {
+    "boardings_2026": 431.8,
+    "boardings_2027": 423.6,
+    "lost_2027": 94.4,
+    "no_fare_pct": 12.44,
+    "recorded_boardings": 350.3,
+    "recorded_no_fare_pct": 6.89,
+    "unpaid_2027": 52.72
+   }
+  },
+  "Holt": {
+   "AM peak": {
+    "boardings_2026": 659.0,
+    "boardings_2027": 661.6,
+    "lost_2027": 58.6,
+    "no_fare_pct": 4.64,
+    "recorded_boardings": 570.1,
+    "recorded_no_fare_pct": 2.68,
+    "unpaid_2027": 30.69
+   },
+   "Evening": {
+    "boardings_2026": 66.7,
+    "boardings_2027": 67.0,
+    "lost_2027": 12.3,
+    "no_fare_pct": 9.6,
+    "recorded_boardings": 62.9,
+    "recorded_no_fare_pct": 5.07,
+    "unpaid_2027": 6.43
+   },
+   "Midday": {
+    "boardings_2026": 601.7,
+    "boardings_2027": 604.1,
+    "lost_2027": 75.5,
+    "no_fare_pct": 6.54,
+    "recorded_boardings": 508.5,
+    "recorded_no_fare_pct": 3.57,
+    "unpaid_2027": 39.52
+   },
+   "PM peak": {
+    "boardings_2026": 654.2,
+    "boardings_2027": 656.8,
+    "lost_2027": 85.3,
+    "no_fare_pct": 6.8,
+    "recorded_boardings": 477.9,
+    "recorded_no_fare_pct": 3.45,
+    "unpaid_2027": 44.66
+   }
+  }
+ },
+ "call": [
+  "Ashby",
+  "Brook",
+  "Garrow",
+  "Holt"
+ ],
+ "call_text": "Ashby, Brook, Garrow, Holt",
+ "corridors": {
+  "Ashby": {
+   "boardings_2026": 1815.0,
+   "boardings_2027": 1900.0,
+   "clears": "yes",
+   "cost": 119.1,
+   "fare": 1.68,
+   "growth": 1.047,
+   "line": 198.5,
+   "lost_2027": 525.0,
+   "miss_pct": 12.5,
+   "no_fare_pct": 16.44,
+   "rate_gap_pct": 39.2,
+   "recorded_boardings_2026": 1589.0,
+   "recorded_no_fare_pct": 9.99,
+   "recoverable_2027": 315.0,
+   "routes": "7 and 32",
+   "stops": 39
+  },
+  "Brook": {
+   "boardings_2026": 1483.0,
+   "boardings_2027": 1554.0,
+   "clears": "yes",
+   "cost": 117.2,
+   "fare": 1.94,
+   "growth": 1.048,
+   "line": 195.3,
+   "lost_2027": 443.4,
+   "miss_pct": 15.1,
+   "no_fare_pct": 14.71,
+   "rate_gap_pct": 45.8,
+   "recorded_boardings_2026": 1258.0,
+   "recorded_no_fare_pct": 7.98,
+   "recoverable_2027": 266.0,
+   "routes": "29 and 64",
+   "stops": 38
+  },
+  "Calder": {
+   "boardings_2026": 1101.0,
+   "boardings_2027": 1071.0,
+   "clears": "no",
+   "cost": 113.4,
+   "fare": 1.88,
+   "growth": 0.973,
+   "line": 189.0,
+   "lost_2027": 168.5,
+   "miss_pct": 10.8,
+   "no_fare_pct": 8.37,
+   "rate_gap_pct": 30.5,
+   "recorded_boardings_2026": 982.0,
+   "recorded_no_fare_pct": 5.82,
+   "recoverable_2027": 101.1,
+   "routes": "66 and 109",
+   "stops": 36
+  },
+  "Dunmore": {
+   "boardings_2026": 1604.0,
+   "boardings_2027": 1593.0,
+   "clears": "no",
+   "cost": 122.9,
+   "fare": 2.04,
+   "growth": 0.993,
+   "line": 204.8,
+   "lost_2027": 181.9,
+   "miss_pct": 16.0,
+   "no_fare_pct": 5.6,
+   "rate_gap_pct": 44.0,
+   "recorded_boardings_2026": 1348.0,
+   "recorded_no_fare_pct": 3.13,
+   "recoverable_2027": 109.1,
+   "routes": "111 and 113",
+   "stops": 41
+  },
+  "Elm": {
+   "boardings_2026": 1262.0,
+   "boardings_2027": 1293.0,
+   "clears": "no",
+   "cost": 119.1,
+   "fare": 1.84,
+   "growth": 1.025,
+   "line": 198.5,
+   "lost_2027": 149.6,
+   "miss_pct": 11.1,
+   "no_fare_pct": 6.29,
+   "rate_gap_pct": 34.8,
+   "recorded_boardings_2026": 1122.0,
+   "recorded_no_fare_pct": 4.1,
+   "recoverable_2027": 89.8,
+   "routes": "42 and 145",
+   "stops": 39
+  },
+  "Fenner": {
+   "boardings_2026": 1177.0,
+   "boardings_2027": 1216.0,
+   "clears": "no",
+   "cost": 126.7,
+   "fare": 1.85,
+   "growth": 1.033,
+   "line": 211.2,
+   "lost_2027": 117.8,
+   "miss_pct": 14.7,
+   "no_fare_pct": 5.24,
+   "rate_gap_pct": 42.9,
+   "recorded_boardings_2026": 1004.0,
+   "recorded_no_fare_pct": 2.99,
+   "recoverable_2027": 70.7,
+   "routes": "34 and 147",
+   "stops": 43
+  },
+  "Garrow": {
+   "boardings_2026": 1305.0,
+   "boardings_2027": 1280.0,
+   "clears": "yes",
+   "cost": 122.9,
+   "fare": 1.79,
+   "growth": 0.981,
+   "line": 204.8,
+   "lost_2027": 254.8,
+   "miss_pct": 12.7,
+   "no_fare_pct": 11.12,
+   "rate_gap_pct": 41.2,
+   "recorded_boardings_2026": 1140.0,
+   "recorded_no_fare_pct": 6.53,
+   "recoverable_2027": 152.9,
+   "routes": "17 and 40",
+   "stops": 41
+  },
+  "Holt": {
+   "boardings_2026": 1982.0,
+   "boardings_2027": 1990.0,
+   "clears": "yes",
+   "cost": 130.5,
+   "fare": 1.91,
+   "growth": 1.004,
+   "line": 217.5,
+   "lost_2027": 231.7,
+   "miss_pct": 18.3,
+   "no_fare_pct": 6.1,
+   "rate_gap_pct": 46.2,
+   "recorded_boardings_2026": 1620.0,
+   "recorded_no_fare_pct": 3.28,
+   "recoverable_2027": 139.0,
+   "routes": "30 and 134",
+   "stops": 45
+  }
+ },
+ "garrow_no_fare_pct": 11.12,
+ "garrow_no_fare_pct_band": [
+  10.35,
+  11.38
+ ],
+ "holt_boardings_2026": 1982.0,
+ "holt_boardings_2026_band": [
+  1869,
+  2035
+ ],
+ "lost_2027": {
+  "Ashby": 525.0,
+  "Brook": 443.4,
+  "Calder": 168.5,
+  "Dunmore": 181.9,
+  "Elm": 149.6,
+  "Fenner": 117.8,
+  "Garrow": 254.8,
+  "Holt": 231.7
+ },
+ "lost_2027_bands": {
+  "Ashby": [
+   495.3,
+   543.4
+  ],
+  "Brook": [
+   421.0,
+   451.6
+  ],
+  "Calder": [
+   160.8,
+   185.6
+  ],
+  "Dunmore": [
+   176.8,
+   186.1
+  ],
+  "Elm": [
+   140.7,
+   152.8
+  ],
+  "Fenner": [
+   111.5,
+   122.4
+  ],
+  "Garrow": [
+   237.2,
+   260.8
+  ],
+  "Holt": [
+   218.0,
+   240.9
+  ]
+ },
+ "rejected": [
+  "Calder",
+  "Dunmore",
+  "Elm",
+  "Fenner"
+ ],
+ "steps": {
+  "c1_both_lost": 1620.0,
+  "c1_sb_lost": 1620.0,
+  "c1_se_lost": 1982.0,
+  "c2_both_lost_pct": 6.53,
+  "c2_sb_lost_pct": 11.09,
+  "c2_se_lost_pct": 6.53,
+  "calder_network_factor": 207.8,
+  "cells": 5651,
+  "check_rows": 226409,
+  "condition_check": {
+   "cleanest_cell": 40.33,
+   "golden": 0.68,
+   "network_factor": 77.34,
+   "recorded": 18.45
+  },
+  "costs": {
+   "Ashby": 119.1,
+   "Brook": 117.2,
+   "Calder": 113.4,
+   "Dunmore": 122.9,
+   "Elm": 119.1,
+   "Fenner": 126.7,
+   "Garrow": 122.9,
+   "Holt": 130.5
+  },
+  "counter_check": {
+   "golden": 5.41,
+   "larger_side": 12.37,
+   "recorded": 17.16,
+   "to_mean": 16.26
+  },
+  "counter_rows": 117574,
+  "direct": {
+   "Ashby": 287.7,
+   "Brook": 220.4,
+   "Calder": 107.5,
+   "Dunmore": 94.1,
+   "Elm": 89.8,
+   "Fenner": 61.5,
+   "Garrow": 134.3,
+   "Holt": 111.0
+  },
+  "falsification": {
+   "golden": 6.09,
+   "rivals": {
+    "SB lost": 17.85,
+    "SE lost": 23.86,
+    "calibrated": 43.32,
+    "cutoff": 37.69,
+    "generous": 89.71,
+    "one condition, hours": 21.63,
+    "one condition, stop order": 18.35,
+    "one condition, team dress": 22.11,
+    "reflex": 35.61,
+    "rigorous": 34.71
+   },
+   "truth": 6.03
+  },
+  "family_max": {
+   "Ashby": 535.4,
+   "Brook": 446.5,
+   "Calder": 181.5,
+   "Dunmore": 184.5,
+   "Elm": 150.8,
+   "Fenner": 120.6,
+   "Garrow": 256.9,
+   "Holt": 237.1
+  },
+  "family_min": {
+   "Ashby": 503.3,
+   "Brook": 426.1,
+   "Calder": 164.9,
+   "Dunmore": 178.3,
+   "Elm": 142.7,
+   "Fenner": 113.3,
+   "Garrow": 241.2,
+   "Holt": 221.8
+  },
+  "fare_range": [
+   1.68,
+   2.04
+  ],
+  "garrow_cleanest_cell_pct": 8.96,
+  "garrow_first_stop_pct": 7.32,
+  "garrow_network_factor_pct": 11.59,
+  "garrow_observed_mix_pct": 6.4,
+  "garrow_plain_only_pct": 7.33,
+  "garrow_recorded_pct": 6.53,
+  "growth_range": [
+   0.973,
+   1.048
+  ],
+  "holt_busy_tenth": 1667.0,
+  "holt_larger_side": 1746.0,
+  "holt_recorded": 1620.0,
+  "holt_to_mean": 1573.0,
+  "holt_types_to_newest": 1573.0,
+  "holt_vendor": 1652.0,
+  "lines": {
+   "Ashby": 198.5,
+   "Brook": 195.3,
+   "Calder": 189.0,
+   "Dunmore": 204.8,
+   "Elm": 198.5,
+   "Fenner": 211.2,
+   "Garrow": 204.8,
+   "Holt": 217.5
+  },
+  "margins": {
+   "Ashby": 326.5,
+   "Brook": 248.1,
+   "Calder": -20.5,
+   "Dunmore": -22.9,
+   "Elm": -48.9,
+   "Fenner": -93.4,
+   "Garrow": 50.0,
+   "Holt": 14.2
+  },
+  "miss_range_pct": [
+   10.8,
+   18.3
+  ],
+  "no_valid_fare": 145717,
+  "out_of_service_rows": 683,
+  "paper_rows": 5295,
+  "perturb_max": {
+   "Ashby": 535.1,
+   "Brook": 451.6,
+   "Calder": 171.6,
+   "Dunmore": 185.3,
+   "Elm": 152.3,
+   "Fenner": 120.0,
+   "Garrow": 259.4,
+   "Holt": 236.3
+  },
+  "perturb_min": {
+   "Ashby": 515.1,
+   "Brook": 435.4,
+   "Calder": 165.5,
+   "Dunmore": 178.5,
+   "Elm": 147.0,
+   "Fenner": 115.6,
+   "Garrow": 250.3,
+   "Holt": 227.1
+  },
+  "perturbations": 12,
+  "plain_earliest_min": 60.0,
+  "plain_rows": 32656,
+  "rate_gap_range_pct": [
+   30.5,
+   46.2
+  ],
+  "recorded_rate_network_pct": 5.51,
+  "reflex": {
+   "Ashby": 279.4,
+   "Brook": 203.8,
+   "Calder": 104.6,
+   "Dunmore": 85.3,
+   "Elm": 86.7,
+   "Fenner": 57.4,
+   "Garrow": 130.8,
+   "Holt": 101.8
+  },
+  "renumbered_routes": 6,
+  "reposted_rows": 272,
+  "rho": 0.6,
+  "rho_pct": 60,
+  "riders_checked": 2644605,
+  "rigorous": {
+   "Ashby": 269.2,
+   "Brook": 191.1,
+   "Calder": 102.6,
+   "Dunmore": 80.3,
+   "Elm": 84.7,
+   "Fenner": 54.3,
+   "Garrow": 126.1,
+   "Holt": 94.5
+  },
+  "run_routes": {
+   "calibrated": {
+    "Ashby": 402.4,
+    "Brook": 299.9,
+    "Calder": 149.0,
+    "Dunmore": 120.8,
+    "Elm": 125.4,
+    "Fenner": 83.0,
+    "Garrow": 198.2,
+    "Holt": 139.8
+   },
+   "calibrated:own clean cell": {
+    "Ashby": 388.5,
+    "Brook": 312.7,
+    "Calder": 132.7,
+    "Dunmore": 122.0,
+    "Elm": 115.2,
+    "Fenner": 88.0,
+    "Garrow": 193.7,
+    "Holt": 154.5
+   },
+   "cutoff": {
+    "Ashby": 320.3,
+    "Brook": 250.7,
+    "Calder": 113.0,
+    "Dunmore": 104.5,
+    "Elm": 98.3,
+    "Fenner": 68.6,
+    "Garrow": 153.9,
+    "Holt": 125.4
+   },
+   "cutoff:clean cell": {
+    "Ashby": 391.0,
+    "Brook": 313.2,
+    "Calder": 137.0,
+    "Dunmore": 126.5,
+    "Elm": 117.5,
+    "Fenner": 89.3,
+    "Garrow": 188.1,
+    "Holt": 163.6
+   },
+   "cutoff:first stop, first hour": {
+    "Ashby": 355.0,
+    "Brook": 291.4,
+    "Calder": 119.3,
+    "Dunmore": 117.4,
+    "Elm": 101.2,
+    "Fenner": 76.0,
+    "Garrow": 175.0,
+    "Holt": 144.6
+   },
+   "cutoff:larger side, first stop": {
+    "Ashby": 339.4,
+    "Brook": 250.3,
+    "Calder": 111.2,
+    "Dunmore": 104.3,
+    "Elm": 96.0,
+    "Fenner": 68.6,
+    "Garrow": 151.2,
+    "Holt": 131.2
+   },
+   "cutoff:plain clothes only": {
+    "Ashby": 340.6,
+    "Brook": 259.0,
+    "Calder": 128.8,
+    "Dunmore": 107.3,
+    "Elm": 103.0,
+    "Fenner": 74.1,
+    "Garrow": 153.9,
+    "Holt": 132.5
+   },
+   "generous": {
+    "Ashby": 541.8,
+    "Brook": 378.7,
+    "Calder": 191.3,
+    "Dunmore": 158.0,
+    "Elm": 158.0,
+    "Fenner": 106.7,
+    "Garrow": 239.1,
+    "Holt": 195.7
+   },
+   "generous:each condition's ratio multiplied": {
+    "Ashby": 460.3,
+    "Brook": 321.7,
+    "Calder": 162.5,
+    "Dunmore": 134.2,
+    "Elm": 134.2,
+    "Fenner": 90.6,
+    "Garrow": 203.1,
+    "Holt": 166.2
+   },
+   "generous:one condition at a time, hours": {
+    "Ashby": 351.8,
+    "Brook": 258.4,
+    "Calder": 116.4,
+    "Dunmore": 106.1,
+    "Elm": 99.0,
+    "Fenner": 71.4,
+    "Garrow": 158.2,
+    "Holt": 133.8
+   },
+   "generous:one condition at a time, stop order": {
+    "Ashby": 340.1,
+    "Brook": 250.7,
+    "Calder": 111.7,
+    "Dunmore": 103.3,
+    "Elm": 95.8,
+    "Fenner": 69.1,
+    "Garrow": 151.7,
+    "Holt": 130.1
+   },
+   "generous:one condition at a time, team dress": {
+    "Ashby": 363.0,
+    "Brook": 253.6,
+    "Calder": 130.5,
+    "Dunmore": 105.9,
+    "Elm": 106.7,
+    "Fenner": 71.1,
+    "Garrow": 160.1,
+    "Holt": 131.1
+   },
+   "generous:the largest corridor correction on every corridor": {
+    "Ashby": 606.3,
+    "Brook": 442.1,
+    "Calder": 227.0,
+    "Dunmore": 185.1,
+    "Elm": 188.2,
+    "Fenner": 124.5,
+    "Garrow": 283.7,
+    "Holt": 220.8
+   },
+   "hedge": {
+    "Ashby": 279.4,
+    "Brook": 203.8,
+    "Calder": 104.6,
+    "Dunmore": 85.3,
+    "Elm": 86.7,
+    "Fenner": 57.4,
+    "Garrow": 130.8,
+    "Holt": 101.8
+   },
+   "hedge:half the corrections": {
+    "Ashby": 410.6,
+    "Brook": 291.2,
+    "Calder": 148.0,
+    "Dunmore": 121.7,
+    "Elm": 122.4,
+    "Fenner": 82.0,
+    "Garrow": 184.9,
+    "Holt": 148.7
+   }
+  },
+  "sb_lost": {
+   "Ashby": 459.2,
+   "Brook": 374.8,
+   "Calder": 150.5,
+   "Dunmore": 151.9,
+   "Elm": 133.0,
+   "Fenner": 100.3,
+   "Garrow": 222.0,
+   "Holt": 188.4
+  },
+  "se_lost": {
+   "Ashby": 319.0,
+   "Brook": 240.4,
+   "Calder": 117.2,
+   "Dunmore": 101.9,
+   "Elm": 97.5,
+   "Fenner": 67.2,
+   "Garrow": 149.7,
+   "Holt": 124.7
+  },
+  "stop_cost": 1.9,
+  "stop_rows_kept": 113462,
+  "stops_range": [
+   36,
+   45
+  ],
+  "sweeps": 6518,
+  "team_cost": 45.0,
+  "uniform_rows": 193753,
+  "variants": 28
+ },
+ "steps_r1": {
+  "check rows": 226409,
+  "counter cells": 5651,
+  "counter stop rows in revenue service, first upload": 113462,
+  "riders checked": 2644605
+ }
+}

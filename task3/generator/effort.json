@@ -1,0 +1,1197 @@
+{
+ "factorial": {
+  "golden_answer": "Ashby, Brook, Garrow, Holt",
+  "judgments": [
+   {
+    "alone": {
+     "answer": "Ashby, Brook",
+     "results_rescued": [
+      "R2"
+     ]
+    },
+    "dropped": {
+     "answer": "Ashby, Brook, Garrow",
+     "results_moved": [
+      "R2",
+      "R4",
+      "R5"
+     ]
+    },
+    "id": "SB",
+    "kind": "stump",
+    "name": "the counters' miss by load on a door, fitted on the trip balance",
+    "precedent": [
+     "L48",
+     "L26",
+     "L56"
+    ]
+   },
+   {
+    "alone": {
+     "answer": "Ashby, Brook, Garrow",
+     "results_rescued": [
+      "R3"
+     ]
+    },
+    "dropped": {
+     "answer": "Ashby, Brook",
+     "results_moved": [
+      "R3",
+      "R4",
+      "R5"
+     ]
+    },
+    "id": "SE",
+    "kind": "stump",
+    "name": "the no-fare rate read with no inspector about, from a joint fit",
+    "precedent": [
+     "L56",
+     "L57",
+     "L58"
+    ]
+   },
+   {
+    "id": "J3",
+    "kind": "reflex",
+    "name": "duplicates, renumbered routes, out-of-service runs, paper-keyed rows",
+    "precedent": [
+     "R01",
+     "R93"
+    ]
+   },
+   {
+    "id": "J4",
+    "kind": "reflex",
+    "name": "the funding rule, the cost schedule, the plan's factor and the fare",
+    "precedent": [
+     "R93"
+    ]
+   },
+   {
+    "id": "J5",
+    "kind": "reflex",
+    "name": "the rate weighted by boardings across time bands",
+    "precedent": [
+     "R93"
+    ]
+   }
+  ],
+  "reflex_route": {
+   "answer": "Ashby, Brook"
+  }
+ },
+ "forcing": {
+  "golden_answer": [
+   "Ashby",
+   "Brook",
+   "Garrow",
+   "Holt"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: pooled types"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: monthly cells"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: unweighted"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: inverse weights"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: first half year"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: second half year"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: intensity over all types"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: light ridge"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "condition fit: add"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "condition fit: inter"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "condition fit: logit"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "condition fit: kcat"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "condition fit: uh"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "condition fit: kcat_uh"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "condition fit: logit_kcat"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "condition fit: cap5"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "condition fit: hq"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "condition fit: add_kcat"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "condition fit: logit_uh"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "condition fit: first5"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "condition fit: corr_dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "condition fit: corr_hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "condition fit: corr_stop"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "condition fit: corr_dress_hours"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "figures": {
+     "Ashby": 517.03,
+     "Brook": 436.49,
+     "Calder": 165.84,
+     "Dunmore": 179.07,
+     "Elm": 147.31,
+     "Fenner": 115.98,
+     "Garrow": 250.88,
+     "Holt": 228.06
+    },
+    "input": "the condition fit's team dress effect at +2 standard errors (clustered by sweep), levels refitted"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "figures": {
+     "Ashby": 533.08,
+     "Brook": 450.43,
+     "Calder": 171.28,
+     "Dunmore": 184.74,
+     "Elm": 151.98,
+     "Fenner": 119.58,
+     "Garrow": 258.77,
+     "Holt": 235.37
+    },
+    "input": "the condition fit's team dress effect at -2 standard errors (clustered by sweep), levels refitted"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "figures": {
+     "Ashby": 521.06,
+     "Brook": 439.79,
+     "Calder": 167.31,
+     "Dunmore": 180.43,
+     "Elm": 148.53,
+     "Fenner": 116.83,
+     "Garrow": 252.85,
+     "Holt": 229.78
+    },
+    "input": "the condition fit's stop order effect at +2 standard errors (clustered by sweep), levels refitted"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "figures": {
+     "Ashby": 528.9,
+     "Brook": 446.99,
+     "Calder": 169.76,
+     "Dunmore": 183.33,
+     "Elm": 150.72,
+     "Fenner": 118.7,
+     "Garrow": 256.73,
+     "Holt": 233.58
+    },
+    "input": "the condition fit's stop order effect at -2 standard errors (clustered by sweep), levels refitted"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "figures": {
+     "Ashby": 528.76,
+     "Brook": 446.66,
+     "Calder": 169.85,
+     "Dunmore": 183.21,
+     "Elm": 150.73,
+     "Fenner": 118.63,
+     "Garrow": 256.64,
+     "Holt": 233.39
+    },
+    "input": "the condition fit's dress by stop order effect at +2 standard errors (clustered by sweep), levels refitted"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "figures": {
+     "Ashby": 521.21,
+     "Brook": 440.14,
+     "Calder": 167.22,
+     "Dunmore": 180.55,
+     "Elm": 148.52,
+     "Fenner": 116.9,
+     "Garrow": 252.94,
+     "Holt": 229.97
+    },
+    "input": "the condition fit's dress by stop order effect at -2 standard errors (clustered by sweep), levels refitted"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "figures": {
+     "Ashby": 519.59,
+     "Brook": 437.94,
+     "Calder": 167.2,
+     "Dunmore": 179.76,
+     "Elm": 148.29,
+     "Fenner": 116.42,
+     "Garrow": 251.97,
+     "Holt": 228.81
+    },
+    "input": "the condition fit's hours into the sweep effect at +2 standard errors (clustered by sweep), levels refitted"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "figures": {
+     "Ashby": 530.46,
+     "Brook": 448.94,
+     "Calder": 169.89,
+     "Dunmore": 184.03,
+     "Elm": 150.98,
+     "Fenner": 119.13,
+     "Garrow": 257.66,
+     "Holt": 234.59
+    },
+    "input": "the condition fit's hours into the sweep effect at -2 standard errors (clustered by sweep), levels refitted"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "figures": {
+     "Ashby": 527.0,
+     "Brook": 444.54,
+     "Calder": 168.87,
+     "Dunmore": 182.42,
+     "Elm": 149.95,
+     "Fenner": 118.14,
+     "Garrow": 255.41,
+     "Holt": 232.65
+    },
+    "input": "the counters' miss curve: every corridor's boardings at +2 route-jackknife standard errors"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "figures": {
+     "Ashby": 522.99,
+     "Brook": 442.28,
+     "Calder": 168.21,
+     "Dunmore": 181.35,
+     "Elm": 149.3,
+     "Fenner": 117.4,
+     "Garrow": 254.19,
+     "Holt": 230.73
+    },
+    "input": "the counters' miss curve: every corridor's boardings at -2 route-jackknife standard errors"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "figures": {
+     "Ashby": 515.06,
+     "Brook": 435.38,
+     "Calder": 165.52,
+     "Dunmore": 178.54,
+     "Elm": 146.99,
+     "Fenner": 115.61,
+     "Garrow": 250.28,
+     "Holt": 227.11
+    },
+    "input": "both fitted inputs at the ends that lower Holt"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "figures": {
+     "Ashby": 535.12,
+     "Brook": 451.58,
+     "Calder": 171.62,
+     "Dunmore": 185.29,
+     "Elm": 152.31,
+     "Fenner": 119.96,
+     "Garrow": 259.39,
+     "Holt": 236.35
+    },
+    "input": "both fitted inputs at the ends that raise Holt"
+   }
+  ],
+  "shortcuts": [
+   {
+    "answer": [
+     "Ashby",
+     "Brook"
+    ],
+    "name": "the reflex route (recorded boardings, the rate by corridor and band from all checks)"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow"
+    ],
+    "name": "SB lost (recorded boardings, the golden rate)"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook"
+    ],
+    "name": "SE lost (the golden boardings, the recorded rate)"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook"
+    ],
+    "name": "direct (recorded boardings times each corridor's recorded share)"
+   },
+   {
+    "answer": [
+     "Ashby"
+    ],
+    "name": "rigorous (trips balanced to the mean, a regression at observed conditions)"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "run route generous"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook"
+    ],
+    "name": "run route generous:each condition's ratio multiplied"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "run route generous:the largest corridor correction on every corridor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook"
+    ],
+    "name": "run route cutoff:first stop, first hour"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook"
+    ],
+    "name": "run route calibrated"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook"
+    ],
+    "name": "run route hedge"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook"
+    ],
+    "name": "run route cutoff"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook"
+    ],
+    "name": "run route cutoff:plain clothes only"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook"
+    ],
+    "name": "run route cutoff:clean cell"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook"
+    ],
+    "name": "run route cutoff:larger side, first stop"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook"
+    ],
+    "name": "run route generous:one condition at a time, stop order"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook"
+    ],
+    "name": "run route generous:one condition at a time, team dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook"
+    ],
+    "name": "run route generous:one condition at a time, hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook"
+    ],
+    "name": "run route calibrated:own clean cell"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook"
+    ],
+    "name": "run route hedge:half the corrections"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Garrow"
+    ],
+    "name": "SB one-fact shortcut"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Dunmore",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "SB over-corrected"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "SE one-fact shortcut"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Dunmore",
+     "Elm",
+     "Garrow",
+     "Holt"
+    ],
+    "name": "SE over-corrected"
+   }
+  ],
+  "spread": {
+   "condition effects": {
+    "dress by stop order": -0.08125026383381205,
+    "hours into the sweep": -0.1284250469033897,
+    "stop order": -0.08992019922068858,
+    "team dress": -0.2476577295395314
+   },
+   "counter jackknife se by corridor (thousand)": {
+    "Ashby": 3.549745375084509,
+    "Brook": 1.8431591025596423,
+    "Calder": 1.045337412934514,
+    "Dunmore": 2.3301633403290483,
+    "Elm": 1.3375121839963993,
+    "Fenner": 1.8171332893103609,
+    "Garrow": 1.526591415222676,
+    "Holt": 4.151283973994179
+   },
+   "their clustered standard errors": {
+    "dress by stop order": 0.007852735267623935,
+    "hours into the sweep": 0.00218974467970353,
+    "stop order": 0.007425912922104839,
+    "team dress": 0.008444085160227995
+   }
+  }
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R3"
+   ],
+   "sentence": "fewer riders are recorded without a fare once a uniformed team is seen, at each later stop of the same vehicle and as a sweep goes on"
+  }
+ ],
+ "results": [
+  {
+   "depends": [],
+   "figure": "steps_r1",
+   "golden": {
+    "check rows": 226409,
+    "counter cells": 5651,
+    "counter stop rows in revenue service, first upload": 113462,
+    "riders checked": 2644605
+   },
+   "graded_as": "Step-by-Step only",
+   "id": "R1",
+   "independent": "",
+   "name": "the conformed records",
+   "passes": {
+    "careful": {
+     "check rows": 226409,
+     "counter cells": 5651,
+     "counter stop rows in revenue service, first upload": 113462,
+     "riders checked": 2644605
+    },
+    "quick": {
+     "check rows": 226409,
+     "counter cells": null,
+     "counter stop rows in revenue service, first upload": 117574,
+     "riders checked": 2644605
+    },
+    "thorough": {
+     "check rows": 226409,
+     "counter cells": 5651,
+     "counter stop rows in revenue service, first upload": 113462,
+     "riders checked": 2644605
+    }
+   }
+  },
+  {
+   "band": [
+    1869,
+    2035
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "holt_boardings_2026",
+   "golden": 1982.0,
+   "graded_as": "Component 1",
+   "id": "R2",
+   "independent": "",
+   "name": "boardings 2026",
+   "passes": {
+    "careful": 1620.0,
+    "quick": 1620.0,
+    "thorough": 1982.0
+   },
+   "precedent": [
+    "L48",
+    "L26",
+    "L56"
+   ]
+  },
+  {
+   "band": [
+    10.35,
+    11.38
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "garrow_no_fare_pct",
+   "golden": 11.12,
+   "graded_as": "Component 2",
+   "id": "R3",
+   "independent": "",
+   "name": "the no-fare rate with no inspector about",
+   "passes": {
+    "careful": 6.53,
+    "quick": 5.51,
+    "thorough": 11.12
+   },
+   "precedent": [
+    "L57",
+    "L56",
+    "L58"
+   ]
+  },
+  {
+   "bands": {
+    "Ashby": [
+     495.3,
+     543.4
+    ],
+    "Brook": [
+     421.0,
+     451.6
+    ],
+    "Calder": [
+     160.8,
+     185.6
+    ],
+    "Dunmore": [
+     176.8,
+     186.1
+    ],
+    "Elm": [
+     140.7,
+     152.8
+    ],
+    "Fenner": [
+     111.5,
+     122.4
+    ],
+    "Garrow": [
+     237.2,
+     260.8
+    ],
+    "Holt": [
+     218.0,
+     240.9
+    ]
+   },
+   "depends": [
+    "R2",
+    "R3"
+   ],
+   "figure": "lost_2027",
+   "golden": {
+    "Ashby": 525.0,
+    "Brook": 443.4,
+    "Calder": 168.5,
+    "Dunmore": 181.9,
+    "Elm": 149.6,
+    "Fenner": 117.8,
+    "Garrow": 254.8,
+    "Holt": 231.7
+   },
+   "graded_as": "Ask 1",
+   "id": "R4",
+   "independent": "",
+   "name": "lost fare revenue 2027",
+   "passes": {
+    "careful": {
+     "Ashby": 279.4,
+     "Brook": 203.8,
+     "Calder": 104.6,
+     "Dunmore": 85.3,
+     "Elm": 86.7,
+     "Fenner": 57.4,
+     "Garrow": 130.8,
+     "Holt": 101.8
+    },
+    "quick": {
+     "Ashby": 287.7,
+     "Brook": 220.4,
+     "Calder": 107.5,
+     "Dunmore": 94.1,
+     "Elm": 89.8,
+     "Fenner": 61.5,
+     "Garrow": 134.3,
+     "Holt": 111.0
+    },
+    "thorough": {
+     "Ashby": 525.0,
+     "Brook": 443.4,
+     "Calder": 168.5,
+     "Dunmore": 181.9,
+     "Elm": 149.6,
+     "Fenner": 117.8,
+     "Garrow": 254.8,
+     "Holt": 231.7
+    }
+   },
+   "precedent": [
+    "L63",
+    "L56",
+    "L57"
+   ]
+  },
+  {
+   "depends": [
+    "R4"
+   ],
+   "figure": "call_text",
+   "golden": "Ashby, Brook, Garrow, Holt",
+   "graded_as": "Recommendation",
+   "id": "R5",
+   "independent": "",
+   "name": "the corridors funded",
+   "passes": {
+    "careful": "Ashby, Brook",
+    "quick": "Ashby, Brook",
+    "thorough": "Ashby, Brook, Garrow, Holt"
+   },
+   "precedent": [
+    "L26"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "Ashby",
+    "Brook",
+    "Garrow",
+    "Holt"
+   ],
+   "golden": true,
+   "name": "the golden"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook"
+   ],
+   "name": "the reflex route (recorded boardings, the rate by corridor and band from all checks)"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook",
+    "Garrow"
+   ],
+   "name": "SB lost (recorded boardings, the golden rate)"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook"
+   ],
+   "name": "SE lost (the golden boardings, the recorded rate)"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook"
+   ],
+   "name": "direct (recorded boardings times each corridor's recorded share)"
+  },
+  {
+   "answer": [
+    "Ashby"
+   ],
+   "name": "rigorous (trips balanced to the mean, a regression at observed conditions)"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook",
+    "Calder",
+    "Garrow"
+   ],
+   "name": "run route generous"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook"
+   ],
+   "name": "run route generous:each condition's ratio multiplied"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook",
+    "Calder",
+    "Garrow",
+    "Holt"
+   ],
+   "name": "run route generous:the largest corridor correction on every corridor"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook"
+   ],
+   "name": "run route cutoff:first stop, first hour"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook"
+   ],
+   "name": "run route calibrated"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook"
+   ],
+   "name": "run route hedge"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook"
+   ],
+   "name": "run route cutoff"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook"
+   ],
+   "name": "run route cutoff:plain clothes only"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook"
+   ],
+   "name": "run route cutoff:clean cell"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook"
+   ],
+   "name": "run route cutoff:larger side, first stop"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook"
+   ],
+   "name": "run route generous:one condition at a time, stop order"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook"
+   ],
+   "name": "run route generous:one condition at a time, team dress"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook"
+   ],
+   "name": "run route generous:one condition at a time, hours"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook"
+   ],
+   "name": "run route calibrated:own clean cell"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook"
+   ],
+   "name": "run route hedge:half the corrections"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook",
+    "Garrow"
+   ],
+   "name": "SB one-fact shortcut"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook",
+    "Calder",
+    "Dunmore",
+    "Garrow",
+    "Holt"
+   ],
+   "name": "SB over-corrected"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook",
+    "Calder",
+    "Garrow",
+    "Holt"
+   ],
+   "name": "SE one-fact shortcut"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brook",
+    "Calder",
+    "Dunmore",
+    "Elm",
+    "Garrow",
+    "Holt"
+   ],
+   "name": "SE over-corrected"
+  }
+ ],
+ "weights": {
+  "asks": 53,
+  "components": 20,
+  "instruction": 9,
+  "recommendation": 18
+ }
+}
