@@ -1,6 +1,6 @@
 """Every owed figure, computed from the cut pack. reader.py reads target/ back into core.py's arrays and core.main()
 runs on what the pack holds (its golden, the 50 variants, the lattice of lost stumps, the rigorous and run routes,
-the 461 settings of the 55 swept families, the bands with room), never on the world: simulate() is replaced by the
+the 464 settings of the 55 swept families, the bands with room), never on the world: simulate() is replaced by the
 pack's arrays for the run, and the world is read only for its truth, which no estimator touches. The run's printed
 output must be byte for byte the one core.py prints on the world (OUT_MD5), so every band, price and route of the
 design note holds on the cut pack. Writes nothing; make.py writes figures.json and effort.json from run().
@@ -24,7 +24,7 @@ import core  # noqa: E402
 import reader  # noqa: E402
 
 corelib = core.corelib
-OUT_MD5 = "394a5a74927ddbddafc82472c364feb6"       # core.py's printed output on the world (stage 2, ec1f2c4)
+OUT_MD5 = "bc00bb154e3ed55b23c84ec35c33d60d"       # core.py's printed output on the world (the round of 51eddcc)
 DESKS, KINDS, ND, NK, NB = core.DESKS, core.KINDS, core.ND, core.NK, core.NB
 SHORT = {"Suppliers": "Suppliers", "Payroll": "Payroll", "Cross-border": "Cross-border",
          "Tax and statutory": "Tax", "Same-day": "Same-day", "Treasury": "Treasury"}
@@ -73,7 +73,7 @@ def run(target):
     os.remove(dump)
     md5 = hashlib.md5(out.encode()).hexdigest()
     assert rc == 0 and out.rstrip().endswith("CORE PASS level 4  task32"), out[-600:]
-    assert md5 == OUT_MD5, "core.py on the cut pack prints %s, not the stage 2 output %s" % (md5, OUT_MD5)
+    assert md5 == OUT_MD5, "core.py on the cut pack prints %s, not the world's output %s" % (md5, OUT_MD5)
     X = dict(W=W, spec=cap["spec"], D=D, out=out, md5=md5)
     X.update(extras(X))
     return X
@@ -119,9 +119,11 @@ def fmt(x, dp=DP):
 
 
 def stated_bands(X):
-    """Each graded figure as the answer blocks state it: the golden and the band edges to two decimals, each edge to
-    the nearest unit unless that would let in a figure the numeric band keeps out of a route with no free setting
-    (core.py's held edges among them), when it is rounded inward. Returns {fid: (golden, lo, hi, how)}."""
+    """Each graded figure as the answer blocks state it: the golden and the band edges to two decimals. An edge core.py
+    holds back (a route with no free setting sits just past it) is rounded toward the golden, as the Build brief rules;
+    every other edge to the nearest unit, unless the stated band as a whole (stated golden, both stated edges) would let
+    in a figure of a route with no free setting that the numeric band keeps out, when that side is rounded inward.
+    Returns {fid: (golden, lo, hi, how)}."""
     spec, D = X["spec"], X["D"]
     lat = {corelib._key(k.split("+")): v for k, v in spec["lattice"].items()}
     cfigs, _ = corelib._figures(spec, lat)
@@ -129,27 +131,39 @@ def stated_bands(X):
     fixed = dict(named)
     fixed.update({k: r for k, r in full.items() if k in ("generous", "calibrated", "hedge", "cutoff", "rigorous")
                   or (":" in k and not swept(k))})
+    held = D["bands_held"]
     q = 10 ** -DP
+    up = lambda x: math.ceil(x / q - 1e-9) * q
+    down = lambda x: math.floor(x / q + 1e-9) * q
     out = {}
     for f in cfigs:
         g, (lo, hi) = float(f["golden"]), f["band"]
         gs = round(g, DP)
+        h = held.get(f["id"], {})
         how = []
-        def lets_in(side, edge):
+        los, his = round(lo, DP), round(hi, DP)
+        if "below" in h:
+            los = up(lo)
+            how.append("low edge held, rounded toward the golden")
+        if "above" in h:
+            his = down(hi)
+            how.append("high edge held, rounded toward the golden")
+
+        def lets_in(a, b):
             f0 = dict(f, golden=g, band=[lo, hi])
-            f1 = dict(f, golden=gs, band=[edge, hi] if side == "lo" else [lo, edge])
-            return [n for n, r in fixed.items() if corelib._earned(f1, r[f["id"]]) and not corelib._earned(f0, r[f["id"]])]
-        los = round(lo, DP)
-        if lets_in("lo", los) or los > g:
-            los = math.ceil(lo / q - 1e-9) * q
+            f1 = dict(f, golden=gs, band=[a, b])
+            return [v for r in fixed.values() for v in (r[f["id"]],)
+                    if corelib._earned(f1, v) and not corelib._earned(f0, v)]
+        let = lets_in(los, his)
+        if [v for v in let if v < g] or los > g:
+            los = up(lo)
             how.append("low edge rounded inward")
-        his = round(hi, DP)
-        if lets_in("hi", his) or his < g:
-            his = math.floor(hi / q + 1e-9) * q
+        if [v for v in let if v > g] or his < g:
+            his = down(hi)
             how.append("high edge rounded inward")
         assert los <= g <= his, f["id"]
-        assert not lets_in("lo", los) and not lets_in("hi", his), "%s: no inward rounding keeps the band" % f["id"]
-        out[f["id"]] = (gs, round(los, DP), round(his, DP), "; ".join(how))
+        assert not lets_in(los, his), "%s: no inward rounding keeps the band" % f["id"]
+        out[f["id"]] = (gs, round(los, DP), round(his, DP), "; ".join(dict.fromkeys(how)))
     return out
 
 
@@ -275,8 +289,26 @@ def figures(X, target):
         kinds[m] = {}
         for k in KINDS:
             fid = "leaving_%s_d%d" % (k, d)
+            if fid in core.UNGRADED:
+                continue
             kinds[m][k] = {"value": g(fid), "band": band(fid)}
             r7["%s %s" % (m, CELL_KIND[k])], r7b["%s %s" % (m, CELL_KIND[k])] = g(fid), band(fid)
+    # the kinds a desk's record does not fix (core.UNGRADED): reported for the workbook and the Step-by-Step with the
+    # rebuilds' range and the reversals each rests on, and graded nowhere
+    thin = {}
+    for fid in core.UNGRADED:
+        u = D["ungraded"][fid]
+        d, k = int(fid[-1]), fid.split("_")[1]
+        thin.setdefault(DESKS[d], {})[k] = {"value": round(float(u["golden"]), DP),
+                                             "rebuilds": [round(float(u["battery"][0]), DP),
+                                                          round(float(u["battery"][1]), DP)],
+                                             "reversals_unchecked": int(u["reversals_unchecked"])}
+    F["by_kind_reported"] = thin
+    F["thin_cell_floor"] = int(core.THIN_CELL)
+    F["cell_reversals_unchecked"] = {"%s %s" % (DESKS[int(fid[-1])], fid.split("_")[1]): int(v)
+                                     for fid, v in D["cell_reversals_unchecked"].items()}
+    F["fewest_in_a_graded_cell"] = int(min(v for f_, v in D["cell_reversals_unchecked"].items()
+                                           if f_ not in core.UNGRADED))
     F["by_kind_2027"], F["r7_kinds"], F["r7_bands"] = kinds, r7, r7b
     # the second desk of the pair over the third, on the unrounded golden
     v = sorted((D["golden"][MEM[m]] for m in DESKS), reverse=True)
@@ -445,9 +477,33 @@ def effort(X, F, target):
                "max_house": round(max(r["house"] for r in fam_rows), 1), "max_v4": round(max(r["v4"] for r in fam_rows), 1),
                "right": sum(1 for r in fam_rows if r["right"]), "by_family": rep, "named": named,
                "on": "the stated golden and bands of the answer blocks (two decimals), corelib's house and v4-ECF rubrics"}
+    # the thin rows of the design note's Forcing, re-measured on the cut pack
+    fz = D["falsification"]
+    err = abs(fz["golden"] - fz["truth"])
+    near = min(fz["rivals"], key=lambda k: abs(fz["rivals"][k] - fz["truth"]))
+    full, _ = routes_of(X)
+    pr = full["generous:a desk's pooled share drawn to the hub's, keying fitted, 0.0"]
+    pv = sorted((pr[MEM[m]] for m in DESKS), reverse=True)
+    nb = D["bands"]
+    lo_pair = min(gcall, key=lambda m: nb[MEM[m]][0])
+    hi_out = max((m for m in DESKS if m not in gcall), key=lambda m: nb[MEM[m]][1])
+    held3 = D["bands_held"].get("made_2027_d3", {})
     thin = {"easier route (Tax's direct against Payroll's reflex)": round(float(rf[MEM["Payroll"]]) - direct[MEM[
                 "Tax and statutory"]], 2),
             "dearest swept family, house": reprice["max_house"], "dearest swept family, v4-ECF": reprice["max_v4"],
+            "dearest swept family, room under 45": round(core.FAM_MAX - max(reprice["max_house"], reprice["max_v4"]), 1),
+            "falsification separation (the nearest rival's error over the golden's)": round(
+                abs(fz["rivals"][near] - fz["truth"]) / err, 2),
+            "falsification, the nearest rival": near,
+            "battery's edge (the pair's lowest rebuild over the highest elsewhere)": F["battery"]["edge"],
+            "per-desk pooled read (Cross-border below the second desk)": round(pv[1] - pr[MEM["Cross-border"]], 2),
+            "bands at the call line": {"pair's lowest edge": [lo_pair, round(nb[MEM[lo_pair]][0], 4)],
+                                       "highest edge outside": [hi_out, round(nb[MEM[hi_out]][1], 4)],
+                                       "room": round(nb[MEM[lo_pair]][0] - nb[MEM[hi_out]][1], 2)},
+            "Tax and statutory made, held on both sides": {
+                "exact": [round(float(nb["made_2027_d3"][0]), 4), round(float(nb["made_2027_d3"][1]), 4)],
+                "held by": {side: [n, round(float(v), 4)] for side, (n, v) in held3.items()},
+                "stated": [st["made_2027_d3"][1], st["made_2027_d3"][2]], "golden": st["made_2027_d3"][0]},
             "held edges": {fid: {side: [n, v] for side, (n, v) in sides.items()}
                            for fid, sides in D["bands_held"].items()},
             "stated bands at the held edges": {fid: [st[fid][1], st[fid][2]] for fid in D["bands_held"]}}

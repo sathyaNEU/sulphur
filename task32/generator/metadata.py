@@ -14,7 +14,8 @@ def write(path):
     day = lambda name: (build.EXPORTED[name].date().isoformat() if name in build.EXPORTED else None)
     office = {name: modified[:10] for name, _, _, _, modified in docs.OFFICE}
     covers = {
-        F["batches"]: "keying system export, every work batch keyed at the South hub's six desks, 2024 to 2026",
+        F["batches"]: ("keying system export completed by the release system, every work batch keyed at the South hub's "
+                       "six desks with its release, 2024 to 2026"),
         F["rejections"]: "release bench export, every payment the second check stopped at release, 2024 to 2026",
         F["reversals"]: ("payment investigations export, every reversal booked to 31 March 2027 against a payment "
                          "released in 2024 to 2026"),

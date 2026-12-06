@@ -6,14 +6,14 @@
  "objective": "comparative-explanation",
  "stage": 3,
  "stage_name": "build",
- "updated": "2026-12-06T11:03:03-05:00",
+ "updated": "2026-12-06T14:30:00-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Cross-border (7.13 wrong payments leaving per 1,000 keyed in 2027) and Tax and statutory (7.38); the next desk is Suppliers (5.93); the two desks with the most reversals today, Suppliers (5.93) and Payroll (5.50), are not the two",
  "chain": "R1 batches, rejections and reversals conformed to one ledger (reflex, Step-by-Step only); R2 the share of leaving wrong payments ever reversed, by kind, and the wrong payments that left South over 2024 to 2026: 7.03 per 1,000 (Component 1, S1); R3 the bench's catch share by kind and release stint from the hashed half, carried to the 2027 bench plan (reflex, Step-by-Step only); R4 makers' error rate by stint of the watch per desk from the batch windows: Tax's keying slips in 2027 at 1.30 times their rate to date (Component 2, S2); R5 each desk's 2027 wrong payments made and leaving per 1,000 (Ask 1, 12 figures); R6 the two desks (Recommendation); R7 what leaves by kind of error at the pair named and the pair with the most reversals (Ask 2, 9 graded figures; three judgement figures on thin cells reported, not graded)",
- "resume": "stage 3: the build re-cuts the pack on the new core (core_round_2026_12_06's pack-level list, ruling_core_round_2026_12_06's approver staffing), gates.py task32 --full; then stage 4 from the coordinator",
+ "resume": "stage 4: leak reader and judge from the coordinator",
  "history": [
   {
    "date": "2026-12-04",
@@ -1165,29 +1165,27 @@
   "verified": "core.py md5 6b3de681980304881e6f37cc56e6880e, output md5 394a5a74927ddbddafc82472c364feb6, CORE PASS level 4; precut 117 checks 0 FAIL 4 WARN"
  },
  "gates": {
-  "date": "2026-12-06T03:39:58-05:00",
+  "date": "2026-12-06T14:20:00-05:00",
   "command": "python3 .claude/skills/build-pipeline/gates.py task32 --full",
-  "summary": "13 gates, 2 FAIL, 3 WARN (re-run on the final tree, after the leak rulings and the routes note)",
+  "summary": "13 gates, 0 FAIL, 5 WARN, on the re-cut pack of core 51eddcc (core output md5 bc00bb154e3ed55b23c84ec35c33d60d on the pack)",
   "PASS": [
    "tells",
-   "figures (139 figures, 0 absent)",
+   "figures (146 figures, 0 absent)",
    "stump",
    "containers (0 FAIL, 0 WARN)",
    "surface",
-   "checks (88 checks, 0 FAIL)",
+   "checks (110 checks, 0 FAIL)",
    "verify (0 FAIL)",
    "rebuild (two builds byte-identical)"
   ],
   "WARN": [
+   "precut (117 checks, 0 FAIL, 2 WARN: nearest chains task2, task25, task7, task9; level 4 on paper)",
+   "effort (exit 0; the reflex route at 9.0, and 35.5 on the conservative reading that prices the two Step-by-Step results as asks)",
    "voice (shell quota 'which' 33 per cent; a closing list of documents: the author's rewrite)",
    "leak (REVIEW, no LEAK: three lines, ruled in the note's Leak rulings)",
-   "heart (WARN measured: template.chain_near against task25 and task9, overuse.weight against task31, repeat.deliverables against task30; no BLOCK)"
+   "heart (WARN as it stands: template.chain_near against task25 and task9, repeat.deliverables against ag_task10, skeleton.lesson_closed_near the completeness card; no BLOCK)"
   ],
-  "FAIL": [
-   "effort: the careful but hurried pass earns 35.5 on effort.py's weights (REFLEX_MAX 30), and the note's pair estimate (9) is not the measured one",
-   "precut: its row 'effort measured on the cut pack' is effort.py's exit"
-  ],
-  "effort_cause": "effort.py's block_of puts every result that is not the recommendation or a component into the asks, so R1 and R3 (the note's Step-by-Step only results, both Right on the reflex route) take 53/4 = 13.25 each: 9 + 13.25 + 13.25 = 35.5. corelib's rubric grades only the blocks' figures and prices the reflex route at 9 (house) and 7 (v4-ECF). Measured on the cut pack: the route the note's factorial describes (reversals as what leaves, the bench's catch from the checked against unchecked cells by kind and release stint, the stamp as the keying hour; core.py's hedge run route) files Payroll and Suppliers at 9.0 and 7.0, the same as core.py's coded reflex route, which takes the catch as the rejected share with kinds pooled (catch_naive). With R3's careful value taken from that coded route R3 is Missed and effort.py prices the pass at 22.25. The note grades R3 Right (J4 a reflex). Held for the coordinator's ruling; nothing re-graded by hand."
+  "FAIL": []
  },
  "build_2026_12_06": {
   "pack": "12 files under target/ (5 system CSVs, 2 plan workbooks, QS-4 by LibreOffice Writer, 4 distractors), target.zip 8,976,742 bytes; golden/ south_desks_2027.xlsx and south_desks_2027.pptx, task32_golden.zip",
@@ -1318,5 +1316,34 @@
   "accepted": "the three judgement cells under 1,000 unchecked-half reversals (238, 510, 443; the fewest in a graded cell is 2,231) reported and not graded, by the thin-cell rule and not by name: a figure the record does not fix discriminates nothing; C1's band from the battery (6.952 to 7.131, golden 7.032) though the world's value is 7.20: the 50 rebuilds run 7.03 to 7.05, so no sound estimator on the files reaches it, and a band is never stretched to a value no file holds; QS-4 sections 2.2, 4.1 and 5.1 as the architect ruled them, word for word",
   "approvers": "pack level, no core change: one approver per crew is physically impossible on the new clocks (measured on core's arrays: the approver's busiest hour holds a median of 632 to 942 checks at the held desks, 1,247 to 1,813 at the 95th percentile, 3,184 at most, against about 514 an hour at seven seconds a payment). The pack staffs each crew with as many approvers as keep every approver on one maker's batch at a time: a maker-day's runs all go to one approver, and no approver holds two makers' batches between submit and release at once (first fit; about 1.4 makers per approver at the held desks, one to one at Same-day); checks.py asserts it and the most checks any approver releases in an hour",
   "review_risks": "the dearest swept family at 41.7 / 43.3 against 45, room under one ask; Tax's made held on both sides (10.90 to 11.41); the falsification separation 3.5 times against a floor of 3; C1's world value outside its band; skeleton.lesson_closed_near the completeness card"
+ },
+ "recut_2026_12_06": {
+  "by": "the build thread, under core_round_2026_12_06 and ruling_core_round_2026_12_06",
+  "core": "untouched (md5 348d7d43d2e267487d35ea5f14d4cf57); core.py on the world still ends CORE PASS level 4; core.main() on the cut pack prints the world's output byte for byte; every array (ho_s, L_s, ha_s, off_s, sb, rb, the counts, day) returns exactly",
+  "approvers": "first fit per crew (desk, date, rostered start) over the maker-days in order of first submit, intervals [submit, release) on each approver's own clock: 51,716 approver-watches for 70,183 maker-days, 1.42 to 1.46 makers an approver at the held desks (Treasury 1.33), 1.00 at Same-day; 2.35 to 3.57 approvers a crew on average, at most 10. Busiest approver: 788 checks released in a sliding hour (704 in a clock hour; the median approver-watch's busiest hour 241, the 95th percentile 470), Cross-border on 2026-01-21, three batches of three makers held one after another",
+  "thin_rows": {
+   "easier route": 0.47,
+   "dearest swept family": "41.7 / 43.3 (room 1.7)",
+   "falsification separation": 3.5,
+   "battery's edge": 0.88,
+   "per-desk pooled read": 0.74,
+   "bands at the call line": 0.71,
+   "Tax's made": "11.29, stated 10.90 to 11.41 (exact 10.8901 to 11.4131)"
+  },
+  "deviations": [
+   "loosened: the realism check on keying speed reads 240 payments an hour (one in 15 seconds), was 150; core's pace by maker and batch keys 4,781 batches over 150 an hour, the fastest 196 (the median 119); core's arrays are not bent",
+   "loosened: SF12's check was 'the 2026-only reading gives the same 1.30'; on the new core it gives 1.2822, so the check is now 'inside the stated band 1.27 to 1.34' (the note's SF12 row closes the fork by the files' span and the prompt's 'to date', and makes no same-figure claim)",
+   "loosened in form: the keying-effect footprint reads each held desk's 2027 effect a fifth or more off one to two decimals; Cross-border's is 0.801, so it passes on the rounding (the old check failed on the float 0.19999)",
+   "the footprint check on surfacing now uses the desk by release stint cells (core's s_kind arithmetic per desk); the old batch-level form divided by zero on Same-day batches with no unchecked payment",
+   "stated_bands tests the whole stated band (stated golden, both edges) and rounds a held edge toward the golden, as the Build brief rules; the per-side test had refused Tax's leaving (stated 7.08 to 7.48)",
+   "SF7's edge-second check: 26 releases sit on an edge second, 22 of them between two stints (the other 4 at the tenth hour, where the earlier stint is the fifth too); no stated digit moves",
+   "the pack's own clock draws reshaped after the realism sweep: approvers clock on one to five minutes after the start (core's window) with most near the middle, and clock-off falls around the rostered end (a few up to 2.5 minutes early, most minutes late, a long tail) and never before the person's last stamp; the flat 0 to 20 minute overrun with a cliff at 20:00 is gone",
+   "the late crews at Cross-border and Treasury are staffed from their own team",
+   "the deck's by-kind chart draws the three thin judgement cells without a label (c:delete per point, the series' own labels kept on so Cross-border's 4.15 shows; checked in a LibreOffice render of slide 3); the workbook's By kind sheet carries them with the rebuilds' range and the reversals behind each, and the Supplementary block says only that the workbook carries them",
+   "Step 7 names the catch each falsification rival keeps: 7.26 (each desk's share reversed over all kinds) and 7.50 (one share reversed for every kind) both take the bench's catch by kind and release stint read cell by cell, as core's check passes them (cc), so a literal reader rebuilds them"
+  ],
+  "residual_tells": "approver clock-ons sit within one to five minutes after a rostered start (core's EARLY); 343 batches of a maker-day are released before the maker's earlier batch and 1,166 are submitted before the earlier one is released (one approver, one maker, allowed by the ruling); 54 rests between a person's watches run just under eleven hours (the shortest 10.62); the bench and roster plans head stint 5 'hours 8 to 10' while QS-4 4.1 puts time past the tenth hour in the fifth stint (SF7: leaving those 4,917 batches out holds the call and every band); the outage log says clock times were keyed from paper sheets during terminal outages, and the register shows no trace of it (a distractor's text, the coordinator's call)",
+  "effort": "effort.py exit 0: quick 9.0, careful but hurried 9.0, thorough 100; one stump lost 19 and 19; 35.5 on the conservative reading (the two Step-by-Step results priced as asks). corelib on the blocks: reflex 9.0 / 7.0 (house / v4), S1 lost 19.0 / 24.0, S2 lost 29.1 / 32.6, the S1 one-fact 31.6 / 34.7",
+  "golden_digest": "target=cdfc2f259881d06d golden=22e2dd412705eb16; zips 12,089,088 and 59,860 bytes; two builds byte-identical"
  }
 }

@@ -1,13 +1,13 @@
 # leak check, task32
 
-**Verdict: REVIEW.** 12 files read, 72 golden figures and 0 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 12 files read, 63 golden figures and 0 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: missed, suppliers, cross-border, rescues, component, specification, result, windows, ledger, careful, architecture, generator, graded, battery, measured, modeling, sentence, reversed, depends, applied, hurried, rejections, effort, second, author
+Stump terms swept: missed, suppliers, graded, component, cross-border, judgement, rescues, reflex, specification, result, windows, ledger, careful, step-by-step, ruling, architecture, carries, reported, generator, battery, modeling, stamps, counts, sentence, reversed
 
 ## 4 design-note vocabulary (REVIEW 1)
-- **REVIEW** `QS-4_payment_quality_standard.pdf`: 6 of 25 stump-paragraph terms appear (missed, suppliers, ledger, reversed, applied, second); read whether the document names the move
+- **REVIEW** `QS-4_payment_quality_standard.pdf`: 6 of 25 stump-paragraph terms appear (missed, suppliers, judgement, ledger, counts, reversed); read whether the document names the move
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)

@@ -81,9 +81,10 @@ def main():
     B["desk"] = B["desk_code"].map(dict(zip(CD["desk_code"], CD["desk"])))
     on = WR.set_index(["staff_id", "watch_date"])["clocked_on"]
     a_on = pd.to_datetime(on.reindex(pd.MultiIndex.from_arrays([B["released_by"], B["watch_date"]])).to_numpy())
-    sub = pd.to_datetime(B["submitted_at"]).to_numpy()
-    mins = (sub - a_on) / np.timedelta64(1, "m")
-    B["stint"] = np.minimum(4, np.floor(mins / 120.0)).astype(int)        # two hours from the approver's clock-on
+    rel = pd.to_datetime(B["released_at"]).to_numpy()
+    secs = (rel - a_on) / np.timedelta64(1, "s")
+    B["stint"] = np.minimum(4, np.floor(secs / 7200.0)).astype(int)       # two hours from the approver's clock-on,
+    #                                                                       read at the release, the fifth open-ended
     B["n"] = B["payments"].astype(int)
     B["nc"] = B["sent_to_second_check"].astype(int)
     B["nu"] = B["n"] - B["nc"]
@@ -155,20 +156,31 @@ def main():
     for d, m in enumerate(DESKS[:4]):
         for k in ("slip", "warning", "judgement"):
             v = fig["leaving_%s_d%d" % (k, d)]
-            g = F["by_kind_2027"][m][k]
-            ok("2027: %s leaving by kind, %s" % (m, k), close(v, g["value"]) and g["band"][0] <= round(v, 2)
-               <= g["band"][1], round(v, 4))
+            if k in F["by_kind_2027"][m]:
+                g = F["by_kind_2027"][m][k]
+                ok("2027: %s leaving by kind, %s" % (m, k), close(v, g["value"]) and g["band"][0] <= round(v, 2)
+                   <= g["band"][1], round(v, 4))
+            else:
+                g = F["by_kind_reported"][m][k]
+                ok("2027: %s leaving by kind, %s (reported, not graded)" % (m, k), close(v, g["value"]) and
+                   g["rebuilds"][0] <= round(v, 2) <= g["rebuilds"][1], round(v, 4))
+    ok("2027: nine by-kind figures graded, three reported",
+       sum(len(v) for v in F["by_kind_2027"].values()) == 9 and sum(len(v) for v in F["by_kind_reported"].values()) == 3)
     lv = {m: fig["leaving_2027_d%d" % d] for d, m in enumerate(DESKS)}
     pair = sorted(sorted(DESKS, key=lambda m: -lv[m])[:2])
     ok("2027: the two desks", pair == F["call"], pair)
 
     # ---------------------------------------------------------------- every format read back
     qs4 = pdf_text("QS-4_payment_quality_standard.pdf")
-    for s in ("whether or not it is later reversed or recovered", "Errors are counted where they are made",
-              "Rates are stated per 1,000 payments keyed at the desk.", "its stints are two hours",
-              "reference hashes even, and stays so in 2027", "A reversal is booked within 60 days of release."):
+    for s in ("whether or not it is later reversed or recovered",
+              "A desk's errors of a kind are the payments keyed at that desk",
+              "unless it is stated as leaving", "Rates are stated per 1,000 payments keyed at the desk.",
+              "its stints are two hours, and the fifth holds any time past the tenth hour",
+              "reference hashes even, and stays so in 2027", "the approver checks them and then releases the batch",
+              "A reversal is booked within 60 days of release."):
         ok("read back: QS-4 carries %r" % s[:48], s in qs4)
-    ok("read back (control): QS-4 has no sentence it should not", "fatigue" not in qs4.lower())
+    ok("read back (control): QS-4 has no sentence it should not", "fatigue" not in qs4.lower()
+       and "releases each batch when it is submitted" not in qs4 and "counted where they are made" not in qs4)
     for name, n_cols in (("roster_plan_2027.xlsx", 6), ("bench_plan_2027.xlsx", 5)):
         ws = openpyxl.load_workbook(os.path.join(TARGET, name)).worksheets[0]
         got = [r for r in ws.iter_rows(values_only=True) if r and r[0] in DESKS]

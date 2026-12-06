@@ -8,8 +8,8 @@
   system_outage_log_2024_2026.csv       IT service management: incidents on the hub's systems
   training_register_2024_2026.csv       Learning and Development: courses attended
 
-QS-4 says what the hub counts (a wrong payment, where an error is counted, the rate's base, the watch and its
-stints, the second check, the reversal's window); it says nothing about how any figure is estimated. The plans carry
+QS-4 says what the hub counts (a wrong payment, a desk's errors made and leaving, the rate's base, the watch and
+its stints, the second check, the reversal's window); it says nothing about how any figure is estimated. The plans carry
 2027's shares and nothing about what they are for. The last four answer other questions and no result reads them.
 """
 import datetime as dt
@@ -56,12 +56,15 @@ LITERAL = {  # QS-4's sentences that the design note's Literal reader executes, 
     "s2": "A wrong payment is a payment released with a wrong beneficiary, amount, value date or reference, whether "
           "or not it is later reversed or recovered.",
     "s3": "Rates are stated per 1,000 payments keyed at the desk.",
-    "s4": "A watch runs from clock-on; its stints are two hours.",
+    "s4": "A watch runs from clock-on; its stints are two hours, and the fifth holds any time past the tenth hour.",
     "s5": "The second check falls on payments whose reference hashes even, and stays so in 2027.",
+    "s5r": "The release system routes those payments to an approver of the desk as the batch is submitted; the "
+           "approver checks them and then releases the batch.",
     "s6": "A reversal is booked within 60 days of release.",
-    "made": "Errors are counted where they are made: a desk's wrong payments made are the payments keyed at that desk "
-            "with such an error, whether or not the release bench stops them before release, and those released are "
-            "the wrong payments that leave the hub.",
+    "made": "A desk's errors of a kind are the payments keyed at that desk with an error of that kind, whether the "
+            "second check stops them or they are released. A count or rate of a desk's errors is of all of them, the "
+            "desk's wrong payments made, unless it is stated as leaving; those released are the desk's wrong payments "
+            "leaving the hub.",
 }
 HEAD = Font(name="Calibri", bold=True, size=10)
 BODY = Font(name="Calibri", size=10)
@@ -128,8 +131,7 @@ def qs4(out):
           "are taken at the hub's time and attendance terminals."),
         p("4.2 The roster plan and the bench plan for a year are filed by stint of the watch, desk by desk."),
         Paragraph("5. The second check", h2),
-        p("5.1 An approver of the desk releases each batch when it is submitted. " + LITERAL["s5"] + " The release "
-          "system routes those payments to the approver as the batch is submitted."),
+        p("5.1 " + LITERAL["s5"] + " " + LITERAL["s5r"]),
         p("5.2 A payment the second check stops is held back from the release, repaired on the bench's repair screen "
           "and released under a new reference. The repaired payment does not enter the batch ledger."),
         Paragraph("6. Reversals", h2),
@@ -255,7 +257,7 @@ def training_records(W, P):
     worked = {}
     for sid, d in zip(P["md_staff"], P["md_date"]):
         worked.setdefault(int(sid), set()).add(d)
-    for sid, d in zip(P["cr_staff"], P["cr_date"]):
+    for sid, d in zip(P["aw_staff"], P["aw_date"]):
         worked.setdefault(int(sid), set()).add(d)
     approvers = {int(s) for v in P["ap_pool"].values() for s in v}
     courses = [("PAY-101", "SEPA scheme rules refresher", 3.5), ("FCC-210", "Sanctions screening", 3.5),
@@ -287,7 +289,7 @@ def headcount(out, W, P, train_rows):
     mk, ap = {}, {}
     for sid, d, dk in zip(P["md_staff"], P["md_date"], P["md_desk"]):
         mk.setdefault((int(dk), d.year, d.month), set()).add(int(sid))
-    for sid, d, dk in zip(P["cr_staff"], P["cr_date"], P["cr_desk"]):
+    for sid, d, dk in zip(P["aw_staff"], P["aw_date"], P["aw_desk"]):
         ap.setdefault((int(dk), d.year, d.month), set()).add(int(sid))
     desk_of = {}
     for d_, ids in P["mk_pool"].items():

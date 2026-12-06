@@ -465,12 +465,12 @@
      "Tax and statutory"
     ],
     "figures": {
-     "Cross-border": 7.8718,
-     "Payroll": 6.5494,
-     "Same-day": 6.5258,
-     "Suppliers": 7.2012,
-     "Tax and statutory": 8.9124,
-     "Treasury": 5.3908
+     "Cross-border": 7.663,
+     "Payroll": 6.5678,
+     "Same-day": 6.2159,
+     "Suppliers": 7.239,
+     "Tax and statutory": 8.8511,
+     "Treasury": 4.5845
     },
     "input": "surfacing of slip -20 per cent"
    },
@@ -480,12 +480,12 @@
      "Tax and statutory"
     ],
     "figures": {
-     "Cross-border": 6.9877,
-     "Payroll": 4.8117,
-     "Same-day": 5.8116,
-     "Suppliers": 5.0422,
-     "Tax and statutory": 6.4686,
-     "Treasury": 4.817
+     "Cross-border": 6.7705,
+     "Payroll": 4.7863,
+     "Same-day": 5.5124,
+     "Suppliers": 5.0512,
+     "Tax and statutory": 6.3941,
+     "Treasury": 4.0396
     },
     "input": "surfacing of slip +20 per cent"
    },
@@ -495,12 +495,12 @@
      "Tax and statutory"
     ],
     "figures": {
-     "Cross-border": 7.5566,
-     "Payroll": 5.7286,
-     "Same-day": 6.4001,
-     "Suppliers": 6.0393,
-     "Tax and statutory": 7.7027,
-     "Treasury": 5.3225
+     "Cross-border": 7.3366,
+     "Payroll": 5.7099,
+     "Same-day": 6.0788,
+     "Suppliers": 6.0584,
+     "Tax and statutory": 7.6299,
+     "Treasury": 4.5067
     },
     "input": "surfacing of warning -20 per cent"
    },
@@ -510,12 +510,12 @@
      "Tax and statutory"
     ],
     "figures": {
-     "Cross-border": 7.1978,
-     "Payroll": 5.3589,
-     "Same-day": 5.8954,
-     "Suppliers": 5.8168,
-     "Tax and statutory": 7.2751,
-     "Treasury": 4.8626
+     "Cross-border": 6.988,
+     "Payroll": 5.3582,
+     "Same-day": 5.6038,
+     "Suppliers": 5.8383,
+     "Tax and statutory": 7.2082,
+     "Treasury": 4.0915
     },
     "input": "surfacing of warning +20 per cent"
    },
@@ -525,12 +525,12 @@
      "Tax and statutory"
     ],
     "figures": {
-     "Cross-border": 8.4309,
-     "Payroll": 5.619,
-     "Same-day": 6.8903,
-     "Suppliers": 5.9534,
-     "Tax and statutory": 7.5848,
-     "Treasury": 5.688
+     "Cross-border": 8.1647,
+     "Payroll": 5.5937,
+     "Same-day": 6.5352,
+     "Suppliers": 5.9631,
+     "Tax and statutory": 7.4938,
+     "Treasury": 4.7459
     },
     "input": "surfacing of judgement -20 per cent"
    },
@@ -540,12 +540,12 @@
      "Tax and statutory"
     ],
     "figures": {
-     "Cross-border": 6.6149,
-     "Payroll": 5.432,
-     "Same-day": 5.5686,
-     "Suppliers": 5.8741,
-     "Tax and statutory": 7.3537,
-     "Treasury": 4.6189
+     "Cross-border": 6.436,
+     "Payroll": 5.4357,
+     "Same-day": 5.2996,
+     "Suppliers": 5.9018,
+     "Tax and statutory": 7.2989,
+     "Treasury": 3.932
     },
     "input": "surfacing of judgement +20 per cent"
    },
@@ -555,12 +555,12 @@
      "Tax and statutory"
     ],
     "figures": {
-     "Cross-border": 7.7509,
-     "Payroll": 6.0788,
-     "Same-day": 6.4783,
-     "Suppliers": 6.5647,
-     "Tax and statutory": 8.2322,
-     "Treasury": 5.3426
+     "Cross-border": 7.5433,
+     "Payroll": 6.0764,
+     "Same-day": 6.1692,
+     "Suppliers": 6.5875,
+     "Tax and statutory": 8.1602,
+     "Treasury": 4.529
     },
     "input": "the bench's catch share -20 per cent"
    },
@@ -570,12 +570,12 @@
      "Tax and statutory"
     ],
     "figures": {
-     "Cross-border": 6.9318,
-     "Payroll": 4.9348,
-     "Same-day": 5.7163,
-     "Suppliers": 5.2469,
-     "Tax and statutory": 6.66,
-     "Treasury": 4.7505
+     "Cross-border": 6.7116,
+     "Payroll": 4.9214,
+     "Same-day": 5.4184,
+     "Suppliers": 5.2652,
+     "Tax and statutory": 6.5935,
+     "Treasury": 3.9861
     },
     "input": "the bench's catch share +20 per cent"
    },
@@ -585,12 +585,12 @@
      "Tax and statutory"
     ],
     "figures": {
-     "Cross-border": 7.7414,
-     "Payroll": 5.8528,
-     "Same-day": 6.0088,
-     "Suppliers": 6.3144,
-     "Tax and statutory": 7.139,
-     "Treasury": 4.7141
+     "Cross-border": 7.4104,
+     "Payroll": 5.8306,
+     "Same-day": 5.702,
+     "Suppliers": 6.2652,
+     "Tax and statutory": 7.0444,
+     "Treasury": 4.0153
     },
     "input": "each desk's 2027 keying effect -20 per cent"
    },
@@ -600,12 +600,12 @@
      "Tax and statutory"
     ],
     "figures": {
-     "Cross-border": 6.9413,
-     "Payroll": 5.1607,
-     "Same-day": 6.1857,
-     "Suppliers": 5.4972,
-     "Tax and statutory": 7.7532,
-     "Treasury": 5.379
+     "Cross-border": 6.8446,
+     "Payroll": 5.1672,
+     "Same-day": 5.8856,
+     "Suppliers": 5.5874,
+     "Tax and statutory": 7.7094,
+     "Treasury": 4.4998
     },
     "input": "each desk's 2027 keying effect +20 per cent"
    },
@@ -615,12 +615,12 @@
      "Tax and statutory"
     ],
     "figures": {
-     "Cross-border": 7.1794,
-     "Payroll": 5.3938,
-     "Same-day": 5.9712,
-     "Suppliers": 5.8307,
-     "Tax and statutory": 6.8082,
-     "Treasury": 4.4291
+     "Cross-border": 6.9765,
+     "Payroll": 5.3723,
+     "Same-day": 5.6632,
+     "Suppliers": 5.8405,
+     "Tax and statutory": 6.7247,
+     "Treasury": 3.8384
     },
     "input": "each desk's strength over the watch -20 per cent"
    },
@@ -630,12 +630,12 @@
      "Tax and statutory"
     ],
     "figures": {
-     "Cross-border": 7.5032,
-     "Payroll": 5.6197,
-     "Same-day": 6.2233,
-     "Suppliers": 5.9809,
-     "Tax and statutory": 8.084,
-     "Treasury": 5.664
+     "Cross-border": 7.2784,
+     "Payroll": 5.6255,
+     "Same-day": 5.9245,
+     "Suppliers": 6.0122,
+     "Tax and statutory": 8.029,
+     "Treasury": 4.6767
     },
     "input": "each desk's strength over the watch +20 per cent"
    }
@@ -743,10 +743,10 @@
      "Suppliers"
     ],
     "dearest": "x 0.50",
-    "house": 32.2,
+    "house": 29.1,
     "right_at": [],
     "settings": 7,
-    "v4": 35.2
+    "v4": 32.6
    },
    "a desk's own trend carried on, on surfacing lost": {
     "call": [
@@ -775,33 +775,33 @@
      "Suppliers",
      "Tax and statutory"
     ],
-    "dearest": "0.8",
-    "house": 34.5,
+    "dearest": "0.1",
+    "house": 41.7,
     "right_at": [],
     "settings": 11,
-    "v4": 37.1
+    "v4": 43.3
    },
    "a desk's pooled share drawn to the hub's, keying lost": {
     "call": [
      "Payroll",
      "Suppliers"
     ],
-    "dearest": "0.0",
-    "house": 15.6,
+    "dearest": "0.5",
+    "house": 14.0,
     "right_at": [],
     "settings": 11,
-    "v4": 12.6
+    "v4": 11.3
    },
    "a glide from today's reversals, on keying lost": {
     "call": [
-     "Cross-border",
+     "Payroll",
      "Suppliers"
     ],
-    "dearest": "6 months",
-    "house": 36.7,
+    "dearest": "15 months",
+    "house": 34.1,
     "right_at": [],
     "settings": 7,
-    "v4": 39.0
+    "v4": 36.9
    },
    "a glide from today's reversals, on surfacing lost": {
     "call": [
@@ -830,33 +830,33 @@
      "Cross-border",
      "Suppliers"
     ],
-    "dearest": "0.0",
-    "house": 32.2,
+    "dearest": "1.0",
+    "house": 31.6,
     "right_at": [],
     "settings": 11,
-    "v4": 35.2
+    "v4": 34.7
    },
    "a line on the hour, desk by desk, the batch at a point of its window, surfacing lost": {
     "call": [
      "Payroll",
      "Suppliers"
     ],
-    "dearest": "0.0",
-    "house": 17.8,
+    "dearest": "0.1",
+    "house": 24.1,
     "right_at": [],
     "settings": 11,
-    "v4": 14.5
+    "v4": 19.9
    },
    "a parabola on the hour, desk by desk, the batch at a point of its window, surfacing fitted": {
     "call": [
      "Cross-border",
      "Suppliers"
     ],
-    "dearest": "0.0",
-    "house": 36.7,
+    "dearest": "0.7",
+    "house": 26.6,
     "right_at": [],
     "settings": 11,
-    "v4": 39.0
+    "v4": 30.4
    },
    "a parabola on the hour, desk by desk, the batch at a point of its window, surfacing lost": {
     "call": [
@@ -864,10 +864,10 @@
      "Suppliers"
     ],
     "dearest": "0.3",
-    "house": 17.8,
+    "house": 24.1,
     "right_at": [],
     "settings": 11,
-    "v4": 14.5
+    "v4": 19.9
    },
    "a smooth curve through the windows, desk by desk, surfacing fitted": {
     "call": [
@@ -875,10 +875,10 @@
      "Suppliers"
     ],
     "dearest": "degree 2",
-    "house": 30.0,
+    "house": 24.0,
     "right_at": [],
     "settings": 2,
-    "v4": 33.4
+    "v4": 28.3
    },
    "a smooth curve through the windows, desk by desk, surfacing lost": {
     "call": [
@@ -886,10 +886,10 @@
      "Suppliers"
     ],
     "dearest": "degree 2",
-    "house": 15.6,
+    "house": 14.0,
     "right_at": [],
     "settings": 2,
-    "v4": 12.6
+    "v4": 11.3
    },
    "batches keyed inside one stint, one shape, surfacing fitted": {
     "call": [
@@ -897,10 +897,10 @@
      "Suppliers"
     ],
     "dearest": "the stamps' shares",
-    "house": 32.2,
+    "house": 29.1,
     "right_at": [],
     "settings": 2,
-    "v4": 35.2
+    "v4": 32.6
    },
    "batches keyed inside one stint, one shape, surfacing lost": {
     "call": [
@@ -918,11 +918,11 @@
      "Cross-border",
      "Suppliers"
     ],
-    "dearest": "2.00 h",
-    "house": 32.2,
+    "dearest": "0.50 h",
+    "house": 29.1,
     "right_at": [],
     "settings": 8,
-    "v4": 35.2
+    "v4": 32.6
    },
    "batches no longer than a cut, desk by desk, surfacing lost": {
     "call": [
@@ -940,11 +940,11 @@
      "Cross-border",
      "Suppliers"
     ],
-    "dearest": "2.00 h",
-    "house": 32.2,
+    "dearest": "0.50 h",
+    "house": 29.1,
     "right_at": [],
     "settings": 8,
-    "v4": 35.2
+    "v4": 32.6
    },
    "batches no longer than a cut, one shape, surfacing lost": {
     "call": [
@@ -962,33 +962,33 @@
      "Suppliers",
      "Tax and statutory"
     ],
-    "dearest": "1.85",
-    "house": 31.2,
+    "dearest": "1.50",
+    "house": 39.2,
     "right_at": [],
     "settings": 81,
-    "v4": 42.9
+    "v4": 41.1
    },
    "one factor on reversals, keying lost": {
     "call": [
      "Payroll",
      "Suppliers"
     ],
-    "dearest": "1.85",
-    "house": 30.0,
+    "dearest": "1.80",
+    "house": 26.6,
     "right_at": [],
     "settings": 81,
-    "v4": 33.4
+    "v4": 30.4
    },
    "one line on the hour, the batch at a point of its window, surfacing fitted": {
     "call": [
      "Cross-border",
      "Suppliers"
     ],
-    "dearest": "0.9",
-    "house": 27.8,
+    "dearest": "0.7",
+    "house": 24.0,
     "right_at": [],
     "settings": 11,
-    "v4": 31.5
+    "v4": 28.3
    },
    "one line on the hour, the batch at a point of its window, surfacing lost": {
     "call": [
@@ -996,10 +996,10 @@
      "Suppliers"
     ],
     "dearest": "0.0",
-    "house": 17.8,
+    "house": 24.1,
     "right_at": [],
     "settings": 11,
-    "v4": 14.5
+    "v4": 19.9
    },
    "one stint shape, the batch at a point of its window, surfacing fitted": {
     "call": [
@@ -1007,10 +1007,10 @@
      "Suppliers"
     ],
     "dearest": "0.0",
-    "house": 30.0,
+    "house": 26.6,
     "right_at": [],
     "settings": 11,
-    "v4": 33.4
+    "v4": 30.4
    },
    "one stint shape, the batch at a point of its window, surfacing lost": {
     "call": [
@@ -1018,10 +1018,10 @@
      "Suppliers"
     ],
     "dearest": "0.3",
-    "house": 15.6,
+    "house": 16.6,
     "right_at": [],
     "settings": 11,
-    "v4": 12.6
+    "v4": 13.4
    },
    "one strength for the hub, fitted through the windows, surfacing fitted": {
     "call": [
@@ -1029,10 +1029,10 @@
      "Same-day"
     ],
     "dearest": "joint fit",
-    "house": 43.3,
+    "house": 31.6,
     "right_at": [],
     "settings": 1,
-    "v4": 44.6
+    "v4": 34.7
    },
    "one strength for the hub, fitted through the windows, surfacing lost": {
     "call": [
@@ -1050,22 +1050,22 @@
      "Suppliers",
      "Tax and statutory"
     ],
-    "dearest": "cut by the hub",
-    "house": 32.2,
+    "dearest": "cut by desk",
+    "house": 39.2,
     "right_at": [],
     "settings": 7,
-    "v4": 35.2
+    "v4": 41.1
    },
    "rejections against the fall in reversals, all kinds together, keying lost": {
     "call": [
      "Payroll",
      "Suppliers"
     ],
-    "dearest": "cut by desk",
-    "house": 15.6,
+    "dearest": "cut by the hub",
+    "house": 11.5,
     "right_at": [],
     "settings": 7,
-    "v4": 12.6
+    "v4": 9.1
    },
    "reversals spread evenly over the window, surfacing fitted": {
     "call": [
@@ -1073,10 +1073,10 @@
      "Suppliers"
     ],
     "dearest": "no fit",
-    "house": 30.0,
+    "house": 26.6,
     "right_at": [],
     "settings": 1,
-    "v4": 33.4
+    "v4": 30.4
    },
    "reversals spread evenly over the window, surfacing lost": {
     "call": [
@@ -1084,21 +1084,21 @@
      "Suppliers"
     ],
     "dearest": "no fit",
-    "house": 9.0,
+    "house": 11.5,
     "right_at": [],
     "settings": 1,
-    "v4": 7.0
+    "v4": 9.1
    },
    "stamped stint rates steepened, desk by desk, surfacing fitted": {
     "call": [
      "Cross-border",
-     "Same-day"
+     "Suppliers"
     ],
-    "dearest": "x 2.75",
-    "house": 43.3,
+    "dearest": "x 1.50",
+    "house": 29.1,
     "right_at": [],
     "settings": 7,
-    "v4": 44.6
+    "v4": 32.6
    },
    "stamped stint rates steepened, desk by desk, surfacing lost": {
     "call": [
@@ -1117,10 +1117,10 @@
      "Same-day"
     ],
     "dearest": "x 2.75",
-    "house": 41.1,
+    "house": 31.6,
     "right_at": [],
     "settings": 7,
-    "v4": 42.8
+    "v4": 34.7
    },
    "stamped stint shape steepened, one shape, surfacing lost": {
     "call": [
@@ -1138,11 +1138,11 @@
      "Cross-border",
      "Suppliers"
     ],
-    "dearest": "0.9",
-    "house": 32.2,
+    "dearest": "0.7",
+    "house": 34.1,
     "right_at": [],
     "settings": 11,
-    "v4": 35.2
+    "v4": 36.9
    },
    "stint rates, desk by desk, the batch at a point of its window, surfacing lost": {
     "call": [
@@ -1150,21 +1150,21 @@
      "Suppliers"
     ],
     "dearest": "0.0",
-    "house": 17.8,
+    "house": 24.1,
     "right_at": [],
     "settings": 11,
-    "v4": 14.5
+    "v4": 19.9
    },
    "submitted by an hour against after it, surfacing fitted": {
     "call": [
      "Cross-border",
      "Suppliers"
     ],
-    "dearest": "hour 4",
-    "house": 32.2,
+    "dearest": "hour 8",
+    "house": 29.1,
     "right_at": [],
     "settings": 3,
-    "v4": 35.2
+    "v4": 32.6
    },
    "submitted by an hour against after it, surfacing lost": {
     "call": [
@@ -1183,10 +1183,10 @@
      "Suppliers"
     ],
     "dearest": "its stamps are its keying hours",
-    "house": 30.0,
+    "house": 29.1,
     "right_at": [],
     "settings": 1,
-    "v4": 33.4
+    "v4": 32.6
    },
    "the Same-day desk's own stint rates on every desk, surfacing lost": {
     "call": [
@@ -1205,10 +1205,10 @@
      "Tax and statutory"
     ],
     "dearest": "reversals per 1,000 on the unchecked half",
-    "house": 23.4,
+    "house": 26.6,
     "right_at": [],
-    "settings": 5,
-    "v4": 27.8
+    "settings": 6,
+    "v4": 30.4
    },
    "the files read raw, keying lost": {
     "call": [
@@ -1216,10 +1216,10 @@
      "Suppliers"
     ],
     "dearest": "rejections and reversals on the checked half as made",
-    "house": 17.8,
+    "house": 21.6,
     "right_at": [],
-    "settings": 5,
-    "v4": 14.5
+    "settings": 6,
+    "v4": 17.7
    },
    "the files read raw, the rate to date": {
     "call": [
@@ -1227,32 +1227,32 @@
      "Suppliers"
     ],
     "dearest": "reversals per 1,000 on both halves",
-    "house": 15.6,
+    "house": 14.0,
     "right_at": [],
-    "settings": 5,
-    "v4": 12.6
+    "settings": 6,
+    "v4": 11.3
    },
    "the hub's own uplift on every desk, keying fitted": {
     "call": [
      "Suppliers",
      "Tax and statutory"
     ],
-    "dearest": "1.856",
-    "house": 31.2,
+    "dearest": "1.798",
+    "house": 29.0,
     "right_at": [],
     "settings": 1,
-    "v4": 42.9
+    "v4": 41.0
    },
    "the hub's own uplift on every desk, keying lost": {
     "call": [
      "Payroll",
      "Suppliers"
     ],
-    "dearest": "1.856",
-    "house": 30.0,
+    "dearest": "1.798",
+    "house": 26.6,
     "right_at": [],
     "settings": 1,
-    "v4": 33.4
+    "v4": 30.4
    },
    "the opening and the submit hour together, surfacing fitted": {
     "call": [
@@ -1260,10 +1260,10 @@
      "Suppliers"
     ],
     "dearest": "linear",
-    "house": 30.0,
+    "house": 31.6,
     "right_at": [],
     "settings": 1,
-    "v4": 33.4
+    "v4": 34.7
    },
    "the opening and the submit hour together, surfacing lost": {
     "call": [
@@ -1271,10 +1271,10 @@
      "Suppliers"
     ],
     "dearest": "linear",
-    "house": 9.0,
+    "house": 11.5,
     "right_at": [],
     "settings": 1,
-    "v4": 7.0
+    "v4": 9.1
    },
    "the rate to date carried forward, surfacing fitted": {
     "call": [
@@ -1282,10 +1282,10 @@
      "Suppliers"
     ],
     "dearest": "2024 to 2026",
-    "house": 30.0,
+    "house": 26.6,
     "right_at": [],
     "settings": 2,
-    "v4": 33.4
+    "v4": 30.4
    },
    "the rate to date carried forward, surfacing lost": {
     "call": [
@@ -1304,10 +1304,10 @@
      "Tax and statutory"
     ],
     "dearest": "Treasury",
-    "house": 27.8,
+    "house": 39.2,
     "right_at": [],
     "settings": 1,
-    "v4": 31.5
+    "v4": 41.1
    },
    "the steepest desk's shape on every desk, surfacing lost": {
     "call": [
@@ -1326,10 +1326,10 @@
      "Suppliers"
     ],
     "dearest": "the roster's long watches",
-    "house": 30.0,
+    "house": 29.1,
     "right_at": [],
     "settings": 3,
-    "v4": 33.4
+    "v4": 32.6
    },
    "the watch-length read, surfacing lost": {
     "call": [
@@ -1337,16 +1337,16 @@
      "Suppliers"
     ],
     "dearest": "ten-hour watches only",
-    "house": 15.6,
+    "house": 14.0,
     "right_at": [],
     "settings": 3,
-    "v4": 12.6
+    "v4": 11.3
    }
   },
   "fam_max": 45.0,
   "families": 55,
-  "max_house": 43.3,
-  "max_v4": 44.6,
+  "max_house": 41.7,
+  "max_v4": 43.3,
   "named": {
    "S1 lost": {
     "call": [
@@ -1364,66 +1364,66 @@
      "Suppliers",
      "Tax and statutory"
     ],
-    "house": 32.2,
-    "house_numeric": 32.2,
+    "house": 31.6,
+    "house_numeric": 31.6,
     "right": false,
-    "v4": 35.2,
-    "v4_numeric": 35.2
+    "v4": 34.7,
+    "v4_numeric": 34.7
    },
    "S1 over-corrected": {
     "call": [
      "Suppliers",
      "Tax and statutory"
     ],
-    "house": 27.8,
-    "house_numeric": 27.8,
+    "house": 21.5,
+    "house_numeric": 21.5,
     "right": false,
-    "v4": 31.5,
-    "v4_numeric": 31.5
+    "v4": 26.1,
+    "v4_numeric": 26.1
    },
    "S2 lost": {
     "call": [
      "Cross-border",
      "Suppliers"
     ],
-    "house": 32.2,
-    "house_numeric": 32.2,
+    "house": 29.1,
+    "house_numeric": 29.1,
     "right": false,
-    "v4": 35.2,
-    "v4_numeric": 35.2
+    "v4": 32.6,
+    "v4_numeric": 32.6
    },
    "S2 one-fact shortcut": {
     "call": [
      "Cross-border",
      "Suppliers"
     ],
-    "house": 30.0,
-    "house_numeric": 30.0,
+    "house": 24.0,
+    "house_numeric": 26.6,
     "right": false,
-    "v4": 33.4,
-    "v4_numeric": 33.4
+    "v4": 28.3,
+    "v4_numeric": 30.4
    },
    "S2 over-corrected": {
     "call": [
      "Same-day",
      "Tax and statutory"
     ],
-    "house": 27.8,
-    "house_numeric": 27.8,
+    "house": 39.2,
+    "house_numeric": 39.2,
     "right": false,
-    "v4": 31.5,
-    "v4_numeric": 31.5
+    "v4": 41.1,
+    "v4_numeric": 41.1
    },
    "calibrated": {
     "call": [
      "Payroll",
      "Suppliers"
     ],
-    "house": 15.6,
-    "house_numeric": 15.6,
+    "house": 14.0,
+    "house_numeric": 14.0,
     "right": false,
-    "v4": 12.6,
-    "v4_numeric": 12.6
+    "v4": 11.3,
+    "v4_numeric": 11.3
    },
    "cutoff": {
     "call": [
@@ -1441,11 +1441,11 @@
      "Payroll",
      "Suppliers"
     ],
-    "house": 11.2,
-    "house_numeric": 11.2,
+    "house": 9.0,
+    "house_numeric": 9.0,
     "right": false,
-    "v4": 8.9,
-    "v4_numeric": 8.9
+    "v4": 7.0,
+    "v4_numeric": 7.0
    },
    "hedge": {
     "call": [
@@ -1483,18 +1483,18 @@
   },
   "on": "the stated golden and bands of the answer blocks (two decimals), corelib's house and v4-ECF rubrics",
   "right": 0,
-  "settings": 461
+  "settings": 464
  },
  "results": [
   {
    "depends": [],
    "figure": "r1_counts",
    "golden": {
-    "batches": 213927,
+    "batches": 226699,
     "hashed half (per cent)": 50.0,
-    "payments (millions)": 52.7,
-    "rejections": 144516,
-    "reversals": 209352
+    "payments (millions)": 52.9,
+    "rejections": 138956,
+    "reversals": 206757
    },
    "graded_as": "Step-by-Step only",
    "id": "R1",
@@ -1502,46 +1502,46 @@
    "name": "the conformed ledger",
    "passes": {
     "careful": {
-     "batches": 213927,
+     "batches": 226699,
      "hashed half (per cent)": 50.0,
-     "payments (millions)": 52.7,
-     "rejections": 144516,
-     "reversals": 209352
+     "payments (millions)": 52.9,
+     "rejections": 138956,
+     "reversals": 206757
     },
     "quick": {
-     "batches": 213927,
+     "batches": 226699,
      "hashed half (per cent)": null,
-     "payments (millions)": 52.7,
-     "rejections": 144516,
-     "reversals": 210592
+     "payments (millions)": 52.9,
+     "rejections": 138956,
+     "reversals": 207987
     },
     "thorough": {
-     "batches": 213927,
+     "batches": 226699,
      "hashed half (per cent)": 50.0,
-     "payments (millions)": 52.7,
-     "rejections": 144516,
-     "reversals": 209352
+     "payments (millions)": 52.9,
+     "rejections": 138956,
+     "reversals": 206757
     }
    }
   },
   {
    "band": [
-    7.28,
-    7.49
+    6.95,
+    7.13
    ],
    "depends": [
     "R1"
    ],
    "figure": "left_2026",
-   "golden": 7.37,
+   "golden": 7.03,
    "graded_as": "Component 1",
    "id": "R2",
    "independent": "",
    "name": "what left South",
    "passes": {
-    "careful": 3.9690570829512115,
-    "quick": 3.9961,
-    "thorough": 7.37
+    "careful": 3.910226582346565,
+    "quick": 3.9317,
+    "thorough": 7.03
    },
    "precedent": [
     "L58",
@@ -1552,24 +1552,24 @@
   {
    "bands": {
     "judgement errors, fifth stint": [
-     0.12,
-     0.19
+     0.15,
+     0.21
     ],
     "judgement errors, first stint": [
-     0.24,
-     0.32
+     0.26,
+     0.38
     ],
     "keying slips, fifth stint": [
-     0.49,
-     0.53
+     0.5,
+     0.54
     ],
     "keying slips, first stint": [
      0.74,
      0.79
     ],
     "missed warnings, fifth stint": [
-     0.34,
-     0.38
+     0.36,
+     0.4
     ],
     "missed warnings, first stint": [
      0.53,
@@ -1581,12 +1581,12 @@
    ],
    "figure": "r3_catch",
    "golden": {
-    "judgement errors, fifth stint": 0.17,
-    "judgement errors, first stint": 0.26,
-    "keying slips, fifth stint": 0.51,
+    "judgement errors, fifth stint": 0.19,
+    "judgement errors, first stint": 0.28,
+    "keying slips, fifth stint": 0.52,
     "keying slips, first stint": 0.77,
-    "missed warnings, fifth stint": 0.36,
-    "missed warnings, first stint": 0.55
+    "missed warnings, fifth stint": 0.38,
+    "missed warnings, first stint": 0.57
    },
    "graded_as": "Step-by-Step only",
    "id": "R3",
@@ -1594,49 +1594,49 @@
    "name": "the bench's catch share",
    "passes": {
     "careful": {
-     "judgement errors, fifth stint": 0.17,
-     "judgement errors, first stint": 0.26,
-     "keying slips, fifth stint": 0.51,
+     "judgement errors, fifth stint": 0.19,
+     "judgement errors, first stint": 0.28,
+     "keying slips, fifth stint": 0.52,
      "keying slips, first stint": 0.77,
-     "missed warnings, fifth stint": 0.36,
-     "missed warnings, first stint": 0.55
+     "missed warnings, fifth stint": 0.38,
+     "missed warnings, first stint": 0.57
     },
     "quick": {
-     "judgement errors, fifth stint": 0.61,
-     "judgement errors, first stint": 0.61,
-     "keying slips, fifth stint": 0.61,
-     "keying slips, first stint": 0.61,
-     "missed warnings, fifth stint": 0.61,
-     "missed warnings, first stint": 0.61
+     "judgement errors, fifth stint": 0.6,
+     "judgement errors, first stint": 0.6,
+     "keying slips, fifth stint": 0.6,
+     "keying slips, first stint": 0.6,
+     "missed warnings, fifth stint": 0.6,
+     "missed warnings, first stint": 0.6
     },
     "thorough": {
-     "judgement errors, fifth stint": 0.17,
-     "judgement errors, first stint": 0.26,
-     "keying slips, fifth stint": 0.51,
+     "judgement errors, fifth stint": 0.19,
+     "judgement errors, first stint": 0.28,
+     "keying slips, fifth stint": 0.52,
      "keying slips, first stint": 0.77,
-     "missed warnings, fifth stint": 0.36,
-     "missed warnings, first stint": 0.55
+     "missed warnings, fifth stint": 0.38,
+     "missed warnings, first stint": 0.57
     }
    }
   },
   {
    "band": [
-    1.23,
-    1.29
+    1.27,
+    1.34
    ],
    "depends": [
     "R1"
    ],
    "figure": "tax_slips_2027_over_2026",
-   "golden": 1.26,
+   "golden": 1.3,
    "graded_as": "Component 2",
    "id": "R4",
    "independent": "",
    "name": "Tax's slips in 2027",
    "passes": {
-    "careful": 0.9311750270265348,
+    "careful": 0.8991869958577529,
     "quick": 1.0,
-    "thorough": 1.26
+    "thorough": 1.3
    },
    "precedent": [
     "L57",
@@ -1646,52 +1646,52 @@
   {
    "bands": {
     "Cross-border leaving": [
-     6.94,
-     7.94
+     7.03,
+     7.58
     ],
     "Cross-border made": [
-     8.91,
-     10.13
+     9.1,
+     9.75
     ],
     "Payroll leaving": [
-     5.41,
-     5.98
+     5.24,
+     5.74
     ],
     "Payroll made": [
-     8.25,
-     8.95
+     8.04,
+     8.66
     ],
     "Same-day leaving": [
-     5.33,
-     6.39
+     5.24,
+     5.94
     ],
     "Same-day made": [
-     7.11,
-     8.33
+     6.99,
+     7.85
     ],
     "Suppliers leaving": [
-     5.81,
-     6.22
+     5.84,
+     6.32
     ],
     "Suppliers made": [
      9.1,
-     9.62
+     9.81
     ],
     "Tax and statutory leaving": [
      7.08,
-     7.54
+     7.48
     ],
     "Tax and statutory made": [
-     10.86,
-     11.5
+     10.9,
+     11.41
     ],
     "Treasury leaving": [
-     4.74,
-     5.42
+     3.79,
+     4.35
     ],
     "Treasury made": [
-     6.18,
-     6.94
+     5.09,
+     5.72
     ]
    },
    "depends": [
@@ -1701,18 +1701,18 @@
    ],
    "figure": "r5_desks",
    "golden": {
-    "Cross-border leaving": 7.34,
-    "Cross-border made": 9.39,
-    "Payroll leaving": 5.51,
-    "Payroll made": 8.37,
-    "Same-day leaving": 6.1,
-    "Same-day made": 8.0,
-    "Suppliers leaving": 5.91,
-    "Suppliers made": 9.2,
-    "Tax and statutory leaving": 7.45,
-    "Tax and statutory made": 11.38,
-    "Treasury leaving": 5.05,
-    "Treasury made": 6.53
+    "Cross-border leaving": 7.13,
+    "Cross-border made": 9.21,
+    "Payroll leaving": 5.5,
+    "Payroll made": 8.39,
+    "Same-day leaving": 5.79,
+    "Same-day made": 7.67,
+    "Suppliers leaving": 5.93,
+    "Suppliers made": 9.23,
+    "Tax and statutory leaving": 7.38,
+    "Tax and statutory made": 11.29,
+    "Treasury leaving": 4.26,
+    "Treasury made": 5.61
    },
    "graded_as": "Ask 1",
    "id": "R5",
@@ -1720,46 +1720,46 @@
    "name": "each desk's 2027 figures",
    "passes": {
     "careful": {
-     "Cross-border leaving": 2.8720596420058415,
-     "Cross-border made": 4.548527605195774,
-     "Payroll leaving": 4.094292771052466,
-     "Payroll made": 6.597352326208817,
-     "Same-day leaving": 2.0588975555960167,
-     "Same-day made": 3.317611450229866,
-     "Suppliers leaving": 4.851014290054999,
-     "Suppliers made": 7.81669807231195,
-     "Tax and statutory leaving": 3.338245098378423,
-     "Tax and statutory made": 5.379092384636861,
-     "Treasury leaving": 1.0859826056604833,
-     "Treasury made": 1.7198883297421088
+     "Cross-border leaving": 3.3202207110593083,
+     "Cross-border made": 4.6488003381403376,
+     "Payroll leaving": 4.390767458761995,
+     "Payroll made": 6.808853888197107,
+     "Same-day leaving": 2.3489648418578635,
+     "Same-day made": 3.346964298806633,
+     "Suppliers leaving": 4.918434526094257,
+     "Suppliers made": 7.7191490090756405,
+     "Tax and statutory leaving": 3.272985110555695,
+     "Tax and statutory made": 5.086166425109192,
+     "Treasury leaving": 1.1621338178665628,
+     "Treasury made": 1.6186322115112362
     },
     "quick": {
-     "Cross-border leaving": 3.6689188712253404,
-     "Cross-border made": 3.6689188712253404,
-     "Payroll leaving": 4.863692998310238,
-     "Payroll made": 4.863692998310238,
-     "Same-day leaving": 2.2225646445209604,
-     "Same-day made": 2.2225646445209604,
-     "Suppliers leaving": 5.649175707094714,
-     "Suppliers made": 5.649175707094714,
-     "Tax and statutory leaving": 3.988276920144739,
-     "Tax and statutory made": 3.988276920144739,
-     "Treasury leaving": 1.3412597872754886,
-     "Treasury made": 1.3412597872754886
+     "Cross-border leaving": 3.5519743955758942,
+     "Cross-border made": 3.5519743955758942,
+     "Payroll leaving": 4.908289441770527,
+     "Payroll made": 4.908289441770527,
+     "Same-day leaving": 2.2252264739451837,
+     "Same-day made": 2.2252264739451837,
+     "Suppliers leaving": 5.53920709994942,
+     "Suppliers made": 5.53920709994942,
+     "Tax and statutory leaving": 3.92484692630959,
+     "Tax and statutory made": 3.92484692630959,
+     "Treasury leaving": 1.2811782920652846,
+     "Treasury made": 1.2811782920652846
     },
     "thorough": {
-     "Cross-border leaving": 7.34,
-     "Cross-border made": 9.39,
-     "Payroll leaving": 5.51,
-     "Payroll made": 8.37,
-     "Same-day leaving": 6.1,
-     "Same-day made": 8.0,
-     "Suppliers leaving": 5.91,
-     "Suppliers made": 9.2,
-     "Tax and statutory leaving": 7.45,
-     "Tax and statutory made": 11.38,
-     "Treasury leaving": 5.05,
-     "Treasury made": 6.53
+     "Cross-border leaving": 7.13,
+     "Cross-border made": 9.21,
+     "Payroll leaving": 5.5,
+     "Payroll made": 8.39,
+     "Same-day leaving": 5.79,
+     "Same-day made": 7.67,
+     "Suppliers leaving": 5.93,
+     "Suppliers made": 9.23,
+     "Tax and statutory leaving": 7.38,
+     "Tax and statutory made": 11.29,
+     "Treasury leaving": 4.26,
+     "Treasury made": 5.61
     }
    },
    "precedent": [
@@ -1802,52 +1802,40 @@
   {
    "bands": {
     "Cross-border judgement errors": [
-     4.05,
-     4.79
+     4.04,
+     4.5
     ],
     "Cross-border keying slips": [
-     2.06,
+     2.1,
      2.24
     ],
     "Cross-border missed warnings": [
      0.82,
-     0.96
-    ],
-    "Payroll judgement errors": [
-     0.38,
-     0.8
+     0.9
     ],
     "Payroll keying slips": [
-     4.11,
-     4.36
+     4.09,
+     4.4
     ],
     "Payroll missed warnings": [
-     0.83,
+     0.8,
      0.94
     ],
-    "Suppliers judgement errors": [
-     0.1,
-     0.33
-    ],
     "Suppliers keying slips": [
-     5.11,
-     5.38
+     5.16,
+     5.56
     ],
     "Suppliers missed warnings": [
-     0.52,
-     0.59
-    ],
-    "Tax and statutory judgement errors": [
-     0.37,
-     0.59
+     0.5,
+     0.65
     ],
     "Tax and statutory keying slips": [
-     5.62,
-     5.96
+     5.68,
+     6.06
     ],
     "Tax and statutory missed warnings": [
-     0.95,
-     1.08
+     0.97,
+     1.06
     ]
    },
    "depends": [
@@ -1856,18 +1844,15 @@
    ],
    "figure": "r7_kinds",
    "golden": {
-    "Cross-border judgement errors": 4.36,
-    "Cross-border keying slips": 2.12,
-    "Cross-border missed warnings": 0.86,
-    "Payroll judgement errors": 0.45,
-    "Payroll keying slips": 4.17,
-    "Payroll missed warnings": 0.89,
-    "Suppliers judgement errors": 0.19,
-    "Suppliers keying slips": 5.18,
+    "Cross-border judgement errors": 4.15,
+    "Cross-border keying slips": 2.14,
+    "Cross-border missed warnings": 0.84,
+    "Payroll keying slips": 4.28,
+    "Payroll missed warnings": 0.84,
+    "Suppliers keying slips": 5.25,
     "Suppliers missed warnings": 0.53,
-    "Tax and statutory judgement errors": 0.55,
-    "Tax and statutory keying slips": 5.87,
-    "Tax and statutory missed warnings": 1.03
+    "Tax and statutory keying slips": 5.9,
+    "Tax and statutory missed warnings": 1.01
    },
    "graded_as": "Ask 2",
    "id": "R7",
@@ -1875,46 +1860,37 @@
    "name": "what leaves by kind",
    "passes": {
     "careful": {
-     "Cross-border judgement errors": 0.6947131236633904,
-     "Cross-border keying slips": 1.7787332817553263,
-     "Cross-border missed warnings": 0.39861323658712466,
-     "Payroll judgement errors": 0.06724591481404436,
-     "Payroll keying slips": 3.607096120157323,
-     "Payroll missed warnings": 0.41995073608109834,
-     "Suppliers judgement errors": 0.030385252954149313,
-     "Suppliers keying slips": 4.568518970863046,
-     "Suppliers missed warnings": 0.2521100662378037,
-     "Tax and statutory judgement errors": 0.05832327489739862,
-     "Tax and statutory keying slips": 3.003182243875334,
-     "Tax and statutory missed warnings": 0.27673957960569007
+     "Cross-border judgement errors": 0.9883476149347542,
+     "Cross-border keying slips": 1.8502849281008158,
+     "Cross-border missed warnings": 0.48158816802373816,
+     "Payroll keying slips": 3.783110003553848,
+     "Payroll missed warnings": 0.5141110249245608,
+     "Suppliers keying slips": 4.591805952415283,
+     "Suppliers missed warnings": 0.2924054994514396,
+     "Tax and statutory keying slips": 2.8766122200500783,
+     "Tax and statutory missed warnings": 0.31819696164233807
     },
     "quick": {
-     "Cross-border judgement errors": 1.0626982691076716,
-     "Cross-border keying slips": 2.078772300224428,
-     "Cross-border missed warnings": 0.5274483018932413,
-     "Payroll judgement errors": 0.10529107045181962,
-     "Payroll keying slips": 4.217412191796172,
-     "Payroll missed warnings": 0.5409897360622471,
-     "Suppliers judgement errors": 0.03982634712827458,
-     "Suppliers keying slips": 5.272325146297254,
-     "Suppliers missed warnings": 0.33702421366918556,
-     "Tax and statutory judgement errors": 0.0878283602010467,
-     "Tax and statutory keying slips": 3.5203791331853553,
-     "Tax and statutory missed warnings": 0.3800694267583366
+     "Cross-border judgement errors": 1.028079808760618,
+     "Cross-border keying slips": 2.018674670070447,
+     "Cross-border missed warnings": 0.5052199167448292,
+     "Payroll keying slips": 4.260874983033046,
+     "Payroll missed warnings": 0.5434988195450409,
+     "Suppliers keying slips": 5.169876604430448,
+     "Suppliers missed warnings": 0.33423159289741605,
+     "Tax and statutory keying slips": 3.4579308382763783,
+     "Tax and statutory missed warnings": 0.38147754530850303
     },
     "thorough": {
-     "Cross-border judgement errors": 4.36,
-     "Cross-border keying slips": 2.12,
-     "Cross-border missed warnings": 0.86,
-     "Payroll judgement errors": 0.45,
-     "Payroll keying slips": 4.17,
-     "Payroll missed warnings": 0.89,
-     "Suppliers judgement errors": 0.19,
-     "Suppliers keying slips": 5.18,
+     "Cross-border judgement errors": 4.15,
+     "Cross-border keying slips": 2.14,
+     "Cross-border missed warnings": 0.84,
+     "Payroll keying slips": 4.28,
+     "Payroll missed warnings": 0.84,
+     "Suppliers keying slips": 5.25,
      "Suppliers missed warnings": 0.53,
-     "Tax and statutory judgement errors": 0.55,
-     "Tax and statutory keying slips": 5.87,
-     "Tax and statutory missed warnings": 1.03
+     "Tax and statutory keying slips": 5.9,
+     "Tax and statutory missed warnings": 1.01
     }
    },
    "precedent": [
@@ -2025,41 +2001,62 @@
   }
  ],
  "thin_rows": {
-  "dearest swept family, house": 43.3,
-  "dearest swept family, v4-ECF": 44.6,
-  "easier route (Tax's direct against Payroll's reflex)": 0.11,
-  "held edges": {
-   "leaving_slip_d1": {
+  "Tax and statutory made, held on both sides": {
+   "exact": [
+    10.8901,
+    11.4131
+   ],
+   "golden": 11.29,
+   "held by": {
     "above": [
-     "the files read raw, keying lost, rejections and reversals on the checked half as made",
-     4.465060650587437
-    ]
-   },
-   "leaving_warning_d0": {
-    "below": [
-     "the calibrated run route",
-     0.5100652565290196
-    ]
-   },
-   "made_2027_d0": {
+     "rejections against the fall in reversals, all kinds together, keying fitted, cut by release stint and year",
+     11.4739
+    ],
     "below": [
      "rejections against the fall in reversals, all kinds together, keying fitted, cut by desk and release stint",
-     9.039478784503693
+     10.6873
+    ]
+   },
+   "stated": [
+    10.9,
+    11.41
+   ]
+  },
+  "bands at the call line": {
+   "highest edge outside": [
+    "Suppliers",
+    6.3202
+   ],
+   "pair's lowest edge": [
+    "Cross-border",
+    7.0317
+   ],
+   "room": 0.71
+  },
+  "battery's edge (the pair's lowest rebuild over the highest elsewhere)": 0.88,
+  "dearest swept family, house": 41.7,
+  "dearest swept family, room under 45": 1.7,
+  "dearest swept family, v4-ECF": 43.3,
+  "easier route (Tax's direct against Payroll's reflex)": 0.47,
+  "falsification separation (the nearest rival's error over the golden's)": 3.5,
+  "falsification, the nearest rival": "a desk's own pooled share",
+  "held edges": {
+   "made_2027_d3": {
+    "above": [
+     "rejections against the fall in reversals, all kinds together, keying fitted, cut by release stint and year",
+     11.473852680798142
+    ],
+    "below": [
+     "rejections against the fall in reversals, all kinds together, keying fitted, cut by desk and release stint",
+     10.687277920971388
     ]
    }
   },
+  "per-desk pooled read (Cross-border below the second desk)": 0.74,
   "stated bands at the held edges": {
-   "leaving_slip_d1": [
-    4.11,
-    4.36
-   ],
-   "leaving_warning_d0": [
-    0.52,
-    0.59
-   ],
-   "made_2027_d0": [
-    9.1,
-    9.62
+   "made_2027_d3": [
+    10.9,
+    11.41
    ]
   }
  },

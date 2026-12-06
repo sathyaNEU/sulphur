@@ -54,6 +54,10 @@ def words(F, X):
     # Tax's 2027 keying: the roster plan's stints with keying are the three highest of the shape
     nz = [j for j, v in enumerate(core.W27K[3]) if v > 0]
     assert sorted(nz) == sorted(order[:3]), (nz, order)
+    # the held desks' runs: the longest morning or afternoon batch, in words
+    Lh = X["W"]["L"][X["W"]["run"] < 2]
+    assert 6.0 < Lh.max() <= 6.5, Lh.max()
+    W["run_max"] = "six and a half"
     W["tax_roster"] = ("the 2027 roster puts all of Tax and statutory's keying in the first, third and fifth stints "
                        "of the watch")
     return W
@@ -72,6 +76,7 @@ def write(path, F, X):
     c = F["r1_counts"]
     sk = F["surfacing_by_kind"]
     fz = X["D"]["falsification"]
+    rep = {m: v["judgement"] for m, v in F["by_kind_reported"].items()}
     places = lambda ms: " and ".join(ORD[rank.index(m)] for m in ms)
     pair_today = sorted(sorted(DESKS, key=lambda m: -rev[m])[:2], key=lambda m: -rev[m])
     assert pair_today == ["Suppliers", "Payroll"]
@@ -100,7 +105,8 @@ def write(path, F, X):
     a("")
     a("First sheet: the pair, the wrong payments that left South to date and Tax and statutory's slips in 2027, "
       "then the six desks ranked on 2027 leaving with bands; sheet Desks 2027 holds each desk's made and leaving, "
-      "sheet By kind the four desks' leaving by kind, then the bridge, the working and each shortcut's result.")
+      "sheet By kind the four desks' leaving by kind (the cells that rest on few reversals marked as such), then the "
+      "bridge, the working and each shortcut's result.")
     a("")
     a("1. Each desk's 2027 wrong payments made and leaving, per 1,000 payments keyed at the desk:")
     letters = "abcdefghijklmnopqrstuvwxyz"
@@ -114,9 +120,14 @@ def write(path, F, X):
     i = 0
     for m in FOUR:
         for k in KINDS:
+            if k not in F["by_kind_2027"][m]:
+                continue
             v = F["by_kind_2027"][m][k]
             a("   %s. %s, %s: %s (band %s)." % (letters[i], m, KIND[k], f2(v["value"]), band(v["band"])))
             i += 1
+    thin = [m for m in FOUR if m in F["by_kind_reported"]]
+    assert i == 9 and sorted(thin) == sorted(["Tax and statutory", "Suppliers", "Payroll"])
+    a("   The workbook's By kind sheet also carries judgement errors at %s, %s and %s." % tuple(thin))
     a("")
     a("### %s" % deliver.FILES["deck"])
     a("")
@@ -138,7 +149,8 @@ def write(path, F, X):
         "5.1); desk codes through `desk_codes.csv`, TAX and TXS both Tax and statutory; `rejections_2024_2026.csv` "
         "holds {rj:,} payments the bench stopped; `reversals_2024_2026.csv` holds {rr:,} rows, {dup:,} of them a "
         "payment reference already booked, so {rv:,} reversals; kind codes read in either case, and every batch "
-        "joined to its maker's and its approver's watch in `watch_register_2024_2026.csv`.".format(
+        "joined to its maker's watch (`maker_id`) and its approver's (`released_by`) in "
+        "`watch_register_2024_2026.csv`, every time to the second.".format(
             b=c["batches"], p=c["payments (millions)"], ck=c["hashed half (per cent)"], rj=c["rejections"],
             rr=F["reversal_rows"], dup=F["reversals_booked_twice"], rv=c["reversals"]),
         "Read the reversals as what leaves, the shallow route: reversals per 1,000 keyed over 2024 to 2026 are "
@@ -146,13 +158,14 @@ def write(path, F, X):
         "for South, which ranks Suppliers and Payroll first.".format(
             s=f2(rev["Suppliers"]), p=f2(rev["Payroll"]), t=f2(rev["Tax and statutory"]), x=f2(rev["Cross-border"]),
             d=f2(rev["Same-day"]), r=f2(rev["Treasury"]), h=f2(hur["left_2026"])),
-        "The bench's catch share by kind and release stint: each batch is released when it is submitted (QS-4 "
-        "section 5.1) by the approver in `released_by`, so its release stint is the two-hour stint of that approver's "
-        "watch counted from the approver's `clocked_on` (section 4.1); in each kind and release stint, all desks "
-        "together, one less the checked payments' reversal rate over the unchecked payments', then fitted by least "
-        "squares as a level by kind times a factor by stint, each cell weighted by its unchecked reversals and the "
-        "factor averaging one over the first two stints: {catch}. Carried to each desk's release shares in the 2027 "
-        "bench plan.".format(catch=W["catch"]),
+        "The bench's catch share by kind and release stint: the approver in `released_by` checks the routed half and "
+        "then releases the batch at `released_at` (QS-4 section 5.1), so a batch's release stint is the two-hour "
+        "stint of that approver's watch at the release time, counted from the approver's own `clocked_on`, the fifth "
+        "holding any time past the tenth hour (section 4.1); in each kind and release stint, all desks together, one "
+        "less the checked payments' reversal rate over the unchecked payments', then fitted by least squares as a "
+        "level by kind times a factor by stint, each cell weighted by its unchecked reversals and the factor "
+        "averaging one over the first two stints: {catch}. Carried to each desk's release shares in the 2027 bench "
+        "plan.".format(catch=W["catch"]),
         "The share of leaving wrong payments ever reversed, by kind: the check's fall in reversals on the checked half "
         "(in each desk and release stint, the unchecked reversals times checked over unchecked payments, less the "
         "checked reversals) against the payments the bench rejected, summed over desks and stints. Rejections run "
@@ -164,32 +177,43 @@ def write(path, F, X):
                         left=f2(F["left_2026"]), h=f2(hur["left_2026"]), sp=f2(F["surfacing_pooled"]),
                         one=f2(hur["left_2026_one_pooled_share"])),
         "The keying hours: every payment carries its batch's submit time, and at Suppliers, Payroll, Cross-border, "
-        "Tax and statutory and Treasury a maker keys a morning batch and an afternoon batch of up to seven hours "
-        "each, so no stamp there falls in the first stint of the watch; Same-day's batches close within the hour. "
-        "Each batch's unchecked payments are spread evenly over its window (`opened_at` to `submitted_at`, in hours "
-        "from its maker's `clocked_on`), giving its exposure in each stint; gathered by desk and window, the "
-        "unchecked reversals are fitted as Poisson counts whose mean is the unchecked payments times a level plus a "
-        "strength times the window's exposure to one shape over the five stints for the whole hub (0 at its lowest "
+        "Tax and statutory and Treasury a maker keys a morning batch and, after a break, an afternoon batch, each of "
+        "up to {runmax} hours, so no stamp there falls in the first stint of the watch; Same-day's batches close "
+        "within the hour. Each batch's unchecked payments are spread evenly over its window (`opened_at` to "
+        "`submitted_at`, in hours from its maker's `clocked_on`), giving its exposure in each stint; batch by batch, "
+        "the unchecked reversals are fitted as Poisson counts whose mean is the unchecked payments times a level plus "
+        "a strength times the window's exposure to one shape over the five stints for the whole hub (0 at its lowest "
         "stint, 1 at its highest), with a level and a strength, each zero or above, for every desk in each of two "
         "groups (keying slips with missed warnings; judgement errors), the levels, strengths and shape solved in turn "
         "until none moves, and each kind then takes its share of its group's unchecked reversals at its desk: "
-        "{shape}, and {strength}.".format(shape=W["shape"], strength=W["strength"]),
+        "{shape}, and {strength}.".format(runmax=W["run_max"], shape=W["shape"], strength=W["strength"]),
         "The 2027 rates: the fitted rate by stint carried to the roster plan's keying shares by stint, over each "
         "kind's share ever reversed, gives each desk's wrong payments made; less the half the bench checks times its "
         "catch at the bench plan's release stints, what will leave. {roster}, so its keying slips run at {m} times "
         "their rate to date, where the slips by the stint of their submit stamp give {ms} and each batch keyed at the "
-        "middle of its window gives {mm}.".format(roster=W["tax_roster"][0].upper() + W["tax_roster"][1:],
-                                                 m=f2(F["tax_slips_2027_over_2026"]), ms=f2(hur["tax_slips_stamps"]),
-                                                 mm=f2(hur["tax_slips_midpoint"])),
+        "middle of its window gives {mm}. Judgement errors leaving at Suppliers, Payroll and Tax and statutory come "
+        "to {j0}, {j1} and {j2} per 1,000 keyed, but each rests on few unchecked reversals over the three years "
+        "({u0}, {u1} and {u2}, against {fewest:,} or more in every other cell asked for) and the rebuilds run {r0}, "
+        "{r1} and {r2}, so the workbook reports them and they are not stated as answers.".format(
+            roster=W["tax_roster"][0].upper() + W["tax_roster"][1:], m=f2(F["tax_slips_2027_over_2026"]),
+            ms=f2(hur["tax_slips_stamps"]), mm=f2(hur["tax_slips_midpoint"]),
+            j0=f2(rep["Suppliers"]["value"]), j1=f2(rep["Payroll"]["value"]), j2=f2(rep["Tax and statutory"]["value"]),
+            u0=rep["Suppliers"]["reversals_unchecked"], u1=rep["Payroll"]["reversals_unchecked"],
+            u2=rep["Tax and statutory"]["reversals_unchecked"], fewest=F["fewest_in_a_graded_cell"],
+            r0=band(rep["Suppliers"]["rebuilds"]), r1=band(rep["Payroll"]["rebuilds"]),
+            r2=band(rep["Tax and statutory"]["rebuilds"])),
         "Checked the fits against the bench's own rejections, which the keying and catch fits never read: in the "
-        "afternoon batches at Suppliers, Payroll, Cross-border and Tax and statutory submitted no later than six "
-        "hours after clock-on, the bench rejected {o} keying slips per 1,000 checked payments; each batch's slips "
-        "made, from its window's exposure to the fitted rate by stint over the share reversed, times the catch at its "
-        "release stint, predict {g}, against {s1} with reversals read as what leaves (the bench's catch then its "
-        "rejections over its rejections and checked reversals in each release stint, all kinds together) and {s2} "
-        "with the keying course read on the submit stamps and each batch keyed in the stint of its stamp.".format(
-            o=f2(fz["truth"]), g=f2(fz["golden"]), s1=f2(fz["rivals"]["surfacing lost"]),
-            s2=f2(fz["rivals"]["keying lost"])),
+        "afternoon batches at Suppliers, Payroll, Cross-border and Tax and statutory submitted within six and a half "
+        "hours of clock-on, the bench rejected {o} keying slips per 1,000 checked payments; each batch's slips made, "
+        "from its window's exposure to the fitted rate by stint over the share reversed, times the catch at its "
+        "release stint, predict {g}, against {dp} with each desk's share reversed taken over all kinds and {pf} with "
+        "one share reversed for every kind (both with the bench's catch by kind and release stint read cell by cell), "
+        "{s2} with the keying course read on the submit stamps (each desk's rates by the stint of the stamp, each "
+        "batch keyed in the stint of its stamp) and {s1} with reversals read as what leaves (the bench's catch by kind "
+        "and release stint read cell by cell).".format(
+            o=f2(fz["truth"]), g=f2(fz["golden"]), dp=f2(fz["rivals"]["a desk's own pooled share"]),
+            pf=f2(fz["rivals"]["one pooled factor"]), s2=f2(fz["rivals"]["keying lost"]),
+            s1=f2(fz["rivals"]["surfacing lost"])),
         "Ranked the desks on 2027 leaving per 1,000 keyed: Tax and statutory {t} and Cross-border {x}, then {th} at "
         "{tv}, {gap} below the second desk; Suppliers and Payroll come {pl}. Rebuilt under {n} variants (the share "
         "reversed by kind, by kind and desk additive on the log-odds, halfway between the two, by desk and kind cell, "

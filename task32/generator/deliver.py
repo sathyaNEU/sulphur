@@ -12,6 +12,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
+from pptx.oxml.ns import qn
 from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION
 from pptx.util import Inches, Pt
 
@@ -178,14 +179,28 @@ def workbook(F, X, path):
     ws = wb.create_sheet("By kind")
     _title(ws, "What will leave in 2027 by kind of error: the pair named and the pair with the most reversals today",
            "Wrong payments leaving per 1,000 payments keyed at the desk, by the kind QS-4 section 2.3 records.")
-    _hdr(ws, 4, ["Desk", "Kind of error", "Leaving per 1,000, 2027", "Band low", "Band high"], [20, 18, 14, 12, 12])
+    _hdr(ws, 4, ["Desk", "Kind of error", "Leaving per 1,000, 2027", "Band low", "Band high",
+                 "Unchecked reversals behind it, 2024 to 2026", "Note"], [20, 18, 14, 12, 12, 16, 62])
     r = 5
+    cells = F["cell_reversals_unchecked"]
     for m in FOUR:
         for k in KINDS:
-            v = F["by_kind_2027"][m][k]
-            _row(ws, r, [m, KIND_NAME[k], v["value"], v["band"][0], v["band"][1]], [None, None, TWO, TWO, TWO],
-                 BODY, PICK if m in call else None)
+            u = cells["%s %s" % (m, k)]
+            if k in F["by_kind_2027"][m]:
+                v = F["by_kind_2027"][m][k]
+                _row(ws, r, [m, KIND_NAME[k], v["value"], v["band"][0], v["band"][1], u, None],
+                     [None, None, TWO, TWO, TWO, "#,##0", None], BODY, PICK if m in call else None)
+            else:
+                v = F["by_kind_reported"][m][k]
+                _row(ws, r, [m, KIND_NAME[k], v["value"], None, None, u,
+                             "Few reversals to rest on; the rebuilds run %.2f to %.2f. Indicative only." % tuple(
+                                 v["rebuilds"])], [None, None, TWO, None, None, "#,##0", None], BODY,
+                     PICK if m in call else None)
+                ws.cell(row=r, column=3).font = NOTE
             r += 1
+    ws.cell(row=r + 1, column=1, value="Each kind at a desk rests on the reversals of its unchecked payments; where "
+                                       "those run to a few hundred over three years the figure is shown without a "
+                                       "band.").font = NOTE
     ws.freeze_panes = "C5"
     # ---- 4 the bridge from made to leaving
     ws = wb.create_sheet("Bridge")
@@ -251,8 +266,8 @@ def workbook(F, X, path):
             pair = F["lattice"][key]["call"]
         _row(ws, i, [lab] + vals + [" and ".join(pair)], [None] + [TWO] * 6 + [None], BOLD if key is None else BODY)
     ws.cell(row=5 + len(labels) + 1, column=1,
-            value="Rows that read reversals as what leaves take the bench's catch as its rejections over its rejections "
-                  "and checked reversals in each release stint, all kinds together.").font = NOTE
+            value="Rows that read reversals as what leaves take the bench's catch by kind and release stint cell by "
+                  "cell: one less the checked payments' reversal rate over the unchecked payments'.").font = NOTE
     ws.freeze_panes = "B5"
     # ---- 7 notes
     ws = wb.create_sheet("Notes")
@@ -395,9 +410,23 @@ def deck(F, X, path):
     s = prs.slides.add_slide(blank)
     _text(s, 0.6, 0.35, 12.2, 0.9, "What will leave by kind: judgement errors carry Cross-border, keying slips carry "
                                    "Tax and statutory", 22, True)
-    _chart(s, 0.6, 1.4, 8.0, 5.3, XL_CHART_TYPE.COLUMN_STACKED, FOUR,
-           [(KIND_NAME[k], [F["by_kind_2027"][m][k]["value"] for m in FOUR]) for k in KINDS],
-           "2027 wrong payments leaving per 1,000 keyed, by kind of error", "0.00")
+    val = lambda m, k: (F["by_kind_2027"][m][k] if k in F["by_kind_2027"][m] else F["by_kind_reported"][m][k])["value"]
+    ch = _chart(s, 0.6, 1.4, 8.0, 5.3, XL_CHART_TYPE.COLUMN_STACKED, FOUR,
+                [(KIND_NAME[k], [val(m, k) for m in FOUR]) for k in KINDS],
+                "2027 wrong payments leaving per 1,000 keyed, by kind of error", "0.00")
+    for i, k in enumerate(KINDS):                 # a figure that rests on few reversals is drawn, not labelled
+        if all(k in F["by_kind_2027"][m] for m in FOUR):
+            continue
+        sl = ch.plots[0].series[i].data_labels     # the series' own labels, as the plot's
+        sl.show_value, sl.number_format, sl.number_format_is_linked = True, "0.00", False
+        sl.font.size = Pt(10)
+        for j, m in enumerate(FOUR):
+            if k not in F["by_kind_2027"][m]:
+                dl = ch.plots[0].series[i].points[j].data_label._get_or_add_dLbl()
+                for child in list(dl):
+                    if child.tag != qn("c:idx"):
+                        dl.remove(child)
+                dl.append(dl.makeelement(qn("c:delete"), {"val": "1"}))
     _text(s, 8.9, 1.4, 4.0, 5.0, [
         "Only about %.0f in 100 judgement errors that leave are ever reversed, against %.0f in 100 keying slips, "
         "so what left Cross-border over 2024 to 2026 runs at %s its reversals, against %s at Suppliers and "
