@@ -1,19 +1,19 @@
 {
  "task": "task31",
- "status": "DESIGN",
+ "status": "DRAWING",
  "domain": "urban-regional-science",
  "subdomain": "accessibility-agglomeration-location-analysis",
  "objective": "opportunity-sizing-decision",
- "stage": 2,
- "stage_name": "design",
- "updated": "2026-12-06T11:42:21-05:00",
+ "stage": 1,
+ "stage_name": "draw",
+ "updated": "2026-12-06T12:05:27-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Fund 13 modules: three at Corvendale West (2,235 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,105) and Corvendale East (1,090), one each at Thrangill West (828) and Stanraw East (727), and none at Wythebeck West (382)",
  "chain": "R1 the controller export and the eight road logs conformed (reflex, Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the second moments of the polled bay count: Corvendale 3,325 (Component 1, S1; Ask 3); R3 the vehicles that pass straight through each road from the entry and exit pairs one transit apart, and the split of the rest: Thrangill East 62.5 per cent (Component 2, S2; Ask 3); R4 the range of every figure (18 rebuilds and the estimates' standard errors); R5 hub users a season day and modules at the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals (off by 2.37, rivals by 23.7 to 172) and the window match refuted at a placebo lag (Step-by-Step)",
- "resume": "stage 2: the new-world paper round under ruling_new_world_2026_12_06 (architect a5ce086116992e4f9); core.py, the card, the note's body and prompt.txt are architecture 2's and stale until a set holds",
+ "resume": "stage 0 to 2: the fresh draw under ruling_fresh_draw_2026_12_06 (architect a5ce086116992e4f9); the folder's core.py, card, note body and prompt.txt are the dead architecture's until the draw replaces them",
  "history": [
   {
    "date": "2026-12-04",
@@ -101,6 +101,11 @@
    "date": "2026-12-06T11:42:21-05:00",
    "status": "DESIGN",
    "event": "the v3 re-root screened eight decision forms; the valley shuttle form cleared on paper, was measured twice and dropped (a catch at one end, a soft golden at the other); a new world in the same subdomain ruled"
+  },
+  {
+   "date": "2026-12-06T12:05:27-05:00",
+   "status": "DRAWING",
+   "event": "the paper round cleared no form; a fresh draw in a subdomain never built ruled, with the round's rules corrected"
   }
  ],
  "draw": {
@@ -800,5 +805,19 @@
   "date": "2026-12-06",
   "by": "the coordinator",
   "decision": "the Trust's valleys have ended three times on the same wall (the road-log balance, the coincidence card, a request-stop rule a stratified read inverts), so the slot is re-rooted to a new world in the same subdomain and analysis type, never retired; S1's lesson (on three live builds) is not carried over; support_effect is not admitted as a deciding step here, because it is already on two live builds and a third reads as a re-set once they are accepted; one bounded round, paper first, with seven screens: the five of ruling_reroot_2026_12_06 and two the valley shuttle form taught (the hint's rule inverted on fine cells priced on paper; a calibration on the cells that rule identifies priced against a golden whose standard error is a third of the nearer route's miss or less); at most two measured variants, and only for a set that clears all seven"
+ },
+ "new_world_round_2026_12_06": {
+  "date": "2026-12-06",
+  "by": "the stump-architect (a5ce086116992e4f9), under ruling_new_world_2026_12_06",
+  "paper": "twelve decision forms in new worlds screened on the seven screens, no code: town-centre visitors from renewing identifiers, fire and rescue cover, a travel-time standard on two zonings, principal-residence parishes, high-street rental auctions, gigabit voucher areas, a path network barrier programme, banking hub siting, stop-level boardings, employment land release, a rented-sector displacement fund, bus frequency reinstatement; none clears all seven",
+  "guard_dry_runs": "five drafted skeletons (scratch only, none registered): transitions_inflated_by_response_error draws WARN closed-near (the attenuation card) and WARN taught once (review:d311cbf0); state_reset_at_inspection WARN closed-near (the settled level); record_algorithm_inversion WARN variant against task20 arch 3, closed-near and four live builds; dated_cause_by_own_metric with unknown_generating_process drew no skeleton line; no skeleton BLOCK on any",
+  "finding": "screens 2, 6 and 7 together leave two kinds of step (a per-unit sequence seen by two independent instruments; a structural identity with a wrong default); here the second kind sits on keys with two or more live builds and the first kind gave one step with no independent second",
+  "verdict": "nothing measured; core.py, the card, the note's body and prompt.txt are as they were (stale, architecture 2)"
+ },
+ "ruling_fresh_draw_2026_12_06": {
+  "date": "2026-12-06",
+  "by": "the coordinator",
+  "decision": "Twelve decision forms in the subdomain were screened on paper and none cleared; the subdomain's own depth list is mostly closed cards (spillover, displacement, composition). The slot is not retired: it takes a fresh draw from stage 0 in a subdomain never built (supply-chain-logistics, product-analytics or quantitative-finance; the architect picks the subdomain, the task type and the analysis type with guard.py coverage; never biology or health, energy parked), by the architect's own standing contract (the stump screen, core-method, the card, the note to precut exit 0), with nothing of the old world carried over. the round's rules, corrected: (1) a lesson is the same only by mechanism and kind of fix, the client's own test, never by vocabulary key; a closed card met by its fix kills a step, a key shared with live builds is the guard's WARN to answer by mechanism; (2) the field's first move, the hint's rule on fine cells and a calibration are routes coded and priced in core.py before the first measurement, and kill a step on paper only where no real process across every unit could make them miss; (3) one hint must not rescue more than a third of the results; (4) commit early: six forms at most on paper, one world chosen, three measured variants at most, hand back at CORE PASS or the cap",
+  "architect": "a5ce086116992e4f9"
  }
 }

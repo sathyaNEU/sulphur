@@ -1,19 +1,19 @@
 {
  "task": "task30",
- "status": "DESIGN",
+ "status": "DRAWING",
  "domain": "economics-econometrics",
  "subdomain": "panel-data-estimation",
  "objective": "root-cause",
- "stage": 2,
- "stage_name": "design",
- "updated": "2026-12-06T04:22:08-05:00",
+ "stage": 1,
+ "stage_name": "draw",
+ "updated": "2026-12-06T12:05:27-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "name auto parts, machine tools and pumps as the industries whose 2027 short-time hours reach 3.0 per cent of contract hours (10.9, 5.6 and 5.0 per cent); drives (1.9), bearings (1.4), rail vehicles (0.8) and packaging (0.7) stay under the line; nationally 3.76 per cent of contract hours: 1.76 from establishments claiming in December, 1.22 from the change in output, 0.78 from the others at held output",
  "chain": "R1 the establishment panel linked across the claims ledger, the payroll returns, the production survey and the two registers; R2 the balance in pumps' working-time accounts at the end of 2026 (107.5 hours per worker, Component 1); R3 the work in each industry's order books at the end of 2026 in months of its July to December output (machine tools 2.11, Component 2; the six others in Ask 1); R4 each industry's 2027 short-time hours as a per cent of contract hours; R5 the part of each from establishments with no claim in July to December 2026; R6 the checks on the records (the 2026 back-cast off by 0.07 points against 0.50 to 0.80; the emptied accounts replayed, 2.0 months against 9.7 and 16.2; the run-outs with booked work still showing); R7 what the national figure is made of, ranked; R8 the industries named",
- "resume": "stage 2: the decision form re-rooted under ruling_s1_closed_2026_12_06 at the next free Fable slot (architect a369239b48cce9422), paper first",
+ "resume": "stage 0 to 2: the fresh draw under ruling_fresh_draw_2026_12_06 (architect a369239b48cce9422); the folder's core.py, card, note body and prompt.txt are the dead architecture's until the draw replaces them",
  "history": [
   {
    "date": "2026-12-04",
@@ -77,6 +77,16 @@
    "date": "2026-12-06T04:22:08-05:00",
    "status": "DESIGN",
    "event": "the lesson gate ruled S1 the closed margin card and cleared none of three replacements on paper; the decision form is re-rooted, queued"
+  },
+  {
+   "date": "2026-12-06T11:59:28-05:00",
+   "status": "DESIGN",
+   "event": "the decision form re-rooted on paper: nine decision forms screened on the coordinator's five screens with guard dry runs, none clears; nothing measured; the paper table handed back"
+  },
+  {
+   "date": "2026-12-06T12:05:27-05:00",
+   "status": "DRAWING",
+   "event": "the paper round cleared no form; a fresh draw in a subdomain never built ruled, with the round's rules corrected"
   }
  ],
  "draw": {
@@ -147,5 +157,29 @@
   "date": "2026-12-06",
   "by": "the coordinator",
   "decision": "S1's spread of hours is closed in substance: its honest key is marginal_not_average, on the closed card 'A straight line or an average misprices the margin' (one account per establishment is an average put through a threshold; the golden fits the shape that average hides and reads each employee at their own point, the card's fix); support_effect would pass the guard only as a label move. Candidates A and B are not measured (the panel lands their first-order part and the rest is round 5's reach failure); C is not admitted (a term of a balance no file holds is S2's lesson form, so one hint names both and the one-fact test fails). The S1 hunt on and off the hours ledger is exhausted, so the decision form is re-rooted, never retired: S2 kept only where the new decision uses it; paper first with five screens stated up front (closed card and taught-twice with a guard dry run; the field's first move on the shipped records; no two steps sharing one lesson form; reach across most rows; each component not landed by a single typed value on the v4 rubric); queued for the Fable slot task32's round frees"
+ },
+ "reroot_screen_2026_12_06": {
+  "agent": "a369239b48cce9422",
+  "measured": 0,
+  "screens": "closed card and taught count with a guard dry run; the field's first move; no shared lesson form; reach; no single typed value landing a component",
+  "forms": {
+   "ranked_causes_bridge (the delivery shortfall: never booked, withdrawn, delivered late)": "guard WARN (a weight BLOCK under attribution, WARN under investigation); fails screens 2 and 3: the late part is slippage a distributed lag lands, and it sits on the books' balance",
+   "per_unit_diagnosis (short of orders or short of hands)": "guard WARN with the books first, BLOCK lesson_closed and lesson_taught when the second step's honest key (censored_or_capped_observation) leads; fails screen 1",
+   "set_over_threshold (work lost to a dated tariff; books dated by market, small plants' own-year returns)": "guard WARN with observation_window_coverage (closed_near when it leads), BLOCK lesson_closed with fieldwork_season_mix first; fails screens 1 and 2 (beside the fieldwork card's part-year exposure example, one exposure regression lands it, and the split at a date is the without-it baseline card); the closest of the nine",
+   "pick_one_of_few_options (repeat claims bred by the scheme)": "guard BLOCK lesson_closed and lesson_taught (self_selection_into_treatment), with pattern bans; fails screens 1 and 3",
+   "rank_n_name_one (the industry where the downturn began)": "guard WARN (house lessons only); fails as one decisive step: the books date the onsets, and who sells to whom is no record a real office ships",
+   "reconciled_record_or_table (two job counts, a new world)": "guard BLOCK test.same_puzzle_older against task18 (a structure match, no differentiation written), WARN closed_near and lesson_once; fails screens 1 and 2",
+   "banded_call_on_figure (a flash index's movement across its sources, a new world)": "guard WARN (closed_near, a variant of a spent architecture; a weight BLOCK under attribution); fails screen 2 and is the approved task9 version 6 arrangement",
+   "go_hold_stop_on_figure (a note's circulation against its use, a new world)": "guard WARN (a weight BLOCK under hard-to-measure); fails screens 5 and 2 and is not panel estimation",
+   "timing_or_schedule_choice (the month each book runs out)": "guard BLOCK test.same_driver_older against task4 v2 (a structure match); one decisive step"
+  },
+  "finding": "no set clears every screen; every second step that survives the field's first move in this lane is a quantity no file holds on a ledger's balance, the books' own lesson form",
+  "result": "the paper table handed back; nothing measured; core.py, the card and prompt.txt untouched"
+ },
+ "ruling_fresh_draw_2026_12_06": {
+  "date": "2026-12-06",
+  "by": "the coordinator",
+  "decision": "Nine decision forms beside the frozen books step were screened on paper and none cleared: every surviving second step was the books' own lesson form, landed by a regression, closed by its fix, or chained on the books' output. The slot is not retired: it takes a fresh draw from stage 0 in a subdomain never built (business-operations-analytics or accounting-audit-forensic; the architect picks the subdomain, the task type and the analysis type with guard.py coverage; never biology or health, energy parked), by the architect's own standing contract (the stump screen, core-method, the card, the note to precut exit 0), with nothing of the old world carried over. the round's rules, corrected: (1) a lesson is the same only by mechanism and kind of fix, the client's own test, never by vocabulary key; a closed card met by its fix kills a step, a key shared with live builds is the guard's WARN to answer by mechanism; (2) the field's first move, the hint's rule on fine cells and a calibration are routes coded and priced in core.py before the first measurement, and kill a step on paper only where no real process across every unit could make them miss; (3) one hint must not rescue more than a third of the results; (4) commit early: six forms at most on paper, one world chosen, three measured variants at most, hand back at CORE PASS or the cap",
+  "architect": "a369239b48cce9422"
  }
 }
