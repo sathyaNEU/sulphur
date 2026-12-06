@@ -1,0 +1,145 @@
+{
+  "task": "ag_task11",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-06",
+  "slot_note": "v4-hardened Level 5 marketing brand-campaign & trade-promotion causal effectiveness across 6 interlinked zero-pin production datasets",
+  "domain": "marketing-consumer-research",
+  "client_domain": "marketing-consumer-research",
+  "subdomain": "brand-campaign-ad-effectiveness-measurement",
+  "niche": "projected 2027 incremental net trade-promotion contribution margin (EUR thousands) and national campaign rollout authorization across seven Austrian branded-dairy retail partner banners unwinding endogenous commodity-cost-instrumented wholesale off-invoice discounts, multi-channel brand-app cashback versus shared shelf-tag POS pass-through, and chilled-dairy promotional staging capacity ring-fenced for pre-booked seasonal exports",
+  "objective": "experiment-causal",
+  "shape": "05",
+  "decision_type": "go_hold_or_stop",
+  "answer_unit": "currency",
+  "answer": "Authorize (>=120 EUR k): 1. POLT-NIED 268.92, 2. KLAG-KAR 210.80; Conditional Pilot (0 to <120 EUR k): 3. SALZ-ALP 90.00, 4. LINZ-DON 77.34; Hold (<0 EUR k): 5. GRAZ-STEI -43.55, 6. WIEN-OST -58.68, 7. INNS-TIR -186.21 EUR k (chain mean 51.23, positive-banner profit 647.06 EUR k)",
+  "answer_source": "ag_task11/generator/figures.json",
+  "gap": [
+    "population",
+    "objective"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G15",
+    "G8",
+    "G5"
+  ],
+  "gate_g": "signal_vs_noise_or_hold",
+  "calibration_form": "pilot_log",
+  "stump_strategy": "population_selection",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "monitoring_export",
+  "stump_class": "analytical",
+  "analyst_test": "Unwinding six linked weekly retail POS scanner, raw-milk & packaging commodity cost shock, brand-app digital cashback pilot, store-wide shelf-tag transaction channel, chilled-dairy cold-store staging schedule, and partner-banner master tables, a hurried analyst regresses promotional unit lift directly on endogenous trade discount depth rather than instrumenting with exogenous farm-gate raw-milk and packaging cost shocks, projects brand-app cashback economics onto store-wide shelf-tag events rather than aggregating pass-through across app, loyalty, and anonymous cash baskets, and measures cold-store fulfillment headroom from physical bay occupancy rather than deducting pre-booked export staging holds.",
+  "domain_test": "Every decisive calculation is quantitative marketing & trade-promotion causal analytics measured in literal EUR thousands: 2SLS instrumental-variable promotional demand elasticity using commodity input cost shocks validated on exogenous wholesale pass-through test weeks, multi-channel promotional margin dilution across brand-app, retailer-loyalty, and anonymous cash POS validated on 2026 shelf-tag control stores, and weekly net chilled-staging headroom after pre-booked seasonal export holds validated on 2025-2026 peak-week retail stockouts.",
+  "layer2_family": "estimand_identification",
+  "layer2_pattern": "own:iv_trade_promo_elasticity_multichannel_passthrough_ringfenced_coldstore",
+  "layer1": [
+    "re_keyed_identifiers",
+    "mixed_date_formats",
+    "superseded_versions"
+  ],
+  "stakeholder_role": "Brand Marketing & Trade-Spend Analytics Director",
+  "role_family": "product_manager",
+  "scoring_unit": "other",
+  "spine": {
+    "file": "retail_pos_weekly_scans_2024_2026.csv",
+    "rows": 25712,
+    "entity": "banner-store-week SKU-channel POS scan record",
+    "grain": "scan_row_id",
+    "source": "synthetic"
+  },
+  "forum": "executive_team",
+  "forcing_event": "launch_or_rollout",
+  "org_family": "agriculture_or_food_producer",
+  "world": {
+    "geography": "Austria (Styria, Tyrol, Upper Austria, Vienna, Salzburg, Carinthia, Lower Austria; fictional Alpenmilch & Feinkost Genossenschaft)",
+    "currency": "EUR",
+    "org_type": "cooperative branded dairy and specialty food producer",
+    "invented_names": [
+      "Alpenmilch & Feinkost Genossenschaft",
+      "WIEN-OST",
+      "GRAZ-STEI",
+      "LINZ-DON",
+      "INNS-TIR",
+      "SALZ-ALP",
+      "KLAG-KAR",
+      "POLT-NIED"
+    ],
+    "people": [
+      "Lukas Gruber",
+      "Katharina Bauer",
+      "Stefan Hofer",
+      "Miriam Pichler",
+      "Florian Leitner",
+      "Hannah Moser"
+    ]
+  },
+  "deliverables": [
+    "alpenmilch_promo_rollout_2027.xlsx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "whether",
+  "driver": "Reported pilot promotional lift figures across seven Austrian retail partner banners misstate projected 2027 incremental net trade-promotion contribution margin and rollout eligibility across six interlinked scanner, commodity-cost, app-pilot, shelf-tag, cold-store, and banner feeds: account teams deepen off-invoice trade discounts during demand spikes biasing OLS price elasticity upward unless instrumented via raw-milk and packaging cost shocks, brand-app cashback pilots miss shelf-tag margin dilution across loyalty and cash shoppers, and chilled-dairy cold stores ring-fence staging bays for pre-booked seasonal export orders capping executable promo surge volume.",
+  "driver_concrete": "Each Alpenmilch & Feinkost retail partner banner's projected 2027 incremental net trade-promotion contribution margin (EUR thousands) unwinds six interlinked datasets (2024-2026 weekly retail POS scans, farm-gate raw-milk and packaging cost-shock logs, 2025-2026 multi-channel shelf-tag & app cashback logs, 2026 shelf-tag control-store audits, chilled-dairy cold-store staging schedules & stockout logs, and partner banner master) through (1) 2SLS commodity-cost-instrumented demand elasticity validated on exogenous wholesale pass-through weeks, (2) multi-channel app/loyalty/cash shelf-tag margin dilution validated on control-store ratios, and (3) weekly net chilled-staging headroom after pre-booked seasonal export holds validated on 2025-2026 peak-week stockouts.",
+  "stump": "Hurried analysts fit OLS trade-discount regressions directly on endogenous promotional markdowns, project brand-app cashback economics onto banner-wide shelf-tag promotions, and size fulfillment from average cold-store occupancy without deducting ring-fenced export staging holds, authorizing unprofitable banners while missing all three Hold banners.",
+  "answer_shape": "flagged-set",
+  "weight": "measurement",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "causal-reasoning",
+    "uncertainty",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 six-table POS/commodity/channel/control/coldstore/banner conformance; R2 WIEN-OST 2SLS commodity-cost-instrumented incremental volume margin (C1); R3 GRAZ-STEI multi-channel shelf-tag pass-through dilution across app/loyalty/cash baskets (C2); R4 INNS-TIR weekly chilled-staging shortfall cost after ring-fenced export holds (C3); R5 native-unit 2024-2026 IV/channel/stockout falsification F1-F3; R6 seven-banner 2027 projected net promotional contribution margins; R7 Hold vs Authorize group averages, chain mean margin, and total positive-banner profit; R8 2027 partner-banner rollout authorization table.",
+  "one_fact_test": "Adding seasonal fixed effects to OLS without commodity-cost IV (S1), blending app and loyalty dilution while omitting anonymous cash baskets (S2), or deducting flat annual-average export pallets instead of peak-week seasonal holds (S3) all still misclassify the open partner banners and miss C1, C2, and C3.",
+  "strategy_label": "WORKS IN FORM",
+  "mechanism_source": "design_note",
+  "differentiation": {},
+  "lineage": [],
+  "notes": "Seed 1129 Level 5 v4-hardened build (0/216 tier flips, 0/216 rank swaps, 0/6 pert flips); scoring_unit: EUR thousands of projected 2027 net trade-promotion contribution margin",
+  "skeleton": {
+    "decision_form": "go_hold_stop_on_figure",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "endogenous_supply_instrument",
+      "experiment_reaches_one_reader",
+      "capacity_held_for_planned_use"
+    ],
+    "mechanisms": [
+      "commodity_cost_shock_2sls_trade_promo_elasticity",
+      "multichannel_shelftag_margin_passthrough",
+      "ringfenced_seasonal_coldstore_staging_cap"
+    ],
+    "detection": [
+      "naive_ignores_what_it_should_depend_on",
+      "second_source_at_other_grain",
+      "natural_experiment_in_record",
+      "back_test_on_held_out_period"
+    ],
+    "moves": [
+      "instrument_outside_shock",
+      "add_each_readers_loss_from_its_own_record",
+      "replay_event_by_event",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "primary_record",
+      "second_grain_source",
+      "reference_register",
+      "schedule_or_plan",
+      "unused_distractor"
+    ]
+  },
+  "shell": {
+    "question form": "whether",
+    "second-sentence opener": "assemble",
+    "deliverable set": "xlsx"
+  }
+}

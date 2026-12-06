@@ -1,0 +1,25 @@
+{
+  "task": "ag_task11",
+  "domain": "marketing-consumer-research",
+  "subdomain": "brand-campaign-ad-effectiveness-measurement",
+  "analysis_type": "experiment-causal",
+  "stage": "ready",
+  "core_pass": true,
+  "v4_hardened": true,
+  "seed": 1129,
+  "deliverables": [
+    "alpenmilch_promo_rollout_2027.xlsx"
+  ],
+  "card": ".claude/skills/fingerprint/cards/ag_task11.json",
+  "core": "ag_task11/generator/core.py",
+  "stage4_pass2": {
+    "gates": "13/13 PASS (0 FAIL, 3 WARN)",
+    "leak_reader": "CLEAR (6 harmless, 1 non-leak concern)",
+    "determinism_judge": "DETERMINISTIC / APPROVE (0/20 deciding mismatches, 0 unpinned forks across 41 coded forks, giveaway_check PASS)",
+    "manifest_md5": {
+      "prompt.txt": "9804858d065d5d7c2c949c210f162980",
+      "target.zip": "2b645da023cd5806cde93fbee603dc97",
+      "submission.md": "a794c47593d8b2f11d08dfcc4ffa8a77"
+    }
+  }
+}

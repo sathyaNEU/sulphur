@@ -1,0 +1,144 @@
+{
+  "task": "ag_task11",
+  "organization": "Alpenmilch & Feinkost Genossenschaft",
+  "jurisdiction": "Austria",
+  "currency": "EUR thousands (EUR k)",
+  "timezone": "Europe/Vienna",
+  "as_of": "2026-10-31",
+  "as_of_date": "2026-10-31",
+  "usable_file_count": 10,
+  "distractor_file_count": 3,
+  "total_file_count": 13,
+  "files": [
+    {
+      "filename": "AFG_Trade_Promo_Governance_2027.pdf",
+      "format": "pdf",
+      "role": "usable",
+      "size_bytes": 40173,
+      "source": "Synthetic Austrian branded-dairy commercial simulator (ag_task11/generator, Seed 1129)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Alpenmilch & Feinkost Commercial Standard AFG-2027-01 defining 2027 trade-promotion contribution margin accounting, authorization tiers, and workbook deliverables."
+    },
+    {
+      "filename": "ERP_Channel_Cutover_Note_2025.pdf",
+      "format": "pdf",
+      "role": "usable",
+      "size_bytes": 46027,
+      "source": "Synthetic Austrian branded-dairy commercial simulator (ag_task11/generator, Seed 1129)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Systems Note ERP-2025-04 documenting the 2025 partner banner and chilled cold-store depot identifier cutover and operational feeds."
+    },
+    {
+      "filename": "retail_partner_banner_master.xlsx",
+      "format": "xlsx",
+      "role": "usable",
+      "size_bytes": 9638,
+      "source": "Synthetic Austrian branded-dairy commercial simulator (ag_task11/generator, Seed 1129)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Master retail partner register, identifier crosswalk, and regional warehouse capacity master."
+    },
+    {
+      "filename": "retail_pos_weekly_scans_2024_2026.csv",
+      "format": "csv",
+      "role": "usable",
+      "size_bytes": 1877062,
+      "source": "Synthetic Austrian branded-dairy commercial simulator (ag_task11/generator, Seed 1129)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Store-level retail POS scanner export across four core Austrian branded dairy SKUs (2024-2026)."
+    },
+    {
+      "filename": "wholesale_dairy_procurement_costs_2024_2026.csv",
+      "format": "csv",
+      "role": "usable",
+      "size_bytes": 357191,
+      "source": "Synthetic Austrian branded-dairy commercial simulator (ag_task11/generator, Seed 1129)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Weekly store-level delivered dairy wholesale milk invoice costs and packaging-freight indices (2024-2026)."
+    },
+    {
+      "filename": "dairy_sku_catalog_and_margins_2026.tsv",
+      "format": "tsv",
+      "role": "usable",
+      "size_bytes": 2189,
+      "source": "Synthetic Austrian branded-dairy commercial simulator (ag_task11/generator, Seed 1129)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Branded dairy SKU pack weights, pallet configurations, shelf life, and regular wholesale margin schedule across retail partners."
+    },
+    {
+      "filename": "store_panel_directory_2026.csv",
+      "format": "csv",
+      "role": "usable",
+      "size_bytes": 4177,
+      "source": "Synthetic Austrian branded-dairy commercial simulator (ag_task11/generator, Seed 1129)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Active Austrian retail store panel directory recording store format, chilled linear display meters, and loyalty terminal status."
+    },
+    {
+      "filename": "multichannel_shelftag_baskets_2025_2026.csv",
+      "format": "csv",
+      "role": "usable",
+      "size_bytes": 1557503,
+      "source": "Synthetic Austrian branded-dairy commercial simulator (ag_task11/generator, Seed 1129)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Matched-control checkout panel basket log recording promotional and matched baseline units across shopper tender types."
+    },
+    {
+      "filename": "coldstore_historical_stockouts_2025_2026.csv",
+      "format": "csv",
+      "role": "usable",
+      "size_bytes": 21263,
+      "source": "Synthetic Austrian branded-dairy commercial simulator (ag_task11/generator, Seed 1129)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Regional warehouse historical 2025-2026 inventory utilization and stockout log across Austrian depots."
+    },
+    {
+      "filename": "coldstore_campaign_schedule_2027.csv",
+      "format": "csv",
+      "role": "usable",
+      "size_bytes": 7145,
+      "source": "Synthetic Austrian branded-dairy commercial simulator (ag_task11/generator, Seed 1129)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "2027 national campaign warehouse allocation plan and cancelled planning drafts by regional depot."
+    },
+    {
+      "filename": "milk_tanker_maintenance_2026.csv",
+      "format": "csv",
+      "role": "distractor",
+      "size_bytes": 5357,
+      "source": "Synthetic Austrian branded-dairy commercial simulator (ag_task11/generator, Seed 1129)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Cooperative raw-milk tanker fleet routine maintenance work orders across creamery collection depots (2026)."
+    },
+    {
+      "filename": "alpine_trade_fair_expenses_2026.csv",
+      "format": "csv",
+      "role": "distractor",
+      "size_bytes": 442,
+      "source": "Synthetic Austrian branded-dairy commercial simulator (ag_task11/generator, Seed 1129)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Regional food-expo booth spend and product sampling counts across Austrian culinary trade fairs (2026-Q1 to Q3)."
+    },
+    {
+      "filename": "canteen_catering_invoices_2026.json",
+      "format": "json",
+      "role": "distractor",
+      "size_bytes": 5158,
+      "source": "Synthetic Austrian branded-dairy commercial simulator (ag_task11/generator, Seed 1129)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (in-house synthetic)",
+      "description": "Monthly internal staff canteen meal counts and catering vendor invoices across cooperative creamery and administrative facilities (2026-01 to 2026-09)."
+    }
+  ]
+}
