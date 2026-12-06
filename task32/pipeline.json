@@ -1,19 +1,19 @@
 {
  "task": "task32",
- "status": "BUILD",
+ "status": "READY",
  "domain": "human-factors-ergonomics",
  "subdomain": "workload-fatigue-shift-analysis",
  "objective": "comparative-explanation",
- "stage": 3,
+ "stage": 5,
  "stage_name": "build",
- "updated": "2026-12-06T16:10:00-05:00",
+ "updated": "2026-12-06",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Cross-border (7.13 wrong payments leaving per 1,000 keyed in 2027) and Tax and statutory (7.38); the next desk is Suppliers (5.93); the two desks with the most reversals today, Suppliers (5.93) and Payroll (5.50), are not the two",
  "chain": "R1 batches, rejections and reversals conformed to one ledger (reflex, Step-by-Step only); R2 the share of leaving wrong payments ever reversed, by kind, and the wrong payments that left South over 2024 to 2026: 7.03 per 1,000 (Component 1, S1); R3 the bench's catch share by kind and release stint from the hashed half, carried to the 2027 bench plan (reflex, Step-by-Step only); R4 makers' error rate by stint of the watch per desk from the batch windows: Tax's keying slips in 2027 at 1.30 times their rate to date (Component 2, S2); R5 each desk's 2027 wrong payments made and leaving per 1,000 (Ask 1, 12 figures); R6 the two desks (Recommendation); R7 what leaves by kind of error at the pair named and the pair with the most reversals (Ask 2, 9 graded figures; three judgement figures on thin cells reported, not graded)",
- "resume": "stage 4: leak reader and judge from the coordinator",
+ "resume": "the author: rewrite the prompt (voice-check.py task32 --rewrite), rule on the weight label, upload prompt.txt and target.zip, generate the two runs; then /triage-runs task32",
  "history": [
   {
    "date": "2026-12-04",
@@ -1165,25 +1165,25 @@
   "verified": "core.py md5 6b3de681980304881e6f37cc56e6880e, output md5 394a5a74927ddbddafc82472c364feb6, CORE PASS level 4; precut 117 checks 0 FAIL 4 WARN"
  },
  "gates": {
-  "date": "2026-12-06T16:00:00-05:00",
+  "date": "2026-12-06T19:20:00-05:00",
   "command": "python3 .claude/skills/build-pipeline/gates.py task32 --full",
-  "summary": "13 gates, 0 FAIL, 5 WARN, after the three realism fixes (the plans' fifth stint, the outage log, the approvers' clock-on); core output md5 bc00bb154e3ed55b23c84ec35c33d60d on the pack",
+  "summary": "13 gates, 0 FAIL, 5 WARN, on core.py 1457bb89 (output b29e11fd) after the stage 4 fixes",
   "PASS": [
    "tells",
-   "figures (146 figures, 0 absent)",
+   "figures",
    "stump",
    "containers (0 FAIL, 0 WARN)",
    "surface",
-   "checks (110 checks, 0 FAIL)",
+   "checks (123 checks, 0 FAIL)",
    "verify (0 FAIL)",
    "rebuild (two builds byte-identical)"
   ],
   "WARN": [
-   "precut (117 checks, 0 FAIL, 2 WARN: nearest chains task2, task25, task7, task9; level 4 on paper)",
-   "effort (exit 0; the reflex route at 9.0, and 35.5 on the conservative reading that prices the two Step-by-Step results as asks)",
+   "precut (nearest chains task2, task25, task7, task9; level 4 on paper)",
+   "effort (exit 0; reflex 9.0, one stump lost 19 and 19, 55 golden-family rivals agree; 35.5 on the conservative reading)",
    "voice (shell quota 'which' 33 per cent; a closing list of documents: the author's rewrite)",
-   "leak (REVIEW, no LEAK: three lines, ruled in the note's Leak rulings)",
-   "heart (WARN as it stands: template.chain_near against task25 and task9, repeat.deliverables against ag_task10, skeleton.lesson_closed_near the completeness card; no BLOCK)"
+   "leak (REVIEW, no LEAK: the three lines ruled in the note's Leak rulings)",
+   "heart (WARN as it stands, no BLOCK)"
   ],
   "FAIL": []
  },
@@ -1352,5 +1352,73 @@
   "outage_log": "the time and attendance terminals' incidents (and their paper-sheet note) become email and intranet incidents with no payment impact; the Saturday-night planned work moves from the keying system and the release workflow to the reporting warehouse and the client portal ('Planned maintenance'); no system in the log writes the ledger, the rejections, the reversals or the register; 102 rows as before",
   "approver_clock_on": "start + round(-360 + gamma(5, 110)) seconds: 23 per cent early (at most 5.3 minutes), the median 2.6 minutes after, the 99th percentile 15.5, the latest 31.1; makers 18.1 minutes before the start to 23.8 after (off_s unchanged); every array returns exactly, every release after its submit",
   "unchanged": "golden digest 22e2dd412705eb16, figures.json, submission.md and the leak report byte for byte; effort.json moves only in the 14th significant digit of two swept rivals on Tax's made (summation order)"
+ },
+ "stage4_2026_12_06": {
+  "cut": "3304f74 (target c139328b12202a1c, golden 22e2dd412705eb16)",
+  "leak_reader": "clean: no step or method quoted, no ranking or helper file, no answer figure; every filed sentence read literally is the golden's estimand; two realism notes ruled harmless in the note",
+  "judge": "DETERMINISTIC, FIX_NOW (answer blocks only): every graded figure reproduced from the pack; 32 variants run, every rival that moves the pair ruled out by a shipped figure, the rest file the golden's pair (lowest margin 0.84); eight bands left by a hair under five rebuilds; the fill rule behind two shortcut figures to be written into the Step-by-Step; the three ungraded judgement cells may stay in the Step-by-Step",
+  "reports_commit": "d2186f0",
+  "core_round": {
+   "by": "the coordinator in the main thread on Fable 5.2 (the architect's contract; both architect slots were in use on task30 and task31)",
+   "what": "core.py admits the judge's five rebuilds beside the battery (keying leaning early and late by 0.15; stint rates desk by desk with the kinds apart; all three records fitted together, one shape with the kinds apart and stint rates desk by desk: curve_three). The battery, its room rule and every held edge are unchanged; a band one of the five left is run out to it and one unit of precision past it (14 edges). No world dial, golden figure or call moved.",
+   "core_md5": "1457bb89609fbf1d2a70b9ada6dcb917",
+   "core_output_md5": "b29e11fd276869ff04faa7f5521d7609",
+   "last_line": "CORE PASS level 4  task32",
+   "prices": "S2 over-corrected 39.2 / 41.1 to 41.7 / 43.3 (it lands Cross-border's made); the generous run route 9.0 / 7.0 to 11.5 / 9.1; one stump lost unchanged (S1 19.0 / 24.0, S2 29.1 / 32.6); the reflex route 9.0 / 7.0; the dearest family still 41.7 / 43.3 against 45, four families at 43 or over",
+   "thin_rows": "the bands at the call line 0.67 (was 0.71); the rebuilds' edge 0.76; Tax's made now held below only (10.8901 to 11.4642)",
+   "tried": "the five as battery members under the quarter-width rule (the S2 over-correction at 51.8 / 51.9, CORE FAIL); bands never cutting the battery's range with all room yielding (twelve edges with no room); both in the note's Tried and rejected"
+  },
+  "owed": "the build re-cuts results, checks, effort, the blocks and the goldens on the run-out bands and writes the fill rule into the Step-by-Step; no prompt or pack change, so no second judge; then READY"
+ },
+ "stage4_fixes_2026_12_06": {
+  "by": "the build thread, on core.py 1457bb89 (stage 3 files only)",
+  "core": "core.py md5 1457bb89609fbf1d2a70b9ada6dcb917, output b29e11fd276869ff04faa7f5521d7609 on the world and on the pack (checks.py asserts both)",
+  "golden_figures": "every graded golden figure as at ff45ce0 and 3304f74",
+  "bands_moved": {
+   "Suppliers made": "9.10 to 9.81 -> 9.08 to 9.81",
+   "Suppliers leaving": "5.84 to 6.32 -> 5.83 to 6.32",
+   "Cross-border made": "9.10 to 9.75 -> 9.04 to 9.75",
+   "Cross-border leaving": "7.03 to 7.58 -> 6.99 to 7.58",
+   "Tax and statutory made": "10.90 to 11.41 -> 10.90 to 11.46",
+   "Treasury made": "5.09 to 5.72 -> 5.09 to 5.80",
+   "Treasury leaving": "3.79 to 4.35 -> 3.79 to 4.39",
+   "Cross-border keying slips": "2.10 to 2.24 -> 2.09 to 2.24",
+   "Cross-border judgement errors": "4.04 to 4.50 -> 4.01 to 4.50",
+   "Payroll missed warnings": "0.80 to 0.94 -> 0.73 to 0.94"
+  },
+  "admitted": "each of the five files Cross-border and Tax and statutory and lands every graded figure inside its stated band (stated value against stated edges, inclusive)",
+  "prices_moved_on_the_blocks": {
+   "generous": "9.0 / 7.0 -> 11.5 / 9.1",
+   "S2 over-corrected": "39.2 / 41.1 -> 41.7 / 43.3",
+   "families": "six dearest rows move, the dearest still 41.7 / 43.3"
+  },
+  "fill_rule": "step 6 and the closing paragraph state how the stamp and midpoint shortcuts fill a stint no point falls in (core.curve_own: the nearest stint's rate), asserted in writeup.py on the pack's windows",
+  "ungraded": "the three thin judgement cells stay ungraded (core's ruling)",
+  "goldens": "the workbook carries the moved bands and the bands note names the five rebuilds; the deck shows no band and is unchanged (50,004 bytes)",
+  "digests": "target=c139328b12202a1c (unchanged) golden=ded445a920c3b032; zips 12,113,937 and 59,919 bytes; two builds byte-identical"
+ },
+ "ready_2026_12_06": {
+  "call": "Cross-border and Tax and statutory (rejecting Suppliers and Payroll, the pair with the most reversals today)",
+  "target_digest": "c139328b12202a1c",
+  "golden_digest": "ded445a920c3b032",
+  "core": "md5 1457bb89609fbf1d2a70b9ada6dcb917, output b29e11fd276869ff04faa7f5521d7609, CORE PASS level 4",
+  "gates": "gates.py task32: 0 FAIL, 5 WARN (precut, effort conservative reading, voice, leak REVIEW ruled, heart); audit_containers.py 0 FAIL 0 WARN; checks.py 123 of 123; two byte-identical builds",
+  "judge": "DETERMINISTIC, FIX_NOW applied on the answer blocks; not re-judged (no graded figure, prompt or pack moved)",
+  "leak": "leak.py REVIEW (three lines ruled); the reader clean",
+  "prices": "reflex 9.0 / 7.0; S1 lost 19.0 / 24.0; S2 lost 29.1 / 32.6; S2 over-corrected 41.7 / 43.3; the dearest family 41.7 / 43.3 against 45",
+  "review_risks": [
+   "the dearest family's room under one ask",
+   "Component 1's world value 7.20 outside its band",
+   "falsification separation 3.5 against 3, and the judge's referee note",
+   "the weight label (modeling; hard-to-measure BLOCKs against ag_task8)",
+   "lesson_closed_near the completeness card",
+   "three judgement cells reported, not graded"
+  ],
+  "owed_by_author": [
+   "the prompt rewrite and voice-check.py task32 --rewrite",
+   "the weight label ruling",
+   "upload and the two runs",
+   "/triage-runs task32"
+  ]
  }
 }

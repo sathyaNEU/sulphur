@@ -1,4 +1,161 @@
 {
+ "admitted": {
+  "all three records, one shape, kinds apart": {
+   "call": [
+    "Cross-border",
+    "Tax and statutory"
+   ],
+   "figures": {
+    "leaving_2027_d0": 5.8878,
+    "leaving_2027_d1": 5.4447,
+    "leaving_2027_d2": 7.001,
+    "leaving_2027_d3": 7.36,
+    "leaving_2027_d4": 5.5821,
+    "leaving_2027_d5": 4.3819,
+    "leaving_judgement_d2": 4.0297,
+    "leaving_slip_d0": 5.1948,
+    "leaving_slip_d1": 4.2138,
+    "leaving_slip_d2": 2.103,
+    "leaving_slip_d3": 5.845,
+    "leaving_warning_d0": 0.5518,
+    "leaving_warning_d1": 0.8539,
+    "leaving_warning_d2": 0.8684,
+    "leaving_warning_d3": 1.0412,
+    "left_2026": 7.0322,
+    "made_2027_d0": 9.1686,
+    "made_2027_d1": 8.2994,
+    "made_2027_d2": 9.0526,
+    "made_2027_d3": 11.2583,
+    "made_2027_d4": 7.4198,
+    "made_2027_d5": 5.7632,
+    "tax_slips_2027_over_2026": 1.2866
+   }
+  },
+  "all three records, stint rates desk by desk": {
+   "call": [
+    "Cross-border",
+    "Tax and statutory"
+   ],
+   "figures": {
+    "leaving_2027_d0": 5.9154,
+    "leaving_2027_d1": 5.5163,
+    "leaving_2027_d2": 7.0493,
+    "leaving_2027_d3": 7.4686,
+    "leaving_2027_d4": 5.5563,
+    "leaving_2027_d5": 4.3592,
+    "leaving_judgement_d2": 4.0174,
+    "leaving_slip_d0": 5.1854,
+    "leaving_slip_d1": 4.3134,
+    "leaving_slip_d2": 2.1497,
+    "leaving_slip_d3": 5.9993,
+    "leaving_warning_d0": 0.5503,
+    "leaving_warning_d1": 0.7948,
+    "leaving_warning_d2": 0.8822,
+    "leaving_warning_d3": 1.058,
+    "left_2026": 7.0322,
+    "made_2027_d0": 9.1959,
+    "made_2027_d1": 8.4121,
+    "made_2027_d2": 9.1297,
+    "made_2027_d3": 11.4542,
+    "made_2027_d4": 7.4055,
+    "made_2027_d5": 5.7876,
+    "tax_slips_2027_over_2026": 1.3206
+   }
+  },
+  "keying leaning early by 0.15": {
+   "call": [
+    "Cross-border",
+    "Tax and statutory"
+   ],
+   "figures": {
+    "leaving_2027_d0": 5.8363,
+    "leaving_2027_d1": 5.3813,
+    "leaving_2027_d2": 7.1162,
+    "leaving_2027_d3": 7.4414,
+    "leaving_2027_d4": 5.8058,
+    "leaving_2027_d5": 4.3324,
+    "leaving_judgement_d2": 4.1471,
+    "leaving_slip_d0": 5.169,
+    "leaving_slip_d1": 4.1815,
+    "leaving_slip_d2": 2.1352,
+    "leaving_slip_d3": 5.9496,
+    "leaving_warning_d0": 0.5202,
+    "leaving_warning_d1": 0.8255,
+    "leaving_warning_d2": 0.8339,
+    "leaving_warning_d3": 1.0213,
+    "left_2026": 7.0322,
+    "made_2027_d0": 9.0909,
+    "made_2027_d1": 8.206,
+    "made_2027_d2": 9.1905,
+    "made_2027_d3": 11.393,
+    "made_2027_d4": 7.6898,
+    "made_2027_d5": 5.7158,
+    "tax_slips_2027_over_2026": 1.3096
+   }
+  },
+  "keying leaning late by 0.15": {
+   "call": [
+    "Cross-border",
+    "Tax and statutory"
+   ],
+   "figures": {
+    "leaving_2027_d0": 6.0385,
+    "leaving_2027_d1": 5.6318,
+    "leaving_2027_d2": 7.164,
+    "leaving_2027_d3": 7.3192,
+    "leaving_2027_d4": 5.783,
+    "leaving_2027_d5": 4.1938,
+    "leaving_judgement_d2": 4.1602,
+    "leaving_slip_d0": 5.3522,
+    "leaving_slip_d1": 4.3817,
+    "leaving_slip_d2": 2.1601,
+    "leaving_slip_d3": 5.8496,
+    "leaving_warning_d0": 0.5386,
+    "leaving_warning_d1": 0.865,
+    "leaving_warning_d2": 0.8437,
+    "leaving_warning_d3": 1.0041,
+    "left_2026": 7.0322,
+    "made_2027_d0": 9.4077,
+    "made_2027_d1": 8.5906,
+    "made_2027_d2": 9.2573,
+    "made_2027_d3": 11.2048,
+    "made_2027_d4": 7.6537,
+    "made_2027_d5": 5.5286,
+    "tax_slips_2027_over_2026": 1.2876
+   }
+  },
+  "stint rates desk by desk, kinds apart": {
+   "call": [
+    "Cross-border",
+    "Tax and statutory"
+   ],
+   "figures": {
+    "leaving_2027_d0": 5.9217,
+    "leaving_2027_d1": 5.3941,
+    "leaving_2027_d2": 7.2859,
+    "leaving_2027_d3": 7.2898,
+    "leaving_2027_d4": 5.7753,
+    "leaving_2027_d5": 4.07,
+    "leaving_judgement_d2": 4.2407,
+    "leaving_slip_d0": 5.2427,
+    "leaving_slip_d1": 4.3244,
+    "leaving_slip_d2": 2.181,
+    "leaving_slip_d3": 6.0142,
+    "leaving_warning_d0": 0.5173,
+    "leaving_warning_d1": 0.7381,
+    "leaving_warning_d2": 0.8642,
+    "leaving_warning_d3": 0.9813,
+    "left_2026": 7.0322,
+    "made_2027_d0": 9.2207,
+    "made_2027_d1": 8.2631,
+    "made_2027_d2": 9.4097,
+    "made_2027_d3": 11.2373,
+    "made_2027_d4": 7.6793,
+    "made_2027_d5": 5.4621,
+    "tax_slips_2027_over_2026": 1.3238
+   }
+  }
+ },
  "battery": {
   "edge": 0.88,
   "high": {
@@ -23,14 +180,14 @@
   "Cross-border": {
    "judgement": {
     "band": [
-     4.04,
+     4.01,
      4.5
     ],
     "value": 4.15
    },
    "slip": {
     "band": [
-     2.1,
+     2.09,
      2.24
     ],
     "value": 2.14
@@ -53,7 +210,7 @@
    },
    "warning": {
     "band": [
-     0.8,
+     0.73,
      0.94
     ],
     "value": 0.84
@@ -171,12 +328,12 @@
   "Cross-border": {
    "leaving": 7.13,
    "leaving_band": [
-    7.03,
+    6.99,
     7.58
    ],
    "made": 9.21,
    "made_band": [
-    9.1,
+    9.04,
     9.75
    ]
   },
@@ -207,12 +364,12 @@
   "Suppliers": {
    "leaving": 5.93,
    "leaving_band": [
-    5.84,
+    5.83,
     6.32
    ],
    "made": 9.23,
    "made_band": [
-    9.1,
+    9.08,
     9.81
    ]
   },
@@ -225,19 +382,19 @@
    "made": 11.29,
    "made_band": [
     10.9,
-    11.41
+    11.46
    ]
   },
   "Treasury": {
    "leaving": 4.26,
    "leaving_band": [
     3.79,
-    4.35
+    4.39
    ],
    "made": 5.61,
    "made_band": [
     5.09,
-    5.72
+    5.8
    ]
   }
  },
@@ -411,11 +568,11 @@
  },
  "r5_bands": {
   "Cross-border leaving": [
-   7.03,
+   6.99,
    7.58
   ],
   "Cross-border made": [
-   9.1,
+   9.04,
    9.75
   ],
   "Payroll leaving": [
@@ -435,11 +592,11 @@
    7.85
   ],
   "Suppliers leaving": [
-   5.84,
+   5.83,
    6.32
   ],
   "Suppliers made": [
-   9.1,
+   9.08,
    9.81
   ],
   "Tax and statutory leaving": [
@@ -448,15 +605,15 @@
   ],
   "Tax and statutory made": [
    10.9,
-   11.41
+   11.46
   ],
   "Treasury leaving": [
    3.79,
-   4.35
+   4.39
   ],
   "Treasury made": [
    5.09,
-   5.72
+   5.8
   ]
  },
  "r5_desks": {
@@ -475,11 +632,11 @@
  },
  "r7_bands": {
   "Cross-border judgement errors": [
-   4.04,
+   4.01,
    4.5
   ],
   "Cross-border keying slips": [
-   2.1,
+   2.09,
    2.24
   ],
   "Cross-border missed warnings": [
@@ -491,7 +648,7 @@
    4.4
   ],
   "Payroll missed warnings": [
-   0.8,
+   0.73,
    0.94
   ],
   "Suppliers keying slips": [
@@ -523,6 +680,7 @@
   "Tax and statutory missed warnings": 1.01
  },
  "rate_base_payments_keyed": 1000,
+ "rebuilds_edge": 0.76,
  "rejections_over_fall": [
   1.42,
   2.17,
@@ -564,28 +722,28 @@
   1.34
  ],
  "text": {
-  "leaving_2027_d0": "5.93 (5.84 to 6.32)",
+  "leaving_2027_d0": "5.93 (5.83 to 6.32)",
   "leaving_2027_d1": "5.50 (5.24 to 5.74)",
-  "leaving_2027_d2": "7.13 (7.03 to 7.58)",
+  "leaving_2027_d2": "7.13 (6.99 to 7.58)",
   "leaving_2027_d3": "7.38 (7.08 to 7.48)",
   "leaving_2027_d4": "5.79 (5.24 to 5.94)",
-  "leaving_2027_d5": "4.26 (3.79 to 4.35)",
-  "leaving_judgement_d2": "4.15 (4.04 to 4.50)",
+  "leaving_2027_d5": "4.26 (3.79 to 4.39)",
+  "leaving_judgement_d2": "4.15 (4.01 to 4.50)",
   "leaving_slip_d0": "5.25 (5.16 to 5.56)",
   "leaving_slip_d1": "4.28 (4.09 to 4.40)",
-  "leaving_slip_d2": "2.14 (2.10 to 2.24)",
+  "leaving_slip_d2": "2.14 (2.09 to 2.24)",
   "leaving_slip_d3": "5.90 (5.68 to 6.06)",
   "leaving_warning_d0": "0.53 (0.50 to 0.65)",
-  "leaving_warning_d1": "0.84 (0.80 to 0.94)",
+  "leaving_warning_d1": "0.84 (0.73 to 0.94)",
   "leaving_warning_d2": "0.84 (0.82 to 0.90)",
   "leaving_warning_d3": "1.01 (0.97 to 1.06)",
   "left_2026": "7.03 (6.95 to 7.13)",
-  "made_2027_d0": "9.23 (9.10 to 9.81)",
+  "made_2027_d0": "9.23 (9.08 to 9.81)",
   "made_2027_d1": "8.39 (8.04 to 8.66)",
-  "made_2027_d2": "9.21 (9.10 to 9.75)",
-  "made_2027_d3": "11.29 (10.90 to 11.41)",
+  "made_2027_d2": "9.21 (9.04 to 9.75)",
+  "made_2027_d3": "11.29 (10.90 to 11.46)",
   "made_2027_d4": "7.67 (6.99 to 7.85)",
-  "made_2027_d5": "5.61 (5.09 to 5.72)",
+  "made_2027_d5": "5.61 (5.09 to 5.80)",
   "tax_slips_2027_over_2026": "1.30 (1.27 to 1.34)"
  },
  "thin_cell_floor": 1000

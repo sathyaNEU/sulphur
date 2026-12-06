@@ -148,7 +148,9 @@ def workbook(F, X, path):
              [None, TWO, TWO, TWO, "0"], BOLD if m in call else BODY, PICK if m in call else None)
     ws["A18"] = ("Bands: the spread of %d rebuilds of the estimate (five reads of the share of leaving wrong payments "
                  "ever reversed, the bench's catch as a level by stint or cell by cell, the keying course fitted five "
-                 "ways) with room each side. No rebuild changes the pair." % F["battery"]["variants"])
+                 "ways) with room each side, run out where needed to %d further rebuilds (keying leaning early or "
+                 "late, each desk's stint rates with the kinds apart, the three records fitted together). No rebuild "
+                 "changes the pair." % (F["battery"]["variants"], len(F["admitted"])))
     ws["A18"].font = NOTE
     ws.freeze_panes = "A7"
     # ---- 2 each desk's 2027 figures

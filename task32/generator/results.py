@@ -24,7 +24,8 @@ import core  # noqa: E402
 import reader  # noqa: E402
 
 corelib = core.corelib
-OUT_MD5 = "bc00bb154e3ed55b23c84ec35c33d60d"       # core.py's printed output on the world (the round of 51eddcc)
+OUT_MD5 = "b29e11fd276869ff04faa7f5521d7609"       # core.py's printed output on the world (stage 4, 2026-12-06)
+CORE_MD5 = "1457bb89609fbf1d2a70b9ada6dcb917"      # core.py itself, with the five rebuilds admitted at stage 4
 DESKS, KINDS, ND, NK, NB = core.DESKS, core.KINDS, core.ND, core.NK, core.NB
 SHORT = {"Suppliers": "Suppliers", "Payroll": "Payroll", "Cross-border": "Cross-border",
          "Tax and statutory": "Tax", "Same-day": "Same-day", "Treasury": "Treasury"}
@@ -45,6 +46,9 @@ def top2(r):
 
 def run(target):
     """core.main() on the pack's arrays: (the arrays, the spec corelib priced, core's dump, the printed output)."""
+    with open(os.path.join(HERE, "core.py"), "rb") as f:
+        core_md5 = hashlib.md5(f.read()).hexdigest()
+    assert core_md5 == CORE_MD5, "core.py is %s, not %s" % (core_md5, CORE_MD5)
     W = reader.read_all(target)
     W["truth"] = core.simulate()["truth"]         # the world's truth, for the spec's truth fields only
     cap = {}
@@ -74,7 +78,7 @@ def run(target):
     md5 = hashlib.md5(out.encode()).hexdigest()
     assert rc == 0 and out.rstrip().endswith("CORE PASS level 4  task32"), out[-600:]
     assert md5 == OUT_MD5, "core.py on the cut pack prints %s, not the world's output %s" % (md5, OUT_MD5)
-    X = dict(W=W, spec=cap["spec"], D=D, out=out, md5=md5)
+    X = dict(W=W, spec=cap["spec"], D=D, out=out, md5=md5, core_md5=core_md5)
     X.update(extras(X))
     return X
 
@@ -353,6 +357,14 @@ def figures(X, target):
     F["battery"] = {"variants": len(X["spec"]["members"][DESKS[0]]["family"]), "low": fam_lo, "high": fam_hi,
                     "edge": round(min(D["family"][m][0] for m in gcall) - max(D["family"][m][1] for m in DESKS
                                                                              if m not in gcall), 2)}
+    # the five rebuilds admitted at stage 4 (core.py's `admitted`): each one convention moved with the golden's others
+    adm = D["admitted"]
+    F["admitted"] = {n: {"call": top2(r), "figures": {fid: round(float(r[fid]), 4) for fid in st}}
+                     for n, r in adm.items()}
+    lo_all = min(min(float(D["family"][m][0]) for m in gcall), min(float(r[MEM[m]]) for r in adm.values() for m in gcall))
+    hi_all = max(max(float(D["family"][m][1]) for m in DESKS if m not in gcall),
+                 max(float(r[MEM[m]]) for r in adm.values() for m in DESKS if m not in gcall))
+    F["rebuilds_edge"] = round(lo_all - hi_all, 2)
     F["text"] = {fid: "%s (%s to %s)" % (fmt(a), fmt(b), fmt(c)) for fid, (a, b, c, _) in st.items()}
     fz = D["falsification"]
     F["falsification"] = {"observed": round(float(fz["truth"]), 2), "golden": round(float(fz["golden"]), 2),
@@ -438,6 +450,7 @@ def effort(X, F, target):
     assert len(names) == len(fam[DESKS[0]]["family"]) == 50
     golden_family = [{"name": "%s; catch %s; keying %s" % t, "answer": top2({MEM[m]: fam[m]["family"][i] for m in DESKS})}
                      for i, t in enumerate(names)]
+    golden_family += [{"name": "admitted at stage 4: %s" % n, "answer": v["call"]} for n, v in F["admitted"].items()]
     shortcuts = [{"name": n, "answer": X["prices"][n]["call"]} for n in (
         "the reflex route", "S1 lost", "S2 lost", "rigorous", "generous", "calibrated", "hedge", "cutoff",
         "S1 one-fact shortcut", "S2 one-fact shortcut", "S1 over-corrected", "S2 over-corrected")]
@@ -488,6 +501,7 @@ def effort(X, F, target):
     lo_pair = min(gcall, key=lambda m: nb[MEM[m]][0])
     hi_out = max((m for m in DESKS if m not in gcall), key=lambda m: nb[MEM[m]][1])
     held3 = D["bands_held"].get("made_2027_d3", {})
+    ran3 = D["bands_ran"].get("made_2027_d3", {})
     thin = {"easier route (Tax's direct against Payroll's reflex)": round(float(rf[MEM["Payroll"]]) - direct[MEM[
                 "Tax and statutory"]], 2),
             "dearest swept family, house": reprice["max_house"], "dearest swept family, v4-ECF": reprice["max_v4"],
@@ -496,17 +510,25 @@ def effort(X, F, target):
                 abs(fz["rivals"][near] - fz["truth"]) / err, 2),
             "falsification, the nearest rival": near,
             "battery's edge (the pair's lowest rebuild over the highest elsewhere)": F["battery"]["edge"],
+            "battery's edge with the five rebuilds admitted at stage 4": F["rebuilds_edge"],
             "per-desk pooled read (Cross-border below the second desk)": round(pv[1] - pr[MEM["Cross-border"]], 2),
             "bands at the call line": {"pair's lowest edge": [lo_pair, round(nb[MEM[lo_pair]][0], 4)],
                                        "highest edge outside": [hi_out, round(nb[MEM[hi_out]][1], 4)],
                                        "room": round(nb[MEM[lo_pair]][0] - nb[MEM[hi_out]][1], 2)},
-            "Tax and statutory made, held on both sides": {
+            "Tax and statutory made, held below, run out above": {
                 "exact": [round(float(nb["made_2027_d3"][0]), 4), round(float(nb["made_2027_d3"][1]), 4)],
                 "held by": {side: [n, round(float(v), 4)] for side, (n, v) in held3.items()},
+                "run out to": {side: [n, round(float(v), 4)] for side, (n, v) in ran3.items()},
                 "stated": [st["made_2027_d3"][1], st["made_2027_d3"][2]], "golden": st["made_2027_d3"][0]},
             "held edges": {fid: {side: [n, v] for side, (n, v) in sides.items()}
                            for fid, sides in D["bands_held"].items()},
-            "stated bands at the held edges": {fid: [st[fid][1], st[fid][2]] for fid in D["bands_held"]}}
+            "stated bands at the held edges": {fid: [st[fid][1], st[fid][2]] for fid in D["bands_held"]},
+            "edges run out to a rebuild admitted at stage 4": {
+                fid: {side: {"rebuild": n, "its figure": round(float(v), 4),
+                             "edge": [round(float(D["bands_before_run_out"][fid][0 if side == "below" else 1]), 4),
+                                      round(float(nb[fid][0 if side == "below" else 1]), 4)],
+                             "stated": st[fid][1] if side == "below" else st[fid][2]}
+                      for side, (n, v) in sides.items()} for fid, sides in D["bands_ran"].items() if fid in st}}
     return {"results": results, "hints": [{"sentence": "most wrong payments that leave are never reversed, and how many "
                                                        "depends on the kind of error", "rescues": ["R2"]}],
             "routes": routes, "weights": WEIGHTS, "factorial": factorial, "forcing": forcing, "reprice": reprice,

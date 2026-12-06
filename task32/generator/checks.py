@@ -179,6 +179,10 @@ def main():
     check("core: the golden figures on the pack reproduce core.py's on the world to four decimals",
           all(abs(gw[k] - gp[k]) < 5e-5 for k in gw), max(abs(gw[k] - gp[k]) for k in gw))
     check("core: the printed output on the pack is core.py's on the world", X["md5"] == results.OUT_MD5, X["md5"])
+    check("core: the generator ran core.py md5 1457bb89609fbf1d2a70b9ada6dcb917, whose output is md5 "
+          "b29e11fd276869ff04faa7f5521d7609 (the stage 4 core)",
+          X["core_md5"] == "1457bb89609fbf1d2a70b9ada6dcb917" == results.CORE_MD5
+          and X["md5"] == "b29e11fd276869ff04faa7f5521d7609", (X["core_md5"], X["md5"]))
 
     # ------------------------------------------------------------ the design note's process checks
     nc_d = np.bincount(W["desk"], weights=W["nc"], minlength=ND)
@@ -385,10 +389,25 @@ def main():
     cfigs, _ = core.corelib._figures(spec, lat)
     fam_out = [f["id"] for f in cfigs if [v for v in f["family"]
                                          if not (st[f["id"]][1] - 1e-9 <= round(v, 2) <= st[f["id"]][2] + 1e-9)]]
-    check("SF8 keying even inside a window: the late-leaning window is in the battery, which files one pair and "
-          "lands every graded figure inside its stated band", not fam_out and F["battery"]["edge"] > 0, fam_out)
-    check("SF9 one course for the hub: free per desk and partially pooled strengths are in the battery, same pair, "
-          "inside every band", not fam_out and F["battery"]["variants"] == 50)
+    adm = D["admitted"]
+    adm_out = {n: inside_stated(r, st) for n, r in adm.items()}
+    check("SF8 keying even inside a window, against leaning late or early by up to 0.15: the battery's late-leaning "
+          "window and the two rebuilds leaning early and late by 0.15 file one pair and land every graded figure "
+          "inside its stated band", not fam_out and F["battery"]["edge"] > 0 and F["rebuilds_edge"] > 0
+          and not adm_out["keying leaning early by 0.15"] and not adm_out["keying leaning late by 0.15"], fam_out)
+    check("SF9 one course for the hub: free per desk and partially pooled strengths (the battery), stint rates desk by "
+          "desk with the kinds apart and all three records fitted together (admitted at stage 4), same pair, inside "
+          "every band", not fam_out and F["battery"]["variants"] == 50 and not [
+              n for n in ("stint rates desk by desk, kinds apart", "all three records, one shape, kinds apart",
+                          "all three records, stint rates desk by desk") if adm_out[n]])
+    check("admitted at stage 4: core.py runs five rebuilds, each one convention moved with the golden's others",
+          sorted(adm) == sorted(["keying leaning early by 0.15", "keying leaning late by 0.15",
+                                 "stint rates desk by desk, kinds apart", "all three records, one shape, kinds apart",
+                                 "all three records, stint rates desk by desk"]), sorted(adm))
+    for n, r in adm.items():
+        check("admitted at stage 4: %s files the golden's pair" % n, results.top2(r) == gcall, results.top2(r))
+        check("admitted at stage 4: %s lands every graded figure inside its stated band (stated value against stated "
+              "edges, inclusive)" % n, not adm_out[n], adm_out[n])
     check("SF10 surfacing by kind: by kind and desk, halfway, cells and cells shrunk are in the battery, same pair, "
           "inside every band", not fam_out)
     rev = {m: F["direct_reversals_per_1000"][m] for m in DESKS}
@@ -465,8 +484,12 @@ def main():
             "above" not in sides or st[fid][2] <= nb[fid][1] + 1e-12)
         check("held edge: %s stated %.2f to %.2f, each held edge rounded toward the golden (exact %.4f to %.4f)" % (
             fid, st[fid][1], st[fid][2], nb[fid][0], nb[fid][1]), ok_)
-    check("thin row: Tax and statutory's made stated 11.29, 10.90 to 11.41",
-          tuple(st["made_2027_d3"][:3]) == (11.29, 10.9, 11.41), st["made_2027_d3"][:3])
+    check("held edges: core holds one edge, Tax and statutory's made below; an edge run out to a rebuild admitted at "
+          "stage 4 is not a held edge (%d edges run out)" % sum(len(v) for v in D["bands_ran"].values()),
+          {f_: sorted(v) for f_, v in D["bands_held"].items()} == {"made_2027_d3": ["below"]}
+          and sum(len(v) for v in D["bands_ran"].values()) == 14)
+    check("thin row: Tax and statutory's made stated 11.29, 10.90 to 11.46 (held below, run out above)",
+          tuple(st["made_2027_d3"][:3]) == (11.29, 10.9, 11.46), st["made_2027_d3"][:3])
     thin = E["thin_rows"]
     er = thin["easier route (Tax's direct against Payroll's reflex)"]
     check("thin row: the easier route row holds above 0 (%.2f)" % er, er > 0)

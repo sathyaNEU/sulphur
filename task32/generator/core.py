@@ -465,6 +465,47 @@ def curve_joint(W, tilt=0.0, pool=True, it=400, common=False, shrink=False):
     return th
 
 
+def curve_three(W, s, catch, free=False, it=400):
+    """A rebuild on all three records at once. A batch's unchecked reversals, the bench's rejections and the checked
+    half's reversals are Poisson counts on one curve (reversals per unchecked payment by the stint the payment was
+    keyed in), with the surfacing share and the bench's catch held: a rejection is a wrong payment caught, one over
+    the surfacing share of a reversal, and a checked reversal is one the bench missed. The three counts of a batch
+    share its window, so they add to one count on one exposure. Kinds apart: free rates by stint desk by desk, or
+    one shape for the hub with a level and a strength per desk and kind."""
+    dk, fr = W["desk"], W["fU"]
+    c = catch[:, W["rb"]].T                                               # batch x kind
+    E = W["nu"][:, None] + W["nc"][:, None] * (c / s[dk] + 1 - c)
+    Y = (W["U"] + W["F"] + W["P"]).astype(float)
+    if free:
+        th = np.zeros((ND, NK, NB))
+        for d in range(ND):
+            m = dk == d
+            for k in range(NK):
+                th[d, k] = pois_id(E[m, k][:, None] * fr[m], Y[m, k])
+        return th
+    A = np.array([[Y[dk == d, k].sum() / E[dk == d, k].sum() for k in range(NK)] for d in range(ND)]) * 0.8
+    B = A * 0.5
+    r = np.array([0.2, 0.2, 0.4, 0.4, 1.0])
+    for _ in range(it):
+        z = fr @ r
+        for k in range(NK):
+            for d in range(ND):
+                m = dk == d
+                A[d, k], B[d, k] = pois_id(np.stack([E[m, k], E[m, k] * z[m]], 1), Y[m, k])
+        X = np.concatenate([(E[:, k] * B[dk, k])[:, None] * fr for k in range(NK)])
+        new = pois_id(X, np.concatenate([Y[:, k] for k in range(NK)]),
+                      np.concatenate([E[:, k] * A[dk, k] for k in range(NK)]))
+        low = new.min()
+        A, new = A + B * low, new - low
+        top = max(new.max(), 1e-300)
+        B, new = B * top, new / top
+        moved = np.abs(new - r).max()
+        r = new
+        if moved < 1e-7:
+            break
+    return A[:, :, None] + B[:, :, None] * r[None, None, :]
+
+
 def u27_of(W, th, w26=None):
     """A curve carried to the 2027 roster, scaled so that the curve on the desk's 2026 keying returns its 2026
     rate (w26: the 2026 keying shares the route believes)."""
@@ -704,12 +745,15 @@ def admits(g, band, v):
     return g - corelib.NEAR_MISS * (g - band[0]) <= v <= g + corelib.NEAR_MISS * (band[1] - g)
 
 
-def band_with_room(g, family, fixed):
+def band_with_room(g, family, fixed, admitted=()):
     """A graded figure's band. The battery's own band is its range and a quarter of its width each side; the band
     with room runs PREC + BAND_PCT of the figure past the widest rebuild where that is more, so that a rebuild the
     battery did not run still lands. Where that room would let in the figure of a route with no free setting that
     the battery's band kept out, the band stops CLEAR short of it on that side (never inside the battery's band).
-    Returns the battery's band, the band, and what held each side back."""
+    A rebuild admitted after the battery was drawn (admitted: name and figure) lands too: where one falls outside
+    the band or within PREC of its edge, that edge runs PREC past it, so the rebuild is inside however the edge
+    is rounded. Returns the battery's band, the band, what held each side back, the room, the battery's range, the
+    rebuild each side was run out to, and the band before any side was run out."""
     lo, hi = min(family + [g]), max(family + [g])
     q = corelib.BAND_ROOM * (hi - lo)
     room = max(q, PREC + BAND_PCT * abs(g))
@@ -725,7 +769,15 @@ def band_with_room(g, family, fixed):
             edge = max(b0[1], g + ((v - CLEAR) - g) / corelib.NEAR_MISS)
             if edge < b[1]:
                 b[1], held["above"] = edge, (name, v)
-    return b0, b, held, room, (lo, hi)
+    ran, pre = {}, list(b)
+    for name, v in admitted:
+        if v - PREC < b[0]:
+            b[0], ran["below"] = v - PREC, (name, v)
+        if v + PREC > b[1]:
+            b[1], ran["above"] = v + PREC, (name, v)
+    for side in ran:                       # an edge run out to a rebuild is no longer the edge a route held
+        held.pop(side, None)
+    return b0, b, held, room, (lo, hi), ran, pre
 
 
 def main():
@@ -766,6 +818,15 @@ def main():
           "desk by desk": u27_of(W, curve_decon(W)),
           "strengths partially pooled": u27_of(W, curve_joint(W, shrink=True))}
     battery = {(a, b, c): figs(W, sv[a], cv[b], tv[c]) for a in sv for b in cv for c in tv}
+    # ---- rebuilds admitted at stage 4 (the determinism judge's fork list, 2026-12-06): each is one convention moved
+    # with the golden's others, and each files the golden's pair. They set no band's room and price nothing; a band
+    # that one of them left is run out to it (band_with_room)
+    late = {"keying leaning early by 0.15": u27_of(W, curve_joint(W, tilt=-0.15)),
+            "keying leaning late by 0.15": u27_of(W, curve_joint(W, tilt=0.15)),
+            "stint rates desk by desk, kinds apart": u27_of(W, curve_decon(W, pool=False)),
+            "all three records, one shape, kinds apart": u27_of(W, curve_three(W, sk, cm)),
+            "all three records, stint rates desk by desk": u27_of(W, curve_three(W, sk, cm, free=True))}
+    admitted = {n: figs(W, sk, cm, u_) for n, u_ in late.items()}
     # ---- every route with a setting, and every direct read of the files
     fam = {}
     def add(route, family, setting, r):
@@ -965,7 +1026,8 @@ def main():
     fixed += [("the %s run route" % k, v) for k, v in run.items()]
     fixed += [("%s, %s" % (k[1], k[2]), v) for k, v in fam.items() if not is_swept(k[1], k[2])]
     bands = {fid: band_with_room(float(golden[fid]), [float(v[fid]) for v in battery.values()],
-                                 [(n, float(r[fid])) for n, r in fixed]) for fid in golden}
+                                 [(n, float(r[fid])) for n, r in fixed],
+                                 [(n, float(r[fid])) for n, r in admitted.items()]) for fid in golden}
     figures = []
     for d, m in enumerate(DESKS):
         figures.append({"id": mem_id[m], "block": "ask", "weight": 1.0, "member": m, "band": bands[mem_id[m]][1]})
@@ -1021,6 +1083,11 @@ def main():
         tcall, gcall, top2(lattice["S1"]), top2(lattice["S2"]), top2(lattice["S1+S2"]), top2(rig)))
     say("  the battery (%d variants): the call %s" % (len(battery), "held" if all(top2(v) == gcall for v in
                                                                                  battery.values()) else "MOVES"))
+    for n, v in admitted.items():
+        rk = sorted(DESKS, key=lambda m: -v[mem_id[m]])
+        say("  admitted at stage 4: %-46s call %s, the second desk over the third by %.2f, Tax slips over the rate "
+            "to date %.3f" % (n, "held" if top2(v) == gcall else "MOVES", v[mem_id[rk[1]]] - v[mem_id[rk[2]]],
+                              v["tax_slips_2027_over_2026"]))
     say("  components: left_2026 truth %.2f golden %.2f (S1 lost %.2f, S2 lost %.2f, one pooled share %.2f); Tax slips "
         "2027 over the rate to date truth %.3f golden %.3f (S1 lost %.3f, S2 lost %.3f, midpoint %.3f)" % (
             T["left26"], golden["left_2026"], lattice["S1"]["left_2026"], lattice["S2"]["left_2026"],
@@ -1084,8 +1151,16 @@ def main():
     cfigs, _ = corelib._figures(spec, lat)
     cfigs0, _ = corelib._figures(dict(spec, figures=[{k: v for k, v in f.items() if k != "band"} for f in figures]),
                                  lat)                          # the battery's own bands (a quarter of the width)
-    newly = lambda r: [f["id"] for f, f0 in zip(cfigs, cfigs0) if corelib._earned(f, r[f["id"]])
+    cfigs_r, _ = corelib._figures(dict(spec, figures=[dict(f, band=list(bands[f["id"]][6])) for f in figures]),
+                                  lat)                         # the bands before any was run out to an admitted rebuild
+    newly = lambda r: [f["id"] for f, f0 in zip(cfigs_r, cfigs0) if corelib._earned(f, r[f["id"]])
                        and not corelib._earned(f0, r[f0["id"]])]
+    run_in = lambda r: [f["id"] for f, f1 in zip(cfigs, cfigs_r) if corelib._earned(f, r[f["id"]])
+                        and not corelib._earned(f1, r[f1["id"]])]
+    def price_r(r):
+        right = top2(r) == gcall
+        return (corelib._score(cfigs_r, right, lambda f: r[f["id"]]),
+                corelib._score_v4(cfigs_r, right, lambda f: r[f["id"]]))
     def price(r):
         right = top2(r) == gcall
         return right, corelib._score(cfigs, right, lambda f: r[f["id"]]), corelib._score_v4(
@@ -1142,10 +1217,10 @@ def main():
     say("== the bands: the battery's own band (its range and a quarter of its width each side) against the band with "
         "room (%.2f plus %.0f per cent of the figure past the widest rebuild, where that is more) ==" % (
             PREC, 100 * BAND_PCT))
-    for f, f0 in zip(cfigs, cfigs0):
+    for f, f0, f1 in zip(cfigs, cfigs0, cfigs_r):
         held = bands[f["id"]][2]
         say("  %-26s golden %7.4g  battery %7.4g to %-7.4g  with room %7.4g to %-7.4g%s" % (
-            f["id"], f["golden"], f0["band"][0], f0["band"][1], f["band"][0], f["band"][1],
+            f["id"], f["golden"], f0["band"][0], f0["band"][1], f1["band"][0], f1["band"][1],
             "".join("  held %s by %s (%.4g)" % (side, n[:70], v) for side, (n, v) in held.items())))
     ungraded = {}
     for fid in UNGRADED:
@@ -1177,11 +1252,11 @@ def main():
                 new_fam.setdefault(k[1], {}).setdefault(fid, []).append((k[2], float(r[fid])))
     for g, rows in groups.items():
         d0 = max((price0(x[5]) for x in rows), key=lambda t: max(t))
-        d1 = (dearest[g]["house"], dearest[g]["v4"])
+        d1 = max((price_r(x[5]) for x in rows), key=lambda t: max(t))
         if abs(d0[0] - d1[0]) > 1e-9 or abs(d0[1] - d1[1]) > 1e-9:
             moved[g] = {"battery": d0, "with_room": d1, "at": dearest[g]["setting"]}
     for name, r in named:
-        d0, d1 = price0(r), (prices[name]["house"], prices[name]["v4"])
+        d0, d1 = price0(r), price_r(r)
         if abs(d0[0] - d1[0]) > 1e-9 or abs(d0[1] - d1[1]) > 1e-9:
             moved[name] = {"battery": d0, "with_room": d1, "at": "a named route"}
     say("  routes with no free setting (%d: the lattice, the rigorous route, the run routes, the one-fact shortcuts, the "
@@ -1200,6 +1275,30 @@ def main():
     for g, m_ in moved.items():
         say("    %-78s %5.1f / %5.1f  ->  %5.1f / %5.1f at %s" % (g[:78], m_["battery"][0], m_["battery"][1],
                                                                m_["with_room"][0], m_["with_room"][1], m_["at"]))
+    # ---- the bands run out to the rebuilds admitted at stage 4: the edges moved, and what that lets in
+    say("== the bands run out to a rebuild admitted at stage 4 (%.2f past it): the edges moved, the figures it lets a "
+        "route with no free setting land, and every price that moved ==" % PREC)
+    for fid, t in bands.items():
+        for side, (n_, v_) in t[5].items():
+            i_ = 0 if side == "below" else 1
+            say("  %-26s %s edge %7.4g -> %-7.4g for %s (%.4g)" % (fid, side, t[6][i_], t[1][i_], n_, v_))
+    ran_in = {name: ["%s (%.4g)" % (fid, r[fid]) for fid in run_in(r)] for name, r in fixed if run_in(r)}
+    for n_, v_ in ran_in.items():
+        say("    %-78s lands %s" % (n_[:78], ", ".join(v_)))
+    ran_moved = {}
+    for g, rows in groups.items():
+        d0 = max((price_r(x[5]) for x in rows), key=lambda t: max(t))
+        d1 = (dearest[g]["house"], dearest[g]["v4"])
+        if abs(d0[0] - d1[0]) > 1e-9 or abs(d0[1] - d1[1]) > 1e-9:
+            ran_moved[g] = {"before": d0, "after": d1, "at": dearest[g]["setting"]}
+    for name, r in named:
+        d0, d1 = price_r(r), (prices[name]["house"], prices[name]["v4"])
+        if abs(d0[0] - d1[0]) > 1e-9 or abs(d0[1] - d1[1]) > 1e-9:
+            ran_moved[name] = {"before": d0, "after": d1, "at": "a named route"}
+    say("  rows whose price moved: %s" % ("none" if not ran_moved else len(ran_moved)))
+    for g, m_ in ran_moved.items():
+        say("    %-78s %5.1f / %5.1f  ->  %5.1f / %5.1f at %s" % (g[:78], m_["before"][0], m_["before"][1],
+                                                               m_["after"][0], m_["after"][1], m_["at"]))
     # ---- the round's own conditions (the author's ruling of 2026-12-05)
     extra = []
     r = fam[("generous", "a desk's pooled share drawn to the hub's, keying fitted", "0.0")]
@@ -1208,8 +1307,12 @@ def main():
     extra.append(("the per-desk pooled read", pooled_room >= POOLED_ROOM,
                   "Cross-border %.2f below the second desk on that read (floor %.2f; the first world had 0.03)" % (
                       pooled_room, POOLED_ROOM)))
-    weak = min(min(b[mem_id[m]] for b in battery.values()) for m in gcall)
-    runner = max(max(b[mem_id[m]] for b in battery.values()) for m in DESKS if m not in gcall)
+    rebuilds = list(battery.values()) + list(admitted.values())
+    weak = min(min(b[mem_id[m]] for b in rebuilds) for m in gcall)
+    runner = max(max(b[mem_id[m]] for b in rebuilds) for m in DESKS if m not in gcall)
+    extra.append(("rebuilds admitted at stage 4", all(top2(v) == gcall for v in admitted.values()),
+                  "each of the %d files the golden's pair; the bands are run out to them on %d edges" % (
+                      len(admitted), sum(len(t[5]) for t in bands.values()))))
     extra.append(("the battery's edge", weak - runner >= EDGE_ROOM,
                   "the battery's low on the weaker desk of the pair %.2f, its high on the runner-up %.2f, room %.2f "
                   "(floor %.2f; the first world had 0.06)" % (weak, runner, weak - runner, EDGE_ROOM)))
@@ -1258,6 +1361,11 @@ def main():
                                   if t[2]},
                    "bands_rule_room": {fid: t[3] for fid, t in bands.items()},
                    "family_range": {fid: list(t[4]) for fid, t in bands.items()},
+                   "admitted": admitted,
+                   "bands_ran": {fid: {side: [n, v] for side, (n, v) in t[5].items()} for fid, t in bands.items()
+                                 if t[5]},
+                   "bands_before_run_out": {fid: list(t[6]) for fid, t in bands.items()},
+                   "run_out_landings": ran_in, "run_out_moved": ran_moved,
                    "new_landings": {"fixed": new_fixed, "swept": new_fam, "moved": moved},
                    "fails": ["%s, %s" % (k[1], k[2]) for k in fails], "falsification": fals, "same_day": sd_ratio,
                    "conditions": [[n, bool(o), dtl] for n, o, dtl in extra], "worth": worth, "direct": rev.tolist(),

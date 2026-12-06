@@ -60,6 +60,27 @@ def words(F, X):
     W["run_max"] = "six and a half"
     W["tax_roster"] = ("the 2027 roster puts all of Tax and statutory's keying in the first, third and fifth stints "
                        "of the watch")
+    # the fill rule behind the two shortcuts (core.curve_own): a stint a desk's points never fall in takes the rate of
+    # the nearest stint they do. On the submit stamps no batch at a held desk sits in stint 1, and at Cross-border none
+    # in stint 2 either; at the windows' midpoints none at Suppliers, Payroll, Tax and statutory or Treasury sits in
+    # stint 5, and none at Cross-border in stint 1
+    _, ex1 = core.curve_assign(X["W"], 1.0)
+    _, ex5 = core.curve_assign(X["W"], 0.5)
+    tx, xb = DESKS.index("Tax and statutory"), DESKS.index("Cross-border")
+    held = [d for d in range(core.ND) if DESKS[d] != "Same-day"]
+    assert all(ex1[d, 0] == 0 for d in held) and ex1[xb, 1] == 0 and ex1[xb, 2] > 0
+    assert all(ex1[d, 1] > 0 for d in held if d != xb) and (ex1[DESKS.index("Same-day")] > 0).all()
+    assert all(ex5[d, 4] == 0 and ex5[d, 3] > 0 for d in held if d != xb) and ex5[xb, 0] == 0 and ex5[xb, 1] > 0
+    assert ex5[xb, 4] < 2000 and core.W27K[xb, 4] == 0            # Cross-border plans no 2027 keying in stint 5
+    assert (ex1[tx] > 0).tolist() == [False, True, True, True, True]
+    assert (ex5[tx] > 0).tolist() == [True, True, True, True, False]
+    W["fill_stamp"] = "stint 1, which no submit stamp falls in, taken at stint 2's rate"
+    W["fill_mid"] = "rates by the stint of the window's midpoint cell by cell, the empty fifth stint taken at the fourth's"
+    W["fill_stamp_all"] = ("each desk's rates read cell by cell at the stint of the submit stamp, a stint no stamp falls "
+                           "in taken at the nearest stamped stint's rate: stint 1 at stint 2's, and at Cross-border "
+                           "stints 1 and 2 at stint 3's")
+    W["fill_mid_all"] = ("rates by the stint of the window's midpoint cell by cell, the empty fifth stint taken at the "
+                         "fourth's and Cross-border's empty first at its second's")
     return W
 
 
@@ -190,13 +211,14 @@ def write(path, F, X):
         "The 2027 rates: the fitted rate by stint carried to the roster plan's keying shares by stint, over each "
         "kind's share ever reversed, gives each desk's wrong payments made; less the half the bench checks times its "
         "catch at the bench plan's release stints, what will leave. {roster}, so its keying slips run at {m} times "
-        "their rate to date, where the slips by the stint of their submit stamp give {ms} and each batch keyed at the "
-        "middle of its window gives {mm}. Judgement errors leaving at Suppliers, Payroll and Tax and statutory come "
+        "their rate to date, where the slips read cell by cell at the stint of their submit stamp give {ms} ({fs}) "
+        "and each batch keyed at the middle of its window gives {mm} ({fm}). Judgement errors leaving at Suppliers, Payroll and Tax and statutory come "
         "to {j0}, {j1} and {j2} per 1,000 keyed, but each rests on few unchecked reversals over the three years "
         "({u0}, {u1} and {u2}, against {fewest:,} or more in every other cell asked for) and the rebuilds run {r0}, "
         "{r1} and {r2}, so the workbook reports them and they are not stated as answers.".format(
             roster=W["tax_roster"][0].upper() + W["tax_roster"][1:], m=f2(F["tax_slips_2027_over_2026"]),
-            ms=f2(hur["tax_slips_stamps"]), mm=f2(hur["tax_slips_midpoint"]),
+            ms=f2(hur["tax_slips_stamps"]), mm=f2(hur["tax_slips_midpoint"]), fs=W["fill_stamp"],
+            fm=W["fill_mid"],
             j0=f2(rep["Suppliers"]["value"]), j1=f2(rep["Payroll"]["value"]), j2=f2(rep["Tax and statutory"]["value"]),
             u0=rep["Suppliers"]["reversals_unchecked"], u1=rep["Payroll"]["reversals_unchecked"],
             u2=rep["Tax and statutory"]["reversals_unchecked"], fewest=F["fewest_in_a_graded_cell"],
@@ -219,11 +241,15 @@ def write(path, F, X):
         "reversed by kind, by kind and desk additive on the log-odds, halfway between the two, by desk and kind cell, "
         "and by cells shrunk to the kind; the catch as a level by stint or cell by cell; the keying fit as above, "
         "with the kinds fitted apart, with keying leaning late in each window by a tenth, desk by desk with no "
-        "common shape, and with the strengths partially pooled), every one files the same pair, its lowest figure "
-        "for the pair {e} above its highest for any other desk.".format(
+        "common shape, and with the strengths partially pooled), and under {na} further rebuilds (keying leaning "
+        "early, and late, in each window by 0.15; each desk's stint rates fitted on their own with the kinds apart; "
+        "and the unchecked reversals, the bench's rejections and the checked half's reversals fitted together as "
+        "counts on one curve, with the share reversed and the catch held, as one shape for the hub with the kinds "
+        "apart or as stint rates desk by desk), every one files the same pair, its lowest figure for the pair {e} "
+        "above its highest for any other desk.".format(
             t=f2(dk["Tax and statutory"]["leaving"]), x=f2(dk["Cross-border"]["leaving"]), th=third,
             tv=f2(dk[third]["leaving"]), gap=f2(F["margin_second_over_third"]), pl=places(["Suppliers", "Payroll"]),
-            n=F["battery"]["variants"], e=f2(F["battery"]["edge"])),
+            n=F["battery"]["variants"], na=NUMW[len(F["admitted"])], e=f2(F["rebuilds_edge"])),
     ]
     for j, s_ in enumerate(steps, 1):
         a("%d. %s" % (j, s_))
@@ -231,15 +257,15 @@ def write(path, F, X):
     s1, s2, s12 = lat["S1"], lat["S2"], lat["S1+S2"]
     a("No other conclusion survives. The two decisive steps stand apart: with reversals read as what leaves and the "
       "keying hours fitted, the wrong payments that left South are %s per 1,000, Tax and statutory's slips %s times, "
-      "and the pair %s; with the share reversed fitted and the submit stamp read as the keying hour, %s, %s times and "
-      "%s; with both, %s, %s times and %s. One share reversed for every kind puts what left South at %s and files "
-      "%s; each batch keyed at the middle of its window puts Tax and statutory's slips at %s and files %s; the "
+      "and the pair %s; with the share reversed fitted and the submit stamp read as the keying hour (%s), %s, %s times "
+      "and %s; with both, %s, %s times and %s. One share reversed for every kind puts what left South at %s and files "
+      "%s; each batch keyed at the middle of its window (%s) puts Tax and statutory's slips at %s and files %s; the "
       "reversals as they stand file %s."
-      % (f2(s1["left_2026"]), f2(s1["tax_slips_2027_over_2026"]), " and ".join(s1["call"]),
+      % (f2(s1["left_2026"]), f2(s1["tax_slips_2027_over_2026"]), " and ".join(s1["call"]), W["fill_stamp_all"],
          f2(s2["left_2026"]), f2(s2["tax_slips_2027_over_2026"]), " and ".join(s2["call"]),
          f2(s12["left_2026"]), f2(s12["tax_slips_2027_over_2026"]), " and ".join(s12["call"]),
          f2(hur["left_2026_one_pooled_share"]), " and ".join(F["routes_calls"]["one pooled share"]),
-         f2(hur["tax_slips_midpoint"]), " and ".join(F["routes_calls"]["the middle of the window"]),
+         W["fill_mid_all"], f2(hur["tax_slips_midpoint"]), " and ".join(F["routes_calls"]["the middle of the window"]),
          " and ".join(sorted(pair_today))))
     text = "\n".join(L) + "\n"
     assert "\u2014" not in text and "\u2013" not in text
