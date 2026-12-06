@@ -257,7 +257,7 @@ def award(out, w):
     rows = []
     for c in range(core.C):
         for t, lane in ((0, "direct"), (1, "cross-dock")):
-            rows.append([pack.CODE[c], pack.NAME[c], lane, float(W26[c, t]), float(core.PLAN[c, t]) - 1.0,
+            rows.append([pack.CODE[c], pack.NAME[c], lane, float(W26[c, t]), round(float(core.PLAN[c, t]) - 1.0, 4),
                          round(float(W26[c, t]) * float(core.PLAN[c, t]), 2)])
     r = _table(ws, 4, ["Carrier code", "Carrier", "Lane type", "Carriage 2026 (EUR)", "Change in allocation",
                        "Planned carriage 2027 (EUR)"], rows, [12, 28, 12, 20, 14, 24],

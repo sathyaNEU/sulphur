@@ -4,11 +4,11 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: stamps, arrival, handheld, counts, consignments, record, branches, booked, driver, transport, cargas, levantia, meseta, closed, result, consignment, earlier, clause, device, cierzo, graded, shortcut, delivery, receipts, planned
+Stump terms swept: stamps, arrival, branches, counts, handheld, booked, earlier, consignments, second, record, fitted, driver, transport, cargas, levantia, meseta, reading, counting, claims, closed, result, consignment, clause, device, cierzo
 
 ## 4 design-note vocabulary (REVIEW 3)
-- **REVIEW** `carriage_contract_2025_2027.pdf`: 16 of 25 stump-paragraph terms appear (arrival, handheld, consignments, record, branches, booked); read whether the document names the move
-- **REVIEW** `receiving_procedures_RP-03.pdf`: 8 of 25 stump-paragraph terms appear (arrival, handheld, counts, branches, booked, driver); read whether the document names the move
+- **REVIEW** `carriage_contract_2025_2027.pdf`: 15 of 25 stump-paragraph terms appear (arrival, branches, handheld, booked, consignments, record); read whether the document names the move
+- **REVIEW** `receiving_procedures_RP-03.pdf`: 9 of 25 stump-paragraph terms appear (arrival, branches, counts, handheld, booked, second); read whether the document names the move
 - **REVIEW** `prompt`: prompt sentence carries two or more stump terms: 'Late arrivals and transit losses have to be estimated from the 2026 records.'
 
 ## 5 announcements (REVIEW 2)
@@ -42,6 +42,7 @@ Stump terms swept: stamps, arrival, handheld, counts, consignments, record, bran
 ## 9 dates after the setting (clean)
 
 ## 11 prompt gate (clean)
+
 
 ## Solver's-eye read
 

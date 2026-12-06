@@ -27,12 +27,13 @@ import pack  # noqa: E402
 import reader  # noqa: E402
 
 corelib = core.corelib
-OUT_MD5 = "fed866745e7c27067f1054d1ce5ac4bd"       # core.py's printed output on the world (stage 2, 2026-12-06)
-CORE_MD5 = "06f4067988658bf75214892fa1ef6492"      # core.py itself, frozen at DESIGN (fedc523)
+OUT_MD5 = "db673a8cafa6428741b267eea3c16c3d"       # core.py's printed output on the world (stage 4 round, 2026-12-06)
+CORE_MD5 = "5555157be722553e5965cf570a9d96ce"      # core.py itself, after the stage 4 architect round
 NAMES = core.NAMES
 CNAME = dict(zip(NAMES, pack.NAME))
 CALLS = ("renew", "improvement notice", "re-tender")
 CACHE = os.path.join(HERE, "__pycache__")
+ACCEPTED_WRONG = ("run calibrated:matched",)   # a wrong call over 50, accepted by the coordinator's ruling of 2026-12-06
 ACCEPTED = ("partial: no stock term", "rejected fit: each carrier's deliveries on their own",
             "rejected fit: no stock term", "rejected fit: sales and stock slopes common to a category")
 
@@ -139,8 +140,8 @@ def derive(X):
     N = np.bincount(g, minlength=2 * C).reshape(C, 2).astype(float)
     W27 = W26 * core.PLAN
     v1, v2 = _printed(out)
-    assert len(v1) == 30 and len(v2) == 24, (len(v1), len(v2))
-    s1 = [r for kw, r in rec["s1"]][:30]
+    assert len(v1) == 36 and len(v2) == 24, (len(v1), len(v2))
+    s1 = [r for kw, r in rec["s1"]][:36]
     s2_est = [r for kw, r in rec["s2"] if not ({"mask", "cov", "test"} & set(kw))][:22]
     r1, _ = rec["s1_routes"][0][1]
     r2 = rec["s2_routes"][0][1]
@@ -383,9 +384,10 @@ def figures(X, rows, stated, prices, target):
     F["rates_2026_mix"] = _by([gold["R26_" + m] for m in NAMES], 3)
     # R4: the check on the stamps
     chk = X["s1"][0][2]
-    F["r4_check_miss"] = _r(spec["falsification"]["golden"], 3)
+    cp = spec["stage4"]["check_points"]
+    F["r4_check_miss"] = _r(cp["golden"], 3)
     F["r4_stats"] = {k: [_r(p, 3), _r(o, 3), _r(s, 3)] for k, (p, o, s) in chk.items()}
-    F["r4_rivals"] = {k: _r(v, 2) for k, v in spec["falsification"]["rivals"].items()}
+    F["r4_rivals"] = {k: _r(v, 2) for k, v in cp["rivals"].items()}
     # R5: the loss estimator at the counting branches
     ex = W["ex"]
     F["r5_counting"] = _r(X["pl_gold"], 2)
@@ -394,6 +396,13 @@ def figures(X, rows, stated, prices, target):
                       "pooled": _r(1000 * np.abs(core.pooled(W, ~ex)).mean(), 2)}
     b, t = core.stock_term(W)
     F["stock_term"] = [_r(b, 2), _r(t, 1)]
+    F["stock_term_clustered_t"] = _r(spec["stage4"]["stock_term"]["t_branch_clustered"], 1)
+    F["stage4"] = stage4(spec)
+    F["stage4_two_way_full"] = {k: {CNAME[m]: _r(x, 2) for m, x in zip(NAMES, v["on_time"])}
+                                for k, v in spec["stage4"]["two_way"].items()}
+    F["stage4_two_way_rates"] = {k: {"rates": {CNAME[m]: _r(x, 3) for m, x in zip(NAMES, v["rate_golden_loss"])},
+                                     "call": call_list(spec, dict(zip(NAMES, v["rate_golden_loss"])))}
+                                 for k, v in spec["stage4"]["two_way"].items()}
     # the delays fitted
     lam, pi, mu = core.fit_delays(W)
     cn = np.bincount(W["car"], minlength=core.C).astype(float)
@@ -441,6 +450,9 @@ def figures(X, rows, stated, prices, target):
     F["admitted_readings"] = [n for n, a, _ in v1 if a]
     F["admitted_fits"] = [n for n, a, _ in v2 if a]
     F["forcing"] = perturbations(X)
+    F["forcing_beyond_spread"] = {k: {"rate": {CNAME[m]: _r(x, 3) for m, x in zip(NAMES, v["rate"])},
+                                      "answer": call_list(spec, dict(zip(NAMES, v["rate"])))}
+                                  for k, v in spec["stage4"]["forcing"].items() if not v["holds"]}
     F["accepted_rungs"] = {k: {"call_right": prices[k]["right"], "house": _r(prices[k]["house"], 1),
                                "v4": _r(prices[k]["v4"], 1)} for k in ACCEPTED}
     F["contract_terms"] = {"lines_pct": [2.5, 3.5], "late_credit_pct": 20, "loss_multiple": 3, "loss_per_units": 1000}
@@ -467,6 +479,16 @@ def perturbations(X):
         f = F(o, l, X["gold_lx"])
         out.append({"input": tags[s], "answer": call_list(spec, f), "figures": {m: round(f[m], 4) for m in NAMES},
                     "holds": corelib._calls(spec, f) == gcall})
+    S4 = spec["stage4"]
+    for tag, v in S4["forcing"].items():           # each delay on its own, both together, the at-once share
+        f = {m: x for m, x in zip(NAMES, v["rate"])}
+        if v["holds"]:
+            out.append({"input": tag, "answer": call_list(spec, f), "figures": {m: round(f[m], 4) for m in NAMES},
+                        "holds": True})
+    for d in ("odd", "even"):
+        f = {m: x for m, x in zip(NAMES, S4["delay_spread"]["rate_" + d])}
+        out.append({"input": "delays fitted on the %s days" % d, "answer": call_list(spec, f),
+                    "figures": {m: round(f[m], 4) for m in NAMES}, "holds": corelib._calls(spec, f) == gcall})
     for s, tag in ((0.8, "loss rates down a fifth"), (1.2, "loss rates up a fifth")):
         f = F(X["gold_ont"], X["gold_late"], X["gold_lx"] * s)
         out.append({"input": tag, "answer": call_list(spec, f), "figures": {m: round(f[m], 4) for m in NAMES},
@@ -503,7 +525,7 @@ def effort(X, F, rows, prices, stated):
     rates = lambda r: {CNAME[m]: float(r[m]) for m in NAMES}
     qc = np.array(F["quick_counts"])
     quick1 = {"%s, %s" % (CNAME[m], LANES[t]): int(qc[c, t]) for c, m in enumerate(NAMES) for t in (0, 1)}
-    fals = spec["falsification"]
+    fals = {"rivals": spec["stage4"]["check_points"]["rivals"]}
     results = [
         {"id": "R1", "name": "the 2026 records conformed", "graded_as": "Step-by-Step only", "figure": "r1_counts",
          "depends": [], "independent": "", "golden": F["r1_counts"],
@@ -574,11 +596,17 @@ def effort(X, F, rows, prices, stated):
                "routes": {k: {"call": "right" if p["right"] else "wrong", "house": round(p["house"], 1),
                               "v4": round(p["v4"], 1), "house_numeric": round(p["house_numeric"], 1),
                               "v4_numeric": round(p["v4_numeric"], 1), "landed": p["landed"],
-                              "accepted_by_ruling": k in ACCEPTED,
+                              "accepted_by_ruling": k in ACCEPTED or k in ACCEPTED_WRONG,
                               "refused_rebuild": k.startswith("rejected ")}
                           for k, p in sorted(prices.items())},
-               "wrong_max": round(max(max(p["house"], p["v4"]) for p in prices.values() if not p["right"]), 1),
-               "accepted": list(ACCEPTED)}
+               "wrong_max": round(max(max(p["house"], p["v4"]) for k, p in prices.items() if not p["right"]
+                                      and k not in ACCEPTED_WRONG), 1),
+               "accepted": list(ACCEPTED) + list(ACCEPTED_WRONG),
+               "cross_pricing": {k: {"pairings": v["pairings"], "wrong_calls": v["wrong_calls"],
+                                     "house": [round(x, 1) for x in v["house"]], "v4": [round(x, 1) for x in v["v4"]],
+                                     "over_50": v["over_50"], "over_50_with": v["over_50_with"],
+                                     "accepted_by_ruling": v["over_50"] > 0}
+                                 for k, v in spec["stage4"]["cross"].items()}}
     return {"results": results, "hints": hints, "routes": routes, "weights": WEIGHTS, "factorial": factorial,
             "forcing": forcing, "reprice": reprice}
 
@@ -590,3 +618,44 @@ def owed(target, use_cache=True):
     F = figures(X, rows, stated, prices, target)
     E = effort(X, F, rows, prices, stated)
     return X, F, E, rows, stated, prices
+
+
+def stage4(spec):
+    """The stage 4 round's figures the answer blocks quote (core.py's spec["stage4"]), at the precision they are stated."""
+    S = spec["stage4"]
+    K2, K4 = 1, 3
+    two = lambda v, dp: {CNAME["K2"]: _r(v[K2], dp), CNAME["K4"]: _r(v[K4], dp)}
+    out = {"grid": {k: {"on_time": two(v["on_time"], 2), "z_level": _r(abs(v["z"][0]), 1),
+                        "wrong_side_points": _r(v["wrong_side_points"], 3), "admitted": v["admitted"],
+                        "rate": {CNAME[m]: _r(x, 3) for m, x in zip(NAMES, v["rate"])}} for k, v in S["grid"].items()},
+           "forcing": {k: {"rate": two(v["rate"], 3), "holds": v["holds"]} for k, v in S["forcing"].items()},
+           "delay_spread": {"driver": [_r(S["delay_spread"]["mean_driver_delay"][d], 2) for d in ("odd", "even")],
+                            "desk": [_r(S["delay_spread"]["mean_desk_delay"][d], 2) for d in ("odd", "even")],
+                            "driver_by_carrier_max_apart": _r(max(S["delay_spread"]["by_carrier"]["driver_apart_per_cent"]), 1),
+                            "desk_by_carrier_max_apart": _r(max(S["delay_spread"]["by_carrier"]["desk_apart_per_cent"]), 1),
+                            "rate_odd": two(S["delay_spread"]["rate_odd"], 3), "rate_even": two(S["delay_spread"]["rate_even"], 3)},
+           "mean_shift_by_stamp": {k: two(v, 2) for k, v in S["mean_shift_by_stamp"].items()},
+           "recovered_by_stamp": {k: two(v, 2) for k, v in S["recovered_by_stamp"].items()},
+           "rivals": {k: {"level": [_r(v["level"][0], 3), _r(v["level"][1], 3)], "z": [_r(abs(z), 1) for z in v["z"]],
+                          "chi2": _r(v["chi2"], 0), "df": int(v["df"]), "point": _r(v["point"], 0),
+                          "by_carrier": {CNAME[m]: [_r(v["by_carrier"][m][0], 0), int(v["by_carrier"][m][1]),
+                                                    _r(v["by_carrier"][m][2], 0)] for m in ("K2", "K4")},
+                          "refused_by": list(v["refused_by"])} for k, v in S["rivals"].items()},
+           "golden_check": {"chi2": _r(S["golden_check"]["chi2"], 0), "df": int(S["golden_check"]["df"]),
+                            "point": _r(S["golden_check"]["point"], 0)},
+           "two_way": {}, "stock_term": {"per_1000": _r(S["stock_term"]["per_1000"], 2),
+                                          "t_classical": _r(S["stock_term"]["t_classical"], 1),
+                                          "t_branch_clustered": _r(S["stock_term"]["t_branch_clustered"], 1)},
+           "cross": {k: {"house": [_r(x, 1) for x in v["house"]], "v4": [_r(x, 1) for x in v["v4"]],
+                         "over_50": v["over_50"], "pairings": v["pairings"], "wrong_calls": v["wrong_calls"]}
+                     for k, v in S["cross"].items()}}
+    for k, v in S["two_way"].items():
+        d = {"shift": [_r(v["mean_shift_driver"], 2), _r(v["mean_shift_desk"], 2)], "on_time": two(v["on_time"], 2),
+             "rate_golden_loss": two(v["rate_golden_loss"], 3),
+             "shifted_confirmation": two(v["on_time_shifted_confirmation"], 2),
+             "shifted_check_in": two(v["on_time_shifted_check_in"], 2), "disagreement": _r(v["disagreement_sd"], 1)}
+        if "cells_floored" in v:
+            d["cells_floored"] = list(v["cells_floored"])
+            d["rate_door_loss"] = two(v["rate_door_loss"], 3)
+        out["two_way"][k] = d
+    return out

@@ -191,13 +191,29 @@ def workbook(F, path):
     rv = {"carrier stamp is the arrival": "The handheld confirmation as the arrival",
           "desk stamp is the arrival": "The desk check-in as the arrival",
           "earlier stamp is the arrival": "The earlier stamp as the arrival",
-          "gap regressed on driver and desk, stamps shifted": "Two-way regression on driver and desk, stamps shifted",
+          "gap regressed on driver and desk, stamps shifted": "Two-way regression, promptest tenth of the cells at nought",
           "delay model applied row by row": "The delay model applied row by row"}
     r = 11
     for k, v in F["r4_rivals"].items():
         _row(ws, r, [rv[k], v], [None, P2])
         r += 1
     r += 1
+    S4 = F["stage4"]
+    _hdr(ws, r, ["Earlier stamp's histogram, ten-minute bins", "Chi-square", "Bins", "1 per cent point"])
+    _row(ws, r + 1, ["This estimate", S4["golden_check"]["chi2"], S4["golden_check"]["df"], S4["golden_check"]["point"]],
+         [None, "#,##0", "0", "#,##0"], BOLD)
+    r += 1
+    hv = (("The earlier stamp as the arrival", "earlier stamp is the arrival"),
+          ("The handheld confirmation as the arrival", "carrier stamp is the arrival"),
+          ("The desk check-in as the arrival", "desk stamp is the arrival"),
+          ("The earlier stamp less its mean residual", "earlier stamp less its mean residual"),
+          ("Two-way regression, promptest tenth of the cells at nought", "gap regressed on driver and desk, promptest tenth at nought"),
+          ("Two-way regression, constant matched to the record's late share", "gap regressed on driver and desk, constant matched to the record"))
+    for lab_, k in hv:
+        r += 1
+        x = S4["rivals"][k]
+        _row(ws, r, [lab_, x["chi2"], x["df"], x["point"]], [None, "#,##0", "0", "#,##0"])
+    r += 2
     _hdr(ws, r, ["Loss fit at the counting branches", "Mean absolute coefficient, per 1,000"])
     r += 1
     _row(ws, r, ["This estimate", F["r5_counting"]], [None, P2], BOLD)
@@ -214,6 +230,10 @@ def workbook(F, path):
     for k, v in F["ontime_routes"].items():
         r += 1
         _row(ws, r, [k[0].upper() + k[1:]] + [v[m] for m in CARRIERS], [None] + [P2] * 6)
+    r += 1
+    tw = F["stage4_two_way_full"]["matched"]
+    _row(ws, r, ["The two-way regression, constant matched to the record's late share"] + [tw[m] for m in CARRIERS],
+         [None] + [P2] * 6)
     r += 2
     _hdr(ws, r, ["Cross-dock units lost per 1,000 (reading)"] + CARRIERS)
     r += 1
@@ -235,6 +255,15 @@ def workbook(F, path):
         _row(ws, r, [lab_] + [src[k]["rates"][m] for m in CARRIERS], [None] + [P3] * 6)
         for j, m in enumerate(CARRIERS, 2):
             call = next(x.split(": ")[1] for x in src[k]["call"] if x.startswith(m + ":"))
+            if call != by[m]:
+                ws.cell(row=r, column=j).fill = TINT["re-tender"]
+    for k, lab_ in (("coded", "Two-way regression, promptest tenth at nought, this loss estimate"),
+                    ("matched", "Two-way regression, constant matched to the record, this loss estimate")):
+        r += 1
+        src_ = F["stage4_two_way_rates"][k]
+        _row(ws, r, [lab_] + [src_["rates"][m] for m in CARRIERS], [None] + [P3] * 6)
+        for j, m in enumerate(CARRIERS, 2):
+            call = next(x.split(": ")[1] for x in src_["call"] if x.startswith(m + ":"))
             if call != by[m]:
                 ws.cell(row=r, column=j).fill = TINT["re-tender"]
     _note(ws, "A%d" % (r + 2), "Shaded: the route files a different call for that carrier from this estimate.")

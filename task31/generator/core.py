@@ -300,15 +300,27 @@ def _erf(x):
     return np.sign(x) * y
 
 
-def deconvolve(o, rho, a, wt, h=2.0, iters=45, flat=False, nr=6, na=6, par=0, shape=1.0):
+def deconvolve(o, rho, a, wt, h=2.0, iters=45, flat=False, nr=6, na=6, par=0, shape=1.0, align="edge", g0=None):
     """The lateness distribution of one carrier and lane type from the earlier stamp, by expectation-maximisation
     on a grid of h minutes; with par > 0 the distribution is a mixture of that many normals fitted by the same
     iteration. Returns the on-time share, the late share of carriage, the model's own prediction of the share of
     rows whose earlier stamp falls after the slot, and the chi-square of the earlier stamp's histogram in
-    ten-minute bins against the fitted model, with its number of bins."""
+    ten-minute bins against the fitted model, with its number of bins.
+
+    Where the cells sit. align "edge" (the golden) puts a cell edge on the slot end: cell k holds the times later
+    than (k - 1) h and no later than k h minutes after it, so the cells up to and including cell zero hold exactly
+    the times at or before the slot end, to the second, and a stamp or an arrival one second after the slot end
+    falls in cell one. align "node" centres a cell on the slot end instead (cell k runs from k h - h / 2 up to
+    k h + h / 2) and counts that cell on time, which reads an arrival up to half a cell after the slot end as on
+    time. Either way the residual between a stamp k cells after an arrival takes the delay's mass from k h - h / 2
+    to k h + h / 2 minutes (from nought to h / 2 in the same cell, where the at-once share is added).
+
+    With g0 the lateness distribution is taken as given and nothing is fitted: the shares, the prediction and the
+    chi-square are then what that distribution gives for this stamp. The distribution is returned last."""
     kmin, kmax, KE = -int(260 / h), int(420 / h), int(160 / h)
     G = kmax - kmin + 1
-    ko = np.clip(np.ceil(o / h).astype(int), kmin, kmax) - kmin
+    assert align == "edge" or not par
+    ko = np.clip((np.ceil(o / h) if align == "edge" else np.floor(o / h + 0.5)).astype(int), kmin, kmax) - kmin
     cls, ncl, rm, am = classes(rho, a, nr, na)
     kv = kernels(rm, am, h, KE, shape)
     nn = np.zeros((ncl, G)); nw = np.zeros((ncl, G))
@@ -334,7 +346,9 @@ def deconvolve(o, rho, a, wt, h=2.0, iters=45, flat=False, nr=6, na=6, par=0, sh
 
         comp = mix(); g = comp.sum(0)
     zero = -kmin                              # cells at or below this index are on time
-    for it in range(1 if flat else iters):
+    if g0 is not None:
+        g = g0
+    for it in range(0 if g0 is not None else 1 if flat else iters):
         gn = np.zeros(G)
         for c in range(ncl):
             if nn[c].sum() == 0:
@@ -374,20 +388,34 @@ def deconvolve(o, rho, a, wt, h=2.0, iters=45, flat=False, nr=6, na=6, par=0, sh
     x2 = float(((O[big] - E[big]) ** 2 / E[big]).sum())
     if E[~big].sum() > 0:
         x2 += float((O[~big].sum() - E[~big].sum()) ** 2 / E[~big].sum())
-    return 1.0 - laten / nn.sum(), latec / nw.sum(), pm[cls], (x2, int(big.sum()) + int(E[~big].sum() > 0))
+    return 1.0 - laten / nn.sum(), latec / nw.sum(), pm[cls], (x2, int(big.sum()) + int(E[~big].sum() > 0)), g
 
 
 def s1_golden(w, drv_cell="driver_dev", mu_cell="site_clerks", tail="mean", h=2.0, rows=None, flat=False, scale=1.0,
-              floors=1.0, iters=45, nr=6, na=6, par=0, halves=False, shape=1.0):
+              floors=1.0, iters=45, nr=6, na=6, par=0, halves=False, shape=1.0, align="edge", stamp="earlier", stretch=None):
     """One reading of the two stamps: the on-time share and the late share of carriage by carrier and lane type, the
     three statistics of the two-stamp rows as this reading predicts them, and the chi-square of the earlier stamp's
-    histogram (summed over carriers and lane types, with its bins)."""
+    histogram (summed over carriers and lane types, with its bins).
+
+    stamp says which stamp is deconvolved: "earlier" (the golden: the earlier of the two, whose residual is nil with
+    the at-once chance where the handheld came first and otherwise falls at the two delays' rates together), "desk"
+    (the check-in alone, by the desk's delay) or "handheld" (the confirmation alone, by the at-once share and the
+    driver's delay); the lateness distribution a single stamp gives is then put through the earlier stamp's residual,
+    and the three statistics and the histogram are the earlier stamp's under it. stretch = (driver, desk, at-once) multiplies
+    the fitted mean driver delay, the fitted mean desk delay and the fitted at-once share (the forcing table only)."""
     lam, pi, mu = fit_delays(w, drv_cell, mu_cell, tail, rows, floors)
     lam, mu = lam * scale, mu * scale          # scale moves both fitted delay rates together (the forcing table only)
+    if stretch is not None:
+        lam, mu, pi = lam / stretch[0], mu / stretch[1], np.clip(pi * stretch[2], 0.0, 0.99)
     D = w["oP"] - w["oR"]
-    o = np.minimum(w["oP"], w["oR"])
-    rho = lam + mu
-    a = np.where(D < 0, pi / (pi + (1 - pi) * lam / rho), 0.0)
+    if stamp == "earlier":
+        o = np.minimum(w["oP"], w["oR"])
+        rho = lam + mu
+        a = np.where(D < 0, pi / (pi + (1 - pi) * lam / rho), 0.0)
+    else:
+        om, rho_m = np.minimum(w["oP"], w["oR"]), lam + mu
+        a_m = np.where(D < 0, pi / (pi + (1 - pi) * lam / rho_m), 0.0)
+        o, rho, a = (w["oR"], mu, np.zeros(w["n"])) if stamp == "desk" else (w["oP"], lam, pi)
     ont = np.zeros((C, 2)); late = np.zeros((C, 2))
     pred = np.zeros(w["n"])
     x2 = 0.0; nb = 0
@@ -397,20 +425,22 @@ def s1_golden(w, drv_cell="driver_dev", mu_cell="site_clerks", tail="mean", h=2.
             m = (w["car"] == c) & (w["st"] == t)
             on = 0.0; la = 0.0
             for q in ([m & first, m & ~first] if halves else [m]):
-                o_, l_, pred[q], (x2q, nbq) = deconvolve(o[q], rho[q], a[q], w["charge"][q], h=h, iters=iters, flat=flat, nr=nr, na=na, par=par, shape=shape)
+                o_, l_, pred[q], (x2q, nbq), gq = deconvolve(o[q], rho[q], a[q], w["charge"][q], h=h, iters=iters, flat=flat, nr=nr, na=na, par=par, shape=shape, align=align)
+                if stamp != "earlier":     # the reading's lateness distribution, tested on the earlier stamp
+                    _, _, pred[q], (x2q, nbq), _ = deconvolve(om[q], rho_m[q], a_m[q], w["charge"][q], h=h, nr=nr, na=na, shape=shape, align=align, g0=gq)
                 on += o_ * q.sum(); la += l_ * w["charge"][q].sum()
                 x2 += x2q; nb += nbq
             ont[c, t], late[c, t] = on / m.sum(), la / w["charge"][m].sum()
     return ont, late, check_stat(w, pred), (x2, nb)
 
 
-def check_stat(w, pred):
+def check_stat(w, pred, o=None):
     """Three statistics of the two-stamp rows that no arrival time enters, as a model of arrival and stamps predicts
     them and as the record holds them, in points, each with the record's own standard error: the share of rows whose
     earlier stamp is after the slot end; that share's gap between one-clerk and two-clerk days at the same branch;
     and its gap between a driver's old and new handheld. pred is the model's probability, row by row, that the
-    earlier stamp is after the slot end."""
-    obs = (np.minimum(w["oP"], w["oR"]) > 0).astype(float)
+    earlier stamp is after the slot end (o names another stamp where a reading deconvolves that one alone)."""
+    obs = ((np.minimum(w["oP"], w["oR"]) if o is None else o) > 0).astype(float)
     pbar = obs.mean()
     out = {"level": (100 * pred.mean(), 100 * pbar, 100 * np.sqrt(pbar * (1 - pbar) / len(obs)))}
     for tag, cell, flag in (("one clerk less two", w["brn"], w["clerks"] == 1), ("old handheld less new", w["drv"] * 2 + w["st"], w["new"] == 0)):
@@ -439,18 +469,83 @@ def by_group(w, late_row):
     return ont.reshape(C, 2), late.reshape(C, 2)
 
 
-def two_way_shift(w):
-    """The rigorous standard route: the gap regressed on driver and desk effects, the promptest tenth of each set to
-    zero, each stamp moved back by its effect, the two averaged."""
+def two_way_effects(w):
+    """The gap between the stamps regressed on a driver effect (driver by handheld generation) and a desk effect
+    (site by clerks on duty) by alternating means, 25 passes. The gap fixes the two sets of effects only up to a
+    constant common to both. Returns the effects as the passes leave them, each set's cell counts and the cells."""
     D = w["oP"] - w["oR"]
     gd, gj = w["drv"] * 2 + w["new"], w["brn"] * 2 + (w["clerks"] - 1)
     al = np.zeros(2 * C * NDRV); be = np.zeros(2 * J)
     for _ in range(25):
         al, ca = gmean(D + be[gj], gd, len(al))
         be, cb = gmean(al[gd] - D, gj, len(be))
+    return al, be, ca, cb, gd, gj
+
+
+def two_way_shift(w):
+    """The rigorous standard route: the gap regressed on driver and desk effects; the common constant set so that the
+    promptest tenth of the cells carries no delay (the smaller of the two sets' tenth centiles is taken off both
+    sets and an effect left below nought is set to nought); each stamp moved back by its own effect; the arrival
+    read as the average of the two shifted stamps."""
+    al, be, ca, cb, gd, gj = two_way_effects(w)
     shift = min(np.quantile(al[ca > 0], 0.10), np.quantile(be[cb > 0], 0.10))
     al = np.maximum(al - shift, 0.0); be = np.maximum(be - shift, 0.0)
     return al[gd], be[gj]
+
+
+def residual_kernel(w, fit):
+    """Row by row, the fitted distribution of the earlier stamp less the arrival: nil with chance a0 (the at-once
+    chance where the handheld came first), otherwise falling at the two delays' rates together."""
+    lam, pi, mu = fit
+    D = w["oP"] - w["oR"]
+    rho = lam + mu
+    return rho, np.where(D < 0, pi / (pi + (1 - pi) * lam / rho), 0.0)
+
+
+def stamp_tests(w, fit, lhat):
+    """A row-by-row arrival estimate put back through the fitted delays. Returns the three statistics of the
+    two-stamp rows as those arrivals and delays predict them (check_stat), and, by carrier and lane type, the
+    chi-square of the earlier stamp's histogram in ten-minute bins against the histogram they give, with its bins
+    (bins expecting fewer than ten rows are taken together)."""
+    rho, a0 = residual_kernel(w, fit)
+    o = np.minimum(w["oP"], w["oR"])
+    pred = np.where(lhat > 0, 1.0, (1 - a0) * np.exp(rho * np.minimum(lhat, 0.0)))
+    edges = np.arange(-260.0, 420.0 + 1e-9, 10.0)
+    g = w["car"] * 2 + w["st"]
+    ng = 2 * C
+    n_g = np.bincount(g, minlength=ng).astype(float)
+    cum = np.stack([np.bincount(g, weights=np.where(e >= lhat, 1.0 - (1 - a0) * np.exp(-rho * np.maximum(e - lhat, 0.0)), 0.0),
+                                minlength=ng) for e in edges], 1)           # rows expected at or before each edge
+    E = np.diff(np.concatenate([np.zeros((ng, 1)), cum, n_g[:, None]], 1), axis=1)
+    O = np.zeros_like(E)
+    np.add.at(O, (g, np.searchsorted(edges, o, side="left")), 1.0)
+    x2 = np.zeros(ng); bins = np.zeros(ng, int)
+    for q in range(ng):
+        big = E[q] >= 10.0
+        x2[q] = ((O[q][big] - E[q][big]) ** 2 / E[q][big]).sum()
+        if E[q][~big].sum() > 0:
+            x2[q] += (O[q][~big].sum() - E[q][~big].sum()) ** 2 / E[q][~big].sum()
+        bins[q] = int(big.sum()) + int(E[q][~big].sum() > 0)
+    return check_stat(w, pred), x2, bins
+
+
+def two_way_matched(w, fit):
+    """The two-way regression with its constant set by the record instead of by the promptest tenth: the effects as
+    the passes leave them (no floor), the arrival read as the average of the two shifted stamps less a constant, and
+    the constant set so that the share of earlier stamps after the slot end, as the fitted delays give it from those
+    arrivals, equals the record's. Returns the arrival estimate, the two shifted stamps and the mean shift of each."""
+    al, be, ca, cb, gd, gj = two_way_effects(w)
+    sP, sR = w["oP"] - al[gd], w["oR"] - be[gj]
+    base = 0.5 * (sP + sR)
+    rho, a0 = residual_kernel(w, fit)
+    obs = float((np.minimum(w["oP"], w["oR"]) > 0).mean())
+    lo, hi = -120.0, 120.0
+    for _ in range(60):
+        c = 0.5 * (lo + hi)
+        lh = base - c
+        level = float(np.where(lh > 0, 1.0, (1 - a0) * np.exp(rho * np.minimum(lh, 0.0))).mean())
+        lo, hi = (c, hi) if level > obs else (lo, c)        # a larger constant moves every arrival earlier
+    return base - c, sP - c, sR - c, (float((al[gd] + c).mean()), float((be[gj] + c).mean()))
 
 
 def s1_routes(w, fit):
@@ -636,6 +731,16 @@ def stock_term(w):
     return 1000 * b[1], b[1] / np.sqrt(cov[1, 1])
 
 
+def stock_term_cluster(w):
+    """The same coefficient with its t ratio on errors clustered on the branch."""
+    m = ~w["ex"]
+    S, K, Y = w["S"][m], w["K"][m], w["Y"][m].astype(float)
+    d = lambda v: (v - v.mean(-1, keepdims=True)).ravel()
+    bid = np.repeat(np.arange(S.shape[0]), S[0].size)
+    b, V, _ = _fit_cluster(np.stack([d(S), d(K)], 1), d(Y), bid, S.shape[0], k=2)
+    return 1000 * b[1], b[1] / np.sqrt(V[1, 1])
+
+
 def s2_routes(w):
     """Every other reading of the loss at the by-exception branches, units lost per unit delivered, by carrier."""
     ex = w["ex"]
@@ -738,6 +843,9 @@ def main():
     # reading of the stamps by the three statistics of the two-stamp rows (2.576 standard errors), a lateness family
     # by the earlier stamp's histogram, and a rebuild of the loss fit by its reading at the counting branches, where
     # the true value is nil (a chi-square on six carriers, clustered on the branch), or by the joint fit it nests in.
+    # A reading that deconvolves one stamp alone is tested on the earlier stamp (the statistics and the histogram its
+    # lateness distribution gives there). A grid with a cell centred on the slot end is tested like every other reading,
+    # by the statistics: its cells read the stamps of the first half cell after the slot end as not after it.
     cvs, shp = gap_shape(w)
     odd = (w["day"] % 2 == 1)
     V1 = [("the golden", dict()),
@@ -769,7 +877,14 @@ def main():
           ("desk cells with one and two clerks together", dict(mu_cell="site")),
           ("desk cells pooled to lane type and clerks", dict(mu_cell="lane_clerks")),
           ("lateness one normal", dict(par=1, iters=100)),
-          ("lateness a mixture of two normals", dict(par=2, iters=200))]
+          ("lateness a mixture of two normals", dict(par=2, iters=200)),
+          ("grid of half a minute", dict(h=0.5)),
+          ("grid of half a minute, a cell centred on the slot end and counted on time", dict(h=0.5, align="node")),
+          ("grid of 1 minute, a cell centred on the slot end and counted on time", dict(h=1.0, align="node")),
+          ("grid of 2 minutes, a cell centred on the slot end and counted on time", dict(align="node")),
+          ("the check-in alone, deconvolved by the desk's delay", dict(stamp="desk")),
+          ("the confirmation alone, deconvolved by the driver's delay", dict(stamp="handheld"))]
+    assert all(len(name) <= 76 for name, _ in V1)
     fit = fit_delays(w)
     ll0 = gap_loglik(w, fit)
     dkeys = ("drv_cell", "mu_cell", "tail", "rows", "floors")
@@ -792,6 +907,15 @@ def main():
                 why.append("the earlier stamp's histogram: chi-square %.0f on %d against %.0f" % (x2, df, chi2_point(df)))
             else:
                 why.append("ok: histogram chi-square %.0f on %d against %.0f" % (x2, df, chi2_point(df)))
+        if v.get("stamp"):                             # a single stamp's lateness distribution, tested on the earlier stamp
+            df = nb - 12
+            why.append("%sthe earlier stamp's histogram under its lateness distribution: chi-square %.0f on %d against %.0f" % (
+                "" if x2 > chi2_point(df) else "ok: ", x2, df, chi2_point(df)))
+        if v.get("align") == "node":                   # what the centred cell does to the record's own stamps
+            hh = v.get("h", 2.0)
+            om_ = np.minimum(w["oP"], w["oR"])
+            why.append("%sits cells put %.3f points of the earlier stamps on the other side of the slot end" % (
+                "" if zmax > 2.576 else "ok: ", 100.0 * float(((om_ > 0) & (om_ < hh / 2.0)).mean())))
         s1.append(res); adm1.append(not [x for x in why if not x.startswith("ok")])
         why1.append("; ".join(why) if why else "gap %.0f on %d cells, check %.1f" % (lr, mv, zmax))
     V2 = [("the golden", dict()),
@@ -843,8 +967,10 @@ def main():
     r2["waldcal"] = waldcal
     g_ld = r2["door"]
     r1, (al, be) = s1_routes(w, fit)
-    f_ont, f_late, f_chk, _ = s1_golden(w, flat=True)
+    f_ont, f_late, f_chk, f_gof = s1_golden(w, flat=True)
     r1["flat"] = (f_ont, f_late)
+    lh_m, sP_m, sR_m, shifts_m = two_way_matched(w, fit)
+    r1["matched"] = by_group(w, (lh_m > 0).astype(float))
     r1["gold"] = (s1[0][0], s1[0][1])
     r2["gold"] = s2[0]
     D = w["oP"] - w["oR"]
@@ -879,6 +1005,8 @@ def main():
         "cutoff:wald_only": F("gold", "wald1.25"),
         "calibrated": F("shift", "waldcal"),
         "calibrated:earlier": F("min", "waldcal"),
+        "calibrated:matched": F("matched", "waldcal"),
+        "calibrated:matched_only": F("matched", "gold"),
     }
     sides = {"S1": {"over": F("generous", "gold"), "under": lat["S1"]}, "S2": {"over": F("gold", "all_loss"), "under": lat["S2"]}}
     ofs = {"S1": F("meanres", "gold"), "S2": F("gold", "excess")}
@@ -895,11 +1023,36 @@ def main():
     that = 0.5 * ((w["oP"] - al) + (w["oR"] - be))
     rivals["gap regressed on driver and desk, stamps shifted"] = miss(check_stat(w, ((that + np.minimum(al, be)) > 0).astype(float)))
     rivals["delay model applied row by row"] = miss(f_chk)
-    fals = {"check": "total miss in points over three statistics of the two-stamp rows that no arrival time enters: the share of "
-                     "rows whose earlier stamp is after the slot end, that share's gap between one-clerk and two-clerk days at "
-                     "the same branch, and its gap between the same driver's old and new handheld, each as the estimator's own "
-                     "model of arrival and stamps predicts it",
-            "observes_target": False, "truth": 0.0, "golden": miss(g_chk), "rivals": rivals}
+    # Every rival that files an arrival row by row is put back through the fitted delays: what the three statistics
+    # and the earlier stamp's histogram would be if those were the arrivals. A rival is refused on the statistics
+    # (2.576 standard errors of the record) or on the histogram (its chi-square against the 1 per cent point on the
+    # bins less the twelve totals); the check's score is the larger of the two as a share of its refusal level.
+    lam_f, pi_f, mu_f = fit
+    rho_f, a0_f = residual_kernel(w, fit)
+    arrivals = {"carrier stamp is the arrival": w["oP"], "desk stamp is the arrival": w["oR"], "earlier stamp is the arrival": om,
+                "earlier stamp less its mean residual": om - (1 - a0_f) / rho_f,
+                "both mean delays taken off, the earlier of the two": np.minimum(w["oP"] - (1 - pi_f) / lam_f, w["oR"] - 1.0 / mu_f),
+                "gap regressed on driver and desk, promptest tenth at nought": that,
+                "gap regressed on driver and desk, constant matched to the record": lh_m,
+                "the world's own arrivals": w["L"]}
+    tests = {k: stamp_tests(w, fit, x) for k, x in arrivals.items()}
+
+    def zs(chk):
+        return [(p_ - o_) / se_ for p_, o_, se_ in chk.values()]
+
+    def ratio(chk, x2, df):
+        return max(max(abs(z) for z in zs(chk)) / 2.576, x2 / chi2_point(df))
+
+    g_ratio = ratio(g_chk, s1[0][3][0], s1[0][3][1] - 12)
+    ratios = {k: ratio(chk, float(x2.sum()), int(bins.sum()) - 12) for k, (chk, x2, bins) in tests.items() if k != "the world's own arrivals"}
+    ratios["delay model applied row by row"] = ratio(f_chk, f_gof[0], f_gof[1] - 12)
+    fals = {"check": "the two-stamp rows, which no arrival time enters, read two ways and scored as a share of the refusal level "
+                     "(1 or more is a refusal): three statistics (the share of rows whose earlier stamp is after the slot end, "
+                     "that share's gap between one-clerk and two-clerk days at the same branch, its gap between the same driver's "
+                     "old and new handheld), each as the estimator's arrivals and the fitted delays give it, against 2.576 standard "
+                     "errors of the record; and the earlier stamp's histogram in ten-minute bins against the one they give, its "
+                     "chi-square against the 1 per cent point; the score is the larger of the two",
+            "observes_target": False, "truth": 0.0, "golden": g_ratio, "rivals": ratios}
 
     members = {}
     for m in NAMES:
@@ -987,7 +1140,7 @@ def main():
     print("readings of the by-exception loss per 1,000: " + "; ".join("%s %s" % (k, (1000 * r2[k]).round(2).tolist()) for k in
           ("transfer", "claims", "excess", "pooled", "all_loss", "wald1.25", "wald1.5", "waldcal", "sales_only")))
     print("check, predicted and observed (points): golden %s" % "; ".join("%s %.3f against %.3f (standard error %.3f)" % (k, p_, o_, se_) for k, (p_, o_, se_) in g_chk.items()))
-    print("check misses: golden %.3f; %s" % (fals["golden"], "; ".join("%s %.3f" % kv for kv in rivals.items())))
+    print("check misses: golden %.3f; %s" % (miss(g_chk), "; ".join("%s %.3f" % kv for kv in rivals.items())))
     pl = {"golden": s2_golden(w, mask=~ex), "no stock term": s2_golden(w, controls="S", mask=~ex), "heavy against light": wald(w, 1.25, ~ex),
           "pooled": pooled(w, ~ex)}
     print("counting branches, delivery coefficient per 1,000 (true value nil), mean absolute over carriers: " +
@@ -1072,6 +1225,164 @@ def main():
         print("priced %-60s call %-5s house %5.1f  v4-ECF %5.1f  lands %s" % (k, "right" if right else "wrong", hs, v4, ", ".join(landed) or "none"))
     line("partial: no stock term", F("gold", "sales_only"))
     print("%-34s %s" % ("partial: no stock term", "  ".join("%9.3f" % F("gold", "sales_only")[i] for i in FIG_IDS)))
+    # ================= the stage 4 judge's five findings: the figures and refusals the answer blocks owe ===========
+    S4 = {}
+    ix = {name: i for i, (name, _) in enumerate(V1)}
+
+    def rate_s1(i):
+        return figures_for(s1[i][0], s1[i][1], s2[0], g_ld, W26, W27, N)
+
+    # ---- 1. where the grid's cells sit
+    print("where the grid's cells sit: on-time share at the gate K1 to K6 | the three two-stamp statistics, predicted less observed in "
+          "standard errors | points of the earlier stamps the cells put on the other side of the slot end | the battery's ruling")
+    S4["grid"] = {}
+    for tag, name, hh, node in (("cells ending on the slot end, 2 minutes (the golden)", "the golden", 2.0, False),
+                                ("cells ending on the slot end, 1 minute", "grid of 1 minute", 1.0, False),
+                                ("cells ending on the slot end, half a minute", "grid of half a minute", 0.5, False),
+                                ("a cell centred on the slot end and counted on time, 2 minutes", "grid of 2 minutes, a cell centred on the slot end and counted on time", 2.0, True),
+                                ("a cell centred on the slot end and counted on time, 1 minute", "grid of 1 minute, a cell centred on the slot end and counted on time", 1.0, True),
+                                ("a cell centred on the slot end and counted on time, half a minute", "grid of half a minute, a cell centred on the slot end and counted on time", 0.5, True)):
+        i = ix[name]
+        wrongside = 100.0 * float(((om > 0) & (om < hh / 2.0)).mean()) if node else 0.0
+        S4["grid"][tag] = {"on_time": otc_(s1[i][0]).tolist(), "z": zs(s1[i][2]), "wrong_side_points": wrongside, "admitted": bool(adm1[i]),
+                           "rate": [rate_s1(i)[m] for m in NAMES]}
+        print("  %-66s %s | %s | %.3f | %s" % (tag, " ".join("%6.2f" % x for x in otc_(s1[i][0])), " ".join("%5.1f" % z for z in zs(s1[i][2])),
+              wrongside, "admitted" if adm1[i] else "REJECTED"))
+    # ---- 2. the forcing sentence: each fitted delay moved on its own and both together
+    fo, fe = fit_delays(w, rows=odd), fit_delays(w, rows=~odd)
+    md = lambda fv: (float(((1 - fv[1]) / fv[0]).mean()), float((1.0 / fv[2]).mean()))     # mean driver delay (at-once drops at nought), mean desk delay
+    d_all, d_odd, d_even = md(fit), md(fo), md(fe)
+    io_, ie_ = ix["delays fitted on the odd days"], ix["delays fitted on the even days"]
+    S4["delay_spread"] = {"mean_driver_delay": {"all": d_all[0], "odd": d_odd[0], "even": d_even[0]},
+                          "mean_desk_delay": {"all": d_all[1], "odd": d_odd[1], "even": d_even[1]},
+                          "apart_per_cent": [100 * abs(d_odd[0] / d_even[0] - 1), 100 * abs(d_odd[1] / d_even[1] - 1)],
+                          "rate_odd": [rate_s1(io_)[m] for m in NAMES], "rate_even": [rate_s1(ie_)[m] for m in NAMES]}
+    print("the delays' measured spread, fitted on the odd days and on the even days: mean driver delay %.2f and %.2f minutes (%.1f per cent apart; "
+          "%.2f on all days), mean desk delay %.2f and %.2f minutes (%.1f per cent apart; %.2f on all days)" % (
+              d_odd[0], d_even[0], 100 * abs(d_odd[0] / d_even[0] - 1), d_all[0], d_odd[1], d_even[1], 100 * abs(d_odd[1] / d_even[1] - 1), d_all[1]))
+    cnc = np.bincount(w["car"], minlength=C).astype(float)
+    bc = lambda fv: (np.bincount(w["car"], weights=(1 - fv[1]) / fv[0], minlength=C) / cnc, np.bincount(w["car"], weights=1.0 / fv[2], minlength=C) / cnc)
+    (do_, ko_), (de_, ke_) = bc(fo), bc(fe)
+    S4["delay_spread"]["by_carrier"] = {"driver_odd": do_.tolist(), "driver_even": de_.tolist(), "desk_odd": ko_.tolist(), "desk_even": ke_.tolist(),
+                                        "driver_apart_per_cent": (100 * np.abs(do_ / de_ - 1)).tolist(), "desk_apart_per_cent": (100 * np.abs(ko_ / ke_ - 1)).tolist()}
+    print("the same by carrier, K1 to K6: mean driver delay on the odd days %s, on the even days %s (%.1f to %.1f per cent apart); mean desk delay "
+          "%s and %s (%.1f to %.1f per cent apart)" % (do_.round(2).tolist(), de_.round(2).tolist(), 100 * np.abs(do_ / de_ - 1).min(), 100 * np.abs(do_ / de_ - 1).max(),
+                                                      ko_.round(2).tolist(), ke_.round(2).tolist(), 100 * np.abs(ko_ / ke_ - 1).min(), 100 * np.abs(ko_ / ke_ - 1).max()))
+    print("%-44s %s" % ("the 2027 rate, delays from the odd days", "  ".join("%7.3f" % rate_s1(io_)[m] for m in NAMES)))
+    print("%-44s %s" % ("the 2027 rate, delays from the even days", "  ".join("%7.3f" % rate_s1(ie_)[m] for m in NAMES)))
+    S4["forcing"] = {}
+    for tag, st in (("driver's delay shortened a fifth", (0.8, 1.0, 1.0)), ("driver's delay lengthened a fifth", (1.2, 1.0, 1.0)),
+                    ("desk's delay shortened a fifth", (1.0, 0.8, 1.0)), ("desk's delay lengthened a fifth", (1.0, 1.2, 1.0)),
+                    ("both delays shortened a fifth", (0.8, 0.8, 1.0)), ("both delays lengthened a fifth", (1.2, 1.2, 1.0)),
+                    ("both delays shortened a tenth", (0.9, 0.9, 1.0)), ("both delays lengthened a tenth", (1.1, 1.1, 1.0)),
+                    ("at-once share down a fifth", (1.0, 1.0, 0.8)), ("at-once share up a fifth", (1.0, 1.0, 1.2))):
+        o_, l_, _, _ = s1_golden(w, stretch=st)
+        f = figures_for(o_, l_, r2["gold"], g_ld, W26, W27, N)
+        S4["forcing"][tag] = {"stretch": list(st), "rate": [f[m] for m in NAMES], "holds": klass(f) == klass(gold)}
+        print("%-44s %s  call %s" % (tag, "  ".join("%7.3f" % f[m] for m in NAMES), "holds" if klass(f) == klass(gold) else "moves"))
+    # ---- 3. the earlier stamp less its mean residual: two refusals
+    means = {"from the earlier stamp": arrivals["earlier stamp less its mean residual"], "from the check-in": w["oR"] - 1.0 / mu_f,
+             "from the confirmation": w["oP"] - (1 - pi_f) / lam_f}
+    rec_ = {"from the earlier stamp": s1[0][0], "from the check-in": s1[ix["the check-in alone, deconvolved by the desk's delay"]][0],
+            "from the confirmation": s1[ix["the confirmation alone, deconvolved by the driver's delay"]][0]}
+    S4["mean_shift_by_stamp"] = {k: otc_(by_group(w, (x > 0).astype(float))[0]).tolist() for k, x in means.items()}
+    S4["recovered_by_stamp"] = {k: otc_(x).tolist() for k, x in rec_.items()}
+    for k in means:
+        print("a stamp less its mean delay, on-time share K1 to K6, %-24s %s" % (k, " ".join("%6.2f" % x for x in S4["mean_shift_by_stamp"][k])))
+    for k in rec_:
+        print("the recovered distribution, on-time share K1 to K6, %-24s %s" % (k, " ".join("%6.2f" % x for x in S4["recovered_by_stamp"][k])))
+    # ---- 3 and 4. which check refuses which rival
+    print("rival arrivals put back through the fitted delays: share of earlier stamps after the slot end predicted against the record's | the three "
+          "statistics, predicted less observed in standard errors | the earlier stamp's histogram, chi-square on bins less 12 against the 1 per "
+          "cent point | the same for Cargas Levantia | for Meseta Carga | share of the refusal level | refused by | the three statistics' total miss in points")
+    S4["rivals"] = {}
+    S4["check_points"] = {"what": "the three statistics' total miss in points: the golden's own prediction, and each rival under its own "
+                                  "model of arrival and stamps (the line `check misses`)", "golden": miss(g_chk), "rivals": dict(rivals)}
+    for k, (chk, x2, bins) in tests.items():
+        z = zs(chk)
+        df = int(bins.sum()) - 12
+        by = [t for t, bad in (("the statistics", max(abs(v) for v in z) > 2.576), ("the histogram", float(x2.sum()) > chi2_point(df))) if bad]
+        car_ = {m: (float(x2[2 * c:2 * c + 2].sum()), int(bins[2 * c:2 * c + 2].sum()) - 2) for c, m in enumerate(NAMES)}
+        S4["rivals"][k] = {"level": [chk["level"][0], chk["level"][1]], "z": z, "chi2": float(x2.sum()), "df": df, "point": chi2_point(df),
+                           "by_carrier": {m: [v[0], v[1], chi2_point(v[1])] for m, v in car_.items()}, "refused_by": by,
+                           "ratio": ratio(chk, float(x2.sum()), df), "miss_points": miss(chk)}
+        print("  %-66s %6.3f against %6.3f | %s | %6.0f on %d against %.0f | %5.0f on %d against %.0f | %5.0f on %d against %.0f | %6.2f | %s | %.3f" % (
+            k, chk["level"][0], chk["level"][1], " ".join("%6.1f" % v for v in z), x2.sum(), df, chi2_point(df),
+            car_["K2"][0], car_["K2"][1], chi2_point(car_["K2"][1]), car_["K4"][0], car_["K4"][1], chi2_point(car_["K4"][1]),
+            ratio(chk, float(x2.sum()), df), " and ".join(by) or "neither", miss(chk)))
+    fz = zs(f_chk)
+    print("  %-66s %6.3f against %6.3f | %s | %6.0f on %d against %.0f | share of the refusal level %.2f" % (
+        "delay model applied row by row", f_chk["level"][0], f_chk["level"][1], " ".join("%6.1f" % v for v in fz), f_gof[0], f_gof[1] - 12,
+        chi2_point(f_gof[1] - 12), ratios["delay model applied row by row"]))
+    gz = zs(g_chk)
+    print("  %-66s %6.3f against %6.3f | %s | %6.0f on %d against %.0f | share of the refusal level %.2f" % (
+        "the golden (its histogram is the one it was fitted to)", g_chk["level"][0], g_chk["level"][1], " ".join("%6.1f" % v for v in gz),
+        s1[0][3][0], s1[0][3][1] - 12, chi2_point(s1[0][3][1] - 12), g_ratio))
+    S4["golden_check"] = {"z": gz, "chi2": s1[0][3][0], "df": s1[0][3][1] - 12, "point": chi2_point(s1[0][3][1] - 12), "ratio": g_ratio}
+    # ---- 4. the two-way regression: its constant as coded, and matched to the record
+    al0, be0, ca0, cb0, _, _ = two_way_effects(w)
+    cut = min(np.quantile(al0[ca0 > 0], 0.10), np.quantile(be0[cb0 > 0], 0.10))
+    fm = F("matched", "gold")
+    S4["two_way"] = {"coded": {"mean_shift_driver": float(al.mean()), "mean_shift_desk": float(be.mean()),
+                               "cells_floored": [int(((al0 - cut) < 0)[ca0 > 0].sum()), int((ca0 > 0).sum()), int(((be0 - cut) < 0)[cb0 > 0].sum()), int((cb0 > 0).sum())],
+                               "on_time": otc_(r1["shift"][0]).tolist(), "rate_golden_loss": [F("shift", "gold")[m] for m in NAMES],
+                               "rate_door_loss": [named["rigorous"][m] for m in NAMES],
+                               "on_time_shifted_confirmation": otc_(by_group(w, ((w["oP"] - al) > 0).astype(float))[0]).tolist(),
+                               "on_time_shifted_check_in": otc_(by_group(w, ((w["oR"] - be) > 0).astype(float))[0]).tolist(),
+                               "disagreement_sd": float(np.std((w["oP"] - al) - (w["oR"] - be)))},
+                     "matched": {"mean_shift_driver": shifts_m[0], "mean_shift_desk": shifts_m[1], "on_time": otc_(r1["matched"][0]).tolist(),
+                                 "rate_golden_loss": [fm[m] for m in NAMES],
+                                 "on_time_shifted_confirmation": otc_(by_group(w, (sP_m > 0).astype(float))[0]).tolist(),
+                                 "on_time_shifted_check_in": otc_(by_group(w, (sR_m > 0).astype(float))[0]).tolist(),
+                                 "disagreement_sd": float(np.std(sP_m - sR_m))}}
+    T = S4["two_way"]
+    print("two-way regression, the constant as coded (the smaller of the two sets' tenth centiles off both, effects below nought set to nought: "
+          "%d of %d driver cells and %d of %d desk cells): mean shift %.2f minutes on the confirmation and %.2f on the check-in" % (
+              tuple(T["coded"]["cells_floored"]) + (T["coded"]["mean_shift_driver"], T["coded"]["mean_shift_desk"])))
+    print("two-way regression, the constant matched to the record's share of earlier stamps after the slot end: mean shift %.2f minutes on the "
+          "confirmation and %.2f on the check-in" % (T["matched"]["mean_shift_driver"], T["matched"]["mean_shift_desk"]))
+    for k, tag in (("coded", "constant as coded"), ("matched", "constant matched")):
+        print("  %-18s on-time share K1 to K6 %s | the 2027 rate with the golden's loss fit %s" % (
+            tag, " ".join("%6.2f" % x for x in T[k]["on_time"]), " ".join("%6.3f" % x for x in T[k]["rate_golden_loss"])))
+        print("  %-18s the two shifted stamps disagree by %.1f minutes a consignment (standard deviation); on-time share from the shifted "
+              "confirmation alone %s, from the shifted check-in alone %s" % (tag, T[k]["disagreement_sd"],
+              " ".join("%6.2f" % x for x in T[k]["on_time_shifted_confirmation"]), " ".join("%6.2f" % x for x in T[k]["on_time_shifted_check_in"])))
+    # ---- one step lost, the other made by any admitted rebuild: every wrong estimator of a step priced beside each
+    # admitted rebuild of the other step (the lattice and the run routes pair it with the golden or one other fit)
+    print("one step lost and the other made by any admitted rebuild: wrong calls of the pairings | house rubric low to high | v4-ECF low to high | "
+          "pairings over 50 on either | the dearest pairing and what it lands")
+    S4["cross"] = {}
+    tags1 = (("P", "the carrier stamp"), ("R", "the desk stamp"), ("min", "the earlier stamp"), ("cut20", "stamps within 20 minutes"),
+             ("cut45", "stamps within 45 minutes"), ("ties", "stamps within 2 minutes"), ("generous", "both mean delays taken off"),
+             ("shift", "two-way regression, constant as coded"), ("matched", "two-way regression, constant matched to the record"),
+             ("flat", "delay model applied row by row"), ("meanres", "the earlier stamp less its mean residual"))
+    tags2 = (("booked", "the booked shortages"), ("transfer", "the door rate carried over"), ("claims", "the claims"),
+             ("all_loss", "all count loss"), ("pooled", "the pooled rate"), ("wald1.25", "heavy against light at 1.25"),
+             ("wald1.5", "heavy against light at 1.50"), ("excess", "the excess over the counting branches' loss per unit sold"))
+    for step, tags in (("stamps", tags1), ("loss", tags2)):
+        for key, tag in tags:
+            if step == "stamps":
+                ps = [(name2[k], price(figures_for(r1[key][0], r1[key][1], s2[k], g_ld, W26, W27, N))) for k in a2]
+            else:
+                ps = [(V1[i][0], price(figures_for(s1[i][0], s1[i][1], r2[key], g_ld, W26, W27, N))) for i in a1]
+            top = max(ps, key=lambda t: (t[1][1], t[1][2]))
+            over = sum(1 for _, t in ps if max(t[1], t[2]) > 50.0)
+            S4["cross"]["%s: %s" % (step, tag)] = {"pairings": len(ps), "wrong_calls": sum(1 for _, t in ps if not t[0]),
+                                                   "house": [min(t[1] for _, t in ps), max(t[1] for _, t in ps)],
+                                                   "v4": [min(t[2] for _, t in ps), max(t[2] for _, t in ps)], "over_50": over,
+                                                   "over_50_with": [n for n, t in ps if max(t[1], t[2]) > 50.0],
+                                                   "each": [{"with": n, "call_right": t[0], "house": t[1], "v4": t[2], "lands": t[3]} for n, t in ps],
+                                                   "dearest": {"with": top[0], "house": top[1][1], "v4": top[1][2], "lands": top[1][3]}}
+            print("  %-6s %-56s %2d of %2d wrong | %5.1f to %5.1f | %5.1f to %5.1f | %2d over 50 | with %s: %s" % (
+                step, tag, sum(1 for _, t in ps if not t[0]), len(ps), min(t[1] for _, t in ps), max(t[1] for _, t in ps),
+                min(t[2] for _, t in ps), max(t[2] for _, t in ps), over, top[0], ", ".join(top[1][3]) or "none"))
+            if over:
+                print("         over 50 with: %s" % "; ".join("%s (%.1f, %.1f: %s)" % (n, t[1], t[2], ", ".join(x for x in t[3] if x.startswith("R27")))
+                                                              for n, t in ps if max(t[1], t[2]) > 50.0))
+    # ---- 5. the stock term's t on branch-clustered errors
+    S4["stock_term"] = {"per_1000": float(stock_term(w)[0]), "t_classical": float(stock_term(w)[1]), "t_branch_clustered": float(stock_term_cluster(w)[1])}
+    print("stock term at the counting branches, errors clustered on the branch: %.2f per 1,000 units held, t %.1f" % stock_term_cluster(w))
+    spec["stage4"] = S4
     return spec
 
 

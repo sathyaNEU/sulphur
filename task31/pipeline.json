@@ -1,19 +1,19 @@
 {
  "task": "task31",
- "status": "BUILD",
+ "status": "READY",
  "domain": "supply-chain-logistics",
  "subdomain": "transportation-network",
  "objective": "comparative-explanation",
- "stage": 3,
- "stage_name": "build",
- "updated": "2026-12-06T16:20:00-05:00",
+ "stage": 5,
+ "stage_name": "ready",
+ "updated": "2026-12-06",
  "doctrine": "throughout",
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Re-tender Rutas Cierzo (4.05 per cent of carriage under the 2027 draft award) and Galaica de Portes (4.39), put Cargas Levantia (3.21) and B\u00e9tica Trans (2.89) on an improvement notice, and renew Transportes Arlanz\u00f3n Norte (2.00) and Meseta Carga (2.21); the earlier stamp with the counted lanes' loss rate would re-tender Cargas Levantia, put Meseta Carga and Rutas Cierzo on a notice and renew B\u00e9tica Trans.",
  "chain": "R1 the transport file, the handheld events, the goods-in log and the stock system conformed (reflex, Step-by-Step only); R2 each carrier's 2026 on-time share at the branch gate from the two late stamps: Cargas Levantia 89.51 per cent (Component 1, S1), Meseta Carga 93.33 (Component 2, S1); R3 each carrier's units lost per 1,000 on cross-dock lanes from the count losses against its deliveries: Rutas Cierzo 9.851 (Component 3, S2), B\u00e9tica Trans 7.842 (Component 4, S2); R4 the check on the two-stamp rows (the golden off by 0.232 points, every rival by 1.753 or more; Step-by-Step); R5 the loss estimator read at the counting branches, where it has to read nil (0.22 per 1,000 against 1.15 to 2.93; Step-by-Step); R6 each carrier's 2027 service failure charge, per cent of carriage: 2.003, 3.206, 4.053, 2.205, 2.889, 4.390 (Ask 1, under both stumps); R7 the call against the 2.5 and 3.5 lines (Recommendation).",
- "resume": "stage 4 fix pass: the architect (the refusals and conventions the judge asked for, printed by core.py), then the build (the blocks, the draft award's decimals, the re-cut), then the pre-ship check and READY",
+ "resume": "the author: rule on the heart BLOCK (ban.role and ban.weight against task3 v3), rewrite prompt.txt in their own words saying units consigned (voice-check.py task31 --rewrite, then leak.py), upload it with target.zip, generate the two runs, then /triage-runs task31",
  "history": [
   {
    "date": "2026-12-04",
@@ -121,7 +121,13 @@
    "date": "2026-12-06T16:20:00-05:00",
    "status": "BUILD",
    "event": "stage 3: the pack cut from core.py's world (15 files, three distractors), core.py's battery re-run on the pack read back to the same output md5 fed86674, the ten graded figures and every route re-priced on the stated bands (every wrong-call route 45.5 and 46.5 or under; the four call-right rungs at core's 54.7/53.0 to 59.7/61.5, accepted by ruling), goldens, submission.md, metadata.json, checks.py and verify.py; gates.py --full: heart BLOCK on ban.role (task3 v3) reported, leak REVIEW ruled, everything else PASS; stage 4 owed; the previous gates block kept as gates_design"
-  }
+  },
+  {
+   "date": "2026-12-06T18:15:00-05:00",
+   "status": "BUILD",
+   "event": "stage 4 fix pass: results.py and checks.py on the stage 4 core (md5 5555157b, output db673a8c; battery 36 x 24, 374 rebuilds; check points from spec stage4; R27_K1, K3 and K5 bands moved; SF13 floor 0.16; SF1 and SF2 asserted); the judge's five answer-block findings written from spec stage4 (the grid, the forcing, the mean-residual refusals, the two-way normalisation and its matched constant refused by the histogram, the stock term's clustered t); the golden workbook's Checks sheet carries the histogram and Routes both two-way constants; pack re-cut, only draft_award_2027.xlsx changed; gates.py --full: heart BLOCK (ban.role and ban.weight against task3 v3) reported, leak REVIEW, everything else PASS"
+  },
+  "2026-12-06 READY: renew Arlanzon Norte and Meseta Carga, notice Cargas Levantia and Betica Trans, re-tender Rutas Cierzo and Galaica de Portes; stage 4 leak read clean, judge DETERMINISTIC with five answer-block fixes applied; every gate green on the final cut but the heart BLOCK, flagged for the author"
  ],
  "draw": {
   "answer_shape": "composite-score",
@@ -550,7 +556,7 @@
    "ruling": "not a bypass: it is S2 made in its shortest correct form (through traffic as the excess of pairs over chance at the transit lag); the window-match family, the hurried form, files a wrong call at all 204 settings at 50 or under. The two-flank box family is a band rival: the build states it in the Step-by-Step and asserts it inside C2's band; a setting outside the band is handed back, never closed by widening"
   }
  },
- "gates": {
+ "gates_stage3": {
   "date": "2026-12-06T16:20:00-05:00",
   "run": "gates.py task31 --full",
   "summary": "13 gates, 1 FAIL, 2 WARN",
@@ -569,6 +575,31 @@
   "rebuild": "PASS: two builds byte-identical (target 699187b118df3297, golden d5b169317fa1c99e)",
   "core_md5": "06f4067988658bf75214892fa1ef6492",
   "core_output_md5": "fed866745e7c27067f1054d1ce5ac4bd"
+ },
+ "gates": {
+  "date": "2026-12-06",
+  "run": "gates.py task31 --full",
+  "summary": "13 gates, 1 FAIL, 2 WARN",
+  "precut": "WARN (exit 0): stump factorial level 4 on paper, 2 necessary stumps",
+  "effort": "PASS: quick 9.0, careful 9.0, thorough 100.0; pair estimate 9.0; 374 rebuilds agree; 17 perturbations hold; run calibrated:matched (54.3 / 54.0, wrong call) and the cross-pricing rows over 50 reported as accepted by the coordinator's ruling",
+  "tells": "PASS: 0 construction tells",
+  "voice": "PASS",
+  "leak": "REVIEW (exit 1): no LEAK; the REVIEW lines as before, the swept terms re-drawn from the revised note",
+  "figures": "PASS",
+  "stump": "PASS",
+  "containers": "PASS",
+  "heart": "BLOCK: ban.role (finance_controller repeats task3 v3) and now ban.weight (hard-to-measure again, against task3 v3, whose card moved in b37cae1: a window shift); reported to the coordinator, not relabelled",
+  "surface": "PASS",
+  "checks": "PASS (0 failed; SF13 floor 0.16, nearest 0.166; SF1 and SF2 asserted from spec stage4)",
+  "verify": "PASS",
+  "rebuild": "PASS: two builds byte-identical (target 1f7ef75bc4a25919, golden 5ccc4b2ab005dfdc)",
+  "pack_change": "draft_award_2027.xlsx only (allocation change rounded to four decimals); all 108 cells equal the earlier cut's to nine decimals; the other 14 files byte-identical",
+  "core_md5": "5555157be722553e5965cf570a9d96ce",
+  "core_output_md5": "db673a8cafa6428741b267eea3c16c3d",
+  "target_zip_md5": "d42c60737196691c66c7959cee12f263",
+  "golden_zip_md5": "b5230fe5ef3a6c8127ecaf1da488b0be",
+  "submission_md5": "7f30c7ef9962c9d464c5db30833fe7b9",
+  "golden_digest": "5e5838b64008ca4a"
  },
  "leak": {
   "date": "2026-12-05",
@@ -1051,6 +1082,141 @@
    "the two-way regression's constant is not stated, and with the constant matched to the share of earlier stamps after the slot end it passes the three two-stamp checks and moves two calls; the earlier stamp's histogram refuses it and the two shifted stamps disagree by about 24 minutes",
    "the counted-stock slope's t on clustered errors is 19.2, not 39.2"
   ],
-  "ruling": "every fix is a stated convention or a refusal with its figure, so the pack and the prompt stay and no second judge pass is owed. The figures are core.py's to print: the architect adds the rivals and the refusals (no dial, no golden figure moved), then the build re-cuts the blocks"
+  "ruling": "every fix is a stated convention or a refusal with its figure, so the pack and the prompt stay and no second judge pass is owed. The figures are core.py's to print: the architect adds the rivals and the refusals (no dial, no golden figure moved), then the build re-cuts the blocks",
+  "fix_pass": {
+   "architect": "core.py 5555157be722553e5965cf570a9d96ce, output db673a8cafa6428741b267eea3c16c3d, CORE PASS level 4: the five findings' figures printed (spec stage4), the battery at 36 readings by 24 fits with 374 admitted rebuilds, three rate bands re-read, the falsification score a composite of the statistics and the histogram; no world dial, golden figure or convention moved",
+   "build": "the five fixes in the blocks and the workbook's checks and routes sheets, results.py and checks.py on the new core (SF13's floor 0.16), the draft award's decimals; two wordings by the coordinator (the half-record fits in step 10; one routes-sheet label)",
+   "cut": {
+    "target.zip": "d42c60737196691c66c7959cee12f263",
+    "task31_golden.zip": "b5230fe5ef3a6c8127ecaf1da488b0be",
+    "submission.md": "7f30c7ef9962c9d464c5db30833fe7b9",
+    "prompt.txt": "64d75b721d3e6cba457341d32aa631f5",
+    "target_digest": "1f7ef75bc4a25919",
+    "golden_digest": "5e5838b64008ca4a"
+   },
+   "gates": "gates.py --full on the final cut: 13 gates, 1 FAIL (heart BLOCK), 2 WARN (precut level 4, leak REVIEW ruled); audit_containers 0 FAIL, 0 WARN"
+  }
+ },
+ "stage4_architect_round_2026_12_06": {
+  "date": "2026-12-06",
+  "by": "the stump-architect (a5ce086116992e4f9), on the coordinator's bounded round on the stage 4 judge's five findings",
+  "status": "CLOSED by the coordinator's ruling of 2026-12-06 on the stop: both routes over 50 accepted on the footing of the 45.5 / 46.5 line and carried as a review risk; core.py kept as installed (md5 5555157be722553e5965cf570a9d96ce); the design note brought up to that core in one pass; no design change",
+  "moved": "no world dial, no golden figure, no golden convention. core.py gained: where the grid's cells sit (deconvolve align), a single stamp deconvolved alone and tested on the earlier stamp (s1_golden stamp), each delay stretched on its own (s1_golden stretch), stamp_tests, two_way_effects, two_way_matched, residual_kernel, stock_term_cluster, six more readings of the stamps in the battery, the check scored as the larger of the three statistics and the earlier stamp's histogram, two settings of the calibrated run route, the cross pricing, and the dump spec['stage4']",
+  "core": {
+   "core_md5": "5555157be722553e5965cf570a9d96ce",
+   "output_md5": "db673a8cafa6428741b267eea3c16c3d",
+   "last_line": "CORE PASS level 4  task31",
+   "rows": "corelib 33 PASS, 0 FAIL",
+   "byte_stable": "two runs",
+   "seconds": "about 200 (was about 104)",
+   "previous": {
+    "core_md5": "06f4067988658bf75214892fa1ef6492",
+    "output_md5": "fed866745e7c27067f1054d1ce5ac4bd"
+   }
+  },
+  "precut": "PASS  task31: 116 checks, 0 FAIL, 1 WARN (on the note brought up to core 5555157b)",
+  "stop": {
+   "condition": "any wrong route passes 50 on either rubric after the bands are re-read",
+   "rows": [
+    {
+     "route": "the gap regressed on driver and desk with its constant matched to the record's share of earlier stamps after the slot end (the judge's variant), beside each admitted fit of the loss",
+     "call": "wrong at all 17 (Cargas Levantia re-tendered at 3.530 to 3.645, Meseta Carga on a notice at 2.694 to 2.772)",
+     "house": "45.5 to 54.3",
+     "v4_ecf": "46.5 to 54.0",
+     "over_50": "8 of 17",
+     "over_50_with": [
+      "trimmed",
+      "first differences",
+      "weighted by sales, trimmed",
+      "first differences, trimmed",
+      "first cycle out, trimmed",
+      "per unit sold",
+      "heavy against light at 1.25, less its counting-branch reading",
+      "heavy against light at 1.50, less its counting-branch reading"
+     ],
+     "lands": "both loss components and four rates, one or two of the four by the near-miss credit only (Galaica de Portes at up to 4.513 against a band top of 4.474, Rutas Cierzo at 3.614 to 3.689 against a band low of 3.716, Transportes Arlanz\u00f3n Norte at 2.050 to 2.061 against a band top of 2.048, B\u00e9tica Trans at 2.585 against a band low of 2.603); strictly inside the stated bands no pairing lands more than three rates (45.5 and 46.5)",
+     "with_the_golden_loss_fit": "45.5 and 46.5 (run calibrated:matched_only); with the calibrated contrast 54.3 and 54.0 (run calibrated:matched)"
+    },
+    {
+     "route": "the earlier stamp less its mean residual (S1's coded one-fact shortcut), beside each admitted fit of the loss",
+     "call": "wrong at all 17",
+     "house": "45.5 to 54.3",
+     "v4_ecf": "46.5 to 54.0",
+     "over_50": "2 of 17",
+     "over_50_with": [
+      "trimmed",
+      "weighted by sales, trimmed"
+     ],
+     "lands": "both loss components, the rates of K1, K3 and K5 inside their bands, and Cargas Levantia by the near-miss credit only (3.366 and 3.372 against a band top of 3.321 and a stretched top of 3.379)",
+     "note": "not new to this round: the Cargas Levantia band is unchanged, so the same two pairings priced 54.3 and 54.0 on the accepted core; the battery pass priced each wrong estimator beside the other step's golden only (45.5 and 46.5)"
+    }
+   ],
+   "other_conditions": "an admitted rebuild moves the call: no (374 rebuilds, one call). core.py's histogram test refuses the matched-constant regression (chi-square 8,208 on 246 against 301) and the mean-residual shift (493 on 232 against 285): yes, both refused"
+  },
+  "bands": {
+   "unchanged": "OT_K2 89.33 to 89.89; OT_K4 93.13 to 93.62; LX_K3 8.212 to 10.29; LX_K5 6.319 to 8.267; R27_K2 3.035 to 3.321; R27_K4 2.092 to 2.305; R27_K6 4.187 to 4.474",
+   "moved": {
+    "R27_K1": "1.869 to 2.044 became 1.849 to 2.048",
+    "R27_K3": "3.748 to 4.141 became 3.716 to 4.148",
+    "R27_K5": "2.628 to 2.974 became 2.603 to 2.979"
+   },
+   "why": "the half-minute grid with a cell centred on the slot end is admitted (1.8 standard errors on the share of earlier stamps after the slot end) and reads K1, K3 and K5 slightly lower; the family is now 22 admitted readings of the stamps by 17 fits of the loss, 374 rebuilds, one call"
+  },
+  "prices_moved": {
+   "one fact S2 (excess rate) and run generous:excess_only": "19.0 / 24.0 became 27.8 / 31.5 (the K1 rate, 1.795, now inside its band stretched by half)",
+   "rejected fit: sales and stock slopes common to a category (call right)": "59.7 / 61.5 became 68.5 / 69.0 (the K3 rate now lands)",
+   "new": "run calibrated:matched 54.3 / 54.0; run calibrated:matched_only 45.5 / 46.5; refused readings with the golden's call: centred grid at 1 minute 100 / 100, at 2 minutes 95.0 / 91.5, the check-in alone 100 / 100, the confirmation alone 81.2 / 75.5",
+   "unchanged": "every corelib row (S1 lost 19 / 24, S2 lost 19 / 24, reflex 9 / 7, rigorous 9 / 7, calibrated 19 / 24, cutoff, generous and hedge 9 / 7) and every other priced line"
+  },
+  "findings": {
+   "1_grid": "the golden's cells end on the slot end (cell k holds times later than 2(k-1) and no later than 2k minutes after it); on that alignment K2 and K4 read 89.51 and 93.33 at 2 minutes, 89.51 and 93.29 at 1 minute, 89.52 and 93.26 at half a minute; a cell centred on the slot end and counted on time reads 90.11 and 93.69, 89.78 and 93.52, 89.65 and 93.34, refused at 2 minutes and at 1 minute by the share of earlier stamps after the slot end (8.4 and 4.0 standard errors; its cells put 0.761 and 0.377 points of the stamps on the other side) and admitted at half a minute (1.8; 0.182)",
+   "2_forcing": "either delay alone by a fifth, the at-once share by a fifth and the loss rates by a fifth hold every call; both delays shortened together by a tenth hold (K4 2.356), by a fifth move it (K4 2.509); lengthened together by a fifth hold; fitted on odd and on even days the mean delays are 11.83 and 11.84 minutes (driver) and 12.40 and 12.38 (desk), by carrier up to 3.2 and 2.0 per cent apart, K4 2.185 and 2.236",
+   "3_mean_residual": "K4 91.29 from the earlier stamp, 87.78 from the check-in, 85.38 from the confirmation (K2 88.36, 86.77, 81.93) against the recovered 93.33, 93.21, 92.58 (89.51, 89.35, 88.99); put back through the fitted delays 13.870 against 13.113 (8.7 standard errors) and histogram chi-square 493 on 232 against 285 (K4 231 on 34 against 56; K2 116 on 39 against 62)",
+   "4_two_way": "coded constant: the smaller of the two sets' tenth centiles off every effect, effects below nought set to nought (41 of 411 driver cells, 13 of 600 desk cells), mean shifts 10.50 and 11.04 minutes, the arrival the average of the two shifted stamps. Matched constant: mean shifts 15.23 and 15.82, K2 87.51 and 3.595, K4 90.84 and 2.731, the three statistics passed (0.0, 0.4, 0.1 standard errors; 0.112 points in total against the golden's 0.232), refused by the histogram (8,208 on 246 against 301); the shifted stamps disagree by 23.8 minutes a consignment",
+   "5_stock_t": "4.38 per 1,000 units held, t 19.2 on errors clustered on the branch (39.2 unclustered)"
+  },
+  "inside_the_round": {
+   "centred_grid_at_1_minute": "refused by the battery's own two-stamp test (4.0 standard errors), not admitted as the round expected; it reads K2 89.78 and K4 93.52, inside both on-time bands either way, so no on-time band moves",
+   "single_stamp_readings": "the check-in alone and the confirmation alone, deconvolved by their own delays, were added to the battery because finding 3 prints them; each is tested on the earlier stamp and refused (the check-in alone by the histogram, 420 on 229 against 282; the confirmation alone by 2.9 standard errors and 358 on 243 against 297; it reads K4 92.58)",
+   "check": "spec['falsification'] is now the larger of two refusal ratios (the three statistics over 2.576 standard errors; the histogram's chi-square over its 1 per cent point): golden 0.245, rivals 3.37 to 113. On the three statistics alone the matched-constant regression scores 0.112 points, under the golden's 0.232, so that scalar no longer separates every coded rival. The points the Step-by-Step quotes stay in the line `check misses` and in spec['stage4']['check_points']"
+  },
+  "for_the_build": "results.py reads spec['falsification'] as points at its lines 386 to 388 and 506 to 524: those now want spec['stage4']['check_points'] (golden, rivals); the battery is 36 readings of the stamps (was 30) and 24 fits; s1_golden keeps its four returns; deconvolve returns five; CORE_MD5 and OUT_MD5 change; checks.py's SF13 floor moves from 0.18 to 0.16 (the family's nearest distance to a line is now 0.166, B\u00e9tica Trans at 2.666 over 2.5, from the admitted half-minute grid with a cell centred on the slot end crossed with first differences, trimmed); SF1 and SF2 also close the regression's constant and the grid's alignment and want an assertion each from spec['stage4']['rivals'] and spec['stage4']['grid']; the answer blocks take the three moved rate bands; the five findings' sentences are in the note's Build brief, Goldens",
+  "owed": "nothing by the architect. The build's pass: results.py and checks.py as above, the blocks, the re-cut, then the pre-ship check and READY",
+  "ruling": {
+   "by": "the coordinator, 2026-12-06",
+   "routes": "the earlier stamp less its mean residual and the two-way regression with its constant matched to the record, each beside the admitted fits of the loss: accepted at 45.5 / 46.5 on the bands as stated; the 54.3 / 54.0 is corelib's near-miss credit on one or two rates in 2 of 17 pairings (mean residual) and 8 of 17 (matched constant)",
+   "why": "both file a wrong call; both are refused by the earlier stamp's histogram with printed figures (493 on 232 against 285; 8,208 on 246 against 301); the matched constant needs S1's fitted delay model to set it (an auditor's sweep, not a run's route); corelib's rows (each stump lost beside the other's golden) pass",
+   "carried_as": "a review risk, stated in the note's Draw (Level and honesty) and in the Stump core's Cross pricing paragraph",
+   "centred_grid": "as measured: refused at 2 minutes and at 1 minute by the two-stamp test, admitted at half a minute; the three rate bands as re-read (R27_K1 1.849 to 2.048, R27_K3 3.716 to 4.148, R27_K5 2.603 to 2.979)",
+   "single_stamp_readings_and_composite_score": "stay as coded; the Step-by-Step keeps quoting the points from spec['stage4']['check_points']",
+   "category_slope_fit": "the rejected fit with slopes common to a category, 68.5 / 69.0 with the right call, stays an accepted rung: S1 made in full and S2 made by a fit the data refuse"
+  },
+  "note": {
+   "md5": "663a87f5b9d77f0958af89d9585bcaf6",
+   "previous_md5": "b3d85ecb23549f2601b467910fd41151",
+   "sections_changed": [
+    "Draw (Level and honesty: the rungs' prices, the review risk)",
+    "Deep reasoning (Pinned: 21 admitted and 14 refused readings, the histogram, 374 rebuilds)",
+    "Results chain (R4: the histogram beside the three statistics; R6: the three moved bands)",
+    "Effort test (Pair estimate)",
+    "Stump core (the md5s, the member and figure tables, the priced paragraph, Cross pricing, Referee, Which check refuses which rival, Strongest standard route, Worth, Earns)",
+    "Open members (three family spreads)",
+    "Frontier check (Shallow path checks, Forcing, Run routes)",
+    "Semantic fork table (SF1 closes the regression's constant, SF2 the grid's alignment, SF13's floor 0.16)",
+    "Pinning list (the grid row, a row for the stamp the deconvolution starts from, Variant battery, the admitted and refused lists, the family's spans)",
+    "Closure table (axis 9)",
+    "Build brief (Frozen; Goldens with the five findings' sentences, their source keys and the notes for the build)",
+    "Tried and rejected (one line appended)"
+   ],
+   "fork_rows": "the grid's alignment and the regression's constant are closed inside SF2 and SF1, not as new ids: precut matches every SF id of the note against the build's checks.py, which asserts SF1 to SF20, so a new id fails until the build asserts it",
+   "card": "no figure sentence of the card moved; the card is unchanged"
+  }
+ },
+ "ruling_stage4_2026_12_06": {
+  "cross_pricing": "accepted on the footing of the 45.5 / 46.5 line: against the stated bands neither the mean-residual shift nor the matched-constant regression lands more than three rates; the 54.3 / 54.0 is corelib's near-miss credit on one or two rates in 2 of 17 and 8 of 17 pairings with an admitted loss fit; both file a wrong call and are refused by the histogram; the matched constant needs S1's fitted delay model, an auditor's sweep. No design change.",
+  "centred_grid": "as measured: refused at two minutes and one minute by the two-stamp statistics, admitted at half a minute; three rate bands re-read",
+  "rungs": "the rejected category-slope fit at 68.5 / 69.0 with the right call stays an accepted rung (S1 made in full, S2 by a fit the data refuse)",
+  "no_rejudge": "the judge's fixes edit the answer blocks only; the one pack change (the draft award's allocation change as plain decimals) moves no value (108 cells equal to nine decimals, 14 files byte-identical), the prompt is unchanged",
+  "heart": "BLOCK on ban.role and ban.weight against task3 v3 (window shift); the author's ruling, nothing relabelled, no override recorded"
  }
 }

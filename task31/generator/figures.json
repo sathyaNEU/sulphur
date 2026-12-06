@@ -17,8 +17,8 @@
   },
   "rejected fit: sales and stock slopes common to a category": {
    "call_right": true,
-   "house": 59.7,
-   "v4": 61.5
+   "house": 68.5,
+   "v4": 69.0
   }
  },
  "admitted_fits": [
@@ -60,7 +60,9 @@
   "lateness fitted half-year by half-year",
   "lateness a mixture of three normals",
   "grid of 3 minutes with the trimmed mean",
-  "driver and desk cells both drawn toward their pools"
+  "driver and desk cells both drawn toward their pools",
+  "grid of half a minute",
+  "grid of half a minute, a cell centred on the slot end and counted on time"
  ],
  "at_once": {
   "Bética Trans": 0.782,
@@ -73,9 +75,9 @@
  "battery": {
   "fits": 24,
   "fits_admitted": 17,
-  "readings": 30,
-  "readings_admitted": 20,
-  "rebuilds": 340
+  "readings": 36,
+  "readings_admitted": 22,
+  "rebuilds": 374
  },
  "call": [
   "Transportes Arlanzón Norte: renew",
@@ -159,7 +161,7 @@
  },
  "family_rates": {
   "Bética Trans": [
-   2.685,
+   2.666,
    2.916
   ],
   "Cargas Levantia": [
@@ -175,11 +177,11 @@
    2.269
   ],
   "Rutas Cierzo": [
-   3.813,
+   3.788,
    4.076
   ],
   "Transportes Arlanzón Norte": [
-   1.898,
+   1.882,
    2.015
   ]
  },
@@ -274,6 +276,226 @@
     "Galaica de Portes: re-tender"
    ],
    "figures": {
+    "K1": 2.0144,
+    "K2": 3.2867,
+    "K3": 4.0778,
+    "K4": 2.33,
+    "K5": 2.9041,
+    "K6": 4.4898
+   },
+   "holds": true,
+   "input": "driver's delay shortened a fifth"
+  },
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
+    "K1": 1.9954,
+    "K2": 3.1565,
+    "K3": 4.0356,
+    "K4": 2.1151,
+    "K5": 2.878,
+    "K6": 4.3251
+   },
+   "holds": true,
+   "input": "driver's delay lengthened a fifth"
+  },
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
+    "K1": 2.0251,
+    "K2": 3.4225,
+    "K3": 4.0952,
+    "K4": 2.417,
+    "K5": 2.9112,
+    "K6": 4.6242
+   },
+   "holds": true,
+   "input": "desk's delay shortened a fifth"
+  },
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
+    "K1": 1.9837,
+    "K2": 3.0189,
+    "K3": 4.0178,
+    "K4": 2.0266,
+    "K5": 2.8703,
+    "K6": 4.1878
+   },
+   "holds": true,
+   "input": "desk's delay lengthened a fifth"
+  },
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
+    "K1": 1.9727,
+    "K2": 2.9453,
+    "K3": 3.9941,
+    "K4": 1.9143,
+    "K5": 2.856,
+    "K6": 4.0956
+   },
+   "holds": true,
+   "input": "both delays lengthened a fifth"
+  },
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
+    "K1": 2.0184,
+    "K2": 3.3398,
+    "K3": 4.0829,
+    "K4": 2.3563,
+    "K5": 2.9058,
+    "K6": 4.5399
+   },
+   "holds": true,
+   "input": "both delays shortened a tenth"
+  },
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
+    "K1": 1.988,
+    "K2": 3.0745,
+    "K3": 4.0235,
+    "K4": 2.0577,
+    "K5": 2.8727,
+    "K6": 4.2418
+   },
+   "holds": true,
+   "input": "both delays lengthened a tenth"
+  },
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
+    "K1": 1.9647,
+    "K2": 3.1671,
+    "K3": 3.954,
+    "K4": 2.151,
+    "K5": 2.8261,
+    "K6": 4.3435
+   },
+   "holds": true,
+   "input": "at-once share down a fifth"
+  },
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
+    "K1": 2.0403,
+    "K2": 3.2407,
+    "K3": 4.1274,
+    "K4": 2.267,
+    "K5": 2.9376,
+    "K6": 4.4331
+   },
+   "holds": true,
+   "input": "at-once share up a fifth"
+  },
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
+    "K1": 2.0001,
+    "K2": 3.1967,
+    "K3": 4.0476,
+    "K4": 2.1846,
+    "K5": 2.8884,
+    "K6": 4.3936
+   },
+   "holds": true,
+   "input": "delays fitted on the odd days"
+  },
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
+    "K1": 2.0031,
+    "K2": 3.1931,
+    "K3": 4.0466,
+    "K4": 2.2356,
+    "K5": 2.881,
+    "K6": 4.3771
+   },
+   "holds": true,
+   "input": "delays fitted on the even days"
+  },
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
     "K1": 1.7863,
     "K2": 3.0621,
     "K3": 3.705,
@@ -305,6 +527,26 @@
    "input": "loss rates up a fifth"
   }
  ],
+ "forcing_beyond_spread": {
+  "both delays shortened a fifth": {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: improvement notice",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "rate": {
+    "Bética Trans": 2.922,
+    "Cargas Levantia": 3.475,
+    "Galaica de Portes": 4.691,
+    "Meseta Carga": 2.509,
+    "Rutas Cierzo": 4.113,
+    "Transportes Arlanzón Norte": 2.033
+   }
+  }
+ },
  "gap_cv": [
   1.02,
   0.996
@@ -935,8 +1177,8 @@
  },
  "rates_band": {
   "Bética Trans": [
-   2.628,
-   2.974
+   2.603,
+   2.979
   ],
   "Cargas Levantia": [
    3.035,
@@ -951,19 +1193,19 @@
    2.305
   ],
   "Rutas Cierzo": [
-   3.748,
-   4.141
+   3.716,
+   4.148
   ],
   "Transportes Arlanzón Norte": [
-   1.869,
-   2.044
+   1.849,
+   2.048
   ]
  },
  "rates_text": {
   "Bética Trans": [
    "2.889",
-   "2.628",
-   "2.974"
+   "2.603",
+   "2.979"
   ],
   "Cargas Levantia": [
    "3.206",
@@ -982,13 +1224,13 @@
   ],
   "Rutas Cierzo": [
    "4.053",
-   "3.748",
-   "4.141"
+   "3.716",
+   "4.148"
   ],
   "Transportes Arlanzón Norte": [
    "2.003",
-   "1.869",
-   "2.044"
+   "1.849",
+   "2.048"
   ]
  },
  "refused_fits": {
@@ -1008,14 +1250,856 @@
   "desk cells with one and two clerks together": "the gap's likelihood gives up 6497 against 1115 on 1008 cells; a two-stamp statistic misses by 10.4 standard errors",
   "driver cells pooled to carrier and handheld generation": "the gap's likelihood gives up 6222 against 756 on 668 cells",
   "driver cells with the handheld generations together": "the gap's likelihood gives up 1613 against 501 on 430 cells; a two-stamp statistic misses by 3.6 standard errors",
+  "grid of 1 minute, a cell centred on the slot end and counted on time": "a two-stamp statistic misses by 4.0 standard errors; its cells put 0.377 points of the earlier stamps on the other side of the slot end",
+  "grid of 2 minutes, a cell centred on the slot end and counted on time": "a two-stamp statistic misses by 8.4 standard errors; its cells put 0.761 points of the earlier stamps on the other side of the slot end",
   "lateness a mixture of two normals": "the earlier stamp's histogram: chi-square 288 on 188 against 236",
   "lateness one normal": "a two-stamp statistic misses by 19.6 standard errors; the earlier stamp's histogram: chi-square 9480 on 176 against 223",
+  "the check-in alone, deconvolved by the desk's delay": "the earlier stamp's histogram under its lateness distribution: chi-square 420 on 229 against 282",
+  "the confirmation alone, deconvolved by the driver's delay": "a two-stamp statistic misses by 2.9 standard errors; the earlier stamp's histogram under its lateness distribution: chi-square 358 on 243 against 297",
   "thin-cell floors doubled": "the gap's likelihood gives up 777 against 413 on 349 cells"
+ },
+ "stage4": {
+  "cross": {
+   "loss: all count loss": {
+    "house": [
+     19.0,
+     19.0
+    ],
+    "over_50": 0,
+    "pairings": 22,
+    "v4": [
+     24.0,
+     24.0
+    ],
+    "wrong_calls": 22
+   },
+   "loss: heavy against light at 1.25": {
+    "house": [
+     19.0,
+     19.0
+    ],
+    "over_50": 0,
+    "pairings": 22,
+    "v4": [
+     24.0,
+     24.0
+    ],
+    "wrong_calls": 22
+   },
+   "loss: heavy against light at 1.50": {
+    "house": [
+     19.0,
+     27.8
+    ],
+    "over_50": 0,
+    "pairings": 22,
+    "v4": [
+     24.0,
+     31.5
+    ],
+    "wrong_calls": 22
+   },
+   "loss: the booked shortages": {
+    "house": [
+     19.0,
+     19.0
+    ],
+    "over_50": 0,
+    "pairings": 22,
+    "v4": [
+     24.0,
+     24.0
+    ],
+    "wrong_calls": 22
+   },
+   "loss: the claims": {
+    "house": [
+     19.0,
+     19.0
+    ],
+    "over_50": 0,
+    "pairings": 22,
+    "v4": [
+     24.0,
+     24.0
+    ],
+    "wrong_calls": 22
+   },
+   "loss: the door rate carried over": {
+    "house": [
+     19.0,
+     19.0
+    ],
+    "over_50": 0,
+    "pairings": 22,
+    "v4": [
+     24.0,
+     24.0
+    ],
+    "wrong_calls": 22
+   },
+   "loss: the excess over the counting branches' loss per unit sold": {
+    "house": [
+     27.8,
+     27.8
+    ],
+    "over_50": 0,
+    "pairings": 22,
+    "v4": [
+     31.5,
+     31.5
+    ],
+    "wrong_calls": 22
+   },
+   "loss: the pooled rate": {
+    "house": [
+     32.8,
+     32.8
+    ],
+    "over_50": 0,
+    "pairings": 22,
+    "v4": [
+     40.0,
+     40.0
+    ],
+    "wrong_calls": 22
+   },
+   "stamps: both mean delays taken off": {
+    "house": [
+     19.0,
+     45.5
+    ],
+    "over_50": 0,
+    "pairings": 17,
+    "v4": [
+     24.0,
+     46.5
+    ],
+    "wrong_calls": 17
+   },
+   "stamps: delay model applied row by row": {
+    "house": [
+     36.7,
+     45.5
+    ],
+    "over_50": 0,
+    "pairings": 17,
+    "v4": [
+     39.0,
+     46.5
+    ],
+    "wrong_calls": 17
+   },
+   "stamps: stamps within 2 minutes": {
+    "house": [
+     27.8,
+     36.7
+    ],
+    "over_50": 0,
+    "pairings": 17,
+    "v4": [
+     31.5,
+     39.0
+    ],
+    "wrong_calls": 17
+   },
+   "stamps: stamps within 20 minutes": {
+    "house": [
+     19.0,
+     45.5
+    ],
+    "over_50": 0,
+    "pairings": 17,
+    "v4": [
+     24.0,
+     46.5
+    ],
+    "wrong_calls": 17
+   },
+   "stamps: stamps within 45 minutes": {
+    "house": [
+     19.0,
+     45.5
+    ],
+    "over_50": 0,
+    "pairings": 17,
+    "v4": [
+     24.0,
+     46.5
+    ],
+    "wrong_calls": 17
+   },
+   "stamps: the carrier stamp": {
+    "house": [
+     19.0,
+     19.0
+    ],
+    "over_50": 0,
+    "pairings": 17,
+    "v4": [
+     24.0,
+     24.0
+    ],
+    "wrong_calls": 17
+   },
+   "stamps: the desk stamp": {
+    "house": [
+     19.0,
+     19.0
+    ],
+    "over_50": 0,
+    "pairings": 17,
+    "v4": [
+     24.0,
+     24.0
+    ],
+    "wrong_calls": 17
+   },
+   "stamps: the earlier stamp": {
+    "house": [
+     19.0,
+     45.5
+    ],
+    "over_50": 0,
+    "pairings": 17,
+    "v4": [
+     24.0,
+     46.5
+    ],
+    "wrong_calls": 17
+   },
+   "stamps: the earlier stamp less its mean residual": {
+    "house": [
+     45.5,
+     54.3
+    ],
+    "over_50": 2,
+    "pairings": 17,
+    "v4": [
+     46.5,
+     54.0
+    ],
+    "wrong_calls": 17
+   },
+   "stamps: two-way regression, constant as coded": {
+    "house": [
+     19.0,
+     27.8
+    ],
+    "over_50": 0,
+    "pairings": 17,
+    "v4": [
+     24.0,
+     31.5
+    ],
+    "wrong_calls": 17
+   },
+   "stamps: two-way regression, constant matched to the record": {
+    "house": [
+     45.5,
+     54.3
+    ],
+    "over_50": 8,
+    "pairings": 17,
+    "v4": [
+     46.5,
+     54.0
+    ],
+    "wrong_calls": 17
+   }
+  },
+  "delay_spread": {
+   "desk": [
+    12.4,
+    12.38
+   ],
+   "desk_by_carrier_max_apart": 2.0,
+   "driver": [
+    11.83,
+    11.84
+   ],
+   "driver_by_carrier_max_apart": 3.2,
+   "rate_even": {
+    "Cargas Levantia": 3.193,
+    "Meseta Carga": 2.236
+   },
+   "rate_odd": {
+    "Cargas Levantia": 3.197,
+    "Meseta Carga": 2.185
+   }
+  },
+  "forcing": {
+   "at-once share down a fifth": {
+    "holds": true,
+    "rate": {
+     "Cargas Levantia": 3.167,
+     "Meseta Carga": 2.151
+    }
+   },
+   "at-once share up a fifth": {
+    "holds": true,
+    "rate": {
+     "Cargas Levantia": 3.241,
+     "Meseta Carga": 2.267
+    }
+   },
+   "both delays lengthened a fifth": {
+    "holds": true,
+    "rate": {
+     "Cargas Levantia": 2.945,
+     "Meseta Carga": 1.914
+    }
+   },
+   "both delays lengthened a tenth": {
+    "holds": true,
+    "rate": {
+     "Cargas Levantia": 3.075,
+     "Meseta Carga": 2.058
+    }
+   },
+   "both delays shortened a fifth": {
+    "holds": false,
+    "rate": {
+     "Cargas Levantia": 3.475,
+     "Meseta Carga": 2.509
+    }
+   },
+   "both delays shortened a tenth": {
+    "holds": true,
+    "rate": {
+     "Cargas Levantia": 3.34,
+     "Meseta Carga": 2.356
+    }
+   },
+   "desk's delay lengthened a fifth": {
+    "holds": true,
+    "rate": {
+     "Cargas Levantia": 3.019,
+     "Meseta Carga": 2.027
+    }
+   },
+   "desk's delay shortened a fifth": {
+    "holds": true,
+    "rate": {
+     "Cargas Levantia": 3.423,
+     "Meseta Carga": 2.417
+    }
+   },
+   "driver's delay lengthened a fifth": {
+    "holds": true,
+    "rate": {
+     "Cargas Levantia": 3.156,
+     "Meseta Carga": 2.115
+    }
+   },
+   "driver's delay shortened a fifth": {
+    "holds": true,
+    "rate": {
+     "Cargas Levantia": 3.287,
+     "Meseta Carga": 2.33
+    }
+   }
+  },
+  "golden_check": {
+   "chi2": 30.0,
+   "df": 228,
+   "point": 281.0
+  },
+  "grid": {
+   "a cell centred on the slot end and counted on time, 1 minute": {
+    "admitted": false,
+    "on_time": {
+     "Cargas Levantia": 89.78,
+     "Meseta Carga": 93.52
+    },
+    "rate": {
+     "Bética Trans": 2.847,
+     "Cargas Levantia": 3.15,
+     "Galaica de Portes": 4.342,
+     "Meseta Carga": 2.168,
+     "Rutas Cierzo": 3.988,
+     "Transportes Arlanzón Norte": 1.966
+    },
+    "wrong_side_points": 0.377,
+    "z_level": 4.0
+   },
+   "a cell centred on the slot end and counted on time, 2 minutes": {
+    "admitted": false,
+    "on_time": {
+     "Cargas Levantia": 90.11,
+     "Meseta Carga": 93.69
+    },
+    "rate": {
+     "Bética Trans": 2.802,
+     "Cargas Levantia": 3.08,
+     "Galaica de Portes": 4.274,
+     "Meseta Carga": 2.14,
+     "Rutas Cierzo": 3.917,
+     "Transportes Arlanzón Norte": 1.946
+    },
+    "wrong_side_points": 0.761,
+    "z_level": 8.4
+   },
+   "a cell centred on the slot end and counted on time, half a minute": {
+    "admitted": true,
+    "on_time": {
+     "Cargas Levantia": 89.65,
+     "Meseta Carga": 93.34
+    },
+    "rate": {
+     "Bética Trans": 2.863,
+     "Cargas Levantia": 3.178,
+     "Galaica de Portes": 4.379,
+     "Meseta Carga": 2.205,
+     "Rutas Cierzo": 4.016,
+     "Transportes Arlanzón Norte": 1.982
+    },
+    "wrong_side_points": 0.182,
+    "z_level": 1.8
+   },
+   "cells ending on the slot end, 1 minute": {
+    "admitted": true,
+    "on_time": {
+     "Cargas Levantia": 89.51,
+     "Meseta Carga": 93.29
+    },
+    "rate": {
+     "Bética Trans": 2.888,
+     "Cargas Levantia": 3.204,
+     "Galaica de Portes": 4.4,
+     "Meseta Carga": 2.214,
+     "Rutas Cierzo": 4.052,
+     "Transportes Arlanzón Norte": 2.002
+    },
+    "wrong_side_points": 0.0,
+    "z_level": 0.4
+   },
+   "cells ending on the slot end, 2 minutes (the golden)": {
+    "admitted": true,
+    "on_time": {
+     "Cargas Levantia": 89.51,
+     "Meseta Carga": 93.33
+    },
+    "rate": {
+     "Bética Trans": 2.889,
+     "Cargas Levantia": 3.206,
+     "Galaica de Portes": 4.39,
+     "Meseta Carga": 2.205,
+     "Rutas Cierzo": 4.053,
+     "Transportes Arlanzón Norte": 2.003
+    },
+    "wrong_side_points": 0.0,
+    "z_level": 0.3
+   },
+   "cells ending on the slot end, half a minute": {
+    "admitted": true,
+    "on_time": {
+     "Cargas Levantia": 89.52,
+     "Meseta Carga": 93.26
+    },
+    "rate": {
+     "Bética Trans": 2.888,
+     "Cargas Levantia": 3.203,
+     "Galaica de Portes": 4.405,
+     "Meseta Carga": 2.219,
+     "Rutas Cierzo": 4.053,
+     "Transportes Arlanzón Norte": 2.003
+    },
+    "wrong_side_points": 0.0,
+    "z_level": 0.4
+   }
+  },
+  "mean_shift_by_stamp": {
+   "from the check-in": {
+    "Cargas Levantia": 86.77,
+    "Meseta Carga": 87.78
+   },
+   "from the confirmation": {
+    "Cargas Levantia": 81.93,
+    "Meseta Carga": 85.38
+   },
+   "from the earlier stamp": {
+    "Cargas Levantia": 88.36,
+    "Meseta Carga": 91.29
+   }
+  },
+  "recovered_by_stamp": {
+   "from the check-in": {
+    "Cargas Levantia": 89.35,
+    "Meseta Carga": 93.21
+   },
+   "from the confirmation": {
+    "Cargas Levantia": 88.99,
+    "Meseta Carga": 92.58
+   },
+   "from the earlier stamp": {
+    "Cargas Levantia": 89.51,
+    "Meseta Carga": 93.33
+   }
+  },
+  "rivals": {
+   "both mean delays taken off, the earlier of the two": {
+    "by_carrier": {
+     "Cargas Levantia": [
+      4885.0,
+      41,
+      65.0
+     ],
+     "Meseta Carga": [
+      5437.0,
+      36,
+      59.0
+     ]
+    },
+    "chi2": 17993.0,
+    "df": 235,
+    "level": [
+     8.866,
+     13.113
+    ],
+    "point": 288.0,
+    "refused_by": [
+     "the statistics",
+     "the histogram"
+    ],
+    "z": [
+     48.7,
+     5.4,
+     1.6
+    ]
+   },
+   "carrier stamp is the arrival": {
+    "by_carrier": {
+     "Cargas Levantia": [
+      10727.0,
+      54,
+      81.0
+     ],
+     "Meseta Carga": [
+      7715.0,
+      43,
+      67.0
+     ]
+    },
+    "chi2": 28634.0,
+    "df": 267,
+    "level": [
+     27.957,
+     13.113
+    ],
+    "point": 324.0,
+    "refused_by": [
+     "the statistics",
+     "the histogram"
+    ],
+    "z": [
+     170.3,
+     2.9,
+     14.6
+    ]
+   },
+   "desk stamp is the arrival": {
+    "by_carrier": {
+     "Cargas Levantia": [
+      4855.0,
+      43,
+      67.0
+     ],
+     "Meseta Carga": [
+      9991.0,
+      38,
+      61.0
+     ]
+    },
+    "chi2": 34657.0,
+    "df": 252,
+    "level": [
+     28.094,
+     13.113
+    ],
+    "point": 307.0,
+    "refused_by": [
+     "the statistics",
+     "the histogram"
+    ],
+    "z": [
+     171.9,
+     44.4,
+     0.1
+    ]
+   },
+   "earlier stamp is the arrival": {
+    "by_carrier": {
+     "Cargas Levantia": [
+      1595.0,
+      40,
+      64.0
+     ],
+     "Meseta Carga": [
+      2018.0,
+      35,
+      57.0
+     ]
+    },
+    "chi2": 5378.0,
+    "df": 235,
+    "level": [
+     18.233,
+     13.113
+    ],
+    "point": 288.0,
+    "refused_by": [
+     "the statistics",
+     "the histogram"
+    ],
+    "z": [
+     58.7,
+     9.8,
+     6.2
+    ]
+   },
+   "earlier stamp less its mean residual": {
+    "by_carrier": {
+     "Cargas Levantia": [
+      116.0,
+      39,
+      62.0
+     ],
+     "Meseta Carga": [
+      231.0,
+      34,
+      56.0
+     ]
+    },
+    "chi2": 493.0,
+    "df": 232,
+    "level": [
+     13.87,
+     13.113
+    ],
+    "point": 285.0,
+    "refused_by": [
+     "the statistics",
+     "the histogram"
+    ],
+    "z": [
+     8.7,
+     1.2,
+     1.2
+    ]
+   },
+   "gap regressed on driver and desk, constant matched to the record": {
+    "by_carrier": {
+     "Cargas Levantia": [
+      1841.0,
+      45,
+      70.0
+     ],
+     "Meseta Carga": [
+      2377.0,
+      37,
+      60.0
+     ]
+    },
+    "chi2": 8208.0,
+    "df": 246,
+    "level": [
+     13.113,
+     13.113
+    ],
+    "point": 301.0,
+    "refused_by": [
+     "the histogram"
+    ],
+    "z": [
+     0.0,
+     0.4,
+     0.1
+    ]
+   },
+   "gap regressed on driver and desk, promptest tenth at nought": {
+    "by_carrier": {
+     "Cargas Levantia": [
+      1126.0,
+      46,
+      71.0
+     ],
+     "Meseta Carga": [
+      1282.0,
+      38,
+      61.0
+     ]
+    },
+    "chi2": 3825.0,
+    "df": 244,
+    "level": [
+     16.703,
+     13.113
+    ],
+    "point": 298.0,
+    "refused_by": [
+     "the statistics",
+     "the histogram"
+    ],
+    "z": [
+     41.2,
+     1.4,
+     0.9
+    ]
+   },
+   "the world's own arrivals": {
+    "by_carrier": {
+     "Cargas Levantia": [
+      19.0,
+      39,
+      62.0
+     ],
+     "Meseta Carga": [
+      17.0,
+      34,
+      56.0
+     ]
+    },
+    "chi2": 82.0,
+    "df": 231,
+    "level": [
+     13.152,
+     13.113
+    ],
+    "point": 284.0,
+    "refused_by": [],
+    "z": [
+     0.4,
+     0.3,
+     0.3
+    ]
+   }
+  },
+  "stock_term": {
+   "per_1000": 4.38,
+   "t_branch_clustered": 19.2,
+   "t_classical": 39.2
+  },
+  "two_way": {
+   "coded": {
+    "cells_floored": [
+     41,
+     411,
+     13,
+     600
+    ],
+    "disagreement": 23.8,
+    "on_time": {
+     "Cargas Levantia": 84.23,
+     "Meseta Carga": 87.57
+    },
+    "rate_door_loss": {
+     "Cargas Levantia": 3.873,
+     "Meseta Carga": 3.154
+    },
+    "rate_golden_loss": {
+     "Cargas Levantia": 4.229,
+     "Meseta Carga": 3.35
+    },
+    "shift": [
+     10.5,
+     11.04
+    ],
+    "shifted_check_in": {
+     "Cargas Levantia": 85.48,
+     "Meseta Carga": 86.72
+    },
+    "shifted_confirmation": {
+     "Cargas Levantia": 80.87,
+     "Meseta Carga": 84.4
+    }
+   },
+   "matched": {
+    "disagreement": 23.8,
+    "on_time": {
+     "Cargas Levantia": 87.51,
+     "Meseta Carga": 90.84
+    },
+    "rate_golden_loss": {
+     "Cargas Levantia": 3.595,
+     "Meseta Carga": 2.731
+    },
+    "shift": [
+     15.23,
+     15.82
+    ],
+    "shifted_check_in": {
+     "Cargas Levantia": 88.67,
+     "Meseta Carga": 89.83
+    },
+    "shifted_confirmation": {
+     "Cargas Levantia": 83.77,
+     "Meseta Carga": 87.5
+    }
+   }
+  }
+ },
+ "stage4_two_way_full": {
+  "coded": {
+   "Bética Trans": 92.03,
+   "Cargas Levantia": 84.23,
+   "Galaica de Portes": 81.12,
+   "Meseta Carga": 87.57,
+   "Rutas Cierzo": 87.43,
+   "Transportes Arlanzón Norte": 94.8
+  },
+  "matched": {
+   "Bética Trans": 94.2,
+   "Cargas Levantia": 87.51,
+   "Galaica de Portes": 85.06,
+   "Meseta Carga": 90.84,
+   "Rutas Cierzo": 90.58,
+   "Transportes Arlanzón Norte": 96.24
+  }
+ },
+ "stage4_two_way_rates": {
+  "coded": {
+   "call": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: re-tender",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: improvement notice",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "rates": {
+    "Bética Trans": 3.199,
+    "Cargas Levantia": 4.229,
+    "Galaica de Portes": 5.324,
+    "Meseta Carga": 3.35,
+    "Rutas Cierzo": 4.457,
+    "Transportes Arlanzón Norte": 2.34
+   }
+  },
+  "matched": {
+   "call": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: re-tender",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: improvement notice",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "rates": {
+    "Bética Trans": 2.782,
+    "Cargas Levantia": 3.595,
+    "Galaica de Portes": 4.533,
+    "Meseta Carga": 2.731,
+    "Rutas Cierzo": 3.842,
+    "Transportes Arlanzón Norte": 2.051
+   }
+  }
  },
  "stock_term": [
   4.38,
   39.2
  ],
+ "stock_term_clustered_t": 19.2,
  "texture": {
   "booking_rows": 159441,
   "branches": 300,
