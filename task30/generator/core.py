@@ -3,41 +3,49 @@
 reads a prompt or solves a task.
 
 The world. Velmark's Labour Agency pays a short-time allowance for hours an establishment cannot employ its staff.
-A working-time account is kept for every employee: it opens at nil on the day of entry, takes the hours worked
-over or under contract between the limits of the establishment's agreement class, and the allowance is claimed for
-an employee only once that employee's own account stands at the lower limit. An establishment keeps working at
-capacity for as long as its order book lasts. No record holds a balance or a book: the survey holds orders booked,
-output delivered and hours worked by establishment and month, and never the orders withdrawn; the register holds
-the entries by month and, at each year end, the heads by year of entry; the ledger holds the hours claimed and the
-employees claimed for. The review asks which industries' 2027 short-time hours reach 3 per cent of contract hours
-with each establishment's order intake held at its July to December 2026 average and its workforce as it stood at
-the end of 2026.
+A working-time account is kept for every employee since the framework agreement of 1 January 2019, when every
+account opened at nil: it takes the employee's hours over or under contract between the limits of the
+establishment's agreement class, hours over the upper limit are paid out as overtime, and the allowance is claimed
+for an employee once that employee's own account stands at the lower limit. An establishment's hours do not fall
+evenly on its people: some crews carry more of every swing than others. An establishment keeps working at capacity
+for as long as its order book lasts. No record holds an account or a book: the survey holds orders booked, output
+delivered and hours worked by establishment and month, and never the orders withdrawn; the payroll returns hold the
+overtime hours paid out; the ledger holds the hours claimed and the employees claimed for. The review asks which
+industries' 2027 short-time hours reach 3 per cent of contract hours with each establishment's order intake held
+at its July to December 2026 average.
 
 Two judgments, each with its own estimator on its own records:
-  S1 (unit)  the account is the employee's, not the establishment's: every entry cohort's account is replayed from
-             nil at its entry on the establishment's recorded hours, the heads still there read from the register's
-             year-end table, and the cohorts are run forward one by one to the month each reaches its lower limit.
-             Its own figure is the average balance of pumps' accounts at the end of 2026.
+  S1 (unit)  what the ledger and the payroll hold is an establishment's total of what its employees' accounts
+             spilled past their own limits, so each record sees the part of the spread of hours among the
+             employees that had reached a limit by then: the payroll in the years the accounts filled, the ledger
+             since they began to empty. The spread is fitted by industry on both records (every loading's account
+             replayed on the recorded hours, the mix of loadings that reproduces the hours paid out and the hours
+             claimed), and the accounts are run forward loading by loading. Its own figure is the share of pumps'
+             employees whose accounts stood in deficit at the end of 2026.
   S2 (what)  the work in the books: orders less deliveries less the withdrawals the survey never sees (their rate
              is fitted by industry on the months a book ran out), run forward to the month output falls to the
-             intake. Its own figure is the months of work in machine tools' books at the end of 2026; every
-             industry's book is a figure of its row. Frozen by the ruling of 2026-12-05: its arrays (orders, output,
-             books) and their random stream are those of the round before.
+             intake. Its own figure is the months of work in machine tools' books at the end of 2026. Frozen by
+             the ruling of 2026-12-05: its arrays (orders, output, books) and their random stream are those of the
+             rounds before.
 
-The round's rule (the coordinator's ruling): the whole panel family is priced from the start. The regression of
+The direct routes are priced before anything is measured (the author's ruling of 2026-12-05): the regression of
 hours on output with one slope for all, a slope per industry, each with and without establishment effects, and
-slopes pooled partially across the whole strength, each feeds the establishment's one account (the field's first
-move, taken here as the reflex) and each is priced with the books made and with the books lost; so is every
-parameter of the shortcuts once the unit is named (an effective depth of the account as a share of its limits and
-in round hours, an entry-year cut by year and as a share of the time an account takes to fill) and every setting
-of the end-to-end calibration of claims on the account's distance from its limit.
+slopes pooled partially, each feeding the establishment's one account; an effective depth of that account typed
+as a share of its span or in hours, or fitted by industry; cuts of the workforce into two groups, typed or fitted;
+one spread typed for every industry, fitted on all establishments, by agreement class, or pooled partially; the
+balance of the account's ins and outs; the claims carried or extrapolated on their own calendar; the employees
+claimed for read raw; the claims calibrated on the one account's distance from its limit; and the spread fitted
+on one of the two records alone.
 
-As measured (2026-12-05) this core FAILS and the round stopped on its stop rule. The panel family and the depth
-thresholds all file a wrong call, but once the unit is named the replay has no fitted parameter and a two-group cut
-of the workforce brackets it (cuts by entry year and by the time an account takes to fill land the call, one of them
-with the balance in its band), and the employees' accounts move too few figures outside pumps and bearings. The
-families are priced in price_extra; corelib's rows say the rest.
+As measured (2026-12-06) this core FAILS, on the rubric rows and on the battery (rebuilds that set the hours line
+otherwise carry pumps under the line: it stands 0.39 over it). On the call, every member of the panel
+family, every typed depth, every typed cut of the workforce and every spread typed or fitted for all industries
+together files a wrong call (bearings, pumps' twin with a tight spread, is named whenever pumps is), but the spread
+moves too few graded figures outside pumps and bearings, so a route that loses it alone, or types one spread, still
+earns over the bar. The employees claimed for in December 2027 are computed for every industry (heads_) and are not
+graded: as row figures they moved under the spread in two industries only.
 """
+import math
 import os
 import sys
 
@@ -59,21 +67,24 @@ BOOK_FLOOR = (0.05, 0.08)   # months of work in the books: no band narrower than
 GRID = 0.001              # the step of the withdrawal rates tried
 LINE = 3.0                # the agency's line: 2027 short-time hours, per cent of contract hours
 T0, H = 96, 12            # months of record (January 2019 to December 2026) and the forward year
-PRE, NG = 120, 19         # months of workforce history before the record (2009 to 2018); year-of-entry groups
+G = 24                    # the groups an establishment's employees are simulated in
+ETA = 2.0                 # an employee's own monthly hours over or under the crew's, in hours (sd)
+LAMS = np.exp(np.linspace(np.log(1 / 8.0), np.log(8.0), 65))   # the loadings every account is replayed at
+CVS = np.arange(0.02, 1.401, 0.02)                           # the spreads tried (coefficient of variation)
 CLASSES = {"A": (40.0, 60.0), "B": (80.0, 120.0), "C": (160.0, 240.0)}   # hours per employee: lower, upper limit
 IND = ["pumps", "bearings", "machine_tools", "rail_vehicles", "auto_parts", "packaging", "drives"]
 MEMBERS = IND
 STUMPS = ["S1", "S2"]
-# the hours side by industry: the share of hours that stays when output falls (mean), the leavers a month, and how
-# many times likelier an employee is to leave in the first year
+# the hours side by industry: the share of hours that stays when output falls (mean), and how unevenly an
+# establishment's hours over and under contract fall on its employees (the coefficient of variation of the loadings)
 HRS = {
-    "pumps":         dict(phi=0.50, h=0.020, m1=1.5),
-    "bearings":      dict(phi=0.25, h=0.012, m1=2.0),
-    "machine_tools": dict(phi=0.30, h=0.010, m1=2.5),
-    "rail_vehicles": dict(phi=0.30, h=0.010, m1=2.5),
-    "auto_parts":    dict(phi=0.30, h=0.010, m1=2.5),
-    "packaging":     dict(phi=0.30, h=0.010, m1=2.5),
-    "drives":        dict(phi=0.30, h=0.010, m1=2.5),
+    "pumps":         dict(phi=0.30, cv=0.60),
+    "bearings":      dict(phi=0.41, cv=0.15),
+    "machine_tools": dict(phi=0.30, cv=0.50),
+    "rail_vehicles": dict(phi=0.30, cv=0.90),
+    "auto_parts":    dict(phi=0.30, cv=0.70),
+    "packaging":     dict(phi=0.30, cv=0.40),
+    "drives":        dict(phi=0.30, cv=1.00),
 }
 # per industry: establishments, agreement class mix (A, B, C), share hit by the 2025 to 2026 downturn, its onset (mean
 # month, sd) and depth (mean, sd), the contracts booked before the onset (share of establishments, level, months,
@@ -81,9 +92,9 @@ HRS = {
 # first and last month) and the dip that followed it (share, depth range, months, first month)
 PAR = {
     "pumps":         dict(n=120, mix=(0.02, 0.03, 0.95), hit=0.92, on=(87, 1.5), depth=(0.30, 0.03),
-                          bk=[(0.50, 1.18, 14)], ys=(0.93, 0.95), chi=0.030),
-    "bearings":      dict(n=120, mix=(0.02, 0.03, 0.95), hit=0.80, on=(82, 3), depth=(0.21, 0.04),
-                          bk=[(0.50, 1.16, 14)], ys=(0.89, 0.91), chi=0.040),
+                          bk=[(0.50, 1.18, 14)], ys=(0.85, 0.87), chi=0.030),
+    "bearings":      dict(n=120, mix=(0.03, 0.07, 0.90), hit=0.80, on=(82, 3), depth=(0.21, 0.04),
+                          bk=[(0.50, 1.16, 14)], ys=(0.94, 0.96), chi=0.040),
     "machine_tools": dict(n=120, mix=(0.15, 0.75, 0.10), hit=0.85, on=(89, 1.2), depth=(0.45, 0.03),
                           bk=[(1.00, 1.45, 22, 0.1)], ys=(0.90, 0.97), chi=0.050,
                           b22=(0.35, 0.45, 42, 48), d23=(0.92, 0.36, 0.44, 7, 49)),
@@ -120,72 +131,43 @@ def simulate(O, phi, ys, L, U, chi, nu, b0=None, B0=None):
     return Y, ot, cl, bal, bk
 
 
-def group_of(j):
-    """The register's year-of-entry group of the cohort that entered in month j of the simulated history: 0 the
-    stock of January 2009 (entered before 2009), 1 to 10 the entry years 2009 to 2018, 11 to 18 the years 2019 on."""
-    j = np.asarray(j)
-    return np.where(j == 0, 0, (j - PRE) // 12 + 11)
-
-
-def project_cohorts(heads, bal, zf, L, U, N):
-    """Every cohort's account run forward on the hours zf (establishment x month): the hours claimed per employee
-    of the establishment, month by month."""
-    cl = np.zeros((len(N), zf.shape[1]))
-    b = bal.copy()
-    Lc, Uc = (L[:, None] if np.ndim(L) == 1 else L), U[:, None]
-    for h in range(zf.shape[1]):
-        b2 = b + C * (zf[:, h, None] - 1)
-        cl[:, h] = (np.maximum(0, -Lc - b2) * heads).sum(1) / N
-        b = np.clip(b2, -Lc, Uc)
-    return cl
-
-
 def people(W, seed):
-    """The workforce. Every employee's account opens at nil on entry and is the employee's own: it moves with the
-    establishment's hours between the limits of its agreement class, and the allowance is claimed for an employee
-    once that employee's account stands at the lower limit. Employees leave (more often in their first year) and
-    are replaced the month after. The register holds the entries by month and, at each year end, the heads by year
-    of entry; no record holds a balance."""
+    """The employees. Every account opened at nil on 1 January 2019. An establishment's hours over or under contract
+    fall on its employees in proportion to a loading each employee keeps (mean one within the establishment; the
+    spread differs by industry and a little by establishment), plus a little of the employee's own; hours over the
+    upper limit are paid out, hours under the lower limit are claimed. The payroll holds the hours paid out and the
+    ledger the hours claimed and the employees claimed for, as establishment totals; no record holds an account."""
     rng = np.random.default_rng(seed + 11)
-    n, N, L, U = W["n"], W["N"], W["L"], W["U"]
-    hk = np.array([HRS[name]["h"] for name in IND])[W["ind"]]
-    m1 = np.array([HRS[name]["m1"] for name in IND])[W["ind"]]
-    zpre = W["phi"] + (1 - W["phi"]) * W["Y"][:, :12].mean(1) / W["ys"]      # hours before 2019: the 2019 level
-    M = PRE + T0
-    heads = np.zeros((n, M))
-    heads[:, 0] = N
-    bal = np.zeros((n, M))
-    bal[:, 0] = U
-    cl, hc, ent = np.zeros((n, T0)), np.zeros((n, T0)), np.zeros((n, T0))
-    tab = np.zeros((n, T0 // 12, NG))
-    idx = np.arange(M)
-    grp = group_of(idx)
-    for m in range(M):
-        t = m - PRE
-        f = C * ((W["z"][:, t] if t >= 0 else zpre) - 1)
-        act = (idx <= m)[None, :]
-        b2 = bal + f[:, None] * act
-        short = np.maximum(0, -L[:, None] - b2) * act
-        bal = np.clip(b2, -L[:, None], U[:, None]) * act
-        if t >= 0:
-            cl[:, t] = (short * heads).sum(1) / N
-            hc[:, t] = ((short > 0) * heads).sum(1)
-            if (t + 1) % 12 == 0:
-                for g in range(NG):
-                    tab[:, t // 12, g] = heads[:, grp == g].sum(1)
-        if m < M - 1:                      # leavers at the month's end, replaced the month after
-            ten = (m - idx)[None, :]
-            p = np.clip(hk[:, None] * np.where(ten < 12, m1[:, None], 1.0), 0, 1) * act
-            x = rng.binomial(heads.astype(np.int64), p)
-            heads = heads - x
-            heads[:, m + 1] = x.sum(1)
-            if t + 1 >= 0:
-                ent[:, t + 1] = x.sum(1)
+    n, N, L, U = W["n"], W["N"], W["L"][:, None], W["U"][:, None]
+    cv = np.array([HRS[name]["cv"] for name in IND])[W["ind"]] * np.exp(rng.normal(0, 0.15, n))
+    form = np.array([HRS[name].get("form", "gamma") for name in IND])[W["ind"]]
+    k = 1 / cv ** 2
+    lam = np.where((form == "gamma")[:, None], rng.gamma(k[:, None], 1 / k[:, None], (n, G)),
+                   np.exp(rng.normal(0, 1, (n, G)) * np.sqrt(np.log1p(cv ** 2))[:, None]))
+    lam = lam / lam.mean(1, keepdims=True)
+    b = np.zeros((n, G))
+    cl, hc, ot, oc = (np.zeros((n, T0)) for _ in range(4))
+    for t in range(T0):
+        eta = rng.normal(0, ETA, (n, G))
+        b2 = b + lam * (C * (W["z"][:, t] - 1))[:, None] + eta - eta.mean(1, keepdims=True)
+        cl[:, t] = np.maximum(0, -L - b2).mean(1)
+        hc[:, t] = (b2 < -L).mean(1) * N
+        ot[:, t] = np.maximum(0, b2 - U).mean(1)
+        oc[:, t] = (b2 > U).mean(1) * N
+        b = np.clip(b2, -L, U)
+
+    def fwd(Yh):
+        bb, out, hs = b.copy(), np.zeros((n, H)), None
+        zf = W["phi"][:, None] + (1 - W["phi"])[:, None] * Yh / W["ys"][:, None]
+        for h in range(H):
+            b2 = bb + lam * (C * (zf[:, h] - 1))[:, None]
+            out[:, h], hs = np.maximum(0, -L - b2).mean(1), (b2 < -L).mean(1)
+            bb = np.clip(b2, -L, U)
+        return out, hs
+
     hold = np.repeat(W["Y"][:, T0 - 6:].mean(1)[:, None], H, 1)
-    zf = lambda Yh: W["phi"][:, None] + (1 - W["phi"])[:, None] * Yh / W["ys"][:, None]
-    W.update(cl=cl, hc=hc, ent=ent, tab=tab, balT=(heads * bal).sum(1) / N, true_heads=heads, true_bal=bal,
-             truth_cl=project_cohorts(heads, bal, zf(W["truth_Y"]), L, U, N),
-             truth_held=project_cohorts(heads, bal, zf(hold), L, U, N))
+    W.update(cl=cl, hc=hc, ot=ot, oc=oc, lam=lam, cvT=cv, balT=b.mean(1), defT=(b < 0).mean(1),
+             truth_cl=fwd(W["truth_Y"])[0], truth_hc=fwd(W["truth_Y"])[1], truth_held=fwd(hold)[0])
 
 
 def build(seed=SEED):
@@ -385,99 +367,219 @@ def hours_line(W, T, K, line="est", win=0, lam=0.5):
     return zm - s * ym, s
 
 
-def one_account(W, T, start=1.0):
-    """One account for the establishment, run on its recorded hours between its class limits."""
-    b = W["U"] * start
+_REP = {}
+
+
+def replay(W, T, lams, kL=None, keep=False):
+    """One account per loading, from nil in January 2019 on the establishment's recorded hours: the hours claimed
+    and the hours paid out by month, and the balance at the end of month T-1. kL: another lower limit."""
+    lams = np.atleast_1d(np.asarray(lams, dtype=float))
+    key = (T, len(lams), float(lams.sum()), None if kL is None else float(np.sum(kL)), float(W["z"][:, :T].sum()))
+    if key in _REP:
+        return _REP[key]
+    U, L = W["U"][:, None], (W["L"] if kL is None else kL)[:, None]
+    n, J = W["n"], len(lams)
+    b, cl, ot = np.zeros((n, J)), np.zeros((n, J, T)), np.zeros((n, J, T))
     for t in range(T):
-        b = np.clip(b + C * (W["z"][:, t] - 1), -W["L"], W["U"])
-    return b
+        b2 = b + lams[None, :] * (C * (W["z"][:, t] - 1))[:, None]
+        cl[:, :, t], ot[:, :, t] = np.maximum(0, -L - b2), np.maximum(0, b2 - U)
+        b = np.clip(b2, -L, U)
+    if keep:
+        _REP[key] = (cl, ot, b)
+    return cl, ot, b
 
 
-_COH = {}
+def forward(W, bT, lams, zf, kL=None):
+    """The replay carried on over the forward hours zf: the hours claimed by loading and month."""
+    lams = np.atleast_1d(np.asarray(lams, dtype=float))
+    U, L = W["U"][:, None], (W["L"] if kL is None else kL)[:, None]
+    b, out = bT.copy(), np.zeros((W["n"], len(lams), zf.shape[1]))
+    for h in range(zf.shape[1]):
+        b2 = b + lams[None, :] * (C * (zf[:, h] - 1))[:, None]
+        out[:, :, h] = np.maximum(0, -L - b2)
+        b = np.clip(b2, -L, U)
+    return out
 
 
-def cohort_state(W, T, pre="norm", within="prop", first=1.0):
-    """Every entry cohort at the end of month T-1. Heads: the register's year-end table by year of entry, a year's
-    survivors split over its months by the month's entries (prop) or evenly (even). Balance: each cohort's account
-    replayed from nil at entry on the establishment's recorded hours (the entry month's hours counted first times);
-    the employees who entered before 2019 start January 2019 full (full) or with what the 2019 level of hours had
-    put in their accounts since the middle of their year of entry (norm)."""
-    key = (T, pre, within, first, float(W["z"][:, :T].sum()))
-    if key in _COH:
-        return _COH[key]
-    n, L, U = W["n"], W["L"], W["U"]
-    tabT = W["tab"][:, T // 12 - 1, :]
-    heads, bal = np.zeros((n, 11 + T)), np.zeros((n, 11 + T))
-    heads[:, :11] = tabT[:, :11]
-    for y in range(T // 12):
-        e = W["ent"][:, 12 * y:12 * y + 12]
-        w = e / np.maximum(e.sum(1, keepdims=True), 1e-9) if within == "prop" else np.full(e.shape, 1 / 12.0)
-        heads[:, 11 + 12 * y:23 + 12 * y] = tabT[:, 11 + y][:, None] * w
-    f0 = C * (W["z"][:, :12].mean(1) - 1)
-    bal[:, 0] = U
-    for g in range(1, 11):
-        bal[:, g] = U if pre == "full" else np.clip(f0 * (12 * (11 - g) - 6), 0, U)
-    act = np.zeros(11 + T)
-    act[:11] = 1
-    for t in range(T):
-        act[11 + t] = first
-        bal = np.clip(bal + (C * (W["z"][:, t] - 1))[:, None] * act[None, :], -L[:, None], U[:, None])
-        act[11 + t] = 1
-    _COH[key] = (heads, bal)
-    return heads, bal
+def one_account(W, T):
+    return replay(W, T, [1.0], keep=True)[2][:, 0]
 
 
-def young(W, y, k):
-    """The share of the heads at year end y (0 is 2019) who entered in the last k calendar years, from the table."""
-    g = np.arange(NG)[None, :]
-    k = np.broadcast_to(np.asarray(k, dtype=float), (W["n"],))[:, None]
-    return (W["tab"][:, y, :] * ((g > 11 + y - k) & (g >= 1) & (g <= 11 + y))).sum(1) / W["N"]
+def _weib_k(cv):
+    lo, hi = 0.3, 60.0
+    for _ in range(60):
+        k = 0.5 * (lo + hi)
+        c = math.sqrt(max(math.gamma(1 + 2 / k) / math.gamma(1 + 1 / k) ** 2 - 1, 0))
+        lo, hi = (k, hi) if c > cv else (lo, k)
+    return 0.5 * (lo + hi)
 
 
-def fill_years(W):
-    """The years an account takes to fill from nil at the establishment's 2019 level of hours."""
-    f0 = np.maximum(C * (W["z"][:, :12].mean(1) - 1), 0.5)
-    return W["U"] / f0 / 12.0
-
-
-def accounts(W, T, K, own, held, how="cohort", **v):
-    """The hours claimed per employee in each forward month under the route's own output path and under output
-    held, and the average balance at the end of the record. cohort: every entry cohort's own account (the golden).
-    one: one account for the establishment. kappa, theta: one account that claims once it has fallen a share kappa
-    of its limits' span, or theta hours, below its upper limit. cut: the employees who entered in year X or later
-    hold what the establishment's account holds less a full account (or the share shift of one); smart: the same
-    for those who entered within mult times the years an account takes to fill. empty: nothing left in any
-    account."""
-    line = v.get("line", "est")
-    a, s = hours_line(W, T, K, "pp" if line == "half" else line, v.get("win", 0), v.get("lam", 0.5))
-    zf = lambda Yh: a[:, None] + s[:, None] * Yh / K[:, None]
-    N, L, U = W["N"], W["L"], W["U"]
-    Lx = L
-    if how == "cohort":
-        heads, bal = cohort_state(W, T, v.get("pre", "norm"), v.get("within", "prop"), v.get("first", 1.0))
+def weights(form, cv):
+    """The share of an establishment's employees at each loading of the grid: a distribution with mean one and
+    coefficient of variation cv."""
+    x = np.log(LAMS)
+    if cv < 0.03:
+        w = np.zeros(len(LAMS))
+        w[np.argmin(np.abs(x))] = 1.0
+        return w
+    if form == "lognormal":
+        s2 = math.log1p(cv ** 2)
+        lw = -(x + s2 / 2) ** 2 / (2 * s2)
+    elif form == "gamma":
+        lw = (x - LAMS) / cv ** 2
     else:
-        b1 = one_account(W, T, v.get("start", 1.0))
-        heads, bal = N[:, None].astype(float), b1[:, None]
-        if how in ("kappa", "theta"):
-            Lx = (v["kappa"] * (U + L) if how == "kappa" else np.full(len(N), float(v["theta"]))) - U
-            bal = np.maximum(bal, -Lx[:, None])
-        elif how in ("cut", "smart"):
-            y = T // 12 - 1
-            k = (2019 + y - v["X"] + 1) if how == "cut" else np.ceil(v.get("mult", 1.0) * fill_years(W))
-            w = young(W, y, k)
-            heads = np.column_stack([N * (1 - w), N * w])
-            bal = np.column_stack([b1, np.maximum(b1 - v.get("shift", 1.0) * U, -L)])
-        elif how == "empty":
-            bal = -L[:, None].astype(float)
-    return (project_cohorts(heads, bal, zf(own), Lx, U, N), project_cohorts(heads, bal, zf(held), Lx, U, N),
-            (heads * bal).sum(1) / N)
+        k = _weib_k(cv)
+        u = (LAMS * math.gamma(1 + 1 / k)) ** k
+        lw = np.log(u) - u
+    w = np.exp(lw - lw.max())
+    return w / w.sum()
 
 
-# ------------------------------------------------------------------------------------------------ routes
-# every route returns the hours claimed per employee for each establishment and forward month under its own output
-# path and under output held at the last six months' average, with its balance and its output path where it has one
+_FIT = {}
+FORMS = ("lognormal", "gamma", "weibull")
 
-def r_golden(W, T=T0, mode="pin", s1="cohort", s2="book", **v):
+
+def fit_spread(W, T, mask, form="best", rec="both"):
+    """The spread of loadings that best reproduces a group of establishments' recorded hours claimed and hours paid
+    out (least squares over every establishment-month; rel: each record's errors over its own sum of squares;
+    claims, payouts: one record alone). Returns the form, the coefficient of variation and the loss."""
+    key = (T, form, rec, int(mask.sum()), int(np.flatnonzero(mask)[:50].sum()), float(W["z"][:, :T].sum()))
+    if key in _FIT:
+        return _FIT[key]
+    cl, ot, _ = replay(W, T, LAMS, keep=True)
+    parts = []
+    for M, obs in ((cl[mask], W["cl"][mask, :T]), (ot[mask], W["ot"][mask, :T])):
+        A = M.transpose(1, 0, 2).reshape(len(LAMS), -1)
+        y = obs.ravel()
+        parts.append((A @ A.T, A @ y, float(y @ y)))
+    best = None
+    for f in (FORMS if form == "best" else (form,)):
+        for cv in CVS:
+            w = weights(f, cv)
+            sse = [w @ Gm @ w - 2 * w @ hv + yy for Gm, hv, yy in parts]
+            if rec == "claims":
+                loss = sse[0]
+            elif rec == "payouts":
+                loss = sse[1]
+            elif rec == "bothrel":
+                loss = sse[0] / max(parts[0][2], 1e-9) + sse[1] / max(parts[1][2], 1e-9)
+            else:
+                loss = sse[0] + sse[1]
+            if best is None or loss < best[2]:
+                best = (f, float(cv), float(loss))
+    _FIT[key] = best
+    return best
+
+
+def spread_weights(W, T, how, v):
+    """Every establishment's mix of loadings, (n, J), and the fitted form and spread by group (for the prints)."""
+    n, ind = W["n"], W["ind"]
+    form, rec = v.get("form", "best"), v.get("rec", "both")
+    Wt, fits = np.zeros((n, len(LAMS))), {}
+    if how == "typed":
+        Wt[:] = weights(v.get("form", "lognormal"), v["cv"])
+        return Wt, fits
+    if how == "pool":
+        fits["all"] = fit_spread(W, T, np.ones(n, dtype=bool), form, rec)
+        Wt[:] = weights(*fits["all"][:2])
+        return Wt, fits
+    if how == "class":
+        for c in range(3):
+            m = W["cls"] == c
+            fits["ABC"[c]] = fit_spread(W, T, m, form, rec)
+            Wt[m] = weights(*fits["ABC"[c]][:2])
+        return Wt, fits
+    if how in ("claims", "payouts"):
+        rec = how
+    pool = fit_spread(W, T, np.ones(n, dtype=bool), "lognormal", rec) if how == "pp" else None
+    for k, name in enumerate(IND):
+        m = ind == k
+        f = fit_spread(W, T, m, "lognormal" if how == "pp" else form, rec)
+        if how == "pp":
+            f = ("lognormal", (1 - v["pw"]) * f[1] + v["pw"] * pool[1], 0.0)
+        fits[name] = f
+        Wt[m] = weights(*f[:2])
+        if how == "spread" and v.get("level", "ind") == "indcls":
+            for c in range(3):
+                mc = m & (W["cls"] == c)
+                if mc.sum() >= 15:
+                    Wt[mc] = weights(*fit_spread(W, T, mc, form, rec)[:2])
+    return Wt, fits
+
+
+def accounts(W, T, K, own, held, how="spread", **v):
+    """The hours claimed per employee of every establishment over the forward months, on the output paths own and
+    held, and the share of its employees whose accounts stand in deficit at the end of month T-1.
+    spread: the mix of loadings fitted by industry on both records (the golden); pool, class, pp, claims, payouts,
+    typed: the same replay with one mix for all, a mix by agreement class, the industry's spread pooled toward the
+    pooled one, a mix fitted on one record alone, a spread typed. one: one account per establishment. cons: one
+    account at the balance of its recorded ins and outs. depth, fitdepth: one account that claims once a share
+    kappa of its span (or theta hours from full) is drawn, typed or fitted by industry on the claims. twopoint,
+    fit2: a share q of the employees at loading a and the rest at what keeps the mean, typed or fitted by industry
+    on the claims. raw: the employees claimed for in the last month go on claiming. empty: no hours left."""
+    n, L, U, N, ind = W["n"], W["L"], W["U"], W["N"], W["ind"]
+    ln = v.get("line", "est")
+    a, s = hours_line(W, T, K, "pp" if ln == "half" else ln, v.get("win", 0), v.get("lam", 0.5))
+    zo, zh = a[:, None] + s[:, None] * own / K[:, None], a[:, None] + s[:, None] * held / K[:, None]
+
+    def out(lams, Wt, bT, kL=None):
+        fo = forward(W, bT, lams, zo, kL)
+        ch = (forward(W, bT, lams, zh, kL) * Wt[:, :, None]).sum(1)
+        # beside the hours: the share of the employees in deficit at the end of month T-1, and the share claimed
+        # for in the last forward month
+        return (fo * Wt[:, :, None]).sum(1), ch, np.column_stack([((bT < 0) * Wt).sum(1),
+                                                                  ((fo[:, :, -1] > 0) * Wt).sum(1)])
+
+    one = np.ones((n, 1))
+    if how in ("spread", "pool", "class", "pp", "claims", "payouts", "typed"):
+        return out(LAMS, spread_weights(W, T, how, v)[0], replay(W, T, LAMS, keep=True)[2])
+    if how == "one":
+        return out([1.0], one, replay(W, T, [1.0], keep=True)[2])
+    if how == "cons":
+        m = (C * (W["z"][:, :T] - 1)).sum(1) - W["ot"][:, :T].sum(1) + W["cl"][:, :T].sum(1)
+        return out([1.0], one, np.clip(m, -L, U)[:, None])
+    if how == "empty":
+        return out([1.0], one, -L[:, None].astype(float))
+    if how == "raw":
+        sh = (W["hc"][:, T - 1] / N)[:, None]
+        return (sh * C * np.maximum(0, 1 - zo), sh * C * np.maximum(0, 1 - zh),
+                np.column_stack([(one_account(W, T) < 0).astype(float), sh[:, 0]]))
+    if how in ("depth", "fitdepth"):
+        if how == "depth":
+            kL = (v["kappa"] * (U + L) - U) if "kappa" in v else (v["theta"] - U).astype(float)
+        else:
+            kL = np.zeros(n)
+            for k in range(len(IND)):
+                m, best = ind == k, None
+                for kp in np.arange(0.05, 1.001, 0.05):
+                    c = replay(W, T, [1.0], kp * (U + L) - U)[0][m, 0]
+                    sse = ((c - W["cl"][m, :T]) ** 2).sum()
+                    if best is None or sse < best[0]:
+                        best = (sse, kp)
+                kL[m] = best[1] * (U[m] + L[m]) - U[m]
+        return out([1.0], one, replay(W, T, [1.0], kL)[2], kL)
+    co, ch, df = np.zeros((n, H)), np.zeros((n, H)), np.zeros((n, 2))
+    for k in ([None] if how == "twopoint" else range(len(IND))):
+        m = np.ones(n, dtype=bool) if k is None else ind == k
+        if how == "twopoint":
+            q, a2 = v["q"], v["a"]
+        else:
+            best = None
+            for q in (0.05, 0.1, 0.2, 0.3, 0.5):
+                for a2 in (1.25, 1.5, 2.0, 3.0, 4.0):
+                    if q * a2 < 0.95:
+                        c = replay(W, T, [a2, (1 - q * a2) / (1 - q)])[0][m]
+                        sse = ((q * c[:, 0] + (1 - q) * c[:, 1] - W["cl"][m, :T]) ** 2).sum()
+                        if best is None or sse < best[0]:
+                            best = (sse, q, a2)
+            q, a2 = best[1:]
+        lams = [a2, (1 - q * a2) / (1 - q)]
+        r = out(lams, np.tile([q, 1 - q], (n, 1)), replay(W, T, lams)[2])
+        co[m], ch[m], df[m] = r[0][m], r[1][m], r[2][m]
+    return co, ch, df
+
+
+def r_golden(W, T=T0, mode="pin", s1="spread", s2="book", **v):
     K = cap_of(W, T, v.get("kq", 1.0))
     Of = intake(W, T, mode)
     held = out_flat(W, T)
@@ -497,31 +599,55 @@ def r_golden(W, T=T0, mode="pin", s1="cohort", s2="book", **v):
     else:                             # the hurried books: output stays where the last months left it
         own = out_flat(W, T, v.get("w", 6))
     if s1 != "carry":
-        co, ch, b = accounts(W, T, K, own, held, s1, **v)
-        return dict(own=co, held=ch, bal=b, Y=own, B=B)
+        co, ch, d = accounts(W, T, K, own, held, s1, **v)
+        return dict(own=co, held=ch, dfc=d, Y=own, B=B)
     # the hurried accounts: today's claiming is the state. Who claims keeps claiming, and claims the hours lost with
     # any further fall in output in proportion; who absorbs a shortfall today keeps absorbing it
     base = W["cl"][:, T - 6:T].mean(1)[:, None]
     yb = W["Y"][:, T - 6:T].mean(1)[:, None]
     more = np.where(base > 0, C * np.maximum(0, (yb - own) / yb), 0.0)
-    return dict(own=base + more, held=np.repeat(base, H, axis=1), bal=None, Y=own, B=B)
+    return dict(own=base + more, held=np.repeat(base, H, axis=1), dfc=None, Y=own, B=B)
 
 
 def r_direct(W, T=T0, mode="pin"):
     base = np.repeat(W["cl"][:, T - 3:T].mean(1)[:, None], H, axis=1)
-    return dict(own=base, held=base, bal=None, Y=None)
+    return dict(own=base, held=base, dfc=None, Y=None)
 
 
-def r_dose(W, T=T0, mode="pin", by="width", grp="class", lam=0.0, cov=0, out="book"):
+def r_trend(W, T=T0, mode="pin", kind="lin", win=6):
+    """Each industry's claimed hours per employee carried on their own calendar: the last win months' level (flat),
+    their straight line (lin) or their growth rate (exp), every establishment at its industry's path."""
+    n, N, ind = W["n"], W["N"], W["ind"]
+    own = np.zeros((n, H))
+    for k in range(len(IND)):
+        m = ind == k
+        s = (W["cl"][m, T - win:T] * N[m, None]).sum(0) / N[m].sum()
+        x = np.arange(win) - (win - 1)
+        if kind == "flat":
+            path = np.full(H, s.mean())
+        elif kind == "lin":
+            b1 = ((x - x.mean()) * (s - s.mean())).sum() / ((x - x.mean()) ** 2).sum()
+            path = np.maximum(0, s.mean() - b1 * x.mean() + b1 * np.arange(1, H + 1))
+        else:
+            if (s <= 0).any():
+                path = np.full(H, s.mean())
+            else:
+                ls = np.log(s)
+                b1 = ((x - x.mean()) * (ls - ls.mean())).sum() / ((x - x.mean()) ** 2).sum()
+                path = np.minimum(C, np.exp(ls.mean() - b1 * x.mean() + b1 * np.arange(1, H + 1)))
+        own[m] = path
+    return dict(own=own, held=np.repeat(W["cl"][:, T - 1][:, None], H, 1), dfc=None, Y=None)
+
+
+def r_dose(W, T=T0, mode="pin", by="width", grp="class", lam=0.0, out="book"):
     """The chain calibrated end to end on the ledger: the share of a month's shortfall of hours that was claimed,
-    by how far the establishment's one account (run on its recorded hours) stood from its lower limit, read off
-    every establishment-month of the record in bins, for all establishments, by agreement class or by industry
-    (an industry's bins pooled toward all with weight lam, and taken from all where it has under five months);
-    with cov, the share of the heads who entered in the last cov years (or within the years an account takes to
-    fill) beside it, a slope in every bin."""
+    by how far the establishment's one account stood from its lower limit, read off every establishment-month of
+    the record in bins, for all establishments, by agreement class or by industry (an industry's bins pooled toward
+    all with weight lam, and taken from all where it has under five months)."""
     K = cap_of(W, T)
     Of = intake(W, T, mode)
     held = out_flat(W, T)
+    B = None
     if out == "book":
         B, chi, _ = books(W, T)
         own = out_book(B, chi, K, Of)
@@ -533,71 +659,50 @@ def r_dose(W, T=T0, mode="pin", by="width", grp="class", lam=0.0, cov=0, out="bo
     edges = (np.concatenate([[1e-9], np.linspace(0.1, 1.0, 10)]) if by == "width"
              else np.concatenate([[1e-9], np.arange(20.0, 401.0, 20.0)]))
     nb = len(edges) + 1
-    b = U.astype(float).copy()
+    b = np.zeros(n)
     R, S = np.zeros((n, T)), np.zeros((n, T))
     for t in range(T):
         b = np.clip(b + C * (W["z"][:, t] - 1), -L, U)
         R[:, t] = (b + L) / wid
         S[:, t] = C * np.maximum(0, 1 - W["z"][:, t])
     use = S > 1.0
-    use[:, :12] = False
     share = np.clip(W["cl"][:, :T] / np.maximum(S, 1e-9), 0, 1)
     bins = np.digitize(R, edges)
-    ky = None
-    if cov:
-        ky = np.ceil(fill_years(W)) if cov == "fill" else cov
-        yr = [young(W, y, ky) for y in range(T // 12)]
-        yg = np.column_stack([yr[max(0, t // 12 - 1)] for t in range(T)])
-        y1 = yr[T // 12 - 1]
 
     def curve(mask):
         m = use & mask[:, None]
         cnt = np.bincount(bins[m], minlength=nb).astype(float)
-        mean = np.bincount(bins[m], weights=share[m], minlength=nb) / np.maximum(cnt, 1)
-        beta, ybar = np.zeros(nb), np.zeros(nb)
-        if cov:
-            for j in range(nb):
-                mj = m & (bins == j)
-                if mj.sum() >= 30:
-                    xx, yy = yg[mj], share[mj]
-                    ybar[j] = xx.mean()
-                    beta[j] = ((xx - ybar[j]) * (yy - yy.mean())).sum() / max(((xx - ybar[j]) ** 2).sum(), 1e-9)
-        return cnt, mean, beta, ybar
+        return cnt, np.bincount(bins[m], weights=share[m], minlength=nb) / np.maximum(cnt, 1)
 
     def filled(cnt, mean):
         ok = np.where(cnt >= 5)[0]
-        if not len(ok):
-            return None
         out_ = np.interp(np.arange(nb), ok, mean[ok])
         if cnt[0] < 5:
             out_[0] = 1.0
         return out_
 
-    allc = curve(np.ones(n, dtype=bool))
-    base = filled(allc[0], allc[1])
+    base = filled(*curve(np.ones(n, dtype=bool)))
     key = np.zeros(n, dtype=int) if grp == "all" else (W["cls"] if grp == "class" else W["ind"])
-    tabl, beta, ybar = np.zeros((n, nb)), np.zeros((n, nb)), np.zeros((n, nb))
+    tabl = np.zeros((n, nb))
     for kv in np.unique(key):
         m = key == kv
         c = curve(m)
         own_c = np.where(c[0] >= 5, c[1], base)
         w = lam if grp == "ind" else 0.0
         tabl[m] = (1 - w) * own_c + w * base if grp != "all" else base
-        beta[m], ybar[m] = allc[2], allc[3]
     res = {}
     for name, Yh in (("own", own), ("held", held)):
-        bb = one_account(W, T)
+        bb = one_account(W, T).copy()
         cl = np.zeros((n, H))
         for h in range(H):
             zf = a + s * Yh[:, h] / K
             bb = np.clip(bb + C * (zf - 1), -L, U)
-            j = np.digitize((bb + L) / wid, edges)
-            sh = tabl[np.arange(n), j]
-            if cov:
-                sh = sh + beta[np.arange(n), j] * (y1 - ybar[np.arange(n), j])
-            cl[:, h] = np.clip(sh, 0, 1) * C * np.maximum(0, 1 - zf)
+            sh = tabl[np.arange(n), np.digitize((bb + L) / wid, edges)]
+            cl[:, h] = sh * C * np.maximum(0, 1 - zf)
         res[name] = cl
-    res.update(bal=None, Y=own, B=B if out == "book" else None)
+        if name == "own":
+            res["dfc"] = np.column_stack([(one_account(W, T) < 0).astype(float), sh * (zf < 1)])
+    res.update(Y=own, B=B)
     return res
 
 
@@ -614,7 +719,7 @@ def booked(W, T):
 def figures(W, r, T=T0):
     """Every figure the answer blocks state, from one route's hours: each industry's 2027 short-time hours as a
     share of contract hours, the part from establishments with no claim in the last six months, the three causes
-    nationally, the hours standing in pumps' accounts and machine tools' 2027 output against its last six months."""
+    nationally, the share of pumps' employees in deficit and machine tools' 2027 output against its last six months."""
     N, ind = W["N"], W["ind"]
     own, held = r["own"].sum(1) * N, r["held"].sum(1) * N
     newc = W["cl"][:, T - 6:T].sum(1) == 0
@@ -629,9 +734,14 @@ def figures(W, r, T=T0):
     out["cz_claiming"] = 100 * held[now].sum() / den
     out["cz_accounts"] = 100 * held[~now].sum() / den
     out["cz_books"] = 100 * (own.sum() - held.sum()) / den
-    b = r["bal"] if r.get("bal") is not None else one_account(W, T)
+    d = r.get("dfc")
+    if d is None:       # a route that keeps no accounts: the establishment's one account, and December's claimants
+        d = np.column_stack([(one_account(W, T) < 0).astype(float), W["hc"][:, T - 1] / N])
     m = ind == IND.index("pumps")
-    out["c_bal_pumps"] = float((b[m] * N[m]).sum() / N[m].sum())
+    out["c_def_pumps"] = float(100 * (d[m, 0] * N[m]).sum() / N[m].sum())
+    for k, name in enumerate(IND):
+        m = ind == k
+        out["heads_" + name] = float(100 * (d[m, 1] * N[m]).sum() / N[m].sum())
     # the work in each industry's books at the end of the record, in months of its last six months' output, at
     # constant prices (machine tools' is the second step's own figure); a route that keeps no book of its own
     # states the book as booked, orders less deliveries
@@ -652,16 +762,16 @@ def figures(W, r, T=T0):
 
 
 def truth_figures(W):
-    return figures(W, dict(own=W["truth_cl"], held=W["truth_held"], bal=W["balT"], Y=W["truth_Y"],
+    return figures(W, dict(own=W["truth_cl"], held=W["truth_held"], dfc=np.column_stack([W["defT"], W["truth_hc"]]), Y=W["truth_Y"],
                            B=W["bk"][:, -1]))
 
 
 # the battery: every convention of the golden a careful rebuild could set otherwise, each with its alternatives. The
 # family the bands and the forcing rest on is every combination with up to three of them switched at once
 SWITCHES = {
-    "pre": ["norm", "full"],             # the employees who entered before 2019: accounts as the 2019 hours fill them, or full
-    "within": ["prop", "even"],          # a year's survivors over its months: by the month's entries, or evenly
-    "first": [1.0, 0.5, 0.0],            # the entry month's hours counted whole, by half, or from the month after
+    "form": ["best", "lognormal", "gamma", "weibull"],   # the family of the spread: the best fitting, or one named
+    "rec": ["both", "bothrel"],          # the two records' errors in hours, or each over its own sum of squares
+    "level": ["ind", "indcls"],          # the spread by industry, or by industry and agreement class
     "line": ["est", "ind_fe", "half"],   # the hours line: each establishment's, the industry's slope, halfway
     "win": [0, 60, 36],                  # the months the hours line is fitted on: all, the last 60, the last 36
     "kq": [1.0, 0.99, 0.98],             # capacity: the highest output, or its 99th or 98th percentile
@@ -669,8 +779,8 @@ SWITCHES = {
     "chimode": ["ind", "abs"],           # the withdrawal rate by the squares or by the absolute work out by
 }
 SWITCH_NAMES = {
-    ("pre", "full"): "entered before 2019: accounts full", ("within", "even"): "a year's survivors evenly by month",
-    ("first", 0.5): "half the entry month's hours", ("first", 0.0): "hours from the month after entry",
+    ("form", "lognormal"): "spread lognormal", ("form", "gamma"): "spread gamma", ("form", "weibull"): "spread Weibull",
+    ("rec", "bothrel"): "each record's errors over its own size", ("level", "indcls"): "spread by industry and class",
     ("line", "ind_fe"): "the industry's hours slope", ("line", "half"): "hours slope halfway to the industry's",
     ("win", 60): "hours line on the last 60 months", ("win", 36): "hours line on the last 36 months",
     ("kq", 0.99): "capacity at the 99th percentile", ("kq", 0.98): "capacity at the 98th percentile",
@@ -697,8 +807,8 @@ def cross(W, maxk=3, T=T0, mode="pin"):
             B, chi, K = books(W, T, v["kq"], v["thr"], v["chimode"])
             bookC[bk] = (out_book(B, chi, K, Of), B, K)
         own, B, K = bookC[bk]
-        co, ch, b = accounts(W, T, K, own, held, "cohort", **v)
-        out.append((v, nsw, figures(W, dict(own=co, held=ch, bal=b, Y=own, B=B), T)))
+        co, ch, d = accounts(W, T, K, own, held, "spread", **v)
+        out.append((v, nsw, figures(W, dict(own=co, held=ch, dfc=d, Y=own, B=B), T)))
     return out
 
 
@@ -762,7 +872,7 @@ def r_cut_lag(W, T=T0, mode="pin", pooled=True, km=False):
         m0 = int(max(0, min(H, round(open_.get(i, T - 1) + lag[i] - T))))
         own[i, m0:] = np.minimum(K[i], Of[i, m0:])
     co, ch, b = accounts(W, T, K, own, held)
-    return dict(own=co, held=ch, bal=b, Y=own, B=None), lag
+    return dict(own=co, held=ch, dfc=b, Y=own, B=None), lag
 
 
 def asbooked_path(W, T, K, with_age=False):
@@ -817,7 +927,7 @@ def r_cut_share(W, T=T0, mode="pin", pooled=False):
         m0 = int(max(0, min(H, round(left / max(K[i] - Of[i, 0], 1e-6)))))
         own[i, m0:] = np.minimum(K[i], Of[i, m0:])
     co, ch, b = accounts(W, T, K, own, held)
-    return dict(own=co, held=ch, bal=b, Y=own, B=Bk), fac
+    return dict(own=co, held=ch, dfc=b, Y=own, B=Bk), fac
 
 
 def backcast(W, route, **kw):
@@ -846,13 +956,13 @@ def print_battery(res, gold, tr, ids):
     gcall = tuple(sorted(m for m in MEMBERS if gold[m] >= LINE))
     print("battery, one switch at a time (figure, change against the golden):")
     print("  %-44s" % "switch" + "".join("%16s" % m[:13] for m in ("pumps", "machine_tools", "rail_vehicles", "drives",
-                                                                 "c_bal_pumps", "c_book_mach")))
+                                                                 "c_def_pumps", "c_book_mach")))
     for v, n, f in res:
         if n != 1:
             continue
         key = [(k, v[k]) for k in SWITCHES if v[k] != SWITCHES[k][0]][0]
         print("  %-44s" % SWITCH_NAMES[key] + "".join("%9.2f (%+.2f)" % (f[i], f[i] - gold[i]) for i in (
-            "pumps", "machine_tools", "rail_vehicles", "drives", "c_bal_pumps", "c_book_machine_tools")))
+            "pumps", "machine_tools", "rail_vehicles", "drives", "c_def_pumps", "c_book_machine_tools")))
     print("battery, stacked: %d rebuilds with up to three switches at once (%d singles, %d pairs, %d threes)" % (
         sum(1 for v, n, f in res if n), sum(1 for v, n, f in res if n == 1), sum(1 for v, n, f in res if n == 2),
         sum(1 for v, n, f in res if n == 3)))
@@ -914,43 +1024,40 @@ def print_refutations(W):
     print("  the median loss files: " + ", ".join("%s %.2f" % (m, fm[m]) for m in MEMBERS))
 
 
-def print_people(W, gold, lost, tr):
-    """What the employees' own accounts leave in every industry's records, for the note."""
+def print_people(W):
+    """What the spread of hours among the employees leaves in every industry's records, for the note."""
     T, N, L, U, ind = T0, W["N"], W["L"], W["U"], W["ind"]
-    b = U.astype(float).copy()
-    room = np.zeros((W["n"], T))
+    cl1, ot1, b1 = replay(W, T, [1.0], keep=True)
+    b = np.zeros(W["n"])
+    path = np.zeros((W["n"], T))
     for t in range(T):
         b = np.clip(b + C * (W["z"][:, t] - 1), -L, U)
-        room[:, t] = b + L
-    cl, hc = W["cl"][:, :T], W["hc"][:, :T]
-    early = (cl > 0) & (room > 1.0)
-    first = (cl > 0) & np.column_stack([np.ones(W["n"], dtype=bool), cl[:, :-1] == 0])
-    heads, bal = cohort_state(W, T)
-    y = T // 12 - 1
-    print("footprint, the employees' own accounts by industry: establishment-months with a claim | of them with the "
-          "establishment's one account still above its lower limit | employees claimed for in the first month of a "
-          "claim, share of the workforce | heads who entered in the last 2 and the last 5 years, share | years an "
-          "account takes to fill at the 2019 hours, median | average balance at the end of 2026: every cohort's "
-          "account, one account, true | employees within 100 hours of the lower limit, share: cohorts, one account")
+        path[:, t] = b
+    cl, ot = W["cl"][:, :T], W["ot"][:, :T]
+    early = (cl > 0.05) & (path > -L[:, None] + 20)
+    earlyo = (ot > 0.05) & (path < U[:, None] - 20)
+    fb = spread_weights(W, T, "spread", {})
+    fc = spread_weights(W, T, "claims", {})[1]
+    fp = spread_weights(W, T, "payouts", {})[1]
+    pool = fit_spread(W, T, np.ones(W["n"], dtype=bool))
+    dg = ((replay(W, T, LAMS, keep=True)[2] < 0) * fb[0]).sum(1)
+    print("footprint, the spread of hours among the employees by industry: establishment-months with hours claimed | "
+          "of them with the establishment's one account 20 hours or more above its lower limit | months with "
+          "overtime paid out | of them with the one account 20 hours or more under its upper limit | spread of "
+          "loadings (coefficient of variation): true mean, fitted on both records (form), on the claims alone, on "
+          "the hours paid out alone | employees in deficit at the end of 2026, per cent: fitted, one account, true")
     for k, name in enumerate(IND):
         m = ind == k
         w = N[m] / N[m].sum()
-        near_c = ((bal[m] + L[m, None] < 100) * heads[m]).sum() / heads[m].sum()
-        near_1 = (((b[m] + L[m]) < 100) * N[m]).sum() / N[m].sum()
-        print("  %-14s %5d | %5d | %.2f | %.2f, %.2f | %4.1f | %6.1f, %6.1f, %6.1f | %.2f, %.2f" % (
-            name, (cl[m] > 0).sum(), early[m].sum(),
-            (hc[m][first[m]] / N[m][np.where(first[m])[0]]).mean() if first[m].any() else float("nan"),
-            (young(W, y, 2)[m] * w).sum(), (young(W, y, 5)[m] * w).sum(), np.median(fill_years(W)[m]),
-            ((heads[m] * bal[m]).sum(1) / N[m] * w).sum(), (b[m] * w).sum(), (W["balT"][m] * w).sum(), near_c, near_1))
-    # the check on the members' own records: the employees claimed for, month by month, against what each account
-    # model says of them (one account says all or none)
-    g = (cl > 0) & (np.arange(T)[None, :] >= 12)
-    print("referee, the employees claimed for as a share of the workforce in the %d establishment-months with a "
-          "claim: recorded mean %.2f; under one account per establishment 1.00 in every one; share of these months "
-          "with under half the workforce claimed for %.2f, by industry: %s" % (
-              g.sum(), (hc / N[:, None])[g].mean(), ((hc / N[:, None])[g] < 0.5).mean(),
-              ", ".join("%s %.2f" % (name, ((hc / N[:, None])[g & (ind == k)[:, None]] < 0.5).mean())
-                        for k, name in enumerate(IND) if (g & (ind == k)[:, None]).any())))
+        print("  %-14s %5d | %5d | %5d | %5d | %.2f, %.2f (%s), %.2f, %.2f | %5.1f, %5.1f, %5.1f" % (
+            name, (cl[m] > 0.05).sum(), early[m].sum(), (ot[m] > 0.05).sum(), earlyo[m].sum(), W["cvT"][m].mean(),
+            fb[1][name][1], fb[1][name][0], fc[name][1], fp[name][1], 100 * (dg[m] * w).sum(),
+            100 * ((b1[m, 0] < 0) * w).sum(), 100 * (W["defT"][m] * w).sum()))
+    print("  one spread fitted on all establishments: %.2f (%s)" % (pool[1], pool[0]))
+    g = cl > 0.05
+    print("referee, the employees claimed for as a share of the workforce in the %d establishment-months with hours "
+          "claimed: recorded mean %.2f; under one account per establishment 1.00 in every one" % (
+              g.sum(), (W["hc"][:, :T] / N[:, None])[g].mean()))
 
 
 def print_footprints(W, gold, asb, tr):
@@ -985,6 +1092,26 @@ def print_footprints(W, gold, asb, tr):
             (B0[m] / K[m] * w).sum(), (B[m] / K[m] * w).sum(), (W["bk"][m, -1] * w).sum(), asb[name], gold[name]))
 
 
+PREC = {"share": 0.1, "book": 0.05, "def": 1.0, "cause": 0.05}   # one unit of each kind of figure's precision
+BAND_PCT = 0.01
+
+
+def band_with_room(g, fv, prec, fixed):
+    """A graded figure's band: the battery's range and a quarter of its width each side, or one unit of the figure's
+    precision plus one per cent of it past the widest rebuild where that is more; held back to the battery's own
+    band on a side where the room would let in a route with no free setting."""
+    lo, hi = min(fv + [g]), max(fv + [g])
+    q = corelib.BAND_ROOM * (hi - lo)
+    room = max(q, prec + BAND_PCT * abs(g))
+    b = [lo - room, hi + room]
+    for v in fixed:
+        if b[0] <= v < lo - q:
+            b[0] = lo - q
+        if hi + q < v <= b[1]:
+            b[1] = hi + q
+    return b
+
+
 def make_spec(seed=SEED, verbose=True):
     W = build(seed)
     tr = truth_figures(W)
@@ -993,31 +1120,31 @@ def make_spec(seed=SEED, verbose=True):
     fam = [f for v, n, f in res if n > 0]
     F = lambda **kw: figures(W, r_golden(W, **kw))
     D = lambda **kw: figures(W, r_dose(W, **kw))
+    TR = lambda **kw: figures(W, r_trend(W, **kw))
     lat = {"S1": F(s1="one"), "S2": F(s2="flat"), "S1+S2": F(s1="one", s2="flat")}
     reflex = lat["S1+S2"]
     hur = F(s1="carry", s2="flat")
     drc = figures(W, r_direct(W))
     rig = F(s1="one", s2="dl", line="ind_fe")
-    gen = F(s1="cut", X=2019, chimode="none")
+    gen = F(s1="typed", cv=1.0, chimode="none")
     cal = D(out="dl")
-    cut = {"cutoff": F(s1="kappa", kappa=0.5, s2="cut"),
-           "cutoff:a quarter of the span": F(s1="kappa", kappa=0.25, s2="cut"),
-           "cutoff:three quarters of the span": F(s1="kappa", kappa=0.75, s2="cut"),
-           "cutoff:from April": F(s1="kappa", kappa=0.5, s2="cut", m0=3),
-           "cutoff:from July": F(s1="kappa", kappa=0.5, s2="cut", m0=6)}
-    gens = {"generous:lag output": F(s1="cut", X=2019, s2="dl"),
-            "generous:output dropped to the intake": F(s1="cut", X=2019, s2="drop"),
+    cut = {"cutoff": F(s1="depth", kappa=0.5, s2="cut"),
+           "cutoff:a quarter of the span": F(s1="depth", kappa=0.25, s2="cut"),
+           "cutoff:three quarters of the span": F(s1="depth", kappa=0.75, s2="cut"),
+           "cutoff:from April": F(s1="depth", kappa=0.5, s2="cut", m0=3),
+           "cutoff:from July": F(s1="depth", kappa=0.5, s2="cut", m0=6)}
+    gens = {"generous:lag output": F(s1="typed", cv=1.0, s2="dl"),
+            "generous:output dropped to the intake": F(s1="typed", cv=1.0, s2="drop"),
             "calibrated:one curve for all classes": D(grp="all", out="dl"),
             "calibrated:by industry": D(grp="ind", out="dl")}
-    # the far side of each judgment (its default's mirror): nothing left in any account; no work left in any book
+    # the far side of each judgment: no hours left in any account; no work left in any book
     over = {"S1": F(s1="empty"), "S2": F(s2="drop")}
-    # the one-step fix once each is named: the employees who entered within the time an account takes to fill hold
-    # half an account less than the rest; orders less deliveries as booked
+    # the one-step fix once each is named: one spread for every industry, fitted on all establishments together;
+    # orders less deliveries as booked
     asb = F(chimode="none")
-    short = {"S1": F(s1="smart", mult=1.0, shift=0.5), "S2": asb}
+    short = {"S1": F(s1="pool"), "S2": asb}
     BK = (("books made", {}), ("books lost", dict(s2="flat")))
     fams = {}
-    # the panel family: hours on output, every pooling of the slope, each feeding the establishment's one account
     lines = [("one line for all industries", dict(line="common")), ("one line per industry", dict(line="ind")),
              ("establishment effects, one slope for all", dict(line="common_fe")),
              ("establishment effects, one slope per industry", dict(line="ind_fe")),
@@ -1026,37 +1153,49 @@ def make_spec(seed=SEED, verbose=True):
               for w in (0.1, 0.25, 0.5, 0.75, 0.9)]
     lines += [("slopes pooled toward the common slope, weight %.2f" % w, dict(line="ppc", lam=w))
               for w in (0.1, 0.25, 0.5, 0.75, 0.9)]
-    lines += [("a line per establishment, the account from nil in January 2019", dict(line="est", start=0.0)),
-              ("a line per establishment, the account from half full", dict(line="est", start=0.5))]
-    fams["panel"] = {"%s; %s" % (a, b): F(s1="one", **dict(kw, **bkw)) for a, kw in lines for b, bkw in BK}
-    fams["depth, share of the span"] = {"claims once %.0f per cent of the span is drawn; %s" % (100 * kp, b):
-                                        F(s1="kappa", kappa=kp, **bkw)
-                                        for kp in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9) for b, bkw in BK}
-    fams["depth, hours"] = {"claims once %d hours are drawn; %s" % (th, b): F(s1="theta", theta=th, **bkw)
-                            for th in (40, 80, 120, 160, 200, 240, 280, 320, 360) for b, bkw in BK}
-    fams["entry-year cut"] = {"entered %d or later a full account short; %s" % (X, b): F(s1="cut", X=X, **bkw)
-                              for X in range(2019, 2027) for b, bkw in BK}
-    fams["fill-time cut"] = {"entered within %.2f of the time to fill a full account short; %s" % (mu, b):
-                             F(s1="smart", mult=mu, **bkw) for mu in (0.25, 0.5, 0.75, 1.0, 1.5) for b, bkw in BK}
-    fams["fill-time cut, half an account"] = {
-        "entered within %.2f of the time to fill half an account short; %s" % (mu, b):
-        F(s1="smart", mult=mu, shift=0.5, **bkw) for mu in (0.5, 0.75, 1.0, 1.5, 2.0) for b, bkw in BK}
+    fams["panel, one account"] = {"%s; %s" % (a, b): F(s1="one", **dict(kw, **bkw)) for a, kw in lines for b, bkw in BK}
+    fams["depth typed, share of the span"] = {"claims once %.0f per cent of the span is drawn; %s" % (100 * kp, b):
+                                              F(s1="depth", kappa=kp, **bkw)
+                                              for kp in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9) for b, bkw in BK}
+    fams["depth typed, hours"] = {"claims once %d hours are drawn; %s" % (th, b): F(s1="depth", theta=th, **bkw)
+                                  for th in (40, 80, 120, 160, 200, 240, 280, 320, 360) for b, bkw in BK}
+    fams["depth fitted by industry"] = {"depth fitted by industry on the claims; %s" % b: F(s1="fitdepth", **bkw)
+                                        for b, bkw in BK}
+    fams["two groups typed"] = {"%.0f per cent of the employees at %.2g times the swing; %s" % (100 * q, a2, b):
+                                F(s1="twopoint", q=q, a=a2, **bkw)
+                                for q in (0.1, 0.2, 0.3, 0.5) for a2 in (1.5, 2.0, 3.0) if q * a2 < 0.95
+                                for b, bkw in BK}
+    fams["two groups fitted by industry"] = {"two groups fitted by industry on the claims; %s" % b:
+                                             F(s1="fit2", **bkw) for b, bkw in BK}
+    fams["one spread typed"] = {"spread %.1f in every industry; %s" % (cv, b): F(s1="typed", cv=cv, **bkw)
+                                for cv in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0) for b, bkw in BK}
+    fams["one spread fitted"] = {}
+    for lab_, kw in [("one spread fitted on all establishments", dict(s1="pool")),
+                     ("a spread by agreement class", dict(s1="class"))] + [
+                         ("the industry's spread pooled toward the pooled one, weight %.2f" % w, dict(s1="pp", pw=w))
+                         for w in (0.1, 0.25, 0.5, 0.75, 0.9)]:
+        for b, bkw in BK:
+            fams["one spread fitted"]["%s; %s" % (lab_, b)] = F(**dict(kw, **bkw))
+    fams["ins and outs"] = {"one account at the balance of its ins and outs; %s" % b: F(s1="cons", **bkw)
+                            for b, bkw in BK}
+    fams["calendar"] = {"claims of the last %d months, %s" % (w, {"flat": "carried", "lin": "on their line",
+                                                                   "exp": "at their growth rate"}[kd]):
+                        TR(kind=kd, win=w) for kd in ("flat", "lin", "exp") for w in (3, 6, 12)}
+    fams["calendar"]["December's claiming carried, the books made"] = F(s1="carry")
+    fams["raw read"] = {"the employees claimed for in December go on claiming; %s" % b: F(s1="raw", **bkw)
+                        for b, bkw in BK}
     fams["calibration"] = {}
     for by in ("width", "hours"):
         for grp, lam in (("all", 0.0), ("class", 0.0), ("ind", 0.0), ("ind", 0.25), ("ind", 0.5), ("ind", 0.75)):
-            for cov in (0, 2, 5, "fill"):
-                if by == "hours" and (grp == "all" or cov in (2,)):
-                    continue
-                for b, o in (("books made", "book"), ("books lost", "flat")):
-                    lab_ = "claims on the account's distance from its limit in %s, %s%s%s; %s" % (
-                        "shares of the span" if by == "width" else "hours",
-                        {"all": "one curve", "class": "by class", "ind": "by industry"}[grp],
-                        (" pooled %.2f toward all" % lam) if grp == "ind" and lam else "",
-                        "" if not cov else (", heads entered within the time to fill beside it" if cov == "fill"
-                                            else ", heads of the last %d years beside it" % cov), b)
-                    fams["calibration"][lab_] = D(by=by, grp=grp, lam=lam, cov=cov, out=o)
-    fams["claims carried"] = {"December's claiming carried, the books made": F(s1="carry"),
-                              "the last quarter's claims carried": drc}
+            for b, o in (("books made", "book"), ("books lost", "flat")):
+                lab_ = "claims on the one account's distance from its limit in %s, %s%s; %s" % (
+                    "shares of the span" if by == "width" else "hours",
+                    {"all": "one curve", "class": "by class", "ind": "by industry"}[grp],
+                    (" pooled %.2f toward all" % lam) if grp == "ind" and lam else "", b)
+                fams["calibration"][lab_] = D(by=by, grp=grp, lam=lam, out=o)
+    fams["one record alone"] = {"the spread by industry on %s alone; %s" % (
+        {"claims": "the hours claimed", "payouts": "the hours paid out"}[r], b): F(s1=r, **bkw)
+        for r in ("claims", "payouts") for b, bkw in BK}
     s2p = {"the book as booked, the accounts made": asb,
            "lag output with the golden accounts": F(s2="dl"),
            "the golden accounts, output held at December": F(s2="flat", w=1),
@@ -1079,15 +1218,14 @@ def make_spec(seed=SEED, verbose=True):
     fams["the books, accounts made"] = s2p
     score = {"golden": backcast(W, r_golden), "hedge": backcast(W, r_golden, s1="one", s2="flat"),
              "direct": backcast(W, r_direct), "rigorous": backcast(W, r_golden, s1="one", s2="dl", line="ind_fe"),
-             "generous": backcast(W, r_golden, s1="cut", X=2019, chimode="none"),
+             "generous": backcast(W, r_golden, s1="typed", cv=1.0, chimode="none"),
              "calibrated": backcast(W, r_dose, out="dl"),
-             "cutoff": backcast(W, r_golden, s1="kappa", kappa=0.5, s2="cut")}
+             "cutoff": backcast(W, r_golden, s1="depth", kappa=0.5, s2="cut")}
 
     call_of = lambda f: tuple(sorted(m for m in MEMBERS if f[m] >= LINE))
+    ids = MEMBERS + ["c_def_pumps", "c_out_machine_tools", "c_book_machine_tools", "cz_claiming", "cz_accounts",
+                     "cz_books"] + ["heads_" + m for m in MEMBERS] + ["new_" + m for m in MEMBERS] + ["book_" + m for m in MEMBERS if m != "machine_tools"]
     if verbose:
-        ids = MEMBERS + ["c_bal_pumps", "c_out_machine_tools", "c_book_machine_tools", "cz_claiming", "cz_accounts",
-                         "cz_books"] + ["new_" + m for m in MEMBERS] + [
-                             "book_" + m for m in MEMBERS if m != "machine_tools"]
         cols = [("truth", tr), ("golden", gold), ("S1 lost", lat["S1"]), ("S2 lost", lat["S2"]), ("reflex", reflex),
                 ("hurried", hur), ("direct", drc), ("rigor", rig), ("gener", gen), ("calib", cal),
                 ("cutoff", cut["cutoff"]), ("S1 over", over["S1"]), ("S2 over", over["S2"]),
@@ -1101,7 +1239,6 @@ def make_spec(seed=SEED, verbose=True):
             print("call %-50s %s" % (c, ", ".join(call_of(f)) or "none"))
         print()
         print("the cut rule with the accounts made, by the month output is dropped to the intake:")
-        print("  %-10s %14s %14s  call" % ("from", "machine_tools", "rail_vehicles"))
         for m0 in range(H):
             f = s2p["the accounts made, output dropped to the intake from %s" % MONTHS[m0]]
             print("  %-10s %14.2f %14.2f  %s (%s)" % (MONTHS[m0], f["machine_tools"], f["rail_vehicles"],
@@ -1130,8 +1267,10 @@ def make_spec(seed=SEED, verbose=True):
         print("check scores (points of contract hours): " + ", ".join("%s %.2f" % kv for kv in score.items()))
         part = {"S1 lost alone": backcast(W, r_golden, s1="one"), "S2 lost alone": backcast(W, r_golden, s2="flat"),
                 "the book as booked": backcast(W, r_golden, chimode="none"),
-                "entered 2025 or later a full account short": backcast(W, r_golden, s1="cut", X=2024),
-                "claims once half the span is drawn": backcast(W, r_golden, s1="kappa", kappa=0.5),
+                "one spread fitted on all": backcast(W, r_golden, s1="pool"),
+                "the claims alone": backcast(W, r_golden, s1="claims"),
+                "the hours paid out alone": backcast(W, r_golden, s1="payouts"),
+                "the balance of ins and outs": backcast(W, r_golden, s1="cons"),
                 "calibration by class, books made": backcast(W, r_dose, out="book")}
         print("check scores of the partial routes: " + ", ".join("%s %.2f" % kv for kv in part.items()))
         print()
@@ -1139,7 +1278,7 @@ def make_spec(seed=SEED, verbose=True):
         print()
         print_refutations(W)
         print()
-        print_people(W, gold, lat["S1"], tr)
+        print_people(W)
         print()
         print_footprints(W, gold, asb, tr)
         print()
@@ -1150,12 +1289,13 @@ def make_spec(seed=SEED, verbose=True):
                 "routes": {"direct": float(drc[m]), "rigorous": float(rig[m])}}
 
     said = {
-        "S1": "A working-time account is kept for every employee and opens at nil on the day of entry, and no record "
-              "holds a balance: the allowance is claimed for an employee once that employee's own account is empty.",
+        "S1": "The ledger and the payroll hold an establishment's totals of what its employees' accounts spilled past "
+              "their own limits, an establishment's hours do not fall evenly on its people, and no record holds an "
+              "account: each record saw only the part of that spread that had reached a limit by then.",
         "S2": "An establishment works at capacity while its order book lasts, and no record holds the work standing "
               "in the books or the orders withdrawn: output has not yet fallen to the order intake.",
     }
-    comp_of = {"S1": "c_bal_pumps", "S2": "c_book_machine_tools"}
+    comp_of = {"S1": "c_def_pumps", "S2": "c_book_machine_tools"}
     stumps = {s: {"axis": {"S1": "unit", "S2": "what"}[s], "opens": {"S1": "pumps", "S2": "machine_tools"}[s],
                   "said_out_loud": said[s], "steps_left": 4,
                   "precedents": {"S1": ["N13", "L63", "L62"], "S2": ["N13", "L65", "N28"]}[s],
@@ -1163,41 +1303,31 @@ def make_spec(seed=SEED, verbose=True):
                   "one_fact_shortcut": {"members": {m: float(short[s][m]) for m in MEMBERS},
                                         "component": float(short[s][comp_of[s]])}}
               for s in STUMPS}
+    fixed_of = lambda fid: [float(x[fid]) for x in (lat["S1"], lat["S2"], lat["S1+S2"], drc, rig)]
 
-    def fig(fid, block, sentence=None, memb=None, floor=None):
+    def fig(fid, block, kind, sentence=None, memb=None):
+        fv = [float(x[fid]) for x in fam]
+        g = float(gold[fid])
         if memb is not None:
             f = {"id": fid, "block": block, "member": memb}
         else:
-            fv = [float(x[fid]) for x in fam]
-            f = {"id": fid, "block": block, "golden": float(gold[fid]), "family": fv,
+            f = {"id": fid, "block": block, "golden": g, "family": fv,
                  "lattice": {k: float(v[fid]) for k, v in lat.items()},
                  "routes": {"rigorous": float(rig[fid]), "generous": float(gen[fid]), "calibrated": float(cal[fid]),
                             "hedge": float(reflex[fid]), "cutoff": float(cut["cutoff"][fid])}}
-            if floor is not None:
-                g = float(gold[fid])
-                lo, hi = min(fv + [g]), max(fv + [g])
-                room = corelib.BAND_ROOM * (hi - lo)
-                f["band"] = [min(lo - room, g - floor), max(hi + room, g + floor)]
+        f["band"] = band_with_room(g, fv, PREC[kind], fixed_of(fid))
         if sentence:
             f["sentence"] = sentence
         return f
 
-    figs = [fig("c_bal_pumps", "component", floor=4.0), fig("c_book_machine_tools", "component", floor=0.25)]
+    figs = [fig("c_def_pumps", "component", "def"), fig("c_book_machine_tools", "component", "book")]
     for m in MEMBERS:
-        f = fig(m, "ask", sentence="row_" + m, memb=m)
-        fv = [float(x[m]) for x in fam] + [float(gold[m])]
-        room = corelib.BAND_ROOM * (max(fv) - min(fv))
-        fl = min(SHARE_FLOOR[0], SHARE_FLOOR[1] * float(gold[m]))
-        f["band"] = [min(min(fv) - room, float(gold[m]) - fl), max(max(fv) + room, float(gold[m]) + fl)]
-        figs.append(f)
-        figs.append(fig("new_" + m, "ask", sentence="row_" + m,
-                        floor=min(SHARE_FLOOR[0], SHARE_FLOOR[1] * float(gold["new_" + m]))))
+        figs.append(fig(m, "ask", "share", sentence="row_" + m, memb=m))
+        figs.append(fig("new_" + m, "ask", "share", sentence="row_" + m))
         if m != "machine_tools":      # machine tools' book is the second step's component
-            figs.append(fig("book_" + m, "ask", sentence="row_" + m,
-                            floor=max(BOOK_FLOOR[0], BOOK_FLOOR[1] * float(gold["book_" + m]))))
-    figs += [fig("cz_claiming", "ask", sentence="causes", floor=0.05),
-             fig("cz_accounts", "ask", sentence="causes", floor=0.05),
-             fig("cz_books", "ask", sentence="causes", floor=0.05)]
+            figs.append(fig("book_" + m, "ask", "book", sentence="row_" + m))
+    figs += [fig("cz_claiming", "ask", "cause", sentence="causes"), fig("cz_accounts", "ask", "cause", sentence="causes"),
+             fig("cz_books", "ask", "cause", sentence="causes")]
 
     run_routes = {"generous": {m: float(gen[m]) for m in MEMBERS}, "calibrated": {m: float(cal[m]) for m in MEMBERS},
                   "hedge": {m: float(reflex[m]) for m in MEMBERS}}
@@ -1235,9 +1365,9 @@ def price_extra(spec, extra):
             if call == gcall:
                 right.append(name)
             print("priced [%s] %s: call %s, house %.0f, v4-ECF %.0f; pumps %.2f, bearings %.2f, machine_tools %.2f, "
-                  "rail_vehicles %.2f, balance %.1f" % (
+                  "rail_vehicles %.2f, deficit %.1f" % (
                       fam, name, "right" if call == gcall else "wrong", h, v, r["pumps"], r["bearings"],
-                      r["machine_tools"], r["rail_vehicles"], r["c_bal_pumps"]))
+                      r["machine_tools"], r["rail_vehicles"], r["c_def_pumps"]))
         worst.append((fam, len(routes), len(right), max(hs), max(vs)))
     print()
     for fam, k, nr, h, v in worst:
