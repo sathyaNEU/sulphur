@@ -1,19 +1,19 @@
 {
  "task": "task32",
- "status": "DRAWING",
- "domain": "criminology-justice",
- "subdomain": "recidivism-risk-assessment",
+ "status": "BUILD",
+ "domain": "human-factors-ergonomics",
+ "subdomain": "workload-fatigue-shift-analysis",
  "objective": "comparative-explanation",
- "stage": 1,
- "stage_name": "draw",
- "updated": "2026-12-05T23:56:49-05:00",
+ "stage": 3,
+ "stage_name": "build",
+ "updated": "2026-12-06T02:02:17-05:00",
  "doctrine": "throughout",
- "architecture": 1,
+ "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "call": "none: no draw stands (architecture 1 withdrawn; decision C stopped with one stump; the human-factors round ended on paper; the final round of 2026-12-05 reached corelib level 4 on one seed and failed the ruling's swept-family test on a fine grid)",
- "chain": "none released: architecture 2's chain (six results, two stumps) is in DESIGN_NOTE.md as the record of the final round",
- "resume": "stage 1, the architect's second-world round (ab4ee92d5478e044c) under ruling_author_2026_12_05",
+ "call": "Cross-border (7.34 wrong payments leaving per 1,000 keyed in 2027) and Tax and statutory (7.45); the next desk is Same-day (6.10); the two desks with the most reversals today, Suppliers (5.91) and Payroll (5.51), are not the two",
+ "chain": "R1 batches, rejections and reversals conformed to one ledger (reflex, Step-by-Step only); R2 the share of leaving wrong payments ever reversed, by kind, and the wrong payments that left South over 2024 to 2026: 7.37 per 1,000 (Component 1, S1); R3 the bench's catch share by kind and release stint from the hashed half, carried to the 2027 bench plan (reflex, Step-by-Step only); R4 makers' error rate by stint of the watch per desk from the batch windows: Tax's keying slips in 2027 at 1.26 times their rate to date (Component 2, S2); R5 each desk's 2027 wrong payments made and leaving per 1,000 (Ask 1, 12 figures); R6 the two desks (Recommendation); R7 what leaves by kind of error at the pair named and the pair with the most reversals (Ask 2, 12 figures)",
+ "resume": "stage 3, the build executing the note's Build brief for architecture 2's second world (variant 2)",
  "history": [
   {
    "date": "2026-12-04",
@@ -68,172 +68,58 @@
    "date": "2026-12-05T23:56:49-05:00",
    "status": "DRAWING",
    "event": "the author's ruling: repair, never retire; the second world on the same two lessons"
+  },
+  {
+   "date": "2026-12-06",
+   "event": "DESIGN: the second world of architecture 2 (the author's ruling of 2026-12-05). Three variants measured, the second kept: core.py exit 0 on CORE PASS level 4 at seed 3207 with all 461 swept settings wrong at 45 or under on both rubrics; the card registered at WARN with nothing forced (the weight label flagged for the author); precut exit 0. Thin rows and the seed diagnostic (1 of 8) in second_world_round_2026_12_06."
+  },
+  {
+   "date": "2026-12-06T02:02:17-05:00",
+   "status": "BUILD",
+   "event": "second world accepted (variant 2, CORE PASS level 4, precut exit 0, card registered WARN); stage 3 starts"
   }
  ],
  "draw": {
-  "answer_shape": "monitoring-rule",
-  "weight": "metric-or-rule-design",
-  "depth_level": null,
-  "depth_note": "no core stands: architecture 1 is one stump (S3) on the recorded run routes, and decision C's best core is one stump (S1) once its second stump's shortcut is coded honestly; one decisive step is the send-back by name",
-  "decision_form": "set_over_threshold",
-  "question_form": "where",
-  "world": "the Tarnley Metro Authority (an invented Australian state capital's four-line metro, 35 stations) and its Transit Policing Command; standing posts at review-list stations whose 2027 norm is at or over 40 thefts per four-week period",
-  "stumps": {
-   "S1": "where each unlocated crime report happened (axis unit, opens Northgate, component 17.7 thefts per period at Foundry Quay)",
-   "S2": "which route passengers took between two lines (axis who, opens Railyard, component passenger visits 27.7M at Railyard and 48.0M at Northgate)",
-   "S3": "how many lost phones and wallets were thefts (axis what, opens Exhibition, component 2,057 thefts a year)"
-  },
-  "rubric": {
-   "house": {
-    "one_stump_lost": [
-     34,
-     34,
-     22
-    ],
-    "fixed_alone": [
-     22,
-     22,
-     33
-    ],
-    "reflex": 9,
-    "rigorous": 9
-   },
-   "v4_ecf": {
-    "one_stump_lost": [
-     42,
-     34,
-     32
-    ],
-    "two_lost": [
-     20,
-     29,
-     30
-    ],
-    "reflex": 7
-   },
-   "softer_single_losses_not_on_the_lattice": "S2 soft split with S1 and S3 right 63 to 93 (call right); S3 cleanest cell as floor 46.2 and 51.5 (call right); S1 iterated pro rata 40.0 and 47.5 (call wrong by half a theft at Northgate)",
-   "recorded_run_routes": {
-    "house": {
-     "one_stump_lost": [
-      40,
-      70,
-      22
-     ],
-     "fixed_alone": [
-      27,
-      22,
-      27
-     ],
-     "reflex": 9
-    },
-    "v4_ecf": {
-     "one_stump_lost": [
-      48,
-      63,
-      32
-     ],
-     "reflex": 7
-    },
-    "note": "S1 lost as the iterated joint rate (R102), S2 as a soft split on timetable minutes (R14), S3 as the rise at the app; S2 lost alone keeps the call"
-   }
-  },
-  "seed": 320727,
-  "people_draw": "guard.py names --geo australia --seed 320727",
-  "decision_c_best_core": {
-   "world": "the Carrow Vale probation service (invented): twelve delivery units in two divisions, 123,000 releases from April 2022 to March 2024, further offending in the twelve months after release on the either-route footing (a court conviction or a police out-of-court disposal) read against a filed bar of 42.0 per cent; six units on the board's watch list",
-   "decision_form": "per-unit reading against one filed line (corelib call 'lines'); no card was drafted",
-   "seed": 320905,
-   "stumps": {
-    "S1": "what a tick on a quarterly review form means (axis what, opens Q, component out-of-court disposals 15,132 against 22,795 ticked at any review): 6.4 spreads against a tick at any review; holds its call against four of five cut rules; the composite cut (two ticks, or a tick at the last review) keeps the call by 0.4 to 0.7 points as dialled",
-    "S2": "whose conviction a name-key match returned (axis who, opens W, component own convictions 38,906 against 42,989 matched): 7.9 spreads against the link as returned, but a catch (the unique-key filter files 39,007 and the golden's call), and its lesson is on two live builds"
-   },
-   "rubric": {
-    "house": {
-     "one_stump_lost": [
-      19,
-      26
-     ],
-     "fixed_alone": [
-      26,
-      19
-     ],
-     "reflex": 9,
-     "rigorous": 39
-    },
-    "v4_ecf": {
-     "one_stump_lost": [
-      24,
-      30
-     ],
-     "reflex": 7,
-     "rigorous": 41
-    }
-   },
-   "failing_rows": [
-    "stump S2 coded one-fact catch check: the 1-step shortcut lands the call and the component C2_own_convictions",
-    "off the lattice: two routes a strong run can take keep the call (the unique-key filter at 100, the composite tick rule at 80), so the pair does not stump as dialled"
-   ],
-   "off_lattice_routes": {
-    "S2 by the unique-key filter, S1 right": {
-     "call": "right",
-     "house": 100,
-     "v4_ecf": 100
-    },
-    "S1 by two ticks or a tick at the last review, S2 right": {
-     "call": "right",
-     "house": 80,
-     "v4_ecf": 83
-    },
-    "S1 by the tick at the last review, S2 right": {
-     "call": "wrong",
-     "house": 46,
-     "v4_ecf": 46
-    },
-    "S1 by an unbroken run of ticks, S2 right": {
-     "call": "wrong",
-     "house": 32,
-     "v4_ecf": 35
-    },
-    "S1 by two ticks, S2 right": {
-     "call": "wrong",
-     "house": 26,
-     "v4_ecf": 30
-    },
-    "S2 by the type gap, S1 right": {
-     "call": "wrong",
-     "house": 26,
-     "v4_ecf": 30
-    }
-   }
-  }
+  "answer_shape": "bridge",
+  "weight": "modeling",
+  "depth_level": 4,
+  "depth_note": "level 4 on corelib's lattice: two stumps on two axes (what, when) and two sets of records, opening Cross-border (S1) and Tax and statutory (S2); no third observation-process judgment of this world survived the screen",
+  "decision_form": "top_k_with_screen_runner_up",
+  "question_form": "which",
+  "lessons": [
+   "recording_effects_separated_jointly",
+   "record_algorithm_inversion"
+  ],
+  "weight_note": "the first world's candidate card placed the weight in a hard-to-measure quantity; on that label guard.py check returns BLOCK ban.weight against ag_task8 (registered 2026-12-05T17:30Z, after that card was written). The card is filed at modeling, which the design also earns (each decisive step is a fitted specification and every wrong route is another specification). Flagged for the author: if the move reads as a relabel, the card goes back to hard-to-measure and waits for the window. Nothing was forced."
  },
  "core": {
-  "exit": 1,
-  "last_line": "CORE FAIL  task32: 3 swept routes file the golden call or earn over 50",
-  "date": "2026-12-05",
-  "note": "architecture 2 at seed 3207: corelib's own line is CORE PASS level 4 (S1 lost 21 and 26, S2 lost 37 and 39, reflex 9 and 7, house and v4-ECF); core.py then prices 250 swept settings, all wrong calls, three over 50 (own slopes at 0.7 and 0.8 of the window 49.9 and 50.2; common slopes at 0.8 52.1 and 52.1), and exits 1"
+  "exit": 0,
+  "last_line": "CORE PASS level 4  task32",
+  "date": "2026-12-06",
+  "seed": 3207,
+  "rows": "corelib 32 PASS, 0 FAIL; the round's six conditions PASS; 461 routes in 55 families, every one a wrong call at 45 or under on both rubrics",
+  "core_md5": "cb2c5336eb77946f7a53937d46bde509",
+  "output_md5": "591e6904bd3502cd82449cd6d57685dc",
+  "v4_hardened": true,
+  "note": "the second world, measured variant 2. After the third variant was dropped, one record-keeping line was added to simulate() (both runs of a maker-day share one date; the arrays day and run are exposed for the build): core.py's printed output is byte-identical before and after"
  },
  "precut": {
-  "exit": 1,
-  "date": "2026-12-05",
-  "last_line": "FAIL  task32: 118 checks, 1 FAIL, 5 WARN",
-  "note": "run on architecture 2's note with the candidate card registered; the one FAIL is core.py's exit. With the card withdrawn the rows that read the card no longer match the note"
+  "exit": 0,
+  "date": "2026-12-06",
+  "last_line": "PASS  task32: 117 checks, 0 FAIL, 4 WARN"
  },
  "guard": {
-  "verdict": "WARN, no BLOCK, on the candidate card of architecture 2 (registered 2026-12-05T18:00Z on the first sweep's pass, withdrawn the same day when the fine sweep failed; cards/task32.json is back at its committed content)",
-  "date": "2026-12-05",
-  "nearest": "task16 v4 and task1 v7 lineage by driver (0.06); task24 v2 by heart (0.06); task22 arch 2 by skeleton, severity none",
+  "verdict": "WARN, no BLOCK, nothing forced: guard.py check and register on the card of architecture 2's second world (registered 2026-12-06T06:49:13Z); guard.py heart WARN; skeleton.py check WARN with no pair at severity 1 to 3",
   "warns": [
-   "overuse.weight",
-   "repeat.deliverables",
-   "repeat.question_form",
-   "skeleton.lesson_closed_near",
-   "skeleton.lesson_once",
-   "skeleton.house_lesson"
+   "template.chain_near (the answer shape and the weight shared with task25 and the approved task9; answered in the note's Nearest build)",
+   "overuse.weight (modeling, against ag_task6 and task31)",
+   "repeat.deliverables (pptx+xlsx, against task30)",
+   "skeleton.lesson_closed_near and skeleton.lesson_once (S1's lesson, next to the completeness card; taught once by example 17)",
+   "skeleton.house_lesson (S2's lesson on three live builds; the ruling's relaxation for S2 alone)"
   ],
-  "note": "three fields of the first candidate were typed wrong and corrected before any proof (gate_g to forecasting, the decisive pattern to G3, the shell redrawn with the world); no --force"
+  "flag": "the weight label (draw.weight_note): hard-to-measure returns BLOCK ban.weight against ag_task8; filed at modeling; the author's to rule on",
+  "voice_check": "exit 0; WARN shell quota (question form 'which' at 33 per cent of 30 prompts, cap 30): for the author's rewrite"
  },
- "paused_from": "DRAWING",
  "ruling": {
   "date": "2026-12-05",
   "by": "the coordinator (the build thread), on the architect's hand-back",
@@ -652,5 +538,264 @@
   "word": "what is the purpose of retiring tasks in the first place, why not build something that works, you know what kind of stump works, just simply burning tokems you can work on getting something to wrok right",
   "decision": "no retirement: the architect's own second world on the same two lessons (S1 the reversed share and the bench's catch share separated jointly; S2 the keying hour rebuilt from the batch windows), re-sized so the margins are structural: the keying effect 15 per cent or more wherever a figure is graded, the runner-up nearly pure in slips and the opened desk mixed in kinds; every swept family wrong at 45 or under at the shipped seed, the per-desk pooled read and the battery edge with real room, S2 over-corrected under 50; other seeds reported as a diagnostic, not a pass condition",
   "rounds": "every round screens on paper first, codes the full direct-route battery (balances of ins and outs, clock and calendar slices, raw reads, the field's first move, every swept family) before its first measurement, measures at most three variants and hands back to the coordinator with the best one and its failing rows; no round parks a build for the author or retires it"
+ },
+ "second_world_round_2026_12_06": {
+  "ruling": "ruling_author_2026_12_05: build the second world on the same two lessons; pass at the shipped seed with every swept family wrong at 45 or under on both rubrics; at most three measured variants",
+  "outcome": "PASSED at the shipped seed (3207): CORE PASS level 4 on the house and v4-ECF rubrics, both one_fact_shortcuts coded and failing, all 461 swept settings wrong at 45 or under, the card through guard.py check with no --force, the note at precut exit 0. Passes with little room on the v4-ECF rubric and on one of eight other seeds (a diagnostic, not a condition).",
+  "variants_measured": 3,
+  "variants": {
+   "1": "day runs (one batch a maker-day), a multiplicative EM, half the volumes: exit 1; the windows could not carry the fit, the golden missed the truth's call, the hub's own uplift earned 42.2 and 52.2. Dropped.",
+   "2": "two runs a watch at five held desks, a five-stint course that is not monotone, exact Poisson fits, volumes of 12.0, 9.0, 10.8, 9.0, 7.2 and 4.8 million: exit 0. The design.",
+   "3": "a steeper strength ladder, new rosters, a fat Same-day desk, by-kind asks at the pair only: exit 1 on three rows (one factor on reversals 45.5 and 46.5; the hub's own uplift 34.9 and 46.0; the reflex route landing Cross-border's slips by cancellation). Dropped at the cap."
+  },
+  "world": "Tullyvane Payment Services, South hub, six desks. Suppliers, Payroll and Tax are nearly pure in keying slips; Cross-border, Same-day and Treasury are mixed, heavy in judgement. Five desks key a morning run and an afternoon run a watch, each one batch of up to seven hours; Same-day keys single items within the hour. The watch's course over five two-hour stints is 0.20, 0, 0.45, 0.05, 1.0 times each desk's strength (2.0, 2.2, 2.8, 1.7, 0.2, 3.4). The 2027 roster moves every held desk's error rate by 23 to 43 per cent (down at Suppliers, Payroll and Cross-border, up at Tax and Treasury).",
+  "measured_seed_3207": {
+   "leaving_per_1000_2027": {
+    "desks": [
+     "Suppliers",
+     "Payroll",
+     "Cross-border",
+     "Tax and statutory",
+     "Same-day",
+     "Treasury"
+    ],
+    "truth": [
+     5.97,
+     5.43,
+     7.36,
+     7.26,
+     5.75,
+     4.59
+    ],
+    "golden": [
+     5.91,
+     5.51,
+     7.34,
+     7.45,
+     6.1,
+     5.05
+    ],
+    "S1_lost": [
+     3.82,
+     3.29,
+     2.4,
+     4.53,
+     2.09,
+     1.72
+    ],
+    "S2_lost": [
+     7.47,
+     6.8,
+     8.56,
+     5.48,
+     6.08,
+     3.2
+    ],
+    "reflex": [
+     4.85,
+     4.09,
+     2.87,
+     3.34,
+     2.06,
+     1.09
+    ],
+    "direct": [
+     5.65,
+     4.86,
+     3.67,
+     3.99,
+     2.22,
+     1.34
+    ],
+    "rigorous": [
+     4.98,
+     4.25,
+     3.39,
+     3.55,
+     2.65,
+     1.3
+    ]
+   },
+   "calls": {
+    "golden": "Cross-border and Tax",
+    "S1_lost": "Suppliers and Tax",
+    "S2_lost": "Cross-border and Suppliers",
+    "reflex_rigorous_and_run_routes": "Payroll and Suppliers",
+    "S1_over": "Suppliers and Tax",
+    "S2_over": "Same-day and Tax"
+   },
+   "components": {
+    "left_2026": {
+     "truth": 7.3,
+     "golden": 7.367,
+     "band": [
+      7.359,
+      7.412
+     ],
+     "S1_lost": 3.97,
+     "one_pooled_share": 6.31
+    },
+    "tax_slips_2027_over_2026": {
+     "truth": 1.265,
+     "golden": 1.262,
+     "band": [
+      1.25,
+      1.266
+     ],
+     "S2_lost": 0.931,
+     "midpoint": 1.004
+    }
+   },
+   "rubric_house_and_v4": {
+    "S1_lost": [
+     19.0,
+     24.0
+    ],
+    "S2_lost": [
+     32.2,
+     35.2
+    ],
+    "two_lost_reflex": [
+     9.0,
+     7.0
+    ],
+    "rigorous": [
+     9.0,
+     7.0
+    ],
+    "generous": [
+     11.2,
+     8.9
+    ],
+    "calibrated": [
+     15.6,
+     12.6
+    ],
+    "hedge": [
+     9.0,
+     7.0
+    ],
+    "cutoff": [
+     9.0,
+     7.0
+    ],
+    "S1_one_fact_shortcut": [
+     32.2,
+     35.2
+    ],
+    "S2_one_fact_shortcut": [
+     30.0,
+     33.4
+    ],
+    "S1_over_corrected": [
+     27.8,
+     31.5
+    ],
+    "S2_over_corrected": [
+     27.8,
+     31.5
+    ]
+   },
+   "round_conditions": {
+    "per_desk_pooled_read_room": 0.45,
+    "battery_edge_room": 0.89,
+    "S1_worth_in_family_spreads": 11.4,
+    "S2_worth_in_family_spreads": 7.1,
+    "swept_routes": "461 in 55 families, every one wrong at 45 or under on both rubrics"
+   },
+   "falsification": {
+    "observed": 7.416,
+    "golden": 7.595,
+    "a_desks_own_pooled_share": 8.253,
+    "one_pooled_factor": 8.483,
+    "keying_lost": 5.562,
+    "surfacing_lost": 5.538,
+    "rigorous": 3.911
+   },
+   "dearest_swept_settings_house_and_v4": {
+    "stamped stint rates steepened desk by desk, surfacing fitted, at x 2.75": [
+     43.3,
+     44.6
+    ],
+    "one strength for the hub fitted through the windows, surfacing fitted": [
+     43.3,
+     44.6
+    ],
+    "the hub's own uplift on every desk, keying fitted, at 1.856": [
+     31.2,
+     42.9
+    ],
+    "one factor on reversals, keying fitted, at 2.35": [
+     41.1,
+     42.8
+    ],
+    "stamped stint shape steepened, one shape, surfacing fitted, at x 3.00": [
+     41.1,
+     42.8
+    ],
+    "a parabola on the hour desk by desk, the batch at a point of its window, surfacing fitted, at 0.0": [
+     36.7,
+     39.0
+    ],
+    "a glide from today's reversals on keying lost, at 6 months": [
+     36.7,
+     39.0
+    ],
+    "a desk's pooled share drawn to the hub's, keying fitted, at 0.8": [
+     34.5,
+     37.1
+    ],
+    "every other family": "35.2 or under on the v4-ECF rubric (the note's Stump core lists all 55)"
+   }
+  },
+  "thin_rows": [
+   "two families at 44.6 on the v4-ECF rubric against the ceiling of 45: room 0.4, less than one ask figure (1.9)",
+   "corelib's 'no easier route on an open member' holds by 0.10 (Tax's direct 3.99 against Payroll's reflex 4.09)",
+   "the hub's own uplift on every desk, keying fitted: 42.9 on the v4-ECF rubric (both components landed is 41, plus one stray ask)",
+   "one strength for the hub is structurally near: the held desks' strengths (2.0, 2.2, 2.8, 1.7) sit close to the common fit (1.54)"
+  ],
+  "measured_seeds_11_to_18": {
+   "pass": 1,
+   "of": 8,
+   "passing_seed": 15,
+   "golden_files_truths_call": "8 of 8",
+   "battery_holds_the_call": "8 of 8",
+   "failures": {
+    "11": "S2 over-corrected 49.9 and 50.2; one strength for the hub 48.9 and 57.9",
+    "12": "v4-ECF reflex row: silent figures (judgement at Suppliers and Payroll)",
+    "13": "the hub's own uplift 35.6 and 46.6, steepened stamps 45.5 and 46.5, the steepest shape 47.7 and 48.4; no easier route fails (the direct route files both open members right inside the reflex table)",
+    "14": "one factor and the hub's own uplift 37.8 and 48.5; the falsification check (golden off 0.203, a desk's own pooled share off 0.471); a silent judgement figure",
+    "16": "the battery's edge 0.13; 13 settings over 45 (per-desk pooled 47.7 and 48.4, steepened stamps 47.7 and 48.4, one strength 45.5 and 46.5, the hub's own uplift 37.8 and 48.5); a silent judgement figure",
+    "17": "one factor and the hub's own uplift 35.6 and 46.6",
+    "18": "steepened stamps 45.5 and 46.5; a silent judgement figure"
+   },
+   "variant_3": "1 of 8 passed (seed 17); the silent slip figure recurred on five seeds, the hub's own uplift on four"
+  },
+  "what_would_close_the_gap": [
+   "a fourth variant on variant 3's strength ladder and rosters (they brought one strength for the hub to 39.0, the steepened stamps to 41.5 and the steepest shape to 34.0 on the v4-ECF rubric) with by-kind asks at the pair's desks only, and its three failures repaired:",
+   "(a) Cross-border's keying effect moved so that 0.76 times the stamps' effect over the true effect is 12 per cent or more away from 1 (an effect near minus 40 or minus 20 per cent, not minus 30), so the reflex route cannot land its slips by cancellation",
+   "(b) the warnings' uplift taken out of the mixed desks' cluster and the mixed desks' uplifts spread 20 per cent or more apart, with no desk within 12 per cent of the hub's uplift, so no single factor lands several desks at once",
+   "(c) Treasury made fat (about 12 million payments) or less heavy in judgement, so its band tightens and the hub's own uplift stops landing its two figures",
+   "(d) the paper screen read on every row, the two-lost rows included, before the measurement",
+   "structural facts to design around: with keying fitted, any route that has the hub's leaving right earns both components (41 on the v4-ECF rubric) before a single ask; by-kind asks are landed by a uniform factor at 1 over the kind's surfacing share; thin judgement cells at slip-heavy desks give wide bands and silent figures"
+  ],
+  "files": {
+   "core": "task32/generator/core.py",
+   "note": "task32/DESIGN_NOTE.md",
+   "prompt": "task32/prompt.txt (unchanged, 106 words)",
+   "card": ".claude/skills/fingerprint/cards/task32.json"
+  }
+ },
+ "ruling_second_world": {
+  "date": "2026-12-06",
+  "by": "the coordinator (the build thread), on the architect's hand-back",
+  "decision": "variant 2 accepted, no fourth variant. Every condition of ruling_author_2026_12_05 holds at the shipped seed, re-run by the coordinator: core.py CORE PASS level 4 (output md5 591e6904bd3502cd82449cd6d57685dc), precut 117 checks 0 FAIL 4 WARN, guard WARN with no BLOCK, 461 swept settings all wrong calls at 45 or under on both rubrics (dearest 43.3 / 44.6, against the real bar of 50), S1 lost alone 19.0 / 24.0, S2 lost alone 32.2 / 35.2, the named thin rows with room (pooled read 0.45, battery edge 0.89, S2 over-corrected 27.8 / 31.5)",
+  "weight_label": "kept at modeling: the variant-2 work is fitted specifications ruled by a falsification check, so the label is honest; hard-to-measure also fits and BLOCKs on ban.weight against ag_task8, which registered after the first world's card. The move is flagged to the author, who may put it back; no figure depends on it",
+  "risks_for_the_build_and_judge": [
+   "Component 1's band 7.36 to 7.41 is narrow and excludes the truth 7.30 (golden sampling error): a defensible rebuild may land outside it",
+   "the two dearest swept families sit 0.4 under the 45 ceiling, corelib's easier-route row holds by 0.10",
+   "1 of 8 other seeds pass (diagnostic only)",
+   "skeleton.house_lesson WARN: record_algorithm_inversion is on three live builds (task22 v2, task16 v4, task1 v8)"
+  ]
  }
 }

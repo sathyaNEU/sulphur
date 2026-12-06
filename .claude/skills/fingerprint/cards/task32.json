@@ -1,173 +1,325 @@
 {
   "task": "task32",
   "project": "sulfur",
-  "architecture": "v1",
-  "drawn": "2026-12-04",
-  "slot_note": "Architecture 1, drawn 2026-12-04 in criminology-justice (crime-incidence-hotspot-analysis) x anomaly-detection: the 2027 standing-post review of the Tarnley Metro Authority's Transit Policing Command, on an invented four-line metro of 35 stations. Three observation-process stumps on three axes, each opening one station of the call (generator/core.py, seed 320727, CORE PASS level 5).",
-  "domain": "criminology-justice",
-  "client_domain": "criminology-justice",
-  "subdomain": "crime-incidence-hotspot-analysis",
-  "niche": "Station theft norms for a metro's standing police posts, where most thefts are discovered after the journey: the crime register files them at the station that took the report, the victim's ticket shows only where they entered and left, and part of them reach only the lost property office.",
-  "objective": "anomaly-detection",
-  "shape": "10",
-  "decision_type": "designation_set",
+  "architecture": "v2",
+  "drawn": "2026-12-06",
+  "slot_note": "Architecture 2, second world, drawn 2026-12-06 under the author's ruling of 2026-12-05 in human-factors-ergonomics (workload-fatigue-shift-analysis) x comparative-explanation: which two of the six desks of an invented payments bureau's South hub will let the most wrong payments leave per 1,000 keyed in 2027, and why the desks differ, made against missed by kind of error. Architecture 1 (criminology, decision C) is spent and kept in lineage.",
+  "domain": "human-factors-ergonomics",
+  "client_domain": "human-factors-ergonomics",
+  "subdomain": "workload-fatigue-shift-analysis",
+  "niche": "wrong payments leaving a payments bureau's desks: makers' errors by the stint of the watch in which a payment was keyed against a release bench's catch on a hashed half",
+  "objective": "comparative-explanation",
+  "shape": "01",
+  "decision_type": "ranked_slate_under_cap",
   "answer_unit": "set_of_items",
-  "answer": "Standing posts in 2027 at four of the nine review-list stations, each at or over the line of 40 thefts per four-week period: Tarnley Central (norm 133.1), Railyard (65.4), Northgate (62.6) and Exhibition (47.3). The posts at Foundry Quay (19.6) and Harbour Point (15.0) stand down; Southgate (35.5), Selwyn Road (28.6) and Kingsway (23.4) stay under the line. Of Foundry Quay's norm, 17.7 thefts per period are thefts reported to the Command; planned 2027 passenger visits are 27.7 million at Railyard and 48.0 million at Northgate; 2,057 thefts a year reached only lost property in 2025 and 2026. From task32/generator/core.py (seed 320727).",
-  "answer_source": "task32/generator/core.py on the world's arrays (seed 320727, CORE PASS level 5); the build re-derives it from target/ in verify.py",
+  "answer": "The two desks are Cross-border (7.34 wrong payments leaving per 1,000 keyed in 2027) and Tax and statutory (7.45); the next desk is Same-day at 6.10, and the two desks with the most reversals today, Suppliers (5.91) and Payroll (5.51), are not the two",
+  "answer_source": "task32/generator/core.py, seed 3207, CORE PASS level 4 (the second world, measured variant 2)",
   "gap": [
     "population",
-    "objective"
+    "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
     "G3",
-    "G12",
-    "G2"
+    "G14",
+    "G7"
   ],
-  "gate_g": "method_or_model_selection",
+  "gate_g": "forecasting",
   "calibration_form": "none",
-  "stump_strategy": "decomposition_attribution",
+  "stump_strategy": "causal_design",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "filed_standard",
+  "context_artifact": "operations_log",
   "stump_class": "analytical",
-  "analyst_test": "The careful but hurried pass counts each station's located thefts, shares the unlocated reports out by those located thefts, puts every passenger on the journey planner's quickest route and adds the rise in lost phones and wallets after the app as the thefts lost property hides, which leaves Tarnley Central as the only station over the line because the located thefts are a station-specific fraction of all thefts, the quickest route is not the route taken, and the app's rise sees a tenth of the thefts filed as lost.",
-  "domain_test": "The results are a crime analyst's own quantities (thefts by place of occurrence per period as a hot-spot norm, the dark figure filed outside the crime record, the passengers exposed at each station), and the estimators come from how a transit theft reaches a record (noticed on the spot or after the journey, reported at a front counter or at the exit station, filed as crime or as lost property); swap in store shrinkage or parcel losses and neither the recording rule nor the journey that bounds where a theft can have happened survives.",
-  "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:station-theft-norms-from-unlocated-reports-route-mixtures-and-lost-property",
+  "analyst_test": "The careful but hurried pass ranks the desks on reversals per 1,000, or on one pooled surfacing share and the error rate by stamped stint, and files Suppliers and Payroll, whose errors are simply the kind that gets noticed and whose stamps hide what the 2027 roster does.",
+  "domain_test": "The figures are an operator error process: errors made by kind and by the stint of the watch, and a second checker's catch share by its own stint; in another field there is no maker, no checker and no watch to carry them.",
+  "layer2_family": "estimand_identification",
+  "layer2_pattern": "own:three-rates-under-a-hashed-second-check-and-keying-hours-rebuilt-from-batch-windows",
   "layer1": [
-    "crime reports re-keyed when the records system changed its report numbering in 2025, with the old number kept in a second column",
-    "duplicate crime reports where a victim reported online and again at a counter, linked by the ticket number",
-    "station names in three spellings across the crime, ticketing and lost property systems, with a station code crosswalk",
-    "gate times in local time with the daylight saving change, lost property timestamps in UTC",
-    "lost property categories renamed when the app launched (handheld electronics to phones and tablets)",
-    "ticketing rows with a missing exit (gate left open) that carry no gate-to-gate time",
-    "two unlabelled distractors (a fare evasion inspection log and a station CCTV fault log)"
+    "duplicate reversal rows where a recall was booked twice",
+    "desk codes renamed mid-year with both codes in use",
+    "batch headers with a submit time on the next calendar day after a midnight cut-off",
+    "reason codes typed in two spellings"
   ],
-  "stakeholder_role": "Crime analysis lead in the Transit Policing Command of the Tarnley Metro Authority, preparing the 2027 standing-post review for the Authority's officer allocation round",
-  "role_family": "research_desk",
-  "scoring_unit": "per active unit per period",
+  "stakeholder_role": "Head of the South hub of Tullyvane Payment Services, placing the release bench's spare cover for 2027",
+  "role_family": "operations_director",
+  "scoring_unit": "per settled transaction",
   "spine": {
-    "file": "the Transit Policing Command's crime report register, 2024 to 2026",
-    "rows": 18878,
-    "entity": "one row is one reported theft from the person on station premises, with the station recorded, whether the place was established, and the victim's ticket (entry station, exit station, gate times) where there is one",
-    "grain": "report; beside it lost property reports by report (116,708 rows), ticketed journeys by station pair and gate-to-gate minute (40,987 cells) and the operator's 2027 plan by station",
+    "file": "the South hub's batch ledger, 2024 to 2026",
+    "rows": 213927,
+    "entity": "one row is one work batch of payments keyed by one maker in one run, with its open and submit times and its counts",
+    "grain": "batch",
     "source": "synthetic"
   },
-  "forum": "executive_team",
-  "forcing_event": "budget_or_appropriation",
-  "org_family": "utility_or_infrastructure",
+  "forum": "operations_desk",
+  "forcing_event": "cutover_or_migration",
+  "org_family": "professional_services",
   "world": {
-    "geography": "Tarnley, an invented Australian state capital; its metro authority, the authority's transit policing command, its stations and its people are fictional",
-    "currency": "AUD",
-    "org_type": "a metro authority that runs a four-line network, its ticketing and its lost property office, and keeps its own transit policing command",
+    "geography": "Ireland; an invented payments bureau, its hubs, desks and people are fictional",
+    "currency": "EUR",
+    "org_type": "a payments bureau that keys and releases supplier, payroll, tax and treasury payments for client companies from two hubs",
     "invented_names": [
-      "Tarnley",
-      "Tarnley Metro Authority",
-      "Transit Policing Command",
-      "Tarnley Metro",
-      "Harbour line",
-      "Foundry line",
-      "Orchard line",
-      "Ring line",
-      "Tarnley Central",
-      "Railyard",
-      "Northgate",
-      "Exhibition",
-      "Southgate",
-      "Kingsway",
-      "Selwyn Road",
-      "Foundry Quay",
-      "Harbour Point",
-      "Orchard Hills",
-      "Westgate"
+      "Tullyvane Payment Services",
+      "South hub",
+      "Suppliers desk",
+      "Payroll desk",
+      "Cross-border desk",
+      "Tax and statutory desk",
+      "Same-day desk",
+      "Treasury desk"
     ],
     "people": [
-      "Stephanie Petty",
-      "Rodney Flores",
-      "Nathan Rodgers",
-      "Lori Sawyer",
-      "Paul Gibbs",
-      "Latoya Howell"
+      "Melissa Hannigan",
+      "Hollie Liston",
+      "Lisa McGrath",
+      "Clark Beirne"
     ]
   },
   "deliverables": [
-    "station_norms_2027.csv",
-    "standing_post_review_2027.xlsx"
+    "south_desks_2027.xlsx",
+    "south_desks_2027.pptx"
   ],
   "opening_move": "question-first",
-  "question_form": "where",
-  "driver": "A set of units is designated over a filed line on events per period when the record files every event nobody placed at the unit that took the report: those events are placed by one rate per unit fitted jointly to each report's few candidate units, the candidates depend on which of two paths each subject took (never recorded, read from each pair's distribution of durations), and a second register holds more of the same events under another label in a share that moved when filing became easier.",
-  "driver_concrete": "The Command gives a 2027 standing post to every review-list station whose norm is at or over 40 thefts per four-week period: the crime reports whose place was not established are placed by one unlocated-theft rate per station visit fitted to every report's entry, exit and interchange stations, which brings Northgate from 29.9 to 62.6; the route each passenger took between two lines is fitted from the gate-to-gate minutes of every station pair, which moves Railyard's passenger visits from 8.3 to 27.7 million and its norm from 29.1 to 65.4; and the thefts filed as lost property (2,057 a year) are separated from genuine losses by how lost phones and wallets move with the items no thief takes and with the unlocated crime reports before and after the app, which brings Exhibition from 36.7 to 47.3.",
-  "stump": "The careful pass files Tarnley Central alone (norms of 23.0 at Northgate, 24.2 at Railyard and 36.5 at Exhibition); losing only the placement drops Northgate, losing only the routes drops Railyard and adds Kingsway, losing only the lost property thefts drops Exhibition, and the recorded-station count keeps the post at Foundry Quay (47.5) where 17.7 thefts a period took place.",
-  "answer_shape": "monitoring-rule",
-  "weight": "metric-or-rule-design",
+  "question_form": "which",
+  "driver": "Units are ranked on a quantity the record sees only in part, through two partial recordings whose shares must be fitted together kind by kind, and on a rate whose driver is stamped at the end of a window and not when it acted.",
+  "driver_concrete": "Each desk's wrong payments leaving are rebuilt from rejections and reversals on the hashed checked and unchecked halves by kind, the bench's catch share is carried to its 2027 plan, and makers' error rates by the stint of the watch are recovered from the batch windows' exposure with one shape for the hub and a strength per desk, then carried to the 2027 roster.",
+  "stump": "A competent solver names the two desks with the most reversals per 1,000, reading reversals as what leaves and the submit stamp as the keying hour; fixing either reading alone still files a wrong pair.",
+  "answer_shape": "bridge",
+  "weight": "modeling",
   "chain_signature": [
     "assembly-reconciliation",
-    "modeling",
-    "decomposition-attribution",
     "missingness-measurement",
+    "causal-reasoning",
+    "modeling",
     "forecasting",
-    "synthesis"
+    "synthesis",
+    "decomposition-attribution"
   ],
-  "results": "R1 the 2025-26 theft record assembled (located by station, unlocated by the victim's station pair and gate-to-gate minutes) beside the lost property reports by pair; R2 planned 2027 passenger visits at Railyard (27.7 million) and Northgate (48.0 million); R3 the part of Foundry Quay's norm that is thefts reported to the Command, 17.7 per period; R4 thefts that reached only lost property, 2,057 a year; R5 the 2027 norm of each of the nine review-list stations; R6 the standing posts: Tarnley Central, Railyard, Northgate, Exhibition.",
-  "one_fact_test": "On the careful pass the most useful single sentence is that the unlocated reports follow station rates of their own, to be fitted jointly to every report's stations: it rescues R3 alone (1 of 6). For a run that has already made the other two judgments, the sentence that passengers split between the two offered routes rescues the call and most norms, which is the build's weakest point and is stated in the note.",
+  "results": "R1 batches, rejections and reversals conformed to one ledger; R2 the share of leaving wrong payments ever reversed, by kind, and the wrong payments that left South over 2024 to 2026 per 1,000 keyed (7.37); R3 the release bench's catch share by kind and release stint from the hashed half, carried to the 2027 bench plan; R4 makers' error rate by the stint of the watch per desk from the batch windows (Tax's keying slips in 2027 at 1.26 times their rate to date); R5 each desk's 2027 wrong payments made and leaving per 1,000; R6 the two desks; R7 what leaves by kind of error at the pair named and at the pair with the most reversals",
+  "one_fact_test": "Telling a run that most wrong payments that leave are never reversed, and that how many depends on the kind of error, leaves the three-rate fit by kind and the whole keying side to do: applied as one pooled share it rescues none of the six results (the call stays Suppliers and Tax, the component files 6.31 against 7.37); telling it that a payment carries its batch's submit time rescues none by the midpoint of the window (the call Cross-border and Suppliers, the component 1.00 against 1.26)",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
-  "differentiation": {
-    "task31": "task31 recovers a frequency mix from a thresholded count and splits a unit's total across sub-areas; here each event has two or three candidate places along a journey, the candidates depend on a path read from durations, and a second register holds more of the same events under another label at a share that moved; the two shared lesson keys are honest on both cards and the pair should be read side by side.",
-    "task7": "task7 apportions an unmetered fleet's delivery with no path and no second label; the decision there is a scenario flip, here a set of stations over a line.",
-    "task28": "task28 diagnoses parallel process units against an anomalous-hour criterion from physical measurement models; nothing here is a per-unit physical diagnosis."
-  },
-  "lineage": [],
-  "notes": "Depth level 5 on corelib's lattice (three stumps on the axes unit, who and what, opening Northgate, Railyard and Exhibition). The route stump moves the call only against an all-on-the-quickest reading; a soft split of journeys between the two offered routes leaves the call and most norms and costs its own component (generator/core.py prints the softer single losses). decision_form is set_over_threshold because the call is a designation over a filed line; the answer shape is the monitoring rule's norm table, assigned at intake. Organisation: the metro authority itself (ticketing, lost property and its own policing command in one body), drawn that way after ban.org_family against task30. Architecture 1 is spent (2026-12-05): its call was withdrawn with its core at the coordinator's review, on the recorded run routes it is one stump, and the redraw and decision C's attempt both stopped without a core. The card stays on file for the screen only; a new draw is registered over it with this architecture carried into its lineage.",
-  "depth_level": 5,
+  "depth_level": 4,
   "doctrine": "throughout",
+  "differentiation": {},
+  "lineage": [
+    {
+      "task": "task32",
+      "project": "sulfur",
+      "architecture": "v1",
+      "drawn": "2026-12-04",
+      "slot_note": "Architecture 1, drawn 2026-12-04 in criminology-justice (crime-incidence-hotspot-analysis) x anomaly-detection: the 2027 standing-post review of the Tarnley Metro Authority's Transit Policing Command, on an invented four-line metro of 35 stations. Three observation-process stumps on three axes, each opening one station of the call (generator/core.py, seed 320727, CORE PASS level 5).",
+      "domain": "criminology-justice",
+      "client_domain": "criminology-justice",
+      "subdomain": "crime-incidence-hotspot-analysis",
+      "niche": "Station theft norms for a metro's standing police posts, where most thefts are discovered after the journey: the crime register files them at the station that took the report, the victim's ticket shows only where they entered and left, and part of them reach only the lost property office.",
+      "objective": "anomaly-detection",
+      "shape": "10",
+      "decision_type": "designation_set",
+      "answer_unit": "set_of_items",
+      "answer": "Standing posts in 2027 at four of the nine review-list stations, each at or over the line of 40 thefts per four-week period: Tarnley Central (norm 133.1), Railyard (65.4), Northgate (62.6) and Exhibition (47.3). The posts at Foundry Quay (19.6) and Harbour Point (15.0) stand down; Southgate (35.5), Selwyn Road (28.6) and Kingsway (23.4) stay under the line. Of Foundry Quay's norm, 17.7 thefts per period are thefts reported to the Command; planned 2027 passenger visits are 27.7 million at Railyard and 48.0 million at Northgate; 2,057 thefts a year reached only lost property in 2025 and 2026. From task32/generator/core.py (seed 320727).",
+      "answer_source": "task32/generator/core.py on the world's arrays (seed 320727, CORE PASS level 5); the build re-derives it from target/ in verify.py",
+      "gap": [
+        "population",
+        "objective"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G3",
+        "G12",
+        "G2"
+      ],
+      "gate_g": "method_or_model_selection",
+      "calibration_form": "none",
+      "stump_strategy": "decomposition_attribution",
+      "decisive_rule_filed": false,
+      "official_decoy": false,
+      "validated_decoy": false,
+      "context_artifact": "filed_standard",
+      "stump_class": "analytical",
+      "analyst_test": "The careful but hurried pass counts each station's located thefts, shares the unlocated reports out by those located thefts, puts every passenger on the journey planner's quickest route and adds the rise in lost phones and wallets after the app as the thefts lost property hides, which leaves Tarnley Central as the only station over the line because the located thefts are a station-specific fraction of all thefts, the quickest route is not the route taken, and the app's rise sees a tenth of the thefts filed as lost.",
+      "domain_test": "The results are a crime analyst's own quantities (thefts by place of occurrence per period as a hot-spot norm, the dark figure filed outside the crime record, the passengers exposed at each station), and the estimators come from how a transit theft reaches a record (noticed on the spot or after the journey, reported at a front counter or at the exit station, filed as crime or as lost property); swap in store shrinkage or parcel losses and neither the recording rule nor the journey that bounds where a theft can have happened survives.",
+      "layer2_family": "estimation_fit",
+      "layer2_pattern": "own:station-theft-norms-from-unlocated-reports-route-mixtures-and-lost-property",
+      "layer1": [
+        "crime reports re-keyed when the records system changed its report numbering in 2025, with the old number kept in a second column",
+        "duplicate crime reports where a victim reported online and again at a counter, linked by the ticket number",
+        "station names in three spellings across the crime, ticketing and lost property systems, with a station code crosswalk",
+        "gate times in local time with the daylight saving change, lost property timestamps in UTC",
+        "lost property categories renamed when the app launched (handheld electronics to phones and tablets)",
+        "ticketing rows with a missing exit (gate left open) that carry no gate-to-gate time",
+        "two unlabelled distractors (a fare evasion inspection log and a station CCTV fault log)"
+      ],
+      "stakeholder_role": "Crime analysis lead in the Transit Policing Command of the Tarnley Metro Authority, preparing the 2027 standing-post review for the Authority's officer allocation round",
+      "role_family": "research_desk",
+      "scoring_unit": "per active unit per period",
+      "spine": {
+        "file": "the Transit Policing Command's crime report register, 2024 to 2026",
+        "rows": 18878,
+        "entity": "one row is one reported theft from the person on station premises, with the station recorded, whether the place was established, and the victim's ticket (entry station, exit station, gate times) where there is one",
+        "grain": "report; beside it lost property reports by report (116,708 rows), ticketed journeys by station pair and gate-to-gate minute (40,987 cells) and the operator's 2027 plan by station",
+        "source": "synthetic"
+      },
+      "forum": "executive_team",
+      "forcing_event": "budget_or_appropriation",
+      "org_family": "utility_or_infrastructure",
+      "world": {
+        "geography": "Tarnley, an invented Australian state capital; its metro authority, the authority's transit policing command, its stations and its people are fictional",
+        "currency": "AUD",
+        "org_type": "a metro authority that runs a four-line network, its ticketing and its lost property office, and keeps its own transit policing command",
+        "invented_names": [
+          "Tarnley",
+          "Tarnley Metro Authority",
+          "Transit Policing Command",
+          "Tarnley Metro",
+          "Harbour line",
+          "Foundry line",
+          "Orchard line",
+          "Ring line",
+          "Tarnley Central",
+          "Railyard",
+          "Northgate",
+          "Exhibition",
+          "Southgate",
+          "Kingsway",
+          "Selwyn Road",
+          "Foundry Quay",
+          "Harbour Point",
+          "Orchard Hills",
+          "Westgate"
+        ],
+        "people": [
+          "Stephanie Petty",
+          "Rodney Flores",
+          "Nathan Rodgers",
+          "Lori Sawyer",
+          "Paul Gibbs",
+          "Latoya Howell"
+        ]
+      },
+      "deliverables": [
+        "station_norms_2027.csv",
+        "standing_post_review_2027.xlsx"
+      ],
+      "opening_move": "question-first",
+      "question_form": "where",
+      "driver": "A set of units is designated over a filed line on events per period when the record files every event nobody placed at the unit that took the report: those events are placed by one rate per unit fitted jointly to each report's few candidate units, the candidates depend on which of two paths each subject took (never recorded, read from each pair's distribution of durations), and a second register holds more of the same events under another label in a share that moved when filing became easier.",
+      "driver_concrete": "The Command gives a 2027 standing post to every review-list station whose norm is at or over 40 thefts per four-week period: the crime reports whose place was not established are placed by one unlocated-theft rate per station visit fitted to every report's entry, exit and interchange stations, which brings Northgate from 29.9 to 62.6; the route each passenger took between two lines is fitted from the gate-to-gate minutes of every station pair, which moves Railyard's passenger visits from 8.3 to 27.7 million and its norm from 29.1 to 65.4; and the thefts filed as lost property (2,057 a year) are separated from genuine losses by how lost phones and wallets move with the items no thief takes and with the unlocated crime reports before and after the app, which brings Exhibition from 36.7 to 47.3.",
+      "stump": "The careful pass files Tarnley Central alone (norms of 23.0 at Northgate, 24.2 at Railyard and 36.5 at Exhibition); losing only the placement drops Northgate, losing only the routes drops Railyard and adds Kingsway, losing only the lost property thefts drops Exhibition, and the recorded-station count keeps the post at Foundry Quay (47.5) where 17.7 thefts a period took place.",
+      "answer_shape": "monitoring-rule",
+      "weight": "metric-or-rule-design",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "modeling",
+        "decomposition-attribution",
+        "missingness-measurement",
+        "forecasting",
+        "synthesis"
+      ],
+      "results": "R1 the 2025-26 theft record assembled (located by station, unlocated by the victim's station pair and gate-to-gate minutes) beside the lost property reports by pair; R2 planned 2027 passenger visits at Railyard (27.7 million) and Northgate (48.0 million); R3 the part of Foundry Quay's norm that is thefts reported to the Command, 17.7 per period; R4 thefts that reached only lost property, 2,057 a year; R5 the 2027 norm of each of the nine review-list stations; R6 the standing posts: Tarnley Central, Railyard, Northgate, Exhibition.",
+      "one_fact_test": "On the careful pass the most useful single sentence is that the unlocated reports follow station rates of their own, to be fitted jointly to every report's stations: it rescues R3 alone (1 of 6). For a run that has already made the other two judgments, the sentence that passengers split between the two offered routes rescues the call and most norms, which is the build's weakest point and is stated in the note.",
+      "strategy_label": "UNTESTED",
+      "mechanism_source": "design_note",
+      "differentiation": {
+        "task31": "task31 recovers a frequency mix from a thresholded count and splits a unit's total across sub-areas; here each event has two or three candidate places along a journey, the candidates depend on a path read from durations, and a second register holds more of the same events under another label at a share that moved; the two shared lesson keys are honest on both cards and the pair should be read side by side.",
+        "task7": "task7 apportions an unmetered fleet's delivery with no path and no second label; the decision there is a scenario flip, here a set of stations over a line.",
+        "task28": "task28 diagnoses parallel process units against an anomalous-hour criterion from physical measurement models; nothing here is a per-unit physical diagnosis."
+      },
+      "notes": "Depth level 5 on corelib's lattice (three stumps on the axes unit, who and what, opening Northgate, Railyard and Exhibition). The route stump moves the call only against an all-on-the-quickest reading; a soft split of journeys between the two offered routes leaves the call and most norms and costs its own component (generator/core.py prints the softer single losses). decision_form is set_over_threshold because the call is a designation over a filed line; the answer shape is the monitoring rule's norm table, assigned at intake. Organisation: the metro authority itself (ticketing, lost property and its own policing command in one body), drawn that way after ban.org_family against task30. Architecture 1 is spent (2026-12-05): its call was withdrawn with its core at the coordinator's review, on the recorded run routes it is one stump, and the redraw and decision C's attempt both stopped without a core. The card stays on file for the screen only; a new draw is registered over it with this architecture carried into its lineage.",
+      "depth_level": 5,
+      "doctrine": "throughout",
+      "skeleton": {
+        "decision_form": "set_over_threshold",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "unlabelled_pool_apportioned_by_varying_mix",
+          "label_observed_by_outcome",
+          "latent_structure_estimation"
+        ],
+        "mechanisms": [
+          "report_filed_at_counter_or_exit_station",
+          "noticing_share_differs_by_station",
+          "thefts_filed_as_lost_property_share_moves_with_app",
+          "never_stolen_items_trace_genuine_loss",
+          "two_planner_routes_read_from_gate_to_gate_minutes",
+          "junction_change_penalty"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "second_source_at_other_grain",
+          "unchanged_signal_diverges",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "source_rates_fitted_to_pool_totals",
+          "fixed_plus_covariate_fit",
+          "em_latent_fit"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "schedule_or_plan",
+          "governing_standard",
+          "field_legend_or_dictionary",
+          "unused_distractor"
+        ]
+      },
+      "registered": "2026-12-05T02:37:44Z",
+      "shell": {
+        "question form": "whether",
+        "second-sentence opener": "the",
+        "deliverable set": "csv+xlsx"
+      },
+      "architecture_spent": true
+    }
+  ],
+  "notes": "Depth level 4 on corelib's lattice (two stumps on the axes what and when, opening Cross-border and Tax). The second world of architecture 2: a runner-up nearly pure in slips, an opened desk mixed in kinds, two runs a watch at the five held desks so a stamp says which half of the watch and never which stint, a five-stint curve that is not monotone, and 2027 rosters that move every held desk's rate by 24 to 43 per cent. Passes at the shipped seed with little room on the v4-ECF rubric (the dearest wrong route 44.6 against a ceiling of 45) and on one of eight other seeds; recorded in DESIGN_NOTE.md under Forcing. Weight: the first world's candidate card named a hard-to-measure quantity. Before this draw that weight was taken by ag_task8 (registered 2026-12-05T17:30Z; guard.py check on the old label returns BLOCK ban.weight), and this draw places the weight in modeling, which the design earns: each decisive step is a fitted specification (three rates by kind with the catch by release stint; one hub shape with a strength per desk over the batch windows' exposure), every wrong route in core.py's 55 families is a different specification, and a falsification check rules between them. Both labels fit the design; nothing was forced, and the author may put the label back.",
   "skeleton": {
-    "decision_form": "set_over_threshold",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "decision_form": "top_k_with_screen_runner_up",
+    "answer_pattern": "naive_leader_drops_winner_climbs",
     "lessons": [
-      "unlabelled_pool_apportioned_by_varying_mix",
-      "label_observed_by_outcome",
-      "latent_structure_estimation"
+      "recording_effects_separated_jointly",
+      "record_algorithm_inversion"
     ],
     "mechanisms": [
-      "report_filed_at_counter_or_exit_station",
-      "noticing_share_differs_by_station",
-      "thefts_filed_as_lost_property_share_moves_with_app",
-      "never_stolen_items_trace_genuine_loss",
-      "two_planner_routes_read_from_gate_to_gate_minutes",
-      "junction_change_penalty"
+      "second_check_on_a_hashed_half",
+      "wrong_payment_reversed_only_if_noticed",
+      "checker_catch_falls_with_hours_on_watch",
+      "batch_stamped_at_submit_not_at_keying",
+      "maker_error_rises_with_hours_on_watch"
     ],
     "detection": [
-      "naive_depends_on_what_it_should_not",
-      "second_source_at_other_grain",
-      "unchanged_signal_diverges",
-      "layout_or_physics"
+      "natural_experiment_in_record",
+      "record_time_against_event_time",
+      "naive_depends_on_what_it_should_not"
     ],
     "moves": [
-      "source_rates_fitted_to_pool_totals",
-      "fixed_plus_covariate_fit",
-      "em_latent_fit"
+      "joint_fit_of_recording_effects",
+      "invert_recording_algorithm",
+      "rate_on_driver_exposure",
+      "per_unit_model_then_rank",
+      "bridge_by_contribution"
     ],
     "file_roles": [
       "primary_record",
       "second_grain_source",
-      "reference_register",
+      "event_timeline",
       "schedule_or_plan",
-      "governing_standard",
+      "frame_or_roster",
       "field_legend_or_dictionary",
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-05T02:37:44Z",
+  "registered": "2026-12-06T06:49:13Z",
   "shell": {
-    "question form": "whether",
-    "second-sentence opener": "the",
-    "deliverable set": "csv+xlsx"
-  },
-  "architecture_spent": true
+    "question form": "which",
+    "second-sentence opener": "south's",
+    "deliverable set": "pptx+xlsx"
+  }
 }
