@@ -6,14 +6,14 @@
  "objective": "comparative-explanation",
  "stage": 3,
  "stage_name": "build",
- "updated": "2026-12-06T03:51:43-05:00",
+ "updated": "2026-12-06T11:03:03-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "call": "Cross-border (7.34 wrong payments leaving per 1,000 keyed in 2027) and Tax and statutory (7.45); the next desk is Same-day (6.10); the two desks with the most reversals today, Suppliers (5.91) and Payroll (5.51), are not the two",
- "chain": "R1 batches, rejections and reversals conformed to one ledger (reflex, Step-by-Step only); R2 the share of leaving wrong payments ever reversed, by kind, and the wrong payments that left South over 2024 to 2026: 7.37 per 1,000 (Component 1, S1); R3 the bench's catch share by kind and release stint from the hashed half, carried to the 2027 bench plan (reflex, Step-by-Step only); R4 makers' error rate by stint of the watch per desk from the batch windows: Tax's keying slips in 2027 at 1.26 times their rate to date (Component 2, S2); R5 each desk's 2027 wrong payments made and leaving per 1,000 (Ask 1, 12 figures); R6 the two desks (Recommendation); R7 what leaves by kind of error at the pair named and the pair with the most reversals (Ask 2, 12 figures)",
- "resume": "stage 3: task32's architect round under ruling_stage3_2026_12_06 at the next free Fable slot; then the build re-cuts the pack and runs gates.py task32 --full; then stage 4",
+ "call": "Cross-border (7.13 wrong payments leaving per 1,000 keyed in 2027) and Tax and statutory (7.38); the next desk is Suppliers (5.93); the two desks with the most reversals today, Suppliers (5.93) and Payroll (5.50), are not the two",
+ "chain": "R1 batches, rejections and reversals conformed to one ledger (reflex, Step-by-Step only); R2 the share of leaving wrong payments ever reversed, by kind, and the wrong payments that left South over 2024 to 2026: 7.03 per 1,000 (Component 1, S1); R3 the bench's catch share by kind and release stint from the hashed half, carried to the 2027 bench plan (reflex, Step-by-Step only); R4 makers' error rate by stint of the watch per desk from the batch windows: Tax's keying slips in 2027 at 1.30 times their rate to date (Component 2, S2); R5 each desk's 2027 wrong payments made and leaving per 1,000 (Ask 1, 12 figures); R6 the two desks (Recommendation); R7 what leaves by kind of error at the pair named and the pair with the most reversals (Ask 2, 9 graded figures; three judgement figures on thin cells reported, not graded)",
+ "resume": "stage 3: the build re-cuts the pack on the new core (core_round_2026_12_06's pack-level list, ruling_core_round_2026_12_06's approver staffing), gates.py task32 --full; then stage 4 from the coordinator",
  "history": [
   {
    "date": "2026-12-04",
@@ -91,6 +91,16 @@
    "date": "2026-12-06T03:51:43-05:00",
    "status": "BUILD",
    "event": "stage 3 built; effort.py's Step-by-Step pricing fixed in the harness (093fea6); an architect round on the reflex route's catch and the realism items owed before stage 4"
+  },
+  {
+   "date": "2026-12-06T10:53:04-05:00",
+   "status": "BUILD",
+   "event": "the core round before stage 4 (ruling_stage3_2026_12_06): the lattice's lost S1 on the catch by kind and release stint, the hub's clocks in whole seconds on no grid with release after submit, QS-4 2.2 ruled and replaced; CORE PASS level 4 at seed 3207 (464 routes wrong at 45 or under, 21 asks), precut exit 0; the pack is owed a re-cut from the new arrays before stage 4"
+  },
+  {
+   "date": "2026-12-06T11:03:03-05:00",
+   "status": "BUILD",
+   "event": "the architect's core round accepted: clocks in whole seconds on no grid, the lattice on the J4 base, three thin cells reported and not graded; the re-cut owed"
   }
  ],
  "draw": {
@@ -111,16 +121,17 @@
   "last_line": "CORE PASS level 4  task32",
   "date": "2026-12-06",
   "seed": 3207,
-  "rows": "corelib 32 PASS, 0 FAIL; the round's nine conditions PASS (the six of the ruling and three on the bands' room); 461 routes in 55 families, every one a wrong call at 45 or under on both rubrics",
-  "core_md5": "6b3de681980304881e6f37cc56e6880e",
-  "output_md5": "394a5a74927ddbddafc82472c364feb6",
+  "rows": "corelib 32 PASS, 0 FAIL; the round's nine conditions PASS; 464 routes in 55 families, every one a wrong call at 45 or under on both rubrics (the dearest 41.7 / 43.3)",
+  "core_md5": "348d7d43d2e267487d35ea5f14d4cf57",
+  "output_md5": "bc00bb154e3ed55b23c84ec35c33d60d",
   "v4_hardened": true,
-  "note": "the second world, measured variant 2, with every graded band given room past the battery's widest rebuild (the coordinator's follow-up of 2026-12-06). No variant, dial, estimator or family moved; the named routes' rubric rows are unchanged"
+  "note": "the second world after the core round before stage 4 (core_round_2026_12_06): the lattice's lost S1 on the catch by kind and release stint, the hub's clocks in whole seconds on no grid with release after submit, 21 asks and 2 components. No dial of the world, estimator, variant or swept family moved; the fitter's weight floor was made relative because batch rows replaced rows gathered by window"
  },
  "precut": {
   "exit": 0,
   "date": "2026-12-06",
-  "last_line": "PASS  task32: 117 checks, 0 FAIL, 4 WARN"
+  "last_line": "PASS  task32: 117 checks, 0 FAIL, 2 WARN",
+  "note": "after the core round before stage 4; its row on effort measured on the cut pack still reads the stage 3 pack's effort.json until the re-cut"
  },
  "guard": {
   "verdict": "WARN, no BLOCK, nothing forced: guard.py check and register on the card of architecture 2's second world (registered 2026-12-06T06:49:13Z); guard.py heart WARN; skeleton.py check WARN with no pair at severity 1 to 3",
@@ -1206,5 +1217,106 @@
   "date": "2026-12-06",
   "by": "the coordinator, with the advisor",
   "decision": "before stage 4, one small architect round on the core, at the next free Fable slot: (1) the coded reflex route aligned with J4 (the catch by kind and release stint, S1['R'], which is the hedge route the note's factorial describes; the factorial on that base already holds in core's own families: S2 fixed alone, 'the bench's catch from checked against unchecked reversals, keying fitted', files a wrong call at 23.4 / 27.8 or under, S1 fixed alone 32 / 35, the route itself 9.0 / 7.0); (2) the realism items in core's arrays, which block stage 3 under dataset-generation section 2 item 6: every batch opening a whole number of quarter hours after the maker's clock-on, 49,270 batches submitted exactly on a two-hour edge of the watch, release at submit so the second check takes no time on the ledger; (3) QS-4 section 2.2's sentence ruled by the architect (it closes a fork on Component 2, and 'where' must not read as the keying stint, S2's lesson); (4) every thin row re-checked after any jitter. Then the build re-cuts, every gate, and stage 4. No stage 4 on this pack"
+ },
+ "core_round_2026_12_06": {
+  "by": "the stump-architect, under ruling_stage3_2026_12_06",
+  "measured_versions": 2,
+  "version_1": "the clocks in whole seconds and the lattice's lost S1 on catch_cells: CORE FAIL (one strength for the hub 58.8 / 57.8, a silent judgement figure; the battery's edge failed on all sixteen diagnostic seeds). Cause: the architect's own change. Stamps on no grid give every batch its own window, the fit moved from 388 rows gathered by window to batch rows, and pois_id's weight floor of half a count bound on most of them, so the fits were no longer Poisson fits",
+  "version_2": "the same with the floor made relative (_over): every round condition PASS and one corelib row failing, the v4-ECF reflex row, on a silent figure (judgement errors at Tax, 443 reversals; the reflex route's 0.078 sat 0.005 inside the near-miss stretch of a band of 0.205 to 0.520). Re-priced on the same arrays with the three judgement cells under 1,000 unchecked-half reversals (238, 510, 443) reported and not graded: CORE PASS level 4, 21 asks. The coordinator may overrule by emptying core.py's UNGRADED tuple, at the cost of that failing row",
+  "item_1_reflex_route": {
+   "lattice_lost_S1": "(ones, catch_cells), the hedge run route figure for figure",
+   "reflex": "9.0 / 7.0, Payroll and Suppliers, 0 of 21 asks",
+   "S1_lost_alone_is_S2_fixed_alone": "19.0 / 24.0, Suppliers and Tax, 0 asks",
+   "S2_lost_alone_is_S1_fixed_alone": "29.1 / 32.6, Cross-border and Suppliers, 4 asks",
+   "fixed_alone_house": {
+    "S1": 29,
+    "S2": 19
+   },
+   "coupled": "17 of 21 (81 per cent)",
+   "silent": "none",
+   "one_fact": {
+    "S1": "31.6 / 34.7, Component 1 6.17",
+    "S2": "26.6 / 30.4, Component 2 1.02"
+   },
+   "pooled_kinds_catch": "now a priced raw read in the three raw-read families (461 settings became 464)"
+  },
+  "item_2_clocks": {
+   "batches": 226699,
+   "opened_on_a_quarter_hour": 255,
+   "submitted_on_a_stint_edge": 31,
+   "released_on_a_stint_edge": 26,
+   "released_at_submit": 0,
+   "release_after_submit_minutes_p1_p25_p50_p75_p99": [
+    2.6,
+    8.2,
+    15.3,
+    26.5,
+    55.8
+   ],
+   "break_minutes_p1_p50_p99": [
+    25.1,
+    37.9,
+    57.4
+   ],
+   "release_stint_not_the_makers_submit_stint": 16511,
+   "released_past_the_tenth_hour": 4917,
+   "also_fixed": "the zero gap between the two runs (now a break), flat boxes on round hours (now domes), one pace for every maker (now a pace by maker and batch); Same-day's maker-days are core's own",
+   "tells_test_6": "no scheduled event piles at a watch's end: afternoon runs thin to nothing toward it and Same-day's last batch ends wherever it ends; construction_tells.py PASS on core.py's source, the pack's scan is the build's on the re-cut",
+   "open_item": "core draws each batch's wait on its own and holds no queue, so one approver's submit-to-release spans overlap across the makers of a crew; a queue per approver would be a third version of the clocks",
+   "watch_end": "held desks: 83 of 61,547 maker-days submit their last batch in the watch's final minute and none on its end second; Same-day: 216 of 8,636 in the final minute, 4 on the end second; no second of a watch holds more than 31 submits or 29 releases"
+  },
+  "item_3_qs4": {
+   "2.2": "A desk's errors of a kind are the payments keyed at that desk with an error of that kind, whether the second check stops them or they are released. A count or rate of a desk's errors is of all of them, the desk's wrong payments made, unless it is stated as leaving; those released are the desk's wrong payments leaving the hub.",
+   "4.1_sentence": "A watch runs from clock-on; its stints are two hours, and the fifth holds any time past the tenth hour.",
+   "5.1": "The second check falls on payments whose reference hashes even, and stays so in 2027. The release system routes those payments to an approver of the desk as the batch is submitted; the approver checks them and then releases the batch.",
+   "ruling": "2.2 replaced: it pins made against leaving by who and what is counted, with no 'where they are made' and no time word; read as slips leaving, Component 2 is 1.21, outside 1.27 to 1.34"
+  },
+  "item_4_thin_rows": {
+   "easier_route": "0.47 (Tax's direct 3.92 against Payroll's reflex 4.39; was 0.10)",
+   "dearest_swept_family": "41.7 / 43.3 against 45 (a desk's pooled share drawn a tenth of the way to the hub's, keying fitted; room 1.7, under one ask of 2.1; was 43.3 / 44.6)",
+   "held_edges": "the three stage 2 edges hold nothing now; Tax's made is held on both sides, 10.890 to 11.413, stated 10.90 to 11.41 (about 0.005 to spare above)",
+   "component_1_band_holds_truth": "no: truth 7.20, golden 7.03, band 6.95 to 7.13 (the judgement surfacing share fitted 0.218 against 0.20); across sixteen other seeds the truth is inside on about half",
+   "swept_settings": "all 464 wrong at 45 or under",
+   "falsification": "3.5 times against a floor of 3 (was 4.7), on a slice redefined because the old one was a grid point",
+   "seeds": "four of sixteen other seeds pass (12, 3210, 3212, 3215); stage 2 had one of eight"
+  },
+  "components": {
+   "left_2026": {
+    "old": [
+     7.367,
+     7.284,
+     7.487
+    ],
+    "new": [
+     7.032,
+     6.952,
+     7.131
+    ],
+    "truth": 7.201
+   },
+   "tax_slips_2027_over_2026": {
+    "old": [
+     1.262,
+     1.23,
+     1.286
+    ],
+    "new": [
+     1.298,
+     1.268,
+     1.341
+    ],
+    "truth": 1.289
+   }
+  },
+  "card": "quoted figures brought to the new core (answer, results, one_fact_test, spine rows, notes); no label moved; guard.py check with no --force: WARN, no BLOCK; not re-registered",
+  "note": "DESIGN_NOTE.md brought to the new core: the Stump core, the factorial on the honest base, the bands, the fork table (SF7, SF14, SF15), the Literal reader, the Build brief"
+ },
+ "ruling_core_round_2026_12_06": {
+  "date": "2026-12-06",
+  "by": "the coordinator",
+  "verified": "core.py exit 0, CORE PASS level 4, file md5 348d7d43d2e267487d35ea5f14d4cf57, output md5 bc00bb154e3ed55b23c84ec35c33d60d; precut 117 checks, 0 FAIL, 2 WARN",
+  "accepted": "the three judgement cells under 1,000 unchecked-half reversals (238, 510, 443; the fewest in a graded cell is 2,231) reported and not graded, by the thin-cell rule and not by name: a figure the record does not fix discriminates nothing; C1's band from the battery (6.952 to 7.131, golden 7.032) though the world's value is 7.20: the 50 rebuilds run 7.03 to 7.05, so no sound estimator on the files reaches it, and a band is never stretched to a value no file holds; QS-4 sections 2.2, 4.1 and 5.1 as the architect ruled them, word for word",
+  "approvers": "pack level, no core change: one approver per crew is physically impossible on the new clocks (measured on core's arrays: the approver's busiest hour holds a median of 632 to 942 checks at the held desks, 1,247 to 1,813 at the 95th percentile, 3,184 at most, against about 514 an hour at seven seconds a payment). The pack staffs each crew with as many approvers as keep every approver on one maker's batch at a time: a maker-day's runs all go to one approver, and no approver holds two makers' batches between submit and release at once (first fit; about 1.4 makers per approver at the held desks, one to one at Same-day); checks.py asserts it and the most checks any approver releases in an hour",
+  "review_risks": "the dearest swept family at 41.7 / 43.3 against 45, room under one ask; Tax's made held on both sides (10.90 to 11.41); the falsification separation 3.5 times against a floor of 3; C1's world value outside its band; skeleton.lesson_closed_near the completeness card"
  }
 }

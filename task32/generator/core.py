@@ -19,6 +19,13 @@ which half of the watch and never which stint; the watch's curve is not monotone
 dip after the meal, recovered, overtime) and the 2027 roster re-times every held desk inside the halves, by 25 per
 cent or more of its error rate; the steepest desk is not the desk S2 opens.
 
+The hub's clocks (the round of 2026-12-06 before stage 4): every time is held in whole seconds from the maker's
+clock-on. A run opens, is submitted and is released when its people get to it, never on a grid: the morning run
+opens some minutes to two hours in, the break falls between the two runs, the afternoon run is submitted in the
+last two hours of the watch; Same-day's makers key one small batch after another; the bench takes a wait and a
+time per payment to check a batch, so release follows submit, and the release stint is the stint of the
+approver's own watch when the batch is released.
+
 Arithmetic on the world's own arrays; nothing here reads a prompt. Standard library and numpy only.
 """
 import os
@@ -41,6 +48,7 @@ EDGES = np.array([0.0, 2.0, 4.0, 6.0, 8.0, 10.0])          # two-hour bands of a
 Q = 0.5                                                    # the hashed half
 PACE = 120.0                                               # payments keyed per maker-hour
 TILT = 0.0                                                 # keying inside a window runs evenly (the world)
+STINT = 7200                                               # seconds in a stint of a watch
 
 # ---- the world's dials (the process; every one is across all six desks) ----
 VOL = np.array([float(x) for x in os.environ.get("CORE_VOL", "12.0,9.0,10.8,9.0,7.2,4.8").split(",")]) * 1e6
@@ -66,6 +74,21 @@ H0MAX = np.array([2.0, 1.5, 2.0, 2.0, 0.0, 1.5])           # the morning run ope
 MIDLO = np.array([3.5, 3.0, 4.0, 3.5, 0.0, 3.5])           # it is submitted, and the afternoon run opened, between
 MIDHI = np.array([5.0, 4.5, 5.5, 5.0, 0.0, 5.0])           # these hours of the watch
 ENMAX = np.array([2.0, 2.0, 2.0, 2.0, 0.0, 2.0])           # the afternoon run is submitted up to this long before the end
+# ---- the hub's clocks: how the times inside those ranges come about (hours unless said; every draw is a person's)
+H0MIN = 0.05                                               # logging in: the morning run opens three minutes in or later
+DOME = (1.5, 1.5)                                          # where in its range a run opens or is submitted: most near
+                                                           # the middle, thinning to nothing at either end
+MEAL = (0.633, 0.18)                                       # the break between the two runs: median, log spread
+AFT = (0.42, 0.30)                                         # the least an afternoon run takes: median, log spread
+PACE_SD = (0.08, 0.08)                                     # a maker's pace on the day and from batch to batch (log)
+SD_FIRST = (0.025, 2.0, 0.05)                              # Same-day: the first batch opens 1.5 minutes and a tail in
+SD_LEN = (2.0 / 60, 1.0, 2.0, 1.5)                         # a Same-day batch runs two minutes to the hour
+SD_PAUSE = (15.0, 1.3, 230.0)                              # seconds from one batch's submit to the next one's opening
+SD_MOST = 64                                               # more batches than a watch holds
+CHK_WAIT = (20.0, 1.5, 160.0)                              # seconds a submitted batch waits for its approver
+CHK_PER = (7.0, 0.30)                                      # seconds the second check takes per payment: median, log
+EARLY = ((0, 540), (60, 300))                              # seconds: a maker clocks on up to nine minutes before the
+                                                           # crew's start, its approver one to five minutes after it
 W27K = np.array([[0.05, 0.35, 0.00, 0.60, 0.00],           # the 2027 roster: share of keying by stint of the watch
                  [0.05, 0.35, 0.05, 0.55, 0.00],
                  [0.10, 0.35, 0.05, 0.50, 0.00],
@@ -98,49 +121,99 @@ def fracs(ho, L, tilt):
     return g(t1) - g(t0)
 
 
+def _sec(hours):
+    return np.round(np.asarray(hours) * 3600.0).astype(np.int64)
+
+
+def on_clock(W):
+    """A batch's hours and stints from its whole seconds: ho_s and L_s from the maker's clock-on to the batch's
+    opening and from opening to submit, ha_s from the approver's clock-on to release. The files hold these as
+    stamps; this is the one place they become hours. A stint holds its first second."""
+    W["ho"], W["L"] = W["ho_s"] / 3600.0, W["L_s"] / 3600.0
+    W["sb"] = np.minimum(NB - 1, (W["ho_s"] + W["L_s"]) // STINT).astype(int)      # the maker's stint at submit
+    W["rb"] = np.minimum(NB - 1, W["ha_s"] // STINT).astype(int)                   # the approver's stint at release
+    W["fU"] = fracs(W["ho"], W["L"], 0.0)
+    return W
+
+
 def simulate():
     rng = np.random.default_rng(SEED)
     delta = rng.normal(0.0, 0.05, ND)                      # who a desk pays: its own lift on surfacing
+    dome = lambda size: rng.beta(DOME[0], DOME[1], size)
+    logn = lambda med, sd, size: med * np.exp(rng.normal(0.0, sd, size))
     cols, base = [], 0
     for d in range(ND):
         hbar = 8.0 + 2.0 * P10[d]
         if REG[d] == "B":          # two runs a maker-day: the morning file and the afternoon file, each one batch
-            nd_ = max(1, int(VOL[d] / (PACE * (hbar - H0MAX[d] / 2 - ENMAX[d] / 2))))
-            Hd = np.where(rng.random(nd_) < P10[d], 10.0, 8.0)
-            h0 = rng.integers(0, int(H0MAX[d] * 2) + 1, nd_) * 0.5
-            mid = MIDLO[d] + rng.integers(0, int((MIDHI[d] - MIDLO[d]) * 2) + 1, nd_) * 0.5
-            end = Hd - rng.integers(0, int(ENMAX[d] * 2) + 1, nd_) * 0.5
-            H, ho, L = np.concatenate([Hd, Hd]), np.concatenate([h0, mid]), np.concatenate([mid - h0, end - mid])
-        else:                      # single items and small files, keyed and submitted within the hour
-            nb = max(1, int(VOL[d] / (PACE * 0.5833)))
-            H = np.where(rng.random(nb) < P10[d], 10.0, 8.0)
-            L = rng.choice(np.array([0.25, 0.5, 1.0]), nb)
-            ho = np.floor(rng.random(nb) * ((H - L) / 0.25 + 1)) * 0.25
-        n = np.maximum(1, np.round(PACE * L * rng.uniform(0.8, 1.2, len(L)))).astype(int)
-        # the maker-day a batch belongs to (a morning run and its afternoon run share one) and which run it is
-        day = base + (np.concatenate([np.arange(nd_), np.arange(nd_)]) if REG[d] == "B" else np.arange(len(L)))
-        run = np.concatenate([np.zeros(nd_, int), np.ones(nd_, int)]) if REG[d] == "B" else np.full(len(L), 2)
-        base += len(L)
-        cols.append((np.full(len(L), d), L, H, ho, n, day, run))
-    desk, L, H, ho, n, day, run = (np.concatenate([c[i] for c in cols]) for i in range(7))
+            keyed = hbar - (H0MIN + H0MAX[d]) / 2 - ENMAX[d] / 2 - MEAL[0] * np.exp(MEAL[1] ** 2 / 2)
+            nd_ = max(1, int(VOL[d] / (PACE * keyed)))
+            Hs = np.where(rng.random(nd_) < P10[d], 10, 8) * 3600
+            h0 = _sec(H0MIN + (H0MAX[d] - H0MIN) * dome(nd_))            # the morning run opens
+            mid = _sec(MIDLO[d] + (MIDHI[d] - MIDLO[d]) * dome(nd_))     # and is submitted
+            back = mid + _sec(logn(MEAL[0], MEAL[1], nd_))               # the break; the afternoon run opens
+            need = _sec(logn(AFT[0], AFT[1], nd_))                       # the least the afternoon's file takes
+            end = Hs - _sec(ENMAX[d] * dome(nd_))                        # it is submitted in the last hours
+            short = end - back < need
+            for _ in range(100000):                                      # a file not yet keyed is not submitted:
+                if not short.any():                                      # the submit time is drawn again
+                    break
+                end[short] = Hs[short] - _sec(ENMAX[d] * dome(int(short.sum())))
+                short = end - back < need
+            assert not short.any(), "an afternoon run with no time to key it"
+            pace = PACE * np.exp(rng.normal(0.0, PACE_SD[0], nd_) - PACE_SD[0] ** 2 / 2)
+            H = np.concatenate([Hs, Hs]) / 3600.0
+            ho_s, L_s = np.concatenate([h0, back]), np.concatenate([mid - h0, end - back])
+            pace = np.concatenate([pace, pace])
+            day = np.concatenate([np.arange(nd_), np.arange(nd_)])
+            run = np.concatenate([np.zeros(nd_, int), np.ones(nd_, int)])
+            n = np.maximum(1, np.round(pace * np.exp(rng.normal(0.0, PACE_SD[1], 2 * nd_) - PACE_SD[1] ** 2 / 2)
+                                       * L_s / 3600.0)).astype(int)
+        else:                      # single items and small files: a maker keys one batch after another
+            most = int(VOL[d] / (PACE * 4.0)) + 1                        # more maker-days than the volume needs
+            Hs = np.where(rng.random(most) < P10[d], 10, 8) * 3600
+            first = _sec(SD_FIRST[0] + rng.gamma(SD_FIRST[1], SD_FIRST[2], most))
+            Ls = _sec(SD_LEN[0] + (SD_LEN[1] - SD_LEN[0]) * rng.beta(SD_LEN[2], SD_LEN[3], (most, SD_MOST)))
+            gap = np.round(SD_PAUSE[0] + rng.gamma(SD_PAUSE[1], SD_PAUSE[2], (most, SD_MOST))).astype(np.int64)
+            opens = first[:, None] + np.cumsum(Ls + gap, 1) - (Ls + gap)
+            keep = opens + Ls <= Hs[:, None]                             # a batch is submitted inside the watch
+            assert not keep[:, -1].any(), "a Same-day watch holds more batches than SD_MOST"
+            pace = PACE * np.exp(rng.normal(0.0, PACE_SD[0], most) - PACE_SD[0] ** 2 / 2)
+            nn = np.maximum(1, np.round(pace[:, None] * np.exp(rng.normal(0.0, PACE_SD[1], (most, SD_MOST))
+                                                               - PACE_SD[1] ** 2 / 2) * Ls / 3600.0)).astype(int)
+            tot = np.cumsum((nn * keep).sum(1))
+            nd_ = int(np.searchsorted(tot, VOL[d])) + 1                  # the maker-days that carry the desk's volume
+            assert nd_ <= most, "Same-day needs more maker-days than drawn"
+            keep[nd_:] = False
+            day = np.nonzero(keep)[0]
+            H, ho_s, L_s, n = Hs[day] / 3600.0, opens[keep], Ls[keep], nn[keep]
+            run = np.full(len(day), 2)
+        cols.append((np.full(len(L_s), d), H, ho_s, L_s, n, base + day, run))
+        base += len(L_s)
+    desk, H, ho_s, L_s, n, day, run = (np.concatenate([c[i] for c in cols]) for i in range(7))
+    N = len(n)
+    W = dict(desk=desk, H=H, ho_s=ho_s, L_s=L_s, n=n, day=day, run=run)
+    # the bench: the approver clocks on after the maker; a batch waits, is checked payment by payment and released
+    nc = rng.binomial(n, Q)
+    off_s = (rng.integers(EARLY[0][0], EARLY[0][1] + 1, N) + rng.integers(EARLY[1][0], EARLY[1][1] + 1, N))[day]
+    chk_s = np.round(CHK_WAIT[0] + rng.gamma(CHK_WAIT[1], CHK_WAIT[2], N)
+                     + nc * logn(CHK_PER[0], CHK_PER[1], N)).astype(np.int64)
+    W.update(nc=nc, nu=n - nc, off_s=off_s, chk_s=chk_s, ha_s=np.maximum(ho_s + L_s - off_s, 0) + chk_s)
+    on_clock(W)
+    L, ho, rb = W["L"], W["ho"], W["rb"]
     e = BASE[:, :, None] * (1 + GAM[:, None, None] * KAP[None, :, None] * RSH[None, None, :]) / 1000.0
     fT = fracs(ho, L, TILT)
     ebar = np.einsum("ib,ikb->ik", fT, e[desk])
     M = rng.poisson(n[:, None] * ebar)
-    nc = rng.binomial(n, Q)
     Mc = rng.binomial(M, (nc / n)[:, None])
-    rb = np.minimum(NB - 1, ((ho + L - 1e-9) // 2).astype(int))
     dcat = D0[None, :] * BB[rb][:, None]
     F = rng.binomial(Mc, dcat)
     s = expit(logit(S0)[None, :] + delta[desk][:, None])
     P = rng.binomial(Mc - F, s)
     U = rng.binomial(M - Mc, s)
-    yr = rng.integers(0, 3, len(n))                        # 2024, 2025, 2026: the process does not drift
-    half = (yr == 0) | ((yr == 1) & (rng.random(len(n)) < 0.5))          # the first eighteen months
-    yr, half = yr[day], half[day]                          # both runs of a maker-day fall on its one date
-    W = dict(desk=desk, L=L, H=H, ho=ho, n=n, nc=nc, nu=n - nc, rb=rb, F=F, P=P, U=U, half=half, yr=yr, e=e,
-             day=day, run=run,
-             delta=delta, fU=fracs(ho, L, 0.0))
+    yr = rng.integers(0, 3, N)                             # 2024, 2025, 2026: the process does not drift
+    half = (yr == 0) | ((yr == 1) & (rng.random(N) < 0.5))               # the first eighteen months
+    yr, half = yr[day], half[day]                          # every batch of a maker-day falls on its one date
+    W.update(F=F, P=P, U=U, half=half, yr=yr, e=e, delta=delta)
     # the world's own values (expected, from the process)
     c27 = W27R @ (D0[:, None] * BB[None, :]).T                           # desk x kind
     made27 = np.einsum("db,dkb->dk", W27K, e)
@@ -233,12 +306,19 @@ def _wnnls(X, y, w):
     return b
 
 
-def pois_id(X, y, off=None, it=60):
+def _over(mu):
+    """One over a Poisson mean. A batch's expected count is a fraction of one reversal, so the floor is relative
+    (a billionth of the largest mean) and only keeps a zero mean off the denominator: with a floor of half a count,
+    which never bound on rows gathered by window, the fit on batch rows was no longer the Poisson fit."""
+    return 1.0 / np.maximum(mu, 1e-9 * max(float(mu.max()), 1e-300))
+
+
+def pois_id(X, y, off=None, it=200):
     """Poisson counts with mean off + X b, b at zero or above: Fisher scoring on the identity link."""
     off = np.zeros(len(y)) if off is None else off
     b = np.full(X.shape[1], max((y - off).sum(), 0.0) / max(X.sum(), 1e-300))
     for _ in range(it):
-        nb = _wnnls(X, y - off, 1.0 / np.maximum(off + X @ b, 0.5))
+        nb = _wnnls(X, y - off, _over(off + X @ b))
         done = np.abs(nb - b).max() <= 1e-9 * max(np.abs(nb).max(), 1e-300)
         b = nb
         if done:
@@ -247,14 +327,10 @@ def pois_id(X, y, off=None, it=60):
 
 
 def windows(W, tilt=0.0):
-    """The batches gathered by desk and window: desk, exposure shares by stint, unchecked payments, reversals by kind."""
-    key = (W["desk"] * 100000 + np.round(W["ho"] * 4) * 100 + np.round(W["L"] * 4)).astype(np.int64)
-    uq, inv = np.unique(key, return_inverse=True)
-    first = np.zeros(len(uq), int)
-    first[inv] = np.arange(len(inv))
-    nu = np.bincount(inv, weights=W["nu"], minlength=len(uq))
-    U = np.stack([np.bincount(inv, weights=W["U"][:, k], minlength=len(uq)) for k in range(NK)], 1)
-    return W["desk"][first], fracs(W["ho"][first], W["L"][first], tilt), nu, U
+    """Every batch with its window: desk, the share of its keying in each stint, unchecked payments, reversals by
+    kind on the unchecked half."""
+    return (W["desk"], W["fU"] if tilt == 0.0 else fracs(W["ho"], W["L"], tilt), W["nu"].astype(float),
+            W["U"].astype(float))
 
 
 def ubar(W):
@@ -283,7 +359,7 @@ def curve_decon(W, tilt=0.0, pool=True):
 
 def curve_assign(W, phi, keep=None, minexp=2000.0):
     """Every payment of a batch put at one point of its window (phi 1 is the submit stamp)."""
-    b = np.minimum(NB - 1, ((W["ho"] + phi * W["L"] - 1e-9).clip(0) // 2).astype(int))
+    b = np.minimum(NB - 1, ((W["ho_s"] + phi * W["L_s"]) // STINT).astype(int))
     keep = np.ones(len(b), bool) if keep is None else keep
     idx = (W["desk"] * NB + b)[keep]
     ex = np.bincount(idx, weights=W["nu"][keep], minlength=ND * NB).reshape(ND, NB)
@@ -370,7 +446,7 @@ def curve_joint(W, tilt=0.0, pool=True, it=400, common=False, shrink=False):
             for d in range(ND):
                 m = dk == d
                 X = np.stack([nu[m], nu[m] * z[m]], 1)
-                cov = np.linalg.pinv(X.T @ (X / np.maximum(X @ np.array([A[d, g], B[d, g]]), 0.5)[:, None]))
+                cov = np.linalg.pinv(X.T @ (X * _over(X @ np.array([A[d, g], B[d, g]]))[:, None]))
                 a, b = max(A[d, g], 1e-300), B[d, g]
                 v[d, g] = cov[1, 1] / a ** 2 + b ** 2 * cov[0, 0] / a ** 4 - 2 * b * cov[0, 1] / a ** 3 + 1e-12
         gbar = (gd / v).sum(0) / (1.0 / v).sum(0)
@@ -402,7 +478,7 @@ def shares26(W, phi=None):
     if phi is None:
         fr = W["fU"]
     else:
-        b = np.minimum(NB - 1, ((W["ho"] + phi * W["L"] - 1e-9).clip(0) // 2).astype(int))
+        b = np.minimum(NB - 1, ((W["ho_s"] + phi * W["L_s"]) // STINT).astype(int))
         fr = np.eye(NB)[b]
     out = np.stack([np.bincount(W["desk"], weights=W["n"] * fr[:, j], minlength=ND) for j in range(NB)], 1)
     return out / out.sum(1)[:, None]
@@ -553,7 +629,7 @@ def spread_curve(W):
 
 def two_level(W, cut):
     """Batches submitted by an hour of the watch against those submitted after it, two rates a desk."""
-    late = W["ho"] + W["L"] > cut + 1e-9
+    late = W["ho_s"] + W["L_s"] >= cut * 3600
     th = np.zeros((ND, NK, NB))
     ub = ubar(W)
     for side, m in ((0, ~late), (1, late)):
@@ -561,7 +637,7 @@ def two_level(W, cut):
         u = np.stack([np.bincount(W["desk"][m], weights=W["U"][m][:, k], minlength=ND) for k in range(NK)], 1)
         rate = np.where(nu[:, None] > 2000.0, u / np.maximum(nu[:, None], 1.0), ub)
         for b in range(NB):
-            if (EDGES[b + 1] > cut + 1e-9) == bool(side):
+            if (EDGES[b] >= cut) == bool(side):
                 th[:, :, b] = rate
     return th
 
@@ -597,6 +673,13 @@ BAND_PCT = 0.01      # a band runs past the battery's widest rebuild, on each si
 CLEAR = 0.1 * PREC   # where that room would let in a route with no free setting, the band stops this far short of it
 # the families whose setting is swept over a range, with the settings of each that are reads in their own right; every
 # other family is a read with no free setting, and so is every named route
+# the kinds a desk's record does not fix: judgement errors at Suppliers, Payroll and Tax, a few hundred reversals each on
+# the unchecked half in three years against thousands in every other cell the prompt asks for. The battery's rebuilds
+# of them span a factor of two (one of them fits a desk's five stint rates to those few hundred), and a band that
+# wide, stretched by corelib's near miss, reaches the figure a run files with the surfacing share lost. They are
+# computed, banded and reported for the workbook and the Step-by-Step, and carry no rubric weight.
+UNGRADED = ("leaving_judgement_d0", "leaving_judgement_d1", "leaving_judgement_d3")
+THIN_CELL = 1000     # reversals on the unchecked half, 2024 to 2026: a kind at a desk is graded at this many or more
 SWEPT = {"one factor on reversals": (), "a desk's pooled share drawn to the hub's": ("0.0", "1.0"),
          "stint rates, desk by desk, the batch at a point of its window": ("0.0", "0.5", "1.0"),
          "one stint shape, the batch at a point of its window": ("0.0", "0.5", "1.0"),
@@ -653,7 +736,9 @@ def main():
     w26, w26s = shares26(W), shares26(W, 1.0)
     cc, cm, cn = catch_cells(C), catch_mult(C), catch_naive(C)
     sk = s_kind(C)
-    S1 = {"G": (sk, cm), "H": (ones, cn), "R": (ones, cc)}
+    # S1 lost: reversals are what leaves, with the bench's catch read off the hashed half by kind and release stint
+    # (the note's J4, a reflex); the rigorous standard route reads S1 the same way
+    S1 = {"G": (sk, cm), "H": (ones, cc), "R": (ones, cc)}
     thG = curve_joint(W)
     thH = curve_own(W, 1.0)
     thR = curve_pooled(W, 1.0)
@@ -714,6 +799,8 @@ def main():
             fg((ub / FPk, catch_naive_kb(C)), ub * ratio))
         add("hedge", "the files read raw, " + tag, "the bench's catch from checked against unchecked reversals",
             fg((ones, cc), ub * ratio))
+        add("hedge", "the files read raw, " + tag, "the bench's catch as the share it stopped of what it saw, kinds "
+            "together", fg((ones, cn), ub * ratio))
     # the clock: every read of the keying hours that is not the windows' own exposure
     s2 = {}
     for phi in [round(0.1 * i, 1) for i in range(11)]:                   # the whole window, opening to submit
@@ -807,10 +894,11 @@ def main():
     run = {"generous": fg((ones * sbar, cc), S2["R"]), "hedge": fg(S1["R"], S2["H"]),
            "cutoff": fg((ones, ccut), u27_of(W, curve_pooled(W, 1.0, short), w26s)),
            "calibrated": fg((ones * sbar, cc), u_cal)}
-    # ---- the falsification check: slip rejections per 1,000 checked in afternoon runs submitted by the sixth hour
+    # ---- the falsification check: slip rejections per 1,000 checked in afternoon runs submitted within six and a
+    # half hours of clock-on
     thHs = thH * (ub / np.maximum(np.einsum("db,dkb->dk", w26s, thH), 1e-12))[:, :, None]
     def predict(msk, s, catch, th, ks, stamped=False):
-        fr = np.eye(NB)[W["rb"][msk]] if stamped else W["fU"][msk]
+        fr = np.eye(NB)[W["sb"][msk]] if stamped else W["fU"][msk]
         mk = np.einsum("ib,ikb->ik", fr, th[W["desk"][msk]]) / s[W["desk"][msk]]
         return 1000 * float((W["nc"][msk][:, None] * mk * catch.T[W["rb"][msk]])[:, ks].sum() / W["nc"][msk].sum())
     def check(msk, ks):
@@ -823,24 +911,26 @@ def main():
                            "one pooled factor": predict(msk, ones * sbar, cc, thG, ks),
                            "a desk's own pooled share": predict(msk, spd[:, None].repeat(NK, 1), cc, thG, ks)}}
     held = np.isin(W["desk"], (0, 1, 2, 3))
-    aft = held & (W["ho"] >= 3.0)
-    early = aft & (W["ho"] + W["L"] <= 6.0)
+    aft = held & (W["run"] == 1)
+    sub_s = W["ho_s"] + W["L_s"]
+    early = aft & (sub_s <= 6.5 * 3600)
     if DIAG:
-        for name, msk, ks in (("afternoon runs submitted by hour 6, slips", early, [0]),
-                              ("afternoon runs submitted by hour 6, all kinds", early, [0, 1, 2]),
-                              ("afternoon runs submitted by hour 6, warnings and judgement", early, [1, 2]),
+        for name, msk, ks in (("afternoon runs submitted by hour 6.5, slips", early, [0]),
+                              ("afternoon runs submitted by hour 6.5, all kinds", early, [0, 1, 2]),
+                              ("afternoon runs submitted by hour 6.5, warnings and judgement", early, [1, 2]),
+                              ("afternoon runs submitted by hour 7, slips", aft & (sub_s <= 7 * 3600), [0]),
                               ("afternoon runs, slips", aft, [0]),
                               ("morning runs opened 1.5 h in or later, slips", held & ~aft & (W["ho"] >= 1.5), [0])):
             c_ = check(msk, ks)
             print("  check, %s: observed %.3f golden %.3f rivals %s" % (name, c_["truth"], c_["golden"], {
                 k: round(v, 3) for k, v in c_["rivals"].items()}))
     fals = dict(check(early, [0]), check="keying-slip rejections per 1,000 checked payments in afternoon runs "
-                "submitted by the sixth hour of the watch at Suppliers, Payroll, Cross-border and Tax, predicted "
-                "from the unchecked half's reversals", observes_target=False)
+                "submitted within six and a half hours of clock-on at Suppliers, Payroll, Cross-border and Tax, "
+                "predicted from the unchecked half's reversals", observes_target=False)
     # what rules out one strength for the hub: the Same-day desk's own stints (its stamps are its keying hours)
     sd = W["desk"] == 4
-    sd_obs = [float(W["U"][sd & (W["rb"] == 4)].sum() / W["nu"][sd & (W["rb"] == 4)].sum()),
-              float(W["U"][sd & (W["rb"] < 4)].sum() / W["nu"][sd & (W["rb"] < 4)].sum())]
+    sd_obs = [float(W["U"][sd & (W["sb"] == 4)].sum() / W["nu"][sd & (W["sb"] == 4)].sum()),
+              float(W["U"][sd & (W["sb"] < 4)].sum() / W["nu"][sd & (W["sb"] < 4)].sum())]
     w_sd = w26[4].copy()
     w_sd[4] = 0.0
     sd_ratio = {"observed": sd_obs[0] / sd_obs[1]}
@@ -879,8 +969,11 @@ def main():
     figures = []
     for d, m in enumerate(DESKS):
         figures.append({"id": mem_id[m], "block": "ask", "weight": 1.0, "member": m, "band": bands[mem_id[m]][1]})
+    thin = tuple("leaving_%s_d%d" % (KINDS[k], d) for d in range(4) for k in range(NK)
+                 if W["U"][W["desk"] == d][:, k].sum() < THIN_CELL)
+    assert set(thin) == set(UNGRADED), "the cells the record does not fix are not the ones named: %s" % (thin,)
     for fid in golden:
-        if fid.startswith("leaving_2027_"):
+        if fid.startswith("leaving_2027_") or fid in UNGRADED:
             continue
         comp = fid in ("left_2026", "tax_slips_2027_over_2026")
         figures.append({"id": fid, "block": "component" if comp else "ask", "weight": 1.0,
@@ -951,6 +1044,41 @@ def main():
         fals["truth"], fals["golden"], {k: round(v, 3) for k, v in fals["rivals"].items()}))
     say("  Same-day, overtime stint over the other stints, reversals per unchecked payment: %s" % {
         k: round(v, 3) for k, v in sd_ratio.items()})
+    # the clocks, as the files will hold them
+    pct = lambda a: [round(float(x), 1) for x in np.percentile(a, [1, 25, 50, 75, 99])]
+    m0, m1 = np.where(W["run"] == 0)[0], np.where(W["run"] == 1)[0]
+    m0, m1 = m0[np.argsort(W["day"][m0], kind="stable")], m1[np.argsort(W["day"][m1], kind="stable")]
+    assert (W["day"][m0] == W["day"][m1]).all()
+    brk = W["ho_s"][m1] - (W["ho_s"][m0] + W["L_s"][m0])
+    rel = W["off_s"] + W["ha_s"] - sub_s                    # from submit to release, seconds
+    clocks = {"batches": int(len(sub_s)),
+              "opened_on_a_quarter_hour": int((W["ho_s"] % 900 == 0).sum()),
+              "submitted_on_a_stint_edge": int((sub_s % STINT == 0).sum()),
+              "released_on_a_stint_edge": int((W["ha_s"] % STINT == 0).sum()),
+              "released_at_submit": int((rel == 0).sum()),
+              "release_after_submit_minutes": pct(rel / 60.0),
+              "release_after_submit_minutes_held": pct(rel[W["run"] < 2] / 60.0),
+              "release_after_submit_minutes_same_day": pct(rel[W["run"] == 2] / 60.0),
+              "waited_for_the_approver_to_clock_on": int((sub_s < W["off_s"]).sum()),
+              "break_minutes": pct(brk / 60.0),
+              "morning_run_hours": pct(W["L_s"][m0] / 3600.0), "afternoon_run_hours": pct(W["L_s"][m1] / 3600.0),
+              "same_day_batch_minutes": pct(W["L_s"][W["run"] == 2] / 60.0),
+              "same_day_batches_a_maker_day": pct(np.bincount(W["day"][W["run"] == 2] - W["day"][W["run"] == 2].min())[
+                  np.bincount(W["day"][W["run"] == 2] - W["day"][W["run"] == 2].min()) > 0]),
+              "payments_an_hour": pct(W["n"] / W["L"]),
+              "release_stint_share": [round(float(x), 4) for x in np.bincount(W["rb"], minlength=NB) / len(sub_s)],
+              "submit_stint_share": [round(float(x), 4) for x in np.bincount(W["sb"], minlength=NB) / len(sub_s)],
+              "release_stint_after_submit_stint": int((W["rb"] > W["sb"]).sum()),
+              "release_stint_before_submit_stint": int((W["rb"] < W["sb"]).sum()),
+              "held_submitted_in_first_stint": int(((W["run"] < 2) & (W["sb"] == 0)).sum()),
+              "released_past_the_tenth_hour": int((W["ha_s"] >= 10 * 3600).sum())}
+    say("  the clocks: %d of %d batches open on a quarter hour, %d are submitted on a stint edge, %d are released at "
+        "submit; release follows submit by %s minutes (1st, 25th, 50th, 75th, 99th percentile); the break between the "
+        "runs %s minutes; %d batches are released in a later stint of the approver's watch than the maker's stint at "
+        "submit and %d in an earlier one" % (
+            clocks["opened_on_a_quarter_hour"], clocks["batches"], clocks["submitted_on_a_stint_edge"],
+            clocks["released_at_submit"], clocks["release_after_submit_minutes"], clocks["break_minutes"],
+            clocks["release_stint_after_submit_stint"], clocks["release_stint_before_submit_stint"]))
     # ---- every route priced on both rubrics
     lat = {corelib._key(k.split("+")): v for k, v in spec["lattice"].items()}
     cfigs, _ = corelib._figures(spec, lat)
@@ -1007,8 +1135,9 @@ def main():
         right, hs, v4 = price(r)
         prices[name] = {"right": right, "house": hs, "v4": v4, "call": "+".join(m[:8] for m in top2(r)),
                         "asks": len([i for i in landed(r) if i not in ("left_2026", "tax_slips_2027_over_2026")])}
-        say("  %-24s call %-5s %-18s %5.1f / %5.1f  (%d of 24 asks landed)" % (
-            name, "RIGHT" if right else "wrong", prices[name]["call"], hs, v4, prices[name]["asks"]))
+        say("  %-24s call %-5s %-18s %5.1f / %5.1f  (%d of %d asks landed)" % (
+            name, "RIGHT" if right else "wrong", prices[name]["call"], hs, v4, prices[name]["asks"],
+            sum(1 for f in cfigs if f["block"] == "asks")))
     # ---- the bands' room: what the bands with room let in that the battery's own bands kept out
     say("== the bands: the battery's own band (its range and a quarter of its width each side) against the band with "
         "room (%.2f plus %.0f per cent of the figure past the widest rebuild, where that is more) ==" % (
@@ -1018,6 +1147,24 @@ def main():
         say("  %-26s golden %7.4g  battery %7.4g to %-7.4g  with room %7.4g to %-7.4g%s" % (
             f["id"], f["golden"], f0["band"][0], f0["band"][1], f["band"][0], f["band"][1],
             "".join("  held %s by %s (%.4g)" % (side, n[:70], v) for side, (n, v) in held.items())))
+    ungraded = {}
+    for fid in UNGRADED:
+        d, k = int(fid[-1]), KINDS.index(fid.split("_")[1])
+        fam_ = [float(v[fid]) for v in battery.values()]
+        ungraded[fid] = {"golden": float(golden[fid]), "truth": float(tval(fid)), "battery": [min(fam_), max(fam_)],
+                         "band": [float(x) for x in bands[fid][1]],
+                         "reversals_unchecked": int(W["U"][W["desk"] == d][:, k].sum()),
+                         "S1 lost": float(lattice["S1"][fid]), "S2 lost": float(lattice["S2"][fid]),
+                         "reflex": float(lattice["S1+S2"][fid])}
+    cell_u = {"leaving_%s_d%d" % (KINDS[k], d): int(W["U"][W["desk"] == d][:, k].sum())
+              for d in range(4) for k in range(NK)}
+    say("  reported, not graded (a kind at a desk with under %d reversals on the unchecked half; the fewest in a graded "
+        "cell is %d):" % (THIN_CELL, min(v for f_, v in cell_u.items() if f_ not in UNGRADED)))
+    for fid, u_ in ungraded.items():
+        say("  %-26s golden %7.4g  rebuilds %7.4g to %-7.4g  band %7.4g to %-7.4g  %d reversals; with the surfacing "
+            "share lost %.4g, with every stump lost %.4g" % (fid, u_["golden"], u_["battery"][0], u_["battery"][1],
+                                                              u_["band"][0], u_["band"][1],
+                                                              u_["reversals_unchecked"], u_["S1 lost"], u_["reflex"]))
     def price0(r):
         right = top2(r) == gcall
         return (corelib._score(cfigs0, right, lambda f: r[f["id"]]),
@@ -1121,7 +1268,14 @@ def main():
                    "keying_effect": {"golden": (S2["G"].sum(1) / ub.sum(1)).tolist(),
                                      "stamps": (S2["H"].sum(1) / ub.sum(1)).tolist()},
                    "counts": {"batches": int(len(W["n"])), "payments": int(W["n"].sum()),
-                              "rejections": int(W["F"].sum()), "reversals": int((W["U"] + W["P"]).sum())}},
+                              "rejections": int(W["F"].sum()), "reversals": int((W["U"] + W["P"]).sum()),
+                              "maker_days_held": int(len(np.unique(W["day"][W["run"] < 2]))),
+                              "maker_days_same_day": int(len(np.unique(W["day"][W["run"] == 2]))),
+                              "batches_same_day": int((W["run"] == 2).sum()),
+                              "checked_share": float(W["nc"].sum() / W["n"].sum()),
+                              "fals_batches": int(early.sum()), "fals_checked": int(W["nc"][early].sum()),
+                              "fals_rejections": int(W["F"][early][:, 0].sum())},
+                   "clocks": clocks, "ungraded": ungraded, "cell_reversals_unchecked": cell_u},
                   open(out, "w"), indent=1, default=float)
     rc = corelib.run(spec)
     bad = [n for n, ok, _ in extra if not ok]

@@ -12,8 +12,8 @@
   "shape": "01",
   "decision_type": "ranked_slate_under_cap",
   "answer_unit": "set_of_items",
-  "answer": "The two desks are Cross-border (7.34 wrong payments leaving per 1,000 keyed in 2027) and Tax and statutory (7.45); the next desk is Same-day at 6.10, and the two desks with the most reversals today, Suppliers (5.91) and Payroll (5.51), are not the two",
-  "answer_source": "task32/generator/core.py, seed 3207, CORE PASS level 4 (the second world, measured variant 2)",
+  "answer": "The two desks are Cross-border (7.13 wrong payments leaving per 1,000 keyed in 2027) and Tax and statutory (7.38); the next desk is Suppliers at 5.93, and the two desks with the most reversals today, Suppliers (5.93) and Payroll (5.50), are not the two",
+  "answer_source": "task32/generator/core.py, seed 3207, CORE PASS level 4 (the second world, measured variant 2, after the core round of 2026-12-06 before stage 4)",
   "gap": [
     "population",
     "time"
@@ -49,8 +49,8 @@
   "scoring_unit": "per settled transaction",
   "spine": {
     "file": "the South hub's batch ledger, 2024 to 2026",
-    "rows": 213927,
-    "entity": "one row is one work batch of payments keyed by one maker in one run, with its open and submit times and its counts",
+    "rows": 226699,
+    "entity": "one row is one work batch of payments keyed by one maker in one run, with its open, submit and release times and its counts",
     "grain": "batch",
     "source": "synthetic"
   },
@@ -98,8 +98,8 @@
     "synthesis",
     "decomposition-attribution"
   ],
-  "results": "R1 batches, rejections and reversals conformed to one ledger; R2 the share of leaving wrong payments ever reversed, by kind, and the wrong payments that left South over 2024 to 2026 per 1,000 keyed (7.37); R3 the release bench's catch share by kind and release stint from the hashed half, carried to the 2027 bench plan; R4 makers' error rate by the stint of the watch per desk from the batch windows (Tax's keying slips in 2027 at 1.26 times their rate to date); R5 each desk's 2027 wrong payments made and leaving per 1,000; R6 the two desks; R7 what leaves by kind of error at the pair named and at the pair with the most reversals",
-  "one_fact_test": "Telling a run that most wrong payments that leave are never reversed, and that how many depends on the kind of error, leaves the three-rate fit by kind and the whole keying side to do: applied as one pooled share it rescues none of the six results (the call stays Suppliers and Tax, the component files 6.31 against 7.37); telling it that a payment carries its batch's submit time rescues none by the midpoint of the window (the call Cross-border and Suppliers, the component 1.00 against 1.26)",
+  "results": "R1 batches, rejections and reversals conformed to one ledger; R2 the share of leaving wrong payments ever reversed, by kind, and the wrong payments that left South over 2024 to 2026 per 1,000 keyed (7.03); R3 the release bench's catch share by kind and release stint from the hashed half, carried to the 2027 bench plan; R4 makers' error rate by the stint of the watch per desk from the batch windows (Tax's keying slips in 2027 at 1.30 times their rate to date); R5 each desk's 2027 wrong payments made and leaving per 1,000; R6 the two desks; R7 what leaves by kind of error at the pair named and at the pair with the most reversals",
+  "one_fact_test": "Telling a run that most wrong payments that leave are never reversed, and that how many depends on the kind of error, leaves the three-rate fit by kind and the whole keying side to do: applied as one pooled share it rescues none of the six results (the call stays Suppliers and Tax, the component files 6.17 against 7.03); telling it that a payment carries its batch's submit time rescues none by the midpoint of the window (the call Cross-border and Suppliers, the component 1.02 against 1.30)",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "depth_level": 4,
@@ -279,7 +279,7 @@
       "architecture_spent": true
     }
   ],
-  "notes": "Depth level 4 on corelib's lattice (two stumps on the axes what and when, opening Cross-border and Tax). The second world of architecture 2: a runner-up nearly pure in slips, an opened desk mixed in kinds, two runs a watch at the five held desks so a stamp says which half of the watch and never which stint, a five-stint curve that is not monotone, and 2027 rosters that move every held desk's rate by 24 to 43 per cent. Passes at the shipped seed with little room on the v4-ECF rubric (the dearest wrong route 44.6 against a ceiling of 45) and on one of eight other seeds; recorded in DESIGN_NOTE.md under Forcing. Weight: the first world's candidate card named a hard-to-measure quantity. Before this draw that weight was taken by ag_task8 (registered 2026-12-05T17:30Z; guard.py check on the old label returns BLOCK ban.weight), and this draw places the weight in modeling, which the design earns: each decisive step is a fitted specification (three rates by kind with the catch by release stint; one hub shape with a strength per desk over the batch windows' exposure), every wrong route in core.py's 55 families is a different specification, and a falsification check rules between them. Both labels fit the design; nothing was forced, and the author may put the label back.",
+  "notes": "Depth level 4 on corelib's lattice (two stumps on the axes what and when, opening Cross-border and Tax). The second world of architecture 2: a runner-up nearly pure in slips, an opened desk mixed in kinds, two runs a watch at the five held desks so a stamp says which half of the watch and never which stint, a five-stint curve that is not monotone, and 2027 rosters that move every held desk's rate by 20 to 48 per cent. Passes at the shipped seed with little room on the v4-ECF rubric (the dearest wrong route 43.3 against a ceiling of 45) and on four of sixteen other seeds; recorded in DESIGN_NOTE.md under Forcing. Weight: the first world's candidate card named a hard-to-measure quantity. Before this draw that weight was taken by ag_task8 (registered 2026-12-05T17:30Z; guard.py check on the old label returns BLOCK ban.weight), and this draw places the weight in modeling, which the design earns: each decisive step is a fitted specification (three rates by kind with the catch by release stint; one hub shape with a strength per desk over the batch windows' exposure), every wrong route in core.py's 55 families is a different specification, and a falsification check rules between them. Both labels fit the design; nothing was forced, and the author may put the label back.",
   "skeleton": {
     "decision_form": "top_k_with_screen_runner_up",
     "answer_pattern": "naive_leader_drops_winner_climbs",
