@@ -1,19 +1,19 @@
 {
  "task": "task32",
- "status": "PAUSED",
+ "status": "DRAWING",
  "domain": "criminology-justice",
  "subdomain": "recidivism-risk-assessment",
  "objective": "comparative-explanation",
  "stage": 1,
  "stage_name": "draw",
- "updated": "2026-12-05",
+ "updated": "2026-12-05T23:56:49-05:00",
  "doctrine": "throughout",
  "architecture": 1,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "none: no draw stands (architecture 1 withdrawn; decision C stopped with one stump; the human-factors round ended on paper; the final round of 2026-12-05 reached corelib level 4 on one seed and failed the ruling's swept-family test on a fine grid)",
  "chain": "none released: architecture 2's chain (six results, two stumps) is in DESIGN_NOTE.md as the record of the final round",
- "resume": "parked under ruling_hf_round's stop rule: the final round's core exits 1 (three of 250 swept settings, the batch-at-a-point-of-its-window family at 0.7 and 0.8 of the window, earn 49.9/50.2 to 52.1/52.1 on wrong calls; corelib passes on 2 of 9 seeds); retiring the slot or a second world on the same two lessons (final_round_2026_12_05.second_world) is the author's call; nothing is released to /build",
+ "resume": "stage 1, the architect's second-world round (ab4ee92d5478e044c) under ruling_author_2026_12_05",
  "history": [
   {
    "date": "2026-12-04",
@@ -63,6 +63,11 @@
    "date": "2026-12-05",
    "status": "PAUSED",
    "note": "final round handed back under its stop rule (three worlds allowed, one used; the swept window-point family crossed 50 between the first sweep's grid points); card left at its committed architecture-1 content, the candidate card in final_round_2026_12_05.candidate_card"
+  },
+  {
+   "date": "2026-12-05T23:56:49-05:00",
+   "status": "DRAWING",
+   "event": "the author's ruling: repair, never retire; the second world on the same two lessons"
   }
  ],
  "draw": {
@@ -640,5 +645,12 @@
     "deliverable set": "pptx+xlsx"
    }
   }
+ },
+ "ruling_author_2026_12_05": {
+  "date": "2026-12-05",
+  "by": "the author",
+  "word": "what is the purpose of retiring tasks in the first place, why not build something that works, you know what kind of stump works, just simply burning tokems you can work on getting something to wrok right",
+  "decision": "no retirement: the architect's own second world on the same two lessons (S1 the reversed share and the bench's catch share separated jointly; S2 the keying hour rebuilt from the batch windows), re-sized so the margins are structural: the keying effect 15 per cent or more wherever a figure is graded, the runner-up nearly pure in slips and the opened desk mixed in kinds; every swept family wrong at 45 or under at the shipped seed, the per-desk pooled read and the battery edge with real room, S2 over-corrected under 50; other seeds reported as a diagnostic, not a pass condition",
+  "rounds": "every round screens on paper first, codes the full direct-route battery (balances of ins and outs, clock and calendar slices, raw reads, the field's first move, every swept family) before its first measurement, measures at most three variants and hands back to the coordinator with the best one and its failing rows; no round parks a build for the author or retires it"
  }
 }

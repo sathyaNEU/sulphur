@@ -1,19 +1,19 @@
 {
  "task": "task31",
- "status": "PAUSED",
+ "status": "DESIGN",
  "domain": "urban-regional-science",
  "subdomain": "accessibility-agglomeration-location-analysis",
  "objective": "opportunity-sizing-decision",
  "stage": 2,
  "stage_name": "design",
- "updated": "2026-12-05T16:30:17-05:00",
+ "updated": "2026-12-05T23:56:49-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Fund 13 modules: three at Corvendale West (2,235 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,105) and Corvendale East (1,090), one each at Thrangill West (828) and Stanraw East (727), and none at Wythebeck West (382)",
  "chain": "R1 the controller export and the eight road logs conformed (reflex, Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the second moments of the polled bay count: Corvendale 3,325 (Component 1, S1; Ask 3); R3 the vehicles that pass straight through each road from the entry and exit pairs one transit apart, and the split of the rest: Thrangill East 62.5 per cent (Component 2, S2; Ask 3); R4 the range of every figure (18 rebuilds and the estimates' standard errors); R5 hub users a season day and modules at the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals (off by 2.37, rivals by 23.7 to 172) and the window match refuted at a placebo lag (Step-by-Step)",
- "resume": "parked for the author: the architect's lane-load round stopped on its stop rule, and S2 is a one-step catch in the withdrawn READY pack (fa7386e) and in every physical density. The day's net balance at each gateway (entries less their surplus over exits) gives west shares 0.637, 0.380, 0.291 and 0.587 on the shipped road logs, reproduced by the build from the dir column alone; it lands C2 at 62.0 against 62.4 (band 59.7 to 65.0) and, with S1 fitted, files the golden call at 77.7 house / 81.1 v4. The hour-of-day cut files it on 24 of 242 cuts (dearest 97.2 / 97.6). The third density makes every lane physical (busiest one-way lane-hour 1,196, smallest gap 2 s, the 1-s debounce drops nothing) but the net balance still files the call (83.3 / 85.8). core.py holds the third density with both families priced and exits CORE FAIL; target.zip and the golden ZIP in git are the withdrawn READY cut and are not to be uploaded. To un-park: one architect round on S2 (its world redesigned, the architect's paper candidate of day visitors and brief stoppers with a reverse stream a quarter to a third of the main, or S2 replaced on another axis with S1 kept), the net balance, the hour cuts and raw entries priced from the first measurement, a stop rule and a cap; or retire the slot (the author's call) Must carry into any S2 round: the third density does not close the debounce fork, it moves it to 2 s (a 2-s debounce drops 11.47 per cent and flips Corvendale East to one module and Thrangill East to three), so the counters' re-arm time is filed (the controller data sheet is the natural place); band-top room is on the arrivals only, the loads' and busiest hours' reverted.",
+ "resume": "stage 2, the architect's capped S2 round (a5ce086116992e4f9) under ruling_author_2026_12_05: no retirement: one capped architect round on S2 with S1 frozen. S2 is rebuilt as an observation-process step (how the record came to hold what it holds, the kind S1 is and every approved build decides on), never a mechanism of the world; it opens a member S1 does not; its first measured version must beat the net balance, the hour-of-day cuts and raw entries together, or the round hands back at once. Carried: the third density's physical lanes, the counters' re-arm time filed, room on the arrival tops. Then the build re-cuts the pack, every gate, one re-judge, READY",
  "history": [
   {
    "date": "2026-12-04",
@@ -82,6 +82,10 @@
   {
    "date": "2026-12-05T16:30:17-05:00",
    "event": "parked for the author: the lane-load round's stop rule fired; S2 is a one-step catch (the net balance, reproduced on the shipped pack) in the READY world and every physical density"
+  },
+  {
+   "date": "2026-12-05T23:56:49-05:00",
+   "event": "the author's ruling: repair, never retire; one capped S2 round on the kind that held"
   }
  ],
  "draw": {
@@ -638,5 +642,12 @@
    ]
   },
   "candidate_redesign": "on paper only: day visitors in the morning on the busier gateway and brief stoppers on the afternoon touring flow leaving by the far end; a reverse stream a quarter to a third of the main in its hours, moving the net balance 4 to 9 points toward even (Wythebeck West near 540 against the 500 line); raw entries would land Wythebeck's split, every margin re-set, the road logs, documents and goldens re-cut"
+ },
+ "ruling_author_2026_12_05": {
+  "date": "2026-12-05",
+  "by": "the author",
+  "word": "what is the purpose of retiring tasks in the first place, why not build something that works, you know what kind of stump works, just simply burning tokems you can work on getting something to wrok right",
+  "decision": "no retirement: one capped architect round on S2 with S1 frozen. S2 is rebuilt as an observation-process step (how the record came to hold what it holds, the kind S1 is and every approved build decides on), never a mechanism of the world; it opens a member S1 does not; its first measured version must beat the net balance, the hour-of-day cuts and raw entries together, or the round hands back at once",
+  "rounds": "every round screens on paper first, codes the full direct-route battery (balances of ins and outs, clock and calendar slices, raw reads, the field's first move, every swept family) before its first measurement, measures at most three variants and hands back to the coordinator with the best one and its failing rows; no round parks a build for the author or retires it"
  }
 }

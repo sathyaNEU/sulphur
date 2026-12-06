@@ -6,14 +6,14 @@
  "objective": "root-cause",
  "stage": 2,
  "stage_name": "design",
- "updated": "2026-12-05",
+ "updated": "2026-12-05T23:56:49-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "name auto parts, machine tools and pumps as the industries whose 2027 short-time hours reach 3.0 per cent of contract hours (10.9, 5.6 and 5.0 per cent); drives (1.9), bearings (1.4), rail vehicles (0.8) and packaging (0.7) stay under the line; nationally 3.76 per cent of contract hours: 1.76 from establishments claiming in December, 1.22 from the change in output, 0.78 from the others at held output",
  "chain": "R1 the establishment panel linked across the claims ledger, the payroll returns, the production survey and the two registers; R2 the balance in pumps' working-time accounts at the end of 2026 (107.5 hours per worker, Component 1); R3 the work in each industry's order books at the end of 2026 in months of its July to December output (machine tools 2.11, Component 2; the six others in Ask 1); R4 each industry's 2027 short-time hours as a per cent of contract hours; R5 the part of each from establishments with no claim in July to December 2026; R6 the checks on the records (the 2026 back-cast off by 0.07 points against 0.50 to 0.80; the emptied accounts replayed, 2.0 months against 9.7 and 16.2; the run-outs with booked work still showing); R7 what the national figure is made of, ranked; R8 the industries named",
- "resume": "parked for the author: the S1 replacement round (ruling's one round, three worlds) stopped on its stop rule with CORE FAIL (4 failing checks): the committed S1 (accounts that open at nil, replayed by entry cohort) has no fitted parameter once its unit is named, so one-parameter cuts of the workforce land the call (up to 90/83). S2 (order books net of withdrawals) stays frozen; the frontier round's passing core is in git at 3665c4a. To un-park: a new S1 whose quantity stays unobserved after naming and is fitted on its own records, with the panel family and every cut and depth family priced (core.py's price_extra and make_spec fams harness); or retire the slot (the author's call)",
+ "resume": "queued: the S1 repair round (a369239b48cce9422) under ruling_author_2026_12_05, started when task31's or task32's architect hands back",
  "history": [
   {
    "date": "2026-12-04",
@@ -54,6 +54,10 @@
   {
    "date": "2026-12-05",
    "event": "the S1 replacement round stopped on its stop rule (CORE FAIL, 4 checks: S2 fixed alone earns 46, v4-ECF S1 lost 55, two silent members, 3 of 23 asks coupled); parked for the author"
+  },
+  {
+   "date": "2026-12-05T23:56:49-05:00",
+   "event": "the author's ruling: repair, never retire; queued for one capped S1 round"
   }
  ],
  "draw": {
@@ -81,5 +85,12 @@
    "stop rule: no CORE PASS with that family priced ends the round, and the slot is parked for the author"
   ],
   "queue": "the next design slot (after task31's round), resumed by SendMessage to the same architect"
+ },
+ "ruling_author_2026_12_05": {
+  "date": "2026-12-05",
+  "by": "the author",
+  "word": "what is the purpose of retiring tasks in the first place, why not build something that works, you know what kind of stump works, just simply burning tokems you can work on getting something to wrok right",
+  "decision": "no retirement: queued behind task31 or task32 (two architects at most): one capped round replacing S1 with an observation-process step, S2 (order books net of withdrawals) frozen; the first measured version must beat the common-slope panel regression, partial pooling and the one-parameter cuts of the workforce together, or the round hands back at once",
+  "rounds": "every round screens on paper first, codes the full direct-route battery (balances of ins and outs, clock and calendar slices, raw reads, the field's first move, every swept family) before its first measurement, measures at most three variants and hands back to the coordinator with the best one and its failing rows; no round parks a build for the author or retires it"
  }
 }
