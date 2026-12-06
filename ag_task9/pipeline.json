@@ -1,0 +1,20 @@
+{
+  "task": "ag_task9",
+  "stage": "ready",
+  "domain": "physical-environmental-sciences",
+  "subdomain": "hydrology-flood-frequency",
+  "analysis_type": "forecasting",
+  "answer_shape": "schedule-capacity",
+  "deliverables": [
+    "rijnmaas_freeboard_schedule_2027.csv",
+    "rijnmaas_hydraulic_reconciliation_2027.xlsx"
+  ],
+  "card": ".claude/skills/fingerprint/cards/ag_task9.json",
+  "core": "ag_task9/generator/core.py",
+  "updated": "2026-12-05T21:12:00Z",
+  "stage4_pass5": {
+    "gates": "13/13 PASS (0 FAIL, 2 WARN)",
+    "leak_reader": "CLEAR (all 11 REVIEW lines harmless)",
+    "determinism_judge": "DETERMINISTIC / APPROVE (0/83 mismatches, 0 unpinned forks across 392 Cartesian combos and 39 forks, giveaway_check PASS)"
+  }
+}

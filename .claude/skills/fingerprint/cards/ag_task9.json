@@ -1,0 +1,145 @@
+{
+  "task": "ag_task9",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-05",
+  "slot_note": "v4-hardened Level 5 hydrology & flood-frequency 2027 polder freeboard schedule across 6 interlinked zero-pin production datasets",
+  "domain": "physical-environmental-sciences",
+  "subdomain": "hydrology-flood-frequency",
+  "niche": "projected 2027 1-in-100-year winter storm-season net dike freeboard margins (cm) and priority emergency reinforcement schedule across seven Rijn-Maas Waterschap polder compartments unwinding dual-aquifer Pleistocene seepage connectivity, hourly tide-locked sluice and head-derated pump storage replay, and right-censored civil-works completion slippage",
+  "objective": "forecasting",
+  "shape": "06",
+  "decision_type": "schedule_or_sequence",
+  "answer_unit": "set_of_items",
+  "answer": "Emergency (<25.0 cm): 1. KRIM-OOST 9.73 cm, 2. ALBL-NOORD 14.68 cm, 3. PUTT-MIDD 18.65 cm; Scheduled (25.0-55.0 cm): 4. SCHI-DOCK 37.56 cm, 5. BIES-RIV 46.34 cm; Compliant (>=55.0 cm): VOOR-WEST 75.90 cm, HOEK-ZUID 91.86 cm (network mean 42.10 cm, compliance deficit 148.04 cm)",
+  "answer_source": "ag_task9/generator/figures.json",
+  "gap": [
+    "objective",
+    "time"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G13",
+    "G7",
+    "G16"
+  ],
+  "gate_g": "forecasting",
+  "calibration_form": "physical_verification",
+  "stump_strategy": "forecast_method_backtest",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "operations_log",
+  "stump_class": "analytical",
+  "analyst_test": "Unwinding six linked estuary-gauge, borehole-piezometer, ditch-salinity, hourly sluice-and-pump SCADA, civil-works closeout, and polder asset-register tables, a hurried analyst regresses all compartment piezometers pooled across shallow Holocene and deep Pleistocene screens rather than weighting by breached clay-blanket perimeter connectivity, sizes storm drainage at 72-hour mean estuary tide and nameplate pump capacity rather than replaying hour-by-hour sluice lock-out and hydraulic head-derated pump curves, and credits 2027 dike upgrades at planned dates or naive closed-contract averages rather than right-censored stratified commissioning survival.",
+  "domain_test": "Every decisive calculation is coastal and estuarine flood-defense hydrology: dual-aquifer Darcy seepage transmission stratified across shallow Holocene peat and deep Pleistocene coarse sand validated on brackish ditch chloride surge spikes, hour-by-hour unsteady polder open-water mass balance across tide-locked gravity outfall sluices and total-dynamic-head derated pumping stations, and right-censored civil-works commissioning survival across Natura-2000 dike earthworks and electromechanical pump contracts.",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:dual_aquifer_seepage_tidelocked_hq_pump_replay_censored_capex_slippage",
+  "layer1": [
+    "re_keyed_identifiers",
+    "mixed_date_formats",
+    "superseded_versions"
+  ],
+  "stakeholder_role": "Chief Hydraulic Engineer & Dike-Ring Superintendent",
+  "role_family": "field_unit_lead",
+  "scoring_unit": "other",
+  "spine": {
+    "file": "estuary_river_gauge_hydrographs_2022_2026.csv",
+    "rows": 38911,
+    "entity": "hourly estuary river-reach water-level observation",
+    "grain": "reading_id",
+    "source": "synthetic"
+  },
+  "forum": "council_or_assembly",
+  "forcing_event": "season_or_peak",
+  "org_family": "utility_or_infrastructure",
+  "world": {
+    "geography": "Netherlands (Rhine-Meuse Estuary, fictional Rijn-Maas Waterschap)",
+    "currency": "EUR",
+    "org_type": "regional coastal and estuarine flood-defense water board",
+    "invented_names": [
+      "Rijn-Maas Waterschap",
+      "ALBL-NOORD",
+      "KRIM-OOST",
+      "PUTT-MIDD",
+      "BIES-RIV",
+      "SCHI-DOCK",
+      "VOOR-WEST",
+      "HOEK-ZUID"
+    ],
+    "people": [
+      "Pieter van Dijk",
+      "Anouk Vermeer",
+      "Hendrik Bakker",
+      "Lotte de Vries",
+      "Willem Mulder",
+      "Sofie Hendriks"
+    ]
+  },
+  "deliverables": [
+    "rijnmaas_freeboard_schedule_2027.csv",
+    "rijnmaas_hydraulic_reconciliation_2027.xlsx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "where",
+  "driver": "Static dike-crest clearances across seven estuarine polder compartments misstate projected 2027 winter 1-in-100-year net freeboard margins across six interlinked hydrological, geological, telemetry, and civil-works feeds: subsurface seepage surges only where perimeter dike segments breach into the deep Pleistocene sand aquifer rather than matching pooled borehole averages, storm storage accumulates sharply during consecutive hours of gravity-sluice tidal lock-out and high-head pump derating hidden in mean-tide checks, and scheduled 2027 levee upgrades slip asymmetrically across right-censored Natura-2000 earthworks versus standard booster-pump contracts.",
+  "driver_concrete": "Each Rijn-Maas Waterschap polder compartment's projected 2027 1-in-100-year net freeboard margin (cm) unwinds six interlinked datasets (hourly estuary river gauges, multi-depth borehole piezometers & stratigraphy, brackish ditch chloride logs, hourly sluice/pump SCADA telemetry, 2021-2026 civil-works closeouts, and active polder asset/project registers) through (1) dual-aquifer layered seepage head estimation validated on ditch chloride spikes, (2) hour-by-hour tide-locked sluice & head-derated pump storage replay validated on 2025-2026 storm surges, and (3) right-censored stratified civil-works commissioning survival by 1 November 2027 validated on mature 2021-2024 cohorts.",
+  "stump": "Hurried analysts fit pooled compartment borehole regressions, size storm storage at mean estuary tide and nameplate pump flow, and credit 2027 capital upgrades at planned dates or naive closed-contract averages, missing all three Emergency Reinforcement compartments and misclassifying both clay-sealed and fast-pump Compliant compartments.",
+  "answer_shape": "schedule-capacity",
+  "weight": "validation",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "modeling",
+    "forecasting",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 six-table gauge/borehole/salinity/SCADA/closeout/asset conformance; R2 ALBL-NOORD dual-aquifer seepage head rise (C1); R3 KRIM-OOST hourly tide-locked & head-derated pump storage accumulation (C2); R4 VOOR-WEST minus PUTT-MIDD right-censored 2027 expected capex commissioning spread (C3); R5 native-unit 2022-2026 hydrological and closeout falsification F1-F3; R6 seven-compartment projected 2027 net freeboard schedule; R7 Emergency/Compliant group means, network mean freeboard, and cumulative compliance deficit; R8 2027 statutory reinforcement tier and priority schedule.",
+  "one_fact_test": "Using unweighted deep-borehole counts instead of breached perimeter length shares (S1), replaying binary sluice lock-out with constant nameplate pump flow (S2), or stratifying civil-works slippage on closed contracts only while dropping right-censored open works (S3) all still misclassify the open polder compartments and miss C1, C2, and C3.",
+  "strategy_label": "WORKS IN FORM",
+  "mechanism_source": "design_note",
+  "differentiation": {},
+  "lineage": [],
+  "notes": "Pass 4 M2-tidal-continuity & physical-hysteresis build (Seed 9109); scoring_unit: cm of net design freeboard per polder compartment",
+  "skeleton": {
+    "decision_form": "timing_or_schedule_choice",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "layered_receiving_body",
+      "device_setting_replay",
+      "scheduled_completion_slippage"
+    ],
+    "mechanisms": [
+      "dual_aquifer_clay_breach_seepage_attenuation",
+      "hourly_tidelocked_sluice_pump_hq_replay",
+      "right_censored_natura2000_dike_works_slippage"
+    ],
+    "detection": [
+      "layout_or_physics",
+      "unchanged_signal_diverges",
+      "second_source_at_other_grain",
+      "back_test_on_held_out_period"
+    ],
+    "moves": [
+      "replay_event_by_event",
+      "empirical_completion_from_past_works",
+      "censored_survival_model",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "primary_record",
+      "second_grain_source",
+      "reference_register",
+      "schedule_or_plan",
+      "unused_distractor"
+    ]
+  },
+  "shell": {
+    "question form": "where",
+    "second-sentence opener": "build",
+    "deliverable set": "csv+xlsx"
+  }
+}

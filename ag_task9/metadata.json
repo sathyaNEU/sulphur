@@ -1,0 +1,50 @@
+{
+  "task": "ag_task9",
+  "domain": "physical-environmental-sciences",
+  "subdomain": "hydrology-flood-frequency",
+  "objective": "forecasting",
+  "organisation": "Rijn-Maas Waterschap (Netherlands)",
+  "currency": "EUR",
+  "as_of": "2026-10-31",
+  "as_of_date": "2026-10-31",
+  "source": "Synthetic in-house deterministic Dutch Rhine-Meuse estuarine polder hydrology simulator (ag_task9/generator/core.py & pack.py, Seed 9109)",
+  "pull_date": "2026-10-31",
+  "license": "CC0-1.0 (in-house synthetic)",
+  "file_count": 13,
+  "usable_files": [
+    "estuary_river_gauge_hydrographs_2022_2026.csv",
+    "borehole_piezometer_stratigraphy_2022_2026.csv",
+    "ditch_salinity_conductivity_2022_2026.tsv",
+    "hourly_sluice_pump_scada_2022_2026.csv",
+    "civil_works_closeout_ledger_2023_2026.csv",
+    "capital_works_schedule_2026_2027.csv",
+    "storm_design_hydrograph_72h.csv",
+    "polder_hydraulic_asset_register.xlsx",
+    "RMW_Delta_Safety_Standard_2027.pdf",
+    "Telemetry_Station_Cutover_Note_2024.pdf"
+  ],
+  "distractor_files": [
+    "recreational_lock_passages_2026.csv",
+    "dike_grass_mowing_inspection_2026.csv",
+    "agricultural_irrigation_permits_2026.json"
+  ],
+  "deliverables": [
+    "rijnmaas_freeboard_schedule_2027.csv",
+    "rijnmaas_hydraulic_reconciliation_2027.xlsx"
+  ],
+  "files": [
+    "RMW_Delta_Safety_Standard_2027.pdf",
+    "Telemetry_Station_Cutover_Note_2024.pdf",
+    "agricultural_irrigation_permits_2026.json",
+    "borehole_piezometer_stratigraphy_2022_2026.csv",
+    "capital_works_schedule_2026_2027.csv",
+    "civil_works_closeout_ledger_2023_2026.csv",
+    "dike_grass_mowing_inspection_2026.csv",
+    "ditch_salinity_conductivity_2022_2026.tsv",
+    "estuary_river_gauge_hydrographs_2022_2026.csv",
+    "hourly_sluice_pump_scada_2022_2026.csv",
+    "polder_hydraulic_asset_register.xlsx",
+    "recreational_lock_passages_2026.csv",
+    "storm_design_hydrograph_72h.csv"
+  ]
+}

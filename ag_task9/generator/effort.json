@@ -1,0 +1,1175 @@
+{
+  "weights": {
+    "recommendation": 18,
+    "components": 20,
+    "asks": 53,
+    "instruction": 9
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed 2021-2026 Rijn-Maas six-table hydrological & civil-works mesh",
+      "graded_as": "Step-by-Step",
+      "figure": "r1_gauge_rows",
+      "depends": [],
+      "golden": 38911,
+      "exact": true,
+      "passes": {
+        "quick": 24911,
+        "careful": 38911,
+        "thorough": 38911
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Alblasserwaard Noord Dual-Aquifer Subsurface Seepage Head Rise (C1)",
+      "graded_as": "Component 1",
+      "figure": "r2_c1_albl_seepage_cm",
+      "depends": [
+        "R1"
+      ],
+      "precedent": [
+        "L02",
+        "L09",
+        "L10"
+      ],
+      "golden": 54.08,
+      "band": [
+        52.14,
+        54.62
+      ],
+      "partly": [
+        48.14,
+        58.62
+      ],
+      "passes": {
+        "quick": 0.0,
+        "careful": 28.17,
+        "thorough": 54.08
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Krimpen Oost Hourly Tide-Locked & H-Q Pump Storage Accumulation (C2)",
+      "graded_as": "Component 2",
+      "figure": "r3_c2_krim_storage_cm",
+      "depends": [
+        "R1"
+      ],
+      "precedent": [
+        "L39",
+        "L34",
+        "N31"
+      ],
+      "golden": 48.0,
+      "band": [
+        47.02,
+        48.04
+      ],
+      "partly": [
+        43.02,
+        52.04
+      ],
+      "passes": {
+        "quick": 0.0,
+        "careful": 22.17,
+        "thorough": 48.0
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Voorne West Minus Putten Midden Expected 2027 Commissioning Gain Spread (C3)",
+      "graded_as": "Component 3",
+      "figure": "r4_c3_voor_putt_spread_cm",
+      "depends": [
+        "R1"
+      ],
+      "precedent": [
+        "N03",
+        "N22",
+        "L21"
+      ],
+      "golden": 25.28,
+      "band": [
+        22.06,
+        25.28
+      ],
+      "partly": [
+        18.06,
+        29.28
+      ],
+      "passes": {
+        "quick": -22.0,
+        "careful": -19.62,
+        "thorough": 25.28
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Native-Unit 2021-2026 Hydrological & Closeout Falsification Composite Index (F1-F3)",
+      "graded_as": "Step-by-Step",
+      "figure": "r5_fal_composite",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "precedent": [
+        "L28"
+      ],
+      "golden": 1.0,
+      "band": [
+        0.0,
+        1.8
+      ],
+      "partly": [
+        0.0,
+        3.0
+      ],
+      "passes": {
+        "quick": 32.29,
+        "careful": 25.07,
+        "thorough": 1.0
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Seven-Compartment Projected 2027 Net Freeboard Margins (cm)",
+      "graded_as": "Ask 1",
+      "figure": "r6_compartment_freeboards",
+      "depends": [
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "precedent": [
+        "L11",
+        "L32",
+        "L63"
+      ],
+      "golden": {
+        "ALBL-NOORD": 14.68,
+        "KRIM-OOST": 9.73,
+        "PUTT-MIDD": 18.65,
+        "BIES-RIV": 46.34,
+        "SCHI-DOCK": 37.56,
+        "VOOR-WEST": 75.9,
+        "HOEK-ZUID": 91.86
+      },
+      "bands": {
+        "ALBL-NOORD": [
+          13.66,
+          18.39
+        ],
+        "KRIM-OOST": [
+          9.21,
+          12.46
+        ],
+        "PUTT-MIDD": [
+          17.91,
+          22.12
+        ],
+        "BIES-RIV": [
+          44.56,
+          47.35
+        ],
+        "SCHI-DOCK": [
+          35.16,
+          39.18
+        ],
+        "VOOR-WEST": [
+          74.77,
+          76.01
+        ],
+        "HOEK-ZUID": [
+          90.72,
+          92.34
+        ]
+      },
+      "passes": {
+        "quick": {
+          "ALBL-NOORD": 123.0,
+          "KRIM-OOST": 112.0,
+          "PUTT-MIDD": 124.0,
+          "BIES-RIV": 124.0,
+          "SCHI-DOCK": 107.0,
+          "VOOR-WEST": 108.0,
+          "HOEK-ZUID": 113.0
+        },
+        "careful": {
+          "ALBL-NOORD": 73.22,
+          "KRIM-OOST": 39.65,
+          "PUTT-MIDD": 72.82,
+          "BIES-RIV": 76.51,
+          "SCHI-DOCK": 41.95,
+          "VOOR-WEST": 55.71,
+          "HOEK-ZUID": 62.64
+        },
+        "thorough": {
+          "ALBL-NOORD": 14.68,
+          "KRIM-OOST": 9.73,
+          "PUTT-MIDD": 18.65,
+          "BIES-RIV": 46.34,
+          "SCHI-DOCK": 37.56,
+          "VOOR-WEST": 75.9,
+          "HOEK-ZUID": 91.86
+        }
+      }
+    },
+    {
+      "id": "R7",
+      "name": "Emergency, Compliant, Full-Network Freeboard Means & Total Compliance Shortfall",
+      "graded_as": "Ask 2",
+      "figure": "r7_network_subtotals",
+      "depends": [
+        "R2",
+        "R3",
+        "R4",
+        "R6"
+      ],
+      "precedent": [
+        "L11",
+        "L32",
+        "L63"
+      ],
+      "golden": {
+        "emergency_group_mean_cm": 14.35,
+        "compliant_group_mean_cm": 83.88,
+        "network_mean_freeboard_cm": 42.1,
+        "total_compliance_deficit_cm": 148.04
+      },
+      "bands": {
+        "emergency_group_mean_cm": [
+          13.61,
+          17.65
+        ],
+        "compliant_group_mean_cm": [
+          82.82,
+          84.17
+        ],
+        "network_mean_freeboard_cm": [
+          41.35,
+          43.2
+        ],
+        "total_compliance_deficit_cm": [
+          139.71,
+          151.81
+        ]
+      },
+      "passes": {
+        "quick": {
+          "emergency_group_mean_cm": 119.67,
+          "compliant_group_mean_cm": 110.5,
+          "network_mean_freeboard_cm": 115.86,
+          "total_compliance_deficit_cm": 0.0
+        },
+        "careful": {
+          "emergency_group_mean_cm": 61.89,
+          "compliant_group_mean_cm": 59.17,
+          "network_mean_freeboard_cm": 60.36,
+          "total_compliance_deficit_cm": 28.41
+        },
+        "thorough": {
+          "emergency_group_mean_cm": 14.35,
+          "compliant_group_mean_cm": 83.88,
+          "network_mean_freeboard_cm": 42.1,
+          "total_compliance_deficit_cm": 148.04
+        }
+      }
+    },
+    {
+      "id": "R8",
+      "name": "2027 Statutory Reinforcement Tier & Priority Schedule",
+      "graded_as": "Recommendation",
+      "figure": "r8_tier_call",
+      "depends": [
+        "R6",
+        "R7"
+      ],
+      "precedent": [
+        "L11",
+        "L32",
+        "L63"
+      ],
+      "ordered": true,
+      "golden": [
+        "ALBL-NOORD: Emergency Reinforcement",
+        "BIES-RIV: Scheduled Reinforcement",
+        "HOEK-ZUID: Compliant",
+        "KRIM-OOST: Emergency Reinforcement",
+        "PUTT-MIDD: Emergency Reinforcement",
+        "SCHI-DOCK: Scheduled Reinforcement",
+        "VOOR-WEST: Compliant"
+      ],
+      "passes": {
+        "quick": [
+          "ALBL-NOORD: Compliant",
+          "BIES-RIV: Compliant",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Compliant",
+          "PUTT-MIDD: Compliant",
+          "SCHI-DOCK: Compliant",
+          "VOOR-WEST: Compliant"
+        ],
+        "careful": [
+          "ALBL-NOORD: Compliant",
+          "BIES-RIV: Compliant",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Scheduled Reinforcement",
+          "PUTT-MIDD: Compliant",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ],
+        "thorough": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Alblasserwaard Noord has 86% of its perimeter dike length breaching into the deep Pleistocene coarse-sand aquifer across D1+D2+D6.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Estuarine storm surges lock gravity outfall sluices shut for consecutive peak hours while pushing pumping stations down their empirical H-Q head-derating curves across D1+D3+D6.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Scheduled 2027 Natura-2000 dike earthworks suffer heavy right-censored completion slippage relative to standard booster-pump contracts prior to 1 November 2027 across D4+D5.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": [
+        "ALBL-NOORD: Emergency Reinforcement",
+        "BIES-RIV: Scheduled Reinforcement",
+        "HOEK-ZUID: Compliant",
+        "KRIM-OOST: Emergency Reinforcement",
+        "PUTT-MIDD: Emergency Reinforcement",
+        "SCHI-DOCK: Scheduled Reinforcement",
+        "VOOR-WEST: Compliant"
+      ],
+      "golden": true
+    },
+    {
+      "name": "S1 lost alone",
+      "answer": [
+        "ALBL-NOORD: Scheduled Reinforcement",
+        "BIES-RIV: Compliant",
+        "HOEK-ZUID: Compliant",
+        "KRIM-OOST: Emergency Reinforcement",
+        "PUTT-MIDD: Scheduled Reinforcement",
+        "SCHI-DOCK: Emergency Reinforcement",
+        "VOOR-WEST: Compliant"
+      ]
+    },
+    {
+      "name": "S2 lost alone",
+      "answer": [
+        "ALBL-NOORD: Scheduled Reinforcement",
+        "BIES-RIV: Compliant",
+        "HOEK-ZUID: Compliant",
+        "KRIM-OOST: Scheduled Reinforcement",
+        "PUTT-MIDD: Scheduled Reinforcement",
+        "SCHI-DOCK: Compliant",
+        "VOOR-WEST: Compliant"
+      ]
+    },
+    {
+      "name": "S3 lost alone",
+      "answer": [
+        "ALBL-NOORD: Scheduled Reinforcement",
+        "BIES-RIV: Scheduled Reinforcement",
+        "HOEK-ZUID: Compliant",
+        "KRIM-OOST: Scheduled Reinforcement",
+        "PUTT-MIDD: Scheduled Reinforcement",
+        "SCHI-DOCK: Scheduled Reinforcement",
+        "VOOR-WEST: Compliant"
+      ]
+    },
+    {
+      "name": "S1+S2 lost",
+      "answer": [
+        "ALBL-NOORD: Scheduled Reinforcement",
+        "BIES-RIV: Compliant",
+        "HOEK-ZUID: Compliant",
+        "KRIM-OOST: Emergency Reinforcement",
+        "PUTT-MIDD: Scheduled Reinforcement",
+        "SCHI-DOCK: Scheduled Reinforcement",
+        "VOOR-WEST: Compliant"
+      ]
+    },
+    {
+      "name": "S1+S3 lost",
+      "answer": [
+        "ALBL-NOORD: Compliant",
+        "BIES-RIV: Compliant",
+        "HOEK-ZUID: Compliant",
+        "KRIM-OOST: Emergency Reinforcement",
+        "PUTT-MIDD: Compliant",
+        "SCHI-DOCK: Emergency Reinforcement",
+        "VOOR-WEST: Scheduled Reinforcement"
+      ]
+    },
+    {
+      "name": "S2+S3 lost",
+      "answer": [
+        "ALBL-NOORD: Scheduled Reinforcement",
+        "BIES-RIV: Compliant",
+        "HOEK-ZUID: Compliant",
+        "KRIM-OOST: Scheduled Reinforcement",
+        "PUTT-MIDD: Compliant",
+        "SCHI-DOCK: Compliant",
+        "VOOR-WEST: Compliant"
+      ]
+    },
+    {
+      "name": "reflex route",
+      "answer": [
+        "ALBL-NOORD: Compliant",
+        "BIES-RIV: Compliant",
+        "HOEK-ZUID: Compliant",
+        "KRIM-OOST: Scheduled Reinforcement",
+        "PUTT-MIDD: Compliant",
+        "SCHI-DOCK: Scheduled Reinforcement",
+        "VOOR-WEST: Compliant"
+      ]
+    },
+    {
+      "name": "direct route",
+      "answer": [
+        "ALBL-NOORD: Compliant",
+        "BIES-RIV: Compliant",
+        "HOEK-ZUID: Compliant",
+        "KRIM-OOST: Compliant",
+        "PUTT-MIDD: Compliant",
+        "SCHI-DOCK: Compliant",
+        "VOOR-WEST: Compliant"
+      ]
+    },
+    {
+      "name": "run_generous",
+      "answer": [
+        "ALBL-NOORD: Compliant",
+        "BIES-RIV: Compliant",
+        "HOEK-ZUID: Compliant",
+        "KRIM-OOST: Compliant",
+        "PUTT-MIDD: Compliant",
+        "SCHI-DOCK: Compliant",
+        "VOOR-WEST: Compliant"
+      ]
+    },
+    {
+      "name": "run_hedge",
+      "answer": [
+        "ALBL-NOORD: Scheduled Reinforcement",
+        "BIES-RIV: Compliant",
+        "HOEK-ZUID: Compliant",
+        "KRIM-OOST: Scheduled Reinforcement",
+        "PUTT-MIDD: Scheduled Reinforcement",
+        "SCHI-DOCK: Scheduled Reinforcement",
+        "VOOR-WEST: Compliant"
+      ]
+    },
+    {
+      "name": "run_cutoff",
+      "answer": [
+        "ALBL-NOORD: Emergency Reinforcement",
+        "BIES-RIV: Emergency Reinforcement",
+        "HOEK-ZUID: Emergency Reinforcement",
+        "KRIM-OOST: Emergency Reinforcement",
+        "PUTT-MIDD: Emergency Reinforcement",
+        "SCHI-DOCK: Emergency Reinforcement",
+        "VOOR-WEST: Emergency Reinforcement"
+      ]
+    },
+    {
+      "name": "ofs_S1_count_share",
+      "answer": [
+        "ALBL-NOORD: Scheduled Reinforcement",
+        "BIES-RIV: Scheduled Reinforcement",
+        "HOEK-ZUID: Compliant",
+        "KRIM-OOST: Emergency Reinforcement",
+        "PUTT-MIDD: Scheduled Reinforcement",
+        "SCHI-DOCK: Scheduled Reinforcement",
+        "VOOR-WEST: Compliant"
+      ]
+    },
+    {
+      "name": "ofs_S2_lockout_only",
+      "answer": [
+        "ALBL-NOORD: Scheduled Reinforcement",
+        "BIES-RIV: Compliant",
+        "HOEK-ZUID: Compliant",
+        "KRIM-OOST: Scheduled Reinforcement",
+        "PUTT-MIDD: Scheduled Reinforcement",
+        "SCHI-DOCK: Compliant",
+        "VOOR-WEST: Compliant"
+      ]
+    },
+    {
+      "name": "ofs_S3_closed_only",
+      "answer": [
+        "ALBL-NOORD: Emergency Reinforcement",
+        "BIES-RIV: Scheduled Reinforcement",
+        "HOEK-ZUID: Compliant",
+        "KRIM-OOST: Emergency Reinforcement",
+        "PUTT-MIDD: Scheduled Reinforcement",
+        "SCHI-DOCK: Scheduled Reinforcement",
+        "VOOR-WEST: Compliant"
+      ]
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_answer": [
+      "ALBL-NOORD: Emergency Reinforcement",
+      "BIES-RIV: Scheduled Reinforcement",
+      "HOEK-ZUID: Compliant",
+      "KRIM-OOST: Emergency Reinforcement",
+      "PUTT-MIDD: Emergency Reinforcement",
+      "SCHI-DOCK: Scheduled Reinforcement",
+      "VOOR-WEST: Compliant"
+    ],
+    "golden_family": [
+      {
+        "name": "s1_ols_origin",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s1_ols_intercept",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s1_wls_inv_de",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s1_median_ratio",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s1_huber",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s1_high_surge_only",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s1_pooled_by_layer",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s2_hinge_quad",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s2_hinge_linear",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s2_poly2_full",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s2_huber_quad",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s2_binned_empirical",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s2_isotonic_pava",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s2_substep_15min",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s2_dynamic_sluice",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s3_weibull_int",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s3_weibull_add",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s3_lognormal_int",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s3_loglogistic_int",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s3_cox_breslow",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s3_stratum_km",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "s3_mature_empirical",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "S1 lost alone",
+        "answer": [
+          "ALBL-NOORD: Scheduled Reinforcement",
+          "BIES-RIV: Compliant",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Scheduled Reinforcement",
+          "SCHI-DOCK: Emergency Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "S2 lost alone",
+        "answer": [
+          "ALBL-NOORD: Scheduled Reinforcement",
+          "BIES-RIV: Compliant",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Scheduled Reinforcement",
+          "PUTT-MIDD: Scheduled Reinforcement",
+          "SCHI-DOCK: Compliant",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "S3 lost alone",
+        "answer": [
+          "ALBL-NOORD: Scheduled Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Scheduled Reinforcement",
+          "PUTT-MIDD: Scheduled Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "reflex route",
+        "answer": [
+          "ALBL-NOORD: Compliant",
+          "BIES-RIV: Compliant",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Scheduled Reinforcement",
+          "PUTT-MIDD: Compliant",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "direct route",
+        "answer": [
+          "ALBL-NOORD: Compliant",
+          "BIES-RIV: Compliant",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Compliant",
+          "PUTT-MIDD: Compliant",
+          "SCHI-DOCK: Compliant",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "run_generous",
+        "answer": [
+          "ALBL-NOORD: Compliant",
+          "BIES-RIV: Compliant",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Compliant",
+          "PUTT-MIDD: Compliant",
+          "SCHI-DOCK: Compliant",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "run_hedge",
+        "answer": [
+          "ALBL-NOORD: Scheduled Reinforcement",
+          "BIES-RIV: Compliant",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Scheduled Reinforcement",
+          "PUTT-MIDD: Scheduled Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "run_cutoff",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Emergency Reinforcement",
+          "HOEK-ZUID: Emergency Reinforcement",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Emergency Reinforcement",
+          "VOOR-WEST: Emergency Reinforcement"
+        ]
+      },
+      {
+        "name": "ofs_S1_count_share",
+        "answer": [
+          "ALBL-NOORD: Scheduled Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Scheduled Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "ofs_S2_lockout_only",
+        "answer": [
+          "ALBL-NOORD: Scheduled Reinforcement",
+          "BIES-RIV: Compliant",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Scheduled Reinforcement",
+          "PUTT-MIDD: Scheduled Reinforcement",
+          "SCHI-DOCK: Compliant",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "name": "ofs_S3_closed_only",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Scheduled Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "C1_-5",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "input": "C1_+5",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "input": "C2_-5",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "input": "C2_+5",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "input": "C3_-10",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      },
+      {
+        "input": "C3_+10",
+        "answer": [
+          "ALBL-NOORD: Emergency Reinforcement",
+          "BIES-RIV: Scheduled Reinforcement",
+          "HOEK-ZUID: Compliant",
+          "KRIM-OOST: Emergency Reinforcement",
+          "PUTT-MIDD: Emergency Reinforcement",
+          "SCHI-DOCK: Scheduled Reinforcement",
+          "VOOR-WEST: Compliant"
+        ]
+      }
+    ]
+  },
+  "factorial": {
+    "golden_answer": [
+      "ALBL-NOORD: Emergency Reinforcement",
+      "BIES-RIV: Scheduled Reinforcement",
+      "HOEK-ZUID: Compliant",
+      "KRIM-OOST: Emergency Reinforcement",
+      "PUTT-MIDD: Emergency Reinforcement",
+      "SCHI-DOCK: Scheduled Reinforcement",
+      "VOOR-WEST: Compliant"
+    ],
+    "reflex_route": {
+      "answer": [
+        "ALBL-NOORD: Compliant",
+        "BIES-RIV: Compliant",
+        "HOEK-ZUID: Compliant",
+        "KRIM-OOST: Scheduled Reinforcement",
+        "PUTT-MIDD: Compliant",
+        "SCHI-DOCK: Scheduled Reinforcement",
+        "VOOR-WEST: Compliant"
+      ]
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "Dual-aquifer subsurface seepage head rise weighted by breached Pleistocene perimeter length",
+        "kind": "stump",
+        "precedent": [
+          "L02",
+          "L09",
+          "L10"
+        ],
+        "dropped": {
+          "answer": [
+            "ALBL-NOORD: Scheduled Reinforcement",
+            "BIES-RIV: Compliant",
+            "HOEK-ZUID: Compliant",
+            "KRIM-OOST: Emergency Reinforcement",
+            "PUTT-MIDD: Scheduled Reinforcement",
+            "SCHI-DOCK: Emergency Reinforcement",
+            "VOOR-WEST: Compliant"
+          ],
+          "results_moved": [
+            "R2",
+            "R5",
+            "R6",
+            "R7",
+            "R8"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "ALBL-NOORD: Scheduled Reinforcement",
+            "BIES-RIV: Compliant",
+            "HOEK-ZUID: Compliant",
+            "KRIM-OOST: Scheduled Reinforcement",
+            "PUTT-MIDD: Compliant",
+            "SCHI-DOCK: Compliant",
+            "VOOR-WEST: Compliant"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Hour-by-hour tide-locked gravity-sluice and empirical H-Q pump storage replay",
+        "kind": "stump",
+        "precedent": [
+          "L39",
+          "L34",
+          "N31"
+        ],
+        "dropped": {
+          "answer": [
+            "ALBL-NOORD: Scheduled Reinforcement",
+            "BIES-RIV: Compliant",
+            "HOEK-ZUID: Compliant",
+            "KRIM-OOST: Scheduled Reinforcement",
+            "PUTT-MIDD: Scheduled Reinforcement",
+            "SCHI-DOCK: Compliant",
+            "VOOR-WEST: Compliant"
+          ],
+          "results_moved": [
+            "R3",
+            "R5",
+            "R6",
+            "R7",
+            "R8"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "ALBL-NOORD: Compliant",
+            "BIES-RIV: Compliant",
+            "HOEK-ZUID: Compliant",
+            "KRIM-OOST: Emergency Reinforcement",
+            "PUTT-MIDD: Compliant",
+            "SCHI-DOCK: Emergency Reinforcement",
+            "VOOR-WEST: Scheduled Reinforcement"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Right-censored stratified civil-works commissioning survival by 1 November 2027",
+        "kind": "stump",
+        "precedent": [
+          "N03",
+          "N22",
+          "L21"
+        ],
+        "dropped": {
+          "answer": [
+            "ALBL-NOORD: Scheduled Reinforcement",
+            "BIES-RIV: Scheduled Reinforcement",
+            "HOEK-ZUID: Compliant",
+            "KRIM-OOST: Scheduled Reinforcement",
+            "PUTT-MIDD: Scheduled Reinforcement",
+            "SCHI-DOCK: Scheduled Reinforcement",
+            "VOOR-WEST: Compliant"
+          ],
+          "results_moved": [
+            "R4",
+            "R5",
+            "R6",
+            "R7",
+            "R8"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "ALBL-NOORD: Scheduled Reinforcement",
+            "BIES-RIV: Compliant",
+            "HOEK-ZUID: Compliant",
+            "KRIM-OOST: Emergency Reinforcement",
+            "PUTT-MIDD: Scheduled Reinforcement",
+            "SCHI-DOCK: Scheduled Reinforcement",
+            "VOOR-WEST: Compliant"
+          ],
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      }
+    ]
+  }
+}
