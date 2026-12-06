@@ -6,7 +6,7 @@
  "objective": "forecasting",
  "stage": 5,
  "stage_name": "ready",
- "updated": "2026-12-05T09:14:36-05:00",
+ "updated": "2026-12-06T00:02:20-05:00",
  "doctrine": "throughout",
  "architecture": 1,
  "loops": 0,
@@ -177,5 +177,14 @@
    "on the least-squares ratio (0.457, refused only in its cell form) branch sits 0.34 over its 6.00 trigger; on the golden's instrument 0.61",
    "with S1 lost and S2 made in the pooled frame the partner channels read 3.599, 4.030 and 3.952: a run there earns about 49, or about 66 if every near miss is paid (the architect's residual)"
   ]
- }
+ },
+ "review_risks": [
+  {
+   "date": "2026-12-06",
+   "by": "the coordinator's shortcut audit (each stump's coded shortcut against the most direct route the pack affords)",
+   "risk": "S2 can be made with less work than core.py prices. A simple mixture, each channel's share of early defaults against branch's (0.8 per cent fraud) with the fraud timing read off the confirmed cases, lands online's component and the golden call when the share is removed evenly at payments<=0 (online 3.550) and payments<=1 (3.580), and by timing at payments<=0 (3.749) and payments<=2 (3.612). It misses at the other six settings (payments<=1 by timing 4.004, payments<=2 to 4 evenly 3.173 to 2.788, payments<=3 by timing 3.322 with the call but outside the band). The plain early-default cuts, payments<=0 to 5 with S1 and S3 at the golden, all file wrong calls (online 5.501 to 2.244). Cuts on linked clusters, alone or with timing, file wrong calls, though three land online inside its band. By the audit's catch-or-step test S2 stays a decisive step, since reasonable sizings disagree; S1 (the leniency design) and S3 (the introducer conventions) showed no untested direct route.",
+   "if_it_bites": "a run that makes S2 this way still loses on S1 or S3; S1 lost alone prices at 40 / 45, both lost lower",
+   "probe": "scratchpad t29audit/s2_direct.py on core.py's world arrays (the pack carries instalments_paid_before_default, the investigations and the channel)"
+  }
+ ]
 }
