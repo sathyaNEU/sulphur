@@ -86,7 +86,11 @@ The rubric lines (the review reads its strongest run, which loses fewer stumps t
 factorial: a run that loses one stump and nothing else keeps the thorough score less the results that stump moves
 (and the recommendation where the call moves), and that has to be 50 or under for every stump; the careful but
 hurried pass, which is the reflex route, earns 30 or under. FAIL for a build in flight whose card was registered
-from precut.CORE_FROM on, WARN otherwise (supplemental-stumping Part 0, corelib.py).
+from precut.CORE_FROM on, WARN otherwise (supplemental-stumping Part 0, corelib.py). A result graded only in the
+Step-by-Step (its `graded_as` names that block and no ask, component or recommendation) carries no rubric weight,
+as in corelib.py, because the generated rubrics on file took no criterion from the Step-by-Step (supplemental-
+stumping, The split, measured); it still counts in the results each pass earns, and the reflex route's price with
+those results priced as asks is printed beside the gate as a WARN.
 
 Exit status: 0 the effort test holds, 1 a FAIL, 2 no effort.json.
 """
@@ -99,7 +103,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 PASSES = ("quick", "careful", "thorough")
 SCORE = {"right": 1.0, "partly": 0.5, "missed": 0.0}
-DEFAULT_WEIGHTS = {"recommendation": 14.0, "components": 24.0, "asks": 55.0, "instruction": 7.0}
+DEFAULT_WEIGHTS = {"recommendation": 14.0, "components": 24.0, "asks": 55.0, "instruction": 7.0,
+                   "steps": 0.0}   # the generated rubrics take no criterion from the Step-by-Step
 PAIR_TARGET, BAR = 50.0, 60.0
 ONE_LOST_MAX, REFLEX_MAX = 50.0, 30.0   # the core contract's rubric lines (corelib.py, supplemental-stumping Part 0)
 PRECEDENTS = os.path.join(HERE, "references", "precedents.json")
@@ -231,6 +236,8 @@ def block_of(graded_as):
         return "recommendation"
     if "component" in g:
         return "components"
+    if "step" in g and not any(w in g for w in ("ask", "supplementary", "question")):
+        return "steps"      # graded nowhere but the Step-by-Step: no rubric criterion comes from that block
     return "asks"
 
 
@@ -248,6 +255,8 @@ def measure(task_dir):
         b = block_of(r.get("graded_as"))
         w = W[b] / counts[b]
         line = {"id": r["id"], "name": r.get("name", ""), "block": r.get("graded_as", ""), "weight": w}
+        if b in ("asks", "steps") and counts.get("steps"):
+            line["weight_as_ask"] = W["asks"] / (counts.get("asks", 0) + counts["steps"])
         for p in PASSES:
             g, v, why = grade(r["passes"].get(p), r)
             line[p] = (g, v, why)
@@ -260,6 +269,11 @@ def measure(task_dir):
     if missing:
         scale = 100.0 / (100.0 - missing)
         score = {p: s * scale for p, s in score.items()}
+    if counts.get("steps"):
+        # The conservative reading, shown beside the gate: the Step-by-Step results priced as asks.
+        miss_c = sum(W[b] for b in ("recommendation", "components") if b not in counts)
+        score["careful_steps_as_asks"] = (100.0 / (100.0 - miss_c) if miss_c else 1.0) * (W["instruction"] + sum(
+            t.get("weight_as_ask", t["weight"]) * SCORE[t["careful"][0]] for t in table))
     # The golden is the answer blocks' figure, and a hand grade respects the chain.
     problems = []
     fj = os.path.join(task_dir, "generator", "figures.json")
@@ -430,6 +444,12 @@ def rubric_rows(task_dir, E, table, score, scale):
     row("the reflex route on the rubric", score["careful"] <= REFLEX_MAX + 1e-9,
         "the careful but hurried pass earns %.1f (%.0f or under; the design aims at the twenties)"
         % (score["careful"], REFLEX_MAX))
+    if "careful_steps_as_asks" in score:
+        c = score["careful_steps_as_asks"]
+        rows.append(("the reflex route with the Step-by-Step results priced as asks",
+                     "PASS" if c <= REFLEX_MAX + 1e-9 else "WARN",
+                     "%.1f, the conservative reading; the generated rubrics on file took no criterion from the "
+                     "Step-by-Step, so the row above is the gate" % c))
     return rows
 
 
@@ -587,8 +607,11 @@ def main(argv):
             row("note agrees with the measurement", not off,
                 "every result" if not off else "the note's grades differ from the measurement on: " + ", ".join(off))
             if pe is not None:
-                row("note's pair estimate is the measured one", abs(pe - score["careful"]) <= 1.0,
-                    "note %.1f, measured %.1f" % (pe, score["careful"]))
+                cons = score.get("careful_steps_as_asks")
+                as_asks = cons is not None and abs(pe - score["careful"]) > 1.0 and abs(pe - cons) <= 1.0
+                row("note's pair estimate is the measured one", abs(pe - score["careful"]) <= 1.0 or as_asks,
+                    "note %.1f, measured %.1f%s" % (pe, score["careful"], "; the note carries the reading with the "
+                                                    "Step-by-Step results priced as asks (%.1f)" % cons if as_asks else ""))
     fails = [r for r in rows if r[1] == "FAIL"]
     for c, lv, d in rows:
         print("%-4s  %-44s %s" % (lv, c, d))
