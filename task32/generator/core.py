@@ -591,6 +591,58 @@ def figs(W, s, catch, u27):
 FAM_MAX = 45.0       # every route with a setting, and every direct read: a wrong call at this or under, both rubrics
 POOLED_ROOM = 0.15   # the per-desk pooled read keeps the desk S1 opens this far out of the pair (it had 0.03)
 EDGE_ROOM = 0.30     # the battery's low on the weaker desk of the pair over its high on the runner-up (it had 0.06)
+PREC = 0.01          # the answer blocks state every graded figure to two decimals
+BAND_PCT = 0.01      # a band runs past the battery's widest rebuild, on each side, by one unit of that precision plus
+                     # this share of the figure, or by a quarter of the family's width where that is more
+CLEAR = 0.1 * PREC   # where that room would let in a route with no free setting, the band stops this far short of it
+# the families whose setting is swept over a range, with the settings of each that are reads in their own right; every
+# other family is a read with no free setting, and so is every named route
+SWEPT = {"one factor on reversals": (), "a desk's pooled share drawn to the hub's": ("0.0", "1.0"),
+         "stint rates, desk by desk, the batch at a point of its window": ("0.0", "0.5", "1.0"),
+         "one stint shape, the batch at a point of its window": ("0.0", "0.5", "1.0"),
+         "a line on the hour, desk by desk, the batch at a point of its window": ("0.0", "0.5", "1.0"),
+         "one line on the hour, the batch at a point of its window": ("0.0", "0.5", "1.0"),
+         "a parabola on the hour, desk by desk, the batch at a point of its window": ("0.0", "0.5", "1.0"),
+         "stamped stint rates steepened, desk by desk": (), "stamped stint shape steepened, one shape": (),
+         "batches no longer than a cut, one shape": (), "batches no longer than a cut, desk by desk": (),
+         "a desk's own trend carried on": (), "a glide from today's reversals": ()}
+
+
+def is_swept(family, setting):
+    """True for a setting inside a swept range: a grid point of a continuous family, not a read of its own."""
+    for name, anchors in SWEPT.items():
+        if family.startswith(name):
+            return setting not in anchors
+    return False
+
+
+def admits(g, band, v):
+    """corelib's test: a value earns a figure inside its band stretched by the near miss about the golden."""
+    return g - corelib.NEAR_MISS * (g - band[0]) <= v <= g + corelib.NEAR_MISS * (band[1] - g)
+
+
+def band_with_room(g, family, fixed):
+    """A graded figure's band. The battery's own band is its range and a quarter of its width each side; the band
+    with room runs PREC + BAND_PCT of the figure past the widest rebuild where that is more, so that a rebuild the
+    battery did not run still lands. Where that room would let in the figure of a route with no free setting that
+    the battery's band kept out, the band stops CLEAR short of it on that side (never inside the battery's band).
+    Returns the battery's band, the band, and what held each side back."""
+    lo, hi = min(family + [g]), max(family + [g])
+    q = corelib.BAND_ROOM * (hi - lo)
+    room = max(q, PREC + BAND_PCT * abs(g))
+    b0, b, held = [lo - q, hi + q], [lo - room, hi + room], {}
+    for name, v in fixed:
+        if admits(g, b0, v) or not admits(g, [lo - room, hi + room], v):
+            continue
+        if v < g:
+            edge = min(b0[0], g - (g - (v + CLEAR)) / corelib.NEAR_MISS)
+            if edge > b[0]:
+                b[0], held["below"] = edge, (name, v)
+        else:
+            edge = max(b0[1], g + ((v - CLEAR) - g) / corelib.NEAR_MISS)
+            if edge < b[1]:
+                b[1], held["above"] = edge, (name, v)
+    return b0, b, held, room, (lo, hi)
 
 
 def main():
@@ -816,9 +868,17 @@ def main():
     fname = {k: "%s:%s, %s" % k for k in fam}
     allr = dict(run, rigorous=rig, **{fname[k]: v for k, v in fam.items()})
     keys = list(allr)
+    # ---- the bands: room past the battery, held back only by a route with no free setting
+    fixed = [("the reflex route", lattice["S1+S2"]), ("S1 lost", lattice["S1"]), ("S2 lost", lattice["S2"]),
+             ("the rigorous standard route", rig), ("S1's one-fact shortcut", one1), ("S2's one-fact shortcut", one2),
+             ("S1 over-corrected", over1), ("S2 over-corrected", over2)]
+    fixed += [("the %s run route" % k, v) for k, v in run.items()]
+    fixed += [("%s, %s" % (k[1], k[2]), v) for k, v in fam.items() if not is_swept(k[1], k[2])]
+    bands = {fid: band_with_room(float(golden[fid]), [float(v[fid]) for v in battery.values()],
+                                 [(n, float(r[fid])) for n, r in fixed]) for fid in golden}
     figures = []
     for d, m in enumerate(DESKS):
-        figures.append({"id": mem_id[m], "block": "ask", "weight": 1.0, "member": m})
+        figures.append({"id": mem_id[m], "block": "ask", "weight": 1.0, "member": m, "band": bands[mem_id[m]][1]})
     for fid in golden:
         if fid.startswith("leaving_2027_"):
             continue
@@ -826,6 +886,7 @@ def main():
         figures.append({"id": fid, "block": "component" if comp else "ask", "weight": 1.0,
                         "truth": float(tval(fid)), "golden": float(golden[fid]),
                         "family": [float(v[fid]) for v in battery.values()],
+                        "band": bands[fid][1],
                         "lattice": {k: float(v[fid]) for k, v in lattice.items()},
                         "routes": {k: float(allr[k][fid]) for k in keys}})
     spec = {
@@ -893,6 +954,10 @@ def main():
     # ---- every route priced on both rubrics
     lat = {corelib._key(k.split("+")): v for k, v in spec["lattice"].items()}
     cfigs, _ = corelib._figures(spec, lat)
+    cfigs0, _ = corelib._figures(dict(spec, figures=[{k: v for k, v in f.items() if k != "band"} for f in figures]),
+                                 lat)                          # the battery's own bands (a quarter of the width)
+    newly = lambda r: [f["id"] for f, f0 in zip(cfigs, cfigs0) if corelib._earned(f, r[f["id"]])
+                       and not corelib._earned(f0, r[f0["id"]])]
     def price(r):
         right = top2(r) == gcall
         return right, corelib._score(cfigs, right, lambda f: r[f["id"]]), corelib._score_v4(
@@ -944,6 +1009,50 @@ def main():
                         "asks": len([i for i in landed(r) if i not in ("left_2026", "tax_slips_2027_over_2026")])}
         say("  %-24s call %-5s %-18s %5.1f / %5.1f  (%d of 24 asks landed)" % (
             name, "RIGHT" if right else "wrong", prices[name]["call"], hs, v4, prices[name]["asks"]))
+    # ---- the bands' room: what the bands with room let in that the battery's own bands kept out
+    say("== the bands: the battery's own band (its range and a quarter of its width each side) against the band with "
+        "room (%.2f plus %.0f per cent of the figure past the widest rebuild, where that is more) ==" % (
+            PREC, 100 * BAND_PCT))
+    for f, f0 in zip(cfigs, cfigs0):
+        held = bands[f["id"]][2]
+        say("  %-26s golden %7.4g  battery %7.4g to %-7.4g  with room %7.4g to %-7.4g%s" % (
+            f["id"], f["golden"], f0["band"][0], f0["band"][1], f["band"][0], f["band"][1],
+            "".join("  held %s by %s (%.4g)" % (side, n[:70], v) for side, (n, v) in held.items())))
+    def price0(r):
+        right = top2(r) == gcall
+        return (corelib._score(cfigs0, right, lambda f: r[f["id"]]),
+                corelib._score_v4(cfigs0, right, lambda f: r[f["id"]]))
+    new_fixed = {name: ["%s (%.4g)" % (fid, r[fid]) for fid in newly(r)] for name, r in fixed if newly(r)}
+    new_fam, moved = {}, {}
+    for k, r in fam.items():
+        if is_swept(k[1], k[2]):
+            for fid in newly(r):
+                new_fam.setdefault(k[1], {}).setdefault(fid, []).append((k[2], float(r[fid])))
+    for g, rows in groups.items():
+        d0 = max((price0(x[5]) for x in rows), key=lambda t: max(t))
+        d1 = (dearest[g]["house"], dearest[g]["v4"])
+        if abs(d0[0] - d1[0]) > 1e-9 or abs(d0[1] - d1[1]) > 1e-9:
+            moved[g] = {"battery": d0, "with_room": d1, "at": dearest[g]["setting"]}
+    for name, r in named:
+        d0, d1 = price0(r), (prices[name]["house"], prices[name]["v4"])
+        if abs(d0[0] - d1[0]) > 1e-9 or abs(d0[1] - d1[1]) > 1e-9:
+            moved[name] = {"battery": d0, "with_room": d1, "at": "a named route"}
+    say("  routes with no free setting (%d: the lattice, the rigorous route, the run routes, the one-fact shortcuts, the "
+        "over-corrections and every read that is not a point of a swept range): %s" % (
+            len(fixed), "none lands a figure the battery's band left out" if not new_fixed else
+            "; ".join("%s lands %s" % (n, ", ".join(v)) for n, v in new_fixed.items())))
+    n_swept = sum(1 for k in fam if is_swept(k[1], k[2]))
+    say("  points of a swept range: %d of %d land a figure the battery's band left out, in %d families (the sweep "
+        "passes through the figure, and the wider band takes in the next grid point)" % (
+            len({(k[1], k[2]) for k, r in fam.items() if is_swept(k[1], k[2]) and newly(r)}), n_swept, len(new_fam)))
+    for g, d_ in new_fam.items():
+        say("    %-78s %s" % (g[:78], "; ".join("%s at %s" % (fid.replace("leaving_", "L_").replace("made_2027", "M"),
+                                                                 ", ".join("%s (%.4g)" % t for t in v_))
+                                               for fid, v_ in d_.items())[:300]))
+    say("  rows whose price moved against the battery's own bands: %s" % ("none" if not moved else len(moved)))
+    for g, m_ in moved.items():
+        say("    %-78s %5.1f / %5.1f  ->  %5.1f / %5.1f at %s" % (g[:78], m_["battery"][0], m_["battery"][1],
+                                                               m_["with_room"][0], m_["with_room"][1], m_["at"]))
     # ---- the round's own conditions (the author's ruling of 2026-12-05)
     extra = []
     r = fam[("generous", "a desk's pooled share drawn to the hub's, keying fitted", "0.0")]
@@ -970,6 +1079,22 @@ def main():
                   "%d routes, %s" % (len(fam), "every one files a wrong call at %.0f or under on both rubrics" % FAM_MAX
                                      if not fails else "%d FILE THE GOLDEN CALL OR EARN OVER %.0f" % (len(fails),
                                                                                                     FAM_MAX))))
+    bandof = {f["id"]: f["band"] for f in cfigs}
+    lo_m = min(gcall, key=lambda m: bandof[mem_id[m]][0])
+    hi_m = max((m for m in DESKS if m not in gcall), key=lambda m: bandof[mem_id[m]][1])
+    line_room = bandof[mem_id[lo_m]][0] - bandof[mem_id[hi_m]][1]
+    extra.append(("the bands at the call line", line_room > 0,
+                  "the pair's lowest band edge %.2f (%s), the highest band edge outside it %.2f (%s), room %.2f" % (
+                      bandof[mem_id[lo_m]][0], lo_m, bandof[mem_id[hi_m]][1], hi_m, line_room)))
+    extra.append(("the bands' room, routes with no free setting", not new_fixed,
+                  "none of the %d lands a figure the battery's own band left out" % len(fixed) if not new_fixed else
+                  "; ".join("%s lands %s" % (n, ", ".join(v)) for n, v in new_fixed.items())))
+    same = not any(m_["at"] == "a named route" for m_ in moved.values())
+    extra.append(("the bands' room, the named rows", same,
+                  "every named route earns what it earned on the battery's own bands" if same else
+                  "; ".join("%s %.1f / %.1f -> %.1f / %.1f" % (n, m_["battery"][0], m_["battery"][1],
+                                                              m_["with_room"][0], m_["with_room"][1])
+                            for n, m_ in moved.items() if m_["at"] == "a named route")))
     say("== the round's conditions ==")
     for name, ok, detail in extra:
         say("%-4s  %-40s %s" % ("PASS" if ok else "FAIL", name, detail))
@@ -981,6 +1106,12 @@ def main():
                    "run": run, "one1": one1, "one2": one2, "over1": over1, "over2": over2,
                    "family": {m: [min(members[m]["family"]), max(members[m]["family"])] for m in DESKS},
                    "bands": {f["id"]: f["band"] for f in cfigs}, "prices": prices, "dearest": dearest,
+                   "bands_battery": {f["id"]: f["band"] for f in cfigs0},
+                   "bands_held": {fid: {side: [n, v] for side, (n, v) in t[2].items()} for fid, t in bands.items()
+                                  if t[2]},
+                   "bands_rule_room": {fid: t[3] for fid, t in bands.items()},
+                   "family_range": {fid: list(t[4]) for fid, t in bands.items()},
+                   "new_landings": {"fixed": new_fixed, "swept": new_fam, "moved": moved},
                    "fails": ["%s, %s" % (k[1], k[2]) for k in fails], "falsification": fals, "same_day": sd_ratio,
                    "conditions": [[n, bool(o), dtl] for n, o, dtl in extra], "worth": worth, "direct": rev.tolist(),
                    "own": {n: dict(zip(("right", "house", "v4"), price(r_))) for n, r_ in own.items()},

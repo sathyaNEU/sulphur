@@ -6,7 +6,7 @@
  "objective": "comparative-explanation",
  "stage": 3,
  "stage_name": "build",
- "updated": "2026-12-06T02:02:17-05:00",
+ "updated": "2026-12-06T02:20:10-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
@@ -77,6 +77,10 @@
    "date": "2026-12-06T02:02:17-05:00",
    "status": "BUILD",
    "event": "second world accepted (variant 2, CORE PASS level 4, precut exit 0, card registered WARN); stage 3 starts"
+  },
+  {
+   "date": "2026-12-06",
+   "event": "DESIGN, the bands follow-up: every graded band given room past the battery's widest rebuild in core.py (11 widen, 15 already wider, three ask bands held on one side by a route with no free setting); CORE PASS level 4 with the named rows unchanged, three swept-family rows moved and none past 42.9; no variant, dial, estimator, family or the card touched."
   }
  ],
  "draw": {
@@ -97,11 +101,11 @@
   "last_line": "CORE PASS level 4  task32",
   "date": "2026-12-06",
   "seed": 3207,
-  "rows": "corelib 32 PASS, 0 FAIL; the round's six conditions PASS; 461 routes in 55 families, every one a wrong call at 45 or under on both rubrics",
-  "core_md5": "cb2c5336eb77946f7a53937d46bde509",
-  "output_md5": "591e6904bd3502cd82449cd6d57685dc",
+  "rows": "corelib 32 PASS, 0 FAIL; the round's nine conditions PASS (the six of the ruling and three on the bands' room); 461 routes in 55 families, every one a wrong call at 45 or under on both rubrics",
+  "core_md5": "6b3de681980304881e6f37cc56e6880e",
+  "output_md5": "394a5a74927ddbddafc82472c364feb6",
   "v4_hardened": true,
-  "note": "the second world, measured variant 2. After the third variant was dropped, one record-keeping line was added to simulate() (both runs of a maker-day share one date; the arrays day and run are exposed for the build): core.py's printed output is byte-identical before and after"
+  "note": "the second world, measured variant 2, with every graded band given room past the battery's widest rebuild (the coordinator's follow-up of 2026-12-06). No variant, dial, estimator or family moved; the named routes' rubric rows are unchanged"
  },
  "precut": {
   "exit": 0,
@@ -797,5 +801,346 @@
    "1 of 8 other seeds pass (diagnostic only)",
    "skeleton.house_lesson WARN: record_algorithm_inversion is on three live builds (task22 v2, task16 v4, task1 v8)"
   ]
+ },
+ "bands_follow_up_2026_12_06": {
+  "ask": "the coordinator, after DRAWN 4abc729: give every graded band room past the family's widest rebuild on each side by one unit of the stated precision plus one per cent of the figure; change nothing else",
+  "rule": "core.py band_with_room: the battery's range with, on each side, the larger of a quarter of its width (corelib's default) and 0.01 plus one per cent of the figure; where that room would let in the figure of a route with no free setting that the battery's own band kept out, the band stops 0.001 short of it on that side, never inside the battery's band",
+  "widened": 11,
+  "already_wider": 15,
+  "components": {
+   "left_2026": {
+    "battery": [
+     7.3585,
+     7.4121
+    ],
+    "with_room": [
+     7.2838,
+     7.4869
+    ],
+    "truth": 7.297
+   },
+   "tax_slips_2027_over_2026": {
+    "battery": [
+     1.2496,
+     1.2662
+    ],
+    "with_room": [
+     1.2298,
+     1.2861
+    ],
+    "truth": 1.265
+   }
+  },
+  "bands": {
+   "leaving_2027_d0": {
+    "battery": [
+     5.8166,
+     6.2151
+    ],
+    "with_room": [
+     5.8139,
+     6.2177
+    ]
+   },
+   "leaving_2027_d1": {
+    "battery": [
+     5.4129,
+     5.9761
+    ],
+    "with_room": [
+     5.4129,
+     5.9761
+    ]
+   },
+   "leaving_2027_d2": {
+    "battery": [
+     6.9367,
+     7.9446
+    ],
+    "with_room": [
+     6.9367,
+     7.9446
+    ]
+   },
+   "leaving_2027_d3": {
+    "battery": [
+     7.096,
+     7.527
+    ],
+    "with_room": [
+     7.0834,
+     7.5397
+    ]
+   },
+   "leaving_2027_d4": {
+    "battery": [
+     5.3312,
+     6.3937
+    ],
+    "with_room": [
+     5.3312,
+     6.3937
+    ]
+   },
+   "leaving_2027_d5": {
+    "battery": [
+     4.7441,
+     5.4213
+    ],
+    "with_room": [
+     4.7441,
+     5.4213
+    ]
+   },
+   "made_2027_d0": {
+    "battery": [
+     9.0966,
+     9.6074
+    ],
+    "with_room": [
+     9.0937,
+     9.6242
+    ]
+   },
+   "made_2027_d1": {
+    "battery": [
+     8.2492,
+     8.9544
+    ],
+    "with_room": [
+     8.2492,
+     8.9544
+    ]
+   },
+   "made_2027_d2": {
+    "battery": [
+     8.9122,
+     10.127
+    ],
+    "with_room": [
+     8.9122,
+     10.127
+    ]
+   },
+   "made_2027_d3": {
+    "battery": [
+     10.8838,
+     11.476
+    ],
+    "with_room": [
+     10.8587,
+     11.5011
+    ]
+   },
+   "made_2027_d4": {
+    "battery": [
+     7.1123,
+     8.3338
+    ],
+    "with_room": [
+     7.1123,
+     8.3338
+    ]
+   },
+   "made_2027_d5": {
+    "battery": [
+     6.1821,
+     6.9419
+    ],
+    "with_room": [
+     6.1821,
+     6.9419
+    ]
+   },
+   "leaving_slip_d0": {
+    "battery": [
+     5.1391,
+     5.3517
+    ],
+    "with_room": [
+     5.1127,
+     5.3781
+    ]
+   },
+   "leaving_warning_d0": {
+    "battery": [
+     0.5197,
+     0.5889
+    ],
+    "with_room": [
+     0.5187,
+     0.5927
+    ]
+   },
+   "leaving_judgement_d0": {
+    "battery": [
+     0.0952,
+     0.3292
+    ],
+    "with_room": [
+     0.0952,
+     0.3292
+    ]
+   },
+   "leaving_slip_d1": {
+    "battery": [
+     4.123,
+     4.3639
+    ],
+    "with_room": [
+     4.1114,
+     4.3663
+    ]
+   },
+   "leaving_warning_d1": {
+    "battery": [
+     0.8249,
+     0.9439
+    ],
+    "with_room": [
+     0.8249,
+     0.9439
+    ]
+   },
+   "leaving_judgement_d1": {
+    "battery": [
+     0.3766,
+     0.7983
+    ],
+    "with_room": [
+     0.3766,
+     0.7983
+    ]
+   },
+   "leaving_slip_d2": {
+    "battery": [
+     2.0564,
+     2.2361
+    ],
+    "with_room": [
+     2.0551,
+     2.2374
+    ]
+   },
+   "leaving_warning_d2": {
+    "battery": [
+     0.8201,
+     0.9637
+    ],
+    "with_room": [
+     0.8201,
+     0.9637
+    ]
+   },
+   "leaving_judgement_d2": {
+    "battery": [
+     4.0465,
+     4.7886
+    ],
+    "with_room": [
+     4.0465,
+     4.7886
+    ]
+   },
+   "leaving_slip_d3": {
+    "battery": [
+     5.6345,
+     5.9377
+    ],
+    "with_room": [
+     5.6164,
+     5.9558
+    ]
+   },
+   "leaving_warning_d3": {
+    "battery": [
+     0.9542,
+     1.0774
+    ],
+    "with_room": [
+     0.9542,
+     1.0774
+    ]
+   },
+   "leaving_judgement_d3": {
+    "battery": [
+     0.3747,
+     0.5906
+    ],
+    "with_room": [
+     0.3747,
+     0.5906
+    ]
+   },
+   "left_2026": {
+    "battery": [
+     7.3585,
+     7.4121
+    ],
+    "with_room": [
+     7.2838,
+     7.4869
+    ]
+   },
+   "tax_slips_2027_over_2026": {
+    "battery": [
+     1.2496,
+     1.2662
+    ],
+    "with_room": [
+     1.2298,
+     1.2861
+    ]
+   }
+  },
+  "held": {
+   "made_2027_d0": "below, at 9.094 (the rule 9.080, the battery 9.097): the per-desk pooled read cut by desk and release stint files 9.039",
+   "leaving_warning_d0": "below, at 0.5187 (the rule 0.5159, the battery 0.5197): the calibrated run route files 0.5101 and would have moved from 15.6 and 12.6 to 17.8 and 14.5",
+   "leaving_slip_d1": "above, at 4.366 (the rule 4.376, the battery 4.364): the raw read of rejections and reversals on the checked half with the keying lost files 4.465"
+  },
+  "routes_with_no_free_setting": "111 (the lattice, the rigorous route, the four run routes, the one-fact shortcuts, the over-corrections and every read that is not a point of a swept range): none lands a figure the battery's band left out; every named row is unchanged",
+  "points_of_a_swept_range": "15 of 362 land a figure the battery's band left out, in 7 families (a sweep passes through the figure and the wider band takes in the next grid point): one factor on reversals at 1.85 and 1.90 on Component 1 (beside the hub's own uplift at 1.856, already landed and priced), at 1.40, 1.50, 1.45, 1.10 and 2.00 on slips at Suppliers and Tax and on Tax's total; a point of the window at 0.3, 0.4 and 0.6; the pooled share drawn 0.3 of the way to the hub's; the steepened shape at 2.75 times",
+  "rows_moved_house_and_v4": {
+   "one factor on reversals, keying fitted": [
+    [
+     41.1,
+     42.8
+    ],
+    [
+     31.2,
+     42.9
+    ]
+   ],
+   "one factor on reversals, keying lost": [
+    [
+     24.5,
+     20.1
+    ],
+    [
+     30.0,
+     33.4
+    ]
+   ],
+   "one stint shape, the batch at a point of its window, surfacing lost": [
+    [
+     13.4,
+     10.8
+    ],
+    [
+     15.6,
+     12.6
+    ]
+   ],
+   "stamped stint shape steepened, one shape, surfacing fitted": "the same 41.1 and 42.8, now also at 2.75 times"
+  },
+  "call_line": "the pair's lowest band edge 6.94 (Cross-border) against the highest band edge outside the pair 6.39 (Same-day): room 0.54",
+  "seeds_11_to_18_with_room": "1 of 8 passes (seed 15), as before; one factor on reversals joins the hub's own uplift over 45 on five seeds, and seed 16's bands cross the call line (room minus 0.22) beside its battery's edge of 0.13",
+  "strict_alternative_not_applied": "holding every band back from every swept grid point as well would leave Component 1 at 7.351 to 7.483 (its truth, 7.30, still outside) and return six ask bands to within 0.01 of the battery's on one side; the sweeps are continuous, so which grid point falls inside a band is a property of the grid, and each family's dearest price is what is held under the ceiling"
+ },
+ "ruling_bands_2026_12_06": {
+  "date": "2026-12-06",
+  "by": "the coordinator",
+  "decision": "the architect's reading kept: bands held back only against routes with no free setting (111, none lands a figure the old band left out; three edges stop 0.001 short of their route), and the 15 swept grid points that now land a figure are allowed, because their families are re-priced with those landings and the dearest stays at 42.9 on v4-ECF, under the 45 ceiling; which grid point falls inside a band is a property of the grid's spacing, not of a route",
+  "verified": "core.py md5 6b3de681980304881e6f37cc56e6880e, output md5 394a5a74927ddbddafc82472c364feb6, CORE PASS level 4; precut 117 checks 0 FAIL 4 WARN"
  }
 }
