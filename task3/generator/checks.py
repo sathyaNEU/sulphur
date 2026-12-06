@@ -243,7 +243,7 @@ def main():
     heads = re.findall(r"^## (.+)$", SUB, re.M)
     ok(heads == ["Tags", "Final Recommendation", "Supplementary Questions", "Critical Components", "Step-by-Step"],
        "submission.md holds the four blocks after the Tags, and no stump block before the runs: %s" % heads)
-    ok("—" not in SUB and not re.search(r"\$\d", SUB), "no em dash, no dollar sign before a digit")
+    ok("\u2014" not in SUB and not re.search(r"\$\d", SUB), "no em dash, no dollar sign before a digit")
     # ------------------------------------------------------------------ realism sweep
     fl_rows = list(csv.DictReader(open(os.path.join(T, pack.FILES["fleet"]), encoding="utf-8")))
     nums = sorted(int(r_["fleet_no"]) for r_ in fl_rows)
