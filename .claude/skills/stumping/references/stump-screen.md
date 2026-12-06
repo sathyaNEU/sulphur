@@ -18,7 +18,15 @@ nothing in-house solves the task, so the idea has to be right before it is built
    shape, a signature, a loss term) is modelled on sight and is written as a supporting result, never as a trap
    (`../SKILL.md` Part 1d).
 2. Put each candidate through the twenty-two tests below. One NO drops it; do not repair a candidate by writing a sentence
-   into a document.
+   into a document. **Test 1 comes first and is read by the fix**: write the step left once the trap is named, in one
+   clause, read it against each card's "the fix already used", and dry-run the lessons through `guard.py check` before
+   anything else is written; lessons are counted by mechanism and fix, never by the vocabulary key they are filed
+   under. **A paper NO is final on two grounds only**: the fix is a closed card's, or one sentence of help rescues two
+   candidates. Every other doubt is a route and is measured: a run's first move, the hint's rule applied on the
+   finest cells the files allow, and a calibration on any slice that observes the target are each coded in
+   `generator/core.py` and priced on both rubrics, and the candidate dies only where that route files the golden's
+   call or earns over the bar. Seven paper screens stacked on one another passed none of thirty candidate forms in
+   one batch; the two forms then coded and measured (task30 and task31, architecture 3 each) both reached CORE PASS.
 3. Keep the three strongest that are independent of one another (no one sentence of help rescues two of them) and
    write the table into the design note's `## Stump screen` section: each candidate, its twenty-two answers, kept or
    dropped and why.

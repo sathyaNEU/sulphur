@@ -234,7 +234,10 @@ of it; a gate that cannot pass inside it goes back to the architect.
 World: <the organisation, its systems and the process that writes each file, with the dials core.py fixes>
 Frozen: <the core.py switches, effect sizes, margins and estimators the build may not move>
 Files: <each shipped file: the system that writes it, its grain, rows, the mess its process leaves, and what it must
-  and must not carry (the referee slice whole; nothing that settles a member read raw)>
+  and must not carry (the referee slice whole; nothing that settles a member read raw). No data dictionary, field
+  notes, readme or manifest is ever listed (`dataset-generation` section 3; `leak.py` reads one as a LEAK): a pin
+  lives in a column named for its grain, unit or clock, in a lookup table that maps codes and says nothing about
+  them, or in a governing document of the organisation's own genre, and the fork table names that home>
 Never filed: <the sentences, columns, labels and file names that would hand a stump over, each in the words to avoid>
 Goldens: <each deliverable, the figures it carries from figures.json, the rivals and the routes sheet>
 Free: <what the build decides on its own: nouns beyond the people, Layer 1 texture, distractors, document genre>

@@ -117,6 +117,17 @@ The order matters; a core dialled in the wrong order passes the checker and fail
    golden because the process was that strong, not because a line was moved to meet them.
 2. **The battery before the margins.** Run the twelve variants first and read the family's spread per member. A
    spread too wide for the design is cured with more units or a longer history, never by removing variants.
+   **The battery is complete before the hand-over, because the stage 4 judge runs the rebuilds it lacks.** It holds
+   what a rigorous auditor would run on each step: a freer and a more pooled version of the golden's model, a leaning
+   the fit cannot reject, a fit on all the records at once, another family for each fitted distribution, another
+   grid or iteration count; one convention moved at a time, and the family is the cross of the admitted ones over
+   the steps (never pairs picked by hand: a hand-picked 23 left one pair of task30's cross outside a band). A
+   rebuild is admitted only where the data do not reject it, by a test core.py prints (a likelihood ratio, an
+   identity the records must close on, a falsification statistic), and each refusal is stated with its figure in
+   the Step-by-Step. A band never cuts an admitted rebuild, and a route that lands where an admitted rebuild lands
+   is priced as landing. task32's judge found five such rebuilds leaving bands after the build, which cost a core
+   round and a re-cut; task31 and task30 completed theirs at design (340 and 89 rebuilds, one call each). A golden
+   never uses a constant only core.py knows (a shrink weight, a floor): it is fitted, filed, or a battery member.
 3. **Then place the members, not the line.** The line is the organisation's and is the same for everyone; what the
    architect sets is each member's true level. For a member a stump opens: its distance to the line sits above the
    family's spread with room, and below the stump's worth less that spread. For a forced member: far outside every

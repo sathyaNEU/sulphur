@@ -84,8 +84,9 @@ shortcuts `core.py` prices.
    - for every member: the hurried route, the direct route (the pack's most direct evidence read raw), the most
      rigorous standard route, and the retreat's default call, each with the answer it files;
    - the referee slice: the golden's error on it and each rival's;
-   - the variant battery (twelve or more defensible rebuilds of the golden's conventions): the family's spread per
-     member and the call under each;
+   - the variant battery (twelve or more defensible rebuilds of the golden's conventions, complete at hand-over:
+     the rebuilds a rigorous auditor would run on each step, crossed over the steps, each admitted or refused by a
+     test core.py prints; `core-method.md` section 3): the family's spread per member and the call under each;
    - the factorial: the reflex route, each stump dropped alone from the golden, each fixed alone on the reflex
      route, with the members and results each moves;
    - the graded figures (`figures`): every figure the answer blocks will state, on the same lattice and on the
@@ -131,8 +132,9 @@ shortcuts `core.py` prices.
    is never a stated figure; its counts go to the Step-by-Step), the fork table and the pinning list closed by
    referees where the method is the work
    and by a filed sentence only for the WHAT, and `## Build brief` written for a reader who has none of your
-   context: the world, the frozen dials, every file with what it must and must not carry, the sentences never to
-   file, the goldens, and what the build is free to choose. The Frontier check carries `Closed strategies:` (for
+   context: the world, the frozen dials, every file with what it must and must not carry (never a data dictionary,
+   field notes, a readme or a manifest: each pin's home is a column, a lookup table or a governing document), the
+   sentences never to file, the goldens, and what the build is free to choose. The Frontier check carries `Closed strategies:` (for
    every stump, what is estimated beyond the nearest card's fix) and `Decisive steps:` (each stump's own figure,
    the prompt's words that ask for it, the file and field where its evidence sits, and the figure and the call with
    each step left out alone and in pairs). The three tests are answered in writing: one fact, clean data (the
