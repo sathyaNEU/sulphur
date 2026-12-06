@@ -6,14 +6,14 @@
  "objective": "opportunity-sizing-decision",
  "stage": 2,
  "stage_name": "design",
- "updated": "2026-12-06T03:53:18-05:00",
+ "updated": "2026-12-06T11:42:21-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Fund 13 modules: three at Corvendale West (2,235 users a season day), two each at Thrangill East (1,376), Stanraw West (1,212), Wythebeck East (1,105) and Corvendale East (1,090), one each at Thrangill West (828) and Stanraw East (727), and none at Wythebeck West (382)",
  "chain": "R1 the controller export and the eight road logs conformed (reflex, Step-by-Step only); R2 each valley's honeypot car-park arrivals on a season day from the second moments of the polled bay count: Corvendale 3,325 (Component 1, S1; Ask 3); R3 the vehicles that pass straight through each road from the entry and exit pairs one transit apart, and the split of the rest: Thrangill East 62.5 per cent (Component 2, S2; Ask 3); R4 the range of every figure (18 rebuilds and the estimates' standard errors); R5 hub users a season day and modules at the eight gateways (Ask 1, Recommendation); R6 the busiest hour's users at the five gateways with two or more modules (Ask 2); R7 the rises a five-minute poll shows reproduced by the fitted arrivals (off by 2.37, rivals by 23.7 to 172) and the window match refuted at a placebo lag (Step-by-Step)",
- "resume": "stage 2, the v3 re-root under ruling_reroot_2026_12_06 at the next free Fable slot (architect a5ce086116992e4f9, resumed); the note's body, the card and prompt.txt are stale until then",
+ "resume": "stage 2: the new-world paper round under ruling_new_world_2026_12_06 (architect a5ce086116992e4f9); core.py, the card, the note's body and prompt.txt are architecture 2's and stale until a set holds",
  "history": [
   {
    "date": "2026-12-04",
@@ -96,6 +96,11 @@
    "date": "2026-12-06T03:53:18-05:00",
    "status": "DESIGN",
    "event": "the paper round cleared none of eleven candidates for a second step in the gateway-split decision; re-root of the decision form ruled, queued"
+  },
+  {
+   "date": "2026-12-06T11:42:21-05:00",
+   "status": "DESIGN",
+   "event": "the v3 re-root screened eight decision forms; the valley shuttle form cleared on paper, was measured twice and dropped (a catch at one end, a soft golden at the other); a new world in the same subdomain ruled"
   }
  ],
  "draw": {
@@ -778,5 +783,22 @@
   "date": "2026-12-06",
   "by": "the coordinator",
   "decision": "the gateway-split decision form is exhausted on paper (s2_paper_round_2026_12_06, eleven candidates): with S1 fixing arrivals, the one unknown left in a gateway hub's load is the gateway, identified only by the closed coincidence card or by a keyed sample whose remedy is a closed gross-up, calibration or transport, and any instrument that sees gateway throughput makes S1 redundant by conservation. The build is re-rooted (v3) to a new decision form in the same subdomain, never retired: its two or more deciding steps screened together on paper under the closed-card and taught-twice gate (skeleton.py closed, the accepted examples, guard.py check as a dry run) before any code, on the approved anatomy (a quantity the primary record does not hold, several partial instruments each with its own blind spot, each part of the estimand assigned to the one that sees it, the target reaching units or periods no instrument covers); the world, the road log and S1's lesson kept only where the new second step's instrument cannot count arrivals; labels change only with the decision form; queued for the next free Fable slot after task32's round; a paper screen first, then at most three measured variants"
+ },
+ "reroot_v3_round_2026_12_06": {
+  "date": "2026-12-06",
+  "by": "the stump-architect (a5ce086116992e4f9), under ruling_reroot_2026_12_06",
+  "paper": "eight decision forms screened together on the five screens; seven that left the Trust's world died on paper (town bus hubs, a station usage standard, short-let zones, ferry deck release, feeder retiming, move-on workspace, a season pass against a day charge) and four further second steps inside it (party size, stay from the autocovariance, patrol plate reads, run times); one cleared on paper: the valley shuttle specification on S1 and the Fell Rider's door log (request stops)",
+  "measured": {
+   "variant_1": "stops still passed most of the time: fitted model 0.956 to 1.012 of the truth; openings 0.42 to 0.52; handbook seconds 1.29 to 5.03; skipped share pooled 0.56 to 0.68; skipped share by stop, departure and third of days 0.92 to 0.98, so the step is a catch once the request rule is named",
+   "variant_2": "half the riders to the head: skipped-share routes 0.35 to 0.78; fitted model 0.895 to 1.052 with a standard error of 5 to 10 per cent and unstable rebuilds; seconds fitted on the cells the skipped share identifies 0.86 to 0.93, inside the fitted model's own error; 70 to 110 parties on one departure"
+  },
+  "verdict": "the form is dropped after two measured variants (the third was not spent: the two bracket the design); no spec reached corelib, core.py, the card, the note's body and prompt.txt are as they were (stale, architecture 2)",
+  "guard_dry_run": "the shuttle form's skeleton raised no skeleton BLOCK; ban.weight (modeling, now against task32 v2) and ban.artifact (monitoring_export against ag_task11) stay as window shifts for the author; own-lineage and driver.text clear with a differentiation line for the slot; no card was registered",
+  "next": "a bounded paper round on a world outside the Trust's valleys (S1 is on three live builds and every second instrument beside it is a flow or exception record a stratified read inverts), with two screens added before any code: the hint's rule inverted on fine cells, and a calibration on the cells that rule identifies, each priced against a golden whose standard error is a third of the nearer route's miss or less"
+ },
+ "ruling_new_world_2026_12_06": {
+  "date": "2026-12-06",
+  "by": "the coordinator",
+  "decision": "the Trust's valleys have ended three times on the same wall (the road-log balance, the coincidence card, a request-stop rule a stratified read inverts), so the slot is re-rooted to a new world in the same subdomain and analysis type, never retired; S1's lesson (on three live builds) is not carried over; support_effect is not admitted as a deciding step here, because it is already on two live builds and a third reads as a re-set once they are accepted; one bounded round, paper first, with seven screens: the five of ruling_reroot_2026_12_06 and two the valley shuttle form taught (the hint's rule inverted on fine cells priced on paper; a calibration on the cells that rule identifies priced against a golden whose standard error is a third of the nearer route's miss or less); at most two measured variants, and only for a set that clears all seven"
  }
 }
