@@ -1,0 +1,583 @@
+{
+ "battery": {
+  "edge": 0.89,
+  "high": {
+   "Cross-border": 7.78,
+   "Payroll": 5.88,
+   "Same-day": 6.22,
+   "Suppliers": 6.15,
+   "Tax and statutory": 7.46,
+   "Treasury": 5.31
+  },
+  "low": {
+   "Cross-border": 7.1,
+   "Payroll": 5.51,
+   "Same-day": 5.51,
+   "Suppliers": 5.88,
+   "Tax and statutory": 7.17,
+   "Treasury": 4.86
+  },
+  "variants": 50
+ },
+ "by_kind_2027": {
+  "Cross-border": {
+   "judgement": {
+    "band": [
+     4.05,
+     4.79
+    ],
+    "value": 4.36
+   },
+   "slip": {
+    "band": [
+     2.06,
+     2.24
+    ],
+    "value": 2.12
+   },
+   "warning": {
+    "band": [
+     0.82,
+     0.96
+    ],
+    "value": 0.86
+   }
+  },
+  "Payroll": {
+   "judgement": {
+    "band": [
+     0.38,
+     0.8
+    ],
+    "value": 0.45
+   },
+   "slip": {
+    "band": [
+     4.11,
+     4.36
+    ],
+    "value": 4.17
+   },
+   "warning": {
+    "band": [
+     0.83,
+     0.94
+    ],
+    "value": 0.89
+   }
+  },
+  "Suppliers": {
+   "judgement": {
+    "band": [
+     0.1,
+     0.33
+    ],
+    "value": 0.19
+   },
+   "slip": {
+    "band": [
+     5.11,
+     5.38
+    ],
+    "value": 5.18
+   },
+   "warning": {
+    "band": [
+     0.52,
+     0.59
+    ],
+    "value": 0.53
+   }
+  },
+  "Tax and statutory": {
+   "judgement": {
+    "band": [
+     0.37,
+     0.59
+    ],
+    "value": 0.55
+   },
+   "slip": {
+    "band": [
+     5.62,
+     5.96
+    ],
+    "value": 5.87
+   },
+   "warning": {
+    "band": [
+     0.95,
+     1.08
+    ],
+    "value": 1.03
+   }
+  }
+ },
+ "call": [
+  "Cross-border",
+  "Tax and statutory"
+ ],
+ "call_text": "Cross-border and Tax and statutory",
+ "catch_by_stint": {
+  "judgement": [
+   0.26,
+   0.25,
+   0.24,
+   0.22,
+   0.17
+  ],
+  "slip": [
+   0.77,
+   0.75,
+   0.73,
+   0.68,
+   0.51
+  ],
+  "warning": [
+   0.55,
+   0.53,
+   0.52,
+   0.48,
+   0.36
+  ]
+ },
+ "checked_millions": 26.4,
+ "desks_2027": {
+  "Cross-border": {
+   "leaving": 7.34,
+   "leaving_band": [
+    6.94,
+    7.94
+   ],
+   "made": 9.39,
+   "made_band": [
+    8.91,
+    10.13
+   ]
+  },
+  "Payroll": {
+   "leaving": 5.51,
+   "leaving_band": [
+    5.41,
+    5.98
+   ],
+   "made": 8.37,
+   "made_band": [
+    8.25,
+    8.95
+   ]
+  },
+  "Same-day": {
+   "leaving": 6.1,
+   "leaving_band": [
+    5.33,
+    6.39
+   ],
+   "made": 8.0,
+   "made_band": [
+    7.11,
+    8.33
+   ]
+  },
+  "Suppliers": {
+   "leaving": 5.91,
+   "leaving_band": [
+    5.81,
+    6.22
+   ],
+   "made": 9.2,
+   "made_band": [
+    9.1,
+    9.62
+   ]
+  },
+  "Tax and statutory": {
+   "leaving": 7.45,
+   "leaving_band": [
+    7.08,
+    7.54
+   ],
+   "made": 11.38,
+   "made_band": [
+    10.86,
+    11.5
+   ]
+  },
+  "Treasury": {
+   "leaving": 5.05,
+   "leaving_band": [
+    4.74,
+    5.42
+   ],
+   "made": 6.53,
+   "made_band": [
+    6.18,
+    6.94
+   ]
+  }
+ },
+ "direct_reversals_per_1000": {
+  "Cross-border": 3.67,
+  "Payroll": 4.86,
+  "Same-day": 2.22,
+  "Suppliers": 5.65,
+  "Tax and statutory": 3.99,
+  "Treasury": 1.34
+ },
+ "falsification": {
+  "golden": 7.6,
+  "observed": 7.42,
+  "rivals": {
+   "a desk's own pooled share": 8.25,
+   "keying lost": 5.56,
+   "one pooled factor": 8.48,
+   "rigorous": 3.91,
+   "surfacing lost": 5.54
+  }
+ },
+ "hurried": {
+  "call": [
+   "Payroll",
+   "Suppliers"
+  ],
+  "leaving": {
+   "Cross-border": 2.87,
+   "Payroll": 4.09,
+   "Same-day": 2.06,
+   "Suppliers": 4.85,
+   "Tax and statutory": 3.34,
+   "Treasury": 1.09
+  },
+  "left_2026": 3.97,
+  "left_2026_one_pooled_share": 6.31,
+  "tax_slips_midpoint": 1.0,
+  "tax_slips_stamps": 0.93
+ },
+ "keying_effect": {
+  "Cross-border": 0.76,
+  "Payroll": 0.75,
+  "Same-day": 1.08,
+  "Suppliers": 0.74,
+  "Tax and statutory": 1.26,
+  "Treasury": 1.52
+ },
+ "keying_effect_stamps": {
+  "Cross-border": 0.91,
+  "Payroll": 0.94,
+  "Same-day": 1.06,
+  "Suppliers": 0.94,
+  "Tax and statutory": 0.93,
+  "Treasury": 0.96
+ },
+ "lattice": {
+  "S1": {
+   "call": [
+    "Suppliers",
+    "Tax and statutory"
+   ],
+   "leaving": {
+    "Cross-border": 2.4,
+    "Payroll": 3.29,
+    "Same-day": 2.09,
+    "Suppliers": 3.82,
+    "Tax and statutory": 4.53,
+    "Treasury": 1.72
+   },
+   "left_2026": 3.97,
+   "tax_slips_2027_over_2026": 1.26
+  },
+  "S1+S2": {
+   "call": [
+    "Payroll",
+    "Suppliers"
+   ],
+   "leaving": {
+    "Cross-border": 2.87,
+    "Payroll": 4.09,
+    "Same-day": 2.06,
+    "Suppliers": 4.85,
+    "Tax and statutory": 3.34,
+    "Treasury": 1.09
+   },
+   "left_2026": 3.97,
+   "tax_slips_2027_over_2026": 0.93
+  },
+  "S2": {
+   "call": [
+    "Cross-border",
+    "Suppliers"
+   ],
+   "leaving": {
+    "Cross-border": 8.56,
+    "Payroll": 6.8,
+    "Same-day": 6.08,
+    "Suppliers": 7.47,
+    "Tax and statutory": 5.48,
+    "Treasury": 3.2
+   },
+   "left_2026": 7.37,
+   "tax_slips_2027_over_2026": 0.93
+  }
+ },
+ "left_2026": 7.37,
+ "left_2026_band": [
+  7.28,
+  7.49
+ ],
+ "margin_second_over_third": 1.24,
+ "midpoint": {
+  "Cross-border": 9.51,
+  "Payroll": 7.7,
+  "Same-day": 6.23,
+  "Suppliers": 8.39,
+  "Tax and statutory": 5.96,
+  "Treasury": 3.62
+ },
+ "one_pooled_share": {
+  "Cross-border": 4.34,
+  "Payroll": 5.42,
+  "Same-day": 3.76,
+  "Suppliers": 6.22,
+  "Tax and statutory": 7.44,
+  "Treasury": 3.12
+ },
+ "pooled_catch": 0.61,
+ "r1_counts": {
+  "batches": 213927,
+  "hashed half (per cent)": 50.0,
+  "payments (millions)": 52.7,
+  "rejections": 144516,
+  "reversals": 209352
+ },
+ "r3_bands": {
+  "judgement errors, fifth stint": [
+   0.12,
+   0.19
+  ],
+  "judgement errors, first stint": [
+   0.24,
+   0.32
+  ],
+  "keying slips, fifth stint": [
+   0.49,
+   0.53
+  ],
+  "keying slips, first stint": [
+   0.74,
+   0.79
+  ],
+  "missed warnings, fifth stint": [
+   0.34,
+   0.38
+  ],
+  "missed warnings, first stint": [
+   0.53,
+   0.59
+  ]
+ },
+ "r3_catch": {
+  "judgement errors, fifth stint": 0.17,
+  "judgement errors, first stint": 0.26,
+  "keying slips, fifth stint": 0.51,
+  "keying slips, first stint": 0.77,
+  "missed warnings, fifth stint": 0.36,
+  "missed warnings, first stint": 0.55
+ },
+ "r5_bands": {
+  "Cross-border leaving": [
+   6.94,
+   7.94
+  ],
+  "Cross-border made": [
+   8.91,
+   10.13
+  ],
+  "Payroll leaving": [
+   5.41,
+   5.98
+  ],
+  "Payroll made": [
+   8.25,
+   8.95
+  ],
+  "Same-day leaving": [
+   5.33,
+   6.39
+  ],
+  "Same-day made": [
+   7.11,
+   8.33
+  ],
+  "Suppliers leaving": [
+   5.81,
+   6.22
+  ],
+  "Suppliers made": [
+   9.1,
+   9.62
+  ],
+  "Tax and statutory leaving": [
+   7.08,
+   7.54
+  ],
+  "Tax and statutory made": [
+   10.86,
+   11.5
+  ],
+  "Treasury leaving": [
+   4.74,
+   5.42
+  ],
+  "Treasury made": [
+   6.18,
+   6.94
+  ]
+ },
+ "r5_desks": {
+  "Cross-border leaving": 7.34,
+  "Cross-border made": 9.39,
+  "Payroll leaving": 5.51,
+  "Payroll made": 8.37,
+  "Same-day leaving": 6.1,
+  "Same-day made": 8.0,
+  "Suppliers leaving": 5.91,
+  "Suppliers made": 9.2,
+  "Tax and statutory leaving": 7.45,
+  "Tax and statutory made": 11.38,
+  "Treasury leaving": 5.05,
+  "Treasury made": 6.53
+ },
+ "r7_bands": {
+  "Cross-border judgement errors": [
+   4.05,
+   4.79
+  ],
+  "Cross-border keying slips": [
+   2.06,
+   2.24
+  ],
+  "Cross-border missed warnings": [
+   0.82,
+   0.96
+  ],
+  "Payroll judgement errors": [
+   0.38,
+   0.8
+  ],
+  "Payroll keying slips": [
+   4.11,
+   4.36
+  ],
+  "Payroll missed warnings": [
+   0.83,
+   0.94
+  ],
+  "Suppliers judgement errors": [
+   0.1,
+   0.33
+  ],
+  "Suppliers keying slips": [
+   5.11,
+   5.38
+  ],
+  "Suppliers missed warnings": [
+   0.52,
+   0.59
+  ],
+  "Tax and statutory judgement errors": [
+   0.37,
+   0.59
+  ],
+  "Tax and statutory keying slips": [
+   5.62,
+   5.96
+  ],
+  "Tax and statutory missed warnings": [
+   0.95,
+   1.08
+  ]
+ },
+ "r7_kinds": {
+  "Cross-border judgement errors": 4.36,
+  "Cross-border keying slips": 2.12,
+  "Cross-border missed warnings": 0.86,
+  "Payroll judgement errors": 0.45,
+  "Payroll keying slips": 4.17,
+  "Payroll missed warnings": 0.89,
+  "Suppliers judgement errors": 0.19,
+  "Suppliers keying slips": 5.18,
+  "Suppliers missed warnings": 0.53,
+  "Tax and statutory judgement errors": 0.55,
+  "Tax and statutory keying slips": 5.87,
+  "Tax and statutory missed warnings": 1.03
+ },
+ "rate_base_payments_keyed": 1000,
+ "rejections_over_fall": [
+  1.42,
+  2.26,
+  5.06
+ ],
+ "reversal_rows": 210592,
+ "reversals_booked_twice": 1240,
+ "routes_calls": {
+  "S1 over-corrected": [
+   "Suppliers",
+   "Tax and statutory"
+  ],
+  "S2 over-corrected": [
+   "Same-day",
+   "Tax and statutory"
+  ],
+  "one pooled share": [
+   "Suppliers",
+   "Tax and statutory"
+  ],
+  "rigorous": [
+   "Payroll",
+   "Suppliers"
+  ],
+  "the middle of the window": [
+   "Cross-border",
+   "Suppliers"
+  ]
+ },
+ "surfacing_by_kind": [
+  0.7,
+  0.44,
+  0.2
+ ],
+ "surfacing_pooled": 0.63,
+ "tax_slips_2027_over_2026": 1.26,
+ "tax_slips_2027_over_2026_band": [
+  1.23,
+  1.29
+ ],
+ "text": {
+  "leaving_2027_d0": "5.91 (5.81 to 6.22)",
+  "leaving_2027_d1": "5.51 (5.41 to 5.98)",
+  "leaving_2027_d2": "7.34 (6.94 to 7.94)",
+  "leaving_2027_d3": "7.45 (7.08 to 7.54)",
+  "leaving_2027_d4": "6.10 (5.33 to 6.39)",
+  "leaving_2027_d5": "5.05 (4.74 to 5.42)",
+  "leaving_judgement_d0": "0.19 (0.10 to 0.33)",
+  "leaving_judgement_d1": "0.45 (0.38 to 0.80)",
+  "leaving_judgement_d2": "4.36 (4.05 to 4.79)",
+  "leaving_judgement_d3": "0.55 (0.37 to 0.59)",
+  "leaving_slip_d0": "5.18 (5.11 to 5.38)",
+  "leaving_slip_d1": "4.17 (4.11 to 4.36)",
+  "leaving_slip_d2": "2.12 (2.06 to 2.24)",
+  "leaving_slip_d3": "5.87 (5.62 to 5.96)",
+  "leaving_warning_d0": "0.53 (0.52 to 0.59)",
+  "leaving_warning_d1": "0.89 (0.83 to 0.94)",
+  "leaving_warning_d2": "0.86 (0.82 to 0.96)",
+  "leaving_warning_d3": "1.03 (0.95 to 1.08)",
+  "left_2026": "7.37 (7.28 to 7.49)",
+  "made_2027_d0": "9.20 (9.10 to 9.62)",
+  "made_2027_d1": "8.37 (8.25 to 8.95)",
+  "made_2027_d2": "9.39 (8.91 to 10.13)",
+  "made_2027_d3": "11.38 (10.86 to 11.50)",
+  "made_2027_d4": "8.00 (7.11 to 8.33)",
+  "made_2027_d5": "6.53 (6.18 to 6.94)",
+  "tax_slips_2027_over_2026": "1.26 (1.23 to 1.29)"
+ }
+}

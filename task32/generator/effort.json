@@ -1,0 +1,2072 @@
+{
+ "factorial": {
+  "golden_answer": [
+   "Cross-border",
+   "Tax and statutory"
+  ],
+  "judgments": [
+   {
+    "alone": {
+     "answer": [
+      "Cross-border",
+      "Suppliers"
+     ],
+     "results_rescued": [
+      "R2"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Suppliers",
+      "Tax and statutory"
+     ],
+     "results_moved": [
+      "R2",
+      "R5",
+      "R6",
+      "R7"
+     ]
+    },
+    "id": "S1",
+    "kind": "stump",
+    "name": "what leaves is not what is reversed",
+    "precedent": [
+     "L58",
+     "L56"
+    ]
+   },
+   {
+    "alone": {
+     "answer": [
+      "Suppliers",
+      "Tax and statutory"
+     ],
+     "results_rescued": [
+      "R4"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Cross-border",
+      "Suppliers"
+     ],
+     "results_moved": [
+      "R4",
+      "R5",
+      "R6",
+      "R7"
+     ]
+    },
+    "id": "S2",
+    "kind": "stump",
+    "name": "the keying stint is not the stamp",
+    "precedent": [
+     "L57",
+     "L56"
+    ]
+   },
+   {
+    "id": "J3",
+    "kind": "reflex",
+    "name": "the three files conformed",
+    "precedent": [
+     "R01",
+     "R93"
+    ]
+   },
+   {
+    "id": "J4",
+    "kind": "reflex",
+    "name": "the hashed half read as an experiment, by kind and release stint",
+    "precedent": [
+     "R55",
+     "R67"
+    ]
+   },
+   {
+    "id": "J5",
+    "kind": "reflex",
+    "name": "the 2027 plans applied",
+    "precedent": [
+     "R25",
+     "R37"
+    ]
+   }
+  ],
+  "reflex_route": {
+   "answer": [
+    "Payroll",
+    "Suppliers"
+   ]
+  }
+ },
+ "forcing": {
+  "golden_answer": [
+   "Cross-border",
+   "Tax and statutory"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "by kind; catch level by stint; keying one shape, slips with warnings"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "by kind; catch level by stint; keying one shape, kinds apart"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "by kind; catch level by stint; keying late-leaning window"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "by kind; catch level by stint; keying desk by desk"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "by kind; catch level by stint; keying strengths partially pooled"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "by kind; catch cells; keying one shape, slips with warnings"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "by kind; catch cells; keying one shape, kinds apart"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "by kind; catch cells; keying late-leaning window"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "by kind; catch cells; keying desk by desk"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "by kind; catch cells; keying strengths partially pooled"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and desk, additive; catch level by stint; keying one shape, slips with warnings"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and desk, additive; catch level by stint; keying one shape, kinds apart"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and desk, additive; catch level by stint; keying late-leaning window"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and desk, additive; catch level by stint; keying desk by desk"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and desk, additive; catch level by stint; keying strengths partially pooled"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and desk, additive; catch cells; keying one shape, slips with warnings"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and desk, additive; catch cells; keying one shape, kinds apart"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and desk, additive; catch cells; keying late-leaning window"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and desk, additive; catch cells; keying desk by desk"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and desk, additive; catch cells; keying strengths partially pooled"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and half the desk lift; catch level by stint; keying one shape, slips with warnings"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and half the desk lift; catch level by stint; keying one shape, kinds apart"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and half the desk lift; catch level by stint; keying late-leaning window"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and half the desk lift; catch level by stint; keying desk by desk"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and half the desk lift; catch level by stint; keying strengths partially pooled"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and half the desk lift; catch cells; keying one shape, slips with warnings"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and half the desk lift; catch cells; keying one shape, kinds apart"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and half the desk lift; catch cells; keying late-leaning window"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and half the desk lift; catch cells; keying desk by desk"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "kind and half the desk lift; catch cells; keying strengths partially pooled"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "desk by kind cells; catch level by stint; keying one shape, slips with warnings"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "desk by kind cells; catch level by stint; keying one shape, kinds apart"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "desk by kind cells; catch level by stint; keying late-leaning window"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "desk by kind cells; catch level by stint; keying desk by desk"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "desk by kind cells; catch level by stint; keying strengths partially pooled"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "desk by kind cells; catch cells; keying one shape, slips with warnings"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "desk by kind cells; catch cells; keying one shape, kinds apart"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "desk by kind cells; catch cells; keying late-leaning window"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "desk by kind cells; catch cells; keying desk by desk"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "desk by kind cells; catch cells; keying strengths partially pooled"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "cells shrunk to the kind; catch level by stint; keying one shape, slips with warnings"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "cells shrunk to the kind; catch level by stint; keying one shape, kinds apart"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "cells shrunk to the kind; catch level by stint; keying late-leaning window"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "cells shrunk to the kind; catch level by stint; keying desk by desk"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "cells shrunk to the kind; catch level by stint; keying strengths partially pooled"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "cells shrunk to the kind; catch cells; keying one shape, slips with warnings"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "cells shrunk to the kind; catch cells; keying one shape, kinds apart"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "cells shrunk to the kind; catch cells; keying late-leaning window"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "cells shrunk to the kind; catch cells; keying desk by desk"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "name": "cells shrunk to the kind; catch cells; keying strengths partially pooled"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "figures": {
+     "Cross-border": 7.8718,
+     "Payroll": 6.5494,
+     "Same-day": 6.5258,
+     "Suppliers": 7.2012,
+     "Tax and statutory": 8.9124,
+     "Treasury": 5.3908
+    },
+    "input": "surfacing of slip -20 per cent"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "figures": {
+     "Cross-border": 6.9877,
+     "Payroll": 4.8117,
+     "Same-day": 5.8116,
+     "Suppliers": 5.0422,
+     "Tax and statutory": 6.4686,
+     "Treasury": 4.817
+    },
+    "input": "surfacing of slip +20 per cent"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "figures": {
+     "Cross-border": 7.5566,
+     "Payroll": 5.7286,
+     "Same-day": 6.4001,
+     "Suppliers": 6.0393,
+     "Tax and statutory": 7.7027,
+     "Treasury": 5.3225
+    },
+    "input": "surfacing of warning -20 per cent"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "figures": {
+     "Cross-border": 7.1978,
+     "Payroll": 5.3589,
+     "Same-day": 5.8954,
+     "Suppliers": 5.8168,
+     "Tax and statutory": 7.2751,
+     "Treasury": 4.8626
+    },
+    "input": "surfacing of warning +20 per cent"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "figures": {
+     "Cross-border": 8.4309,
+     "Payroll": 5.619,
+     "Same-day": 6.8903,
+     "Suppliers": 5.9534,
+     "Tax and statutory": 7.5848,
+     "Treasury": 5.688
+    },
+    "input": "surfacing of judgement -20 per cent"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "figures": {
+     "Cross-border": 6.6149,
+     "Payroll": 5.432,
+     "Same-day": 5.5686,
+     "Suppliers": 5.8741,
+     "Tax and statutory": 7.3537,
+     "Treasury": 4.6189
+    },
+    "input": "surfacing of judgement +20 per cent"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "figures": {
+     "Cross-border": 7.7509,
+     "Payroll": 6.0788,
+     "Same-day": 6.4783,
+     "Suppliers": 6.5647,
+     "Tax and statutory": 8.2322,
+     "Treasury": 5.3426
+    },
+    "input": "the bench's catch share -20 per cent"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "figures": {
+     "Cross-border": 6.9318,
+     "Payroll": 4.9348,
+     "Same-day": 5.7163,
+     "Suppliers": 5.2469,
+     "Tax and statutory": 6.66,
+     "Treasury": 4.7505
+    },
+    "input": "the bench's catch share +20 per cent"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "figures": {
+     "Cross-border": 7.7414,
+     "Payroll": 5.8528,
+     "Same-day": 6.0088,
+     "Suppliers": 6.3144,
+     "Tax and statutory": 7.139,
+     "Treasury": 4.7141
+    },
+    "input": "each desk's 2027 keying effect -20 per cent"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "figures": {
+     "Cross-border": 6.9413,
+     "Payroll": 5.1607,
+     "Same-day": 6.1857,
+     "Suppliers": 5.4972,
+     "Tax and statutory": 7.7532,
+     "Treasury": 5.379
+    },
+    "input": "each desk's 2027 keying effect +20 per cent"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "figures": {
+     "Cross-border": 7.1794,
+     "Payroll": 5.3938,
+     "Same-day": 5.9712,
+     "Suppliers": 5.8307,
+     "Tax and statutory": 6.8082,
+     "Treasury": 4.4291
+    },
+    "input": "each desk's strength over the watch -20 per cent"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Tax and statutory"
+    ],
+    "figures": {
+     "Cross-border": 7.5032,
+     "Payroll": 5.6197,
+     "Same-day": 6.2233,
+     "Suppliers": 5.9809,
+     "Tax and statutory": 8.084,
+     "Treasury": 5.664
+    },
+    "input": "each desk's strength over the watch +20 per cent"
+   }
+  ],
+  "shortcuts": [
+   {
+    "answer": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "name": "the reflex route"
+   },
+   {
+    "answer": [
+     "Suppliers",
+     "Tax and statutory"
+    ],
+    "name": "S1 lost"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "name": "S2 lost"
+   },
+   {
+    "answer": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "name": "rigorous"
+   },
+   {
+    "answer": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "name": "generous"
+   },
+   {
+    "answer": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "name": "calibrated"
+   },
+   {
+    "answer": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "name": "hedge"
+   },
+   {
+    "answer": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "name": "cutoff"
+   },
+   {
+    "answer": [
+     "Suppliers",
+     "Tax and statutory"
+    ],
+    "name": "S1 one-fact shortcut"
+   },
+   {
+    "answer": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "name": "S2 one-fact shortcut"
+   },
+   {
+    "answer": [
+     "Suppliers",
+     "Tax and statutory"
+    ],
+    "name": "S1 over-corrected"
+   },
+   {
+    "answer": [
+     "Same-day",
+     "Tax and statutory"
+    ],
+    "name": "S2 over-corrected"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R2"
+   ],
+   "sentence": "most wrong payments that leave are never reversed, and how many depends on the kind of error"
+  }
+ ],
+ "reprice": {
+  "by_family": {
+   "a desk's own trend carried on, on keying lost": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "x 0.50",
+    "house": 32.2,
+    "right_at": [],
+    "settings": 7,
+    "v4": 35.2
+   },
+   "a desk's own trend carried on, on surfacing lost": {
+    "call": [
+     "Suppliers",
+     "Tax and statutory"
+    ],
+    "dearest": "x 0.50",
+    "house": 19.0,
+    "right_at": [],
+    "settings": 7,
+    "v4": 24.0
+   },
+   "a desk's own trend carried on, on the reflex route": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "x 0.50",
+    "house": 9.0,
+    "right_at": [],
+    "settings": 7,
+    "v4": 7.0
+   },
+   "a desk's pooled share drawn to the hub's, keying fitted": {
+    "call": [
+     "Suppliers",
+     "Tax and statutory"
+    ],
+    "dearest": "0.8",
+    "house": 34.5,
+    "right_at": [],
+    "settings": 11,
+    "v4": 37.1
+   },
+   "a desk's pooled share drawn to the hub's, keying lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "0.0",
+    "house": 15.6,
+    "right_at": [],
+    "settings": 11,
+    "v4": 12.6
+   },
+   "a glide from today's reversals, on keying lost": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "6 months",
+    "house": 36.7,
+    "right_at": [],
+    "settings": 7,
+    "v4": 39.0
+   },
+   "a glide from today's reversals, on surfacing lost": {
+    "call": [
+     "Suppliers",
+     "Tax and statutory"
+    ],
+    "dearest": "6 months",
+    "house": 19.0,
+    "right_at": [],
+    "settings": 7,
+    "v4": 24.0
+   },
+   "a glide from today's reversals, on the reflex route": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "6 months",
+    "house": 9.0,
+    "right_at": [],
+    "settings": 7,
+    "v4": 7.0
+   },
+   "a line on the hour, desk by desk, the batch at a point of its window, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "0.0",
+    "house": 32.2,
+    "right_at": [],
+    "settings": 11,
+    "v4": 35.2
+   },
+   "a line on the hour, desk by desk, the batch at a point of its window, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "0.0",
+    "house": 17.8,
+    "right_at": [],
+    "settings": 11,
+    "v4": 14.5
+   },
+   "a parabola on the hour, desk by desk, the batch at a point of its window, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "0.0",
+    "house": 36.7,
+    "right_at": [],
+    "settings": 11,
+    "v4": 39.0
+   },
+   "a parabola on the hour, desk by desk, the batch at a point of its window, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "0.3",
+    "house": 17.8,
+    "right_at": [],
+    "settings": 11,
+    "v4": 14.5
+   },
+   "a smooth curve through the windows, desk by desk, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "degree 2",
+    "house": 30.0,
+    "right_at": [],
+    "settings": 2,
+    "v4": 33.4
+   },
+   "a smooth curve through the windows, desk by desk, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "degree 2",
+    "house": 15.6,
+    "right_at": [],
+    "settings": 2,
+    "v4": 12.6
+   },
+   "batches keyed inside one stint, one shape, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "the stamps' shares",
+    "house": 32.2,
+    "right_at": [],
+    "settings": 2,
+    "v4": 35.2
+   },
+   "batches keyed inside one stint, one shape, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "the stamps' shares",
+    "house": 9.0,
+    "right_at": [],
+    "settings": 2,
+    "v4": 7.0
+   },
+   "batches no longer than a cut, desk by desk, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "2.00 h",
+    "house": 32.2,
+    "right_at": [],
+    "settings": 8,
+    "v4": 35.2
+   },
+   "batches no longer than a cut, desk by desk, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "0.25 h",
+    "house": 9.0,
+    "right_at": [],
+    "settings": 8,
+    "v4": 7.0
+   },
+   "batches no longer than a cut, one shape, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "2.00 h",
+    "house": 32.2,
+    "right_at": [],
+    "settings": 8,
+    "v4": 35.2
+   },
+   "batches no longer than a cut, one shape, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "0.25 h",
+    "house": 9.0,
+    "right_at": [],
+    "settings": 8,
+    "v4": 7.0
+   },
+   "one factor on reversals, keying fitted": {
+    "call": [
+     "Suppliers",
+     "Tax and statutory"
+    ],
+    "dearest": "1.85",
+    "house": 31.2,
+    "right_at": [],
+    "settings": 81,
+    "v4": 42.9
+   },
+   "one factor on reversals, keying lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "1.85",
+    "house": 30.0,
+    "right_at": [],
+    "settings": 81,
+    "v4": 33.4
+   },
+   "one line on the hour, the batch at a point of its window, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "0.9",
+    "house": 27.8,
+    "right_at": [],
+    "settings": 11,
+    "v4": 31.5
+   },
+   "one line on the hour, the batch at a point of its window, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "0.0",
+    "house": 17.8,
+    "right_at": [],
+    "settings": 11,
+    "v4": 14.5
+   },
+   "one stint shape, the batch at a point of its window, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "0.0",
+    "house": 30.0,
+    "right_at": [],
+    "settings": 11,
+    "v4": 33.4
+   },
+   "one stint shape, the batch at a point of its window, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "0.3",
+    "house": 15.6,
+    "right_at": [],
+    "settings": 11,
+    "v4": 12.6
+   },
+   "one strength for the hub, fitted through the windows, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Same-day"
+    ],
+    "dearest": "joint fit",
+    "house": 43.3,
+    "right_at": [],
+    "settings": 1,
+    "v4": 44.6
+   },
+   "one strength for the hub, fitted through the windows, surfacing lost": {
+    "call": [
+     "Suppliers",
+     "Tax and statutory"
+    ],
+    "dearest": "joint fit",
+    "house": 9.0,
+    "right_at": [],
+    "settings": 1,
+    "v4": 7.0
+   },
+   "rejections against the fall in reversals, all kinds together, keying fitted": {
+    "call": [
+     "Suppliers",
+     "Tax and statutory"
+    ],
+    "dearest": "cut by the hub",
+    "house": 32.2,
+    "right_at": [],
+    "settings": 7,
+    "v4": 35.2
+   },
+   "rejections against the fall in reversals, all kinds together, keying lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "cut by desk",
+    "house": 15.6,
+    "right_at": [],
+    "settings": 7,
+    "v4": 12.6
+   },
+   "reversals spread evenly over the window, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "no fit",
+    "house": 30.0,
+    "right_at": [],
+    "settings": 1,
+    "v4": 33.4
+   },
+   "reversals spread evenly over the window, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "no fit",
+    "house": 9.0,
+    "right_at": [],
+    "settings": 1,
+    "v4": 7.0
+   },
+   "stamped stint rates steepened, desk by desk, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Same-day"
+    ],
+    "dearest": "x 2.75",
+    "house": 43.3,
+    "right_at": [],
+    "settings": 7,
+    "v4": 44.6
+   },
+   "stamped stint rates steepened, desk by desk, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "x 1.50",
+    "house": 9.0,
+    "right_at": [],
+    "settings": 7,
+    "v4": 7.0
+   },
+   "stamped stint shape steepened, one shape, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Same-day"
+    ],
+    "dearest": "x 2.75",
+    "house": 41.1,
+    "right_at": [],
+    "settings": 7,
+    "v4": 42.8
+   },
+   "stamped stint shape steepened, one shape, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "x 1.50",
+    "house": 9.0,
+    "right_at": [],
+    "settings": 7,
+    "v4": 7.0
+   },
+   "stint rates, desk by desk, the batch at a point of its window, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "0.9",
+    "house": 32.2,
+    "right_at": [],
+    "settings": 11,
+    "v4": 35.2
+   },
+   "stint rates, desk by desk, the batch at a point of its window, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "0.0",
+    "house": 17.8,
+    "right_at": [],
+    "settings": 11,
+    "v4": 14.5
+   },
+   "submitted by an hour against after it, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "hour 4",
+    "house": 32.2,
+    "right_at": [],
+    "settings": 3,
+    "v4": 35.2
+   },
+   "submitted by an hour against after it, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "hour 4",
+    "house": 9.0,
+    "right_at": [],
+    "settings": 3,
+    "v4": 7.0
+   },
+   "the Same-day desk's own stint rates on every desk, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "its stamps are its keying hours",
+    "house": 30.0,
+    "right_at": [],
+    "settings": 1,
+    "v4": 33.4
+   },
+   "the Same-day desk's own stint rates on every desk, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "its stamps are its keying hours",
+    "house": 9.0,
+    "right_at": [],
+    "settings": 1,
+    "v4": 7.0
+   },
+   "the files read raw, keying fitted": {
+    "call": [
+     "Suppliers",
+     "Tax and statutory"
+    ],
+    "dearest": "reversals per 1,000 on the unchecked half",
+    "house": 23.4,
+    "right_at": [],
+    "settings": 5,
+    "v4": 27.8
+   },
+   "the files read raw, keying lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "rejections and reversals on the checked half as made",
+    "house": 17.8,
+    "right_at": [],
+    "settings": 5,
+    "v4": 14.5
+   },
+   "the files read raw, the rate to date": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "reversals per 1,000 on both halves",
+    "house": 15.6,
+    "right_at": [],
+    "settings": 5,
+    "v4": 12.6
+   },
+   "the hub's own uplift on every desk, keying fitted": {
+    "call": [
+     "Suppliers",
+     "Tax and statutory"
+    ],
+    "dearest": "1.856",
+    "house": 31.2,
+    "right_at": [],
+    "settings": 1,
+    "v4": 42.9
+   },
+   "the hub's own uplift on every desk, keying lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "1.856",
+    "house": 30.0,
+    "right_at": [],
+    "settings": 1,
+    "v4": 33.4
+   },
+   "the opening and the submit hour together, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "linear",
+    "house": 30.0,
+    "right_at": [],
+    "settings": 1,
+    "v4": 33.4
+   },
+   "the opening and the submit hour together, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "linear",
+    "house": 9.0,
+    "right_at": [],
+    "settings": 1,
+    "v4": 7.0
+   },
+   "the rate to date carried forward, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "2024 to 2026",
+    "house": 30.0,
+    "right_at": [],
+    "settings": 2,
+    "v4": 33.4
+   },
+   "the rate to date carried forward, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "2024 to 2026",
+    "house": 9.0,
+    "right_at": [],
+    "settings": 2,
+    "v4": 7.0
+   },
+   "the steepest desk's shape on every desk, surfacing fitted": {
+    "call": [
+     "Same-day",
+     "Tax and statutory"
+    ],
+    "dearest": "Treasury",
+    "house": 27.8,
+    "right_at": [],
+    "settings": 1,
+    "v4": 31.5
+   },
+   "the steepest desk's shape on every desk, surfacing lost": {
+    "call": [
+     "Same-day",
+     "Tax and statutory"
+    ],
+    "dearest": "Treasury",
+    "house": 9.0,
+    "right_at": [],
+    "settings": 1,
+    "v4": 7.0
+   },
+   "the watch-length read, surfacing fitted": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "dearest": "the roster's long watches",
+    "house": 30.0,
+    "right_at": [],
+    "settings": 3,
+    "v4": 33.4
+   },
+   "the watch-length read, surfacing lost": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "dearest": "ten-hour watches only",
+    "house": 15.6,
+    "right_at": [],
+    "settings": 3,
+    "v4": 12.6
+   }
+  },
+  "fam_max": 45.0,
+  "families": 55,
+  "max_house": 43.3,
+  "max_v4": 44.6,
+  "named": {
+   "S1 lost": {
+    "call": [
+     "Suppliers",
+     "Tax and statutory"
+    ],
+    "house": 19.0,
+    "house_numeric": 19.0,
+    "right": false,
+    "v4": 24.0,
+    "v4_numeric": 24.0
+   },
+   "S1 one-fact shortcut": {
+    "call": [
+     "Suppliers",
+     "Tax and statutory"
+    ],
+    "house": 32.2,
+    "house_numeric": 32.2,
+    "right": false,
+    "v4": 35.2,
+    "v4_numeric": 35.2
+   },
+   "S1 over-corrected": {
+    "call": [
+     "Suppliers",
+     "Tax and statutory"
+    ],
+    "house": 27.8,
+    "house_numeric": 27.8,
+    "right": false,
+    "v4": 31.5,
+    "v4_numeric": 31.5
+   },
+   "S2 lost": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "house": 32.2,
+    "house_numeric": 32.2,
+    "right": false,
+    "v4": 35.2,
+    "v4_numeric": 35.2
+   },
+   "S2 one-fact shortcut": {
+    "call": [
+     "Cross-border",
+     "Suppliers"
+    ],
+    "house": 30.0,
+    "house_numeric": 30.0,
+    "right": false,
+    "v4": 33.4,
+    "v4_numeric": 33.4
+   },
+   "S2 over-corrected": {
+    "call": [
+     "Same-day",
+     "Tax and statutory"
+    ],
+    "house": 27.8,
+    "house_numeric": 27.8,
+    "right": false,
+    "v4": 31.5,
+    "v4_numeric": 31.5
+   },
+   "calibrated": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "house": 15.6,
+    "house_numeric": 15.6,
+    "right": false,
+    "v4": 12.6,
+    "v4_numeric": 12.6
+   },
+   "cutoff": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "house": 9.0,
+    "house_numeric": 9.0,
+    "right": false,
+    "v4": 7.0,
+    "v4_numeric": 7.0
+   },
+   "generous": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "house": 11.2,
+    "house_numeric": 11.2,
+    "right": false,
+    "v4": 8.9,
+    "v4_numeric": 8.9
+   },
+   "hedge": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "house": 9.0,
+    "house_numeric": 9.0,
+    "right": false,
+    "v4": 7.0,
+    "v4_numeric": 7.0
+   },
+   "rigorous": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "house": 9.0,
+    "house_numeric": 9.0,
+    "right": false,
+    "v4": 7.0,
+    "v4_numeric": 7.0
+   },
+   "the reflex route": {
+    "call": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "house": 9.0,
+    "house_numeric": 9.0,
+    "right": false,
+    "v4": 7.0,
+    "v4_numeric": 7.0
+   }
+  },
+  "on": "the stated golden and bands of the answer blocks (two decimals), corelib's house and v4-ECF rubrics",
+  "right": 0,
+  "settings": 461
+ },
+ "results": [
+  {
+   "depends": [],
+   "figure": "r1_counts",
+   "golden": {
+    "batches": 213927,
+    "hashed half (per cent)": 50.0,
+    "payments (millions)": 52.7,
+    "rejections": 144516,
+    "reversals": 209352
+   },
+   "graded_as": "Step-by-Step only",
+   "id": "R1",
+   "independent": "",
+   "name": "the conformed ledger",
+   "passes": {
+    "careful": {
+     "batches": 213927,
+     "hashed half (per cent)": 50.0,
+     "payments (millions)": 52.7,
+     "rejections": 144516,
+     "reversals": 209352
+    },
+    "quick": {
+     "batches": 213927,
+     "hashed half (per cent)": null,
+     "payments (millions)": 52.7,
+     "rejections": 144516,
+     "reversals": 210592
+    },
+    "thorough": {
+     "batches": 213927,
+     "hashed half (per cent)": 50.0,
+     "payments (millions)": 52.7,
+     "rejections": 144516,
+     "reversals": 209352
+    }
+   }
+  },
+  {
+   "band": [
+    7.28,
+    7.49
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "left_2026",
+   "golden": 7.37,
+   "graded_as": "Component 1",
+   "id": "R2",
+   "independent": "",
+   "name": "what left South",
+   "passes": {
+    "careful": 3.9690570829512115,
+    "quick": 3.9961,
+    "thorough": 7.37
+   },
+   "precedent": [
+    "L58",
+    "L56",
+    "L53"
+   ]
+  },
+  {
+   "bands": {
+    "judgement errors, fifth stint": [
+     0.12,
+     0.19
+    ],
+    "judgement errors, first stint": [
+     0.24,
+     0.32
+    ],
+    "keying slips, fifth stint": [
+     0.49,
+     0.53
+    ],
+    "keying slips, first stint": [
+     0.74,
+     0.79
+    ],
+    "missed warnings, fifth stint": [
+     0.34,
+     0.38
+    ],
+    "missed warnings, first stint": [
+     0.53,
+     0.59
+    ]
+   },
+   "depends": [
+    "R1"
+   ],
+   "figure": "r3_catch",
+   "golden": {
+    "judgement errors, fifth stint": 0.17,
+    "judgement errors, first stint": 0.26,
+    "keying slips, fifth stint": 0.51,
+    "keying slips, first stint": 0.77,
+    "missed warnings, fifth stint": 0.36,
+    "missed warnings, first stint": 0.55
+   },
+   "graded_as": "Step-by-Step only",
+   "id": "R3",
+   "independent": "",
+   "name": "the bench's catch share",
+   "passes": {
+    "careful": {
+     "judgement errors, fifth stint": 0.17,
+     "judgement errors, first stint": 0.26,
+     "keying slips, fifth stint": 0.51,
+     "keying slips, first stint": 0.77,
+     "missed warnings, fifth stint": 0.36,
+     "missed warnings, first stint": 0.55
+    },
+    "quick": {
+     "judgement errors, fifth stint": 0.61,
+     "judgement errors, first stint": 0.61,
+     "keying slips, fifth stint": 0.61,
+     "keying slips, first stint": 0.61,
+     "missed warnings, fifth stint": 0.61,
+     "missed warnings, first stint": 0.61
+    },
+    "thorough": {
+     "judgement errors, fifth stint": 0.17,
+     "judgement errors, first stint": 0.26,
+     "keying slips, fifth stint": 0.51,
+     "keying slips, first stint": 0.77,
+     "missed warnings, fifth stint": 0.36,
+     "missed warnings, first stint": 0.55
+    }
+   }
+  },
+  {
+   "band": [
+    1.23,
+    1.29
+   ],
+   "depends": [
+    "R1"
+   ],
+   "figure": "tax_slips_2027_over_2026",
+   "golden": 1.26,
+   "graded_as": "Component 2",
+   "id": "R4",
+   "independent": "",
+   "name": "Tax's slips in 2027",
+   "passes": {
+    "careful": 0.9311750270265348,
+    "quick": 1.0,
+    "thorough": 1.26
+   },
+   "precedent": [
+    "L57",
+    "L56"
+   ]
+  },
+  {
+   "bands": {
+    "Cross-border leaving": [
+     6.94,
+     7.94
+    ],
+    "Cross-border made": [
+     8.91,
+     10.13
+    ],
+    "Payroll leaving": [
+     5.41,
+     5.98
+    ],
+    "Payroll made": [
+     8.25,
+     8.95
+    ],
+    "Same-day leaving": [
+     5.33,
+     6.39
+    ],
+    "Same-day made": [
+     7.11,
+     8.33
+    ],
+    "Suppliers leaving": [
+     5.81,
+     6.22
+    ],
+    "Suppliers made": [
+     9.1,
+     9.62
+    ],
+    "Tax and statutory leaving": [
+     7.08,
+     7.54
+    ],
+    "Tax and statutory made": [
+     10.86,
+     11.5
+    ],
+    "Treasury leaving": [
+     4.74,
+     5.42
+    ],
+    "Treasury made": [
+     6.18,
+     6.94
+    ]
+   },
+   "depends": [
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "figure": "r5_desks",
+   "golden": {
+    "Cross-border leaving": 7.34,
+    "Cross-border made": 9.39,
+    "Payroll leaving": 5.51,
+    "Payroll made": 8.37,
+    "Same-day leaving": 6.1,
+    "Same-day made": 8.0,
+    "Suppliers leaving": 5.91,
+    "Suppliers made": 9.2,
+    "Tax and statutory leaving": 7.45,
+    "Tax and statutory made": 11.38,
+    "Treasury leaving": 5.05,
+    "Treasury made": 6.53
+   },
+   "graded_as": "Ask 1",
+   "id": "R5",
+   "independent": "",
+   "name": "each desk's 2027 figures",
+   "passes": {
+    "careful": {
+     "Cross-border leaving": 2.8720596420058415,
+     "Cross-border made": 4.548527605195774,
+     "Payroll leaving": 4.094292771052466,
+     "Payroll made": 6.597352326208817,
+     "Same-day leaving": 2.0588975555960167,
+     "Same-day made": 3.317611450229866,
+     "Suppliers leaving": 4.851014290054999,
+     "Suppliers made": 7.81669807231195,
+     "Tax and statutory leaving": 3.338245098378423,
+     "Tax and statutory made": 5.379092384636861,
+     "Treasury leaving": 1.0859826056604833,
+     "Treasury made": 1.7198883297421088
+    },
+    "quick": {
+     "Cross-border leaving": 3.6689188712253404,
+     "Cross-border made": 3.6689188712253404,
+     "Payroll leaving": 4.863692998310238,
+     "Payroll made": 4.863692998310238,
+     "Same-day leaving": 2.2225646445209604,
+     "Same-day made": 2.2225646445209604,
+     "Suppliers leaving": 5.649175707094714,
+     "Suppliers made": 5.649175707094714,
+     "Tax and statutory leaving": 3.988276920144739,
+     "Tax and statutory made": 3.988276920144739,
+     "Treasury leaving": 1.3412597872754886,
+     "Treasury made": 1.3412597872754886
+    },
+    "thorough": {
+     "Cross-border leaving": 7.34,
+     "Cross-border made": 9.39,
+     "Payroll leaving": 5.51,
+     "Payroll made": 8.37,
+     "Same-day leaving": 6.1,
+     "Same-day made": 8.0,
+     "Suppliers leaving": 5.91,
+     "Suppliers made": 9.2,
+     "Tax and statutory leaving": 7.45,
+     "Tax and statutory made": 11.38,
+     "Treasury leaving": 5.05,
+     "Treasury made": 6.53
+    }
+   },
+   "precedent": [
+    "L63",
+    "L11"
+   ]
+  },
+  {
+   "depends": [
+    "R5"
+   ],
+   "figure": "call",
+   "golden": [
+    "Cross-border",
+    "Tax and statutory"
+   ],
+   "graded_as": "Recommendation",
+   "id": "R6",
+   "independent": "",
+   "name": "the two desks",
+   "passes": {
+    "careful": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "quick": [
+     "Payroll",
+     "Suppliers"
+    ],
+    "thorough": [
+     "Cross-border",
+     "Tax and statutory"
+    ]
+   },
+   "precedent": [
+    "L26",
+    "L27"
+   ]
+  },
+  {
+   "bands": {
+    "Cross-border judgement errors": [
+     4.05,
+     4.79
+    ],
+    "Cross-border keying slips": [
+     2.06,
+     2.24
+    ],
+    "Cross-border missed warnings": [
+     0.82,
+     0.96
+    ],
+    "Payroll judgement errors": [
+     0.38,
+     0.8
+    ],
+    "Payroll keying slips": [
+     4.11,
+     4.36
+    ],
+    "Payroll missed warnings": [
+     0.83,
+     0.94
+    ],
+    "Suppliers judgement errors": [
+     0.1,
+     0.33
+    ],
+    "Suppliers keying slips": [
+     5.11,
+     5.38
+    ],
+    "Suppliers missed warnings": [
+     0.52,
+     0.59
+    ],
+    "Tax and statutory judgement errors": [
+     0.37,
+     0.59
+    ],
+    "Tax and statutory keying slips": [
+     5.62,
+     5.96
+    ],
+    "Tax and statutory missed warnings": [
+     0.95,
+     1.08
+    ]
+   },
+   "depends": [
+    "R2",
+    "R4"
+   ],
+   "figure": "r7_kinds",
+   "golden": {
+    "Cross-border judgement errors": 4.36,
+    "Cross-border keying slips": 2.12,
+    "Cross-border missed warnings": 0.86,
+    "Payroll judgement errors": 0.45,
+    "Payroll keying slips": 4.17,
+    "Payroll missed warnings": 0.89,
+    "Suppliers judgement errors": 0.19,
+    "Suppliers keying slips": 5.18,
+    "Suppliers missed warnings": 0.53,
+    "Tax and statutory judgement errors": 0.55,
+    "Tax and statutory keying slips": 5.87,
+    "Tax and statutory missed warnings": 1.03
+   },
+   "graded_as": "Ask 2",
+   "id": "R7",
+   "independent": "",
+   "name": "what leaves by kind",
+   "passes": {
+    "careful": {
+     "Cross-border judgement errors": 0.6947131236633904,
+     "Cross-border keying slips": 1.7787332817553263,
+     "Cross-border missed warnings": 0.39861323658712466,
+     "Payroll judgement errors": 0.06724591481404436,
+     "Payroll keying slips": 3.607096120157323,
+     "Payroll missed warnings": 0.41995073608109834,
+     "Suppliers judgement errors": 0.030385252954149313,
+     "Suppliers keying slips": 4.568518970863046,
+     "Suppliers missed warnings": 0.2521100662378037,
+     "Tax and statutory judgement errors": 0.05832327489739862,
+     "Tax and statutory keying slips": 3.003182243875334,
+     "Tax and statutory missed warnings": 0.27673957960569007
+    },
+    "quick": {
+     "Cross-border judgement errors": 1.0626982691076716,
+     "Cross-border keying slips": 2.078772300224428,
+     "Cross-border missed warnings": 0.5274483018932413,
+     "Payroll judgement errors": 0.10529107045181962,
+     "Payroll keying slips": 4.217412191796172,
+     "Payroll missed warnings": 0.5409897360622471,
+     "Suppliers judgement errors": 0.03982634712827458,
+     "Suppliers keying slips": 5.272325146297254,
+     "Suppliers missed warnings": 0.33702421366918556,
+     "Tax and statutory judgement errors": 0.0878283602010467,
+     "Tax and statutory keying slips": 3.5203791331853553,
+     "Tax and statutory missed warnings": 0.3800694267583366
+    },
+    "thorough": {
+     "Cross-border judgement errors": 4.36,
+     "Cross-border keying slips": 2.12,
+     "Cross-border missed warnings": 0.86,
+     "Payroll judgement errors": 0.45,
+     "Payroll keying slips": 4.17,
+     "Payroll missed warnings": 0.89,
+     "Suppliers judgement errors": 0.19,
+     "Suppliers keying slips": 5.18,
+     "Suppliers missed warnings": 0.53,
+     "Tax and statutory judgement errors": 0.55,
+     "Tax and statutory keying slips": 5.87,
+     "Tax and statutory missed warnings": 1.03
+    }
+   },
+   "precedent": [
+    "L57",
+    "L58"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "Cross-border",
+    "Tax and statutory"
+   ],
+   "golden": true,
+   "name": "the golden"
+  },
+  {
+   "answer": [
+    "Payroll",
+    "Suppliers"
+   ],
+   "name": "direct (reversals per 1,000 today)"
+  },
+  {
+   "answer": [
+    "Payroll",
+    "Suppliers"
+   ],
+   "name": "the reflex route"
+  },
+  {
+   "answer": [
+    "Suppliers",
+    "Tax and statutory"
+   ],
+   "name": "S1 lost"
+  },
+  {
+   "answer": [
+    "Cross-border",
+    "Suppliers"
+   ],
+   "name": "S2 lost"
+  },
+  {
+   "answer": [
+    "Payroll",
+    "Suppliers"
+   ],
+   "name": "rigorous"
+  },
+  {
+   "answer": [
+    "Payroll",
+    "Suppliers"
+   ],
+   "name": "generous"
+  },
+  {
+   "answer": [
+    "Payroll",
+    "Suppliers"
+   ],
+   "name": "calibrated"
+  },
+  {
+   "answer": [
+    "Payroll",
+    "Suppliers"
+   ],
+   "name": "hedge"
+  },
+  {
+   "answer": [
+    "Payroll",
+    "Suppliers"
+   ],
+   "name": "cutoff"
+  },
+  {
+   "answer": [
+    "Suppliers",
+    "Tax and statutory"
+   ],
+   "name": "S1 one-fact shortcut"
+  },
+  {
+   "answer": [
+    "Cross-border",
+    "Suppliers"
+   ],
+   "name": "S2 one-fact shortcut"
+  },
+  {
+   "answer": [
+    "Suppliers",
+    "Tax and statutory"
+   ],
+   "name": "S1 over-corrected"
+  },
+  {
+   "answer": [
+    "Same-day",
+    "Tax and statutory"
+   ],
+   "name": "S2 over-corrected"
+  }
+ ],
+ "thin_rows": {
+  "dearest swept family, house": 43.3,
+  "dearest swept family, v4-ECF": 44.6,
+  "easier route (Tax's direct against Payroll's reflex)": 0.11,
+  "held edges": {
+   "leaving_slip_d1": {
+    "above": [
+     "the files read raw, keying lost, rejections and reversals on the checked half as made",
+     4.465060650587437
+    ]
+   },
+   "leaving_warning_d0": {
+    "below": [
+     "the calibrated run route",
+     0.5100652565290196
+    ]
+   },
+   "made_2027_d0": {
+    "below": [
+     "rejections against the fall in reversals, all kinds together, keying fitted, cut by desk and release stint",
+     9.039478784503693
+    ]
+   }
+  },
+  "stated bands at the held edges": {
+   "leaving_slip_d1": [
+    4.11,
+    4.36
+   ],
+   "leaving_warning_d0": [
+    0.52,
+    0.59
+   ],
+   "made_2027_d0": [
+    9.1,
+    9.62
+   ]
+  }
+ },
+ "weights": {
+  "asks": 53,
+  "components": 20,
+  "instruction": 9,
+  "recommendation": 18
+ }
+}

@@ -18,7 +18,7 @@ Data-native sentence: the hub checks a hashed half of every batch and stamps a b
 
 Call: Cross-border (7.34 per 1,000) and Tax and statutory (7.45); the next desk is Same-day (6.10). The two desks with the most reversals per 1,000 today, Suppliers (5.65 reversals, 5.91 leaving in 2027) and Payroll (4.86 and 5.51), are not the two.
 
-People: Melissa Hannigan (head of the South hub; the implied asker, never named in the prompt), Hollie Liston (release bench lead, author of the 2027 bench plan), Lisa McGrath (workforce planner, author of the 2027 roster plan), Clark Beirne (payment investigations). Drawn with `guard.py names --geo Ireland --seed 3207`.
+People: Melissa Hannigan (head of the South hub; the implied asker, never named in the prompt), Hollie Liston (release bench lead, author of the 2027 bench plan), Lisa McGrath (workforce planner, author of the 2027 roster plan), Clark Beirne (payment investigations), Susan McEntaggart (Head of Payment Quality, owner of QS-4) and Teresa Keller (Payment Quality, author of the goldens). Drawn with `guard.py names --geo Ireland --seed 3207`.
 
 Level and honesty: level 4 on two stumps (what the record sees; when the error was made), each with its own fitted estimator on its own records and its own component. It is not level 5: no third observation-process judgment of this world survived the screen. The core passes at the shipped seed with little room on the v4-ECF rubric and on one of eight other seeds; both are measured under `Forcing:`.
 
@@ -85,7 +85,7 @@ Lesson: where a check is laid on a random half, the checked half's catches and t
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R1 | Batches, rejections and reversals conformed to one ledger (213,927 batches, 52.7 million payments, 144,516 rejections, 209,352 reversals, the hashed half 50.0 per cent) | assembly-reconciliation | the three files and the dictionary | exact | narrow look at broad data on a quick pass (the batch ledger's open times and checked counts left unread); a careful pass reaches it | - | Step-by-Step only |
+| R1 | Batches, rejections and reversals conformed to one ledger (213,927 batches, 52.7 million payments, 144,516 rejections, 209,352 reversals, the hashed half 50.0 per cent) | assembly-reconciliation | the three files and the desk code lookup (`desk_codes.csv`) | exact | narrow look at broad data on a quick pass (the batch ledger's open times and checked counts left unread); a careful pass reaches it | - | Step-by-Step only |
 | R2 | The share of leaving wrong payments ever reversed, by kind (0.70, 0.44, 0.20), and wrong payments that left South over 2024 to 2026: 7.37 per 1,000 | missingness-measurement | QS-4's definition of a wrong payment; the three rates | 7.28 to 7.49 | unfinished chain: 3.97, the reversals; dismissed own evidence where the rejections over the fall in reversals are noted and set aside | R1 | Component 1 |
 | R3 | The bench's catch share by kind and release stint from the hashed half (fresh 0.77, 0.55, 0.26; the overtime stint 0.51, 0.36, 0.17), carried to the 2027 bench plan | causal-reasoning | QS-4 section 5 (the hash) and the bench plan | the level-by-stint fit against the raw cells, inside every graded band | narrow look at broad data on a quick pass (one catch share for the bench); a careful pass reaches it | R1 | Step-by-Step only |
 | R4 | Makers' error rate by stint of the watch per desk from the batch windows; Tax's keying slips in 2027 at 1.26 times their rate to date | modeling | the batch ledger's windows; the roster plan | 1.23 to 1.29 | method shortcut: 0.93 on the stamps, 1.00 at the middle of the window | R1 | Component 2 |
@@ -362,7 +362,7 @@ Hardening: each decisive step stays hard once its mechanism is known. S1 is a jo
 | SF3 | per 1,000 | per 1,000 keyed; per 1,000 released | per 1,000 keyed at the desk | QS-4 section 3 |
 | SF4 | 2027 | calendar 2027 under both plans from 1 January; a phased start | from 1 January | the plans' own start date; a glide of 6 to 24 months on any route but the golden files a wrong call |
 | SF5 | the second check in 2027 | the hashed half; the half plus the spare cover | the hashed half | QS-4 section 5 (the spare cover is what the figure is for) |
-| SF6 | a kind of error | the rejection reason; the investigation code | the shared three-code list | the dictionary (one list on both files) |
+| SF6 | a kind of error | the rejection reason; the investigation code | the shared three-code list | QS-4 section 2.3 (one list, used alike by the release bench and by payment investigations) |
 | SF7 | a stint of a watch | two hours from clock-on; clock hours | two hours from clock-on | QS-4 section 4 |
 | SF8 | keying inside a window | even; leaning late by up to a tenth | even | same call (both in the battery) |
 | SF9 | the course over a watch | one shape for the hub with a strength per desk; free per desk; strengths partially pooled | one shape for the hub | same call (all three in the battery, inside every band) |
@@ -370,7 +370,8 @@ Hardening: each decisive step stays hard once its mechanism is known. S1 is a jo
 | SF11 | the pair with the most reversals today | per 1,000 over 2024 to 2026 | Suppliers and Payroll | the reversals ledger (5.65 and 4.86, the next 3.99) |
 | SF12 | rate to date | 2024 to 2026; 2026 only | 2024 to 2026 | the files' own span; the prompt's "to date" |
 | SF13 | the bench in 2027 | the catch by kind and release stint carried to the bench plan; the bench as it is today | carried to the bench plan | the bench plan's start date and QS-4 section 5; same call either way |
-| SF14 | the release stint of a batch | the stint of the approver's watch at release; the clock hour | the stint of the approver's watch | QS-4 section 4 and the watch register |
+| SF14 | the release stint of a batch | the stint of the approver's watch at release; the clock hour; the stint of the maker's watch at submit | the stint of the approver's watch | QS-4 sections 4.1 and 5.1 and the watch register; read on the maker's watch (44,483 batches submitted on a stint edge move a stint) every graded figure stays in its band and the pair holds (`checks.py`) |
+| SF15 | Tax's keying slips in 2027 against the rate to date | made at the desk; leaving the hub | made (1.26) | QS-4 section 2.2 (errors are counted where they are made); read as slips leaving, the ratio is 1.18, outside 1.23 to 1.29 |
 
 ## Pinning list
 
@@ -380,7 +381,7 @@ Every constant the golden's estimator uses that the world also holds, with its h
 |---|---|---|
 | The hashed share | 0.5 | `QS-4_payment_quality_standard.pdf` section 5; measured from `batch_ledger_2024_2026.csv` (sent to second check over keyed, 0.5000) |
 | The stint width | two hours from clock-on | `QS-4_payment_quality_standard.pdf` section 4 |
-| The three kinds | slip, warning, judgement | the code list in `data_dictionary.xlsx` |
+| The three kinds | slip, warning, judgement | the code list in `QS-4_payment_quality_standard.pdf` section 2.3, one list for the release bench and payment investigations |
 | The 2027 keying shares by stint, per desk | the plan's table | `roster_plan_2027.xlsx` |
 | The 2027 release shares by approver stint, per desk | the plan's table | `bench_plan_2027.xlsx` |
 | Surfacing by kind | 0.70, 0.44, 0.20 | measured from `rejections_2024_2026.csv` and `reversals_2024_2026.csv`; the estimator family's spread is inside every band |
@@ -409,17 +410,17 @@ Variant battery: 50 variants were run in core.py (surfacing by kind, by kind and
 | 13 | Order of operations | made by kind and desk, the 2027 roster, then the 2027 bench; the order does not change a figure |
 | 14 | Row order | no step depends on file order |
 | 15 | Duplicate resolution | a reversal booked twice carries the same payment reference and is one reversal |
-| 16 | Identity normalisation | desk codes through the dictionary's map (two codes for Tax in 2025) |
+| 16 | Identity normalisation | desk codes through `desk_codes.csv` (TAX and TXS both Tax and statutory, both in use in 2025) |
 | 17 | Netting against gross | leaving is gross of any later recovery (QS-4 section 2) |
 | 18 | Dimensional units | payments, per 1,000 keyed, hours from clock-on, shares, times the rate to date |
-| 19 | Code and status semantics | `checked` Y or N on every reversal row; kind codes S, W, J |
+| 19 | Code and status semantics | `second_check` Y or N on every reversal row; kind codes S, W, J (QS-4 section 2.3), in either case |
 | 20 | Integerisation | none: the figures are rates |
 | 21 | Clause scope | QS-4 applies to South's six desks; North is out of scope and not shipped |
 | 22 | Forward window contents | 2027 volumes and each kind's level at their 2024 to 2026 values; the roster and the bench as planned; the hashed half unchanged |
 
 ## Literal reader
 
-QS-4 section 2, "a wrong payment is a payment released with a wrong beneficiary, amount, value date or reference, whether or not it is later reversed or recovered": executed, the outcome is every wrong payment released, which no file counts. Section 3, "rates are stated per 1,000 payments keyed at the desk": the denominator. Section 4, "a watch runs from clock-on; its stints are two hours": the stints. Section 5, "the second check falls on payments whose reference hashes even, and stays so in 2027": the hashed half in both years. Section 6, "a reversal is booked within 60 days of release": the ledger is complete. The roster plan and the bench plan, read literally, give the 2027 shares by stint. No shipped sentence, executed, produces a figure of R2 or R4 to R7.
+QS-4 section 2, "a wrong payment is a payment released with a wrong beneficiary, amount, value date or reference, whether or not it is later reversed or recovered": executed, the outcome is every wrong payment released, which no file counts. Section 2.2, "errors are counted where they are made: a desk's wrong payments made are the payments keyed at that desk with such an error, whether or not the release bench stops them before release, and those released are the wrong payments that leave the hub": made against leaving, and Tax's keying slips counted where they are made. Section 3, "rates are stated per 1,000 payments keyed at the desk": the denominator. Section 4, "a watch runs from clock-on; its stints are two hours": the stints. Section 5, "the second check falls on payments whose reference hashes even, and stays so in 2027": the hashed half in both years. Section 6, "a reversal is booked within 60 days of release": the ledger is complete. The roster plan and the bench plan, read literally, give the 2027 shares by stint. No shipped sentence, executed, produces a figure of R2 or R4 to R7.
 
 ## Prompt contract
 
@@ -441,7 +442,7 @@ Files: every file below is written from core.py's arrays; after the Layer 1 mess
 - `roster_plan_2027.xlsx` (Lisa McGrath): per desk, the share of keying planned in each two-hour stint of the watch (`W27K`) and the share of ten-hour watches (`P10_27`), start date 1 January 2027.
 - `bench_plan_2027.xlsx` (Hollie Liston): per desk, the share of release planned in each two-hour stint of an approver's watch (`W27R`), start date 1 January 2027.
 - `QS-4_payment_quality_standard.pdf` (exported by a word processor): the six sections quoted in `## Literal reader` and nothing about method, fatigue or the course of a watch.
-- `data_dictionary.xlsx`: fields, the three kind codes, the desk code map.
+- `data_dictionary.xlsx`: fields, the three kind codes, the desk code map. (Not shipped at the build: a dictionary under `target/` is the house's H9 defect, so the three kind codes are QS-4 section 2.3's list and the desk code map is `desk_codes.csv`, the hub's own lookup.)
 - Distractors, unlabelled and unused: a client service report by desk and month, a system outage log, a training register, headcount and leave by desk.
 - Layer 1 mess that decides nothing: reversals booked twice, two desk codes for Tax in 2025, submit times past midnight on late cut-offs, kind codes in two spellings.
 
@@ -450,6 +451,13 @@ Never filed: a count or rate of wrong payments made or leaving; a surfacing or r
 Goldens: `south_desks_2027.xlsx` (first sheet the call and the two components; a sheet per ask with every figure of `## Stump core`; the working by kind, stint and desk) and `south_desks_2027.pptx` (the call, the bridge chart of made against stopped by desk, the by-kind split for the four desks). The answer blocks state Component 1 as 7.37 (7.28 to 7.49) and Component 2 as 1.26 (1.23 to 1.29), each figure with the band of `## Stump core` (figures.json takes every band from core.py's spec, never from the battery's range alone), and name the estimator in the Step-by-Step, where the counts live (213,927 batches, the hashed half, rejections and reversals by kind, the bench's catch share by kind and release stint). The Supplementary block has two entries (each desk's made and leaving; what leaves by kind at the two pairs); the two component quantities are the prompt's third sentence and sit on the workbook's first sheet.
 
 Free: client names, maker and approver ids, the crews and the calendar of watches consistent with core.py's arrays, clock-on times, the packing of Same-day's batches into maker-days, reversal booking dates inside 60 days, the distractors' content, the deck's look, the names of the people beyond the four drawn.
+
+## Leak rulings
+
+`leak.py task32 --asof 2027-04-01` on the cut pack (through `gates.py task32 --full`): REVIEW, no LEAK; `audit_containers.py` PASS with 0 FAIL and 0 WARN. The mechanical REVIEW lines:
+- `QS-4_payment_quality_standard.pdf`: 6 of 25 stump-paragraph terms appear (missed, suppliers, ledger, reversed, applied, second). **Harmless:** each is the standard's own word in a filed definition (the kind "missed warning", the desk "Suppliers", the batch ledger, "reversed or recovered" in the definition of a wrong payment, an instruction "applied wrongly" in the judgement error's row, the "second check"). The standard says nothing about who asks for a reversal, how often a kind is reversed, when in a watch a payment is keyed or how any figure is estimated; `checks.py` sweeps every shipped text for those (no hit).
+- `prompt.txt`: shell quota, the question form "which" at 33 per cent of 30 prompts (cap 30). **The author's rewrite:** a voice row on the draft, reworded at the role level when the author rewrites the prompt; nothing leaks.
+- `prompt.txt`: templating signal, a closing list of documents ("A spreadsheet and a few slides."). **The author's rewrite:** the deliverables by type are the prompt contract's; the rewrite gives each file in the sentence that carries its quantity instead of a closing list.
 
 ## Tried and rejected
 

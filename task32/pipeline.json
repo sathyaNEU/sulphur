@@ -6,14 +6,14 @@
  "objective": "comparative-explanation",
  "stage": 3,
  "stage_name": "build",
- "updated": "2026-12-06T02:20:10-05:00",
+ "updated": "2026-12-06T03:51:43-05:00",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Cross-border (7.34 wrong payments leaving per 1,000 keyed in 2027) and Tax and statutory (7.45); the next desk is Same-day (6.10); the two desks with the most reversals today, Suppliers (5.91) and Payroll (5.51), are not the two",
  "chain": "R1 batches, rejections and reversals conformed to one ledger (reflex, Step-by-Step only); R2 the share of leaving wrong payments ever reversed, by kind, and the wrong payments that left South over 2024 to 2026: 7.37 per 1,000 (Component 1, S1); R3 the bench's catch share by kind and release stint from the hashed half, carried to the 2027 bench plan (reflex, Step-by-Step only); R4 makers' error rate by stint of the watch per desk from the batch windows: Tax's keying slips in 2027 at 1.26 times their rate to date (Component 2, S2); R5 each desk's 2027 wrong payments made and leaving per 1,000 (Ask 1, 12 figures); R6 the two desks (Recommendation); R7 what leaves by kind of error at the pair named and the pair with the most reversals (Ask 2, 12 figures)",
- "resume": "stage 3, the build executing the note's Build brief for architecture 2's second world (variant 2)",
+ "resume": "stage 3: task32's architect round under ruling_stage3_2026_12_06 at the next free Fable slot; then the build re-cuts the pack and runs gates.py task32 --full; then stage 4",
  "history": [
   {
    "date": "2026-12-04",
@@ -81,6 +81,16 @@
   {
    "date": "2026-12-06",
    "event": "DESIGN, the bands follow-up: every graded band given room past the battery's widest rebuild in core.py (11 widen, 15 already wider, three ask bands held on one side by a route with no free setting); CORE PASS level 4 with the named rows unchanged, three swept-family rows moved and none past 42.9; no variant, dial, estimator, family or the card touched."
+  },
+  {
+   "date": "2026-12-06T03:34:08-05:00",
+   "status": "BUILD",
+   "event": "stage 3 built: the pack, the goldens and the answer blocks from core.py's arrays; gates.py --full 13 gates, 2 FAIL (effort.py prices the reflex route at 35.5 with the two Step-by-Step results weighted as asks; precut's effort row), 3 WARN; checks, verify and two byte-identical rebuilds PASS; held for the coordinator; re-run on the final tree with the same result"
+  },
+  {
+   "date": "2026-12-06T03:51:43-05:00",
+   "status": "BUILD",
+   "event": "stage 3 built; effort.py's Step-by-Step pricing fixed in the harness (093fea6); an architect round on the reflex route's catch and the realism items owed before stage 4"
   }
  ],
  "draw": {
@@ -1142,5 +1152,59 @@
   "by": "the coordinator",
   "decision": "the architect's reading kept: bands held back only against routes with no free setting (111, none lands a figure the old band left out; three edges stop 0.001 short of their route), and the 15 swept grid points that now land a figure are allowed, because their families are re-priced with those landings and the dearest stays at 42.9 on v4-ECF, under the 45 ceiling; which grid point falls inside a band is a property of the grid's spacing, not of a route",
   "verified": "core.py md5 6b3de681980304881e6f37cc56e6880e, output md5 394a5a74927ddbddafc82472c364feb6, CORE PASS level 4; precut 117 checks 0 FAIL 4 WARN"
+ },
+ "gates": {
+  "date": "2026-12-06T03:39:58-05:00",
+  "command": "python3 .claude/skills/build-pipeline/gates.py task32 --full",
+  "summary": "13 gates, 2 FAIL, 3 WARN (re-run on the final tree, after the leak rulings and the routes note)",
+  "PASS": [
+   "tells",
+   "figures (139 figures, 0 absent)",
+   "stump",
+   "containers (0 FAIL, 0 WARN)",
+   "surface",
+   "checks (88 checks, 0 FAIL)",
+   "verify (0 FAIL)",
+   "rebuild (two builds byte-identical)"
+  ],
+  "WARN": [
+   "voice (shell quota 'which' 33 per cent; a closing list of documents: the author's rewrite)",
+   "leak (REVIEW, no LEAK: three lines, ruled in the note's Leak rulings)",
+   "heart (WARN measured: template.chain_near against task25 and task9, overuse.weight against task31, repeat.deliverables against task30; no BLOCK)"
+  ],
+  "FAIL": [
+   "effort: the careful but hurried pass earns 35.5 on effort.py's weights (REFLEX_MAX 30), and the note's pair estimate (9) is not the measured one",
+   "precut: its row 'effort measured on the cut pack' is effort.py's exit"
+  ],
+  "effort_cause": "effort.py's block_of puts every result that is not the recommendation or a component into the asks, so R1 and R3 (the note's Step-by-Step only results, both Right on the reflex route) take 53/4 = 13.25 each: 9 + 13.25 + 13.25 = 35.5. corelib's rubric grades only the blocks' figures and prices the reflex route at 9 (house) and 7 (v4-ECF). Measured on the cut pack: the route the note's factorial describes (reversals as what leaves, the bench's catch from the checked against unchecked cells by kind and release stint, the stamp as the keying hour; core.py's hedge run route) files Payroll and Suppliers at 9.0 and 7.0, the same as core.py's coded reflex route, which takes the catch as the rejected share with kinds pooled (catch_naive). With R3's careful value taken from that coded route R3 is Missed and effort.py prices the pass at 22.25. The note grades R3 Right (J4 a reflex). Held for the coordinator's ruling; nothing re-graded by hand."
+ },
+ "build_2026_12_06": {
+  "pack": "12 files under target/ (5 system CSVs, 2 plan workbooks, QS-4 by LibreOffice Writer, 4 distractors), target.zip 8,976,742 bytes; golden/ south_desks_2027.xlsx and south_desks_2027.pptx, task32_golden.zip",
+  "core_on_pack": "reader.py returns every core array exactly (in the ledger's order); core.main() on the pack prints the stage 2 output (md5 394a5a74927ddbddafc82472c364feb6), CORE PASS level 4",
+  "stated_bands": "two decimals; three edges rounded inward where nearest would let a fixed route in (Suppliers made low 9.10, Payroll keying slips high 4.36, Payroll missed warnings low 0.83); all 50 variants inside every stated band",
+  "reprice": "461 swept settings of 55 families all wrong, dearest 43.3 house and 44.6 v4-ECF; named routes dearest 35.2; 12 perturbations hold the pair; easier-route row 0.11",
+  "deviations": [
+   "no data_dictionary.xlsx (H9): the kind codes are QS-4 section 2.3's list and the desk code map is desk_codes.csv; the note's SF6, pinning row and closure rows 16 and 19 brought to it",
+   "QS-4 section 2.2 added (errors counted where they are made), closing the made against leaving reading of Component 2 (leaving gives 1.18, outside 1.23 to 1.29): SF15",
+   "two names drawn in the same guard.py names run: Susan McEntaggart (QS-4's owner) and Teresa Keller (the goldens' author)"
+  ],
+  "realism_risks": [
+   "every batch opens a whole number of half hours (held desks) or quarter hours (Same-day) after its maker's clock-on: core.py's ho grid, frozen",
+   "keying runs at up to 144 payments an hour in a batch (core.py's PACE 120 with its 20 per cent spread)",
+   "release at submit: the second check takes no time on the ledger (QS-4 5.1 says so)"
+  ]
+ },
+ "stage3_handback_2026_12_06": {
+  "agent": "ac65cbd2821e0409f",
+  "built": "pack (12 files, target.zip 8,976,742 bytes), goldens south_desks_2027.xlsx and .pptx, submission.md with the four blocks, checks.py (88), verify, two byte-identical rebuilds; core.py untouched and reproduced on the cut pack (output md5 394a5a74927ddbddafc82472c364feb6)",
+  "stopped_on": "effort.py priced the careful pass at 35.5 because it counted the two Step-by-Step-only results (R1, R3) as asks; corelib prices 9.0. Fixed in the harness by SKILLS 093fea6, to spec: no rubric criterion comes from the Step-by-Step; the 35.5 reading prints beside the gate as a WARN",
+  "gates_after_fix": "gates.py task32: 10 gates, 0 FAIL, 5 WARN (precut, effort, voice, leak REVIEW ruled, heart)",
+  "thin_rows_on_the_cut_pack": "easier-route row by 0.11; dearest swept families 43.3 / 44.6; band edges at Suppliers warnings 0.52 (0.5187), Suppliers made 9.10 (9.094), Payroll slips 4.36 (4.366)",
+  "deviations": "no data dictionary (H9), kind codes from QS-4 section 2.3; QS-4 section 2.2 added ('Errors are counted where they are made'), recorded as SF15; SF14 widened; reversal lags drawn inside the 60 days; leak rulings in the note"
+ },
+ "ruling_stage3_2026_12_06": {
+  "date": "2026-12-06",
+  "by": "the coordinator, with the advisor",
+  "decision": "before stage 4, one small architect round on the core, at the next free Fable slot: (1) the coded reflex route aligned with J4 (the catch by kind and release stint, S1['R'], which is the hedge route the note's factorial describes; the factorial on that base already holds in core's own families: S2 fixed alone, 'the bench's catch from checked against unchecked reversals, keying fitted', files a wrong call at 23.4 / 27.8 or under, S1 fixed alone 32 / 35, the route itself 9.0 / 7.0); (2) the realism items in core's arrays, which block stage 3 under dataset-generation section 2 item 6: every batch opening a whole number of quarter hours after the maker's clock-on, 49,270 batches submitted exactly on a two-hour edge of the watch, release at submit so the second check takes no time on the ledger; (3) QS-4 section 2.2's sentence ruled by the architect (it closes a fork on Component 2, and 'where' must not read as the keying stint, S2's lesson); (4) every thin row re-checked after any jitter. Then the build re-cuts, every gate, and stage 4. No stage 4 on this pack"
  }
 }
