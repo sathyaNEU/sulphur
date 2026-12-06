@@ -1,49 +1,49 @@
 {
-  "task": "task3",
-  "status": "DRAWING",
-  "domain": "political-science-public-policy",
-  "subdomain": "election-polling-forecasting",
-  "objective": "forecasting",
-  "stage": 1,
-  "stage_name": "draw",
-  "updated": "2026-12-06",
-  "doctrine": "throughout",
-  "architecture": 2,
-  "loops": 0,
-  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
-  "resume": "stump-architect redraw (architecture 2), stage 1, handed back at the pin-test checkpoint with no pair: one candidate alive (S_A, a register's departed entries rebuilt from each municipality's own verification cycle, proved on nine seeds in a population-estimation world, sociology-demography) and no independent second stump (housing pipeline lands on stage medians; every other second is nested in S_A or a closed card); no core, no card, no prompt; generator/core.py is still the first draw's election core (CORE FAIL); next step is the coordinator's: a new world or a partner for S_A",
-  "history": [
-    {
-      "date": "2026-12-06",
-      "event": "intake: first of four new builds; the lane taken because no build has been drawn in political science and public policy; analysis type Forecasting & Predictive Modeling"
-    },
-    {
-      "date": "2026-12-06",
-      "event": "draw stopped short of a passing core: S1 proved (LIB, 15.9 times the family's spread), S2 dropped as unpinned once the study-level regression family was coded; core.py prints CORE FAIL on seed 3122 and on 8 of 8 other seeds"
-    },
-    {
-      "date": "2026-12-06",
-      "event": "redraw (architecture 2) stopped at the pin test: Political Science & Public Policy closed on paper at 45 minutes; in a population-estimation world S_A passed the five-seed pin test (golden 0.31 to 0.40 per cent of register against 1.2 to 1.7 for the census ratio carried, nine seeds) and S_B (housing pipeline) and S_F (persons per new dwelling) failed it; no independent second stump found"
-    }
-  ],
-  "core": {
-    "verdict": "CORE FAIL",
-    "seed": 3122,
-    "failing": [
-      "falsification check"
-    ],
-    "seed_sweep": "0 of 8 other seeds pass",
-    "proved": "S1 (recalled 2022 vote: misreport by switchers tangled with differential response), opens LIB",
-    "dropped": "S2 (leaning of respondents who name no party): not pinned, a regression on the study's own tables files LNK 4.67 to 4.90 against 6.32"
+ "task": "task3",
+ "status": "DRAWING",
+ "domain": "political-science-public-policy",
+ "subdomain": "election-polling-forecasting",
+ "objective": "forecasting",
+ "stage": 1,
+ "stage_name": "draw",
+ "updated": "2026-12-06",
+ "doctrine": "throughout",
+ "architecture": 2,
+ "loops": 0,
+ "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
+ "resume": "stump-architect round three, stage 1: world 1 (a transit association's contribution classes by passenger movements per resident: residents from the register account S_A, movements from door counters closed on the trip balance) passed the pin test on both sides (S_A nine seeds in round two; the counters five seeds, 12:51 UTC); now building generator/core.py for it (ratio form, banded call); no card, note or prompt for this world yet",
+ "history": [
+  {
+   "date": "2026-12-06",
+   "event": "intake: first of four new builds; the lane taken because no build has been drawn in political science and public policy; analysis type Forecasting & Predictive Modeling"
   },
-  "precut": {
-    "exit": null,
-    "note": "not run: the core does not pass and the draw is not fixed"
+  {
+   "date": "2026-12-06",
+   "event": "draw stopped short of a passing core: S1 proved (LIB, 15.9 times the family's spread), S2 dropped as unpinned once the study-level regression family was coded; core.py prints CORE FAIL on seed 3122 and on 8 of 8 other seeds"
   },
-  "redraw": {
-    "verdict": "NO PAIR",
-    "alive": "S_A (ghost stock at the register date rebuilt from each municipality's own verification rounds, removal log, census gap and mirror emigration by citizenship)",
-    "dead": "S_B (housing pipeline against the plan: stage medians land, unexplained share 0.08 to 0.12 against the golden's 0.07 to 0.09); S_F (persons per new dwelling: a group-by)",
-    "why": "every other hidden quantity of a register world sits inside S_A's own stock-flow account (nested) or is answered by a closed card (lag completion, completeness gross-up, checked cases, displacement, queue replay)"
+  {
+   "date": "2026-12-06",
+   "event": "redraw (architecture 2) stopped at the pin test: Political Science & Public Policy closed on paper at 45 minutes; in a population-estimation world S_A passed the five-seed pin test (golden 0.31 to 0.40 per cent of register against 1.2 to 1.7 for the census ratio carried, nine seeds) and S_B (housing pipeline) and S_F (persons per new dwelling) failed it; no independent second stump found"
   }
+ ],
+ "core": {
+  "verdict": "CORE FAIL",
+  "seed": 3122,
+  "failing": [
+   "falsification check"
+  ],
+  "seed_sweep": "0 of 8 other seeds pass",
+  "proved": "S1 (recalled 2022 vote: misreport by switchers tangled with differential response), opens LIB",
+  "dropped": "S2 (leaning of respondents who name no party): not pinned, a regression on the study's own tables files LNK 4.67 to 4.90 against 6.32"
+ },
+ "precut": {
+  "exit": null,
+  "note": "not run: the core does not pass and the draw is not fixed"
+ },
+ "redraw": {
+  "verdict": "NO PAIR",
+  "alive": "S_A (ghost stock at the register date rebuilt from each municipality's own verification rounds, removal log, census gap and mirror emigration by citizenship)",
+  "dead": "S_B (housing pipeline against the plan: stage medians land, unexplained share 0.08 to 0.12 against the golden's 0.07 to 0.09); S_F (persons per new dwelling: a group-by)",
+  "why": "every other hidden quantity of a register world sits inside S_A's own stock-flow account (nested) or is answered by a closed card (lag completion, completeness gross-up, checked cases, displacement, queue replay)"
+ }
 }
