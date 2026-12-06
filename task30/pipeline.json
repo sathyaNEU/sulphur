@@ -1,19 +1,19 @@
 {
  "task": "task30",
- "status": "DESIGN",
+ "status": "BUILD",
  "domain": "business-operations-analytics",
  "subdomain": "workforce-labour-planning",
  "objective": "forecasting",
- "stage": 2,
- "stage_name": "design",
- "updated": "2026-12-06T14:56:51-05:00",
+ "stage": 3,
+ "stage_name": "build",
+ "updated": "2026-12-06T16:13:17-05:00",
  "doctrine": "throughout",
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Wexbourne (38,669 engineer hours against a roster line of 35,200), Pennar (50,224 against 49,280) and Stowick (55,920 against 51,040) are short in 2026; Harnsea (48,812 against 56,320), Colby Vale (41,543 against 42,240) and Thirlmoss (55,006 against 63,360) are not. The reflex route names Colby Vale, Wexbourne and Stowick.",
  "chain": "R1 the linked panel (engineer-days with job lines, site visits and drive; gateway call-outs with three records of cause); R2 the call-outs the desk clears (S1's component: Wexbourne 1,043, Pennar 1,140), by latent classes over the close code, the parts issue and the event class with the close-code table free by depot; R3 the hours the planned visits take (S2's component: Stowick 39,093, Colby Vale 26,910), from day totals less the vehicle record's drive fitted on site visits and jobs by depot; R4 the checks on the depots' own records; R5 each depot's 2026 hours and the desk hours freed (19,855); R6 the short depots. Level 4.",
- "resume": "stage 3: the build agent (Opus) executes the Build brief on core.py 6a078cbc; then stage 4 from the coordinator",
+ "resume": "stage 4: leak reader and judge from the coordinator",
  "history": [
   {
    "date": "2026-12-04",
@@ -96,6 +96,11 @@
   {
    "date": "2026-12-06T14:56:51-05:00",
    "event": "design: architecture 3 at its fourth measured variant (granted, ruling_fourth_variant_2026_12_06). CORE PASS level 4, 33 rows, output md5 a7b5f2d4aa471da9e099f2c6eb13b237; Colby Vale opened by S2 and Pennar by S1; no coded route or battery member files the golden's call; one stump lost alone 19 and 24; dearest wrong route 49 and 50 (any controller sign with the hours fitted in full), reported as a review risk and not dialled. The battery is the full cross of admitted rebuilds (89) under two data tests. Card figures refreshed in place (registration kept, no force), DESIGN_NOTE.md in full to precut exit 0 (119 checks, 0 FAIL, 5 WARN), prompt.txt unchanged and voice-check PASS. Nothing committed by the architect."
+  },
+  {
+   "date": "2026-12-06T16:01:04-05:00",
+   "status": "BUILD",
+   "event": "stage 3: the pack cut around core.py 6a078cbc (18 files; the arrays read back bit for bit, core's output md5 f04eddf6 on the cut pack), goldens (workbook and three slides), figures.json, effort.json, submission.md, metadata.json, both zips; gates.py --full 13 gates, 0 FAIL, 3 WARN; nothing committed by the build thread; final cut after the pack's ids were numbered in date order, engineer-day counts varied with leavers and joiners, the desk dated from 1 January, roster covers moved to the Step-by-Step, a notes sheet on the workbook"
   }
  ],
  "draw": {
@@ -274,5 +279,36 @@
   "prices": "unchanged at the top (one stump lost 19 / 24 each; the generous family's dearest 49.29 / 49.71); two generous settings below it rose a tier (27 / 30 to 34 / 37; 19 / 24 to 27 / 30)",
   "margins": "Colby Vale 697 hours under its line (1.65 per cent, spread 440, nearest admitted rebuild 1.31 under); Pennar 944 over (1.92 per cent, spread 272, nearest 1.42 over); the calibrated code with the hours fitted on trimmed days leaves Colby Vale 0.38 per cent over its line",
   "long_days": "paid field hours per engineer-day run to a mean of 8.09 with 1.07 per cent of days over 14 hours, 147 of 112,176 over 16 and a maximum of 21.0. Ruled: the world's, kept. No row is physically impossible, the trimmed-days rebuild is in the battery and files the same call, and removing the tail needs a stop rule that selects days on their own job times (a third hidden effect on S2's fit) or a redraw of the world. Recorded as a review risk on realism."
+ },
+ "gates": {
+  "date": "2026-12-06T16:13:17-05:00",
+  "run": "python3 .claude/skills/build-pipeline/gates.py task30 --full",
+  "summary": "13 gates, 0 FAIL, 3 WARN (precut WARN rows as at design; leak REVIEW on three documents, ruled under Leak rulings; heart WARN on the filed card)",
+  "core_md5": "6a078cbc0579158e5bb2a4b0a90aea19",
+  "core_output_md5_on_cut_pack": "f04eddf6039e0063746bf93d38fc24e4",
+  "checks": "generator/checks.py 55 rows, 0 FAIL",
+  "verify": "generator/verify.py 19 of 19 figures reproduce from target/ on its own code",
+  "rebuild": "two builds byte-identical",
+  "effort": "careful but hurried 9.0, one stump lost 19 each, quick 9.0, thorough 100",
+  "generous_dearest": "any controller sign with the hours fitted in full, 49.29 house and 49.71 v4-ECF on the stated bands",
+  "target_zip_md5": "177cb96765eee171226ebf93b3c678fe",
+  "golden_zip_md5": "dec6549bc1e79a9fa6ae2e09afb3b2f5"
+ },
+ "ruling_stage3_2026_12_06": {
+  "by": "the coordinator",
+  "accepted": "stage 3 as cut on core.py 6a078cbc: 18 files, the read-back bit for bit, gates.py 0 FAIL (heart WARN, no BLOCK on a fresh check); effort quick 9.0, careful 9.0, thorough 100; one stump lost 19 / 24 each; the generous family's dearest 49.29 / 49.71 on the stated bands; 89 battery members on the golden's call",
+  "deviations_accepted": [
+   "the desk agreement's exclusions and 72-hour clause dropped (no field in any record, each a fork); the desk and the term run from 1 January 2026",
+   "FS-07 without the already-on-site and paid-hours-entered-once sentences",
+   "dated file names, the pinning rows renamed",
+   "engineers joining and leaving part-way through a year, ids in date order, ticket spacing: pack-only, the arrays read back unchanged",
+   "the note's Literal reader now quotes the shipped desk sentence"
+  ],
+  "risks": [
+   "the world's desk hours freed (18,627) sits below the band's foot (18,761)",
+   "the long engineer-days kept",
+   "the generous family at 49.3 / 49.7"
+  ],
+  "then": "stage 4: the leak reader and the determinism judge together"
  }
 }

@@ -1,0 +1,2170 @@
+{
+ "factorial": {
+  "golden_answer": [
+   "Wexbourne",
+   "Pennar",
+   "Stowick"
+  ],
+  "judgments": [
+   {
+    "alone": {
+     "answer": [
+      "Colby Vale",
+      "Wexbourne",
+      "Pennar",
+      "Stowick"
+     ],
+     "results_rescued": [
+      "R2"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Colby Vale",
+      "Wexbourne",
+      "Stowick"
+     ],
+     "results_moved": [
+      "R2",
+      "R4",
+      "R5",
+      "R6"
+     ]
+    },
+    "id": "S1",
+    "kind": "stump",
+    "name": "which gateway call-outs are controller faults, from the three records of cause fitted as latent classes",
+    "precedent": [
+     "L58",
+     "L70",
+     "N27"
+    ]
+   },
+   {
+    "alone": {
+     "answer": [
+      "Colby Vale",
+      "Wexbourne",
+      "Stowick"
+     ],
+     "results_rescued": [
+      "R3"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Colby Vale",
+      "Wexbourne",
+      "Pennar",
+      "Stowick"
+     ],
+     "results_moved": [
+      "R3",
+      "R4",
+      "R5",
+      "R6"
+     ]
+    },
+    "id": "S2",
+    "kind": "stump",
+    "name": "what a site visit and a job take, from day hours less the drive fitted on site visits and jobs by depot",
+    "precedent": [
+     "N21",
+     "L57",
+     "N20"
+    ]
+   },
+   {
+    "id": "J3",
+    "kind": "reflex",
+    "name": "identifiers, resent lines, depot codes, clocks and moved parts reconciled; distractors set aside",
+    "precedent": [
+     "R01",
+     "R02"
+    ]
+   },
+   {
+    "id": "J4",
+    "kind": "reflex",
+    "name": "a per-job least-squares fit of pooled day totals by depot",
+    "precedent": [
+     "R102",
+     "R03"
+    ]
+   },
+   {
+    "id": "J5",
+    "kind": "reflex",
+    "name": "the three records cross-tabulated and a rule chosen over them",
+    "precedent": [
+     "R14",
+     "R32"
+    ]
+   },
+   {
+    "id": "J6",
+    "kind": "reflex",
+    "name": "the desk's share, the net hours and the schedule applied as filed",
+    "precedent": [
+     "R93"
+    ]
+   }
+  ],
+  "reflex_route": {
+   "answer": [
+    "Colby Vale",
+    "Wexbourne",
+    "Stowick"
+   ]
+  }
+ },
+ "forcing": {
+  "golden_answer": [
+   "Wexbourne",
+   "Pennar",
+   "Stowick"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours ols, latent a05"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours ols, latent a1"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours ols, latent a2"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours ols, latent recent"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours ols, latent dy"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours ols, latent evdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours ols, latent ptdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours ols, latent free"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours ols, latent allrec"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours wls, latent lca"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours wls, latent a05"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours wls, latent a1"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours wls, latent a2"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours wls, latent recent"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours wls, latent dy"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours wls, latent evdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours wls, latent ptdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours wls, latent free"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours wls, latent allrec"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours trim, latent lca"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours trim, latent a05"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours trim, latent a1"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours trim, latent a2"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours trim, latent recent"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours trim, latent dy"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours trim, latent evdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours trim, latent ptdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours trim, latent free"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours trim, latent allrec"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours recent, latent lca"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours recent, latent a05"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours recent, latent a1"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours recent, latent a2"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours recent, latent recent"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours recent, latent dy"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours recent, latent evdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours recent, latent ptdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours recent, latent free"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours recent, latent allrec"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours pool70, latent lca"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours pool70, latent a05"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours pool70, latent a1"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours pool70, latent a2"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours pool70, latent recent"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours pool70, latent dy"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours pool70, latent evdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours pool70, latent ptdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours pool70, latent free"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours pool70, latent allrec"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours huber, latent lca"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours huber, latent a05"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours huber, latent a1"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours huber, latent a2"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours huber, latent recent"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours huber, latent dy"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours huber, latent evdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours huber, latent ptdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours huber, latent free"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours huber, latent allrec"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours multi, latent lca"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours multi, latent a05"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours multi, latent a1"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours multi, latent a2"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours multi, latent recent"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours multi, latent dy"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours multi, latent evdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours multi, latent ptdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours multi, latent free"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours multi, latent allrec"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours nodrive, latent lca"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours nodrive, latent a05"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours nodrive, latent a1"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours nodrive, latent a2"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours nodrive, latent recent"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours nodrive, latent dy"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours nodrive, latent evdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours nodrive, latent ptdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours nodrive, latent free"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours nodrive, latent allrec"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours icpt, latent lca"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours icpt, latent a05"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours icpt, latent a1"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours icpt, latent a2"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours icpt, latent recent"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours icpt, latent dy"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours icpt, latent evdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours icpt, latent ptdep"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours icpt, latent free"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "battery: hours icpt, latent allrec"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "latent classes K=5 from random starts"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 49262.4,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Harnsea's controller share at its rebuilds' low end (0.318)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48758.9,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Harnsea's time per site visit at its rebuilds' low end (0.936 hours)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48599.6,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Harnsea's hours per job, every kind at its rebuilds' low end"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48780.3,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Harnsea's controller share at its rebuilds' high end (0.357)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48873.2,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Harnsea's time per site visit at its rebuilds' high end (0.943 hours)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48955.7,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Harnsea's hours per job, every kind at its rebuilds' high end"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41649.3,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Colby Vale's controller share at its rebuilds' low end (0.288)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41454.2,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Colby Vale's time per site visit at its rebuilds' low end (1.061 hours)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41217.6,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Colby Vale's hours per job, every kind at its rebuilds' low end"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41249.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Colby Vale's controller share at its rebuilds' high end (0.332)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41729.5,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Colby Vale's time per site visit at its rebuilds' high end (1.084 hours)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41711.1,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Colby Vale's hours per job, every kind at its rebuilds' high end"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55169.9,
+     "Wexbourne": 38668.7
+    },
+    "input": "Thirlmoss's controller share at its rebuilds' low end (0.243)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 54945.0,
+     "Wexbourne": 38668.7
+    },
+    "input": "Thirlmoss's time per site visit at its rebuilds' low end (0.857 hours)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 54782.0,
+     "Wexbourne": 38668.7
+    },
+    "input": "Thirlmoss's hours per job, every kind at its rebuilds' low end"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 54971.8,
+     "Wexbourne": 38668.7
+    },
+    "input": "Thirlmoss's controller share at its rebuilds' high end (0.257)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55064.9,
+     "Wexbourne": 38668.7
+    },
+    "input": "Thirlmoss's time per site visit at its rebuilds' high end (0.864 hours)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55113.9,
+     "Wexbourne": 38668.7
+    },
+    "input": "Thirlmoss's hours per job, every kind at its rebuilds' high end"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38810.3
+    },
+    "input": "Wexbourne's controller share at its rebuilds' low end (0.379)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38613.6
+    },
+    "input": "Wexbourne's time per site visit at its rebuilds' low end (1.246 hours)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38411.0
+    },
+    "input": "Wexbourne's hours per job, every kind at its rebuilds' low end"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38589.8
+    },
+    "input": "Wexbourne's controller share at its rebuilds' high end (0.408)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38834.1
+    },
+    "input": "Wexbourne's time per site visit at its rebuilds' high end (1.266 hours)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38935.4
+    },
+    "input": "Wexbourne's hours per job, every kind at its rebuilds' high end"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50414.1,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Pennar's controller share at its rebuilds' low end (0.222)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50052.8,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Pennar's time per site visit at its rebuilds' low end (0.995 hours)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 49860.3,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Pennar's hours per job, every kind at its rebuilds' low end"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50198.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Pennar's controller share at its rebuilds' high end (0.239)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50457.7,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Pennar's time per site visit at its rebuilds' high end (1.020 hours)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50480.0,
+     "Stowick": 55920.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Pennar's hours per job, every kind at its rebuilds' high end"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 56118.5,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Stowick's controller share at its rebuilds' low end (0.247)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55825.9,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Stowick's time per site visit at its rebuilds' low end (1.141 hours)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55591.6,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Stowick's hours per job, every kind at its rebuilds' low end"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 55778.1,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Stowick's controller share at its rebuilds' high end (0.280)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 56122.8,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Stowick's time per site visit at its rebuilds' high end (1.158 hours)"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "figures": {
+     "Colby Vale": 41543.4,
+     "Harnsea": 48812.1,
+     "Pennar": 50224.0,
+     "Stowick": 56118.3,
+     "Thirlmoss": 55005.7,
+     "Wexbourne": 38668.7
+    },
+    "input": "Stowick's hours per job, every kind at its rebuilds' high end"
+   }
+  ],
+  "shortcuts": [
+   {
+    "answer": [
+     "Colby Vale",
+     "Wexbourne",
+     "Stowick"
+    ],
+    "name": "the reflex route"
+   },
+   {
+    "answer": [
+     "Colby Vale",
+     "Wexbourne",
+     "Stowick"
+    ],
+    "name": "S1 lost"
+   },
+   {
+    "answer": [
+     "Colby Vale",
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "S2 lost"
+   },
+   {
+    "answer": [
+     "Colby Vale",
+     "Wexbourne",
+     "Stowick"
+    ],
+    "name": "rigorous"
+   },
+   {
+    "answer": [
+     "Colby Vale",
+     "Wexbourne",
+     "Stowick"
+    ],
+    "name": "generous"
+   },
+   {
+    "answer": [
+     "Harnsea",
+     "Colby Vale",
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "calibrated"
+   },
+   {
+    "answer": [
+     "Colby Vale",
+     "Wexbourne",
+     "Stowick"
+    ],
+    "name": "hedge"
+   },
+   {
+    "answer": [
+     "Colby Vale",
+     "Wexbourne"
+    ],
+    "name": "cutoff"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Stowick"
+    ],
+    "name": "S1 one-fact shortcut"
+   },
+   {
+    "answer": [
+     "Colby Vale",
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "S2 one-fact shortcut"
+   },
+   {
+    "answer": [
+     "Wexbourne",
+     "Stowick"
+    ],
+    "name": "S1 over-corrected"
+   },
+   {
+    "answer": [
+     "Harnsea",
+     "Colby Vale",
+     "Thirlmoss",
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "name": "S2 over-corrected"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R3"
+   ],
+   "sentence": "the timesheet's line hours are the day's hours spread by standard times, so fit day hours on site visits and jobs"
+  },
+  {
+   "rescues": [
+    "R2"
+   ],
+   "sentence": "no record of the cause is right, fit the three together"
+  }
+ ],
+ "reprice": {
+  "by_family": {
+   "calibrated": {
+    "call": [
+     "Colby Vale",
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "dearest": "code on agreed cases, hours fitted in full",
+    "house": 34.14,
+    "right_at": [],
+    "settings": 5,
+    "v4": 36.86
+   },
+   "cutoff": {
+    "call": [
+     "Colby Vale",
+     "Wexbourne"
+    ],
+    "dearest": "latent classes by depot, unmixed days",
+    "house": 41.71,
+    "right_at": [],
+    "settings": 5,
+    "v4": 43.29
+   },
+   "generous": {
+    "call": [
+     "Wexbourne",
+     "Stowick"
+    ],
+    "dearest": "any controller sign, hours fitted in full",
+    "house": 49.29,
+    "right_at": [],
+    "settings": 14,
+    "v4": 49.71
+   },
+   "hedge": {
+    "call": [
+     "Wexbourne",
+     "Stowick"
+    ],
+    "dearest": "parts then event then code, hours fitted in full",
+    "house": 26.57,
+    "right_at": [],
+    "settings": 5,
+    "v4": 30.43
+   }
+  },
+  "max_house": 49.29,
+  "max_v4": 49.71,
+  "named": {
+   "S1 lost": {
+    "call": [
+     "Colby Vale",
+     "Wexbourne",
+     "Stowick"
+    ],
+    "house": 19.0,
+    "v4": 24.0
+   },
+   "S1 one-fact shortcut": {
+    "call": [
+     "Wexbourne",
+     "Stowick"
+    ],
+    "house": 26.57,
+    "v4": 30.43
+   },
+   "S1 over-corrected": {
+    "call": [
+     "Wexbourne",
+     "Stowick"
+    ],
+    "house": 49.29,
+    "v4": 49.71
+   },
+   "S2 lost": {
+    "call": [
+     "Colby Vale",
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "house": 19.0,
+    "v4": 24.0
+   },
+   "S2 one-fact shortcut": {
+    "call": [
+     "Colby Vale",
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "house": 26.57,
+    "v4": 30.43
+   },
+   "S2 over-corrected": {
+    "call": [
+     "Harnsea",
+     "Colby Vale",
+     "Thirlmoss",
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "house": 19.0,
+    "v4": 24.0
+   },
+   "calibrated": {
+    "call": [
+     "Harnsea",
+     "Colby Vale",
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ],
+    "house": 9.0,
+    "v4": 7.0
+   },
+   "cutoff": {
+    "call": [
+     "Colby Vale",
+     "Wexbourne"
+    ],
+    "house": 9.0,
+    "v4": 7.0
+   },
+   "generous": {
+    "call": [
+     "Colby Vale",
+     "Wexbourne",
+     "Stowick"
+    ],
+    "house": 9.0,
+    "v4": 7.0
+   },
+   "hedge": {
+    "call": [
+     "Colby Vale",
+     "Wexbourne",
+     "Stowick"
+    ],
+    "house": 9.0,
+    "v4": 7.0
+   },
+   "rigorous": {
+    "call": [
+     "Colby Vale",
+     "Wexbourne",
+     "Stowick"
+    ],
+    "house": 9.0,
+    "v4": 7.0
+   },
+   "the reflex route": {
+    "call": [
+     "Colby Vale",
+     "Wexbourne",
+     "Stowick"
+    ],
+    "house": 9.0,
+    "v4": 7.0
+   }
+  },
+  "on": "the stated golden and bands of the answer blocks (whole hours and call-outs), corelib's house and v4-ECF rubrics",
+  "right": 0,
+  "settings": 29
+ },
+ "results": [
+  {
+   "bands": {
+    "call-outs off the gateway": [
+     42392,
+     42392
+    ],
+    "engineer-days": [
+     112176,
+     112176
+    ],
+    "gateway call-outs": [
+     85667,
+     85667
+    ],
+    "job lines": [
+     430387,
+     430387
+    ],
+    "keyed days": [
+     21913,
+     21913
+    ],
+    "site visits": [
+     297404,
+     297404
+    ]
+   },
+   "depends": [],
+   "figure": "counts",
+   "golden": {
+    "call-outs off the gateway": 42392,
+    "engineer-days": 112176,
+    "gateway call-outs": 85667,
+    "job lines": 430387,
+    "keyed days": 21913,
+    "site visits": 297404
+   },
+   "graded_as": "Step-by-Step only",
+   "id": "R1",
+   "independent": "",
+   "name": "the linked panel",
+   "passes": {
+    "careful": {
+     "call-outs off the gateway": 42392,
+     "engineer-days": 112176,
+     "gateway call-outs": 85667,
+     "job lines": 430387,
+     "keyed days": 21913,
+     "site visits": 297404
+    },
+    "quick": {
+     "call-outs off the gateway": 72393,
+     "engineer-days": 112176,
+     "gateway call-outs": 55666,
+     "job lines": 430387,
+     "keyed days": 21913,
+     "site visits": 430387
+    },
+    "thorough": {
+     "call-outs off the gateway": 42392,
+     "engineer-days": 112176,
+     "gateway call-outs": 85667,
+     "job lines": 430387,
+     "keyed days": 21913,
+     "site visits": 297404
+    }
+   }
+  },
+  {
+   "bands": {
+    "Pennar": [
+     1052,
+     1169
+    ],
+    "Wexbourne": [
+     976,
+     1088
+    ]
+   },
+   "depends": [
+    "R1"
+   ],
+   "figure": "c1",
+   "golden": {
+    "Pennar": 1140,
+    "Wexbourne": 1043
+   },
+   "graded_as": "Component 1",
+   "id": "R2",
+   "independent": "",
+   "name": "the call-outs the desk clears",
+   "passes": {
+    "careful": {
+     "Pennar": 2079,
+     "Wexbourne": 382
+    },
+    "quick": {
+     "Pennar": 4819,
+     "Wexbourne": 2623
+    },
+    "thorough": {
+     "Pennar": 1140,
+     "Wexbourne": 1043
+    }
+   },
+   "precedent": [
+    "L58",
+    "L57",
+    "L70"
+   ]
+  },
+  {
+   "bands": {
+    "Colby Vale": [
+     26739,
+     27072
+    ],
+    "Stowick": [
+     38798,
+     39223
+    ]
+   },
+   "depends": [
+    "R1"
+   ],
+   "figure": "c2",
+   "golden": {
+    "Colby Vale": 26910,
+    "Stowick": 39093
+   },
+   "graded_as": "Component 2",
+   "id": "R3",
+   "independent": "",
+   "name": "the hours the planned visits take",
+   "passes": {
+    "careful": {
+     "Colby Vale": 33287,
+     "Stowick": 37980
+    },
+    "quick": {
+     "Colby Vale": 23426,
+     "Stowick": 24585
+    },
+    "thorough": {
+     "Colby Vale": 26910,
+     "Stowick": 39093
+    }
+   },
+   "precedent": [
+    "N21",
+    "L57",
+    "N20"
+   ]
+  },
+  {
+   "bands": {
+    "agreement statistic, predicted over observed": [
+     0.994,
+     1.006
+    ],
+    "day-hours statistic, predicted over observed": [
+     0.994,
+     1.006
+    ]
+   },
+   "depends": [
+    "R2",
+    "R3"
+   ],
+   "figure": "r4_checks",
+   "golden": {
+    "agreement statistic, predicted over observed": 0.9948,
+    "day-hours statistic, predicted over observed": 1.0
+   },
+   "graded_as": "Step-by-Step only",
+   "id": "R4",
+   "independent": "",
+   "name": "the checks on the records",
+   "passes": {
+    "careful": {
+     "agreement statistic, predicted over observed": 0.394,
+     "day-hours statistic, predicted over observed": 1.254
+    },
+    "quick": null,
+    "thorough": {
+     "agreement statistic, predicted over observed": 0.9948,
+     "day-hours statistic, predicted over observed": 1.0
+    }
+   },
+   "precedent": [
+    "L28",
+    "L37"
+   ]
+  },
+  {
+   "bands": {
+    "Colby Vale": [
+     40958,
+     41830
+    ],
+    "Harnsea": [
+     48473,
+     49433
+    ],
+    "Pennar": [
+     49849,
+     50625
+    ],
+    "Stowick": [
+     55323,
+     56373
+    ],
+    "Thirlmoss": [
+     54686,
+     55357
+    ],
+    "Wexbourne": [
+     38275,
+     39145
+    ],
+    "desk hours freed": [
+     18761,
+     20241
+    ]
+   },
+   "depends": [
+    "R2",
+    "R3"
+   ],
+   "figure": "r5",
+   "golden": {
+    "Colby Vale": 41543,
+    "Harnsea": 48812,
+    "Pennar": 50224,
+    "Stowick": 55920,
+    "Thirlmoss": 55006,
+    "Wexbourne": 38669,
+    "desk hours freed": 19855
+   },
+   "graded_as": "Ask 1, Ask 2",
+   "id": "R5",
+   "independent": "",
+   "name": "each depot's hours and the hours freed",
+   "passes": {
+    "careful": {
+     "Colby Vale": 47651,
+     "Harnsea": 54718,
+     "Pennar": 47137,
+     "Stowick": 52313,
+     "Thirlmoss": 59383,
+     "Wexbourne": 43507,
+     "desk hours freed": 14095
+    },
+    "quick": {
+     "Colby Vale": 45365,
+     "Harnsea": 53256,
+     "Pennar": 51079,
+     "Stowick": 49998,
+     "Thirlmoss": 59462,
+     "Wexbourne": 43583,
+     "desk hours freed": 14095
+    },
+    "thorough": {
+     "Colby Vale": 41543,
+     "Harnsea": 48812,
+     "Pennar": 50224,
+     "Stowick": 55920,
+     "Thirlmoss": 55006,
+     "Wexbourne": 38669,
+     "desk hours freed": 19855
+    }
+   },
+   "precedent": [
+    "L63"
+   ]
+  },
+  {
+   "depends": [
+    "R5"
+   ],
+   "figure": "call",
+   "golden": [
+    "Wexbourne",
+    "Pennar",
+    "Stowick"
+   ],
+   "graded_as": "Final Recommendation",
+   "id": "R6",
+   "independent": "",
+   "name": "the short depots",
+   "passes": {
+    "careful": {
+     "grade": "missed",
+     "value": [
+      "Colby Vale",
+      "Wexbourne",
+      "Stowick"
+     ],
+     "why": "the call is one set of short depots and the rubric's recommendation criterion is all or nothing"
+    },
+    "quick": {
+     "grade": "missed",
+     "value": [
+      "Colby Vale",
+      "Wexbourne",
+      "Pennar"
+     ],
+     "why": "the call is one set of short depots and the rubric's recommendation criterion is all or nothing"
+    },
+    "thorough": [
+     "Wexbourne",
+     "Pennar",
+     "Stowick"
+    ]
+   },
+   "precedent": [
+    "L70",
+    "N27",
+    "L56"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "Wexbourne",
+    "Pennar",
+    "Stowick"
+   ],
+   "golden": true,
+   "name": "the golden"
+  },
+  {
+   "answer": [
+    "Colby Vale",
+    "Wexbourne",
+    "Pennar"
+   ],
+   "name": "today's paid hours against the lines"
+  },
+  {
+   "answer": [
+    "Colby Vale",
+    "Wexbourne",
+    "Stowick"
+   ],
+   "name": "the reflex route"
+  },
+  {
+   "answer": [
+    "Colby Vale",
+    "Wexbourne",
+    "Stowick"
+   ],
+   "name": "S1 lost"
+  },
+  {
+   "answer": [
+    "Colby Vale",
+    "Wexbourne",
+    "Pennar",
+    "Stowick"
+   ],
+   "name": "S2 lost"
+  },
+  {
+   "answer": [
+    "Colby Vale",
+    "Wexbourne",
+    "Stowick"
+   ],
+   "name": "rigorous"
+  },
+  {
+   "answer": [
+    "Colby Vale",
+    "Wexbourne",
+    "Stowick"
+   ],
+   "name": "generous"
+  },
+  {
+   "answer": [
+    "Harnsea",
+    "Colby Vale",
+    "Wexbourne",
+    "Pennar",
+    "Stowick"
+   ],
+   "name": "calibrated"
+  },
+  {
+   "answer": [
+    "Colby Vale",
+    "Wexbourne",
+    "Stowick"
+   ],
+   "name": "hedge"
+  },
+  {
+   "answer": [
+    "Colby Vale",
+    "Wexbourne"
+   ],
+   "name": "cutoff"
+  },
+  {
+   "answer": [
+    "Wexbourne",
+    "Stowick"
+   ],
+   "name": "S1 one-fact shortcut"
+  },
+  {
+   "answer": [
+    "Colby Vale",
+    "Wexbourne",
+    "Pennar",
+    "Stowick"
+   ],
+   "name": "S2 one-fact shortcut"
+  },
+  {
+   "answer": [
+    "Wexbourne",
+    "Stowick"
+   ],
+   "name": "S1 over-corrected"
+  },
+  {
+   "answer": [
+    "Harnsea",
+    "Colby Vale",
+    "Thirlmoss",
+    "Wexbourne",
+    "Pennar",
+    "Stowick"
+   ],
+   "name": "S2 over-corrected"
+  }
+ ],
+ "thin_rows": {
+  "Colby Vale under its line, per cent": -1.65,
+  "Colby Vale's nearest admitted rebuild, per cent": -1.31,
+  "Pennar over its line, per cent": 1.92,
+  "Pennar's nearest admitted rebuild, per cent": 1.42,
+  "generous family's dearest, house": 49.29,
+  "generous family's dearest, v4-ECF": 49.71
+ },
+ "weights": {
+  "asks": 53,
+  "components": 20,
+  "instruction": 9,
+  "recommendation": 18
+ }
+}

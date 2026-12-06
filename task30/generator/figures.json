@@ -1,0 +1,1359 @@
+{
+ "access_per_visit": {
+  "Colby Vale": 0.488,
+  "Harnsea": 0.501,
+  "Pennar": 0.507,
+  "Stowick": 0.505,
+  "Thirlmoss": 0.481,
+  "Wexbourne": 0.505
+ },
+ "admit_z": 4,
+ "admitted_hours_max_z": 3.7,
+ "any_sign": {
+  "call": [
+   "Wexbourne",
+   "Stowick"
+  ],
+  "desk_clears": {
+   "Colby Vale": 1001,
+   "Harnsea": 1412,
+   "Pennar": 2447,
+   "Stowick": 1610,
+   "Thirlmoss": 1419,
+   "Wexbourne": 890
+  },
+  "freed": 24671,
+  "hours": {
+   "Colby Vale": 41444,
+   "Harnsea": 49272,
+   "Pennar": 46631,
+   "Stowick": 53968,
+   "Thirlmoss": 54924,
+   "Wexbourne": 39120
+  },
+  "pct": {
+   "Colby Vale": -1.89,
+   "Harnsea": -12.52,
+   "Pennar": -5.38,
+   "Stowick": 5.74,
+   "Thirlmoss": -13.31,
+   "Wexbourne": 11.14
+  },
+  "pct_abs": {
+   "Colby Vale": 1.89,
+   "Harnsea": 12.52,
+   "Pennar": 5.38,
+   "Stowick": 5.74,
+   "Thirlmoss": 13.31,
+   "Wexbourne": 11.14
+  },
+  "planned": {
+   "Colby Vale": 26910,
+   "Harnsea": 31197,
+   "Pennar": 33373,
+   "Stowick": 39093,
+   "Thirlmoss": 34202,
+   "Wexbourne": 26015
+  }
+ },
+ "battery": {
+  "admitted": 89,
+  "hours rebuilds admitted": 9,
+  "latent rebuilds": 10,
+  "listed": 131
+ },
+ "booked_per_job": {
+  "Colby Vale": {
+   "Call-out": 2.582,
+   "Door safety test": 2.686,
+   "Extended service": 4.145,
+   "Remedial repair": 4.628,
+   "Service visit": 1.315,
+   "Thorough examination attendance": 2.697
+  },
+  "Harnsea": {
+   "Call-out": 2.479,
+   "Door safety test": 2.65,
+   "Extended service": 3.901,
+   "Remedial repair": 4.472,
+   "Service visit": 1.179,
+   "Thorough examination attendance": 2.599
+  },
+  "Pennar": {
+   "Call-out": 2.486,
+   "Door safety test": 2.598,
+   "Extended service": 4.013,
+   "Remedial repair": 4.578,
+   "Service visit": 1.209,
+   "Thorough examination attendance": 2.613
+  },
+  "Stowick": {
+   "Call-out": 2.678,
+   "Door safety test": 2.762,
+   "Extended service": 4.061,
+   "Remedial repair": 4.721,
+   "Service visit": 1.34,
+   "Thorough examination attendance": 2.739
+  },
+  "Thirlmoss": {
+   "Call-out": 2.401,
+   "Door safety test": 2.611,
+   "Extended service": 3.904,
+   "Remedial repair": 4.406,
+   "Service visit": 1.136,
+   "Thorough examination attendance": 2.532
+  },
+  "Wexbourne": {
+   "Call-out": 2.713,
+   "Door safety test": 2.81,
+   "Extended service": 4.197,
+   "Remedial repair": 4.75,
+   "Service visit": 1.415,
+   "Thorough examination attendance": 2.778
+  }
+ },
+ "budgeted": {
+  "Colby Vale": 24,
+  "Harnsea": 32,
+  "Pennar": 28,
+  "Stowick": 29,
+  "Thirlmoss": 36,
+  "Wexbourne": 20
+ },
+ "c1": {
+  "Pennar": 1140,
+  "Wexbourne": 1043
+ },
+ "c1_bands": {
+  "Pennar": [
+   1052,
+   1169
+  ],
+  "Wexbourne": [
+   976,
+   1088
+  ]
+ },
+ "c2": {
+  "Colby Vale": 26910,
+  "Stowick": 39093
+ },
+ "c2_bands": {
+  "Colby Vale": [
+   26739,
+   27072
+  ],
+  "Stowick": [
+   38798,
+   39223
+  ]
+ },
+ "calibrated": {
+  "call": [
+   "Harnsea",
+   "Colby Vale",
+   "Wexbourne",
+   "Pennar",
+   "Stowick"
+  ],
+  "desk_clears": {
+   "Colby Vale": 612,
+   "Harnsea": 947,
+   "Pennar": 976,
+   "Stowick": 750,
+   "Thirlmoss": 936,
+   "Wexbourne": 637
+  },
+  "freed": 14460,
+  "hours": {
+   "Colby Vale": 51002,
+   "Harnsea": 57184,
+   "Pennar": 54001,
+   "Stowick": 58223,
+   "Thirlmoss": 62763,
+   "Wexbourne": 45964
+  },
+  "pct": {
+   "Colby Vale": 20.74,
+   "Harnsea": 1.53,
+   "Pennar": 9.58,
+   "Stowick": 14.07,
+   "Thirlmoss": -0.94,
+   "Wexbourne": 30.58
+  },
+  "pct_abs": {
+   "Colby Vale": 20.74,
+   "Harnsea": 1.53,
+   "Pennar": 9.58,
+   "Stowick": 14.07,
+   "Thirlmoss": 0.94,
+   "Wexbourne": 30.58
+  },
+  "planned": {
+   "Colby Vale": 34440,
+   "Harnsea": 36568,
+   "Pennar": 35616,
+   "Stowick": 39945,
+   "Thirlmoss": 39302,
+   "Wexbourne": 31412
+  }
+ },
+ "call": [
+  "Wexbourne",
+  "Pennar",
+  "Stowick"
+ ],
+ "call_text": "Wexbourne, Pennar and Stowick",
+ "callouts_total": 128059,
+ "checks": {
+  "agreement close code ratio": 0.394,
+  "agreement golden ratio": 0.9948,
+  "agreement observed": 0.0596,
+  "day hours booked ratio": 1.254,
+  "day hours golden ratio": 1.0,
+  "day hours observed": 6.36
+ },
+ "classes": {
+  "K3": {
+   "aic": 574883.8,
+   "bic": 575669.9,
+   "call": [
+    "Wexbourne",
+    "Stowick"
+   ],
+   "desk_clears": {
+    "Colby Vale": 1672,
+    "Harnsea": 2414,
+    "Pennar": 2849,
+    "Stowick": 1901,
+    "Thirlmoss": 2922,
+    "Wexbourne": 1476
+   },
+   "log_likelihood": -287357.9,
+   "parameters": 84
+  },
+  "K4": {
+   "aic": 570356.2,
+   "bic": 571423.0,
+   "call": [
+    "Wexbourne",
+    "Pennar",
+    "Stowick"
+   ],
+   "desk_clears": {
+    "Colby Vale": 966,
+    "Harnsea": 1578,
+    "Pennar": 1140,
+    "Stowick": 949,
+    "Thirlmoss": 1389,
+    "Wexbourne": 1043
+   },
+   "log_likelihood": -285064.1,
+   "parameters": 114
+  },
+  "K5": {
+   "aic": 570371.4,
+   "bic": 571718.9,
+   "call": [
+    "Wexbourne",
+    "Pennar",
+    "Stowick"
+   ],
+   "desk_clears": {
+    "Colby Vale": 965,
+    "Harnsea": 1580,
+    "Pennar": 1146,
+    "Stowick": 948,
+    "Thirlmoss": 1389,
+    "Wexbourne": 1043
+   },
+   "log_likelihood": -285041.7,
+   "parameters": 144
+  }
+ },
+ "classes_gain": {
+  "K3_loss": 4587.6,
+  "K3_params": 30,
+  "K5_gain": 44.8,
+  "K5_params": 30
+ },
+ "controller_share": {
+  "Colby Vale": 0.3,
+  "Harnsea": 0.354,
+  "Pennar": 0.237,
+  "Stowick": 0.266,
+  "Thirlmoss": 0.255,
+  "Wexbourne": 0.398
+ },
+ "counts": {
+  "call-outs off the gateway": 42392,
+  "engineer-days": 112176,
+  "gateway call-outs": 85667,
+  "job lines": 430387,
+  "keyed days": 21913,
+  "site visits": 297404
+ },
+ "cutoff": {
+  "call": [
+   "Colby Vale",
+   "Wexbourne"
+  ],
+  "desk_clears": {
+   "Colby Vale": 492,
+   "Harnsea": 613,
+   "Pennar": 1303,
+   "Stowick": 855,
+   "Thirlmoss": 578,
+   "Wexbourne": 394
+  },
+  "freed": 11890,
+  "hours": {
+   "Colby Vale": 44777,
+   "Harnsea": 51474,
+   "Pennar": 47032,
+   "Stowick": 50877,
+   "Thirlmoss": 56586,
+   "Wexbourne": 40123
+  },
+  "pct": {
+   "Colby Vale": 6.01,
+   "Harnsea": -8.6,
+   "Pennar": -4.56,
+   "Stowick": -0.32,
+   "Thirlmoss": -10.69,
+   "Wexbourne": 13.99
+  },
+  "pct_abs": {
+   "Colby Vale": 6.01,
+   "Harnsea": 8.6,
+   "Pennar": 4.56,
+   "Stowick": 0.32,
+   "Thirlmoss": 10.69,
+   "Wexbourne": 13.99
+  },
+  "planned": {
+   "Colby Vale": 28677,
+   "Harnsea": 31164,
+   "Pennar": 30681,
+   "Stowick": 33868,
+   "Thirlmoss": 33642,
+   "Wexbourne": 25711
+  }
+ },
+ "desk_clears": {
+  "Colby Vale": 966,
+  "Harnsea": 1578,
+  "Pennar": 1140,
+  "Stowick": 949,
+  "Thirlmoss": 1389,
+  "Wexbourne": 1043
+ },
+ "desk_pct": 85,
+ "drive_per_visit": {
+  "Colby Vale": 0.58,
+  "Harnsea": 0.438,
+  "Pennar": 0.498,
+  "Stowick": 0.641,
+  "Thirlmoss": 0.38,
+  "Wexbourne": 0.746
+ },
+ "event_fit": {
+  "call": [
+   "Colby Vale",
+   "Wexbourne",
+   "Pennar",
+   "Stowick"
+  ],
+  "desk_clears": {
+   "Colby Vale": 538,
+   "Harnsea": 848,
+   "Pennar": 688,
+   "Stowick": 543,
+   "Thirlmoss": 825,
+   "Wexbourne": 539
+  },
+  "freed": 11175,
+  "hours": {
+   "Colby Vale": 42761,
+   "Harnsea": 50834,
+   "Pennar": 51469,
+   "Stowick": 57118,
+   "Thirlmoss": 56512,
+   "Wexbourne": 40160
+  },
+  "pct": {
+   "Colby Vale": 1.23,
+   "Harnsea": -9.74,
+   "Pennar": 4.44,
+   "Stowick": 11.91,
+   "Thirlmoss": -10.81,
+   "Wexbourne": 14.09
+  },
+  "pct_abs": {
+   "Colby Vale": 1.23,
+   "Harnsea": 9.74,
+   "Pennar": 4.44,
+   "Stowick": 11.91,
+   "Thirlmoss": 10.81,
+   "Wexbourne": 14.09
+  },
+  "planned": {
+   "Colby Vale": 26910,
+   "Harnsea": 31197,
+   "Pennar": 33373,
+   "Stowick": 39093,
+   "Thirlmoss": 34202,
+   "Wexbourne": 26015
+  }
+ },
+ "fact_s1": {
+  "call": [
+   "Wexbourne",
+   "Stowick"
+  ],
+  "desk_clears": {
+   "Colby Vale": 729,
+   "Harnsea": 1090,
+   "Pennar": 1600,
+   "Stowick": 1035,
+   "Thirlmoss": 1049,
+   "Wexbourne": 694
+  },
+  "freed": 17411,
+  "hours": {
+   "Colby Vale": 42216,
+   "Harnsea": 50165,
+   "Pennar": 48959,
+   "Stowick": 55664,
+   "Thirlmoss": 55914,
+   "Wexbourne": 39699
+  },
+  "pct": {
+   "Colby Vale": -0.06,
+   "Harnsea": -10.93,
+   "Pennar": -0.65,
+   "Stowick": 9.06,
+   "Thirlmoss": -11.75,
+   "Wexbourne": 12.78
+  },
+  "pct_abs": {
+   "Colby Vale": 0.06,
+   "Harnsea": 10.93,
+   "Pennar": 0.65,
+   "Stowick": 9.06,
+   "Thirlmoss": 11.75,
+   "Wexbourne": 12.78
+  },
+  "planned": {
+   "Colby Vale": 26910,
+   "Harnsea": 31197,
+   "Pennar": 33373,
+   "Stowick": 39093,
+   "Thirlmoss": 34202,
+   "Wexbourne": 26015
+  }
+ },
+ "fact_s2": {
+  "call": [
+   "Colby Vale",
+   "Wexbourne",
+   "Pennar",
+   "Stowick"
+  ],
+  "desk_clears": {
+   "Colby Vale": 966,
+   "Harnsea": 1578,
+   "Pennar": 1140,
+   "Stowick": 949,
+   "Thirlmoss": 1389,
+   "Wexbourne": 1043
+  },
+  "freed": 18548,
+  "hours": {
+   "Colby Vale": 44400,
+   "Harnsea": 51123,
+   "Pennar": 49427,
+   "Stowick": 53552,
+   "Thirlmoss": 56707,
+   "Wexbourne": 40282
+  },
+  "pct": {
+   "Colby Vale": 5.11,
+   "Harnsea": -9.23,
+   "Pennar": 0.3,
+   "Stowick": 4.92,
+   "Thirlmoss": -10.5,
+   "Wexbourne": 14.44
+  },
+  "pct_abs": {
+   "Colby Vale": 5.11,
+   "Harnsea": 9.23,
+   "Pennar": 0.3,
+   "Stowick": 4.92,
+   "Thirlmoss": 10.5,
+   "Wexbourne": 14.44
+  },
+  "planned": {
+   "Colby Vale": 30689,
+   "Harnsea": 34892,
+   "Pennar": 33630,
+   "Stowick": 37746,
+   "Thirlmoss": 37426,
+   "Wexbourne": 28255
+  }
+ },
+ "falsification": {
+  "golden_off": 0.00524,
+  "rivals_off": {
+   "a fixed part per day and a per-job fit": 0.1092,
+   "any controller sign": 0.504,
+   "booked lines per job": 0.2539,
+   "close code as the cause": 0.6059,
+   "drive out flat, back per visit": 0.1753,
+   "drive out, per-job fit on the rest, drive back per visit": 0.0527,
+   "event class as the cause": 0.5623,
+   "keyed days on visits and jobs, no weights": 0.0303,
+   "keyed lines per job": 0.2641,
+   "latent classes, one close-code table": 0.1979,
+   "majority of the three": 0.6463,
+   "parts then event then code": 0.5077,
+   "per-job fit by depot": 0.1092,
+   "standard hours at the depot's efficiency": 0.3819,
+   "unmixed days per job": 0.0597
+  }
+ },
+ "freed": 19855,
+ "freed_band": [
+  18761,
+  20241
+ ],
+ "gap_to_line": {
+  "Colby Vale": -697,
+  "Harnsea": -7508,
+  "Pennar": 944,
+  "Stowick": 4880,
+  "Thirlmoss": -8354,
+  "Wexbourne": 3469
+ },
+ "gateway_callouts": {
+  "Colby Vale": 11218,
+  "Harnsea": 15608,
+  "Pennar": 17399,
+  "Stowick": 12627,
+  "Thirlmoss": 19323,
+  "Wexbourne": 9492
+ },
+ "generous": {
+  "call": [
+   "Colby Vale",
+   "Wexbourne",
+   "Stowick"
+  ],
+  "desk_clears": {
+   "Colby Vale": 1001,
+   "Harnsea": 1412,
+   "Pennar": 2447,
+   "Stowick": 1610,
+   "Thirlmoss": 1419,
+   "Wexbourne": 890
+  },
+  "freed": 23066,
+  "hours": {
+   "Colby Vale": 44307,
+   "Harnsea": 51546,
+   "Pennar": 46059,
+   "Stowick": 51719,
+   "Thirlmoss": 56632,
+   "Wexbourne": 40711
+  },
+  "pct": {
+   "Colby Vale": 4.89,
+   "Harnsea": -8.48,
+   "Pennar": -6.54,
+   "Stowick": 1.33,
+   "Thirlmoss": -10.62,
+   "Wexbourne": 15.66
+  },
+  "pct_abs": {
+   "Colby Vale": 4.89,
+   "Harnsea": 8.48,
+   "Pennar": 6.54,
+   "Stowick": 1.33,
+   "Thirlmoss": 10.62,
+   "Wexbourne": 15.66
+  },
+  "planned": {
+   "Colby Vale": 30689,
+   "Harnsea": 34892,
+   "Pennar": 33630,
+   "Stowick": 37746,
+   "Thirlmoss": 37426,
+   "Wexbourne": 28255
+  }
+ },
+ "hedge": {
+  "call": [
+   "Colby Vale",
+   "Wexbourne",
+   "Stowick"
+  ],
+  "desk_clears": {
+   "Colby Vale": 543,
+   "Harnsea": 607,
+   "Pennar": 2079,
+   "Stowick": 1297,
+   "Thirlmoss": 628,
+   "Wexbourne": 382
+  },
+  "freed": 14095,
+  "hours": {
+   "Colby Vale": 47651,
+   "Harnsea": 54718,
+   "Pennar": 47137,
+   "Stowick": 52313,
+   "Thirlmoss": 59383,
+   "Wexbourne": 43507
+  },
+  "pct": {
+   "Colby Vale": 12.81,
+   "Harnsea": -2.84,
+   "Pennar": -4.35,
+   "Stowick": 2.49,
+   "Thirlmoss": -6.28,
+   "Wexbourne": 23.6
+  },
+  "pct_abs": {
+   "Colby Vale": 12.81,
+   "Harnsea": 2.84,
+   "Pennar": 4.35,
+   "Stowick": 2.49,
+   "Thirlmoss": 6.28,
+   "Wexbourne": 23.6
+  },
+  "planned": {
+   "Colby Vale": 33287,
+   "Harnsea": 36548,
+   "Pennar": 34237,
+   "Stowick": 37980,
+   "Thirlmoss": 38872,
+   "Wexbourne": 30110
+  }
+ },
+ "hierarchy_fit": {
+  "call": [
+   "Wexbourne",
+   "Stowick"
+  ],
+  "desk_clears": {
+   "Colby Vale": 729,
+   "Harnsea": 1090,
+   "Pennar": 1600,
+   "Stowick": 1035,
+   "Thirlmoss": 1049,
+   "Wexbourne": 694
+  },
+  "freed": 17411,
+  "hours": {
+   "Colby Vale": 42216,
+   "Harnsea": 50165,
+   "Pennar": 48959,
+   "Stowick": 55664,
+   "Thirlmoss": 55914,
+   "Wexbourne": 39699
+  },
+  "pct": {
+   "Colby Vale": -0.06,
+   "Harnsea": -10.93,
+   "Pennar": -0.65,
+   "Stowick": 9.06,
+   "Thirlmoss": -11.75,
+   "Wexbourne": 12.78
+  },
+  "pct_abs": {
+   "Colby Vale": 0.06,
+   "Harnsea": 10.93,
+   "Pennar": 0.65,
+   "Stowick": 9.06,
+   "Thirlmoss": 11.75,
+   "Wexbourne": 12.78
+  },
+  "planned": {
+   "Colby Vale": 26910,
+   "Harnsea": 31197,
+   "Pennar": 33373,
+   "Stowick": 39093,
+   "Thirlmoss": 34202,
+   "Wexbourne": 26015
+  }
+ },
+ "hours": {
+  "Colby Vale": 41543,
+  "Harnsea": 48812,
+  "Pennar": 50224,
+  "Stowick": 55920,
+  "Thirlmoss": 55006,
+  "Wexbourne": 38669
+ },
+ "hours_bands": {
+  "Colby Vale": [
+   40958,
+   41830
+  ],
+  "Harnsea": [
+   48473,
+   49433
+  ],
+  "Pennar": [
+   49849,
+   50625
+  ],
+  "Stowick": [
+   55323,
+   56373
+  ],
+  "Thirlmoss": [
+   54686,
+   55357
+  ],
+  "Wexbourne": [
+   38275,
+   39145
+  ]
+ },
+ "in_post": {
+  "Colby Vale": 24,
+  "Harnsea": 30,
+  "Pennar": 28,
+  "Stowick": 26,
+  "Thirlmoss": 34,
+  "Wexbourne": 22
+ },
+ "job_hours": {
+  "Colby Vale": {
+   "Call-out": 1.778,
+   "Door safety test": 2.257,
+   "Extended service": 3.331,
+   "Remedial repair": 3.419,
+   "Service visit": 0.595,
+   "Thorough examination attendance": 1.836
+  },
+  "Harnsea": {
+   "Call-out": 1.831,
+   "Door safety test": 2.323,
+   "Extended service": 3.185,
+   "Remedial repair": 3.445,
+   "Service visit": 0.57,
+   "Thorough examination attendance": 1.83
+  },
+  "Pennar": {
+   "Call-out": 1.744,
+   "Door safety test": 2.203,
+   "Extended service": 3.247,
+   "Remedial repair": 3.461,
+   "Service visit": 0.579,
+   "Thorough examination attendance": 1.792
+  },
+  "Stowick": {
+   "Call-out": 1.805,
+   "Door safety test": 2.291,
+   "Extended service": 3.116,
+   "Remedial repair": 3.404,
+   "Service visit": 0.594,
+   "Thorough examination attendance": 1.79
+  },
+  "Thirlmoss": {
+   "Call-out": 1.813,
+   "Door safety test": 2.34,
+   "Extended service": 3.288,
+   "Remedial repair": 3.461,
+   "Service visit": 0.595,
+   "Thorough examination attendance": 1.791
+  },
+  "Wexbourne": {
+   "Call-out": 1.707,
+   "Door safety test": 2.297,
+   "Extended service": 3.18,
+   "Remedial repair": 3.296,
+   "Service visit": 0.567,
+   "Thorough examination attendance": 1.743
+  }
+ },
+ "job_hours_fleet": {
+  "Call-out": 1.78,
+  "Door safety test": 2.285,
+  "Extended service": 3.224,
+  "Remedial repair": 3.414,
+  "Service visit": 0.583,
+  "Thorough examination attendance": 1.797
+ },
+ "keyed_share_other": 0.086,
+ "keyed_share_overran": 0.357,
+ "keyed_unweighted": {
+  "over_pct_hi": 6.29,
+  "over_pct_lo": 5.29,
+  "z_hi": 59.2,
+  "z_lo": 43.0
+ },
+ "latent_fit": {
+  "classes": 4,
+  "floor": 0.01,
+  "freed_tables_parameters": 120,
+  "iterations": 1500
+ },
+ "lines": {
+  "Colby Vale": 42240,
+  "Harnsea": 56320,
+  "Pennar": 49280,
+  "Stowick": 51040,
+  "Thirlmoss": 63360,
+  "Wexbourne": 35200
+ },
+ "lines_sent_twice": 2314,
+ "net_hours": 1760,
+ "network": {
+  "desk_clears": 7064,
+  "hours": 290174,
+  "line": 297440,
+  "planned": 190790
+ },
+ "not_short": [
+  "Harnsea",
+  "Colby Vale",
+  "Thirlmoss"
+ ],
+ "paid_2025": {
+  "Colby Vale": 45365,
+  "Harnsea": 53256,
+  "Pennar": 51079,
+  "Stowick": 49998,
+  "Thirlmoss": 59462,
+  "Wexbourne": 43583
+ },
+ "paid_hours_z": {
+  "huber": [
+   0.08,
+   -0.22,
+   0.08,
+   0.15,
+   -0.17,
+   0.2
+  ],
+  "icpt": [
+   -0.0,
+   -0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "keyedw": [
+   -1.59,
+   -0.38,
+   -4.48,
+   6.2,
+   0.13,
+   0.54
+  ],
+  "keyedw_own": [
+   0.52,
+   6.56,
+   3.79,
+   4.97,
+   5.87,
+   3.56
+  ],
+  "multi": [
+   0.13,
+   -0.16,
+   0.11,
+   0.25,
+   -0.68,
+   0.36
+  ],
+  "nodrive": [
+   0.21,
+   -0.29,
+   0.1,
+   0.24,
+   -0.12,
+   0.18
+  ],
+  "ols": [
+   0.08,
+   -0.22,
+   0.08,
+   0.15,
+   -0.17,
+   0.2
+  ],
+  "pool50": [
+   -2.85,
+   -0.76,
+   -2.47,
+   6.13,
+   2.17,
+   -1.71
+  ],
+  "pool70": [
+   -1.68,
+   -0.55,
+   -1.45,
+   3.74,
+   1.24,
+   -0.95
+  ],
+  "recent": [
+   0.07,
+   -0.58,
+   1.47,
+   0.02,
+   0.15,
+   1.6
+  ],
+  "trim": [
+   -2.65,
+   -3.22,
+   -2.98,
+   -3.3,
+   -3.56,
+   -3.42
+  ],
+  "wls": [
+   -0.0,
+   -0.0,
+   -0.0,
+   0.0,
+   -0.0,
+   -0.0
+  ]
+ },
+ "paid_hours_z_max": {
+  "huber": 0.2,
+  "icpt": 0.0,
+  "keyedw": 6.2,
+  "keyedw_own": 6.6,
+  "multi": 0.7,
+  "nodrive": 0.3,
+  "ols": 0.2,
+  "pool50": 6.1,
+  "pool70": 3.7,
+  "recent": 1.6,
+  "trim": 3.6,
+  "wls": 0.0
+ },
+ "pct_abs": {
+  "Colby Vale": 1.65,
+  "Harnsea": 13.33,
+  "Pennar": 1.92,
+  "Stowick": 9.56,
+  "Thirlmoss": 13.19,
+  "Wexbourne": 9.85
+ },
+ "pct_of_line": {
+  "Colby Vale": -1.65,
+  "Harnsea": -13.33,
+  "Pennar": 1.92,
+  "Stowick": 9.56,
+  "Thirlmoss": -13.19,
+  "Wexbourne": 9.85
+ },
+ "perturbations": 36,
+ "planned": {
+  "Colby Vale": 26910,
+  "Harnsea": 31197,
+  "Pennar": 33373,
+  "Stowick": 39093,
+  "Thirlmoss": 34202,
+  "Wexbourne": 26015
+ },
+ "r4_bands": {
+  "agreement statistic, predicted over observed": [
+   0.994,
+   1.006
+  ],
+  "day-hours statistic, predicted over observed": [
+   0.994,
+   1.006
+  ]
+ },
+ "r4_checks": {
+  "agreement statistic, predicted over observed": 0.9948,
+  "day-hours statistic, predicted over observed": 1.0
+ },
+ "r5": {
+  "Colby Vale": 41543,
+  "Harnsea": 48812,
+  "Pennar": 50224,
+  "Stowick": 55920,
+  "Thirlmoss": 55006,
+  "Wexbourne": 38669,
+  "desk hours freed": 19855
+ },
+ "r5_bands": {
+  "Colby Vale": [
+   40958,
+   41830
+  ],
+  "Harnsea": [
+   48473,
+   49433
+  ],
+  "Pennar": [
+   49849,
+   50625
+  ],
+  "Stowick": [
+   55323,
+   56373
+  ],
+  "Thirlmoss": [
+   54686,
+   55357
+  ],
+  "Wexbourne": [
+   38275,
+   39145
+  ],
+  "desk hours freed": [
+   18761,
+   20241
+  ]
+ },
+ "reactive": {
+  "Colby Vale": 14633,
+  "Harnsea": 17615,
+  "Pennar": 16851,
+  "Stowick": 16827,
+  "Thirlmoss": 20804,
+  "Wexbourne": 12654
+ },
+ "reflex": {
+  "call": [
+   "Colby Vale",
+   "Wexbourne",
+   "Stowick"
+  ],
+  "desk_clears": {
+   "Colby Vale": 543,
+   "Harnsea": 607,
+   "Pennar": 2079,
+   "Stowick": 1297,
+   "Thirlmoss": 628,
+   "Wexbourne": 382
+  },
+  "freed": 14095,
+  "hours": {
+   "Colby Vale": 47651,
+   "Harnsea": 54718,
+   "Pennar": 47137,
+   "Stowick": 52313,
+   "Thirlmoss": 59383,
+   "Wexbourne": 43507
+  },
+  "pct": {
+   "Colby Vale": 12.81,
+   "Harnsea": -2.84,
+   "Pennar": -4.35,
+   "Stowick": 2.49,
+   "Thirlmoss": -6.28,
+   "Wexbourne": 23.6
+  },
+  "pct_abs": {
+   "Colby Vale": 12.81,
+   "Harnsea": 2.84,
+   "Pennar": 4.35,
+   "Stowick": 2.49,
+   "Thirlmoss": 6.28,
+   "Wexbourne": 23.6
+  },
+  "planned": {
+   "Colby Vale": 33287,
+   "Harnsea": 36548,
+   "Pennar": 34237,
+   "Stowick": 37980,
+   "Thirlmoss": 38872,
+   "Wexbourne": 30110
+  }
+ },
+ "rejected_hours_rebuilds": {
+  "keyedw": 6.2,
+  "keyedw_own": 6.6,
+  "pool50": 6.1
+ },
+ "rigorous": {
+  "call": [
+   "Colby Vale",
+   "Wexbourne",
+   "Stowick"
+  ],
+  "desk_clears": {
+   "Colby Vale": 729,
+   "Harnsea": 1090,
+   "Pennar": 1600,
+   "Stowick": 1035,
+   "Thirlmoss": 1049,
+   "Wexbourne": 694
+  },
+  "freed": 18137,
+  "hours": {
+   "Colby Vale": 45874,
+   "Harnsea": 52179,
+   "Pennar": 47949,
+   "Stowick": 53229,
+   "Thirlmoss": 57306,
+   "Wexbourne": 41743
+  },
+  "pct": {
+   "Colby Vale": 8.6,
+   "Harnsea": -7.35,
+   "Pennar": -2.7,
+   "Stowick": 4.29,
+   "Thirlmoss": -9.55,
+   "Wexbourne": 18.59
+  },
+  "pct_abs": {
+   "Colby Vale": 8.6,
+   "Harnsea": 7.35,
+   "Pennar": 2.7,
+   "Stowick": 4.29,
+   "Thirlmoss": 9.55,
+   "Wexbourne": 18.59
+  },
+  "planned": {
+   "Colby Vale": 29827,
+   "Harnsea": 32511,
+   "Pennar": 31742,
+   "Stowick": 35887,
+   "Thirlmoss": 34917,
+   "Wexbourne": 27329
+  }
+ },
+ "s1_lost": {
+  "call": [
+   "Colby Vale",
+   "Wexbourne",
+   "Stowick"
+  ],
+  "desk_clears": {
+   "Colby Vale": 543,
+   "Harnsea": 607,
+   "Pennar": 2079,
+   "Stowick": 1297,
+   "Thirlmoss": 628,
+   "Wexbourne": 382
+  },
+  "freed": 15584,
+  "hours": {
+   "Colby Vale": 42746,
+   "Harnsea": 51503,
+   "Pennar": 47642,
+   "Stowick": 54892,
+   "Thirlmoss": 57041,
+   "Wexbourne": 40622
+  },
+  "pct": {
+   "Colby Vale": 1.2,
+   "Harnsea": -8.55,
+   "Pennar": -3.32,
+   "Stowick": 7.55,
+   "Thirlmoss": -9.97,
+   "Wexbourne": 15.4
+  },
+  "pct_abs": {
+   "Colby Vale": 1.2,
+   "Harnsea": 8.55,
+   "Pennar": 3.32,
+   "Stowick": 7.55,
+   "Thirlmoss": 9.97,
+   "Wexbourne": 15.4
+  },
+  "planned": {
+   "Colby Vale": 26910,
+   "Harnsea": 31197,
+   "Pennar": 33373,
+   "Stowick": 39093,
+   "Thirlmoss": 34202,
+   "Wexbourne": 26015
+  }
+ },
+ "s2_lost": {
+  "call": [
+   "Colby Vale",
+   "Wexbourne",
+   "Pennar",
+   "Stowick"
+  ],
+  "desk_clears": {
+   "Colby Vale": 966,
+   "Harnsea": 1578,
+   "Pennar": 1140,
+   "Stowick": 949,
+   "Thirlmoss": 1389,
+   "Wexbourne": 1043
+  },
+  "freed": 17945,
+  "hours": {
+   "Colby Vale": 46560,
+   "Harnsea": 52310,
+   "Pennar": 49472,
+   "Stowick": 53246,
+   "Thirlmoss": 57555,
+   "Wexbourne": 41715
+  },
+  "pct": {
+   "Colby Vale": 10.23,
+   "Harnsea": -7.12,
+   "Pennar": 0.39,
+   "Stowick": 4.32,
+   "Thirlmoss": -9.16,
+   "Wexbourne": 18.51
+  },
+  "pct_abs": {
+   "Colby Vale": 10.23,
+   "Harnsea": 7.12,
+   "Pennar": 0.39,
+   "Stowick": 4.32,
+   "Thirlmoss": 9.16,
+   "Wexbourne": 18.51
+  },
+  "planned": {
+   "Colby Vale": 33287,
+   "Harnsea": 36548,
+   "Pennar": 34237,
+   "Stowick": 37980,
+   "Thirlmoss": 38872,
+   "Wexbourne": 30110
+  }
+ },
+ "same_mix": {
+  "critical": 34.81,
+  "loss": 743.8,
+  "parameters": 18,
+  "shares_one_mix": {
+   "Colby Vale": 0.284,
+   "Harnsea": 0.339,
+   "Pennar": 0.231,
+   "Stowick": 0.257,
+   "Thirlmoss": 0.243,
+   "Wexbourne": 0.369
+  }
+ },
+ "schedule_2026": {
+  "call-outs": {
+   "Colby Vale": 6106,
+   "Harnsea": 7936,
+   "Pennar": 7268,
+   "Stowick": 6650,
+   "Thirlmoss": 9170,
+   "Wexbourne": 5321
+  },
+  "gateway call-outs": {
+   "Colby Vale": 3786,
+   "Harnsea": 5238,
+   "Pennar": 5669,
+   "Stowick": 4190,
+   "Thirlmoss": 6419,
+   "Wexbourne": 3086
+  },
+  "site visits": {
+   "Colby Vale": 6515,
+   "Harnsea": 8487,
+   "Pennar": 10016,
+   "Stowick": 11724,
+   "Thirlmoss": 9102,
+   "Wexbourne": 7147
+  }
+ },
+ "share_calibrated": {
+  "Colby Vale": 0.19,
+  "Harnsea": 0.213,
+  "Pennar": 0.203,
+  "Stowick": 0.211,
+  "Thirlmoss": 0.171,
+  "Wexbourne": 0.243
+ },
+ "share_code": {
+  "Colby Vale": 0.169,
+  "Harnsea": 0.136,
+  "Pennar": 0.432,
+  "Stowick": 0.364,
+  "Thirlmoss": 0.115,
+  "Wexbourne": 0.146
+ },
+ "share_event": {
+  "Colby Vale": 0.167,
+  "Harnsea": 0.191,
+  "Pennar": 0.143,
+  "Stowick": 0.152,
+  "Thirlmoss": 0.151,
+  "Wexbourne": 0.205
+ },
+ "share_hierarchy": {
+  "Colby Vale": 0.227,
+  "Harnsea": 0.245,
+  "Pennar": 0.332,
+  "Stowick": 0.291,
+  "Thirlmoss": 0.192,
+  "Wexbourne": 0.265
+ },
+ "share_majority": {
+  "Colby Vale": 0.174,
+  "Harnsea": 0.151,
+  "Pennar": 0.412,
+  "Stowick": 0.351,
+  "Thirlmoss": 0.123,
+  "Wexbourne": 0.165
+ },
+ "share_union": {
+  "Colby Vale": 0.311,
+  "Harnsea": 0.317,
+  "Pennar": 0.508,
+  "Stowick": 0.452,
+  "Thirlmoss": 0.26,
+  "Wexbourne": 0.339
+ },
+ "standard_hours": {
+  "Call-out": 1.5,
+  "Door safety test": 1.5,
+  "Extended service": 2.5,
+  "Remedial repair": 3.0,
+  "Service visit": 1.0,
+  "Thorough examination attendance": 2.0
+ },
+ "tables_freed": {
+  "event table by depot": 44.5,
+  "one close-code table for every depot": 4537.4,
+  "parts and event tables by depot": 111.1,
+  "parts table by depot": 57.3
+ },
+ "text": {
+  "Colby Vale": "41,543 (40,958 to 41,830)",
+  "Harnsea": "48,812 (48,473 to 49,433)",
+  "Pennar": "50,224 (49,849 to 50,625)",
+  "Stowick": "55,920 (55,323 to 56,373)",
+  "Thirlmoss": "55,006 (54,686 to 55,357)",
+  "Wexbourne": "38,669 (38,275 to 39,145)",
+  "desk_clears_pennar": "1,140 (1,052 to 1,169)",
+  "desk_clears_wexbourne": "1,043 (976 to 1,088)",
+  "desk_hours_freed": "19,855 (18,761 to 20,241)",
+  "planned_hours_colby_vale": "26,910 (26,739 to 27,072)",
+  "planned_hours_stowick": "39,093 (38,798 to 39,223)"
+ },
+ "timesheet_rows": 432701,
+ "truth_pct": {
+  "Colby Vale": -1.0,
+  "Harnsea": -13.0,
+  "Pennar": 2.4,
+  "Stowick": 10.0,
+  "Thirlmoss": -13.0,
+  "Wexbourne": 10.0
+ },
+ "visit_time": {
+  "Colby Vale": 1.068,
+  "Harnsea": 0.939,
+  "Pennar": 1.006,
+  "Stowick": 1.146,
+  "Thirlmoss": 0.86,
+  "Wexbourne": 1.251
+ }
+}
