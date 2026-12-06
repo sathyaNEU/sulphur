@@ -159,15 +159,20 @@ def write(path, F, X):
       "close code read as the cause %s. Engineer-days at or above the ninetieth percentile of jobs per site visit "
       "(%s jobs a visit; %s days, %s per cent, because of ties) average %s paid hours; the golden fit predicts %s of "
       "that and booked lines %s. A rebuild of the hours fit is admitted when, at every depot, its predicted paid hours "
+      "(each site visit at the depot's fitted time per site visit, its drive per site visit included, and each job "
+      "at its fitted hours) "
       "over all of the depot's 2023 to 2025 engineer-days differ from the recorded paid hours by fewer than four "
       "standard errors, a standard error being the standard deviation of the golden fit's day residuals at that depot "
       "times the square root of its engineer-days: %s hours for %s. Refused on that test: %s; half pooling to the "
-      "fleet (%s), the keyed days weighted for how days come to be keyed with 30 per cent of the fleet's hours per job "
-      "(%s), and the same each depot alone, each depot's hours per job its own (%s). On each depot's keyed days only, "
+      "fleet (%s). On each depot's keyed days only, "
       "with no weights, a day's keyed hours of each job kind are regressed without an intercept on that kind's site "
       "visits (one coefficient, the time per site visit) and that kind's jobs (one coefficient per kind), the six "
       "kinds stacked; carried to all of the depot's days, that fit overstates recorded paid hours by %s to %s per "
-      "cent (%s). The latent fit's floor is in the battery at no floor, half a count, one count and two counts on the "
+      "cent (%s). The same fit with each keyed day weighted for how days come to be keyed is refused too: the weight "
+      "is one over the share of days keyed in the day's tenth of paid hours over the standard times of its jobs "
+      "(the tenths cut over all six depots' days together), and the fit files %s standard errors with hours per "
+      "job taken as 70 per cent the depot's own and 30 per cent the fleet's (the fleet's from the same weighted "
+      "fit on every depot's keyed days) and %s with each depot's hours per job its own. The latent fit's floor is in the battery at no floor, half a count, one count and two counts on the "
       "pooled tables, and at half a count and one count on each depot's own tables and once on the observed table. "
       "%s rebuilds of the two fits are admitted, and every one files the same three depots." % (
           ch["agreement observed"], "%.4f" % ch["agreement golden ratio"], "%.3f" % ch["agreement close code ratio"],
@@ -175,9 +180,10 @@ def write(path, F, X):
           "%.4f" % ch["day hours golden ratio"], "%.3f" % ch["day hours booked ratio"],
           ", ".join(n0(se[m]) for m in DEPOTS), lst(DEPOTS),
           "; ".join("%s, %.1f standard errors" % (nm, zm[a]) for nm, a in cuts),
-          "%.1f" % zm["pool50"], "%.1f" % zm["keyedw"], "%.1f" % zm["keyedw_own"],
+          "%.1f" % zm["pool50"],
           pc(ku["over_pct_lo"]), pc(ku["over_pct_hi"]),
-          ", ".join("%s %s" % (m, pc(ku["by_depot"][m])) for m in DEPOTS), F["battery"]["admitted"]))
+          ", ".join("%s %s" % (m, pc(ku["by_depot"][m])) for m in DEPOTS),
+          "%.1f" % zm["keyedw"], "%.1f" % zm["keyedw_own"], F["battery"]["admitted"]))
     w("8. Where the hurried reading goes wrong. Booked hours per job with the close code as the cause put Colby Vale "
       "%s and Pennar %s, naming %s. Fitting the cause and keeping booked hours still names %s (Colby Vale %s); fitting "
       "the hours and keeping the close code names %s (Pennar %s). Counting any controller sign as the cause with the "

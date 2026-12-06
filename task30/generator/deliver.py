@@ -159,7 +159,9 @@ def workbook(F, X, path):
                  ch["day hours observed"], ch["day hours golden ratio"], ch["day hours booked ratio"],
                  "booked hours per job"], [None, "0.00", "0.0000", "0.000"])
     _hdr(ws, 8, ["Rebuild of the hours fit", "Largest gap to a depot's paid hours (standard errors)", "Admitted"])
-    ws["A7"] = ("A standard error is the standard deviation of the golden fit's day residuals at a depot times the square "
+    ws["A7"] = ("A depot's predicted paid hours price each site visit at the fitted time per site visit (its drive per "
+                "site visit included) and each job at its fitted hours. "
+                "A standard error is the standard deviation of the golden fit's day residuals at a depot times the square "
                 "root of its engineer-days: %s hours. A rebuild is admitted under %d at every depot." % (
                     ", ".join("%s %s" % (m, n0(F["admission_se"][m])) for m in DEPOTS), F["admit_z"]))
     ws["A7"].font = NOTE
@@ -167,8 +169,9 @@ def workbook(F, X, path):
              "trim": "days beyond three standard deviations trimmed", "recent": "2024 and 2025 only",
              "pool50": "half pooled to the fleet", "pool70": "30 per cent pooled to the fleet", "huber": "Huber weights",
              "multi": "days with two or more site visits", "nodrive": "the drive left to a per-visit term",
-             "icpt": "a fixed part per day", "keyedw": "keyed days, weighted for how days come to be keyed",
-             "keyedw_own": "keyed days, weighted, each depot alone", "pooljobs": "job hours pooled over the fleet, "
+             "icpt": "a fixed part per day", "keyedw": "keyed days, weighted by one over the keyed share in the day's "
+             "tenth of paid hours over standard times, 30 per cent of the fleet's hours per job",
+             "keyedw_own": "the same weighted keyed days, each depot's hours per job its own", "pooljobs": "job hours pooled over the fleet, "
              "each depot's own site-visit term", "y2023": "2023 alone", "y2024": "2024 alone", "y2025": "2025 alone",
              "wlsjobs": "weighted by the inverse of the day's jobs", "drivereg": "the drive kept as a regressor",
              "no16": "days paid over sixteen hours left out", "no2": "days paid under two hours left out",

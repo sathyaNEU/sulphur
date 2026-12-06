@@ -1,11 +1,11 @@
 {
  "task": "task30",
- "status": "BUILD",
+ "status": "READY",
  "domain": "business-operations-analytics",
  "subdomain": "workforce-labour-planning",
  "objective": "forecasting",
- "stage": 3,
- "stage_name": "build",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-06",
  "doctrine": "throughout",
  "architecture": 3,
@@ -13,7 +13,7 @@
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Wexbourne (38,669 engineer hours against a roster line of 35,200), Pennar (50,224 against 49,280) and Stowick (55,920 against 51,040) are short in 2026; Harnsea (48,812 against 56,320), Colby Vale (41,543 against 42,240) and Thirlmoss (55,006 against 63,360) are not. The reflex route names Colby Vale, Wexbourne and Stowick.",
  "chain": "R1 the linked panel (engineer-days with job lines, site visits and drive; gateway call-outs with three records of cause); R2 the call-outs the desk clears (S1's component: Wexbourne 1,043, Pennar 1,140), by latent classes over the close code, the parts issue and the event class with the close-code table free by depot; R3 the hours the planned visits take (S2's component: Stowick 39,093, Colby Vale 26,910), from day totals less the vehicle record's drive fitted on site visits and jobs by depot; R4 the checks on the depots' own records; R5 each depot's 2026 hours and the desk hours freed (19,855); R6 the short depots. Level 4.",
- "resume": "stage 4: the judge's second pass on the re-cut (target.zip 8b4344e6), then the pre-ship check and READY",
+ "resume": "the author: rewrite prompt.txt in their own words (voice-check.py task30 --rewrite, then leak.py), upload it with target.zip, generate the two runs, then /triage-runs task30",
  "history": [
   {
    "date": "2026-12-04",
@@ -106,7 +106,8 @@
    "date": "2026-12-06T17:23:04-05:00",
    "status": "BUILD",
    "event": "stage 4 fix pass on core 01ac4177 (output ac7e343f): desk agreement 1.2 now 'A controller fault is a fault of a lift controller's processor, boards, software or inputs.' (the only pack file whose bytes changed); results.py and checks.py pinned to the new core, battery 239 of 399, refused crosses priced and reported; answer blocks on the new bands with the six definitions, the refused cuts and the floors; goldens follow figures.json; gates.py --full 13 gates, 0 FAIL, 3 WARN; nothing committed by the build thread"
-  }
+  },
+  "2026-12-06 READY: Wexbourne, Pennar and Stowick short; stage 4 in two judge passes (one fork closed in the desk agreement, the battery widened to the judge's rebuilds, DETERMINISTIC on the re-cut); every gate green on the final cut"
  ],
  "draw": {
   "date": "2026-12-06",
@@ -307,9 +308,9 @@
   "long_days": "paid field hours per engineer-day run to a mean of 8.09 with 1.07 per cent of days over 14 hours, 147 of 112,176 over 16 and a maximum of 21.0. Ruled: the world's, kept. No row is physically impossible, the trimmed-days rebuild is in the battery and files the same call, and removing the tail needs a stop rule that selects days on their own job times (a third hidden effect on S2's fit) or a redraw of the world. Recorded as a review risk on realism."
  },
  "gates": {
-  "date": "2026-12-06T17:23:04-05:00",
+  "date": "2026-12-06",
   "run": "python3 .claude/skills/build-pipeline/gates.py task30 --full",
-  "summary": "13 gates, 0 FAIL, 3 WARN (precut WARN rows as at design; leak REVIEW on three documents, ruled under Leak rulings; heart WARN on the filed card)",
+  "summary": "13 gates, 0 FAIL, 3 WARN on the final cut (precut WARN rows as at design; leak REVIEW on three documents, ruled under Leak rulings; heart WARN on the filed card); audit_containers 0 FAIL, 0 WARN",
   "core_md5": "01ac41770da64eac4493d2119e396a01",
   "core_output_md5_on_cut_pack": "ac7e343fac0721b5bcff31ace939e724",
   "checks": "generator/checks.py 58 rows, 0 FAIL",
@@ -318,12 +319,14 @@
   "effort": "careful but hurried 9.0; S1 lost 19 / 24, S2 lost 26.57 / 30.43; battery 239 of 399, every one the golden call",
   "generous_dearest": "any controller sign with the hours fitted in full, 49.29 house and 49.71 v4-ECF on the stated bands",
   "target_zip_md5": "8b4344e6c83aa1ddbc3803cee0b33386",
-  "golden_zip_md5": "09bc903e73c6879afe8bb0a89d5d0136",
+  "golden_zip_md5": "114bf70b76454fdf4d0d1f052b444a81",
   "refused_crosses": "nine priced and reported (five file the golden call, dearest 64.9 house and 70.1 v4-ECF), each on an hours fit refused at 5.6 standard errors or more; not run routes",
-  "submission_md5": "8ea6e4608f6d24ef59a9f6b9fa3a30a5",
+  "submission_md5": "3b6f3322802e4a101998a6482b1a4d1c",
   "pack_files_changed": [
    "remote_desk_agreement_2026.pdf"
-  ]
+  ],
+  "target_digest": "58efa6ba4d9da941",
+  "golden_digest": "80174b1d2c7789d0"
  },
  "ruling_stage3_2026_12_06": {
   "by": "the coordinator",
@@ -361,6 +364,7 @@
     "prompt.txt": "04e1ff06cfea963a1cec38af327c29be"
    },
    "rejudge": "owed once: the pack moved (one sentence)"
-  }
+  },
+  "rejudge": "pass 2 on the re-cut: DETERMINISTIC, FIX_NOW on two wordings in step 7 (the prediction behind the standard error, the weighting behind the two keyed-days refusals), both applied in the blocks and on the workbook's checks sheet, no figure moved; the board fork closed by 1.2 with 3.1; every admitted rebuild inside every graded band; 154 admitted rebuilds on the golden's call; every step line reproduces (determinism_check_report.md; pass 1 at 3da1883)"
  }
 }
