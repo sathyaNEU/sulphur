@@ -4,7 +4,7 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: records, pennar, record, wexbourne, stowick, per-job, missed, controller, totals, gateway, nothing, thirlmoss, component, booked, quantity, fitted, spread, standard, harnsea, shortcut, window, weight, measurement, written, forecast
+Stump terms swept: records, pennar, record, wexbourne, stowick, per-job, missed, controller, totals, gateway, nothing, thirlmoss, component, booked, golden, quantity, fitted, spread, standard, harnsea, shortcut, window, weight, measurement, written
 
 ## 4 design-note vocabulary (REVIEW 3)
 - **REVIEW** `FS-07_time_recording_procedure.pdf`: 4 of 25 stump-paragraph terms appear (records, record, booked, standard); read whether the document names the move
@@ -35,6 +35,7 @@ Stump terms swept: records, pennar, record, wexbourne, stowick, per-job, missed,
 ## 9 dates after the setting (clean)
 
 ## 11 prompt gate (clean)
+
 
 ## Solver's-eye read
 

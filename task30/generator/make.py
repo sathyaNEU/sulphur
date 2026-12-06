@@ -127,7 +127,23 @@ def figures(X, target):
     with open(os.path.join(target, pack.FILES["lines"]), encoding="utf-8") as f:
         F["timesheet_rows"] = sum(1 for _ in f) - 1
     F["lines_sent_twice"] = F["timesheet_rows"] - F["counts"]["job lines"]
-    F["keyed_share_overran"], F["keyed_share_other"] = r3(ms["keyed_over"][0]), r3(ms["keyed_over"][1])
+    ko = ms["keyed_over_ten"]
+    F["keyed_over_ten"] = {"share": r3(ko[0]), "other": r3(ko[1]), "days": ko[2]}
+    F["admission_se"] = {m: round(float(ms["admission_se"][d]), 0) for d, m in enumerate(DEPOTS)}
+    td = ms["top_decile"]
+    F["top_decile"] = {"threshold": round(td["threshold"], 2), "days": td["days"], "share_pct": round(100 * td["share"], 1),
+                       "mean": round(td["mean"], 3)}
+    fp = ms["floor_places"]
+    F["floor_places"] = {pl: {"wexbourne": round(v["wexbourne"], 1), "pennar": round(v["pennar"], 1),
+                              "freed": r0(v["freed"])} for pl, v in fp.items()}
+    F["trim_percentiles"] = [1, 99]               # the trim rebuild's cut (core.S2_VARIANTS pct199)
+    assert core.S2_VARIANTS["pct199"] == {"pct": 1.0}
+    F["floors_in_battery"] = {b: kw for b, kw in core.S1_VARIANTS.items() if "alpha" in kw}
+    F["refused_crosses"] = [{"name": r["name"], "call": [DEPOTS[d] for d, c in enumerate(r["call"]) if c == "S"],
+                             "golden_call": bool(r["right"]), "house": round(float(r["house"]), 1),
+                             "v4": round(float(r["v4"]), 1), "z": round(float(r["z"]), 1),
+                             "miss": None if r["miss"] is None else [round(float(r["miss"][0]), 2), r["miss"][1]]}
+                            for r in ms["refused_block"]]
     F["paid_2025"] = {m: r0(ms["paid_2025"][d]) for d, m in enumerate(DEPOTS)}
     F["schedule_2026"] = {"call-outs": {m: int(sched["calls"][d]) for d, m in enumerate(DEPOTS)},
                           "gateway call-outs": {m: int(sched["gateway"][d]) for d, m in enumerate(DEPOTS)},
@@ -168,7 +184,8 @@ def figures(X, target):
     F["falsification"] = {"golden_off": round(abs(fz["golden"] - 1.0), 5),
                           "rivals_off": {k: round(abs(v - 1.0), 4) for k, v in fz["rivals"].items()}}
     zk = ms["zed_keyed2"]
-    F["keyed_unweighted"] = {"over_pct_lo": r2((zk[0].min() - 1) * 100), "over_pct_hi": r2((zk[0].max() - 1) * 100),
+    F["keyed_unweighted"] = {"by_depot": {m: r2((zk[0][d] - 1) * 100) for d, m in enumerate(DEPOTS)},
+                             "over_pct_lo": r2((zk[0].min() - 1) * 100), "over_pct_hi": r2((zk[0].max() - 1) * 100),
                              "z_lo": round(float(zk[1].min()), 1), "z_hi": round(float(zk[1].max()), 1)}
     # the shortcuts, each as the answer blocks name it
     for name, key in (("reflex", "S1+S2"), ("s1_lost", "S1"), ("s2_lost", "S2"), ("rigorous", "rigorous"),
@@ -297,7 +314,12 @@ def effort(X, F):
                                    "hours on site visits and jobs", "rescues": ["R3"]},
                       {"sentence": "no record of the cause is right, fit the three together", "rescues": ["R2"]}],
             "routes": routes, "weights": WEIGHTS, "factorial": factorial, "forcing": forcing, "reprice": reprice,
-            "thin_rows": thin}
+            "thin_rows": thin,
+            # core.py's block of refused cuts of the days crossed with a wrong cause: priced and reported, not run
+            # routes (each stands on an hours fit the paid-hours test refuses), so not a failure of the reprice
+            "refused_crosses": {"status": "priced and reported, not a run route; each hours fit refused at %.1f "
+                                          "standard errors or more" % core.ADMIT_Z,
+                                "rows": F["refused_crosses"]}}
 
 
 def nearest(X):

@@ -155,10 +155,12 @@ def simulate():
 
 
 # ---------------------------------------------------------------- S2: what a job and a site visit take
-def fit_struct(D, rows, weights=None, robust=False, by_depot=0.0, use_drive=True, intercept=False):
+def fit_struct(D, rows, weights=None, robust=False, by_depot=0.0, use_drive=True, intercept=False, pool_jobs=False,
+               drive_term=False):
     """Day hours on the day's site visits and its jobs by kind: access per visit and hours per job, with the drive
     taken from the vehicle record (or left to a per-visit term by depot), and optionally a fixed part per day.
-    Returns (beta[d, k], visit[d], fixed[d])."""
+    pool_jobs: hours per job pooled over the fleet, the site-visit term each depot's own. drive_term: the day's
+    drive kept on the right-hand side with a coefficient of its own, by depot. Returns (beta[d, k], visit[d], fixed[d])."""
     y = D["y"][rows] - (D["drive"][rows] if use_drive else 0.0)
     dep = D["d"][rows]
     X = np.concatenate([D["cnt"][rows], (D["sites"][rows][:, None] * (dep[:, None] == np.arange(ND))) if not use_drive
@@ -169,12 +171,29 @@ def fit_struct(D, rows, weights=None, robust=False, by_depot=0.0, use_drive=True
         sw = np.sqrt(wm)
         return np.linalg.lstsq(Xm * sw[:, None], ym * sw, rcond=None)[0]
 
-    b = ols(X, y, w)
-    if robust:
+    def huber(Xm, ym, wm):
+        bm = ols(Xm, ym, wm)
         for _ in range(8):
-            r = y - X @ b
+            r = ym - Xm @ bm
             s = 1.4826 * np.median(np.abs(r - np.median(r)))
-            b = ols(X, y, w * np.minimum(1.0, 1.345 * s / np.maximum(np.abs(r), 1e-9)))
+            bm = ols(Xm, ym, wm * np.minimum(1.0, 1.345 * s / np.maximum(np.abs(r), 1e-9)))
+        return bm
+
+    fit = huber if robust else ols
+    tdrive = np.array([D["drive"][rows][dep == d].sum() / D["sites"][rows][dep == d].sum() for d in range(ND)])
+    if pool_jobs:
+        Xp = np.concatenate([D["cnt"][rows], D["sites"][rows][:, None] * (dep[:, None] == np.arange(ND))], 1)
+        bp = ols(Xp, y, w)
+        return np.tile(bp[:NK], (ND, 1)), bp[NK:NK + ND] + tdrive, np.zeros(ND)
+    if drive_term:
+        beta, visit = np.zeros((ND, NK)), np.zeros(ND)
+        for d in range(ND):
+            sel = dep == d
+            bd = ols(np.concatenate([D["cnt"][rows][sel], D["sites"][rows][sel][:, None], D["drive"][rows][sel][:, None]], 1),
+                     D["y"][rows][sel], w[sel])
+            beta[d], visit[d] = bd[:NK], bd[NK] + bd[NK + 1] * tdrive[d]
+        return beta, visit, np.zeros(ND)
+    b = fit(X, y, w)
     beta = np.tile(b[:NK], (ND, 1))
     access = np.full(ND, b[NK]) if use_drive else b[NK:NK + ND].copy()
     fixed = np.full(ND, b[-1]) if intercept else np.zeros(ND)
@@ -184,12 +203,11 @@ def fit_struct(D, rows, weights=None, robust=False, by_depot=0.0, use_drive=True
             Xd = X[sel][:, :NK + 1] if use_drive else np.concatenate([X[sel][:, :NK], X[sel][:, NK + d:NK + d + 1]], 1)
             if intercept:
                 Xd = np.concatenate([Xd, np.ones((int(sel.sum()), 1))], 1)
-            bd = ols(Xd, y[sel], w[sel])
+            bd = fit(Xd, y[sel], w[sel])
             beta[d] = (1 - by_depot) * b[:NK] + by_depot * bd[:NK]
             access[d] = (1 - by_depot) * access[d] + by_depot * bd[NK]
             if intercept:
                 fixed[d] = (1 - by_depot) * fixed[d] + by_depot * bd[-1]
-    tdrive = np.array([D["drive"][rows][dep == d].sum() / D["sites"][rows][dep == d].sum() for d in range(ND)])
     return beta, (access + tdrive) if use_drive else access, fixed
 
 
@@ -249,13 +267,18 @@ def per_job_tables(D):
 
 
 # ---------------------------------------------------------------- S1: which call-outs are controller faults
-def lca(tabs, alpha=0.01, strength=0.6, iters=1500, share_th=False, free_ph=False, free_al=False):
+def lca(tabs, alpha=0.01, place="pooled", strength=0.6, iters=1500, share_th=False, free_ph=False, free_al=False):
     """Latent classes on the three records of cause, by maximum likelihood (alpha is a floor of a hundredth of a
     count per cell, so no cell is ever empty): each group's class shares and close-code table, the parts and event
-    tables shared across groups unless freed. tabs[g] is a 4 x 4 x 4 count table. Returns (pi[g, c], th[g, c, t],
-    ph[c, p], al[c, a]), the last two by group when freed."""
+    tables shared across groups unless freed. tabs[g] is a 4 x 4 x 4 count table. place says where the floor goes:
+    "pooled" (the golden's: at every M-step, on each group's class counts and close-code table and on the parts and
+    event tables as pooled over the groups), "depot" (at every M-step, on each group's own parts and event tables
+    before they are pooled, so a shared table carries the floor once per group) or "table" (once, on every cell of
+    each group's observed table, and none at the M-step). Returns (pi[g, c], th[g, c, t], ph[c, p], al[c, a]), the
+    last two by group when freed."""
     G = len(tabs)
-    N = np.stack(tabs)
+    N = np.stack(tabs) + (alpha if place == "table" else 0.0)
+    alpha = 0.0 if place == "table" else alpha
     diag = lambda s: np.full((4, 4), (1 - s) / 3) + np.eye(4) * (s - (1 - s) / 3)
     nrm = lambda x: x / x.sum(-1, keepdims=True)
     tile = lambda x: np.tile(x, (G, 1, 1))
@@ -270,9 +293,13 @@ def lca(tabs, alpha=0.01, strength=0.6, iters=1500, share_th=False, free_ph=Fals
         t = q.sum((3, 4))
         th = nrm((tile(t.sum(0)) if share_th else t) + alpha)
         pp = q.sum((2, 4))
-        ph = nrm((pp if free_ph else tile(pp.sum(0))) + alpha)
         aa = q.sum((2, 3))
-        al = nrm((aa if free_al else tile(aa.sum(0))) + alpha)
+        if place == "depot":
+            ph = nrm((pp + alpha) if free_ph else tile((pp + alpha).sum(0)))
+            al = nrm((aa + alpha) if free_al else tile((aa + alpha).sum(0)))
+        else:
+            ph = nrm((pp if free_ph else tile(pp.sum(0))) + alpha)
+            al = nrm((aa if free_al else tile(aa.sum(0))) + alpha)
     return pi, th, (ph if free_ph else ph[0]), (al if free_al else al[0])
 
 
@@ -430,10 +457,21 @@ def hours_perjob(sched, table, pib, add_visit=None):
 S2_VARIANTS = {
     "ols": {}, "wls": {"wls": True}, "trim": {"trim": True}, "recent": {"year": 2024}, "pool50": {"by_depot": 0.5},
     "pool70": {"by_depot": 0.7}, "huber": {"robust": True}, "multi": {"multi": True}, "nodrive": {"use_drive": False},
-    "icpt": {"intercept": True}}
+    "icpt": {"intercept": True},
+    # the rebuilds a second analyst ran on the cut pack: job hours pooled over the fleet with each depot's own visit
+    # term, each single year, weights by the inverse of the day's jobs, the drive kept as a regressor, the longest and
+    # the shortest days dropped; and the harsher cuts of the days in, listed so the paid-hours test rules on each
+    "pooljobs": {"pool_jobs": True}, "y2023": {"only": 2023}, "y2024": {"only": 2024}, "y2025": {"only": 2025},
+    "wlsjobs": {"wls_jobs": True}, "drivereg": {"drive_term": True}, "no16": {"drop_over": 16.0}, "no2": {"drop_under": 2.0},
+    "pool0": {"by_depot": 0.0}, "pct199": {"pct": 1.0}, "no14": {"drop_over": 14.0}, "no12": {"drop_over": 12.0},
+    "stdonly": {"std_only": True}}
 S1_VARIANTS = {"lca": {}, "a05": {"alpha": 0.5}, "a1": {"alpha": 1.0}, "a2": {"alpha": 2.0},
                "recent": {"years": (2024, 2025)}, "dy": {"by_year": True}, "evdep": {"free_al": True},
-               "ptdep": {"free_ph": True}, "free": {"free_ph": True, "free_al": True, "iters": 6000}}
+               "ptdep": {"free_ph": True}, "free": {"free_ph": True, "free_al": True, "iters": 6000},
+               # the floor's other placements (lca's place): no floor at all; half a count and one count on each
+               # depot's own tables before pooling; half a count and one count once on each depot's observed table
+               "a0": {"alpha": 0.0}, "a05dep": {"alpha": 0.5, "place": "depot"}, "a1dep": {"alpha": 1.0, "place": "depot"},
+               "a05tab": {"alpha": 0.5, "place": "table"}, "a1tab": {"alpha": 1.0, "place": "table"}}
 # the battery: every rebuild of the hours fit beside every rebuild of the latent fit (the full cross, no pair picked
 # by hand), each admitted only when the depots' own paid hours do not reject its hours fit (ADMIT_Z, in build)
 FAMILY = [(a, b) for a in list(S2_VARIANTS) + ["keyedw", "keyedw_own"] for b in list(S1_VARIANTS) + ["allrec", "allrec_same"]
@@ -442,6 +480,50 @@ FAMILY = [(a, b) for a in list(S2_VARIANTS) + ["keyedw", "keyedw_own"] for b in 
 
 ADMIT_Z = 4.0     # a rebuild of the hours fit is admitted to the battery when it reproduces every depot's paid hours
                   # on that depot's own engineer-days within this many standard errors
+
+
+CAUSE_WORDS = {"event": "event class as the cause", "calibrated": "code on agreed cases",
+               "hierarchy": "parts then event then code", "lca": "latent classes by depot (the golden's cause)"}
+CUT_WORDS = {"no12": "on days paid twelve hours or under", "stdonly": "on the spread days only",
+             "huber": "with Huber weights", "no14": "on days paid fourteen hours or under",
+             "pct199": "on days inside the 1st to 99th percentiles of paid hours", "pool0": "with every depot pooled"}
+
+
+def figure_getters():
+    """The eleven graded figures, each read from a packed route."""
+    get = {"desk_clears_wexbourne": lambda v: v["cleared_d"][3], "desk_clears_pennar": lambda v: v["cleared_d"][4],
+           "planned_hours_stowick": lambda v: v["planned_d"][5], "planned_hours_colby_vale": lambda v: v["planned_d"][1],
+           "desk_hours_freed": lambda v: v["freed"]}
+    get.update({m: (lambda v, d=d: v["hours"][d]) for d, m in enumerate(DEPOTS)})
+    return get
+
+
+def price(spec, v):
+    """A packed route on corelib's two rubrics: (house, v4-ECF, whether it files the golden's call)."""
+    lat = {corelib._key(k.split("+")): x for k, x in spec["lattice"].items()}
+    figs, _ = corelib._figures(spec, lat)
+    gcall = corelib._calls(spec, {m: spec["members"][m]["golden"] for m in spec["members"]})
+    right = corelib._calls(spec, {m: float(v["hours"][d]) for d, m in enumerate(DEPOTS)}) == gcall
+    get = figure_getters()
+    val = lambda f: float(get[f["id"]](v))
+    return corelib._score(figs, right, val), corelib._score_v4(figs, right, val), right
+
+
+def refused_block(W, spec=None):
+    """The block 'refused cuts of the days crossed with a wrong cause', one row per cross: its name, the call it
+    files (S for a depot over its line), whether that is the golden's, the smallest miss in per cent of line when it
+    is not, both prices, the paid-hours figure that refuses its hours fit, and each depot's per cent over its line."""
+    spec = spec_from(W) if spec is None else spec
+    gcall = tuple(W["R"]["golden"]["hours"] > W["line"])
+    rows = []
+    for name, x in W["refused_crosses"].items():
+        v = x["route"]
+        pct = (v["hours"] / W["line"] - 1) * 100
+        miss = [(abs(p), DEPOTS[d]) for d, (p, gc) in enumerate(zip(pct, gcall)) if (p > 0) != gc]
+        house, v4, right = price(spec, v)
+        rows.append({"name": name, "call": "".join("S" if p > 0 else "-" for p in pct), "right": right,
+                     "miss": min(miss) if miss else None, "house": house, "v4": v4, "z": x["z"], "pct": pct})
+    return rows
 
 
 def paid_hours_z(D, s2):
@@ -457,13 +539,26 @@ def paid_hours_z(D, s2):
     return out
 
 
-def s2_fit(D, wls=False, trim=False, year=None, by_depot=1.0, robust=False, multi=False, use_drive=True, intercept=False):
+def s2_fit(D, wls=False, trim=False, year=None, by_depot=1.0, robust=False, multi=False, use_drive=True, intercept=False,
+           only=None, pool_jobs=False, wls_jobs=False, drive_term=False, drop_over=None, drop_under=None, pct=None,
+           std_only=False):
     rows = np.ones(len(D["y"]), bool) if year is None else (D["yr"] >= year)
+    if only is not None:                                   # one year alone
+        rows &= D["yr"] == only
     if multi:
         rows &= D["sites"] >= 2
-    w = (1.0 / D["sites"][rows]) if wls else None
+    if drop_over is not None:                              # days paid over so many hours left out
+        rows &= D["y"] <= drop_over
+    if drop_under is not None:
+        rows &= D["y"] >= drop_under
+    if pct is not None:                                    # days outside the pct to 100 - pct percentiles of paid hours left out
+        lo, hi = np.percentile(D["y"], [pct, 100.0 - pct])
+        rows &= (D["y"] >= lo) & (D["y"] <= hi)
+    if std_only:                                           # the days the system spread, the keyed days left out
+        rows &= ~D["man"]
+    w = (1.0 / D["sites"][rows]) if wls else ((1.0 / D["cnt"][rows].sum(1)) if wls_jobs else None)
     beta, visit, fixed = fit_struct(D, rows, weights=w, robust=robust, by_depot=by_depot, use_drive=use_drive,
-                                    intercept=intercept)
+                                    intercept=intercept, pool_jobs=pool_jobs, drive_term=drive_term)
     if trim:
         r = D["y"] - (D["sites"] * visit[D["d"]] + (D["cnt"] * beta[D["d"]]).sum(1))
         rows = rows & (np.abs(r - r[rows].mean()) <= 3.0 * r[rows].std())
@@ -593,11 +688,31 @@ def build():
          "calibrated:code on agreed cases, hours fitted in full on trimmed days": route("struct:trim", "calibrated"),
          "hedge:parts then event then code, hours fitted in full with half pooling": route("struct:pool50", "hierarchy"),
          "hedge:parts then event then code, hours fitted from the keyed days each depot alone": route("struct:keyedw_own", "hierarchy"),
+         # a wrong reading of the cause beside the hours fitted in full on a rebuild a second analyst ran on the cut
+         # pack (the days paid over fourteen hours left out, Huber weights, one year alone); the two harsher cuts of
+         # the days (twelve hours, the spread days only) are not run routes: see refused_crosses below
+         "calibrated:code on agreed cases, hours fitted in full on days paid fourteen hours or under": route("struct:no14", "calibrated"),
+         "calibrated:code on agreed cases, hours fitted in full with Huber weights": route("struct:huber", "calibrated"),
+         "hedge:parts then event then code, hours fitted in full on 2025 alone": route("struct:y2025", "hierarchy"),
          "over S1": route("struct", "union"), "over S2": route("keyed+", "lca"),
          "fact S1": route("struct", "hierarchy"), "fact S1 event": route("struct", "event"),
          "fact S2": route("flat", "lca")}
     zed = paid_hours_z(D, s2)
     admitted = [(a, b) for a, b in FAMILY if np.abs(zed[a][1]).max() < ADMIT_Z and b in s1]
+    # refused cuts of the days crossed with a wrong cause. A run route stands on a rebuild the data admit; each of
+    # these stands on an hours fit the paid-hours test refuses, beside a reading of the cause that is not the
+    # golden's (and, last of the first five, the golden's cause on the spread days only). The first four file the
+    # golden's call because two errors cancel: the wrong cause under-reads the controller share at every depot and
+    # the cut of the days under-reads every depot's hours. They are kept here, printed and priced, and are in no row
+    # of the rubric table. The last four are the nearest misses on a refused hours fit.
+    refused_crosses = {}
+    for cause, a in (("event", "no12"), ("event", "stdonly"), ("calibrated", "no12"), ("calibrated", "stdonly"),
+                     ("lca", "stdonly"), ("calibrated", "huber"), ("calibrated", "no14"), ("calibrated", "pct199"),
+                     ("hierarchy", "pool0")):
+        zmax = float(np.abs(zed[a][1]).max())
+        assert zmax >= ADMIT_Z, (a, zmax)
+        refused_crosses["%s, hours fitted in full %s" % (CAUSE_WORDS[cause], CUT_WORDS[a])] = {
+            "cause": cause, "hours_fit": a, "z": zmax, "route": route("struct:" + a, cause)}
     fam = [pack(hours_struct(sched, s2[a][0], s2[a][1], s1[b], fixed=s2[a][2] * days26)) for a, b in admitted]
 
     # the falsification check: two statistics of the members' own records, each as predicted over observed
@@ -629,7 +744,8 @@ def build():
     check2["flat"] = float(((D["cnt"] * T["onsite_flat"][D["d"]]).sum(1) + D["sites"] * T["tdrive"][D["d"]])[top].mean() / obs2)
     return {"R": R, "fam": fam, "line": line, "roster": roster, "g": g, "pib": pib, "s1": s1, "s2": s2, "T": T,
             "check1": check1, "check2": check2, "obs": (obs1, float(obs2)), "base": base, "sched": sched, "D": D, "f": f, "co": co,
-            "tabs": tabs, "same_mix": (same_lr, all_same[0][:, 1], all_sep[0][:, 1]), "zed": zed, "admitted": admitted, "days26": days26, "keyed2": keyed2, "pack": pack}
+            "tabs": tabs, "same_mix": (same_lr, all_same[0][:, 1], all_sep[0][:, 1]), "zed": zed, "admitted": admitted, "days26": days26, "keyed2": keyed2, "pack": pack,
+            "refused_crosses": refused_crosses}
 
 
 def route_pct(W, a, share=None):
@@ -770,10 +886,7 @@ if __name__ == "__main__":
         print("keyed days fitted on visits and jobs with no weights: predicted over paid hours by depot %s, in standard errors %s" % (
             zk[0].round(4), zk[1].round(1)))
         # every admitted hours rebuild beside every latent rebuild, each graded figure against its band
-        get = {"desk_clears_wexbourne": lambda v: v["cleared_d"][3], "desk_clears_pennar": lambda v: v["cleared_d"][4],
-               "planned_hours_stowick": lambda v: v["planned_d"][5], "planned_hours_colby_vale": lambda v: v["planned_d"][1],
-               "desk_hours_freed": lambda v: v["freed"]}
-        get.update({m: (lambda v, d=d: v["hours"][d]) for d, m in enumerate(DEPOTS)})
+        get = figure_getters()
         cross = [W["pack"](hours_struct(W["sched"], W["s2"][a][0], W["s2"][a][1], W["s1"][b], fixed=W["s2"][a][2] * W["days26"]))
                  for a in ok for b in W["s1"]]
         out = 0
@@ -785,6 +898,87 @@ if __name__ == "__main__":
             print("band %-26s %8.0f to %8.0f; the %d pairs of the cross span %8.0f to %8.0f; outside the band: %d" % (
                 fid, lo, hi, len(x), x.min(), x.max(), int(((x < lo) | (x > hi)).sum())))
         print("pairs of the cross outside a band, all figures: %d" % out)
+        # the rebuilds a test refuses, each beside the golden's fit of the other step: the one nearest each band edge
+        # (a band is not widened for a refused rebuild)
+        bad_h = [a for a in W["s2"] if a not in ok]
+        refused = [("hours fit %s, refused at %.1f standard errors" % (a, np.abs(W["zed"][a][1]).max()),
+                    W["pack"](hours_struct(W["sched"], W["s2"][a][0], W["s2"][a][1], W["s1"]["lca"], fixed=W["s2"][a][2] * W["days26"])))
+                   for a in bad_h]
+        refused.append(("one cause mix on and off the gateway, refused at %.1f in twice the log likelihood" % W["same_mix"][0],
+                        W["pack"](hours_struct(W["sched"], W["s2"]["ols"][0], W["s2"]["ols"][1], W["same_mix"][1]))))
+        for fid, fn in get.items():
+            fam = np.array([fn(v) for v in W["fam"]] + [fn(W["R"]["golden"])])
+            lo, hi = fam.min() - 0.25 * (fam.max() - fam.min()), fam.max() + 0.25 * (fam.max() - fam.min())
+            gold = fn(W["R"]["golden"])
+            moved = [(nm, fn(v)) for nm, v in refused if abs(fn(v) - gold) > 0.5]
+            for edge, name in ((lo, "foot"), (hi, "top")):
+                side = [(nm, x) for nm, x in moved if (x < gold) == (edge < gold)]
+                if not side:
+                    print("refused rebuilds, band %-26s %s %8.0f: none on that side of the golden" % (fid, name, edge))
+                    continue
+                nm, x = min(side, key=lambda t: abs(t[1] - edge))
+                beyond = sum((x2 < lo) if edge < gold else (x2 > hi) for _, x2 in side)
+                print("refused rebuilds, band %-26s %s %8.0f: nearest %.0f (%s; %s the band); %d of %d on that side lie outside" % (
+                    fid, name, edge, x, nm, "outside" if (x < lo or x > hi) else "inside", beyond, len(side)))
+        # a wrong reading of the cause beside every listed hours rebuild: the pairs that file the golden's call, and
+        # the nearest that do not
+        for cause in ("code", "event", "hierarchy", "majority", "unanimous", "union", "calibrated", "pooled"):
+            for a in W["s2"]:
+                h = route_pct(W, a, W["pib"][cause])
+                miss = [abs(v) for v, gc in zip(h, gcall) if (v > 0) != gc]
+                if not miss or (len(miss) == 1 and miss[0] < 0.5):
+                    print("cause read as %-10s beside hours fit %-10s (%s, %.1f standard errors): %s; per cent of line %s" % (
+                        cause, a, "admitted" if a in ok else "REFUSED", np.abs(W["zed"][a][1]).max(),
+                        "FILES THE GOLDEN'S CALL" if not miss else "misses by %.2f" % miss[0], h.round(2)))
+        print("refused cuts of the days crossed with a wrong cause (no run route: each stands on an hours fit the paid-hours "
+              "test refuses at %.1f standard errors or more; the first four file the golden's call, the fifth is the golden's "
+              "cause on a refused cut, the rest are the nearest misses):" % ADMIT_Z)
+        for r in refused_block(W):
+            print("  %-88s files %s, %s; house %.1f, v4-ECF %.1f; its hours fit is refused at %.1f standard errors; per cent of line %s" % (
+                r["name"], r["call"], "THE GOLDEN'S CALL" if r["right"] else "wrong, missing by %.2f at %s" % r["miss"],
+                r["house"], r["v4"], r["z"], r["pct"].round(2)))
+        # the latent fit's floor by size and placement: what each loses against the golden's fit, and where it puts
+        # the desk's clears (no test refuses a floor; the battery holds floors up to one count at every placement)
+        place_words = {"pooled": "on the pooled parts and event tables", "depot": "on each depot's own tables before pooling",
+                       "table": "once on each depot's observed table"}
+        for b, kw, inb in [(b, kw, True) for b, kw in S1_VARIANTS.items() if "alpha" in kw] + [
+                ("a2dep", {"alpha": 2.0, "place": "depot"}, False), ("a2tab", {"alpha": 2.0, "place": "table"}, False)]:
+            fit = lca(tabs, **kw)
+            v = W["pack"](hours_struct(W["sched"], W["s2"]["ols"][0], W["s2"]["ols"][1], fit[0][:, 1]))
+            lost = 2.0 * (ll0 - lca_loglik(tabs, fit))
+            print("latent fit, %-56s (%s): loses %5.1f in twice the log likelihood against the golden's; "
+                  "desk clears Wexbourne %.1f, Pennar %.1f; desk hours freed %.0f; per cent of line Colby Vale %.2f, Pennar %.2f" % (
+                      ("a floor of %.1f %s" % (kw["alpha"], place_words[kw.get("place", "pooled")])) if kw["alpha"] else "no floor",
+                      "in the battery" if inb else "NOT in the battery",
+                      lost if abs(lost) >= 0.05 else 0.0, v["cleared_d"][3], v["cleared_d"][4], v["freed"],
+                      (v["hours"][1] / W["line"][1] - 1) * 100, (v["hours"][4] / W["line"][4] - 1) * 100))
+        # figures the answer blocks state, each on a definition the files give
+        g1 = W["s1"]["lca"]
+        print("golden latent fit (a floor of 0.01 at every M-step on each depot's class counts and close-code table and on the "
+              "pooled parts and event tables): controller share %s; desk clears %s; desk hours freed %.1f" % (
+                  g1.round(4), W["R"]["golden"]["cleared_d"].round(2), W["R"]["golden"]["freed"]))
+        for nm, pl in (("on each depot's own parts and event tables before pooling", "depot"), ("once on each depot's observed table", "table")):
+            v = W["pack"](hours_struct(W["sched"], W["s2"]["ols"][0], W["s2"]["ols"][1], lca(tabs, place=pl)[0][:, 1]))
+            print("the same floor placed %s: desk clears Wexbourne %.1f, Pennar %.1f; desk hours freed %.0f" % (
+                nm, v["cleared_d"][3], v["cleared_d"][4], v["freed"]))
+        print("keyed days: %.4f of the %d days paid over ten hours, %.4f of the others" % (
+            D["man"][D["y"] > 10].mean(), int((D["y"] > 10).sum()), D["man"][D["y"] <= 10].mean()))
+        zk2 = paid_hours_z(D, {"ols": W["s2"]["ols"], "keyed2": W["keyed2"]})["keyed2"][0]
+        print("keyed days with no weights (each depot's keyed days only: a day's keyed hours of each job kind on that kind's site "
+              "visits and jobs, the six kinds stacked, one time per site visit and one hours per job by kind): predicted over paid "
+              "hours on all days, per cent over, %s" % ((zk2 - 1) * 100).round(2))
+        b0, v0, f0 = W["s2"]["ols"]
+        res = D["y"] - (D["sites"] * v0[D["d"]] + (D["cnt"] * b0[D["d"]]).sum(1))
+        sd = np.array([res[D["d"] == d].std() for d in range(ND)])
+        nd = np.array([(D["d"] == d).sum() for d in range(ND)])
+        print("admission test: the golden fit's day residuals have a standard deviation by depot of %s hours over %s engineer-days, "
+              "so the standard error of a depot's total paid hours is %s hours; a rebuild is admitted under %.1f of them at every depot" % (
+                  sd.round(3), nd, (sd * np.sqrt(nd)).round(1), ADMIT_Z))
+        jps = D["cnt"].sum(1) / D["sites"]
+        top = jps >= np.quantile(jps, 0.9)
+        print("days at or above the ninetieth percentile of jobs per site visit (%.2f): %d, %.3f of all; mean paid hours %.4f; "
+              "predicted over observed, golden %.5f, booked lines %.4f" % (
+                  np.quantile(jps, 0.9), int(top.sum()), top.mean(), D["y"][top].mean(), W["check2"]["golden"], W["check2"]["booked"]))
         sched = W["sched"]
         T = W["T"]
         tot = lambda parts, extra=0.0: parts[0] + parts[1] + extra

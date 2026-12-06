@@ -154,16 +154,27 @@ def workbook(F, X, path):
     _row(ws, 5, ["Share of gateway call-outs where the parts issue and the event class name one cause and the close code "
                  "another", ch["agreement observed"], ch["agreement golden ratio"], ch["agreement close code ratio"],
                  "close code read as the cause"], [None, "0.0000", "0.0000", "0.000"])
-    _row(ws, 6, ["Mean paid hours on the tenth of engineer-days with the most jobs per site visit",
+    _row(ws, 6, ["Mean paid hours on engineer-days at or above the ninetieth percentile of jobs per site visit (%s "
+                 "jobs a visit; %s days)" % ("%.1f" % F["top_decile"]["threshold"], n0(F["top_decile"]["days"])),
                  ch["day hours observed"], ch["day hours golden ratio"], ch["day hours booked ratio"],
                  "booked hours per job"], [None, "0.00", "0.0000", "0.000"])
     _hdr(ws, 8, ["Rebuild of the hours fit", "Largest gap to a depot's paid hours (standard errors)", "Admitted"])
+    ws["A7"] = ("A standard error is the standard deviation of the golden fit's day residuals at a depot times the square "
+                "root of its engineer-days: %s hours. A rebuild is admitted under %d at every depot." % (
+                    ", ".join("%s %s" % (m, n0(F["admission_se"][m])) for m in DEPOTS), F["admit_z"]))
+    ws["A7"].font = NOTE
     names = {"ols": "least squares by depot (the golden)", "wls": "weighted by the inverse of site visits",
              "trim": "days beyond three standard deviations trimmed", "recent": "2024 and 2025 only",
              "pool50": "half pooled to the fleet", "pool70": "30 per cent pooled to the fleet", "huber": "Huber weights",
              "multi": "days with two or more site visits", "nodrive": "the drive left to a per-visit term",
              "icpt": "a fixed part per day", "keyedw": "keyed days, weighted for how days come to be keyed",
-             "keyedw_own": "keyed days, weighted, each depot alone"}
+             "keyedw_own": "keyed days, weighted, each depot alone", "pooljobs": "job hours pooled over the fleet, "
+             "each depot's own site-visit term", "y2023": "2023 alone", "y2024": "2024 alone", "y2025": "2025 alone",
+             "wlsjobs": "weighted by the inverse of the day's jobs", "drivereg": "the drive kept as a regressor",
+             "no16": "days paid over sixteen hours left out", "no2": "days paid under two hours left out",
+             "pool0": "every depot pooled", "pct199": "days outside the 1st to 99th percentiles of paid hours left out",
+             "no14": "days paid over fourteen hours left out", "no12": "days paid over twelve hours left out",
+             "stdonly": "the spread days only"}
     for i, (a, z) in enumerate(F["paid_hours_z_max"].items()):
         _row(ws, 9 + i, [names[a], z, "Yes" if z < F["admit_z"] else "No"], [None, "0.0"])
     r = 9 + len(F["paid_hours_z_max"]) + 1
@@ -292,7 +303,7 @@ def deck(F, X, path):
              "Controller share of gateway call-outs"]]
     for m in DEPOTS:
         rows.append([m, n0(F["desk_clears"][m]), n0(F["planned"][m]), "%.2f" % F["visit_time"][m],
-                     "%.2f" % F["controller_share"][m]])
+                     "%.3f" % F["controller_share"][m]])
     _table(s, 0.6, 1.45, 12.0, rows, [2.4, 2.3, 2.5, 2.3, 2.5], 13)
     _text(s, 0.6, 4.4, 12.0, 2.4, [
         "The desk clears controller faults on gateway-connected lifts; which call-outs those are comes from the close "

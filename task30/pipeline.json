@@ -6,14 +6,14 @@
  "objective": "forecasting",
  "stage": 3,
  "stage_name": "build",
- "updated": "2026-12-06T16:13:17-05:00",
+ "updated": "2026-12-06",
  "doctrine": "throughout",
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Wexbourne (38,669 engineer hours against a roster line of 35,200), Pennar (50,224 against 49,280) and Stowick (55,920 against 51,040) are short in 2026; Harnsea (48,812 against 56,320), Colby Vale (41,543 against 42,240) and Thirlmoss (55,006 against 63,360) are not. The reflex route names Colby Vale, Wexbourne and Stowick.",
  "chain": "R1 the linked panel (engineer-days with job lines, site visits and drive; gateway call-outs with three records of cause); R2 the call-outs the desk clears (S1's component: Wexbourne 1,043, Pennar 1,140), by latent classes over the close code, the parts issue and the event class with the close-code table free by depot; R3 the hours the planned visits take (S2's component: Stowick 39,093, Colby Vale 26,910), from day totals less the vehicle record's drive fitted on site visits and jobs by depot; R4 the checks on the depots' own records; R5 each depot's 2026 hours and the desk hours freed (19,855); R6 the short depots. Level 4.",
- "resume": "stage 4 fix pass: the architect (battery and bands for the judge's rebuilds), then the build (desk agreement 1.2, the block repairs, the re-cut), then the judge once more",
+ "resume": "stage 4: the judge's second pass on the re-cut (target.zip 8b4344e6), then the pre-ship check and READY",
  "history": [
   {
    "date": "2026-12-04",
@@ -101,6 +101,11 @@
    "date": "2026-12-06T16:01:04-05:00",
    "status": "BUILD",
    "event": "stage 3: the pack cut around core.py 6a078cbc (18 files; the arrays read back bit for bit, core's output md5 f04eddf6 on the cut pack), goldens (workbook and three slides), figures.json, effort.json, submission.md, metadata.json, both zips; gates.py --full 13 gates, 0 FAIL, 3 WARN; nothing committed by the build thread; final cut after the pack's ids were numbered in date order, engineer-day counts varied with leavers and joiners, the desk dated from 1 January, roster covers moved to the Step-by-Step, a notes sheet on the workbook"
+  },
+  {
+   "date": "2026-12-06T17:23:04-05:00",
+   "status": "BUILD",
+   "event": "stage 4 fix pass on core 01ac4177 (output ac7e343f): desk agreement 1.2 now 'A controller fault is a fault of a lift controller's processor, boards, software or inputs.' (the only pack file whose bytes changed); results.py and checks.py pinned to the new core, battery 239 of 399, refused crosses priced and reported; answer blocks on the new bands with the six definitions, the refused cuts and the floors; goldens follow figures.json; gates.py --full 13 gates, 0 FAIL, 3 WARN; nothing committed by the build thread"
   }
  ],
  "draw": {
@@ -119,7 +124,7 @@
  "precut": {
   "exit": 0,
   "date": "2026-12-06",
-  "line": "PASS  task30: 119 checks, 0 FAIL, 5 WARN"
+  "line": "PASS  task30: 119 checks, 0 FAIL, 3 WARN"
  },
  "ruling": {
   "date": "2026-12-05",
@@ -231,28 +236,49 @@
  "core": {
   "last_line": "CORE PASS level 4  task30 architecture 3",
   "rows": "33 PASS",
-  "output_md5": "f04eddf6039e0063746bf93d38fc24e4",
-  "core_py_md5": "6a078cbc0579158e5bb2a4b0a90aea19",
-  "variant": "architecture 3, measured variant 4 (PLACE[1] -0.010, ACCESS 0.50 kept); afterwards no dial of the world moved: the golden's hours fit each depot's own, the battery the full cross of admitted rebuilds (89), the call-outs on lifts off the gateway drawn after every other array for the all-records rebuild; then the bounded repair of 2026-12-06, again with no dial moved: the arrays made native to the pack (a keyed day's paid hours the sum of its keyed lines; hours in hundredths with every day's lines summing to its paid hours on both bases, the spread's remainder on the day's last line; drive in whole minutes; the 2026 schedule in whole jobs, site visits and call-outs, read by every route; the fixed-part rebuild's 2026 engineer-days from the schedule's expected call-outs over the 2025 call-outs)",
-  "rubric": "one stump lost alone 19 house and 24 v4-ECF (either stump); reflex, rigorous and the four run routes 9 and 7; each stump fixed alone 19",
+  "output_md5": "ac7e343fac0721b5bcff31ace939e724",
+  "core_py_md5": "01ac41770da64eac4493d2119e396a01",
+  "variant": "architecture 3, measured variant 4 (PLACE[1] -0.010, ACCESS 0.50 kept); afterwards no dial of the world moved: the golden's hours fit each depot's own, the battery the full cross of admitted rebuilds (89), the call-outs on lifts off the gateway drawn after every other array for the all-records rebuild; then the bounded repair of 2026-12-06, again with no dial moved: the arrays made native to the pack (a keyed day's paid hours the sum of its keyed lines; hours in hundredths with every day's lines summing to its paid hours on both bases, the spread's remainder on the day's last line; drive in whole minutes; the 2026 schedule in whole jobs, site visits and call-outs, read by every route; the fixed-part rebuild's 2026 engineer-days from the schedule's expected call-outs over the 2025 call-outs); then the judge round of 2026-12-06, again with no dial moved and no golden figure changed: the battery brought to the stage 4 judge's rebuilds (239 admitted of 399 listed: sixteen hours rebuilds the paid-hours test admits beside fifteen latent rebuilds, the floor at three placements up to one count), Huber weights made real and refused, every band re-read, and four crosses of a wrong cause with a refused cut of the days taken out of the run routes on the coordinator's ruling and kept as core.py's block refused_crosses",
+  "rubric": "S1 lost alone 19 house and 24 v4-ECF, S2 lost alone 27 and 30; reflex 9 and 7; rigorous 17 and 13; calibrated run route 9 and 16, the other three run routes 9 and 7; S1 fixed alone 27, S2 fixed alone 19; 32 further settings, every one wrong, the dearest 49 and 50 (any controller sign with the hours fitted in full)",
   "open_members": "2: Pennar by S1; Colby Vale by S2",
-  "routes_output_md5": "591f0160958e69871a9dfdc193f9d916",
+  "routes_output_md5": "d07b0b770b81e1cf4eda3ead7eec7112",
   "precision": "line hours and paid hours 0.01 hour; drive whole minutes; schedule counts whole; a day's lines sum to its paid hours on both bases (asserted in integer hundredths in simulate())",
   "before_repair": {
    "output_md5": "a7b5f2d4aa471da9e099f2c6eb13b237",
    "core_py_md5": "9f8389b74772c1099d42b1032b862991"
+  },
+  "before_judge_round": {
+   "output_md5": "f04eddf6039e0063746bf93d38fc24e4",
+   "core_py_md5": "6a078cbc0579158e5bb2a4b0a90aea19",
+   "routes_output_md5": "591f0160958e69871a9dfdc193f9d916"
+  },
+  "battery": "239 admitted of 399 listed; the call holds under every one; S1 worth 6.1 times the spread at Pennar (422), S2 11.4 times at Colby Vale (440); admitted pairs leave Colby Vale 2.69 to 0.98 per cent under its line and Pennar 1.42 to 2.77 over",
+  "bands": {
+   "desk_clears_wexbourne": "976 to 1,088",
+   "desk_clears_pennar": "1,021 to 1,176",
+   "planned_hours_stowick": "38,755 to 39,441",
+   "planned_hours_colby_vale": "26,660 to 27,088",
+   "Harnsea": "48,460 to 49,495",
+   "Colby Vale": "40,923 to 42,004",
+   "Thirlmoss": "54,661 to 55,484",
+   "Wexbourne": "38,275 to 39,145",
+   "Pennar": "49,812 to 50,812",
+   "Stowick": "55,304 to 56,465",
+   "desk_hours_freed": "18,278 to 20,379"
   }
  },
  "review_risks_2026_12_06": [
   "Dearest wrong route: any controller sign counted with the hours fitted in full (generous family, also S1's far side) earns 49.3 on the house rubric and 49.7 on v4-ECF, printed 49 and 50: at the 50 line, not dialled. It lands S2's two component figures and four depots' hours and misses Pennar by 5.38 per cent. If the printed 50 is read as not under 50, this is the one failing row and the status goes back.",
-  "Other families: cut-off 42 and 43 (latent classes with unmixed days), calibrated 34 and 37, hedge 27 and 30. No coded route, battery member or one-fact shortcut files the golden's call.",
-  "Thin margins: the nearest admitted rebuild leaves Colby Vale 1.36 per cent under its line (golden 1.67, 704 hours, family spread 424); Pennar's nearest is 1.44 over (golden 1.90, 939 hours, spread 274). The code calibrated on agreed cases with the hours fitted in full is wrong by 0.72 per cent at Colby Vale (0.40 on trimmed days); parts then event then code with the hours fitted in full is wrong only through Pennar, 0.66 per cent under; the drive-out half measure beside the depot-alone latent fit is wrong by 1.58 per cent at Colby Vale.",
+  "Other families after the judge round (core 01ac4177): cut-off 42 and 43 (latent classes with unmixed days), calibrated 34 and 45 (the code calibrated on agreed cases with the hours fitted in full; Pennar's desk figure of 976 now lands inside the wider band), hedge 34 and 37. One stump lost alone: S1 19 and 24, S2 27 and 30. Rigorous standard route 17 and 13, reflex 9 and 7. No run route, battery member or one-fact shortcut files the golden's call; the refused crosses below do.",
+  "Thin margins after the judge round: across the 239 admitted rebuilds Colby Vale runs 2.69 to 0.98 per cent under its line and Pennar 1.42 to 2.77 over (S1 worth 6.1 times the spread at Pennar, S2 11.4 times at Colby Vale). Beside an admitted hours rebuild the nearest wrong cause is wrong by 0.31 per cent at Pennar (parts, then event, then code, with the hours fitted on 2025 alone) and 0.38 at Colby Vale (the calibrated code on trimmed days).",
   "S2 once named is one regression with a site-visit term on day totals (next to the closed margin card and reflex R102); the day totals score any form a run fits. It is priced on the forms a run fits without the visit term, all coded and wrong.",
   "The keyed days fitted on visits and jobs with weights for how days come to be keyed file the golden's call (Colby Vale 1.44 under, or 0.54 under each depot alone) with Colby Vale's hours outside its band each depot alone; ruled out of the battery by the paid-hours identity (10.0 and 10.2 standard errors).",
   "Five latent classes gain 44.8 in twice the log likelihood on 30 parameters (AIC and BIC both prefer four); the best five-class fit files the same shares, but a local maximum that splits the controller class would put Pennar's desk figure above its band (seen once in scratch, not printed by core.py).",
-  "The golden's desk hours freed (19,855) sit 6.6 per cent above the world's own (18,627), which is just under the band's foot (18,761); the call and the component bands hold the world's values.",
+  "The desk hours freed: the band is now 18,278 to 20,379 and holds the world's own 18,627 (the old foot of 18,761 did not). The cost: the figure no longer falls with S2 (S2 lost files 17,945 inside the stretched band), so S2 lost alone is 27 and 30 where it was 19 and 24, and the coupled figure matrix is 6 of 7.",
   "Guard: the filed card checks WARN with no BLOCK; a fresh draft of the same card BLOCKs on ban.weight and ban.forcing_event against task3 v3, registered 86 seconds after it (a window shift, nothing relabelled, no force). latent_structure_estimation is on five live builds; the sibling task31 v3 shares both abstract estimator forms. Level 4, not 5; two distinct wrong calls among the single drops.",
-  "Realism: 1.07 per cent of engineer-days are paid over 14 field hours, 147 over 16, the longest 21.0 (ruling_native_arrays_2026_12_06, long_days)."
+  "Realism: 1.07 per cent of engineer-days are paid over 14 field hours, 147 over 16, the longest 21.0 (ruling_native_arrays_2026_12_06, long_days).",
+  "Refused crosses (the judge round, the coordinator's ruling of 2026-12-06): four crosses of a wrong reading of the cause with a cut of the days in the hours fit file the golden's call by two errors cancelling, and are kept out of the run routes because the paid-hours test refuses both cuts: the event class on days paid twelve hours or under (64.9 house, 53.1 v4-ECF; the cut refused at 22.4 standard errors), the event class on the spread days only (57.3 and 55.2; 14.8), the code calibrated on agreed cases on days paid twelve hours or under (64.9 and 61.6; 22.4) and on the spread days only (64.9 and 70.1; 14.8); the golden's cause on the spread days only files the right call at 52.1 and 59.4, and the nearest misses on a refused fit are 0.13 to 0.25 per cent of a line (34 to 42 house, 43 to 45 v4-ECF).",
+  "The admission line: a rebuild of the hours fit is admitted under four standard errors on the paid-hours test, a constant no file holds. It decides nothing between 3.7 (the furthest admitted) and 5.6 (the nearest refused), and the blocks define the standard error and list each refused cut with its figure; an auditor who admits the 1 to 99 per cent trim (5.6) or Huber weights (5.7) finds Stowick's planned-visit hours 30 and 8 hours under the band's foot, on the same call."
  ],
  "ruling_design_2026_12_06": {
   "by": "the coordinator",
@@ -281,18 +307,23 @@
   "long_days": "paid field hours per engineer-day run to a mean of 8.09 with 1.07 per cent of days over 14 hours, 147 of 112,176 over 16 and a maximum of 21.0. Ruled: the world's, kept. No row is physically impossible, the trimmed-days rebuild is in the battery and files the same call, and removing the tail needs a stop rule that selects days on their own job times (a third hidden effect on S2's fit) or a redraw of the world. Recorded as a review risk on realism."
  },
  "gates": {
-  "date": "2026-12-06T16:13:17-05:00",
+  "date": "2026-12-06T17:23:04-05:00",
   "run": "python3 .claude/skills/build-pipeline/gates.py task30 --full",
   "summary": "13 gates, 0 FAIL, 3 WARN (precut WARN rows as at design; leak REVIEW on three documents, ruled under Leak rulings; heart WARN on the filed card)",
-  "core_md5": "6a078cbc0579158e5bb2a4b0a90aea19",
-  "core_output_md5_on_cut_pack": "f04eddf6039e0063746bf93d38fc24e4",
-  "checks": "generator/checks.py 55 rows, 0 FAIL",
+  "core_md5": "01ac41770da64eac4493d2119e396a01",
+  "core_output_md5_on_cut_pack": "ac7e343fac0721b5bcff31ace939e724",
+  "checks": "generator/checks.py 58 rows, 0 FAIL",
   "verify": "generator/verify.py 19 of 19 figures reproduce from target/ on its own code",
   "rebuild": "two builds byte-identical",
-  "effort": "careful but hurried 9.0, one stump lost 19 each, quick 9.0, thorough 100",
+  "effort": "careful but hurried 9.0; S1 lost 19 / 24, S2 lost 26.57 / 30.43; battery 239 of 399, every one the golden call",
   "generous_dearest": "any controller sign with the hours fitted in full, 49.29 house and 49.71 v4-ECF on the stated bands",
-  "target_zip_md5": "177cb96765eee171226ebf93b3c678fe",
-  "golden_zip_md5": "dec6549bc1e79a9fa6ae2e09afb3b2f5"
+  "target_zip_md5": "8b4344e6c83aa1ddbc3803cee0b33386",
+  "golden_zip_md5": "09bc903e73c6879afe8bb0a89d5d0136",
+  "refused_crosses": "nine priced and reported (five file the golden call, dearest 64.9 house and 70.1 v4-ECF), each on an hours fit refused at 5.6 standard errors or more; not run routes",
+  "submission_md5": "8ea6e4608f6d24ef59a9f6b9fa3a30a5",
+  "pack_files_changed": [
+   "remote_desk_agreement_2026.pdf"
+  ]
  },
  "ruling_stage3_2026_12_06": {
   "by": "the coordinator",
@@ -318,6 +349,18 @@
   "ruling": "closed in the pack with the WHAT only: 1.2 becomes 'A controller fault is a fault of a lift controller's processor, boards, software or inputs.' Then rebuilt and re-judged once.",
   "bands": "five edges cut a rebuild the judge admits (a floor of one count per cell in the latent fit; job hours pooled over the fleet with the site-visit term by depot; the hours fit on one year): back to the architect, who adds them to the battery and re-reads the bands and the prices",
   "block_repairs": "Thirlmoss's share; where the latent fit's floor goes; 'overran' defined from the pack; the keyed-days overstatement and the standard error that admits a rebuild; 'the tenth'; 'technicians' close codes'",
-  "everything_else": "every graded figure and the call reproduce; 26 fork rows hold the call or are refuted by a figure from the files; no giveaway file"
+  "everything_else": "every graded figure and the call reproduce; 26 fork rows hold the call or are refuted by a figure from the files; no giveaway file",
+  "fix_pass": {
+   "architect": "the judge's rebuilds added to the battery (the latent fit's floor by size and placement, job hours pooled over the fleet, the hours fit on each single year, weights and day cuts), 239 admitted of 399, every band re-read so none cuts an admitted rebuild, no world dial and no golden figure moved; core.py 01ac41770da64eac4493d2119e396a01, output ac7e343fac0721b5bcff31ace939e724, CORE PASS level 4",
+   "ruling_refused_crosses": "five crosses that file the golden's call through a cut of the days the paid-hours test refuses (14.8 to 22.4 standard errors) are printed and priced (52 to 70) and kept out of the run routes; a review risk, no dial round",
+   "build": "desk agreement 1.2 filed by cause alone (the only pack file whose bytes changed), the bands, the six definitions and the refused cuts in the blocks, the workbook's bands and checks sheet; gates.py --full 0 FAIL 3 WARN, two byte-identical builds",
+   "cut": {
+    "target.zip": "8b4344e6c83aa1ddbc3803cee0b33386",
+    "task30_golden.zip": "09bc903e73c6879afe8bb0a89d5d0136",
+    "submission.md": "8ea6e4608f6d24ef59a9f6b9fa3a30a5",
+    "prompt.txt": "04e1ff06cfea963a1cec38af327c29be"
+   },
+   "rejudge": "owed once: the pack moved (one sentence)"
+  }
  }
 }

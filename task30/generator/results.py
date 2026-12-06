@@ -22,8 +22,8 @@ import core  # noqa: E402
 import reader  # noqa: E402
 
 corelib = core.corelib
-OUT_MD5 = "f04eddf6039e0063746bf93d38fc24e4"       # core.py's printed output on the world (native arrays, 2026-12-06)
-CORE_MD5 = "6a078cbc0579158e5bb2a4b0a90aea19"      # core.py itself
+OUT_MD5 = "ac7e343fac0721b5bcff31ace939e724"       # core.py's printed output on the world (the judge round, 2026-12-06)
+CORE_MD5 = "01ac41770da64eac4493d2119e396a01"      # core.py itself
 DEPOTS, ND, NK = core.DEPOTS, core.ND, core.NK
 COMP = {"desk_clears_wexbourne": ("cleared_d", 3), "desk_clears_pennar": ("cleared_d", 4),
         "planned_hours_stowick": ("planned_d", 5), "planned_hours_colby_vale": ("planned_d", 1)}
@@ -73,6 +73,10 @@ def run(target, Ww=None):
     for k in Ww["R"]:
         for j in ("hours", "planned_d", "cleared_d"):
             assert np.array_equal(Ww["R"][k][j], W["R"][k][j]), (k, j)
+    assert list(Ww["refused_crosses"]) == list(W["refused_crosses"])
+    for k, x in Ww["refused_crosses"].items():
+        for j in ("hours", "planned_d", "cleared_d"):
+            assert np.array_equal(x["route"][j], W["refused_crosses"][k]["route"][j]), (k, j)
     return dict(W=W, Ww=Ww, spec=spec, out=out, md5=md5, core_md5=core_md5)
 
 
@@ -168,8 +172,24 @@ def measures(X):
     out["zed"] = W["zed"]
     zk = core.paid_hours_z(D, {"ols": s2["ols"], "keyed2": W["keyed2"]})["keyed2"]
     out["zed_keyed2"] = zk
-    ov = D["y"] / (D["cnt"] @ core.STD + 0.6 * D["sites"]) > 1.2
-    out["keyed_over"] = (float(D["man"][ov].mean()), float(D["man"][~ov].mean()))
+    ten = D["y"] > 10.0                                  # FS-07 4.1: paid hours past ten in a day need approval
+    out["keyed_over_ten"] = (float(D["man"][ten].mean()), float(D["man"][~ten].mean()), int(ten.sum()))
+    b0, v0, _ = s2["ols"]
+    res = D["y"] - (D["sites"] * v0[D["d"]] + (D["cnt"] * b0[D["d"]]).sum(1))
+    sd = np.array([res[D["d"] == d].std() for d in range(ND)])
+    nd = np.array([(D["d"] == d).sum() for d in range(ND)])
+    out["admission_se"] = sd * np.sqrt(nd)
+    jps = D["cnt"].sum(1) / D["sites"]
+    q = float(np.quantile(jps, 0.9))
+    top = jps >= q
+    out["top_decile"] = {"threshold": q, "days": int(top.sum()), "share": float(top.mean()),
+                         "mean": float(D["y"][top].mean())}
+    out["floor_places"] = {}
+    for pl in ("depot", "table"):
+        v = W["pack"](core.hours_struct(W["sched"], s2["ols"][0], s2["ols"][1], core.lca(tabs, place=pl)[0][:, 1]))
+        out["floor_places"][pl] = {"wexbourne": float(v["cleared_d"][3]), "pennar": float(v["cleared_d"][4]),
+                                   "freed": float(v["freed"])}
+    out["refused_block"] = core.refused_block(W, X["spec"])
     out["paid_2025"] = np.array([D["y"][(D["d"] == d) & (D["yr"] == 2025)].sum() for d in range(ND)])
     return out
 

@@ -60,8 +60,7 @@ OFFICE = [
 LITERAL = {
     "desk": "The remote desk will clear without attendance 85 per cent of the call-outs on gateway-connected lifts "
             "that are controller faults, measured over each contract quarter.",
-    "controller": "A controller fault is a fault of a lift controller's processor, software or inputs that a remote "
-                  "reset or a parameter change clears.",
+    "controller": "A controller fault is a fault of a lift controller's processor, boards, software or inputs.",
     "event": "A call-out's event is the fault event that raised it.",
     "hours": "A depot's engineer hours are its engineers' paid field hours, the hours the roster is budgeted in; "
              "every paid hour of a field day counts, whatever it was spent on.",

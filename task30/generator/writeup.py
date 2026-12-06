@@ -52,8 +52,7 @@ def write(path, F, X):
     w("")
     w("Wexbourne, Pennar and Stowick are short of their budgeted rosters in 2026: under the new visit schedule and the "
       "remote desk each needs more engineer hours than its budgeted engineers cover, while Harnsea, Colby Vale and "
-      "Thirlmoss do not. This rejects the reading off the timesheet's booked hours per job and the technicians' close "
-      "codes, which names Colby Vale short and leaves Pennar off.")
+      "Thirlmoss do not. This rejects the reading off the timesheet's booked hours per job and the close codes, which names Colby Vale short and leaves Pennar off.")
     w("")
     w("## Supplementary Questions")
     w("")
@@ -97,18 +96,25 @@ def write(path, F, X):
           n0(F["timesheet_rows"]), n0(c["job lines"]), n0(c["engineer-days"]), n0(c["site visits"]),
           n0(F["callouts_total"]), n0(c["gateway call-outs"])))
     sh = F["controller_share"]
+    fp = F["floor_places"]
     w("2. Counted the controller faults. No record of the cause is right on its own: the close code reads controller "
       "shares of %s by depot and the event class %s. The golden fits the three records together as latent classes by "
       "maximum likelihood: 4 classes, the gateway call-outs of 2023 to 2025 tabled by depot, each depot with its own "
-      "class shares and its own close-code table, the parts and event tables shared across depots, a floor of 0.01 of "
-      "a count added to every cell and %s iterations of the EM algorithm. The controller class's share is %s for "
-      "%s. Three classes lose %s in twice the log likelihood on %s parameters; five gain %s on %s, and both AIC and "
-      "BIC prefer four (%s and %s against %s and %s), with the five-class fit filing the same call. Freeing the parts "
-      "and event tables by depot gains %s on %s parameters, not significant; one close-code table for every depot "
-      "loses %s. Adding the call-outs off the gateway with one cause mix for lifts on and off it loses %s on %s "
-      "parameters, so the gateway call-outs are fitted alone." % (
+      "class shares and its own close-code table, the parts and event tables shared across depots, %s iterations of "
+      "the EM algorithm. The latent classes are fitted by EM to convergence with a floor of 0.01 of a count added at "
+      "every M-step to each depot's class counts, to each cell of each depot's close-code table, and to each cell of "
+      "the parts table and the event table as pooled over the six depots. The controller class's share is %s for %s "
+      "(the class whose parts issue is most often a controller board). The same floor on each depot's own parts and "
+      "event tables before pooling gives Wexbourne %s and Pennar %s cleared and %s hours freed; once on the observed "
+      "table, %s, %s and %s. Three classes lose %s in twice the log likelihood on %s parameters; five gain %s on %s, "
+      "and both AIC and BIC prefer four (%s and %s against %s and %s), with the five-class fit filing the same call. "
+      "Freeing the parts and event tables by depot gains %s on %s parameters, not significant; one close-code table "
+      "for every depot loses %s. Adding the call-outs off the gateway with one cause mix for lifts on and off it loses "
+      "%s on %s parameters, so the gateway call-outs are fitted alone." % (
           ", ".join(pc(F["share_code"][m]) for m in DEPOTS), ", ".join(pc(F["share_event"][m]) for m in DEPOTS),
-          n0(F["latent_fit"]["iterations"]), ", ".join(pc(sh[m]) for m in DEPOTS), lst(DEPOTS),
+          n0(F["latent_fit"]["iterations"]), ", ".join("%.3f" % sh[m] for m in DEPOTS), lst(DEPOTS),
+          "{:,.1f}".format(fp["depot"]["wexbourne"]), "{:,.1f}".format(fp["depot"]["pennar"]), n0(fp["depot"]["freed"]),
+          "{:,.1f}".format(fp["table"]["wexbourne"]), "{:,.1f}".format(fp["table"]["pennar"]), n0(fp["table"]["freed"]),
           "{:,.1f}".format(F["classes_gain"]["K3_loss"]), F["classes_gain"]["K3_params"],
           "%.1f" % F["classes_gain"]["K5_gain"], F["classes_gain"]["K5_params"], n0(cls["K4"]["aic"]),
           n0(cls["K4"]["bic"]), n0(cls["K5"]["aic"]), n0(cls["K5"]["bic"]),
@@ -121,13 +127,15 @@ def write(path, F, X):
           ", ".join(n0(dc[m]) for m in DEPOTS), lst(DEPOTS), n0(rf["desk_clears"]["Wexbourne"]),
           n0(rf["desk_clears"]["Pennar"])))
     vt, jh = F["visit_time"], F["job_hours_fleet"]
+    ko = F["keyed_over_ten"]
     w("4. Measured what a site visit and a job take. The timesheet's line hours are each day's paid hours spread over "
-      "its lines by standard times (or keyed by the engineer, which happens on %s of the days that overran against %s "
-      "of the others), so travel and access sit inside every per-job figure. The golden fits, depot by depot and by "
+      "its lines by standard times, or keyed by the engineer: of the %s engineer-days paid over ten hours, %s were "
+      "keyed by the engineer, against %s of the other days. Either way travel and access sit inside every per-job "
+      "figure. The golden fits, depot by depot and by "
       "ordinary least squares with no intercept, each engineer-day's paid hours less its drive from the vehicle "
       "summary on its site visits and its jobs by kind, then adds back the depot's drive per site visit (its drive "
       "hours over its site visits). Time per site visit: %s hours for %s. Hours per job, fleet mean: %s." % (
-          pc(F["keyed_share_overran"]), pc(F["keyed_share_other"]), ", ".join(pc(vt[m]) for m in DEPOTS),
+          n0(ko["days"]), "%.3f" % ko["share"], "%.3f" % ko["other"], ", ".join(pc(vt[m]) for m in DEPOTS),
           lst(DEPOTS), ", ".join("%s %s" % (k.lower(), pc(v)) for k, v in jh.items())))
     pl = F["planned"]
     w("5. The hours the planned visits take: the schedule's planned site visits times the time per site visit plus "
@@ -141,20 +149,35 @@ def write(path, F, X):
       "network." % (", ".join(n0(L[m]) for m in DEPOTS), lst(DEPOTS), side(F, "Wexbourne"), side(F, "Pennar"),
                     side(F, "Stowick"), side(F, "Harnsea"), side(F, "Colby Vale"), side(F, "Thirlmoss"),
                     n0(F["freed"])))
+    td, se, ku = F["top_decile"], F["admission_se"], F["keyed_unweighted"]
+    cuts = [("days paid over twelve hours left out", "no12"), ("the spread days only", "stdonly"),
+            ("days paid over fourteen hours left out", "no14"), ("Huber weights", "huber"),
+            ("the 1 to 99 per cent trim of paid hours", "pct199"), ("every depot pooled", "pool0")]
+    zm = F["paid_hours_z_max"]
     w("7. Checked the estimates against the depots' own records. The share of gateway call-outs where the parts issue "
       "and the event class name one cause and the close code another is %s; the latent fit predicts %s of it and the "
-      "close code read as the cause %s. The mean paid hours on the tenth of engineer-days with the most jobs per site "
-      "visit are %s; the hours fit predicts %s of them and the booked hours per job %s. The rebuilds of the hours fit are held to each depot's paid hours: the admitted ones reproduce them "
-      "within %s standard errors, while %s are refused (%s standard errors), and the keyed days fitted with no "
-      "weights overstate every depot's paid hours by %s to %s per cent. %s rebuilds of the two fits are admitted, "
-      "and every one files the same three depots." % (
+      "close code read as the cause %s. Engineer-days at or above the ninetieth percentile of jobs per site visit "
+      "(%s jobs a visit; %s days, %s per cent, because of ties) average %s paid hours; the golden fit predicts %s of "
+      "that and booked lines %s. A rebuild of the hours fit is admitted when, at every depot, its predicted paid hours "
+      "over all of the depot's 2023 to 2025 engineer-days differ from the recorded paid hours by fewer than four "
+      "standard errors, a standard error being the standard deviation of the golden fit's day residuals at that depot "
+      "times the square root of its engineer-days: %s hours for %s. Refused on that test: %s; half pooling to the "
+      "fleet (%s), the keyed days weighted for how days come to be keyed with 30 per cent of the fleet's hours per job "
+      "(%s), and the same each depot alone, each depot's hours per job its own (%s). On each depot's keyed days only, "
+      "with no weights, a day's keyed hours of each job kind are regressed without an intercept on that kind's site "
+      "visits (one coefficient, the time per site visit) and that kind's jobs (one coefficient per kind), the six "
+      "kinds stacked; carried to all of the depot's days, that fit overstates recorded paid hours by %s to %s per "
+      "cent (%s). The latent fit's floor is in the battery at no floor, half a count, one count and two counts on the "
+      "pooled tables, and at half a count and one count on each depot's own tables and once on the observed table. "
+      "%s rebuilds of the two fits are admitted, and every one files the same three depots." % (
           ch["agreement observed"], "%.4f" % ch["agreement golden ratio"], "%.3f" % ch["agreement close code ratio"],
-          ch["day hours observed"], "%.4f" % ch["day hours golden ratio"], "%.3f" % ch["day hours booked ratio"],
-          "%.1f" % F["admitted_hours_max_z"],
-          "half pooling to the fleet, the keyed days weighted for how days come to be keyed, and the same each depot "
-          "alone", ", ".join("%.1f" % rej[a] for a in ("pool50", "keyedw", "keyedw_own")),
-          pc(F["keyed_unweighted"]["over_pct_lo"]), pc(F["keyed_unweighted"]["over_pct_hi"]),
-          F["battery"]["admitted"]))
+          "%.1f" % td["threshold"], n0(td["days"]), "%.1f" % td["share_pct"], "%.3f" % td["mean"],
+          "%.4f" % ch["day hours golden ratio"], "%.3f" % ch["day hours booked ratio"],
+          ", ".join(n0(se[m]) for m in DEPOTS), lst(DEPOTS),
+          "; ".join("%s, %.1f standard errors" % (nm, zm[a]) for nm, a in cuts),
+          "%.1f" % zm["pool50"], "%.1f" % zm["keyedw"], "%.1f" % zm["keyedw_own"],
+          pc(ku["over_pct_lo"]), pc(ku["over_pct_hi"]),
+          ", ".join("%s %s" % (m, pc(ku["by_depot"][m])) for m in DEPOTS), F["battery"]["admitted"]))
     w("8. Where the hurried reading goes wrong. Booked hours per job with the close code as the cause put Colby Vale "
       "%s and Pennar %s, naming %s. Fitting the cause and keeping booked hours still names %s (Colby Vale %s); fitting "
       "the hours and keeping the close code names %s (Pennar %s). Counting any controller sign as the cause with the "

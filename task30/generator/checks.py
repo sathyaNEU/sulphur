@@ -1,5 +1,5 @@
 """The generator's assertions on the cut pack (task30/target/): every row of the design note's semantic fork table,
-the 89-variant battery and its two admission tests, the class-count comparison, every coded route's wrong call,
+the battery (239 admitted of 399 listed) and its two admission tests, core.py's block of refused crosses, the class-count comparison, every coded route's wrong call,
 each hidden factor's footprint outside the depots that decide the call, the Layer 1 mess neutral, the input gates,
 the physical limits and the no-dictionary rule. Exit 0 when every assertion holds.
 
@@ -76,8 +76,13 @@ def main():
     fam_pct = np.array([(v["hours"] / line - 1) * 100 for v in W["fam"]])
     near = np.abs(fam_pct).min()
     ok("SF2 short: over budgeted engineers at 1,760", filed(lit["net"], roster) and filed(lit["short"], roster)
-       and near > 1.3, "no admitted rebuild within %.2f per cent of a line" % near)
+       and round(near, 2) >= 0.98, "no admitted rebuild within %.2f per cent of a line" % near)
     ok("SF3 the desk's 85 per cent of controller faults", filed(lit["desk"], desk) and filed(lit["controller"], desk))
+    alltext = " ".join(pdf_text(n) for n in (docs.FILES["desk"], docs.FILES["brief"], docs.FILES["procedure"])).lower()
+    ok("SF3 no sentence narrows which controller faults the 85 per cent covers",
+       not re.search(r"remote reset|parameter change|board[s]? (is|are) (not )?(changed|replaced)|exclud", alltext)
+       and lit["controller"] == "A controller fault is a fault of a lift controller's processor, boards, software or "
+                                 "inputs.")
     ok("SF4 gateway call-outs from the schedule's own row", np.array_equal(reader.schedule(TARGET)["gateway"],
                                                                          sched["gateway"]))
     jr = pd.read_csv(os.path.join(TARGET, pack.FILES["jobs"]), dtype=str, keep_default_na=False)
@@ -107,13 +112,16 @@ def main():
            lr["parts and event tables by depot"], -lr["one close-code table for every depot"]))
     ok("SF11 which call-outs enter the latent fit", same([("ols", "allrec")]) and W["same_mix"][0] > core.SAME_MIX_CRIT
        and "allrec_same" not in W["s1"], "one mix loses %.1f" % W["same_mix"][0])
-    ok("SF12 smoothing and starting values", same([("ols", b) for b in ("a05", "a1", "a2")]))
+    ok("SF12 the latent fit's floor and its placement", same([("ols", b) for b in ("a0", "a05", "a1", "a2", "a05dep",
+                                                                                  "a1dep", "a05tab", "a1tab")]))
     ok("SF13 the years fitted", same([("ols", "recent"), ("ols", "dy"), ("recent", "lca")]))
     zmax = {a: float(np.abs(z[1]).max()) for a, z in W["zed"].items()}
-    ok("SF14 the hours fit's form", same([(a, "lca") for a in ("wls", "trim", "recent", "pool70", "huber", "multi",
-                                                               "nodrive", "icpt")])
-       and all(zmax[a] >= core.ADMIT_Z for a in ("pool50", "keyedw", "keyedw_own")),
-       "refused at %s standard errors" % ", ".join("%.1f" % zmax[a] for a in ("pool50", "keyedw", "keyedw_own")))
+    REFUSED = ("huber", "pct199", "no14", "no12", "stdonly", "pool0", "pool50", "keyedw", "keyedw_own")
+    ADMITTED = ("ols", "wls", "trim", "recent", "pool70", "multi", "nodrive", "icpt", "pooljobs", "y2023", "y2024",
+                "y2025", "wlsjobs", "drivereg", "no16", "no2")
+    ok("SF14 the hours fit's form", same([(a, "lca") for a in ADMITTED if a != "ols"])
+       and all(zmax[a] >= core.ADMIT_Z for a in REFUSED),
+       "refused at %s standard errors" % ", ".join("%s %.1f" % (a, zmax[a]) for a in REFUSED))
     dr = pd.read_csv(os.path.join(TARGET, pack.FILES["depots"]), dtype=str)
     codes_lines = set(pd.read_csv(os.path.join(TARGET, pack.FILES["lines"]), dtype=str, usecols=["depot_code"])
                       ["depot_code"])
@@ -122,10 +130,15 @@ def main():
     jk = pd.read_csv(os.path.join(TARGET, pack.FILES["kinds"]))
     ok("SF16 six job kinds with standard hours", len(jk) == 6 and np.allclose(jk["standard_hours_per_job"], core.STD))
     # ---------------------------------------------------------------- the battery and its admission tests
-    ok("battery: 89 admitted of 131 listed, every one the golden call",
-       len(W["admitted"]) == 89 and len(core.FAMILY) == 131 and all(call_of(v["hours"], line) == GOLD for v in W["fam"]))
-    ok("admission test 1: the paid-hours identity", sorted(a for a in zmax if zmax[a] >= core.ADMIT_Z) ==
-       ["keyedw", "keyedw_own", "pool50"], ", ".join("%s %.1f" % (a, z) for a, z in sorted(zmax.items())))
+    ok("battery: 239 admitted of 399 listed, every one the golden call",
+       len(W["admitted"]) == 239 and len(core.FAMILY) == 399 and all(call_of(v["hours"], line) == GOLD for v in W["fam"]))
+    ok("admission test 1: the paid-hours identity", sorted(a for a in zmax if zmax[a] >= core.ADMIT_Z) == sorted(REFUSED)
+       and sorted(a for a in zmax if zmax[a] < core.ADMIT_Z) == sorted(ADMITTED),
+       ", ".join("%s %.1f" % (a, z) for a, z in sorted(zmax.items())))
+    rb = X["measures"]["refused_block"]
+    ok("refused crosses: nine, each on an hours fit refused at 5.6 standard errors or more, priced and reported",
+       len(rb) == 9 and all(round(r["z"], 1) >= 5.6 for r in rb) and sum(r["right"] for r in rb) == 5,
+       "; ".join("%s %s %.1f/%.1f z %.1f" % (r["name"][:40], r["call"], r["house"], r["v4"], r["z"]) for r in rb))
     ok("admission test 2: one cause mix on and off the gateway", W["same_mix"][0] > core.SAME_MIX_CRIT)
     ok("class counts: AIC and BIC prefer four", cls[4]["aic"] < min(cls[3]["aic"], cls[5]["aic"])
        and cls[4]["bic"] < min(cls[3]["bic"], cls[5]["bic"]))

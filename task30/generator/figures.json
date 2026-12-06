@@ -7,6 +7,14 @@
   "Thirlmoss": 0.481,
   "Wexbourne": 0.505
  },
+ "admission_se": {
+  "Colby Vale": 165.0,
+  "Harnsea": 176.0,
+  "Pennar": 176.0,
+  "Stowick": 179.0,
+  "Thirlmoss": 189.0,
+  "Wexbourne": 168.0
+ },
  "admit_z": 4,
  "admitted_hours_max_z": 3.7,
  "any_sign": {
@@ -57,10 +65,10 @@
   }
  },
  "battery": {
-  "admitted": 89,
-  "hours rebuilds admitted": 9,
-  "latent rebuilds": 10,
-  "listed": 131
+  "admitted": 239,
+  "hours rebuilds admitted": 16,
+  "latent rebuilds": 15,
+  "listed": 399
  },
  "booked_per_job": {
   "Colby Vale": {
@@ -126,8 +134,8 @@
  },
  "c1_bands": {
   "Pennar": [
-   1052,
-   1169
+   1021,
+   1176
   ],
   "Wexbourne": [
    976,
@@ -140,12 +148,12 @@
  },
  "c2_bands": {
   "Colby Vale": [
-   26739,
-   27072
+   26660,
+   27088
   ],
   "Stowick": [
-   38798,
-   39223
+   38755,
+   39441
   ]
  },
  "calibrated": {
@@ -522,10 +530,52 @@
    "unmixed days per job": 0.0597
   }
  },
+ "floor_places": {
+  "depot": {
+   "freed": 19839,
+   "pennar": 1139.0,
+   "wexbourne": 1042.3
+  },
+  "table": {
+   "freed": 19862,
+   "pennar": 1140.8,
+   "wexbourne": 1043.2
+  }
+ },
+ "floors_in_battery": {
+  "a0": {
+   "alpha": 0.0
+  },
+  "a05": {
+   "alpha": 0.5
+  },
+  "a05dep": {
+   "alpha": 0.5,
+   "place": "depot"
+  },
+  "a05tab": {
+   "alpha": 0.5,
+   "place": "table"
+  },
+  "a1": {
+   "alpha": 1.0
+  },
+  "a1dep": {
+   "alpha": 1.0,
+   "place": "depot"
+  },
+  "a1tab": {
+   "alpha": 1.0,
+   "place": "table"
+  },
+  "a2": {
+   "alpha": 2.0
+  }
+ },
  "freed": 19855,
  "freed_band": [
-  18761,
-  20241
+  18278,
+  20379
  ],
  "gap_to_line": {
   "Colby Vale": -697,
@@ -696,24 +746,24 @@
  },
  "hours_bands": {
   "Colby Vale": [
-   40958,
-   41830
+   40923,
+   42004
   ],
   "Harnsea": [
-   48473,
-   49433
+   48460,
+   49495
   ],
   "Pennar": [
-   49849,
-   50625
+   49812,
+   50812
   ],
   "Stowick": [
-   55323,
-   56373
+   55304,
+   56465
   ],
   "Thirlmoss": [
-   54686,
-   55357
+   54661,
+   55484
   ],
   "Wexbourne": [
    38275,
@@ -786,9 +836,20 @@
   "Service visit": 0.583,
   "Thorough examination attendance": 1.797
  },
- "keyed_share_other": 0.086,
- "keyed_share_overran": 0.357,
+ "keyed_over_ten": {
+  "days": 23985,
+  "other": 0.152,
+  "share": 0.355
+ },
  "keyed_unweighted": {
+  "by_depot": {
+   "Colby Vale": 5.99,
+   "Harnsea": 5.63,
+   "Pennar": 6.28,
+   "Stowick": 5.29,
+   "Thirlmoss": 6.29,
+   "Wexbourne": 5.53
+  },
   "over_pct_hi": 6.29,
   "over_pct_lo": 5.29,
   "z_hi": 59.2,
@@ -830,13 +891,21 @@
   "Wexbourne": 43583
  },
  "paid_hours_z": {
-  "huber": [
+  "drivereg": [
    0.08,
    -0.22,
    0.08,
    0.15,
    -0.17,
    0.2
+  ],
+  "huber": [
+   -5.38,
+   -5.47,
+   -5.47,
+   -4.43,
+   -5.49,
+   -5.73
   ],
   "icpt": [
    -0.0,
@@ -870,6 +939,38 @@
    -0.68,
    0.36
   ],
+  "no12": [
+   -14.86,
+   -17.92,
+   -15.16,
+   -22.43,
+   -16.03,
+   -22.32
+  ],
+  "no14": [
+   -3.6,
+   -4.98,
+   -3.01,
+   -5.95,
+   -3.96,
+   -6.12
+  ],
+  "no16": [
+   -0.51,
+   -1.15,
+   -0.4,
+   -0.95,
+   -0.77,
+   -0.84
+  ],
+  "no2": [
+   0.3,
+   -0.12,
+   0.27,
+   0.21,
+   -0.07,
+   0.29
+  ],
   "nodrive": [
    0.21,
    -0.29,
@@ -885,6 +986,22 @@
    0.15,
    -0.17,
    0.2
+  ],
+  "pct199": [
+   -2.9,
+   -4.54,
+   -2.45,
+   -5.31,
+   -3.47,
+   -5.57
+  ],
+  "pool0": [
+   -5.78,
+   -1.31,
+   -5.02,
+   12.11,
+   4.51,
+   -3.63
   ],
   "pool50": [
    -2.85,
@@ -902,6 +1019,14 @@
    1.24,
    -0.95
   ],
+  "pooljobs": [
+   0.55,
+   -0.82,
+   -0.5,
+   0.49,
+   -0.18,
+   0.62
+  ],
   "recent": [
    0.07,
    -0.58,
@@ -909,6 +1034,14 @@
    0.02,
    0.15,
    1.6
+  ],
+  "stdonly": [
+   -14.16,
+   -14.43,
+   -14.77,
+   -13.52,
+   -14.62,
+   -14.23
   ],
   "trim": [
    -2.65,
@@ -925,21 +1058,66 @@
    0.0,
    -0.0,
    -0.0
+  ],
+  "wlsjobs": [
+   -0.0,
+   -0.0,
+   -0.0,
+   0.0,
+   -0.0,
+   0.0
+  ],
+  "y2023": [
+   0.18,
+   0.48,
+   -2.68,
+   0.45,
+   -0.87,
+   -2.59
+  ],
+  "y2024": [
+   1.77,
+   -0.34,
+   0.09,
+   -0.62,
+   -1.55,
+   1.23
+  ],
+  "y2025": [
+   -1.54,
+   -0.85,
+   2.9,
+   0.67,
+   1.7,
+   1.97
   ]
  },
  "paid_hours_z_max": {
-  "huber": 0.2,
+  "drivereg": 0.2,
+  "huber": 5.7,
   "icpt": 0.0,
   "keyedw": 6.2,
   "keyedw_own": 6.6,
   "multi": 0.7,
+  "no12": 22.4,
+  "no14": 6.1,
+  "no16": 1.1,
+  "no2": 0.3,
   "nodrive": 0.3,
   "ols": 0.2,
+  "pct199": 5.6,
+  "pool0": 12.1,
   "pool50": 6.1,
   "pool70": 3.7,
+  "pooljobs": 0.8,
   "recent": 1.6,
+  "stdonly": 14.8,
   "trim": 3.6,
-  "wls": 0.0
+  "wls": 0.0,
+  "wlsjobs": 0.0,
+  "y2023": 2.7,
+  "y2024": 1.8,
+  "y2025": 2.9
  },
  "pct_abs": {
   "Colby Vale": 1.65,
@@ -991,32 +1169,32 @@
  },
  "r5_bands": {
   "Colby Vale": [
-   40958,
-   41830
+   40923,
+   42004
   ],
   "Harnsea": [
-   48473,
-   49433
+   48460,
+   49495
   ],
   "Pennar": [
-   49849,
-   50625
+   49812,
+   50812
   ],
   "Stowick": [
-   55323,
-   56373
+   55304,
+   56465
   ],
   "Thirlmoss": [
-   54686,
-   55357
+   54661,
+   55484
   ],
   "Wexbourne": [
    38275,
    39145
   ],
   "desk hours freed": [
-   18761,
-   20241
+   18278,
+   20379
   ]
  },
  "reactive": {
@@ -1075,10 +1253,149 @@
    "Wexbourne": 30110
   }
  },
+ "refused_crosses": [
+  {
+   "call": [
+    "Wexbourne",
+    "Pennar",
+    "Stowick"
+   ],
+   "golden_call": true,
+   "house": 64.9,
+   "miss": null,
+   "name": "event class as the cause, hours fitted in full on days paid twelve hours or under",
+   "v4": 53.1,
+   "z": 22.4
+  },
+  {
+   "call": [
+    "Wexbourne",
+    "Pennar",
+    "Stowick"
+   ],
+   "golden_call": true,
+   "house": 57.3,
+   "miss": null,
+   "name": "event class as the cause, hours fitted in full on the spread days only",
+   "v4": 55.2,
+   "z": 14.8
+  },
+  {
+   "call": [
+    "Wexbourne",
+    "Pennar",
+    "Stowick"
+   ],
+   "golden_call": true,
+   "house": 64.9,
+   "miss": null,
+   "name": "code on agreed cases, hours fitted in full on days paid twelve hours or under",
+   "v4": 61.6,
+   "z": 22.4
+  },
+  {
+   "call": [
+    "Wexbourne",
+    "Pennar",
+    "Stowick"
+   ],
+   "golden_call": true,
+   "house": 64.9,
+   "miss": null,
+   "name": "code on agreed cases, hours fitted in full on the spread days only",
+   "v4": 70.1,
+   "z": 14.8
+  },
+  {
+   "call": [
+    "Wexbourne",
+    "Pennar",
+    "Stowick"
+   ],
+   "golden_call": true,
+   "house": 52.1,
+   "miss": null,
+   "name": "latent classes by depot (the golden's cause), hours fitted in full on the spread days only",
+   "v4": 59.4,
+   "z": 14.8
+  },
+  {
+   "call": [
+    "Colby Vale",
+    "Wexbourne",
+    "Pennar",
+    "Stowick"
+   ],
+   "golden_call": false,
+   "house": 34.1,
+   "miss": [
+    0.17,
+    "Colby Vale"
+   ],
+   "name": "code on agreed cases, hours fitted in full with Huber weights",
+   "v4": 45.4,
+   "z": 5.7
+  },
+  {
+   "call": [
+    "Colby Vale",
+    "Wexbourne",
+    "Pennar",
+    "Stowick"
+   ],
+   "golden_call": false,
+   "house": 34.1,
+   "miss": [
+    0.18,
+    "Colby Vale"
+   ],
+   "name": "code on agreed cases, hours fitted in full on days paid fourteen hours or under",
+   "v4": 45.4,
+   "z": 6.1
+  },
+  {
+   "call": [
+    "Colby Vale",
+    "Wexbourne",
+    "Pennar",
+    "Stowick"
+   ],
+   "golden_call": false,
+   "house": 34.1,
+   "miss": [
+    0.25,
+    "Colby Vale"
+   ],
+   "name": "code on agreed cases, hours fitted in full on days inside the 1st to 99th percentiles of paid hours",
+   "v4": 45.4,
+   "z": 5.6
+  },
+  {
+   "call": [
+    "Wexbourne",
+    "Stowick"
+   ],
+   "golden_call": false,
+   "house": 41.7,
+   "miss": [
+    0.13,
+    "Pennar"
+   ],
+   "name": "parts then event then code, hours fitted in full with every depot pooled",
+   "v4": 43.3,
+   "z": 12.1
+  }
+ ],
  "rejected_hours_rebuilds": {
+  "huber": 5.7,
   "keyedw": 6.2,
   "keyedw_own": 6.6,
-  "pool50": 6.1
+  "no12": 22.4,
+  "no14": 6.1,
+  "pct199": 5.6,
+  "pool0": 12.1,
+  "pool50": 6.1,
+  "stdonly": 14.8
  },
  "rigorous": {
   "call": [
@@ -1327,19 +1644,29 @@
   "parts table by depot": 57.3
  },
  "text": {
-  "Colby Vale": "41,543 (40,958 to 41,830)",
-  "Harnsea": "48,812 (48,473 to 49,433)",
-  "Pennar": "50,224 (49,849 to 50,625)",
-  "Stowick": "55,920 (55,323 to 56,373)",
-  "Thirlmoss": "55,006 (54,686 to 55,357)",
+  "Colby Vale": "41,543 (40,923 to 42,004)",
+  "Harnsea": "48,812 (48,460 to 49,495)",
+  "Pennar": "50,224 (49,812 to 50,812)",
+  "Stowick": "55,920 (55,304 to 56,465)",
+  "Thirlmoss": "55,006 (54,661 to 55,484)",
   "Wexbourne": "38,669 (38,275 to 39,145)",
-  "desk_clears_pennar": "1,140 (1,052 to 1,169)",
+  "desk_clears_pennar": "1,140 (1,021 to 1,176)",
   "desk_clears_wexbourne": "1,043 (976 to 1,088)",
-  "desk_hours_freed": "19,855 (18,761 to 20,241)",
-  "planned_hours_colby_vale": "26,910 (26,739 to 27,072)",
-  "planned_hours_stowick": "39,093 (38,798 to 39,223)"
+  "desk_hours_freed": "19,855 (18,278 to 20,379)",
+  "planned_hours_colby_vale": "26,910 (26,660 to 27,088)",
+  "planned_hours_stowick": "39,093 (38,755 to 39,441)"
  },
  "timesheet_rows": 432701,
+ "top_decile": {
+  "days": 15046,
+  "mean": 6.356,
+  "share_pct": 13.4,
+  "threshold": 2.5
+ },
+ "trim_percentiles": [
+  1,
+  99
+ ],
  "truth_pct": {
   "Colby Vale": -1.0,
   "Harnsea": -13.0,
