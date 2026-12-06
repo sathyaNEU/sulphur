@@ -470,6 +470,10 @@ Free: client names, maker and approver ids, the crews and the calendar of watche
 - `prompt.txt`: shell quota, the question form "which" at 33 per cent of 30 prompts (cap 30). **The author's rewrite:** a voice row on the draft, reworded at the role level when the author rewrites the prompt; nothing leaks.
 - `prompt.txt`: templating signal, a closing list of documents ("A spreadsheet and a few slides."). **The author's rewrite:** the deliverables by type are the prompt contract's; the rewrite gives each file in the sentence that carries its quantity instead of a closing list.
 
+The solver's-eye read (one isolated reader, 2026-12-06, on the cut at 3304f74; `leak_check_report.md`): nothing quoted for a step or a method, no ranking file, no helper file, no answer figure, no one thing that settles the asks. Every filed sentence it read literally (QS-4 sections 2.2, 3.1, 3.2, 5.1, 5.2, 6.2) is the golden's own estimand. Its two realism notes:
+- The plans' shares are round multiples of 0.05 and the bench plan repeats rows across desks. **Harmless:** a plan is a planner's round targets, set on one template for the hub.
+- The Tax desk's old and new codes overlap in 2025. **Harmless:** a code change with a run-in period, Layer 1 texture that decides nothing.
+
 ## Tried and rejected
 
 - City-wide offence streams with alert tiers by offence: the difficulty was a variance model (the overdispersion card) and one plot per stream; no observation-process judgment.
