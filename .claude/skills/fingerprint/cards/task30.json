@@ -12,7 +12,7 @@
   "shape": "06",
   "decision_type": "designation_set",
   "answer_unit": "set_of_items",
-  "answer": "Wexbourne (38,668 engineer hours against a roster of 35,200), Pennar (50,219 against 49,280) and Stowick (55,918 against 51,040) are short in 2026; Harnsea (48,820 against 56,320), Colby Vale (41,536 against 42,240) and Thirlmoss (55,011 against 63,360) are not. The booked-hours plan with the coded controller share names Colby Vale short (47,650) and Pennar covered (47,134).",
+  "answer": "Wexbourne (38,669 engineer hours against a roster of 35,200), Pennar (50,224 against 49,280) and Stowick (55,920 against 51,040) are short in 2026; Harnsea (48,812 against 56,320), Colby Vale (41,543 against 42,240) and Thirlmoss (55,006 against 63,360) are not. The booked-hours plan with the coded controller share names Colby Vale short (47,651) and Pennar covered (47,137).",
   "answer_source": "task30/generator/core.py, seed 30113, CORE PASS level 4 (architecture 3, measured variant 4)",
   "gap": [
     "objective",
@@ -87,7 +87,7 @@
   "question_form": "how-many",
   "driver": "A forward requirement per unit is read against a capacity line, and two of its inputs are held by no record: the share of events of one kind, recovered as latent classes from three error-prone recordings of the kind whose error table for one recording differs by unit, and a time cost that accrues at two grains, recovered from daily totals that the record spreads over its finer lines in proportion to planning standards.",
   "driver_concrete": "Each depot's controller-fault share of gateway call-outs is fitted as latent classes on the close code, the parts issue and the controller event class, with a close-code table per depot and the other two tables shared, and carried to the 2026 call-outs the remote desk clears; hours per job by kind and time per site visit are fitted from engineer-day totals less the vehicle record's drive time, depot by depot, and carried to the 2026 schedule's jobs and site visits.",
-  "stump": "A competent solver prices the 2026 schedule at booked hours per job and counts the technicians' controller codes as what the desk clears, and files Colby Vale short at 47,650 hours and Pennar covered at 47,134; fixing either reading alone still files a wrong set.",
+  "stump": "A competent solver prices the 2026 schedule at booked hours per job and counts the technicians' controller codes as what the desk clears, and files Colby Vale short at 47,651 hours and Pennar covered at 47,137; fixing either reading alone still files a wrong set.",
   "answer_shape": "schedule-capacity",
   "weight": "measurement",
   "chain_signature": [
@@ -98,8 +98,8 @@
     "forecasting",
     "synthesis"
   ],
-  "results": "R1 call-outs on gateway lifts linked to their parts issue and controller event class, and engineer-days built with jobs by kind, site visits and drive time; R2 the controller-fault share by depot (0.40 at Wexbourne, 0.24 at Pennar) and the call-outs the desk clears in 2026 (1,043 at Wexbourne, 1,140 at Pennar); R3 hours per job by kind and time per site visit by depot, and the planned visits' hours in 2026 (26,903 at Colby Vale, 39,070 at Stowick); R4 the two fits checked on statistics of the depots' own records; R5 each depot's 2026 engineer hours against its roster; R6 the engineer hours the desk frees across the network (19,856).",
-  "one_fact_test": "Telling a run that the technicians' close codes cannot be trusted and that parts and controller events also record the cause leaves the latent-class fit by depot to do: the obvious rule (parts, then event, then code) files Pennar covered and the desk's Pennar figure at 1,600 against 1,140. Telling it that the timesheet spreads the day over the job lines leaves the two-grain fit: taking the drive out flat and putting it back per visit files Colby Vale short and its planned hours at 30,689 against 26,903. Either sentence rescues one component and no depot figure.",
+  "results": "R1 call-outs on gateway lifts linked to their parts issue and controller event class, and engineer-days built with jobs by kind, site visits and drive time; R2 the controller-fault share by depot (0.40 at Wexbourne, 0.24 at Pennar) and the call-outs the desk clears in 2026 (1,043 at Wexbourne, 1,140 at Pennar); R3 hours per job by kind and time per site visit by depot, and the planned visits' hours in 2026 (26,910 at Colby Vale, 39,093 at Stowick); R4 the two fits checked on statistics of the depots' own records; R5 each depot's 2026 engineer hours against its roster; R6 the engineer hours the desk frees across the network (19,855).",
+  "one_fact_test": "Telling a run that the technicians' close codes cannot be trusted and that parts and controller events also record the cause leaves the latent-class fit by depot to do: the obvious rule (parts, then event, then code) files Pennar covered and the desk's Pennar figure at 1,600 against 1,140. Telling it that the timesheet spreads the day over the job lines leaves the two-grain fit: taking the drive out flat and putting it back per visit files Colby Vale short and its planned hours at 30,689 against 26,910. Either sentence rescues one component and no depot figure.",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "depth_level": 4,

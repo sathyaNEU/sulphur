@@ -11,9 +11,9 @@
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "call": "Wexbourne (38,668 engineer hours against a roster line of 35,200), Pennar (50,219 against 49,280) and Stowick (55,918 against 51,040) are short in 2026; Harnsea (48,820 against 56,320), Colby Vale (41,536 against 42,240) and Thirlmoss (55,011 against 63,360) are not. The reflex route names Colby Vale, Wexbourne and Stowick.",
- "chain": "R1 the linked panel (engineer-days with job lines, site visits and drive; gateway call-outs with three records of cause); R2 the call-outs the desk clears (S1's component: Wexbourne 1,043, Pennar 1,140), by latent classes over the close code, the parts issue and the event class with the close-code table free by depot; R3 the hours the planned visits take (S2's component: Stowick 39,070, Colby Vale 26,903), from day totals less the vehicle record's drive fitted on site visits and jobs by depot; R4 the checks on the depots' own records; R5 each depot's 2026 hours and the desk hours freed (19,856); R6 the short depots. Level 4.",
- "resume": "stage 3: the build agent (Opus) executes the Build brief on core.py 9f8389b7; then stage 4 from the coordinator",
+ "call": "Wexbourne (38,669 engineer hours against a roster line of 35,200), Pennar (50,224 against 49,280) and Stowick (55,920 against 51,040) are short in 2026; Harnsea (48,812 against 56,320), Colby Vale (41,543 against 42,240) and Thirlmoss (55,006 against 63,360) are not. The reflex route names Colby Vale, Wexbourne and Stowick.",
+ "chain": "R1 the linked panel (engineer-days with job lines, site visits and drive; gateway call-outs with three records of cause); R2 the call-outs the desk clears (S1's component: Wexbourne 1,043, Pennar 1,140), by latent classes over the close code, the parts issue and the event class with the close-code table free by depot; R3 the hours the planned visits take (S2's component: Stowick 39,093, Colby Vale 26,910), from day totals less the vehicle record's drive fitted on site visits and jobs by depot; R4 the checks on the depots' own records; R5 each depot's 2026 hours and the desk hours freed (19,855); R6 the short depots. Level 4.",
+ "resume": "stage 3: the build agent (Opus) executes the Build brief on core.py 6a078cbc; then stage 4 from the coordinator",
  "history": [
   {
    "date": "2026-12-04",
@@ -226,11 +226,17 @@
  "core": {
   "last_line": "CORE PASS level 4  task30 architecture 3",
   "rows": "33 PASS",
-  "output_md5": "a7b5f2d4aa471da9e099f2c6eb13b237",
-  "core_py_md5": "9f8389b74772c1099d42b1032b862991",
-  "variant": "architecture 3, measured variant 4 (PLACE[1] -0.010, ACCESS 0.50 kept); afterwards no dial of the world moved: the golden's hours fit each depot's own, the battery the full cross of admitted rebuilds (89), the call-outs on lifts off the gateway drawn after every other array for the all-records rebuild",
+  "output_md5": "f04eddf6039e0063746bf93d38fc24e4",
+  "core_py_md5": "6a078cbc0579158e5bb2a4b0a90aea19",
+  "variant": "architecture 3, measured variant 4 (PLACE[1] -0.010, ACCESS 0.50 kept); afterwards no dial of the world moved: the golden's hours fit each depot's own, the battery the full cross of admitted rebuilds (89), the call-outs on lifts off the gateway drawn after every other array for the all-records rebuild; then the bounded repair of 2026-12-06, again with no dial moved: the arrays made native to the pack (a keyed day's paid hours the sum of its keyed lines; hours in hundredths with every day's lines summing to its paid hours on both bases, the spread's remainder on the day's last line; drive in whole minutes; the 2026 schedule in whole jobs, site visits and call-outs, read by every route; the fixed-part rebuild's 2026 engineer-days from the schedule's expected call-outs over the 2025 call-outs)",
   "rubric": "one stump lost alone 19 house and 24 v4-ECF (either stump); reflex, rigorous and the four run routes 9 and 7; each stump fixed alone 19",
-  "open_members": "2: Pennar by S1; Colby Vale by S2"
+  "open_members": "2: Pennar by S1; Colby Vale by S2",
+  "routes_output_md5": "591f0160958e69871a9dfdc193f9d916",
+  "precision": "line hours and paid hours 0.01 hour; drive whole minutes; schedule counts whole; a day's lines sum to its paid hours on both bases (asserted in integer hundredths in simulate())",
+  "before_repair": {
+   "output_md5": "a7b5f2d4aa471da9e099f2c6eb13b237",
+   "core_py_md5": "9f8389b74772c1099d42b1032b862991"
+  }
  },
  "review_risks_2026_12_06": [
   "Dearest wrong route: any controller sign counted with the hours fitted in full (generous family, also S1's far side) earns 49.3 on the house rubric and 49.7 on v4-ECF, printed 49 and 50: at the 50 line, not dialled. It lands S2's two component figures and four depots' hours and misses Pennar by 5.38 per cent. If the printed 50 is read as not under 50, this is the one failing row and the status goes back.",
@@ -239,8 +245,9 @@
   "S2 once named is one regression with a site-visit term on day totals (next to the closed margin card and reflex R102); the day totals score any form a run fits. It is priced on the forms a run fits without the visit term, all coded and wrong.",
   "The keyed days fitted on visits and jobs with weights for how days come to be keyed file the golden's call (Colby Vale 1.44 under, or 0.54 under each depot alone) with Colby Vale's hours outside its band each depot alone; ruled out of the battery by the paid-hours identity (10.0 and 10.2 standard errors).",
   "Five latent classes gain 44.8 in twice the log likelihood on 30 parameters (AIC and BIC both prefer four); the best five-class fit files the same shares, but a local maximum that splits the controller class would put Pennar's desk figure above its band (seen once in scratch, not printed by core.py).",
-  "The golden's desk hours freed (19,856) sit 6.6 per cent above the world's own (18,627), which is just under the band's foot (18,771); the call and the component bands hold the world's values.",
-  "Guard: the filed card checks WARN with no BLOCK; a fresh draft of the same card BLOCKs on ban.weight and ban.forcing_event against task3 v3, registered 86 seconds after it (a window shift, nothing relabelled, no force). latent_structure_estimation is on five live builds; the sibling task31 v3 shares both abstract estimator forms. Level 4, not 5; two distinct wrong calls among the single drops."
+  "The golden's desk hours freed (19,855) sit 6.6 per cent above the world's own (18,627), which is just under the band's foot (18,761); the call and the component bands hold the world's values.",
+  "Guard: the filed card checks WARN with no BLOCK; a fresh draft of the same card BLOCKs on ban.weight and ban.forcing_event against task3 v3, registered 86 seconds after it (a window shift, nothing relabelled, no force). latent_structure_estimation is on five live builds; the sibling task31 v3 shares both abstract estimator forms. Level 4, not 5; two distinct wrong calls among the single drops.",
+  "Realism: 1.07 per cent of engineer-days are paid over 14 field hours, 147 over 16, the longest 21.0 (ruling_native_arrays_2026_12_06, long_days)."
  ],
  "ruling_design_2026_12_06": {
   "by": "the coordinator",
@@ -259,5 +266,13 @@
    "level 4; latent_structure_estimation on five live builds; task31 v3 shares both abstract estimator forms"
   ],
   "then": "stage 3 by a build agent on Opus, executing the Build brief"
+ },
+ "ruling_native_arrays_2026_12_06": {
+  "by": "the coordinator",
+  "finding": "the build stopped before its first file: a keyed day's lines were drawn apart from its paid hours (21,913 engineer-days), no file may carry a day total, and the paid hours, the drive and the 2026 schedule were at precisions no system records, so the pack could not reproduce core.py's arrays",
+  "repair": "by the architect, no dial moved: a keyed day's paid hours are the sum of its keyed lines; hours in hundredths with every day's lines summing to its paid hours on both bases; drive in whole minutes; the 2026 schedule in whole jobs, site visits and call-outs; the fixed-part rebuild's 2026 engineer-days countable from the pack. core.py md5 6a078cbc0579158e5bb2a4b0a90aea19, output f04eddf6039e0063746bf93d38fc24e4, CORE PASS level 4, the same call; depot hours moved by 8 at most; precut 119 checks, 0 FAIL",
+  "prices": "unchanged at the top (one stump lost 19 / 24 each; the generous family's dearest 49.29 / 49.71); two generous settings below it rose a tier (27 / 30 to 34 / 37; 19 / 24 to 27 / 30)",
+  "margins": "Colby Vale 697 hours under its line (1.65 per cent, spread 440, nearest admitted rebuild 1.31 under); Pennar 944 over (1.92 per cent, spread 272, nearest 1.42 over); the calibrated code with the hours fitted on trimmed days leaves Colby Vale 0.38 per cent over its line",
+  "long_days": "paid field hours per engineer-day run to a mean of 8.09 with 1.07 per cent of days over 14 hours, 147 of 112,176 over 16 and a maximum of 21.0. Ruled: the world's, kept. No row is physically impossible, the trimmed-days rebuild is in the battery and files the same call, and removing the tail needs a stop rule that selects days on their own job times (a third hidden effect on S2's fit) or a redraw of the world. Recorded as a review risk on realism."
  }
 }

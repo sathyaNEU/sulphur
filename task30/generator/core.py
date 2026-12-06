@@ -96,18 +96,36 @@ def simulate():
             access = ACCESS * rng.lognormal(-0.045, 0.30, size=(n, m))
             drive = rng.gamma(3.0, TRAVEL[d] / 3.0, size=(n, m))
             visit = (jobs + access + drive) * inc
-            y = visit.sum(1)
-            drv = (drive * inc).sum(1) * rng.normal(1.0, 0.03, size=n)
+            worked = visit.sum(1)                          # what the day took
+            # the vehicle record: the day's drive time in whole minutes
+            drv = np.rint((drive * inc).sum(1) * rng.normal(1.0, 0.03, size=n) * 60.0) / 60.0
             cnt = np.stack([(inc * lifts * (kind == k)).sum(1) for k in range(NK)], 1)
             vis = np.stack([(inc * (kind == k)).sum(1) for k in range(NK)], 1)
             stdsum = cnt @ STD
-            std_alloc = y[:, None] * (cnt * STD) / stdsum[:, None]
-            man_alloc = np.stack([(visit * (kind == k)).sum(1) for k in range(NK)], 1) * rng.normal(1.0, 0.05, size=(n, 1))
-            over = y / (stdsum + 0.6 * vis.sum(1)) > 1.2
+            # basis MAN: the engineer keys the lines; a kind's keyed hours to the hundredth
+            man_alloc = np.round(np.stack([(visit * (kind == k)).sum(1) for k in range(NK)], 1)
+                                 * rng.normal(1.0, 0.05, size=(n, 1)), 2)
+            over = worked / (stdsum + 0.6 * vis.sum(1)) > 1.2
             man = rng.random(n) < (0.07 + 0.30 * over)
+            # paid hours to the hundredth: on a keyed day they are the sum of the keyed lines, otherwise the day as worked
+            y = np.round(np.where(man, man_alloc.sum(1), worked), 2)
+            # basis STD: each line is the day's paid hours times its standard time over the day's standard hours, to the
+            # hundredth, and the day's last line takes the remainder, so the lines sum to the paid hours exactly
+            std_alloc = cnt * np.round(y[:, None] * STD[None, :] / stdsum[:, None], 2)
+            last = kind[np.arange(n), inc.sum(1) - 1]
+            rem = y - std_alloc.sum(1)
+            assert (np.round(y[:, None] * STD[None, :] / stdsum[:, None], 2)[np.arange(n), last] + rem > 0).all()
+            std_alloc[np.arange(n), last] += rem
+            std_alloc = np.round(std_alloc, 2)
             days.append({"d": d, "yr": yr, "y": y, "drive": drv, "cnt": cnt, "vis": vis, "man": man,
-                         "alloc": np.where(man[:, None], man_alloc, std_alloc), "man_alloc": man_alloc})
-    D = {k: np.concatenate([x[k] for x in days]) for k in ("y", "drive", "cnt", "vis", "man", "alloc", "man_alloc")}
+                         "alloc": np.where(man[:, None], man_alloc, std_alloc), "man_alloc": man_alloc, "last": last})
+    # "last" is the kind of the day's last job line, the line that carries the spread's remainder on basis STD
+    D = {k: np.concatenate([x[k] for x in days]) for k in ("y", "drive", "cnt", "vis", "man", "alloc", "man_alloc", "last")}
+    # native to the pack: hours in hundredths, drive in whole minutes, and every day's lines sum to its paid hours
+    hund = np.rint(D["alloc"] * 100.0)
+    assert np.abs(D["alloc"] * 100.0 - hund).max() < 1e-6 and np.abs(D["y"] * 100.0 - np.rint(D["y"] * 100.0)).max() < 1e-6
+    assert (hund.sum(1) == np.rint(D["y"] * 100.0)).all() and (hund >= 0).all()
+    assert np.abs(D["drive"] * 60.0 - np.rint(D["drive"] * 60.0)).max() < 1e-6
     D["d"] = np.concatenate([np.full(len(x["y"]), x["d"]) for x in days])
     D["yr"] = np.concatenate([np.full(len(x["y"]), x["yr"]) for x in days])
     D["sites"] = D["vis"].sum(1)
@@ -380,23 +398,31 @@ def world():
     return f, D, co, base
 
 
-def hours_struct(base, g, beta, visit, pib, fixed=None):
+def schedule(base, g, whole=True):
+    """The 2026 visit schedule as it is issued, by depot: planned jobs by kind, planned site visits, expected call-outs
+    and, of those, the call-outs expected on gateway-connected lifts, every one a whole number."""
+    r = np.rint if whole else (lambda x: x)
+    return {"jobs": r(base["jobs"] * g[:, None]), "visits": r(base["visits"] * g), "calls": r(base["calls"] * g),
+            "gateway": r(RHO * base["calls"] * g)}
+
+
+def hours_struct(sched, beta, visit, pib, fixed=None):
     """The 2026 hours by depot from hours per job and time per site visit: (planned, reactive, call-outs cleared).
-    fixed is a fitted part per engineer-day times the depot's 2025 engineer-days, where a rebuild carries one."""
-    cleared = DESK * RHO * pib * base["calls"] * g
-    left = base["calls"] * g - cleared
-    planned = g * (base["visits"] * visit + (base["jobs"] * beta[:, 1:]).sum(1) + (0.0 if fixed is None else fixed))
+    fixed is a fitted part per engineer-day times the 2026 engineer-days, where a rebuild carries one."""
+    cleared = DESK * sched["gateway"] * pib
+    left = sched["calls"] - cleared
+    planned = sched["visits"] * visit + (sched["jobs"] * beta[:, 1:]).sum(1) + (0.0 if fixed is None else fixed)
     return planned, left * (visit + beta[:, 0]), cleared
 
 
-def hours_perjob(base, g, table, pib, add_visit=None):
+def hours_perjob(sched, table, pib, add_visit=None):
     """The same from an all-in figure per job (travel and access inside), optionally with a per-visit term on top."""
-    cleared = DESK * RHO * pib * base["calls"] * g
-    left = base["calls"] * g - cleared
-    planned = g * (base["jobs"] * table[:, 1:]).sum(1)
+    cleared = DESK * sched["gateway"] * pib
+    left = sched["calls"] - cleared
+    planned = (sched["jobs"] * table[:, 1:]).sum(1)
     reactive = left * table[:, 0]
     if add_visit is not None:
-        planned = planned + g * base["visits"] * add_visit
+        planned = planned + sched["visits"] * add_visit
         reactive = reactive + left * add_visit
     return planned, reactive, cleared
 
@@ -478,14 +504,19 @@ def build():
     tabs = depot_tabs(co)
     T = per_job_tables(D)
     true_beta, true_visit = H[None, :] * f, ACCESS + TRAVEL
-    p1, r1, _ = hours_struct(base, np.ones(ND), true_beta, true_visit, PI[:, 1])
+    p1, r1, _ = hours_struct(schedule(base, np.ones(ND), whole=False), true_beta, true_visit, PI[:, 1])
     roster = ROSTER26.astype(float)
     line = roster * NET_HOURS
     g = line * (1.0 + PLACE) / (p1 + r1)
+    sched = schedule(base, g)                              # what the schedule workbook holds, whole numbers
+    days25 = np.array([float(((D["d"] == d) & (D["yr"] == 2025)).sum()) for d in range(ND)])
+    # the 2026 engineer-days a rebuild with a fixed part per day assumes: the 2025 engineer-days scaled by the
+    # schedule's expected call-outs over the 2025 call-outs, both of them in the pack
+    days26 = days25 * sched["calls"] / base["calls"]
 
     def pack(parts):
         planned, reactive, cleared = parts
-        allin = reactive / np.maximum(base["calls"] * g - cleared, 1e-9)
+        allin = reactive / np.maximum(sched["calls"] - cleared, 1e-9)
         return {"hours": planned + reactive, "planned": float(planned.sum()), "cleared": float(cleared.sum()),
                 "freed": float((cleared * allin).sum()), "planned_d": planned, "cleared_d": cleared}
 
@@ -504,7 +535,6 @@ def build():
            "hierarchy": rule_share(tabs, "hierarchy"), "majority": rule_share(tabs, "majority"),
            "unanimous": rule_share(tabs, "unanimous"), "union": rule_share(tabs, "union"),
            "calibrated": calibrated_share(tabs), "pooled": lca(tabs, share_th=True)[0][:, 1], "free": s1["free"]}
-    days25 = np.array([float(((D["d"] == d) & (D["yr"] == 2025)).sum()) for d in range(ND)])
     eff = np.array([D["y"][D["d"] == d].sum() / (D["cnt"][D["d"] == d] @ STD).sum() for d in range(ND)])
     T["earned"] = eff[:, None] * STD[None, :]
 
@@ -512,24 +542,24 @@ def build():
         """hours: 'struct', a per-job table's name, 'flat' (drive taken out flat and put back per visit) or 'keyed+'
         (keyed lines with the drive per visit on top); cause: a key of pib."""
         if hours == "struct":
-            return pack(hours_struct(base, g, s2["ols"][0], s2["ols"][1], pib[cause]))
+            return pack(hours_struct(sched, s2["ols"][0], s2["ols"][1], pib[cause]))
         if hours.startswith("struct:"):
             b = s2[hours.split(":")[1]]
-            return pack(hours_struct(base, g, b[0], b[1], pib[cause], fixed=b[2] * days25))
+            return pack(hours_struct(sched, b[0], b[1], pib[cause], fixed=b[2] * days26))
         if hours == "keyed2":
-            return pack(hours_struct(base, g, keyed2[0], keyed2[1], pib[cause]))
+            return pack(hours_struct(sched, keyed2[0], keyed2[1], pib[cause]))
         if hours == "flat":
-            return pack(hours_perjob(base, g, T["onsite_flat"], pib[cause], add_visit=T["tdrive"]))
+            return pack(hours_perjob(sched, T["onsite_flat"], pib[cause], add_visit=T["tdrive"]))
         if hours == "rest":
-            return pack(hours_perjob(base, g, T["rest"], pib[cause], add_visit=T["tdrive"]))
+            return pack(hours_perjob(sched, T["rest"], pib[cause], add_visit=T["tdrive"]))
         if hours == "dayfit":
-            pl, re, cl = hours_perjob(base, g, T["dayfit"], pib[cause])
-            return pack((pl + g * T["dayfix"], re, cl))
+            pl, re, cl = hours_perjob(sched, T["dayfit"], pib[cause])
+            return pack((pl + T["dayint"] * days26, re, cl))
         if hours == "keyed+":
-            return pack(hours_perjob(base, g, T["keyed"], pib[cause], add_visit=T["tdrive"]))
-        return pack(hours_perjob(base, g, T[hours], pib[cause]))
+            return pack(hours_perjob(sched, T["keyed"], pib[cause], add_visit=T["tdrive"]))
+        return pack(hours_perjob(sched, T[hours], pib[cause]))
 
-    R = {"truth": pack(hours_struct(base, g, true_beta, true_visit, PI[:, 1])),
+    R = {"truth": pack(hours_struct(sched, true_beta, true_visit, PI[:, 1])),
          "golden": route("struct", "lca"), "S1": route("struct", "code"), "S2": route("booked", "lca"),
          "S1+S2": route("booked", "code"), "rigorous": route("origin", "hierarchy"),
          "generous": route("flat", "union"), "calibrated": route("keyed", "calibrated"),
@@ -568,7 +598,7 @@ def build():
          "fact S2": route("flat", "lca")}
     zed = paid_hours_z(D, s2)
     admitted = [(a, b) for a, b in FAMILY if np.abs(zed[a][1]).max() < ADMIT_Z and b in s1]
-    fam = [pack(hours_struct(base, g, s2[a][0], s2[a][1], s1[b], fixed=s2[a][2] * days25)) for a, b in admitted]
+    fam = [pack(hours_struct(sched, s2[a][0], s2[a][1], s1[b], fixed=s2[a][2] * days26)) for a, b in admitted]
 
     # the falsification check: two statistics of the members' own records, each as predicted over observed
     obs1 = sum(float(sum(tab[t, k, k] for k in range(3) for t in range(4) if t != k)) for tab in tabs) / sum(t.sum() for t in tabs)
@@ -598,8 +628,8 @@ def build():
     check2["keyed2"] = float((D["sites"] * keyed2[1][D["d"]] + (D["cnt"] * keyed2[0][D["d"]]).sum(1))[top].mean() / obs2)
     check2["flat"] = float(((D["cnt"] * T["onsite_flat"][D["d"]]).sum(1) + D["sites"] * T["tdrive"][D["d"]])[top].mean() / obs2)
     return {"R": R, "fam": fam, "line": line, "roster": roster, "g": g, "pib": pib, "s1": s1, "s2": s2, "T": T,
-            "check1": check1, "check2": check2, "obs": (obs1, float(obs2)), "base": base, "D": D, "f": f, "co": co,
-            "tabs": tabs, "same_mix": (same_lr, all_same[0][:, 1], all_sep[0][:, 1]), "zed": zed, "admitted": admitted, "days25": days25, "keyed2": keyed2, "pack": pack}
+            "check1": check1, "check2": check2, "obs": (obs1, float(obs2)), "base": base, "sched": sched, "D": D, "f": f, "co": co,
+            "tabs": tabs, "same_mix": (same_lr, all_same[0][:, 1], all_sep[0][:, 1]), "zed": zed, "admitted": admitted, "days26": days26, "keyed2": keyed2, "pack": pack}
 
 
 def route_pct(W, a, share=None):
@@ -607,7 +637,7 @@ def route_pct(W, a, share=None):
     per cent over its line."""
     b = W["s2"][a]
     share = W["pib"]["lca"] if share is None else share
-    pl, re, _ = hours_struct(W["base"], W["g"], b[0], b[1], share, fixed=b[2] * W["days25"])
+    pl, re, _ = hours_struct(W["sched"], b[0], b[1], share, fixed=b[2] * W["days26"])
     return ((pl + re) / W["line"] - 1) * 100
 
 
@@ -708,7 +738,7 @@ if __name__ == "__main__":
             ll, npar, pi_k, board, proc = lca_k(tabs, K)
             like = proc > 0.25                                # the classes whose event record is a processor event
             share = pi_k[:, like].sum(1)
-            pl, re, cl = hours_struct(W["base"], W["g"], W["s2"]["ols"][0], W["s2"]["ols"][1], share)
+            pl, re, cl = hours_struct(W["sched"], W["s2"]["ols"][0], W["s2"]["ols"][1], share)
             print("latent classes K=%d from random starts: log likelihood %.1f, %d parameters, AIC %.1f, BIC %.1f; classes with a "
                   "processor-event rate over 0.25: %d, their share by depot %s; desk clears Wexbourne %.0f, Pennar %.0f; per cent "
                   "of line %s" % (K, ll, npar, -2 * ll + 2 * npar, -2 * ll + npar * np.log(ntot), int(like.sum()), share.round(3),
@@ -744,7 +774,7 @@ if __name__ == "__main__":
                "planned_hours_stowick": lambda v: v["planned_d"][5], "planned_hours_colby_vale": lambda v: v["planned_d"][1],
                "desk_hours_freed": lambda v: v["freed"]}
         get.update({m: (lambda v, d=d: v["hours"][d]) for d, m in enumerate(DEPOTS)})
-        cross = [W["pack"](hours_struct(W["base"], W["g"], W["s2"][a][0], W["s2"][a][1], W["s1"][b], fixed=W["s2"][a][2] * W["days25"]))
+        cross = [W["pack"](hours_struct(W["sched"], W["s2"][a][0], W["s2"][a][1], W["s1"][b], fixed=W["s2"][a][2] * W["days26"]))
                  for a in ok for b in W["s1"]]
         out = 0
         for fid, fn in get.items():
@@ -755,18 +785,18 @@ if __name__ == "__main__":
             print("band %-26s %8.0f to %8.0f; the %d pairs of the cross span %8.0f to %8.0f; outside the band: %d" % (
                 fid, lo, hi, len(x), x.min(), x.max(), int(((x < lo) | (x > hi)).sum())))
         print("pairs of the cross outside a band, all figures: %d" % out)
-        base, g = W["base"], W["g"]
+        sched = W["sched"]
         T = W["T"]
         tot = lambda parts, extra=0.0: parts[0] + parts[1] + extra
-        wrong = {"booked lines per job": lambda sh: tot(hours_perjob(base, g, T["booked"], sh)),
-                 "keyed lines per job": lambda sh: tot(hours_perjob(base, g, T["keyed"], sh)),
-                 "per-job fit by depot": lambda sh: tot(hours_perjob(base, g, T["origin"], sh)),
-                 "unmixed days per job": lambda sh: tot(hours_perjob(base, g, T["pure"], sh)),
-                 "standard hours at the depot's efficiency": lambda sh: tot(hours_perjob(base, g, T["earned"], sh)),
-                 "drive out, per-job fit on the rest, drive back per visit": lambda sh: tot(hours_perjob(base, g, T["rest"], sh, add_visit=T["tdrive"])),
-                 "drive out flat, back per visit": lambda sh: tot(hours_perjob(base, g, T["onsite_flat"], sh, add_visit=T["tdrive"])),
-                 "a fixed part per day and a per-job fit": lambda sh: tot(hours_perjob(base, g, T["dayfit"], sh), g * T["dayfix"]),
-                 "keyed days on visits and jobs, no weights": lambda sh: tot(hours_struct(base, g, W["keyed2"][0], W["keyed2"][1], sh))}
+        wrong = {"booked lines per job": lambda sh: tot(hours_perjob(sched, T["booked"], sh)),
+                 "keyed lines per job": lambda sh: tot(hours_perjob(sched, T["keyed"], sh)),
+                 "per-job fit by depot": lambda sh: tot(hours_perjob(sched, T["origin"], sh)),
+                 "unmixed days per job": lambda sh: tot(hours_perjob(sched, T["pure"], sh)),
+                 "standard hours at the depot's efficiency": lambda sh: tot(hours_perjob(sched, T["earned"], sh)),
+                 "drive out, per-job fit on the rest, drive back per visit": lambda sh: tot(hours_perjob(sched, T["rest"], sh, add_visit=T["tdrive"])),
+                 "drive out flat, back per visit": lambda sh: tot(hours_perjob(sched, T["onsite_flat"], sh, add_visit=T["tdrive"])),
+                 "a fixed part per day and a per-job fit": lambda sh: tot(hours_perjob(sched, T["dayfit"], sh), T["dayint"] * W["days26"]),
+                 "keyed days on visits and jobs, no weights": lambda sh: tot(hours_struct(sched, W["keyed2"][0], W["keyed2"][1], sh))}
         for name, fn in wrong.items():
             grid = np.array([(fn(W["s1"][b]) / W["line"] - 1) * 100 for b in W["s1"]])
             print("hours by %-58s beside every latent rebuild: Colby Vale %.2f to %.2f, Pennar %.2f to %.2f; land the call: %d" % (
@@ -774,7 +804,17 @@ if __name__ == "__main__":
                 sum(tuple(x > 0) == gcall for x in grid)))
         print("sizes: engineer-days %d, job lines %d, site visits %d, keyed days %d; gateway call-outs by depot %s" % (
             len(D["y"]), int(D["cnt"].sum()), int(D["sites"].sum()), int(D["man"].sum()), [int(t.sum()) for t in tabs]))
-        print("2026 call-outs before the desk:", (base["calls"] * g).round(0), "planned site visits:", (base["visits"] * g).round(0))
-        print("2026 planned jobs (V, E, DS, X, R) by depot:", (base["jobs"] * g[:, None]).round(0).tolist())
+        print("2026 call-outs before the desk:", sched["calls"], "of them on gateway lifts:", sched["gateway"],
+              "planned site visits:", sched["visits"])
+        print("2026 planned jobs (V, E, DS, X, R) by depot:", sched["jobs"].tolist())
+        D_ = W["D"]
+        print("precision: paid hours in hundredths %s; line hours by kind in hundredths %s; a day's lines sum to its paid hours "
+              "on every day %s (keyed days %d, spread days %d); drive in whole minutes %s; the schedule whole %s" % (
+                  bool(np.allclose(D_["y"] * 100, np.rint(D_["y"] * 100), atol=1e-6)),
+                  bool(np.allclose(D_["alloc"] * 100, np.rint(D_["alloc"] * 100), atol=1e-6)),
+                  bool((np.abs(D_["alloc"].sum(1) - D_["y"]) < 1e-9).all()), int(D_["man"].sum()), int((~D_["man"]).sum()),
+                  bool(np.allclose(D_["drive"] * 60, np.rint(D_["drive"] * 60), atol=1e-6)),
+                  all(bool((v == np.rint(v)).all()) for v in sched.values())))
+        print("2026 engineer-days assumed by the rebuild with a fixed part per day:", W["days26"].round(1))
         print("2025 engineer hours by depot:", np.array([D["y"][(D["d"] == d) & (D["yr"] == 2025)].sum() for d in range(ND)]).round(0))
     sys.exit(corelib.run(spec_from(W)))
