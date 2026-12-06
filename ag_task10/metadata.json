@@ -1,0 +1,146 @@
+{
+  "task": "ag_task10",
+  "domain": "actuarial-science-insurance",
+  "subdomain": "catastrophe-exposure-accumulation",
+  "analysis_type": "opportunity-sizing-decision",
+  "geography": "Norway (Vestland & More og Romsdal fjord coast)",
+  "currency": "NOK",
+  "as_of": "2026-10-31",
+  "extract_date": "2026-10-31",
+  "source": "Synthetic deterministic generator (ag_task10/generator/pack.py, Seed 1047)",
+  "pull_date": "2026-10-31",
+  "license": "CC0-1.0",
+  "file_count": 13,
+  "files": [
+    {
+      "filename": "Policy_Admin_Migration_Note_2024.pdf",
+      "category": "document",
+      "role": "reference_memo",
+      "bytes": 46529,
+      "description": "2024 legacy zone/station crosswalk and systems cutover note",
+      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (generated in-house)"
+    },
+    {
+      "filename": "VKF_Solvency_Catastrophe_Circular_2027.pdf",
+      "category": "document",
+      "role": "governing_standard",
+      "bytes": 41119,
+      "description": "Solvency-II Catastrophe Capital Circular VKF-2027-02",
+      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (generated in-house)"
+    },
+    {
+      "filename": "aggregate_treaty_bordereau_2019_2026.csv",
+      "category": "structured",
+      "role": "validation_record",
+      "bytes": 11817,
+      "description": "2019-2026 historical aggregate catastrophe treaty bordereau",
+      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (generated in-house)"
+    },
+    {
+      "filename": "aquaculture_netpen_inspections_2026.csv",
+      "category": "structured",
+      "role": "unused_distractor",
+      "bytes": 5305,
+      "description": "2026 commercial aquaculture net-pen inspections (out of scope)",
+      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (generated in-house)"
+    },
+    {
+      "filename": "broker_renewal_bordereau_2026.tsv",
+      "category": "structured",
+      "role": "second_grain_source",
+      "bytes": 82947,
+      "description": "2026 regional broker-placed coastal property renewal bordereau",
+      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (generated in-house)"
+    },
+    {
+      "filename": "coastal_zone_underwriting_register.xlsx",
+      "category": "spreadsheet",
+      "role": "reference_register",
+      "bytes": 9529,
+      "description": "Active 7-zone capital register, crosswalk, and aggregate treaty layer schedule",
+      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (generated in-house)"
+    },
+    {
+      "filename": "inland_forestry_firewatch_2026.json",
+      "category": "structured",
+      "role": "unused_distractor",
+      "bytes": 8014,
+      "description": "2026 inland timber firewatch patrol log (out of scope)",
+      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (generated in-house)"
+    },
+    {
+      "filename": "north_sea_storm_track_archive_2019_2026.csv",
+      "category": "structured",
+      "role": "exogenous_long_record",
+      "bytes": 1471933,
+      "description": "2019-2026 6-hourly North Sea barometric pressure and coastal surge archive (>21k rows)",
+      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (generated in-house)"
+    },
+    {
+      "filename": "pleasure_craft_marina_renewals_2026.csv",
+      "category": "structured",
+      "role": "unused_distractor",
+      "bytes": 1926,
+      "description": "2026 recreational marina hull renewals (out of scope)",
+      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (generated in-house)"
+    },
+    {
+      "filename": "policy_renewal_endorsement_schedule_2024_2027.csv",
+      "category": "structured",
+      "role": "second_grain_source",
+      "bytes": 484113,
+      "description": "2024-2027 coastal property endorsement ledger with valuation dates and ground elevations",
+      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (generated in-house)"
+    },
+    {
+      "filename": "statutory_2027_winter_storm_scenario.csv",
+      "category": "structured",
+      "role": "schedule_or_plan",
+      "bytes": 1188,
+      "description": "2027 statutory 1-in-200 winter coastal cyclone event table (21 events)",
+      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (generated in-house)"
+    },
+    {
+      "filename": "storm_claims_loss_ledger_2019_2026.csv",
+      "category": "structured",
+      "role": "primary_record",
+      "bytes": 3542777,
+      "description": "2019-2026 granular coastal storm-surge property claims ledger (>26k rows)",
+      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (generated in-house)"
+    },
+    {
+      "filename": "storm_event_claims_register_2019_2026.csv",
+      "category": "structured",
+      "role": "validation_record",
+      "bytes": 46692,
+      "description": "2019-2026 catastrophe storm event claims closeout register",
+      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "pull_date": "2026-10-31",
+      "license": "CC0-1.0 (generated in-house)"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "task": "ag_task10",
+  "domain": "actuarial-science-insurance",
+  "subdomain": "catastrophe-exposure-accumulation",
+  "analysis_type": "opportunity-sizing-decision",
+  "stage": "ready",
+  "core_pass": true,
+  "v4_hardened": true,
+  "seed": 1047,
+  "deliverables": [
+    "vestland_cat_capital_2027.pptx",
+    "vestland_cat_capital_2027.xlsx"
+  ],
+  "card": ".claude/skills/fingerprint/cards/ag_task10.json",
+  "core": "ag_task10/generator/core.py",
+  "stage4_pass3": {
+    "gates": "13/13 PASS (0 FAIL, 3 WARN)",
+    "leak_reader": "CLEAR (all 9 REVIEW lines harmless)",
+    "determinism_judge": "DETERMINISTIC / APPROVE (0/52 mismatches, 0 unpinned forks across 48 code forks, giveaway_check PASS)",
+    "manifest_md5": {
+      "prompt.txt": "51a8b4dfcb0d0f9c3568c9d7c9eb8991",
+      "target.zip": "99c0d876341f41e62fe8416d5d56214a",
+      "submission.md": "35b467f7814c246d30f42e2e4e34b37a"
+    }
+  }
+}

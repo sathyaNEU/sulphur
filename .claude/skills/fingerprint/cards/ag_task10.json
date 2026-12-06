@@ -1,0 +1,145 @@
+{
+  "task": "ag_task10",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-06",
+  "slot_note": "v4-hardened Level 5 actuarial catastrophe reinsurance 2027 coastal storm-surge treaty capital allocation across 6 interlinked zero-pin production datasets",
+  "domain": "actuarial-science-insurance",
+  "subdomain": "catastrophe-exposure-accumulation",
+  "niche": "projected 2027 Solvency-II 1-in-200-year net retained winter storm-surge capital margin (NOK millions) and pre-winter adequacy allocation across seven western Norwegian coastal mutual underwriting zones unwinding staggered multi-year renewal inflation and low-elevation deductible resets, convex storm-surge power-law and 14-day Rossby-wave cluster amplification, and chronological cross-zone aggregate treaty exhaustion",
+  "objective": "opportunity-sizing-decision",
+  "shape": "07",
+  "decision_type": "allocation_to_total",
+  "answer_unit": "currency",
+  "answer": "Capital Injection (<0.0 NOK M): 1. SOGN-YTRE -27.49, 2. BERGEN-S -12.44, 3. HARD-FJORD -5.78; Watchlist (0.0-35.0 NOK M): 4. SUNN-KYST 12.40, 5. NORD-FJORD 25.79; Adequate (>=35.0 NOK M): 6. HAUG-NES 55.69, 7. ROMS-BUKT 89.54 (portfolio mean 19.67 NOK M, total shortfall 45.71 NOK M)",
+  "answer_source": "ag_task10/generator/figures.json",
+  "gap": [
+    "rule",
+    "time"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G14",
+    "G6",
+    "G16"
+  ],
+  "gate_g": "binding_constraint",
+  "calibration_form": "existing_book_actuals",
+  "stump_strategy": "binding_constraint",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "published_series",
+  "stump_class": "analytical",
+  "analyst_test": "Unwinding six linked historical storm-claim, catastrophe-treaty exhaustion, policy-renewal endorsement, North Sea storm-track barometric, coastal parcel elevation, and underwriting-zone exposure tables, a hurried analyst prices 2027 zone capital margins from expiring 2026 insured values and flat average renewal uplifts rather than staggered multi-year renewal indexation and low-elevation deductible resets, fits linear unclustered storm-surge damage curves rather than convex power-law and 14-day Rossby-wave cluster amplification, and allocates shared regional aggregate treaty recoveries pro rata rather than replaying chronological cross-zone exhaustion across the winter season.",
+  "domain_test": "Every decisive calculation is catastrophe reinsurance actuarial science measured in literal NOK millions: staggered multi-year policy renewal inflation catch-up and low-elevation storm-surge deductible reset validated on renewed 2026 cohorts, nonlinear convex surge-damage power-law and 14-day storm-cluster saturation amplification validated on 2024-2026 severe storm clusters, and chronological shared regional aggregate catastrophe treaty exhaustion replay validated on 2019-2026 treaty bordereaux.",
+  "layer2_family": "allocation_constraints",
+  "layer2_pattern": "own:cat_treaty_exhaustion_renewal_reset_clustered_tail_severity",
+  "layer1": [
+    "re_keyed_identifiers",
+    "mixed_date_formats",
+    "superseded_versions"
+  ],
+  "stakeholder_role": "Chief Actuary & Reinsurance Treaty Director",
+  "role_family": "portfolio_manager",
+  "scoring_unit": "other",
+  "spine": {
+    "file": "storm_claims_loss_ledger_2019_2026.csv",
+    "rows": 27797,
+    "entity": "coastal storm-surge property claim record",
+    "grain": "claim_id",
+    "source": "synthetic"
+  },
+  "forum": "regulator_or_inspector",
+  "forcing_event": "purchase_order_or_contract",
+  "org_family": "financial_institution",
+  "world": {
+    "geography": "Norway (Vestland & More og Romsdal fjord coast, fictional Vestland Kystgjensidig Forsikring)",
+    "currency": "NOK",
+    "org_type": "regional coastal mutual property insurer and catastrophe cedent",
+    "invented_names": [
+      "Vestland Kystgjensidig Forsikring",
+      "HARD-FJORD",
+      "SOGN-YTRE",
+      "BERGEN-S",
+      "SUNN-KYST",
+      "NORD-FJORD",
+      "ROMS-BUKT",
+      "HAUG-NES"
+    ],
+    "people": [
+      "Sindre Solberg",
+      "Ingrid Haugen",
+      "Mads Lindholm",
+      "Astrid Nygaard",
+      "Hakon Brekke",
+      "Silje Kristiansen"
+    ]
+  },
+  "deliverables": [
+    "vestland_cat_capital_2027.pptx",
+    "vestland_cat_capital_2027.xlsx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "what",
+  "driver": "Expiring 2026 zonal catastrophe margins across seven western Norwegian coastal underwriting zones misstate 2027 Solvency-II 1-in-200-year net capital margins and pre-winter adequacy allocation across six interlinked claims, treaty, policy, meteorological, and elevation feeds: multi-year coastal policies reset insured values and low-elevation storm deductibles at staggered 2027 renewals, winter North Sea cyclones amplify losses nonlinearly across convex surge heights and 14-day saturated-ground clusters, and early-winter outer-coast storms exhaust the shared regional aggregate treaty limit before late-winter inner-fjord storms arrive.",
+  "driver_concrete": "Each Vestland Kystgjensidig underwriting zone's projected 2027 1-in-200-year net catastrophe capital margin (NOK millions) unwinds six interlinked datasets (2019-2026 storm claims ledger, aggregate catastrophe treaty bordereau, multi-year policy renewal endorsement schedule, North Sea storm-track barometric archive, 2027 statutory storm-cluster scenario, and coastal zone underwriting register) through (1) staggered renewal indexation and low-elevation deductible reset validated on renewed 2026 cohorts, (2) convex power-law surge damage and 14-day cluster saturation amplification validated on 2024-2026 severe storm clusters, and (3) chronological cross-zone aggregate treaty exhaustion replay validated on 2019-2026 treaty recoveries.",
+  "stump": "Hurried analysts apply flat portfolio-average renewal uplifts without low-elevation deductible resets, fit linear unclustered storm-surge damage regressions, and allocate shared aggregate treaty recoveries pro rata across zones rather than chronologically, misclassifying Capital Injection and Watchlist zones while missing all three critical actuarial quantities.",
+  "answer_shape": "allocation-sensitivity",
+  "weight": "allocation",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "modeling",
+    "uncertainty",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 six-table claim/treaty/renewal/meteorology/scenario/register conformance; R2 SOGN-YTRE staggered pending 2027 renewal inflation and low-elevation deductible reset uplift (C1); R3 BERGEN-S convex power-law and 14-day clustered winter storm-surge loss (C2); R4 SOGN-YTRE minus HARD-FJORD chronological aggregate treaty recovery difference (C3); R5 native-unit 2019-2026 renewal/cluster/treaty falsification F1-F3; R6 seven-zone 2027 net catastrophe capital margins; R7 Capital Injection vs Adequate group means, portfolio mean margin, and total capital shortfall; R8 2027 zonal Solvency-II adequacy classification and capital injection slate.",
+  "one_fact_test": "Applying vintage-age CPI indexation without low-elevation deductible resets (S1), fitting convex power-law surge curves without 14-day storm-cluster saturation amplification (S2), or enforcing the shared aggregate cap ordered by storm severity instead of chronologically (S3) all still misclassify the open underwriting zones and miss C1, C2, and C3.",
+  "strategy_label": "WORKS IN FORM",
+  "mechanism_source": "design_note",
+  "differentiation": {},
+  "lineage": [],
+  "notes": "Seed 1047 Level 5 v4-hardened build (0/294 tier flips, 0/294 rank swaps, 0/6 pert flips); scoring_unit: NOK millions of net 2027 Solvency-II 1-in-200 catastrophe capital margin",
+  "skeleton": {
+    "decision_form": "allocation_under_budget",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "term_ended_by_another_units_event",
+      "terms_reset_at_maturity",
+      "unknown_generating_process"
+    ],
+    "mechanisms": [
+      "cross_zone_aggregate_treaty_exhaustion_dropdown",
+      "staggered_multiyear_renewal_deductible_reset",
+      "convex_powerlaw_clustered_storm_surge_tail"
+    ],
+    "detection": [
+      "units_move_together",
+      "record_time_against_event_time",
+      "second_source_at_other_grain",
+      "back_test_on_held_out_period"
+    ],
+    "moves": [
+      "replay_event_by_event",
+      "simulate_with_fitted_inputs",
+      "rekey_profile_to_event_dates",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "primary_record",
+      "second_grain_source",
+      "reference_register",
+      "exogenous_long_record",
+      "unused_distractor"
+    ]
+  },
+  "shell": {
+    "question form": "what",
+    "second-sentence opener": "compile",
+    "deliverable set": "pptx+xlsx"
+  }
+}
