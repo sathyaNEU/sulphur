@@ -1,19 +1,19 @@
 {
  "task": "task31",
- "status": "DESIGN",
+ "status": "BUILD",
  "domain": "supply-chain-logistics",
  "subdomain": "transportation-network",
  "objective": "comparative-explanation",
- "stage": 2,
- "stage_name": "design",
- "updated": "2026-12-06T15:20:00-05:00",
+ "stage": 3,
+ "stage_name": "build",
+ "updated": "2026-12-06T16:20:00-05:00",
  "doctrine": "throughout",
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "call": "Re-tender Rutas Cierzo (4.05 per cent of carriage under the 2027 draft award) and Galaica de Portes (4.39), put Cargas Levantia (3.21) and B\u00e9tica Trans (2.89) on an improvement notice, and renew Transportes Arlanz\u00f3n Norte (2.00) and Meseta Carga (2.21); the earlier stamp with the counted lanes' loss rate would re-tender Cargas Levantia, put Meseta Carga and Rutas Cierzo on a notice and renew B\u00e9tica Trans.",
  "chain": "R1 the transport file, the handheld events, the goods-in log and the stock system conformed (reflex, Step-by-Step only); R2 each carrier's 2026 on-time share at the branch gate from the two late stamps: Cargas Levantia 89.51 per cent (Component 1, S1), Meseta Carga 93.33 (Component 2, S1); R3 each carrier's units lost per 1,000 on cross-dock lanes from the count losses against its deliveries: Rutas Cierzo 9.851 (Component 3, S2), B\u00e9tica Trans 7.842 (Component 4, S2); R4 the check on the two-stamp rows (the golden off by 0.232 points, every rival by 1.753 or more; Step-by-Step); R5 the loss estimator read at the counting branches, where it has to read nil (0.22 per 1,000 against 1.15 to 2.93; Step-by-Step); R6 each carrier's 2027 service failure charge, per cent of carriage: 2.003, 3.206, 4.053, 2.205, 2.889, 4.390 (Ask 1, under both stumps); R7 the call against the 2.5 and 3.5 lines (Recommendation).",
- "resume": "stage 3: the build agent (Opus) executes the Build brief on core.py 06f40679; then stage 4 from the coordinator",
+ "resume": "stage 4: leak reader and judge from the coordinator",
  "history": [
   {
    "date": "2026-12-04",
@@ -116,6 +116,11 @@
    "date": "2026-12-06T15:20:00-05:00",
    "status": "DESIGN",
    "event": "the battery-completion pass: 30 readings of the stamps and 24 fits of the loss, admitted or refused by the data, the family their cross (340 rebuilds, one call); CORE PASS level 4 (output md5 fed866745e7c27067f1054d1ce5ac4bd), every corelib price unchanged, bands re-read, precut exit 0; three call-right rungs priced over 50 reported for a ruling"
+  },
+  {
+   "date": "2026-12-06T16:20:00-05:00",
+   "status": "BUILD",
+   "event": "stage 3: the pack cut from core.py's world (15 files, three distractors), core.py's battery re-run on the pack read back to the same output md5 fed86674, the ten graded figures and every route re-priced on the stated bands (every wrong-call route 45.5 and 46.5 or under; the four call-right rungs at core's 54.7/53.0 to 59.7/61.5, accepted by ruling), goldens, submission.md, metadata.json, checks.py and verify.py; gates.py --full: heart BLOCK on ban.role (task3 v3) reported, leak REVIEW ruled, everything else PASS; stage 4 owed; the previous gates block kept as gates_design"
   }
  ],
  "draw": {
@@ -546,33 +551,24 @@
   }
  },
  "gates": {
-  "date": "2026-12-05",
-  "command": "gates.py task31 --full",
-  "cut": "final, after the realism repair",
-  "summary": "13 gates, 1 FAIL (heart), 2 WARN (precut, leak)",
-  "pass": [
-   "effort (careful 22.2, S1 lost 32, S2 lost 46; note agrees)",
-   "tells",
-   "voice",
-   "figures",
-   "stump",
-   "containers",
-   "surface",
-   "checks (159, 0 FAIL)",
-   "verify",
-   "rebuild (byte-identical)"
-  ],
-  "warn": {
-   "precut": "118 checks, 0 FAIL, 3 WARN (R2 upstream of four results; nearest chains task17 and task2; level 4)",
-   "leak": "three REVIEW lines, no LEAK, each ruled in the note's Leak rulings"
-  },
-  "fail": {
-   "heart": "two window BLOCKs against ag_task6, a card registered after this one (ban.weight, ban.forum); the author's ruling, no override recorded"
-  },
-  "core_on_pack": "CORE PASS level 4; the 204-route window-match family every one a wrong call, dearest 44.1 house and 45.3 v4; no lane holds two passages in one second; no passage at or after 23:00",
-  "box_rule": "156 settings per grouping; admitted 4 weekday, 6 weekend flag, 4 all days, all inside every range; every setting outside a range or flipping the call refused; predictor rival C2 62.3 to 64.2; strip at 60 s 611 pairs a day (z 22.0); bend at Corvendale 138 and 146 (z 2.62 and 2.69)",
-  "audit_containers": "PASS: 0 FAIL, 0 WARN on the final zips",
-  "close_out": "the 22:59 minute 0.00 to 0.11 passages a day against 0.01 to 0.15 a minute over 22:00 to 22:58; a lane's last passage in the final 10 s on 0 to 2 of 84 days; the bay counts' last poll falls by nothing, cars on 59, 11, 1.2 and 0 per cent of controller-days at 21:00, 22:00, 22:30 and 22:55; ins over outs 9 to 19 a valley-day on average"
+  "date": "2026-12-06T16:20:00-05:00",
+  "run": "gates.py task31 --full",
+  "summary": "13 gates, 1 FAIL, 2 WARN",
+  "precut": "WARN (exit 0): stump factorial level 4 on paper, 2 necessary stumps",
+  "effort": "PASS: quick 9.0, careful 9.0, thorough 100.0; pair estimate 9.0; one stump lost keeps 19 (S1) and 19 (S2); reflex route 9.0; 340 rebuilds agree; 6 perturbations hold",
+  "tells": "PASS: 0 construction tells",
+  "voice": "PASS",
+  "leak": "REVIEW (exit 1): 10 REVIEW lines, no LEAK; each ruled under the note's Leak rulings",
+  "figures": "PASS: 201 figures in blocks 1 to 4, none absent",
+  "stump": "PASS",
+  "containers": "PASS",
+  "heart": "BLOCK: ban.role, stakeholder role family finance_controller repeats task3 v3 (card registered 2026-12-06T18:53Z, after this card's check at design returned WARN with no BLOCK: a window shift); reported to the coordinator, not relabelled",
+  "surface": "PASS",
+  "checks": "PASS (0 failed; notes: no count gain in the frozen world, 7 late vehicles checked in after the posted closing, 3 after midnight, 196 confirmations before the previous drop's proof of delivery)",
+  "verify": "PASS",
+  "rebuild": "PASS: two builds byte-identical (target 699187b118df3297, golden d5b169317fa1c99e)",
+  "core_md5": "06f4067988658bf75214892fa1ef6492",
+  "core_output_md5": "fed866745e7c27067f1054d1ce5ac4bd"
  },
  "leak": {
   "date": "2026-12-05",
@@ -1001,5 +997,48 @@
   "by": "the coordinator",
   "ruling": "the first Build brief's data dictionary for the stock system's two extracts does not ship: a file that describes the data is a leak by the house rule (dataset-generation section 3) and leak.py's first sweep. SF15 and SF16 are closed by the extracts' own columns (each booked receipt carries its count cycle; count loss equals book stock less counted stock on every row, gains negative) and one filed sentence each in the receiving procedures' stock control section. What each stamp is (keyed by the driver after arriving; keyed by the desk when the advice note is presented) sits in the receiving procedures, as the brief already had it. No dial, estimator, band or graded figure moves.",
   "note": "the fork table (SF15, SF16), the literal reader, the hidden factor paragraph and the Build brief's Files and Free lines are brought to it; precut 116 checks, 0 FAIL"
+ },
+ "gates_design": {
+  "date": "2026-12-05",
+  "command": "gates.py task31 --full",
+  "cut": "final, after the realism repair",
+  "summary": "13 gates, 1 FAIL (heart), 2 WARN (precut, leak)",
+  "pass": [
+   "effort (careful 22.2, S1 lost 32, S2 lost 46; note agrees)",
+   "tells",
+   "voice",
+   "figures",
+   "stump",
+   "containers",
+   "surface",
+   "checks (159, 0 FAIL)",
+   "verify",
+   "rebuild (byte-identical)"
+  ],
+  "warn": {
+   "precut": "118 checks, 0 FAIL, 3 WARN (R2 upstream of four results; nearest chains task17 and task2; level 4)",
+   "leak": "three REVIEW lines, no LEAK, each ruled in the note's Leak rulings"
+  },
+  "fail": {
+   "heart": "two window BLOCKs against ag_task6, a card registered after this one (ban.weight, ban.forum); the author's ruling, no override recorded"
+  },
+  "core_on_pack": "CORE PASS level 4; the 204-route window-match family every one a wrong call, dearest 44.1 house and 45.3 v4; no lane holds two passages in one second; no passage at or after 23:00",
+  "box_rule": "156 settings per grouping; admitted 4 weekday, 6 weekend flag, 4 all days, all inside every range; every setting outside a range or flipping the call refused; predictor rival C2 62.3 to 64.2; strip at 60 s 611 pairs a day (z 22.0); bend at Corvendale 138 and 146 (z 2.62 and 2.69)",
+  "audit_containers": "PASS: 0 FAIL, 0 WARN on the final zips",
+  "close_out": "the 22:59 minute 0.00 to 0.11 passages a day against 0.01 to 0.15 a minute over 22:00 to 22:58; a lane's last passage in the final 10 s on 0 to 2 of 84 days; the bay counts' last poll falls by nothing, cars on 59, 11, 1.2 and 0 per cent of controller-days at 21:00, 22:00, 22:30 and 22:55; ins over outs 9 to 19 a valley-day on average"
+ },
+ "ruling_stage3_2026_12_06": {
+  "by": "the coordinator",
+  "accepted": "stage 3 as cut: 15 files, the read-back golden equal to core.py's (md5s unchanged), every free gate green but heart; effort quick 9.0, careful 9.0, thorough 100; the dearest wrong route 45.5 / 46.5",
+  "heart": "BLOCK on ban.role (role family finance_controller against task3 v3, a card another session registered after this one's design check returned WARN): a window shift, nothing relabelled, no override recorded; for the author's ruling at READY",
+  "fork_row": "SF20 added for the stock term read as book stock (same call, inside both loss bands, asserted in checks.py)",
+  "for_the_judge_round": "the earlier stamp less its mean residual (the dearest S1 shortcut, 45.5 / 46.5, Meseta Carga a notice at 2.631) has no check figure in step 5; if the judge reads it as unpinned, its miss on the three two-stamp statistics is added in the same pass as the judge's findings",
+  "frozen_world_residuals": [
+   "the count loss is never negative, though RP-03 5.2 says a gain is written back",
+   "53 receipt cells have no consignment from that carrier to that branch in that cycle",
+   "2,018 deliveries fall after the last count of 2026",
+   "196 arrival confirmations precede the previous drop's proof of delivery; 178 driver duty days run over 15 hours, the longest 19.5"
+  ],
+  "then": "stage 4: the leak reader and the determinism judge together"
  }
 }

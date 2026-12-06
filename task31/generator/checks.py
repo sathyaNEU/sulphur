@@ -1,379 +1,403 @@
-"""The generator's assertions on the cut pack (dataset-generation section 11): the input gates, the Build brief's
-Process checks (a) to (e) in all four valleys, every row of the semantic fork table (SF1 to SF18), the box excess
-under the two-check admission rule (the whole partition, the shift-predictor rival in its six forms, the two refusal
-figures against their floors), the bar block (R1 to R7 and the rubric lines), the mess reversed to core.py's arrays and
-the golden recomputed from the pack against core.py's own, the goldens against figures.json, and the realism sweep.
-Exit 1 on any FAIL.
+"""The build's assertions on the cut pack, the goldens and the write-up: the fork table's closures (SF1 to SF20), the
+process the files come from, each hidden factor's footprint outside the deciding units, the realism sweep, the
+input gates, the Never-filed list, the read-back of core.py's arrays, the routes on the stated bands and the
+results chain in effort.json. Exit 1 on any failure.
 
     python3 task31/generator/checks.py
 """
-import contextlib
-import io
 import json
 import os
 import re
+import subprocess
 import sys
 import zipfile
 
 os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import numpy as np  # noqa: E402
+import openpyxl  # noqa: E402
+import pandas as pd  # noqa: E402
+
 import core  # noqa: E402
-import deliver  # noqa: E402
 import docs  # noqa: E402
+import pack  # noqa: E402
 import reader  # noqa: E402
-import render  # noqa: E402
 import results  # noqa: E402
-import sheets  # noqa: E402
 
 TASK = os.path.dirname(HERE)
 TARGET = os.path.join(TASK, "target")
+GOLDEN = os.path.join(TASK, "golden")
 F = json.load(open(os.path.join(HERE, "figures.json"), encoding="utf-8"))
 E = json.load(open(os.path.join(HERE, "effort.json"), encoding="utf-8"))
-META = json.load(open(os.path.join(TASK, "metadata.json"), encoding="utf-8"))
-FN = render.FILES
-V = core.VALLEYS
-FAILS = []
-COUNT = [0]
-BANNED = ("turnover", "churn", "variance", "squared", "pair count", "correlogram", "cross-correlation",
-          "cross correlation")
+SUB = open(os.path.join(TASK, "submission.md"), encoding="utf-8").read()
+BAD = []
+CAR = pack.NAME
+LINES = (2.5, 3.5)
 
 
-def check(label, cond, detail=""):
-    COUNT[0] += 1
+def ok(label, cond, detail=""):
     print("%s %s%s" % ("PASS" if cond else "FAIL", label, (" (%s)" % (detail,)) if detail != "" else ""))
     if not cond:
-        FAILS.append(label)
+        BAD.append(label)
 
 
-def path(name):
-    return os.path.join(TARGET, name)
+def note(label, detail):
+    print("NOTE %s (%s)" % (label, detail))
 
 
-def pdf_text(name):
-    from pypdf import PdfReader
-    return re.sub(r"\s+", " ", " ".join(p.extract_text() or "" for p in PdfReader(path(name)).pages))
+def csv(name, **kw):
+    return pd.read_csv(os.path.join(TARGET, name), dtype=str, keep_default_na=False, **kw)
+
+
+def pdf(name):
+    t = subprocess.run(["pdftotext", "-layout", os.path.join(TARGET, name), "-"], capture_output=True, text=True).stdout
+    return re.sub(r"\s+", " ", t)
+
+
+def xlsx_text(path):
+    wb = openpyxl.load_workbook(path)
+    out = list(wb.sheetnames)
+    for ws in wb.worksheets:
+        for row in ws.iter_rows(values_only=True):
+            out += [str(v) for v in row if v is not None]
+    return wb, " ".join(out)
+
+
+def call_of(r):
+    return "re-tender" if r >= 3.5 else "improvement notice" if r >= 2.5 else "renew"
 
 
 def main():
-    files = sorted(f for f in os.listdir(TARGET) if not f.startswith("."))
-
-    # ------------------------------------------------------------------------------------------- input gates
-    check("G1 ten or more usable files", len(files) >= 10, len(files))
-    cat = {"csv": "spreadsheet", "xlsx": "spreadsheet", "pdf": "text", "png": "image"}
-    cats = {cat.get(f.rsplit(".", 1)[-1]) for f in files} - {None}
-    check("G2 two or more file categories", len(cats) >= 2, sorted(cats))
-    nrows = {f: sum(1 for _ in open(path(f), encoding="utf-8")) - 1 for f in files if f.endswith(".csv")}
-    check("G3 a CSV of 20,000 rows or more (the controller export)", nrows[FN["bays"]] >= 20000, nrows[FN["bays"]])
-    second = [f for f in nrows if f != FN["bays"] and nrows[f] >= 500]
-    check("G3 a second large CSV of 10 to 20 printed pages or more", len(second) >= 1, second[:3])
-    road = {render.site_file(s): nrows[render.site_file(s)] for v in V for s in render.SITES[v]}
-    tot = sum(road.values())
-    check("G3 road logs about 3.0 million rows, 216,000 to 533,000 a station",
-          2.9e6 <= tot <= 3.1e6 and all(216000 <= n <= 533000 for n in road.values()), (tot, min(road.values()),
-                                                                                       max(road.values())))
-    dis = META.get("distractor_files") or []
-    check("G4 two or more distractors, unlabelled", len(dis) >= 2 and all(f in files for f in dis) and not any(
-        re.search(r"distract|decoy|unused|noise", f, re.I) for f in files), dis)
-    check("G5 metadata.json outside target/", not os.path.exists(path("metadata.json")) and
-          os.path.exists(os.path.join(TASK, "metadata.json")))
-    check("G5 no data dictionary, readme, field notes or manifest",
-          not any(re.search(r"readme|dictionary|manifest|field_notes|schema|codebook", f, re.I) for f in files))
-    check("G5 every file in metadata.json", set(META["files"]) == set(files), sorted(set(files) ^ set(META["files"])))
-
-    # ------------------------------------------------------------------------------------------- never filed
-    heads = {f: open(path(f), encoding="utf-8").readline().strip().lower() for f in files if f.endswith(".csv")}
-    check("NF the controller export carries no free, event, visit or turnover column",
-          heads[FN["bays"]] == "controller_id,site_label,timestamp,occupied", heads[FN["bays"]])
-    check("NF the road logs carry a site, a time and a direction only",
-          all(heads[f] == "site,date_time,dir" for f in road), {heads[f] for f in road})
-    bad_cols = [f for f, h in heads.items() if re.search(r"arriv|visit|turnover|churn|dwell|stay|plate|class|speed|"
-                                                          r"through|origin|occupancy_rate", h)]
-    check("NF no arrival, visit, stay, plate, class, speed or through column in any CSV", not bad_cols, bad_cols)
-    texts = {f: pdf_text(f) for f in files if f.endswith(".pdf")}
-    low = {f: t.lower() for f, t in texts.items()}
-    check("NF no document uses the stump vocabulary", not any(b in t for t in low.values() for b in BANNED),
-          [(f, b) for f, t in low.items() for b in BANNED if b in t])
-    check("NF no document says the logs can be paired, matched, lagged or correlated",
-          not any(re.search(r"\b(pair(ed|ing)?|match(ed|ing)?|lag(ged)?|correlat\w*)\b", t) for t in low.values()),
-          [f for f, t in low.items() if re.search(r"\b(pair(ed|ing)?|match(ed|ing)?|lag(ged)?|correlat\w*)\b", t)])
-    check("NF no document states a through share, journey time or undercount",
-          not any(re.search(r"through traffic|journey time|undercount|fall short|offset", t) for t in low.values()))
-    check("NF no file name names a stump", not any(re.search(r"through|turnover|pair|lag|movement|offset", f, re.I)
-                                                   for f in files))
-
-    # ------------------------------------------------------------------------------------------- the world read back
-    W = core.build_world()
-    Wp, P = reader.world(TARGET, W)
-    same_occ = all(np.array_equal(a["occ"], b["occ"]) for v in V for a, b in zip(W[v]["parks"], Wp[v]["parks"]))
-    check("MESS the controller export read back equals core.py's occupancy, every car park, day and mark", same_occ)
-    same_road = all(np.array_equal(np.floor(e1[k]), e2[k]) for v in V
-                    for (e1, _), (e2, _) in zip(W[v]["road"], Wp[v]["road"]) for k in e1)
-    check("MESS the road logs read back equal core.py's passages floored to the second, every station and day",
-          same_road)
-    dup_rows = {s_: int(pd.read_csv(path(render.site_file(s_)), dtype=str).duplicated().sum())
-                for v in V for s_ in render.SITES[v]}
-    check("SF19 no road-log row repeats (no two passages in one direction at a site share a second), so dropping "
-          "duplicate rows changes nothing", sum(dup_rows.values()) == 0, dup_rows)
-    lane_same = sum(int((np.diff(np.sort(ev[k])) == 0).sum()) for v in V for ev, _ in Wp[v]["road"] for k in ev)
-    check("SF19 no lane carries two passages in one second in the read-back", lane_same == 0, lane_same)
-    bs = P["bay_stats"]
-    check("MESS re-sent marks carry the same value as the first", bs["repeat_values_agree"] and bs["repeats"] > 0,
-          bs["repeats"])
-    check("MESS late stretches present and put back in order", bs["out_of_order"] > 0, bs["out_of_order"])
-    check("MESS overnight rows present, some held by a stuck bay, cleared at 05:00",
-          bs["overnight_rows"] > 0 and bs["overnight_nonzero"] > 0 and bs["nonzero_at_0500"] == 0,
-          (bs["overnight_rows"], bs["overnight_nonzero"]))
-    raw = pd.read_csv(path(FN["bays"]), dtype=str)
-    check("MESS two timestamp formats", raw["timestamp"].str.match(r"^\d{4}-").any() and
-          raw["timestamp"].str.match(r"^\d{2}-[A-Z][a-z]{2}-").any())
-    reg = pd.read_csv(path(FN["register"]), dtype=str, keep_default_na=False)
-    labels = set(raw["site_label"]) - set(reg["name"])
-    check("MESS controller labels differ from register names, the controller id resolves every row",
-          labels == set(raw["site_label"]) and set(raw["controller_id"]) <= set(reg["controller"]))
-    s06 = pd.read_csv(path(render.site_file(render.UTC_SITE)), dtype=str)
-    check("SF18 site 06 on UTC: its first passages an hour before the day opens",
-          (s06["date_time"].str.slice(11, 13).astype(int) < 5).any())
-    codes = {s: set(pd.read_csv(path(render.site_file(s)), dtype=str, usecols=["dir"])["dir"])
-             for v in V for s in render.SITES[v]}
-    check("SF18 compass codes at sites 02 and 07, signs elsewhere",
-          all(codes[s] == ({"E", "W"} if s in render.COMPASS else {"+", "-"}) for s in codes), codes)
-
-    # ------------------------------------------------------------------------------------------- the golden from the pack
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        spec_core = core.main(False)
-        fam_core = list(core.FAMILY_FAILS)
-    R = results.on_pack(TARGET, box=True)
-    spec = R["spec"]
-    check("CORE core.py on the cut pack: CORE PASS, the window-match family clean",
-          R["rc"] == 0 and not R["family_fails"] and "CORE PASS level 4" in R["grade"], R["grade"].strip().splitlines()[-1])
-    check("CORE on the cut pack no member band reaches a module line, the call holds under the full cross of the "
-          "rebuilds, and no lane holds two passages in one second", not R["band_fails"], R["band_fails"])
-    check("CORE core.py on its own world passes the family too", not fam_core)
-    for m in core.MEMBERS:
-        a, b = spec["members"][m]["golden"], spec_core["members"][m]["golden"]
-        check("GOLD %s's load from the pack equals core.py's to the last digit" % m, a == b, (a, b))
-    fc = {f["id"]: f for f in spec_core["figures"]}
-    for f in spec["figures"]:
-        if "golden" in f:
-            check("GOLD %s from the pack equals core.py's" % f["id"], f["golden"] == fc[f["id"]]["golden"],
-                  (f["golden"], fc[f["id"]]["golden"]))
-        check("BAND %s's band from the pack equals core.py's" % f["id"], f["band"] == fc[f["id"]]["band"])
-    check("GOLD figures.json is this run", F["members"] == {m: spec["members"][m]["golden"] for m in core.MEMBERS})
-
-    # ------------------------------------------------------------------------------------------- process checks
-    pr = F["process"]
-    hours = {"Corvendale": 10, "Thrangill": 17, "Wythebeck": 16, "Stanraw": 17}
-    check("(a) the main stream's daily through vehicles follow the visiting days, 0.7 or more in every valley",
-          all(pr[v]["a_core"] >= 0.7 for v in V), {v: round(pr[v]["a_core"], 3) for v in V})
-    check("(a) in the shipped files the main gateway's daily entries follow the summed rises, 0.8 or more",
-          all(pr[v]["a_pack"] >= 0.8 for v in V), {v: round(pr[v]["a_pack"], 3) for v in V})
-    check("(b) four streams in every valley, two touring and two working-week",
-          all(pr[v]["streams"] == 4 and pr[v]["kinds"] == ["tour", "tour", "work", "work"] for v in V))
-    check("(b) the main direction carries 10 times the reverse or more", all(pr[v]["ratio"] >= 10 for v in V),
-          {v: round(pr[v]["ratio"], 1) for v in V})
-    check("(b) the main stream enters at the busier gateway",
-          all(pr[v]["busier_west"] == (pr[v]["main"] == "WE") for v in V))
-    check("(b) the peak entry hour at the main gateway in the shipped logs", all(pr[v]["peak_hour"] == hours[v] for v in V),
-          {v: pr[v]["peak_hour"] for v in V})
-    check("(c) brief-stop share between 0.4 and 0.65", all(0.4 <= pr[v]["brief"] <= 0.65 for v in V))
-    check("(c) half or more of the main gateway's exits before 14:00", all(pr[v]["exits_before_14"] >= 0.5 for v in V),
-          {v: round(pr[v]["exits_before_14"], 3) for v in V})
-    check("(d) residents 0.8 at the busier end", all(abs(pr[v]["res_busier"] - 0.8) < 1e-9 for v in V))
-    fam = E["family"]
-    check("(e) the window-match family: 204 routes re-priced on the cut pack, every one a wrong call at 50 or under "
-          "on both rubrics", len(fam) == 204 and not any(r["call_right"] or r["house"] > 50 or r["v4"] > 50
-                                                         for r in fam),
-          "dearest %.1f / %.1f" % (max(r["house"] for r in fam), max(r["v4"] for r in fam)))
-
-    # ------------------------------------------------------------------------------------------- the box excess, two checks
-    B = R["box"]
-    for typ, g in B["groupings"].items():
-        check("BOX %s: 156 admissible settings" % typ, g["settings"] == 156, g["settings"])
-        check("BOX %s: one or more admitted, none outside a range or flipping the call" % typ,
-              len(g["admitted"]) >= 1 and not g["admitted_outside"], len(g["admitted"]))
-        check("BOX %s: every setting outside a range or flipping the call fails a check" % typ,
-              not g["unrefused"], "%d outside or flipping, %d unrefused" % (len(g["outside_or_flip"]),
-                                                                          len(g["unrefused"])))
-        check("BOX %s: every flip fails check 1" % typ, len(g["flips"]) >= 1 and not g["flips_pass_check1"],
-              len(g["flips"]))
-    n_rival = 0
-    for (typ, form), res in B["rival"].items():
-        bad = [r for r in res if abs(r["z1"]) < 2 and (r["outside"] or r["flip"])]
-        n_rival += sum(1 for r in res if abs(r["z1"]) < 2)
-        check("BOX the shift-predictor rival, %s, %s: inside every range wherever its box passes check 1" % (typ, form),
-              not bad, [(r["B"], r["hw"]) for r in bad])
-    rc2 = F["box"]["rival_c2"]
-    check("BOX the rival's C2 range, as the blocks print it, is inside C2's band",
-          [round(x, 1) for x in rc2] == F["box"]["rival_c2_print"] and F["split_band"]["Thrangill"][0] <= rc2[0] and
-          rc2[1] <= F["split_band"]["Thrangill"][1], [round(x, 2) for x in rc2])
-    s6 = B["strip60"]
-    check("BOX a box of 60 s on Thrangill's east-to-west road leaves 600 pairs a day or more outside it, z over 2",
-          s6["strip_excess"] >= 600 and s6["z"] > 2, "%.0f, z %.1f" % (s6["strip_excess"], s6["z"]))
-    for b in (5.0, 10.0):
-        x = B["bend"][("Corvendale", 0, b, 0.5)]
-        check("BOX flanks half a transit out, box of three deviations, %g s bins: the straight level about 140 pairs a "
-              "day under the predictor at Corvendale's transit (133 to 154), z over 2" % b,
-              133 <= x["bend"] <= 154 and x["z"] > 2, "%.0f, z %.2f" % (x["bend"], x["z"]))
-
-    # ------------------------------------------------------------------------------------------- the fork table
-    g = texts[docs.FILES["guidance"]]
-    sf_of = ["SF2", "SF3", "SF4", "SF6", "SF5", "SF7", "SF9", "SF10"]      # docs.FILED["guidance"], in its order
-    for sf, sent in zip(sf_of, docs.FILED["guidance"]):
-        check("%s filed sentence in the guidance as exported" % sf, sent in g, sent[:60])
-    check("SF8 the guidance files the survey as the split's period, each day once",
-          "measured over the Trust's road survey of 11 June to 2 September 2026 with each survey day counted once" in g)
-    check("SF11 the guidance files the busiest hour as a clock hour of the season's average day, split the same way",
-          "the clock hour of the season's average day in which the valley's honeypot car parks take most arrivals, "
-          "apportioned to the gateways by the same split" in g)
-    se = {"C1_corvendale_arrivals_a_day": (R["T"]["Corvendale"]["se"],
-                                           [R["T"]["Corvendale"][k] for k in core.ARR_KEYS]),
-          "C2_thrangill_east_split_pct": (100.0 * R["S"]["Thrangill"]["se"],
-                                          [100.0 * (1 - R["S"]["Thrangill"][k]) for k in core.SPLIT_KEYS])}
-    for fid, (s_, reb) in se.items():
-        f_ = next(x for x in spec["figures"] if x["id"] == fid)
-        fam = f_["family"] + reb
-        want = [min(fam + [f_["golden"] - core.BAND_SE * s_]), max(fam + [f_["golden"] + core.BAND_SE * s_])]
-        check("SF14 %s's range runs from the lowest to the highest of its rebuilds and at least 2.5 standard errors "
-              "either side of the figure" % fid, np.allclose(f_["band"], want, rtol=0, atol=1e-9), (f_["band"], want))
-    check("SF14 no figure's module count moves with the range convention", F["band_margin_to_line"] > 0)
-    for name, key in ((docs.FILES["controller"], "controller"), (docs.FILES["survey"], "survey")):
-        for sent in docs.FILED[key]:
-            check("SF filed sentence in %s" % name, sent in texts[name], sent[:60])
-    check("SF1 22 car parks in the scheme, each with a controller in the export",
-          (reg["scheme"] == "yes").sum() == 22 and set(reg.loc[reg["scheme"] == "yes", "controller"]) ==
-          set(raw["controller_id"]))
-    check("SF1 the register's bays at or above each car park's largest count",
-          all(int(reg.loc[reg["car_park_code"] == p["code"], "bays"].iloc[0]) >= p["peak"] for v in V for p in F["parks"][v]))
-    dates = sorted(set(reader.bay_frame(TARGET)[0]["date"]))
-    check("SF3 the export covers the 153 days from 4 May to 3 October 2026",
-          len(dates) == 153 and dates[0] == "2026-05-04" and dates[-1] == "2026-10-03")
-    occ = P["occ"]
-    check("SF4 the count is zero at 05:00 and at 23:00 on every car park and day",
-          all((o[:, -1] == 0).all() for o in occ.values()) and bs["nonzero_at_0500"] == 0)
-    sdays = sorted(set(pd.read_csv(path(render.site_file("01")), dtype=str, usecols=["date_time"])["date_time"].str.slice(0, 10)))
-    check("SF8 the survey's 84 days, 11 June to 2 September 2026",
-          len(sdays) == 84 and sdays[0] == "2026-06-11" and sdays[-1] == "2026-09-02")
-    check("SF10 modules: one per full 500 on the unrounded load, three at most",
-          all(F["modules"][m] == min(int(F["members"][m] // 500), 3) for m in core.MEMBERS))
-    check("SF10 no load or range reaches a module line", F["band_margin_to_line"] > 0 and F["margin_to_line"] > 0,
-          "%.0f users" % F["band_margin_to_line"])
-    gcall = F["answer"]
-    fams = [results.answer({m: spec["members"][m]["family"][i] for m in core.MEMBERS}) for i in range(core.NVAR)]
-    check("SF12 and SF13 every rebuild files the golden call", all(a == gcall for a in fams))
-    c1b = F["arrivals_band"]["Corvendale"]
-    check("SF12 C1 inside its band under the six drift removals",
-          all(c1b[0] <= x <= c1b[1] for x in F["s1_family"]["Corvendale"]))
-    c2b = F["split_band"]["Thrangill"]
-    check("SF13 C2 inside its band under the 18 conventions", all(c2b[0] <= x <= c2b[1] for x in F["s2_family"]["Thrangill"]))
-    check("SF13 the box excess under the two checks and the predictor rival (above)", n_rival >= 30, n_rival)
-    one_lag = {tag: 100 * (1 - R["S"]["Thrangill"][("crude", tag, k)]) for tag in ("one lag, 1.8 transits",
-                                                                                   "one lag, 0.5 transits")
-               for k in core.CRUDE_BOXES}
-    x18 = [R["X"]["Thrangill"]["crude"][("one lag, 1.8 transits", k)][0] for k in core.CRUDE_BOXES]
-    x05 = [R["X"]["Thrangill"]["crude"][("one lag, 0.5 transits", k)][0] for k in core.CRUDE_BOXES]
-    check("SF13 a level from one lag is not level: Thrangill's minor direction negative at 1.8 transits, far above the "
-          "fit at 0.5", max(x18) < 0 and min(x05) > 2 * F["through"]["Thrangill"][0],
-          "%.0f to %.0f and %.0f to %.0f against %.0f" % (min(x18), max(x18), min(x05), max(x05),
-                                                           F["through"]["Thrangill"][0]))
-    hold = {}
-    for v in V:
-        hrs = set()
-        for mode in ("ma3", "d1", "d2", "ma5", "ma7"):
-            prof = sum(core.slot_rates(p["occ"], mode)[0] for p in Wp[v]["parks"]).reshape(-1, core.PPH).sum(axis=1)
-            hrs.add(5 + int(np.argmax(prof)))
-        hold[v] = hrs
-    check("SF11 the busiest clock hour the workbook shows holds under every drift removal",
-          all(hold[v] == {F["busiest_clock_hour"][v]} for v in V), hold)
-    fo = F["falsification_off"]
-    check("SF15 the fitted arrivals reproduce Corvendale's rises within 5, every rival off by 20 or more",
-          fo["golden"] <= 5 and min(fo["rivals"].values()) >= 20, fo)
-    check("SF15 the day's fill sits below the rises it is part of",
-          all(F["s1_rivals"]["fill"][v] < F["s1_rivals"]["rises"][v] for v in V))
-    ratio = {v: R["X"][v]["dest"] / F["arrivals"][v] for v in V}
-    check("SF16 entries that do not pass through per arrival differ by valley (0.74 to 1.39)",
-          min(ratio.values()) < 0.8 and max(ratio.values()) > 1.3, {v: round(x, 2) for v, x in ratio.items()})
-    check("SF17 raw entries, accumulation, the fit on the car parks' days and the window match all file C2 outside "
-          "its band", all(not c2b[0] <= F["s2_rivals"][k]["Thrangill"] <= c2b[1]
-                          for k in ("raw", "accum", "regress", "match", "match07", "match12")))
-    check("SF17 the window match pairs as many or more at 1.8 transits as at the transit, every road and direction",
-          all(F["match_placebo"][v][j] >= F["match"][v][j] for v in V for j in (0, 1)))
-    check("SF17 no window match files Thrangill's east split under 73 per cent", F["family"]["c2_range"][0] >= 73.0,
-          round(F["family"]["c2_range"][0], 2))
-    check("SF17 the cordon reading leaves about one user at Corvendale East",
-          F["routes"]["hedge:S1 fitted, S2 by what accumulates at each end"]["Corvendale East"] < 5)
-
-    # ------------------------------------------------------------------------------------------- the bar
-    lat = spec["lattice"]
-    check("BAR the reflex route misses the call", results.answer(lat["S1+S2"]) != gcall)
-    check("BAR S1 lost alone moves the call; S2 lost alone moves the call",
-          results.answer(lat["S1"]) != gcall and results.answer(lat["S2"]) != gcall)
-    check("BAR the two single drops land on different wrong answers", results.answer(lat["S1"]) != results.answer(lat["S2"]))
-    check("BAR C1 falls with S1 alone, C2 with S2 alone",
-          not c1b[0] <= F["s1_rivals"]["rises"]["Corvendale"] <= c1b[1] and
-          not c2b[0] <= F["s2_rivals"]["raw"]["Thrangill"] <= c2b[1])
-    check("BAR every load leaves its band when either stump is lost", all(
-        not F["member_band"][m][0] <= lat[k][m] <= F["member_band"][m][1] for m in core.MEMBERS for k in ("S1", "S2")))
-    check("BAR the ranges a day-resample gives hold none of the loads", not any(
-        F["bootstrap_reflex"][m][0] <= F["members"][m] <= F["bootstrap_reflex"][m][1] for m in core.MEMBERS))
-    check("BAR the busiest hour's hurried figures all outside their bands", all(
-        not F["busiest_band"][m][0] <= F["busiest_reflex"][m] <= F["busiest_band"][m][1] for m in F["funded"]))
-    w = E["weights"]
-    asks = [r for r in E["results"] if not re.search("recommend|component", r["graded_as"], re.I)]
-    careful = w["instruction"] + sum(w["asks"] / len(asks) for r in asks if r["id"] == "R1")
-    check("BAR the careful but hurried pass earns 30 or under", careful <= 30, round(careful, 1))
-
-    # ------------------------------------------------------------------------------------------- distractors and realism
-    tk = pd.read_csv(path(FN["tickets"]), dtype=str)
-    hrs = tk["duration_bought"].str.split(":", expand=True).astype(int)
-    tk["h"] = hrs[0] + hrs[1] / 60.0
-    reads = {"all": tk, "paid": tk[tk["status"] == "PAID"], "deduplicated": tk.drop_duplicates(),
-             "machines": tk[tk["machine"] != "PHONE"], "phone": tk[tk["machine"] == "PHONE"]}
-    for code in tk["car_park_code"].unique():
-        reads[code] = tk[tk["car_park_code"] == code]
-    means = {k: round(float(x["h"].mean()), 3) for k, x in reads.items()}
-    check("DIS the town tickets' mean stay is 1.9 hours to one decimal under every read",
-          all(1.85 <= x < 1.95 for x in means.values()), means)
-    check("DIS no honeypot car park in the ticket extract",
-          not set(tk["car_park"]) & set(reg["name"]) and len(tk) >= 500, len(tk))
-    cal = pd.read_csv(path(FN["calendar"]), dtype=str)
-    check("DIS the calendar covers the season, 153 days", len(cal) == 153)
-    check("REAL the register lists car parks outside the scheme with no controller",
-          ((reg["scheme"] == "no") & (reg["controller"] == "")).sum() >= 3)
-    with zipfile.ZipFile(path(sheets.FILES["gateways"])) as z:
-        xml = " ".join(z.read(n).decode("utf-8", "replace") for n in z.namelist() if n.endswith(".xml"))
-    check("NF the gateway register carries no load, ranking or traffic figure",
-          not re.search(r"users|load|module|rank|traffic|vehicles", xml, re.I))
-
-    # ------------------------------------------------------------------------------------------- the goldens
-    gold = os.path.join(TASK, "golden")
-    check("GOLDEN exactly the two requested files", sorted(os.listdir(gold)) == sorted(deliver.FILES.values()),
-          sorted(os.listdir(gold)))
-    gc = pd.read_csv(os.path.join(gold, deliver.FILES["csv"]))
-    ok = True
-    for _, r in gc.iterrows():
-        m = "%s %s" % (r["valley"], r["end"])
-        ok &= int(r["users_season_day"]) == int(round(F["members"][m])) and int(r["modules"]) == F["modules"][m]
-        ok &= [int(r["users_low"]), int(r["users_high"])] == [int(x) for x in F["member_band_print"][m]]
-        if m in F["busiest"]:
-            ok &= int(r["busiest_hour_users"]) == int(round(F["busiest"][m]))
-        else:
-            ok &= pd.isna(r["busiest_hour_users"])
-    check("GOLDEN the CSV's figures are figures.json's", ok and len(gc) == 8)
-    sub = open(os.path.join(TASK, "submission.md"), encoding="utf-8").read()
-    check("BLOCKS four blocks and no stump answer yet", all(h in sub for h in (
-        "## Final Recommendation", "## Supplementary Questions", "## Critical Components", "## Step-by-Step")) and
-        "How is each model stumped" not in sub)
-    every = "".join(open(os.path.join(HERE, f), encoding="utf-8").read() for f in os.listdir(HERE) if f.endswith(".py"))
-    check("REAL no em dash in the submission or the generator", chr(0x2014) not in sub and chr(0x2014) not in every)
-
-    print("%s  task31 checks: %d, %d FAIL" % ("FAIL" if FAILS else "PASS", COUNT[0], len(FAILS)))
-    return 1 if FAILS else 0
+    P = pack.FILES
+    D = docs.FILES
+    w = core.world()
+    con, rp = pdf(D["contract"]), pdf(D["procedures"])
+    lit = lambda k: re.sub(r"\s+", " ", docs.LITERAL[k])
+    # ------------------------------------------------------------------ the fork table, SF1 to SF20
+    for k, src, sf in (("c14_3", con, "SF1"), ("s3_1", con, "SF2"), ("s3_2", con, "SF3"), ("c14_1", con, "SF4"),
+                       ("s3_3", con, "SF5"), ("s3_4", con, "SF6"), ("s4_1", con, "SF7"), ("s4_2", con, "SF8"),
+                       ("s4_3", con, "SF9"), ("rp_modes", rp, "SF11"), ("c14_1", con, "SF12"), ("c14_2", con, "SF13"),
+                       ("c14_1", con, "SF14"), ("rp_cycle", rp, "SF15"), ("rp_count", rp, "SF16"),
+                       ("rp_arrival", rp, "SF1"), ("rp_checkin", rp, "SF1"), ("rp_order", rp, "process")):
+        ok("%s filed sentence %s in its document" % (sf, k), lit(k) in src)
+    c = csv(P["consignments"])
+    ok("SF3 booking status takes confirmed, superseded and cancelled", set(c["booking_status"]) == {"confirmed", "superseded", "cancelled"})
+    dl = c[c["consignment_status"] == "delivered"]
+    ok("SF3 one confirmed booking per delivered consignment",
+       dl[dl["booking_status"] == "confirmed"]["consignment_id"].is_unique
+       and dl[dl["booking_status"] == "confirmed"]["consignment_id"].nunique() == dl["consignment_id"].nunique())
+    sup = c[c["booking_status"] == "superseded"].merge(c[c["booking_status"] == "confirmed"], on="consignment_id",
+                                                        suffixes=("_s", "_c"))
+    ok("SF3 the superseded booking was made before the one in force", (sup["booked_at_s"] < sup["booked_at_c"]).all())
+    ok("SF3 the booking in force was confirmed before the delivery day",
+       (dl[dl["booking_status"] == "confirmed"]["booked_at"].str[:10]
+        < dl[dl["booking_status"] == "confirmed"]["slot_start"].str[:10]).all())
+    ok("SF4 consignment status takes delivered, cancelled and refused by carrier",
+       set(c["consignment_status"]) == {"delivered", "cancelled", "refused by carrier"})
+    ok("SF4 every slot in 2026", (c["slot_end"].str[:4] == "2026").all())
+    b = csv(P["branches"])
+    ok("SF10 each branch one lane type", set(b["lane_type"]) == {"direct", "cross-dock"} and b["branch_code"].is_unique)
+    ok("SF11 receiving mode follows the lane type at every branch",
+       ((b["lane_type"] == "direct") == (b["receiving"] == "door count")).all()
+       and set(b["receiving"]) == {"door count", "advice note"})
+    ok("SF10 110 direct branches", int((b["lane_type"] == "direct").sum()) == 110)
+    # SF8: per 1,000 received against per 1,000 consigned moves no rate by 1 per cent and no call
+    lx = np.array([F["loss_x"][m] for m in CAR]) / 1000.0
+    ok("SF8 per 1,000 received differs from per 1,000 consigned by under 1 per cent", (lx / (1 - lx) / lx).max() < 1.01,
+       "%.4f" % (lx / (1 - lx) / lx).max())
+    gold = [F["rates"][m] for m in CAR]
+    loss_c = np.array([F["loss_credit"][m] for m in CAR])
+    recv = np.array(gold) + loss_c * (1 / (1 - lx) - 1)
+    ok("SF8 the received reading files the same call", [call_of(r) for r in recv] == [call_of(r) for r in gold],
+       ", ".join("%.3f" % r for r in recv))
+    # SF12: the award workbook's amounts are the 2026 carriage times the plan; the 2026 mix files the same call
+    wb, _ = xlsx_text(os.path.join(TARGET, D["award"]))
+    W26 = np.bincount(w["car"] * 2 + w["st"], weights=w["charge"], minlength=12).reshape(6, 2)
+    plan27 = W26 * core.PLAN
+    ok("SF12 the planned 2027 carriage in figures.json is the award's", np.allclose(
+        [F["planned_2027"][m] for m in CAR], np.round(plan27, 2), atol=0.006))
+    nums = [v for ws in wb.worksheets for row in ws.iter_rows(values_only=True) for v in row
+            if isinstance(v, (int, float))]
+    ok("SF12 the award workbook holds every planned amount", all(any(abs(v - x) < 0.006 for v in nums)
+                                                                 for x in np.round(plan27, 2).ravel()))
+    mix = [F["rates_2026_mix"][m] for m in CAR]
+    ok("SF12 the 2026 mix files the same call", [call_of(r) for r in mix] == [call_of(r) for r in gold],
+       ", ".join("%.3f" % r for r in mix))
+    fam = F["family_rates"]
+    mg = min(abs(v - l) for vs in fam.values() for v in vs for l in LINES)
+    ok("SF13 no rebuild's rate sits within 0.18 of a line", mg >= 0.18, "%.3f" % mg)
+    ok("SF13 every rebuild files the golden's call", all(call_of(fam[m][0]) == call_of(fam[m][1]) == call_of(F["rates"][m])
+                                                         for m in CAR))
+    r = csv(P["receipts"])
+    ok("SF15 the receipts carry their own count cycle", "count_cycle" in r.columns
+       and set(r["count_cycle"].astype(int)) == set(range(1, 27)))
+    s = csv(P["counts"])
+    y = s["count_loss_units"].astype(int)
+    ok("SF16 count loss is book less counted stock on every row",
+       (y == s["book_stock_units"].astype(int) - s["counted_stock_units"].astype(int)).all())
+    note("SF16 gains (negative count losses) in the frozen world", int((y < 0).sum()))
+    reg = csv(P["register"])
+    clk = reg.groupby("carrier_code")["platform_clock"].agg(lambda x: set(x))
+    ok("SF17 one carrier's platform on UTC, the others on Madrid time",
+       sum(v == {"UTC"} for v in clk) == 1 and sum(v == {"Europe/Madrid"} for v in clk) == 5
+       and clk[pack.CODE[pack.UTC_PLATFORM]] == {"UTC"})
+    ev = csv(P["events"])
+    dup = ev[ev.duplicated("event_id", keep=False)]
+    ok("SF18 re-sent copies are identical in every column", (dup.groupby("event_id").nunique() == 1).all().all()
+       and len(dup) > 0, len(dup))
+    pc = b[b["previous_code"] != ""]
+    ok("SF19 each old code maps to one new code and is no current code",
+       pc["previous_code"].is_unique and not set(pc["previous_code"]) & set(b["branch_code"]))
+    ok("SF19 renumbering on one date", set(pc["code_changed_on"]) == {pack.RENUMBERED_ON.isoformat()})
+    # ------------------------------------------------------------------ the read-back
+    R = reader.read(TARGET)
+    Pl = pack.layout(w)
+    Wr = reader.to_core(R, Pl["bcode"], Pl["cid"][:w["n"]], w)
+    same = all(np.array_equal(np.asarray(Wr[k]), np.asarray(w[k])) and np.asarray(Wr[k]).dtype == np.asarray(w[k]).dtype
+               for k in reader.FIELDS if k != "n") and Wr["n"] == w["n"]
+    ok("read-back: every array core.py's estimators read equals world() exactly, dtypes included", same)
+    X = results.run(TARGET)
+    ok("core.py unchanged", results.core_md5() == results.CORE_MD5, results.core_md5())
+    ok("core.py's output on the cut pack is the stage 2 output", X["md5"] == results.OUT_MD5, X["md5"])
+    # the stock term read as book stock (book = counted + count loss) in place of counted stock
+    Rb = dict(Wr)
+    Rb["K"] = reader.to_core(dict(R, K=R["book"]), Pl["bcode"], Pl["cid"][:w["n"]])["K"]
+    lxb = core.s2_golden(Rb)
+    fb = core.figures_for(X["gold_ont"], X["gold_late"], lxb, X["g_ld"], X["W26"], X["W27"], X["N"])
+    ok("SF20 book stock as the stock term lands inside both loss bands",
+       F["r3_bands"]["Rutas Cierzo"][0] <= fb["LX_K3"] <= F["r3_bands"]["Rutas Cierzo"][1]
+       and F["r3_bands"]["Bética Trans"][0] <= fb["LX_K5"] <= F["r3_bands"]["Bética Trans"][1],
+       "%.3f, %.3f" % (fb["LX_K3"], fb["LX_K5"]))
+    ok("SF20 book stock as the stock term files the golden's call and every rate inside its band",
+       all(call_of(fb[k]) == F["call_by"][m] and F["rates_band"][m][0] <= fb[k] <= F["rates_band"][m][1]
+           for k, m in zip(core.NAMES, CAR)), ", ".join("%.3f" % fb[k] for k in core.NAMES))
+    # ------------------------------------------------------------------ the process
+    ep = ev.drop_duplicates("event_id")
+    dev = ep["device_code"].str.upper()
+    utc = (dev.map(dict(zip(reg["device_code"].str.upper(), reg["platform_clock"]))) == "UTC").to_numpy()
+    t = reader._sec(ep["event_time"])
+    t = np.where(utc, reader.utc_to_madrid(t), t)
+    ep = ep.assign(t=t)
+    piv = ep.pivot(index="consignment_id", columns="event_type", values="t")
+    g = csv(P["goodsin"]).set_index("consignment_id")
+    tR = reader._sec(g.loc[piv.index, "checked_in_at"])
+    ok("every delivered consignment has one collection, one arrival confirmation and one proof of delivery",
+       piv.notna().all().all() and len(piv) == w["n"])
+    ok("process: proof of delivery after both arrival stamps on every consignment",
+       ((piv["POD"].to_numpy() > piv["ARR_CONF"].to_numpy()) & (piv["POD"].to_numpy() > tR)).all())
+    ok("process: collection before both arrival stamps on every consignment",
+       ((piv["COLL"].to_numpy() < piv["ARR_CONF"].to_numpy()) & (piv["COLL"].to_numpy() < tR)).all())
+    conf = dl[dl["booking_status"] == "confirmed"].set_index("consignment_id")
+    st_ = reader._sec(conf.loc[piv.index, "slot_start"])
+    ok("process: collection before the slot opens", (piv["COLL"].to_numpy() < st_).all())
+    hrs = b.set_index("branch_code")["goods_in_hours"]
+    oldnew = dict(zip(b["previous_code"], b["branch_code"]))
+    gb = g.loc[piv.index, "branch_code"].map(lambda x: oldnew.get(x, x))
+    lo = gb.map(hrs).str[:5].map(lambda x: int(x[:2]) * 60 + int(x[3:]))
+    hi = gb.map(hrs).str[6:].map(lambda x: int(x[:2]) * 60 + int(x[3:]))
+    day0 = reader._sec(conf.loc[piv.index, "slot_end"]) // 86400 * 86400
+    mod = (tR - day0) // 60
+    endm = (reader._sec(conf.loc[piv.index, "slot_end"]) - day0) // 60
+    inside = (mod >= lo.to_numpy()) & (mod <= hi.to_numpy())
+    after = (mod > hi.to_numpy()) & (endm <= hi.to_numpy())
+    ok("process: every check-in inside the branch's goods-in hours, or a late vehicle taken after closing",
+       (inside | after).all(), int((~(inside | after)).sum()))
+    note("process: late vehicles checked in after the posted closing", int(after.sum()))
+    ro = csv(P["roster"])
+    ok("process: roster clerks match the clerk codes listed",
+       (ro["clerks_on_goods_in"].astype(int) == ro["clerk_codes"].str.count(";") + 1).all())
+    rk = set(zip(ro["branch_code"].map(lambda x: oldnew.get(x, x)), ro["work_date"], ))
+    ok("process: every delivery on a rostered branch day (the slot's day)",
+       all((bb, d) in rk for bb, d in zip(gb, conf.loc[piv.index, "slot_end"].str[:10])))
+    note("process: check-ins after midnight, taken by the desk of the slot's day", int((mod >= 1440).sum()))
+    adv, bk = r["units_advised"].astype(int), r["units_booked_in"].astype(int)
+    lane = b.set_index("branch_code")["lane_type"]
+    rl = r["branch_code"].map(lambda x: oldnew.get(x, x)).map(lane)
+    ok("process: booked in never exceeds advised", (bk <= adv).all())
+    ok("process: by-exception branches book every receipt to the advice note", (bk[rl == "cross-dock"] == adv[rl == "cross-dock"]).all())
+    ok("process: counting branches book shortages at the door", (bk[rl == "direct"] < adv[rl == "direct"]).sum() > 0)
+    cl = csv(P["claims"])
+    cll = cl["branch_code"].map(lambda x: oldnew.get(x, x)).map(lane)
+    ok("process: claims raised at by-exception branches only", (cll == "cross-dock").all())
+    cnt = pd.to_datetime(s.groupby("count_cycle")["count_date"].first().sort_index(key=lambda x: x.astype(int)))
+    rd = pd.to_datetime(cl["raised_on"])
+    opened = cnt.iloc[cl["count_cycle"].astype(int) - 1].to_numpy() - np.timedelta64(13, "D")
+    ok("process: no claim raised before its count cycle opened", (rd.to_numpy() >= opened).all())
+    ok("process: counted stock and book stock never negative", (s["counted_stock_units"].astype(int) >= 0).all()
+       and (s["book_stock_units"].astype(int) >= 0).all())
+    # ------------------------------------------------------------------ physical limits and the window
+    ok("physical: pallets 1 to 33 a consignment", c["pallets"].astype(int).between(1, 33).all())
+    kgp = c["gross_weight_kg"].astype(float) / c["pallets"].astype(float)
+    ok("physical: 40 to 1,000 kg a pallet", kgp.between(40, 1000).all(), "%.0f to %.0f" % (kgp.min(), kgp.max()))
+    ok("physical: gross weight within a 40 t articulated payload", (c["gross_weight_kg"].astype(float) <= 26000).all())
+    sl = (reader._sec(c["slot_end"]) - reader._sec(c["slot_start"])) // 60
+    ok("physical: slots of 60, 90 or 120 minutes", set(sl) <= {60, 90, 120})
+    sod = (reader._sec(c["slot_start"]) % 86400) // 60
+    first = int(sod.min())
+    ok("window: the earliest slot is not piled at its first minute", int((sod == first).sum()) < 0.002 * len(sod),
+       "%d at %02d:%02d" % (int((sod == first).sum()), first // 60, first % 60))
+    tod = np.sort((reader._sec(ep["event_time"]) % 86400))
+    ok("window: no event minute holds a pile against the clock's edges",
+       np.bincount(tod // 60, minlength=1440)[[0, 1439]].max() < 20)
+    ok("window: no handheld event after the feed's export on 12 January 2027",
+       ep["event_time"].max() < "2027-01-12")
+    # ------------------------------------------------------------------ the hidden factors' footprints
+    oP, oR = w["oP"], w["oR"]
+    for ci, m in enumerate(CAR):
+        k = w["car"] == ci
+        ok("footprint S1: both stamps trail and cross for %s" % m, ((oP[k] > oR[k]).mean() > 0.05)
+           and ((oP[k] < oR[k]).mean() > 0.05) and F["lag_mean"][m] > 5,
+           "confirmation later on %.2f, mean lag %.1f" % ((oP[k] > oR[k]).mean(), F["lag_mean"][m]))
+    ok("footprint S1: the desk checks in late on both lane types", min(F["desk_mean"]) > 5, F["desk_mean"])
+    ok("footprint S1: the earlier stamp under-reads every carrier, the non-deciding four included",
+       all(F["ontime_routes"]["the earlier stamp as the arrival"][m] < F["ontime"][m] - 0.5 for m in CAR))
+    ok("footprint S1: K6's misreading decides nothing (re-tender either way)",
+       F["call_by"][CAR[5]] == "re-tender" and "Galaica de Portes: re-tender" in F["lattice"]["S1"]["call"])
+    for m in CAR:
+        ok("footprint S2: cross-dock loss above the door rate for %s" % m, F["loss_x"][m] > 1.5 * F["loss_d"][m],
+           "%.2f against %.2f" % (F["loss_x"][m], F["loss_d"][m]))
+    ok("footprint S2: K1's misreading decides nothing (renew either way)",
+       F["call_by"][CAR[0]] == "renew" and "Transportes Arlanzón Norte: renew" in F["lattice"]["S2"]["call"])
+    ok("footprint S2: shrinkage on stock held at the counting branches", F["stock_term"][1] > 10, F["stock_term"])
+    ok("footprint S2: every by-exception branch and category carries count loss",
+       (s[s["branch_code"].map(lambda x: oldnew.get(x, x)).map(lane) == "cross-dock"].groupby(
+           ["branch_code", "category_code"])["count_loss_units"].apply(lambda x: x.astype(int).sum()) > 0).mean() > 0.95)
+    # ------------------------------------------------------------------ realism sweep
+    def numeric_part(col):
+        return pd.to_numeric(col.str.replace(r"^[A-Za-z]+-?", "", regex=True).str.replace(r"\D", "", regex=True),
+                             errors="coerce")
+    for name, col in ((P["consignments"], "consignment_id"), (P["consignments"], "booking_ref"),
+                      (P["events"], "event_id"), (P["claims"], "claim_ref"), (P["register"], "device_code"),
+                      (P["goodsin"], "clerk_code"), (P["branches"], "branch_code")):
+        v = np.sort(numeric_part(csv(name)[col]).dropna().unique())
+        dd = np.unique(np.diff(v))
+        ok("realism: %s %s advances in no constant step" % (name, col), len(dd) > 1, "%d distinct steps" % len(dd))
+    for name, col in ((P["goodsin"], "checked_in_at"), (P["events"], "event_time"), (P["consignments"], "booked_at")):
+        v = np.sort(reader._sec(csv(name)[col]))
+        ok("realism: %s %s rises in no fixed increment" % (name, col), len(np.unique(np.diff(v))) > 10)
+    ok("realism: branch names in code order follow no alphabet",
+       not (b.sort_values("branch_code")["branch_name"].is_monotonic_increasing))
+    # report-only measurements of the frozen world (independent arrival, delays and drivers by day)
+    drv = ep[ep["event_type"] == "ARR_CONF"].assign(d=reader._drv_norm(ep[ep["event_type"] == "ARR_CONF"]["driver_code"]))
+    drv = drv.assign(pod=piv.loc[drv["consignment_id"], "POD"].to_numpy()).sort_values(["d", "t"])
+    sd = drv["d"].to_numpy()[1:] == drv["d"].to_numpy()[:-1]
+    note("realism report: a driver's arrival confirmation before the previous drop's proof of delivery",
+         int(((drv["t"].to_numpy()[1:] < drv["pod"].to_numpy()[:-1]) & sd).sum()))
+    # ------------------------------------------------------------------ input gates
+    files = sorted(os.listdir(TARGET))
+    ext = {os.path.splitext(f)[1] for f in files}
+    ok("input: 10 or more usable files", len(files) >= 10, len(files))
+    ok("input: 2 or more file categories (spreadsheet, text)", {".csv", ".xlsx"} & ext and ".pdf" in ext, sorted(ext))
+    ok("input: a CSV of 20,000 rows or more (the handheld events)", len(ev) >= 20000, len(ev))
+    ok("input: a CSV of 10 printed pages or more (the stock counts)", len(s) >= 10 * 60, len(s))
+    meta = json.load(open(os.path.join(TASK, "metadata.json"), encoding="utf-8"))
+    ok("input: 2 or more distractors, recorded in metadata.json", len(meta["distractor_files"]) >= 2
+       and all(f in files for f in meta["distractor_files"]))
+    ok("input: metadata.json outside target/, covering every file", sorted(meta["files"]) == files)
+    ok("input: no file named for its role", not any(re.search(r"distract|decoy|trap|readme|dictionar|manifest|notes|"
+                                                              r"schema|field", f, re.I) for f in files))
+    sheets = []
+    for f in files:
+        if f.endswith(".xlsx"):
+            sheets += openpyxl.load_workbook(os.path.join(TARGET, f)).sheetnames
+    ok("input: no sheet that describes the pack", not any(re.search(r"readme|dictionar|notes|about|field|schema|"
+                                                                     r"how to", x, re.I) for x in sheets), sheets)
+    # ------------------------------------------------------------------ Never filed
+    text = [con, rp] + [xlsx_text(os.path.join(TARGET, f))[1] for f in files if f.endswith(".xlsx")]
+    heads = [",".join(csv(f, nrows=1).columns) for f in files if f.endswith(".csv")]
+    vals = []
+    for f in files:
+        if f.endswith(".csv"):
+            d = csv(f)
+            for col in d.columns:
+                if d[col].nunique() < 60:
+                    vals += list(d[col].unique())
+    blob = " ".join(text + heads + vals + files + sheets)
+    for word in ("lag", "deconvol", "mixture", "shrinkage model", "placebo", "calibrat", "delay"):
+        ok("never filed: '%s' nowhere in the pack" % word, not re.search(r"\b%s" % word, blob, re.I))
+    for word in ("gps", "geofence", "telematic", "tachograph", "gate log", "camera", "eta", "planned arrival",
+                 "departure", "drive time", "earlier of", "gap between", "scorecard", "league table", "kpi",
+                 "on-time share of", "shrinkage", "sample check", "audit"):
+        ok("never filed: '%s' nowhere in the pack" % word, not re.search(r"\b%s\b" % re.escape(word), blob, re.I))
+    for h in heads:
+        ok("never filed: no late, loss-rate or arrival column in %s" % h.split(",")[0],
+           not re.search(r"late|on_time|ontime|arriv|transit|loss_rate|shrink|(?<!sur)charge_pct|penalt", h, re.I))
+    ok("never filed: no per cent figure in the contract or the procedure beyond the contract's own terms",
+       set(re.findall(r"\d+(?:\.\d+)? per cent", con + rp)) <= {"20 per cent", "2.5 per cent", "3.5 per cent"},
+       sorted(set(re.findall(r"\d+(?:\.\d+)? per cent", con + rp))))
+    # ------------------------------------------------------------------ the goldens
+    gfiles = sorted(os.listdir(GOLDEN))
+    ok("golden: exactly the workbook and the CSV", gfiles == ["carrier_service_review_2027.csv",
+                                                               "carrier_service_review_2027.xlsx"], gfiles)
+    gw = openpyxl.load_workbook(os.path.join(GOLDEN, "carrier_service_review_2027.xlsx"))
+    resolved = True
+    for ws in gw.worksheets:
+        for row in ws.iter_rows():
+            for cell in row:
+                try:
+                    cell.font, cell.fill, cell.border, cell.number_format
+                except Exception:
+                    resolved = False
+    ok("golden: every cell's style resolves", resolved)
+    ws = gw["Call 2027"]
+    ok("golden: the first sheet is the call", gw.sheetnames[0] == "Call 2027")
+    hdr = ws.cell(row=5, column=1)
+    ok("golden: the header keeps its fill and white bold type", hdr.fill.fgColor.rgb.endswith("1F4E5F")
+       and hdr.font.bold and hdr.font.color.rgb.endswith("FFFFFF"))
+    gold_rows = {ws.cell(row=i, column=1).value: (ws.cell(row=i, column=3).value, ws.cell(row=i, column=8).value)
+                 for i in range(6, 12)}
+    ok("golden: the workbook's rates and calls are figures.json's",
+       all(gold_rows[m] == (F["rates"][m], F["call_by"][m]) for m in CAR))
+    gc = pd.read_csv(os.path.join(GOLDEN, "carrier_service_review_2027.csv"), dtype=str)
+    ok("golden: the CSV's rows are figures.json's", len(gc) == 6 and all(
+        gc.iloc[i]["service_failure_charge_2027_pct"] == "%.3f" % F["rates"][m]
+        and gc.iloc[i]["on_time_share_at_gate_2026_pct"] == "%.2f" % F["ontime"][m]
+        and gc.iloc[i]["units_lost_per_1000_cross_dock_2026"] == "%.3f" % F["loss_x"][m]
+        and gc.iloc[i]["call_2027"] == F["call_by"][m] for i, m in enumerate(CAR)))
+    ok("golden: the component figures are in the workbook and the CSV",
+       "%.2f" % F["r2_ontime"]["Cargas Levantia"] in set(gc["on_time_share_at_gate_2026_pct"])
+       and "%.2f" % F["r2_ontime"]["Meseta Carga"] in set(gc["on_time_share_at_gate_2026_pct"])
+       and "%.3f" % F["r3_loss"]["Rutas Cierzo"] in set(gc["units_lost_per_1000_cross_dock_2026"])
+       and "%.3f" % F["r3_loss"]["Bética Trans"] in set(gc["units_lost_per_1000_cross_dock_2026"]))
+    # ------------------------------------------------------------------ the write-up
+    heads_ = re.findall(r"^## (.+)$", SUB, re.M)
+    ok("write-up: the tags and the four blocks, no stump block before the runs",
+       heads_ == ["Tags", "Final Recommendation", "Supplementary Questions", "Critical Components", "Step-by-Step"],
+       heads_)
+    for m in CAR:
+        a, lo_, hi_ = F["rates_text"][m]
+        ok("write-up: %s's rate and band stated" % m, "%s: %s per cent (band %s to %s), %s." % (
+            m, a, lo_, hi_, F["call_by"][m]) in SUB)
+    for fid, txt in F["components_text"].items():
+        ok("write-up: component %s stated" % fid, "**%s" % txt[0] in SUB and "**%s to %s**" % (txt[1], txt[2]) in SUB)
+    ok("write-up: no em or en dash", "\u2014" not in SUB and "\u2013" not in SUB)
+    # ------------------------------------------------------------------ the routes and the chain
+    rp_ = E["reprice"]["routes"]
+    acc = set(E["reprice"]["accepted"])
+    for k, v in sorted(rp_.items()):
+        if v["call"] == "wrong":
+            ok("route %s files wrong at 50 or under on both rubrics" % k, v["house"] <= 50 and v["v4"] <= 50,
+               "%.1f / %.1f" % (v["house"], v["v4"]))
+    for k in acc:
+        v = rp_[k]
+        ok("accepted rung %s files the golden's call at core's price" % k, v["call"] == "right"
+           and v["house"] <= 59.7 + 1e-9 and v["v4"] <= 61.5 + 1e-9, "%.1f / %.1f" % (v["house"], v["v4"]))
+    ok("every stated-band price equals core's numeric price", all(
+        abs(v["house"] - v["house_numeric"]) < 1e-6 and abs(v["v4"] - v["v4_numeric"]) < 1e-6 for v in rp_.values()))
+    ids = [x["id"] for x in E["results"]]
+    ok("effort: results R1 to R7", ids == ["R1", "R2", "R3", "R4", "R5", "R6", "R7"], ids)
+    for x in E["results"]:
+        key = x["figure"]
+        ok("effort: %s's golden is figures.json's %s" % (x["id"], key), F[key] == x["golden"])
+    ok("forcing: every rebuild files the golden's call", all(m["answer"] == F["call"] for m in E["forcing"]["golden_family"]))
+    ok("forcing: every shortcut files another call", all(m["answer"] != F["call"] for m in E["forcing"]["shortcuts"]))
+    ok("forcing: every perturbation holds the call", all(p["answer"] == F["call"] for p in E["forcing"]["perturbations"]))
+    print("\n%d failed" % len(BAD))
+    for x in BAD:
+        print("  FAIL", x)
+    return 1 if BAD else 0
 
 
 if __name__ == "__main__":

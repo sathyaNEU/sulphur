@@ -1,13 +1,15 @@
-"""The two golden files: the funding return's sizing table (CSV, in the guidance's annex layout) and the working
-workbook (the call with the eight loads against the module lines, arrivals by valley and car park, the through
-vehicles and the split by road, the busiest hour, and the checks with every rejected route on the same footing).
-Every number is read from figures.json; the workbook is passed through postprocess."""
+"""The golden deliverables the prompt asks for: the carrier review workbook (the call and each carrier's 2027 charge
+rate on the first sheet, then the on-time share at the gate, the transit loss, the two checks and the routes) and the
+carrier-level CSV for the contract register. Every number comes from figures.json, written by results.py from core's
+estimators on the cut pack."""
+import csv
+import io
 import os
 import sys
 
 from openpyxl import Workbook
 from openpyxl.chart import BarChart, LineChart, Reference
-from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -15,236 +17,256 @@ WRITERS = os.path.join(os.path.dirname(os.path.dirname(HERE)), ".claude", "skill
                        "writers")
 sys.path.insert(0, WRITERS)
 import postprocess  # noqa: E402
-import docs as D  # noqa: E402
-import render as R  # noqa: E402
 
-FILES = {"csv": "gateway_hub_sizing_2027.csv", "wb": "gateway_hub_sizing_2027.xlsx"}
-AUTHOR = "Russell Thompson"
-VALLEYS = ["Corvendale", "Thrangill", "Wythebeck", "Stanraw"]
-MEMBERS = ["%s %s" % (v, e) for v in VALLEYS for e in ("West", "East")]
-SITE = {(g[0], g[1]): g[2] for g in D.GATEWAYS}
-BOLD = Font(name="Calibri", bold=True, size=11)
-BODY = Font(name="Calibri", size=11)
-NOTE = Font(name="Calibri", italic=True, size=9, color="595959")
-HEAD = PatternFill("solid", fgColor="DDEBF7")
-PICK = PatternFill("solid", fgColor="FFF2CC")
-ROUTE_LABEL = {
-    "reflex": "rises as arrivals, raw entries as the split",
-    "lost S1": "rises as arrivals, split from the pairs by lag",
-    "lost S2": "fitted arrivals, raw entries as the split",
-    "generous": "variance across days, window match at the transit",
-    "hedge": "rises as arrivals, raw entries as the split (hedged)",
-    "cutoff": "grid carried to zero, window match at the transit",
-    "rigorous": "grid carried to zero, fit of entries on the car parks' days",
-    "rigorous_accumulation": "grid carried to zero, what accumulates at each end",
-}
+import pack  # noqa: E402
 
-
-def i0(x):
-    return int(round(x))
-
-
-def csv(F, path):
-    rows = ["gateway,valley,end,users_season_day,users_low,users_high,modules,busiest_hour_users,busiest_hour_low,"
-            "busiest_hour_high"]
-    for m in MEMBERS:
-        v, e = m.split()
-        lo, hi = F["member_band_print"][m]
-        bh = ["", "", ""]
-        if m in F["busiest"]:
-            blo, bhi = F["busiest_band_print"][m]
-            bh = [str(i0(F["busiest"][m])), str(i0(blo)), str(i0(bhi))]
-        rows.append(",".join([SITE[(v, e)], v, e, str(i0(F["members"][m])), str(i0(lo)), str(i0(hi)),
-                              str(F["modules"][m])] + bh))
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write("\r\n".join(rows) + "\r\n")
+FILES = {"wb": "carrier_service_review_2027.xlsx", "csv": "carrier_service_review_2027.csv"}
+ORG = pack.ORG
+AUTHOR = "Albano Aznar"          # logistics controller (guard.py names --geo Spain --seed 3106)
+SAVED = {"wb": ("2027-01-20T08:46:00Z", "2027-01-22T17:13:41Z")}
+CSV_SAVED = "2027-01-22T17:20:09Z"
+CARRIERS = pack.NAME
+CODE = dict(zip(pack.NAME, pack.CODE))
+HEAD = Font(name="Calibri", bold=True, size=10, color="FFFFFF")
+BODY = Font(name="Calibri", size=10)
+BOLD = Font(name="Calibri", size=10, bold=True)
+TITLE = Font(name="Calibri", size=13, bold=True)
+NOTE = Font(name="Calibri", size=9, italic=True, color="595959")
+FILL = PatternFill("solid", fgColor="1F4E5F")
+TINT = {"renew": PatternFill("solid", fgColor="E2EFDA"), "improvement notice": PatternFill("solid", fgColor="FFF2CC"),
+        "re-tender": PatternFill("solid", fgColor="F8CBAD")}
+THIN = Side(style="thin", color="BFBFBF")
+BOX = Border(top=THIN, bottom=THIN, left=THIN, right=THIN)
+P3, P2, P1, INT = "0.000", "0.00", "0.0", "#,##0"
 
 
 def _hdr(ws, row, values, widths=None):
     for j, v in enumerate(values, 1):
         c = ws.cell(row=row, column=j, value=v)
-        c.font, c.fill = BOLD, HEAD
-        c.alignment = Alignment(wrap_text=True, vertical="top")
+        c.font, c.fill, c.border = HEAD, FILL, BOX
+        c.alignment = Alignment(wrap_text=True, vertical="center")
+    ws.row_dimensions[row].height = 42
     if widths:
-        for j, w in enumerate(widths, 1):
-            ws.column_dimensions[chr(64 + j)].width = w
+        for j, w in enumerate(widths):
+            ws.column_dimensions[chr(65 + j)].width = w
 
 
-def _row(ws, row, values, fmts=None):
+def _row(ws, row, values, fmts=None, font=BODY, fill=None):
     for j, v in enumerate(values, 1):
         c = ws.cell(row=row, column=j, value=v)
-        c.font = BODY
+        c.font, c.border = font, BOX
+        if fill is not None:
+            c.fill = fill
         if fmts and j - 1 < len(fmts) and fmts[j - 1]:
             c.number_format = fmts[j - 1]
 
 
 def _title(ws, text, sub):
     ws["A1"] = text
-    ws["A1"].font = Font(name="Calibri", bold=True, size=13)
+    ws["A1"].font = TITLE
     ws["A2"] = sub
     ws["A2"].font = NOTE
+    ws["A2"].alignment = Alignment(wrap_text=True, vertical="top")
+    ws.merge_cells("A2:H2")
+    ws.row_dimensions[2].height = 40
 
 
-def call_sheet(wb, F):
+def _note(ws, cell, text):
+    ws[cell] = text
+    ws[cell].font = NOTE
+
+
+def recommendation(F):
+    """The call, and the careful but hurried reading it rejects, with that reading's rates."""
+    by = F["call_by"]
+    pick = lambda c: [m for m in CARRIERS if by[m] == c]
+    r, n, t = pick("renew"), pick("improvement notice"), pick("re-tender")
+    h = F["lattice"]["S1+S2"]["rates"]
+    return ("Renew %s and %s, put %s and %s on an improvement notice, and re-tender %s and %s. Taking the earlier "
+            "arrival stamp as the gate time and the direct lanes' door shortages as the cross-dock loss would "
+            "re-tender Cargas Levantia (%.3f), put Meseta Carga (%.3f) and Rutas Cierzo (%.3f) on notice and renew "
+            "Bética Trans (%.3f); both stamps trail the gate, and the cross-dock branches book no shortage." % (
+                r[0], r[1], n[0], n[1], t[0], t[1], h["Cargas Levantia"], h["Meseta Carga"], h["Rutas Cierzo"],
+                h["Bética Trans"]))
+
+
+def workbook(F, path):
+    wb = Workbook()
     ws = wb.active
-    ws.title = "Sizing"
-    _title(ws, "Valley Gateways: hub modules for the 2027 season",
-           "Users a season day (4 May to 3 October 2026, 05:00 to 23:00) under VG-2; one module per full 500, "
-           "three at most. Low and high: the range each load could sit in.")
-    _hdr(ws, 4, ["Gateway", "Site", "Users a season day", "Low", "High", "Modules", "Busiest hour users",
-                 "Low", "High", "Line 500", "Line 1,000", "Line 1,500"], [20, 26, 12, 9, 9, 9, 12, 9, 9, 9, 10, 10])
-    for i, m in enumerate(MEMBERS):
-        v, e = m.split()
-        lo, hi = F["member_band_print"][m]
-        bh = [None, None, None]
-        if m in F["busiest"]:
-            blo, bhi = F["busiest_band_print"][m]
-            bh = [i0(F["busiest"][m]), i0(blo), i0(bhi)]
-        _row(ws, 5 + i, [m, SITE[(v, e)], i0(F["members"][m]), i0(lo), i0(hi), F["modules"][m]] + bh + [500, 1000, 1500],
-             [None, None, "#,##0", "#,##0", "#,##0", "0", "#,##0", "#,##0", "#,##0", "#,##0", "#,##0", "#,##0"])
-        ws.cell(row=5 + i, column=6).fill = PICK
-    ws.cell(row=14, column=1, value="Busiest hour: the clock hour of the season's average day with most arrivals at "
-                                    "the valley's honeypot car parks, apportioned by the same split; given where a "
-                                    "gateway has two or more modules.").font = NOTE
+    ws.title = "Call 2027"
+    by = F["call_by"]
+    _title(ws, "Carrier review 2027: two to renew, two on notice, two to re-tender",
+           "Service failure charge under the 2027 draft award, per cent of planned 2027 carriage (contract FS-TR-2025, "
+           "clause 14). Improvement notice at 2.5 per cent or more, re-tender at 3.5 per cent or more.")
+    ws["A3"] = recommendation(F)
+    ws["A3"].font = BOLD
+    ws["A3"].alignment = Alignment(wrap_text=True, vertical="top")
+    ws.merge_cells("A3:I3")
+    ws.row_dimensions[3].height = 44
+    _hdr(ws, 5, ["Carrier", "Code", "Charge 2027, % of carriage", "Band low", "Band high", "Late-arrival credit, %",
+                 "Loss credit, %", "Call", "Notice line", "Re-tender line"], [27, 7, 13, 10, 10, 13, 11, 19, 9, 9])
+    for i, m in enumerate(CARRIERS, 6):
+        _row(ws, i, [m, CODE[m], F["rates"][m], F["rates_band"][m][0], F["rates_band"][m][1], F["late_credit"][m],
+                     F["loss_credit"][m], by[m], 2.5, 3.5], [None, None, P3, P3, P3, P3, P3, None, P1, P1],
+             BODY, None)
+        ws.cell(row=i, column=8).fill = TINT[by[m]]
+        ws.cell(row=i, column=3).font = BOLD
+    _note(ws, "A13", "Charge = late-arrival credit (20 per cent of the carriage of each consignment that reached the "
+                     "gate after its slot) plus loss credit (three times the carriage of the units lost in transit), "
+                     "2026 rates by lane type weighted by the carriage draft_award_2027.xlsx plans for 2027. The band "
+                     "is the spread of the defensible rebuilds of both estimates (%d) with a quarter of its width "
+                     "each side. The nearest rate to a line is %s, %.3f under 3.5." % (
+                         F["battery"]["rebuilds"], F["nearest_line"]["carrier"], F["nearest_line"]["distance"]))
+    ws["A13"].alignment = Alignment(wrap_text=True, vertical="top")
+    ws.merge_cells("A13:J13")
+    ws.row_dimensions[13].height = 54
     bar = BarChart()
     bar.type = "col"
-    bar.title = "Users a season day against the module lines"
-    bar.y_axis.title = "users a season day"
-    bar.add_data(Reference(ws, min_col=3, min_row=4, max_row=12), titles_from_data=True)
-    bar.set_categories(Reference(ws, min_col=1, min_row=5, max_row=12))
+    bar.grouping = "stacked"
+    bar.overlap = 100
+    bar.title = "2027 charge by carrier: late-arrival and loss credits against the lines"
+    bar.y_axis.title = "Per cent of planned 2027 carriage"
+    bar.y_axis.scaling.min = 0
+    bar.y_axis.scaling.max = 5
+    bar.y_axis.majorGridlines = None
+    bar.y_axis.number_format = "0.0"
+    bar.height, bar.width = 9.0, 19.0
+    for col in (6, 7):
+        bar.add_data(Reference(ws, min_col=col, min_row=5, max_row=11), titles_from_data=True)
+    bar.set_categories(Reference(ws, min_col=1, min_row=6, max_row=11))
     line = LineChart()
-    line.add_data(Reference(ws, min_col=10, max_col=12, min_row=4, max_row=12), titles_from_data=True)
+    for col in (9, 10):
+        line.add_data(Reference(ws, min_col=col, min_row=5, max_row=11), titles_from_data=True)
+    line.y_axis.axId = 100
     bar += line
-    bar.height, bar.width = 8.5, 18.0
-    ws.add_chart(bar, "A16")
-    ws.freeze_panes = "A5"
-
-
-def arrivals_sheet(wb, F):
-    ws = wb.create_sheet("Arrivals")
-    _title(ws, "Arrivals at the honeypot car parks on a season day",
-           "Each parking act one arrival (VG-2 2.2). Mean over the 153 season days of each car park's movements "
-           "from the bay count, halved.")
-    _hdr(ws, 4, ["Valley", "Car park", "Name", "Arrivals a season day", "Low", "High", "Largest count of the season"],
-         [13, 10, 30, 14, 9, 9, 14])
-    r = 5
-    names = {p[0]: p[1] for v in VALLEYS for p in R.PARKS[v]}
-    for v in VALLEYS:
-        for p in F["parks"][v]:
-            _row(ws, r, [v, p["code"], names[p["code"]], i0(p["golden"]), None, None, i0(p["peak"])],
-                 [None, None, None, "#,##0", None, None, "#,##0"])
-            r += 1
-        lo, hi = F["arrivals_band_print"][v]
-        _row(ws, r, [v, "all", "valley total", i0(F["arrivals"][v]), i0(lo), i0(hi), None],
-             [None, None, None, "#,##0", "#,##0", "#,##0"])
-        for j in range(1, 8):
-            ws.cell(row=r, column=j).font = BOLD
-        r += 2
-    ws.freeze_panes = "A5"
-
-
-def split_sheet(wb, F):
-    ws = wb.create_sheet("Through and split")
-    _title(ws, "Visiting vehicles by gateway, road survey 11 June to 2 September 2026",
-           "Through vehicles from the pairs of an entry at one end and an exit at the other by lag, a bell on a "
-           "quadratic background, per direction; visiting = entries less through (VG-2 2.4).")
-    _hdr(ws, 4, ["Valley", "Entries west", "Entries east", "Through west to east", "Through east to west",
-                 "Transit W>E (s)", "Transit E>W (s)", "Visiting west", "Visiting east", "Split stated",
-                 "Split (%)", "Low", "High"], [12, 10, 10, 12, 12, 10, 10, 10, 10, 18, 9, 8, 8])
-    for i, v in enumerate(VALLEYS):
-        lo, hi = F["split_band_print"][v]
-        _row(ws, 5 + i, [v, i0(F["entries"][v][0]), i0(F["entries"][v][1]), i0(F["through"][v][0]),
-                         i0(F["through"][v][1]), i0(F["transit"][v][0]), i0(F["transit"][v][1]),
-                         i0(F["visiting"][v][0]), i0(F["visiting"][v][1]),
-                         "east gateway" if v == "Thrangill" else "west gateway", F["split_1dp"][v], lo, hi],
-             [None, "#,##0", "#,##0", "#,##0", "#,##0", "0", "0", "#,##0", "#,##0", None, "0.0", "0.0", "0.0"])
-    ws.freeze_panes = "A5"
-
-
-def busiest_sheet(wb, F):
-    ws = wb.create_sheet("Busiest hour")
-    _title(ws, "Busiest hour at the gateways with two or more modules",
-           "Arrivals by clock hour on the season's average day, valley total, apportioned by the split.")
-    _hdr(ws, 4, ["Gateway", "Clock hour", "Valley arrivals in the hour", "Gateway share (%)", "Users in the hour",
-                 "Low", "High"], [20, 11, 16, 12, 12, 9, 9])
-    for i, m in enumerate(F["funded"]):
-        v, e = m.split()
-        w = F["west_share"][v] if e == "West" else 1 - F["west_share"][v]
-        lo, hi = F["busiest_band_print"][m]
-        h = F["busiest_clock_hour"][v]
-        _row(ws, 5 + i, [m, "%02d:00 to %02d:00" % (h, h + 1), i0(F["busiest_valley"][v]), round(100 * w, 1),
-                         i0(F["busiest"][m]), i0(lo), i0(hi)], [None, None, "#,##0", "0.0", "#,##0", "#,##0", "#,##0"])
-
-
-def checks_sheet(wb, F):
+    ws.add_chart(bar, "A15")
+    ws.freeze_panes = "A6"
+    # ---- on time at the gate
+    ws = wb.create_sheet("On time at the gate")
+    _title(ws, "2026 on-time share at the branch gate: Galaica de Portes and Cargas Levantia lowest",
+           "Consignments delivered in 2026 whose vehicle reached the gate by the end of the slot in force (schedule "
+           "3), estimated from the handheld arrival confirmations and the goods-in check-ins.")
+    _hdr(ws, 4, ["Carrier", "Delivered, direct", "Delivered, cross-dock", "On time, direct %", "On time, cross-dock %",
+                 "On time, all %", "Late share of carriage, direct %", "Late share of carriage, cross-dock %",
+                 "Handheld confirmations made at once", "Mean lag of the others, minutes"],
+         [27, 11, 12, 11, 12, 10, 14, 14, 14, 13])
+    for i, m in enumerate(CARRIERS, 5):
+        _row(ws, i, [m, F["r1_counts"]["%s, direct" % m], F["r1_counts"]["%s, cross-dock" % m],
+                     F["ontime_lane"][m][0], F["ontime_lane"][m][1], F["ontime"][m], F["late_carriage_lane"][m][0],
+                     F["late_carriage_lane"][m][1], F["at_once"][m], F["lag_mean"][m]],
+             [None, INT, INT, P2, P2, P2, P2, P2, P3, P1], BODY)
+        ws.cell(row=i, column=6).font = BOLD
+    _note(ws, "A12", "Goods-in desks check a consignment in %.1f minutes after the gate on direct lanes and %.1f on "
+                     "cross-dock lanes on average (longer on one-clerk days); the handheld delay is fitted by driver "
+                     "and handheld generation." % tuple(F["desk_mean"]))
+    ws.freeze_panes = "B5"
+    # ---- transit loss
+    ws = wb.create_sheet("Transit loss")
+    _title(ws, "2026 units lost in transit per 1,000 consigned: cross-dock lanes lose three to five times the direct",
+           "Direct lanes: shortages booked at the door (every delivery counted). Cross-dock lanes: estimated from the "
+           "fortnightly category counts against each carrier's booked receipts (no shortage is booked there).")
+    _hdr(ws, 4, ["Carrier", "Direct lanes, per 1,000", "Cross-dock lanes, per 1,000", "Planned carriage 2027, direct EUR",
+                 "Planned carriage 2027, cross-dock EUR"], [27, 13, 14, 18, 18])
+    for i, m in enumerate(CARRIERS, 5):
+        _row(ws, i, [m, F["loss_d"][m], F["loss_x"][m], F["planned_2027"][m][0], F["planned_2027"][m][1]],
+             [None, P3, P3, "#,##0.00", "#,##0.00"], BODY)
+        ws.cell(row=i, column=3).font = BOLD
+    _note(ws, "A12", "Units lost per 1,000 units consigned on the advice notes (schedule 4.2). Count losses are "
+                     "written off as book stock less counted stock by category at each count (RP-03 section 5).")
+    ws.freeze_panes = "B5"
+    # ---- checks
     ws = wb.create_sheet("Checks")
-    _title(ws, "Checks and the readings set aside",
-           "Each reading below run on the same records and carried to the same loads.")
-    fa = F["falsification"]
-    _hdr(ws, 4, ["Corvendale: rises a day a five-minute poll would show", "Rises a day", "Off the log by"],
-         [46, 12, 12, 12, 12, 12, 12, 12, 12, 12])
-    _row(ws, 5, ["observed in the bay count", round(fa["observed"], 1), None], [None, "#,##0.0"])
-    ws.cell(row=5, column=2).number_format = "#,##0.0"
-    _row(ws, 6, ["fitted arrivals (the estimate used)", round(fa["golden"], 1), round(F["falsification_off"]["golden"], 1)],
-         [None, "#,##0.0", "0.0"])
-    r = 7
-    for k, x in fa["rivals"].items():
-        _row(ws, r, [k, round(x, 1), round(F["falsification_off"]["rivals"][k], 1)], [None, "#,##0.0", "0.0"])
+    _title(ws, "Both estimates checked where the answer is known",
+           "Arrival: three statistics of the two-stamp rows that no arrival time enters, as the model predicts them "
+           "and as the records hold them. Loss: the same fit run at the 110 counting branches, where every loss is "
+           "booked at the door and the estimate should read nil.")
+    _hdr(ws, 4, ["Statistic, points", "Predicted", "Observed", "Standard error"], [62, 12, 12, 13])
+    lab = {"level": "Share of consignments whose earlier stamp is after the slot end",
+           "one clerk less two": "That share, one-clerk days less two-clerk days at the same branch",
+           "old handheld less new": "That share, a driver's old handheld less the new"}
+    for i, (k, v) in enumerate(F["r4_stats"].items(), 5):
+        _row(ws, i, [lab[k]] + v, [None, P3, P3, P3])
+    _row(ws, 8, ["Total miss, this estimate", F["r4_check_miss"], None, None], [None, P3], BOLD)
+    _hdr(ws, 10, ["Reading of the arrival", "Total miss, points"])
+    rv = {"carrier stamp is the arrival": "The handheld confirmation as the arrival",
+          "desk stamp is the arrival": "The desk check-in as the arrival",
+          "earlier stamp is the arrival": "The earlier stamp as the arrival",
+          "gap regressed on driver and desk, stamps shifted": "Two-way regression on driver and desk, stamps shifted",
+          "delay model applied row by row": "The delay model applied row by row"}
+    r = 11
+    for k, v in F["r4_rivals"].items():
+        _row(ws, r, [rv[k], v], [None, P2])
         r += 1
     r += 1
-    _hdr(ws, r, ["Window match: pairs a day", "W>E at the transit", "E>W at the transit", "W>E at 1.8 transits",
-                 "E>W at 1.8 transits", "Through fitted W>E", "Through fitted E>W"])
+    _hdr(ws, r, ["Loss fit at the counting branches", "Mean absolute coefficient, per 1,000"])
     r += 1
-    for v in VALLEYS:
-        _row(ws, r, [v] + [i0(x) for x in (F["match"][v][0], F["match"][v][1], F["match_placebo"][v][0],
-                                           F["match_placebo"][v][1], F["through"][v][0], F["through"][v][1])],
-             [None] + ["#,##0"] * 6)
+    _row(ws, r, ["This estimate", F["r5_counting"]], [None, P2], BOLD)
+    for k, v in F["r5_rivals"].items():
         r += 1
-    r += 1
-    _hdr(ws, r, ["Arrivals a season day, by reading"] + VALLEYS)
-    r += 1
-    lab = {"golden": "fitted (used)", "rises": "rises of the count", "rich": "grid carried to zero",
-           "fill": "the day's largest count", "across": "variance across days", "borrowed": "town ticket stay",
-           "valleystay": "stay the road logs give", "roadsub": "road entries not passing through"}
-    _row(ws, r, [lab["golden"]] + [i0(F["arrivals"][v]) for v in VALLEYS], [None] + ["#,##0"] * 4)
-    r += 1
-    for k, vals in F["s1_rivals"].items():
-        _row(ws, r, [lab[k]] + [i0(vals[v]) for v in VALLEYS], [None] + ["#,##0"] * 4)
+        _row(ws, r, [k[0].upper() + k[1:], v], [None, P2])
+    # ---- routes
+    ws = wb.create_sheet("Routes")
+    _title(ws, "Other readings of the same records, and where each lands",
+           "Each row reads the 2026 records another way; the 2027 rates and calls are given beside this estimate's.")
+    _hdr(ws, 4, ["On-time share at the gate, % (reading)"] + CARRIERS, [52] + [13] * 6)
+    r = 5
+    _row(ws, r, ["This estimate"] + [F["ontime"][m] for m in CARRIERS], [None] + [P2] * 6, BOLD)
+    for k, v in F["ontime_routes"].items():
         r += 1
+        _row(ws, r, [k[0].upper() + k[1:]] + [v[m] for m in CARRIERS], [None] + [P2] * 6)
+    r += 2
+    _hdr(ws, r, ["Cross-dock units lost per 1,000 (reading)"] + CARRIERS)
     r += 1
-    _hdr(ws, r, ["Split as stated (%), by reading"] + VALLEYS)
-    r += 1
-    lab2 = {"raw": "raw entries", "accum": "what accumulates at each end", "regress": "fit on the car parks' days",
-            "match": "window match, 0.25 of the transit", "match07": "window match, 0.07 of the transit",
-            "match12": "window match, 0.12 of the transit"}
-    _row(ws, r, ["pairs by lag (used)"] + [F["split_1dp"][v] for v in VALLEYS], [None] + ["0.0"] * 4)
-    r += 1
-    for k, vals in F["s2_rivals"].items():
-        _row(ws, r, [lab2[k]] + [round(vals[v], 1) for v in VALLEYS], [None] + ["0.0"] * 4)
+    _row(ws, r, ["This estimate"] + [F["loss_x"][m] for m in CARRIERS], [None] + [P3] * 6, BOLD)
+    for k, v in F["loss_routes"].items():
         r += 1
+        _row(ws, r, [k[0].upper() + k[1:]] + [v[m] for m in CARRIERS], [None] + [P2] * 6)
+    r += 2
+    _hdr(ws, r, ["2027 charge, % (route)"] + CARRIERS)
+    RN = {"direct": "Handheld confirmation and booked shortages", "rigorous": "Two-way regression, door rate carried over",
+          "S1+S2": "Earlier stamp, door rate carried over", "S1": "Earlier stamp, this loss estimate",
+          "S2": "This arrival estimate, door rate carried over"}
     r += 1
-    _hdr(ws, r, ["Loads a season day, by route"] + MEMBERS + ["Modules"])
-    r += 1
-    for k in ["golden", "reflex", "lost S1", "lost S2", "generous", "hedge", "cutoff", "rigorous",
-              "rigorous_accumulation"]:
-        vals = F["routes"][k]
-        _row(ws, r, [("used: " + "fitted arrivals, split from the pairs by lag") if k == "golden" else ROUTE_LABEL[k]] +
-             [i0(vals[m]) for m in MEMBERS] + [" ".join(a.split(": ")[1] for a in F["route_answers"][k])],
-             [None] + ["#,##0"] * 8)
+    _row(ws, r, ["This estimate"] + [F["rates"][m] for m in CARRIERS], [None] + [P3] * 6, BOLD)
+    src = dict(F["lattice"])
+    src.update(F["named_routes"])
+    for k, lab_ in RN.items():
         r += 1
-    ws.column_dimensions["A"].width = 52
+        _row(ws, r, [lab_] + [src[k]["rates"][m] for m in CARRIERS], [None] + [P3] * 6)
+        for j, m in enumerate(CARRIERS, 2):
+            call = next(x.split(": ")[1] for x in src[k]["call"] if x.startswith(m + ":"))
+            if call != by[m]:
+                ws.cell(row=r, column=j).fill = TINT["re-tender"]
+    _note(ws, "A%d" % (r + 2), "Shaded: the route files a different call for that carrier from this estimate.")
+    ws.freeze_panes = "B5"
+    for sh in wb.worksheets:
+        sh.page_setup.orientation = "landscape"
+        sh.page_setup.paperSize = sh.PAPERSIZE_A4
+        sh.page_setup.fitToWidth = 1
+        sh.page_setup.fitToHeight = 1 if sh.title == "Call 2027" else 0
+        sh.sheet_properties.pageSetUpPr.fitToPage = True
+        sh.print_options.gridLines = False
+        sh.oddFooter.left.text = ORG + ", Logistics Control"
+        sh.oddFooter.right.text = "Page &P of &N"
+    wb.properties.title = "Carrier service review 2027"
+    wb.save(path)
+
+
+def csv_text(F):
+    buf = io.StringIO()
+    wr = csv.writer(buf, lineterminator="\n")
+    wr.writerow(["carrier_code", "carrier", "on_time_share_at_gate_2026_pct", "units_lost_per_1000_direct_2026",
+                 "units_lost_per_1000_cross_dock_2026", "service_failure_charge_2027_pct", "call_2027"])
+    for m in CARRIERS:
+        wr.writerow([CODE[m], m, "%.2f" % F["ontime"][m], "%.3f" % F["loss_d"][m], "%.3f" % F["loss_x"][m],
+                     "%.3f" % F["rates"][m], F["call_by"][m]])
+    return buf.getvalue()
 
 
 def build(out, F):
     os.makedirs(out, exist_ok=True)
-    csv(F, os.path.join(out, FILES["csv"]))
-    wb = Workbook()
-    call_sheet(wb, F)
-    arrivals_sheet(wb, F)
-    split_sheet(wb, F)
-    busiest_sheet(wb, F)
-    checks_sheet(wb, F)
     wp = os.path.join(out, FILES["wb"])
-    wb.save(wp)
-    postprocess.normalize_ooxml(wp, AUTHOR, AUTHOR, "2026-12-01T10:12:00Z", "2026-12-03T16:47:21Z", excel=True,
-                                company=R.ORG)
+    workbook(F, wp)
+    postprocess.normalize_ooxml(wp, AUTHOR, AUTHOR, SAVED["wb"][0], SAVED["wb"][1], excel=True, company=ORG)
+    with open(os.path.join(out, FILES["csv"]), "w", encoding="utf-8", newline="") as f:
+        f.write(csv_text(F))

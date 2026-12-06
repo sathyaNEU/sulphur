@@ -1,10 +1,11 @@
 """The whole build, in order:
 1. target/ from core.py's world (build.py)
-2. every owed figure from target/ alone (results.py) -> figures.json, effort.json
-3. golden/ (deliver.py): the CSV and the workbook
+2. core.py's main run on target/ read back, its printed output byte for byte the stage 2 one (results.py), then every
+   owed figure, the stated bands and every route priced on them -> figures.json, effort.json
+3. golden/ (deliver.py): the workbook and the CSV
 4. submission.md (writeup.py) and metadata.json (metadata.py)
 5. a second build of target/ and golden/ into a scratch folder, compared byte for byte
-6. target.zip and the golden ZIP (postprocess.zip_folder, Europe/London clock)
+6. target.zip and the golden ZIP (postprocess.zip_folder, Europe/Madrid clock)
 
     python3 task31/generator/make.py          (full build, rebuild check, zips)
     python3 task31/generator/make.py --keep   (reuse target/: figures, goldens, write-up and zips only)
@@ -34,7 +35,7 @@ import writeup as WU  # noqa: E402
 TASK = os.path.dirname(HERE)
 TARGET = os.path.join(TASK, "target")
 GOLDEN = os.path.join(TASK, "golden")
-ZONE = "Europe/London"
+ZONE = "Europe/Madrid"
 GOLDEN_ZIP = "task31_golden.zip"
 
 
@@ -46,35 +47,30 @@ def digest(folder):
     return h.hexdigest()[:16]
 
 
-GOLDEN_EXPORTED = {DL.FILES["csv"]: dt.datetime(2026, 12, 3, 16, 52, 9, tzinfo=dt.timezone.utc)}
-
-
 def goldens(F, folder=GOLDEN):
     if os.path.isdir(folder):
         shutil.rmtree(folder)
     DL.build(folder, F)
-    postprocess.own_mtimes(folder, GOLDEN_EXPORTED)
+    csv_t = dt.datetime.strptime(DL.CSV_SAVED, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+    postprocess.own_mtimes(folder, {DL.FILES["csv"]: csv_t})
 
 
 def main(argv):
     if "--keep" not in argv:
         BD.build(TARGET)
-    X = RS.on_pack(TARGET)
-    if X["rc"] != 0 or X["family_fails"]:
-        print(X["grade"])
-        raise SystemExit("core.py on the cut pack does not pass: stop and hand back")
-    F = RS.figures(X)
-    E = RS.effort(X, F)
+    X, F, E, rows, stated, prices = RS.owed(TARGET)
     with open(os.path.join(HERE, "figures.json"), "w", encoding="utf-8") as f:
-        json.dump(F, f, indent=1, sort_keys=True, default=float)
+        json.dump(F, f, indent=1, sort_keys=True, ensure_ascii=False, default=float)
+        f.write("\n")
     with open(os.path.join(HERE, "effort.json"), "w", encoding="utf-8") as f:
-        json.dump(E, f, indent=1, sort_keys=True, default=float)
+        json.dump(E, f, indent=1, sort_keys=True, ensure_ascii=False, default=float)
+        f.write("\n")
     F = json.load(open(os.path.join(HERE, "figures.json"), encoding="utf-8"))
     goldens(F)
     WU.write(os.path.join(TASK, "submission.md"), F)
     MD.write(os.path.join(TASK, "metadata.json"))
     t1, g1 = digest(TARGET), digest(GOLDEN)
-    print("target=%s golden=%s  modules %s" % (t1, g1, F["modules_total"]))
+    print("target=%s golden=%s  core output md5 %s  call %s" % (t1, g1, X["md5"], "; ".join(F["call"])))
     if "--keep" not in argv and "--once" not in argv:
         tmp = tempfile.mkdtemp(prefix="task31-rebuild-")
         try:

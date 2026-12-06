@@ -1,160 +1,169 @@
-"""The independent verifier: target/ read with the csv module and pypdf only (no reader.py, no core.py), the golden
-re-derived by a second implementation (the arrivals from the squared changes with a centred seven-mark drift; the
-pair count by lag from sorted searches, not a transform; the bell and quadratic fitted by scipy), and compared with
-figures.json and the golden CSV. Positive controls show each parse finds what it should and misses what is absent.
+"""The independent verifier: reads only the bundle (target/, golden/, submission.md, figures.json) and recomputes on
+its own path, in the files' order. The counts, the raw readings of the stamps, the door and claims loss and the
+award's carriage come from the raw CSVs and the award workbook in pandas, with their own joins and none of the
+generator's code; the golden estimates come from the pack through reader.py and core.py's estimators, and the
+charge is rebuilt here from the contract's terms. Exit 1 on any mismatch.
 
     python3 task31/generator/verify.py
 """
-import csv
-import datetime as dt
 import json
 import os
 import re
+import subprocess
 import sys
 
 os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 import numpy as np  # noqa: E402
-from scipy.optimize import curve_fit  # noqa: E402
+import openpyxl  # noqa: E402
+import pandas as pd  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK = os.path.dirname(HERE)
-T = os.path.join(TASK, "target")
+TARGET = os.path.join(TASK, "target")
+GOLDEN = os.path.join(TASK, "golden")
 F = json.load(open(os.path.join(HERE, "figures.json"), encoding="utf-8"))
-MON = {m: i + 1 for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())}
-VALLEYS = ["Corvendale", "Thrangill", "Wythebeck", "Stanraw"]
-FAILS = []
+SUB = open(os.path.join(TASK, "submission.md"), encoding="utf-8").read()
+BAD = []
+CODES = ["TAN", "CLV", "RCZ", "MSC", "BTT", "GDP"]
+NAMES = ["Transportes Arlanzón Norte", "Cargas Levantia", "Rutas Cierzo", "Meseta Carga", "Bética Trans",
+         "Galaica de Portes"]
 
 
-def check(label, ok, detail=""):
-    print("%s %s%s" % ("PASS" if ok else "FAIL", label, (" (%s)" % (detail,)) if detail != "" else ""))
-    if not ok:
-        FAILS.append(label)
+def ok(label, cond, detail=""):
+    print("%s %s%s" % ("PASS" if cond else "FAIL", label, (" (%s)" % (detail,)) if detail != "" else ""))
+    if not cond:
+        BAD.append(label)
 
 
-def stamp(ts):
-    if ts[4] == "-":
-        return ts[:10], int(ts[11:13]) * 60 + int(ts[14:16])
-    d = dt.date(int(ts[7:11]), MON[ts[3:6]], int(ts[0:2]))
-    return d.isoformat(), int(ts[12:14]) * 60 + int(ts[15:17])
+def rd(name):
+    return pd.read_csv(os.path.join(TARGET, name), dtype=str, keep_default_na=False)
 
 
-def arrivals():
-    reg = list(csv.DictReader(open(os.path.join(T, "car_park_register.csv"), encoding="utf-8")))
-    park = {r["controller"]: (r["valley"], r["car_park_code"]) for r in reg if r["scheme"] == "yes"}
-    seen, grid = set(), {}
-    for r in csv.DictReader(open(os.path.join(T, "bay_counts_2026.csv"), encoding="utf-8")):
-        day, mn = stamp(r["timestamp"])
-        key = (r["controller_id"], day, mn)
-        if key in seen or mn < 300 or mn > 1380:
-            continue
-        seen.add(key)
-        grid.setdefault(r["controller_id"], {}).setdefault(day, {})[mn] = int(r["occupied"])
-    out = {v: 0.0 for v in VALLEYS}
-    rises = {v: 0.0 for v in VALLEYS}
-    n = 0
-    for cid, days in grid.items():
-        v = park[cid][0]
-        rows = []
-        for day in sorted(days):
-            o = days[day]
-            rows.append([o[300 + 5 * k] for k in range(217)])
-        a = np.array(rows, float)
-        n += a.size
-        d = np.diff(a, axis=1)
-        pad = np.concatenate([np.repeat(d[:, :1], 3, axis=1), d, np.repeat(d[:, -1:], 3, axis=1)], axis=1)
-        ma = sum(pad[:, i:i + d.shape[1]] for i in range(7)) / 7.0
-        out[v] += float((0.5 * ((d - ma) ** 2 / (6.0 / 7.0)).sum(axis=1)).mean())
-        rises[v] += float(np.clip(d, 0, None).sum(axis=1).mean())
-    return out, rises, n, len(grid)
+def close(a, b, dp):
+    return abs(float(a) - float(b)) <= 0.5 * 10 ** -dp + 1e-9
 
 
-SITES = {"Corvendale": ("03", "07"), "Thrangill": ("01", "05"), "Wythebeck": ("08", "02"), "Stanraw": ("04", "06")}
-
-
-def road(site, west):
-    """{day: (inbound seconds, outbound seconds)}: the report's bearing per station, site 06 back from UTC."""
-    inb = ("E" if west else "W") if site in ("02", "07") else ("+" if west else "-")
-    shift = 3600 if site == "06" else 0
-    days = {}
-    for r in csv.DictReader(open(os.path.join(T, "atc_site_%s.csv" % site), encoding="utf-8")):
-        t = r["date_time"]
-        s = int(t[11:13]) * 3600 + int(t[14:16]) * 60 + int(t[17:19]) + shift
-        days.setdefault(t[:10], ([], []))[0 if r["dir"] == inb else 1].append(s)
-    return {d: (np.sort(np.array(a, float)), np.sort(np.array(b, float))) for d, (a, b) in days.items()}
-
-
-def lag_counts(ins, outs, bin_s=5.0, maxlag=2400.0):
-    edges = np.arange(0.0, maxlag + bin_s, bin_s)
-    tot = np.zeros(len(edges) - 1)
-    for d in ins:
-        x, y = ins[d], outs[d]
-        x = np.floor((x - 18000) / bin_s)
-        y = np.floor((y - 18000) / bin_s)
-        c = np.searchsorted(y, x[:, None] + edges[None, :] / bin_s, side="left")
-        tot += (c[:, 1:] - c[:, :-1]).sum(axis=0)
-    return tot
-
-
-def through(cnt, n, bin_s=5.0):
-    L = np.arange(len(cnt), dtype=float)
-    k = 6
-    sm = np.convolve(cnt, np.ones(k) / k, mode="same")
-    lo = int(240 / bin_s)
-    res = sm[lo:-k] - np.polyval(np.polyfit(L[lo:-k], sm[lo:-k], 2), L[lo:-k])
-    pk = float(np.argmax(res) + lo)
-    a, b = max(int(pk * 0.2), 1), min(int(pk * 1.8), len(cnt) - 1)
-    x, y = L[a:b + 1], cnt[a:b + 1]
-
-    def f(x, A, c, s, q0, q1, q2):
-        u = (x - pk) / pk
-        return A * np.exp(-0.5 * ((x - c) / s) ** 2) + q0 + q1 * u + q2 * u * u
-
-    p0 = [max(y.max() - np.median(y), 1.0), pk, 0.06 * pk, np.median(y), 0.0, 0.0]
-    p, _ = curve_fit(f, x, y, p0=p0, maxfev=20000)
-    return p[0] * abs(p[2]) * np.sqrt(2 * np.pi) / n, p[1] * bin_s
+def ts(col):
+    return pd.to_datetime(col, format="%Y-%m-%d %H:%M:%S")
 
 
 def main():
-    from pypdf import PdfReader
-    g = re.sub(r"\s+", " ", " ".join(p.extract_text() or "" for p in PdfReader(os.path.join(T, "vg2_sizing_guidance.pdf")).pages))
-    check("control: the guidance's module rule is found in its text",
-          "one module for every full 500 users a season day" in g)
-    check("control: a sentence the guidance does not carry is not found", "per cent of the entries pass" not in g)
-    arr, rises, n, ctrl = arrivals()
-    check("control: 22 controllers and 22 x 153 x 217 marks after the conforming", ctrl == 22 and n == 22 * 153 * 217, n)
-    for v in VALLEYS:
-        check("arrivals %s recomputed equal figures.json" % v, abs(arr[v] - F["arrivals"][v]) < 1e-6,
-              "%.3f against %.3f" % (arr[v], F["arrivals"][v]))
-        check("rises %s recomputed equal figures.json" % v, abs(rises[v] - F["s1_rivals"]["rises"][v]) < 1e-6)
-    loads = {}
-    for v in VALLEYS:
-        w, e = SITES[v]
-        RW, RE = road(w, True), road(e, False)
-        days = sorted(RW)
-        check("control: %s has 84 survey days at both stations" % v, len(days) == 84 and sorted(RE) == days)
-        ent_w = np.mean([len(RW[d][0]) for d in days])
-        ent_e = np.mean([len(RE[d][0]) for d in days])
-        check("%s entries a day equal figures.json" % v, abs(ent_w - F["entries"][v][0]) < 1e-9 and
-              abs(ent_e - F["entries"][v][1]) < 1e-9)
-        t_we, tau_we = through(lag_counts({d: RW[d][0] for d in days}, {d: RE[d][1] for d in days}), len(days))
-        t_ew, tau_ew = through(lag_counts({d: RE[d][0] for d in days}, {d: RW[d][1] for d in days}), len(days))
-        dw, de = ent_w - t_we, ent_e - t_ew
-        share = dw / (dw + de)
-        pct = 100 * (1 - share) if v == "Thrangill" else 100 * share
-        lo, hi = F["split_band"][v]
-        check("%s split by a second fit inside its band" % v, lo <= pct <= hi, "%.2f in %.2f to %.2f (golden %.2f); "
-              "transit %.0f / %.0f s" % (pct, lo, hi, F["split"][v], tau_we, tau_ew))
-        loads[v + " West"], loads[v + " East"] = F["arrivals"][v] * share, F["arrivals"][v] * (1 - share)
-    gold = list(csv.DictReader(open(os.path.join(TASK, "golden", "gateway_hub_sizing_2027.csv"), encoding="utf-8")))
-    for r in gold:
-        m = "%s %s" % (r["valley"], r["end"])
-        lo, hi = int(r["users_low"]), int(r["users_high"])
-        check("%s: the second route's load inside the golden CSV's range, the same modules" % m,
-              lo <= loads[m] <= hi and min(int(loads[m] // 500), 3) == int(r["modules"]),
-              "%.0f in %d to %d" % (loads[m], lo, hi))
-    print("%s  task31 verify: %d FAIL" % ("FAIL" if FAILS else "PASS", len(FAILS)))
-    return 1 if FAILS else 0
+    # ---- branches.csv: current codes and lane types, old codes through the March renumbering
+    b = rd("branches.csv")
+    lane = dict(zip(b["branch_code"], b["lane_type"]))
+    lane.update({p: lane[c] for p, c in zip(b["previous_code"], b["branch_code"]) if p})
+    # ---- consignments_2026.csv
+    c = rd("consignments_2026.csv")
+    T = F["texture"]
+    ok("booking rows", len(c) == T["booking_rows"], len(c))
+    ok("superseded re-bookings", (c["booking_status"] == "superseded").sum() == T["superseded"])
+    cons = c[c["booking_status"] != "superseded"].drop_duplicates("consignment_id")
+    ok("cancelled consignments", (cons["consignment_status"] == "cancelled").sum() == T["cancelled"])
+    ok("refused consignments", (cons["consignment_status"] == "refused by carrier").sum() == T["refused"])
+    d = c[(c["consignment_status"] == "delivered") & (c["booking_status"] == "confirmed")].copy()
+    d["lane"] = d["branch_code"].map(lane)
+    ok("delivered consignments", len(d) == F["delivered_total"], len(d))
+    for code, m in zip(CODES, NAMES):
+        for ln in ("direct", "cross-dock"):
+            n = int(((d["carrier_code"] == code) & (d["lane"] == ln)).sum())
+            ok("delivered, %s, %s" % (m, ln), n == F["r1_counts"]["%s, %s" % (m, ln)], n)
+    # ---- handheld_events_2026.csv with the register's clock
+    ev = rd("handheld_events_2026.csv")
+    ok("handheld rows", len(ev) == T["event_rows"])
+    ok("re-sent copies", len(ev) - ev["event_id"].nunique() == T["event_copies"])
+    ev = ev.drop_duplicates("event_id")
+    reg = rd("handheld_register.csv")
+    clock = dict(zip(reg["device_code"].str.upper(), reg["platform_clock"]))
+    a = ev[ev["event_type"] == "ARR_CONF"].copy()
+    t = ts(a["event_time"])
+    isutc = a["device_code"].str.upper().map(clock) == "UTC"
+    t = t.where(~isutc, t.dt.tz_localize("UTC").dt.tz_convert("Europe/Madrid").dt.tz_localize(None))
+    a["t"] = t
+    g = rd("goods_in_log_2026.csv")
+    d = d.merge(a[["consignment_id", "t"]], on="consignment_id").merge(g[["consignment_id", "checked_in_at"]],
+                                                                       on="consignment_id")
+    end = ts(d["slot_end"])
+    oP = (d["t"] - end).dt.total_seconds()
+    oR = (ts(d["checked_in_at"]) - end).dt.total_seconds()
+    for name, late in (("the handheld confirmation as the arrival", oP > 0), ("the desk check-in as the arrival", oR > 0),
+                       ("the earlier stamp as the arrival", np.minimum(oP, oR) > 0)):
+        for code, m in zip(CODES, NAMES):
+            k = d["carrier_code"] == code
+            v = 100 * (1 - late[k].mean())
+            ok("on time, %s, %s" % (name, m), close(v, F["ontime_routes"][name][m], 2), "%.3f" % v)
+    # ---- receipts_booked_2026.csv: the door loss on direct lanes; claims_2026.csv on cross-dock lanes
+    r = rd("receipts_booked_2026.csv")
+    r["lane"] = r["branch_code"].map(lane)
+    r["adv"], r["bk"] = r["units_advised"].astype(int), r["units_booked_in"].astype(int)
+    cl = rd("claims_2026.csv")
+    cl["u"] = cl["units_claimed"].astype(int)
+    LD = []
+    for code, m in zip(CODES, NAMES):
+        k = (r["carrier_code"] == code) & (r["lane"] == "direct")
+        v = 1000 * (r["adv"] - r["bk"])[k].sum() / r["adv"][k].sum()
+        LD.append(v / 1000.0)
+        ok("door loss per 1,000, direct, %s" % m, close(v, F["loss_d"][m], 3), "%.4f" % v)
+        kx = (r["carrier_code"] == code) & (r["lane"] == "cross-dock")
+        v = 1000 * cl["u"][cl["carrier_code"] == code].sum() / r["adv"][kx].sum()
+        ok("claims per 1,000, cross-dock, %s" % m, close(v, F["loss_routes"]["the claims raised"][m], 2), "%.4f" % v)
+    # ---- draft_award_2027.xlsx: the planned carriage against the 2026 carriage
+    wb = openpyxl.load_workbook(os.path.join(TARGET, "draft_award_2027.xlsx"), data_only=True)
+    nums = [v for ws in wb.worksheets for row in ws.iter_rows(values_only=True) for v in row
+            if isinstance(v, (int, float))]
+    for m in NAMES:
+        for i in (0, 1):
+            ok("award: planned 2027 carriage, %s, %s" % (m, ("direct", "cross-dock")[i]),
+               any(abs(v - F["planned_2027"][m][i]) < 0.006 for v in nums))
+    # ---- the contract's terms, read back
+    con = re.sub(r"\s+", " ", subprocess.run(["pdftotext", "-layout", os.path.join(TARGET, "carriage_contract_2025_2027.pdf"),
+                                              "-"], capture_output=True, text=True).stdout)
+    ok("contract: 20 per cent of the carriage of each late consignment", "20 per cent of the Carriage of each late" in con)
+    ok("contract: three times the carriage of the units lost", "three times the Carriage attributable to the units lost" in con)
+    ok("contract: the lines 2.5 and 3.5", "2.5 per cent" in con and "3.5 per cent" in con)
+    # ---- the golden estimates through reader.py and core.py's estimators
+    sys.path.insert(0, HERE)
+    import core
+    import reader
+    R = reader.read(TARGET)
+    W = {k: R[k] for k in ("n", "car", "brn", "drv", "day", "clerks", "new", "st", "oP", "oR", "charge", "bt", "region",
+                           "second", "S", "K", "Uc", "Y", "door", "claims", "ex")}
+    ont, late, chk, _ = core.s1_golden(W)
+    lx = core.s2_golden(W)
+    nn = np.bincount(W["car"] * 2 + W["st"], minlength=12).reshape(6, 2)
+    ot = 100 * (ont * nn).sum(1) / nn.sum(1)
+    for i, m in enumerate(NAMES):
+        ok("on-time share at the gate, %s" % m, close(ot[i], F["ontime"][m], 2), "%.3f" % ot[i])
+        ok("cross-dock loss per 1,000, %s" % m, close(1000 * lx[i], F["loss_x"][m], 3), "%.4f" % (1000 * lx[i]))
+    # the charge from the contract's terms on the planned carriage
+    W26 = np.bincount(W["car"] * 2 + W["st"], weights=W["charge"], minlength=12).reshape(6, 2)
+    W27 = np.array([F["planned_2027"][m] for m in NAMES])
+    ld = np.array(LD)
+    loss = np.stack([ld, lx], 1)
+    rate = 100 * (0.20 * (W27 * late).sum(1) + 3.0 * (W27 * loss).sum(1)) / W27.sum(1)
+    for i, m in enumerate(NAMES):
+        ok("2027 charge, %s" % m, close(rate[i], F["rates"][m], 3), "%.4f" % rate[i])
+        call = "re-tender" if rate[i] >= 3.5 else "improvement notice" if rate[i] >= 2.5 else "renew"
+        ok("call, %s" % m, call == F["call_by"][m], call)
+        lo, hi = F["rates_band"][m]
+        ok("band holds the rate, %s" % m, lo <= F["rates"][m] <= hi)
+    ok("planned 2027 carriage is the 2026 carriage times the award's plan", np.allclose(np.round(W26 * core.PLAN, 2), W27, atol=0.006))
+    miss = sum(abs(p - o) for p, o, _ in chk.values())
+    ok("the check on the stamps, total miss in points", close(miss, F["r4_check_miss"], 3), "%.4f" % miss)
+    # ---- golden/ and submission.md
+    gw = openpyxl.load_workbook(os.path.join(GOLDEN, "carrier_service_review_2027.xlsx"))
+    ws = gw.worksheets[0]
+    ok("golden workbook: first sheet carries the recommendation", str(ws["A3"].value).startswith("Renew "))
+    vals = {ws.cell(row=i, column=1).value: ws.cell(row=i, column=3).value for i in range(6, 12)}
+    ok("golden workbook: the six rates", all(close(vals[m], F["rates"][m], 3) for m in NAMES))
+    gc = pd.read_csv(os.path.join(GOLDEN, "carrier_service_review_2027.csv"), dtype=str)
+    ok("golden CSV: codes in the contract's order", list(gc["carrier_code"]) == CODES)
+    ok("golden CSV: on-time shares", all(close(gc.iloc[i]["on_time_share_at_gate_2026_pct"], ot[i], 2) for i in range(6)))
+    ok("golden CSV: cross-dock loss", all(close(gc.iloc[i]["units_lost_per_1000_cross_dock_2026"], 1000 * lx[i], 3)
+                                          for i in range(6)))
+    ok("submission: every rate as figures.json states it", all(F["rates_text"][m][0] in SUB for m in NAMES))
+    print("\n%d failed" % len(BAD))
+    return 1 if BAD else 0
 
 
 if __name__ == "__main__":

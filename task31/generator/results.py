@@ -1,402 +1,592 @@
-"""core.py run on the cut pack: the world read back from target/ (reader.py) put in place of build_world, every estimator,
-battery, route and band exactly as core.main computes them, corelib's grade on the result, the window-match family
-priced on both rubrics, and the box rule measured. Nothing here is a second implementation of an estimate."""
+"""Every owed figure, computed from the cut pack. reader.py reads target/ back into core.py's arrays and core.main()
+runs on what the pack holds (the golden, the battery of 30 readings of the stamps and 24 fits of the loss, the 340
+rebuilds, the lattice, the direct, rigorous and run routes, the checks and the forcing), never on the world:
+core.world() is replaced by the pack's arrays for the run, with the world's truth fields added for the printed truth
+alone, which no estimator reads. The run's printed output must be byte for byte the one core.py prints on the world
+(OUT_MD5), so every band, price and route of the design note holds on the cut pack. The estimators' own returns are
+recorded on the way through (a pass-through wrapper on each), so the figures below are core's arrays, never the
+printed digits. Writes nothing in target/; make.py writes figures.json and effort.json from finish().
+"""
 import contextlib
+import hashlib
 import io
+import math
 import os
+import pickle
+import re
 import sys
 
-os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
-os.environ.setdefault("OMP_NUM_THREADS", "1")
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import core  # noqa: E402
-import corelib  # noqa: E402  (core.py puts the stumping skill on the path)
-import boxrule  # noqa: E402
-import reader  # noqa: E402
-import render as RN  # noqa: E402
+os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
 import numpy as np  # noqa: E402
 
-TARGET = os.path.join(os.path.dirname(HERE), "target")
+import core  # noqa: E402
+import pack  # noqa: E402
+import reader  # noqa: E402
+
+corelib = core.corelib
+OUT_MD5 = "fed866745e7c27067f1054d1ce5ac4bd"       # core.py's printed output on the world (stage 2, 2026-12-06)
+CORE_MD5 = "06f4067988658bf75214892fa1ef6492"      # core.py itself, frozen at DESIGN (fedc523)
+NAMES = core.NAMES
+CNAME = dict(zip(NAMES, pack.NAME))
+CALLS = ("renew", "improvement notice", "re-tender")
+CACHE = os.path.join(HERE, "__pycache__")
+ACCEPTED = ("partial: no stock term", "rejected fit: each carrier's deliveries on their own",
+            "rejected fit: no stock term", "rejected fit: sales and stock slopes common to a category")
 
 
-def on_pack(target=TARGET, box=True):
-    W = core.build_world()
-    Wp, P = reader.world(target, W)
-    cap = {}
-    orig_bw, orig_est = core.build_world, core.estimate
+def _target_key(target):
+    h = hashlib.md5()
+    for k in sorted(reader.FN):
+        with open(os.path.join(target, reader.FN[k]), "rb") as f:
+            h.update(hashlib.md5(f.read()).digest())
+    return h.hexdigest()
 
-    def est(w):
-        cap["r"] = orig_est(w)
-        return cap["r"]
 
-    core.build_world, core.estimate = (lambda seed=core.SEED: Wp), est
+def core_md5():
+    with open(os.path.join(HERE, "core.py"), "rb") as f:
+        return hashlib.md5(f.read()).hexdigest()
+
+
+# ---------------------------------------------------------------- core.main() on the pack
+def run(target, use_cache=True):
+    """core.main() on the pack's arrays, cached by the pack's own bytes. Returns X: the arrays, the spec corelib
+    priced, the printed output, every estimator return recorded, the raw reader output."""
+    cm = core_md5()
+    assert cm == CORE_MD5, "core.py is %s, not %s" % (cm, CORE_MD5)
+    key = _target_key(target)
+    path = os.path.join(CACHE, "results_%s_%s.pkl" % (key, cm))
+    if use_cache and os.path.exists(path):
+        with open(path, "rb") as f:
+            X = pickle.load(f)
+        X.update(derive(X))
+        return X
+    w = core.world()
+    P = pack.layout(w)
+    R = reader.read(target)
+    W = reader.to_core(R, P["bcode"], P["cid"][:w["n"]], w)
+    for k in reader.FIELDS:
+        a, b = np.asarray(W[k]), np.asarray(w[k])
+        assert a.dtype == b.dtype and np.array_equal(a, b), "the pack reads back %s differently from core.world()" % k
+    rec = {"s1": [], "s2": [], "s1_routes": [], "s2_routes": [], "wald": []}
+    orig = {k: getattr(core, k) for k in ("world", "s1_golden", "s2_golden", "s1_routes", "s2_routes", "wald")}
+
+    def wrap(name, tag):
+        f = orig[name]
+
+        def g(*a, **kw):
+            out = f(*a, **kw)
+            rec[tag].append((dict(kw), out))
+            return out
+        return g
+    core.world = lambda seed=core.SEED: W
+    core.s1_golden = wrap("s1_golden", "s1")
+    core.s2_golden = wrap("s2_golden", "s2")
+    core.s1_routes = wrap("s1_routes", "s1_routes")
+    core.s2_routes = wrap("s2_routes", "s2_routes")
+    core.wald = wrap("wald", "wald")
+    buf = io.StringIO()
     try:
-        buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
-            spec = core.main(True)
-        core_text = buf.getvalue()
-        fam_fails = list(core.FAMILY_FAILS)
-        band_fails = list(core.BAND_FAILS)
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
+            spec = core.main()
             rc = corelib.run(spec)
-        grade = buf.getvalue()
     finally:
-        core.build_world, core.estimate = orig_bw, orig_est
-    T, Pk, S, X = cap["r"]
-    out = {"W": W, "Wp": Wp, "pack": P, "spec": spec, "T": T, "P": Pk, "S": S, "X": X, "core_text": core_text,
-           "grade": grade, "rc": rc, "family_fails": fam_fails, "band_fails": band_fails}
-    out["family"] = price_family(spec, T, S)
-    if box:
-        out["box"] = boxrule.measure(Wp, T, Pk, X, spec)
-    return out
+        for k, f in orig.items():
+            setattr(core, k, f)
+    out = buf.getvalue()
+    md5 = hashlib.md5(out.encode()).hexdigest()
+    assert rc == 0 and out.rstrip().endswith("CORE PASS level 4  task31"), out[-600:]
+    assert md5 == OUT_MD5, "core.py on the cut pack prints %s, not the world's output %s" % (md5, OUT_MD5)
+    X = {"W": W, "spec": spec, "out": out, "md5": md5, "core_md5": cm, "rec": rec, "target_key": key,
+         "R": {k: R[k] for k in ("n", "events_raw", "drivers", "days", "bcode", "cid", "car", "st", "brn")}}
+    os.makedirs(CACHE, exist_ok=True)
+    for old in os.listdir(CACHE):
+        if old.startswith("results_"):
+            os.remove(os.path.join(CACHE, old))
+    with open(path, "wb") as f:
+        pickle.dump(X, f)
+    X.update(derive(X))
+    return X
 
 
-def price_family(spec, T, S):
-    """Every route of the window-match family (forms x widths x S1 fitted or lost) priced on the house rubric and on
-    v4 with error carried forward, the way core.main's price() does."""
-    lat = {corelib._key(k.split("+")): v for k, v in spec["lattice"].items()}
-    cfigs, _ = corelib._figures(spec, lat)
-    golden = {m: spec["members"][m]["golden"] for m in core.MEMBERS}
-    gcall = tuple(core.klass(golden[m]) for m in core.MEMBERS)
-    rows = []
-    for r, mem in spec["run_routes"].items():
-        if "the window match, " not in r:
+# ---------------------------------------------------------------- what the run computed, in core's arrays
+def _printed(out):
+    """The battery's lines as core printed them: (name, admitted, the reason) in the order core ran them."""
+    v1, v2 = [], []
+    part = None
+    for line in out.splitlines():
+        if line.startswith("readings of the stamps:"):
+            part = v1
             continue
-        right = tuple(core.klass(mem[m]) for m in core.MEMBERS) == gcall
-        vals = {f["id"]: (mem[f["member"]] if f["member"] is not None else f["routes"].get(r)) for f in cfigs}
-        rows.append({"route": r, "call_right": right,
-                     "wrong": [m for m in core.MEMBERS if core.klass(mem[m]) != core.klass(golden[m])],
-                     "house": corelib._score(cfigs, right, lambda f: vals[f["id"]]),
-                     "v4": corelib._score_v4(cfigs, right, lambda f: vals[f["id"]])})
+        if line.startswith("fits of the by-exception loss:"):
+            part = v2
+            continue
+        m = re.match(r"  (admitted|REJECTED) (.+?)\s{2,}[-\d.]+\s.*\| (.*)$", line)
+        if part is not None and m:
+            part.append((m.group(2).strip(), m.group(1) == "admitted", m.group(3)))
+        elif part is not None and not line.startswith("  "):
+            part = None if part is v2 else part
+    return v1, v2
+
+
+def derive(X):
+    W, rec, out = X["W"], X["rec"], X["out"]
+    C = core.C
+    g = W["car"] * 2 + W["st"]
+    W26 = np.bincount(g, weights=W["charge"], minlength=2 * C).reshape(C, 2)
+    N = np.bincount(g, minlength=2 * C).reshape(C, 2).astype(float)
+    W27 = W26 * core.PLAN
+    v1, v2 = _printed(out)
+    assert len(v1) == 30 and len(v2) == 24, (len(v1), len(v2))
+    s1 = [r for kw, r in rec["s1"]][:30]
+    s2_est = [r for kw, r in rec["s2"] if not ({"mask", "cov", "test"} & set(kw))][:22]
+    r1, _ = rec["s1_routes"][0][1]
+    r2 = rec["s2_routes"][0][1]
+    g_ld = r2["door"]
+    ex = W["ex"]
+    gold_ont, gold_late = s1[0][0], s1[0][1]
+    gold_lx = s2_est[0]
+    F = lambda o, l, lx: core.figures_for(o, l, lx, g_ld, W26, W27, N)
+    gold = F(gold_ont, gold_late, gold_lx)
+    spec = X["spec"]
+    for m in NAMES:
+        assert gold[m] == spec["members"][m]["golden"]
+    flat = [r for kw, r in rec["s1"] if kw.get("flat")][0]
+    cnt = [r for kw, r in rec["s2"] if kw.get("mask") is not None and not kw.get("cov") and not kw.get("test")]
+    # the counting branches' reading of the golden fit and of its rivals (core prints these to two decimals)
+    pl_gold = 1000 * np.abs(cnt[0]).mean()
+    pl_nostock = 1000 * np.abs(cnt[1]).mean()
+    # what core priced beside its routes, rebuilt from the recorded arrays
+    priced_extra = {"partial: no stock term": F(gold_ont, gold_late, r2["sales_only"])}
+    for (name, adm, why), res in zip(v1, s1):
+        if not adm:
+            priced_extra["rejected reading: " + name[:44]] = F(res[0], res[1], gold_lx)
+    for (name, adm, why), res in zip(v2[:22], s2_est):
+        if not adm:
+            priced_extra["rejected fit: " + name[:44]] = F(gold_ont, gold_late, res)
+    scaled = {kw["scale"]: r for kw, r in rec["s1"] if "scale" in kw}
+    otc = lambda o: 100.0 * (o * N).sum(1) / N.sum(1)
+    return {"N": N, "W26": W26, "W27": W27, "g_ld": g_ld, "gold": gold, "gold_ont": gold_ont, "gold_late": gold_late,
+            "gold_lx": gold_lx, "v1": v1, "v2": v2, "s1": s1, "s2": s2_est, "r1": r1, "r2": r2,
+            "priced_extra": priced_extra, "pl_gold": pl_gold, "pl_nostock": pl_nostock, "scaled": scaled,
+            "flat": flat, "ot": otc(gold_ont), "otc": otc}
+
+
+# ---------------------------------------------------------------- the stated figures and bands
+def sig4(x):
+    """The answer blocks state every graded figure to four significant figures."""
+    dp = max(0, 3 - int(math.floor(math.log10(abs(x)))))
+    return round(x, dp), dp
+
+
+def fmt(x):
+    v, dp = sig4(x)
+    return "%.*f" % (dp, v)
+
+
+def cfigs(X):
+    spec = X["spec"]
+    lat = {corelib._key(k.split("+")): v for k, v in spec["lattice"].items()}
+    f, problems = corelib._figures(spec, lat)
+    assert not problems, problems
+    return f
+
+
+def value_of(f, r):
+    return r[f["member"]] if f["member"] is not None else r[f["id"]]
+
+
+def all_routes(X):
+    """{name: figures dict} for every route core priced, plus the lattice, the golden and the truth."""
+    spec, gold = X["spec"], X["gold"]
+    figs = {f["id"]: f for f in spec["figures"] if f.get("member") is None}
+    comp = lambda route: {fid: float(figs[fid]["routes"][route]) for fid in figs}
+    rows = {}
+    for k, r in spec["run_routes"].items():
+        rows["run " + k] = dict(r, **comp(k))
+    for k in ("direct", "rigorous"):
+        r = {m: spec["members"][m]["routes"][k] for m in NAMES}
+        if k == "rigorous":
+            r.update(comp("rigorous"))
+        else:                                  # the direct route is the hedge run route (core's F("P", "booked"))
+            assert all(abs(r[m] - spec["run_routes"]["hedge"][m]) < 1e-12 for m in NAMES)
+            r.update(comp("hedge"))
+        rows[k] = r
+    for k, r in spec["lattice"].items():
+        rows["lattice " + k] = dict(r, **{fid: float(figs[fid]["lattice"][k]) for fid in figs})
+    for k, r in X["priced_extra"].items():
+        rows[k] = dict(r)
+    for s, tag in (("S1", "one fact S1 (mean residual)"), ("S2", "one fact S2 (excess rate)")):
+        st = spec["stumps"][s]
+        r = dict(st["one_fact_shortcut"]["members"])
+        rows[tag] = r
+    for s, tag in (("S1", "S1 over (both mean delays off)"), ("S2", "S2 over (all count loss)")):
+        rows[tag] = dict(spec["stumps"][s]["sides"]["over"])
     return rows
 
 
-CAP = {0: "none", 1: "one", 2: "two", 3: "three"}
-C1V, C2V = "Corvendale", "Thrangill"
+def complete(X, rows):
+    """Fill each route's component figures where core's spec carries only the rates, from the recorded arrays."""
+    r1, r2, otc = X["r1"], X["r2"], X["otc"]
+    ot = lambda k: otc(r1[k][0])
+    lx = lambda k: 1000 * r2[k]
+    fill = {"one fact S1 (mean residual)": (ot("meanres"), 1000 * X["gold_lx"]),
+            "one fact S2 (excess rate)": (X["ot"], lx("excess")),
+            "S1 over (both mean delays off)": (ot("generous"), 1000 * X["gold_lx"]),
+            "S2 over (all count loss)": (X["ot"], lx("all_loss"))}
+    for k, (o, l) in fill.items():
+        rows[k].update({"OT_K2": float(o[1]), "OT_K4": float(o[3]), "LX_K3": float(l[2]), "LX_K5": float(l[4])})
+    for k, r in rows.items():
+        assert all(i in r for i in ("OT_K2", "OT_K4", "LX_K3", "LX_K5")), k
+    return rows
 
 
-def mods(x):
-    return min(int(x // 500.0), 3)
-
-
-def floor_to(x, dp):
-    return float(np.floor(x * 10 ** dp + 1e-9) / 10 ** dp)
-
-
-def ceil_to(x, dp):
-    return float(np.ceil(x * 10 ** dp - 1e-9) / 10 ** dp)
-
-
-def answer(fig):
-    return ["%s: %d" % (m, mods(fig[m])) for m in core.MEMBERS]
-
-
-def split_pct(v, share):
-    """The split as the blocks state it: Thrangill's east gateway (Component 2), the west gateway elsewhere."""
-    return 100.0 * ((1 - share) if v == C2V else share)
-
-
-def bootstrap_reflex(R, reps=400):
-    """The careful but hurried pass's range (R4): the reflex loads (rises as arrivals, raw entries as the split)
-    resampled by day, season days for the rises and survey days for the entries, 2.5th to 97.5th percentiles."""
-    rng = np.random.default_rng([core.SEED, 90])
+def stated_bands(X, rows):
+    """Each graded figure as the answer blocks state it: the golden and both band edges to four significant figures,
+    each edge to the nearest; an edge is rounded inward instead where the stated band (stated golden, both stated
+    edges) would let in a priced route's figure that core's numeric band keeps out. Every admitted rebuild stays
+    inside. Returns {fid: (golden, lo, hi, how)}."""
     out = {}
-    for v in core.VALLEYS:
-        daily = sum(core.arr_rises(p["occ"]) for p in R["Wp"][v]["parks"])
-        ew = np.array([len(ev["inW"]) for ev, _ in R["Wp"][v]["road"]], float)
-        ee = np.array([len(ev["inE"]) for ev, _ in R["Wp"][v]["road"]], float)
-        lw, le = [], []
-        for _ in range(reps):
-            a = daily[rng.integers(0, len(daily), len(daily))].mean()
-            k = rng.integers(0, len(ew), len(ew))
-            sh = ew[k].sum() / (ew[k].sum() + ee[k].sum())
-            lw.append(a * sh)
-            le.append(a * (1 - sh))
-        for e, xs in (("West", lw), ("East", le)):
-            out["%s %s" % (v, e)] = [floor_to(float(np.percentile(xs, 2.5)), 0), ceil_to(float(np.percentile(xs, 97.5)), 0)]
+    fam_of = {f["id"]: f["family"] for f in cfigs(X)}
+    for f in cfigs(X):
+        g, (lo, hi) = float(f["golden"]), f["band"]
+        gs = sig4(g)[0]
+        los, ldp = sig4(lo)
+        his, hdp = sig4(hi)
+        how = []
+
+        def lets_in(a, b):
+            f1 = dict(f, golden=gs, band=[a, b])
+            return [value_of(f, r) for r in rows.values()
+                    if corelib._earned(f1, value_of(f, r)) and not corelib._earned(f, value_of(f, r))]
+        let = lets_in(los, his)
+        if [v for v in let if v < g]:
+            los = math.ceil(lo * 10 ** ldp - 1e-9) / 10 ** ldp
+            how.append("low edge rounded inward")
+        if [v for v in let if v > g]:
+            his = math.floor(hi * 10 ** hdp + 1e-9) / 10 ** hdp
+            how.append("high edge rounded inward")
+        assert los <= gs <= his and not lets_in(los, his), f["id"]
+        fam = fam_of[f["id"]]
+        assert los <= min(fam) and max(fam) <= his, "%s: a stated edge cuts an admitted rebuild" % f["id"]
+        out[f["id"]] = (gs, los, his, "; ".join(how))
     return out
 
 
-def process(R):
-    """The Build brief's Process checks (a) to (d) on core's arrays and on the arrays read back from the pack."""
-    W, Wp = R["W"], R["Wp"]
-    out = {}
-    for v in core.VALLEYS:
-        st = core.WORLD[v]["streams"]
-        road = core.WORLD[v]["road"]
-        main = st[0][0]
-        end = "W" if main == "WE" else "E"
-        mi = 0 if main == "WE" else 1
-        tr = np.array([[d[1]["WE"], d[1]["EW"]] for d in W[v]["road"]], float)
-        arr = sum(p["arr_day"] for p in W[v]["parks"])[core.SURVEY0:core.SURVEY0 + core.RDAYS]
-        rises = sum(core.arr_rises(p["occ"]) for p in Wp[v]["parks"])[core.SURVEY0:core.SURVEY0 + core.RDAYS]
-        ent = np.array([len(ev["in" + end]) for ev, _ in Wp[v]["road"]], float)
-        hrs = (np.concatenate([ev["in" + end] for ev, _ in Wp[v]["road"]]) // 3600).astype(int)
-        outs = np.concatenate([ev["out" + end] for ev, _ in Wp[v]["road"]])
-        out[v] = {"main": main, "gateway": "West" if end == "W" else "East",
-                  "a_core": float(np.corrcoef(tr[:, mi], arr)[0, 1]),
-                  "a_pack": float(np.corrcoef(ent, rises)[0, 1]),
-                  "streams": len(st), "kinds": sorted(x[4] for x in st),
-                  "ratio": float(tr[:, mi].sum() / tr[:, 1 - mi].sum()),
-                  "busier_west": road[1] > 0.5, "peak_hour": int(np.bincount(hrs).argmax()),
-                  "brief": road[5], "exits_before_14": float((outs < 14 * 3600).mean()),
-                  "res_busier": road[6] if road[1] > 0.5 else 1 - road[6]}
-    return out
+def price(X, rows, stated):
+    """Every route on core's numeric bands (which must reproduce core's printed prices) and on the stated bands."""
+    spec = X["spec"]
+    figs = cfigs(X)
+    sf = [dict(f, golden=stated[f["id"]][0], band=[stated[f["id"]][1], stated[f["id"]][2]]) for f in figs]
+    gcall = corelib._calls(spec, {m: X["gold"][m] for m in NAMES})
+    res = {}
+    for k, r in rows.items():
+        right = corelib._calls(spec, {m: r[m] for m in NAMES}) == gcall
+        v = lambda f: value_of(f, r)
+        res[k] = {"call": [CALLS[c] for c in corelib._calls(spec, {m: r[m] for m in NAMES})], "right": right,
+                  "house_numeric": corelib._score(figs, right, v),
+                  "v4_numeric": corelib._score_v4(figs, right, v, apply_ecf=True),
+                  "house": corelib._score(sf, right, v), "v4": corelib._score_v4(sf, right, v, apply_ecf=True),
+                  "landed": [f["id"] for f in sf if corelib._earned(f, v(f))]}
+    # the numeric prices are core's own: every "priced" line it printed reproduces
+    for line in X["out"].splitlines():
+        m = re.match(r"priced (.+?)\s+call (right|wrong)\s+house\s+([\d.]+)\s+v4-ECF\s+([\d.]+)", line)
+        if m:
+            k = {n.strip(): n for n in res}[m.group(1).strip()]
+            assert (res[k]["right"] == (m.group(2) == "right") and abs(res[k]["house_numeric"] - float(m.group(3))) < 0.051
+                    and abs(res[k]["v4_numeric"] - float(m.group(4))) < 0.051), (k, res[k], line)
+    return res
 
 
-def figures(R):
-    """Every figure the answer blocks, the goldens and the checks state, from core.main's spec on the pack."""
-    spec, T, P, S, X = R["spec"], R["T"], R["P"], R["S"], R["X"]
-    figs = {f["id"]: f for f in spec["figures"]}
-    gold = {m: spec["members"][m]["golden"] for m in core.MEMBERS}
-    band = {m: figs["users_" + m.replace(" ", "_")]["band"] for m in core.MEMBERS}
-    funded = [m for m in core.MEMBERS if gold[m] >= 1000.0]
-    F = {"members": gold, "modules": {m: mods(gold[m]) for m in core.MEMBERS}, "answer": answer(gold),
-         "member_band": band, "member_band_print": {m: [floor_to(b[0], 0), ceil_to(b[1], 0)] for m, b in band.items()},
-         "lines": core.LINES, "funded": funded}
-    F["margin_to_line"] = min(min(abs(x - l) for l in core.LINES) for f in [gold] +
-                              [dict(zip(core.MEMBERS, [spec["members"][m]["family"][i] for m in core.MEMBERS]))
-                               for i in range(core.NVAR)] for x in f.values())
-    F["band_margin_to_line"] = min(min(abs(b - l) for l in core.LINES for b in band[m]) for m in core.MEMBERS)
-    arr = {v: T[v]["golden"] for v in core.VALLEYS}
-    arr_band = {v: (figs["C1_corvendale_arrivals_a_day"] if v == C1V else figs["arrivals_a_day_" + v])["band"]
-                for v in core.VALLEYS}
-    F["arrivals"], F["arrivals_band"] = arr, arr_band
-    F["arrivals_band_print"] = {v: [floor_to(b[0], 0), ceil_to(b[1], 0)] for v, b in arr_band.items()}
-    F["arrivals_se"] = {v: T[v]["se"] for v in core.VALLEYS}
-    F["C1"] = T[C1V]["golden"]
-    split = {v: split_pct(v, S[v]["golden"]) for v in core.VALLEYS}
-    sp_band = {v: (figs["C2_thrangill_east_split_pct"] if v == C2V else figs["west_gateway_split_" + v])["band"]
-               for v in core.VALLEYS}
-    F["split"], F["split_band"] = split, sp_band
-    F["split_band_print"] = {v: [floor_to(b[0], 1), ceil_to(b[1], 1)] for v, b in sp_band.items()}
-    F["split_1dp"] = {v: round(x, 1) for v, x in split.items()}
-    F["west_share"] = {v: S[v]["golden"] for v in core.VALLEYS}
-    F["C2"] = split[C2V]
-    F["busiest"] = {m: figs["busiest_hour_" + m.replace(" ", "_")]["golden"] for m in funded}
-    F["busiest_band"] = {m: figs["busiest_hour_" + m.replace(" ", "_")]["band"] for m in funded}
-    F["busiest_band_print"] = {m: [floor_to(b[0], 0), ceil_to(b[1], 0)] for m, b in F["busiest_band"].items()}
-    F["busiest_valley"] = {v: P[v]["golden"] for v in core.VALLEYS}
-    hour = {}
-    for v in core.VALLEYS:
-        prof = sum(core.slot_rates(p["occ"])[0] for p in R["Wp"][v]["parks"]).reshape(-1, core.PPH).sum(axis=1)
-        hour[v] = 5 + int(np.argmax(prof))
-        assert abs(float(prof.max()) - P[v]["golden"]) < 1e-6
-    F["busiest_clock_hour"] = hour
-    # the parts of each estimate
-    parks = {}
-    for v in core.VALLEYS:
-        rows = []
-        for code, wp in zip([p[0] for p in RN.PARKS[v]], R["Wp"][v]["parks"]):
-            o = wp["occ"]
-            rows.append({"code": code, "golden": float(core.arr_qv(o).mean()), "rises": float(core.arr_rises(o).mean()),
-                         "peak": float(o.max())})
-        assert abs(sum(r["golden"] for r in rows) - T[v]["golden"]) < 1e-6
-        parks[v] = rows
-    F["parks"] = parks
-    F["through"] = {v: list(X[v]["through_golden"]) for v in core.VALLEYS}
-    F["through_se"] = {v: list(X[v]["through_se"]) for v in core.VALLEYS}
-    F["transit"] = {v: list(X[v]["transit"]) for v in core.VALLEYS}
-    F["bell_sd"] = {v: list(X[v]["bell_sd"]) for v in core.VALLEYS}
-    F["entries"] = {v: [X[v]["in_w"], X[v]["in_e"]] for v in core.VALLEYS}
-    F["visiting"] = {v: [X[v]["in_w"] - X[v]["through_golden"][0], X[v]["in_e"] - X[v]["through_golden"][1]]
-                     for v in core.VALLEYS}
-    F["through_share_of_entries"] = {v: sum(X[v]["through_golden"]) / (X[v]["in_w"] + X[v]["in_e"])
-                                     for v in core.VALLEYS}
-    F["match"] = {v: list(X[v]["through_match"]) for v in core.VALLEYS}
-    F["match_placebo"] = {v: list(X[v]["match_placebo"]) for v in core.VALLEYS}
-    F["accum"] = {v: list(X[v]["accum"]) for v in core.VALLEYS}
-    for v in core.VALLEYS:
-        assert abs(S[v]["raw"] - X[v]["in_w"] / (X[v]["in_w"] + X[v]["in_e"])) < 1e-12
-    # the rival estimators, valley by valley, on the same footing as the golden
-    F["s1_rivals"] = {k: {v: T[v][k] for v in core.VALLEYS} for k in
-                      ("rises", "rich", "fill", "across", "borrowed", "valleystay", "roadsub")}
-    F["s2_rivals"] = {k: {v: split_pct(v, S[v][k]) for v in core.VALLEYS} for k in
-                      ("raw", "accum", "regress", "match", "match07", "match12")}
-    F["s1_family"] = {v: [T[v]["v%d" % i] for i in range(len(core.S1_VARIANTS))] for v in core.VALLEYS}
-    F["s2_family"] = {v: [split_pct(v, S[v]["v%d" % i]) for i in range(core.NVAR)] for v in core.VALLEYS}
-    fa = spec["falsification"]
-    F["falsification"] = {"observed": fa["truth"], "golden": fa["golden"], "rivals": dict(fa["rivals"])}
-    F["falsification_off"] = {"golden": abs(fa["golden"] - fa["truth"]),
-                              "rivals": {k: abs(x - fa["truth"]) for k, x in fa["rivals"].items()}}
-    # the named routes, each a full set of loads and the call
-    named = {"golden": gold, "reflex": spec["lattice"]["S1+S2"], "lost S1": spec["lattice"]["S1"],
-             "lost S2": spec["lattice"]["S2"]}
-    for r in ("generous", "hedge", "cutoff"):
-        named[r] = spec["run_routes"][r]
-    for r, mem in spec["run_routes"].items():
-        if ":" in r and "the window match, " not in r:
-            named[r] = mem
-    for r in ("rigorous", "rigorous_accumulation"):
-        named[r] = {m: spec["members"][m]["routes"][r] for m in core.MEMBERS}
-    F["routes"] = {r: dict(m) for r, m in named.items()}
-    F["route_answers"] = {r: answer(m) for r, m in named.items()}
-    F["quick"] = core.site_figures(T, S, "fill", "raw")
-    F["busiest_reflex"] = core.site_figures(T, S, "rises", "raw", valley_value=P)
-    F["busiest_quick"] = F["busiest_reflex"]
-    fam = R["family"]
-    F["family"] = {"routes": len(fam), "call_right": sum(r["call_right"] for r in fam),
-                   "max_house": max(r["house"] for r in fam), "max_v4": max(r["v4"] for r in fam),
-                   "c2_range": [min(R["spec"]["figures"][1]["routes"][r["route"]] for r in fam),
-                                max(R["spec"]["figures"][1]["routes"][r["route"]] for r in fam)]}
-    assert R["spec"]["figures"][1]["id"] == "C2_thrangill_east_split_pct"
-    F["process"] = process(R)
-    st = R["pack"]["bay_stats"]
-    n_road = {s: len(np.concatenate([np.concatenate([ev[k] for k in ev]) for ev, _ in R["Wp"][v]["road"]]))
-              for v in core.VALLEYS for s in [v]}
-    F["counts"] = {"car_parks": len(RN.parks_flat()), "season_days": core.DAYS, "marks_a_day": core.NB + 1,
-                   "bay_rows": st["raw_rows"], "bay_rows_kept": st["day_rows"], "repeats_dropped": st["repeats"],
-                   "overnight_rows": st["overnight_rows"], "stations": 8, "survey_days": core.RDAYS,
-                   "road_rows": int(sum(n_road.values())),
-                   "road_repeats": int(sum(int((np.diff(np.sort(ev[k])) == 0).sum()) for v in core.VALLEYS
-                                           for ev, _ in R["Wp"][v]["road"] for k in ev))}
-    F["road_rows_by_valley"] = n_road
-    F["bootstrap_reflex"] = bootstrap_reflex(R)
-    F["modules_total"] = sum(F["modules"].values())
-    F["reflex_modules_total"] = sum(mods(x) for x in F["routes"]["reflex"].values())
-    F["stated"] = {"changes_a_day": core.NB, "band_se": core.BAND_SE, "bin_s": 5.0, "bin10_s": 10.0,
-                   "maxlag_s": core.MAXLAG_S, "smooth_s": 30.0, "peak_from_s": 240.0, "span": 0.8, "span_lo": 0.5,
-                   "span_hi": 0.9, "lag_lo": 0.2, "lag_hi": 1.8, "box_s": 60.0, "family_c2_floor": 73.0,
-                   "module_users": 500.0, "placebo_transits": 1.8, "lines": core.LINES,
-                   "n_arrival_rebuilds": len(core.ARR_KEYS), "n_split_rebuilds": len(core.SPLIT_KEYS),
-                   "n_load_rebuilds": len(core.ARR_KEYS) * len(core.SPLIT_KEYS),
-                   "n_hour_rebuilds": len(core.HOUR_KEYS) * len(core.SPLIT_KEYS)}
-    assert core.S2_GOLDEN == ("fit", 5.0, 2, 0.8) and core.MAXLAG_S == 2400.0 and core.BAND_SE == 2.5
-    if "box" in R:
-        F["box"] = box_figures(R["box"])
+def call_list(spec, r):
+    return ["%s: %s" % (CNAME[m], CALLS[c]) for m, c in zip(NAMES, corelib._calls(spec, {m: r[m] for m in NAMES}))]
+
+
+def finish(X):
+    rows = complete(X, all_routes(X))
+    stated = stated_bands(X, rows)
+    prices = price(X, rows, stated)
+    return rows, stated, prices
+
+
+# ---------------------------------------------------------------- figures.json
+WEIGHTS = {"recommendation": 18, "components": 20, "asks": 53, "instruction": 9}
+LANES = ("direct", "cross-dock")
+R1_ROUTE = {"S1": ["R2", "R4", "R6", "R7"], "S2": ["R3", "R5", "R6", "R7"]}
+
+
+def _r(x, dp):
+    return round(float(x), dp)
+
+
+def _by(vals, dp):
+    return {CNAME[m]: _r(v, dp) for m, v in zip(NAMES, vals)}
+
+
+def quick_counts(X, target):
+    """The quick pass's count: arrival confirmations in the handheld feed by carrier and lane type, every row taken
+    as an event (re-sent batches counted twice)."""
+    import pandas as pd
+    ev = pd.read_csv(os.path.join(target, reader.FN["events"]), dtype=str, usecols=["consignment_id", "event_type"])
+    ev = ev[ev["event_type"] == "ARR_CONF"]
+    R = X["R"]
+    pos = pd.Series(np.arange(R["n"]), index=R["cid"])
+    i = pos[ev["consignment_id"]].to_numpy()
+    g = R["car"][i] * 2 + R["st"][i]
+    return np.bincount(g, minlength=2 * core.C).reshape(core.C, 2)
+
+
+def figures(X, rows, stated, prices, target):
+    spec, W = X["spec"], X["W"]
+    gold, N = X["gold"], X["N"]
+    st = lambda fid: stated[fid][0]
+    band = lambda fid: [stated[fid][1], stated[fid][2]]
+    F = {}
+    gcall = call_list(spec, gold)
+    F["call"] = gcall
+    F["call_by"] = {CNAME[m]: CALLS[c] for m, c in zip(NAMES, corelib._calls(spec, {m: gold[m] for m in NAMES}))}
+    F["rates"] = {CNAME[m]: st("R27_" + m) for m in NAMES}
+    F["rates_band"] = {CNAME[m]: band("R27_" + m) for m in NAMES}
+    F["rates_text"] = {CNAME[m]: [fmt(gold[m]), fmt(stated["R27_" + m][1]), fmt(stated["R27_" + m][2])] for m in NAMES}
+    F["r2_ontime"] = {CNAME["K2"]: st("OT_K2"), CNAME["K4"]: st("OT_K4")}
+    F["r2_bands"] = {CNAME["K2"]: band("OT_K2"), CNAME["K4"]: band("OT_K4")}
+    F["r3_loss"] = {CNAME["K3"]: st("LX_K3"), CNAME["K5"]: st("LX_K5")}
+    F["r3_bands"] = {CNAME["K3"]: band("LX_K3"), CNAME["K5"]: band("LX_K5")}
+    F["components_text"] = {fid: [fmt(gold[fid]), fmt(stated[fid][1]), fmt(stated[fid][2])]
+                            for fid in ("OT_K2", "OT_K4", "LX_K3", "LX_K5")}
+    margins = {CNAME[m]: min(abs(gold[m] - l) for l in core.LINES) for m in NAMES}
+    near = min(margins, key=margins.get)
+    F["nearest_line"] = {"carrier": near, "distance": _r(margins[near], 3)}
+    # R1: the records conformed
+    cnt = N.astype(int)
+    F["r1_counts"] = {"%s, %s" % (CNAME[m], LANES[t]): int(cnt[c, t]) for c, m in enumerate(NAMES) for t in (0, 1)}
+    F["delivered_total"] = int(N.sum())
+    F["quick_counts"] = quick_counts(X, target).tolist()
+    # the on-time share at the gate, every carrier and lane type, and the late share of carriage
+    ont, late = X["gold_ont"], X["gold_late"]
+    F["ontime"] = _by(X["ot"], 2)
+    F["ontime_lane"] = {CNAME[m]: [_r(100 * ont[c, 0], 2), _r(100 * ont[c, 1], 2)] for c, m in enumerate(NAMES)}
+    F["late_carriage_lane"] = {CNAME[m]: [_r(100 * late[c, 0], 2), _r(100 * late[c, 1], 2)] for c, m in enumerate(NAMES)}
+    F["loss_x"] = _by(1000 * X["gold_lx"], 3)
+    F["loss_d"] = _by(1000 * X["g_ld"], 3)
+    # the charge split into its two credits on the planned carriage, per cent
+    W27 = X["W27"]
+    lc = 100 * core.CREDIT * (W27 * late).sum(1) / W27.sum(1)
+    loss = np.stack([X["g_ld"], X["gold_lx"]], 1)
+    xc = 100 * core.LOSS * (W27 * loss).sum(1) / W27.sum(1)
+    assert np.allclose(lc + xc, [gold[m] for m in NAMES], atol=1e-12)
+    F["late_credit"] = _by(lc, 3)
+    F["loss_credit"] = {CNAME[m]: _r(st("R27_" + m) - _r(lc[c], 3), 3) for c, m in enumerate(NAMES)}
+    F["planned_2027"] = {CNAME[m]: [_r(W27[c, 0], 2), _r(W27[c, 1], 2)] for c, m in enumerate(NAMES)}
+    F["rates_2026_mix"] = _by([gold["R26_" + m] for m in NAMES], 3)
+    # R4: the check on the stamps
+    chk = X["s1"][0][2]
+    F["r4_check_miss"] = _r(spec["falsification"]["golden"], 3)
+    F["r4_stats"] = {k: [_r(p, 3), _r(o, 3), _r(s, 3)] for k, (p, o, s) in chk.items()}
+    F["r4_rivals"] = {k: _r(v, 2) for k, v in spec["falsification"]["rivals"].items()}
+    # R5: the loss estimator at the counting branches
+    ex = W["ex"]
+    F["r5_counting"] = _r(X["pl_gold"], 2)
+    F["r5_rivals"] = {"no stock term": _r(X["pl_nostock"], 2),
+                      "heavy against light": _r(1000 * np.abs(core.wald(W, 1.25, ~ex)).mean(), 2),
+                      "pooled": _r(1000 * np.abs(core.pooled(W, ~ex)).mean(), 2)}
+    b, t = core.stock_term(W)
+    F["stock_term"] = [_r(b, 2), _r(t, 1)]
+    # the delays fitted
+    lam, pi, mu = core.fit_delays(W)
+    cn = np.bincount(W["car"], minlength=core.C).astype(float)
+    sn = np.bincount(W["st"], minlength=2).astype(float)
+    F["at_once"] = _by(np.bincount(W["car"], weights=pi, minlength=core.C) / cn, 3)
+    F["lag_mean"] = _by(np.bincount(W["car"], weights=1.0 / lam, minlength=core.C) / cn, 1)
+    F["desk_mean"] = [_r(x, 1) for x in np.bincount(W["st"], weights=1.0 / mu, minlength=2) / sn]
+    cvs, shp = core.gap_shape(W)
+    F["gap_cv"] = [_r(cvs[0], 3), _r(cvs[1], 3)]
+    F["weibull_shape"] = _r(shp, 3)
+    D = W["oP"] - W["oR"]
+    F["handheld_earlier"] = _by(np.bincount(W["car"], weights=(D < 0).astype(float), minlength=core.C) / cn, 3)
+    # every reading of the stamps and of the loss (the routes sheet and the Step-by-Step)
+    r1, r2, otc = X["r1"], X["r2"], X["otc"]
+    RD = {"P": "the handheld confirmation as the arrival", "R": "the desk check-in as the arrival",
+          "min": "the earlier stamp as the arrival", "shift": "the two-way regression on driver and desk, stamps shifted",
+          "meanres": "the earlier stamp less its mean residual", "flat": "the delay model applied row by row",
+          "generous": "both mean delays taken off", "cut20": "consignments whose stamps agree within 20 minutes",
+          "cut45": "consignments whose stamps agree within 45 minutes", "ties": "consignments whose stamps agree within 2 minutes"}
+    F["ontime_routes"] = {RD[k]: _by(otc(r1[k][0]), 2) for k in RD}
+    LD = {"transfer": "the counted lanes' door rate carried over", "claims": "the claims raised",
+          "excess": "the excess count loss per unit sold over the counting branches'",
+          "pooled": "a pooled regression with no branch structure", "all_loss": "every unit the counts lost",
+          "wald1.25": "heavy against light windows at a quarter over", "wald1.5": "heavy against light windows at a half over",
+          "waldcal": "heavy against light at a quarter over, less its counting-branch reading", "sales_only": "the fit with no stock term"}
+    F["loss_routes"] = {LD[k]: _by(1000 * r2[k], 2) for k in LD}
+    lat = spec["lattice"]
+    F["lattice"] = {k: {"rates": _by([lat[k][m] for m in NAMES], 3), "call": call_list(spec, lat[k]),
+                        "wrong": sum(a != b for a, b in zip(call_list(spec, lat[k]), gcall))} for k in lat}
+    F["hurried"] = {"ontime": {CNAME["K2"]: _r(rows["lattice S1+S2"]["OT_K2"], 2), CNAME["K4"]: _r(rows["lattice S1+S2"]["OT_K4"], 2)},
+                    "loss": {CNAME["K3"]: _r(rows["lattice S1+S2"]["LX_K3"], 2), CNAME["K5"]: _r(rows["lattice S1+S2"]["LX_K5"], 2)}}
+    F["named_routes"] = {k: {"rates": _by([rows[k][m] for m in NAMES], 3), "call": call_list(spec, rows[k])}
+                         for k in ("direct", "rigorous", "run calibrated", "run cutoff", "run generous", "run hedge",
+                                   "one fact S1 (mean residual)", "one fact S2 (excess rate)")}
+    # the battery and its refusals
+    v1, v2 = X["v1"], X["v2"]
+    F["battery"] = {"readings": len(v1), "readings_admitted": sum(a for _, a, _ in v1), "fits": len(v2),
+                    "fits_admitted": sum(a for _, a, _ in v2), "rebuilds": len(spec["members"]["K1"]["family"])}
+    fam = {m: spec["members"][m]["family"] for m in NAMES}
+    F["family_rates"] = {CNAME[m]: [_r(min(fam[m]), 3), _r(max(fam[m]), 3)] for m in NAMES}
+    cf = {f["id"]: f["family"] for f in cfigs(X) if f["member"] is None}
+    F["family_components"] = {fid: [_r(min(v), 3), _r(max(v), 3)] for fid, v in cf.items()}
+    F["refused_readings"] = {n: why for n, a, why in v1 if not a}
+    F["refused_fits"] = {n: why for n, a, why in v2 if not a}
+    F["admitted_readings"] = [n for n, a, _ in v1 if a]
+    F["admitted_fits"] = [n for n, a, _ in v2 if a]
+    F["forcing"] = perturbations(X)
+    F["accepted_rungs"] = {k: {"call_right": prices[k]["right"], "house": _r(prices[k]["house"], 1),
+                               "v4": _r(prices[k]["v4"], 1)} for k in ACCEPTED}
+    F["contract_terms"] = {"lines_pct": [2.5, 3.5], "late_credit_pct": 20, "loss_multiple": 3, "loss_per_units": 1000}
+    F["conventions"] = {"grid_minutes": 2, "iterations": 45, "kernel_classes": "6 by 6", "desk_floor_gaps": 25,
+                        "driver_floor_gaps": 12, "driver_floor_consignments": 40, "z_check": 2.576,
+                        "counting_chi2_point": 16.8}
+    F["texture"] = texture(X, target)
     return F
 
 
-def box_figures(B):
-    out = {"groupings": {}}
-    for typ, g in B["groupings"].items():
-        out["groupings"][typ] = {
-            "settings": g["settings"], "admitted": len(g["admitted"]), "outside_or_flip": len(g["outside_or_flip"]),
-            "unrefused": len(g["unrefused"]), "admitted_outside": len(g["admitted_outside"]),
-            "flips": len(g["flips"]), "flips_pass_check1": len(g["flips_pass_check1"]),
-            "refused_by_1": g["refused_by_1"], "refused_by_2": g["refused_by_2"],
-            "admitted_margin": [min(r["margin"] for r in g["admitted"]), max(r["margin"] for r in g["admitted"])],
-            "admitted_settings": ["%g s bins, flanks %s, box %s" % (r["B"], fmt_off(r["off"]), fmt_hw(r["hw"]))
-                                  for r in g["admitted"]]}
-    c2 = [r["C2"] for res in B["rival"].values() for r in res if abs(r["z1"]) < 2]
-    out["rival_c2"] = [min(c2), max(c2)]
-    out["rival_c2_print"] = [round(min(c2), 1), round(max(c2), 1)]
-    out["rival_outside_where_check1_passes"] = sum(1 for res in B["rival"].values() for r in res
-                                                   if abs(r["z1"]) < 2 and (r["outside"] or r["flip"]))
-    out["rival_forms"] = len(B["rival"])
-    s6 = B["strip60"]
-    out["strip60"] = {"excess": s6["strip_excess"], "z": float(s6["z"]), "floor": 600.0}
-    bc = [B["bend"][("Corvendale", 0, b, 0.5)] for b in (5.0, 10.0)]
-    out["bend"] = {"excess": [x["bend"] for x in bc], "z": [float(x["z"]) for x in bc], "floor": 140.0}
-    out["weak"] = [{"grouping": typ, "bins": r["B"], "flanks": fmt_off(r["off"]), "box": fmt_hw(r["hw"]),
-                    "check1": r["p1"], "check2": r["p2"], "z2": float(r["z2"][2]), "z2_road": "%s %s" % (
-                        r["z2"][0], ("west to east", "east to west")[r["z2"][1]]),
-                    "outside": {k: float(x) for k, x in r["outside"]}, "flip": r["flip"], "C2": r["C2"]}
-                   for typ, r in B["weak"]]
-    out["two_se"] = 2.0
+def perturbations(X):
+    """Each fitted input moved by its spread across the rebuilds and by a fifth, the call under each (core's own runs)."""
+    spec = X["spec"]
+    gcall = corelib._calls(spec, {m: X["gold"][m] for m in NAMES})
+    F = lambda o, l, lx: core.figures_for(o, l, lx, X["g_ld"], X["W26"], X["W27"], X["N"])
+    out = []
+    sc = sorted(X["scaled"])
+    tags = {sc[0]: "delay rates down a fifth", sc[-1]: "delay rates up a fifth"}
+    for s in sc[1:-1]:
+        tags[s] = "delay rates %s by their spread across the rebuilds (%.1f per cent)" % (
+            "down" if s < 1 else "up", 100 * abs(s - 1))
+    for s in sc:
+        o, l, _, _ = X["scaled"][s]
+        f = F(o, l, X["gold_lx"])
+        out.append({"input": tags[s], "answer": call_list(spec, f), "figures": {m: round(f[m], 4) for m in NAMES},
+                    "holds": corelib._calls(spec, f) == gcall})
+    for s, tag in ((0.8, "loss rates down a fifth"), (1.2, "loss rates up a fifth")):
+        f = F(X["gold_ont"], X["gold_late"], X["gold_lx"] * s)
+        out.append({"input": tag, "answer": call_list(spec, f), "figures": {m: round(f[m], 4) for m in NAMES},
+                    "holds": corelib._calls(spec, f) == gcall})
     return out
 
 
-def fmt_off(o):
-    return ("%g transits" % o[1]) if o[0] == "f" else ("%g s" % o[1])
+def texture(X, target):
+    """The hygiene counts the Step-by-Step carries (every route reaches them; none is graded)."""
+    import pandas as pd
+    p = lambda k: os.path.join(target, reader.FN[k])
+    c = pd.read_csv(p("consignments"), dtype=str)
+    reg = pd.read_csv(p("register"), dtype=str, keep_default_na=False)
+    b = pd.read_csv(p("branches"), dtype=str, keep_default_na=False)
+    R = X["R"]
+    ev_unique = len(pd.read_csv(p("events"), dtype=str, usecols=["event_id"]).drop_duplicates())
+    return {"booking_rows": int(len(c)), "superseded": int((c["booking_status"] == "superseded").sum()),
+            "cancelled": int((c["consignment_status"] == "cancelled").sum()),
+            "refused": int((c["consignment_status"] == "refused by carrier").sum()),
+            "event_rows": int(R["events_raw"]), "event_copies": int(R["events_raw"] - ev_unique),
+            "utc_carrier": CNAME[NAMES[pack.UTC_PLATFORM]], "renumbered": int((b["previous_code"] != "").sum()),
+            "branches": int(len(b)), "direct": int((b["lane_type"] == "direct").sum()),
+            "by_exception": int((b["receiving"] == "advice note").sum()),
+            "devices": int(len(reg)), "drivers": int(reg["driver_code"].nunique())}
 
 
-def fmt_hw(h):
-    return ("%g deviations" % h[1]) if h[0] == "d" else ("%g s" % h[1])
-
-
-def effort(R, F):
-    """effort.json: the three passes on the seven results, the factorial on the two stumps, forcing, the routes."""
-    spec = R["spec"]
-    figs = {f["id"]: f for f in spec["figures"]}
-    lat = spec["lattice"]
-    gold_ans = F["answer"]
-    reflex = answer(lat["S1+S2"])
-    T, S, P = R["T"], R["S"], R["P"]
-    arr_pass = lambda k: {v: T[v][k] for v in core.VALLEYS}
-    split_pass = lambda k: {v: split_pct(v, S[v][k]) for v in core.VALLEYS}
-    c = F["counts"]
-    quick_counts = dict(c, bay_rows_kept=c["bay_rows"], repeats_dropped=0, overnight_rows=0)
-    res = [
-        {"id": "R1", "name": "the two logs conformed", "graded_as": "Step-by-Step", "figure": "counts", "depends": [],
-         "independent": "", "golden": c, "partly_share": 0.5,
-         "passes": {"quick": quick_counts, "careful": c, "thorough": c}},
-        {"id": "R2", "name": "arrivals by valley (Component 1)", "graded_as": "Component 1; Ask 3", "figure": "arrivals",
-         "depends": ["R1"], "independent": "", "golden": F["arrivals"], "bands": F["arrivals_band"],
-         "passes": {"quick": arr_pass("fill"), "careful": arr_pass("rises"), "thorough": F["arrivals"]},
-         "precedent": ["L22", "L57", "L56"]},
-        {"id": "R3", "name": "through vehicles and the split (Component 2)", "graded_as": "Component 2; Ask 3",
-         "figure": "split", "depends": ["R1"], "independent": "", "golden": F["split"], "bands": F["split_band"],
-         "passes": {"quick": split_pass("raw"), "careful": split_pass("raw"), "thorough": F["split"]},
-         "precedent": ["L22", "L26", "N27", "N21", "L58"]},
-        {"id": "R4", "name": "the range of every figure", "graded_as": "Asks 1 to 3, the range stated with each figure",
-         "figure": "member_band_print", "depends": ["R2", "R3"], "independent": "", "golden": F["member_band_print"],
-         "passes": {"quick": None, "careful": F["bootstrap_reflex"], "thorough": F["member_band_print"]},
-         "precedent": ["L28", "L31"]},
-        {"id": "R5", "name": "loads and modules by gateway", "graded_as": "Recommendation; Ask 1", "figure": "answer",
-         "depends": ["R2", "R3"], "independent": "", "golden": gold_ans,
-         "passes": {"quick": answer(F["quick"]), "careful": reflex, "thorough": gold_ans}, "precedent": ["L63"]},
-        {"id": "R6", "name": "the busiest hour", "graded_as": "Ask 2", "figure": "busiest", "depends": ["R2", "R3"],
-         "independent": "", "golden": F["busiest"], "bands": F["busiest_band"],
-         "passes": {"quick": {m: F["busiest_quick"][m] for m in F["funded"]},
-                    "careful": {m: F["busiest_reflex"][m] for m in F["funded"]}, "thorough": F["busiest"]},
-         "precedent": ["L22", "L57"]},
-        {"id": "R7", "name": "the checks on the records themselves", "graded_as": "Step-by-Step",
-         "figure": "check_fitted_rises", "depends": ["R2", "R3"], "independent": "",
-         "golden": F["falsification"]["golden"],
-         "band": [F["falsification"]["observed"] - 5.0, F["falsification"]["observed"] + 5.0],
-         "passes": {"quick": None, "careful": F["falsification"]["rivals"]["rises are the arrivals"],
-                    "thorough": F["falsification"]["golden"]}, "precedent": ["L28"]},
+# ---------------------------------------------------------------- effort.json
+def effort(X, F, rows, prices, stated):
+    spec = X["spec"]
+    rf = rows["lattice S1+S2"]
+    dr = rows["direct"]
+    gcall = F["call"]
+    two = lambda r, a, b: {CNAME[a[-2:]]: float(r[a]), CNAME[b[-2:]]: float(r[b])}
+    rates = lambda r: {CNAME[m]: float(r[m]) for m in NAMES}
+    qc = np.array(F["quick_counts"])
+    quick1 = {"%s, %s" % (CNAME[m], LANES[t]): int(qc[c, t]) for c, m in enumerate(NAMES) for t in (0, 1)}
+    fals = spec["falsification"]
+    results = [
+        {"id": "R1", "name": "the 2026 records conformed", "graded_as": "Step-by-Step only", "figure": "r1_counts",
+         "depends": [], "independent": "", "golden": F["r1_counts"],
+         "passes": {"quick": quick1, "careful": dict(F["r1_counts"]), "thorough": dict(F["r1_counts"])}},
+        {"id": "R2", "name": "on-time share at the gate", "graded_as": "Component 1, Component 2", "figure": "r2_ontime",
+         "depends": ["R1"], "independent": "", "golden": F["r2_ontime"], "bands": F["r2_bands"],
+         "precedent": ["L56", "L57", "N40"],
+         "passes": {"quick": two(dr, "OT_K2", "OT_K4"), "careful": two(rf, "OT_K2", "OT_K4"),
+                    "thorough": dict(F["r2_ontime"])}},
+        {"id": "R3", "name": "units lost on cross-dock lanes", "graded_as": "Component 3, Component 4", "figure": "r3_loss",
+         "depends": ["R1"], "independent": "", "golden": F["r3_loss"], "bands": F["r3_bands"],
+         "precedent": ["N10", "L03", "L43"],
+         "passes": {"quick": two(dr, "LX_K3", "LX_K5"), "careful": two(rf, "LX_K3", "LX_K5"),
+                    "thorough": dict(F["r3_loss"])}},
+        {"id": "R4", "name": "the check on the stamps", "graded_as": "Step-by-Step only", "figure": "r4_check_miss",
+         "depends": ["R2"], "independent": "", "golden": F["r4_check_miss"], "band": [0.0, 0.5], "precedent": ["L30"],
+         "passes": {"quick": None, "careful": float(fals["rivals"]["earlier stamp is the arrival"]),
+                    "thorough": F["r4_check_miss"]}},
+        {"id": "R5", "name": "the loss estimator at the counting branches", "graded_as": "Step-by-Step only",
+         "figure": "r5_counting", "depends": ["R3"], "independent": "", "golden": F["r5_counting"], "band": [0.0, 0.5],
+         "precedent": ["L30"], "passes": {"quick": None, "careful": None, "thorough": F["r5_counting"]}},
+        {"id": "R6", "name": "the six 2027 rates", "graded_as": "Ask 1", "figure": "rates", "depends": ["R2", "R3"],
+         "independent": "", "golden": F["rates"], "bands": F["rates_band"], "precedent": ["L63"],
+         "passes": {"quick": rates(dr), "careful": rates(rf), "thorough": dict(F["rates"])}},
+        {"id": "R7", "name": "the call", "graded_as": "Recommendation", "figure": "call", "depends": ["R6"],
+         "independent": "", "golden": gcall, "precedent": ["L63"],
+         "passes": {"quick": call_list(spec, dr), "careful": call_list(spec, rf), "thorough": list(gcall)}},
     ]
-    F["check_fitted_rises"] = F["falsification"]["golden"]
-    n = len(res)
+    lat = spec["lattice"]
+    hints = [{"sentence": "neither stamp is the arrival: each trails it by its own delay, and the gap between them "
+                          "shows how long each one runs", "rescues": ["R2", "R4"]},
+             {"sentence": "the by-exception branches book no shortage, so their carriers' losses sit in the stock "
+                          "counts with the branch's own shrinkage", "rescues": ["R3", "R5"]}]
+    routes = [{"name": "the golden", "answer": list(gcall), "golden": True}]
+    for k in ("direct", "rigorous", "lattice S1+S2", "lattice S1", "lattice S2", "run calibrated", "run cutoff",
+              "run generous", "run hedge", "one fact S1 (mean residual)", "one fact S2 (excess rate)",
+              "S1 over (both mean delays off)", "S2 over (all count loss)"):
+        routes.append({"name": k, "answer": call_list(spec, rows[k])})
+    factorial = {
+        "golden_answer": list(gcall),
+        "reflex_route": {"answer": call_list(spec, rf)},
+        "judgments": [
+            {"id": "S1", "kind": "stump", "name": "the arrival behind two late stamps", "precedent": ["L56", "L57", "N40"],
+             "dropped": {"answer": call_list(spec, lat["S1"]), "results_moved": R1_ROUTE["S1"]},
+             "alone": {"answer": call_list(spec, lat["S2"]), "results_rescued": ["R2", "R4"]}},
+            {"id": "S2", "kind": "stump", "name": "the loss the by-exception branches never book",
+             "precedent": ["N10", "L03", "L43"],
+             "dropped": {"answer": call_list(spec, lat["S2"]), "results_moved": R1_ROUTE["S2"]},
+             "alone": {"answer": call_list(spec, lat["S1"]), "results_rescued": ["R3", "R5"]}},
+            {"id": "J3", "kind": "reflex", "name": "the records conformed", "precedent": ["R01"]},
+            {"id": "J4", "kind": "reflex", "name": "the charge as the contract files it", "precedent": ["R01"]},
+            {"id": "J5", "kind": "reflex", "name": "the 2026 rates carried to the planned 2027 mix", "precedent": ["R01"]},
+            {"id": "J6", "kind": "reflex", "name": "a hold-out, a bootstrap, a regression of totals", "precedent": ["R01"]}]}
+    v1, v2 = X["v1"], X["v2"]
+    a1 = [n for n, a, _ in v1 if a]
+    a2 = [n for n, a, _ in v2 if a]
+    names = ["%s; %s" % (p, q) for p in a1 for q in a2]
+    fam = spec["members"]
+    assert len(names) == len(fam["K1"]["family"])
+    golden_family = [{"name": nm, "answer": call_list(spec, {m: fam[m]["family"][i] for m in NAMES})}
+                     for i, nm in enumerate(names)]
+    shortcuts = [{"name": r["name"], "answer": r["answer"]} for r in routes[1:]]
+    forcing = {"kind": "set", "golden_answer": list(gcall), "golden_family": golden_family, "shortcuts": shortcuts,
+               "perturbations": [{"input": p["input"], "answer": p["answer"], "figures": p["figures"]}
+                                 for p in F["forcing"]]}
+    reprice = {"on": "the stated golden and bands of the answer blocks (four significant figures), corelib's house "
+                     "and v4-ECF rubrics, beside core's numeric bands",
+               "routes": {k: {"call": "right" if p["right"] else "wrong", "house": round(p["house"], 1),
+                              "v4": round(p["v4"], 1), "house_numeric": round(p["house_numeric"], 1),
+                              "v4_numeric": round(p["v4_numeric"], 1), "landed": p["landed"],
+                              "accepted_by_ruling": k in ACCEPTED,
+                              "refused_rebuild": k.startswith("rejected ")}
+                          for k, p in sorted(prices.items())},
+               "wrong_max": round(max(max(p["house"], p["v4"]) for p in prices.values() if not p["right"]), 1),
+               "accepted": list(ACCEPTED)}
+    return {"results": results, "hints": hints, "routes": routes, "weights": WEIGHTS, "factorial": factorial,
+            "forcing": forcing, "reprice": reprice}
 
-    s1_drop, s2_drop = answer(lat["S1"]), answer(lat["S2"])
-    fact = {"golden_answer": gold_ans, "reflex_route": {"answer": reflex}, "judgments": [
-        {"id": "S1", "kind": "stump", "precedent": ["L22", "L57", "L56"],
-         "name": "arrivals from the second moments of the bay count's changes, the drift taken out",
-         "dropped": {"answer": s1_drop, "results_moved": ["R2", "R4", "R5", "R6", "R7"]},
-         "alone": {"answer": answer(lat["S2"]), "results_rescued": ["R2", "R7"]}},
-        {"id": "S2", "kind": "stump", "precedent": ["N27", "N21", "L58"],
-         "name": "through vehicles from the pairs one transit apart between the two ends' logs",
-         "dropped": {"answer": s2_drop, "results_moved": ["R3", "R4", "R5", "R6"]},
-         "alone": {"answer": answer(lat["S1"]), "results_rescued": ["R3"]}},
-        {"id": "J3", "kind": "reflex", "precedent": ["R01"],
-         "name": "the export's re-sent marks, overnight rows, two time formats and controller ids conformed"},
-        {"id": "J4", "kind": "reflex", "precedent": ["R01", "R46"],
-         "name": "site 06 put back on local time and each station's direction code read"},
-        {"id": "J5", "kind": "reflex", "precedent": ["R04"], "name": "a day-resampled interval round every figure"},
-        {"id": "J6", "kind": "reflex", "precedent": ["R32"], "name": "a sweep of matching windows on the two ends' logs"},
-    ]}
-    # forcing: the battery's variants and each fitted input moved by its standard error
-    fam = [{"name": "variant %d" % i, "answer": answer({m: spec["members"][m]["family"][i] for m in core.MEMBERS})}
-           for i in range(core.NVAR)]
-    pert = []
-    for k in (-2, -1, 1, 2):
-        T2 = {v: dict(T[v], golden=T[v]["golden"] + k * T[v]["se"]) for v in core.VALLEYS}
-        pert.append({"input": "every valley's arrivals moved %+d standard errors" % k,
-                     "answer": answer(core.site_figures(T2, S, "golden", "golden"))})
-        S2_ = {v: dict(S[v], golden=S[v]["golden"] + k * S[v]["se"]) for v in core.VALLEYS}
-        pert.append({"input": "every valley's west share moved %+d standard errors" % k,
-                     "answer": answer(core.site_figures(T, S2_, "golden", "golden"))})
-    forcing = {"kind": "set", "golden_answer": gold_ans, "golden_family": fam, "perturbations": pert}
-    routes = [{"name": "the golden", "answer": gold_ans, "golden": True}] + \
-             [{"name": r, "answer": a} for r, a in F["route_answers"].items() if r != "golden"]
-    hints = [{"sentence": "a car that arrives while another leaves inside the same five minutes never shows in the bay "
-                          "count", "rescues": ["R2", "R7"]}]
-    return {"results": res, "factorial": fact, "forcing": forcing, "routes": routes, "hints": hints,
-            "weights": {"recommendation": 18, "components": 20, "asks": 53, "instruction": 9},
-            "family": [{"route": r["route"], "call_right": r["call_right"], "house": r["house"], "v4": r["v4"]}
-                       for r in R["family"]]}
 
-
-if __name__ == "__main__":
-    R = on_pack(box="--box" in sys.argv)
-    print(R["core_text"])
-    print(R["grade"])
-    fam = R["family"]
-    print("family routes %d, call right %d, max house %.1f, max v4 %.1f, core FAMILY_FAILS %d" % (
-        len(fam), sum(r["call_right"] for r in fam), max(r["house"] for r in fam), max(r["v4"] for r in fam),
-        len(R["family_fails"])))
+def owed(target, use_cache=True):
+    """(X, figures dict, effort dict) on the cut pack."""
+    X = run(target, use_cache)
+    rows, stated, prices = finish(X)
+    F = figures(X, rows, stated, prices, target)
+    E = effort(X, F, rows, prices, stated)
+    return X, F, E, rows, stated, prices

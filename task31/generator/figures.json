@@ -1,1830 +1,1035 @@
 {
- "C1": 3324.650404606287,
- "C2": 62.43049833199025,
- "accum": {
-  "Corvendale": [
-   2930.3333333333335,
-   2.511904761904762
-  ],
-  "Stanraw": [
-   1308.9404761904761,
-   272.6666666666667
-  ],
-  "Thrangill": [
-   393.32142857142856,
-   2919.5119047619046
-  ],
-  "Wythebeck": [
-   279.70238095238096,
-   2073.559523809524
-  ]
- },
- "answer": [
-  "Corvendale West: 3",
-  "Corvendale East: 2",
-  "Thrangill West: 1",
-  "Thrangill East: 2",
-  "Wythebeck West: 0",
-  "Wythebeck East: 2",
-  "Stanraw West: 2",
-  "Stanraw East: 1"
- ],
- "arrivals": {
-  "Corvendale": 3324.650404606287,
-  "Stanraw": 1939.4953314659197,
-  "Thrangill": 2204.0204637410516,
-  "Wythebeck": 1486.5280112044818
- },
- "arrivals_band": {
-  "Corvendale": [
-   3260.918018312443,
-   3471.799019607843
-  ],
-  "Stanraw": [
-   1920.2867303457401,
-   1962.2679738562094
-  ],
-  "Thrangill": [
-   2182.326640866019,
-   2253.578431372549
-  ],
-  "Wythebeck": [
-   1453.6099982351934,
-   1542.9493464052289
-  ]
- },
- "arrivals_band_print": {
-  "Corvendale": [
-   3260.0,
-   3472.0
-  ],
-  "Stanraw": [
-   1920.0,
-   1963.0
-  ],
-  "Thrangill": [
-   2182.0,
-   2254.0
-  ],
-  "Wythebeck": [
-   1453.0,
-   1543.0
-  ]
- },
- "arrivals_se": {
-  "Corvendale": 25.492954517537548,
-  "Stanraw": 7.683440448071841,
-  "Thrangill": 8.677529150013171,
-  "Wythebeck": 13.167205187715389
- },
- "band_margin_to_line": 25.52740150309546,
- "bell_sd": {
-  "Corvendale": [
-   35.18012500832552,
-   41.81518897453259
-  ],
-  "Stanraw": [
-   52.74382494180251,
-   57.830734097196114
-  ],
-  "Thrangill": [
-   50.36585135742223,
-   50.88372752406801
-  ],
-  "Wythebeck": [
-   41.091222451800945,
-   43.59809874394374
-  ]
- },
- "bootstrap_reflex": {
-  "Corvendale East": [
-   230.0,
-   275.0
-  ],
-  "Corvendale West": [
-   948.0,
-   1108.0
-  ],
-  "Stanraw East": [
-   268.0,
-   312.0
-  ],
-  "Stanraw West": [
-   932.0,
-   1071.0
-  ],
-  "Thrangill East": [
-   1023.0,
-   1191.0
-  ],
-  "Thrangill West": [
-   229.0,
-   269.0
-  ],
-  "Wythebeck East": [
-   536.0,
-   621.0
-  ],
-  "Wythebeck West": [
-   92.0,
-   109.0
-  ]
- },
- "box": {
-  "bend": {
-   "excess": [
-    137.72682673318124,
-    146.16836609064293
-   ],
-   "floor": 140.0,
-   "z": [
-    2.6160114946290123,
-    2.685218040100374
-   ]
+ "accepted_rungs": {
+  "partial: no stock term": {
+   "call_right": true,
+   "house": 54.7,
+   "v4": 53.0
   },
-  "groupings": {
-   "all days": {
-    "admitted": 4,
-    "admitted_margin": [
-     0.3023478614961643,
-     0.3840973424409108
-    ],
-    "admitted_outside": 0,
-    "admitted_settings": [
-     "5 s bins, flanks 300 s, box 2.5 deviations",
-     "5 s bins, flanks 300 s, box 120 s",
-     "10 s bins, flanks 300 s, box 2.5 deviations",
-     "10 s bins, flanks 300 s, box 120 s"
-    ],
-    "flips": 24,
-    "flips_pass_check1": 0,
-    "outside_or_flip": 101,
-    "refused_by_1": 30,
-    "refused_by_2": 88,
-    "settings": 156,
-    "unrefused": 0
-   },
-   "weekday": {
-    "admitted": 4,
-    "admitted_margin": [
-     0.3023478614961643,
-     0.3840973424409108
-    ],
-    "admitted_outside": 0,
-    "admitted_settings": [
-     "5 s bins, flanks 300 s, box 2.5 deviations",
-     "5 s bins, flanks 300 s, box 120 s",
-     "10 s bins, flanks 300 s, box 2.5 deviations",
-     "10 s bins, flanks 300 s, box 120 s"
-    ],
-    "flips": 24,
-    "flips_pass_check1": 0,
-    "outside_or_flip": 101,
-    "refused_by_1": 30,
-    "refused_by_2": 92,
-    "settings": 156,
-    "unrefused": 0
-   },
-   "weekend flag": {
-    "admitted": 6,
-    "admitted_margin": [
-     0.3023478614961643,
-     0.3840973424409108
-    ],
-    "admitted_outside": 0,
-    "admitted_settings": [
-     "5 s bins, flanks 300 s, box 2.5 deviations",
-     "5 s bins, flanks 300 s, box 120 s",
-     "5 s bins, flanks 360 s, box 2.5 deviations",
-     "10 s bins, flanks 300 s, box 2.5 deviations",
-     "10 s bins, flanks 300 s, box 120 s",
-     "10 s bins, flanks 360 s, box 2.5 deviations"
-    ],
-    "flips": 24,
-    "flips_pass_check1": 0,
-    "outside_or_flip": 101,
-    "refused_by_1": 30,
-    "refused_by_2": 87,
-    "settings": 156,
-    "unrefused": 0
-   }
+  "rejected fit: each carrier's deliveries on their own": {
+   "call_right": true,
+   "house": 54.7,
+   "v4": 53.0
   },
-  "rival_c2": [
-   62.345454158964785,
-   64.17443263085916
-  ],
-  "rival_c2_print": [
-   62.3,
-   64.2
-  ],
-  "rival_forms": 6,
-  "rival_outside_where_check1_passes": 0,
-  "strip60": {
-   "excess": 611.261103810177,
-   "floor": 600.0,
-   "z": 21.965803066116308
+  "rejected fit: no stock term": {
+   "call_right": true,
+   "house": 54.7,
+   "v4": 53.0
   },
-  "two_se": 2.0,
-  "weak": [
-   {
-    "C2": 61.090849219931044,
-    "bins": 5.0,
-    "box": "3 deviations",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "weekday",
-    "outside": {
-     "west_gateway_split_Corvendale": 65.32624456259062
-    },
-    "z2": 2.6160114946290123,
-    "z2_road": "Corvendale west to east"
-   },
-   {
-    "C2": 62.29347477857028,
-    "bins": 5.0,
-    "box": "120 s",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "weekday",
-    "outside": {
-     "west_gateway_split_Corvendale": 65.09532644811951
-    },
-    "z2": 2.769792778034445,
-    "z2_road": "Corvendale west to east"
-   },
-   {
-    "C2": 61.172799602187965,
-    "bins": 5.0,
-    "box": "150 s",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "weekday",
-    "outside": {
-     "users_Corvendale_West": 2159.2653457605425,
-     "west_gateway_split_Corvendale": 64.94713978855916
-    },
-    "z2": 2.9978989316742193,
-    "z2_road": "Corvendale west to east"
-   },
-   {
-    "C2": 61.27948637675975,
-    "bins": 10.0,
-    "box": "3 deviations",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "weekday",
-    "outside": {
-     "west_gateway_split_Corvendale": 65.22524178929974
-    },
-    "z2": 2.685218040100374,
-    "z2_road": "Corvendale west to east"
-   },
-   {
-    "C2": 62.151891705274956,
-    "bins": 10.0,
-    "box": "120 s",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "weekday",
-    "outside": {
-     "west_gateway_split_Corvendale": 65.1904457857921
-    },
-    "z2": 2.7916853465588836,
-    "z2_road": "Corvendale west to east"
-   },
-   {
-    "C2": 61.27948637675975,
-    "bins": 10.0,
-    "box": "150 s",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "weekday",
-    "outside": {
-     "busiest_hour_Corvendale_East": 174.48620940250106,
-     "users_Corvendale_West": 2151.1206626535695,
-     "west_gateway_split_Corvendale": 64.70216115574745
-    },
-    "z2": 3.0116810078390133,
-    "z2_road": "Corvendale west to east"
-   },
-   {
-    "C2": 61.090849219931044,
-    "bins": 5.0,
-    "box": "3 deviations",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "weekend flag",
-    "outside": {
-     "west_gateway_split_Corvendale": 65.32624456259062
-    },
-    "z2": 2.3222406272627087,
-    "z2_road": "Thrangill east to west"
-   },
-   {
-    "C2": 62.29347477857028,
-    "bins": 5.0,
-    "box": "120 s",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "weekend flag",
-    "outside": {
-     "west_gateway_split_Corvendale": 65.09532644811951
-    },
-    "z2": 2.2533295598768577,
-    "z2_road": "Corvendale west to east"
-   },
-   {
-    "C2": 61.172799602187965,
-    "bins": 5.0,
-    "box": "150 s",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "weekend flag",
-    "outside": {
-     "users_Corvendale_West": 2159.2653457605425,
-     "west_gateway_split_Corvendale": 64.94713978855916
-    },
-    "z2": 2.4456511402644447,
-    "z2_road": "Corvendale west to east"
-   },
-   {
-    "C2": 61.27948637675975,
-    "bins": 10.0,
-    "box": "3 deviations",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "weekend flag",
-    "outside": {
-     "west_gateway_split_Corvendale": 65.22524178929974
-    },
-    "z2": 2.292567752361398,
-    "z2_road": "Thrangill east to west"
-   },
-   {
-    "C2": 62.151891705274956,
-    "bins": 10.0,
-    "box": "120 s",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "weekend flag",
-    "outside": {
-     "west_gateway_split_Corvendale": 65.1904457857921
-    },
-    "z2": 2.2508983009033323,
-    "z2_road": "Corvendale west to east"
-   },
-   {
-    "C2": 61.27948637675975,
-    "bins": 10.0,
-    "box": "150 s",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "weekend flag",
-    "outside": {
-     "busiest_hour_Corvendale_East": 174.48620940250106,
-     "users_Corvendale_West": 2151.1206626535695,
-     "west_gateway_split_Corvendale": 64.70216115574745
-    },
-    "z2": 2.4803684288065884,
-    "z2_road": "Corvendale west to east"
-   },
-   {
-    "C2": 61.090849219931044,
-    "bins": 5.0,
-    "box": "3 deviations",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "all days",
-    "outside": {
-     "west_gateway_split_Corvendale": 65.32624456259062
-    },
-    "z2": 2.4752194819978954,
-    "z2_road": "Thrangill east to west"
-   },
-   {
-    "C2": 62.29347477857028,
-    "bins": 5.0,
-    "box": "120 s",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "all days",
-    "outside": {
-     "west_gateway_split_Corvendale": 65.09532644811951
-    },
-    "z2": 2.2086161979363195,
-    "z2_road": "Corvendale west to east"
-   },
-   {
-    "C2": 61.172799602187965,
-    "bins": 5.0,
-    "box": "150 s",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "all days",
-    "outside": {
-     "users_Corvendale_West": 2159.2653457605425,
-     "west_gateway_split_Corvendale": 64.94713978855916
-    },
-    "z2": 2.4488760011212927,
-    "z2_road": "Corvendale west to east"
-   },
-   {
-    "C2": 61.27948637675975,
-    "bins": 10.0,
-    "box": "3 deviations",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "all days",
-    "outside": {
-     "west_gateway_split_Corvendale": 65.22524178929974
-    },
-    "z2": 2.4546964720900384,
-    "z2_road": "Thrangill east to west"
-   },
-   {
-    "C2": 62.151891705274956,
-    "bins": 10.0,
-    "box": "120 s",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "all days",
-    "outside": {
-     "west_gateway_split_Corvendale": 65.1904457857921
-    },
-    "z2": 2.2131507569811166,
-    "z2_road": "Corvendale west to east"
-   },
-   {
-    "C2": 61.27948637675975,
-    "bins": 10.0,
-    "box": "150 s",
-    "check1": true,
-    "check2": false,
-    "flanks": "360 s",
-    "flip": false,
-    "grouping": "all days",
-    "outside": {
-     "busiest_hour_Corvendale_East": 174.48620940250106,
-     "users_Corvendale_West": 2151.1206626535695,
-     "west_gateway_split_Corvendale": 64.70216115574745
-    },
-    "z2": 2.489671814303053,
-    "z2_road": "Corvendale west to east"
-   }
-  ]
- },
- "busiest": {
-  "Corvendale East": 162.0852878475195,
-  "Corvendale West": 332.2401867867786,
-  "Stanraw West": 258.182571692021,
-  "Thrangill East": 270.53041068516967,
-  "Wythebeck East": 184.36521261016796
- },
- "busiest_band": {
-  "Corvendale East": [
-   150.46056370919814,
-   173.71001198584088
-  ],
-  "Corvendale West": [
-   314.8236585863691,
-   349.65671498718814
-  ],
-  "Stanraw West": [
-   247.66144074699616,
-   271.5816055355504
-  ],
-  "Thrangill East": [
-   258.16480351079474,
-   282.8960178595446
-  ],
-  "Wythebeck East": [
-   174.76035214692112,
-   200.60290317432157
-  ]
- },
- "busiest_band_print": {
-  "Corvendale East": [
-   150.0,
-   174.0
-  ],
-  "Corvendale West": [
-   314.0,
-   350.0
-  ],
-  "Stanraw West": [
-   247.0,
-   272.0
-  ],
-  "Thrangill East": [
-   258.0,
-   283.0
-  ],
-  "Wythebeck East": [
-   174.0,
-   201.0
-  ]
- },
- "busiest_clock_hour": {
-  "Corvendale": 10,
-  "Stanraw": 9,
-  "Thrangill": 10,
-  "Wythebeck": 10
- },
- "busiest_quick": {
-  "Corvendale East": 70.65593092231664,
-  "Corvendale West": 288.2721736528468,
-  "Stanraw East": 80.71584417059769,
-  "Stanraw West": 279.38873099280096,
-  "Thrangill East": 300.8291429804057,
-  "Thrangill West": 68.03360211763355,
-  "Wythebeck East": 161.18756777988415,
-  "Wythebeck West": 28.289556403122386
- },
- "busiest_reflex": {
-  "Corvendale East": 70.65593092231664,
-  "Corvendale West": 288.2721736528468,
-  "Stanraw East": 80.71584417059769,
-  "Stanraw West": 279.38873099280096,
-  "Thrangill East": 300.8291429804057,
-  "Thrangill West": 68.03360211763355,
-  "Wythebeck East": 161.18756777988415,
-  "Wythebeck West": 28.289556403122386
- },
- "busiest_valley": {
-  "Corvendale": 494.32547463429813,
-  "Stanraw": 413.1350762527232,
-  "Thrangill": 433.33053221288503,
-  "Wythebeck": 248.1273731714908
- },
- "check_fitted_rises": 1274.3992374727668,
- "counts": {
-  "bay_rows": 807041,
-  "bay_rows_kept": 730422,
-  "car_parks": 22,
-  "marks_a_day": 217,
-  "overnight_rows": 76041,
-  "repeats_dropped": 578,
-  "road_repeats": 0,
-  "road_rows": 2996744,
-  "season_days": 153,
-  "stations": 8,
-  "survey_days": 84
- },
- "entries": {
-  "Corvendale": [
-   4127.202380952381,
-   1011.5833333333334
-  ],
-  "Stanraw": [
-   2210.6309523809523,
-   638.6547619047619
-  ],
-  "Thrangill": [
-   1044.654761904762,
-   4619.226190476191
-  ],
-  "Wythebeck": [
-   629.6190476190476,
-   3587.4285714285716
-  ]
- },
- "falsification": {
-  "golden": 1274.3992374727668,
-  "observed": 1272.9607843137255,
-  "rivals": {
-   "borrowed stay": 1441.122549019608,
-   "grid carried to zero": 1250.9226579520696,
-   "rises are the arrivals": 1215.3169934640523,
-   "variance across days": 1334.0065359477126
+  "rejected fit: sales and stock slopes common to a category": {
+   "call_right": true,
+   "house": 59.7,
+   "v4": 61.5
   }
  },
- "falsification_off": {
-  "golden": 1.4384531590412735,
-  "rivals": {
-   "borrowed stay": 168.16176470588243,
-   "grid carried to zero": 22.03812636165594,
-   "rises are the arrivals": 57.64379084967322,
-   "variance across days": 61.04575163398704
+ "admitted_fits": [
+  "the golden",
+  "weighted by sales",
+  "weighted by sales, first cycle out",
+  "first cycle out",
+  "trimmed",
+  "first differences",
+  "single-carrier branches",
+  "weighted by sales, trimmed",
+  "first differences, trimmed",
+  "single-carrier branches, weighted by sales",
+  "first cycle out, trimmed",
+  "per unit sold",
+  "a trend beside sales and stock",
+  "count-cycle effects by category",
+  "fitted category by category",
+  "heavy against light at 1.25, less its counting-branch reading",
+  "heavy against light at 1.50, less its counting-branch reading"
+ ],
+ "admitted_readings": [
+  "the golden",
+  "driver cells drawn toward the carrier's, weights from the cells' own spread",
+  "driver cells drawn toward the carrier's, fixed weights",
+  "driver cells by lane type as well",
+  "desk cells drawn toward the lane type's, weights from the cells' own spread",
+  "desk cells by half-year as well",
+  "thin-cell floors halved",
+  "delay rates from the median",
+  "delay rates from the trimmed mean",
+  "delays of a Weibull shape fitted to the gap",
+  "grid of 1 minute",
+  "grid of 3 minutes",
+  "25 iterations",
+  "100 iterations",
+  "kernel classes 3 by 3",
+  "kernel classes 10 by 10",
+  "lateness fitted half-year by half-year",
+  "lateness a mixture of three normals",
+  "grid of 3 minutes with the trimmed mean",
+  "driver and desk cells both drawn toward their pools"
+ ],
+ "at_once": {
+  "Bética Trans": 0.782,
+  "Cargas Levantia": 0.19,
+  "Galaica de Portes": 0.196,
+  "Meseta Carga": 0.277,
+  "Rutas Cierzo": 0.751,
+  "Transportes Arlanzón Norte": 0.735
+ },
+ "battery": {
+  "fits": 24,
+  "fits_admitted": 17,
+  "readings": 30,
+  "readings_admitted": 20,
+  "rebuilds": 340
+ },
+ "call": [
+  "Transportes Arlanzón Norte: renew",
+  "Cargas Levantia: improvement notice",
+  "Rutas Cierzo: re-tender",
+  "Meseta Carga: renew",
+  "Bética Trans: improvement notice",
+  "Galaica de Portes: re-tender"
+ ],
+ "call_by": {
+  "Bética Trans": "improvement notice",
+  "Cargas Levantia": "improvement notice",
+  "Galaica de Portes": "re-tender",
+  "Meseta Carga": "renew",
+  "Rutas Cierzo": "re-tender",
+  "Transportes Arlanzón Norte": "renew"
+ },
+ "components_text": {
+  "LX_K3": [
+   "9.851",
+   "8.212",
+   "10.29"
+  ],
+  "LX_K5": [
+   "7.842",
+   "6.319",
+   "8.267"
+  ],
+  "OT_K2": [
+   "89.51",
+   "89.33",
+   "89.89"
+  ],
+  "OT_K4": [
+   "93.33",
+   "93.13",
+   "93.62"
+  ]
+ },
+ "contract_terms": {
+  "late_credit_pct": 20,
+  "lines_pct": [
+   2.5,
+   3.5
+  ],
+  "loss_multiple": 3,
+  "loss_per_units": 1000
+ },
+ "conventions": {
+  "counting_chi2_point": 16.8,
+  "desk_floor_gaps": 25,
+  "driver_floor_consignments": 40,
+  "driver_floor_gaps": 12,
+  "grid_minutes": 2,
+  "iterations": 45,
+  "kernel_classes": "6 by 6",
+  "z_check": 2.576
+ },
+ "delivered_total": 150000,
+ "desk_mean": [
+  14.8,
+  10.2
+ ],
+ "family_components": {
+  "LX_K3": [
+   8.558,
+   9.945
+  ],
+  "LX_K5": [
+   6.643,
+   7.943
+  ],
+  "OT_K2": [
+   89.42,
+   89.796
+  ],
+  "OT_K4": [
+   93.211,
+   93.536
+  ]
+ },
+ "family_rates": {
+  "Bética Trans": [
+   2.685,
+   2.916
+  ],
+  "Cargas Levantia": [
+   3.082,
+   3.273
+  ],
+  "Galaica de Portes": [
+   4.235,
+   4.427
+  ],
+  "Meseta Carga": [
+   2.127,
+   2.269
+  ],
+  "Rutas Cierzo": [
+   3.813,
+   4.076
+  ],
+  "Transportes Arlanzón Norte": [
+   1.898,
+   2.015
+  ]
+ },
+ "forcing": [
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
+    "K1": 1.9651,
+    "K2": 2.8817,
+    "K3": 3.9794,
+    "K4": 1.8445,
+    "K5": 2.8476,
+    "K6": 4.0233
+   },
+   "holds": true,
+   "input": "delay rates down a fifth"
+  },
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
+    "K1": 1.9979,
+    "K2": 3.1596,
+    "K3": 4.0427,
+    "K4": 2.153,
+    "K5": 2.8835,
+    "K6": 4.3376
+   },
+   "holds": true,
+   "input": "delay rates down by their spread across the rebuilds (3.4 per cent)"
+  },
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
+    "K1": 2.0082,
+    "K2": 3.2499,
+    "K3": 4.0629,
+    "K4": 2.2548,
+    "K5": 2.8948,
+    "K6": 4.4392
+   },
+   "holds": true,
+   "input": "delay rates up by their spread across the rebuilds (3.4 per cent)"
+  },
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
+    "K1": 2.0283,
+    "K2": 3.4298,
+    "K3": 4.1027,
+    "K4": 2.4582,
+    "K5": 2.9167,
+    "K6": 4.6405
+   },
+   "holds": true,
+   "input": "delay rates up a fifth"
+  },
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
+    "K1": 1.7863,
+    "K2": 3.0621,
+    "K3": 3.705,
+    "K4": 2.1414,
+    "K5": 2.6315,
+    "K6": 4.1642
+   },
+   "holds": true,
+   "input": "loss rates down a fifth"
+  },
+  {
+   "answer": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: renew",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "figures": {
+    "K1": 2.2202,
+    "K2": 3.3502,
+    "K3": 4.4013,
+    "K4": 2.2695,
+    "K5": 3.1472,
+    "K6": 4.6158
+   },
+   "holds": true,
+   "input": "loss rates up a fifth"
+  }
+ ],
+ "gap_cv": [
+  1.02,
+  0.996
+ ],
+ "handheld_earlier": {
+  "Bética Trans": 0.902,
+  "Cargas Levantia": 0.424,
+  "Galaica de Portes": 0.455,
+  "Meseta Carga": 0.564,
+  "Rutas Cierzo": 0.878,
+  "Transportes Arlanzón Norte": 0.85
+ },
+ "hurried": {
+  "loss": {
+   "Bética Trans": 2.2,
+   "Rutas Cierzo": 1.8
+  },
+  "ontime": {
+   "Cargas Levantia": 82.84,
+   "Meseta Carga": 86.07
   }
  },
- "family": {
-  "c2_range": [
-   73.12159077170351,
-   91.06184848892202
-  ],
-  "call_right": 0,
-  "max_house": 44.10526315789474,
-  "max_v4": 45.315789473684205,
-  "routes": 204
+ "lag_mean": {
+  "Bética Trans": 9.5,
+  "Cargas Levantia": 27.6,
+  "Galaica de Portes": 25.4,
+  "Meseta Carga": 21.3,
+  "Rutas Cierzo": 10.9,
+  "Transportes Arlanzón Norte": 13.9
  },
- "funded": [
-  "Corvendale West",
-  "Corvendale East",
-  "Thrangill East",
-  "Wythebeck East",
-  "Stanraw West"
- ],
- "lines": [
-  500.0,
-  1000.0,
-  1500.0
- ],
- "margin_to_line": 53.78217128441156,
- "match": {
-  "Corvendale": [
-   3098.654761904762,
-   921.3095238095239
+ "late_carriage_lane": {
+  "Bética Trans": [
+   5.41,
+   7.42
   ],
-  "Stanraw": [
-   1786.4880952380952,
-   552.1428571428571
+  "Cargas Levantia": [
+   9.48,
+   11.78
   ],
-  "Thrangill": [
-   957.5833333333334,
-   3732.1428571428573
+  "Galaica de Portes": [
+   13.0,
+   15.69
   ],
-  "Wythebeck": [
-   592.4285714285714,
-   2485.6309523809523
+  "Meseta Carga": [
+   6.18,
+   7.8
+  ],
+  "Rutas Cierzo": [
+   9.83,
+   10.89
+  ],
+  "Transportes Arlanzón Norte": [
+   3.29,
+   3.65
   ]
  },
- "match_placebo": {
-  "Corvendale": [
-   3131.8809523809523,
-   955.7261904761905
-  ],
-  "Stanraw": [
-   1797.702380952381,
-   579.0714285714286
-  ],
-  "Thrangill": [
-   994.2380952380952,
-   3747.440476190476
-  ],
-  "Wythebeck": [
-   611.0119047619048,
-   2510.3214285714284
-  ]
+ "late_credit": {
+  "Bética Trans": 1.302,
+  "Cargas Levantia": 2.128,
+  "Galaica de Portes": 2.865,
+  "Meseta Carga": 1.292,
+  "Rutas Cierzo": 2.091,
+  "Transportes Arlanzón Norte": 0.694
  },
- "member_band": {
-  "Corvendale East": [
-   1025.5274015030955,
-   1196.3806627250945
-  ],
-  "Corvendale West": [
-   2159.884958706613,
-   2374.9560827552177
-  ],
-  "Stanraw East": [
-   672.9506827058717,
-   771.9977183506169
-  ],
-  "Stanraw West": [
-   1166.474871245403,
-   1279.339285536876
-  ],
-  "Thrangill East": [
-   1314.7163481910309,
-   1443.4605636422614
-  ],
-  "Thrangill West": [
-   771.3330770885493,
-   909.3003475714686
-  ],
-  "Wythebeck East": [
-   1069.1112192234325,
-   1167.1152869876973
-  ],
-  "Wythebeck West": [
-   355.02084282070166,
-   408.97578131487796
-  ]
- },
- "member_band_print": {
-  "Corvendale East": [
-   1025.0,
-   1197.0
-  ],
-  "Corvendale West": [
-   2159.0,
-   2375.0
-  ],
-  "Stanraw East": [
-   672.0,
-   772.0
-  ],
-  "Stanraw West": [
-   1166.0,
-   1280.0
-  ],
-  "Thrangill East": [
-   1314.0,
-   1444.0
-  ],
-  "Thrangill West": [
-   771.0,
-   910.0
-  ],
-  "Wythebeck East": [
-   1069.0,
-   1168.0
-  ],
-  "Wythebeck West": [
-   355.0,
-   409.0
-  ]
- },
- "members": {
-  "Corvendale East": 1090.1257278347696,
-  "Corvendale West": 2234.524676771517,
-  "Stanraw East": 727.4368032855999,
-  "Stanraw West": 1212.0585281803196,
-  "Thrangill East": 1375.980958852581,
-  "Thrangill West": 828.0395048884707,
-  "Wythebeck East": 1104.529699136692,
-  "Wythebeck West": 381.9983120677898
- },
- "modules": {
-  "Corvendale East": 2,
-  "Corvendale West": 3,
-  "Stanraw East": 1,
-  "Stanraw West": 2,
-  "Thrangill East": 2,
-  "Thrangill West": 1,
-  "Wythebeck East": 2,
-  "Wythebeck West": 0
- },
- "modules_total": 13,
- "parks": {
-  "Corvendale": [
-   {
-    "code": "CV01",
-    "golden": 1909.7145191409898,
-    "peak": 1848.0,
-    "rises": 702.2549019607843
-   },
-   {
-    "code": "CV02",
-    "golden": 1414.9358854652971,
-    "peak": 1516.0,
-    "rises": 570.7058823529412
-   }
-  ],
-  "Stanraw": [
-   {
-    "code": "SR01",
-    "golden": 263.801976346094,
-    "peak": 493.0,
-    "rises": 170.5032679738562
-   },
-   {
-    "code": "SR02",
-    "golden": 240.9720666044195,
-    "peak": 425.0,
-    "rises": 157.91503267973857
-   },
-   {
-    "code": "SR03",
-    "golden": 230.49307500778087,
-    "peak": 390.0,
-    "rises": 151.05882352941177
-   },
-   {
-    "code": "SR04",
-    "golden": 227.95720510426392,
-    "peak": 379.0,
-    "rises": 153.23529411764707
-   },
-   {
-    "code": "SR05",
-    "golden": 214.40203859321508,
-    "peak": 376.0,
-    "rises": 143.40522875816993
-   },
-   {
-    "code": "SR06",
-    "golden": 205.68246187363832,
-    "peak": 346.0,
-    "rises": 137.50980392156862
-   },
-   {
-    "code": "SR07",
-    "golden": 194.51820728291312,
-    "peak": 390.0,
-    "rises": 131.00653594771242
-   },
-   {
-    "code": "SR08",
-    "golden": 188.83022097727977,
-    "peak": 354.0,
-    "rises": 128.08496732026143
-   },
-   {
-    "code": "SR09",
-    "golden": 172.83807967631498,
-    "peak": 317.0,
-    "rises": 121.58823529411765
-   }
-  ],
-  "Thrangill": [
-   {
-    "code": "TG01",
-    "golden": 275.1140678493619,
-    "peak": 437.0,
-    "rises": 165.3921568627451
-   },
-   {
-    "code": "TG02",
-    "golden": 266.3782290694055,
-    "peak": 402.0,
-    "rises": 160.22875816993465
-   },
-   {
-    "code": "TG03",
-    "golden": 256.3089013383131,
-    "peak": 420.0,
-    "rises": 155.28758169934642
-   },
-   {
-    "code": "TG04",
-    "golden": 249.7467320261438,
-    "peak": 392.0,
-    "rises": 156.65359477124184
-   },
-   {
-    "code": "TG05",
-    "golden": 244.82617491441022,
-    "peak": 375.0,
-    "rises": 151.51633986928104
-   },
-   {
-    "code": "TG06",
-    "golden": 242.031746031746,
-    "peak": 380.0,
-    "rises": 147.6143790849673
-   },
-   {
-    "code": "TG07",
-    "golden": 230.69887955182074,
-    "peak": 381.0,
-    "rises": 142.67320261437908
-   },
-   {
-    "code": "TG08",
-    "golden": 228.12605042016804,
-    "peak": 374.0,
-    "rises": 140.63398692810458
-   },
-   {
-    "code": "TG09",
-    "golden": 210.7896825396825,
-    "peak": 306.0,
-    "rises": 132.18954248366012
-   }
-  ],
-  "Wythebeck": [
-   {
-    "code": "WB01",
-    "golden": 843.4973544973545,
-    "peak": 970.0,
-    "rises": 383.75816993464053
-   },
-   {
-    "code": "WB02",
-    "golden": 643.0306567071273,
-    "peak": 700.0,
-    "rises": 294.16339869281046
-   }
-  ]
- },
- "process": {
-  "Corvendale": {
-   "a_core": 0.8351764830689791,
-   "a_pack": 0.931687115931597,
-   "brief": 0.55,
-   "busier_west": true,
-   "exits_before_14": 0.5802889666664436,
-   "gateway": "West",
-   "kinds": [
-    "tour",
-    "tour",
-    "work",
-    "work"
+ "lattice": {
+  "S1": {
+   "call": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: re-tender",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: re-tender",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
    ],
-   "main": "WE",
-   "peak_hour": 10,
-   "ratio": 19.38291983789661,
-   "res_busier": 0.8,
-   "streams": 4
+   "rates": {
+    "Bética Trans": 3.037,
+    "Cargas Levantia": 4.551,
+    "Galaica de Portes": 5.887,
+    "Meseta Carga": 3.683,
+    "Rutas Cierzo": 4.331,
+    "Transportes Arlanzón Norte": 2.132
+   },
+   "wrong": 2
   },
-  "Stanraw": {
-   "a_core": 0.8279717166760482,
-   "a_pack": 0.9311168001493418,
-   "brief": 0.6,
-   "busier_west": true,
-   "exits_before_14": 0.6690401744659608,
-   "gateway": "West",
-   "kinds": [
-    "tour",
-    "tour",
-    "work",
-    "work"
+  "S1+S2": {
+   "call": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: re-tender",
+    "Rutas Cierzo: improvement notice",
+    "Meseta Carga: improvement notice",
+    "Bética Trans: renew",
+    "Galaica de Portes: re-tender"
    ],
-   "main": "WE",
-   "peak_hour": 17,
-   "ratio": 16.364377182770664,
-   "res_busier": 0.8,
-   "streams": 4
+   "rates": {
+    "Bética Trans": 2.11,
+    "Cargas Levantia": 4.195,
+    "Galaica de Portes": 5.143,
+    "Meseta Carga": 3.487,
+    "Rutas Cierzo": 2.908,
+    "Transportes Arlanzón Norte": 1.272
+   },
+   "wrong": 4
   },
-  "Thrangill": {
-   "a_core": 0.8184997610236627,
-   "a_pack": 0.9220095235633562,
-   "brief": 0.6,
-   "busier_west": false,
-   "exits_before_14": 0.6620882951724907,
-   "gateway": "East",
-   "kinds": [
-    "tour",
-    "tour",
-    "work",
-    "work"
+  "S2": {
+   "call": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: improvement notice",
+    "Meseta Carga: renew",
+    "Bética Trans: renew",
+    "Galaica de Portes: re-tender"
    ],
-   "main": "EW",
-   "peak_hour": 17,
-   "ratio": 35.316348813509975,
-   "res_busier": 0.8,
-   "streams": 4
-  },
-  "Wythebeck": {
-   "a_core": 0.8717717701375666,
-   "a_pack": 0.9368766822107513,
-   "brief": 0.45,
-   "busier_west": false,
-   "exits_before_14": 0.581235270784236,
-   "gateway": "East",
-   "kinds": [
-    "tour",
-    "tour",
-    "work",
-    "work"
-   ],
-   "main": "EW",
-   "peak_hour": 16,
-   "ratio": 19.529274822488652,
-   "res_busier": 0.8,
-   "streams": 4
+   "rates": {
+    "Bética Trans": 1.961,
+    "Cargas Levantia": 2.85,
+    "Galaica de Portes": 3.646,
+    "Meseta Carga": 2.009,
+    "Rutas Cierzo": 2.63,
+    "Transportes Arlanzón Norte": 1.144
+   },
+   "wrong": 2
   }
  },
- "quick": {
-  "Corvendale East": 240.96688277820516,
-  "Corvendale West": 983.131156437481,
-  "Stanraw East": 265.90549760752754,
-  "Stanraw West": 920.4016919349561,
-  "Thrangill East": 986.9270499978581,
-  "Thrangill West": 223.1971330086776,
-  "Wythebeck East": 537.1065556238982,
-  "Wythebeck West": 94.26599339570964
+ "loss_credit": {
+  "Bética Trans": 1.587,
+  "Cargas Levantia": 1.078,
+  "Galaica de Portes": 1.525,
+  "Meseta Carga": 0.913,
+  "Rutas Cierzo": 1.962,
+  "Transportes Arlanzón Norte": 1.309
  },
- "reflex_modules_total": 7,
- "road_rows_by_valley": {
-  "Corvendale": 861751,
-  "Stanraw": 477900,
-  "Thrangill": 950172,
-  "Wythebeck": 706921
+ "loss_d": {
+  "Bética Trans": 2.198,
+  "Cargas Levantia": 2.406,
+  "Galaica de Portes": 2.605,
+  "Meseta Carga": 2.392,
+  "Rutas Cierzo": 1.799,
+  "Transportes Arlanzón Norte": 1.499
  },
- "route_answers": {
-  "cutoff": [
-   "Corvendale West: 2",
-   "Corvendale East: 0",
-   "Thrangill West: 0",
-   "Thrangill East: 2",
-   "Wythebeck West: 0",
-   "Wythebeck East: 1",
-   "Stanraw West: 2",
-   "Stanraw East: 0"
-  ],
-  "cutoff:S1 fitted, S2 by the window match": [
-   "Corvendale West: 3",
-   "Corvendale East: 0",
-   "Thrangill West: 0",
-   "Thrangill East: 3",
-   "Wythebeck West: 0",
-   "Wythebeck East: 2",
-   "Stanraw West: 3",
-   "Stanraw East: 0"
-  ],
-  "cutoff:S1 fitted, S2 by the window match at the bell's half-height width": [
-   "Corvendale West: 3",
-   "Corvendale East: 0",
-   "Thrangill West: 0",
-   "Thrangill East: 3",
-   "Wythebeck West: 0",
-   "Wythebeck East: 2",
-   "Stanraw West: 2",
-   "Stanraw East: 0"
-  ],
-  "cutoff:S1 fitted, S2 by the window match at two standard deviations": [
-   "Corvendale West: 3",
-   "Corvendale East: 0",
-   "Thrangill West: 0",
-   "Thrangill East: 3",
-   "Wythebeck West: 0",
-   "Wythebeck East: 2",
-   "Stanraw West: 3",
-   "Stanraw East: 0"
-  ],
-  "cutoff:S2 fitted, S1 by the day's fill": [
-   "Corvendale West: 1",
-   "Corvendale East: 0",
-   "Thrangill West: 0",
-   "Thrangill East: 1",
-   "Wythebeck West: 0",
-   "Wythebeck East: 0",
-   "Stanraw West: 1",
-   "Stanraw East: 0"
-  ],
-  "cutoff:S2 fitted, S1 by the grid carried to zero": [
-   "Corvendale West: 1",
-   "Corvendale East: 0",
-   "Thrangill West: 1",
-   "Thrangill East: 1",
-   "Wythebeck West: 0",
-   "Wythebeck East: 1",
-   "Stanraw West: 1",
-   "Stanraw East: 1"
-  ],
-  "generous": [
-   "Corvendale West: 3",
-   "Corvendale East: 1",
-   "Thrangill West: 0",
-   "Thrangill East: 3",
-   "Wythebeck West: 0",
-   "Wythebeck East: 3",
-   "Stanraw West: 3",
-   "Stanraw East: 0"
-  ],
-  "generous:S2 fitted, S1 by a borrowed stay": [
-   "Corvendale West: 3",
-   "Corvendale East: 2",
-   "Thrangill West: 2",
-   "Thrangill East: 3",
-   "Wythebeck West: 0",
-   "Wythebeck East: 2",
-   "Stanraw West: 3",
-   "Stanraw East: 2"
-  ],
-  "generous:S2 fitted, S1 by the stay the road logs give": [
-   "Corvendale West: 3",
-   "Corvendale East: 1",
-   "Thrangill West: 2",
-   "Thrangill East: 3",
-   "Wythebeck West: 0",
-   "Wythebeck East: 1",
-   "Stanraw West: 3",
-   "Stanraw East: 2"
-  ],
-  "generous:S2 fitted, S1 by the variance across days": [
-   "Corvendale West: 3",
-   "Corvendale East: 3",
-   "Thrangill West: 2",
-   "Thrangill East: 3",
-   "Wythebeck West: 1",
-   "Wythebeck East: 3",
-   "Stanraw West: 3",
-   "Stanraw East: 1"
-  ],
-  "generous:S2 fitted, the road's own entries in S1's place": [
-   "Corvendale West: 3",
-   "Corvendale East: 1",
-   "Thrangill West: 1",
-   "Thrangill East: 3",
-   "Wythebeck West: 1",
-   "Wythebeck East: 3",
-   "Stanraw West: 1",
-   "Stanraw East: 1"
-  ],
-  "generous:a borrowed stay and the window match": [
-   "Corvendale West: 3",
-   "Corvendale East: 0",
-   "Thrangill West: 0",
-   "Thrangill East: 3",
-   "Wythebeck West: 0",
-   "Wythebeck East: 3",
-   "Stanraw West: 3",
-   "Stanraw East: 1"
-  ],
-  "golden": [
-   "Corvendale West: 3",
-   "Corvendale East: 2",
-   "Thrangill West: 1",
-   "Thrangill East: 2",
-   "Wythebeck West: 0",
-   "Wythebeck East: 2",
-   "Stanraw West: 2",
-   "Stanraw East: 1"
-  ],
-  "hedge": [
-   "Corvendale West: 2",
-   "Corvendale East: 0",
-   "Thrangill West: 0",
-   "Thrangill East: 2",
-   "Wythebeck West: 0",
-   "Wythebeck East: 1",
-   "Stanraw West: 2",
-   "Stanraw East: 0"
-  ],
-  "hedge:S1 fitted, S2 by the fit on the car parks' days": [
-   "Corvendale West: 3",
-   "Corvendale East: 1",
-   "Thrangill West: 0",
-   "Thrangill East: 3",
-   "Wythebeck West: 0",
-   "Wythebeck East: 2",
-   "Stanraw West: 2",
-   "Stanraw East: 0"
-  ],
-  "hedge:S1 fitted, S2 by what accumulates at each end": [
-   "Corvendale West: 3",
-   "Corvendale East: 0",
-   "Thrangill West: 0",
-   "Thrangill East: 3",
-   "Wythebeck West: 0",
-   "Wythebeck East: 2",
-   "Stanraw West: 3",
-   "Stanraw East: 0"
-  ],
-  "hedge:the variance across days, S2 by the fit on the car parks' days": [
-   "Corvendale West: 3",
-   "Corvendale East: 2",
-   "Thrangill West: 1",
-   "Thrangill East: 3",
-   "Wythebeck West: 0",
-   "Wythebeck East: 3",
-   "Stanraw West: 3",
-   "Stanraw East: 1"
-  ],
-  "lost S1": [
-   "Corvendale West: 1",
-   "Corvendale East: 0",
-   "Thrangill West: 1",
-   "Thrangill East: 1",
-   "Wythebeck West: 0",
-   "Wythebeck East: 1",
-   "Stanraw West: 1",
-   "Stanraw East: 0"
-  ],
-  "lost S2": [
-   "Corvendale West: 3",
-   "Corvendale East: 1",
-   "Thrangill West: 0",
-   "Thrangill East: 3",
-   "Wythebeck West: 0",
-   "Wythebeck East: 2",
-   "Stanraw West: 3",
-   "Stanraw East: 0"
-  ],
-  "reflex": [
-   "Corvendale West: 2",
-   "Corvendale East: 0",
-   "Thrangill West: 0",
-   "Thrangill East: 2",
-   "Wythebeck West: 0",
-   "Wythebeck East: 1",
-   "Stanraw West: 2",
-   "Stanraw East: 0"
-  ],
-  "rigorous": [
-   "Corvendale West: 2",
-   "Corvendale East: 0",
-   "Thrangill West: 0",
-   "Thrangill East: 2",
-   "Wythebeck West: 0",
-   "Wythebeck East: 1",
-   "Stanraw West: 2",
-   "Stanraw East: 0"
-  ],
-  "rigorous_accumulation": [
-   "Corvendale West: 2",
-   "Corvendale East: 0",
-   "Thrangill West: 0",
-   "Thrangill East: 2",
-   "Wythebeck West: 0",
-   "Wythebeck East: 1",
-   "Stanraw West: 2",
-   "Stanraw East: 0"
-  ]
+ "loss_routes": {
+  "a pooled regression with no branch structure": {
+   "Bética Trans": 6.49,
+   "Cargas Levantia": 8.09,
+   "Galaica de Portes": 2.24,
+   "Meseta Carga": 11.37,
+   "Rutas Cierzo": 11.3,
+   "Transportes Arlanzón Norte": 3.49
+  },
+  "every unit the counts lost": {
+   "Bética Trans": 25.44,
+   "Cargas Levantia": 26.9,
+   "Galaica de Portes": 21.15,
+   "Meseta Carga": 30.63,
+   "Rutas Cierzo": 30.21,
+   "Transportes Arlanzón Norte": 22.34
+  },
+  "heavy against light at a quarter over, less its counting-branch reading": {
+   "Bética Trans": 7.89,
+   "Cargas Levantia": 5.09,
+   "Galaica de Portes": 7.35,
+   "Meseta Carga": 6.96,
+   "Rutas Cierzo": 9.57,
+   "Transportes Arlanzón Norte": 7.2
+  },
+  "heavy against light windows at a half over": {
+   "Bética Trans": 10.6,
+   "Cargas Levantia": 8.02,
+   "Galaica de Portes": 10.6,
+   "Meseta Carga": 9.56,
+   "Rutas Cierzo": 12.56,
+   "Transportes Arlanzón Norte": 9.86
+  },
+  "heavy against light windows at a quarter over": {
+   "Bética Trans": 10.88,
+   "Cargas Levantia": 7.79,
+   "Galaica de Portes": 10.34,
+   "Meseta Carga": 10.11,
+   "Rutas Cierzo": 12.52,
+   "Transportes Arlanzón Norte": 9.99
+  },
+  "the claims raised": {
+   "Bética Trans": 1.72,
+   "Cargas Levantia": 1.05,
+   "Galaica de Portes": 1.65,
+   "Meseta Carga": 1.36,
+   "Rutas Cierzo": 2.15,
+   "Transportes Arlanzón Norte": 1.55
+  },
+  "the counted lanes' door rate carried over": {
+   "Bética Trans": 2.2,
+   "Cargas Levantia": 2.41,
+   "Galaica de Portes": 2.6,
+   "Meseta Carga": 2.39,
+   "Rutas Cierzo": 1.8,
+   "Transportes Arlanzón Norte": 1.5
+  },
+  "the excess count loss per unit sold over the counting branches'": {
+   "Bética Trans": 8.97,
+   "Cargas Levantia": 10.37,
+   "Galaica de Portes": 4.55,
+   "Meseta Carga": 14.26,
+   "Rutas Cierzo": 13.66,
+   "Transportes Arlanzón Norte": 5.83
+  },
+  "the fit with no stock term": {
+   "Bética Trans": 8.77,
+   "Cargas Levantia": 5.89,
+   "Galaica de Portes": 8.76,
+   "Meseta Carga": 7.32,
+   "Rutas Cierzo": 10.93,
+   "Transportes Arlanzón Norte": 8.11
+  }
  },
- "routes": {
-  "cutoff": {
-   "Corvendale East": 105.67244797707347,
-   "Corvendale West": 1203.9942186895933,
-   "Stanraw East": 231.22089019623084,
-   "Stanraw West": 1133.6091751632462,
-   "Thrangill East": 1311.5108331681954,
-   "Thrangill West": 128.73099689716403,
-   "Wythebeck East": 687.550346335207,
-   "Wythebeck West": 23.20782359943365
+ "loss_x": {
+  "Bética Trans": 7.842,
+  "Cargas Levantia": 4.757,
+  "Galaica de Portes": 7.632,
+  "Meseta Carga": 6.169,
+  "Rutas Cierzo": 9.851,
+  "Transportes Arlanzón Norte": 7.211
+ },
+ "named_routes": {
+  "direct": {
+   "call": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: re-tender",
+    "Rutas Cierzo: improvement notice",
+    "Meseta Carga: re-tender",
+    "Bética Trans: renew",
+    "Galaica de Portes: re-tender"
+   ],
+   "rates": {
+    "Bética Trans": 1.969,
+    "Cargas Levantia": 7.673,
+    "Galaica de Portes": 8.142,
+    "Meseta Carga": 6.04,
+    "Rutas Cierzo": 2.972,
+    "Transportes Arlanzón Norte": 1.52
+   }
   },
-  "cutoff:S1 fitted, S2 by the window match": {
-   "Corvendale East": 268.25447716165496,
-   "Corvendale West": 3056.395927444632,
-   "Stanraw East": 328.57705032667775,
-   "Stanraw West": 1610.9182811392418,
-   "Thrangill East": 2007.021775356713,
-   "Thrangill West": 196.99868838433864,
-   "Wythebeck East": 1437.9895893910218,
-   "Wythebeck West": 48.538421813460104
+  "one fact S1 (mean residual)": {
+   "call": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: improvement notice",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: improvement notice",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "rates": {
+    "Bética Trans": 2.934,
+    "Cargas Levantia": 3.431,
+    "Galaica de Portes": 4.678,
+    "Meseta Carga": 2.631,
+    "Rutas Cierzo": 4.124,
+    "Transportes Arlanzón Norte": 2.035
+   }
   },
-  "cutoff:S1 fitted, S2 by the window match at the bell's half-height width": {
-   "Corvendale East": 468.1307801829118,
-   "Corvendale West": 2856.5196244233753,
-   "Stanraw East": 474.32719836432904,
-   "Stanraw West": 1465.1681331015907,
-   "Thrangill East": 1877.5475451788889,
-   "Thrangill West": 326.47291856216276,
-   "Wythebeck East": 1346.1160903167238,
-   "Wythebeck West": 140.41192088775807
-  },
-  "cutoff:S1 fitted, S2 by the window match at two standard deviations": {
-   "Corvendale East": 356.92983058574697,
-   "Corvendale West": 2967.72057402054,
-   "Stanraw East": 402.71252805296075,
-   "Stanraw West": 1536.7828034129589,
-   "Thrangill East": 1951.3634562288546,
-   "Thrangill West": 252.65700751219703,
-   "Wythebeck East": 1396.5398701023792,
-   "Wythebeck West": 89.98814110210253
-  },
-  "cutoff:S2 fitted, S1 by the day's fill": {
-   "Corvendale East": 401.37175448350325,
-   "Corvendale West": 822.726284732183,
-   "Stanraw East": 444.942297965347,
-   "Stanraw West": 741.3648915771366,
-   "Thrangill East": 755.4865578869059,
-   "Thrangill West": 454.63762511962983,
-   "Wythebeck East": 469.1265326690611,
-   "Wythebeck West": 162.24601635054674
-  },
-  "cutoff:S2 fitted, S1 by the grid carried to zero": {
-   "Corvendale East": 429.4290089095874,
-   "Corvendale West": 880.2376577570793,
-   "Stanraw East": 511.8999791676581,
-   "Stanraw West": 852.9300861918189,
-   "Thrangill East": 899.15015169558,
-   "Thrangill West": 541.0916783697794,
-   "Wythebeck East": 528.1121523978233,
-   "Wythebeck West": 182.64601753681737
-  },
-  "generous": {
-   "Corvendale East": 554.5643724908728,
-   "Corvendale West": 6318.508855923299,
-   "Stanraw East": 443.52117988930917,
-   "Stanraw West": 2174.4561162923214,
-   "Thrangill East": 2707.9915805339874,
-   "Thrangill West": 265.80219311582334,
-   "Wythebeck East": 2292.0223613447047,
-   "Wythebeck West": 77.365753550376
-  },
-  "generous:S2 fitted, S1 by a borrowed stay": {
-   "Corvendale East": 1242.1014443868532,
-   "Corvendale West": 2546.0424037956946,
-   "Stanraw East": 1273.6392829085733,
-   "Stanraw West": 2122.1435974950514,
-   "Thrangill East": 2180.9095246154525,
-   "Thrangill West": 1312.4304019984672,
-   "Wythebeck East": 1407.8841931707686,
-   "Wythebeck West": 486.9125617885253
-  },
-  "generous:S2 fitted, S1 by the stay the road logs give": {
-   "Corvendale East": 966.5114839372848,
-   "Corvendale West": 1981.1419050998359,
-   "Stanraw East": 1076.2522944220464,
-   "Stanraw West": 1793.2564946342477,
-   "Thrangill East": 1862.2952671861099,
-   "Thrangill West": 1120.6943243479436,
-   "Wythebeck East": 908.2816515872703,
-   "Wythebeck West": 314.12650837697674
-  },
-  "generous:S2 fitted, S1 by the variance across days": {
-   "Corvendale East": 2253.624605223403,
-   "Corvendale West": 4619.4486231907695,
-   "Stanraw East": 981.9116367602908,
-   "Stanraw West": 1636.06565942134,
-   "Thrangill East": 1856.5542722552748,
-   "Thrangill West": 1117.2395013945359,
-   "Wythebeck East": 1760.518148300889,
-   "Wythebeck West": 608.869966594192
-  },
-  "generous:S2 fitted, the road's own entries in S1's place": {
-   "Corvendale East": 872.020675734145,
-   "Corvendale West": 1787.4559501069427,
-   "Stanraw East": 541.5435951490248,
-   "Stanraw West": 902.3224146993049,
-   "Thrangill East": 1564.1972219572988,
-   "Thrangill West": 941.3045179764069,
-   "Wythebeck East": 1534.8108196711476,
-   "Wythebeck West": 530.8097581405115
-  },
-  "generous:a borrowed stay and the window match": {
-   "Corvendale East": 305.6521509748597,
-   "Corvendale West": 3482.4916972076885,
-   "Stanraw East": 575.292089798185,
-   "Stanraw West": 2820.4907906054395,
-   "Thrangill East": 3181.0999111761876,
-   "Thrangill West": 312.2400154377324,
-   "Wythebeck East": 1832.92745720656,
-   "Wythebeck West": 61.869297752734006
-  },
-  "golden": {
-   "Corvendale East": 1090.1257278347696,
-   "Corvendale West": 2234.524676771517,
-   "Stanraw East": 727.4368032855999,
-   "Stanraw West": 1212.0585281803196,
-   "Thrangill East": 1375.980958852581,
-   "Thrangill West": 828.0395048884707,
-   "Wythebeck East": 1104.529699136692,
-   "Wythebeck West": 381.9983120677898
-  },
-  "hedge": {
-   "Corvendale East": 250.58564123794807,
-   "Corvendale West": 1022.3751430757775,
-   "Stanraw East": 290.11321884091933,
-   "Stanraw West": 1004.1939707015641,
-   "Thrangill East": 1102.7896598890995,
-   "Thrangill West": 249.39988259456047,
-   "Wythebeck East": 576.7056538552999,
-   "Wythebeck West": 101.2159147721511
-  },
-  "hedge:S1 fitted, S2 by the fit on the car parks' days": {
-   "Corvendale East": 637.3833758267274,
-   "Corvendale West": 2687.2670287795595,
-   "Stanraw East": 466.4857392266315,
-   "Stanraw West": 1473.0095922392882,
-   "Thrangill East": 1770.382916290837,
-   "Thrangill West": 433.6375474502145,
-   "Wythebeck East": 1276.6551781215055,
-   "Wythebeck West": 209.8728330829763
-  },
-  "hedge:S1 fitted, S2 by what accumulates at each end": {
-   "Corvendale East": 2.8474755757731276,
-   "Corvendale West": 3321.802929030514,
-   "Stanraw East": 334.36604623006605,
-   "Stanraw West": 1605.1292852358536,
-   "Thrangill East": 1942.344614045637,
-   "Thrangill West": 261.6758496954147,
-   "Wythebeck East": 1309.8432897780458,
-   "Wythebeck West": 176.68472142643597
-  },
-  "hedge:the variance across days, S2 by the fit on the car parks' days": {
-   "Corvendale East": 1317.6671479688139,
-   "Corvendale West": 5555.406080445358,
-   "Stanraw East": 629.6736344112646,
-   "Stanraw West": 1988.303661770366,
-   "Thrangill East": 2388.7045424729945,
-   "Thrangill West": 585.0892311768164,
-   "Wythebeck East": 2034.8702365920392,
-   "Wythebeck West": 334.5178783030415
-  },
-  "lost S1": {
-   "Corvendale East": 417.3934497240628,
-   "Corvendale West": 855.5673345896628,
-   "Stanraw East": 485.4493172297164,
-   "Stanraw West": 808.857872312767,
-   "Thrangill East": 844.1786697656079,
-   "Thrangill West": 508.0108727180521,
-   "Wythebeck East": 503.7136875931714,
-   "Wythebeck West": 174.2078810342796
-  },
-  "lost S2": {
-   "Corvendale East": 654.4660792354364,
-   "Corvendale West": 2670.1843253708507,
-   "Stanraw East": 434.7292807184433,
-   "Stanraw West": 1504.7660507474764,
-   "Thrangill East": 1797.5075987743642,
-   "Thrangill West": 406.51286496668746,
-   "Wythebeck East": 1264.5845011416343,
-   "Wythebeck West": 221.9435100628476
-  },
-  "reflex": {
-   "Corvendale East": 250.58564123794807,
-   "Corvendale West": 1022.3751430757775,
-   "Stanraw East": 290.11321884091933,
-   "Stanraw West": 1004.1939707015641,
-   "Thrangill East": 1102.7896598890995,
-   "Thrangill West": 249.39988259456047,
-   "Wythebeck East": 576.7056538552999,
-   "Wythebeck West": 101.2159147721511
+  "one fact S2 (excess rate)": {
+   "call": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: re-tender",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: improvement notice",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "rates": {
+    "Bética Trans": 3.074,
+    "Cargas Levantia": 4.055,
+    "Galaica de Portes": 3.934,
+    "Meseta Carga": 2.625,
+    "Rutas Cierzo": 4.726,
+    "Transportes Arlanzón Norte": 1.795
+   }
   },
   "rigorous": {
-   "Corvendale East": 251.08196640801143,
-   "Corvendale West": 1058.5847002586554,
-   "Stanraw East": 328.26774657752503,
-   "Stanraw West": 1036.562318781952,
-   "Thrangill East": 1156.8765232547926,
-   "Thrangill West": 283.36530681056695,
-   "Wythebeck East": 610.4110324190897,
-   "Wythebeck West": 100.34713751555091
+   "call": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: re-tender",
+    "Rutas Cierzo: improvement notice",
+    "Meseta Carga: improvement notice",
+    "Bética Trans: renew",
+    "Galaica de Portes: re-tender"
+   ],
+   "rates": {
+    "Bética Trans": 2.272,
+    "Cargas Levantia": 3.873,
+    "Galaica de Portes": 4.58,
+    "Meseta Carga": 3.154,
+    "Rutas Cierzo": 3.035,
+    "Transportes Arlanzón Norte": 1.481
+   }
   },
-  "rigorous_accumulation": {
-   "Corvendale East": 1.1216950331291045,
-   "Corvendale West": 1308.5449716335377,
-   "Stanraw East": 235.29462810578045,
-   "Stanraw West": 1129.5354372536965,
-   "Thrangill East": 1269.246818517449,
-   "Thrangill West": 170.99501154791042,
-   "Wythebeck East": 626.2793654251229,
-   "Wythebeck West": 84.4788045095176
+  "run calibrated": {
+   "call": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: re-tender",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: improvement notice",
+    "Bética Trans: improvement notice",
+    "Galaica de Portes: re-tender"
+   ],
+   "rates": {
+    "Bética Trans": 3.208,
+    "Cargas Levantia": 4.278,
+    "Galaica de Portes": 5.282,
+    "Meseta Carga": 3.391,
+    "Rutas Cierzo": 4.408,
+    "Transportes Arlanzón Norte": 2.338
+   }
+  },
+  "run cutoff": {
+   "call": [
+    "Transportes Arlanzón Norte: improvement notice",
+    "Cargas Levantia: re-tender",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: re-tender",
+    "Bética Trans: re-tender",
+    "Galaica de Portes: re-tender"
+   ],
+   "rates": {
+    "Bética Trans": 3.583,
+    "Cargas Levantia": 4.876,
+    "Galaica de Portes": 6.241,
+    "Meseta Carga": 3.815,
+    "Rutas Cierzo": 4.759,
+    "Transportes Arlanzón Norte": 2.537
+   }
+  },
+  "run generous": {
+   "call": [
+    "Transportes Arlanzón Norte: re-tender",
+    "Cargas Levantia: re-tender",
+    "Rutas Cierzo: re-tender",
+    "Meseta Carga: improvement notice",
+    "Bética Trans: re-tender",
+    "Galaica de Portes: re-tender"
+   ],
+   "rates": {
+    "Bética Trans": 5.456,
+    "Cargas Levantia": 5.774,
+    "Galaica de Portes": 5.36,
+    "Meseta Carga": 3.064,
+    "Rutas Cierzo": 7.136,
+    "Transportes Arlanzón Norte": 4.11
+   }
+  },
+  "run hedge": {
+   "call": [
+    "Transportes Arlanzón Norte: renew",
+    "Cargas Levantia: re-tender",
+    "Rutas Cierzo: improvement notice",
+    "Meseta Carga: re-tender",
+    "Bética Trans: renew",
+    "Galaica de Portes: re-tender"
+   ],
+   "rates": {
+    "Bética Trans": 1.969,
+    "Cargas Levantia": 7.673,
+    "Galaica de Portes": 8.142,
+    "Meseta Carga": 6.04,
+    "Rutas Cierzo": 2.972,
+    "Transportes Arlanzón Norte": 1.52
+   }
   }
  },
- "s1_family": {
-  "Corvendale": [
-   3324.650404606287,
-   3365.1037581699347,
-   3353.235294117647,
-   3335.500267379679,
-   3387.618067226891,
-   3339.449346405229
+ "nearest_line": {
+  "carrier": "Cargas Levantia",
+  "distance": 0.294
+ },
+ "ontime": {
+  "Bética Trans": 93.45,
+  "Cargas Levantia": 89.51,
+  "Galaica de Portes": 85.71,
+  "Meseta Carga": 93.33,
+  "Rutas Cierzo": 89.57,
+  "Transportes Arlanzón Norte": 96.43
+ },
+ "ontime_lane": {
+  "Bética Trans": [
+   94.54,
+   92.76
   ],
-  "Stanraw": [
-   1939.4953314659197,
-   1946.1503267973853,
-   1942.3093681917212,
-   1940.51045751634,
-   1947.7056800497976,
-   1933.5980392156866
+  "Cargas Levantia": [
+   90.69,
+   88.33
   ],
-  "Thrangill": [
-   2204.0204637410516,
-   2216.6666666666665,
-   2214.3545751633987,
-   2205.0239156268567,
-   2220.7624649859945,
-   2221.9787581699347
+  "Galaica de Portes": [
+   87.23,
+   84.29
   ],
-  "Wythebeck": [
-   1486.5280112044818,
-   1494.9093137254904,
-   1489.6824618736382,
-   1487.7539215686274,
-   1504.6384064737008,
-   1507.223311546841
+  "Meseta Carga": [
+   93.77,
+   92.3
+  ],
+  "Rutas Cierzo": [
+   90.14,
+   89.29
+  ],
+  "Transportes Arlanzón Norte": [
+   96.67,
+   96.23
   ]
  },
- "s1_rivals": {
-  "across": {
-   "Corvendale": 6873.073228414172,
-   "Stanraw": 2617.9772961816307,
-   "Thrangill": 2973.7937736498106,
-   "Wythebeck": 2369.388114895081
+ "ontime_routes": {
+  "both mean delays taken off": {
+   "Bética Trans": 95.11,
+   "Cargas Levantia": 93.44,
+   "Galaica de Portes": 90.8,
+   "Meseta Carga": 95.46,
+   "Rutas Cierzo": 92.06,
+   "Transportes Arlanzón Norte": 97.33
   },
-  "borrowed": {
-   "Corvendale": 3788.143848182548,
-   "Stanraw": 3395.7828804036244,
-   "Thrangill": 3493.33992661392,
-   "Wythebeck": 1894.7967549592938
+  "consignments whose stamps agree within 2 minutes": {
+   "Bética Trans": 92.82,
+   "Cargas Levantia": 83.38,
+   "Galaica de Portes": 78.78,
+   "Meseta Carga": 86.77,
+   "Rutas Cierzo": 88.71,
+   "Transportes Arlanzón Norte": 95.49
   },
-  "fill": {
-   "Corvendale": 1224.0980392156862,
-   "Stanraw": 1186.3071895424837,
-   "Thrangill": 1210.1241830065358,
-   "Wythebeck": 631.3725490196078
+  "consignments whose stamps agree within 20 minutes": {
+   "Bética Trans": 92.43,
+   "Cargas Levantia": 83.52,
+   "Galaica de Portes": 78.48,
+   "Meseta Carga": 86.33,
+   "Rutas Cierzo": 88.33,
+   "Transportes Arlanzón Norte": 95.85
   },
-  "rich": {
-   "Corvendale": 1309.6666666666667,
-   "Stanraw": 1364.830065359477,
-   "Thrangill": 1440.2418300653594,
-   "Wythebeck": 710.7581699346406
+  "consignments whose stamps agree within 45 minutes": {
+   "Bética Trans": 92.65,
+   "Cargas Levantia": 83.15,
+   "Galaica de Portes": 78.38,
+   "Meseta Carga": 86.22,
+   "Rutas Cierzo": 88.25,
+   "Transportes Arlanzón Norte": 95.76
   },
-  "rises": {
-   "Corvendale": 1272.9607843137255,
-   "Stanraw": 1294.3071895424835,
-   "Thrangill": 1352.18954248366,
-   "Wythebeck": 677.921568627451
+  "the delay model applied row by row": {
+   "Bética Trans": 93.15,
+   "Cargas Levantia": 87.31,
+   "Galaica de Portes": 83.5,
+   "Meseta Carga": 90.16,
+   "Rutas Cierzo": 89.08,
+   "Transportes Arlanzón Norte": 96.11
   },
-  "roadsub": {
-   "Corvendale": 2659.4766258410878,
-   "Stanraw": 1443.8660098483297,
-   "Thrangill": 2505.5017399337057,
-   "Wythebeck": 2065.620577811659
+  "the desk check-in as the arrival": {
+   "Bética Trans": 82.1,
+   "Cargas Levantia": 76.17,
+   "Galaica de Portes": 70.35,
+   "Meseta Carga": 72.88,
+   "Rutas Cierzo": 75.0,
+   "Transportes Arlanzón Norte": 88.55
   },
-  "valleystay": {
-   "Corvendale": 2947.6533890371206,
-   "Stanraw": 2869.508789056294,
-   "Thrangill": 2982.9895915340535,
-   "Wythebeck": 1222.408159964247
+  "the earlier stamp as the arrival": {
+   "Bética Trans": 92.7,
+   "Cargas Levantia": 82.84,
+   "Galaica de Portes": 78.3,
+   "Meseta Carga": 86.07,
+   "Rutas Cierzo": 88.22,
+   "Transportes Arlanzón Norte": 95.74
+  },
+  "the earlier stamp less its mean residual": {
+   "Bética Trans": 93.24,
+   "Cargas Levantia": 88.36,
+   "Galaica de Portes": 84.38,
+   "Meseta Carga": 91.29,
+   "Rutas Cierzo": 89.21,
+   "Transportes Arlanzón Norte": 96.29
+  },
+  "the handheld confirmation as the arrival": {
+   "Bética Trans": 91.55,
+   "Cargas Levantia": 63.28,
+   "Galaica de Portes": 61.02,
+   "Meseta Carga": 71.82,
+   "Rutas Cierzo": 86.27,
+   "Transportes Arlanzón Norte": 93.44
+  },
+  "the two-way regression on driver and desk, stamps shifted": {
+   "Bética Trans": 92.03,
+   "Cargas Levantia": 84.23,
+   "Galaica de Portes": 81.12,
+   "Meseta Carga": 87.57,
+   "Rutas Cierzo": 87.43,
+   "Transportes Arlanzón Norte": 94.8
   }
  },
- "s2_family": {
-  "Corvendale": [
-   67.21081632148734,
-   67.1432084221159,
-   67.21943599766277,
-   66.64717297051651,
-   67.08423844242962,
-   66.92525166478246,
-   67.08157360659604,
-   66.52207279875448,
-   68.04869430171344,
-   68.40707279834075,
-   68.19315121338101,
-   68.07785418269897,
-   68.21954256400838,
-   68.12477271139117,
-   67.77026463074549,
-   67.20861704469299,
-   67.34891800839003,
-   67.33745084096279
+ "planned_2027": {
+  "Bética Trans": [
+   520225.05,
+   630739.67
   ],
-  "Stanraw": [
-   62.49350068113932,
-   62.933208116918074,
-   62.595734699683234,
-   62.2953365450974,
-   62.57312000786507,
-   62.921522451614464,
-   62.68184934664871,
-   62.28047147137783,
-   63.922031517394764,
-   64.38280508225685,
-   63.32069316998016,
-   64.22070474245562,
-   64.28350547702512,
-   62.8483947543418,
-   65.19697118751544,
-   63.26364067831638,
-   63.65121369103166,
-   63.3079023690172
+  "Cargas Levantia": [
+   742619.92,
+   756900.55
   ],
-  "Thrangill": [
-   62.43049833199025,
-   62.453825309247705,
-   62.67980784373799,
-   61.82464337987766,
-   62.44856572942279,
-   62.466564585079645,
-   62.78654203516075,
-   61.85745218403389,
-   62.398359570560714,
-   62.72852303555757,
-   62.88376327604427,
-   62.62347531378845,
-   62.59640056535298,
-   63.54513535443446,
-   61.78340515380408,
-   61.690660976046004,
-   61.426159915712745,
-   61.50265685330012
+  "Galaica de Portes": [
+   792268.4,
+   770706.9
   ],
-  "Wythebeck": [
-   25.697350415769826,
-   24.970722625269104,
-   25.513064341515264,
-   25.56185734244681,
-   25.79858756573487,
-   25.132700817732097,
-   25.51261998000521,
-   25.629706120887963,
-   24.40569823463404,
-   25.468852053323864,
-   25.74088190095892,
-   24.358159280675768,
-   25.6074828616713,
-   25.631833840631046,
-   25.109149574212374,
-   25.222363524235046,
-   24.626936023565847,
-   25.346209529448515
+  "Meseta Carga": [
+   1402921.1,
+   293449.98
+  ],
+  "Rutas Cierzo": [
+   507201.74,
+   726762.51
+  ],
+  "Transportes Arlanzón Norte": [
+   667281.12,
+   671092.61
   ]
  },
- "s2_rivals": {
-  "accum": {
-   "Corvendale": 99.91435263172849,
-   "Stanraw": 82.7601520454631,
-   "Thrangill": 88.12734028561367,
-   "Wythebeck": 11.885731052136347
-  },
-  "match": {
-   "Corvendale": 91.93134782562431,
-   "Stanraw": 83.05863154213777,
-   "Thrangill": 91.06184848892202,
-   "Wythebeck": 3.265220799581914
-  },
-  "match07": {
-   "Corvendale": 85.91939833630872,
-   "Stanraw": 75.5437824124165,
-   "Thrangill": 85.18739168110919,
-   "Wythebeck": 9.445628997867802
-  },
-  "match12": {
-   "Corvendale": 89.26413946888303,
-   "Stanraw": 79.23622080860693,
-   "Thrangill": 88.53653985211449,
-   "Wythebeck": 6.053578568572568
-  },
-  "raw": {
-   "Corvendale": 80.31473990983604,
-   "Stanraw": 77.58544330241497,
-   "Thrangill": 81.55584888369492,
-   "Wythebeck": 14.93032814652544
-  },
-  "regress": {
-   "Corvendale": 80.82855944963008,
-   "Stanraw": 75.94808651206962,
-   "Thrangill": 80.32515783840915,
-   "Wythebeck": 14.118323469257984
-  }
- },
- "split": {
-  "Corvendale": 67.21081632148734,
-  "Stanraw": 62.49350068113932,
-  "Thrangill": 62.43049833199025,
-  "Wythebeck": 25.697350415769826
- },
- "split_1dp": {
-  "Corvendale": 67.2,
-  "Stanraw": 62.5,
-  "Thrangill": 62.4,
-  "Wythebeck": 25.7
- },
- "split_band": {
-  "Corvendale": [
-   65.3722821270163,
-   69.04935051595838
+ "quick_counts": [
+  [
+   10859,
+   13141
   ],
-  "Stanraw": [
-   60.22617581955924,
-   65.19697118751544
+  [
+   13683,
+   13863
   ],
-  "Thrangill": [
-   59.65082311257051,
-   64.97664818780429
+  [
+   7576,
+   15942
   ],
-  "Wythebeck": [
-   23.974076369742765,
-   27.420624461796887
+  [
+   18093,
+   7907
+  ],
+  [
+   8678,
+   13853
+  ],
+  [
+   13514,
+   14486
+  ]
+ ],
+ "r1_counts": {
+  "Bética Trans, cross-dock": 13545,
+  "Bética Trans, direct": 8455,
+  "Cargas Levantia, cross-dock": 13589,
+  "Cargas Levantia, direct": 13411,
+  "Galaica de Portes, cross-dock": 14486,
+  "Galaica de Portes, direct": 13514,
+  "Meseta Carga, cross-dock": 7907,
+  "Meseta Carga, direct": 18093,
+  "Rutas Cierzo, cross-dock": 15590,
+  "Rutas Cierzo, direct": 7410,
+  "Transportes Arlanzón Norte, cross-dock": 13141,
+  "Transportes Arlanzón Norte, direct": 10859
+ },
+ "r2_bands": {
+  "Cargas Levantia": [
+   89.33,
+   89.89
+  ],
+  "Meseta Carga": [
+   93.13,
+   93.62
   ]
  },
- "split_band_print": {
-  "Corvendale": [
-   65.3,
-   69.1
+ "r2_ontime": {
+  "Cargas Levantia": 89.51,
+  "Meseta Carga": 93.33
+ },
+ "r3_bands": {
+  "Bética Trans": [
+   6.319,
+   8.267
   ],
-  "Stanraw": [
-   60.2,
-   65.2
-  ],
-  "Thrangill": [
-   59.6,
-   65.0
-  ],
-  "Wythebeck": [
-   23.9,
-   27.5
+  "Rutas Cierzo": [
+   8.212,
+   10.29
   ]
  },
- "stated": {
-  "band_se": 2.5,
-  "bin10_s": 10.0,
-  "bin_s": 5.0,
-  "box_s": 60.0,
-  "changes_a_day": 216,
-  "family_c2_floor": 73.0,
-  "lag_hi": 1.8,
-  "lag_lo": 0.2,
-  "lines": [
-   500.0,
-   1000.0,
-   1500.0
-  ],
-  "maxlag_s": 2400.0,
-  "module_users": 500.0,
-  "n_arrival_rebuilds": 8,
-  "n_hour_rebuilds": 204,
-  "n_load_rebuilds": 408,
-  "n_split_rebuilds": 51,
-  "peak_from_s": 240.0,
-  "placebo_transits": 1.8,
-  "smooth_s": 30.0,
-  "span": 0.8,
-  "span_hi": 0.9,
-  "span_lo": 0.5
+ "r3_loss": {
+  "Bética Trans": 7.842,
+  "Rutas Cierzo": 9.851
  },
- "through": {
-  "Corvendale": [
-   2339.7464308454378,
-   139.56265759918813
+ "r4_check_miss": 0.232,
+ "r4_rivals": {
+  "carrier stamp is the arrival": 13.4,
+  "delay model applied row by row": 1.75,
+  "desk stamp is the arrival": 13.05,
+  "earlier stamp is the arrival": 3.34,
+  "gap regressed on driver and desk, stamps shifted": 8.01
+ },
+ "r4_stats": {
+  "level": [
+   13.143,
+   13.113,
+   0.087
   ],
-  "Stanraw": [
-   1308.3085376816473,
-   97.11116675573719
+  "old handheld less new": [
+   1.477,
+   1.667,
+   0.301
   ],
-  "Thrangill": [
-   103.3502439283548,
-   3055.028968518892
-  ],
-  "Wythebeck": [
-   98.80928947853627,
-   2052.6177517574242
+  "one clerk less two": [
+   1.664,
+   1.677,
+   0.185
   ]
  },
- "through_se": {
-  "Corvendale": [
-   49.899361264845616,
-   15.942962070220961
+ "r5_counting": 0.22,
+ "r5_rivals": {
+  "heavy against light": 2.93,
+  "no stock term": 1.15,
+  "pooled": 2.31
+ },
+ "rates": {
+  "Bética Trans": 2.889,
+  "Cargas Levantia": 3.206,
+  "Galaica de Portes": 4.39,
+  "Meseta Carga": 2.205,
+  "Rutas Cierzo": 4.053,
+  "Transportes Arlanzón Norte": 2.003
+ },
+ "rates_2026_mix": {
+  "Bética Trans": 2.889,
+  "Cargas Levantia": 3.123,
+  "Galaica de Portes": 4.293,
+  "Meseta Carga": 2.312,
+  "Rutas Cierzo": 4.113,
+  "Transportes Arlanzón Norte": 1.961
+ },
+ "rates_band": {
+  "Bética Trans": [
+   2.628,
+   2.974
   ],
-  "Stanraw": [
-   29.13549889998135,
-   11.545666713866995
+  "Cargas Levantia": [
+   3.035,
+   3.321
   ],
-  "Thrangill": [
-   18.256490535222127,
-   60.769113486466004
+  "Galaica de Portes": [
+   4.187,
+   4.474
   ],
-  "Wythebeck": [
-   11.761823627393712,
-   43.743676094139374
+  "Meseta Carga": [
+   2.092,
+   2.305
+  ],
+  "Rutas Cierzo": [
+   3.748,
+   4.141
+  ],
+  "Transportes Arlanzón Norte": [
+   1.869,
+   2.044
   ]
  },
- "through_share_of_entries": {
-  "Corvendale": 0.4824698335936056,
-  "Stanraw": 0.4932533432470139,
-  "Thrangill": 0.5576351690653992,
-  "Wythebeck": 0.5101737603147674
- },
- "transit": {
-  "Corvendale": [
-   718.5233529840569,
-   715.2764128690832
+ "rates_text": {
+  "Bética Trans": [
+   "2.889",
+   "2.628",
+   "2.974"
   ],
-  "Stanraw": [
-   899.6789415884155,
-   906.8187753259886
+  "Cargas Levantia": [
+   "3.206",
+   "3.035",
+   "3.321"
   ],
-  "Thrangill": [
-   837.9334757821211,
-   839.0448163974196
+  "Galaica de Portes": [
+   "4.390",
+   "4.187",
+   "4.474"
   ],
-  "Wythebeck": [
-   597.182543197409,
-   599.0997841516132
+  "Meseta Carga": [
+   "2.205",
+   "2.092",
+   "2.305"
+  ],
+  "Rutas Cierzo": [
+   "4.053",
+   "3.748",
+   "4.141"
+  ],
+  "Transportes Arlanzón Norte": [
+   "2.003",
+   "1.869",
+   "2.044"
   ]
  },
- "visiting": {
-  "Corvendale": [
-   1787.455950106943,
-   872.0206757341452
-  ],
-  "Stanraw": [
-   902.322414699305,
-   541.5435951490248
-  ],
-  "Thrangill": [
-   941.3045179764072,
-   1564.197221957299
-  ],
-  "Wythebeck": [
-   530.8097581405113,
-   1534.8108196711473
-  ]
+ "refused_fits": {
+  "a branch's deliveries on its main carrier": "counting branches 13.1 against 16.8; against the joint fit 12182 on 6",
+  "each carrier's deliveries on their own": "counting branches 11.6 against 16.8; the other carriers' deliveries at the same branches 751 to 43635 on 5",
+  "no stock term": "counting branches 285.9 against 16.8",
+  "sales and stock slopes common to a category": "counting branches 45.4 against 16.8",
+  "slopes by branch, categories stacked": "counting branches 27.4 against 16.8",
+  "slopes by branch, trimmed": "counting branches 40.4 against 16.8",
+  "slopes by branch, weighted by sales": "counting branches 33.7 against 16.8"
  },
- "west_share": {
-  "Corvendale": 0.6721081632148734,
-  "Stanraw": 0.6249350068113931,
-  "Thrangill": 0.3756950166800975,
-  "Wythebeck": 0.25697350415769826
- }
+ "refused_readings": {
+  "delays fitted on the even days": "the gap's likelihood gives up 1910 against 1549 on 1422 cells",
+  "delays fitted on the odd days": "the gap's likelihood gives up 1979 against 1547 on 1420 cells",
+  "desk cells drawn toward the lane type's, a fixed weight of 60 gaps": "the gap's likelihood gives up 1382 against 1103 on 996 cells",
+  "desk cells pooled to lane type and clerks": "the gap's likelihood gives up 15613 against 1104 on 997 cells",
+  "desk cells with one and two clerks together": "the gap's likelihood gives up 6497 against 1115 on 1008 cells; a two-stamp statistic misses by 10.4 standard errors",
+  "driver cells pooled to carrier and handheld generation": "the gap's likelihood gives up 6222 against 756 on 668 cells",
+  "driver cells with the handheld generations together": "the gap's likelihood gives up 1613 against 501 on 430 cells; a two-stamp statistic misses by 3.6 standard errors",
+  "lateness a mixture of two normals": "the earlier stamp's histogram: chi-square 288 on 188 against 236",
+  "lateness one normal": "a two-stamp statistic misses by 19.6 standard errors; the earlier stamp's histogram: chi-square 9480 on 176 against 223",
+  "thin-cell floors doubled": "the gap's likelihood gives up 777 against 413 on 349 cells"
+ },
+ "stock_term": [
+  4.38,
+  39.2
+ ],
+ "texture": {
+  "booking_rows": 159441,
+  "branches": 300,
+  "by_exception": 190,
+  "cancelled": 2580,
+  "devices": 466,
+  "direct": 110,
+  "drivers": 300,
+  "event_copies": 4785,
+  "event_rows": 454785,
+  "refused": 615,
+  "renumbered": 64,
+  "superseded": 6246,
+  "utc_carrier": "Galaica de Portes"
+ },
+ "weibull_shape": 0.996
 }

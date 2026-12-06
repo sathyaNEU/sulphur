@@ -1,242 +1,194 @@
-"""submission.md from figures.json: Tags, Final Recommendation, Supplementary Questions, Critical Components and
-Step-by-Step (the stump answer goes in after the platform's runs). Every figure is read from figures.json; every
-descriptive figure two sound fits would read differently is stated in words or as a floor, and each is asserted
-here against the cut pack's own measurement."""
-import math
+"""submission.md: the tags and the four answer blocks, every figure from figures.json (results.py on the cut pack)."""
 import os
+import sys
 
-VALLEYS = ["Corvendale", "Thrangill", "Wythebeck", "Stanraw"]
-MEMBERS = ["%s %s" % (v, e) for v in VALLEYS for e in ("West", "East")]
-WORD = {0: "none", 1: "one", 2: "two", 3: "three", 8: "eight"}
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import pack  # noqa: E402
 
-
-def c(x):
-    return "{:,}".format(int(round(x)))
-
-
-def c0(x):
-    return "{:,}".format(int(x))
+CAR = pack.NAME
+LETTER = "abcdefghij"
+WB, CSV = "carrier_service_review_2027.xlsx", "carrier_service_review_2027.csv"
 
 
-def p1(x):
-    return "%.1f" % x
+def _f(x, dp):
+    return "{:,.{}f}".format(x, dp)
 
 
-def rng0(b):
-    return "%s to %s" % (c0(b[0]), c0(b[1]))
-
-
-def rng1(b):
-    return "%.1f to %.1f" % (b[0], b[1])
-
-
-def transit_gap(F):
-    """The widest gap between a road's two fitted bell centres, in whole seconds up."""
-    return int(math.ceil(max(abs(a - b) for a, b in F["transit"].values())))
-
-
-def transit_list(F):
-    return ", ".join("%s %d and %d s" % (v, round(F["transit"][v][0]), round(F["transit"][v][1])) for v in VALLEYS)
-
-
-def checks(F):
-    """The words and floors of the blocks, each asserted on the cut pack."""
-    ts = F["through_share_of_entries"]
-    assert all(0.45 <= x <= 0.60 for x in ts.values()), ts                                    # about half
-    assert all(max(t) / sum(t) >= 0.9 for t in F["through"].values()), F["through"]          # nearly all one way
-    for v in VALLEYS:
-        for j in (0, 1):
-            assert F["match_placebo"][v][j] >= F["match"][v][j], (v, j)                       # as many or more
-    fo = F["falsification_off"]
-    assert fo["golden"] <= 5.0 and min(fo["rivals"].values()) >= 20.0, fo                     # within 5; 20 or more
-    bx = F["box"]
-    assert bx["strip60"]["excess"] >= bx["strip60"]["floor"] and bx["strip60"]["z"] >= 2.0, bx["strip60"]
-    assert (0.95 * bx["bend"]["floor"] <= min(bx["bend"]["excess"]) and max(bx["bend"]["excess"]) <= 1.1 *
-            bx["bend"]["floor"] and min(bx["bend"]["z"]) >= 2.0), bx["bend"]                     # about 140
-    lo, hi = F["split_band"]["Thrangill"]
-    assert lo <= bx["rival_c2"][0] and bx["rival_c2"][1] <= hi, (bx["rival_c2"], lo, hi)
-    assert bx["rival_outside_where_check1_passes"] == 0
-    for g in bx["groupings"].values():
-        assert g["admitted"] >= 1 and g["admitted_outside"] == 0 and g["unrefused"] == 0, g
-    assert F["family"]["c2_range"][0] >= F["stated"]["family_c2_floor"], F["family"]
-    assert F["family"]["call_right"] == 0
-    assert F["band_margin_to_line"] > 0
-    assert F["counts"]["road_repeats"] == 0, F["counts"]["road_repeats"]                     # no row repeats
-    assert transit_gap(F) <= 15, F["transit"]                                                # within a few seconds
-    for m in MEMBERS:
-        b = F["member_band_print"][m]
-        assert all(min(int(x // 500.0), 3) == F["modules"][m] for x in b), (m, b)            # no range reaches a line
+def _list(names):
+    return ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0]
 
 
 def write(path, F):
-    checks(F)
-    g, mb, md = F["members"], F["member_band_print"], F["modules"]
-    a, ab = F["arrivals"], F["arrivals_band_print"]
-    s, sb = F["split_1dp"], F["split_band_print"]
-    bh, bb = F["busiest"], F["busiest_band_print"]
-    rt, st = F["routes"], F["stated"]
-    rv1, rv2 = F["s1_rivals"], F["s2_rivals"]
-    hr = F["busiest_clock_hour"]
-    bx = F["box"]
-    k = F["counts"]
-    order = sorted(MEMBERS, key=lambda m: -g[m])
-    two = [m for m in order if md[m] == 2]
-    one = [m for m in order if md[m] == 1]
-    none_ = [m for m in order if md[m] == 0]
-    three = [m for m in order if md[m] == 3]
-    reflex_none = [m for m in MEMBERS if int(F["route_answers"]["reflex"][MEMBERS.index(m)].split(": ")[1]) == 0
-                   and md[m] > 0]
-    assert len(three) == 1 and len(none_) == 1
+    R, RT, CT = F["rates"], F["rates_text"], F["components_text"]
+    by = F["call_by"]
+    pick = lambda c: [m for m in CAR if by[m] == c]
+    rn, nt, rt = pick("renew"), pick("improvement notice"), pick("re-tender")
+    hz = F["lattice"]["S1+S2"]["rates"]
+    lat = F["lattice"]
+    L = []
+    w = L.append
+    w("## Tags\n")
+    w("**Domain:** General Statistics & Data Science, Missing data, censoring & measurement error (a road carrier "
+      "service review in supply chain and logistics).")
+    w("**Analytical objective:** Comparative Analysis & Explanation.\n")
+    w("## Final Recommendation\n")
+    w("Renew %s and %s, put %s and %s on an improvement notice, and re-tender %s and %s under the 2027 draft award. "
+      "This rejects the reading that takes the earlier of the two arrival stamps as the gate time and carries the "
+      "direct lanes' door shortages over to the cross-dock lanes, which re-tenders Cargas Levantia at %s per cent, "
+      "puts Meseta Carga (%s) and Rutas Cierzo (%s) on notice and renews Bética Trans (%s): both stamps trail the "
+      "vehicle's arrival at the gate, and the cross-dock branches book no shortage at all.\n" % (
+          rn[0], rn[1], nt[0], nt[1], rt[0], rt[1], _f(hz["Cargas Levantia"], 3), _f(hz["Meseta Carga"], 3),
+          _f(hz["Rutas Cierzo"], 3), _f(hz["Bética Trans"], 3)))
+    w("## Supplementary Questions\n")
+    w("### %s and %s\n" % (WB, CSV))
+    w("The workbook gives each carrier's 2027 charge rate and call up front, backed by its 2026 on-time share at the "
+      "branch gate and its units lost per 1,000 on direct and on cross-dock lanes; the CSV carries the same "
+      "carrier-level figures, one row per carrier.\n")
+    w("1. Each carrier's 2027 service failure charge as a percentage of its planned 2027 carriage, and its call "
+      "(improvement notice at 2.5 or more, re-tender at 3.5 or more):")
+    for i, m in enumerate(CAR):
+        w("   %s. %s: %s per cent (band %s to %s), %s." % (LETTER[i], m, RT[m][0], RT[m][1], RT[m][2], by[m]))
+    w("")
+    w("## Critical Components\n")
+    w("1. Cargas Levantia's 2026 on-time share at the branch gate is **%s per cent** of its delivered consignments "
+      "(band **%s to %s**)." % tuple(CT["OT_K2"]))
+    w("2. Meseta Carga's 2026 on-time share at the branch gate is **%s per cent** of its delivered consignments "
+      "(band **%s to %s**)." % tuple(CT["OT_K4"]))
+    w("3. Rutas Cierzo lost **%s units per 1,000** consigned on cross-dock lanes in 2026 (band **%s to %s**)."
+      % tuple(CT["LX_K3"]))
+    w("4. Bética Trans lost **%s units per 1,000** consigned on cross-dock lanes in 2026 (band **%s to %s**).\n"
+      % tuple(CT["LX_K5"]))
+    w("## Step-by-Step\n")
+    T, cnt = F["texture"], F["r1_counts"]
+    w("1. Conformed the 2026 records. `consignments_2026.csv` holds %s booking rows: the %s superseded re-bookings "
+      "give way to the booking in force (contract schedule 3.2) and the %s cancelled and %s refused consignments "
+      "drop out, leaving %s delivered consignments, by carrier direct and cross-dock: %s. `handheld_events_2026.csv` "
+      "holds %s rows, of which %s are re-sent copies of an event id already on file; %s's platform exports UTC "
+      "(the platform clock in `handheld_register.csv`) and is brought to Madrid time; driver and device codes are "
+      "matched through the register, and the %s branches renumbered in March through `branches.csv`. Every "
+      "consignment then has one arrival confirmation and one check-in from `goods_in_log_2026.csv`." % (
+          _f(T["booking_rows"], 0), _f(T["superseded"], 0), _f(T["cancelled"], 0), _f(T["refused"], 0),
+          _f(F["delivered_total"], 0),
+          "; ".join("%s %s and %s" % (m, _f(cnt["%s, direct" % m], 0), _f(cnt["%s, cross-dock" % m], 0)) for m in CAR),
+          _f(T["event_rows"], 0), _f(T["event_copies"], 0), T["utc_carrier"], T["renumbered"]))
+    OR = F["ontime_routes"]
+    w("2. Neither stamp is the gate arrival (contract clause 14; procedure RP-03 section 3: the driver "
+      "confirms after arriving, the desk checks in when the advice note is presented). Read as the arrival, the "
+      "handheld confirmation puts Cargas Levantia at %s per cent on time and Meseta Carga at %s, the check-in at %s "
+      "and %s, and the earlier of the two at %s and %s: each still trails the gate, so each understates the on-time "
+      "share." % (_f(OR["the handheld confirmation as the arrival"]["Cargas Levantia"], 2),
+                  _f(OR["the handheld confirmation as the arrival"]["Meseta Carga"], 2),
+                  _f(OR["the desk check-in as the arrival"]["Cargas Levantia"], 2),
+                  _f(OR["the desk check-in as the arrival"]["Meseta Carga"], 2),
+                  _f(OR["the earlier stamp as the arrival"]["Cargas Levantia"], 2),
+                  _f(OR["the earlier stamp as the arrival"]["Meseta Carga"], 2)))
+    cv = F["conventions"]
+    w("3. Fitted each recorder's delay from the gap between the two stamps, which no arrival time enters: where the "
+      "confirmation is the later stamp the gap runs at the driver's rate, where the check-in is later at the desk's, "
+      "each as an exponential rate (the mean of that side of the gap), and the share of the gap on the driver's side "
+      "gives the share of confirmations made at once. The driver cells are driver by handheld generation (issue and "
+      "return dates in `handheld_register.csv`) and the desk cells branch by clerks on duty (`desk_roster_2026.csv`); "
+      "a desk cell under %d gaps falls back to lane type by clerks, a driver cell under %d gaps or %d consignments to "
+      "carrier by generation. Confirmations made at once run from %s (%s) to %s (%s), the others trail by %s to %s "
+      "minutes on average, and the desk checks in %s minutes after the gate on direct lanes and %s on cross-dock "
+      "lanes. Inside these cells the two sides of the gap have coefficients of variation of %s and %s (an "
+      "exponential's is 1)." % (
+          cv["desk_floor_gaps"], cv["driver_floor_gaps"], cv["driver_floor_consignments"],
+          _f(min(F["at_once"].values()), 3), min(F["at_once"], key=F["at_once"].get),
+          _f(max(F["at_once"].values()), 3), max(F["at_once"], key=F["at_once"].get),
+          _f(min(F["lag_mean"].values()), 1), _f(max(F["lag_mean"].values()), 1),
+          _f(F["desk_mean"][0], 1), _f(F["desk_mean"][1], 1), _f(F["gap_cv"][0], 3), _f(F["gap_cv"][1], 3)))
+    ot = F["ontime"]
+    w("4. Recovered each carrier's arrival distribution by lane type from the earlier stamp: each consignment's "
+      "residual (earlier stamp less arrival) follows from its two fitted delays, rows are grouped in 6 by 6 kernel "
+      "classes on the residual's rate and the at-once weight, and the lateness distribution is fitted free on a "
+      "2-minute grid by expectation-maximisation over %d iterations; the on-time share is the mass at or before the "
+      "slot end and the late share of carriage weights each consignment by its carriage. On time at the gate in "
+      "2026: %s." % (cv["iterations"], "; ".join("%s %s per cent" % (m, _f(ot[m], 2)) for m in CAR)))
+    st = F["r4_stats"]
+    rv = F["r4_rivals"]
+    w("5. Checked the reading on three statistics of the two-stamp rows that no arrival time enters, as the fitted "
+      "model predicts them against the record: the share of consignments whose earlier stamp is after the slot end "
+      "(%s against %s points), that share's gap between one-clerk and two-clerk days at the same branch (%s against "
+      "%s) and between a driver's old and new handheld (%s against %s), a total miss of %s points. The earlier stamp "
+      "taken as the arrival misses by %s, the handheld confirmation by %s, the check-in by %s, a two-way regression "
+      "of the gap on driver and desk with both stamps shifted by %s, and the delay model applied row by row without "
+      "the fitted distribution by %s." % (
+          _f(st["level"][0], 3), _f(st["level"][1], 3), _f(st["one clerk less two"][0], 3),
+          _f(st["one clerk less two"][1], 3), _f(st["old handheld less new"][0], 3),
+          _f(st["old handheld less new"][1], 3), _f(F["r4_check_miss"], 3),
+          _f(rv["earlier stamp is the arrival"], 2), _f(rv["carrier stamp is the arrival"], 2),
+          _f(rv["desk stamp is the arrival"], 2), _f(rv["gap regressed on driver and desk, stamps shifted"], 2),
+          _f(rv["delay model applied row by row"], 2)))
+    rr = F["refused_readings"]
+    w("6. The rebuilds of the reading that the records refuse, each by the gap's own likelihood (twice the "
+      "log-likelihood it gives up, against the 1 per cent point of chi-square on the cells it moves), by a two-stamp "
+      "statistic missing by more than %s standard errors, or by the earlier stamp's histogram in ten-minute bins: "
+      "%s." % (_f(cv["z_check"], 3), "; ".join("%s (%s)" % (k, v) for k, v in rr.items())))
+    LR = F["loss_routes"]
+    w("7. Units lost in transit on cross-dock lanes. The %s by-exception branches book every delivery to the advice "
+      "note (`branches.csv`, RP-03 section 2), so `receipts_booked_2026.csv` shows no shortage there and the claims "
+      "register holds only what branches noticed; carrying the direct lanes' door rate over gives Rutas Cierzo %s "
+      "and Bética Trans %s per 1,000, and the claims %s and %s. The loss sits in the count losses of "
+      "`stock_counts_2026.csv` (book stock less counted stock, RP-03 section 5) beside the branch's own shrinkage, "
+      "which runs with units sold and stock held. Within each branch and category a level and slopes on units sold "
+      "and counted stock (`units_sold_in_cycle` and `counted_stock_units`) are taken out of the count loss and of each carrier's units advised by count cycle, and the "
+      "remainders are regressed on all six carriers' deliveries together, with errors clustered on the branch. Units "
+      "lost per 1,000 consigned on cross-dock lanes: %s." % (
+          T["by_exception"], _f(LR["the counted lanes' door rate carried over"]["Rutas Cierzo"], 2),
+          _f(LR["the counted lanes' door rate carried over"]["Bética Trans"], 2),
+          _f(LR["the claims raised"]["Rutas Cierzo"], 2), _f(LR["the claims raised"]["Bética Trans"], 2),
+          "; ".join("%s %s" % (m, _f(F["loss_x"][m], 3)) for m in CAR)))
+    r5 = F["r5_rivals"]
+    w("8. Checked the loss fit where the answer is known: at the %s counting branches every transit loss is booked "
+      "at the door, so the same estimator on their counts should read nil; its delivery coefficients average %s per "
+      "1,000 in absolute value, against %s with no stock term, %s for a heavy-against-light contrast of count "
+      "windows and %s for a pooled regression with no branch structure. There each 1,000 units of counted stock carry "
+      "%s units of count loss (t %s), which is why the counted-stock term stays in." % (
+          T["direct"], _f(F["r5_counting"], 2), _f(r5["no stock term"], 2), _f(r5["heavy against light"], 2),
+          _f(r5["pooled"], 2), _f(F["stock_term"][0], 2), _f(F["stock_term"][1], 1)))
+    rf = F["refused_fits"]
+    w("9. The rebuilds of the loss fit that the records refuse, each read at the counting branches against the 1 "
+      "per cent point of chi-square on six carriers (%s), and a fit that takes the carriers apart also against the "
+      "joint fit it nests in: %s." % (_f(cv["counting_chi2_point"], 1),
+                                       "; ".join("%s (%s)" % (k, v) for k, v in rf.items())))
+    B = F["battery"]
+    w("10. Built the charge (contract clause 14 and schedules 3 and 4): the late-arrival credit is 20 per cent of "
+      "the carriage of the late consignments and the loss credit three times the carriage of the units lost, each by "
+      "lane type, with direct-lane loss from the door shortages (%s per 1,000), weighted by the carriage "
+      "`draft_award_2027.xlsx` plans for 2027 and stated over it; the lines of clause 14 give the call. Across "
+      "the %s rebuilds the records admit (%s readings of the stamps crossed with %s fits of the loss) every rate "
+      "files the same call, and moving the fitted delays or the loss rates by a fifth either way moves none." % (
+          "; ".join("%s %s" % (m, _f(F["loss_d"][m], 3)) for m in CAR), _f(B["rebuilds"], 0),
+          B["readings_admitted"], B["fits_admitted"]))
+    w("")
+    s1, s2 = lat["S1"], lat["S2"]
+    NR = F["named_routes"]
+    gc = dict(x.split(": ") for x in F["call"])
 
-    def lst(ms):
-        return ", ".join("%s (%s)" % (m, c(g[m])) for m in ms[:-1]) + " and %s (%s)" % (ms[-1], c(g[ms[-1]]))
+    def wrong(route):
+        return [m for m in CAR if dict(x.split(": ") for x in route["call"])[m] != gc[m]]
 
-    out = ["# task31: Skelder Fells Trust, hub modules for the Valley Gateways in 2027\n", "## Tags\n",
-           "**Domain:** Urban & Regional Science, accessibility, agglomeration and location analysis.",
-           "**Analytical objective:** Opportunity Sizing & Decision Support.\n"]
+    def calls(route, ms):
+        c = dict(x.split(": ") for x in route["call"])
+        return _list(["%s at %s (%s)" % (m, _f(route["rates"][m], 3), c[m]) for m in ms])
 
-    out.append("## Final Recommendation\n")
-    out.append(
-        "Fund %d modules: three at %s (%s users a season day), two each at %s, one each at %s, and none at %s (%s). "
-        "This rejects sizing the hubs on the records as they read, the rises of the bay count taken as arrivals and "
-        "each gateway's raw entries taken as its share, which funds %d modules and leaves %s with none, because the "
-        "count never shows a car that arrives while another leaves inside the same five minutes and about half of "
-        "every valley road's entries pass straight through.\n" % (
-            F["modules_total"], three[0], c(g[three[0]]), lst(two), lst(one), none_[0], c(g[none_[0]]),
-            F["reflex_modules_total"], ", ".join(reflex_none[:-1]) + " and " + reflex_none[-1]))
-
-    out.append("## Supplementary Questions\n")
-    out.append("1. **Hub users a season day and the modules at each gateway** (`gateway_hub_sizing_2027.csv`, one row "
-               "per gateway in the VG-2 annex layout, and the workbook's Sizing sheet). " + "; ".join(
-                   "%s %s%s (range %s), %s" % (m, c(g[m]), " users a season day" if i == 0 else "", rng0(mb[m]),
-                                               "no module" if md[m] == 0 else WORD[md[m]] +
-                                               (" module" if md[m] == 1 else " modules"))
-                   for i, m in enumerate(MEMBERS)) + ". No range reaches a module line.")
-    out.append("2. **Users arriving in the busiest hour at the five gateways with two or more modules** (the same CSV "
-               "and the Busiest hour sheet). " +
-               "; ".join("%s %s users (range %s)" % (m, c(bh[m]), rng0(bb[m])) for m in F["funded"]) + ".")
-    out.append("3. **Valley by valley, the cars the honeypot car parks take in and the gateway split** "
-               "(`gateway_hub_sizing_2027.xlsx`, Arrivals and Through and split sheets). Arrivals on a season day: " +
-               "; ".join("%s %s (range %s)" % (v, c(a[v]), rng0(ab[v])) for v in VALLEYS) + ". Visiting vehicles: "
-               "the west gateway takes %s per cent in Corvendale (range %s), %s in Wythebeck (range %s) and %s in "
-               "Stanraw (range %s); in Thrangill the east gateway takes %s per cent (range %s)." % (
-                   p1(s["Corvendale"]), rng1(sb["Corvendale"]), p1(s["Wythebeck"]), rng1(sb["Wythebeck"]),
-                   p1(s["Stanraw"]), rng1(sb["Stanraw"]), p1(s["Thrangill"]), rng1(sb["Thrangill"])))
-    out.append("\nThe CSV is eight rows, one per gateway, with users a season day, its low and high, modules, and the "
-               "busiest hour's users with low and high for the five gateways at two or more modules. The workbook "
-               "opens on the Sizing sheet (the same table and a column chart of the eight loads against the 500, "
-               "1,000 and 1,500 lines), then Arrivals (by car park and valley), Through and split (entries, through "
-               "vehicles by direction, transit times, visiting vehicles and the split by road), Busiest hour, and "
-               "Checks (what each arrival reading would show through the poll, the window match at the transit and "
-               "at 1.8 transits, and every reading set aside carried to the eight loads). A low and high are right "
-               "when they hold the figure and are stated; the bounds are each method's own and are not graded.\n")
-
-    out.append("## Critical Components\n")
-    out.append("- Corvendale's honeypot car parks take %s arrivals on a season day (range %s)." % (
-        c(a["Corvendale"]), rng0(ab["Corvendale"])))
-    out.append("- Thrangill's east gateway takes %s per cent of the valley's visiting vehicles (range %s).\n" % (
-        p1(s["Thrangill"]), rng1(sb["Thrangill"])))
-
-    out.append("## Step-by-Step\n")
-    out.append(
-        "1. **Assemble the two records.** The controller export holds %s rows. %s re-sent marks repeat a mark with "
-        "the same value and %s rows from the TL-86 controllers fall outside the 05:00 to 23:00 day; with both "
-        "dropped and the two time formats read, %d car parks (matched to the register through the controller id) "
-        "by %d days by %d marks remain (%s rows), every day starting and ending at zero. The eight road logs hold "
-        "%s passages over the %d survey days, one row a vehicle and no two in one direction at a site in the same "
-        "second, so no row repeats; site 06 is put back from UTC to local time and each station's code is read as "
-        "inbound (towards the valley) or outbound from the survey report." % (
-            c0(k["bay_rows"]), c0(k["repeats_dropped"]), c0(k["overnight_rows"]), k["car_parks"], k["season_days"],
-            k["marks_a_day"], c0(k["bay_rows_kept"]), c0(k["road_rows"]), k["survey_days"]))
-    out.append(
-        "2. **Arrivals at the honeypot car parks.** For each car park and day, take the change of the occupied count "
-        "from one five-minute mark to the next (%d changes from 05:00, which is zero), subtract its centred "
-        "seven-mark moving average (three marks either side, the end values repeated), square, divide by 6/7, sum "
-        "over the day and halve: the squared change less its drift is the cars that moved in the poll, and every car "
-        "that came also left. Average over the %d season days and sum over the valley's car parks: %s. The range runs "
-        "from the lowest to the highest of eight rebuilds, and at least %s standard errors either side of the "
-        "figure, the error from alternate quarter-hours. Each rebuild takes the drift out of the change its own way "
-        "and divides the square by what that does to one car's movement: a centred moving average of 7, 11 or 15 "
-        "marks (6/7, 10/11, 14/15); the change less the one before it, a second difference of the count (2); the "
-        "change less twice the one before plus the one before that, a third difference (6), its first and last terms "
-        "repeated so that every interval has one; and on the ten-minute grid of every other mark from 05:00, the same "
-        "third difference, the second difference and the change less its centred seven-mark moving average. The hurried reading counts the rises of the count as "
-        "arrivals (%s) or carries them from a ten-minute grid through the five-minute one to zero (twice the "
-        "five-minute rises less the rises on every other mark from 05:00, %s in Corvendale), and "
-        "a car that arrives while another leaves inside one poll never shows in either. The check: put each candidate "
-        "series of arrivals and departures through a five-minute poll, cars coming and going one at a time; the "
-        "fitted series shows within 5 rises a day of the %s observed in Corvendale's log, while the rises themselves, "
-        "the grid carried to zero, the variance across days and a stay borrowed from the town tickets each miss by 20 "
-        "or more." % (
-            st["changes_a_day"], k["season_days"], "; ".join("%s %s" % (v, c(a[v])) for v in VALLEYS),
-            p1(st["band_se"]), ", ".join(c(rv1["rises"][v]) for v in VALLEYS), c(rv1["rich"]["Corvendale"]),
-            c(F["falsification"]["observed"])))
-    out.append(
-        "3. **Through vehicles and the split.** For each road and direction, count every pair of an entry at one end "
-        "and an exit at the other end on the same survey day by the lag between them, in %d-second bins from 0 to "
-        "%s seconds, summed over the %d days. The transit is the lower edge of the bin where that count peaks once "
-        "it is smoothed by a %d-second running mean (each bin with the three before it and the two after it) and a "
-        "quadratic in the lag, fitted by least squares from %d seconds to the last 30 seconds, is taken out. Fit a "
-        "Gaussian bell plus a quadratic background "
-        "by least squares over %s of the transit either side (a grid over the bell's centre and width, then "
-        "Gauss-Newton); the bell's area over %d is the through vehicles a day in that direction, and on every road "
-        "the two directions' bells centre within %d seconds of each other (%s), so neither is a bump of the "
-        "count. Each end's "
-        "visiting vehicles are its entries a day less the through vehicles that entered there, and the split is "
-        "each end's share of both ends' visiting vehicles. About half of every road's entries pass straight "
-        "through, nearly all of them in one direction, so raw entries put %s per cent of Thrangill's visiting "
-        "vehicles at the east gateway, what accumulates at each end (each end's daily peak of its entries less its "
-        "exits, as a share of both ends' peaks) %s and a fit of each end's daily entries on a weekend flag and the "
-        "valley's car-hours that day (that end's car-hours term as a share of both ends') %s. A window match (an entry paired with an exit near one transit later) pairs as many vehicles or more at "
-        "1.8 transits, where no through vehicle can be, as at the transit, and none of its forms or widths puts "
-        "Thrangill's east gateway under %d per cent. A box at the transit less a straight level read from two flank "
-        "boxes is admitted only where two checks pass on every road and direction: the pairs in a strip one bell "
-        "deviation wide just outside the box, over the chance level there, are within two standard errors of nil; "
-        "and the shift predictor bends between the flanks and the transit by less than two standard errors of the "
-        "box's excess. The shift predictor sets each survey day's entries at one end against the exits at the other "
-        "end on every other survey day of the same weekday, sums them by lag, divides by the number of other days "
-        "and is scaled to the observed pairs over the lags from %s to %s transits that lie more than four bell "
-        "deviations from the transit. The admitted boxes land inside every range; a box of %d s either side leaves "
-        "about %d pairs a day outside it on Thrangill's east-to-west road, and with flanks half a transit out and a "
-        "box of three deviations the straight level sits about %d pairs a day under the shift predictor at "
-        "Corvendale's west-to-east transit, so both fail. The excess over the scaled shift predictor itself, with "
-        "any box that holds the whole peak, puts Thrangill's east gateway at %s to %s per cent, inside its range." % (
-            int(st["bin_s"]), c0(st["maxlag_s"]), k["survey_days"], int(st["smooth_s"]), int(st["peak_from_s"]),
-            p1(st["span"]), k["survey_days"], transit_gap(F), transit_list(F), p1(rv2["raw"]["Thrangill"]), p1(rv2["accum"]["Thrangill"]),
-            p1(rv2["regress"]["Thrangill"]), int(st["family_c2_floor"]), p1(st["lag_lo"]), p1(st["lag_hi"]),
-            int(st["box_s"]), int(bx["strip60"]["floor"]), int(bx["bend"]["floor"]), p1(bx["rival_c2_print"][0]),
-            p1(bx["rival_c2_print"][1])))
-    out.append(
-        "4. **The range of every figure.** Each range runs from the lowest to the highest of the figure's rebuilds, "
-        "and at least %s standard errors of the estimate either side of the figure. Arrivals have the %s "
-        "rebuilds of step 2. The split has %d: the pairs by lag in %d or %d-second bins fitted as a bell (or a "
-        "lognormal curve) on a straight, quadratic or cubic background over %s to %s of the transit; summed in a box "
-        "of 2.5 to 4 bell deviations over a curve or a line fitted to the lags either side of it; and summed over "
-        "the scaled shift predictor in a box that holds the whole peak. A load takes every arrival rebuild with every "
-        "split rebuild (%s), and a busiest hour each of four rebuilds of the hour's arrivals (the seven-mark average "
-        "and the second difference, and the two from 05:00 on the ten-minute grid) with every split rebuild (%d). A "
-        "resample of days round the rises and the raw entries gives tight intervals (Corvendale West %s) that hold "
-        "none of the loads." % (
-            p1(st["band_se"]), WORD.get(st["n_arrival_rebuilds"], st["n_arrival_rebuilds"]), st["n_split_rebuilds"],
-            int(st["bin_s"]), int(st["bin10_s"]), p1(st["span_lo"]), p1(st["span_hi"]), c0(st["n_load_rebuilds"]),
-            st["n_hour_rebuilds"], rng0(F["bootstrap_reflex"]["Corvendale West"])))
-    out.append(
-        "5. **Loads and modules.** A gateway's load is its valley's arrivals times its share of the visiting "
-        "vehicles, unrounded; one module per full %s users, three at most. A run that fits one factor and leaves the "
-        "other at face value lands elsewhere: %s for Corvendale West with the arrivals left as rises, %s for "
-        "Thrangill West with the split left raw. Both left as they read give %d modules." % (
-            c(st["module_users"]), c(rt["lost S1"]["Corvendale West"]), c(rt["lost S2"]["Thrangill West"]),
-            F["reflex_modules_total"]))
-    out.append(
-        "6. **The busiest hour.** On the season's average day, each poll's arrivals are half of its movements (step "
-        "2) plus half of the mean change, summed over the valley's car parks and by clock hour; the largest hour's "
-        "total is split as in step 3. The hour the count rises fastest, split by raw entries, gives %s at the five "
-        "gateways instead." % ", ".join(c(F["busiest_reflex"][m]) for m in F["funded"]))
-    out.append(
-        "7. **Why no other conclusion survives.** Every rebuild of either estimate files the same modules at every gateway (%d in all), no load's "
-        "range reaches a module line, and each reading set aside either fails a check on its own record (the poll "
-        "check on the count; the pairs at 1.8 transits and the two box checks on the road logs) or is not a parking "
-        "act or a visiting vehicle as VG-2 defines it (road entries for arrivals; a stay from the town tickets)." % (
-            F["modules_total"]))
+    w1, w2, wb, wr = wrong(s1), wrong(s2), wrong(lat["S1+S2"]), wrong(NR["rigorous"])
+    o1, o2 = NR["one fact S1 (mean residual)"], NR["one fact S2 (excess rate)"]
+    words = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
+    w("No other conclusion survives. With the loss fitted and the earlier stamp taken as the arrival the call "
+      "turns on %s; with the arrival recovered and the door rate carried over, on %s; with both steps hurried %s "
+      "of six calls are wrong (%s). The two-way regression on the gap with the door rate carried over is wrong on "
+      "the same members: %s. The one-step repairs land wrong too: the earlier stamp less its mean residual puts Meseta Carga at "
+      "%s per cent on time and files %s; the excess count loss per unit sold over the counting branches' puts "
+      "Rutas Cierzo at %s per 1,000 and files %s. The nearest rate to a line is %s, %s under 3.5." % (
+          calls(s1, w1), calls(s2, w2), words[len(wb)], calls(lat["S1+S2"], wb), calls(NR["rigorous"], wr),
+          _f(OR["the earlier stamp less its mean residual"]["Meseta Carga"], 2), calls(o1, wrong(o1)),
+          _f(LR["the excess count loss per unit sold over the counting branches'"]["Rutas Cierzo"], 2),
+          calls(o2, wrong(o2)), F["nearest_line"]["carrier"], _f(F["nearest_line"]["distance"], 3)))
+    text = "\n".join(L) + "\n"
+    assert "\u2014" not in text and "\u2013" not in text
     with open(path, "w", encoding="utf-8") as f:
-        f.write("\n".join(out) + "\n")
+        f.write(text)
+    return text
