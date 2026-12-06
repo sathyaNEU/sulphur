@@ -240,3 +240,110 @@ artefact of a missing route.
 - What the census gap holds (recent leavers still counted, imputed addresses), an allocation base net of those
   already gone, joint registry districts, boundary changes, the latest years' group flows read back from recent
   rounds: each needs S_A's account, so its figure falls with S_A.
+- A transit association world for a contribution review (urban and regional science; eight municipalities,
+  sixteen routes, classes set on passenger movements per resident for the next period; the two-part form, a
+  ratio held by two record systems with one account each). Its counters side lives and is parked, not rejected:
+  S_B, boardings and alightings from door counters whose miss rises with passages per door (to about a fifth at
+  the busiest doors, alightings missed a quarter more than boardings, by vehicle type), exported as cells of
+  route, direction, time band, vehicle type, month and stop, with no manual count anywhere. The account: one
+  correction curve per vehicle type for boardings and one for alightings, piecewise linear in passages per door,
+  fitted by weighted least squares so that corrected boardings equal corrected alightings on every route,
+  direction, band and type, with no loss at quiet doors. Five seeds. In share form (boardings by municipality,
+  error as per cent of the share, rms over the eight): the account 0.05 to 0.10; raw counts and closing on
+  boardings 6.6 to 10.0; closing on alightings 2.4 to 4.9; on the mean 4.7 to 6.9; on the larger side 5.3 to
+  8.1; a factor by vehicle type from the other types' balance 3.5 to 7.2; busy doors raised by a flat tenth 2.2
+  to 4.1; the supplier's stated accuracy as one factor 6.6 to 10.0; stop totals over a month taken as the larger
+  or the mean of the two sides 7.8 to 11.2; a regression on the balance with one side taken as right 2.2 to 8.0;
+  the quiet bands' profile carried into the peaks 10.5 to 20.0. In level form (mean load through the busiest
+  section on the 32 peak route-directions, error in per cent, rms): the account 0.3 to 0.5; each route just listed
+  7.8 to 19.3. Only the account's own class built coarser comes near, as it should (one ramp from 3 to 14
+  passages: 0.26 to 0.43 on shares and 0.5 to 0.7 on loads; one line from 0 to 24: 0.43 to 1.12 and 3.3 to 3.7;
+  the vehicle types pooled: 0.52 to 1.09 and 1.3 to 2.7). Thirteen rebuilds of the account's conventions span
+  0.06 to 0.65 on the shares without the pooled types and 0.96 to 1.90 with them. Little room in share form:
+  with the pooled types admitted to the family, the flat tenth and closing on alightings sit inside the
+  stretched band on the least moved municipality (0.3 to 1.2), so S_B is kept for a level decision (loads, a
+  frequency, a crowding standard), where every reflex is about 15 times the account's error or more.
+- The register side of that world, S_A again (residents at the reference date by the stock-flow account), is
+  dropped at unit level: over 240 units and five seeds the account's error is 0.31 to 0.40 per cent of the
+  register (rms), the stretched band's half-width 0.32 to 0.41, and the best reflex (one pooled fit on mirror
+  exposure times the unit's own census ratio) sits inside that band on 49 to 59 per cent of units, 2.0 to 3.6
+  times the account's error where three is the floor. The effect is 1 to 5 per cent of the register and the
+  census gap is a calibration set for it. Grouped into eight counties of 30 units it does no better: that
+  reflex is 0.21 to 0.33 per cent of register against the account's 0.08 to 0.12 in level, and 0.11 to 0.19
+  against 0.08 to 0.11 on the counties' shares.
+- Second sides for the counters, each dead on paper (the unknowns against the equations the records give, and
+  the card the remedy would be). Inside the transit association: expansion from equipped to unequipped trips
+  (strata land it, and vehicles assigned by load are the assignment-odds card); a dwell-time proxy for boardings
+  (calibrated on the counts it would correct, and friction and miss are one unknown short without the balance);
+  sensor soiling between services (dated by the counter's own metric, a fresh-after-service filter lands it,
+  effect 2 to 9 per cent); trips the supplier's balance screen rejected (a tail past the observed range, or the
+  dwell proxy again); direction misread at the doors (cancels over a day); winter coats, children and doorway
+  phantoms (blind to the balance, so unidentified, or a cross-technology calibration); structural zeros at first
+  and last stops (the placebo-baseline card); expansion by headway accumulation (the exposure-clock card);
+  school specials through the pass register (a factor from checked cases); a load-weigh signal on every vehicle
+  (a calibration handle that would end S_B itself); manual ride checks that share the crowding error (the same
+  balance on a second record, one quantity, no second figure); the common scale the balance cannot see (a
+  gross-up from an independent source); layover boardings booked to the arriving trip (a re-key to the vehicle
+  block); loads, passenger-kilometres and through-running (functionals of the counters' own account, and an
+  origin-destination split is one equation short); transfers at hubs; the peak hour inside a time band (taps
+  give a profile only for those who tap, and the rest is unidentified); passes that are never tapped (a
+  residual that only restates S_B); fare evasion (inspections are selected); fare capping; ticket-sales rail
+  and boarding-only operators (trip factors from surveys); revenue or deficit by route (pro-rata rules); pupil
+  transport; fleet attrition; punctuality and running times; vehicle-kilometres from position pings (the
+  timetable's route length is the truth, a handle); fuel or cost by route (adding-up least squares, a reflex);
+  other denominators (catchments, jobs, service hours: exact or a join).
+- Level forms of the same counters with a second factor: fleet for a through-routed network as cycle time
+  times required frequency (the 95th percentile of chained segments lands by a variance-components route or a
+  calibration on existing whole routes, the effect is 4 to 8 per cent, and persistence across the join is an
+  unforced assumption; spare ratio, capacity bases and layover rules are joins, rules or a restated basis);
+  the share of trips over capacity from headway irregularity (the exposure-clock card, and one scaling once
+  named); a frequency pilot read by counters and taps (its figure falls with S_B, and the response is a
+  mechanism of the world); demand turned away at full vehicles (censoring); the opening date of an extension
+  (stage medians from a milestone log land it, as measured in the population world); contract repricing at
+  maturity (one multiplication); growth drivers (closure diversion, displacement, young cohorts, the settled
+  level).
+- Sums with a second per-head part: social-pass reimbursement by linkage on a coarse key (a chance correction
+  by key cell is close to one formula, the coarse key reads contrived, and task16's linkage came back at 78 as
+  mechanical); mystery-shopper quality scores (a two-way regression, a reflex); services where arrivals are
+  door-counted and service time is inferred from transaction gaps (saturated sites show the service time
+  directly, a calibrated slice).
+- Fresh two-part worlds, dead on paper at the partner, at a named chain or at weak separation: geostatistical
+  remediation (the support and smoothing effect on a share above a threshold is a strong single stump on both
+  sides of a line with no partner on a second record: depth to refusal is censoring, bulk density is checked
+  cases, composites and a second analyser are the same lesson, declustering is a reflex); radon or food-lot
+  tail shares under measurement noise (next to attenuation and overdispersion); weigh-in-motion axle loads (the
+  steer axle is a calibration on checked cases, noise through the fourth power is next to attenuation, the
+  count side is the counters again and next to task31); two tests with no gold standard (a named method, no
+  partner, a house lesson on four builds); phantom inventory (threshold against mixture, weak separation);
+  high-frequency volatility and asynchronous correlation (sparse sampling lands); care cascades and death
+  registration completeness (named chains on literature constants); immunisation coverage (the denominator is
+  the completeness card); room utilisation (nested in the counters); micro-stops in equipment effectiveness
+  (one histogram); counter wraps on network devices (reads as data semantics, packets times mean size lands
+  within 5 to 10 per cent); milk tanker balances and rework loops in a factory (adding-up least squares, a
+  reflex); mirror trade and migration matrices (two-way fixed effects, S_A's family); an attraction's peak
+  occupancy as arrivals times length of stay (the stay comes from the same door curves, the mean from the
+  queueing identity, and session or parking samples are late entry and occurrence sampling); a venue's scans
+  against its gates (one quantity); border entries and exits (no closure without the stock, and passports are a
+  join); district heat, gas and water balances (the energy side is one equation short of the loss it seeks,
+  customer meters are bench-tested cases, night flow is a named method, calendarised reads move a year by 2 to 4
+  per cent that nets out); road counters at junctions (the same balance, with delay, emissions and axle loads
+  as partners on closed or named ground); tourism levies (stays under a size threshold are a completeness
+  gross-up); inspected states between visits (visit timing follows the last result, a selection card); an
+  approval quorum as resident turnout times the roll's live share times the yes share (turnout is the
+  calibration card and swamps the roll, as the quorum line above found).
+- What this round leaves for a later draw: S_B as the first stump of a level decision; the support and
+  smoothing effect as a first stump in a spatial world; and the rule that a second stump has to be found before
+  either is drawn, on a record whose quantity is not a functional of the first account, with an internal
+  identity of its own (a balance, a symmetry, an as-of date) and no slice that observes its target.
+- Two more second sides, uncertain on paper and not prototyped (each needs a pin test before it is believed):
+  a quantity accumulated between irregular reads and wanted for a short window, its common time profile fitted
+  from the overlapping intervals of many units (the runs spread it evenly on task22, N20), which holds only where
+  no other record shows the profile (a zone inflow log does), where weather does not carry it (a degree-day fit
+  lands heating) and where the reads are long against the window (quarterly reads move a winter quarter by 3 to 4
+  per cent, half-yearly by about 13); and a fleet's battery capacity as charge moved over the swing in state of
+  charge, the current integrator closed between full-charge resets (S_B's own form, with effects of 1 to 3 per
+  cent where the counters have 20) against rest voltages that have not settled (next to the card on a shape
+  learned from units that reached the range, and a field whose textbook chain a run executes; a pack's own
+  early-life estimate taken as the base cancels a constant sensor error, so the current side bites only where
+  the duty changed). Neither was paired with the counters: resource use per visitor collapses to the metered
+  quantity itself, and no decision of the transit association divides by a quantity read at irregular intervals.
