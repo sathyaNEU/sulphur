@@ -2,8 +2,9 @@
 submission.md), on its own code path: pandas over the span export, each trace's root found by walking parents, the
 weights from the balancer's export, its own reading of each December incident's cause (one changepoint on each named
 service's own handling against its load curve), the exclusions, the hours before the export read from the tracing
-store's span metrics (each server series' spans over the threshold, the threshold's bucket split at the share the
-export's own spans show in the same fifth of hourly load, an internal operation weighted by its callers' keep shares),
+store's span metrics (each server series' spans over the threshold, read at the boundary the threshold is, or a
+threshold's bucket split at the share the export's own spans show in the same fifth of hourly load where it is not; an
+internal operation weighted by its callers' keep shares),
 the SLIs, the incident minutes, the start order and shares, and the linearised intervals. Returns a list of
 disagreements; empty is a pass.
 

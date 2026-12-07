@@ -196,7 +196,7 @@ def span_table(w, names=None):
 def write_span_metrics(path, w, names=None):
     """The tracing store's span metrics for December: for every hour, service, span name, span kind and status, the
     spans the store ingested (calls_total), the sum of their durations and their cumulative duration histogram on the
-    SDK's default boundaries. The store derives them as spans arrive and keeps them for thirteen months, so they
+    boundaries the platform team configured (the SDK's defaults with every threshold of the standard added). The store derives them as spans arrive and keeps them for thirteen months, so they
     cover the whole month, the hours whose spans it has since dropped included; a series with no span in an hour has
     no row for it."""
     sp = w.sp

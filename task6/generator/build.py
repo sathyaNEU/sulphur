@@ -106,27 +106,27 @@ def write_effort(R, F, G):
     EF = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(EF)
     over, bud, L = F["over"], R["bud"], R["lattice"]
-    bridged = F["bridged"]
-    sli_bands = {s: [float(v) for v in F["sli_band"][s]] for s in bridged}
+    sli_bands = {}
 
     def mins(M):
         return {s: ["%d" % D.whole(v) for v in M[s]] for s in K.SVC}
 
     def sli_cells(S):
-        # a bridged SLI is graded on its range (two decimals filed), a boundary one at its one decimal
-        return {s: (float(D.two(S[s]["sli"])) if s in bridged else "%.1f" % K.r1(S[s]["sli"])) for s in K.SVC}
+        # every SLI is counted (each threshold is a boundary of the span metrics) and graded at its one decimal
+        return {s: "%.1f" % K.r1(S[s]["sli"]) for s in K.SVC}
 
     def comp1(S, P):
         return {"first": (P["order"] or ["none"])[0], "payments": "%.1f" % K.r1(S["payments"]["sli"])}
 
     def comp3(S):
-        return {"places": float(D.two(S["places"]["sli"])), "booking": "%.1f" % K.r1(S["booking"]["sli"])}
+        return {"places": "%.1f" % K.r1(S["places"]["sli"]), "booking": "%.1f" % K.r1(S["booking"]["sli"])}
 
     ci_bands = {}
     for s in over:
         lo, hi = float(D.two(R["ci"][s][0])), float(D.two(R["ci"][s][1]))
-        ci_bands["%s lo" % s] = [round(lo - 0.06, 2), round(lo + 0.06, 2)]
-        ci_bands["%s hi" % s] = [round(hi - 0.06, 2), round(hi + 0.06, 2)]
+        room = float(F["ci_room"])
+        ci_bands["%s lo" % s] = [round(lo - room, 2), round(lo + room, 2)]
+        ci_bands["%s hi" % s] = [round(hi - room, 2), round(hi + room, 2)]
 
     def vals(r_, minutes):
         """Every result as one route files it."""
@@ -195,10 +195,10 @@ def write_effort(R, F, G):
     routes = [{"name": "Kept spans unweighted; each incident on the service named first; the export's hours alone",
                "answer": list(R["quick"]["P"]["over"]), "golden": False}]
     routes += [{"name": names_[k], "answer": list(L[k]["P"]["over"]), "golden": False} for k in names_]
-    routes += [{"name": "The review's weights and causes; the threshold's bucket split by straight-line interpolation "
-                        "(the list holds, the SLIs do not)", "answer": over_of(R["naive"]["linear"]), "golden": False},
-               {"name": "The review's weights and causes; the hours before the export at the export's own share, no "
+    routes += [{"name": "The review's weights and causes; the hours before the export at the export's own share, no "
                         "span metrics read", "answer": over_of(R["loadfill"]["flat"]), "golden": False},
+               {"name": "The review's weights and causes; the hours before the export matched on the hour of day, no "
+                        "span metrics read", "answer": over_of(R["loadfill"]["hour"]), "golden": False},
                {"name": "Each span at its trace root's keep share; causes dated; the hours before the export from the "
                         "span metrics (this review)", "answer": list(over), "golden": True}]
     # the stump factorial: each judgment made the hurried way alone, and fixed alone on the careful pass
@@ -209,8 +209,8 @@ def write_effort(R, F, G):
              ["L08"], "S1", "S2+S3"),
             ("J2", "each December incident's cause dated by the earliest sustained rise of own handling over load",
              ["L26"], "S2", "S1+S3"),
-            ("J3", "the hours before the export counted from the tracing store's span metrics, the threshold's bucket "
-                   "split as the held spans show", ["L34", "N27"], "S3", "S1+S2")):
+            ("J3", "the hours before the export counted from the tracing store's span metrics, each series weighted by "
+                   "the keep shares of the traces it served", ["L34", "N27"], "S3", "S1+S2")):
         factorial["judgments"].append({
             "id": jid, "name": name, "kind": "stump", "precedent": prec,
             "dropped": {"answer": list(L[drop]["P"]["over"]), "results_moved": lost(route_vals[drop])},
@@ -221,16 +221,15 @@ def write_effort(R, F, G):
     att = R["attribution"]
     wr = G.weights("root")
     ex = G.excluded(att, incs)
-    fam = [{"name": "the threshold's bucket split by %s" % k, "answer": over_of(S_)} for k, S_ in R["family"].items()]
+    fam = [{"name": "the golden", "answer": list(over)}]
     fam += [{"name": k, "answer": over_of(S_)} for k, S_ in CK.weight_variants(G, att, incs).items()]
-    pert = [{"input": "the threshold's bucket split by %s" % {"linear": "straight-line interpolation",
-                                                              "loglinear": "interpolation on the log scale",
-                                                              "lower": "nothing over the threshold (its lower bound)",
-                                                              "upper": "everything over the threshold (its upper "
-                                                                       "bound)"}[k], "answer": over_of(R["naive"][k])}
-            for k in A_NAIVE]
+    for how, lab in (("dominant", "each internal operation's early hours at its largest caller's keep weight"),
+                     ("mix", "each internal operation's early hours at the callers' mix its held spans show")):
+        fam.append({"name": "SF26 " + lab,
+                    "answer": over_of(G.slis(wr, ex, fill=CK.caller_weight_fill(G, wr, ex, incs, how)))})
+    pert = []
     for f_, lab in ((1.2, "+20%"), (0.8, "-20%")):
-        pert.append({"input": "every split share %s" % lab,
+        pert.append({"input": "the early hours' counted over-threshold spans %s" % lab,
                      "answer": over_of(G.slis(wr, ex, fill=CK.scaled_fill(G, wr, ex, incs, f_)))})
     forcing = {"kind": "set", "golden_answer": list(over), "golden_family": fam,
                "shortcuts": [{"name": names_[k], "answer": list(L[k]["P"]["over"])} for k in names_],

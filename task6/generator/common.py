@@ -18,9 +18,9 @@ STORE_FROM_H = 11 * 24 + 10
 ASSEMBLED = dt.datetime(2027, 1, 6, 9, 30)          # the pack's file times
 TARGET_PER_HOUR = 60                                # the sampler's server spans per service per hour
 # the tracing store's span metrics: an hourly duration histogram of the spans it ingested, by service, span name and
-# kind, on the OpenTelemetry SDK's default bucket boundaries (ms); the metrics outlive the spans (13 months against 31
-# days), so December's are whole
-HIST_BOUNDS = [0, 5, 10, 25, 50, 75, 100, 250, 500, 750, 1000, 2500, 5000, 7500, 10000]
+# kind, on the explicit bucket boundaries the platform team configured (the SDK's defaults with every PR-SLO-3
+# threshold added, ms); the metrics outlive the spans (13 months against 31 days), so December's are whole
+HIST_BOUNDS = [0, 5, 10, 25, 50, 75, 100, 150, 250, 300, 500, 600, 750, 1000, 1500, 2500, 5000, 7500, 10000]
 
 # service, team, tier, tracing name, LB target group (Jul-Dec), LB target group (Jan-Jun), status page component,
 # cost tag (current), cost tag (before 1 April), threshold ms, budget %
@@ -99,7 +99,7 @@ CAP = {"journey-search": 40000, "places": 88000, "seat-map": 9800, "booking": 60
        "tickets": 7000, "fares": 90000, "partner-gateway": 70000, "payments": 5000, "notifications": 9000}
 LAT = {
     ("journey-search", "own"): (110.0, 0.20, 0.45, None),
-    ("places", "own"): (None, 0.12, 0.56, 1.326),
+    ("places", "own"): (None, 0.12, 0.56, 1.352),
     ("seat-map", "own"): (None, 0.16, 0.44, 1.661),
     ("booking", "own"): (None, 0.10, 0.40, 0.332),
     ("accounts", "own"): (None, 0.08, 0.50, 1.15),

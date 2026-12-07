@@ -109,13 +109,8 @@ def figures(R):
          "gone_days": "%d" % int((R["held_from"]) // 24),
          "gone_hours": "%d" % int(R["held_from"]),
          "gone_pct": "%d" % whole(100 * gone_req / all_req),
-         # the services whose threshold sits inside a bucket of the span metrics, and the bucket
-         "bridged": bridged,
+         # every service's threshold is a boundary of the span metrics: no service's early hours are estimated
          "exact": [s for s in K.SVC if s not in bridged],
-         "bucket_ms": {s: "{:,} to {:,}".format(*R["bucket"][s]) for s in bridged},
-         # the range each bridged SLI is accepted in: every split of its bucket the held spans support
-         "sli_band": {s: [two(v) for v in band_of([f[s]["sli"] for f in fam.values()] +
-                                                   [f[s]["sli"] for f in R["rivals"].values()])] for s in bridged},
          # each judgment made the hurried way alone, the other two as the review makes them
          "own_sli": r1(L["S1"]["S"]), "own_over": list(L["S1"]["P"]["over"]),
          "window_sli": r1(L["S2"]["S"]), "window_over": list(L["S2"]["P"]["over"]),
@@ -125,15 +120,15 @@ def figures(R):
          "own_export_over": list(L["S1+S3"]["P"]["over"]),
          "window_export_over": list(L["S2+S3"]["P"]["over"]),
          "careful_sli": r1(L["S1+S2+S3"]["S"]), "careful_over": list(L["S1+S2+S3"]["P"]["over"]),
-         "quick_over": list(R["quick"]["P"]["over"]),
-         # the threshold bucket split by straight-line interpolation instead of the held spans' own share
-         "linear_sli": r1(R["naive"]["linear"])}
-    # the bridge on the hours the export does hold: over-threshold requests rebuilt from the span metrics over those
-    # counted span by span, with straight-line interpolation inside the bucket
-    bc = R["bridge_check"]["linear"]
-    F["linear_check"] = {s: "%.1f" % (bc[s][0] / bc[s][1]) for s in bridged}
-    # a flat December share against the span metrics, for the service whose threshold is a boundary
-    F["flat_sli"] = r1(R["loadfill"]["flat"])
+         "quick_over": list(R["quick"]["P"]["over"])}
+    assert not bridged, "every threshold is a boundary of the span metrics"
+    # the hours before the export filled from the export's own hours instead of counted (no span metrics read): the
+    # range of each figure over the fills, to two decimals, and the fills that put journey-search over its budget
+    lf = R["loadfill"]
+    F["fill_range"] = {s_: [two(min(v[s_]["sli"] for v in lf.values())), two(max(v[s_]["sli"] for v in lf.values()))]
+                       for s_ in K.SVC}
+    F["fill_six"] = [m_ for m_, v in lf.items() if K.r1(v["journey-search"]["sli"]) > R["bud"]["journey-search"]]
+    F["flat_sli"] = r1(lf["flat"])
     F["interval_level_pct"] = 90
     # what the split family spans on the programme's figures: the requests beyond budget and each share
     def beyond_of(SS):
@@ -145,17 +140,8 @@ def figures(R):
     F["share_room_pts"] = 1
     F["share_spread_pts"] = "%.1f" % max(max(share_of(f, s) for f in fam.values()) - min(share_of(f, s) for f in fam.values())
                                          for s in over)
-    F["ci_room"] = "0.06"
+    F["ci_room"] = "0.03"
     F["ci_methods_room"] = "0.03"
-    # straight-line interpolation on the hours the export holds: the least it over-counts on any basis (requests or
-    # spans, with or without the incident hours), rounded down; and the order it would give
-    from math import floor
-    fl = lambda form, s_: "%.1f" % (floor(min(R["bridge_ratios"][form][s_].values()) * 10 + 1e-9) / 10.0)
-    F["linear_floor"] = {s_: fl("linear", s_) for s_ in bridged}
-    F["linear_first"] = R["naive_order"]["linear"][0]
-    # the bucket's upper bound (every span in it counted as over the threshold) for journey-search
-    F["upper_sli2"] = {s_: two(R["naive"]["upper"][s_]["sli"]) for s_ in bridged}
-    F["upper_floor"] = {s_: fl("upper", s_) for s_ in bridged}
     F["sli_room"] = "0.1"
     F["span_metrics_bounds"] = "{:,}".format(1000)
     # the thinnest margin in the start order: the last two places' over-threshold requests
@@ -339,21 +325,20 @@ def write_docx(path, R, F):
     _p(doc, "The trace export begins at %s: by the day it was pulled the store no longer held the spans of December's "
             "first %s days, %s%% of the month's edge requests, and those requests still count. The store's span "
             "metrics do hold them: an hourly duration histogram of every span it ingested, by service and span name. "
-            "For those hours each series' spans over the service's threshold come from the histogram, weighted like "
-            "the spans themselves (an internal operation by the keep shares of the edge services whose traces called "
-            "it that hour). Where the threshold is a histogram boundary nothing is estimated (%s). Where it sits "
-            "inside a bucket (%s), the bucket is split at the share of its spans over the threshold that the "
-            "service's held, incident-free spans show in the same band of hourly load." % (
-                F["held_from"], F["gone_days"], F["gone_pct"], names(F["exact"]), names(F["bridged"])), space=4)
+            "Every service's threshold is one of the histogram's boundaries, so for those hours each series' spans over "
+            "the threshold are counted, not estimated, and weighted like the spans themselves (an internal operation "
+            "by the keep shares of the edge services whose traces called it that hour)." % (
+                F["held_from"], F["gone_days"], F["gone_pct"]), space=4)
     _p(doc, "The first weeks were quieter than the holiday weeks the export holds: read on the export's hours alone "
-            "journey-search would be at %s%% and over its budget; across December it is %s%%. Splitting a bucket by "
-            "straight-line interpolation instead would count %s times the over-threshold requests the spans "
-            "themselves show for %s in the hours the export holds, so the review does not use it." % (
-                F["export_sli"]["journey-search"], F["sli"]["journey-search"],
-                F["linear_check"]["places"], "places"), space=8)
+            "journey-search would be at %s%% and over its budget; across December it is %s%%. Filling the first weeks "
+            "from the export's own hours instead of counting them puts journey-search anywhere from %s%% to %s%% "
+            "and partner-gateway from %s%% to %s%%, by how the fill is drawn, so the review does not use one." % (
+                F["export_sli"]["journey-search"], F["sli"]["journey-search"], F["fill_range"]["journey-search"][0],
+                F["fill_range"]["journey-search"][1], F["fill_range"]["partner-gateway"][0],
+                F["fill_range"]["partner-gateway"][1]), space=8)
     _p(doc, "The interval treats the kept traces as the sample they are: drawn within each edge service's hours, a "
             "whole trace at a time, so a service's spans in one trace move together and a thinly kept hour weighs more; "
-            "the hours read from the span metrics add their own sampling error and the error of the bucket's split.",
+            "the hours read from the span metrics add their own sampling error.",
        space=8)
     _p(doc, "The same records read other ways give other lists:", space=4).paragraph_format.keep_with_next = True
     _table(doc, ["Reading of the December spans", "Services over budget"],

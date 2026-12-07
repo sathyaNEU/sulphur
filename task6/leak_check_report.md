@@ -1,29 +1,30 @@
 # leak check, task6
 
-**Verdict: REVIEW.** 16 files read, 44 golden figures and 0 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 16 files read, 38 golden figures and 0 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: export, journey-search, places, metrics, seat-map, partner-gateway, hourly, bucket, causes, leaves, weights, missed, balancer, record, sample, shortcut, design, inside, method, another, notifications, pr-slo-, evidence, nothing, shares
+Stump terms swept: export, journey-search, metrics, places, seat-map, partner-gateway, hourly, causes, weights, missed, record, leaves, balancer, nothing, bucket, sample, design, shortcut, pr-slo-, method, another, notifications, evidence, weighting, shares
 
 ## 1 file names (REVIEW 1)
 - **REVIEW** `capacity_review_2026-Q4.md`: a text file in the pack: confirm it is the organisation's own record (a thread, a log, a letter) and does not describe the data
 
 ## 3 answer figures in the pack (REVIEW 5)
-- **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: golden figure 1.0 appears: ...rney-search 1 1,500 1.0% fares 1 300...
-- **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: golden figure 2.0 appears: ...accounts 1 600 2.0% partner-gateway 2...
-- **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: golden figure 0.5 appears: ...booking 1 2,500 0.5% payments 1 1,000...
 - **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: golden figure 2.3 appears: ...own health probes are not requests. 2.3 The server-side duration of a request is the dur...
+- **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: golden figure 2.0 appears: ...accounts 1 600 2.0% partner-gateway 2...
+- **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: golden figure 1.0 appears: ...rney-search 1 1,500 1.0% fares 1 300...
+- **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: golden figure 0.5 appears: ...booking 1 2,500 0.5% payments 1 1,000...
 - **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: carries 10 of 13 distinctive words of the committed call: 'Put reliability engineers on partner-gateway, places, fares, seat-map and notifications, in that order: the five ran ove'
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: 10 of 25 stump-paragraph terms appear (journey-search, places, seat-map, partner-gateway, balancer, record); read whether the document names the move
+- **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: 10 of 25 stump-paragraph terms appear (journey-search, places, seat-map, partner-gateway, record, balancer); read whether the document names the move
 - **REVIEW** `capacity_review_2026-Q4.md`: 5 of 25 stump-paragraph terms appear (journey-search, places, seat-map, partner-gateway, notifications); read whether the document names the move
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
-## 11 prompt gate (REVIEW 1)
+## 11 prompt gate (REVIEW 2)
+- **REVIEW** `prompt.txt`: shell quota: question form 'which' at 31% of 32 prompts (cap 30%); reword at the role level, not the verb
 - **REVIEW** `prompt.txt`: deliverable formats: asks for a written document (report.docx): the house set is a CSV, a workbook and at most a deck; keep one only where the decision's reader needs it, with the reason in the design note
 
 ## 12 describing content (REVIEW 1)

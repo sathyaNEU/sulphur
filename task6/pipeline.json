@@ -5,7 +5,7 @@
  "objective": "descriptive-distribution",
  "stage": 5,
  "stage_name": "ready",
- "updated": "2026-11-25",
+ "updated": "2026-12-07",
  "stump": "",
  "architecture": 7,
  "loops": 2,
@@ -76,6 +76,14 @@
    "repair": "design (the fork is the untraced-hours result's own difficulty: closing it in either direction puts the hurried figure in the band, so the result is redesigned, not pinned)",
    "commit": "RETURNED b43db02; BUILD 206fa6b; RESHIPPED (task6) 2026-11-25",
    "what": "the 274 hours before the export measured from the store's span metrics (a new file, tracing_span_metrics_2026-12.csv) instead of filled by a load model; booking, payments and tickets moved to boundary thresholds (2,500, 1,000, 2,500 ms); journey-search placed at 0.8 across December and 1.1 on the export's hours; accounts and notifications clear of their lines at a bucket bound; the prompt without its rounding sentence and with four asks; components one per judgment"
+  },
+  {
+   "date": "2026-12-07",
+   "portal": "review sheet of November 22 (version 17, reward 45.0): determinism (main) failed; journey-search's verdict turned on how the 274 hours before the export were estimated; the 2026-11-25 repair (span metrics on the SDK's default boundaries, five thresholds split inside a bucket) left journey-search's bucket upper bound at 1.04 and an interpolated order",
+   "repair": "determinism",
+   "move": "C1 converge: the span metrics' boundaries are the platform team's configuration, the SDK's defaults with every PR-SLO-3 threshold added (150, 300, 600, 1,500 ms), so every early hour is counted over a boundary and nothing is estimated (the reviewer's fix 1); places' latency target 1.326 to 1.352 so its SLI sits off a rounding line (1.41); the split, its ranges, the interpolation and bound rivals removed from the blocks; interval room 0.03; the weights and the dated causes untouched",
+   "call_moved": false,
+   "commit": ""
   }
  ],
  "resume": "the author rewrites prompt.txt for voice (voice-check.py task6 --rewrite, then leak.py), uploads it with target.zip, and pastes the two responses; then /triage-runs task6 (the stump answer and the holistic audit on the pair)",
@@ -95,8 +103,8 @@
  "portal_status_date": "2026-11-22",
  "seed": "analytical_tasks/03_descriptive_distribution/DA18_quick-commerce-pilot-service-hours-population.md (header and Situation only)",
  "seed_world": 273,
- "zip_md5": "e6a97cf82c049fe58c7a3c96fae6467e",
- "zip_sha256_16": "23e1bf1e8fdbf1af",
+ "zip_md5": "50d3b927a77008774b416c42ff50968c",
+ "zip_sha256_16": "b276c36015cfbe3e",
  "precut_exit": 1,
  "shipped": "2026-11-25",
  "call": "Put reliability engineers on partner-gateway, places, fares, seat-map and notifications, in that order: the five ran over their 2026 latency error budgets",
@@ -108,7 +116,7 @@
   "date": "2026-11-08",
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
- "golden_zip_md5": "b34808ce0c83f4226ce9740f8235296e",
+ "golden_zip_md5": "e5af9742e05d633d8903b71661b3ccf7",
  "paper_pair": 24.8,
  "runs": {
   "run1": null,
@@ -144,7 +152,7 @@
    "runs/arch6_round1_triage.md"
   ]
  },
- "gates_at_reship": "gates.py task6, 2026-11-25 on the final cut: 9 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, a near chain with task7, the re-sent batch as routine texture, R2 upstream of four results; voice: the written document; leak.py REVIEW, ruled; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, rebuild byte-identical",
+ "gates_at_reship": "gates.py task6, 2026-12-07 on the repaired cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); containers PASS; generator checks all passed, verify PASS, rebuild byte-identical; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37)",
  "doctrine": "throughout",
  "chain": "R1 incident minutes by half; R2 the December incidents' owners dated by own handling against load; R3 the first to start and payments' SLI (each span at its trace root's keep share); R4 places' and booking's December SLI (the 274 hours before the export counted from the store's span metrics); R5 every SLI; R6 design-based intervals; R7 the five over budget; R8 the order, shares and requests beyond budget",
  "effort": {
@@ -163,13 +171,13 @@
   "added": "the store's 31-day retention: the export begins at 12 December 10:00 and the dropped hours are counted at their load; 60 kept traces an hour; the getaway push moved to 16 December; a New Year sale on the evening of 28 December"
  },
  "prompt_md5": "872f5a970163e53c0a800ca2255d7e64",
- "submission_md5": "76f25e849e457615bb446d67563b18b9",
+ "submission_md5": "3db11ea4569ebdcff6bc4ffab63c5c3d",
  "freeze": {
-  "date": "2026-11-25",
-  "snapshot": "taken before the first edit (18 main-call figures, 40 figures.json keys)",
-  "determinism_mode": "FAIL, 120 frozen items moved",
-  "rubric_mode": "FAIL, 27 frozen items moved",
-  "note": "expected and not cleared: a result was redesigned after a determinism return, three thresholds and journey-search's level moved and the early hours are measured from a new record; no mode's contract matches, the snapshot was not retaken"
+  "date": "2026-12-07",
+  "snapshot": "taken before the first edit of 2026-12-07",
+  "determinism_mode": "FAIL, 86 frozen items moved",
+  "rubric_mode": "FAIL, 105 ask figures moved",
+  "note": "expected and accepted as a solution_incorrect-class repair: the golden's early hours were an estimate with a fork and are now a count. The call, the start order, the seven owners and all ten one-decimal SLIs did not move; places' share 29 to 30, the requests beyond budget 200,000 to 210,000, the intervals by up to 0.02, the split ranges and the interpolation and bound figures removed"
  },
  "holistic": [
   {

@@ -23,10 +23,9 @@ def write(R, F):
     n_over = "five" if len(over) == 5 else str(len(over))
     dec = [x for x in F["incidents"] if x["id"] in F["deciding"]]      # the misreadings that move a verdict
     mis = [x for x in F["incidents"] if x["id"] in F["misread"]]       # every incident the whole-window reading misreads
-    band = F["sli_band"]
 
     def sli_txt(s):
-        return "%s (%s to %s)" % (sli[s], band[s][0], band[s][1]) if s in band else sli[s]
+        return sli[s]
 
     L = ["## Tags", "",
          "**Domain:** General Statistics & Data Science (missing data, censoring and measurement error).",
@@ -54,8 +53,7 @@ def write(R, F):
             next(it), s, share[s], ci[s][0], ci[s][1]))
     L.append("   %s. Between them the %s served %s more over-threshold requests than their budgets allow (%s to %s "
              "accepted)." % (next(it), n_over, F["beyond_budget"], F["beyond_band"][0], F["beyond_band"][1]))
-    L.append("2. Every service's December 2026 latency SLI beside its error budget (per cent; where a range follows "
-             "the SLI, any figure in it is accepted), with a bar chart of each SLI against its own budget line:")
+    L.append("2. Every service's December 2026 latency SLI beside its error budget (per cent), with a bar chart of each SLI against its own budget line:")
     it = letters()
     for s in K.SVC:
         L.append("   %s. %s: SLI %s against a budget of %s, %s." % (
@@ -79,8 +77,7 @@ def write(R, F):
           "**%s**; payments' December SLI is **%s%%**, within its %s%%." % (order[0], sli[pay], bud[pay]),
           "2. %s." % names(["**%s** was **%s** own failure" % (mis[0]["id"], poss(mis[0]["cause"]))] +
                            ["**%s** **%s**" % (x["id"], poss(x["cause"])) for x in mis[1:]]),
-          "3. Places' December SLI is **%s%%** (%s to %s accepted) and booking's **%s%%**." % (
-              sli[pl], band[pl][0], band[pl][1], sli[bk]),
+          "3. Places' December SLI is **%s%%** and booking's **%s%%**." % (sli[pl], sli[bk]),
           "", "## Step-by-Step", ""]
     steps = [
         "Kept the server spans in %s once each (a re-sent span id counted once) and linked each to its trace's root, "
@@ -105,18 +102,16 @@ def write(R, F):
         "%s holds those hours: the hourly duration histogram of every span the store ingested, by service and span "
         "name, the same spans as the export wherever the two overlap. For each server series in those hours, "
         "counted the spans over the service's threshold and weighted them like the spans themselves (an internal "
-        "operation by the keep shares of the edge services whose client spans called it that hour). For %s the "
-        "threshold is a histogram boundary and nothing is estimated." % (
-            F["held_from"], F["gone_hours"], F["gone_pct"], K.FILES["spanmetrics"], names(F["exact"])),
-        "For %s the threshold sits inside a bucket, and the bucket was split at the share of its spans over the "
-        "threshold that the service's held, incident-free spans show in the same band of hourly load (five bands). "
-        "Straight-line interpolation inside the bucket is the shortcut that fails: on the hours the export holds, "
-        "counted as requests or as spans and with or without the incident hours, it rebuilds %s times or more what "
-        "the spans themselves show over the threshold for places and %s times or more for journey-search, and it would "
-        "start the order with %s. With the hours counted, journey-search falls from %s%% on the export's hours to "
-        "%s%% and places from %s%% to %s%%." % (
-            names(F["bridged"]), F["linear_floor"][pl], F["linear_floor"][js], F["linear_first"],
-            exp[js], sli[js], exp[pl], sli[pl]),
+        "operation by the keep shares of the edge services whose client spans called it that hour). Every service's "
+        "threshold is one of the histogram's boundaries, so those hours are counted and nothing is estimated." % (
+            F["held_from"], F["gone_hours"], F["gone_pct"], K.FILES["spanmetrics"]),
+        "Filling those hours from the export's own hours instead of counting them is the shortcut that fails: a "
+        "flat December share, the hour of day or coarse bands of hourly load put journey-search over its budget, and "
+        "across the usual fills journey-search runs from %s%% to %s%% and partner-gateway from %s%% "
+        "to %s%%, where the counts give %s%% and %s%%. With the hours counted, journey-search falls from %s%% on the "
+        "export's hours to %s%% and places from %s%% to %s%%." % (
+            F["fill_range"][js][0], F["fill_range"][js][1], F["fill_range"][pg][0], F["fill_range"][pg][1],
+            F["sli2"][js], F["sli2"][pg], exp[js], sli[js], exp[pl], sli[pl]),
         "Dated each December incident's cause: for every service it named, span name by span name, the own handling "
         "time of each span (less the calls it waited on) against a load curve fitted on the export's incident-free "
         "hours, a changepoint on the residuals; the earliest sustained rise owns the cause. Over the whole incident %s ran furthest above "
@@ -125,8 +120,8 @@ def write(R, F):
         "Left each named service's requests out from when the timeline added it to the incident's end unless it "
         "owned the cause, and compared each SLI with its budget: %s ran over." % names(over),
         "Took each over-budget SLI's %s per cent interval by linearisation over strata of root service and hour with "
-        "the kept traces as units, the hours read from the span metrics adding their own sampling error and the "
-        "error of each bucket's split; a trace bootstrap with the splits refitted agrees within %s." % (
+        "the kept traces as units, the hours read from the span metrics adding their own sampling error; a trace "
+        "bootstrap agrees within %s." % (
             F["interval_level_pct"], F["ci_methods_room"]),
         "Each service's weighted spans over its threshold are the requests its SLI counts: the engineers start with "
         "%s (%s%%), and the %s served %s more than their budgets allow." % (
@@ -138,22 +133,16 @@ def write(R, F):
           "dated causes alone and it is %s: fares and notifications fall under their budgets and journey-search rises "
           "over its own. Leave out the hours before the export alone and it is the %s with journey-search (%s%%). "
           "Leave out the weights and the dated causes and it is %s; the weights and the early hours, %s; the dated "
-          "causes and the early hours, %s. Every split of a threshold's bucket the held spans support (one pooled "
-          "share, two to thirty load bands, a logit in load, the hour of day) and a lognormal curve fitted to each "
-          "early hour's own histogram give the same %s, the same order and SLIs inside the ranges above. "
-          "Interpolation inside the bucket gives the same %s with other figures and another order, and the bucket's "
-          "lower bound the same five in the same order with lower figures. The bucket's upper bound, every span in it "
-          "counted as over the threshold, puts journey-search at %s%%, just over its line, and it rebuilds %s times "
-          "or more journey-search's real count on the hours the export holds; it is a bound, not an estimate. Read "
-          "from the export's hours alone "
-          "partner-gateway is %s%%, where the span metrics, whose %s ms boundary is its threshold, count %s%% across "
-          "December with nothing estimated. The thinnest margin is in the start order: %s counts %s per cent more "
-          "over-threshold requests than %s, and holds that place under every split." % (
+          "causes and the early hours, %s. The early hours are counted, not estimated, so no reading of them moves "
+          "a figure: every service's threshold is a boundary of the span metrics' histogram, and the balancer's "
+          "count or the weighted kept count as the weighting base, and a trace's hour or the span's own, give the "
+          "same SLIs. Read from the export's hours alone partner-gateway is %s%%, where the span metrics count %s%% "
+          "across December. The thinnest margin is in the start order: %s counts %s per cent more "
+          "over-threshold requests than %s." % (
               names(F["own_over"]), own[pg], own[fa], own[no],
               names(F["window_over"]),
               n_over, exp[js],
               names(F["own_window_over"]), names(F["own_export_over"]), names(F["window_export_over"]),
-              n_over, n_over, F["upper_sli2"][js], F["upper_floor"][js],
-              exp[pg], F["span_metrics_bounds"], sli[pg],
+              exp[pg], sli[pg],
               F["order_last_two"][0], F["order_last_gap_pct"], F["order_last_two"][1]), ""]
     return "\n".join(L), F

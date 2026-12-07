@@ -86,21 +86,10 @@ def weight_variants(g, att, incs):
 
 
 def scaled_fill(g, w, ex, incs, factor):
-    """The hours before the export with every threshold bucket's split share moved by `factor` (held inside 0 to 1):
-    the perturbation of the one fitted input the bridge has."""
-    _, det = g.hist_fill(w, ex, AN.FILL, incs, detail=True)
-    gone = np.arange(AN.H) < g.held_from()
-    out = {}
-    for s in K.SVC:
-        tot = 0.0
-        for (ss, name), d in det.items():
-            if ss != s:
-                continue
-            above = d["slow"] - d["phi"] * d["mid"]
-            slow = above + np.clip(d["phi"] * factor, 0.0, 1.0) * d["mid"]
-            tot += float((d["wt"] * slow)[gone].sum())
-        out[s] = (tot, float(g.N[s][gone].sum()))
-    return out
+    """The hours before the export with every series' counted over-threshold spans moved by `factor`: the
+    perturbation of the early hours' one sampled input (the kept spans the span metrics count)."""
+    base = g.hist_fill(w, ex, AN.FILL, incs)
+    return {s: (base[s][0] * factor, base[s][1]) for s in K.SVC}
 
 
 def caller_weight_fill(g, w, ex, incs, how):
@@ -192,8 +181,6 @@ def main(target):
     gold1 = r1set(S)
     bridged = [s for s in K.SVC if R["bucket"][s] is not None]
     exact = [s for s in K.SVC if s not in bridged]
-    band = {s: [float(v) for v in F["sli_band"][s]] for s in bridged}
-    in_band = lambda s, v: band[s][0] - 1e-9 <= v <= band[s][1] + 1e-9
     moved1 = lambda SS: {s: K.r1(SS[s]["sli"]) for s in K.SVC if K.r1(SS[s]["sli"]) != gold1[s]}
 
     # ---------------------------------------------------------------- input gates
@@ -245,16 +232,9 @@ def main(target):
     gapx = {s: round(S[s]["sli"] - WX[s]["sli"], 3) for s in K.SVC}
     check("RES5 the store's own December spans, each at its threshold, give the golden list", over_of(WX, bud) == GOLD
           and over_raw(WX, bud) == GOLD, ", ".join(over_of(WX, bud)))
-    # a boundary-threshold SLI is the same spans counted two ways; a bridged one differs from the store's own spans
-    # by which of the bucket's kept spans happened to pass the threshold, the sampling error the interval carries
-    check("RES5 every boundary-threshold SLI equals the store's own December spans, and every bridged one has them "
-          "inside its 90 per cent interval", all(abs(gapx[s]) <= 0.005 for s in exact) and all(
-              R["ci"][s][0] <= WX[s]["sli"] <= R["ci"][s][1] for s in bridged),
-          "golden less the store's own spans %s; bridged, own spans against the interval %s" % (
-              gapx, {s: (round(WX[s]["sli"], 3), round(R["ci"][s][0], 2), round(R["ci"][s][1], 2)) for s in bridged}))
-    outside = {s: (round(WX[s]["sli"], 3), band[s]) for s in bridged if not in_band(s, WX[s]["sli"])}
-    print("NOTE  RES5 bridged SLIs whose store's-own-spans value sits outside the split family's stated range "
-          "(sampling of the bucket's spans, not a split the pack supports): %s" % (outside or "none"))
+    # every threshold is a boundary of the span metrics, so the early hours are the same spans counted two ways
+    check("RES5 every threshold is a boundary of the span metrics and every SLI equals the store's own December "
+          "spans", not bridged and all(abs(gapx[s]) <= 0.005 for s in K.SVC), "golden less the store's own spans %s" % gapx)
 
     # ---------------------------------------------------------------- the lattice of the three judgments
     lat_ok = {k: set(L[k]["P"]["over"]) == set(v) for k, v in LATTICE.items()}
@@ -349,15 +329,10 @@ def main(target):
     gaps = {s: float(v) for s, v in gaps.items()}
     # a binomial interval is the right width where every kept span is its own trace at one weight an hour (the edge
     # services); it is too narrow where one service's spans carry several callers' weights (the internal services)
-    check("R3 a binomial interval misses each over-budget internal service's interval by 0.03 or more at one end",
-          all(v >= 0.03 for s_, v in gaps.items() if s_ in K.INTERNAL), str(gaps))
-    lin = R["naive"]["linear"]
-    check("R3 straight-line interpolation inside the bucket puts every bridged SLI outside its range",
-          all(not in_band(s, lin[s]["sli"]) for s in bridged),
-          ", ".join("%s %.3f (%.2f to %.2f)" % (s, lin[s]["sli"], band[s][0], band[s][1]) for s in bridged))
-    check("R3 the export's hours read as December put every bridged SLI but accounts' outside its range",
-          all(not in_band(s, S3[s]["sli"]) for s in bridged if s != "accounts"),
-          ", ".join("%s %.3f" % (s, S3[s]["sli"]) for s in bridged))
+    check("R3 a binomial interval misses partner-gateway's interval by more than the blocks' room at one end, and "
+          "every edge service's by less (one trace, one span, one weight an hour)",
+          gaps["partner-gateway"] > float(F["ci_room"]) and all(v < float(F["ci_room"]) for s_, v in gaps.items()
+                                                                if s_ in K.EDGE), str(gaps))
 
     # ---------------------------------------------------------------- R4 no plant
     check("R4 no December fault sits only in the services whose verdict turns on it",
@@ -384,9 +359,12 @@ def main(target):
     check("R4 every early hour's load lies inside the held, incident-free hours' range", all(v <= 1.0 for v in
                                                                                            inside.values()),
           str(inside))
-    check("R4 the span metrics' boundaries fall on some thresholds and inside a bucket for others (no service set "
-          "apart)", len(exact) >= 3 and len(bridged) >= 3, "boundary: %s; inside a bucket: %s" % (
-              ", ".join(exact), ", ".join("%s %s" % (s, F["bucket_ms"][s]) for s in bridged)))
+    HB0 = [b_ for b_ in K.HIST_BOUNDS if b_ > 0]
+    check("R4 every threshold of the standard is a boundary of the span metrics, on the SDK's defaults with the "
+          "thresholds added (no service set apart)", not bridged and all(b_ in g.hist()[1] for b_ in
+                                                                        (5, 10, 25, 50, 75, 100, 250, 500, 750, 1000,
+                                                                         2500, 5000, 7500, 10000)),
+          "boundaries %s" % g.hist()[1])
     HS, HB = g.hist()
     cover = {s: int((sum(a[:, 0] for (ss, n_, kd), a in HS.items() if ss == s and kd == "SERVER") > 0).sum())
              for s in K.SVC}
@@ -401,9 +379,6 @@ def main(target):
     held_shift = {s: round(S3[s]["sli"] - S[s]["sli"], 3) for s in K.SVC}
     check("R5 the hours before the export move six or more services' one-decimal SLIs, the deciding one among them",
           sum(K.r1(S3[s]["sli"]) != gold1[s] for s in K.SVC) >= 6 and K.r1(S3[JS]["sli"]) != gold1[JS], str(held_shift))
-    lin_shift = {s: round(lin[s]["sli"] - S[s]["sli"], 3) for s in bridged}
-    check("R5 the bucket's split moves every bridged service, none of them across its budget",
-          all(abs(v) >= 0.1 for v in lin_shift.values()) and over_of(lin, bud) == GOLD, str(lin_shift))
     eff_path = os.path.join(HERE, "effort.json")
     if os.path.exists(eff_path):
         eff = json.load(open(eff_path))
@@ -425,10 +400,9 @@ def main(target):
           len(mis) == 3 and all(L["S2"]["attribution"][i] != att[i] for i in mis) and L["S1"]["attribution"] == att
           and L["S3"]["attribution"] == att, "; ".join("%s %s (whole window: %s)" % (
               i, att[i], L["S2"]["attribution"][i]) for i in mis))
-    c3 = lambda k: (in_band(pl, L[k]["S"][pl]["sli"]) and K.r1(L[k]["S"][pl]["sli"]) == gold1[pl]
-                    and K.r1(L[k]["S"][bk]["sli"]) == gold1[bk])
+    c3 = lambda k: K.r1(L[k]["S"][pl]["sli"]) == gold1[pl] and K.r1(L[k]["S"][bk]["sli"]) == gold1[bk]
     check("CC3 places' and booking's SLI fall with the hours before the export alone",
-          not in_band(pl, S3[pl]["sli"]) and K.r1(S3[bk]["sli"]) != gold1[bk] and c3("S1") and c3("S2"),
+          K.r1(S3[pl]["sli"]) != gold1[pl] and K.r1(S3[bk]["sli"]) != gold1[bk] and c3("S1") and c3("S2"),
           "places: golden %.3f, S3 %.3f, S1 %.3f, S2 %.3f; booking: golden %.3f, S3 %.3f, S1 %.3f, S2 %.3f" % (
               S[pl]["sli"], S3[pl]["sli"], L["S1"]["S"][pl]["sli"], L["S2"]["S"][pl]["sli"], S[bk]["sli"],
               S3[bk]["sli"], L["S1"]["S"][bk]["sli"], L["S2"]["S"][bk]["sli"]))
@@ -438,85 +412,20 @@ def main(target):
     for lab, S_r in WV.items():
         check("R7 %s gives the list and every one-decimal SLI" % lab, r1set(S_r) == gold1 and over_of(S_r, bud) == GOLD
               and over_raw(S_r, bud) == GOLD, str({s: round(S_r[s]["sli"], 3) for s in moved1(S_r)}))
-    # SF21: every split of the threshold's bucket the held spans support
-    fam = R["family"]
-    fam_bad = []
-    for lab, S_r in fam.items():
-        if over_of(S_r, bud) != GOLD or over_raw(S_r, bud) != GOLD:
-            fam_bad.append("%s list %s" % (lab, ", ".join(over_raw(S_r, bud))))
-        if order_of(S_r, bud) != P["order"]:
-            fam_bad.append("%s order %s" % (lab, ", ".join(order_of(S_r, bud))))
-        for s in bridged:
-            if not in_band(s, S_r[s]["sli"]):
-                fam_bad.append("%s %s %.3f" % (lab, s, S_r[s]["sli"]))
-        for s in exact:
-            if abs(S_r[s]["sli"] - S[s]["sli"]) > 1e-9:
-                fam_bad.append("%s %s %.4f" % (lab, s, S_r[s]["sli"]))
-    spread = {s: (round(min(f[s]["sli"] for f in fam.values()), 3), round(max(f[s]["sli"] for f in fam.values()), 3))
-              for s in bridged}
-    check("SF21 every split of the threshold's bucket (%d of them) gives the list, the start order, every bridged SLI "
-          "inside its range and every boundary SLI unmoved" % len(fam), not fam_bad,
-          "; ".join(fam_bad) if fam_bad else "spread %s" % spread)
-    fam1 = {s: sorted({K.r1(f[s]["sli"]) for f in fam.values()}) for s in bridged}
-    print("NOTE  SF21 one-decimal values across the split family: %s" % fam1)
-    nv = R["naive"]
-    nv_bad = [k for k in AN.NAIVE_BRIDGES if over_of(nv[k], bud) != GOLD]
-    nv_raw = [k for k in ("linear", "loglinear") if over_raw(nv[k], bud) != GOLD]
-    crossing = {k: [(s, round(nv[k][s]["sli"], 3)) for s in sorted(set(over_raw(nv[k], bud)) ^ set(GOLD))]
-                for k in ("lower", "upper") if over_raw(nv[k], bud) != GOLD}
-    lo_raw = over_raw(nv["lower"], bud) == GOLD
-    check("SF21 interpolation inside the bucket and the bucket's lower bound give the same list, the SLI rounded or "
-          "not", not nv_raw and lo_raw and not [k for k in ("linear", "loglinear", "lower") if k in nv_bad],
-          "rounded differ: %s; unrounded differ: %s" % (nv_bad or "none", nv_raw or "none"))
-    # the upper bound is the one treatment that reaches journey-search's line: the blocks say so with its figure
-    up = nv["upper"]
-    up_cross = sorted(set(over_raw(up, bud)) ^ set(GOLD))
-    check("SF21 the bucket's upper bound crosses a budget for journey-search alone, at the figure the blocks state",
-          up_cross == ["journey-search"] and D.two(up["journey-search"]["sli"]) == F["upper_sli2"]["journey-search"],
-          "%s at %.3f" % (up_cross, up["journey-search"]["sli"]))
-    print("NOTE  SF21 bounds that cross a budget unrounded: %s" % (crossing or "none"))
-    br = R["bridge_ratios"]
-    check("SF21 the blocks' floors on what interpolation and the upper bound rebuild hold on every basis",
-          all(min(br["linear"][s].values()) >= float(F["linear_floor"][s]) for s in bridged) and
-          all(min(br["upper"][s].values()) >= float(F["upper_floor"][s]) for s in bridged) and
-          float(F["linear_floor"]["places"]) >= 2.5 and float(F["linear_floor"]["journey-search"]) >= 1.5 and
-          float(F["upper_floor"]["journey-search"]) >= 2.0,
-          "linear %s; upper journey-search %s" % (
-              {s: {k: round(v, 2) for k, v in br["linear"][s].items()} for s in ("places", "journey-search")},
-              {k: round(v, 2) for k, v in br["upper"]["journey-search"].items()}))
-    check("SF21 interpolation inside the bucket changes the start order (the blocks name its first service)",
-          R["naive_order"]["linear"][0] == F["linear_first"] and F["linear_first"] != P["order"][0] and
-          R["naive_order"]["lower"] == list(P["order"]),
-          "linear %s; lower %s" % (R["naive_order"]["linear"], R["naive_order"]["lower"]))
-    rv = R["rivals"]["lognormal"]
-    rv_bad = [s for s in bridged if not (float(F["sli_band"][s][0]) <= rv[s]["sli"] <= float(F["sli_band"][s][1]))]
-    check("SF21 a lognormal curve fitted to each early hour's histogram gives the list, the start order and every "
-          "bridged SLI inside its range", over_raw(rv, bud) == GOLD and list(g.programme(rv)["order"]) == list(P["order"])
-          and not rv_bad, str({s: round(rv[s]["sli"], 3) for s in bridged}))
-    bc = R["bridge_check"]
-    lin_ratio = {s: round(bc["linear"][s][0] / bc["linear"][s][1], 3) for s in bridged}
-    gold_ratio = {s: round(bc[AN.FILL][s][0] / bc[AN.FILL][s][1], 4) for s in K.SVC}
-    check("SF21 on the export's own hours straight-line interpolation rebuilds 1.5 times the over-threshold requests "
-          "or more for every bridged service", all(v >= 1.5 for v in lin_ratio.values()), str(lin_ratio))
-    check("SF21 on the export's own hours the review's split rebuilds every service's over-threshold requests within "
-          "2 per cent", all(abs(v - 1) <= 0.02 for v in gold_ratio.values()), str(gold_ratio))
-    for lab, lead_h in (("two", 2), ("four", 4)):
-        q2 = np.ones(AN.H, dtype=bool)
-        for x in dec:
-            a_ = int(AN.sec_of(x["declared"]) // 3600) - lead_h
-            b_ = int(AN.sec_of(x["end"]) // 3600) + 1
-            q2[max(0, a_):min(AN.H, b_ + 1)] = False
-        g.quiet_hours = lambda incs=None, _q=q2: _q
-        S_r = g.slis(wr, ex, fill=hfill(wr, ex))
-        del g.quiet_hours
-        check("R7 the split fitted on hours clear of incidents from %s hours before gives the list and every bridged "
-              "SLI inside its range" % lab, over_raw(S_r, bud) == GOLD and all(in_band(s, S_r[s]["sli"]) for s in
-                                                                               bridged),
-              str({s: round(S_r[s]["sli"], 3) for s in bridged}))
+    # SF21: with every threshold a boundary no early hour is split: every split form, interpolation, both bounds and a
+    # lognormal curve fitted to each hour's histogram give the golden's figures exactly (C1, the records converge)
+    conv = dict(R["family"])
+    conv.update({"naive " + k: v for k, v in R["naive"].items()})
+    conv.update({"rival " + k: v for k, v in R["rivals"].items()})
+    conv_bad = ["%s %s %.4f" % (lab, s, S_r[s]["sli"]) for lab, S_r in conv.items() for s in K.SVC
+                if abs(S_r[s]["sli"] - S[s]["sli"]) > 1e-9]
+    check("SF21 no threshold sits inside a bucket: %d readings of the early hours (splits, interpolation, both bounds, "
+          "a lognormal curve) give every SLI exactly" % len(conv), not conv_bad, "; ".join(conv_bad[:6]) or "identical")
     for f_ in (1.2, 0.8):
         S_r = g.slis(wr, ex, fill=scaled_fill(g, wr, ex, dec, f_))
-        check("R7 every split share moved to %.1f times itself keeps the list" % f_, over_raw(S_r, bud) == GOLD,
-              str({s: round(S_r[s]["sli"], 3) for s in bridged}))
+        check("R7 the early hours' counted over-threshold spans moved to %.1f times keep the list" % f_,
+              over_raw(S_r, bud) == GOLD and over_of(S_r, bud) == GOLD,
+              str({s: round(S_r[s]["sli"], 3) for s in (JS, "fares", "notifications", "partner-gateway")}))
 
     # SF24: fills that read no span metrics
     lf = R["loadfill"]
@@ -532,12 +441,12 @@ def main(target):
     print("NOTE  SF24 the same-weekday-and-hour load fill puts journey-search at %.3f (reported only)"
           % lf["weekday-hour"][JS]["sli"])
     fine = ["bands8", "bands10", "bands15", "bands20", "bands30", "isotonic", "logit2"]
-    lgap = {k: {s: round(max(band[s][0] - lf[k][s]["sli"], lf[k][s]["sli"] - band[s][1], 0.0), 3) for s in bridged}
-            for k in fine}
-    check("SF24 load fills with eight or more bands, an isotonic share and a curved logit land within 0.06 of every "
-          "bridged range and file the golden list", all(v <= 0.06 for d_ in lgap.values() for v in d_.values()) and all(
-              over_raw(lf[k], bud) == GOLD for k in fine),
-          "largest gap outside a range %s" % {k: max(d_.values()) for k, d_ in lgap.items()})
+    check("SF24 load fills with eight or more bands, an isotonic share and a curved logit file the golden list",
+          all(over_raw(lf[k], bud) == GOLD for k in fine), str({k: round(lf[k][JS]["sli"], 3) for k in fine}))
+    check("SF24 the fill range the blocks quote is every fill's own", all(
+        F["fill_range"][s_] == [D.two(min(v[s_]["sli"] for v in lf.values())), D.two(max(v[s_]["sli"] for v in
+                                                                                         lf.values()))]
+        for s_ in (JS, pg)), str({s_: F["fill_range"][s_] for s_ in (JS, pg)}))
     lex = {k: {s: round(lf[k][s]["sli"] - S[s]["sli"], 3) for s in exact} for k in ("flat", "bands10")}
     print("NOTE  SF24 load fills against the measured boundary services: %s" % lex)
 
@@ -671,8 +580,9 @@ def main(target):
         check("R7 SF14 the onset read over %s puts every incident on the same service" % lab, alt == att, str(alt))
     linci = {s: (R["ci"][s][0], R["ci"][s][1]) for s in GOLD}
     boot = R["ci_boot"]
-    check("R7 SF16 the trace bootstrap with the splits refitted agrees with the linearised interval to 0.03 at both "
-          "ends", all(abs(linci[s][0] - boot[s][0]) <= 0.03 and abs(linci[s][1] - boot[s][1]) <= 0.03 for s in GOLD),
+    room = float(F["ci_room"])
+    check("R7 SF16 the trace bootstrap agrees with the linearised interval within the blocks' room at both "
+          "ends", all(abs(linci[s][0] - boot[s][0]) <= room and abs(linci[s][1] - boot[s][1]) <= room for s in GOLD),
           str({s: (round(linci[s][0], 2), round(boot[s][0], 2), round(linci[s][1], 2), round(boot[s][1], 2))
                for s in GOLD}))
     check("R7 every over-budget service's interval clears its budget", all(R["ci"][s][0] > bud[s] + 0.05 for s in GOLD)
@@ -682,17 +592,15 @@ def main(target):
     def edge(v):
         return round(0.05 - abs(v - K.r1(v)), 3) if abs(v - K.r1(v)) <= 0.05 else 0.0
     dist = {s: edge(S[s]["sli"]) for s in K.SVC}
-    check("M1 every boundary-threshold SLI 0.015 or more from a rounding line (every SLI's distance reported)",
-          all(dist[s] >= 0.015 for s in exact), "boundary %s; bridged %s" % (
-              {s: dist[s] for s in exact}, {s: dist[s] for s in bridged}))
+    check("M1 every SLI 0.015 or more from a rounding line", all(dist[s] >= 0.015 for s in K.SVC), str(dist))
     vmarg = {s: round(S[s]["sli"] - (bud[s] + 0.05), 3) for s in K.SVC}
     check("M2 every verdict 0.1 or more from its budget line", all(abs(v) >= 0.1 for v in vmarg.values()), str(vmarg))
     ratio = {"%s over %s" % (a, b): round(S[a]["over_requests"] / S[b]["over_requests"], 3)
              for a, b in zip(P["order"], P["order"][1:])}
     check("M3 the five's order holds by a twentieth of the next service's count or more",
           min(ratio.values()) >= 1.05, str(ratio))
-    check("M3 the five's order holds across every split and weighting",
-          all(order_of(f, bud) == P["order"] for f in fam.values()) and all(order_of(v, bud) == P["order"] for v in
+    check("M3 the five's order holds across every weighting",
+          all(order_of(f, bud) == P["order"] for f in R["family"].values()) and all(order_of(v, bud) == P["order"] for v in
                                                                             WV.values()), ", ".join(P["order"]))
     shares = {s: round(P["share"][s], 2) for s in P["order"]}
     sh_edge = {s: round(0.5 - abs(P["share"][s] - D.whole(P["share"][s])), 2) for s in P["order"]}
@@ -768,7 +676,7 @@ def main(target):
         if os.path.exists(fj):
             FJ = json.load(open(fj))
             keys = ("over", "sli", "budget", "ran_over", "start_order", "share_pct", "together_pct", "beyond_budget",
-                    "ci", "minutes", "root_cause", "sli_band")
+                    "ci", "minutes", "root_cause", "fill_range")
             off = [k for k in keys if json.dumps(FJ.get(k), sort_keys=True) != json.dumps(F[k], sort_keys=True)]
             check("GOLD3 figures.json is this run's figure set", not off, ", ".join(off) or "%d keys" % len(keys))
     else:

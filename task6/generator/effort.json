@@ -104,7 +104,7 @@
     },
     "id": "J3",
     "kind": "stump",
-    "name": "the hours before the export counted from the tracing store's span metrics, the threshold's bucket split as the held spans show",
+    "name": "the hours before the export counted from the tracing store's span metrics, each series weighted by the keep shares of the traces it served",
     "precedent": [
      "L34",
      "N27"
@@ -136,257 +136,7 @@
      "partner-gateway",
      "notifications"
     ],
-    "name": "the threshold's bucket split by pooled"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by pooled unweighted"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands2"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands2 unweighted"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands3"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands3 unweighted"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands4"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands4 unweighted"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands5"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands5 unweighted"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands6"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands6 unweighted"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands8"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands8 unweighted"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands10"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands10 unweighted"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands15"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands15 unweighted"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands20"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands20 unweighted"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands30"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by bands30 unweighted"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by logit"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by logit unweighted"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by hour"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "name": "the threshold's bucket split by hour unweighted"
+    "name": "the golden"
    },
    {
     "answer": [
@@ -417,6 +167,26 @@
      "notifications"
     ],
     "name": "SF10 spans of traces begun before the export dropped"
+   },
+   {
+    "answer": [
+     "fares",
+     "places",
+     "seat-map",
+     "partner-gateway",
+     "notifications"
+    ],
+    "name": "SF26 each internal operation's early hours at its largest caller's keep weight"
+   },
+   {
+    "answer": [
+     "fares",
+     "places",
+     "seat-map",
+     "partner-gateway",
+     "notifications"
+    ],
+    "name": "SF26 each internal operation's early hours at the callers' mix its held spans show"
    }
   ],
   "kind": "set",
@@ -429,7 +199,7 @@
      "partner-gateway",
      "notifications"
     ],
-    "input": "the threshold's bucket split by straight-line interpolation"
+    "input": "the early hours' counted over-threshold spans +20%"
    },
    {
     "answer": [
@@ -439,47 +209,7 @@
      "partner-gateway",
      "notifications"
     ],
-    "input": "the threshold's bucket split by interpolation on the log scale"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "input": "the threshold's bucket split by nothing over the threshold (its lower bound)"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "input": "the threshold's bucket split by everything over the threshold (its upper bound)"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "input": "every split share +20%"
-   },
-   {
-    "answer": [
-     "fares",
-     "places",
-     "seat-map",
-     "partner-gateway",
-     "notifications"
-    ],
-    "input": "every split share -20%"
+    "input": "the early hours' counted over-threshold spans -20%"
    }
   ],
   "shortcuts": [
@@ -825,12 +555,6 @@
    ]
   },
   {
-   "bands": {
-    "places": [
-     1.37,
-     1.45
-    ]
-   },
    "depends": [
     "R1"
    ],
@@ -845,15 +569,15 @@
    "passes": {
     "careful": {
      "booking": "0.5",
-     "places": 1.7
+     "places": "1.8"
     },
     "quick": {
      "booking": "0.3",
-     "places": 1.03
+     "places": "1.1"
     },
     "thorough": {
      "booking": "0.3",
-     "places": 1.41
+     "places": "1.4"
     }
    },
    "precedent": [
@@ -863,28 +587,6 @@
    ]
   },
   {
-   "bands": {
-    "accounts": [
-     1.2,
-     1.36
-    ],
-    "fares": [
-     1.27,
-     1.37
-    ],
-    "journey-search": [
-     0.76,
-     0.86
-    ],
-    "notifications": [
-     1.27,
-     1.34
-    ],
-    "places": [
-     1.37,
-     1.45
-    ]
-   },
    "depends": [
     "R2",
     "R3",
@@ -908,38 +610,38 @@
    "name": "every service's December SLI",
    "passes": {
     "careful": {
-     "accounts": 1.78,
+     "accounts": "1.8",
      "booking": "0.5",
-     "fares": 0.47,
-     "journey-search": 1.65,
-     "notifications": 0.56,
+     "fares": "0.5",
+     "journey-search": "1.7",
+     "notifications": "0.6",
      "partner-gateway": "1.3",
      "payments": "0.5",
-     "places": 1.7,
+     "places": "1.8",
      "seat-map": "2.5",
      "tickets": "0.7"
     },
     "quick": {
-     "accounts": 1.69,
+     "accounts": "1.7",
      "booking": "0.3",
-     "fares": 0.42,
-     "journey-search": 0.9,
-     "notifications": 0.56,
+     "fares": "0.4",
+     "journey-search": "0.9",
+     "notifications": "0.6",
      "partner-gateway": "0.7",
      "payments": "0.4",
-     "places": 1.03,
+     "places": "1.1",
      "seat-map": "1.8",
      "tickets": "0.7"
     },
     "thorough": {
-     "accounts": 1.22,
+     "accounts": "1.2",
      "booking": "0.3",
-     "fares": 1.3,
-     "journey-search": 0.81,
-     "notifications": 1.3,
+     "fares": "1.3",
+     "journey-search": "0.8",
+     "notifications": "1.3",
      "partner-gateway": "2.3",
      "payments": "0.2",
-     "places": 1.41,
+     "places": "1.4",
      "seat-map": "1.9",
      "tickets": "0.7"
     }
@@ -953,44 +655,44 @@
   {
    "bands": {
     "fares hi": [
-     1.34,
-     1.46
+     1.39,
+     1.45
     ],
     "fares lo": [
-     1.14,
-     1.26
+     1.21,
+     1.27
     ],
     "notifications hi": [
-     1.36,
-     1.48
+     1.37,
+     1.43
     ],
     "notifications lo": [
-     1.13,
-     1.25
+     1.16,
+     1.22
     ],
     "partner-gateway hi": [
-     2.35,
-     2.47
+     2.38,
+     2.44
     ],
     "partner-gateway lo": [
-     2.11,
-     2.23
+     2.14,
+     2.2
     ],
     "places hi": [
-     1.49,
-     1.61
+     1.51,
+     1.57
     ],
     "places lo": [
-     1.21,
-     1.33
+     1.26,
+     1.32
     ],
     "seat-map hi": [
-     2.01,
-     2.13
+     2.04,
+     2.1
     ],
     "seat-map lo": [
-     1.74,
-     1.86
+     1.77,
+     1.83
     ]
    },
    "depends": [
@@ -998,14 +700,14 @@
    ],
    "figure": "ci_cells",
    "golden": {
-    "fares hi": 1.4,
-    "fares lo": 1.2,
-    "notifications hi": 1.42,
+    "fares hi": 1.42,
+    "fares lo": 1.24,
+    "notifications hi": 1.4,
     "notifications lo": 1.19,
     "partner-gateway hi": 2.41,
     "partner-gateway lo": 2.17,
-    "places hi": 1.55,
-    "places lo": 1.27,
+    "places hi": 1.54,
+    "places lo": 1.29,
     "seat-map hi": 2.07,
     "seat-map lo": 1.8
    },
@@ -1020,8 +722,8 @@
      "notifications lo": 0.51,
      "partner-gateway hi": 1.39,
      "partner-gateway lo": 1.27,
-     "places hi": 1.82,
-     "places lo": 1.58,
+     "places hi": 1.91,
+     "places lo": 1.66,
      "seat-map hi": 2.7,
      "seat-map lo": 2.39
     },
@@ -1032,20 +734,20 @@
      "notifications lo": 0.51,
      "partner-gateway hi": 0.71,
      "partner-gateway lo": 0.63,
-     "places hi": 1.12,
-     "places lo": 0.93,
+     "places hi": 1.17,
+     "places lo": 0.97,
      "seat-map hi": 1.96,
      "seat-map lo": 1.7
     },
     "thorough": {
-     "fares hi": 1.4,
-     "fares lo": 1.2,
-     "notifications hi": 1.42,
+     "fares hi": 1.42,
+     "fares lo": 1.24,
+     "notifications hi": 1.4,
      "notifications lo": 1.19,
      "partner-gateway hi": 2.41,
      "partner-gateway lo": 2.17,
-     "places hi": 1.55,
-     "places lo": 1.27,
+     "places hi": 1.54,
+     "places lo": 1.29,
      "seat-map hi": 2.07,
      "seat-map lo": 1.8
     }
@@ -1076,6 +778,7 @@
      "seat-map"
     ],
     "quick": [
+     "places",
      "seat-map"
     ],
     "thorough": [
@@ -1099,12 +802,12 @@
    ],
    "figure": "programme_cells",
    "golden": {
-    "beyond": "200,000",
+    "beyond": "210,000",
     "order": "partner-gateway, places, fares, seat-map, notifications",
     "share fares": "17",
     "share notifications": "3",
     "share partner-gateway": "33",
-    "share places": "29",
+    "share places": "30",
     "share seat-map": "3",
     "together": "86"
    },
@@ -1113,26 +816,27 @@
    "name": "start order, shares, together, beyond",
    "passes": {
     "careful": {
-     "beyond": "180,000",
+     "beyond": "190,000",
      "order": "places, journey-search, seat-map",
      "share journey-search": "21",
-     "share places": "38",
+     "share places": "39",
      "share seat-map": "4",
      "together": "64"
     },
     "quick": {
      "beyond": "0",
-     "order": "seat-map",
+     "order": "seat-map, places",
+     "share places": "10",
      "share seat-map": "16",
-     "together": "16"
+     "together": "25"
     },
     "thorough": {
-     "beyond": "200,000",
+     "beyond": "210,000",
      "order": "partner-gateway, places, fares, seat-map, notifications",
      "share fares": "17",
      "share notifications": "3",
      "share partner-gateway": "33",
-     "share places": "29",
+     "share places": "30",
      "share seat-map": "3",
      "together": "86"
     }
@@ -1146,6 +850,7 @@
  "routes": [
   {
    "answer": [
+    "places",
     "seat-map"
    ],
    "golden": false,
@@ -1221,6 +926,7 @@
   },
   {
    "answer": [
+    "journey-search",
     "fares",
     "places",
     "seat-map",
@@ -1228,7 +934,7 @@
     "notifications"
    ],
    "golden": false,
-   "name": "The review's weights and causes; the threshold's bucket split by straight-line interpolation (the list holds, the SLIs do not)"
+   "name": "The review's weights and causes; the hours before the export at the export's own share, no span metrics read"
   },
   {
    "answer": [
@@ -1240,7 +946,7 @@
     "notifications"
    ],
    "golden": false,
-   "name": "The review's weights and causes; the hours before the export at the export's own share, no span metrics read"
+   "name": "The review's weights and causes; the hours before the export matched on the hour of day, no span metrics read"
   },
   {
    "answer": [
