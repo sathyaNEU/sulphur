@@ -191,7 +191,7 @@ def write_effort(R, F, G):
                        "curve; the export's hours alone",
               "S1+S2+S3": "Each service's own hourly count; each incident on the service furthest over its load curve; "
                           "the export's hours alone (the careful but hurried pass)"}
-    over_of = lambda S: [s for s in K.SVC if K.r1(S[s]["sli"]) > bud[s]]
+    over_of = lambda S: [s for s in K.SVC if S[s]["sli"] > bud[s]]          # 3.4, unrounded
     routes = [{"name": "Kept spans unweighted; each incident on the service named first; the export's hours alone",
                "answer": list(R["quick"]["P"]["over"]), "golden": False}]
     routes += [{"name": names_[k], "answer": list(L[k]["P"]["over"]), "golden": False} for k in names_]

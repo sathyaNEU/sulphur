@@ -891,7 +891,8 @@ class Golden:
         return sli - Z90 * se, sli + Z90 * se, se
 
     def programme(self, S):
-        over = [s for s in K.SVC if K.r1(S[s]["sli"]) > self.bud[s]]
+        # PR-SLO-3 3.4: a service breaches when its SLI "exceeds its error budget", compared unrounded
+        over = [s for s in K.SVC if S[s]["sli"] > self.bud[s]]
         tot = sum(S[s]["over_requests"] for s in K.SVC)
         order = sorted(over, key=lambda s: -S[s]["over_requests"])
         share = {s: 100 * S[s]["over_requests"] / tot for s in K.SVC}

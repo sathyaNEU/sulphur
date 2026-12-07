@@ -19,7 +19,8 @@
  "careful_over": [
   "journey-search",
   "places",
-  "seat-map"
+  "seat-map",
+  "payments"
  ],
  "careful_sli": {
   "accounts": "1.8",
@@ -158,6 +159,8 @@
  "fill_six": [
   "bands2",
   "bands3",
+  "bands4",
+  "weekday-hour",
   "hour",
   "daytype-hour",
   "flat"
@@ -373,7 +376,8 @@
   "journey-search",
   "fares",
   "places",
-  "seat-map"
+  "seat-map",
+  "payments"
  ],
  "own_over": [
   "places",
@@ -443,7 +447,8 @@
    "over": [
     "journey-search",
     "places",
-    "seat-map"
+    "seat-map",
+    "payments"
    ],
    "reading": "Each service's own hourly count; each incident on the service furthest over its load curve; the export's hours alone"
   },

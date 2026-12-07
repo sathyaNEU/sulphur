@@ -270,7 +270,7 @@ def run(task_dir):
                 bad.append("%s SLI %.3f outside %s to %s" % (s, sli[s], band_of[s][0], band_of[s][1]))
         if "%.1f" % half_up(sli[s], "0.1") != F["sli"][s]:
             bad.append("%s SLI %.3f against %s" % (s, sli[s], F["sli"][s]))
-    over = [s for s in svcs if half_up(sli[s], "0.1") > bud[s]]
+    over = [s for s in svcs if sli[s] > bud[s]]          # PR-SLO-3 3.4: the SLI exceeds the budget, unrounded
     if over != F["over"]:
         bad.append("over %s against %s" % (over, F["over"]))
     order = sorted(over, key=lambda s: -num[s])

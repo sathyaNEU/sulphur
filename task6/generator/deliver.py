@@ -127,7 +127,7 @@ def figures(R):
     lf = R["loadfill"]
     F["fill_range"] = {s_: [two(min(v[s_]["sli"] for v in lf.values())), two(max(v[s_]["sli"] for v in lf.values()))]
                        for s_ in K.SVC}
-    F["fill_six"] = [m_ for m_, v in lf.items() if K.r1(v["journey-search"]["sli"]) > R["bud"]["journey-search"]]
+    F["fill_six"] = [m_ for m_, v in lf.items() if v["journey-search"]["sli"] > R["bud"]["journey-search"]]
     F["flat_sli"] = r1(lf["flat"])
     F["interval_level_pct"] = 90
     # what the split family spans on the programme's figures: the requests beyond budget and each share
@@ -331,11 +331,9 @@ def write_docx(path, R, F):
                 F["held_from"], F["gone_days"], F["gone_pct"]), space=4)
     _p(doc, "The first weeks were quieter than the holiday weeks the export holds: read on the export's hours alone "
             "journey-search would be at %s%% and over its budget; across December it is %s%%. Filling the first weeks "
-            "from the export's own hours instead of counting them puts journey-search anywhere from %s%% to %s%% "
-            "and partner-gateway from %s%% to %s%%, by how the fill is drawn, so the review does not use one." % (
-                F["export_sli"]["journey-search"], F["sli"]["journey-search"], F["fill_range"]["journey-search"][0],
-                F["fill_range"]["journey-search"][1], F["fill_range"]["partner-gateway"][0],
-                F["fill_range"]["partner-gateway"][1]), space=8)
+            "from the export's own hours instead of counting them puts journey-search on either side of its budget, "
+            "by how the fill is drawn, so the review does not use one." % (
+                F["export_sli"]["journey-search"], F["sli"]["journey-search"]), space=8)
     _p(doc, "The interval treats the kept traces as the sample they are: drawn within each edge service's hours, a "
             "whole trace at a time, so a service's spans in one trace move together and a thinly kept hour weighs more; "
             "the hours read from the span metrics add their own sampling error.",

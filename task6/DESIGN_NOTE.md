@@ -95,8 +95,8 @@ their own work.
 One-fact test: on the careful pass (own hourly counts, each incident on the service furthest over its curve, the
 export's hours), "each kept span counts at its trace root's hourly keep share" leaves the list at partner-gateway,
 places, journey-search and seat-map; "the store's span metrics hold the hours before the export" leaves it at places,
-journey-search and seat-map; "the earliest rise owns the cause" leaves it at places, fares, journey-search and
-seat-map (effort.json, measured).
+journey-search and seat-map; "the earliest rise owns the cause" leaves it at places, fares, journey-search,
+seat-map and payments (effort.json, measured).
 Not semantics: every field, unit and clause read correctly (the re-sent rows, the windows, the halves, the zones, the
 cumulative buckets) still leaves the own-hour weighting at partner-gateway 1.0, fares 0.9 and notifications 0.7 and
 the export's hours at journey-search 1.1.
@@ -119,8 +119,9 @@ the export are counted, not estimated: every service's threshold is a boundary o
 count over it in each early hour is read; the 26 bucket splits the 2026-11-25 cut carried, a lognormal curve fitted to
 each early hour's histogram, straight-line and log-linear interpolation and either bound of any bucket all return the
 same counts (spread 0.000 on every SLI). Fills that read no span metrics (a flat share, a match on the hour or the day
-type, two or three load bands) put journey-search over (up to 1.22) and partner-gateway at 2.22 to 2.99, where the
-span metrics count 0.80 and 2.29 with nothing estimated. The onset rule (one sustained changepoint, a rise of 2.2
+type, two to four load bands) put journey-search over (up to 1.22 on the generator's sixteen fills, 1.14 on judge pass
+7's fourteen) and move partner-gateway off its counted figure, where the span metrics count 0.80 and 2.29 with nothing
+estimated; how far a fill lands depends on how it is drawn, so the blocks quote no fill's range. The onset rule (one sustained changepoint, a rise of 2.2
 times) fires on 3 of 54 placebo windows, and every rival detector calibrated the same way names the same seven owners
 or sees nothing. The trace bootstrap lands within 0.03 of the linearised interval.
 Run forecast: a strong run loses R3, R5, R7 and R8 by method shortcut (each service's own spans reweighted on its own
@@ -133,7 +134,7 @@ Strategy label: WORKS IN FORM (variance and inclusion that the sample's design s
 grains, and the client's own investigation shape for the attribution (dating onsets to separate cause from symptom).
 Depth level: 5 on the client's scale. Three judgments that each move the list and each need estimation (the trace
 roots' weights, the hours before the export measured at another grain, the causes dated by own handling against load),
-a fourth with its own figure (the design-based interval), and seven distinct wrong lists from seven shortcut routes.
+a fourth with its own figure (the design-based interval), and six distinct wrong lists from ten shortcut routes.
 Lesson: an estimate from a sample drawn somewhere else, kept at two grains over two horizons, must carry that sample's
 design through both records (weights from the trace root where there is a trace, from the callers' mix where there is
 only a count), and an incident's cause is the
@@ -206,7 +207,7 @@ holds it: the export holds a sample of whole traces from 12 December 10:00, kept
 the span metrics hold the same sample for the whole month as bucket counts by service and span name; the balancer
 holds every request and no duration.
 Instruments: the span export (exact durations, the trace and its root; blind to the first 274 hours; read raw on own
-hourly counts it files places, fares, journey-search and seat-map with the dated causes); the span metrics (every
+hourly counts it files places, fares, journey-search, seat-map and payments with the dated causes); the span metrics (every
 hour; blind to the trace, the root and any duration inside a bucket; read raw on own counts they carry the first
 judgment's error into the early hours); the balancer's hourly counts (every request; no latency); the
 incident tool, its timeline and the status page (who was named when; no cause for December).
@@ -241,16 +242,17 @@ Earns: effort.py's table above; the reflex route keeps R1.
 Reflex route: every file read and cleaned, the spans de-duplicated, each service's own spans reweighted hour by hour
 on its own RequestCount, every incident window left out by the timeline's add times and the status page's end, each
 December incident put on the named service furthest over its load curve across the incident, December read from the
-hours the export holds: places, journey-search and seat-map. This route is the careful but hurried pass.
+hours the export holds: places, journey-search, seat-map and payments (0.52 against its 0.5, compared unrounded as 3.4
+reads). This route is the careful but hurried pass.
 
 | Judgment | Kind | Hurried choice | Evidence | Dropped alone from the golden | Fixed alone on the reflex route | One routine step once told |
 |---|---|---|---|---|---|---|
 | J1 each kept span at its trace root's hourly keep share | stump | each service's own spans on its own hourly count | L08 | places and seat-map | partner-gateway, places, journey-search and seat-map; rescues R3 | no: one reweight in the export, a caller mix to build in the span metrics |
-| J2 each December incident on the service whose own handling rose first | stump | the service furthest over its load curve across the incident | L26 | partner-gateway, places, journey-search and seat-map | places, fares, journey-search and seat-map; rescues R2 | no |
+| J2 each December incident on the service whose own handling rose first | stump | the service furthest over its load curve across the incident | L26 | partner-gateway, places, journey-search and seat-map | places, fares, journey-search, seat-map and payments; rescues R2 | no |
 | J3 the 274 hours before the export counted from the span metrics | stump | December read from the export's hours | L34, N27, L44 | the five and journey-search | places, journey-search and seat-map; rescues R4 | no: a count over each threshold for every series, each weighted by its callers |
 
-Level: 5: three necessary stumps, none sufficient, the single drops on three distinct wrong lists and the seven
-shortcut routes on seven.
+Level: 5: three necessary stumps, none sufficient, the single drops on three distinct wrong lists and the ten
+shortcut routes on six.
 
 ## Open members
 
@@ -260,7 +262,7 @@ shortcut routes on seven.
 | fares | 1.33 against 1.0 (over by 0.33) | 0.00 | 0.47, within | 0.42, within | J1 and J2 (0.90 without the weights, 0.78 without the dating) |
 | notifications | 1.30 against 1.0 (over by 0.30) | 0.00 | 0.56, within | 0.56, within | J1 and J2 (0.69 and 0.92) |
 | journey-search | 0.80 against 1.0 (within by 0.20) | 0.00 | 1.65, over | 0.90, within for the wrong reason | J3 and J2 (1.14 without the early hours, 1.15 without the dating) |
-| payments | 0.21 against 0.5 | 0.00 | 0.52, on its line | 0.40 | forced as a verdict; its figure is J1's own |
+| payments | 0.21 against 0.5 | 0.00 | 0.52, over by 0.02 | 0.40 | forced as a verdict; its figure is J1's own |
 | places | 1.41 against 1.0 | 0.00 | 1.78, over | 1.07 | forced as a verdict; its figure is J3's own |
 | seat-map | 1.93 against 1.0 | 0.00 | 2.54, over | 1.83 | forced |
 | booking | 0.33 against 0.5 | 0.00 | 0.46 | 0.30 | forced as a verdict; its figure is J3's own |
@@ -344,7 +346,7 @@ the root cause of each customer-facing incident in December", evidence in the sp
 the balancer's load. J3's answer is places' and booking's December SLI (1.4 and 0.3), asked for by "every service's
 SLI", evidence in the span metrics' rows before 12 December 10:00. Independence: without J1 places and seat-map;
 without J2 partner-gateway, places, journey-search and seat-map; without J3 the five and journey-search; without J1
-and J2 places, journey-search and seat-map; without J1 and J3 places, fares, journey-search and seat-map; without J2
+and J2 places, journey-search and seat-map; without J1 and J3 places, fares, journey-search, seat-map and payments; without J2
 and J3 partner-gateway, places, journey-search and seat-map.
 Run routes: generous (every correction a shipped file checks at full strength: hourly own-count reweighting that
 reconciles to the balancer, the early hours from the span metrics at their own keep share, causes by
@@ -383,7 +385,7 @@ mean, because the record is a sample kept at another unit's rate over part of th
 | SF21 | how a threshold's bucket is read in those hours | a pooled share, load bands, a logit, the hour of day, a lognormal curve, interpolation, either bound | none needed: every threshold is a boundary (the platform team's configuration, the file's header), so the count over it is read | every reading returns the same counts; spread 0.000 on every SLI (checks R4, RES5, SF21) |
 | SF22 | where the export begins | the first span's hour | 12 December 10:00, a whole hour | the export's first span |
 | SF23 | how an onset is dated | the golden's sustained changepoint, ten-minute medians, rolling medians | the sustained changepoint at a rise of 2.2 times | every detector calibrated on placebo windows names the same owners or abstains |
-| SF24 | a fill that reads no span metrics | a flat share, a match on the hour or weekday, load bands | none: the hours are recorded | the span metrics' counts: partner-gateway 2.29 measured against 2.22 to 2.99 over the fills, journey-search 0.80 against 0.76 to 1.22 |
+| SF24 | a fill that reads no span metrics | a flat share, a match on the hour or weekday, load bands | none: the hours are recorded | the span metrics' counts: partner-gateway 2.29 and journey-search 0.80 counted, against 2.22 to 2.99 and 0.76 to 1.22 over the generator's sixteen fills (2.42 to 3.06 and 0.78 to 1.14 over judge pass 7's fourteen) |
 | SF26 | an internal operation's weight in the early hours | the callers' keep weights averaged over that hour's client spans, the operation's main caller, or the held hours' caller mix | the hour's client spans | same call |
 | SF27 | the span metrics against the export where both hold an hour | the same spans or not | the same: identical counts by series and boundary | the two files |
 
@@ -419,7 +421,7 @@ measured).
 | 7 | Weighting | each span at its trace root's hourly keep share; each early series at its callers' | the sample's design; rivals same (SF8 to SF10, SF26) |
 | 8 | Window length | December, 31 days | filed 3.1 |
 | 9 | Boundary inclusivity | strictly over the threshold | filed 2.1 (SF2) |
-| 10 | Rounding path | SLIs printed to one decimal; every verdict holds rounded or not | the answer blocks; checks |
+| 10 | Rounding path | SLIs printed to one decimal, compared with their budgets unrounded (3.4: "exceeds"); every golden verdict holds rounded or not | filed 3.4; the answer blocks; checks R3 and R7 |
 | 11 | Tie-break | none needed: the order's closest neighbours, seat-map and notifications, differ by 8 per cent in over-threshold requests and keep their places under every weight base and reading of the early hours | checks M3 |
 | 12 | Maturity and censoring | the month is closed; December's reviews open, so causes are dated from the data; the early hours are counted from the span metrics | C1; filed 3.3; SF20 and SF21 |
 | 13 | Order of operations | dedupe, link roots, weight, leave out, count the early hours, sum | C1 |
@@ -512,16 +514,25 @@ Free: nothing in the analysis; texture only.
 - Card: the fingerprint guard's check on the updated card has no BLOCK; its WARNs (the forum, the written document,
   the question form, design_weights next to a closed card and taught twice, the coverage lesson on two live builds,
   the decision form on four) are answered in Draw, Frontier check and Template check.
-- freeze.py: determinism mode FAIL (120 frozen items moved) and rubric mode FAIL (27), expected and not cleared: a
-  result was redesigned after a determinism return, so no mode's contract matches (pipeline.json `freeze`).
-- Leak reader (2026-11-25): clean on the repaired cut, rulings in Leak sweep rulings. Determinism judge, pass 6
-  (determinism mode, the Holistic Audit v4's Step 0 and Parts A and B, 20 forks run): DETERMINISTIC, FIX_NOW. Every
-  deciding figure reproduced (the five, the order, ten SLIs, seven owners, twenty incident-minute cells); every rival
-  that moves the list or the order refuted by a figure from the shipped files. Its five answer-block findings are
-  made in the generator (Tried and rejected); the pack and the prompt did not move, so no second pass.
-- Gates on the final cut: `gates.py task6` 9 gates, 0 FAIL, 4 WARN (precut: no `generator/core.py`, a near chain
-  with task7, the re-sent batch as routine texture, R2 upstream of four results; voice: the written document;
-  leak.py REVIEW, ruled; heart: three WARNs); generator checks all passed, verify PASS, both builds byte-identical.
+- freeze.py (2026-12-07, snapshot before the first edit): determinism mode FAIL (86 frozen items moved) and rubric
+  mode FAIL (105 ask figures), expected and accepted: the golden's early hours were an estimate with an open reading
+  and are now a count. The call, the start order, the seven owners and all ten one-decimal SLIs did not move; places'
+  share went 29 to 30, the requests beyond budget 200,000 to 210,000 and the intervals by up to 0.02, and the split
+  ranges and the interpolation and bound figures left the blocks (pipeline.json `freeze`).
+- Leak reader: not re-run on 2026-12-07; no document changed, only the span export and the span metrics (two
+  boundaries' columns added and places' durations), and leak.py's REVIEW lines are the ones already ruled harmless.
+  Determinism judge, pass 7 (2026-12-07, determinism mode, the Holistic Audit v4's Step 0 and Parts A and B, 28 forks
+  run in code): DETERMINISTIC, FIX_NOW. Every deciding figure reproduced (the five, the order, ten SLIs, five
+  intervals, seven owners, twenty incident-minute cells); the early hours pinned by PR-SLO-3 2.2 and the span metrics,
+  which match the export on 4,700 of 4,700 overlapping service-hours with every threshold a boundary; every rival that
+  moves the list or the order refuted by a quoted clause or a figure from the shipped files. Its three Step-by-Step
+  findings are made in the generator (Tried and rejected); no graded figure, the pack or the prompt moved, so no
+  second pass.
+- Gates on the final cut: `gates.py task6` 10 gates, 0 FAIL, 4 WARN (precut: no `generator/core.py`, R2 upstream of
+  four results, a near chain with task3, the variant battery line; voice: the written document and the question form;
+  leak.py REVIEW, ruled; heart: three WARNs); `audit_containers.py` 0 FAIL, 0 WARN; generator checks all passed,
+  verify PASS, the goldens built twice byte-identical from the shipped pack, target.zip unchanged since the repair's
+  cut.
 
 ## Tried and rejected
 
@@ -663,3 +674,4 @@ Free: nothing in the analysis; texture only.
 - **Judge pass 6 (2026-11-25, determinism mode), FIX_NOW, made in the generator the same day:** (1) the closing passage said both of a bucket's bounds give the list; the upper bound puts journey-search at 1.039, over its line unrounded: the passage now states it as a bound with its figure. (2) "Interpolation rebuilds 3.0 times places' and 1.9 times journey-search's count" held on one basis only (requests, incident-free hours); the judge got 3.2 and 2.0 on all the export's hours: the blocks now give the least on any basis, rounded down. (3) "A flat fill puts partner-gateway at 2.9" was the incident-free share; the export's own share is 3.1: the blocks now quote the export's hours. (4) The dated-causes leave-out's fares 0.8 and journey-search 1.2 sat on rounding lines (the judge's 0.745 and 1.146): wrong-route figures within 0.02 of a line are no longer printed. (5) A lognormal curve fitted to each early hour's histogram put fares at 1.35 and accounts at 1.34, outside their ranges, and is refuted on the held hours for accounts only: it is in the generator as a rival and the ranges hold it. The interval room went from 0.03 to 0.06 (an interval built on any SLI inside its range fits); places' interval stays centred on the golden's own estimate, the judge's 1.26 to 1.52 inside the room. The export holds no orphan spans in this cut; the note's mentions are gone.
 
 - **The 2026-11-25 bucket-split cut, returned in the review of 2026-11-22's line and re-opened on 2026-12-07:** with the span metrics on the SDK's default boundaries, five thresholds (journey-search's among them) sat inside a bucket, and the split the held spans support left journey-search's bucket upper bound at 1.04, over its line unrounded, while straight-line interpolation reordered the start; the reviewer asked for per-hour slow counts so nothing is estimated for the deciding service. Closed by C1: the platform team's boundaries carry every PR-SLO-3 threshold (150, 300, 600 and 1,500 ms added to the SDK's defaults), so every early hour is counted over a boundary, every reading of the buckets returns the same counts (spread 0.000) and the split, its ranges and the interpolation and bound rivals are gone. Places' latency target moved 1.326 to 1.352 so its SLI (1.35 under the counts) is off its rounding line (1.41); the interval room went back to 0.03. The weights and the dated causes did not move, and the three judgments stay necessary (effort.py: careful 24.8, level 5).
+- **Judge pass 7 (2026-12-07, determinism mode), FIX_NOW, made in the generator the same day:** (1) and (2) the careful pass and the leave-out of the weights and the early hours left payments off their lists; at 0.518 against its 0.5 it breaches as PR-SLO-3 3.4 reads ("exceeds its error budget", no rounding), and the generator had compared the one-decimal SLI. The programme, the verifier and the build now compare unrounded; both lists carry payments, checks R3 assert every route's list is 3.4 read literally and payments 0.01 or more over on both, and the golden list holds rounded or not. (3) Step 6's fill ranges (journey-search 0.76 to 1.22, partner-gateway 2.22 to 2.99) were the generator's own sixteen fills; the judge's fourteen gave 0.78 to 1.14 and 2.42 to 3.06, so the ranges depend on how a fill is drawn and are gone from the blocks and the review, which keep what every fill shows: flat, hour and coarse load fills put journey-search over, and the counts refuse them.

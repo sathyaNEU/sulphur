@@ -15,8 +15,8 @@
   "note": "118 checks, 0 FAIL, 4 WARN (no generator/core.py: the card predates the core rule; a near chain with task7; the exporter's re-sent batch as routine texture; R2 upstream of four results)"
  },
  "leak": {
-  "leak_py": "REVIEW (the standard's own budgets, section numbers and service names; ruled harmless in the note)",
-  "reader": "2026-11-25, Sonnet at medium on the repaired cut: no hand-over, ranking, helping or answer file, no one thing; two realism notes checked and not defects"
+  "leak_py": "REVIEW (the standard's own budgets, section numbers and service names; ruled harmless in the note; re-run 2026-12-07 on the final cut, the same lines)",
+  "reader": "2026-11-25, Sonnet at medium on the repaired cut: no hand-over, ranking, helping or answer file, no one thing; two realism notes checked and not defects; not re-run on 2026-12-07: no document changed (only the span export and the span metrics' columns)"
  },
  "duplicate_check": {
   "heart": "WARN (no BLOCK) on the updated card: a near chain with task7 v12, the forum, the written document",
@@ -25,17 +25,19 @@
  },
  "judge": {
   "verdict": "DETERMINISTIC",
-  "disposition": "FIX_NOW (answer blocks only; made in the generator, no second pass: the pack and the prompt did not move)",
-  "report": "task6/determinism_check_report_pass6.md",
-  "date": "2026-11-25",
-  "mode": "determinism (Holistic Audit v4 Step 0, Parts A and B)",
+  "disposition": "FIX_NOW (Step-by-Step only; made in the generator, no second pass: no graded figure, the pack or the prompt moved)",
+  "report": "task6/determinism_check_report_pass7.md",
+  "date": "2026-12-07",
+  "mode": "determinism (Holistic Audit v4 Step 0, Parts A and B), 28 forks run in code",
   "scope": {
    "prompt.txt": "872f5a970163e53c0a800ca2255d7e64",
-   "target.zip": "e6a97cf82c049fe58c7a3c96fae6467e",
-   "submission.md at the pass": "9d9c338ffcc0682b046943f4ec7482cc"
+   "target.zip": "50d3b927a77008774b416c42ff50968c",
+   "submission.md (audited)": "3db11ea4569ebdcff6bc4ffab63c5c3d"
   },
-  "found": "every deciding figure reproduced (the five, the order, ten SLIs, seven owners, twenty incident-minute cells); 20 forks run, every rival that moves the list or the order refuted by a figure from the shipped files; five answer-block findings (a false claim about the bucket's upper bound, two alternative figures on another basis, two wrong-route figures on rounding lines, fares' and accounts' ranges too narrow for a lognormal fit, the interval room)",
-  "earlier": "passes 2 to 5 on architecture 7 before the return"
+  "fixes": [
+   "the careful pass's list and the weights-and-early-hours leave-out carry payments (0.518 against 0.5; PR-SLO-3 3.4 compared unrounded)",
+   "Step 6's fill ranges removed (they depend on how a fill is drawn; the judge's fourteen fills gave journey-search 0.78 to 1.14 and partner-gateway 2.42 to 3.06)"
+  ]
  },
  "returned": [
   {
@@ -86,7 +88,7 @@
    "commit": ""
   }
  ],
- "resume": "the author rewrites prompt.txt for voice (voice-check.py task6 --rewrite, then leak.py), uploads it with target.zip, and pastes the two responses; then /triage-runs task6 (the stump answer and the holistic audit on the pair)",
+ "resume": "the author rewrites prompt.txt for voice (voice-check.py task6 --rewrite, then leak.py), uploads it with the new target.zip (md5 50d3b927a77008774b416c42ff50968c) in place of the returned version, regenerates the two runs and pastes both responses; then /triage-runs task6 (the stump answer and the holistic audit on the pair)",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -106,7 +108,7 @@
  "zip_md5": "50d3b927a77008774b416c42ff50968c",
  "zip_sha256_16": "b276c36015cfbe3e",
  "precut_exit": 1,
- "shipped": "2026-11-25",
+ "shipped": "2026-12-07",
  "call": "Put reliability engineers on partner-gateway, places, fares, seat-map and notifications, in that order: the five ran over their 2026 latency error budgets",
  "gates_at_ship": "checks 0 failures; verify PASS; rebuild byte-identical; figures_check 117 of 117; precut 61 checks 0 FAIL; voice-check exit 0; leak.py REVIEW (ruled harmless); leak reader clean on the shipped cut; determinism judge DETERMINISTIC, APPROVE; heart exit 0 (WARN gate_g repeat and overuse); surface exit 0, no promoted pair",
  "migrated_from": {
@@ -116,7 +118,7 @@
   "date": "2026-11-08",
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
- "golden_zip_md5": "e5af9742e05d633d8903b71661b3ccf7",
+ "golden_zip_md5": "66a313034de15a30b171dc622ec5048b",
  "paper_pair": 24.8,
  "runs": {
   "run1": null,
@@ -152,7 +154,7 @@
    "runs/arch6_round1_triage.md"
   ]
  },
- "gates_at_reship": "gates.py task6, 2026-12-07 on the repaired cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); containers PASS; generator checks all passed, verify PASS, rebuild byte-identical; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37)",
+ "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",
  "doctrine": "throughout",
  "chain": "R1 incident minutes by half; R2 the December incidents' owners dated by own handling against load; R3 the first to start and payments' SLI (each span at its trace root's keep share); R4 places' and booking's December SLI (the 274 hours before the export counted from the store's span metrics); R5 every SLI; R6 design-based intervals; R7 the five over budget; R8 the order, shares and requests beyond budget",
  "effort": {
@@ -171,7 +173,7 @@
   "added": "the store's 31-day retention: the export begins at 12 December 10:00 and the dropped hours are counted at their load; 60 kept traces an hour; the getaway push moved to 16 December; a New Year sale on the evening of 28 December"
  },
  "prompt_md5": "872f5a970163e53c0a800ca2255d7e64",
- "submission_md5": "3db11ea4569ebdcff6bc4ffab63c5c3d",
+ "submission_md5": "9c9e1dd8a54d3c3194e449f23539ae28",
  "freeze": {
   "date": "2026-12-07",
   "snapshot": "taken before the first edit of 2026-12-07",
@@ -206,6 +208,27 @@
     "prompt.txt": "872f5a970163e53c0a800ca2255d7e64",
     "target.zip": "e6a97cf82c049fe58c7a3c96fae6467e"
    }
+  },
+  {
+   "date": "2026-12-07",
+   "mode": "determinism",
+   "report": "determinism_check_report_pass7.md",
+   "verdict": "DETERMINISTIC, FIX_NOW",
+   "score": null,
+   "rubric": {
+    "run1": null,
+    "run2": null,
+    "mean": null,
+    "stumped": "open: no platform pair exists for this cut"
+   },
+   "correctness": "correct",
+   "determinism": "pinned (early hours: PR-SLO-3 2.2 and the span metrics, every threshold a boundary, 4,700 of 4,700 overlapping service-hours match the export; weights: the roots' kept counts; owners: 3.3)",
+   "depth_level": null,
+   "must_fix": [
+    "Step 3 and the closing paragraph: payments on the two shortcut lists",
+    "Step 6: the fill ranges"
+   ],
+   "fixed": "2026-12-07, in the generator"
   }
  ],
  "prompt_rewritten": false

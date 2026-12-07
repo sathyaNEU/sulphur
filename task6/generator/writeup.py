@@ -106,12 +106,9 @@ def write(R, F):
         "threshold is one of the histogram's boundaries, so those hours are counted and nothing is estimated." % (
             F["held_from"], F["gone_hours"], F["gone_pct"], K.FILES["spanmetrics"]),
         "Filling those hours from the export's own hours instead of counting them is the shortcut that fails: a "
-        "flat December share, the hour of day or coarse bands of hourly load put journey-search over its budget, and "
-        "across the usual fills journey-search runs from %s%% to %s%% and partner-gateway from %s%% "
-        "to %s%%, where the counts give %s%% and %s%%. With the hours counted, journey-search falls from %s%% on the "
-        "export's hours to %s%% and places from %s%% to %s%%." % (
-            F["fill_range"][js][0], F["fill_range"][js][1], F["fill_range"][pg][0], F["fill_range"][pg][1],
-            F["sli2"][js], F["sli2"][pg], exp[js], sli[js], exp[pl], sli[pl]),
+        "flat December share, the hour of day or coarse bands of hourly load put journey-search over its budget. "
+        "With the hours counted, journey-search falls from %s%% on the export's hours to %s%% and places from %s%% "
+        "to %s%%." % (exp[js], sli[js], exp[pl], sli[pl]),
         "Dated each December incident's cause: for every service it named, span name by span name, the own handling "
         "time of each span (less the calls it waited on) against a load curve fitted on the export's incident-free "
         "hours, a changepoint on the residuals; the earliest sustained rise owns the cause. Over the whole incident %s ran furthest above "

@@ -31,9 +31,9 @@ LATTICE = {"S1": ["places", "seat-map"],
            "S2": ["partner-gateway", "places", JS, "seat-map"],
            "S3": GOLD + [JS],
            "S1+S2": ["places", JS, "seat-map"],
-           "S1+S3": ["places", "fares", JS, "seat-map"],
+           "S1+S3": ["places", "fares", JS, "seat-map", "payments"],
            "S2+S3": ["partner-gateway", "places", JS, "seat-map"],
-           "S1+S2+S3": ["places", JS, "seat-map"]}
+           "S1+S2+S3": ["places", JS, "seat-map", "payments"]}     # payments 0.52 against 0.5: over, as 3.4 reads
 
 
 def check(name, ok, detail=""):
@@ -283,6 +283,12 @@ def main(target):
     check("R3 the careful pass (own hourly counts, whole-window causes, the export's hours) misses the list",
           set(Pc["over"]) != set(GOLD) and JS in Pc["over"] and not {"partner-gateway", "fares", "notifications"} & set(
               Pc["over"]), ", ".join(Pc["over"]))
+    check("R3 every route's list is PR-SLO-3 3.4 read literally (the SLI against its budget, unrounded)",
+          all(L[k]["P"]["over"] == over_raw(L[k]["S"], bud) for k in L), "")
+    check("R3 the careful pass and the dated causes alone put payments over its line unrounded, by 0.01 or more",
+          all("payments" in L[k]["P"]["over"] and L[k]["S"]["payments"]["sli"] >= bud["payments"] + 0.01
+              for k in ("S1+S2+S3", "S1+S3")),
+          str({k: round(L[k]["S"]["payments"]["sli"], 3) for k in ("S1+S2+S3", "S1+S3")}))
     S3 = L["S3"]["S"]
     check("R3 the export's hours read as December put journey-search over as well",
           set(over_of(S3, bud)) == set(GOLD) | {JS} and S3[JS]["sli"] > bud[JS] + 0.05,
@@ -290,8 +296,7 @@ def main(target):
                                                                    S[JS]["sli"]))
     S1 = L["S1"]["S"]
     check("R3 each service's own hourly count leaves fares, partner-gateway and notifications within budget",
-          all(K.r1(S1[s]["sli"]) <= bud[s] and S1[s]["sli"] <= bud[s] + 0.05 for s in ("fares", "partner-gateway",
-                                                                                        "notifications")),
+          all(S1[s]["sli"] <= bud[s] for s in ("fares", "partner-gateway", "notifications")),
           "fares %.3f, partner-gateway %.3f, notifications %.3f" % tuple(S1[s]["sli"] for s in (
               "fares", "partner-gateway", "notifications")))
     rc = L["S2"]

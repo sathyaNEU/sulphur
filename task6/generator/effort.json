@@ -46,7 +46,8 @@
       "journey-search",
       "fares",
       "places",
-      "seat-map"
+      "seat-map",
+      "payments"
      ],
      "results_rescued": [
       "R2"
@@ -115,7 +116,8 @@
    "answer": [
     "journey-search",
     "places",
-    "seat-map"
+    "seat-map",
+    "payments"
    ]
   }
  },
@@ -253,7 +255,8 @@
      "journey-search",
      "fares",
      "places",
-     "seat-map"
+     "seat-map",
+     "payments"
     ],
     "name": "Each service's own hourly count; causes dated; the export's hours alone"
    },
@@ -270,7 +273,8 @@
     "answer": [
      "journey-search",
      "places",
-     "seat-map"
+     "seat-map",
+     "payments"
     ],
     "name": "Each service's own hourly count; each incident on the service furthest over its load curve; the export's hours alone (the careful but hurried pass)"
    }
@@ -775,7 +779,8 @@
     "careful": [
      "journey-search",
      "places",
-     "seat-map"
+     "seat-map",
+     "payments"
     ],
     "quick": [
      "places",
@@ -817,11 +822,12 @@
    "passes": {
     "careful": {
      "beyond": "190,000",
-     "order": "places, journey-search, seat-map",
+     "order": "places, journey-search, seat-map, payments",
      "share journey-search": "21",
+     "share payments": "1",
      "share places": "39",
      "share seat-map": "4",
-     "together": "64"
+     "together": "65"
     },
     "quick": {
      "beyond": "0",
@@ -900,7 +906,8 @@
     "journey-search",
     "fares",
     "places",
-    "seat-map"
+    "seat-map",
+    "payments"
    ],
    "golden": false,
    "name": "Each service's own hourly count; causes dated; the export's hours alone"
@@ -919,7 +926,8 @@
    "answer": [
     "journey-search",
     "places",
-    "seat-map"
+    "seat-map",
+    "payments"
    ],
    "golden": false,
    "name": "Each service's own hourly count; each incident on the service furthest over its load curve; the export's hours alone (the careful but hurried pass)"
