@@ -455,7 +455,7 @@ def sheet_rebuilds(wb, F, X):
     for x in eb["rows"]:
         _row(ws, row, [x["name"], x["defn"], x["terms"], x["scaled_deviance"], x["p"], x["aic"], x["garrow_pct"],
                        x["calder"], x["verdict"], x["why"]],
-             [None, None, "+0;-0;0", "+0.0;-0.0;0.0", "0.0E+00", "+0.0;-0.0;0.0", P2, K1, None, None],
+             [None, None, "+0;-0;0", "+0.0;-0.0;0.0", '[<0.0001]"under 0.0001";0.0000', "+0.0;-0.0;0.0", P2, K1, None, None],
              BOLD if x["name"] == "base" else BODY)
         for col in (2, 10):
             ws.cell(row=row, column=col).alignment = Alignment(wrap_text=True, vertical="top")

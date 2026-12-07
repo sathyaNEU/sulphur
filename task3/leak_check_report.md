@@ -86,3 +86,27 @@ Main thread rulings on the second pass:
 - Questions 1 and 5: no fix, as on the first pass. Each quoted sentence is a filed estimand or the funding rule; the two quantities the formula takes (boardings carried, the share with no inspector about) are held by no file.
 - Question 6: no banned finding. The route the reader takes from section 2.3 (first-stop checks at the start of a sweep only) is the cut-off route core.py prices: it files Ashby and Brook alone, a wrong set, and no check row sits at the policy's condition (plain-clothes pairs join a sweep no earlier than its sixtieth minute). The undercount at crowded doors is in plain sight by design (annex A is the standard's acceptance test and the counter rows show passages out under passages in); the reader's own words are that nothing in the pack gives the correction, which is the decisive step's work. The May row count is the renumbering month with both numbers posted and the second upload, texture that decides nothing.
 - Realism: nothing to fix. The stamp defect of the first pass is gone.
+
+### Third pass (the prompt's phrase)
+
+One `leak-reader` (Sonnet 5.5, medium), 2026-12-07, on a fresh scratch copy of `prompt.txt` (md5 dd3e43599937e500ef05182972ae069b) and an unzip of the unchanged `target.zip` (md5 665f50e2a021aa7c2b0dcd2977fc875b), run because one phrase of the prompt changed ("when no inspector is about" to "when they see no inspector about"). It read and answered; it solved nothing. The two REVIEW lines of section 4 were handed to it.
+
+1. **A method or step announced.** None in the prompt. The same filed definitions and rule as on both earlier passes, quoted from `revenue_protection_policy.pdf` sections 2.3, 2.4 and 3.1 and `counting_standard.pdf` sections 1.2 and 1.3; "None names how to estimate the clean no-fare rate or how to correct the counts."
+2. **Candidates already ranked.** None; the cost schedule "gives costs and average fares only".
+3. **A helper-only artifact.** None; "Every file reads as an organisation's own record", and the feedback, fault, on-time and ledger files and the map are "plausible, unlabelled and unused".
+4. **An answer leak.** None; the plan's factors, the average fares and the corridor costs are inputs.
+5. **A filed sentence read literally.** Section 2.3 read literally is "the checks made before any inspection has begun on the vehicle and the corridor that day", which the reader maps onto `ride_stop_seq`, `min_since_sweep_start` and `sweep_ref`; "last three calendar years of checks" is 2024 to 2026; section 2.4's boardings are the in-service trips; section 3.1 compares 60 per cent of the lost revenue with the corridor's cost.
+6. **One thing, and realism.** Section 2.3 with section 2.2's description of a check record: "It tells a solver the rate must come from unwarned riders", which "settles only the rate". Annex A's single-file test and the sensor type columns "pull the solver towards looking at sensor behaviour, but no sentence says that counts are biased or how to correct them". "No single sentence hands over a method, an adjustment, a comparison or the answer." The reader flags section 2.3 as "a rule-application and data-semantics risk to weigh, because §2.3 largely tells the solver which checks to keep".
+
+REVIEW verdicts: both harmless. `counting_standard.pdf`: the shared words are the ordinary vocabulary of section 3 and annex A; "It states no correction and no bias, and says nothing about crowding or sensor differences." `revenue_protection_policy.pdf`: corridor names, the "boardings factor" and the check record's description; "It does not say how to estimate the rate or what to adjust."
+
+Prompt against documents: each of the prompt's four quantities meets one filed definition (boardings carried in 2026, PCS-2 section 1.3; the share "when they see no inspector about", RP-1 section 2.3; the revenue lost in 2027 in CAD thousand, RP-1 section 2.4; the corridor's line, RP-1 section 3.1), and the reader found no place where the prompt's words and a document could be read two ways.
+
+Realism and dates: no file, sheet or column name, comment or metadata field marks a distractor or a trap; no hidden sheet; every document date agrees with the others and none sits after the setting. The reader calls the cost schedule's flat rate card (one team cost, one cost a stop) "slightly tidy but plausible". It sampled the heads of the large CSVs and did not scan them in full.
+
+Main thread rulings on the third pass:
+
+- Questions 1 and 5: no fix, as on both earlier passes. Each quoted sentence is a filed estimand or the funding rule; the two quantities the formula takes are held by no file.
+- Question 6: no banned finding. The reader's risk is the route that keeps only the checks section 2.3 seems to name. No check row sits at that condition (plain-clothes pairs join a sweep no earlier than its sixtieth minute, and a uniformed team at a sweep's first stop is an inspector the riders see), so the literal filter is the cut-off route core.py prices: each of its five settings files Ashby and Brook alone (9 and 7 on the rubric), and the joint fit read at the two conditions the rows do reach files Ashby and Brook, or Ashby, Brook and Garrow. The definition says where the rate is read; the rate there has to be estimated, which is the decisive step's work. The prompt's new phrase files nothing that section 2.3 did not already say.
+- REVIEW lines: harmless, as the note's `## Leak rulings` has them.
+- Realism: nothing to fix. The flat rate card is the commission's cost schedule as designed.

@@ -346,11 +346,15 @@ def main():
     ok(S_["variants"] == 1007 and "1,007 pairs" in SUB, "the battery is 1,007 variants, one call")
     gold_txt = xlsx_text(os.path.join(GD, "inspection_program_2027.xlsx")) + " " + \
         open(os.path.join(GD, "corridor_lost_fares_2027.csv"), encoding="utf-8").read()
-    # two dropped figures recur by coincidence as a share rebuild's own figure on its row of the rebuild tables: 207.8
-    # (the network factor's Holt) as the scaled deviance of a refused rebuild, 186.1 (an old band edge) as Calder's lost
-    # fares under another; those two rows are read apart, and every other line and cell is scanned
+    # two dropped figures recur by coincidence as a share rebuild's own figure: 207.8 (the network factor's Holt) as the
+    # rise in scaled deviance of a refused rebuild, in its clause of Step 4 and on its row of the workbook's rebuild
+    # sheet, and 186.1 (an old band edge) as Calder's lost fares under another, on its sheet row only; those are read
+    # apart, and every other sentence and cell is scanned
     SAME = {"separate effects, stop order by step": 207.8, "all four effects by corridor, hours also by peak and off-peak": 186.1}
-    sub_n = "\n".join(ln_ for ln_ in SUB.splitlines() if not any(ln_.startswith("   | %s |" % k_) for k_ in SAME))
+    e207 = [x for x in F["steps"]["condition_rebuilds"]["rows"] if x["name"] == "separate effects, stop order by step"][0]
+    own207 = "up %.1f on %d terms" % (e207["scaled_deviance"], -e207["terms"])
+    ok(own207 == "up 207.8 on 18 terms" and SUB.count(own207) == 1, "207.8 stands in submission.md once, as %s" % own207)
+    sub_n = SUB.replace(own207, "")
     wbg = openpyxl.load_workbook(os.path.join(GD, "inspection_program_2027.xlsx"), data_only=True)
     gold_n = " ".join(str(v) for ws_ in wbg for row in ws_.iter_rows(values_only=True) if not (row and row[0] in SAME)
                       for v in row if v is not None) + " " + open(os.path.join(GD, "corridor_lost_fares_2027.csv"), encoding="utf-8").read()
@@ -389,9 +393,87 @@ def main():
     ok(not re.search(r"symmetr|type spread", SUB, re.I) and not re.search(r"symmetr|type spread", gold_txt, re.I),
        "no stop symmetry or type spread left in submission.md or the goldens")
     cb_, eb_ = S_["counter_rebuilds"], S_["condition_rebuilds"]
-    ok(all("| %s |" % x["name"] in SUB for x in cb_["rows"] if not x["admitted"]) and
-       all("| %s |" % x["name"] in SUB for x in eb_["rows"] if not x["admitted"]),
-       "every refused rebuild of both fits is tabled in the Step-by-Step (%d and %d)" % (cb_["refused"], eb_["refused"]))
+    # the layout ruling (the main thread's, 2026-12-07): both rebuild tables on the workbook's sheets, the blocks by family
+    ok("\n   |" not in SUB and "| --- |" not in SUB, "no rebuild table in submission.md; both stand on the workbook's sheets")
+    # the blocks are pasted into the platform: none of the house's own process words, in any letter case, in the
+    # blocks or in any text of the golden files
+    gwb_ = openpyxl.load_workbook(os.path.join(GD, "inspection_program_2027.xlsx"))
+    gtext_ = " ".join(c_.value for ws_ in gwb_ for r_ in ws_.iter_rows() for c_ in r_ if isinstance(c_.value, str)) + \
+        " " + " ".join(ws_.title for ws_ in gwb_) + " " + \
+        open(os.path.join(GD, "corridor_lost_fares_2027.csv"), encoding="utf-8").read()
+    proc_ = re.compile(r"re-judge|judge|addendum|core\.py|precut|stump|architect|fork table|leak|rubric|run route|"
+                       r"pass 2|pass 3|\bsf\d", re.I)
+    ok(not proc_.search(SUB) and not proc_.search(gtext_), "no process word (judge, addendum, core.py, precut, stump, "
+       "architect, fork table, leak, rubric, run route, pass 2 or 3, SF and a digit) in submission.md or the goldens' "
+       "text: %s" % sorted({m_.group(0) for m_ in proc_.finditer(SUB + " " + gtext_)}))
+    sci_ = re.compile(r"\d(?:\.\d+)?[eE][-+]?\d+")
+    smallp_ = [(ws_.title, c_.coordinate, c_.number_format) for ws_ in gwb_ for r_ in ws_.iter_rows() for c_ in r_
+               if isinstance(c_.value, (int, float)) and not isinstance(c_.value, bool) and
+               (0 < abs(c_.value) < 1e-4 or re.search(r"E[+-]", str(c_.number_format), re.I))]
+    ok(not sci_.search(SUB) and not sci_.search(gtext_) and
+       all(f_.startswith('[<0.0001]"under 0.0001"') and not re.search(r"E[+-]", f_, re.I) for _, _, f_ in smallp_),
+       "no figure in scientific notation in submission.md or the goldens' text; every p below 0.0001 reads 'under "
+       "0.0001' (%d workbook cells so shown)" % len(smallp_))
+    st3 = SUB[SUB.index("\n3. Boardings"):SUB.index("\n4. The share")]
+    st4 = SUB[SUB.index("\n4. The share"):SUB.index("\n5. Lost")]
+    cr_ = {x["name"]: x for x in cb_["rows"]}
+    k_ = lambda v: "{:,}".format(int(round(v)))
+    sc_ = [cr_[n] for n in ("rows unscaled", "rows scaled by one over passages", "rows scaled by one over trips",
+                            "rows scaled by one over root trips")]
+    o_ = cr_["load each side's own"]
+    ok("%d of %d rebuilds pass" % (cb_["admitted"], cb_["tried"]) in st3 and
+       "The %d refused, by family" % cb_["refused"] in st3 and
+       "the load each side's own (%.2f; %.1f; Holt %s)" % (o_["gap_ratio"], o_["type_disagreement"], k_(o_["holt_boardings"])) in st3 and
+       "the four other row scalings (rows unscaled or scaled by one over passages, trips or root trips; Holt %s to %s "
+       "thousand)" % (k_(min(x["holt_boardings"] for x in sc_)), k_(max(x["holt_boardings"] for x in sc_))) in st3,
+       "Step 3 states the counter counts (%d admitted, %d refused), the own-side load and the four row scalings by name"
+       % (cb_["admitted"], cb_["refused"]))
+    hb_ = F["holt_boardings_2026_band"]
+    named_k = ("load twice each side's own", "log above 3", "log above 5", "log of one plus the load above 3",
+               "log of one plus the load above 5", "knots 0.5,1,2,4,7,11,16,24", "quartic above 0")
+    ok(all(("%s (%s)" % (x["param"], k_(x["holt_boardings"])) if x["family"] == "pow" else "Holt %s" % k_(x["holt_boardings"]))
+           in st3 for x in cb_["rows"] if not x["admitted"] and
+           (x["name"] in named_k or not hb_[0] <= x["holt_boardings"] <= hb_[1])) and
+       all("%.2f, %.1f" % (x["gap_ratio"], x["type_disagreement"]) in st3 for x in cb_["rows"] if not x["admitted"]
+           and x["family"] != "pow"),
+       "Step 3 gives every refused counter rebuild's own figures (the six-member power family as its range) and Holt "
+       "for each that leaves its band or the re-judge named")
+    strip_ = lambda d: (d[len("the base fit with: "):] if d.startswith("the base fit with: ") else d).lower()
+    ok(all(strip_(cb_["families"][f]) in st3.lower() for f in {x["family"] for x in cb_["rows"] if not x["admitted"] and x["family"]}),
+       "Step 3 states each refused counter family's definition from core.py")
+    ok("Every one files the golden's set, but for in and out pooled, which files Ashby, Brook and Garrow." in st3,
+       "the refused counter rebuild that files another set keeps its clause")
+    er_ = {x["name"]: x for x in eb_["rows"]}
+    dc_, r26_, r27_, r28_ = (er_[n] for n in ("dress effect by corridor", "all four effects by corridor",
+                                             "all four effects by band", "all four effects by corridor and time band"))
+    ok("Admitted (%d): the base; the dress effect by corridor (%d terms, %.1f off the scaled deviance, p %.2g; Calder "
+       "%.1f, Garrow %.2f)" % (eb_["admitted"], dc_["own"][0], dc_["own"][1], dc_["p"], dc_["calder"], dc_["garrow_pct"]) in st4
+       and "Banded (%d):" % eb_["banded"] in st4 and "Refused (%d), by family" % eb_["refused"] in st4 and
+       "Of %d rebuilds, %d are admitted, %d banded and %d refused." % (eb_["tried"], eb_["admitted"], eb_["banded"], eb_["refused"]) in st4,
+       "Step 4 states the share counts (7, 21, 42) and the dress effect by corridor on its own")
+    ok("Among them all four effects by corridor: banded (%.1f off the scaled deviance on %d terms, p %.2g, AIC worse by "
+       "%.1f; Calder %.1f, Garrow %.2f); all four by band: banded (%.1f on %d, p %.2g; Garrow %.2f)." % (
+           r26_["own"][1], r26_["own"][0], r26_["own"][2], r26_["aic"], r26_["calder"], r26_["garrow_pct"], r27_["own"][1],
+           r27_["own"][0], r27_["own"][2], r27_["garrow_pct"]) in st4 and
+       "All four by corridor and time band, in effect 32 separate fits: refused (%.1f on %d terms" % (r28_["own"][1], r28_["own"][0]) in st4,
+       "Step 4 keeps rows 26 to 28 on their own")
+    ok(all(x["name"] in st4 and ("Calder %.1f" % x["calder"] in st4) for x in (er_[n] for n in eb_["movers"])) and
+       "The four rebuilds that file another set on the golden boardings are all refused" in st4,
+       "Step 4 keeps a clause for each of the four rebuilds that file another set")
+    ok("dress effect by corridor, hours effect by corridor in the peak (its own 15 terms p 0.0029; the hours terms over "
+       "the whole classification p 0.063; Calder 188.8)" in st4 and
+       "hours effect by corridor in the peak (its own 8 terms p 0.01; the hours terms over the whole classification p "
+       "0.067; Calder 173.5)" in st4 and "p 0.063 to 0.081, Calder 171.7 to 184.2" in st4,
+       "Step 4 keeps the two nearest-to-support rows on their own and the other four as one clause")
+    ok("%d of the %d refused put Calder over 189.0 on some admitted counter rebuild" % (S_["refused_calder_over"]["count"], eb_["refused"]) in st4
+       and "Garrow's rate runs 10.52 to 11.23 per cent and Calder's lost fares 167.3 to 183.7" in st4 and
+       "185.2 at the most across the battery" in st4 and "The logit link is refused under (ii)" in st4,
+       "Step 4 keeps the Calder-over sentence, the logit sentence and the ranges sentence")
+    for nm in ("knots 0.5,1,2,4,7,11,16,24", "quartic above 0"):
+        x = cr_[nm]
+        ok(("%s reads %s, so %.2f (%.2f" % (nm, ", ".join("%.2f" % v for v in x["quiet8"]), x["missed_at_one_pct"],
+                                            x["quiet_abs_first"])).lower() in st3.lower(),
+           "Step 3 states %s's eight signed values and both readings" % nm)
     ok(all(round(v, 1) == v for t in "ABCD" for v in S_["curve"]["miss_in_pct"][t] + S_["curve"]["miss_out_pct"][t]) and
        "type A %s" % ", ".join("%.1f" % v for v in S_["curve"]["miss_in_pct"]["A"]) in SUB,
        "the fitted miss table stated from core.py's curve")
@@ -400,7 +482,9 @@ def main():
            str(r_[0]).startswith("This workbook:")][0]
     ok(list(riv[11:14]) == [0.62, 1.4, 0.68], "the rivals sheet carries the closing gap, type disagreement and condition "
        "profile on the golden row")
-    ok("5 Rebuilds" in wbr.sheetnames, "the workbook carries every rebuild with its test")
+    ok("5 Rebuilds" in wbr.sheetnames and
+       {r_[0] for r_ in wbr["5 Rebuilds"].iter_rows(values_only=True) if r_ and r_[0]} >= set(cr_) | set(er_),
+       "the workbook carries every rebuild of both fits with its test")
     ok("brings the corridor figures to the Board's regular February meeting, at which the Board votes on the corridors "
        "the program runs on in the coming year" in pol, "RP-1 section 3.3 names the Board's vote at its February meeting")
     prm = open(os.path.join(TASK, "prompt.txt"), encoding="utf-8").read().lower()

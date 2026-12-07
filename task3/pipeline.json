@@ -194,13 +194,13 @@
  ],
  "build": {
   "date": "2026-12-07",
-  "pass": "third (Addendum 12 to 22)",
+  "pass": "fourth (the layout ruling of 2026-12-07: both rebuild tables on the workbook's sheets, the blocks by family; then two wording fixes: no process word, p under 0.0001)",
   "entry": "python3 task3/generator/make.py",
   "target_digest": "e61626460ed455fc",
-  "golden_digest": "c14cfd3750ed8b90",
+  "golden_digest": "10ee7426da8d0d5b",
   "core_md5": "08968ed3d0f3fdb1dd726646ec987cfa",
   "core_on_pack": "CORE PASS level 4  task3 (output md5 e3a23a44d5820638dfc9d159c91e24ec, the core block's; graded figures equal the note's)",
-  "checks": 178,
+  "checks": 192,
   "verify": "PASS (90 re-derivations)",
   "effort": {
    "careful": 9.0,
@@ -213,11 +213,11 @@
   "audit_containers": "exit 0, 0 FAIL, 0 WARN",
   "departure": "data_dictionary.docx not shipped (leak.py and dataset-generation section 3); definitions in RP-1 2.2 and PCS-2 1 and 2",
   "target_zip_md5": "665f50e2a021aa7c2b0dcd2977fc875b",
-  "golden_zip_md5": "cd06361cb10e354c000f916005d208de",
-  "submission_md5": "b67de4bce90fb31e356c66e122ca6673",
-  "submission_bytes": 46739,
+  "golden_zip_md5": "5eb1d6d96615cd3316dc07af6e160ce8",
+  "submission_md5": "6784017cdb5054399af06b5d850943ad",
+  "submission_bytes": 24564,
   "battery": "1007 variants (36 admitted counter fits by 7 admitted and 21 banded share fits, less the golden pair), one call",
-  "tables": "counter rebuilds 70: 36 admitted, 34 refused; share rebuilds 70: 7 admitted, 21 banded, 42 refused",
+  "tables": "counter rebuilds 70: 36 admitted, 34 refused; share rebuilds 70: 7 admitted, 21 banded, 42 refused; tabled on the workbook's 5 Rebuilds sheet, stated by family in Steps 3 and 4",
   "core_prices": {
    "SB lost": [
     39,

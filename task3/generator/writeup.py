@@ -1,4 +1,5 @@
 """submission.md: the Tags and the four answer blocks, every figure from figures.json (F), nothing typed."""
+import re
 import os
 
 import core
@@ -18,8 +19,8 @@ def two(x):
     return "%.2f" % x
 
 
-def listing(names):
-    return ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0]
+def listing(names, conj="and"):
+    return ", ".join(names[:-1]) + " %s " % conj + names[-1] if len(names) > 1 else names[0]
 
 
 def band_text(b, line, g):
@@ -79,6 +80,66 @@ def test_short(x):
     if x["whole"] and x["own"]:
         return "its own %d terms %s, p %s; %s" % (x["own"][0], one(x["own"][1]), "%.2g" % x["own"][2], x["tests"])
     return x["tests"]
+
+
+# a p printed by '%.2g' below 0.0001 comes out in scientific notation; it is printed 'under 0.0001' (display only)
+SCI = re.compile(r"(?<![\w.])\d(?:\.\d+)?e-\d+")
+ALL4 = "the dress, stop order, dress by stop order and hours effects"
+Q8_ROWS = ("knots 0.5,1,2,4,7,11,16,24", "quartic above 0")
+SCALINGS = ("rows unscaled", "rows scaled by one over passages", "rows scaled by one over trips", "rows scaled by one over root trips")
+NAMED_K = ("load twice each side's own", "log above 3", "log above 5", "log of one plus the load above 3",
+           "log of one plus the load above 5", "knots 0.5,1,2,4,7,11,16,24", "quartic above 0")
+NEAR_OWN = ("dress effect by corridor, hours effect by corridor in the peak", "hours effect by corridor in the peak")
+
+
+def strip(d):
+    """A rebuild's or a family's one-line definition without its lead-in."""
+    return d[len("the base fit with: "):] if d.startswith("the base fit with: ") else d
+
+
+def x_defn(x):
+    return strip(x["defn"])
+
+
+def cap(t):
+    return t[:1].upper() + t[1:]
+
+
+def grouped(ones, defn):
+    """One-off rebuilds as clauses; one that extends another's definition reads as 'with' the extra."""
+    out, done = [], set()
+    for x in ones:
+        if x["name"] in done:
+            continue
+        d = defn(x)
+        kids = [y for y in ones if y is not x and y["name"] not in done and defn(y)[:len(d) + 2] in (d + ", ", d + "; ")]
+        m = re.match(r"(.* at )\S+$", d)
+        sibs = [y for y in ones if m and y is not x and y["name"] not in done and y not in kids
+                and re.match(r"(.* at )\S+$", defn(y)) and defn(y).startswith(m.group(1))]
+        done.add(x["name"])
+        done.update(y["name"] for y in kids + sibs)
+        out.append((x, d, [(y, defn(y)[len(d) + 2:]) for y in kids]))
+        out[-1][2].extend((y, "at " + defn(y)[len(m.group(1)):]) for y in sibs)
+    return out
+
+
+NEAR4 = {"dress effect by corridor, hours effect by corridor, peak and off-peak": None,
+         "hours effect by corridor, peak and off-peak": None,
+         "dress effect by corridor, hours effect by corridor and time band": None,
+         "hours effect by corridor and time band": None}
+
+
+def near4_text(rows):
+    """The four next-nearest refused share rebuilds, named in one phrase."""
+    if {x["name"] for x in rows} == set(NEAR4):
+        return ("the hours effect by corridor and by peak or off-peak, or by corridor and time band, each alone and "
+                "with the dress effect by corridor")
+    return "; ".join(x["name"] for x in rows)
+
+
+def rng(v, f):
+    lo, hi = min(v), max(v)
+    return f(lo) if f(lo) == f(hi) else "%s to %s" % (f(lo), f(hi))
 
 
 def write(path, F):
@@ -193,31 +254,68 @@ def write(path, F):
           one(cc["golden"]["type_disagreement"]), ad("golden"), one(S["miss_range_pct"][0]), one(S["miss_range_pct"][1]),
           k(F["holt_boardings_2026"]), k(S["holt_recorded"])))
     qrows = [x for x in cb["rows"] if x["missed_at_one_pct"] > cb["quiet_max"]]
+    q8 = [x for x in qrows if x["name"] in Q8_ROWS]
     w("   Every rebuild of the fit meets one test, the same three limits for all: a closing gap within %s times the "
       "base fit's, a type disagreement of %s at most, and no fitted curve more than %s per cent of true passages off "
       "zero at one passage per door (PCS-2 annex A's single-file test). That last statistic: for each of the fitted "
       "curves (sensor type A to D, way in then way out), c / (1 + c) at a load of 1, per cent of true passages, the sign "
       "kept (negative is an over-count; with the miss as a share of true passages it is c itself), then the largest "
-      "absolute value. For the rebuilds it refuses, curve by curve: %s. %s of %s rebuilds pass, the base and %s others "
-      "(the largest closing gap ratio among them %s, the largest type disagreement %s), and across those %s Holt runs %s "
-      "to %s thousand. The %s refused file %s. Rebuilds that differ only in a parameter share a definition: %s. Every "
-      "rebuild, with its definition, its three statistics, its verdict and Holt's boardings:" % (
+      "absolute value. %s; %s." % (
           two(cb["gap_max"]), one(cb["dev_max"]), one(cb["quiet_max"]),
-          "; ".join("%s %s, so %s (%s with the absolute value of c taken before the ratio)" % (
-              x["name"], ", ".join(two(v) for v in x["quiet8"]), two(x["missed_at_one_pct"]), two(x["quiet_abs_first"]))
-              for x in qrows),
-          cb["admitted"], cb["tried"], cb["admitted_besides_base"], two(cb["max_admitted_ratio"]),
-          one(cb["max_admitted_dev"]), cb["admitted_besides_base"], k(cb["holt_admitted"][0]), k(cb["holt_admitted"][1]),
-          cb["refused"], refused_sets(cb, call), "; ".join("%s, %s" % (FAM_K[f], d) for f, d in fam_order(cb))))
-    w("")
-    w("   | Counter rebuild | Definition | Closing gap ratio | Type disagreement | Off zero at one passage per door (%) | "
-      "Verdict | Holt boardings (thousand) |")
-    w("   |---|---|---|---|---|---|---|")
-    for x in cb["rows"]:
-        w("   | %s | %s | %s | %s | %s | %s | %s |" % (
-            x["name"], row_defn(x, FAM_K), two(x["gap_ratio"]), one(x["type_disagreement"]), two(x["missed_at_one_pct"]),
-            x["verdict"] + ("" if x["admitted"] else ": " + ", ".join(x["refused_on"])), k(x["holt_boardings"])))
-    w("")
+          cap("; ".join("%s reads %s, so %s (%s with the absolute value of c taken %s)" % (
+              x["name"], ", ".join(two(v) for v in x["quiet8"]), two(x["missed_at_one_pct"]), two(x["quiet_abs_first"]),
+              "before the ratio" if i == 0 else "first") for i, x in enumerate(q8))),
+          ", ".join("%s %s" % (x["name"], two(x["missed_at_one_pct"])) for x in qrows if x not in q8)))
+    adm = [x for x in cb["rows"][1:] if x["admitted"]]
+    rw3 = {x["name"]: x for x in cb["rows"]}
+    sc = [rw3[n] for n in SCALINGS]
+    own = rw3["load each side's own"]
+    lean_a = [x for x in adm if x["family"] == "lean"]
+    w("   %s of %s rebuilds pass (the largest closing gap ratio among them %s, the largest type disagreement %s): the base "
+      "and %s others, namely %s other knot sets, the curves leaned together from %s to %s, "
+      "month groups, the month's load, the load over all sensor types, each half year, a light ridge, the miss as a "
+      "share, no closing and the larger corrected side; across them Holt runs %s to %s thousand. Among them the load "
+      "each side's own (%s; %s; Holt %s) and the four other row scalings (%s; Holt %s to %s thousand)." % (
+          cb["admitted"], cb["tried"], two(cb["max_admitted_ratio"]), one(cb["max_admitted_dev"]),
+          cb["admitted_besides_base"], num_word(sum(1 for x in adm if x["family"] == "knots")),
+          lean_a[0]["param"].split(" = ")[1], lean_a[-1]["param"].split(" = ")[1], k(cb["holt_admitted"][0]),
+          k(cb["holt_admitted"][1]), two(own["gap_ratio"]), one(own["type_disagreement"]), k(own["holt_boardings"]),
+          "rows unscaled or scaled by one over " + listing([x["name"].split(" over ")[1] for x in sc[1:]], "or"), k(min(x["holt_boardings"] for x in sc)), k(max(x["holt_boardings"] for x in sc))))
+    ref = [x for x in cb["rows"] if not x["admitted"]]
+    hb_ = F["holt_boardings_2026_band"]
+    c1out = lambda x: not hb_[0] <= x["holt_boardings"] <= hb_[1]
+
+    def cfig(x):
+        out = "%s, %s" % (two(x["gap_ratio"]), one(x["type_disagreement"]))
+        if x["missed_at_one_pct"] > cb["quiet_max"]:
+            out += ", %s off zero" % two(x["missed_at_one_pct"])
+        if c1out(x) or x["name"] in NAMED_K:
+            out += "; Holt %s" % k(x["holt_boardings"])
+        return out
+    fams, ones = [], []
+    for x in ref:
+        if x["family"]:
+            if x["family"] not in [f for f, _ in fams]:
+                fams.append((x["family"], [y for y in ref if y["family"] == x["family"]]))
+        else:
+            ones.append(x)
+    cls = []
+    for f, rows in fams:
+        d = strip(cb["families"][f])
+        if len(rows) <= 5:
+            cls.append("%s, at %s: %s" % (d, "; ".join(x["param"] for x in rows), "; ".join(cfig(x) for x in rows)))
+        else:
+            out_ = [x for x in rows if c1out(x)]
+            cls.append("%s, at %s: closing gap %s to %s times, type %s to %s%s" % (
+                d, "; ".join(x["param"] for x in rows), two(min(x["gap_ratio"] for x in rows)),
+                two(max(x["gap_ratio"] for x in rows)), one(min(x["type_disagreement"] for x in rows)),
+                one(max(x["type_disagreement"] for x in rows)),
+                "" if not out_ else "; Holt outside its band at %s" % "; ".join("%s (%s)" % (x["param"], k(x["holt_boardings"])) for x in out_)))
+    for x in ones:
+        cls.append("%s: %s" % (strip(x["defn"]), cfig(x)))
+    w("   The %s refused, by family, each a change to the base fit (closing gap ratio, type disagreement, then "
+      "the statistic at one passage per door where it refuses, and Holt's boardings where it leaves the band or its "
+      "label could be read two ways). %s. Every one files %s." % (cb["refused"], ". ".join(cap(c) for c in cls), refused_sets(cb, call)))
     pc, eb = S["condition_check"], S["condition_rebuilds"]
     rw = {x["name"]: x for x in eb["rows"]}
     w("4. The share of riders who travel without a valid fare when they see no inspector about (RP-1 section 2.3). "
@@ -258,10 +356,11 @@ def write(path, F):
           two(min(pn["by_corridor"])), two(max(pn["by_corridor"])), ", ".join(two(x) for x in pn["by_corridor"]),
           ", ".join(two(x) for x in pn["by_stop"]), two(pn["first_plain_h"]), k(pn["early_uniformed"]),
           one(pn["dress_by_hours_d"]), "%.2g" % pn["dress_by_hours_p"]))
+    rw_v = {x["name"]: x["v"] for x in eb["rows"]}
+    c2b = F["garrow_no_fare_pct_band"]
     r26, r27, r28 = rw["all four effects by corridor"], rw["all four effects by band"], rw["all four effects by corridor and time band"]
     tc = r28["thin_cell"]
     movers = [rw[n] for n in eb["movers"]]
-    near = sorted([x for x in eb["rows"] if x["verdict"] == "refused" and x["aic"] is not None], key=lambda x: x["p"])[:6]
     ov = S["refused_calder_over"]
     lg = S["logit"]
     lg0 = lg[0]
@@ -282,43 +381,121 @@ def write(path, F):
           k(S["model_rows"]), "%d" % round(100 * eb["p_min"]), "%.3f" % eb["scale"], "{:,.1f}".format(eb["base_deviance"]),
           eb["base_terms"], two(eb["base_link_test"][0]), "%.2g" % eb["base_link_test"][1], eb["tried"], eb["admitted"],
           eb["banded"], eb["refused"]))
-    w("   All four effects by corridor: %s (%s off the scaled deviance on %s terms, p %s, AIC worse by %s; Calder %s, "
-      "Garrow %s). All four by band: %s (%s on %s, p %s; Garrow %s). All four by corridor and time band, in effect %s "
-      "separate fits: %s (%s on %s terms, since %s's %s %s plain-clothes checks all sit at stop order %s and %s of the "
-      "%s terms is aliased; p %s; AIC worse by %s; its reading of Calder's four bands carries log standard errors of %s "
-      "to %s against the base's %s to %s; Calder %s against %s, Garrow %s, funding %s). The %s rebuilds that file "
-      "another set on the golden boardings are all refused, each an unsupported split inside a corridor's day: %s. "
-      "Nearest to support among the refused: %s. %s of the %s refused put Calder over %s on some admitted counter "
-      "rebuild (%s at the most). The logit link is refused under (ii): the square of its own predictor takes %s off "
-      "its scaled deviance (p %s; %s); it files Garrow at %s per cent and %s, every corridor inside its band on the "
-      "golden boardings (Ashby %s and Brook %s per cent lower). Across the admitted and banded rebuilds on the golden "
-      "boardings Garrow's rate runs %s to %s per cent and Calder's lost fares %s to %s (%s per cent up, %s), %s at the "
-      "most across the battery. Rebuilds that differ only in a parameter share a definition: %s. Every rebuild, with "
-      "its definition, its terms and scaled deviance against the base, its tests, its verdict, Garrow's rate and "
-      "Calder's lost fares:" % (
-          r26["verdict"], one(r26["own"][1]), r26["own"][0], "%.2g" % r26["own"][2], one(r26["aic"]), one(r26["calder"]),
-          two(r26["garrow_pct"]), r27["verdict"], one(r27["own"][1]), r27["own"][0], "%.2g" % r27["own"][2],
-          two(r27["garrow_pct"]), core.R * core.B, r28["verdict"], one(r28["own"][1]), r28["own"][0], tc["corridor"],
+    ea = [x for x in eb["rows"][1:] if x["admitted"]]
+    dc = rw["dress effect by corridor"]
+    rest_a = [x for x in ea if x is not dc]
+    w("   Admitted (%s): the base; the dress effect by corridor (%s terms, %s off the scaled deviance, p %s; Calder %s, "
+      "Garrow %s); %s (p %s to %s; Garrow %s to %s)." % (
+          eb["admitted"], dc["own"][0], one(dc["own"][1]), "%.2g" % dc["p"], one(dc["calder"]), two(dc["garrow_pct"]),
+          listing(["the condition effects leaned to %s" % listing([x["param"].split(" = ")[1] for x in rest_a if x["family"] == "lean"])] +
+                  ["the %s" % x["name"].replace("fitted on ", "fit on ") for x in rest_a if x["family"] != "lean"]),
+          "%.2g" % min(x["p"] for x in rest_a), "%.2g" % max(x["p"] for x in rest_a),
+          two(min(x["garrow_pct"] for x in rest_a)), two(max(x["garrow_pct"] for x in rest_a))))
+    bd = [x for x in eb["rows"] if x["banded"]]
+    groups, seen = [], set()
+    for x in bd:
+        key = x["family"] or ("net" if not core.FREE.search(rw_v[x["name"]]) else x["name"])
+        if key not in seen:
+            seen.add(key)
+            groups.append((key, [y for y in bd if (y["family"] or ("net" if not core.FREE.search(rw_v[y["name"]]) else y["name"])) == key]))
+    bcl = []
+    for key, rows in groups:
+        if key == "net":
+            head = "%s that add terms across the network (%s)" % (num_word(len(rows)), "; ".join(x["name"] for x in rows))
+        elif key in eb["families"]:
+            ne = [len(re.split(r", | and ", x["param"])) for x in rows]
+            head = "%s with %s" % (num_word(len(rows)), strip(eb["families"][key]).replace(
+                "the effects named", "%s %s %s of the four effects" % (num_word(min(ne)), "or" if max(ne) - min(ne) == 1 else "to", num_word(max(ne)))))
+        else:
+            head = "one with %s" % x_defn(rows[0])
+        whole_ = all(x["whole"] for x in rows)
+        bcl.append("%s: %sp %s%s; Garrow %s, Calder %s" % (
+            head, "own terms " if whole_ else "", rng([x["own"][2] for x in rows] if whole_ else [x["p"] for x in rows], lambda v: "%.2g" % v),
+            "" if not whole_ else ", over all corridors p %.2g" % rows[0]["p"],
+            rng([x["garrow_pct"] for x in rows], two), rng([x["calder"] for x in rows], one)))
+    w4 = lambda t: w(t.replace(ALL4, "all four effects").replace(cap(ALL4), "All four effects").replace(
+        "of the four effects", "of the four effects (dress, stop order, dress by stop order, hours)", 1))
+    w4("   Banded (%s): %s. Among them all four effects by corridor: %s (%s off the scaled deviance on %s terms, p %s, AIC "
+      "worse by %s; Calder %s, Garrow %s); all four by band: %s (%s on %s, p %s; Garrow %s)." % (
+          eb["banded"], "; ".join(bcl), r26["verdict"], one(r26["own"][1]), r26["own"][0], "%.2g" % r26["own"][2],
+          one(r26["aic"]), one(r26["calder"]), two(r26["garrow_pct"]), r27["verdict"], one(r27["own"][1]), r27["own"][0],
+          "%.2g" % r27["own"][2], two(r27["garrow_pct"])))
+    near2 = [rw[n] for n in NEAR_OWN]
+    near4 = [x for x in sorted([x for x in eb["rows"] if x["verdict"] == "refused" and x["aic"] is not None],
+                               key=lambda x: x["p"])[:6] if x["name"] not in NEAR_OWN]
+    own_cl = {x["name"] for x in movers + near2 + near4 + [r28]}
+    rf = [x for x in eb["rows"] if x["verdict"] == "refused" and "logit" not in rw_v[x["name"]] and x["name"] not in own_cl]
+    rgroups, seen = [], set()
+    for x in rf:
+        key = x["family"] or x["name"]
+        if key not in seen:
+            seen.add(key)
+            rgroups.append((key, [y for y in rf if (y["family"] or y["name"]) == key]))
+
+    def efig(x):
+        if x["terms"] <= 0 and x["aic"] is None:
+            out = "up %s on %s term%s, p %s" % (one(x["scaled_deviance"]), max(1, -x["terms"]), "" if max(1, -x["terms"]) == 1 else "s", "%.2g" % x["p"])
+        elif x["whole"]:
+            out = "own %s terms p %s" % (x["own"][0], "%.2g" % x["own"][2])
+        else:
+            out = "%s terms, %s off, p %s" % (x["terms"], one(x["own"][1]), "%.2g" % x["p"])
+        if not c2b[0] <= x["garrow_pct"] <= c2b[1]:
+            out += "; Garrow %s" % two(x["garrow_pct"])
+        if x["files"] != call:
+            out += "; Calder %s" % one(x["calder"])
+        return out
+    rcl = []
+    for key, rows in rgroups:
+        if key in eb["families"]:
+            d = strip(eb["families"][key])
+            if len(rows) <= 5 and all(x["terms"] == -1 and x["aic"] is None and c2b[0] <= x["garrow_pct"] <= c2b[1]
+                                      and x["files"] == call for x in rows):
+                rcl.append("%s, at %s: up %s on 1 term each, p %s" % (
+                    d, "; ".join(x["param"] for x in rows), ", ".join(one(x["scaled_deviance"]) for x in rows),
+                    ", ".join("%.2g" % x["p"] for x in rows)))
+            elif len(rows) <= 5:
+                rcl.append("%s, %s %s: %s" % (d, "for" if "named" in d else "at", "; ".join(x["param"] for x in rows),
+                                              "; ".join(efig(x) for x in rows)))
+            else:
+                rcl.append("%s, %s corridors: own %s terms p %s to %s, over every corridor by peak and off-peak p %s; "
+                           "Garrow %s, Calder %s" % (
+                               d, "all eight" if len(rows) == 8 else "%s other" % num_word(len(rows)), rows[0]["own"][0],
+                               "%.2g" % min(x["own"][2] for x in rows), "%.2g" % max(x["own"][2] for x in rows),
+                               "%.2g" % rows[0]["p"], rng([x["garrow_pct"] for x in rows], two), rng([x["calder"] for x in rows], one)))
+        else:
+            rcl.append(rows[0])
+    ones_ = [x for x in rcl if isinstance(x, dict)]
+    rcl = [x for x in rcl if not isinstance(x, dict)]
+    for x, d, kids in grouped(ones_, x_defn):
+        rcl.append("%s: %s%s" % (d, efig(x), "".join("; %s, %s" % (t if t.startswith("at ") else "with " + t, efig(y)) for y, t in kids)))
+    w4("   Refused (%s), by family, each with its terms and test (Garrow where it leaves its band, Calder where the "
+      "set moves; rows named later have their own clauses). %s. All four by corridor and time band, in "
+      "effect %s separate fits: %s (%s on %s terms, since %s's %s %s plain-clothes checks all sit at stop order %s and "
+      "%s of the %s terms is aliased; p %s; AIC worse by %s; its reading of Calder's four bands carries log standard "
+      "errors of %s to %s against the base's %s to %s; Calder %s against %s, Garrow %s, funding %s). The %s rebuilds "
+      "that file another set on the golden boardings are all refused, each an unsupported split inside a corridor's "
+      "day: %s. Nearest to support among the refused: %s; the other four of the six nearest (%s) p %s to %s, Calder %s "
+      "to %s. %s of the %s refused put Calder over %s on some admitted counter rebuild (%s at the most). The logit link "
+      "is refused under (ii): the square of its own predictor takes %s off its scaled deviance (p %s; %s); it files "
+      "Garrow at %s per cent and %s, every corridor inside its band on the golden boardings (Ashby %s and Brook %s per "
+      "cent lower). Across the admitted and banded rebuilds on the golden boardings Garrow's rate runs %s to %s per "
+      "cent and Calder's lost fares %s to %s (%s per cent up, %s), %s at the most across the battery." % (
+          eb["refused"], ". ".join(cap(c) for c in rcl), core.R * core.B, r28["verdict"], one(r28["own"][1]), r28["own"][0], tc["corridor"],
           num_word(tc["plain_checks"]), tc["band"].lower(), tc["stop_orders"][0] if len(tc["stop_orders"]) == 1 else "?",
           num_word(tc["nominal_terms"] - r28["own"][0]), tc["nominal_terms"], "%.2g" % r28["own"][2], one(r28["aic"]),
           two(r28["calder_se"][0]), two(r28["calder_se"][1]), two(eb["base_calder_se"][0]), two(eb["base_calder_se"][1]),
           one(r28["calder"]), one(L["Calder"]), two(r28["garrow_pct"]), listing(r28["files"]), num_word(len(movers)),
-          "; ".join("%s (%s; Calder %s)" % (x["name"], test_short(x), one(x["calder"])) for x in movers),
-          "; ".join("%s (%s; Calder %s)" % (x["name"], test_short(x), one(x["calder"])) for x in near),
+          "; ".join("%s (above)" % x["name"] if x is r28 else "%s (%s; Calder %s)" % (x["name"], test_short(x), one(x["calder"])) for x in movers),
+          "; ".join("%s (its own %s terms p %s; the hours terms over the whole classification p %s; Calder %s)" % (
+              x["name"], x["own"][0], "%.2g" % x["own"][2], "%.2g" % x["p"], one(x["calder"])) for x in near2),
+          near4_text(near4), "%.2g" % min(x["p"] for x in near4), "%.2g" % max(x["p"] for x in near4),
+          one(min(x["calder"] for x in near4)), one(max(x["calder"] for x in near4)),
           ov["count"], ov["of"], one(L["Calder"]), one(ov["rows"][0]["calder"]), one(lg0["d"]), "%.2g" % lg0["p"],
           "; ".join("%s with %s, p %s" % (one(x["d"]), x["name"].split(", ", 1)[1], "%.2g" % x["p"]) for x in lg[1:]),
           two(lg0["garrow_pct"]), "the same set" if lg0["files"] == call else listing(lg0["files"]),
           one(-lg0["off_pct"]["Ashby"]), one(-lg0["off_pct"]["Brook"]), two(eb["garrow_ab_min"]), two(eb["garrow_ab_max"]),
           one(eb["calder_ab_min"]), one(eb["calder_ab_max"]), one(eb["calder_ab_move_pct"]), eb["calder_ab_max_name"],
-          one(S["calder_battery_max"]), "; ".join("%s, %s" % (FAM_E[f], d) for f, d in fam_order(eb))))
-    w("")
-    w("   | Share rebuild | Definition | Terms | Scaled deviance | Tests | Verdict | Garrow (%) | Calder lost 2027 |")
-    w("   |---|---|---|---|---|---|---|---|")
-    for x in eb["rows"]:
-        w("   | %s | %s | %+d | %+.1f | %s | %s | %s | %s |" % (
-            x["name"], row_defn(x, FAM_E), x["terms"], x["scaled_deviance"], x["tests"], x["verdict"],
-            two(x["garrow_pct"]), one(x["calder"])))
-    w("")
+          one(S["calder_battery_max"])))
     w("   The shortcuts fail the check log's own check, the condition profile: the sum of the absolute difference "
       "between recorded and fitted riders without a valid fare over the 32 cells of team dress by stop order (0, 1, "
       "2, 3 or more) by hours into the sweep (under 1, 1 to under 2, 2 to under 4, 4 or more), per 100 recorded. The "
@@ -382,5 +559,6 @@ def write(path, F):
           one(rr["calibrated"]["Garrow"]),
           one(rr["calibrated"]["Holt"]), one(rr["cutoff"]["Garrow"]), one(rr["cutoff"]["Holt"]),
           one(S["rigorous"]["Garrow"]), one(S["rigorous"]["Holt"])))
+    text = SCI.sub("under 0.0001", "\n".join(out) + "\n")
     with open(path, "w", encoding="utf-8") as f:
-        f.write("\n".join(out) + "\n")
+        f.write(text)

@@ -406,10 +406,14 @@ def counter_rebuilds(X):
         if t["quiet"] > core.QUIET_MAX:
             why.append("missed at one passage per door")
         fid, fdef, par = counter_family(t["kw"])
+        if fid is None and set(t["kw"]) == {"form", "par", "per", "group", "wt"}:
+            # the one-parameter curves refitted as a share of true passages on the month's load: one definition, the
+            # curve named by its own family's row
+            fid, fdef, par = "frac_month", core.defn_b({k_: v_ for k_, v_ in t["kw"].items() if k_ != "form"}), t["name"].split(",")[0]
         if fid:
             fams.setdefault(fid, fdef)
         rows.append({"name": t["name"], "defn": t["defn"], "family": fid, "param": par,
-                     "verdict": "admitted" if t["admitted"] else "refused", "why": t["why"] if not t["admitted"] else "",
+                     "verdict": "admitted" if t["admitted"] else "refused", "why": plain_p(t["why"]) if not t["admitted"] else "",
                      "closing_gap": r(t["gap"], 2), "gap_ratio": r(t["ratio"], 2),
                      "type_disagreement": r(t["dev"], 1), "missed_at_one_pct": r(t["quiet"], 2),
                      "quiet8": [r(x, 2) for x in t["quiet8"]], "quiet_abs_first": r(quiet_abs_first(t["quiet8"]), 2),
@@ -446,13 +450,22 @@ def condition_family(v, terms):
     return None, None, None
 
 
+SCI = re.compile(r"(?<![\w.])\d(?:\.\d+)?e-\d+")
+
+
+def plain_p(text):
+    """A p-value printed by '%.2g' below 0.0001 comes out in scientific notation; the blocks and the workbook print it
+    as an analyst does, 'under 0.0001'. Display only: every stored p keeps its value."""
+    return SCI.sub("under 0.0001", text) if text else text
+
+
 def _tests_text(t):
     """A share rebuild's tests in short: the terms and the scaled deviance of each, and its p (for a rebuild freeing an
     effect over part of a classification, the tests are over the whole classification)."""
     out = ["over the whole classification"] if (t["aic"] is not None and core.whole(t["v"]) != t["v"]) else []
     for lab, k, d, p in t["tests"]:
         out.append("%s: %.1f, p %.2g" % (lab, d, p))
-    return out[0] + ", " + "; ".join(out[1:]) if out[0] == "over the whole classification" else "; ".join(out)
+    return plain_p(out[0] + ", " + "; ".join(out[1:]) if out[0] == "over the whole classification" else "; ".join(out))
 
 
 def condition_rebuilds(X):
@@ -471,8 +484,8 @@ def condition_rebuilds(X):
         if fid:
             fams.setdefault(fid, fdef)
         se = t["se"] if (t["se"] is not None and core.FREE.search(t["v"])) else None
-        rows.append({"name": t["name"], "defn": t["defn"], "family": fid, "param": par, "verdict": t["verdict"],
-                     "why": t["why"], "tests": _tests_text(t), "terms": int(t["df"]), "scaled_deviance": r(t["d"], 1),
+        rows.append({"name": t["name"], "v": t["v"], "defn": t["defn"], "family": fid, "param": par, "verdict": t["verdict"],
+                     "why": plain_p(t["why"]), "tests": _tests_text(t), "terms": int(t["df"]), "scaled_deviance": r(t["d"], 1),
                      "p": float("%.2g" % t["pval"]), "aic": None if t["aic"] is None else r(t["aic"], 1),
                      "own": None if t["aic"] is None else [int(t["df"]), r(-t["d"], 1), float("%.2g" % core.chi2_sf(-t["d"], t["df"]))],
                      "whole": core.whole(t["v"]) != t["v"],

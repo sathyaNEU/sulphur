@@ -615,6 +615,7 @@
      "terms": 0,
      "tests": "against the base: 0.0, p 1",
      "thin": null,
+     "v": "base",
      "verdict": "admitted",
      "whole": false,
      "why": "the base fit"
@@ -651,11 +652,12 @@
      "param": null,
      "scaled_deviance": 209.6,
      "terms": -21,
-     "tests": "the rise on the 21 terms it gives up: 209.6, p 4.6e-33",
+     "tests": "the rise on the 21 terms it gives up: 209.6, p under 0.0001",
      "thin": null,
+     "v": "add",
      "verdict": "refused",
      "whole": false,
-     "why": "the rows reject it: scaled deviance up 209.6 on 21 terms, p 4.6e-33"
+     "why": "the rows reject it: scaled deviance up 209.6 on 21 terms, p under 0.0001"
     },
     {
      "admitted": false,
@@ -689,11 +691,12 @@
      "param": null,
      "scaled_deviance": 163.1,
      "terms": -14,
-     "tests": "the rise on the 14 terms it gives up: 163.1, p 1.7e-27",
+     "tests": "the rise on the 14 terms it gives up: 163.1, p under 0.0001",
      "thin": null,
+     "v": "inter",
      "verdict": "refused",
      "whole": false,
-     "why": "the rows reject it: scaled deviance up 163.1 on 14 terms, p 1.7e-27"
+     "why": "the rows reject it: scaled deviance up 163.1 on 14 terms, p under 0.0001"
     },
     {
      "admitted": false,
@@ -727,11 +730,12 @@
      "param": null,
      "scaled_deviance": 100.2,
      "terms": -1,
-     "tests": "the rise on the 1 term it gives up: 100.2, p 1.4e-23",
+     "tests": "the rise on the 1 term it gives up: 100.2, p under 0.0001",
      "thin": null,
+     "v": "base",
      "verdict": "refused",
      "whole": false,
-     "why": "the rows reject it: scaled deviance up 100.2 on 1 term, p 1.4e-23"
+     "why": "the rows reject it: scaled deviance up 100.2 on 1 term, p under 0.0001"
     },
     {
      "admitted": false,
@@ -765,11 +769,12 @@
      "param": null,
      "scaled_deviance": 591.7,
      "terms": 0,
-     "tests": "the rise on the 1 term it gives up: 591.7, p 1.1e-130",
+     "tests": "the rise on the 1 term it gives up: 591.7, p under 0.0001",
      "thin": null,
+     "v": "cap3",
      "verdict": "refused",
      "whole": false,
-     "why": "the rows reject it: scaled deviance up 591.7 on 1 term, p 1.1e-130"
+     "why": "the rows reject it: scaled deviance up 591.7 on 1 term, p under 0.0001"
     },
     {
      "admitted": false,
@@ -803,11 +808,12 @@
      "param": null,
      "scaled_deviance": 31.3,
      "terms": 0,
-     "tests": "the rise on the 1 term it gives up: 31.3, p 2.2e-08",
+     "tests": "the rise on the 1 term it gives up: 31.3, p under 0.0001",
      "thin": null,
+     "v": "cap5",
      "verdict": "refused",
      "whole": false,
-     "why": "the rows reject it: scaled deviance up 31.3 on 1 term, p 2.2e-08"
+     "why": "the rows reject it: scaled deviance up 31.3 on 1 term, p under 0.0001"
     },
     {
      "admitted": false,
@@ -841,11 +847,12 @@
      "param": null,
      "scaled_deviance": 207.8,
      "terms": -18,
-     "tests": "the rise on the 18 terms it gives up: 207.8, p 2.8e-34",
+     "tests": "the rise on the 18 terms it gives up: 207.8, p under 0.0001",
      "thin": null,
+     "v": "add_kcat",
      "verdict": "refused",
      "whole": false,
-     "why": "the rows reject it: scaled deviance up 207.8 on 18 terms, p 2.8e-34"
+     "why": "the rows reject it: scaled deviance up 207.8 on 18 terms, p under 0.0001"
     },
     {
      "admitted": false,
@@ -885,6 +892,7 @@
      "terms": 3,
      "tests": "all 3 added terms: 1.8, p 0.62",
      "thin": null,
+     "v": "kcat",
      "verdict": "banded",
      "whole": false,
      "why": "the rows do not support what it adds (all 3 added terms, 1.8 off the scaled deviance, p 0.62); it adds them across the network, so it is kept as a banded sensitivity"
@@ -927,6 +935,7 @@
      "terms": 1,
      "tests": "the added term: 0.2, p 0.62",
      "thin": null,
+     "v": "uh",
      "verdict": "banded",
      "whole": false,
      "why": "the rows do not support what it adds (the added term, 0.2 off the scaled deviance, p 0.62); it adds them across the network, so it is kept as a banded sensitivity"
@@ -969,6 +978,7 @@
      "terms": 4,
      "tests": "all 4 added terms: 2.0, p 0.73",
      "thin": null,
+     "v": "kcat_uh",
      "verdict": "banded",
      "whole": false,
      "why": "the rows do not support what it adds (all 4 added terms, 2.0 off the scaled deviance, p 0.73); it adds them across the network, so it is kept as a banded sensitivity"
@@ -1011,6 +1021,7 @@
      "terms": 1,
      "tests": "the added term: 0.9, p 0.33",
      "thin": null,
+     "v": "hq",
      "verdict": "banded",
      "whole": false,
      "why": "the rows do not support what it adds (the added term, 0.9 off the scaled deviance, p 0.33); it adds them across the network, so it is kept as a banded sensitivity"
@@ -1053,6 +1064,7 @@
      "terms": 3,
      "tests": "all 3 added terms: 1.3, p 0.74",
      "thin": null,
+     "v": "hpw",
      "verdict": "banded",
      "whole": false,
      "why": "the rows do not support what it adds (all 3 added terms, 1.3 off the scaled deviance, p 0.74); it adds them across the network, so it is kept as a banded sensitivity"
@@ -1098,6 +1110,7 @@
      "terms": 7,
      "tests": "all 7 added terms: 16.4, p 0.022",
      "thin": 262,
+     "v": "free(d@corr)",
      "verdict": "admitted",
      "whole": false,
      "why": "the rows support what it adds: all 7 added terms, 16.4 off the scaled deviance, p 0.022"
@@ -1143,6 +1156,7 @@
      "terms": 7,
      "tests": "all 7 added terms: 4.8, p 0.68",
      "thin": 262,
+     "v": "free(h@corr)",
      "verdict": "banded",
      "whole": false,
      "why": "the rows do not support what it adds (all 7 added terms, 4.8 off the scaled deviance, p 0.68); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
@@ -1188,6 +1202,7 @@
      "terms": 7,
      "tests": "all 7 added terms: 2.6, p 0.92",
      "thin": 262,
+     "v": "free(s@corr)",
      "verdict": "banded",
      "whole": false,
      "why": "the rows do not support what it adds (all 7 added terms, 2.6 off the scaled deviance, p 0.92); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
@@ -1233,6 +1248,7 @@
      "terms": 14,
      "tests": "all 14 added terms: 20.7, p 0.11",
      "thin": 262,
+     "v": "free(dh@corr)",
      "verdict": "banded",
      "whole": false,
      "why": "the rows do not support what it adds (all 14 added terms, 20.7 off the scaled deviance, p 0.11); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
@@ -1278,6 +1294,7 @@
      "terms": 21,
      "tests": "all 21 added terms: 24.0, p 0.3",
      "thin": 262,
+     "v": "free(dsh@corr)",
      "verdict": "banded",
      "whole": false,
      "why": "the rows do not support what it adds (all 21 added terms, 24.0 off the scaled deviance, p 0.3); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
@@ -1323,6 +1340,7 @@
      "terms": 9,
      "tests": "all 9 added terms: 2.3, p 0.99",
      "thin": 3551,
+     "v": "free(dsh@band)",
      "verdict": "banded",
      "whole": false,
      "why": "the rows do not support what it adds (all 9 added terms, 2.3 off the scaled deviance, p 0.99); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
@@ -1368,6 +1386,7 @@
      "terms": 28,
      "tests": "all 28 added terms: 28.5, p 0.44",
      "thin": 262,
+     "v": "free(dsxh@corr)",
      "verdict": "banded",
      "whole": false,
      "why": "the rows do not support what it adds (all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
@@ -1413,6 +1432,7 @@
      "terms": 12,
      "tests": "all 12 added terms: 3.6, p 0.99",
      "thin": 3551,
+     "v": "free(dsxh@band)",
      "verdict": "banded",
      "whole": false,
      "why": "the rows do not support what it adds (all 12 added terms, 3.6 off the scaled deviance, p 0.99); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
@@ -1458,6 +1478,7 @@
      "terms": 40,
      "tests": "all 40 added terms: 32.7, p 0.79",
      "thin": 262,
+     "v": "free(dsxh@corr)free(dsxh@band)",
      "verdict": "banded",
      "whole": false,
      "why": "the rows do not support what it adds (all 40 added terms, 32.7 off the scaled deviance, p 0.79); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
@@ -1513,6 +1534,7 @@
        0
       ]
      },
+     "v": "free(dsxh@cell)",
      "verdict": "refused",
      "whole": false,
      "why": "the rows do not support what it adds (all 123 added terms, 131.7 off the scaled deviance, p 0.28) and it splits an effect inside a corridor by part of the day"
@@ -1559,6 +1581,7 @@
      "terms": 60,
      "tests": "all 60 added terms: 72.0, p 0.14",
      "thin": 116,
+     "v": "free(dsxh@peak)",
      "verdict": "refused",
      "whole": false,
      "why": "the rows do not support what it adds (all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
@@ -1614,6 +1637,7 @@
        0
       ]
      },
+     "v": "free(dh@cell)",
      "verdict": "refused",
      "whole": false,
      "why": "the rows do not support what it adds (all 62 added terms, 75.5 off the scaled deviance, p 0.12) and it splits an effect inside a corridor by part of the day"
@@ -1659,6 +1683,7 @@
      "terms": 30,
      "tests": "all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
      "thin": 116,
+     "v": "free(dh@peak)",
      "verdict": "refused",
      "whole": false,
      "why": "the rows do not support what it adds (all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
@@ -1713,6 +1738,7 @@
        0
       ]
      },
+     "v": "free(d@cell)",
      "verdict": "refused",
      "whole": false,
      "why": "the rows do not support what it adds (all 31 added terms, 38.4 off the scaled deviance, p 0.17) and it splits an effect inside a corridor by part of the day"
@@ -1767,6 +1793,7 @@
        0
       ]
      },
+     "v": "free(h@cell)",
      "verdict": "refused",
      "whole": false,
      "why": "the rows do not support what it adds (all 31 added terms, 42.5 off the scaled deviance, p 0.081) and it splits an effect inside a corridor by part of the day"
@@ -1812,6 +1839,7 @@
      "terms": 15,
      "tests": "all 15 added terms: 19.6, p 0.19",
      "thin": 116,
+     "v": "free(d@peak)",
      "verdict": "refused",
      "whole": false,
      "why": "the rows do not support what it adds (all 15 added terms, 19.6 off the scaled deviance, p 0.19) and it splits an effect inside a corridor by part of the day"
@@ -1857,6 +1885,7 @@
      "terms": 15,
      "tests": "all 15 added terms: 23.9, p 0.067",
      "thin": 116,
+     "v": "free(h@peak)",
      "verdict": "refused",
      "whole": false,
      "why": "the rows do not support what it adds (all 15 added terms, 23.9 off the scaled deviance, p 0.067) and it splits an effect inside a corridor by part of the day"
@@ -1911,6 +1940,7 @@
        0
       ]
      },
+     "v": "free(d@corr)free(h@cell)",
      "verdict": "refused",
      "whole": false,
      "why": "the rows do not support what it adds (all 38 added terms, 59.4 off the scaled deviance, p 0.015; the dress effect's 7 terms given the rest, 16.9 off the scaled deviance, p 0.018; the hours effect's 31 terms given the rest, 43.0 off the scaled deviance, p 0.074) and it splits an effect inside a corridor by part of the day"
@@ -1956,6 +1986,7 @@
      "terms": 8,
      "tests": "over the whole classification, all 15 added terms: 23.9, p 0.067",
      "thin": 146,
+     "v": "free(h@pk)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 20.0 off the scaled deviance, p 0.01): all 15 added terms, 23.9 off the scaled deviance, p 0.067) and it splits an effect inside a corridor by part of the day"
@@ -2001,6 +2032,7 @@
      "terms": 15,
      "tests": "over the whole classification, all 22 added terms: 40.5, p 0.0094; the dress effect's 7 terms given the rest: 16.6, p 0.02; the hours effect's 15 terms given the rest: 24.1, p 0.063",
      "thin": 146,
+     "v": "free(d@corr)free(h@pk)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 15 terms, 34.5 off the scaled deviance, p 0.0029): all 22 added terms, 40.5 off the scaled deviance, p 0.0094; the dress effect's 7 terms given the rest, 16.6 off the scaled deviance, p 0.02; the hours effect's 15 terms given the rest, 24.1 off the scaled deviance, p 0.063) and it splits an effect inside a corridor by part of the day"
@@ -2046,6 +2078,7 @@
      "terms": 22,
      "tests": "all 22 added terms: 40.5, p 0.0094; the dress effect's 7 terms given the rest: 16.6, p 0.02; the hours effect's 15 terms given the rest: 24.1, p 0.063",
      "thin": 116,
+     "v": "free(d@corr)free(h@peak)",
      "verdict": "refused",
      "whole": false,
      "why": "the rows do not support what it adds (all 22 added terms, 40.5 off the scaled deviance, p 0.0094; the dress effect's 7 terms given the rest, 16.6 off the scaled deviance, p 0.02; the hours effect's 15 terms given the rest, 24.1 off the scaled deviance, p 0.063) and it splits an effect inside a corridor by part of the day"
@@ -2091,6 +2124,7 @@
      "terms": 36,
      "tests": "all 36 added terms: 48.2, p 0.084",
      "thin": 116,
+     "v": "free(dsx@corr)free(h@peak)",
      "verdict": "refused",
      "whole": false,
      "why": "the rows do not support what it adds (all 36 added terms, 48.2 off the scaled deviance, p 0.084) and it splits an effect inside a corridor by part of the day"
@@ -2127,11 +2161,12 @@
      "param": "L = 0.95",
      "scaled_deviance": 20.7,
      "terms": -1,
-     "tests": "the rise on the 1 term it gives up: 20.7, p 5.5e-06",
+     "tests": "the rise on the 1 term it gives up: 20.7, p under 0.0001",
      "thin": null,
+     "v": "lean:0.95",
      "verdict": "refused",
      "whole": false,
-     "why": "the rows reject it: scaled deviance up 20.7 on 1 term, p 5.5e-06"
+     "why": "the rows reject it: scaled deviance up 20.7 on 1 term, p under 0.0001"
     },
     {
      "admitted": false,
@@ -2167,6 +2202,7 @@
      "terms": -1,
      "tests": "the rise on the 1 term it gives up: 7.4, p 0.0064",
      "thin": null,
+     "v": "lean:0.97",
      "verdict": "refused",
      "whole": false,
      "why": "the rows reject it: scaled deviance up 7.4 on 1 term, p 0.0064"
@@ -2205,6 +2241,7 @@
      "terms": -1,
      "tests": "the rise on the 1 term it gives up: 3.3, p 0.069",
      "thin": null,
+     "v": "lean:0.98",
      "verdict": "admitted",
      "whole": false,
      "why": "the rows do not reject it: scaled deviance up 3.3 on 1 term, p 0.069"
@@ -2243,6 +2280,7 @@
      "terms": -1,
      "tests": "the rise on the 1 term it gives up: 0.8, p 0.36",
      "thin": null,
+     "v": "lean:0.99",
      "verdict": "admitted",
      "whole": false,
      "why": "the rows do not reject it: scaled deviance up 0.8 on 1 term, p 0.36"
@@ -2281,6 +2319,7 @@
      "terms": -1,
      "tests": "the rise on the 1 term it gives up: 0.8, p 0.36",
      "thin": null,
+     "v": "lean:1.01",
      "verdict": "admitted",
      "whole": false,
      "why": "the rows do not reject it: scaled deviance up 0.8 on 1 term, p 0.36"
@@ -2319,6 +2358,7 @@
      "terms": -1,
      "tests": "the rise on the 1 term it gives up: 3.3, p 0.07",
      "thin": null,
+     "v": "lean:1.02",
      "verdict": "admitted",
      "whole": false,
      "why": "the rows do not reject it: scaled deviance up 3.3 on 1 term, p 0.07"
@@ -2357,6 +2397,7 @@
      "terms": -1,
      "tests": "the rise on the 1 term it gives up: 7.4, p 0.0065",
      "thin": null,
+     "v": "lean:1.03",
      "verdict": "refused",
      "whole": false,
      "why": "the rows reject it: scaled deviance up 7.4 on 1 term, p 0.0065"
@@ -2393,11 +2434,12 @@
      "param": "L = 1.05",
      "scaled_deviance": 20.5,
      "terms": -1,
-     "tests": "the rise on the 1 term it gives up: 20.5, p 5.9e-06",
+     "tests": "the rise on the 1 term it gives up: 20.5, p under 0.0001",
      "thin": null,
+     "v": "lean:1.05",
      "verdict": "refused",
      "whole": false,
-     "why": "the rows reject it: scaled deviance up 20.5 on 1 term, p 5.9e-06"
+     "why": "the rows reject it: scaled deviance up 20.5 on 1 term, p under 0.0001"
     },
     {
      "admitted": false,
@@ -2433,6 +2475,7 @@
      "terms": 0,
      "tests": "the square of its own predictor: 7.2, p 0.0074",
      "thin": null,
+     "v": "logit",
      "verdict": "refused",
      "whole": false,
      "why": "the rows reject the link: the square of its own predictor takes 7.2 off the scaled deviance, p 0.0074 (on the log link 0.0, p 0.9)"
@@ -2471,6 +2514,7 @@
      "terms": 3,
      "tests": "the square of its own predictor: 6.1, p 0.014",
      "thin": null,
+     "v": "logit_kcat",
      "verdict": "refused",
      "whole": false,
      "why": "the rows reject the link: the square of its own predictor takes 6.1 off the scaled deviance, p 0.014 (on the log link 0.0, p 0.9)"
@@ -2509,6 +2553,7 @@
      "terms": 1,
      "tests": "the square of its own predictor: 7.3, p 0.0068",
      "thin": null,
+     "v": "logit_uh",
      "verdict": "refused",
      "whole": false,
      "why": "the rows reject the link: the square of its own predictor takes 7.3 off the scaled deviance, p 0.0068 (on the log link 0.0, p 0.9)"
@@ -2547,6 +2592,7 @@
      "terms": 0,
      "tests": "the rise on the 1 term it gives up: 0.9, p 0.35",
      "thin": null,
+     "v": "first5",
      "verdict": "admitted",
      "whole": false,
      "why": "the rows do not reject it: scaled deviance up 0.9 on 1 term, p 0.35"
@@ -2592,6 +2638,7 @@
      "terms": 4,
      "tests": "over the whole classification, all 28 added terms: 28.5, p 0.44",
      "thin": 2028,
+     "v": "free(dsxh@c0)",
      "verdict": "banded",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 1.4 off the scaled deviance, p 0.85): all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
@@ -2637,6 +2684,7 @@
      "terms": 4,
      "tests": "over the whole classification, all 28 added terms: 28.5, p 0.44",
      "thin": 7453,
+     "v": "free(dsxh@c1)",
      "verdict": "banded",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 1.6 off the scaled deviance, p 0.81): all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
@@ -2682,6 +2730,7 @@
      "terms": 4,
      "tests": "over the whole classification, all 28 added terms: 28.5, p 0.44",
      "thin": 262,
+     "v": "free(dsxh@c2)",
      "verdict": "banded",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 2.8 off the scaled deviance, p 0.59): all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
@@ -2727,6 +2776,7 @@
      "terms": 4,
      "tests": "over the whole classification, all 28 added terms: 28.5, p 0.44",
      "thin": 5753,
+     "v": "free(dsxh@c3)",
      "verdict": "banded",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 2.1 off the scaled deviance, p 0.71): all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
@@ -2772,6 +2822,7 @@
      "terms": 4,
      "tests": "over the whole classification, all 28 added terms: 28.5, p 0.44",
      "thin": 900,
+     "v": "free(dsxh@c4)",
      "verdict": "banded",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 2.8 off the scaled deviance, p 0.6): all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
@@ -2817,6 +2868,7 @@
      "terms": 4,
      "tests": "over the whole classification, all 28 added terms: 28.5, p 0.44",
      "thin": 5947,
+     "v": "free(dsxh@c5)",
      "verdict": "banded",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 3.9 off the scaled deviance, p 0.43): all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
@@ -2862,6 +2914,7 @@
      "terms": 4,
      "tests": "over the whole classification, all 28 added terms: 28.5, p 0.44",
      "thin": 2996,
+     "v": "free(dsxh@c6)",
      "verdict": "banded",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 13.6 off the scaled deviance, p 0.0087): all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
@@ -2907,6 +2960,7 @@
      "terms": 4,
      "tests": "over the whole classification, all 28 added terms: 28.5, p 0.44",
      "thin": 7317,
+     "v": "free(dsxh@c7)",
      "verdict": "banded",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 4.1 off the scaled deviance, p 0.4): all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
@@ -2952,6 +3006,7 @@
      "terms": 8,
      "tests": "over the whole classification, all 60 added terms: 72.0, p 0.14",
      "thin": 1010,
+     "v": "free(dsxh@c0peak)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 1.8 off the scaled deviance, p 0.99): all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
@@ -2997,6 +3052,7 @@
      "terms": 8,
      "tests": "over the whole classification, all 60 added terms: 72.0, p 0.14",
      "thin": 3047,
+     "v": "free(dsxh@c1peak)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 2.9 off the scaled deviance, p 0.94): all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
@@ -3043,6 +3099,7 @@
      "terms": 8,
      "tests": "over the whole classification, all 60 added terms: 72.0, p 0.14",
      "thin": 116,
+     "v": "free(dsxh@c2peak)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 9.0 off the scaled deviance, p 0.34): all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
@@ -3088,6 +3145,7 @@
      "terms": 8,
      "tests": "over the whole classification, all 60 added terms: 72.0, p 0.14",
      "thin": 2505,
+     "v": "free(dsxh@c3peak)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 6.1 off the scaled deviance, p 0.64): all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
@@ -3133,6 +3191,7 @@
      "terms": 8,
      "tests": "over the whole classification, all 60 added terms: 72.0, p 0.14",
      "thin": 447,
+     "v": "free(dsxh@c4peak)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 7.3 off the scaled deviance, p 0.51): all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
@@ -3178,6 +3237,7 @@
      "terms": 8,
      "tests": "over the whole classification, all 60 added terms: 72.0, p 0.14",
      "thin": 2654,
+     "v": "free(dsxh@c5peak)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 12.5 off the scaled deviance, p 0.13): all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
@@ -3223,6 +3283,7 @@
      "terms": 8,
      "tests": "over the whole classification, all 60 added terms: 72.0, p 0.14",
      "thin": 1384,
+     "v": "free(dsxh@c6peak)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 18.0 off the scaled deviance, p 0.021): all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
@@ -3268,6 +3329,7 @@
      "terms": 8,
      "tests": "over the whole classification, all 60 added terms: 72.0, p 0.14",
      "thin": 3180,
+     "v": "free(dsxh@c7peak)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 18.1 off the scaled deviance, p 0.021): all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
@@ -3313,6 +3375,7 @@
      "terms": 4,
      "tests": "over the whole classification, all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
      "thin": 1010,
+     "v": "free(dh@c0peak)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 1.1 off the scaled deviance, p 0.9): all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
@@ -3358,6 +3421,7 @@
      "terms": 4,
      "tests": "over the whole classification, all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
      "thin": 3047,
+     "v": "free(dh@c1peak)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 1.0 off the scaled deviance, p 0.91): all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
@@ -3403,6 +3467,7 @@
      "terms": 4,
      "tests": "over the whole classification, all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
      "thin": 116,
+     "v": "free(dh@c2peak)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 7.3 off the scaled deviance, p 0.12): all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
@@ -3448,6 +3513,7 @@
      "terms": 4,
      "tests": "over the whole classification, all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
      "thin": 2505,
+     "v": "free(dh@c3peak)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 2.2 off the scaled deviance, p 0.7): all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
@@ -3493,6 +3559,7 @@
      "terms": 4,
      "tests": "over the whole classification, all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
      "thin": 447,
+     "v": "free(dh@c4peak)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 6.0 off the scaled deviance, p 0.2): all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
@@ -3538,6 +3605,7 @@
      "terms": 4,
      "tests": "over the whole classification, all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
      "thin": 2654,
+     "v": "free(dh@c5peak)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 3.7 off the scaled deviance, p 0.45): all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
@@ -3583,6 +3651,7 @@
      "terms": 4,
      "tests": "over the whole classification, all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
      "thin": 1384,
+     "v": "free(dh@c6peak)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 16.6 off the scaled deviance, p 0.0023): all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
@@ -3628,6 +3697,7 @@
      "terms": 4,
      "tests": "over the whole classification, all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
      "thin": 3180,
+     "v": "free(dh@c7peak)",
      "verdict": "refused",
      "whole": true,
      "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 10.3 off the scaled deviance, p 0.036): all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
@@ -3815,6 +3885,7 @@
    "base_defn": "the miss curve c(load), one per sensor type and side, piecewise-linear in the load on the knots 2, 4, 7, 11, 16, 24, zero below the first and flat above the last; load = the stop's recorded passages in plus out per trip and per door over the year, on the route, direction, band and sensor type; true passages = recorded x (1 + c); fitted by least squares so that corrected passages in equal corrected passages out in every year group (route, direction, band, sensor type), each group's row scaled by one over the root of its recorded passages (squared residuals weighted by one over passages); then the two corrected sides of each trip group set to their mean",
    "dev_max": 5.0,
    "families": {
+    "frac_month": "the base fit with: load = the same load taken in the month's own trips; true passages = recorded / (1 - c), the curve a share of true passages; the balance closed in every month group (route, direction, band, sensor type, month); each group's row scaled by one over its trips",
     "knots": "the base fit with: curve piecewise-linear on the knots k1, k2, ..., zero below the first and flat above the last",
     "lean": "the base fit with: every fitted curve multiplied by L",
     "lin": "the base fit with: curve c x (load - b) above a load of b, zero below",
@@ -5996,7 +6067,7 @@
      "admitted": false,
      "closing_gap": 2.74,
      "defn": "the base fit with: curve c x (load - 1) above a load of 1, zero below; load = the same load taken in the month's own trips; true passages = recorded / (1 - c), the curve a share of true passages; the balance closed in every month group (route, direction, band, sensor type, month); each group's row scaled by one over its trips",
-     "family": null,
+     "family": "frac_month",
      "files": [
       "Ashby",
       "Brook",
@@ -6007,7 +6078,7 @@
      "holt_boardings": 1868.0,
      "missed_at_one_pct": 0.0,
      "name": "linear above 1, as a share, by month",
-     "param": null,
+     "param": "linear above 1",
      "quiet8": [
       0.0,
       0.0,
@@ -6031,7 +6102,7 @@
      "admitted": false,
      "closing_gap": 1.94,
      "defn": "the base fit with: curve c x (load - 1)^0.5 above a load of 1, zero below; load = the same load taken in the month's own trips; true passages = recorded / (1 - c), the curve a share of true passages; the balance closed in every month group (route, direction, band, sensor type, month); each group's row scaled by one over its trips",
-     "family": null,
+     "family": "frac_month",
      "files": [
       "Ashby",
       "Brook",
@@ -6042,7 +6113,7 @@
      "holt_boardings": 2044.0,
      "missed_at_one_pct": 0.0,
      "name": "square root above 1, as a share, by month",
-     "param": null,
+     "param": "square root above 1",
      "quiet8": [
       0.0,
       0.0,
@@ -6066,7 +6137,7 @@
      "admitted": false,
      "closing_gap": 1.61,
      "defn": "the base fit with: curve c x ln(load / 1) above a load of 1, zero below; load = the same load taken in the month's own trips; true passages = recorded / (1 - c), the curve a share of true passages; the balance closed in every month group (route, direction, band, sensor type, month); each group's row scaled by one over its trips",
-     "family": null,
+     "family": "frac_month",
      "files": [
       "Ashby",
       "Brook",
@@ -6077,7 +6148,7 @@
      "holt_boardings": 2112.0,
      "missed_at_one_pct": 0.0,
      "name": "log above 1, as a share, by month",
-     "param": null,
+     "param": "log above 1",
      "quiet8": [
       0.0,
       0.0,
@@ -6101,7 +6172,7 @@
      "admitted": false,
      "closing_gap": 1.6,
      "defn": "the base fit with: curve c x ln(load / 3) above a load of 3, zero below; load = the same load taken in the month's own trips; true passages = recorded / (1 - c), the curve a share of true passages; the balance closed in every month group (route, direction, band, sensor type, month); each group's row scaled by one over its trips",
-     "family": null,
+     "family": "frac_month",
      "files": [
       "Ashby",
       "Brook",
@@ -6112,7 +6183,7 @@
      "holt_boardings": 1938.0,
      "missed_at_one_pct": 0.0,
      "name": "log above 3, as a share, by month",
-     "param": null,
+     "param": "log above 3",
      "quiet8": [
       0.0,
       0.0,
@@ -6136,7 +6207,7 @@
      "admitted": false,
      "closing_gap": 1.99,
      "defn": "the base fit with: curve c x ln(load / 5) above a load of 5, zero below; load = the same load taken in the month's own trips; true passages = recorded / (1 - c), the curve a share of true passages; the balance closed in every month group (route, direction, band, sensor type, month); each group's row scaled by one over its trips",
-     "family": null,
+     "family": "frac_month",
      "files": [
       "Ashby",
       "Brook",
@@ -6147,7 +6218,7 @@
      "holt_boardings": 1891.0,
      "missed_at_one_pct": 0.0,
      "name": "log above 5, as a share, by month",
-     "param": null,
+     "param": "log above 5",
      "quiet8": [
       0.0,
       0.0,
