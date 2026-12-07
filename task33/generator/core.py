@@ -10,7 +10,7 @@ every rival on what the files will hold, and hands the spec to corelib.
 
 Two stumps, level 4: S1 the serial's state (opens D), S2 the position's state under the refit rule (opens A).
 `python3 core.py` prints the definitions, the core table, the battery with its admission tests, the bands, the
-halfway routes, the falsification check and corelib's verdict; `python3 core.py --sweep` runs seeds 11 to 22.
+halfway routes, the falsification check and corelib's verdict; `python3 core.py --sweep` runs the whole core on seeds 11 to 18.
 
 Arithmetic on the world's own arrays: nothing here reads a prompt.
 """
@@ -32,10 +32,10 @@ TAU = 350.0                           # hours over which an early failure after 
 CAL_H = 120.0                         # a calendar week fitted, counted as 120 hours, for the calendar reading of exposure
 SHOPS = ("new", "A", "B", "C", "D")   # 0 a new strut from the maker; A the maker's exchange centre; B the regional
                                       # hydraulic shop; C the north pit's own workshop; D the south pit's contractor
-PAR = dict(b0=2.0e-5, aw=5.0e-5, gw=3.0, c=(0.010, 0.025, 0.325, 0.019, 0.142), ref=6000.0,
-           lamP=1 / 800.0, piP=0.05, epit=(2.3, 1.5, 0.12), q=0.35, qserv=0.25, aP=0.08,
-           lamU=1 / 1500.0, piU=0.10, clr=(0.0, 0.90, 0.05), aU=0.004, delta=1.0e-4,
-           rmax0=8000.0, rmax1=13000.0, wk_policy=156, wk_contract=182, serv_int=9000.0, nojob=0.5)
+PAR = dict(b0=2.0e-5, aw=5.0e-5, gw=3.0, c=(0.010, 0.37, 0.36, 0.035, 0.36), ref=6000.0,
+           lamP=1 / 150.0, piP=0.05, epit=(2.3, 1.5, 0.12), q=0.35, qserv=0.25, aP=0.08,
+           lamU=1 / 300.0, piU=0.12, clr=(0.0, 0.90, 0.05), aU=0.004, delta=1.0e-4,
+           rmax0=8000.0, rmax1=9000.0, wk_policy=156, wk_contract=182, serv_int=9000.0, nojob=0.5)
 CAUSES = ("base", "wear", "strut", "duty", "truck", "new", "A", "B", "C", "D")
 
 
@@ -606,8 +606,8 @@ SITES3 = (("N", 0), ("M", 1), ("S", 2))      # north, middle, south
 FIGS = ("opN", "opM", "opS", "A", "B", "C", "D", "clmA", "clmB", "clmC", "clmD")
 SHOPCODE = (("A", 1), ("B", 2), ("C", 3), ("D", 4))
 SHOPS4 = ("A", "B", "C", "D")
-LINES = [7.0, 16.0]        # the service agreement's bands on workmanship returns per 100 jobs fitted: standard met
-                           # under 7, improvement plan from 7, step-in from 16
+LINES = [11.0, 32.0]       # the service agreement's bands on workmanship returns per 100 jobs fitted: standard met
+                           # under 11, improvement plan from 11, step-in from 32
 
 
 def nfit(S, since=0):
@@ -722,6 +722,77 @@ def rule_route(S, F, nf, X, base_sub=False, ever=False, around=0):
         out["def" + nm] = float((mine & (fp | fu) & (F["yr"] == 5)).sum()); out["clm" + nm] = out["def" + nm]
     out["PULL"] = out["STRUT"]
     return out
+
+
+MIN_KEPT = 30                                              # a workshop needs this many jobs in a slice to be read on it
+ROD_AT_FIT = (6000.0, 8000.0, 10000.0, 12000.0)            # rod bands at fitting, hours since the last full rebuild
+
+
+def window_flags(S, F):
+    """Early returns (unscheduled, inside the warranty window) and the two look-back flags at the window."""
+    early = (S["end"] == 1) & (F["E"] < KPI_H)
+    fp = np.where(F["ppred"] >= 0, early[np.maximum(F["ppred"], 0)], False)
+    fu = np.where(F["upred"] >= 0, early[np.maximum(F["upred"], 0)], False)
+    return early, fp, fu
+
+
+def lag_routes(S, F, base):
+    """Logistic regression of an early return on the job the fitment follows (none, a new strut, A, B, C, D), site,
+    rod band at fitting and two lagged outcomes (the serial's last fitment an early return; the position's last
+    fitment one), over the fitments that came off early or ran the window out. Two readings of a workshop's figure,
+    each net of the fitted rate of a strut fitted with no job at both lags zero: (i) its fitted rate with both lags
+    set to zero; (ii) its booked rate less each lag's average marginal effect times the share of its jobs carrying it."""
+    early, fp, fu = window_flags(S, F)
+    ok = early | (F["E"] >= KPI_H)
+    grp = np.where(S["afterjob"] == 1, S["shop"] + 1, 0)
+    rb = np.searchsorted(np.array(ROD_AT_FIT), S["tsr0"], side="right")
+    cols = [np.ones(len(grp))] + [(grp == g).astype(float) for g in range(1, 6)] + [(S["pit"] == k).astype(float) for k in (1, 2)]
+    cols += [(rb == b).astype(float) for b in range(1, 5)] + [fu.astype(float), fp.astype(float)]
+    X = np.column_stack(cols)[ok]; y = early[ok].astype(float); g_ok = grp[ok]
+    beta = np.zeros(X.shape[1])
+    for _ in range(40):
+        p = 1.0 / (1.0 + np.exp(-(X @ beta)))
+        H = X.T @ (X * (p * (1 - p))[:, None]) + 1e-6 * np.eye(len(beta))
+        step = np.linalg.solve(H, X.T @ (y - p) - 1e-6 * beta); beta += step
+        if np.abs(step).max() < 1e-9:
+            break
+    pred = lambda Z: 1.0 / (1.0 + np.exp(-(Z @ beta)))
+    X0 = X.copy(); X0[:, -2:] = 0.0
+    Xr = X0.copy(); Xr[:, 1:6] = 0.0
+    ame = []
+    for j in (-2, -1):
+        Z1 = X.copy(); Z1[:, j] = 1.0; Z0 = X.copy(); Z0[:, j] = 0.0
+        ame.append(float((pred(Z1) - pred(Z0)).mean()))
+    a = dict(base); b = dict(base)
+    for nm, c in SHOPCODE:
+        m = g_ok == c + 1
+        ref = float(pred(Xr[m]).mean())
+        a[nm] = 100.0 * (float(pred(X0[m]).mean()) - ref)
+        b[nm] = 100.0 * (float(y[m].mean()) - ame[0] * float(X[m, -2].mean()) - ame[1] * float(X[m, -1].mean()) - ref)
+    info = dict(n=int(ok.sum()), bs=float(beta[-2]), bp=float(beta[-1]), ames=ame[0], amep=ame[1])
+    return a, b, info
+
+
+def against_new(S, F, nunit0, base):
+    """A workshop's early-return rate on the fitments that follow an early return at the position, less the new
+    strut's on such fitments at the same site, weighted by the workshop's jobs there; a workshop with fewer than
+    MIN_KEPT jobs on such fitments keeps the figure in base (the cut-off's at the window, gross or net). Returns the
+    figures, the jobs read per workshop, and the new-strut fitments on each side of the position's history."""
+    early, fp, fu = window_flags(S, F)
+    newall = (S["shop"] == 0) & (S["afterjob"] == 1) & (S["unit"] >= nunit0)
+    new = newall & fp
+    out = dict(base); n_at = {}
+    for nm, c in SHOPCODE:
+        m = (S["afterjob"] == 1) & (S["shop"] == c) & fp
+        d = 0.0; w = 0
+        for k in range(NPIT):
+            mk = m & (S["pit"] == k); nk = new & (S["pit"] == k)
+            if mk.sum() >= MIN_KEPT and nk.sum() >= MIN_KEPT:
+                d += mk.sum() * (early[mk].mean() - early[nk].mean()); w += int(mk.sum())
+        n_at[nm] = w
+        if w >= MIN_KEPT:
+            out[nm] = 100.0 * d / w
+    return out, n_at, (int(new.sum()), int((newall & ~fp).sum()))
 
 
 def irls(X, y, off, beta=None, steps=6):
@@ -934,12 +1005,17 @@ def test_cells(label, rows, S, f):
 
 
 def ahead_misses(S, F, ahead, evfb):
-    """The falsification check's two counts: early returns on fitments that follow an early return of the same
-    serial through a reseal, and on fitments that follow an early return at the same position; observed, and
-    expected from the past alone."""
+    """The falsification check's two counts: early returns on fitments that follow two early returns in a row of
+    the same serial, the second through a reseal, and on fitments that follow two early returns in a row at the
+    same position; observed, and expected from the past alone."""
     early = (S["end"] == 1) & (F["E"] < KPI_H)
-    q1 = (F["upred"] >= 0) & early[np.maximum(F["upred"], 0)] & (S["afterjob"] == 1) & (S["scope"] == 2)
-    q2 = (F["ppred"] >= 0) & early[np.maximum(F["ppred"], 0)]
+
+    def two_back(pred):
+        one = (pred >= 0) & early[np.maximum(pred, 0)]
+        p2 = np.where(pred >= 0, pred[np.maximum(pred, 0)], -1)
+        return one & (p2 >= 0) & early[np.maximum(p2, 0)]
+    q1 = two_back(F["upred"]) & (S["afterjob"] == 1) & (S["scope"] == 2)
+    q2 = two_back(F["ppred"])
     return (int(evfb[q1].sum()), float(ahead[q1].sum())), (int(evfb[q2].sum()), float(ahead[q2].sum()))
 
 
@@ -980,14 +1056,26 @@ def core(seed, full=True, verbose=True):
         """A fit on the kept fitments alone, with the figures per 100 of the kept jobs."""
         r2 = sub_rows(rows, keep[sp]); fk = fit(r2, S, init=f0["P"], iters=250, **kw)
         nk = {nm: int(((S["shop"] == c) & (S["afterjob"] == 1) & keep).sum()) for nm, c in SHOPCODE}
-        return figures(r2, S, fk, nk)
+        g = figures(r2, S, fk, {nm: max(v, 1) for nm, v in nk.items()})
+        for nm in SHOPS4:                                  # a workshop left with too few jobs keeps the cut-off's figure at the window
+            if nk[nm] < MIN_KEPT:
+                g[nm] = cut["2000"][nm]
+        kept[len(kept)] = nk
+        return g
+    kept = {}
     clean = on_kept((pt != 1) & ~fu, pos=False, unit=False)   # the clean-looking slice: fitted at a planned changeout, the serial's last fitment not an early return
     cut["clean slice"] = dict(cut["2000"], **{m: clean[m] for m in SHOPS4})
     for X in (2, 3):
         cut["around %d" % X] = rule_route(S, F, nf, KPI_H, base_sub=True, around=X)
+    lag0, lagb, laginfo = lag_routes(S, F, cut["2000"])
+    cut["lagged fit, lags at zero"] = lag0; cut["lagged fit, booked less the lag part"] = lagb
+    cut["against the new strut"], n_at, n_new = against_new(S, F, Wd["nunit0"], cut["2000"])
+    cut["against the new strut, net"] = against_new(S, F, Wd["nunit0"], cut["2000 net"])[0]
     # one-fact shortcuts: the one-step fix once the stump's sentence is given, everything else as the golden has it
     sc1 = on_kept(~(fu & (S["afterjob"] == 1) & (S["scope"] == 2)), unit=False)   # drop the fitments of a resealed strut whose last fitment was an early return
+    k1 = kept[len(kept) - 1]
     sc2 = on_kept(~fp, pos=False)                                                  # drop the fitments that follow an early return at the position
+    k2 = kept[len(kept) - 1]
     # over-corrections: the default's mirror, the rest as the golden has it
     rs = f0["r"]["s"]; shp = S["shop"][sp]; ajr = S["afterjob"][sp] == 1
 
@@ -1100,6 +1188,7 @@ def core(seed, full=True, verbose=True):
     runn = S["end"] == 0
     hist = {"OPEN": float((1.0 - (1.0 - f0["gU"]) * (1.0 - f0["gP"])).mean() * runn.sum()), "TRUCK": float(f0["gP"][runn].sum()), "STRUT": float(f0["gU"][runn].sum())}
     out.update(dict(kpi=kpi, rig=rig, cut=cut, gen=gen, sc1=sc1, sc2=sc2, ov1=ov1, ov2=ov2, hedge=hedge, fals=fals,
+                    kept1=k1, kept2=k2, laginfo=laginfo, n_at=n_at, n_new=n_new,
                     battery=battery, fam=fam, refused=refused, disp=disp, rg=rg, hist=hist, nrun=int(runn.sum())))
     return out
 
@@ -1120,12 +1209,14 @@ DEFS = [
     ("generous", "every changeout inside the window on a serial or position that ever had another one inside the window is the defect's, net of the base rate"),
     ("hedge", "the plain fit kept as the central figure; family: the cut-off's correction carried at 25, 50 and 75 per cent"),
     ("cutoff", "a fitment is the truck's when the fitment before at its position came off inside X hours, else the strut's when the serial's own last fitment did; X at 500, 1,000, 1,500 and 2,000, gross and net of the base rate; main setting %s; also a fit on the clean-looking slice, and the look-around rule (2 or 3 early returns at the position inside 12 months either side)" % CUT_MAIN),
-    ("one-fact shortcut S1", "drop the fitments of a resealed strut whose last fitment was an early return, fit the rest with the position's state alone"),
-    ("one-fact shortcut S2", "drop the fitments that follow an early return at the position, fit the rest with the serial's state alone"),
+    ("lagged fit", "logistic regression of an early return on the job the fitment follows (none, a new strut, A, B, C, D), site, rod band at fitting (cut at %s hours since full rebuild) and two lagged outcomes (the serial's last fitment an early return; the position's last fitment one), over the fitments that came off early or ran the window out; a workshop's figure is read net of the fitted rate of a strut fitted with no job at both lags zero, (i) as its fitted rate with both lags at zero, (ii) as its booked rate less each lag's average marginal effect times the share of its jobs carrying it; the counts as the cut-off at 2,000" % ", ".join("%d" % x for x in ROD_AT_FIT)),
+    ("against the new strut", "a workshop's early-return rate on the fitments that follow an early return at the position, less the new strut's on such fitments at the same site; a workshop with under %d jobs on such fitments keeps the cut-off's figure at 2,000 (gross, or net of the base rate in the setting marked net); new struts are fitted after little else, so the comparison has no other side" % MIN_KEPT),
+    ("one-fact shortcut S1", "drop the fitments of a resealed strut whose last fitment was an early return, fit the rest with the position's state alone; a workshop left with under %d jobs keeps the cut-off's figure at 2,000" % MIN_KEPT),
+    ("one-fact shortcut S2", "drop the fitments that follow an early return at the position, fit the rest with the serial's state alone; a workshop left with under %d jobs keeps the cut-off's figure at 2,000 (every one of its returns excluded)" % MIN_KEPT),
     ("over S1 / over S2", "every return of a strut resealed after a breakdown is the strut's own / every return after a breakdown changeout at the position is the truck's"),
     ("halfway, flat state", "the other stump won in full; this one as a defect that is there for the whole record or never"),
     ("halfway, average share", "the other stump won in full; this one as a chance with no memory: one chance by the job since (strut) or by site (truck side)"),
-    ("falsification", "early returns expected from the past alone (each state's chance as it stood before the fitment) on fitments that follow an early return of the same serial through a reseal, and on fitments that follow one at the same position; the miss is the two absolute gaps added"),
+    ("falsification", "early returns expected from the past alone (each state's chance as it stood before the fitment) on fitments that follow two early returns in a row of the same serial, the second through a reseal, and on fitments that follow two in a row at the same position; the miss is the two absolute gaps added"),
 ]
 
 
@@ -1226,7 +1317,47 @@ def report(o):
         comp = COMPONENT[k[:2]]
         print("  %-88s %s %s house %.0f v4 %.0f; component %s %s; lost: %s" % (k[:88], fmt(v), call_of(v), h, v4, comp, "outside its band" if comp in lost else "INSIDE its band", ", ".join(lost)))
     print("  the dearest halfway route earns %.0f (target 50 or under, bar 60): %s" % (hmax, "within the target" if hmax <= 50 else "OVER THE TARGET, under the bar" if hmax < 60 else "OVER THE BAR"))
-    print("\nFalsification check (observed early returns after a serial's early return through a reseal, and after a position's):")
+    lat_ = {corelib._key(k.split("+")): v for k, v in spec["lattice"].items()}
+    figs_, _ = corelib._figures(spec, lat_)
+    fg = {f["id"]: f for f in figs_}
+    rng = lambda m: (fg[m]["golden"] - corelib.NEAR_MISS * (fg[m]["golden"] - fg[m]["band"][0]), fg[m]["golden"] + corelib.NEAR_MISS * (fg[m]["band"][1] - fg[m]["golden"]))
+    names = ("standard met", "improvement plan", "step-in")
+    print("\nTwo-sided rows (each component's own member: its class, its earned range, and its figure under its own stump lost alone, over-corrected alone, the generous route and the cut at 1,500 and 2,000 hours, gross and net):")
+    two_ok = True
+    for sid, m in COMPONENT.items():
+        lo, hi = rng(m); k = call_of(G)[SHOPS4.index(m)]
+        sides = "a line each side (%g below, %g above)" % (LINES[0], LINES[1]) if k == 1 else "ONE LINE ONLY"
+        vals = [(sid + " lost alone", o["lat"][sid][m]), (sid + " over-corrected alone", o["ov1" if sid == "S1" else "ov2"][m]), ("generous", o["gen"][m]),
+                ("cut 1,500", o["cut"]["1500"][m]), ("cut 1,500 net", o["cut"]["1500 net"][m]), ("cut 2,000", o["cut"]["2000"][m]), ("cut 2,000 net", o["cut"]["2000 net"][m])]
+        inside = [n for n, v in vals if lo <= v <= hi]
+        above = any(v > hi for n, v in vals); below = any(v < lo for n, v in vals)
+        good = (k == 1) and not inside and above and below; two_ok &= good
+        print("  %s (component of %s): golden %.1f, %s, %s; earned range %.1f to %.1f; %s; nearest miss %.1f points; %s" % (
+            m, sid, G[m], names[k], sides, lo, hi, "; ".join("%s %.1f %s" % (n, v, "above" if v > hi else "below" if v < lo else "INSIDE") for n, v in vals),
+            min(min(abs(v - lo), abs(v - hi)) for n, v in vals), "TWO-SIDED: all outside, misses on both sides" if good else "TWO-SIDED FAILS"))
+    print("\nCut-off family, every setting priced (house rubric, v4 rubric, the components it earns):")
+    cmax = [0.0, 0.0]; both = []
+    for k, v in o["cut"].items():
+        h, v4, lost = price(spec, corelib, v, gcall)
+        got = [c for c in COMPONENT.values() if c not in lost]
+        cmax = [max(cmax[0], h), max(cmax[1], v4)]
+        if len(got) == len(COMPONENT):
+            both.append(k)
+        print("  %-38s %s  %s  house %2.0f  v4 %2.0f  components earned: %s; asks earned: %s" % (k, " ".join("%5.1f" % v[m] for m in SHOPS4), call_of(v), h, v4, ", ".join(got) or "none", ", ".join(a for a in ASKS if a not in lost) or "none"))
+    print("  settings that earn both components: %s; the dearest setting earns %.0f on the house rubric (target 40 or under) and %.0f on v4 (target 50 or under): %s" % (
+        both or "none", cmax[0], cmax[1], "CUT-OFF FAMILY HOLDS" if not both and cmax[0] <= 40 and cmax[1] <= 50 else "CUT-OFF FAMILY OVER"))
+    li = o["laginfo"]
+    print("  lagged fit: %d fitments, coefficient of the serial's lag %.2f and of the position's %.2f (log odds), average marginal effects %.1f and %.1f points; against the new strut: %d new-strut fitments follow an early return at the position and %d follow anything else, jobs read %s" % (
+        li["n"], li["bs"], li["bp"], 100 * li["ames"], 100 * li["amep"], o["n_new"][0], o["n_new"][1], o["n_at"]))
+    print("\nOne-fact shortcuts (the call, the component, and the jobs each workshop keeps):")
+    sc_ok = True
+    for sid, key, kk in (("S1", "sc1", "kept1"), ("S2", "sc2", "kept2")):
+        m = COMPONENT[sid]; lo, hi = rng(m); v = o[key][m]
+        miss_c = not (lo <= v <= hi); miss_call = call_of(o[key]) != gcall; sc_ok &= miss_c and miss_call
+        print("  %s: jobs kept %s; files %s (%s); component %s reads %.1f against the earned range %.1f to %.1f (%s)" % (
+            sid, o[kk], call_of(o[key]), "wrong call" if miss_call else "THE GOLDEN CALL", m, v, lo, hi, "misses" if miss_c else "LANDS"))
+    print("  %s" % ("ONE-FACT SHORTCUTS MISS: each misses the call and its own component" if sc_ok else "ONE-FACT SHORTCUT LANDS"))
+    print("\nFalsification check (observed early returns after two in a row of a serial, the second through a reseal, and after two in a row at a position):")
     for k, v in o["fals"].items():
         print("  %-10s observed %d and %d, expected %.0f and %.0f, miss %.0f" % (k, v["o1"], v["o2"], v["e1"], v["e2"], v["miss"]))
     print("\nForward window: the stock at 31 December 2026 against the record's own mean carried to the %d fitted positions: OPEN %.1f against %.1f (of the %.1f, the struts' own chances sum to %.1f and the truck side's to %.1f)" % (
@@ -1236,19 +1367,37 @@ def report(o):
 
 
 def sweep(seeds):
-    print("Seed sweep (golden and lattice only): seed, truth call, golden call, S1 lost, S2 lost, both lost, the four halfway calls; golden A B C D")
-    ok = 0
-    for sd in seeds:
-        o = core(sd, full=False, verbose=False)
-        good = o["call"] == o["tcall"] and all(o["lcall"][k] != o["call"] for k in o["lcall"]) and all(call_of(v) != o["call"] for v in o["half"].values())
-        ok += good
-        print("  %3d %s %s %s %s %s %s  %s  %s" % (sd, o["tcall"], o["call"], o["lcall"]["S1"], o["lcall"]["S2"], o["lcall"]["S1+S2"],
-              " ".join(str(call_of(v)) for v in o["half"].values()), " ".join("%5.1f" % o["golden"][m] for m in SHOPS4), "ok" if good else "OFF"))
-    print("  %d of %d seeds: the golden files the truth's call, each stump lost alone moves it, every halfway route files a wrong call" % (ok, len(seeds)))
+    """The whole core, corelib included, on each seed in its own process, four at a time."""
+    import subprocess
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(sd):
+        r = subprocess.run([sys.executable, os.path.abspath(__file__), "--seed", str(sd)], capture_output=True, text=True)
+        L = r.stdout.splitlines()
+        last = ([l for l in L if l.startswith("CORE ")] or ["CORE DID NOT FINISH"])[-1]
+        fails = [" ".join(l[6:150].split()) for l in L if l.startswith("FAIL")]
+        bat = ([l for l in L if "admitted rebuilds off the golden call" in l] or [""])[0]
+        flags = [t for t in ("TWO-SIDED FAILS", "CUT-OFF FAMILY OVER", "ONE-FACT SHORTCUT LANDS", "OVER THE TARGET", "OVER THE BAR") if any(t in l for l in L)]
+        gl = ([l for l in L if l.startswith("  golden ") and "(" in l[-16:]] or [""])[0]
+        two = " | ".join(l.split("nearest miss")[1].split(";")[0].strip() + " (" + l.strip()[0] + ")" for l in L if "(component of S" in l and "nearest miss" in l)
+        return sd, last, fails, bat, flags, gl, two
+    with ThreadPoolExecutor(4) as ex:
+        res = list(ex.map(one, seeds))
+    print("Seed sweep (the whole core on each seed): verdict, failing rows, the battery row, the hardening flags, the golden row")
+    npass = nbat = 0
+    for sd, last, fails, bat, flags, gl, two in res:
+        okb = ("call: none" in bat) and bat and float(bat.split("line under an admitted rebuild:")[1].split("per cent")[0]) >= 8.0
+        npass += last.startswith("CORE PASS"); nbat += bool(okb)
+        print("  %3d  %-28s battery %s (%s)  failing: %s  flags: %s" % (sd, last[:28], "holds" if okb else "OFF", bat.split("call:")[1].strip()[:70] if bat else "no row",
+              "; ".join(fails) or "none", "; ".join(flags) or "none"))
+        print("       %s; nearest miss on the two-sided rows: %s" % (" ".join(gl.split()), two))
+    print("  the whole core passes on %d of %d seeds; the battery row (no admitted rebuild off the call, nearest approach 8 per cent or more) holds on %d of %d" % (npass, len(res), nbat, len(res)))
     return 0
 
 
 if __name__ == "__main__":
     if "--sweep" in sys.argv:
-        sys.exit(sweep(range(11, 23)))
+        sys.exit(sweep(range(11, 19)))
+    if "--seed" in sys.argv:
+        sys.exit(report(core(int(sys.argv[sys.argv.index("--seed") + 1]), verbose=True)))
     sys.exit(report(core(SEED, verbose=True)))

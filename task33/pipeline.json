@@ -19,18 +19,23 @@
   {
    "date": "2026-12-07",
    "event": "core proved (generator/core.py, seed 14, CORE PASS level 4), card registered (WARN, no BLOCK), design note to precut exit 0, prompt drafted to voice-check PASS; handed to /build from stage 3"
+  },
+  {
+   "date": "2026-12-07",
+   "event": "hardening round on the core: lines moved to 11 and 32 with A, B and D in the middle band (a line each side of both components), the truck-side defect made fast, the rebuild interval 9,000 from 2024, a second-order repeat check, the cut-off family priced setting by setting with two lagged fits and the comparison with new struts added; seed 14 CORE PASS level 4, precut exit 0, card re-registered (WARN, no BLOCK), prompt unchanged; the seed sweep stands at 5 of 8 on every row and 8 of 8 on the battery row"
   }
  ],
  "analysis_type": "Root-Cause Analysis",
  "level": 4,
- "call": "B (Redbank Cylinder Works) step-in at 24.2 workmanship returns per 100 jobs fitted, D (Kestrel Field Hydraulics) improvement plan at 11.3, A (Voss-Hadley exchange centre) and C (Brolga site workshop) standard met at 2.3 and 1.7",
+ "call": "A (Voss-Hadley exchange centre), B (Redbank Cylinder Works) and D (Kestrel Field Hydraulics) on an improvement plan at 24.8, 20.1 and 22.5 workmanship returns per 100 jobs fitted; C (Brolga site workshop) standard met at 1.3; no workshop in step-in (lines at 11 and 32)",
  "core": {
   "file": "generator/core.py",
   "seed": 14,
   "exit": 0,
   "last_line": "CORE PASS level 4  task33",
   "date": "2026-12-07",
-  "seconds": 54
+  "seconds": 68,
+  "sweep": "seeds 11 to 18: every corelib row passes on 5 of 8 (11, 12, 14, 16, 17); the battery row holds on 8 of 8"
  },
  "precut": {
   "exit": 0,
@@ -46,10 +51,15 @@
   "date": "2026-12-07"
  },
  "thin": [
-  "every corelib row passes on 4 of 8 seeds run in full (13, 14, 16, 18); seed 14 ships",
-  "the cut-off route earns 47 on the house rubric and 56 on the v4 rubric and lands both critical components",
-  "the halfway average-share routes earn 54 (target 50, bar 60)",
-  "A's band (0.3 to 6.9) spans most of its class",
+  "every corelib row passes on 5 of 8 seeds (11, 12, 14, 16, 17), one short of the six asked; 13 and 15 fail because the comparison with new struts with the cut-off's gross figure files the golden's call (the cut at 2,000 hours reads D at 11.2 and 11.6 against the line of 11); 18 fails on S1 fixed alone at 43 and on the coupled matrix at 4 of 9; the battery row holds on 8 of 8",
+  "the lower line of 11 sits between two figures on seed 14: the cut at 2,000 hours gross reads D at 10.2 (0.8 under) and the hedge at 75 per cent reads C at 11.7 (0.7 over); either crossing files the golden's call on that setting",
+  "no cut-off setting earns both components, but the dearest earns 43 on the house rubric and 44 on v4 (the comparison with new struts, net of the base rate, which lands A's component), over the 40 asked on the house rubric; the cuts and the lagged fits top out at 31 and 34",
+  "the halfway average-share routes earn 48 on the house rubric and 49 on v4 on seed 14 (target 50) and 60 on seeds 12, 15 and 18",
+  "D's two-sided row fails on seeds 12 and 17, where D's band is wide and a cut at 1,500 or 2,000 hours sits inside its earned range; on seed 14 the nearest miss is 6.6 points",
+  "S1's one-fact shortcut reads D at 37.2, 5.2 over the upper line; on seed 17 it reads 31.0 and files the golden's call while missing its component",
+  "the golden runs about 2 points under the simulated truth on A, B and D across seeds; on seed 14 the truth is outside the golden's band for B (23.1 against 18.0 to 21.7), the middle and south pit counts and three claim counts: the answer key is the estimator's figure",
+  "C's rate and C's and D's claim counts are landed by the cut at 1,500 and 2,000 hours, so the cut-off route's 21 to 27 rests on those asks",
+  "the coupled matrix holds at 5 of 9 ask figures, one figure of room",
   "level 4, two stumps of one family (a standing state on the serial, a standing state on the position)"
  ]
 }

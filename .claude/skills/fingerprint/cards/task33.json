@@ -3,7 +3,7 @@
   "project": "sulfur",
   "architecture": "v1",
   "drawn": "2026-12-07",
-  "slot_note": "new slot; Root-Cause Analysis in reliability-life-data, core proved in generator/core.py (CORE PASS level 4, seed 14)",
+  "slot_note": "new slot; Root-Cause Analysis in reliability-life-data, core proved in generator/core.py (CORE PASS level 4, seed 14), hardened once: both components in the middle band with a line each side",
   "domain": "physical-environmental-sciences",
   "subdomain": "reliability-life-data",
   "niche": "repair-shop workmanship returns on rotable haul-truck suspension struts, separated from defects the strut and the truck position carry between fitments",
@@ -11,7 +11,7 @@
   "shape": "10",
   "decision_type": "designation_set",
   "answer_unit": "rate_or_share",
-  "answer": "Step-in for Redbank Cylinder Works (24.2 workmanship returns per 100 jobs fitted, band 22.8 to 26.4), an improvement plan for Kestrel Field Hydraulics (11.3, band 8.7 to 13.6), standard met for the Voss-Hadley exchange centre (2.3, band 0.3 to 6.9) and the Brolga site workshop (1.7, band 0.7 to 4.5); it rejects the booked warranty measure, which puts all four in step-in (40.4, 51.9, 34.8 and 45.4).",
+  "answer": "An improvement plan for the Voss-Hadley exchange centre (24.8 workmanship returns per 100 jobs fitted, band 19.2 to 26.7), Redbank Cylinder Works (20.1, band 18.0 to 21.7) and Kestrel Field Hydraulics (22.5, band 19.6 to 24.7), standard met for the Brolga site workshop (1.3, band 0.0 to 3.2), and no workshop in step-in; it rejects the booked warranty measure, which puts all four in step-in (62.9, 56.1, 40.1 and 63.8), and the cut at the warranty window, which puts all four under the standard.",
   "answer_source": "generator/core.py, seed 14, the golden row of the core table",
   "gap": [
     "population"
@@ -32,7 +32,7 @@
   "validated_decoy": false,
   "context_artifact": "operations_log",
   "stump_class": "analytical",
-  "analyst_test": "The careful but hurried pass fits the field's recurrent-event model with shared frailties on the serial and the position, or cuts repeat offenders out at the warranty window, and files all four workshops in step-in or all four clear, because a frailty is a level for the whole record and a cut-off is a rule, while the defects come on and are put right at changeouts and the refit rule sends each workshop's units to positions of different condition.",
+  "analyst_test": "The careful but hurried pass fits the field's recurrent-event model with shared frailties on the serial and the position, regresses an early return on lagged outcomes, compares a workshop's units with new struts, or cuts repeat offenders out at the warranty window, and files three or four workshops in step-in or all four clear, because a frailty is a level for the whole record, a lag is one step of memory and a cut-off is a rule, while the defects come on and are put right at changeouts and the refit rule sends each workshop's units to positions of different condition.",
   "domain_test": "The deciding analysis is life data with competing failure causes on a repairable rotable: a hazard by hours since the job, a rod-wear hazard by hours since full rebuild, and two standing defects that persist across fitments on the serial and on the truck position; with another field's nouns there is no unit that moves between positions and is renewed imperfectly by the repair, so the two histories that identify the two defects do not exist.",
   "layer2_family": "estimation_fit",
   "layer2_pattern": "own:two_standing_defects_on_serial_and_position",
@@ -48,7 +48,7 @@
   "scoring_unit": "other",
   "spine": {
     "file": "strut_fitment_history.csv",
-    "rows": 12091,
+    "rows": 13085,
     "entity": "one row is one fitment of a serial-numbered strut at a truck position",
     "grain": "serial x truck position x fitment",
     "source": "synthetic"
@@ -84,7 +84,7 @@
   "question_form": "what",
   "driver": "The rate each provider is judged on has to leave out the events caused by two persistent unrecorded conditions, one carried by the serviced item from placement to placement and one carried by the place it is installed in, each coming on and being put right only at a change of item; both are inferred from the order of outcomes along the item's own history and along the place's history and fitted together with the providers' own rates, because the rule that picks the next item sends each provider's output to places of different condition.",
   "driver_concrete": "Each workshop's workmanship returns per 100 jobs fitted come from a competing-hazards fit on fitment rows with two hidden two-state defects, the strut's own (carried by the serial, cleared by a full rebuild and almost never by a reseal) and the truck side's (carried by the position, repaired at some later changeouts and services), fitted together because exchange units are the only units fitted after an early return.",
-  "stump": "All four workshops in step-in (the booked measure, the plain competing-hazards fit and the shared-frailty model), or the maker's exchange centre in step-in with the truck side left out, or Kestrel in step-in with the strut's own defect left out: each route drops one history or reads a defect as a level for the whole record.",
+  "stump": "All four workshops in step-in (the booked measure and the plain competing-hazards fit; the shared-frailty model and the lagged-outcome regression put three there), or the maker's exchange centre in step-in with the truck side left out, or Kestrel in step-in with the strut's own defect left out, or all four meeting the standard on a cut at the warranty window: each route drops one history, reads a defect as a level for the whole record, or gives every repeat to the defect.",
   "answer_shape": "ranked-causes",
   "weight": "attribution",
   "chain_signature": [
@@ -97,15 +97,15 @@
     "validation",
     "synthesis"
   ],
-  "results": "R1 the fitment histories on two keys (12,091 fitments, 7,042 jobs fitted); R2 D's workmanship returns per 100 jobs fitted (11.3); R3 A's (2.3); R4 B's and C's (24.2, 1.7); R5 the 2026 warranty claims under the exclusions by workshop (53, 113, 84, 35); R6 fitted positions expected to carry an excluded condition at 31 December 2026 by pit (36.1, 25.9, 15.6); R7 the repeat-return check from the past alone (miss 22 against 196 to 311 for the rivals); R8 the banded call (0, 2, 0, 1)",
-  "one_fact_test": "The most useful sentence is that a strut's early return can be the fault of the truck position it was fitted to and that exchange units are the only units fitted after an early return; it rescues R3 in full and part of R5, 2 of 8 results, and leaves the call wrong.",
+  "results": "R1 the fitment histories on two keys (13,085 fitments, 8,427 jobs fitted); R2 D's workmanship returns per 100 jobs fitted (22.5); R3 A's (24.8); R4 B's and C's (20.1, 1.3); R5 the 2026 warranty claims under the exclusions by workshop (85, 237, 132, 66); R6 fitted positions expected to carry an excluded condition at 31 December 2026 by pit (13.8, 8.3, 5.4); R7 the repeat-return check from the past alone on two early returns in a row (miss 28 against 453 to 845 for the rivals); R8 the banded call (1, 1, 0, 1)",
+  "one_fact_test": "The most useful sentence is that a strut's early return can be the fault of the truck position it was fitted to and that exchange units are the only units fitted after an early return; it rescues R3 in full and part of R5, 2 of 8 results, and leaves the call wrong; the coded one-step fix for each stump misses the call and its own component (D read at 37.2 against 18.2 to 25.8, A at 0.0 against 16.4 to 27.6).",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "differentiation": {
     "task10": "task10 sizes a winter reinforcement from load a primary record does not hold; here a banded standing for four repair workshops turns on two unrecorded conditions that persist across fitments, one on the serial and one on the truck position, fitted together from the order of early returns along the two histories."
   },
   "lineage": [],
-  "notes": "Level 4 (two stumps). Decision form banded_call_on_figure and a workbook with slides, chosen off the six live set_over_threshold builds and the CSV with workbook set.",
+  "notes": "Level 4 (two stumps). Decision form banded_call_on_figure and a workbook with slides, chosen off the six live set_over_threshold builds and the CSV with workbook set. Hardened 2026-12-07: lines at 11 and 32, A, B and D in the middle band.",
   "skeleton": {
     "decision_form": "banded_call_on_figure",
     "answer_pattern": "no_single_correction_clears",
@@ -139,7 +139,7 @@
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-07T05:49:53Z",
+  "registered": "2026-12-07T07:49:50Z",
   "shell": {
     "question form": "what",
     "second-sentence opener": "the",
