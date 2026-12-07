@@ -6,27 +6,27 @@
  "objective": "opportunity-sizing-decision",
  "stage": 3,
  "stage_name": "build",
- "updated": "2026-12-06",
+ "updated": "2026-12-07",
  "doctrine": "throughout",
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "resume": "/build resume task3 at stage 4: the second build pass is done (Addendum 1 to 11 applied: results.py on core.py's new interface, the ten bands of Addendum 4, Steps 3 and 4 stating the curve and the condition fit with every refusal, the closing gap, type disagreement and condition profile in place of the stop symmetry and type spread, the dropped and redefined figures, the three corrected sentences, effort.json on core.py's prices, RP-1 section 3.3 naming the Board's February vote; gates.py task3 --full 0 FAIL, guard heart and surface no BLOCK). Next, in the main thread: (1) the leak reader on the policy again (revenue_protection_policy.pdf is the only file of target.zip that changed); (2) the one re-judge of the determinism judge on the final cut (the answer blocks changed); fix any finding in the generator in one pass; then READY.",
+ "resume": "/build resume task3 at stage 3: the architect's third ruling is in (DESIGN_NOTE.md, Build brief, Addendum 12 to 22, on the re-judge of the re-cut build). The world, target/ and the ten golden figures did not move; core.py did (the md5 in this file's core block), with eight of the ten bands, the prices and one phrase of prompt.txt. Execute Addendum 21 in order: results.py (NOTE, VARIANTS 1007, the share side of the battery as admitted then banded, three verdicts, the definitions, the two readings, the re-based flat route), writeup.py and submission.md (Steps 3 and 4, the bands, the prompt's phrase), deliver.py (the rebuild sheets' definition, verdict and why columns, the rivals sheet), figures.json, effort.json, checks.py (with the six fork rows of Addendum 22 and their assertions, SF1's assertion extended), verify.py; gates.py task3 --full to 0 FAIL; the golden ZIP re-cut and target.zip confirmed byte-identical; then leak.py and voice-check.py on the prompt and the one re-judge of the final cut; then READY.",
  "call": "fund the 2027 fare inspection program on Ashby, Brook, Garrow and Holt; not on Dunmore, Calder, Elm or Fenner",
  "core": {
   "exit": 0,
   "last_line": "CORE PASS level 4  task3",
-  "date": "2026-12-06",
+  "date": "2026-12-07",
   "seed": 3301,
   "rows": "corelib 33 PASS, 0 FAIL",
-  "md5": "69370018a56edf9d325f3f3db240bad5",
-  "output_md5": "d7ed443cb673aad87cacd327c434a3ee",
+  "md5": "08968ed3d0f3fdb1dd726646ec987cfa",
+  "output_md5": "e3a23a44d5820638dfc9d159c91e24ec",
   "v4_hardened": true,
   "stumps": {
    "SB": "door counters' miss by load on the door, closed on the trip balance; opens Holt; component Holt boardings 2026, 1,982 thousand (1,918 to 2,029)",
    "SE": "the no-fare rate read with no inspector about, from a joint fit of dress, stop order and hours; opens Garrow; component Garrow rate 11.12 per cent (10.34 to 11.42)"
   },
-  "battery": "594 variants, one call: the cross of 35 admitted fits of the counter step (of 67 rebuilds tried) with 17 of the condition step (of 30), each rebuild admitted or refused by a printed test; nearest approaches Holt 224.0 against 217.5 and Calder 183.0 against 189.0",
+  "battery": "1007 variants, one call: the cross of 36 admitted fits of the counter step (of 70 rebuilds tried) with 28 kept fits of the condition step (7 admitted and 21 banded, of 70; 42 refused), each rebuild sorted by a printed test; nearest approaches Holt 224.0 against 217.5 and Calder 185.2 against 189.0 (175.8 on the admitted rebuilds alone)",
   "bands": {
    "C1 Holt boardings 2026 (thousand)": [
     1918,
@@ -37,32 +37,32 @@
     11.42
    ],
    "Ashby": [
-    505.6,
-    548.1
+    504.6,
+    552.9
    ],
    "Brook": [
-    428.1,
-    458.9
+    417.4,
+    461.0
    ],
    "Calder": [
-    161.7,
-    187.2
+    156.2,
+    189.0
    ],
    "Dunmore": [
-    175.3,
-    188.3
+    169.5,
+    189.5
    ],
    "Elm": [
-    138.7,
-    154.8
+    133.9,
+    155.8
    ],
    "Fenner": [
-    113.5,
-    123.6
+    109.7,
+    124.4
    ],
    "Garrow": [
-    232.3,
-    265.4
+    223.8,
+    267.1
    ],
    "Holt": [
     219.9,
@@ -73,38 +73,65 @@
   "arrays": "native to the pack: core.core() on the arrays reader.py reads back from target/ prints the same lines as on the world's arrays (0 differing lines)",
   "rubric": {
    "house": {
-    "SB lost alone": 26,
+    "SB lost alone": 39,
     "SE lost alone": 19,
     "reflex": 9,
     "rigorous": 9,
     "calibrated": 9,
     "cutoff": 9,
     "generous": 46,
-    "hedge": 9
+    "hedge": 9,
+    "the joint fit read at a uniformed team, first stop, hour zero": 19,
+    "the joint fit read at plain clothes, first stop, hour one": 32
    },
    "v4_ecf": {
-    "SB lost alone": 30,
+    "SB lost alone": 41,
     "SE lost alone": 24,
     "reflex": 7,
     "rigorous": 7,
     "calibrated": 7,
     "cutoff": 7,
     "generous": 46,
-    "hedge": 7
+    "hedge": 7,
+    "the joint fit read at a uniformed team, first stop, hour zero": 24,
+    "the joint fit read at plain clothes, first stop, hour one": 35
+   },
+   "stated bands, no stretch": {
+    "SB lost alone": [
+     19,
+     24
+    ],
+    "SE lost alone": [
+     19,
+     24
+    ],
+    "the joint fit read at plain clothes, first stop, hour one": [
+     26,
+     30
+    ]
    }
   },
-  "seed_sweep": "seed 3301 and 12 of the 16 seeds 3302 to 3317 pass every check under the complete battery; 3303, 3304 and 3316 fail two checks each (the counters' stump worth 2.95, 2.9 and 2.4 times the family's spread, under the floor of three, so one member open) and 3313 fails one (a variant of the cross moves the call)"
+  "seed_sweep": "seed 3301 and 11 of the 16 seeds 3302 to 3317 pass every check under the third ruling's battery; 3303, 3304, 3311 and 3316 fail two checks each (the counters' stump worth 2.4, 2.8, 2.6 and 2.4 times the family's spread, under the floor of three, so one member open) and 3313 fails two (a variant of the cross moves the call and leaves a band); under the second battery the count was 12 of 16",
+  "admission": {
+   "counter step": "admitted when the closing gap is within 1.25 of the base fit's, no older sensor type sits more than 5.0 per 100 off type D in any band and no fitted curve is more than 1.0 per cent of true passages off zero at one passage per door; otherwise refused",
+   "condition step": "one likelihood-ratio test on the check rows at 5 per cent: refused when the rows reject it (terms given up, a cap, a lean, another link by the goodness-of-link test); admitted when the rows support what it adds (all of it and each freed effect given the rest, each over the whole classification it is freed on); unsupported, it is banded (kept in the battery and the bands) when it frees effects one way across the network and refused when it splits an effect inside a corridor by part of the day"
+  },
+  "readings": {
+   "golden": "plain clothes, first stop, hour zero: Garrow 11.12 per cent, funds Ashby, Brook, Garrow, Holt",
+   "uniformed team, first stop, hour zero": "Garrow 8.68 per cent, Garrow 198.9, Holt 180.9, funds Ashby and Brook",
+   "plain clothes, first stop, hour one": "Garrow 9.78 per cent, Garrow 224.1, Holt 203.8, funds Ashby, Brook and Garrow"
+  }
  },
  "precut": {
   "exit": 0,
-  "date": "2026-12-06",
+  "date": "2026-12-07",
   "last_line": "PASS  task3: 117 checks, 0 FAIL, 2 WARN"
  },
  "prompt": {
   "voice_check": 0,
-  "words": 107,
-  "chars": 581,
-  "md5": "30977d7161c12fb0869f8545e11b0314"
+  "words": 108,
+  "chars": 586,
+  "md5": "dd3e43599937e500ef05182972ae069b"
  },
  "card": {
   "file": ".claude/skills/fingerprint/cards/task3.json",
@@ -159,6 +186,10 @@
   {
    "date": "2026-12-06",
    "event": "the architect's ruling on the stage 4 judge's findings: the world and the data files frozen; core.py's battery rebuilt as the cross of the admitted rebuilds over both steps (594 variants, one call), each rebuild admitted or refused by a printed test; all ten bands re-derived; the stop symmetry and type spread replaced by the closing gap and the type disagreement; core.py's arrays held at the shipped precision; CORE PASS level 4 on seed 3301 (12 of the 16 seeds 3302 to 3317 also pass), precut exit 0; the card refiled to no BLOCK (weight hard-to-measure, forcing event vote_or_meeting, one policy sentence for the build); the note's Build brief carries Addendum 1 to 11 for the build"
+  },
+  {
+   "date": "2026-12-07",
+   "event": "the architect's third ruling, on the re-judge of the re-cut build (DETERMINISTIC with FIX_NOW): the world, the data files, the ten golden figures and the call frozen; the share fit's rebuilds sorted by one likelihood-ratio test into admitted, banded and refused (7, 21 and 42 of 70; the 32-fit rebuild refused, the by-corridor and by-band rebuilds kept inside the bands); the logit link refused on a goodness-of-link test; the plain own-side load admitted and six refusal rows defined; the fit read at a uniformed team at hour zero and at plain clothes at hour one added as priced routes; the flat specification route re-based on the filed 1 per cent; eight bands re-derived on 1007 variants; prompt.txt changed by one phrase (when they see no inspector about); CORE PASS level 4 on seed 3301 (11 of the 16 seeds 3302 to 3317 also pass), precut exit 0; the note's Build brief carries Addendum 12 to 22 for the build"
   }
  ],
  "build": {

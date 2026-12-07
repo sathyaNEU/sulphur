@@ -12,14 +12,16 @@ Two records, two instruments, two judgments:
       stop order after the team boards, the hours into the sweep), tangled with each other and with where and when
       the teams work; the rate with no inspector about is a joint fit read at the reference condition.
 
-Every rebuild of either fit is admitted or refused by a test printed here, the battery is the cross of the admitted
-rebuilds over the two steps, and the arrays are held at the precision the pack ships.
+Every rebuild of either fit carries a one-line definition and is sorted by a test printed here: admitted, refused,
+or (the share fit only) kept as a banded sensitivity. The battery is the cross of the admitted counter rebuilds
+with the admitted and the banded share rebuilds, and the arrays are held at the precision the pack ships.
 
 Standard library and numpy only. Nothing here reads a prompt: it is arithmetic on this world's arrays.
 """
 import datetime
 import math
 import os
+import re
 import sys
 
 import numpy as np
@@ -32,6 +34,7 @@ NAMES = ["Ashby", "Brook", "Calder", "Dunmore", "Elm", "Fenner", "Garrow", "Holt
 R, B = 8, 4
 RHO = 0.60                      # the business case's recoverable share of lost fare revenue (filed)
 STOP_COST, TEAM_COST = 1.9, 45.0  # CAD thousand a year: per stop the team has to cover, and the team itself
+SPEC_TOL = 0.01                 # the counters' filed bench tolerance: single-file passages counted within 1 per cent
 
 # ----------------------------------------------------------------------------------------------- counters world
 BANDS = [("am", 85, 0.234), ("mid", 40, 0.416), ("pm", 70, 0.234), ("eve", 16, 0.116)]
@@ -127,8 +130,10 @@ def gform(x, form):
         return np.maximum(x - form[1], 0.0)[None, :] / 10.0
     if k == "pow":                                 # a power of the load above a break
         return (np.maximum(x - form[2], 0.0) ** form[1])[None, :] / 10.0 ** form[1]
-    if k == "log":                                 # the log of the load above a break
+    if k == "log":                                 # the log of the load over a break: ln(load / break) above it, zero below
         return np.log(np.maximum(x, form[1]) / form[1])[None, :]
+    if k == "log1p":                               # the log of one plus the load above a break: ln(1 + load - break), zero below
+        return np.log1p(np.maximum(x - form[1], 0.0))[None, :]
     if k == "poly":                                # a polynomial of the load above a break
         d = np.maximum(x - form[2], 0.0) / 10.0
         return np.array([d ** j for j in range(1, form[1] + 1)])
@@ -138,7 +143,9 @@ def gform(x, form):
 def loads(W, per="rdbt"):
     """Passages per door per stop on a trip, the load a miss is read against, for every cell as (in side, out side).
     rdbt: the year's mean on the route, direction, band and sensor type; rdb: the same over all sensor types;
-    month: the month's own mean; side: each side's own passages (doubled, so the scale is the same)."""
+    month: the month's own mean; side1: each side's own passages per trip and per door (the way in for the curve of
+    the way in, the way out for the curve of the way out); side: twice each side's own, so that the knots sit where
+    they sit on the two-side load."""
     cache = W.setdefault("_loads", {})
     if per in cache:
         return cache[per]
@@ -156,6 +163,8 @@ def loads(W, per="rdbt"):
             x = (o + f) / nd; out.append((x, x))
         elif per == "month":
             x = (c["on"] + c["off"]) / c["n"] / c["doors"]; out.append((x, x))
+        elif per == "side1":
+            out.append((o / n / c["doors"], f / n / c["doors"]))
         elif per == "side":
             out.append((2 * o / n / c["doors"], 2 * f / n / c["doors"]))
         else:
@@ -218,13 +227,20 @@ def fit_miss(W, kn=KN, form=None, pool=False, pool_s=False, group="rdbt", wt="sq
     return dict(C=C, form=form, pool=pool, per=per, par=par, xs=xs, close=close)
 
 
-def miss_at(F, x=1.0):
-    """The largest fitted miss (per cent of passages) at load x over the sensor types and the two sides."""
-    g = gform(np.array([x]), F["form"])[:, 0]; out = 0.0
+def miss_curves(F, x=1.0):
+    """The fitted miss at load x as a per cent of true passages, signed (a negative value is an over-count), for every
+    fitted curve: sensor type A to D, the way in then the way out. With true = recorded x (1 + c) it is c / (1 + c);
+    with true = recorded / (1 - c) it is c."""
+    g = gform(np.array([x]), F["form"])[:, 0]; out = []
     for co in F["C"].values():
         for s in (0, 1):
-            v = float(co[s] @ g); out = max(out, abs(v if F["par"] == "frac" else 1 - 1 / (1 + v)))
-    return 100 * out
+            v = float(co[s] @ g); out.append(100 * (v if F["par"] == "frac" else 1 - 1 / (1 + v)))
+    return out
+
+
+def miss_at(F, x=1.0):
+    """The largest fitted miss at load x in absolute value (per cent of true passages) over the fitted curves."""
+    return max(abs(v) for v in miss_curves(F, x))
 
 
 def xref(W):
@@ -246,8 +262,8 @@ def sides(c, how, F=None, ref=None):
         return c["b"], c["a"]
     if how in ("raw", "to_mean", "to_max"):
         return on, off
-    if how == "vendor":                        # the usual counter specification as one multiplication
-        return on * 1.02, off * 1.02
+    if how == "vendor":                        # the filed bench tolerance laid flat as one multiplication
+        return on * (1 + SPEC_TOL), off * (1 + SPEC_TOL)
     if how == "crowd_flat":                    # busy doors raised by a flat tenth
         m = c["x"] > 5.0; return on * np.where(m, 1.10, 1.0), off * np.where(m, 1.10, 1.0)
     if how == "golden":
@@ -309,12 +325,13 @@ GAP_MAX, DEV_MAX, QUIET_MAX = 1.25, 5.0, 1.0   # the admission test of a counter
 _K = lambda *a: np.array(a, float)
 REB_B = [("base", {}),
          # the fit's conventions
-         ("weights none", dict(wt="none")), ("weights one over passages", dict(wt="inv")), ("weights one over trips", dict(wt="pertrip")),
-         ("weights one over root trips", dict(wt="sqrtn")), ("month groups", dict(group="month")),
-         ("month groups, weights one over trips", dict(group="month", wt="pertrip")), ("load by month", dict(per="month")),
+         ("rows unscaled", dict(wt="none")), ("rows scaled by one over passages", dict(wt="inv")), ("rows scaled by one over trips", dict(wt="pertrip")),
+         ("rows scaled by one over root trips", dict(wt="sqrtn")), ("month groups", dict(group="month")),
+         ("month groups, rows scaled by one over trips", dict(group="month", wt="pertrip")), ("load by month", dict(per="month")),
          ("load by month, month groups", dict(per="month", group="month")),
-         ("load by month, month groups, one over trips", dict(per="month", group="month", wt="pertrip")),
-         ("load over all sensor types", dict(per="rdb")), ("load each side's own", dict(per="side")),
+         ("load by month, month groups, rows scaled by one over trips", dict(per="month", group="month", wt="pertrip")),
+         ("load over all sensor types", dict(per="rdb")), ("load each side's own", dict(per="side1")),
+         ("load twice each side's own", dict(per="side")),
          ("first half year", dict(months=range(0, 6))), ("second half year", dict(months=range(6, 12))), ("light ridge", dict(ridge=0.5)),
          ("miss as a share of true passages", dict(par="frac")), ("miss as a share, load by month", dict(par="frac", per="month")),
          # a leaning: every fitted curve scaled together
@@ -343,7 +360,8 @@ REB_B = [("base", {}),
          ("power 0.25 above 5", dict(form=("pow", 0.25, 5.0))),
          ("log above 1", dict(form=("log", 1.0))), ("log above 2", dict(form=("log", 2.0))), ("log above 3", dict(form=("log", 3.0))),
          ("log above 4", dict(form=("log", 4.0))), ("log above 5", dict(form=("log", 5.0))),
-         # the one-parameter families as a share of true passages on the month's load, weights one over trips
+         ("log of one plus the load above 3", dict(form=("log1p", 3.0))), ("log of one plus the load above 5", dict(form=("log1p", 5.0))),
+         # the one-parameter families as a share of true passages on the month's load, rows scaled by one over trips
          ("linear above 1, as a share, by month", dict(form=("lin", 1.0), par="frac", per="month", group="month", wt="pertrip")),
          ("square root above 1, as a share, by month", dict(form=("pow", 0.5, 1.0), par="frac", per="month", group="month", wt="pertrip")),
          ("log above 1, as a share, by month", dict(form=("log", 1.0), par="frac", per="month", group="month", wt="pertrip")),
@@ -351,18 +369,84 @@ REB_B = [("base", {}),
          ("log above 5, as a share, by month", dict(form=("log", 5.0), par="frac", per="month", group="month", wt="pertrip"))]
 
 
+def _num(x):
+    return ("%g" % x)
+
+
+def defn_b(kw):
+    """A counter rebuild in one line, from the same switches fit_miss takes: the base fit in full, any other rebuild
+    as what it changes."""
+    form = kw.get("form") or ("spline", KN); k = form[0]
+    if k == "spline":
+        curve = "piecewise-linear in the load on the knots %s, zero below the first and flat above the last" % ", ".join(_num(x) for x in form[1])
+    elif k == "lin":
+        curve = "c x (load - %s) above a load of %s, zero below" % (_num(form[1]), _num(form[1]))
+    elif k == "pow":
+        curve = "c x (load - %s)^%s above a load of %s, zero below" % (_num(form[2]), _num(form[1]), _num(form[2]))
+    elif k == "log":
+        curve = "c x ln(load / %s) above a load of %s, zero below" % (_num(form[1]), _num(form[1]))
+    elif k == "log1p":
+        curve = "c x ln(1 + load - %s) above a load of %s, zero below" % (_num(form[1]), _num(form[1]))
+    else:
+        curve = "a polynomial of degree %d in (load - %s) with no constant above a load of %s, zero below" % (form[1], _num(form[2]), _num(form[2]))
+    load = {"rdbt": "the stop's recorded passages in plus out per trip and per door over the year, on the route, direction, band and sensor type",
+            "rdb": "the same load taken over all sensor types on the route, direction and band",
+            "month": "the same load taken in the month's own trips",
+            "side1": "each side's own recorded passages per trip and per door (the way in for its curve, the way out for its curve)",
+            "side": "twice each side's own recorded passages per trip and per door (so a knot sits where it sits on the two-side load)"}[kw.get("per", "rdbt")]
+    rows = {"sqrt": "each group's row scaled by one over the root of its recorded passages (squared residuals weighted by one over passages)",
+            "inv": "each group's row scaled by one over its recorded passages (squared residuals weighted by one over passages squared)",
+            "none": "rows unscaled (every group's squared residual counts the same)",
+            "pertrip": "each group's row scaled by one over its trips", "sqrtn": "each group's row scaled by one over the root of its trips"}[kw.get("wt", "sqrt")]
+    if not kw:
+        return ("the miss curve c(load), one per sensor type and side, %s; load = %s; true passages = recorded x (1 + c); fitted by least squares so "
+                "that corrected passages in equal corrected passages out in every year group (route, direction, band, sensor type), %s; then the "
+                "two corrected sides of each trip group set to their mean" % (curve, load, rows))
+    ch = []
+    if "form" in kw or "kn" in kw:
+        ch.append("curve " + (curve if "form" in kw else "piecewise-linear on the knots %s, zero below the first and flat above the last" % ", ".join(_num(x) for x in kw["kn"])))
+    if "per" in kw:
+        ch.append("load = " + load)
+    if "par" in kw:
+        ch.append("true passages = recorded / (1 - c), the curve a share of true passages")
+    if kw.get("group") == "month":
+        ch.append("the balance closed in every month group (route, direction, band, sensor type, month)")
+    if "wt" in kw:
+        ch.append(rows)
+    if "months" in kw:
+        ch.append("fitted on months %d to %d only" % (min(kw["months"]) + 1, max(kw["months"]) + 1))
+    if "ridge" in kw:
+        ch.append("a ridge of %s on every coefficient" % _num(kw["ridge"]))
+    if "lean" in kw:
+        ch.append("every fitted curve multiplied by %s" % _num(kw["lean"]))
+    if kw.get("close") == "in":
+        ch.append("the corrected way in kept as it is, the two sides not set equal")
+    if kw.get("close") == "max":
+        ch.append("the two corrected sides of each trip group set to the larger")
+    if kw.get("pool"):
+        ch.append("one pair of curves for all four sensor types")
+    if kw.get("pool_s"):
+        ch.append("one curve for the way in and the way out, per sensor type")
+    return "the base fit with: " + "; ".join(ch)
+
+
 def counter_table(W):
-    """Every rebuild of the counter fit with the test that admits or refuses it. A rebuild is inside the battery when
-    its closing gap is no more than GAP_MAX times the base fit's, no older sensor type sits more than DEV_MAX per cent
-    off type D in any band, and it leaves no more than QUIET_MAX per cent missed at one passage per door (the filed
-    bench test counted single-file passages within 1 per cent)."""
+    """Every rebuild of the counter fit with its one-line definition and the test that admits or refuses it. A rebuild
+    is inside the battery when its closing gap is no more than GAP_MAX times the base fit's, no older sensor type sits
+    more than DEV_MAX per cent off type D in any band, and no fitted curve is further than QUIET_MAX per cent of true
+    passages from zero at a load of one passage per door, in either direction (the filed bench test counted
+    single-file passages within 1 per cent)."""
     T = []
     for nm, kw in REB_B:
         F = fit_miss(W, **kw); s = counter_stats(W, "golden", F=F)
-        T.append(dict(name=nm, kw=kw, F=F, B=s["B"], gap=s["gap"], dev=s["dev"], tab=s["tab"], quiet=miss_at(F)))
+        T.append(dict(name=nm, kw=kw, defn=defn_b(kw), F=F, B=s["B"], gap=s["gap"], dev=s["dev"], tab=s["tab"], quiet=miss_at(F),
+                      quiet8=miss_curves(F)))
     for t in T:
         t["ratio"] = t["gap"] / T[0]["gap"]
         t["admitted"] = bool(t["ratio"] <= GAP_MAX and t["dev"] <= DEV_MAX and t["quiet"] <= QUIET_MAX)
+        t["why"] = "; ".join(w for w, bad in (("closing gap %.2f times the base's" % t["ratio"], t["ratio"] > GAP_MAX),
+                                              ("type disagreement %.1f per 100" % t["dev"], t["dev"] > DEV_MAX),
+                                              ("%.2f per cent of true passages off zero at one passage per door" % t["quiet"], t["quiet"] > QUIET_MAX)) if bad)
     assert T[0]["admitted"]
     return T
 
@@ -418,7 +502,10 @@ def inspection_rows(seed, p0, dep, scale=9.0, with_sweep=False):
     return (rows, np.concatenate(sweep)) if with_sweep else rows
 
 
-def glm(X, y, n, link="log", it=40):
+def glm(X, y, n, link="log", it=40, tol_eta=None):
+    """Iteratively reweighted least squares: Poisson with the log link (riders checked as the exposure) or binomial
+    with the logit. tol_eta, where given, also stops on the fitted predictor (a design with an aliased column has
+    coefficients that never settle though its fit does)."""
     b = np.zeros(X.shape[1]); p = y.sum() / n.sum(); b[0] = np.log(p) if link == "log" else np.log(p / (1 - p))
     for _ in range(it):
         eta = X @ b
@@ -428,7 +515,7 @@ def glm(X, y, n, link="log", it=40):
             pr = 1 / (1 + np.exp(-eta)); mu = n * pr; Wt = n * pr * (1 - pr)
         z = eta + (y - mu) / np.maximum(Wt, 1e-9)
         nb = np.linalg.solve(X.T @ (X * Wt[:, None]) + 1e-8 * np.eye(X.shape[1]), X.T @ (Wt * z))
-        done = np.abs(nb - b).max() < 1e-9; b = nb
+        done = np.abs(nb - b).max() < 1e-9 or (tol_eta is not None and np.abs(X @ nb - eta).max() < tol_eta); b = nb
         if done:
             break
     return b
@@ -466,18 +553,65 @@ def design(D, v, terms):
         extra += [((i == j) * k).astype(float) for j in range(1, R)]
     if "band_cond" in v:                          # every condition's effect left free to differ by band
         extra += [((b == j) * z).astype(float) for j in range(1, B) for z in (u, k, hh)]
+    # free(<effects>@<classification>): condition effects (d dress, s stop order, x dress by stop order, h hours) left
+    # free to differ over a classification of the check rows; group 0 keeps the fit's effect
+    eff = {"d": u, "s": k, "x": u * k, "h": hh}
+    for effs, g in FREE.findall(v):
+        grp, ng = free_groups(i, b, g)
+        extra += [((grp == j) * eff[e]).astype(float) for j in range(1, ng) for e in effs]
     return np.column_stack(cols + extra), len(cols)
 
 
-def model(D, v="base", terms=("u", "k", "uk", "h"), ref=True):
-    """(rate by corridor and band, fitted mean per row). ref=True reads the fit with no inspector about (plain
-    clothes, the first stop, the start of the sweep); ref=False leaves each corridor at its own mix of conditions."""
-    X, nc = design(D, v, terms); link = "logit" if "logit" in v else "log"
+FREE = re.compile(r"free\(([dsxh]+)@(\w+)\)")
+PEAK = (0, 2)                                    # the two peak time bands (am, pm); midday and evening are off-peak
+
+
+def free_groups(i, b, g):
+    """(group per row, number of groups) for a classification a condition effect is freed over: corr the eight
+    corridors; band the four time bands; cell every corridor and time band; peak every corridor by peak or off-peak;
+    pk a corridor's peak bands (the off-peak rows of every corridor stay together); cN corridor N against the rest;
+    cNpeak corridor N by peak or off-peak against the rest."""
+    pk = np.isin(b, PEAK)
+    if g == "corr":
+        return i, R
+    if g == "band":
+        return b, B
+    if g == "cell":
+        return i * B + b, R * B
+    if g == "peak":
+        return i * 2 + pk, 2 * R
+    if g == "pk":
+        return np.where(pk, 1 + i, 0), R + 1
+    m = re.fullmatch(r"c(\d)(peak)?", g); own = i == int(m.group(1))
+    return (np.where(own, 1 + pk, 0), 3) if m.group(2) else (own.astype(int), 2)
+
+
+def fit_cond(D, v="base", terms=("u", "k", "uk", "h")):
+    """The share fit of one rebuild on the check rows: (design, number of level columns, link, coefficients)."""
+    X, nc = design(D, v, terms); link = "logit" if "logit" in v else "log"; tol = 1e-10 if FREE.search(v) else None
     if "first5" in v:
-        m = D[:, 4] <= 5.0; bta = glm(X[m], D[m, 6], D[m, 5], link)
+        m = D[:, 4] <= 5.0; bta = glm(X[m], D[m, 6], D[m, 5], link, tol_eta=tol)
     else:
-        bta = glm(X, D[:, 6], D[:, 5], link)
+        bta = glm(X, D[:, 6], D[:, 5], link, tol_eta=tol)
+    return X, nc, link, bta
+
+
+def at_rows(at=(0.0, 0.0, 0.0)):
+    """One check row per corridor and time band at a recording condition (team dress, stop order, hours into the sweep)."""
+    S = np.zeros((R * B, 8)); S[:, 0] = np.repeat(np.arange(R), B); S[:, 1] = np.tile(np.arange(B), R)
+    S[:, 2], S[:, 3], S[:, 4] = at; S[:, 5] = 1.0
+    return S
+
+
+def model(D, v="base", terms=("u", "k", "uk", "h"), ref=True, at=(0.0, 0.0, 0.0)):
+    """(rate by corridor and band, fitted mean per row). ref=True reads the fit at one recording condition, `at`
+    (team dress 1 uniformed or 0 plain clothes, stop order after the team boards, hours into the sweep); the default
+    is no inspector about: plain clothes, the first stop, the start of the sweep. ref=False leaves each corridor at
+    its own mix of conditions."""
+    X, nc, link, bta = fit_cond(D, v, terms)
     inv = (lambda e: np.exp(e)) if link == "log" else (lambda e: 1 / (1 + np.exp(-e)))
+    if ref:
+        return inv(design(at_rows(at), v, terms)[0] @ bta).reshape(R, B), inv(X @ bta) * D[:, 5]
     rate = np.zeros((R, B)); cellwise = not ("add" in v or "inter" in v)
     for i in range(R):
         m = D[:, 0] == i; xm = (X[m][:, nc:] * D[m][:, 5:6]).sum(0) / D[m][:, 5].sum()
@@ -493,8 +627,7 @@ def model(D, v="base", terms=("u", "k", "uk", "h"), ref=True):
                     x[R - 1 + b] = 1
                 if "inter" in v and i > 0 and b == 3:
                     x[R + B - 2 + i] = 1
-            if not ref:
-                x[nc:] = xm
+            x[nc:] = xm
             rate[i, b] = inv(x @ bta)
     return rate, inv(X @ bta) * D[:, 5]
 
@@ -545,6 +678,9 @@ def e_routes(D):
     # the joint fit's network-wide factor laid flat on every corridor's recorded rate
     eg = model(D, "base")[0]
     o["network_factor"] = o["stratified"] * (eg[D[:, 0].astype(int), D[:, 1].astype(int)] * D[:, 5]).sum() / D[:, 6].sum()
+    # the same joint fit read at another recording condition than no inspector about
+    o["read_uniformed"] = model(D, "base", at=(1.0, 0.0, 0.0))[0]    # a uniformed team, the first stop, the start of the sweep
+    o["read_hour_one"] = model(D, "base", at=(0.0, 0.0, 1.0))[0]     # plain clothes, the first stop, one hour into the sweep
     return o
 
 
@@ -555,11 +691,28 @@ REB_E = [("base", "base", _T),
          ("corridor and band as separate effects", "add", _T), ("separate effects, evening by corridor", "inter", _T),
          ("no dress by stop order term", "base", ("u", "k", "h")), ("hours capped at 3", "cap3", _T), ("hours capped at 5", "cap5", _T),
          ("separate effects, stop order by step", "add_kcat", _T),
-         # a freer model
+         # a freer model across the network
          ("stop order by step", "kcat", _T), ("dress by hours", "uh", _T), ("stop order by step, dress by hours", "kcat_uh", _T),
-         ("hours squared", "hq", _T), ("hours bending at 1, 2 and 4", "hpw", _T), ("dress effect by corridor", "corr_dress", _T), ("hours effect by corridor", "corr_hours", _T),
-         ("stop order effect by corridor", "corr_stop", _T), ("dress and hours effects by corridor", "corr_dress_hours", _T),
-         ("all three effects by corridor", "corr_dress_hours+corr_stop", _T), ("all three effects by band", "band_cond", _T),
+         ("hours squared", "hq", _T), ("hours bending at 1, 2 and 4", "hpw", _T),
+         # an effect free by corridor or by time band
+         ("dress effect by corridor", "free(d@corr)", _T), ("hours effect by corridor", "free(h@corr)", _T),
+         ("stop order effect by corridor", "free(s@corr)", _T), ("dress and hours effects by corridor", "free(dh@corr)", _T),
+         ("all three effects by corridor", "free(dsh@corr)", _T), ("all three effects by band", "free(dsh@band)", _T),
+         ("all four effects by corridor", "free(dsxh@corr)", _T), ("all four effects by band", "free(dsxh@band)", _T),
+         ("all four effects by corridor and by band", "free(dsxh@corr)free(dsxh@band)", _T),
+         # an effect split inside a corridor by part of the day
+         ("all four effects by corridor and time band", "free(dsxh@cell)", _T),
+         ("all four effects by corridor, peak and off-peak", "free(dsxh@peak)", _T),
+         ("dress and hours effects by corridor and time band", "free(dh@cell)", _T),
+         ("dress and hours effects by corridor, peak and off-peak", "free(dh@peak)", _T),
+         ("dress effect by corridor and time band", "free(d@cell)", _T), ("hours effect by corridor and time band", "free(h@cell)", _T),
+         ("dress effect by corridor, peak and off-peak", "free(d@peak)", _T), ("hours effect by corridor, peak and off-peak", "free(h@peak)", _T),
+         ("dress effect by corridor, hours effect by corridor and time band", "free(d@corr)free(h@cell)", _T),
+         # a part of a classification: the peak bands without the corridor's own effect, one corridor at a time (below)
+         ("hours effect by corridor in the peak", "free(h@pk)", _T),
+         ("dress effect by corridor, hours effect by corridor in the peak", "free(d@corr)free(h@pk)", _T),
+         ("dress effect by corridor, hours effect by corridor, peak and off-peak", "free(d@corr)free(h@peak)", _T),
+         ("all four effects by corridor, hours also by peak and off-peak", "free(dsx@corr)free(h@peak)", _T),
          # a leaning: the four fitted condition effects scaled together, the corridor and band levels refitted
          ("condition effects leaned to 0.95", "lean:0.95", _T), ("condition effects leaned to 0.97", "lean:0.97", _T),
          ("condition effects leaned to 0.98", "lean:0.98", _T), ("condition effects leaned to 0.99", "lean:0.99", _T),
@@ -568,7 +721,54 @@ REB_E = [("base", "base", _T),
          # another link, another window
          ("logit link", "logit", _T), ("logit link, stop order by step", "logit_kcat", _T), ("logit link, dress by hours", "logit_uh", _T),
          ("fitted on the first five hours", "first5", _T)]
-P_MIN = 0.05                                     # a rebuild that fits worse than the base is refused when the rows reject it at 5 per cent
+# one corridor at a time: its four effects its own, and its effects apart in its peak and its off-peak bands
+REB_E += [("%s's four effects its own" % nm, "free(dsxh@c%d)" % c, _T) for c, nm in enumerate(NAMES)]
+REB_E += [("%s's four effects by peak and off-peak" % nm, "free(dsxh@c%dpeak)" % c, _T) for c, nm in enumerate(NAMES)]
+REB_E += [("%s's dress and hours effects by peak and off-peak" % nm, "free(dh@c%dpeak)" % c, _T) for c, nm in enumerate(NAMES)]
+P_MIN = 0.05                                     # the level of every test of the check rows below
+EFFECT = {"d": "dress", "s": "stop order", "x": "dress by stop order", "h": "hours"}
+ONE_WAY = re.compile(r"corr|band|c\d")           # a whole filed classification: the corridors (or one of them), the time bands
+
+
+def defn_e(v, terms):
+    """A share rebuild in one line, from the same switches design() takes: the base fit in full, any other rebuild as
+    what it changes."""
+    if v == "base" and terms == _T:
+        return ("no-fare riders on a check row ~ Poisson, mean = riders checked x exp(level of the corridor and time band (32 levels) + a x uniformed "
+                "+ b x stop order + c x uniformed x stop order + d x hours into the sweep); read at plain clothes, stop order 0, hour 0")
+    ch = []
+    if "inter" in v:
+        ch.append("corridor and time band as separate levels (8 + 4 in place of 32), the evening band free by corridor")
+    elif "add" in v:
+        ch.append("corridor and time band as separate levels (8 + 4 in place of 32)")
+    if "uk" not in terms:
+        ch.append("no uniformed x stop order term")
+    for cap in ("3", "5"):
+        if "cap" + cap in v:
+            ch.append("hours into the sweep capped at %s" % cap)
+    if "kcat" in v:
+        ch.append("stop order as steps (1, 2, 3 or more, and a slope past 3) in place of its slope")
+    if "uh" in v:
+        ch.append("a uniformed x hours term added")
+    if "hq" in v:
+        ch.append("hours squared added")
+    if "hpw" in v:
+        ch.append("the hours effect free to bend at 1, 2 and 4 hours")
+    where = {"corr": "by corridor (7 further terms for each)", "band": "by time band (3 for each)", "cell": "by corridor and time band (31 for each)",
+             "peak": "by corridor and by peak (am, pm) or off-peak (midday, evening) (15 for each)",
+             "pk": "by corridor in the peak bands (am, pm), the off-peak rows of every corridor kept together (8 for each)"}
+    for effs, g in FREE.findall(v):
+        m = re.fullmatch(r"c(\d)(peak)?", g)
+        w = where[g] if not m else ("for %s alone%s" % (NAMES[int(m.group(1))], ", apart in its peak (am, pm) and its off-peak bands (2 for each)" if m.group(2) else " (1 for each)"))
+        names = [EFFECT[e] for e in effs]
+        ch.append("the %s effect%s free to differ %s" % (", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1], "s" if len(names) > 1 else "", w))
+    if v.startswith("lean:"):
+        ch.append("the four fitted condition coefficients multiplied by %s and held, the 32 levels refitted" % v[5:])
+    if "logit" in v:
+        ch.append("a binomial fit with the logit link in place of the log link")
+    if "first5" in v:
+        ch.append("fitted on the check rows of a sweep's first five hours, the deviance read on every row")
+    return "the base fit with: " + "; ".join(ch)
 
 
 def chi2_sf(x, k):
@@ -597,27 +797,136 @@ def deviance(y, mu):
     return float(2 * (np.where(y > 0, y * np.log(np.maximum(y, 1e-12) / mu), 0.0) - (y - mu)).sum())
 
 
+def bin_deviance(y, n, mu):
+    """The binomial deviance of fitted counts mu out of n against recorded counts y."""
+    return float(2 * (np.where(y > 0, y * np.log(np.maximum(y, 1e-12) / mu), 0.0)
+                      + np.where(n - y > 0, (n - y) * np.log(np.maximum(n - y, 1e-12) / np.maximum(n - mu, 1e-12)), 0.0)).sum())
+
+
+def link_test(D, v="base", terms=_T):
+    """The goodness-of-link test of a share fit: the square of the fit's own linear predictor is added as one more
+    term and the fit repeated; returns (the drop in scaled deviance, its p on one degree of freedom). A link the rows
+    accept leaves the square nothing to explain. The deviance and its scale are the fit's own family's: Poisson for
+    the log link, binomial for the logit (the Pearson statistic over the residual degrees of freedom)."""
+    X, nc, link, bta = fit_cond(D, v, terms); y = D[:, 6]; n = D[:, 5]; eta = X @ bta
+    X2 = np.column_stack([X, eta ** 2]); b2 = glm(X2, y, n, link)
+    if link == "log":
+        mu0 = n * np.exp(eta); mu1 = n * np.exp(X2 @ b2); d0, d1 = deviance(y, mu0), deviance(y, mu1)
+        sc = float(((y - mu0) ** 2 / mu0).sum() / (len(y) - X.shape[1]))
+    else:
+        mu0 = n / (1 + np.exp(-eta)); mu1 = n / (1 + np.exp(-(X2 @ b2))); d0, d1 = bin_deviance(y, n, mu0), bin_deviance(y, n, mu1)
+        sc = float(((y - mu0) ** 2 / (mu0 * (1 - mu0 / n))).sum() / (len(y) - X.shape[1]))
+    d = (d0 - d1) / sc
+    return d, chi2_sf(d, 1)
+
+
+def drop_effect(v, j, e):
+    """The switches of a rebuild without effect e of its j-th free(...) token."""
+    out, last, k = [], 0, 0
+    for m in FREE.finditer(v):
+        out.append(v[last:m.start()]); effs = m.group(1).replace(e, "") if k == j else m.group(1)
+        out.append("free(%s@%s)" % (effs, m.group(2)) if effs else ""); last = m.end(); k += 1
+    return "".join(out) + v[last:] or "base"
+
+
+def whole(v):
+    """A rebuild's switches with every freed effect taken over its whole classification: one corridor's own effect over
+    all eight corridors; a corridor's peak bands, or one corridor's parts of the day, over every corridor by peak and
+    off-peak."""
+    def one(m):
+        g = m.group(2)
+        g = "peak" if g == "pk" or re.fullmatch(r"c\dpeak", g) else ("corr" if re.fullmatch(r"c\d", g) else g)
+        return "free(%s@%s)" % (m.group(1), g)
+    return FREE.sub(one, v)
+
+
 def cond_table(D):
-    """Every rebuild of the condition fit with the test that admits or refuses it. The deviance is the Poisson deviance
-    of the rebuild's fitted no-fare counts on every check row; the scale is the base fit's Pearson statistic over its
-    residual degrees of freedom. A rebuild whose scaled deviance sits above the base's is refused when chi-square
-    rejects the difference at P_MIN (on the terms it gives up, one at least); a rebuild that fits at least as well
-    cannot be rejected by the rows and is admitted, its extra terms' test printed beside it."""
-    y = D[:, 6]; n = D[:, 5]; T = []
+    """Every rebuild of the condition fit with its one-line definition and the one test that sorts it: the likelihood
+    ratio on the check rows at P_MIN. The deviance is the Poisson deviance of a rebuild's fitted no-fare counts on
+    every check row, scaled by the base fit's Pearson statistic over its residual degrees of freedom; a rebuild's
+    terms are the rank of its design.
+      A rebuild that fits worse than the base (terms given up, effects leaned, hours capped, a shorter window) is
+        refused when chi-square rejects the rise in scaled deviance, on the terms it gives up (one at least).
+      A rebuild on another link is refused when the rows reject the link (link_test).
+      A rebuild that adds terms is admitted only when the rows support what it adds: all the added terms together
+        against the base and, where it frees more than one effect, each freed effect given the rest of the rebuild.
+        An effect is tested over the whole classification it is freed on (whole()): every corridor, every time band,
+        every corridor by part of the day with the corridor's own effect in, never one corridor or one part of the
+        day picked after the rows were seen. A rebuild the rows do not support is not a basis for a figure. It is
+        kept as a banded sensitivity when it frees effects one way (across the network, by corridor, by time band):
+        it joins the cross and the bands take it. It is refused when it splits an effect inside a corridor by part
+        of the day.
+    Each row carries verdict (admitted, banded, refused), admitted, banded, tests, pval (the deciding p), why, and for
+    a rebuild that frees effects: thin (the fewest plain-clothes checks behind any group an effect is freed for), se
+    (the standard error of the log of its reading by corridor and band) and aic (the change in deviance plus twice the
+    added terms)."""
+    y = D[:, 6]; n = D[:, 5]; T = []; memo = {}
     Xb, nc = design(D, "base", _T); bb = glm(Xb, y, n, "log"); off = Xb[:, nc:] @ bb[nc:]
-    cell = D[:, 0].astype(int) * B + D[:, 1].astype(int)
+    ii = D[:, 0].astype(int); bi = D[:, 1].astype(int); cell = ii * B + bi; plain = D[:, 2] == 0; S0 = at_rows()
+
+    def fit(v, terms):
+        if (v, terms) not in memo:
+            X, _, link, bta = fit_cond(D, v, terms)
+            if link == "logit":
+                pr = 1 / (1 + np.exp(-(X @ bta))); Xs = design(S0, v, terms)[0]
+                memo[(v, terms)] = dict(rate=(1 / (1 + np.exp(-(Xs @ bta)))).reshape(R, B), mu=n * pr, p=X.shape[1], dev=bin_deviance(y, n, n * pr), se=None)
+            else:
+                mu = n * np.exp(X @ bta); A = X.T @ (X * mu[:, None]); s = np.sqrt(np.diag(A)); ev, U = np.linalg.eigh(A / np.outer(s, s))
+                keep = ev > 1e-9 * ev.max(); cov = (U[:, keep] / ev[keep]) @ U[:, keep].T / np.outer(s, s); Xs = design(S0, v, terms)[0]
+                memo[(v, terms)] = dict(rate=np.exp(Xs @ bta).reshape(R, B), mu=mu, p=int(keep.sum()), dev=deviance(y, mu),
+                                        se=np.sqrt(np.maximum(np.einsum("ij,jk,ik->i", Xs, cov, Xs), 0.0)).reshape(R, B))
+        return memo[(v, terms)]
+
     for nm, v, terms in REB_E:
+        t = dict(name=nm, v=v, terms=terms, defn=defn_e(v, terms), se=None)
         if v.startswith("lean:"):
             o = float(v[5:]) * off; rate = (np.bincount(cell, y, R * B) / np.bincount(cell, n * np.exp(o), R * B)).reshape(R, B)
-            T.append(dict(name=nm, v=v, terms=terms, rate=rate, mu=n * rate.ravel()[cell] * np.exp(o), p=Xb.shape[1] - 1))
+            t.update(rate=rate, mu=n * rate.ravel()[cell] * np.exp(o), p=Xb.shape[1] - 1); t["dev"] = deviance(y, t["mu"])
         else:
-            rate, mu = model(D, v, terms); T.append(dict(name=nm, v=v, terms=terms, rate=rate, mu=mu, p=design(D, v, terms)[0].shape[1]))
-        T[-1]["dev"] = deviance(y, T[-1]["mu"])
-    scale = float(((y - T[0]["mu"]) ** 2 / T[0]["mu"]).sum() / (len(y) - T[0]["p"]))
+            t.update(fit(v, terms))
+        T.append(t)
+    base = T[0]; scale = float(((y - base["mu"]) ** 2 / base["mu"]).sum() / (len(y) - base["p"]))
+    base["link_test"] = link_test(D, "base", _T)
     for t in T:
-        t["df"] = t["p"] - T[0]["p"]; t["d"] = (t["dev"] - T[0]["dev"]) / scale
-        t["pval"] = chi2_sf(t["d"], max(1, -t["df"])) if t["d"] > 0 else (chi2_sf(-t["d"], t["df"]) if t["df"] > 0 else 1.0)
-        t["admitted"] = bool(t["d"] <= 0 or t["pval"] >= P_MIN)
+        v = t["v"]; toks = FREE.findall(v); t["df"] = t["p"] - base["p"]; t["tests"] = []; t["thin"] = t["aic"] = None
+        if t["se"] is not None:
+            t["se"] = t["se"] * math.sqrt(scale)
+        if toks:
+            t["thin"] = min(int(np.bincount(g_[plain], minlength=ng).min()) for g_, ng in (free_groups(ii, bi, g) for _, g in toks))
+        if "logit" in v:
+            d, p = link_test(D, v, t["terms"]); t["d"] = d; t["tests"].append(("the square of its own predictor", 1, d, p))
+            t["verdict"] = "refused" if p < P_MIN else ("admitted" if t["df"] <= 0 else "banded")
+            t["why"] = "the rows %s the link: the square of its own predictor takes %.1f off the scaled deviance, p %.2g (on the log link %.1f, p %.2g)" % (
+                "reject" if p < P_MIN else "accept", d, p, base["link_test"][0], base["link_test"][1])
+        else:
+            d = t["d"] = (t["dev"] - base["dev"]) / scale; df = t["df"]
+            if t is base or (d <= 0 and df <= 0):
+                t["tests"].append(("against the base", 0, 0.0, 1.0)); t["verdict"] = "admitted"; t["why"] = "the base fit" if t is base else "it fits no worse on no more terms"
+            elif d > 0:
+                k = max(1, -df); p = chi2_sf(d, k); t["tests"].append(("the rise on the %d term%s it gives up" % (k, "" if k == 1 else "s"), k, d, p))
+                t["verdict"] = "refused" if p < P_MIN else "admitted"
+                t["why"] = "the rows %s it: scaled deviance up %.1f on %d term%s, p %.2g" % ("reject" if p < P_MIN else "do not reject", d, k, "" if k == 1 else "s", p)
+            else:
+                t["aic"] = (t["dev"] - base["dev"]) + 2 * df; vw = whole(v); fw = fit(vw, t["terms"]); own = ""
+                if vw != v:
+                    own = "taken over the whole classification (its own %d term%s, %.1f off the scaled deviance, p %.2g): " % (df, "" if df == 1 else "s", -d, chi2_sf(-d, df))
+                dw = (fw["dev"] - base["dev"]) / scale; kw = fw["p"] - base["p"]; p = chi2_sf(-dw, kw); t["tests"].append(("all %d added terms" % kw if kw > 1 else "the added term", kw, -dw, p))
+                blocks = [(j, e) for j, (effs, g) in enumerate(FREE.findall(vw)) for e in effs]
+                if p < P_MIN and len(blocks) > 1:
+                    for j, e in blocks:
+                        fm = fit(drop_effect(vw, j, e), t["terms"]); k = fw["p"] - fm["p"]
+                        if k > 0:
+                            dd = (fm["dev"] - fw["dev"]) / scale
+                            t["tests"].append(("the %s effect's %d term%s given the rest" % (EFFECT[e], k, "" if k == 1 else "s"), k, dd, chi2_sf(dd, k)))
+                said = own + "; ".join("%s, %.1f off the scaled deviance, p %.2g" % (lab, dd, pp) for lab, k, dd, pp in t["tests"])
+                if all(x[3] < P_MIN for x in t["tests"]):
+                    t["verdict"] = "admitted"; t["why"] = "the rows support what it adds: " + said
+                elif all(ONE_WAY.fullmatch(g) for _, g in toks):
+                    t["verdict"] = "banded"; t["why"] = "the rows do not support what it adds (%s); it adds them %s, so it is kept as a banded sensitivity" % (
+                        said, "across the network" if not toks else "one way, by corridor or by time band")
+                else:
+                    t["verdict"] = "refused"; t["why"] = "the rows do not support what it adds (%s) and it splits an effect inside a corridor by part of the day" % said
+        t["pval"] = max(x[3] for x in t["tests"]); t["admitted"] = t["verdict"] == "admitted"; t["banded"] = t["verdict"] == "banded"
         t["gap"] = profile_gap(D, t["mu"])
     assert T[0]["admitted"]
     return T, scale
@@ -734,15 +1043,37 @@ def funded(v, line):
     return "".join(n[0] for n, x, ln in zip(NAMES, v, line) if x >= ln)
 
 
+def band_of(g, fam, ln=None):
+    """A graded figure's band: the battery's range (the golden with it) and a quarter of its width on each side; a
+    corridor's band stops at the corridor's line, since a figure across the line files the other verdict."""
+    lo, hi = min(min(fam), g), max(max(fam), g); w = hi - lo; lo, hi = lo - 0.25 * w, hi + 0.25 * w
+    if ln is not None:
+        lo, hi = (max(lo, ln), hi) if g >= ln else (lo, min(hi, ln))
+    return [float(lo), float(hi)]
+
+
+def condition_pins(D):
+    """What the check rows themselves show about the recording condition the fit is read at: at the boarding stop,
+    one to under two hours into a sweep (the first hour in which plain-clothes pairs are out), the no-fare share
+    recorded by plain-clothes checks against uniformed ones, with the riders per check, by corridor and by stop."""
+    i = D[:, 0].astype(int); u = D[:, 2]; k = D[:, 3]; h = D[:, 4]; n = D[:, 5]; y = D[:, 6]; win = (h >= 1.0) & (h < 2.0)
+    sh = lambda m: float(y[m].sum() / n[m].sum())
+    a, b = (u == 0) & (k == 0) & win, (u == 1) & (k == 0) & win
+    return dict(plain=100 * sh(a), uniformed=100 * sh(b), checks=(int(a.sum()), int(b.sum())), riders=(float(n[a].mean()), float(n[b].mean())),
+                by_corridor=[sh(a & (i == c)) / sh(b & (i == c)) for c in range(R)],
+                by_stop=[sh((u == 0) & (k == j) & win) / sh((u == 1) & (k == j) & win) for j in range(5)],
+                first_plain=float(h[u == 0].min()), early_uniformed=int(((u == 1) & (k == 0) & (h < 0.25)).sum()))
+
+
 def core(seed, verbose=True):
     G = build(seed); D = G["D"]; Brt = G["Brt"]; Bg = Brt["golden"]; W = G["W"]; line = G["line"]
     ER = e_routes(D)
     ET, scale = cond_table(D)
     eg, fit_g = ET[0]["rate"], ET[0]["mu"]
-    BA = [t for t in G["BT"] if t["admitted"]]; EA = [t for t in ET if t["admitted"]]
+    BA = [t for t in G["BT"] if t["admitted"]]; EA = [t for t in ET if t["admitted"]]; EB = [t for t in ET if t["banded"]]
     truth = loss(G["Bt"], G["p0"], G); golden = loss(Bg, eg, G)
-    # the battery: every admitted counter rebuild crossed with every admitted condition rebuild
-    cross = [(tb, te) for tb in BA for te in EA if not (tb is BA[0] and te is EA[0])]
+    # the battery: every admitted counter rebuild crossed with every admitted share rebuild and every banded sensitivity
+    cross = [(tb, te) for tb in BA for te in EA + EB if not (tb is BA[0] and te is EA[0])]
     family = [loss(tb["B"], te["rate"], G) for tb, te in cross]
     m1, m2, near = G["m1"], G["m2"], G["near"]
     lat = {"SB": loss(Brt["raw"], eg, G), "SE": loss(Bg, ER["stratified"], G), "SB+SE": loss(Brt["raw"], ER["stratified"], G)}
@@ -750,6 +1081,8 @@ def core(seed, verbose=True):
     # the joint fit's network-wide factor weighted by a route's own boardings (the other natural weighting)
     nfb = lambda Bx: ER["stratified"] * (Bx * eg).sum() / (Bx * ER["stratified"]).sum()
     ER["network_factor_b"] = nfb(Bg)
+    READ_U = "cutoff:the joint fit read at a uniformed team, first stop, hour zero"
+    READ_H = "cutoff:the joint fit read at plain clothes, first stop, hour one"
     run = {"generous": loss(Brt["to_max"], nfb(Brt["to_max"]), G),
            "generous:the network factor weighted by checks": loss(Brt["to_max"], ER["network_factor"], G),
            "generous:each condition's ratio multiplied": loss(Brt["to_max"], ER["marginal_ratios"], G),
@@ -765,7 +1098,9 @@ def core(seed, verbose=True):
            "generous:one condition at a time, team dress": loss(Brt["to_max"], ER["uniform_only"], G),
            "generous:one condition at a time, hours": loss(Brt["to_max"], ER["hours_only"], G),
            "calibrated:own clean cell": loss(Brt["xtype_bal"], ER["cut_clean_cell"], G),
-           "hedge:half the corrections": 0.5 * (loss(Brt["raw"], ER["stratified"], G) + loss(Brt["to_max"], ER["network_factor"], G))}
+           "hedge:half the corrections": 0.5 * (loss(Brt["raw"], ER["stratified"], G) + loss(Brt["to_max"], ER["network_factor"], G)),
+           # the golden boardings and the golden fit, read at another recording condition than no inspector about
+           READ_U: loss(Bg, ER["read_uniformed"], G), READ_H: loss(Bg, ER["read_hour_one"], G)}
     # one-fact shortcuts: the one-step fix once the mechanism is named, the nearest of them on the stump's own figure
     b1g = Bg[m1].sum()
     sb_one = min(("to_max", "crowd_flat", "vendor"), key=lambda h: abs(Brt[h][m1].sum() - b1g))
@@ -803,6 +1138,10 @@ def core(seed, verbose=True):
     M = lambda arr: {nm: float(arr[c]) for c, nm in enumerate(NAMES)}
     b1_fam = [float(tb["B"][m1].sum()) for tb, te in cross]
     e2_fam = [float(share(tb["B"], te["rate"])[m2]) for tb, te in cross]
+    # the bands: the battery's range and a quarter of its width each side, a corridor's band stopping at its line
+    fam = np.array(family)
+    bands = [band_of(golden[c], fam[:, c], line[c]) for c in range(R)]; bc1 = band_of(b1g, b1_fam); bc2 = band_of(e2g, e2_fam)
+    tight = int(np.argmin(np.abs(fam - line).min(0) / line))   # the corridor the battery leaves the least room to its line
     comp_routes_b = {"rigorous": "to_mean", "generous": "to_max", "calibrated": "xtype_bal", "hedge": "raw", "cutoff": "crowd_flat"}
     comp_routes_e = {"rigorous": ("to_mean", "standard_reg"), "generous": ("to_max", "network_factor"), "calibrated": ("xtype_bal", "pooled_clean_ratio"),
                      "hedge": ("raw", "stratified"), "cutoff": ("crowd_flat", "cut_first_stop")}
@@ -810,12 +1149,12 @@ def core(seed, verbose=True):
     e_run["generous"] = float(share(Brt["to_max"], nfb(Brt["to_max"]))[m2])
     b_run = {k: float(Brt[h][m1].sum()) for k, h in comp_routes_b.items()}
     figures = [
-        {"id": "C1 %s boardings 2026 (thousand)" % NAMES[m1], "block": "component", "golden": float(b1g), "family": b1_fam,
+        {"id": "C1 %s boardings 2026 (thousand)" % NAMES[m1], "block": "component", "golden": float(b1g), "family": b1_fam, "band": bc1,
          "lattice": {"SB": float(Brt["raw"][m1].sum()), "SE": float(b1g), "SB+SE": float(Brt["raw"][m1].sum())}, "routes": b_run},
-        {"id": "C2 %s no-fare rate, no inspector about" % NAMES[m2], "block": "component", "golden": float(e2g), "family": e2_fam,
+        {"id": "C2 %s no-fare rate, no inspector about" % NAMES[m2], "block": "component", "golden": float(e2g), "family": e2_fam, "band": bc2,
          "lattice": {"SB": float(share(Brt["raw"], eg)[m2]), "SE": float(share(Bg, ER["stratified"])[m2]),
                      "SB+SE": float(share(Brt["raw"], ER["stratified"])[m2])}, "routes": e_run},
-    ] + [{"id": "lost fares 2027 %s" % nm, "block": "ask", "member": nm} for nm in NAMES]
+    ] + [{"id": "lost fares 2027 %s" % nm, "block": "ask", "member": nm, "band": bands[c]} for c, nm in enumerate(NAMES)]
     spec = {
         "task": "task3", "call": "lines", "v4_hardened": True, "members": members,
         "stumps": {
@@ -837,6 +1176,7 @@ def core(seed, verbose=True):
     }
     if verbose:
         pct = lambda a, b: np.round(100 * (a / b - 1), 1)
+        gset = funded(golden, line)
         print("seed %d  checks %d in %d rows (%d rows in %d sweeps keyed from paper); roles: counters member %s, inspection member %s, near misses %s and %s" % (
             seed, int(D[:, 5].sum()), len(D), int(G["paper"].sum()) if "paper" in G else -1,
             len(np.unique(G["sweep"][G["paper"]])) if "paper" in G else -1, NAMES[m1], NAMES[m2], NAMES[near], NAMES[G["near2"]]))
@@ -847,17 +1187,24 @@ def core(seed, verbose=True):
                 nm, line[c], truth[c], golden[c], golden[c] / line[c], G["Bt"][c].sum(), Bg[c].sum(), 100 * G["rawerr"][c],
                 100 * et[c], 100 * egs[c], 100 * (es[c] / egs[c] - 1)))
         # ---- the counter step: every rebuild, its test and where it lands
-        print("  COUNTER REBUILDS (admitted: closing gap within %.2f of the base's, type disagreement at most %.1f per 100, at most %.1f per cent "
-              "missed at one passage per door)" % (GAP_MAX, DEV_MAX, QUIET_MAX))
-        print("     %-46s %7s %6s %6s %6s %-8s %6s %s" % ("rebuild", "gap/100", "ratio", "type", "quiet", "verdict", NAMES[m1][:5] + " k", "loss % off golden by corridor; call"))
+        print("  COUNTER REBUILDS (admitted: closing gap within %.2f of the base's, type disagreement at most %.1f per 100, no fitted curve more than %.1f per cent "
+              "of true passages off zero at one passage per door)" % (GAP_MAX, DEV_MAX, QUIET_MAX))
+        print("     %-58s %7s %6s %6s %6s %-8s %6s %s" % ("rebuild", "gap/100", "ratio", "type", "quiet", "verdict", NAMES[m1][:5] + " k", "loss % off golden by corridor; call"))
         for t in G["BT"]:
             L = loss(t["B"], eg, G)
-            print("     %-46s %7.2f %6.2f %6.1f %6.2f %-8s %6.0f %s %s" % (t["name"][:46], t["gap"], t["ratio"], t["dev"], t["quiet"],
+            print("     %-58s %7.2f %6.2f %6.1f %6.2f %-8s %6.0f %s %s" % (t["name"][:58], t["gap"], t["ratio"], t["dev"], t["quiet"],
                   "ADMITTED" if t["admitted"] else "REFUSED", t["B"][m1].sum(), pct(L, golden).tolist(), funded(L, line)))
         ta = [t for t in G["BT"] if t["admitted"]]; tr = [t for t in G["BT"] if not t["admitted"]]
         print("     admitted %d of %d: largest gap ratio %.2f, largest type disagreement %.1f; refused: smallest gap ratio among those refused on the gap %.2f, "
-              "smallest type disagreement among those refused on type %.1f" % (len(ta), len(G["BT"]), max(t["ratio"] for t in ta), max(t["dev"] for t in ta),
-              min([t["ratio"] for t in tr if t["ratio"] > GAP_MAX] or [float("nan")]), min([t["dev"] for t in tr if t["dev"] > DEV_MAX] or [float("nan")])))
+              "smallest type disagreement among those refused on type %.1f; sets filed by the refused: %s" % (
+                  len(ta), len(G["BT"]), max(t["ratio"] for t in ta), max(t["dev"] for t in ta),
+                  min([t["ratio"] for t in tr if t["ratio"] > GAP_MAX] or [float("nan")]), min([t["dev"] for t in tr if t["dev"] > DEV_MAX] or [float("nan")]),
+                  ", ".join(sorted(set(funded(loss(t["B"], eg, G), line) for t in tr)))))
+        print("     the fitted curves at one passage per door, per cent of true passages (negative is an over-count), sensor type A to D, way in then way out, "
+              "for the rebuilds refused on it:")
+        for t in tr:
+            if t["quiet"] > QUIET_MAX:
+                print("        %-40s %s  largest in absolute value %.2f" % (t["name"][:40], np.round(t["quiet8"], 2).tolist(), t["quiet"]))
         print("     the base curve (per cent of true passages missed, by load on a door 4, 7, 11, 16, 24; way in then way out):")
         for tt in range(4):
             co = G["F0"]["C"][tt]; g = gform(np.array([4.0, 7.0, 11.0, 16.0, 24.0]), G["F0"]["form"])
@@ -868,35 +1215,102 @@ def core(seed, verbose=True):
         print("     the counter rows as recorded: %d trip groups in %d year groups (route, direction, band, sensor type) of %d stop rows; passages out below passages "
               "in on %.1f per cent of trip groups; out under in by sensor type A to D, per cent of passages in: %s" % (
                   len(W["cells"]), ng, sum(len(c["on"]) for c in W["cells"]), 100 * below, "  ".join("%.1f" % (100 * (1 - f_ / o_)) for o_, f_ in agg)))
-        print("  COUNTER ROUTES, the same two statistics (closing gap per 100; type disagreement per 100; type A over D by band):")
+        print("  COUNTER ROUTES, the same two statistics (closing gap per 100; type disagreement per 100; type A over D by band); vendor is the filed bench "
+              "tolerance of %.0f per cent laid flat:" % (100 * SPEC_TOL))
         for h in ("truth", "golden", "raw", "to_mean", "to_max", "vendor", "crowd_flat", "xtype_bal"):
             print("     %-12s gap %6.2f  type %5.1f  A/D %s  %s boardings %.0f" % (h, cs[h]["gap"], cs[h]["dev"], np.round(cs[h]["tab"][0], 3).tolist(), NAMES[m1], cs[h]["B"][m1].sum()))
         # ---- the condition step
-        print("  CONDITION REBUILDS (base deviance %.1f on %d terms, scale %.3f; a rebuild that fits worse is refused below p %.2f; one that fits no worse shows the test of its extra terms)" % (ET[0]["dev"], ET[0]["p"], scale, P_MIN))
-        print("     %-46s %5s %9s %9s %-8s %7s %6s %s" % ("rebuild", "terms", "scaled d", "p", "verdict", "profile", NAMES[m2][:5] + " %", "loss % off golden by corridor; call"))
+        lt = ET[0]["link_test"]
+        print("  CONDITION REBUILDS (base deviance %.1f on %d terms, scale %.3f; one test, the likelihood ratio on the check rows at %.2f: a rebuild the rows reject "
+              "is REFUSED; one that adds terms is ADMITTED only when the rows support what it adds, all of it against the base and each freed effect given the rest; "
+              "unsupported, it is BANDED when it frees effects across the network, by corridor or by time band, and REFUSED when it splits an effect inside a "
+              "corridor by part of the day)" % (ET[0]["dev"], ET[0]["p"], scale, P_MIN))
+        print("     the base's own link: the square of its predictor takes %.2f off the scaled deviance, p %.2g" % lt)
+        print("     %-58s %5s %8s %8s %7s %6s %-16s %-8s %7s %6s %s" % ("rebuild", "terms", "scaled d", "p", "AIC", "plain", NAMES[tight][:6] + " se", "verdict", "profile",
+              NAMES[m2][:5] + " %", "loss % off golden by corridor; call"))
         for t in ET:
+            L = loss(Bg, t["rate"], G); se = t["se"]
+            print("     %-58s %+5d %+8.1f %8.2g %7s %6s %-16s %-8s %7.2f %6.2f %s %s" % (
+                t["name"][:58], t["df"], t["d"], t["pval"], "" if t["aic"] is None else "%+.1f" % t["aic"], "" if t["thin"] is None else "%d" % t["thin"],
+                "" if se is None or not FREE.search(t["v"]) else "%.2f to %.2f" % (se[tight].min(), se[tight].max()), t["verdict"].upper(),
+                t["gap"], 100 * share(Bg, t["rate"])[m2], pct(L, golden).tolist(), funded(L, line)))
+        print("     columns: terms and scaled d against the base (for a logit row, d is what the square of its own predictor takes off); p the deciding test's "
+              "(the weakest of a rebuild's tests where it has several); AIC the change in deviance plus twice the added terms; plain the fewest "
+              "plain-clothes checks behind any group an effect is freed for; %s se the standard error of the log of the rebuild's reading over %s's four bands "
+              "(the base's: %.2f to %.2f)" % (NAMES[tight], NAMES[tight], ET[0]["se"][tight].min(), ET[0]["se"][tight].max()))
+        for lab, sel in (("admitted", lambda t: t["admitted"]), ("banded", lambda t: t["banded"]), ("refused", lambda t: t["verdict"] == "refused")):
+            rows = [t for t in ET if sel(t)]; Ls = [loss(Bg, t["rate"], G) for t in rows]
+            print("     %s %d: sets filed on the base counters %s; %s %.2f to %.2f per cent; %s %.1f to %.1f" % (
+                lab, len(rows), ", ".join(sorted(set(funded(L, line) for L in Ls))), NAMES[m2], 100 * min(share(Bg, t["rate"])[m2] for t in rows),
+                100 * max(share(Bg, t["rate"])[m2] for t in rows), NAMES[tight], min(L[tight] for L in Ls), max(L[tight] for L in Ls)))
+        movers = [t for t in ET if funded(loss(Bg, t["rate"], G), line) != gset]
+        print("     rebuilds that file another set on the base counters (%d, every one refused: %s):" % (len(movers), all(t["verdict"] == "refused" for t in movers)))
+        for t in movers:
             L = loss(Bg, t["rate"], G)
-            print("     %-46s %+5d %+9.1f %9.2g %-8s %7.2f %6.2f %s %s" % (t["name"][:46], t["df"], t["d"], t["pval"], "ADMITTED" if t["admitted"] else "REFUSED",
-                  t["gap"], 100 * share(Bg, t["rate"])[m2], pct(L, golden).tolist(), funded(L, line)))
+            print("        %-58s %s  %s %.1f against %.1f; %s" % (t["name"][:58], funded(L, line), NAMES[tight], L[tight], line[tight], t["why"]))
+        closest = sorted([t for t in ET if t["verdict"] == "refused" and t["aic"] is not None], key=lambda t: t["pval"])[:6]
+        print("     the refused extensions nearest to support (smallest deciding p):")
+        for t in closest:
+            L = loss(Bg, t["rate"], G)
+            print("        %-58s p %.3g  %s  %s %.1f; %s" % (t["name"][:58], t["pval"], funded(L, line), NAMES[tight], L[tight], "; ".join("%s: %.1f, p %.3g" % (x[0], x[2], x[3]) for x in t["tests"])))
+        byv = {t["v"]: t for t in ET}; inc = []
+        for e, nm in (("d", "dress"), ("h", "hours")):
+            for g, lab in (("cell", "by time band"), ("peak", "by peak and off-peak")):
+                hi, lo = byv["free(%s@%s)" % (e, g)], byv["free(%s@corr)" % e]; dd = (lo["dev"] - hi["dev"]) / scale; k = hi["p"] - lo["p"]
+                inc.append("%s %s %.1f on %d terms, p %.2g" % (nm, lab, dd, k, chi2_sf(dd, k)))
+        print("     a split inside a corridor's day read as an increment over the same effect by corridor (not the rule's test, which takes the whole "
+              "effect's terms): %s" % "; ".join(inc))
         print("  CONDITION ROUTES, the condition profile per 100 recorded: %s" % "  ".join("%s %.2f" % kv for kv in pg.items()))
+        # ---- the two other readings of the same fit, and what the check rows show about the condition
+        cp = condition_pins(D); uh = [t for t in ET if t["name"] == "dress by hours"][0]
+        print("  THE READING CONDITION: the joint fit read at plain clothes, first stop, hour zero is the golden (%s %.2f per cent, set %s)" % (NAMES[m2], 100 * e2g, gset))
+        for lab, key in (("a uniformed team, first stop, hour zero", "read_uniformed"), ("plain clothes, first stop, hour one", "read_hour_one")):
+            L = loss(Bg, ER[key], G)
+            print("     read at %-40s %s %.2f per cent; losses %s; set %s" % (lab + ":", NAMES[m2], 100 * share(Bg, ER[key])[m2], np.round(L, 1).tolist(), funded(L, line)))
+        print("     the check rows at the boarding stop, one to under two hours into a sweep: plain-clothes checks record %.2f per cent with no valid fare "
+              "(%d checks, %.1f riders a check), uniformed teams %.2f (%d checks, %.1f riders a check); plain over uniformed by corridor %s; by stop order 0 to 4 %s"
+              % (cp["plain"], cp["checks"][0], cp["riders"][0], cp["uniformed"], cp["checks"][1], cp["riders"][1], np.round(cp["by_corridor"], 2).tolist(),
+                 np.round(cp["by_stop"], 2).tolist()))
+        print("     the earliest plain-clothes check sits %.2f hours into its sweep; uniformed checks at the first stop inside a sweep's first quarter hour: %d; "
+              "the dress by hours term takes %.1f off the scaled deviance on 1 term (p %.2g)" % (cp["first_plain"], cp["early_uniformed"], -uh["d"], uh["tests"][0][3]))
         # ---- the cross
-        fam = np.array(family); calls = sorted(set(funded(f, line) for f in family))
-        print("  THE BATTERY: %d admitted counter rebuilds x %d admitted condition rebuilds = %d variants beside the golden; calls filed: %s" % (
-            len(BA), len(EA), len(family), ", ".join(calls)))
-        print("     %-8s %8s %8s %8s %8s   least room to the line (per cent), the variant" % ("corridor", "golden", "min", "max", "line"))
+        calls = sorted(set(funded(f, line) for f in family)); is_adm = np.array([te["admitted"] for tb, te in cross])
+        print("  THE BATTERY: %d admitted counter rebuilds x (%d admitted + %d banded share rebuilds) = %d variants beside the golden; calls filed: %s" % (
+            len(BA), len(EA), len(EB), len(family), ", ".join(calls)))
+        print("     %-8s %8s %8s %8s %8s   least room to the line (per cent), the variant   | the admitted alone: min, max, least room" % ("corridor", "golden", "min", "max", "line"))
         for c, nm in enumerate(NAMES):
-            side = fam[:, c] - line[c]; j = int(np.argmin(np.abs(side)))
-            print("     %-8s %8.1f %8.1f %8.1f %8.1f   %+5.1f  %s x %s" % (nm, golden[c], fam[:, c].min(), fam[:, c].max(), line[c], 100 * side[j] / line[c],
-                  cross[j][0]["name"], cross[j][1]["name"]))
+            side = fam[:, c] - line[c]; j = int(np.argmin(np.abs(side))); fa = fam[is_adm, c]; sa = fa - line[c]
+            print("     %-8s %8.1f %8.1f %8.1f %8.1f   %+5.1f  %s x %s   | %.1f, %.1f, %+.1f" % (nm, golden[c], fam[:, c].min(), fam[:, c].max(), line[c], 100 * side[j] / line[c],
+                  cross[j][0]["name"], cross[j][1]["name"], fa.min(), fa.max(), 100 * sa[int(np.argmin(np.abs(sa)))] / line[c]))
         print("  family spread %% of golden (max abs): %s" % np.round(100 * np.abs(fam / golden - 1).max(0), 1).tolist())
+        # the refused share rebuilds crossed the same way: where they would put the tight corridor
+        worst = []
+        for te in ET:
+            if te["verdict"] == "refused":
+                x = max(loss(tb["B"], te["rate"], G)[tight] for tb in BA) if golden[tight] < line[tight] else min(loss(tb["B"], te["rate"], G)[tight] for tb in BA)
+                worst.append((x, te["name"]))
+        over = [w for w in worst if (w[0] >= line[tight]) != (golden[tight] >= line[tight])]
+        print("     refused share rebuilds that put %s across its line of %.1f on some admitted counter rebuild: %d of %d (%s)" % (
+            NAMES[tight], line[tight], len(over), len(worst), "; ".join("%s %.1f" % (nm, x) for x, nm in sorted(over, reverse=True)) or "none"))
+        # what the logit rows would do to the bands if they were admitted
+        lg = [t for t in ET if "logit" in t["v"]]
+        fam_l = np.array(family + [loss(tb["B"], te["rate"], G) for tb in BA for te in lg])
+        bl = [band_of(golden[c], fam_l[:, c], line[c]) for c in range(R)]
+        print("  THE LOGIT LINK: refused on its link test; on the base counters its figures sit %s; were the %d logit rows admitted the calls would stay %s and "
+              "the bands would read %s (C2 %.2f to %.2f)" % (
+                  "inside every band" if all(bands[c][0] <= loss(Bg, t["rate"], G)[c] <= bands[c][1] for t in lg for c in range(R)) else "outside a band",
+                  len(lg), ", ".join(sorted(set(funded(f, line) for f in fam_l))),
+                  "; ".join("%s %.1f to %.1f" % (nm, bl[c][0], bl[c][1]) for c, nm in enumerate(NAMES) if np.abs(np.array(bl[c]) - np.array(bands[c])).max() > 0.05),
+                  100 * band_of(e2g, e2_fam + [float(share(tb["B"], te["rate"])[m2]) for tb in BA for te in lg])[0],
+                  100 * band_of(e2g, e2_fam + [float(share(tb["B"], te["rate"])[m2]) for tb in BA for te in lg])[1]))
         print("  routes, %% off the golden by corridor:")
         for k, v in list(lat.items()) + list(routes.items()) + list(run.items()):
-            print("     %-58s %s %s" % (k, pct(v, golden).tolist(), funded(v, line)))
+            print("     %-68s %s %s" % (k, pct(v, golden).tolist(), funded(v, line)))
         print("  the same in CAD thousand by corridor, with the truth, the family's range, the one-fact shortcuts and the over-corrections:")
         ext = [("truth", truth), ("golden", golden), ("family min", fam.min(0)), ("family max", fam.max(0))] + list(lat.items()) + list(routes.items()) + list(run.items()) + [
             ("one-fact SB", loss(Brt[sb_one], eg, G)), ("one-fact SE", loss(Bg, ER[se_one], G)), ("over SB", loss(over_b, eg, G)), ("over SE", loss(Bg, over_e, G))]
         for k, v in ext:
-            print("     %-58s %s" % (k, np.round(v, 1).tolist()))
+            print("     %-68s %s" % (k, np.round(v, 1).tolist()))
         print("  %s boardings 2026 (thousand) by counter route: %s" % (NAMES[m1], "  ".join("%s %.0f" % (h, Brt[h][m1].sum()) for h in Brt)))
         print("  %s no-fare rate (per cent) by inspection route: %s" % (NAMES[m2], "  ".join("%s %.2f" % (h, 100 * share(Bg, ER[h])[m2]) for h in ER)))
         print("  across the battery: %s boardings %.0f to %.0f thousand; %s rate %.2f to %.2f per cent (with SB lost it reads %.2f)" % (
@@ -912,15 +1326,14 @@ def core(seed, verbose=True):
             sb_one, NAMES[m1], 100 * (Brt[sb_one][m1].sum() / b1g - 1), se_one, NAMES[m2], 100 * (share(Bg, ER[se_one])[m2] / e2g - 1),
             funded(loss(Bg, ER[se_one], G), line)))
         print("  falsification, counters part (closing gap + type disagreement, per 100): %s" % "  ".join("%s %.2f" % kv for kv in sym.items()))
-        # ---- every route and setting on the bands (the battery's range and a quarter of its width each side; a figure is
-        # taken as earned inside its band stretched by half again about the golden, as corelib prices it)
-        def band(g, fam_):
-            lo, hi = min(min(fam_), g), max(max(fam_), g); return lo - 0.25 * (hi - lo), hi + 0.25 * (hi - lo)
-        bands = [band(golden[c], fam[:, c]) for c in range(R)]; bc1 = band(b1g, b1_fam); bc2 = band(e2g, e2_fam)
+        # ---- every route and setting on the bands (a figure is taken as earned inside its band stretched by half again
+        # about the golden, as corelib prices it), on the house rubric and on the v4 rubric
         got = lambda x, g, bd: g - 1.5 * (g - bd[0]) <= x <= g + 1.5 * (bd[1] - g)
-        print("  BANDS from the battery: C1 %.0f to %.0f; C2 %.2f to %.2f; %s" % (bc1[0], bc1[1], 100 * bc2[0], 100 * bc2[1],
-              "; ".join("%s %.1f to %.1f" % (nm, bands[c][0], bands[c][1]) for c, nm in enumerate(NAMES))))
-        print("  EVERY ROUTE AND SETTING ON THE BANDS (house rubric: 9 kept, 18 the call, 10 a component, 53 over the eight asks):")
+        print("  BANDS (the battery's range and a quarter of its width each side; a corridor's band stops at its line): C1 %.0f to %.0f; C2 %.2f to %.2f; %s" % (
+            bc1[0], bc1[1], 100 * bc2[0], 100 * bc2[1], "; ".join("%s %.1f to %.1f" % (nm, bands[c][0], bands[c][1]) for c, nm in enumerate(NAMES))))
+        print("  EVERY ROUTE AND SETTING ON THE BANDS (house rubric: 9 kept, 18 the call, 10 a component, 53 over the eight asks; v4 rubric: 7, 14, 17, 45; a figure "
+              "is earned inside its band stretched by half again about the golden, as corelib prices it; `strict` counts the stated bands with no stretch):")
+        inb = lambda x, bd: bd[0] <= x <= bd[1]
         priced = [("SB lost (boardings as recorded, the golden rate)", Brt["raw"], eg), ("SE lost (the golden boardings, the recorded rate)", Bg, ER["stratified"]),
                   ("reflex (both lost)", Brt["raw"], ER["stratified"]), ("direct", Brt["raw"], ER["raw"]), ("rigorous", Brt["to_mean"], ER["standard_reg"]),
                   ("generous (larger side, the network factor weighted by boardings)", Brt["to_max"], nfb(Brt["to_max"])),
@@ -931,14 +1344,27 @@ def core(seed, verbose=True):
                   ("hedge", Brt["raw"], ER["stratified"]), ("cutoff", Brt["crowd_flat"], ER["cut_first_stop"]),
                   ("cutoff, first stop in the first hour", Brt["crowd_flat"], ER["cut_early_first"]), ("cutoff, plain clothes only", Brt["crowd_flat"], ER["cut_plain"]),
                   ("cutoff, clean cell", Brt["crowd_flat"], ER["cut_clean_cell"]), ("cutoff, larger side and first stop", Brt["to_max"], ER["cut_first_stop"]),
+                  ("the golden fit read at a uniformed team, first stop, hour zero", Bg, ER["read_uniformed"]),
+                  ("the golden fit read at plain clothes, first stop, hour one", Bg, ER["read_hour_one"]),
                   ("one-fact SB (%s) with the golden rate" % sb_one, Brt[sb_one], eg), ("one-fact SE (%s) with the golden boardings" % se_one, Bg, ER[se_one]),
                   ("the golden with the first refused log curve (log above 3)", [x for x in G["BT"] if x["name"] == "log above 3"][0]["B"], eg)]
         for nm, Bx, rt in priced:
-            L = loss(Bx, rt, G); ok = funded(L, line) == funded(golden, line)
+            L = loss(Bx, rt, G); ok = funded(L, line) == gset
             asks = [NAMES[c][0] for c in range(R) if got(L[c], golden[c], bands[c])]
             k1 = got(Bx[m1].sum(), b1g, bc1); k2 = got(share(Bx, rt)[m2], e2g, bc2)
-            print("     %-68s call %-5s %-5s C1 %-3s C2 %-3s asks %-8s earns %2.0f" % (nm, funded(L, line), "right" if ok else "wrong", "yes" if k1 else "no",
-                  "yes" if k2 else "no", "".join(asks) or "none", 9 + 18 * ok + 10 * k1 + 10 * k2 + 53 * len(asks) / 8.0))
+            sa = [NAMES[c][0] for c in range(R) if inb(L[c], bands[c])]; s1 = inb(Bx[m1].sum(), bc1); s2 = inb(share(Bx, rt)[m2], bc2)
+            print("     %-68s call %-5s %-5s C1 %-3s C2 %-3s asks %-8s earns %3.0f house, %3.0f v4 | strict: C1 %-3s C2 %-3s asks %-8s %3.0f house, %3.0f v4" % (
+                nm, funded(L, line), "right" if ok else "wrong", "yes" if k1 else "no", "yes" if k2 else "no", "".join(asks) or "none",
+                9 + 18 * ok + 10 * k1 + 10 * k2 + 53 * len(asks) / 8.0, 7 + 14 * ok + 17 * k1 + 17 * k2 + 45 * len(asks) / 8.0,
+                "yes" if s1 else "no", "yes" if s2 else "no", "".join(sa) or "none",
+                9 + 18 * ok + 10 * s1 + 10 * s2 + 53 * len(sa) / 8.0, 7 + 14 * ok + 17 * s1 + 17 * s2 + 45 * len(sa) / 8.0))
+        # ---- every rebuild's one-line definition and the sentence of its verdict
+        print("  DEFINITIONS, counter rebuilds:")
+        for t in G["BT"]:
+            print("     %s: %s%s" % (t["name"], t["defn"], "" if t["admitted"] else " | refused: " + t["why"]))
+        print("  DEFINITIONS, share rebuilds:")
+        for t in ET:
+            print("     %s: %s | %s: %s" % (t["name"], t["defn"], t["verdict"], t["why"]))
     return spec
 
 
