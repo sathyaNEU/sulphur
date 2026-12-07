@@ -1,0 +1,55 @@
+{
+ "task": "task33",
+ "status": "DESIGN",
+ "domain": "physical-environmental-sciences",
+ "subdomain": "reliability-life-data",
+ "objective": "root-cause",
+ "stage": 2,
+ "stage_name": "design",
+ "updated": "2026-12-07",
+ "doctrine": "throughout",
+ "architecture": 1,
+ "loops": 0,
+ "resume": "/build task33 from 3",
+ "history": [
+  {
+   "date": "2026-12-07",
+   "event": "slot taken (status.py new); Root-Cause Analysis in physical-environmental-sciences / reliability-life-data; the core is being drawn"
+  },
+  {
+   "date": "2026-12-07",
+   "event": "core proved (generator/core.py, seed 14, CORE PASS level 4), card registered (WARN, no BLOCK), design note to precut exit 0, prompt drafted to voice-check PASS; handed to /build from stage 3"
+  }
+ ],
+ "analysis_type": "Root-Cause Analysis",
+ "level": 4,
+ "call": "B (Redbank Cylinder Works) step-in at 24.2 workmanship returns per 100 jobs fitted, D (Kestrel Field Hydraulics) improvement plan at 11.3, A (Voss-Hadley exchange centre) and C (Brolga site workshop) standard met at 2.3 and 1.7",
+ "core": {
+  "file": "generator/core.py",
+  "seed": 14,
+  "exit": 0,
+  "last_line": "CORE PASS level 4  task33",
+  "date": "2026-12-07",
+  "seconds": 54
+ },
+ "precut": {
+  "exit": 0,
+  "date": "2026-12-07",
+  "last_line": "PASS  task33: 118 checks, 0 FAIL, 5 WARN"
+ },
+ "guard": {
+  "check": "WARN, no BLOCK (repeat.gate_g, skeleton.house_lesson twice, skeleton.house_shell)",
+  "date": "2026-12-07"
+ },
+ "voice_check": {
+  "exit": 0,
+  "date": "2026-12-07"
+ },
+ "thin": [
+  "every corelib row passes on 4 of 8 seeds run in full (13, 14, 16, 18); seed 14 ships",
+  "the cut-off route earns 47 on the house rubric and 56 on the v4 rubric and lands both critical components",
+  "the halfway average-share routes earn 54 (target 50, bar 60)",
+  "A's band (0.3 to 6.9) spans most of its class",
+  "level 4, two stumps of one family (a standing state on the serial, a standing state on the position)"
+ ]
+}
