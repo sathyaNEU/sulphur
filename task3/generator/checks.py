@@ -243,6 +243,92 @@ def main():
         Lc = core.loss(Bg, core.model(D, v)[0], G)
         ok(erow[nm]["verdict"] == verdict and Lc[2] < line[2] and funds(Lc) == F["call"] and abs(round(Lc[2], 1) - erow[nm]["calder"]) < 0.05,
            "SF18 %s: %s, Calder %.1f under its line of %.1f" % (nm, verdict, Lc[2], line[2]))
+    # SF19 the knots under each side's own load: the base's knots, or knots scaled to the smaller load (golden: neither,
+    # the base reads the two-side load); same call: the plain own-side load is admitted inside every band, and the
+    # knots scaled to 0.6, 0.7 and 0.8 are refused by the counter test with their figures and file the golden's set
+    own_ = crow("load each side's own")
+    Lown = core.loss(own_["B"], eg, G)
+    sk_ = []
+    for f_ in (0.6, 0.7, 0.8):
+        Fx = core.fit_miss(W, kn=core.KN * f_, per="side1")
+        st = core.counter_stats(W, "golden", F=Fx)
+        sk_.append((st["gap"] / gap0, st["dev"], core.miss_at(Fx), st["B"][7].sum(), funds(core.loss(st["B"], eg, G))))
+    ok(own_["admitted"] and all(bands[n][0] <= Lown[c_] <= bands[n][1] for c_, n in enumerate(NAMES)) and
+       F["holt_boardings_2026_band"][0] <= own_["B"][7].sum() <= F["holt_boardings_2026_band"][1] and
+       all(g_ <= core.GAP_MAX and d_ > core.DEV_MAX and q_ <= core.QUIET_MAX and fs_ == F["call"] for g_, d_, q_, _, fs_ in sk_) and
+       all("%.2f, %.1f; Holt %s" % (g_, d_, "{:,.0f}".format(h_)) in SUB for g_, d_, _, h_, _ in sk_) and
+       [(x["gap_ratio"], x["type_disagreement"], x["holt_boardings"]) for x in S_["side1_knots"]] ==
+       [(round(g_, 2), round(d_, 1), round(h_)) for g_, d_, _, h_, _ in sk_],
+       "SF19 each side's own load is admitted inside every band; with the knots at 0.6, 0.7, 0.8 of the base's it is "
+       "refused on the type disagreement alone (%s) and files the call" % "; ".join(
+           "%.2f, %.1f, Holt %.0f" % (g_, d_, h_) for g_, d_, _, h_, _ in sk_))
+    # the two shortcut rows of Step 3, rebuilt from the blocks' words alone (no core.sides, no core.xref)
+    cells_ = P["cells"]
+    yr_ = {}
+    for c in cells_:
+        a_ = yr_.setdefault((c["route"], c["d"], c["band"], c["vt"]), [0, 0.0, 0.0])
+        a_[0] += c["n"]; a_[1] = a_[1] + c["on"]; a_[2] = a_[2] + c["off"]
+    dref_ = {k_[:3]: (v_[1] / v_[0], v_[2] / v_[0]) for k_, v_ in yr_.items() if k_[3] == 3 and v_[0] >= 200}
+
+    def shortcut(how):
+        num = den = 0.0; acc = {}; hb = 0.0
+        for c in cells_:
+            n_, o_, f_ = yr_[(c["route"], c["d"], c["band"], c["vt"])]
+            if how == "busy":            # both sides raised a tenth where the base load is above 5 passages per door
+                up = np.where((o_ + f_) / n_ / c["doors"] > 5, 1.1, 1.0); o, f = c["on"] * up, c["off"] * up
+            else:                        # each type's passages per trip scaled stop by stop to type D's
+                rd = dref_.get((c["route"], c["d"], c["band"]))
+                if rd is None:
+                    o, f = c["on"], c["off"]
+                else:
+                    o = c["on"] * np.where(o_ > 0, rd[0] / np.maximum(o_ / n_, 1e-9), 1.0)
+                    f = c["off"] * np.where(f_ > 0, rd[1] / np.maximum(f_ / n_, 1e-9), 1.0)
+            num += abs(o.sum() - f.sum()); den += o.sum() + f.sum()
+            m_ = (o.sum() + f.sum()) / 2
+            if P["corr"][c["route"]] == NAMES.index("Holt"):
+                hb += m_
+            acc.setdefault((c["route"], c["d"], c["month"], c["band"]), {})[c["vt"]] = m_ / c["n"]
+        dev = 0.0
+        for t in range(3):
+            for b_ in range(4):
+                pr = [(v_[t], v_[3]) for k_, v_ in acc.items() if k_[3] == b_ and t in v_ and 3 in v_]
+                dev = max(dev, abs(sum(x[0] for x in pr) / sum(x[1] for x in pr) - 1))
+        return round(hb / 1e3), round(100 * num / den, 2), round(100 * dev, 1)
+    hb1, hb2 = shortcut("busy"), shortcut("typeD")
+    holt_g = sorted({k_[:3] for k_ in yr_ if P["corr"][k_[0]] == NAMES.index("Holt")})
+    dmax = max(yr_.get(g_ + (3,), [0])[0] for g_ in holt_g)
+    st3_ = SUB[SUB.index("\n3. Boardings"):SUB.index("\n   The counter fit")]
+    ok(hb1 == (S_["holt_busy_tenth"], S_["counter_check"]["crowd_flat"]["closing_gap"], S_["counter_check"]["crowd_flat"]["type_disagreement"])
+       and "is above 5 passages per door, then each trip group set to the mean of its sides) %s (%.2f and %.1f)" % (
+           "{:,}".format(hb1[0]), hb1[1], hb1[2]) in st3_,
+       "a flat tenth on busy doors rebuilt from its words: Holt %s, %.2f and %.1f" % hb1)
+    ok(hb2 == (S_["holt_types_to_newest"], S_["counter_check"]["xtype_bal"]["closing_gap"], S_["counter_check"]["xtype_bal"]["type_disagreement"])
+       and "where type D ran 200 trips or more there, then the mean) %s (%.2f and %.1f)" % ("{:,}".format(hb2[0]), hb2[1], hb2[2]) in st3_
+       and not any(g_ in dref_ for g_ in holt_g) and hb2[0] == S_["holt_to_mean"] and
+       "none of Holt's %d route, direction and band groups has such a reference (type D ran %d trips at most in any)" % (len(holt_g), dmax) in st3_,
+       "sensor types scaled to type D rebuilt from its words: Holt %s, %.2f and %.1f; none of Holt's %d groups has a type D "
+       "reference (%d trips at most), so Holt is the mean-of-sides figure" % (hb2 + (len(holt_g), dmax)))
+    cr0_ = reader.counters(T, reg)[1]
+    ok(cr0_["rows"] - cr0_["out_of_service_rows"] - cr0_["reposted_rows"] == S_["stop_rows_two_removals"] == 116619 and
+       cr0_["stop_rows"] == S_["stop_rows_kept"] == 113462 and
+       "which leaves 116,619 stop rows; with the renumbered routes' May rows (old and new numbers) merged by stop, "
+       "113,462 stop rows remain" in SUB, "Step 1 states the stop rows after the two removals (116,619) and once the "
+       "renumbered routes' May rows are merged by stop (113,462)")
+    rg_ = REB["light ridge"]["ridge"]
+    ok(rg_ == 0.5 and "a light ridge (0.5 on every coefficient: 0.5 times the identity appended to the scaled rows, "
+       "with zero targets)" in SUB, "the light ridge's strength and how it enters, as core.fit_miss applies it")
+    f5_ = [x for x in S_["condition_rebuilds"]["rows"] if x["name"] == "fitted on the first five hours"][0]
+    ok(f5_["admitted"] and "and the fit on the first five hours (fitted on the check rows of a sweep's first five hours, "
+       "the deviance read on every row; the rise on the 1 term it gives up %.1f, p %.2g; Garrow %.2f)" % (
+           f5_["scaled_deviance"], f5_["p"], f5_["garrow_pct"]) in SUB, "the first-five-hours fit's own test and p")
+    Xb_, _ = core.design(D, "base", core._T)
+    Xk_, _ = core.design(D, "kcat", core._T)
+    sbk_ = [x for x in S_["condition_rebuilds"]["rows"] if x["name"] == "stop order by step"][0]
+    ok(Xk_.shape[1] == Xb_.shape[1] + 3 and any(np.allclose(Xk_[:, j], D[:, 2] * D[:, 3]) for j in range(Xk_.shape[1])) and
+       "Stop order by step is stop order as steps (1, 2, 3 or more, and a slope past 3) in place of its slope in the "
+       "stop order effect only, the uniformed x stop order term staying on the slope (3 added terms, %.1f off the scaled "
+       "deviance, p %.2g)" % (sbk_["own"][1], sbk_["own"][2]) in SUB,
+       "stop order by step: steps in the main effect only, the dress by stop order term on the slope (core.design)")
     # SF1 extended: the fit read at the two other conditions, and the rows' own pins, from the check log
     ru, rh = core.model(D, "base", at=(1.0, 0.0, 0.0))[0], core.model(D, "base", at=(0.0, 0.0, 1.0))[0]
     ok(funds(core.loss(Bg, ru, G)) == ["Ashby", "Brook"] and funds(core.loss(Bg, rh, G)) == ["Ashby", "Brook", "Garrow"] and

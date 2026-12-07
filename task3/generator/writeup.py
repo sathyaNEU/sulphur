@@ -84,6 +84,7 @@ def test_short(x):
 
 # a p printed by '%.2g' below 0.0001 comes out in scientific notation; it is printed 'under 0.0001' (display only)
 SCI = re.compile(r"(?<![\w.])\d(?:\.\d+)?e-\d+")
+BUSY = 5            # core.sides 'crowd_flat': c["x"] > 5.0, the base fit's load (core.loads, per="rdbt")
 ALL4 = "the dress, stop order, dress by stop order and hours effects"
 Q8_ROWS = ("knots 0.5,1,2,4,7,11,16,24", "quartic above 0")
 SCALINGS = ("rows unscaled", "rows scaled by one over passages", "rows scaled by one over trips", "rows scaled by one over root trips")
@@ -203,14 +204,15 @@ def write(path, F):
     w("")
     w("1. Conformed the records. `apc_stop_counts_2026.csv` holds %s stop rows; %s are runs out of service "
       "(`in_service` N, zero passages, not revenue service under PCS-2 section 1.2) and %s are a second upload of a "
-      "month's summaries for one route and band (a second `load_id` on the same key), which leaves %s stop rows in %s "
-      "trip groups by route, direction, time band, sensor type and month. Routes were mapped through "
+      "month's summaries for one route and band (a second `load_id` on the same key), which leaves %s stop rows; with "
+      "the renumbered routes' May rows (old and new numbers) merged by stop, %s stop rows remain in %s trip groups by "
+      "route, direction, time band, sensor type and month. Routes were mapped through "
       "`route_register.csv` (%s routes renumbered at the 3 May 2026 service change, both numbers posted in May), stops "
       "through `stop_register.csv`, sensor types read in either case and doors per type from "
       "`fleet_sensor_register.csv`. `inspection_checks_2024_2026.csv` holds %s checks in %s sweeps; %s check rows in %s "
       "sweeps were keyed from paper (stop order as B or B+n, whole minutes); %s riders checked, %s without a valid fare "
       "(%s per cent across the network as recorded)." % (
-          k(S["counter_rows"]), k(S["out_of_service_rows"]), k(S["reposted_rows"]), k(S["stop_rows_kept"]),
+          k(S["counter_rows"]), k(S["out_of_service_rows"]), k(S["reposted_rows"]), k(S["stop_rows_two_removals"]), k(S["stop_rows_kept"]),
           k(S["cells"]), S["renumbered_routes"], k(S["check_rows"]), k(S["sweeps"]), k(S["paper_rows"]),
           k(S["paper_sweeps"]),
           k(S["riders_checked"]), k(S["no_valid_fare"]), two(S["recorded_rate_network_pct"])))
@@ -221,6 +223,8 @@ def write(path, F):
           k(S["holt_recorded"]), two(S["garrow_recorded_pct"]), one(S["reflex"]["Ashby"]), one(S["reflex"]["Brook"]),
           one(S["reflex"]["Garrow"]), one(S["reflex"]["Holt"])))
     cc = S["counter_check"]
+    xr = S["xtype_ref"]
+    assert xr["holt_with_ref"] == 0 and S["holt_types_to_newest"] == S["holt_to_mean"]
     cr, cv, cb = S["counter_record"], S["curve"], S["counter_rebuilds"]
     ty = cr["out_under_in_by_type_pct"]
     ad = lambda h: ", ".join("%.3f" % x for x in cc[h]["a_over_d"])
@@ -235,16 +239,22 @@ def write(path, F):
       "from 1, per 100. As recorded they read %s and %s, type A at %s of type D by band (AM peak, midday, PM peak, "
       "evening). Scaling each trip group to the mean of its two sides closes every trip but files Holt at %s thousand "
       "(%s and %s; type A %s of D); the larger side files %s (%s and %s; %s); %s files %s (%s and %s; type A %s of D, "
-      "since a flat factor leaves the recorded ratios as they are), a flat tenth on busy doors %s (%s and %s), sensor "
-      "types scaled to type D %s (%s and %s)." % (
+      "since a flat factor leaves the recorded ratios as they are); a flat tenth on busy doors (both sides raised a "
+      "tenth at stops whose load (the counter fit's, below) is above %s passages per door, then each "
+      "trip group set to the mean of its sides) %s (%s and %s); sensor types scaled to type D (each type's passages per "
+      "trip scaled stop by stop to type D's on the same route, direction and band where type D ran %s trips or more "
+      "there, then the mean) %s (%s and %s), the mean-of-sides figure, since none of Holt's %s route, direction and "
+      "band groups has such a reference (type D ran %s trips at most in any)." % (
           one(cr["out_below_in_pct"]), k(cr["trip_groups"]), one(ty["A"]), one(ty["B"]), one(ty["C"]), one(ty["D"]),
           two(cc["raw"]["closing_gap"]), one(cc["raw"]["type_disagreement"]), ad("raw"), k(S["holt_to_mean"]),
           two(cc["to_mean"]["closing_gap"]), one(cc["to_mean"]["type_disagreement"]), ad("to_mean"),
           k(S["holt_larger_side"]), two(cc["to_max"]["closing_gap"]), one(cc["to_max"]["type_disagreement"]), ad("to_max"),
           cc["vendor"]["label"], k(S["holt_vendor"]),
           two(cc["vendor"]["closing_gap"]), one(cc["vendor"]["type_disagreement"]), ad("vendor"),
-          k(S["holt_busy_tenth"]), two(cc["crowd_flat"]["closing_gap"]), one(cc["crowd_flat"]["type_disagreement"]),
-          k(S["holt_types_to_newest"]), two(cc["xtype_bal"]["closing_gap"]), one(cc["xtype_bal"]["type_disagreement"])))
+          BUSY, k(S["holt_busy_tenth"]), two(cc["crowd_flat"]["closing_gap"]), one(cc["crowd_flat"]["type_disagreement"]),
+          xr["min_trips"], k(S["holt_types_to_newest"]), two(cc["xtype_bal"]["closing_gap"]),
+          one(cc["xtype_bal"]["type_disagreement"]), num_word(xr["holt_groups"]) if xr["holt_groups"] <= 10 else xr["holt_groups"],
+          xr["holt_d_trips_max"]))
     w("   The counter fit: %s. That is %s year groups and %s coefficients; boardings are the closed way in, summed by "
       "corridor and band. The fitted miss, per cent of true passages at loads of %s per door, way in: %s; way out: %s. "
       "The closing gap falls to %s and the type disagreement to %s (type A %s of D); %s to %s per cent of each "
@@ -273,12 +283,14 @@ def write(path, F):
     lean_a = [x for x in adm if x["family"] == "lean"]
     w("   %s of %s rebuilds pass (the largest closing gap ratio among them %s, the largest type disagreement %s): the base "
       "and %s others, namely %s other knot sets, the curves leaned together from %s to %s, "
-      "month groups, the month's load, the load over all sensor types, each half year, a light ridge, the miss as a "
+      "month groups, the month's load, the load over all sensor types, each half year, a light ridge (%s on every "
+      "coefficient: %s times the identity appended to the scaled rows, with zero targets), the miss as a "
       "share, no closing and the larger corrected side; across them Holt runs %s to %s thousand. Among them the load "
       "each side's own (%s; %s; Holt %s) and the four other row scalings (%s; Holt %s to %s thousand)." % (
           cb["admitted"], cb["tried"], two(cb["max_admitted_ratio"]), one(cb["max_admitted_dev"]),
           cb["admitted_besides_base"], num_word(sum(1 for x in adm if x["family"] == "knots")),
-          lean_a[0]["param"].split(" = ")[1], lean_a[-1]["param"].split(" = ")[1], k(cb["holt_admitted"][0]),
+          lean_a[0]["param"].split(" = ")[1], lean_a[-1]["param"].split(" = ")[1], S["ridge"], S["ridge"],
+          k(cb["holt_admitted"][0]),
           k(cb["holt_admitted"][1]), two(own["gap_ratio"]), one(own["type_disagreement"]), k(own["holt_boardings"]),
           "rows unscaled or scaled by one over " + listing([x["name"].split(" over ")[1] for x in sc[1:]], "or"), k(min(x["holt_boardings"] for x in sc)), k(max(x["holt_boardings"] for x in sc))))
     ref = [x for x in cb["rows"] if not x["admitted"]]
@@ -311,7 +323,14 @@ def write(path, F):
                 two(max(x["gap_ratio"] for x in rows)), one(min(x["type_disagreement"] for x in rows)),
                 one(max(x["type_disagreement"] for x in rows)),
                 "" if not out_ else "; Holt outside its band at %s" % "; ".join("%s (%s)" % (x["param"], k(x["holt_boardings"])) for x in out_)))
+    sk = S["side1_knots"]
     for x in ones:
+        if x["name"] == "load twice each side's own":
+            cls.append("load each side's own with the base's knots scaled to %s of them, three further rebuilds between "
+                       "it and twice it (the knots at 0.5): %s, each on the type disagreement alone, each filing the "
+                       "golden's set" % (listing(["%s" % y["scale"] for y in sk]),
+                                         "; ".join("%s, %s; Holt %s" % (two(y["gap_ratio"]), one(y["type_disagreement"]),
+                                                                        k(y["holt_boardings"])) for y in sk)))
         cls.append("%s: %s" % (strip(x["defn"]), cfig(x)))
     w("   The %s refused, by family, each a change to the base fit (closing gap ratio, type disagreement, then "
       "the statistic at one passage per door where it refuses, and Holt's boardings where it leaves the band or its "
@@ -383,14 +402,17 @@ def write(path, F):
           eb["banded"], eb["refused"]))
     ea = [x for x in eb["rows"][1:] if x["admitted"]]
     dc = rw["dress effect by corridor"]
-    rest_a = [x for x in ea if x is not dc]
+    rest_a = [x for x in ea if x["family"] == "lean"]
+    f5 = rw["fitted on the first five hours"]
+    assert [x for x in ea if x is not dc and x not in rest_a] == [f5]
     w("   Admitted (%s): the base; the dress effect by corridor (%s terms, %s off the scaled deviance, p %s; Calder %s, "
-      "Garrow %s); %s (p %s to %s; Garrow %s to %s)." % (
+      "Garrow %s); the condition effects leaned to %s (p %s to %s; Garrow %s to %s); and the fit on the first five "
+      "hours (%s; %s; Garrow %s)." % (
           eb["admitted"], dc["own"][0], one(dc["own"][1]), "%.2g" % dc["p"], one(dc["calder"]), two(dc["garrow_pct"]),
-          listing(["the condition effects leaned to %s" % listing([x["param"].split(" = ")[1] for x in rest_a if x["family"] == "lean"])] +
-                  ["the %s" % x["name"].replace("fitted on ", "fit on ") for x in rest_a if x["family"] != "lean"]),
+          listing([x["param"].split(" = ")[1] for x in rest_a]),
           "%.2g" % min(x["p"] for x in rest_a), "%.2g" % max(x["p"] for x in rest_a),
-          two(min(x["garrow_pct"] for x in rest_a)), two(max(x["garrow_pct"] for x in rest_a))))
+          two(min(x["garrow_pct"] for x in rest_a)), two(max(x["garrow_pct"] for x in rest_a)),
+          x_defn(f5), f5["tests"].replace(": ", " ", 1), two(f5["garrow_pct"])))
     bd = [x for x in eb["rows"] if x["banded"]]
     groups, seen = [], set()
     for x in bd:
@@ -415,9 +437,11 @@ def write(path, F):
             rng([x["garrow_pct"] for x in rows], two), rng([x["calder"] for x in rows], one)))
     w4 = lambda t: w(t.replace(ALL4, "all four effects").replace(cap(ALL4), "All four effects").replace(
         "of the four effects", "of the four effects (dress, stop order, dress by stop order, hours)", 1))
-    w4("   Banded (%s): %s. Among them all four effects by corridor: %s (%s off the scaled deviance on %s terms, p %s, AIC "
+    sb = rw["stop order by step"]
+    w4("   Banded (%s): %s. Stop order by step is %s in the stop order effect only, the uniformed x stop order term "
+       "staying on the slope (%s added terms, %s off the scaled deviance, p %s). Among them all four effects by corridor: %s (%s off the scaled deviance on %s terms, p %s, AIC "
       "worse by %s; Calder %s, Garrow %s); all four by band: %s (%s on %s, p %s; Garrow %s)." % (
-          eb["banded"], "; ".join(bcl), r26["verdict"], one(r26["own"][1]), r26["own"][0], "%.2g" % r26["own"][2],
+          eb["banded"], "; ".join(bcl), x_defn(sb), sb["terms"], one(sb["own"][1]), "%.2g" % sb["own"][2], r26["verdict"], one(r26["own"][1]), r26["own"][0], "%.2g" % r26["own"][2],
           one(r26["aic"]), one(r26["calder"]), two(r26["garrow_pct"]), r27["verdict"], one(r27["own"][1]), r27["own"][0],
           "%.2g" % r27["own"][2], two(r27["garrow_pct"])))
     near2 = [rw[n] for n in NEAR_OWN]

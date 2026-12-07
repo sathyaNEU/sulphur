@@ -468,6 +468,42 @@ def _tests_text(t):
     return plain_p(out[0] + ", " + "; ".join(out[1:]) if out[0] == "over the whole classification" else "; ".join(out))
 
 
+def xtype_coverage(X):
+    """The shortcut that scales every sensor type to type D (core.sides 'xtype_bal' on core.xref): how many route,
+    direction and band groups carry a type D reference (type D ran 200 trips or more there), network-wide and on Holt."""
+    G = X["G"]; W, ref, m1 = G["W"], G["ref"], G["m1"]
+    groups = sorted({(c["route"], c["d"], c["band"]) for c in W["cells"]})
+    holt = [g_ for g_ in groups if W["corr"][g_[0]] == m1]
+    dtrips = {}
+    for c in W["cells"]:
+        if c["vt"] == 3:
+            k_ = (c["route"], c["d"], c["band"]); dtrips[k_] = dtrips.get(k_, 0) + c["n"]
+    return {"groups": len(groups), "with_ref": sum(1 for g_ in groups if g_ in ref), "holt_groups": len(holt),
+            "holt_with_ref": sum(1 for g_ in holt if g_ in ref), "holt_d_trips_max": max(dtrips.get(g_, 0) for g_ in holt),
+            "min_trips": 200}
+
+
+def side1_knots(X):
+    """Each side's own load with the base's knots scaled down (0.6, 0.7 and 0.8 of them; twice the load is the knots
+    at 0.5): three further counter rebuilds, through core's own fit, statistics and limits. Refused rows, so they enter
+    no band and no count of core's table."""
+    G, eg = X["G"], X["eg"]
+    W, m1, line = G["W"], G["m1"], G["line"]
+    gap0 = core.counter_stats(W, "golden", F=core.fit_miss(W))["gap"]
+    out = []
+    for f in (0.6, 0.7, 0.8):
+        Fx = core.fit_miss(W, kn=core.KN * f, per="side1")
+        st = core.counter_stats(W, "golden", F=Fx)
+        ratio, dev, quiet = st["gap"] / gap0, st["dev"], core.miss_at(Fx, 1.0)
+        out.append({"scale": f, "gap_ratio": r(ratio, 2), "type_disagreement": r(dev, 1), "missed_at_one_pct": r(quiet, 2),
+                    "admitted": bool(ratio <= core.GAP_MAX and dev <= core.DEV_MAX and quiet <= core.QUIET_MAX),
+                    "refused_on": [w_ for w_, bad in (("closing gap", ratio > core.GAP_MAX), ("type disagreement", dev > core.DEV_MAX),
+                                                      ("missed at one passage per door", quiet > core.QUIET_MAX)) if bad],
+                    "holt_boardings": r(st["B"][m1].sum(), 0), "files": funded(loss(st["B"], eg, G), line)})
+    assert all(not x["admitted"] and x["files"] == CALL for x in out), out
+    return out
+
+
 def condition_rebuilds(X):
     """core.py's table of share rebuilds: the one test, the three verdicts with core's why, each rebuild's one-line
     definition, the thinnest group behind a freed effect, Calder's log standard errors, and where each files Garrow,
@@ -601,6 +637,11 @@ def steps(X):
                   "miss_out_pct": {"ABCD"[t]: miss_pct(F0, t, 1, LOADS) for t in range(4)}}
     S["counter_check"], S["counter_record"] = counter_part(X)
     S["counter_rebuilds"] = counter_rebuilds(X)
+    S["stop_rows_two_removals"] = ci["rows"] - ci["out_of_service_rows"] - ci["reposted_rows"]
+    assert S["stop_rows_two_removals"] > S["stop_rows_kept"]
+    S["xtype_ref"] = xtype_coverage(X)
+    S["ridge"] = [kw for nm, kw in core.REB_B if nm == "light ridge"][0]["ridge"]
+    S["side1_knots"] = side1_knots(X)
     # the condition step: the fit, its test, the rebuilds, the profile
     S["condition_rebuilds"] = condition_rebuilds(X)
     S["condition_check"], nfb = condition_part(X)

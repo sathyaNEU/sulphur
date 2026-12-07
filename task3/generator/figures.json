@@ -6663,6 +6663,7 @@
   "rho": 0.6,
   "rho_pct": 60,
   "riders_checked": 2644605,
+  "ridge": 0.5,
   "rigorous": {
    "Ashby": 269.2,
    "Brook": 191.1,
@@ -6875,9 +6876,63 @@
    "Garrow": 149.7,
    "Holt": 124.7
   },
+  "side1_knots": [
+   {
+    "admitted": false,
+    "files": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "gap_ratio": 1.13,
+    "holt_boardings": 1914.0,
+    "missed_at_one_pct": 0.0,
+    "refused_on": [
+     "type disagreement"
+    ],
+    "scale": 0.6,
+    "type_disagreement": 5.5
+   },
+   {
+    "admitted": false,
+    "files": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "gap_ratio": 1.1,
+    "holt_boardings": 1938.0,
+    "missed_at_one_pct": 0.0,
+    "refused_on": [
+     "type disagreement"
+    ],
+    "scale": 0.7,
+    "type_disagreement": 5.2
+   },
+   {
+    "admitted": false,
+    "files": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "gap_ratio": 1.07,
+    "holt_boardings": 1946.0,
+    "missed_at_one_pct": 0.0,
+    "refused_on": [
+     "type disagreement"
+    ],
+    "scale": 0.8,
+    "type_disagreement": 5.1
+   }
+  ],
   "smallest_cell_riders": 3821,
   "stop_cost": 1.9,
   "stop_rows_kept": 113462,
+  "stop_rows_two_removals": 116619,
   "stops_range": [
    36,
    45
@@ -6895,6 +6950,14 @@
    "Fenner": 101.3,
    "Garrow": 224.3,
    "Holt": 190.3
+  },
+  "xtype_ref": {
+   "groups": 128,
+   "holt_d_trips_max": 177,
+   "holt_groups": 16,
+   "holt_with_ref": 0,
+   "min_trips": 200,
+   "with_ref": 63
   }
  },
  "steps_r1": {

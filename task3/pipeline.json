@@ -1,17 +1,17 @@
 {
  "task": "task3",
- "status": "BUILD",
+ "status": "READY",
  "domain": "urban-regional-science",
  "subdomain": "municipal-service-demand-resource-allocation",
  "objective": "opportunity-sizing-decision",
- "stage": 3,
- "stage_name": "build",
+ "stage": 5,
+ "stage_name": "READY",
  "updated": "2026-12-07",
  "doctrine": "throughout",
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "resume": "/build resume task3 at stage 4: stage 3's third pass is done (Addendum 12 to 22 applied; gates.py task3 --full 0 FAIL, 4 WARN; target.zip byte-identical, md5 665f50e2a021aa7c2b0dcd2977fc875b; the golden ZIP re-cut). Next, the coordinator's: leak.py and voice-check.py on the prompt (no pack file changed), the one re-judge of the final cut (bands and the prompt moved), then READY.",
+ "resume": "the author: rewrite prompt.txt in your own words, keeping \"see\" or \"seen\" in the phrase about the inspector (riders who travel without a valid fare when they see no inspector about); run `python3 .claude/skills/guide-to-prompt/references/voice-check.py task3 --rewrite` (and leak.py) on the rewrite; upload the prompt and target.zip; generate the two runs; then `/triage-runs task3`",
  "call": "fund the 2027 fare inspection program on Ashby, Brook, Garrow and Holt; not on Dunmore, Calder, Elm or Fenner",
  "core": {
   "exit": 0,
@@ -190,17 +190,21 @@
   {
    "date": "2026-12-07",
    "event": "the architect's third ruling, on the re-judge of the re-cut build (DETERMINISTIC with FIX_NOW): the world, the data files, the ten golden figures and the call frozen; the share fit's rebuilds sorted by one likelihood-ratio test into admitted, banded and refused (7, 21 and 42 of 70; the 32-fit rebuild refused, the by-corridor and by-band rebuilds kept inside the bands); the logit link refused on a goodness-of-link test; the plain own-side load admitted and six refusal rows defined; the fit read at a uniformed team at hour zero and at plain clothes at hour one added as priced routes; the flat specification route re-based on the filed 1 per cent; eight bands re-derived on 1007 variants; prompt.txt changed by one phrase (when they see no inspector about); CORE PASS level 4 on seed 3301 (11 of the 16 seeds 3302 to 3317 also pass), precut exit 0; the note's Build brief carries Addendum 12 to 22 for the build"
+  },
+  {
+   "date": "2026-12-07",
+   "event": "stage 4 closed: the leak reader's three passes REVIEW, both lines harmless; the judge's three passes DETERMINISTIC, FIX_NOW in the blocks, pass 3's six fixes applied; gates.py task3 --full 0 FAIL, 4 WARN; READY"
   }
  ],
  "build": {
   "date": "2026-12-07",
-  "pass": "fourth (the layout ruling of 2026-12-07: both rebuild tables on the workbook's sheets, the blocks by family; then two wording fixes: no process word, p under 0.0001)",
+  "pass": "fourth, with the judge's third pass applied (six fixes in the answer blocks)",
   "entry": "python3 task3/generator/make.py",
   "target_digest": "e61626460ed455fc",
   "golden_digest": "10ee7426da8d0d5b",
   "core_md5": "08968ed3d0f3fdb1dd726646ec987cfa",
   "core_on_pack": "CORE PASS level 4  task3 (output md5 e3a23a44d5820638dfc9d159c91e24ec, the core block's; graded figures equal the note's)",
-  "checks": 192,
+  "checks": 199,
   "verify": "PASS (90 re-derivations)",
   "effort": {
    "careful": 9.0,
@@ -214,8 +218,8 @@
   "departure": "data_dictionary.docx not shipped (leak.py and dataset-generation section 3); definitions in RP-1 2.2 and PCS-2 1 and 2",
   "target_zip_md5": "665f50e2a021aa7c2b0dcd2977fc875b",
   "golden_zip_md5": "5eb1d6d96615cd3316dc07af6e160ce8",
-  "submission_md5": "6784017cdb5054399af06b5d850943ad",
-  "submission_bytes": 24564,
+  "submission_md5": "37ecd692a0a23480b546d93c8db6c090",
+  "submission_bytes": 25893,
   "battery": "1007 variants (36 admitted counter fits by 7 admitted and 21 banded share fits, less the golden pair), one call",
   "tables": "counter rebuilds 70: 36 admitted, 34 refused; share rebuilds 70: 7 admitted, 21 banded, 42 refused; tabled on the workbook's 5 Rebuilds sheet, stated by family in Steps 3 and 4",
   "core_prices": {
@@ -238,5 +242,79 @@
   },
   "pack_vs_second_cut": "target.zip byte-identical (no file under target/ moved)",
   "fork_rows_added": "SF13 to SF18 with their checks.py assertions; SF1's assertion extended (the two readings and the rows' pins)"
+ },
+ "stage4": {
+  "date": "2026-12-07",
+  "leak_reader": [
+   {
+    "pass": 1,
+    "date": "2026-12-06",
+    "target_zip_md5": "10b298ce8169d47310a7e8fccc976492",
+    "mechanical": "REVIEW (2 lines: counting_standard.pdf, revenue_protection_policy.pdf)",
+    "ruling": "both harmless"
+   },
+   {
+    "pass": 2,
+    "date": "2026-12-06",
+    "target_zip_md5": "665f50e2a021aa7c2b0dcd2977fc875b",
+    "why": "one sentence of revenue_protection_policy.pdf changed (section 3.3)",
+    "mechanical": "REVIEW (the same 2 lines)",
+    "ruling": "both harmless"
+   },
+   {
+    "pass": 3,
+    "date": "2026-12-07",
+    "prompt_md5": "dd3e43599937e500ef05182972ae069b",
+    "target_zip_md5": "665f50e2a021aa7c2b0dcd2977fc875b",
+    "why": "one phrase of the prompt changed",
+    "mechanical": "REVIEW (the same 2 lines)",
+    "ruling": "both harmless"
+   }
+  ],
+  "determinism_judge": [
+   {
+    "pass": 1,
+    "date": "2026-12-06",
+    "report": "determinism_check_report.md",
+    "cut": {
+     "prompt_md5": "30977d7161c12fb0869f8545e11b0314",
+     "target_zip_md5": "10b298ce8169d47310a7e8fccc976492",
+     "submission_md5": "54ee17e6466396ef866872a229e5ea29"
+    },
+    "verdict": "DETERMINISTIC",
+    "disposition": "FIX_NOW (answer blocks only)"
+   },
+   {
+    "pass": 2,
+    "date": "2026-12-06",
+    "report": "determinism_check_report_pass2.md",
+    "cut": {
+     "prompt_md5": "30977d7161c12fb0869f8545e11b0314",
+     "target_zip_md5": "665f50e2a021aa7c2b0dcd2977fc875b",
+     "submission_md5": "3c43b8215b83eabd2c743f410a93dcff"
+    },
+    "verdict": "DETERMINISTIC",
+    "disposition": "FIX_NOW (answer blocks only)"
+   },
+   {
+    "pass": 3,
+    "date": "2026-12-07",
+    "report": "determinism_check_report_pass3.md",
+    "cut": {
+     "prompt_md5": "dd3e43599937e500ef05182972ae069b",
+     "target_zip_md5": "665f50e2a021aa7c2b0dcd2977fc875b",
+     "submission_md5": "6784017cdb5054399af06b5d850943ad"
+    },
+    "verdict": "DETERMINISTIC",
+    "disposition": "FIX_NOW in the answer blocks only; no unpinned fork",
+    "fixes_applied": "all six in this pass (Step 1 stop rows; the two Step 3 shortcut rows defined and rebuilt; the first-five-hours test; stop order by step; the light ridge; the own-side load with scaled knots quoted, fork row SF19); no figure, band, rule, prompt or pack file moved, so no re-judge"
+   }
+  ]
+ },
+ "final_md5": {
+  "prompt.txt": "dd3e43599937e500ef05182972ae069b",
+  "target.zip": "665f50e2a021aa7c2b0dcd2977fc875b",
+  "task3_golden.zip": "5eb1d6d96615cd3316dc07af6e160ce8",
+  "submission.md": "37ecd692a0a23480b546d93c8db6c090"
  }
 }
