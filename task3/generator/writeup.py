@@ -22,6 +22,65 @@ def listing(names):
     return ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0]
 
 
+def band_text(b, line, g):
+    """A lost-revenue band as the blocks state it: a band that stops at the corridor's line says so."""
+    if g < line and abs(b[1] - line) < 0.05:
+        return "%s to under %s" % (one(b[0]), one(b[1]))
+    assert abs(b[0] - line) >= 0.05 or g < line, (b, line)
+    return "%s to %s" % (one(b[0]), one(b[1]))
+
+
+def num_word(n):
+    return {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine",
+            10: "ten"}.get(n, "%d" % n)
+
+
+def fam_order(tb):
+    """A table's families in the order their first row appears, each with core.py's definition."""
+    seen = []
+    for x in tb["rows"]:
+        if x["family"] and x["family"] not in seen:
+            seen.append(x["family"])
+    return [(f, tb["families"][f]) for f in seen]
+
+
+class _Labels(dict):
+    def __init__(self, prefix):
+        super().__init__()
+        self.prefix = prefix
+
+    def __missing__(self, f):
+        self[f] = "%s%d" % (self.prefix, len(self) + 1)
+        return self[f]
+
+
+FAM_K = _Labels("K")
+FAM_E = _Labels("E")
+
+
+def row_defn(x, labels):
+    """A rebuild's definition cell: its family's label and parameter, or the base's or its own one-line definition."""
+    if x["family"]:
+        return "%s, %s" % (labels[x["family"]], x["param"])
+    if x["name"] == "base":
+        return "as stated above"
+    return x["defn"]
+
+
+def refused_sets(cb, call):
+    """The set the refused counter rebuilds file (each rebuild's boardings, the golden rate), and any exception."""
+    ex = [x for x in cb["rows"] if not x["admitted"] and x["files"] != call]
+    assert all(x["files"] == call for x in cb["rows"] if not x["admitted"] and x not in ex)
+    return "the golden's set" + ("" if not ex else ", but for " + "; ".join("%s, which files %s" % (x["name"], listing(x["files"])) for x in ex))
+
+
+def test_short(x):
+    """A share rebuild's deciding figures in short."""
+    if x["whole"] and x["own"]:
+        return "its own %d terms %s, p %s; %s" % (x["own"][0], one(x["own"][1]), "%.2g" % x["own"][2], x["tests"])
+    return x["tests"]
+
+
 def write(path, F):
     S = F["steps"]
     c = F["corridors"]
@@ -52,24 +111,23 @@ def write(path, F):
     w("### corridor_lost_fares_2027.csv")
     w("")
     w("One row per corridor in alphabetical order: its routes, boardings carried in 2026 (thousand), the share of its "
-      "riders without a valid fare when no inspector is about (per cent), the fare revenue (CAD thousand) it will lose in "
-      "2027, its line under the funding rule (CAD thousand) and whether it clears it.")
+      "riders who travel without a valid fare when they see no inspector about (per cent), the fare revenue (CAD "
+      "thousand) it will lose in 2027, its line under the funding rule (CAD thousand) and whether it clears it.")
     w("")
-    w("1. The fare revenue each corridor will lose in 2027 to riders without a valid fare, in CAD thousand, and whether "
-      "it clears the corridor's line:")
+    w("1. The fare revenue each corridor will lose in 2027 to riders who travel without a valid fare when they see no "
+      "inspector about, in CAD thousand, and whether it clears the corridor's line:")
     for i, n in enumerate(sorted(NAMES, key=lambda n: -lost[n])):
-        b = F["lost_2027_bands"][n]
-        w("   %s. %s: %s (band %s to %s), %s." % ("abcdefgh"[i], n, one(lost[n]), one(b[0]), one(b[1]),
-                                                "clears its line" if c[n]["clears"] == "yes" else "short of its line"))
+        w("   %s. %s: %s (band %s), %s." % ("abcdefgh"[i], n, one(lost[n]), band_text(F["lost_2027_bands"][n], L[n], lost[n]),
+                                         "clears its line" if c[n]["clears"] == "yes" else "short of its line"))
     w("")
     w("### inspection_program_2027.xlsx")
     w("")
     w("First sheet: the call, then each corridor's boardings, share without a valid fare, lost revenue with its band, "
       "recoverable revenue, cost and line, with a chart of lost revenue against the line; then one sheet per stage by "
       "corridor and time band (boardings recorded and restored with the fitted miss by sensor type; the share recorded "
-      "and with no inspector about with the fitted recording conditions; 2027 boardings, unpaid boardings and lost "
+      "and with no inspector seen with the fitted recording conditions; 2027 boardings, unpaid boardings and lost "
       "revenue), a sheet of every other reading with the set it funds and the records' own checks, and a sheet of "
-      "every rebuild of the two fits with its test.")
+      "every rebuild of the two fits with its definition, test, verdict and why.")
     w("")
     w("## Critical Components")
     w("")
@@ -77,8 +135,8 @@ def write(path, F):
     gb = F["garrow_no_fare_pct_band"]
     w("1. Holt carried **%s thousand boardings** in 2026 (band **%s to %s thousand**)." % (
         k(F["holt_boardings_2026"]), k(hb[0]), k(hb[1])))
-    w("2. **%s per cent** of Garrow's riders travel without a valid fare when no inspector is about (band **%s to %s "
-      "per cent**)." % (two(F["garrow_no_fare_pct"]), two(gb[0]), two(gb[1])))
+    w("2. **%s per cent** of Garrow's riders travel without a valid fare when they see no inspector about (band **%s "
+      "to %s per cent**)." % (two(F["garrow_no_fare_pct"]), two(gb[0]), two(gb[1])))
     w("")
     w("## Step-by-Step")
     w("")
@@ -106,8 +164,6 @@ def write(path, F):
     ty = cr["out_under_in_by_type_pct"]
     ad = lambda h: ", ".join("%.3f" % x for x in cc[h]["a_over_d"])
     miss = lambda key: "; ".join("type %s %s" % (t, ", ".join(one(x) for x in cv[key][t])) for t in "ABCD")
-    fam = cb["families"]
-    rng = lambda v, f: f(v[0]) if v[0] == v[1] else "%s to %s" % (f(v[0]), f(v[1]))
     w("3. Boardings carried in 2026. Passages out fall below passages in on %s per cent of the %s trip groups, and for "
       "every sensor type only in aggregate, by %s per cent of passages in on type A, %s on B, %s on C and %s on D. Two "
       "checks the counter rows make of themselves read any way of restoring them. The closing gap: over the trip groups, "
@@ -117,95 +173,151 @@ def write(path, F):
       "D ran, the type's restored boardings per trip summed over type D's; the largest distance of the twelve ratios "
       "from 1, per 100. As recorded they read %s and %s, type A at %s of type D by band (AM peak, midday, PM peak, "
       "evening). Scaling each trip group to the mean of its two sides closes every trip but files Holt at %s thousand "
-      "(%s and %s; type A %s of D); the larger side files %s (%s and %s; %s); the specification's flat 2 per cent "
-      "reads %s and %s, a flat tenth on busy doors %s and %s, sensor types scaled to type D %s and %s." % (
+      "(%s and %s; type A %s of D); the larger side files %s (%s and %s; %s); %s files %s (%s and %s; type A %s of D, "
+      "since a flat factor leaves the recorded ratios as they are), a flat tenth on busy doors %s (%s and %s), sensor "
+      "types scaled to type D %s (%s and %s)." % (
           one(cr["out_below_in_pct"]), k(cr["trip_groups"]), one(ty["A"]), one(ty["B"]), one(ty["C"]), one(ty["D"]),
           two(cc["raw"]["closing_gap"]), one(cc["raw"]["type_disagreement"]), ad("raw"), k(S["holt_to_mean"]),
           two(cc["to_mean"]["closing_gap"]), one(cc["to_mean"]["type_disagreement"]), ad("to_mean"),
           k(S["holt_larger_side"]), two(cc["to_max"]["closing_gap"]), one(cc["to_max"]["type_disagreement"]), ad("to_max"),
-          two(cc["vendor"]["closing_gap"]), one(cc["vendor"]["type_disagreement"]), two(cc["crowd_flat"]["closing_gap"]),
-          one(cc["crowd_flat"]["type_disagreement"]), two(cc["xtype_bal"]["closing_gap"]),
-          one(cc["xtype_bal"]["type_disagreement"])))
-    w("   The load on a door: for each route, direction, time band and sensor type, a stop's passages in plus passages "
-      "out over the year, over the year's trips and over the doors of that sensor type in the fleet register (%s such "
-      "groups). The miss: a piecewise-linear curve of that load with knots at %s passages per door, zero below %s and "
-      "flat above %s, one curve for the way in and one for the way out for each of the four sensor types (%s "
-      "coefficients); true passages are recorded passages times one plus the curve. The fit: for each sensor type, "
-      "weighted least squares over its groups on the condition that corrected passages in equal corrected passages out "
-      "over the group's stops, weights one over the root of the group's recorded passages. The closing: each of the %s "
-      "trip groups (route, direction, band, sensor type, month) is closed on the mean of its two corrected sides, and "
-      "boardings are the closed way in, summed by corridor and band. The fitted miss, per cent of true passages at "
-      "loads of %s per door, way in: %s; way out: %s. The closing gap falls to %s and the type disagreement to %s "
-      "(type A %s of D); %s to %s per cent of each corridor's boardings are restored, and Holt carried **%s thousand** "
-      "(recorded %s)." % (
-          k(cr["load_groups"]), listing(["%g" % x for x in cv["knots"]]), "%g" % cv["knots"][0], "%g" % cv["knots"][-1],
-          cv["coefficients"], k(cr["trip_groups"]), listing(["%g" % x for x in cv["loads"]]), miss("miss_in_pct"),
-          miss("miss_out_pct"), two(cc["golden"]["closing_gap"]), one(cc["golden"]["type_disagreement"]), ad("golden"),
-          one(S["miss_range_pct"][0]), one(S["miss_range_pct"][1]), k(F["holt_boardings_2026"]), k(S["holt_recorded"])))
-    w("   Every rebuild of the curve meets one test: a closing gap within %s times the fitted curve's, a type "
-      "disagreement of %s at most, and no more than %s per cent missed at one passage per door (PCS-2 annex A's "
-      "single-file test). %s of %s rebuilds pass (other knot sets with a first knot from 1 to 3, other weights, the "
-      "month's load, the load over all sensor types, month groups, each half year, a light ridge, the miss as a share, "
-      "no closing or the larger corrected side, curves leaned together by up to 7 per cent), and across the %s besides "
-      "the fitted curve Holt runs %s to %s thousand. A curve allowed to start at 0 or 0.5 leaves %s to %s per cent "
-      "missed at one passage per door. Against the rival forms, closing gap then type disagreement: a straight line "
-      "above 0 to 3 leaves %s and %s; powers of the load (0.8, 0.65, a square root, 0.25) %s and %s; a log above 1 to "
-      "5 %s and %s; one curve for all sensor types %s and %s; one curve for both sides %s and %s. Every refusal:" % (
-          two(cb["gap_max"]), one(cb["dev_max"]), one(cb["quiet_max"]), cb["admitted"], cb["tried"],
-          cb["admitted_besides_base"], k(cb["holt_admitted"][0]), k(cb["holt_admitted"][1]),
-          two(cb["start_at_zero_missed_pct"][0]), two(cb["start_at_zero_missed_pct"][1]),
-          rng(fam["straight line above 0 to 3"]["closing_gap"], two), rng(fam["straight line above 0 to 3"]["type_disagreement"], one),
-          rng(fam["powers of the load (0.8, 0.65, a square root, 0.25)"]["closing_gap"], two),
-          rng(fam["powers of the load (0.8, 0.65, a square root, 0.25)"]["type_disagreement"], one),
-          rng(fam["a log above 1 to 5"]["closing_gap"], two), rng(fam["a log above 1 to 5"]["type_disagreement"], one),
-          rng(fam["one curve for all sensor types"]["closing_gap"], two),
-          rng(fam["one curve for all sensor types"]["type_disagreement"], one),
-          rng(fam["one curve for both sides"]["closing_gap"], two), rng(fam["one curve for both sides"]["type_disagreement"], one)))
+          cc["vendor"]["label"], k(S["holt_vendor"]),
+          two(cc["vendor"]["closing_gap"]), one(cc["vendor"]["type_disagreement"]), ad("vendor"),
+          k(S["holt_busy_tenth"]), two(cc["crowd_flat"]["closing_gap"]), one(cc["crowd_flat"]["type_disagreement"]),
+          k(S["holt_types_to_newest"]), two(cc["xtype_bal"]["closing_gap"]), one(cc["xtype_bal"]["type_disagreement"])))
+    w("   The counter fit: %s. That is %s year groups and %s coefficients; boardings are the closed way in, summed by "
+      "corridor and band. The fitted miss, per cent of true passages at loads of %s per door, way in: %s; way out: %s. "
+      "The closing gap falls to %s and the type disagreement to %s (type A %s of D); %s to %s per cent of each "
+      "corridor's boardings are restored, and Holt carried **%s thousand** (recorded %s)." % (
+          cb["base_defn"], k(cr["load_groups"]), cv["coefficients"], listing(["%g" % x for x in cv["loads"]]),
+          miss("miss_in_pct"), miss("miss_out_pct"), two(cc["golden"]["closing_gap"]),
+          one(cc["golden"]["type_disagreement"]), ad("golden"), one(S["miss_range_pct"][0]), one(S["miss_range_pct"][1]),
+          k(F["holt_boardings_2026"]), k(S["holt_recorded"])))
+    qrows = [x for x in cb["rows"] if x["missed_at_one_pct"] > cb["quiet_max"]]
+    w("   Every rebuild of the fit meets one test, the same three limits for all: a closing gap within %s times the "
+      "base fit's, a type disagreement of %s at most, and no fitted curve more than %s per cent of true passages off "
+      "zero at one passage per door (PCS-2 annex A's single-file test). That last statistic: for each of the fitted "
+      "curves (sensor type A to D, way in then way out), c / (1 + c) at a load of 1, per cent of true passages, the sign "
+      "kept (negative is an over-count; with the miss as a share of true passages it is c itself), then the largest "
+      "absolute value. For the rebuilds it refuses, curve by curve: %s. %s of %s rebuilds pass, the base and %s others "
+      "(the largest closing gap ratio among them %s, the largest type disagreement %s), and across those %s Holt runs %s "
+      "to %s thousand. The %s refused file %s. Rebuilds that differ only in a parameter share a definition: %s. Every "
+      "rebuild, with its definition, its three statistics, its verdict and Holt's boardings:" % (
+          two(cb["gap_max"]), one(cb["dev_max"]), one(cb["quiet_max"]),
+          "; ".join("%s %s, so %s (%s with the absolute value of c taken before the ratio)" % (
+              x["name"], ", ".join(two(v) for v in x["quiet8"]), two(x["missed_at_one_pct"]), two(x["quiet_abs_first"]))
+              for x in qrows),
+          cb["admitted"], cb["tried"], cb["admitted_besides_base"], two(cb["max_admitted_ratio"]),
+          one(cb["max_admitted_dev"]), cb["admitted_besides_base"], k(cb["holt_admitted"][0]), k(cb["holt_admitted"][1]),
+          cb["refused"], refused_sets(cb, call), "; ".join("%s, %s" % (FAM_K[f], d) for f, d in fam_order(cb))))
     w("")
-    w("   | Refused rebuild of the curve | Closing gap | Ratio to the fitted curve's | Type disagreement | Missed at one "
-      "passage per door (%) | Refused on |")
-    w("   |---|---|---|---|---|---|")
+    w("   | Counter rebuild | Definition | Closing gap ratio | Type disagreement | Off zero at one passage per door (%) | "
+      "Verdict | Holt boardings (thousand) |")
+    w("   |---|---|---|---|---|---|---|")
     for x in cb["rows"]:
-        if not x["admitted"]:
-            w("   | %s | %s | %s | %s | %s | %s |" % (x["name"], two(x["closing_gap"]), two(x["gap_ratio"]),
-                                                    one(x["type_disagreement"]), two(x["missed_at_one_pct"]),
-                                                    ", ".join(x["refused_on"])))
+        w("   | %s | %s | %s | %s | %s | %s | %s |" % (
+            x["name"], row_defn(x, FAM_K), two(x["gap_ratio"]), one(x["type_disagreement"]), two(x["missed_at_one_pct"]),
+            x["verdict"] + ("" if x["admitted"] else ": " + ", ".join(x["refused_on"])), k(x["holt_boardings"])))
     w("")
     pc, eb = S["condition_check"], S["condition_rebuilds"]
-    w("4. The share without a valid fare when no inspector is about (RP-1 section 2.3). Fewer riders are recorded "
-      "without a fare under a uniformed team, at each further stop the officers ride on a vehicle and as a sweep goes "
-      "on, and the three travel together and with the corridor: of %s checks, the %s by plain-clothes pairs start no "
-      "earlier than %s minutes into a sweep, so no check sits at the condition the policy defines. The recorded share is "
-      "riders without a valid fare over riders checked on all checks of the corridor and band (the smallest such cell "
-      "holds %s riders checked, so no cell is pooled); weighted across bands by the restored 2026 boardings, Garrow's "
-      "is %s per cent. The fit: riders without a valid fare as a Poisson count with riders checked as exposure and a "
-      "log link, on a level for each corridor and time band (32), team dress, stop order after the team boards (a "
-      "straight line), dress by stop order, and hours into the sweep (a straight line): %s terms on the %s check rows "
-      "of 2024 to 2026. Read at the conditions observed, its fitted counts equal the recorded counts in every corridor "
-      "and band, so it returns the recorded %s; read at plain clothes, the first stop and hour zero for each corridor "
-      "and band and weighted across bands by the restored 2026 boardings, it gives Garrow **%s per cent**. The "
-      "recorded shares sit %s to %s per cent below the fitted by corridor (the fitted %s to %s per cent above the "
-      "recorded)." % (
+    rw = {x["name"]: x for x in eb["rows"]}
+    w("4. The share of riders who travel without a valid fare when they see no inspector about (RP-1 section 2.3). "
+      "Fewer riders are recorded without a fare under a uniformed team, at each further stop the officers ride on a "
+      "vehicle and as a sweep goes on, and the three travel together and with the corridor: of %s checks, the %s by "
+      "plain-clothes pairs start no earlier than %s minutes into a sweep, so no check sits at the condition the policy "
+      "defines. The recorded share is riders without a valid fare over riders checked on all checks of the corridor and "
+      "band (the smallest such cell holds %s riders checked, so no cell is pooled); weighted across bands by the "
+      "restored 2026 boardings, Garrow's is %s per cent. The share fit: %s; %s terms on the %s check rows of 2024 to "
+      "2026. Read at the conditions observed, its fitted counts equal the recorded counts in every corridor and band, "
+      "so it returns the recorded %s; read at plain clothes, the first stop and hour zero for each corridor and band "
+      "and weighted across bands by the restored 2026 boardings, it gives Garrow **%s per cent**. The recorded shares "
+      "sit %s to %s per cent below the fitted by corridor (the fitted %s to %s per cent above the recorded)." % (
           k(S["check_rows"]), k(S["plain_rows"]), k(S["plain_earliest_min"]), k(S["smallest_cell_riders"]),
-          two(S["garrow_recorded_pct"]), eb["base_terms"], k(S["model_rows"]), two(S["garrow_recorded_pct"]),
-          two(F["garrow_no_fare_pct"]), one(S["recorded_below_fitted_pct"][0]), one(S["recorded_below_fitted_pct"][1]),
-          one(S["fitted_above_recorded_pct"][0]), one(S["fitted_above_recorded_pct"][1])))
-    w("   Every rebuild of the fit meets one test: a rebuild that fits worse is refused when chi-square rejects its "
-      "scaled deviance at %s per cent, the scale being the fit's Pearson statistic over its residual degrees of freedom "
-      "(%s); one that fits no worse is kept. %s of %s rebuilds pass (stop order by step, dress by hours, hours squared "
-      "or bending at 1, 2 and 4, each effect free by corridor or by band, the four effects leaned together by up to 2 "
-      "per cent, the first five hours only): Garrow runs %s to %s, and the freest moves Calder up %s per cent at the "
-      "most, to %s against its line of %s. Every refusal (terms against the fit, scaled deviance against the fit):" % (
-          "%d" % round(100 * eb["p_min"]), "%.3f" % eb["scale"], eb["admitted"], eb["tried"],
-          two(eb["garrow_admitted_min"]), two(eb["garrow_admitted_max"]), one(eb["calder_admitted_move_pct"]),
-          one(eb["calder_admitted_max"]), one(L["Calder"])))
+          two(S["garrow_recorded_pct"]), eb["base_defn"], eb["base_terms"], k(S["model_rows"]),
+          two(S["garrow_recorded_pct"]), two(F["garrow_no_fare_pct"]), one(S["recorded_below_fitted_pct"][0]),
+          one(S["recorded_below_fitted_pct"][1]), one(S["fitted_above_recorded_pct"][0]),
+          one(S["fitted_above_recorded_pct"][1])))
+    rd = S["readings"]
+    pn = S["pins"]
+    rlost = lambda key: ", ".join(one(rd[key]["lost"][n]) for n in NAMES)
+    w("   The fit is read where riders see no inspector about, and two other readings of the same fit move the call: "
+      "read at %s, Garrow %s per cent and lost fares Ashby to Holt %s, which funds %s only; read at %s (the earliest "
+      "plain-clothes check), %s per cent and %s, which funds %s. Neither is the rate. RP-1 section 2.3 defines it where "
+      "no inspection is under way on the vehicle and none has been seen on the corridor that day, section 2.2 starts a "
+      "sweep when its first officers board, and the question asks for riders who see no inspector about. The rows say "
+      "the same: at the boarding stop, one to under two hours into a sweep, plain-clothes checks record %s per cent "
+      "with no valid fare (%s checks, %s riders a check) against %s for uniformed teams (%s checks, %s), on every "
+      "corridor (%s to %s times: Ashby to Holt %s) and more at each stop ridden (stop order 0 to 4: %s), so a uniformed "
+      "team is seen where it checks; the earliest plain-clothes check sits %s hours into its sweep while %s uniformed "
+      "first-stop checks sit inside a sweep's first quarter hour, and the hours effect is the same in either dress "
+      "(dress by hours %s off the scaled deviance on 1 term, p %s), so hour one is a limit of who was sent out when, "
+      "not the start of the rate's fall." % (
+          rd["read_uniformed"]["label"], two(rd["read_uniformed"]["garrow_pct"]), rlost("read_uniformed"),
+          listing(rd["read_uniformed"]["files"]), rd["read_hour_one"]["label"], two(rd["read_hour_one"]["garrow_pct"]),
+          rlost("read_hour_one"), listing(rd["read_hour_one"]["files"]), two(pn["plain_pct"]), k(pn["checks"][0]),
+          one(pn["riders"][0]), two(pn["uniformed_pct"]), k(pn["checks"][1]), one(pn["riders"][1]),
+          two(min(pn["by_corridor"])), two(max(pn["by_corridor"])), ", ".join(two(x) for x in pn["by_corridor"]),
+          ", ".join(two(x) for x in pn["by_stop"]), two(pn["first_plain_h"]), k(pn["early_uniformed"]),
+          one(pn["dress_by_hours_d"]), "%.2g" % pn["dress_by_hours_p"]))
+    r26, r27, r28 = rw["all four effects by corridor"], rw["all four effects by band"], rw["all four effects by corridor and time band"]
+    tc = r28["thin_cell"]
+    movers = [rw[n] for n in eb["movers"]]
+    near = sorted([x for x in eb["rows"] if x["verdict"] == "refused" and x["aic"] is not None], key=lambda x: x["p"])[:6]
+    ov = S["refused_calder_over"]
+    lg = S["logit"]
+    lg0 = lg[0]
+    w("   One test sorts every rebuild of the share fit: the likelihood ratio on the %s check rows at %s per cent, on "
+      "the Poisson deviance scaled by the base fit's Pearson statistic over its residual degrees of freedom (%s; base "
+      "deviance %s on %s terms). (i) A rebuild that gives terms up, holds the condition effects at a lean, caps hours "
+      "or shortens the window is refused when the rows reject it (the rise in scaled deviance against chi-square on the "
+      "terms it gives up, one at least) and admitted when they do not. (ii) A rebuild on another link is refused when "
+      "the rows reject the link: the square of the fit's own linear predictor is added to it and tested on that fit's "
+      "own scaled deviance (on the log link it takes %s off, p %s). (iii) A rebuild that adds terms is admitted when "
+      "the rows support what it adds: all the added terms against the base and, where it frees more than one effect, "
+      "each freed effect's terms given the rest; an effect is tested over the whole classification it is freed on (all "
+      "corridors, all time bands, every corridor by peak and off-peak), never over one corridor or one part of the day "
+      "picked out after the rows were seen. (iv) A rebuild the rows do not support is not the basis of a figure: it is "
+      "banded (kept in the battery, and the bands take it) when it frees effects one way, across the network, by "
+      "corridor or by time band, and refused when it splits an effect inside a corridor by part of the day. Of %s "
+      "rebuilds, %s are admitted, %s banded and %s refused." % (
+          k(S["model_rows"]), "%d" % round(100 * eb["p_min"]), "%.3f" % eb["scale"], "{:,.1f}".format(eb["base_deviance"]),
+          eb["base_terms"], two(eb["base_link_test"][0]), "%.2g" % eb["base_link_test"][1], eb["tried"], eb["admitted"],
+          eb["banded"], eb["refused"]))
+    w("   All four effects by corridor: %s (%s off the scaled deviance on %s terms, p %s, AIC worse by %s; Calder %s, "
+      "Garrow %s). All four by band: %s (%s on %s, p %s; Garrow %s). All four by corridor and time band, in effect %s "
+      "separate fits: %s (%s on %s terms, since %s's %s %s plain-clothes checks all sit at stop order %s and %s of the "
+      "%s terms is aliased; p %s; AIC worse by %s; its reading of Calder's four bands carries log standard errors of %s "
+      "to %s against the base's %s to %s; Calder %s against %s, Garrow %s, funding %s). The %s rebuilds that file "
+      "another set on the golden boardings are all refused, each an unsupported split inside a corridor's day: %s. "
+      "Nearest to support among the refused: %s. %s of the %s refused put Calder over %s on some admitted counter "
+      "rebuild (%s at the most). The logit link is refused under (ii): the square of its own predictor takes %s off "
+      "its scaled deviance (p %s; %s); it files Garrow at %s per cent and %s, every corridor inside its band on the "
+      "golden boardings (Ashby %s and Brook %s per cent lower). Across the admitted and banded rebuilds on the golden "
+      "boardings Garrow's rate runs %s to %s per cent and Calder's lost fares %s to %s (%s per cent up, %s), %s at the "
+      "most across the battery. Rebuilds that differ only in a parameter share a definition: %s. Every rebuild, with "
+      "its definition, its terms and scaled deviance against the base, its tests, its verdict, Garrow's rate and "
+      "Calder's lost fares:" % (
+          r26["verdict"], one(r26["own"][1]), r26["own"][0], "%.2g" % r26["own"][2], one(r26["aic"]), one(r26["calder"]),
+          two(r26["garrow_pct"]), r27["verdict"], one(r27["own"][1]), r27["own"][0], "%.2g" % r27["own"][2],
+          two(r27["garrow_pct"]), core.R * core.B, r28["verdict"], one(r28["own"][1]), r28["own"][0], tc["corridor"],
+          num_word(tc["plain_checks"]), tc["band"].lower(), tc["stop_orders"][0] if len(tc["stop_orders"]) == 1 else "?",
+          num_word(tc["nominal_terms"] - r28["own"][0]), tc["nominal_terms"], "%.2g" % r28["own"][2], one(r28["aic"]),
+          two(r28["calder_se"][0]), two(r28["calder_se"][1]), two(eb["base_calder_se"][0]), two(eb["base_calder_se"][1]),
+          one(r28["calder"]), one(L["Calder"]), two(r28["garrow_pct"]), listing(r28["files"]), num_word(len(movers)),
+          "; ".join("%s (%s; Calder %s)" % (x["name"], test_short(x), one(x["calder"])) for x in movers),
+          "; ".join("%s (%s; Calder %s)" % (x["name"], test_short(x), one(x["calder"])) for x in near),
+          ov["count"], ov["of"], one(L["Calder"]), one(ov["rows"][0]["calder"]), one(lg0["d"]), "%.2g" % lg0["p"],
+          "; ".join("%s with %s, p %s" % (one(x["d"]), x["name"].split(", ", 1)[1], "%.2g" % x["p"]) for x in lg[1:]),
+          two(lg0["garrow_pct"]), "the same set" if lg0["files"] == call else listing(lg0["files"]),
+          one(-lg0["off_pct"]["Ashby"]), one(-lg0["off_pct"]["Brook"]), two(eb["garrow_ab_min"]), two(eb["garrow_ab_max"]),
+          one(eb["calder_ab_min"]), one(eb["calder_ab_max"]), one(eb["calder_ab_move_pct"]), eb["calder_ab_max_name"],
+          one(S["calder_battery_max"]), "; ".join("%s, %s" % (FAM_E[f], d) for f, d in fam_order(eb))))
     w("")
-    w("   | Refused rebuild of the fit | Terms | Scaled deviance | p | Garrow share (%) |")
-    w("   |---|---|---|---|---|")
+    w("   | Share rebuild | Definition | Terms | Scaled deviance | Tests | Verdict | Garrow (%) | Calder lost 2027 |")
+    w("   |---|---|---|---|---|---|---|---|")
     for x in eb["rows"]:
-        if not x["admitted"]:
-            w("   | %s | %+d | %+.1f | %s | %s |" % (x["name"], x["terms"], x["scaled_deviance"], "%.2g" % x["p"],
-                                                 two(x["garrow_pct"])))
+        w("   | %s | %s | %+d | %+.1f | %s | %s | %s | %s |" % (
+            x["name"], row_defn(x, FAM_E), x["terms"], x["scaled_deviance"], x["tests"], x["verdict"],
+            two(x["garrow_pct"]), one(x["calder"])))
     w("")
     w("   The shortcuts fail the check log's own check, the condition profile: the sum of the absolute difference "
       "between recorded and fitted riders without a valid fare over the 32 cells of team dress by stop order (0, 1, "
@@ -232,11 +344,14 @@ def write(path, F):
           one(S["stop_cost"]), S["stops_range"][0], S["stops_range"][1], "0.60",
           "; ".join("%s %s" % (n, one(L[n])) for n in NAMES)))
     pm = S["perturb_min"]
-    w("6. Crossed every passing rebuild of the curve (%s) with every passing rebuild of the condition fit (%s): %s "
-      "pairs beside the fits above. Every pair funds %s; the nearest are Holt at %s against %s and Calder at %s against "
-      "%s. Moving each condition effect by two standard errors clustered by sweep, and the miss by two route-jackknife "
-      "standard errors, alone and together, holds the set (Holt no lower than %s)." % (
-          S["counter_rebuilds"]["admitted"], S["condition_rebuilds"]["admitted"], S["variants"], listing(call),
+    eb = S["condition_rebuilds"]
+    w("6. Crossed every admitted rebuild of the counter fit (%s) with every admitted and banded rebuild of the share fit "
+      "(%s and %s): %s pairs beside the fits above. Every pair funds %s; the nearest are Holt at %s against %s and "
+      "Calder at %s against %s. The bands are the range of the pairs, the golden with it, and a quarter of its width on "
+      "each side, a corridor's band stopping at its line. Moving each condition effect by two standard errors "
+      "clustered by sweep, and the miss by two route-jackknife standard errors, alone and together, holds the set "
+      "(Holt no lower than %s)." % (
+          S["counter_rebuilds"]["admitted"], eb["admitted"], eb["banded"], k(S["variants"]), listing(call),
           one(S["family_min"]["Holt"]), one(L["Holt"]), one(S["family_max"]["Calder"]), one(L["Calder"]), one(pm["Holt"])))
     w("")
     rr = S["run_routes"]

@@ -480,32 +480,32 @@
  },
  "lost_2027_bands": {
   "Ashby": [
-   505.6,
-   548.1
+   504.6,
+   552.9
   ],
   "Brook": [
-   428.1,
-   458.9
+   417.4,
+   461.0
   ],
   "Calder": [
-   161.7,
-   187.2
+   156.2,
+   189.0
   ],
   "Dunmore": [
-   175.3,
-   188.3
+   169.5,
+   189.5
   ],
   "Elm": [
-   138.7,
-   154.8
+   133.9,
+   155.8
   ],
   "Fenner": [
-   113.5,
-   123.6
+   109.7,
+   124.4
   ],
   "Garrow": [
-   232.3,
-   265.4
+   223.8,
+   267.1
   ],
   "Holt": [
    219.9,
@@ -525,6 +525,7 @@
   "c2_both_lost_pct": 6.53,
   "c2_sb_lost_pct": 11.09,
   "c2_se_lost_pct": 6.53,
+  "calder_battery_max": 185.2,
   "cells": 5651,
   "check_rows": 226409,
   "condition_check": {
@@ -541,319 +542,3099 @@
    "stop_order_only": 12.94
   },
   "condition_rebuilds": {
-   "admitted": 17,
+   "admitted": 7,
+   "banded": 21,
+   "base_calder_se": [
+    0.02,
+    0.05
+   ],
+   "base_defn": "no-fare riders on a check row ~ Poisson, mean = riders checked x exp(level of the corridor and time band (32 levels) + a x uniformed + b x stop order + c x uniformed x stop order + d x hours into the sweep); read at plain clothes, stop order 0, hour 0",
    "base_deviance": 204330.5,
+   "base_link_test": [
+    0.02,
+    0.9
+   ],
    "base_terms": 36,
-   "calder_admitted_max": 181.5,
-   "calder_admitted_move_pct": 7.7,
-   "garrow_admitted_max": 11.23,
-   "garrow_admitted_min": 10.52,
+   "calder_ab_max": 183.7,
+   "calder_ab_max_name": "all four effects by corridor and by band",
+   "calder_ab_min": 167.3,
+   "calder_ab_move_pct": 9.0,
+   "families": {
+    "free@band": "the base fit with: the effects named free to differ by time band (3 for each)",
+    "free@cell": "the base fit with: the effects named free to differ by corridor and time band (31 for each)",
+    "free@corr": "the base fit with: the effects named free to differ by corridor (7 further terms for each)",
+    "free@peak": "the base fit with: the effects named free to differ by corridor and by peak (am, pm) or off-peak (midday, evening) (15 for each)",
+    "free@pk": "the base fit with: the effects named free to differ by corridor in the peak bands (am, pm), the off-peak rows of every corridor kept together (8 for each)",
+    "lean": "the base fit with: the four fitted condition coefficients multiplied by L and held, the 32 levels refitted",
+    "own:dh@cpeak": "the base fit with: the dress and hours effects free to differ for the corridor named alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+    "own:dsxh@c": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for the corridor named alone (1 for each)",
+    "own:dsxh@cpeak": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for the corridor named alone, apart in its peak (am, pm) and its off-peak bands (2 for each)"
+   },
+   "garrow_ab_max": 11.23,
+   "garrow_ab_min": 10.52,
+   "movers": [
+    "all four effects by corridor and time band",
+    "all four effects by corridor, peak and off-peak",
+    "dress and hours effects by corridor and time band",
+    "Calder's four effects by peak and off-peak"
+   ],
    "p_min": 0.05,
-   "refused": 13,
+   "refused": 42,
    "rows": [
     {
      "admitted": true,
+     "aic": null,
+     "banded": false,
      "calder": 168.5,
      "calder_move_pct": 0.0,
+     "calder_se": null,
+     "defn": "no-fare riders on a check row ~ Poisson, mean = riders checked x exp(level of the corridor and time band (32 levels) + a x uniformed + b x stop order + c x uniformed x stop order + d x hours into the sweep); read at plain clothes, stop order 0, hour 0",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.12,
+     "lost": [
+      525.0,
+      443.4,
+      168.5,
+      181.9,
+      149.6,
+      117.8,
+      254.8,
+      231.7
+     ],
      "name": "base",
+     "own": null,
      "p": 1.0,
+     "param": null,
      "scaled_deviance": 0.0,
-     "terms": 0
+     "terms": 0,
+     "tests": "against the base: 0.0, p 1",
+     "thin": null,
+     "verdict": "admitted",
+     "whole": false,
+     "why": "the base fit"
     },
     {
      "admitted": false,
+     "aic": null,
+     "banded": false,
      "calder": 168.5,
      "calder_move_pct": -0.0,
+     "calder_se": null,
+     "defn": "the base fit with: corridor and time band as separate levels (8 + 4 in place of 32)",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.04,
+     "lost": [
+      523.7,
+      442.8,
+      168.5,
+      183.7,
+      150.7,
+      116.5,
+      253.0,
+      233.6
+     ],
      "name": "corridor and band as separate effects",
+     "own": null,
      "p": 4.6e-33,
+     "param": null,
      "scaled_deviance": 209.6,
-     "terms": -21
+     "terms": -21,
+     "tests": "the rise on the 21 terms it gives up: 209.6, p 4.6e-33",
+     "thin": null,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows reject it: scaled deviance up 209.6 on 21 terms, p 4.6e-33"
     },
     {
      "admitted": false,
+     "aic": null,
+     "banded": false,
      "calder": 168.0,
      "calder_move_pct": -0.3,
+     "calder_se": null,
+     "defn": "the base fit with: corridor and time band as separate levels (8 + 4 in place of 32), the evening band free by corridor",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.05,
+     "lost": [
+      524.0,
+      445.5,
+      168.0,
+      181.3,
+      150.6,
+      116.7,
+      253.3,
+      233.1
+     ],
      "name": "separate effects, evening by corridor",
+     "own": null,
      "p": 1.7e-27,
+     "param": null,
      "scaled_deviance": 163.1,
-     "terms": -14
+     "terms": -14,
+     "tests": "the rise on the 14 terms it gives up: 163.1, p 1.7e-27",
+     "thin": null,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows reject it: scaled deviance up 163.1 on 14 terms, p 1.7e-27"
     },
     {
      "admitted": false,
+     "aic": null,
+     "banded": false,
      "calder": 175.2,
      "calder_move_pct": 4.0,
+     "calder_se": null,
+     "defn": "the base fit with: no uniformed x stop order term",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.53,
+     "lost": [
+      544.2,
+      460.0,
+      175.2,
+      188.6,
+      155.3,
+      122.2,
+      264.2,
+      240.4
+     ],
      "name": "no dress by stop order term",
+     "own": null,
      "p": 1.4e-23,
+     "param": null,
      "scaled_deviance": 100.2,
-     "terms": -1
+     "terms": -1,
+     "tests": "the rise on the 1 term it gives up: 100.2, p 1.4e-23",
+     "thin": null,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows reject it: scaled deviance up 100.2 on 1 term, p 1.4e-23"
     },
     {
      "admitted": false,
+     "aic": null,
+     "banded": false,
      "calder": 173.3,
      "calder_move_pct": 2.8,
+     "calder_se": null,
+     "defn": "the base fit with: hours into the sweep capped at 3",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.49,
+     "lost": [
+      543.8,
+      453.8,
+      173.3,
+      187.2,
+      154.8,
+      121.5,
+      263.3,
+      236.9
+     ],
      "name": "hours capped at 3",
+     "own": null,
      "p": 1.1e-130,
+     "param": null,
      "scaled_deviance": 591.7,
-     "terms": 0
+     "terms": 0,
+     "tests": "the rise on the 1 term it gives up: 591.7, p 1.1e-130",
+     "thin": null,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows reject it: scaled deviance up 591.7 on 1 term, p 1.1e-130"
     },
     {
      "admitted": false,
+     "aic": null,
+     "banded": false,
      "calder": 169.5,
      "calder_move_pct": 0.6,
+     "calder_se": null,
+     "defn": "the base fit with: hours into the sweep capped at 5",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.21,
+     "lost": [
+      529.1,
+      446.5,
+      169.5,
+      183.2,
+      150.6,
+      118.7,
+      256.8,
+      233.3
+     ],
      "name": "hours capped at 5",
+     "own": null,
      "p": 2.2e-08,
+     "param": null,
      "scaled_deviance": 31.3,
-     "terms": 0
+     "terms": 0,
+     "tests": "the rise on the 1 term it gives up: 31.3, p 2.2e-08",
+     "thin": null,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows reject it: scaled deviance up 31.3 on 1 term, p 2.2e-08"
     },
     {
      "admitted": false,
+     "aic": null,
+     "banded": false,
      "calder": 168.4,
      "calder_move_pct": -0.1,
+     "calder_se": null,
+     "defn": "the base fit with: corridor and time band as separate levels (8 + 4 in place of 32); stop order as steps (1, 2, 3 or more, and a slope past 3) in place of its slope",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.04,
+     "lost": [
+      523.9,
+      442.9,
+      168.4,
+      183.7,
+      150.7,
+      116.5,
+      253.1,
+      233.6
+     ],
      "name": "separate effects, stop order by step",
+     "own": null,
      "p": 2.8e-34,
+     "param": null,
      "scaled_deviance": 207.8,
-     "terms": -18
+     "terms": -18,
+     "tests": "the rise on the 18 terms it gives up: 207.8, p 2.8e-34",
+     "thin": null,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows reject it: scaled deviance up 207.8 on 18 terms, p 2.8e-34"
     },
     {
-     "admitted": true,
+     "admitted": false,
+     "aic": 4.3,
+     "banded": true,
      "calder": 168.5,
      "calder_move_pct": -0.0,
+     "calder_se": null,
+     "defn": "the base fit with: stop order as steps (1, 2, 3 or more, and a slope past 3) in place of its slope",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.12,
+     "lost": [
+      525.1,
+      443.5,
+      168.5,
+      181.9,
+      149.6,
+      117.8,
+      254.9,
+      231.7
+     ],
      "name": "stop order by step",
+     "own": [
+      3,
+      1.8,
+      0.62
+     ],
      "p": 0.62,
+     "param": null,
      "scaled_deviance": -1.8,
-     "terms": 3
+     "terms": 3,
+     "tests": "all 3 added terms: 1.8, p 0.62",
+     "thin": null,
+     "verdict": "banded",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 3 added terms, 1.8 off the scaled deviance, p 0.62); it adds them across the network, so it is kept as a banded sensitivity"
     },
     {
-     "admitted": true,
+     "admitted": false,
+     "aic": 1.8,
+     "banded": true,
      "calder": 167.4,
      "calder_move_pct": -0.7,
+     "calder_se": null,
+     "defn": "the base fit with: a uniformed x hours term added",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.05,
+     "lost": [
+      521.6,
+      440.5,
+      167.4,
+      180.7,
+      148.6,
+      117.0,
+      253.1,
+      230.2
+     ],
      "name": "dress by hours",
+     "own": [
+      1,
+      0.2,
+      0.62
+     ],
      "p": 0.62,
+     "param": null,
      "scaled_deviance": -0.2,
-     "terms": 1
+     "terms": 1,
+     "tests": "the added term: 0.2, p 0.62",
+     "thin": null,
+     "verdict": "banded",
+     "whole": false,
+     "why": "the rows do not support what it adds (the added term, 0.2 off the scaled deviance, p 0.62); it adds them across the network, so it is kept as a banded sensitivity"
     },
     {
-     "admitted": true,
+     "admitted": false,
+     "aic": 6.0,
+     "banded": true,
      "calder": 167.3,
      "calder_move_pct": -0.7,
+     "calder_se": null,
+     "defn": "the base fit with: stop order as steps (1, 2, 3 or more, and a slope past 3) in place of its slope; a uniformed x hours term added",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.05,
+     "lost": [
+      521.7,
+      440.5,
+      167.3,
+      180.7,
+      148.6,
+      117.0,
+      253.2,
+      230.2
+     ],
      "name": "stop order by step, dress by hours",
+     "own": [
+      4,
+      2.0,
+      0.73
+     ],
      "p": 0.73,
+     "param": null,
      "scaled_deviance": -2.0,
-     "terms": 4
+     "terms": 4,
+     "tests": "all 4 added terms: 2.0, p 0.73",
+     "thin": null,
+     "verdict": "banded",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 4 added terms, 2.0 off the scaled deviance, p 0.73); it adds them across the network, so it is kept as a banded sensitivity"
     },
     {
-     "admitted": true,
+     "admitted": false,
+     "aic": 1.1,
+     "banded": true,
      "calder": 167.9,
      "calder_move_pct": -0.4,
+     "calder_se": null,
+     "defn": "the base fit with: hours squared added",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.07,
+     "lost": [
+      522.6,
+      441.4,
+      167.9,
+      181.1,
+      149.0,
+      117.2,
+      253.6,
+      230.7
+     ],
      "name": "hours squared",
+     "own": [
+      1,
+      0.9,
+      0.33
+     ],
      "p": 0.33,
+     "param": null,
      "scaled_deviance": -0.9,
-     "terms": 1
+     "terms": 1,
+     "tests": "the added term: 0.9, p 0.33",
+     "thin": null,
+     "verdict": "banded",
+     "whole": false,
+     "why": "the rows do not support what it adds (the added term, 0.9 off the scaled deviance, p 0.33); it adds them across the network, so it is kept as a banded sensitivity"
     },
     {
-     "admitted": true,
+     "admitted": false,
+     "aic": 4.8,
+     "banded": true,
      "calder": 167.9,
      "calder_move_pct": -0.4,
+     "calder_se": null,
+     "defn": "the base fit with: the hours effect free to bend at 1, 2 and 4 hours",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.07,
+     "lost": [
+      522.6,
+      441.4,
+      167.9,
+      181.1,
+      149.0,
+      117.2,
+      253.6,
+      230.7
+     ],
      "name": "hours bending at 1, 2 and 4",
+     "own": [
+      3,
+      1.3,
+      0.74
+     ],
      "p": 0.74,
+     "param": null,
      "scaled_deviance": -1.3,
-     "terms": 3
+     "terms": 3,
+     "tests": "all 3 added terms: 1.3, p 0.74",
+     "thin": null,
+     "verdict": "banded",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 3 added terms, 1.3 off the scaled deviance, p 0.74); it adds them across the network, so it is kept as a banded sensitivity"
     },
     {
      "admitted": true,
+     "aic": -1.9,
+     "banded": false,
      "calder": 174.4,
      "calder_move_pct": 3.5,
+     "calder_se": [
+      0.05,
+      0.07
+     ],
+     "defn": "the base fit with: the dress effect free to differ by corridor (7 further terms for each)",
+     "family": "free@corr",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 10.6,
+     "lost": [
+      530.9,
+      443.9,
+      174.4,
+      179.9,
+      149.8,
+      120.4,
+      242.8,
+      237.1
+     ],
      "name": "dress effect by corridor",
+     "own": [
+      7,
+      16.4,
+      0.022
+     ],
      "p": 0.022,
+     "param": "dress",
      "scaled_deviance": -16.4,
-     "terms": 7
+     "terms": 7,
+     "tests": "all 7 added terms: 16.4, p 0.022",
+     "thin": 262,
+     "verdict": "admitted",
+     "whole": false,
+     "why": "the rows support what it adds: all 7 added terms, 16.4 off the scaled deviance, p 0.022"
     },
     {
-     "admitted": true,
+     "admitted": false,
+     "aic": 9.3,
+     "banded": true,
      "calder": 169.9,
      "calder_move_pct": 0.8,
+     "calder_se": [
+      0.03,
+      0.05
+     ],
+     "defn": "the base fit with: the hours effect free to differ by corridor (7 further terms for each)",
+     "family": "free@corr",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.21,
+     "lost": [
+      525.9,
+      444.0,
+      169.9,
+      183.4,
+      146.7,
+      117.3,
+      256.9,
+      229.1
+     ],
      "name": "hours effect by corridor",
+     "own": [
+      7,
+      4.8,
+      0.68
+     ],
      "p": 0.68,
+     "param": "hours",
      "scaled_deviance": -4.8,
-     "terms": 7
+     "terms": 7,
+     "tests": "all 7 added terms: 4.8, p 0.68",
+     "thin": 262,
+     "verdict": "banded",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 7 added terms, 4.8 off the scaled deviance, p 0.68); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
     },
     {
-     "admitted": true,
+     "admitted": false,
+     "aic": 11.4,
+     "banded": true,
      "calder": 167.8,
      "calder_move_pct": -0.4,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the stop order effect free to differ by corridor (7 further terms for each)",
+     "family": "free@corr",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.11,
+     "lost": [
+      525.8,
+      443.8,
+      167.8,
+      182.9,
+      149.4,
+      117.0,
+      254.6,
+      231.3
+     ],
      "name": "stop order effect by corridor",
+     "own": [
+      7,
+      2.6,
+      0.92
+     ],
      "p": 0.92,
+     "param": "stop order",
      "scaled_deviance": -2.6,
-     "terms": 7
+     "terms": 7,
+     "tests": "all 7 added terms: 2.6, p 0.92",
+     "thin": 262,
+     "verdict": "banded",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 7 added terms, 2.6 off the scaled deviance, p 0.92); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
     },
     {
-     "admitted": true,
+     "admitted": false,
+     "aic": 7.9,
+     "banded": true,
      "calder": 181.5,
      "calder_move_pct": 7.7,
+     "calder_se": [
+      0.07,
+      0.08
+     ],
+     "defn": "the base fit with: the dress and hours effects free to differ by corridor (7 further terms for each)",
+     "family": "free@corr",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 10.52,
+     "lost": [
+      535.4,
+      444.8,
+      181.5,
+      181.6,
+      142.7,
+      120.6,
+      241.2,
+      234.5
+     ],
      "name": "dress and hours effects by corridor",
+     "own": [
+      14,
+      20.7,
+      0.11
+     ],
      "p": 0.11,
+     "param": "dress and hours",
      "scaled_deviance": -20.7,
-     "terms": 14
+     "terms": 14,
+     "tests": "all 14 added terms: 20.7, p 0.11",
+     "thin": 262,
+     "verdict": "banded",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 14 added terms, 20.7 off the scaled deviance, p 0.11); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
     },
     {
-     "admitted": true,
+     "admitted": false,
+     "aic": 18.7,
+     "banded": true,
      "calder": 181.0,
      "calder_move_pct": 7.4,
+     "calder_se": [
+      0.07,
+      0.08
+     ],
+     "defn": "the base fit with: the dress, stop order and hours effects free to differ by corridor (7 further terms for each)",
+     "family": "free@corr",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 10.53,
+     "lost": [
+      535.8,
+      445.1,
+      181.0,
+      182.5,
+      142.6,
+      119.9,
+      241.3,
+      234.0
+     ],
      "name": "all three effects by corridor",
+     "own": [
+      21,
+      24.0,
+      0.3
+     ],
      "p": 0.3,
+     "param": "dress, stop order and hours",
      "scaled_deviance": -24.0,
-     "terms": 21
+     "terms": 21,
+     "tests": "all 21 added terms: 24.0, p 0.3",
+     "thin": 262,
+     "verdict": "banded",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 21 added terms, 24.0 off the scaled deviance, p 0.3); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
     },
     {
-     "admitted": true,
+     "admitted": false,
+     "aic": 15.8,
+     "banded": true,
      "calder": 169.5,
      "calder_move_pct": 0.6,
+     "calder_se": [
+      0.03,
+      0.05
+     ],
+     "defn": "the base fit with: the dress, stop order and hours effects free to differ by time band (3 for each)",
+     "family": "free@band",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.19,
+     "lost": [
+      528.3,
+      446.0,
+      169.5,
+      183.0,
+      150.4,
+      118.5,
+      256.4,
+      233.0
+     ],
      "name": "all three effects by band",
+     "own": [
+      9,
+      2.3,
+      0.99
+     ],
      "p": 0.99,
+     "param": "dress, stop order and hours",
      "scaled_deviance": -2.3,
-     "terms": 9
+     "terms": 9,
+     "tests": "all 9 added terms: 2.3, p 0.99",
+     "thin": 3551,
+     "verdict": "banded",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 9 added terms, 2.3 off the scaled deviance, p 0.99); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
     },
     {
      "admitted": false,
+     "aic": 28.4,
+     "banded": true,
+     "calder": 183.5,
+     "calder_move_pct": 8.9,
+     "calder_se": [
+      0.07,
+      0.09
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ by corridor (7 further terms for each)",
+     "family": "free@corr",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 10.64,
+     "lost": [
+      538.1,
+      442.0,
+      183.5,
+      182.2,
+      144.4,
+      119.2,
+      243.8,
+      235.5
+     ],
+     "name": "all four effects by corridor",
+     "own": [
+      28,
+      28.5,
+      0.44
+     ],
+     "p": 0.44,
+     "param": "dress, stop order, dress by stop order and hours",
+     "scaled_deviance": -28.5,
+     "terms": 28,
+     "tests": "all 28 added terms: 28.5, p 0.44",
+     "thin": 262,
+     "verdict": "banded",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
+    },
+    {
+     "admitted": false,
+     "aic": 20.5,
+     "banded": true,
+     "calder": 169.1,
+     "calder_move_pct": 0.3,
+     "calder_se": [
+      0.03,
+      0.06
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ by time band (3 for each)",
+     "family": "free@band",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.16,
+     "lost": [
+      527.2,
+      445.1,
+      169.1,
+      182.6,
+      150.1,
+      118.3,
+      255.8,
+      232.6
+     ],
+     "name": "all four effects by band",
+     "own": [
+      12,
+      3.6,
+      0.99
+     ],
+     "p": 0.99,
+     "param": "dress, stop order, dress by stop order and hours",
+     "scaled_deviance": -3.6,
+     "terms": 12,
+     "tests": "all 12 added terms: 3.6, p 0.99",
+     "thin": 3551,
+     "verdict": "banded",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 12 added terms, 3.6 off the scaled deviance, p 0.99); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
+    },
+    {
+     "admitted": false,
+     "aic": 48.2,
+     "banded": true,
+     "calder": 183.7,
+     "calder_move_pct": 9.0,
+     "calder_se": [
+      0.07,
+      0.09
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ by corridor (7 further terms for each); the dress, stop order, dress by stop order and hours effects free to differ by time band (3 for each)",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 10.67,
+     "lost": [
+      539.6,
+      444.2,
+      183.7,
+      183.2,
+      144.6,
+      119.8,
+      244.5,
+      236.7
+     ],
+     "name": "all four effects by corridor and by band",
+     "own": [
+      40,
+      32.7,
+      0.79
+     ],
+     "p": 0.79,
+     "param": null,
+     "scaled_deviance": -32.7,
+     "terms": 40,
+     "tests": "all 40 added terms: 32.7, p 0.79",
+     "thin": 262,
+     "verdict": "banded",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 40 added terms, 32.7 off the scaled deviance, p 0.79); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
+    },
+    {
+     "admitted": false,
+     "aic": 118.1,
+     "banded": false,
+     "calder": 192.2,
+     "calder_move_pct": 14.0,
+     "calder_se": [
+      0.1,
+      0.26
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ by corridor and time band (31 for each)",
+     "family": "free@cell",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Calder",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 10.73,
+     "lost": [
+      547.1,
+      441.8,
+      192.2,
+      184.2,
+      141.3,
+      117.5,
+      245.9,
+      240.4
+     ],
+     "name": "all four effects by corridor and time band",
+     "own": [
+      123,
+      131.7,
+      0.28
+     ],
+     "p": 0.28,
+     "param": "dress, stop order, dress by stop order and hours",
+     "scaled_deviance": -131.7,
+     "terms": 123,
+     "tests": "all 123 added terms: 131.7, p 0.28",
+     "thin": 10,
+     "thin_cell": {
+      "band": "Evening",
+      "corridor": "Calder",
+      "nominal_terms": 124,
+      "plain_checks": 10,
+      "stop_orders": [
+       0
+      ]
+     },
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 123 added terms, 131.7 off the scaled deviance, p 0.28) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 50.1,
+     "banded": false,
+     "calder": 189.3,
+     "calder_move_pct": 12.3,
+     "calder_se": [
+      0.1,
+      0.11
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ by corridor and by peak (am, pm) or off-peak (midday, evening) (15 for each)",
+     "family": "free@peak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Calder",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 10.76,
+     "lost": [
+      539.7,
+      443.0,
+      189.3,
+      182.0,
+      142.3,
+      118.3,
+      246.5,
+      233.7
+     ],
+     "name": "all four effects by corridor, peak and off-peak",
+     "own": [
+      60,
+      72.0,
+      0.14
+     ],
+     "p": 0.14,
+     "param": "dress, stop order, dress by stop order and hours",
+     "scaled_deviance": -72.0,
+     "terms": 60,
+     "tests": "all 60 added terms: 72.0, p 0.14",
+     "thin": 116,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 50.6,
+     "banded": false,
+     "calder": 191.1,
+     "calder_move_pct": 13.4,
+     "calder_se": [
+      0.1,
+      0.26
+     ],
+     "defn": "the base fit with: the dress and hours effects free to differ by corridor and time band (31 for each)",
+     "family": "free@cell",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Calder",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 10.62,
+     "lost": [
+      542.6,
+      445.2,
+      191.1,
+      182.3,
+      140.9,
+      120.8,
+      243.3,
+      237.5
+     ],
+     "name": "dress and hours effects by corridor and time band",
+     "own": [
+      62,
+      75.5,
+      0.12
+     ],
+     "p": 0.12,
+     "param": "dress and hours",
+     "scaled_deviance": -75.5,
+     "terms": 62,
+     "tests": "all 62 added terms: 75.5, p 0.12",
+     "thin": 10,
+     "thin_cell": {
+      "band": "Evening",
+      "corridor": "Calder",
+      "nominal_terms": 62,
+      "plain_checks": 10,
+      "stop_orders": [
+       0
+      ]
+     },
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 62 added terms, 75.5 off the scaled deviance, p 0.12) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 15.8,
+     "banded": false,
+     "calder": 187.6,
+     "calder_move_pct": 11.3,
+     "calder_se": [
+      0.09,
+      0.11
+     ],
+     "defn": "the base fit with: the dress and hours effects free to differ by corridor and by peak (am, pm) or off-peak (midday, evening) (15 for each)",
+     "family": "free@peak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 10.63,
+     "lost": [
+      536.2,
+      445.5,
+      187.6,
+      181.0,
+      140.3,
+      120.5,
+      243.6,
+      233.5
+     ],
+     "name": "dress and hours effects by corridor, peak and off-peak",
+     "own": [
+      30,
+      45.5,
+      0.034
+     ],
+     "p": 0.12,
+     "param": "dress and hours",
+     "scaled_deviance": -45.5,
+     "terms": 30,
+     "tests": "all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
+     "thin": 116,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 24.7,
+     "banded": false,
+     "calder": 175.8,
+     "calder_move_pct": 4.3,
+     "calder_se": [
+      0.08,
+      0.21
+     ],
+     "defn": "the base fit with: the dress effect free to differ by corridor and time band (31 for each)",
+     "family": "free@cell",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 10.62,
+     "lost": [
+      531.1,
+      445.6,
+      175.8,
+      181.6,
+      147.9,
+      122.0,
+      243.2,
+      240.2
+     ],
+     "name": "dress effect by corridor and time band",
+     "own": [
+      31,
+      38.4,
+      0.17
+     ],
+     "p": 0.17,
+     "param": "dress",
+     "scaled_deviance": -38.4,
+     "terms": 31,
+     "tests": "all 31 added terms: 38.4, p 0.17",
+     "thin": 10,
+     "thin_cell": {
+      "band": "Evening",
+      "corridor": "Calder",
+      "nominal_terms": 31,
+      "plain_checks": 10,
+      "stop_orders": [
+       0
+      ]
+     },
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 31 added terms, 38.4 off the scaled deviance, p 0.17) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 20.7,
+     "banded": false,
+     "calder": 172.0,
+     "calder_move_pct": 2.0,
+     "calder_se": [
+      0.04,
+      0.08
+     ],
+     "defn": "the base fit with: the hours effect free to differ by corridor and time band (31 for each)",
+     "family": "free@cell",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.26,
+     "lost": [
+      528.8,
+      443.0,
+      172.0,
+      182.6,
+      146.8,
+      116.1,
+      257.9,
+      227.9
+     ],
+     "name": "hours effect by corridor and time band",
+     "own": [
+      31,
+      42.5,
+      0.081
+     ],
+     "p": 0.081,
+     "param": "hours",
+     "scaled_deviance": -42.5,
+     "terms": 31,
+     "tests": "all 31 added terms: 42.5, p 0.081",
+     "thin": 10,
+     "thin_cell": {
+      "band": "Evening",
+      "corridor": "Calder",
+      "nominal_terms": 31,
+      "plain_checks": 10,
+      "stop_orders": [
+       0
+      ]
+     },
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 31 added terms, 42.5 off the scaled deviance, p 0.081) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 11.0,
+     "banded": false,
+     "calder": 173.6,
+     "calder_move_pct": 3.0,
+     "calder_se": [
+      0.07,
+      0.09
+     ],
+     "defn": "the base fit with: the dress effect free to differ by corridor and by peak (am, pm) or off-peak (midday, evening) (15 for each)",
+     "family": "free@peak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 10.62,
+     "lost": [
+      531.6,
+      443.9,
+      173.6,
+      179.1,
+      149.2,
+      120.7,
+      243.4,
+      237.7
+     ],
+     "name": "dress effect by corridor, peak and off-peak",
+     "own": [
+      15,
+      19.6,
+      0.19
+     ],
+     "p": 0.19,
+     "param": "dress",
+     "scaled_deviance": -19.6,
+     "terms": 15,
+     "tests": "all 15 added terms: 19.6, p 0.19",
+     "thin": 116,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 15 added terms, 19.6 off the scaled deviance, p 0.19) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 6.8,
+     "banded": false,
+     "calder": 171.7,
+     "calder_move_pct": 1.9,
+     "calder_se": [
+      0.03,
+      0.06
+     ],
+     "defn": "the base fit with: the hours effect free to differ by corridor and by peak (am, pm) or off-peak (midday, evening) (15 for each)",
+     "family": "free@peak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.25,
+     "lost": [
+      525.8,
+      444.5,
+      171.7,
+      183.6,
+      145.8,
+      116.9,
+      257.8,
+      227.9
+     ],
+     "name": "hours effect by corridor, peak and off-peak",
+     "own": [
+      15,
+      23.9,
+      0.067
+     ],
+     "p": 0.067,
+     "param": "hours",
+     "scaled_deviance": -23.9,
+     "terms": 15,
+     "tests": "all 15 added terms: 23.9, p 0.067",
+     "thin": 116,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 15 added terms, 23.9 off the scaled deviance, p 0.067) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 18.3,
+     "banded": false,
+     "calder": 184.2,
+     "calder_move_pct": 9.3,
+     "calder_se": [
+      0.07,
+      0.1
+     ],
+     "defn": "the base fit with: the dress effect free to differ by corridor (7 further terms for each); the hours effect free to differ by corridor and time band (31 for each)",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 10.54,
+     "lost": [
+      540.5,
+      443.3,
+      184.2,
+      180.5,
+      143.5,
+      119.4,
+      241.6,
+      233.6
+     ],
+     "name": "dress effect by corridor, hours effect by corridor and time band",
+     "own": [
+      38,
+      59.4,
+      0.015
+     ],
+     "p": 0.074,
+     "param": null,
+     "scaled_deviance": -59.4,
+     "terms": 38,
+     "tests": "all 38 added terms: 59.4, p 0.015; the dress effect's 7 terms given the rest: 16.9, p 0.018; the hours effect's 31 terms given the rest: 43.0, p 0.074",
+     "thin": 10,
+     "thin_cell": {
+      "band": "Evening",
+      "corridor": "Calder",
+      "nominal_terms": 31,
+      "plain_checks": 10,
+      "stop_orders": [
+       0
+      ]
+     },
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 38 added terms, 59.4 off the scaled deviance, p 0.015; the dress effect's 7 terms given the rest, 16.9 off the scaled deviance, p 0.018; the hours effect's 31 terms given the rest, 43.0 off the scaled deviance, p 0.074) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": -3.4,
+     "banded": false,
+     "calder": 173.5,
+     "calder_move_pct": 3.0,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the hours effect free to differ by corridor in the peak bands (am, pm), the off-peak rows of every corridor kept together (8 for each)",
+     "family": "free@pk",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.29,
+     "lost": [
+      525.7,
+      445.4,
+      173.5,
+      183.7,
+      145.6,
+      116.6,
+      258.6,
+      226.7
+     ],
+     "name": "hours effect by corridor in the peak",
+     "own": [
+      8,
+      20.0,
+      0.01
+     ],
+     "p": 0.067,
+     "param": "hours",
+     "scaled_deviance": -20.0,
+     "terms": 8,
+     "tests": "over the whole classification, all 15 added terms: 23.9, p 0.067",
+     "thin": 146,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 20.0 off the scaled deviance, p 0.01): all 15 added terms, 23.9 off the scaled deviance, p 0.067) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": -3.5,
+     "banded": false,
+     "calder": 188.8,
+     "calder_move_pct": 12.0,
+     "calder_se": [
+      0.06,
+      0.07
+     ],
+     "defn": "the base fit with: the dress effect free to differ by corridor (7 further terms for each); the hours effect free to differ by corridor in the peak bands (am, pm), the off-peak rows of every corridor kept together (8 for each)",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 10.71,
+     "lost": [
+      533.1,
+      446.6,
+      188.8,
+      182.1,
+      142.2,
+      119.1,
+      245.4,
+      230.6
+     ],
+     "name": "dress effect by corridor, hours effect by corridor in the peak",
+     "own": [
+      15,
+      34.5,
+      0.0029
+     ],
+     "p": 0.063,
+     "param": null,
+     "scaled_deviance": -34.5,
+     "terms": 15,
+     "tests": "over the whole classification, all 22 added terms: 40.5, p 0.0094; the dress effect's 7 terms given the rest: 16.6, p 0.02; the hours effect's 15 terms given the rest: 24.1, p 0.063",
+     "thin": 146,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 15 terms, 34.5 off the scaled deviance, p 0.0029): all 22 added terms, 40.5 off the scaled deviance, p 0.0094; the dress effect's 7 terms given the rest, 16.6 off the scaled deviance, p 0.02; the hours effect's 15 terms given the rest, 24.1 off the scaled deviance, p 0.063) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 4.6,
+     "banded": false,
+     "calder": 184.1,
+     "calder_move_pct": 9.3,
+     "calder_se": [
+      0.07,
+      0.09
+     ],
+     "defn": "the base fit with: the dress effect free to differ by corridor (7 further terms for each); the hours effect free to differ by corridor and by peak (am, pm) or off-peak (midday, evening) (15 for each)",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 10.55,
+     "lost": [
+      535.3,
+      445.2,
+      184.1,
+      181.8,
+      142.2,
+      120.3,
+      241.8,
+      233.5
+     ],
+     "name": "dress effect by corridor, hours effect by corridor, peak and off-peak",
+     "own": [
+      22,
+      40.5,
+      0.0094
+     ],
+     "p": 0.063,
+     "param": null,
+     "scaled_deviance": -40.5,
+     "terms": 22,
+     "tests": "all 22 added terms: 40.5, p 0.0094; the dress effect's 7 terms given the rest: 16.6, p 0.02; the hours effect's 15 terms given the rest: 24.1, p 0.063",
+     "thin": 116,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 22 added terms, 40.5 off the scaled deviance, p 0.0094; the dress effect's 7 terms given the rest, 16.6 off the scaled deviance, p 0.02; the hours effect's 15 terms given the rest, 24.1 off the scaled deviance, p 0.063) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 25.2,
+     "banded": false,
+     "calder": 186.1,
+     "calder_move_pct": 10.4,
+     "calder_se": [
+      0.07,
+      0.09
+     ],
+     "defn": "the base fit with: the dress, stop order and dress by stop order effects free to differ by corridor (7 further terms for each); the hours effect free to differ by corridor and by peak (am, pm) or off-peak (midday, evening) (15 for each)",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 10.67,
+     "lost": [
+      538.1,
+      442.4,
+      186.1,
+      182.4,
+      143.9,
+      119.0,
+      244.4,
+      234.5
+     ],
+     "name": "all four effects by corridor, hours also by peak and off-peak",
+     "own": [
+      36,
+      48.2,
+      0.084
+     ],
+     "p": 0.084,
+     "param": null,
+     "scaled_deviance": -48.2,
+     "terms": 36,
+     "tests": "all 36 added terms: 48.2, p 0.084",
+     "thin": 116,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows do not support what it adds (all 36 added terms, 48.2 off the scaled deviance, p 0.084) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": null,
+     "banded": false,
      "calder": 165.6,
      "calder_move_pct": -1.8,
+     "calder_se": null,
+     "defn": "the base fit with: the four fitted condition coefficients multiplied by 0.95 and held, the 32 levels refitted",
+     "family": "lean",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 10.84,
+     "lost": [
+      512.6,
+      430.7,
+      165.6,
+      176.9,
+      146.5,
+      114.7,
+      248.4,
+      225.0
+     ],
      "name": "condition effects leaned to 0.95",
+     "own": null,
      "p": 5.5e-06,
+     "param": "L = 0.95",
      "scaled_deviance": 20.7,
-     "terms": -1
+     "terms": -1,
+     "tests": "the rise on the 1 term it gives up: 20.7, p 5.5e-06",
+     "thin": null,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows reject it: scaled deviance up 20.7 on 1 term, p 5.5e-06"
     },
     {
      "admitted": false,
+     "aic": null,
+     "banded": false,
      "calder": 166.7,
      "calder_move_pct": -1.1,
+     "calder_se": null,
+     "defn": "the base fit with: the four fitted condition coefficients multiplied by 0.97 and held, the 32 levels refitted",
+     "family": "lean",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 10.95,
+     "lost": [
+      517.5,
+      435.8,
+      166.7,
+      178.9,
+      147.8,
+      115.9,
+      250.9,
+      227.7
+     ],
      "name": "condition effects leaned to 0.97",
+     "own": null,
      "p": 0.0064,
+     "param": "L = 0.97",
      "scaled_deviance": 7.4,
-     "terms": -1
+     "terms": -1,
+     "tests": "the rise on the 1 term it gives up: 7.4, p 0.0064",
+     "thin": null,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows reject it: scaled deviance up 7.4 on 1 term, p 0.0064"
     },
     {
      "admitted": true,
+     "aic": null,
+     "banded": false,
      "calder": 167.3,
      "calder_move_pct": -0.7,
+     "calder_se": null,
+     "defn": "the base fit with: the four fitted condition coefficients multiplied by 0.98 and held, the 32 levels refitted",
+     "family": "lean",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.01,
+     "lost": [
+      520.0,
+      438.3,
+      167.3,
+      179.9,
+      148.4,
+      116.5,
+      252.2,
+      229.0
+     ],
      "name": "condition effects leaned to 0.98",
+     "own": null,
      "p": 0.069,
+     "param": "L = 0.98",
      "scaled_deviance": 3.3,
-     "terms": -1
+     "terms": -1,
+     "tests": "the rise on the 1 term it gives up: 3.3, p 0.069",
+     "thin": null,
+     "verdict": "admitted",
+     "whole": false,
+     "why": "the rows do not reject it: scaled deviance up 3.3 on 1 term, p 0.069"
     },
     {
      "admitted": true,
+     "aic": null,
+     "banded": false,
      "calder": 167.9,
      "calder_move_pct": -0.4,
+     "calder_se": null,
+     "defn": "the base fit with: the four fitted condition coefficients multiplied by 0.99 and held, the 32 levels refitted",
+     "family": "lean",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.06,
+     "lost": [
+      522.5,
+      440.8,
+      167.9,
+      180.9,
+      149.0,
+      117.1,
+      253.5,
+      230.3
+     ],
      "name": "condition effects leaned to 0.99",
+     "own": null,
      "p": 0.36,
+     "param": "L = 0.99",
      "scaled_deviance": 0.8,
-     "terms": -1
+     "terms": -1,
+     "tests": "the rise on the 1 term it gives up: 0.8, p 0.36",
+     "thin": null,
+     "verdict": "admitted",
+     "whole": false,
+     "why": "the rows do not reject it: scaled deviance up 0.8 on 1 term, p 0.36"
     },
     {
      "admitted": true,
+     "aic": null,
+     "banded": false,
      "calder": 169.1,
      "calder_move_pct": 0.4,
+     "calder_se": null,
+     "defn": "the base fit with: the four fitted condition coefficients multiplied by 1.01 and held, the 32 levels refitted",
+     "family": "lean",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.18,
+     "lost": [
+      527.5,
+      446.0,
+      169.1,
+      182.9,
+      150.3,
+      118.4,
+      256.1,
+      233.0
+     ],
      "name": "condition effects leaned to 1.01",
+     "own": null,
      "p": 0.36,
+     "param": "L = 1.01",
      "scaled_deviance": 0.8,
-     "terms": -1
+     "terms": -1,
+     "tests": "the rise on the 1 term it gives up: 0.8, p 0.36",
+     "thin": null,
+     "verdict": "admitted",
+     "whole": false,
+     "why": "the rows do not reject it: scaled deviance up 0.8 on 1 term, p 0.36"
     },
     {
      "admitted": true,
+     "aic": null,
+     "banded": false,
      "calder": 169.7,
      "calder_move_pct": 0.7,
+     "calder_se": null,
+     "defn": "the base fit with: the four fitted condition coefficients multiplied by 1.02 and held, the 32 levels refitted",
+     "family": "lean",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.23,
+     "lost": [
+      530.0,
+      448.6,
+      169.7,
+      183.9,
+      150.9,
+      119.0,
+      257.4,
+      234.4
+     ],
      "name": "condition effects leaned to 1.02",
+     "own": null,
      "p": 0.07,
+     "param": "L = 1.02",
      "scaled_deviance": 3.3,
-     "terms": -1
+     "terms": -1,
+     "tests": "the rise on the 1 term it gives up: 3.3, p 0.07",
+     "thin": null,
+     "verdict": "admitted",
+     "whole": false,
+     "why": "the rows do not reject it: scaled deviance up 3.3 on 1 term, p 0.07"
     },
     {
      "admitted": false,
+     "aic": null,
+     "banded": false,
      "calder": 170.4,
      "calder_move_pct": 1.1,
+     "calder_se": null,
+     "defn": "the base fit with: the four fitted condition coefficients multiplied by 1.03 and held, the 32 levels refitted",
+     "family": "lean",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.29,
+     "lost": [
+      532.6,
+      451.2,
+      170.4,
+      184.9,
+      151.5,
+      119.7,
+      258.7,
+      235.8
+     ],
      "name": "condition effects leaned to 1.03",
+     "own": null,
      "p": 0.0065,
+     "param": "L = 1.03",
      "scaled_deviance": 7.4,
-     "terms": -1
+     "terms": -1,
+     "tests": "the rise on the 1 term it gives up: 7.4, p 0.0065",
+     "thin": null,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows reject it: scaled deviance up 7.4 on 1 term, p 0.0065"
     },
     {
      "admitted": false,
+     "aic": null,
+     "banded": false,
      "calder": 171.6,
      "calder_move_pct": 1.8,
+     "calder_se": null,
+     "defn": "the base fit with: the four fitted condition coefficients multiplied by 1.05 and held, the 32 levels refitted",
+     "family": "lean",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.41,
+     "lost": [
+      537.7,
+      456.4,
+      171.6,
+      186.9,
+      152.8,
+      120.9,
+      261.4,
+      238.5
+     ],
      "name": "condition effects leaned to 1.05",
+     "own": null,
      "p": 5.9e-06,
+     "param": "L = 1.05",
      "scaled_deviance": 20.5,
-     "terms": -1
+     "terms": -1,
+     "tests": "the rise on the 1 term it gives up: 20.5, p 5.9e-06",
+     "thin": null,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows reject it: scaled deviance up 20.5 on 1 term, p 5.9e-06"
     },
     {
      "admitted": false,
+     "aic": null,
+     "banded": false,
      "calder": 168.5,
      "calder_move_pct": -0.0,
+     "calder_se": null,
+     "defn": "the base fit with: a binomial fit with the logit link in place of the log link",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.01,
+     "lost": [
+      509.5,
+      432.0,
+      168.5,
+      184.5,
+      150.8,
+      119.7,
+      252.4,
+      234.8
+     ],
      "name": "logit link",
-     "p": 0.0038,
-     "scaled_deviance": 8.4,
-     "terms": 0
+     "own": null,
+     "p": 0.0074,
+     "param": null,
+     "scaled_deviance": 7.2,
+     "terms": 0,
+     "tests": "the square of its own predictor: 7.2, p 0.0074",
+     "thin": null,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows reject the link: the square of its own predictor takes 7.2 off the scaled deviance, p 0.0074 (on the log link 0.0, p 0.9)"
     },
     {
      "admitted": false,
+     "aic": null,
+     "banded": false,
      "calder": 168.4,
      "calder_move_pct": -0.1,
+     "calder_se": null,
+     "defn": "the base fit with: stop order as steps (1, 2, 3 or more, and a slope past 3) in place of its slope; a binomial fit with the logit link in place of the log link",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.02,
+     "lost": [
+      509.7,
+      432.1,
+      168.4,
+      184.6,
+      150.8,
+      119.7,
+      252.5,
+      234.9
+     ],
      "name": "logit link, stop order by step",
-     "p": 0.019,
-     "scaled_deviance": 5.5,
-     "terms": 3
+     "own": null,
+     "p": 0.014,
+     "param": null,
+     "scaled_deviance": 6.1,
+     "terms": 3,
+     "tests": "the square of its own predictor: 6.1, p 0.014",
+     "thin": null,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows reject the link: the square of its own predictor takes 6.1 off the scaled deviance, p 0.014 (on the log link 0.0, p 0.9)"
     },
     {
      "admitted": false,
+     "aic": null,
+     "banded": false,
      "calder": 168.0,
      "calder_move_pct": -0.3,
+     "calder_se": null,
+     "defn": "the base fit with: a uniformed x hours term added; a binomial fit with the logit link in place of the log link",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 10.98,
+     "lost": [
+      508.1,
+      430.8,
+      168.0,
+      184.0,
+      150.4,
+      119.3,
+      251.7,
+      234.1
+     ],
      "name": "logit link, dress by hours",
-     "p": 0.004,
-     "scaled_deviance": 8.3,
-     "terms": 1
+     "own": null,
+     "p": 0.0068,
+     "param": null,
+     "scaled_deviance": 7.3,
+     "terms": 1,
+     "tests": "the square of its own predictor: 7.3, p 0.0068",
+     "thin": null,
+     "verdict": "refused",
+     "whole": false,
+     "why": "the rows reject the link: the square of its own predictor takes 7.3 off the scaled deviance, p 0.0068 (on the log link 0.0, p 0.9)"
     },
     {
      "admitted": true,
+     "aic": null,
+     "banded": false,
      "calder": 168.2,
      "calder_move_pct": -0.2,
+     "calder_se": null,
+     "defn": "the base fit with: fitted on the check rows of a sweep's first five hours, the deviance read on every row",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "garrow_pct": 11.09,
+     "lost": [
+      523.5,
+      442.4,
+      168.2,
+      181.7,
+      149.3,
+      117.6,
+      254.2,
+      230.9
+     ],
      "name": "fitted on the first five hours",
+     "own": null,
      "p": 0.35,
+     "param": null,
      "scaled_deviance": 0.9,
-     "terms": 0
+     "terms": 0,
+     "tests": "the rise on the 1 term it gives up: 0.9, p 0.35",
+     "thin": null,
+     "verdict": "admitted",
+     "whole": false,
+     "why": "the rows do not reject it: scaled deviance up 0.9 on 1 term, p 0.35"
+    },
+    {
+     "admitted": false,
+     "aic": 6.7,
+     "banded": true,
+     "calder": 167.9,
+     "calder_move_pct": -0.4,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for Ashby alone (1 for each)",
+     "family": "own:dsxh@c",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.08,
+     "lost": [
+      538.1,
+      441.7,
+      167.9,
+      181.2,
+      149.1,
+      117.3,
+      253.8,
+      230.8
+     ],
+     "name": "Ashby's four effects its own",
+     "own": [
+      4,
+      1.4,
+      0.85
+     ],
+     "p": 0.44,
+     "param": "Ashby",
+     "scaled_deviance": -1.4,
+     "terms": 4,
+     "tests": "over the whole classification, all 28 added terms: 28.5, p 0.44",
+     "thin": 2028,
+     "verdict": "banded",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 1.4 off the scaled deviance, p 0.85): all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
+    },
+    {
+     "admitted": false,
+     "aic": 6.5,
+     "banded": true,
+     "calder": 168.9,
+     "calder_move_pct": 0.2,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for Brook alone (1 for each)",
+     "family": "own:dsxh@c",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.14,
+     "lost": [
+      525.8,
+      442.0,
+      168.9,
+      182.1,
+      149.9,
+      117.9,
+      255.2,
+      232.0
+     ],
+     "name": "Brook's four effects its own",
+     "own": [
+      4,
+      1.6,
+      0.81
+     ],
+     "p": 0.44,
+     "param": "Brook",
+     "scaled_deviance": -1.6,
+     "terms": 4,
+     "tests": "over the whole classification, all 28 added terms: 28.5, p 0.44",
+     "thin": 7453,
+     "verdict": "banded",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 1.6 off the scaled deviance, p 0.81): all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
+    },
+    {
+     "admitted": false,
+     "aic": 5.3,
+     "banded": true,
+     "calder": 183.5,
+     "calder_move_pct": 8.9,
+     "calder_se": [
+      0.07,
+      0.09
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for Calder alone (1 for each)",
+     "family": "own:dsxh@c",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.11,
+     "lost": [
+      524.4,
+      442.9,
+      183.5,
+      181.7,
+      149.4,
+      117.6,
+      254.5,
+      231.4
+     ],
+     "name": "Calder's four effects its own",
+     "own": [
+      4,
+      2.8,
+      0.59
+     ],
+     "p": 0.44,
+     "param": "Calder",
+     "scaled_deviance": -2.8,
+     "terms": 4,
+     "tests": "over the whole classification, all 28 added terms: 28.5, p 0.44",
+     "thin": 262,
+     "verdict": "banded",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 2.8 off the scaled deviance, p 0.59): all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
+    },
+    {
+     "admitted": false,
+     "aic": 5.9,
+     "banded": true,
+     "calder": 168.7,
+     "calder_move_pct": 0.1,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for Dunmore alone (1 for each)",
+     "family": "own:dsxh@c",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.12,
+     "lost": [
+      525.0,
+      443.2,
+      168.7,
+      182.2,
+      149.7,
+      117.7,
+      254.7,
+      231.5
+     ],
+     "name": "Dunmore's four effects its own",
+     "own": [
+      4,
+      2.1,
+      0.71
+     ],
+     "p": 0.44,
+     "param": "Dunmore",
+     "scaled_deviance": -2.1,
+     "terms": 4,
+     "tests": "over the whole classification, all 28 added terms: 28.5, p 0.44",
+     "thin": 5753,
+     "verdict": "banded",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 2.1 off the scaled deviance, p 0.71): all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
+    },
+    {
+     "admitted": false,
+     "aic": 5.3,
+     "banded": true,
+     "calder": 168.6,
+     "calder_move_pct": 0.0,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for Elm alone (1 for each)",
+     "family": "own:dsxh@c",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.13,
+     "lost": [
+      525.3,
+      443.8,
+      168.6,
+      182.0,
+      144.4,
+      117.9,
+      255.0,
+      231.9
+     ],
+     "name": "Elm's four effects its own",
+     "own": [
+      4,
+      2.8,
+      0.6
+     ],
+     "p": 0.44,
+     "param": "Elm",
+     "scaled_deviance": -2.8,
+     "terms": 4,
+     "tests": "over the whole classification, all 28 added terms: 28.5, p 0.44",
+     "thin": 900,
+     "verdict": "banded",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 2.8 off the scaled deviance, p 0.6): all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
+    },
+    {
+     "admitted": false,
+     "aic": 4.3,
+     "banded": true,
+     "calder": 168.1,
+     "calder_move_pct": -0.2,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for Fenner alone (1 for each)",
+     "family": "own:dsxh@c",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.1,
+     "lost": [
+      524.1,
+      442.8,
+      168.1,
+      181.6,
+      149.3,
+      119.2,
+      254.4,
+      231.4
+     ],
+     "name": "Fenner's four effects its own",
+     "own": [
+      4,
+      3.9,
+      0.43
+     ],
+     "p": 0.44,
+     "param": "Fenner",
+     "scaled_deviance": -3.9,
+     "terms": 4,
+     "tests": "over the whole classification, all 28 added terms: 28.5, p 0.44",
+     "thin": 5947,
+     "verdict": "banded",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 3.9 off the scaled deviance, p 0.43): all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
+    },
+    {
+     "admitted": false,
+     "aic": -5.2,
+     "banded": true,
+     "calder": 169.9,
+     "calder_move_pct": 0.8,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for Garrow alone (1 for each)",
+     "family": "own:dsxh@c",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 10.64,
+     "lost": [
+      528.8,
+      446.6,
+      169.9,
+      183.2,
+      150.8,
+      118.6,
+      243.8,
+      233.4
+     ],
+     "name": "Garrow's four effects its own",
+     "own": [
+      4,
+      13.6,
+      0.0087
+     ],
+     "p": 0.44,
+     "param": "Garrow",
+     "scaled_deviance": -13.6,
+     "terms": 4,
+     "tests": "over the whole classification, all 28 added terms: 28.5, p 0.44",
+     "thin": 2996,
+     "verdict": "banded",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 13.6 off the scaled deviance, p 0.0087): all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
+    },
+    {
+     "admitted": false,
+     "aic": 4.1,
+     "banded": true,
+     "calder": 168.0,
+     "calder_move_pct": -0.3,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for Holt alone (1 for each)",
+     "family": "own:dsxh@c",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.1,
+     "lost": [
+      523.9,
+      442.7,
+      168.0,
+      181.6,
+      149.2,
+      117.6,
+      254.3,
+      235.5
+     ],
+     "name": "Holt's four effects its own",
+     "own": [
+      4,
+      4.1,
+      0.4
+     ],
+     "p": 0.44,
+     "param": "Holt",
+     "scaled_deviance": -4.1,
+     "terms": 4,
+     "tests": "over the whole classification, all 28 added terms: 28.5, p 0.44",
+     "thin": 7317,
+     "verdict": "banded",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 4.1 off the scaled deviance, p 0.4): all 28 added terms, 28.5 off the scaled deviance, p 0.44); it adds them one way, by corridor or by time band, so it is kept as a banded sensitivity"
+    },
+    {
+     "admitted": false,
+     "aic": 14.2,
+     "banded": false,
+     "calder": 167.9,
+     "calder_move_pct": -0.4,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for Ashby alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+     "family": "own:dsxh@cpeak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.08,
+     "lost": [
+      539.7,
+      441.7,
+      167.9,
+      181.2,
+      149.1,
+      117.3,
+      253.8,
+      230.8
+     ],
+     "name": "Ashby's four effects by peak and off-peak",
+     "own": [
+      8,
+      1.8,
+      0.99
+     ],
+     "p": 0.14,
+     "param": "Ashby",
+     "scaled_deviance": -1.8,
+     "terms": 8,
+     "tests": "over the whole classification, all 60 added terms: 72.0, p 0.14",
+     "thin": 1010,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 1.8 off the scaled deviance, p 0.99): all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 13.1,
+     "banded": false,
+     "calder": 168.9,
+     "calder_move_pct": 0.2,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for Brook alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+     "family": "own:dsxh@cpeak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.14,
+     "lost": [
+      525.8,
+      443.0,
+      168.9,
+      182.1,
+      149.9,
+      117.9,
+      255.2,
+      232.0
+     ],
+     "name": "Brook's four effects by peak and off-peak",
+     "own": [
+      8,
+      2.9,
+      0.94
+     ],
+     "p": 0.14,
+     "param": "Brook",
+     "scaled_deviance": -2.9,
+     "terms": 8,
+     "tests": "over the whole classification, all 60 added terms: 72.0, p 0.14",
+     "thin": 3047,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 2.9 off the scaled deviance, p 0.94): all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 7.3,
+     "banded": false,
+     "calder": 189.3,
+     "calder_move_pct": 12.3,
+     "calder_se": [
+      0.1,
+      0.11
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for Calder alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+     "family": "own:dsxh@cpeak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Calder",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.11,
+     "lost": [
+      524.4,
+      442.9,
+      189.3,
+      181.7,
+      149.4,
+      117.6,
+      254.5,
+      231.4
+     ],
+     "name": "Calder's four effects by peak and off-peak",
+     "own": [
+      8,
+      9.0,
+      0.34
+     ],
+     "p": 0.14,
+     "param": "Calder",
+     "scaled_deviance": -9.0,
+     "terms": 8,
+     "tests": "over the whole classification, all 60 added terms: 72.0, p 0.14",
+     "thin": 116,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 9.0 off the scaled deviance, p 0.34): all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 10.1,
+     "banded": false,
+     "calder": 168.7,
+     "calder_move_pct": 0.1,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for Dunmore alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+     "family": "own:dsxh@cpeak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.12,
+     "lost": [
+      525.0,
+      443.2,
+      168.7,
+      182.0,
+      149.7,
+      117.7,
+      254.7,
+      231.5
+     ],
+     "name": "Dunmore's four effects by peak and off-peak",
+     "own": [
+      8,
+      6.1,
+      0.64
+     ],
+     "p": 0.14,
+     "param": "Dunmore",
+     "scaled_deviance": -6.1,
+     "terms": 8,
+     "tests": "over the whole classification, all 60 added terms: 72.0, p 0.14",
+     "thin": 2505,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 6.1 off the scaled deviance, p 0.64): all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 9.0,
+     "banded": false,
+     "calder": 168.6,
+     "calder_move_pct": 0.0,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for Elm alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+     "family": "own:dsxh@cpeak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.13,
+     "lost": [
+      525.3,
+      443.8,
+      168.6,
+      182.0,
+      142.3,
+      117.9,
+      255.0,
+      231.9
+     ],
+     "name": "Elm's four effects by peak and off-peak",
+     "own": [
+      8,
+      7.3,
+      0.51
+     ],
+     "p": 0.14,
+     "param": "Elm",
+     "scaled_deviance": -7.3,
+     "terms": 8,
+     "tests": "over the whole classification, all 60 added terms: 72.0, p 0.14",
+     "thin": 447,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 7.3 off the scaled deviance, p 0.51): all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 3.8,
+     "banded": false,
+     "calder": 168.1,
+     "calder_move_pct": -0.2,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for Fenner alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+     "family": "own:dsxh@cpeak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.1,
+     "lost": [
+      524.1,
+      442.8,
+      168.1,
+      181.6,
+      149.3,
+      118.3,
+      254.4,
+      231.4
+     ],
+     "name": "Fenner's four effects by peak and off-peak",
+     "own": [
+      8,
+      12.5,
+      0.13
+     ],
+     "p": 0.14,
+     "param": "Fenner",
+     "scaled_deviance": -12.5,
+     "terms": 8,
+     "tests": "over the whole classification, all 60 added terms: 72.0, p 0.14",
+     "thin": 2654,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 12.5 off the scaled deviance, p 0.13): all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": -1.5,
+     "banded": false,
+     "calder": 169.9,
+     "calder_move_pct": 0.8,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for Garrow alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+     "family": "own:dsxh@cpeak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 10.76,
+     "lost": [
+      528.8,
+      446.6,
+      169.9,
+      183.2,
+      150.8,
+      118.6,
+      246.5,
+      233.4
+     ],
+     "name": "Garrow's four effects by peak and off-peak",
+     "own": [
+      8,
+      18.0,
+      0.021
+     ],
+     "p": 0.14,
+     "param": "Garrow",
+     "scaled_deviance": -18.0,
+     "terms": 8,
+     "tests": "over the whole classification, all 60 added terms: 72.0, p 0.14",
+     "thin": 1384,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 18.0 off the scaled deviance, p 0.021): all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": -1.5,
+     "banded": false,
+     "calder": 168.0,
+     "calder_move_pct": -0.3,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress, stop order, dress by stop order and hours effects free to differ for Holt alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+     "family": "own:dsxh@cpeak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.1,
+     "lost": [
+      523.9,
+      442.7,
+      168.0,
+      181.6,
+      149.2,
+      117.6,
+      254.3,
+      233.7
+     ],
+     "name": "Holt's four effects by peak and off-peak",
+     "own": [
+      8,
+      18.1,
+      0.021
+     ],
+     "p": 0.14,
+     "param": "Holt",
+     "scaled_deviance": -18.1,
+     "terms": 8,
+     "tests": "over the whole classification, all 60 added terms: 72.0, p 0.14",
+     "thin": 3180,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 8 terms, 18.1 off the scaled deviance, p 0.021): all 60 added terms, 72.0 off the scaled deviance, p 0.14) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 7.0,
+     "banded": false,
+     "calder": 168.0,
+     "calder_move_pct": -0.3,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress and hours effects free to differ for Ashby alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+     "family": "own:dh@cpeak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.09,
+     "lost": [
+      536.0,
+      442.0,
+      168.0,
+      181.3,
+      149.2,
+      117.4,
+      254.0,
+      231.0
+     ],
+     "name": "Ashby's dress and hours effects by peak and off-peak",
+     "own": [
+      4,
+      1.1,
+      0.9
+     ],
+     "p": 0.12,
+     "param": "Ashby",
+     "scaled_deviance": -1.1,
+     "terms": 4,
+     "tests": "over the whole classification, all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
+     "thin": 1010,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 1.1 off the scaled deviance, p 0.9): all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 7.0,
+     "banded": false,
+     "calder": 168.3,
+     "calder_move_pct": -0.1,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress and hours effects free to differ for Brook alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+     "family": "own:dh@cpeak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.1,
+     "lost": [
+      524.3,
+      445.3,
+      168.3,
+      181.6,
+      149.4,
+      117.6,
+      254.4,
+      231.3
+     ],
+     "name": "Brook's dress and hours effects by peak and off-peak",
+     "own": [
+      4,
+      1.0,
+      0.91
+     ],
+     "p": 0.12,
+     "param": "Brook",
+     "scaled_deviance": -1.0,
+     "terms": 4,
+     "tests": "over the whole classification, all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
+     "thin": 3047,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 1.0 off the scaled deviance, p 0.91): all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 1.0,
+     "banded": false,
+     "calder": 187.6,
+     "calder_move_pct": 11.3,
+     "calder_se": [
+      0.09,
+      0.11
+     ],
+     "defn": "the base fit with: the dress and hours effects free to differ for Calder alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+     "family": "own:dh@cpeak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.11,
+     "lost": [
+      524.5,
+      442.9,
+      187.6,
+      181.7,
+      149.5,
+      117.6,
+      254.5,
+      231.4
+     ],
+     "name": "Calder's dress and hours effects by peak and off-peak",
+     "own": [
+      4,
+      7.3,
+      0.12
+     ],
+     "p": 0.12,
+     "param": "Calder",
+     "scaled_deviance": -7.3,
+     "terms": 4,
+     "tests": "over the whole classification, all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
+     "thin": 116,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 7.3 off the scaled deviance, p 0.12): all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 5.8,
+     "banded": false,
+     "calder": 168.7,
+     "calder_move_pct": 0.1,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress and hours effects free to differ for Dunmore alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+     "family": "own:dh@cpeak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.12,
+     "lost": [
+      525.1,
+      443.4,
+      168.7,
+      181.0,
+      149.7,
+      117.8,
+      254.8,
+      231.7
+     ],
+     "name": "Dunmore's dress and hours effects by peak and off-peak",
+     "own": [
+      4,
+      2.2,
+      0.7
+     ],
+     "p": 0.12,
+     "param": "Dunmore",
+     "scaled_deviance": -2.2,
+     "terms": 4,
+     "tests": "over the whole classification, all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
+     "thin": 2505,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 2.2 off the scaled deviance, p 0.7): all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 2.1,
+     "banded": false,
+     "calder": 168.7,
+     "calder_move_pct": 0.1,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress and hours effects free to differ for Elm alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+     "family": "own:dh@cpeak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.13,
+     "lost": [
+      525.5,
+      443.9,
+      168.7,
+      182.1,
+      140.2,
+      117.9,
+      255.1,
+      231.9
+     ],
+     "name": "Elm's dress and hours effects by peak and off-peak",
+     "own": [
+      4,
+      6.0,
+      0.2
+     ],
+     "p": 0.12,
+     "param": "Elm",
+     "scaled_deviance": -6.0,
+     "terms": 4,
+     "tests": "over the whole classification, all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
+     "thin": 447,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 6.0 off the scaled deviance, p 0.2): all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": 4.4,
+     "banded": false,
+     "calder": 168.0,
+     "calder_move_pct": -0.3,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress and hours effects free to differ for Fenner alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+     "family": "own:dh@cpeak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.09,
+     "lost": [
+      523.5,
+      442.2,
+      168.0,
+      181.4,
+      149.2,
+      120.4,
+      254.1,
+      231.0
+     ],
+     "name": "Fenner's dress and hours effects by peak and off-peak",
+     "own": [
+      4,
+      3.7,
+      0.45
+     ],
+     "p": 0.12,
+     "param": "Fenner",
+     "scaled_deviance": -3.7,
+     "terms": 4,
+     "tests": "over the whole classification, all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
+     "thin": 2654,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 3.7 off the scaled deviance, p 0.45): all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": -8.1,
+     "banded": false,
+     "calder": 170.1,
+     "calder_move_pct": 0.9,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress and hours effects free to differ for Garrow alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+     "family": "own:dh@cpeak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 10.63,
+     "lost": [
+      529.5,
+      447.3,
+      170.1,
+      183.5,
+      151.0,
+      118.8,
+      243.7,
+      233.7
+     ],
+     "name": "Garrow's dress and hours effects by peak and off-peak",
+     "own": [
+      4,
+      16.6,
+      0.0023
+     ],
+     "p": 0.12,
+     "param": "Garrow",
+     "scaled_deviance": -16.6,
+     "terms": 4,
+     "tests": "over the whole classification, all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
+     "thin": 1384,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 16.6 off the scaled deviance, p 0.0023): all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
+    },
+    {
+     "admitted": false,
+     "aic": -2.0,
+     "banded": false,
+     "calder": 168.2,
+     "calder_move_pct": -0.2,
+     "calder_se": [
+      0.02,
+      0.05
+     ],
+     "defn": "the base fit with: the dress and hours effects free to differ for Holt alone, apart in its peak (am, pm) and its off-peak bands (2 for each)",
+     "family": "own:dh@cpeak",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "garrow_pct": 11.11,
+     "lost": [
+      524.3,
+      443.0,
+      168.2,
+      181.7,
+      149.4,
+      117.6,
+      254.5,
+      233.5
+     ],
+     "name": "Holt's dress and hours effects by peak and off-peak",
+     "own": [
+      4,
+      10.3,
+      0.036
+     ],
+     "p": 0.12,
+     "param": "Holt",
+     "scaled_deviance": -10.3,
+     "terms": 4,
+     "tests": "over the whole classification, all 30 added terms: 45.5, p 0.034; the dress effect's 15 terms given the rest: 21.6, p 0.12; the hours effect's 15 terms given the rest: 25.9, p 0.039",
+     "thin": 3180,
+     "verdict": "refused",
+     "whole": true,
+     "why": "the rows do not support what it adds (taken over the whole classification (its own 4 terms, 10.3 off the scaled deviance, p 0.036): all 30 added terms, 45.5 off the scaled deviance, p 0.034; the dress effect's 15 terms given the rest, 21.6 off the scaled deviance, p 0.12; the hours effect's 15 terms given the rest, 25.9 off the scaled deviance, p 0.039) and it splits an effect inside a corridor by part of the day"
     }
    ],
    "scale": 0.972,
-   "tried": 30
+   "tried": 70
   },
   "costs": {
    "Ashby": 119.1,
@@ -1001,7 +3782,7 @@
      0.986
     ],
     "closing_gap": 7.42,
-    "label": "the specification's flat 2 per cent",
+    "label": "annex A's 1 per cent laid flat",
     "type_disagreement": 20.7
    },
    "xtype_bal": {
@@ -1029,60 +3810,18 @@
    }
   },
   "counter_rebuilds": {
-   "admitted": 35,
-   "admitted_besides_base": 34,
+   "admitted": 36,
+   "admitted_besides_base": 35,
+   "base_defn": "the miss curve c(load), one per sensor type and side, piecewise-linear in the load on the knots 2, 4, 7, 11, 16, 24, zero below the first and flat above the last; load = the stop's recorded passages in plus out per trip and per door over the year, on the route, direction, band and sensor type; true passages = recorded x (1 + c); fitted by least squares so that corrected passages in equal corrected passages out in every year group (route, direction, band, sensor type), each group's row scaled by one over the root of its recorded passages (squared residuals weighted by one over passages); then the two corrected sides of each trip group set to their mean",
    "dev_max": 5.0,
    "families": {
-    "a log above 1 to 5": {
-     "closing_gap": [
-      1.25,
-      1.76
-     ],
-     "type_disagreement": [
-      5.2,
-      21.8
-     ]
-    },
-    "one curve for all sensor types": {
-     "closing_gap": [
-      1.76,
-      1.76
-     ],
-     "type_disagreement": [
-      17.5,
-      17.5
-     ]
-    },
-    "one curve for both sides": {
-     "closing_gap": [
-      2.64,
-      2.64
-     ],
-     "type_disagreement": [
-      14.5,
-      14.5
-     ]
-    },
-    "powers of the load (0.8, 0.65, a square root, 0.25)": {
-     "closing_gap": [
-      1.33,
-      1.72
-     ],
-     "type_disagreement": [
-      5.9,
-      20.4
-     ]
-    },
-    "straight line above 0 to 3": {
-     "closing_gap": [
-      1.92,
-      2.01
-     ],
-     "type_disagreement": [
-      6.7,
-      10.3
-     ]
-    }
+    "knots": "the base fit with: curve piecewise-linear on the knots k1, k2, ..., zero below the first and flat above the last",
+    "lean": "the base fit with: every fitted curve multiplied by L",
+    "lin": "the base fit with: curve c x (load - b) above a load of b, zero below",
+    "log": "the base fit with: curve c x ln(load / b) above a load of b, zero below",
+    "log1p": "the base fit with: curve c x ln(1 + load - b) above a load of b, zero below",
+    "poly": "the base fit with: curve a polynomial of degree d in (load - b) with no constant above a load of b, zero below",
+    "pow": "the base fit with: curve c x (load - b)^p above a load of b, zero below"
    },
    "gap_max": 1.25,
    "holt_admitted": [
@@ -1092,776 +3831,2344 @@
    "max_admitted_dev": 4.6,
    "max_admitted_ratio": 1.21,
    "quiet_max": 1.0,
-   "refused": 32,
+   "refused": 34,
+   "refused_sets": [
+    "Ashby, Brook, Garrow",
+    "Ashby, Brook, Garrow, Holt"
+   ],
    "rows": [
     {
      "admitted": true,
      "closing_gap": 0.62,
+     "defn": "the miss curve c(load), one per sensor type and side, piecewise-linear in the load on the knots 2, 4, 7, 11, 16, 24, zero below the first and flat above the last; load = the stop's recorded passages in plus out per trip and per door over the year, on the route, direction, band and sensor type; true passages = recorded x (1 + c); fitted by least squares so that corrected passages in equal corrected passages out in every year group (route, direction, band, sensor type), each group's row scaled by one over the root of its recorded passages (squared residuals weighted by one over passages); then the two corrected sides of each trip group set to their mean",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.0,
      "holt_boardings": 1982.0,
      "missed_at_one_pct": 0.0,
      "name": "base",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.4
+     "type_disagreement": 1.4,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.62,
+     "defn": "the base fit with: rows unscaled (every group's squared residual counts the same)",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.0,
      "holt_boardings": 1983.0,
      "missed_at_one_pct": 0.0,
-     "name": "weights none",
+     "name": "rows unscaled",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.7
+     "type_disagreement": 1.7,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.68,
+     "defn": "the base fit with: each group's row scaled by one over its recorded passages (squared residuals weighted by one over passages squared)",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.09,
      "holt_boardings": 1974.0,
      "missed_at_one_pct": 0.0,
-     "name": "weights one over passages",
+     "name": "rows scaled by one over passages",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.1
+     "type_disagreement": 1.1,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.69,
+     "defn": "the base fit with: each group's row scaled by one over its trips",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.11,
      "holt_boardings": 1974.0,
      "missed_at_one_pct": 0.0,
-     "name": "weights one over trips",
+     "name": "rows scaled by one over trips",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.1
+     "type_disagreement": 1.1,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.62,
+     "defn": "the base fit with: each group's row scaled by one over the root of its trips",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.0,
      "holt_boardings": 1981.0,
      "missed_at_one_pct": 0.0,
-     "name": "weights one over root trips",
+     "name": "rows scaled by one over root trips",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.3
+     "type_disagreement": 1.3,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.62,
+     "defn": "the base fit with: the balance closed in every month group (route, direction, band, sensor type, month)",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.0,
      "holt_boardings": 1975.0,
      "missed_at_one_pct": 0.0,
      "name": "month groups",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.3
+     "type_disagreement": 1.3,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.66,
+     "defn": "the base fit with: the balance closed in every month group (route, direction, band, sensor type, month); each group's row scaled by one over its trips",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.07,
      "holt_boardings": 1949.0,
      "missed_at_one_pct": 0.0,
-     "name": "month groups, weights one over trips",
+     "name": "month groups, rows scaled by one over trips",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 3.4
+     "type_disagreement": 3.4,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.68,
+     "defn": "the base fit with: load = the same load taken in the month's own trips",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.09,
      "holt_boardings": 1981.0,
      "missed_at_one_pct": 0.0,
      "name": "load by month",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.4
+     "type_disagreement": 1.4,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.68,
+     "defn": "the base fit with: load = the same load taken in the month's own trips; the balance closed in every month group (route, direction, band, sensor type, month)",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.1,
      "holt_boardings": 1970.0,
      "missed_at_one_pct": 0.0,
      "name": "load by month, month groups",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.2
+     "type_disagreement": 1.2,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.74,
+     "defn": "the base fit with: load = the same load taken in the month's own trips; the balance closed in every month group (route, direction, band, sensor type, month); each group's row scaled by one over its trips",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.19,
      "holt_boardings": 1936.0,
      "missed_at_one_pct": 0.0,
-     "name": "load by month, month groups, one over trips",
+     "name": "load by month, month groups, rows scaled by one over trips",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 4.6
+     "type_disagreement": 4.6,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.7,
+     "defn": "the base fit with: load = the same load taken over all sensor types on the route, direction and band",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.12,
      "holt_boardings": 2008.0,
      "missed_at_one_pct": 0.0,
      "name": "load over all sensor types",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 2.3
+     "type_disagreement": 2.3,
+     "verdict": "admitted",
+     "why": ""
+    },
+    {
+     "admitted": true,
+     "closing_gap": 0.68,
+     "defn": "the base fit with: load = each side's own recorded passages per trip and per door (the way in for its curve, the way out for its curve)",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "gap_ratio": 1.1,
+     "holt_boardings": 1952.0,
+     "missed_at_one_pct": 0.0,
+     "name": "load each side's own",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
+     "refused_on": [],
+     "type_disagreement": 4.6,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": false,
      "closing_gap": 0.82,
+     "defn": "the base fit with: load = twice each side's own recorded passages per trip and per door (so a knot sits where it sits on the two-side load)",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.33,
      "holt_boardings": 1858.0,
      "missed_at_one_pct": 0.0,
-     "name": "load each side's own",
+     "name": "load twice each side's own",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 7.8
+     "type_disagreement": 7.8,
+     "verdict": "refused",
+     "why": "closing gap 1.33 times the base's; type disagreement 7.8 per 100"
     },
     {
      "admitted": true,
      "closing_gap": 0.62,
+     "defn": "the base fit with: fitted on months 1 to 6 only",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.01,
      "holt_boardings": 1980.0,
      "missed_at_one_pct": 0.0,
      "name": "first half year",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.4
+     "type_disagreement": 1.4,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.62,
+     "defn": "the base fit with: fitted on months 7 to 12 only",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.01,
      "holt_boardings": 1982.0,
      "missed_at_one_pct": 0.0,
      "name": "second half year",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.3
+     "type_disagreement": 1.3,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.62,
+     "defn": "the base fit with: a ridge of 0.5 on every coefficient",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.0,
      "holt_boardings": 1982.0,
      "missed_at_one_pct": 0.0,
      "name": "light ridge",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.4
+     "type_disagreement": 1.4,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.62,
+     "defn": "the base fit with: true passages = recorded / (1 - c), the curve a share of true passages",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.01,
      "holt_boardings": 1982.0,
      "missed_at_one_pct": 0.0,
      "name": "miss as a share of true passages",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.8
+     "type_disagreement": 1.8,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.68,
+     "defn": "the base fit with: load = the same load taken in the month's own trips; true passages = recorded / (1 - c), the curve a share of true passages",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.09,
      "holt_boardings": 1982.0,
      "missed_at_one_pct": 0.0,
      "name": "miss as a share, load by month",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.8
+     "type_disagreement": 1.8,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": false,
      "closing_gap": 0.87,
+     "defn": "the base fit with: every fitted curve multiplied by 0.9",
+     "family": "lean",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.41,
      "holt_boardings": 1941.0,
      "missed_at_one_pct": 0.0,
      "name": "curves leaned to 0.90",
+     "param": "L = 0.9",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap"
      ],
-     "type_disagreement": 2.3
+     "type_disagreement": 2.3,
+     "verdict": "refused",
+     "why": "closing gap 1.41 times the base's"
     },
     {
      "admitted": true,
      "closing_gap": 0.75,
+     "defn": "the base fit with: every fitted curve multiplied by 0.93",
+     "family": "lean",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.21,
      "holt_boardings": 1953.0,
      "missed_at_one_pct": 0.0,
      "name": "curves leaned to 0.93",
+     "param": "L = 0.93",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.9
+     "type_disagreement": 1.9,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.69,
+     "defn": "the base fit with: every fitted curve multiplied by 0.95",
+     "family": "lean",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.11,
      "holt_boardings": 1961.0,
      "missed_at_one_pct": 0.0,
      "name": "curves leaned to 0.95",
+     "param": "L = 0.95",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.5
+     "type_disagreement": 1.5,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.63,
+     "defn": "the base fit with: every fitted curve multiplied by 0.98",
+     "family": "lean",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.02,
      "holt_boardings": 1973.0,
      "missed_at_one_pct": 0.0,
      "name": "curves leaned to 0.98",
+     "param": "L = 0.98",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.3
+     "type_disagreement": 1.3,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.63,
+     "defn": "the base fit with: every fitted curve multiplied by 1.02",
+     "family": "lean",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.02,
      "holt_boardings": 1990.0,
      "missed_at_one_pct": 0.0,
      "name": "curves leaned to 1.02",
+     "param": "L = 1.02",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.5
+     "type_disagreement": 1.5,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.69,
+     "defn": "the base fit with: every fitted curve multiplied by 1.05",
+     "family": "lean",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.12,
      "holt_boardings": 2002.0,
      "missed_at_one_pct": 0.0,
      "name": "curves leaned to 1.05",
+     "param": "L = 1.05",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.7
+     "type_disagreement": 1.7,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.75,
+     "defn": "the base fit with: every fitted curve multiplied by 1.07",
+     "family": "lean",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.21,
      "holt_boardings": 2010.0,
      "missed_at_one_pct": 0.0,
      "name": "curves leaned to 1.07",
+     "param": "L = 1.07",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 2.1
+     "type_disagreement": 2.1,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": false,
      "closing_gap": 0.87,
+     "defn": "the base fit with: every fitted curve multiplied by 1.1",
+     "family": "lean",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.4,
      "holt_boardings": 2022.0,
      "missed_at_one_pct": 0.0,
      "name": "curves leaned to 1.10",
+     "param": "L = 1.1",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap"
      ],
-     "type_disagreement": 2.6
+     "type_disagreement": 2.6,
+     "verdict": "refused",
+     "why": "closing gap 1.40 times the base's"
     },
     {
      "admitted": true,
      "closing_gap": 0.62,
+     "defn": "the base fit with: the corrected way in kept as it is, the two sides not set equal",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.0,
      "holt_boardings": 1983.0,
      "missed_at_one_pct": 0.0,
      "name": "corrected way in, no closing",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.0
+     "type_disagreement": 1.0,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.62,
+     "defn": "the base fit with: the two corrected sides of each trip group set to the larger",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.0,
      "holt_boardings": 1995.0,
      "missed_at_one_pct": 0.0,
      "name": "closed on the larger corrected side",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 2.5
+     "type_disagreement": 2.5,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": false,
      "closing_gap": 1.76,
+     "defn": "the base fit with: one pair of curves for all four sensor types",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 2.83,
      "holt_boardings": 1897.0,
      "missed_at_one_pct": 0.0,
      "name": "sensor types pooled",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 17.5
+     "type_disagreement": 17.5,
+     "verdict": "refused",
+     "why": "closing gap 2.83 times the base's; type disagreement 17.5 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 2.64,
+     "defn": "the base fit with: one curve for the way in and the way out, per sensor type",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow"
+     ],
      "gap_ratio": 4.26,
      "holt_boardings": 1836.0,
      "missed_at_one_pct": 0.0,
      "name": "in and out pooled",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 14.5
+     "type_disagreement": 14.5,
+     "verdict": "refused",
+     "why": "closing gap 4.26 times the base's; type disagreement 14.5 per 100"
     },
     {
      "admitted": true,
      "closing_gap": 0.63,
+     "defn": "the base fit with: curve piecewise-linear on the knots 2, 5, 9, 14, 24, zero below the first and flat above the last",
+     "family": "knots",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.02,
      "holt_boardings": 1978.0,
      "missed_at_one_pct": 0.0,
      "name": "knots 2,5,9,14,24",
+     "param": "knots 2,5,9,14,24",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 0.9
+     "type_disagreement": 0.9,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.65,
+     "defn": "the base fit with: curve piecewise-linear on the knots 1.5, 3, 5, 8, 12, 24, zero below the first and flat above the last",
+     "family": "knots",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.04,
      "holt_boardings": 1979.0,
      "missed_at_one_pct": 0.0,
      "name": "knots 1.5,3,5,8,12,24",
+     "param": "knots 1.5,3,5,8,12,24",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.3
+     "type_disagreement": 1.3,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.62,
+     "defn": "the base fit with: curve piecewise-linear on the knots 2.5, 4.5, 7.5, 11, 16, 24, zero below the first and flat above the last",
+     "family": "knots",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.0,
      "holt_boardings": 1981.0,
      "missed_at_one_pct": 0.0,
      "name": "knots 2.5,4.5,7.5,11,16,24",
+     "param": "knots 2.5,4.5,7.5,11,16,24",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.6
+     "type_disagreement": 1.6,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.61,
+     "defn": "the base fit with: curve piecewise-linear on the knots 2, 3.5, 5.5, 8, 11, 15, 24, zero below the first and flat above the last",
+     "family": "knots",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 0.98,
      "holt_boardings": 1980.0,
      "missed_at_one_pct": 0.0,
      "name": "knots 2,3.5,5.5,8,11,15,24",
+     "param": "knots 2,3.5,5.5,8,11,15,24",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.1
+     "type_disagreement": 1.1,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.62,
+     "defn": "the base fit with: curve piecewise-linear on the knots 1, 2, 4, 7, 11, 16, 24, zero below the first and flat above the last",
+     "family": "knots",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.0,
      "holt_boardings": 1981.0,
      "missed_at_one_pct": 0.0,
      "name": "knots 1,2,4,7,11,16,24",
+     "param": "knots 1,2,4,7,11,16,24",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.8
+     "type_disagreement": 1.8,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": false,
      "closing_gap": 0.62,
+     "defn": "the base fit with: curve piecewise-linear on the knots 0.5, 1, 2, 4, 7, 11, 16, 24, zero below the first and flat above the last",
+     "family": "knots",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 0.99,
      "holt_boardings": 1961.0,
      "missed_at_one_pct": 5.86,
      "name": "knots 0.5,1,2,4,7,11,16,24",
+     "param": "knots 0.5,1,2,4,7,11,16,24",
+     "quiet8": [
+      -5.86,
+      -5.17,
+      -1.73,
+      -1.08,
+      -0.62,
+      -4.07,
+      1.1,
+      0.28
+     ],
+     "quiet_abs_first": 5.24,
      "refused_on": [
       "missed at one passage per door"
      ],
-     "type_disagreement": 2.4
+     "type_disagreement": 2.4,
+     "verdict": "refused",
+     "why": "5.86 per cent of true passages off zero at one passage per door"
     },
     {
      "admitted": false,
      "closing_gap": 0.61,
+     "defn": "the base fit with: curve piecewise-linear on the knots 0, 1, 2, 4, 7, 11, 16, 24, zero below the first and flat above the last",
+     "family": "knots",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 0.99,
      "holt_boardings": 1914.0,
      "missed_at_one_pct": 10.95,
      "name": "knots 0,1,2,4,7,11,16,24",
+     "param": "knots 0,1,2,4,7,11,16,24",
+     "quiet8": [
+      -10.95,
+      -10.2,
+      -3.6,
+      -3.08,
+      -2.63,
+      -5.08,
+      0.88,
+      0.47
+     ],
+     "quiet_abs_first": 8.99,
      "refused_on": [
       "type disagreement",
       "missed at one passage per door"
      ],
-     "type_disagreement": 6.6
+     "type_disagreement": 6.6,
+     "verdict": "refused",
+     "why": "type disagreement 6.6 per 100; 10.95 per cent of true passages off zero at one passage per door"
     },
     {
      "admitted": false,
      "closing_gap": 0.62,
+     "defn": "the base fit with: curve piecewise-linear on the knots 0, 2, 4, 7, 11, 16, 24, zero below the first and flat above the last",
+     "family": "knots",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.0,
      "holt_boardings": 1970.0,
      "missed_at_one_pct": 1.96,
      "name": "knots 0,2,4,7,11,16,24",
+     "param": "knots 0,2,4,7,11,16,24",
+     "quiet8": [
+      -0.44,
+      0.04,
+      -0.68,
+      -0.24,
+      -1.05,
+      -1.96,
+      -0.21,
+      -0.37
+     ],
+     "quiet_abs_first": 1.88,
      "refused_on": [
       "missed at one passage per door"
      ],
-     "type_disagreement": 1.6
+     "type_disagreement": 1.6,
+     "verdict": "refused",
+     "why": "1.96 per cent of true passages off zero at one passage per door"
     },
     {
      "admitted": true,
      "closing_gap": 0.61,
+     "defn": "the base fit with: curve piecewise-linear on the knots 3, 5, 8, 12, 17, 24, zero below the first and flat above the last",
+     "family": "knots",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 0.98,
      "holt_boardings": 1977.0,
      "missed_at_one_pct": 0.0,
      "name": "knots 3,5,8,12,17,24",
+     "param": "knots 3,5,8,12,17,24",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.4
+     "type_disagreement": 1.4,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.63,
+     "defn": "the base fit with: curve piecewise-linear on the knots 3, 6, 10, 15, 24, zero below the first and flat above the last",
+     "family": "knots",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.02,
      "holt_boardings": 1972.0,
      "missed_at_one_pct": 0.0,
      "name": "knots 3,6,10,15,24",
+     "param": "knots 3,6,10,15,24",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.1
+     "type_disagreement": 1.1,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.62,
+     "defn": "the base fit with: curve piecewise-linear on the knots 2, 4, 7, 11, 16, 24, 40, zero below the first and flat above the last",
+     "family": "knots",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.0,
      "holt_boardings": 1982.0,
      "missed_at_one_pct": 0.0,
      "name": "knots 2,4,7,11,16,24,40",
+     "param": "knots 2,4,7,11,16,24,40",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.4
+     "type_disagreement": 1.4,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.62,
+     "defn": "the base fit with: curve piecewise-linear on the knots 2, 4, 7, 11, 16, zero below the first and flat above the last",
+     "family": "knots",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.0,
      "holt_boardings": 1981.0,
      "missed_at_one_pct": 0.0,
      "name": "knots 2,4,7,11,16",
+     "param": "knots 2,4,7,11,16",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.6
+     "type_disagreement": 1.6,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.59,
+     "defn": "the base fit with: curve piecewise-linear on the knots 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, zero below the first and flat above the last",
+     "family": "knots",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 0.96,
      "holt_boardings": 1982.0,
      "missed_at_one_pct": 0.0,
      "name": "knots every 2 from 2 to 24",
+     "param": "knots 2,4,6,8,10,12,14,16,18,20,22,24",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.2
+     "type_disagreement": 1.2,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": true,
      "closing_gap": 0.61,
+     "defn": "the base fit with: curve piecewise-linear on the knots 1, 3, 5, 8, 12, 17, 24, zero below the first and flat above the last",
+     "family": "knots",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 0.98,
      "holt_boardings": 1983.0,
      "missed_at_one_pct": 0.0,
      "name": "knots 1,3,5,8,12,17,24",
+     "param": "knots 1,3,5,8,12,17,24",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [],
-     "type_disagreement": 1.1
+     "type_disagreement": 1.1,
+     "verdict": "admitted",
+     "why": ""
     },
     {
      "admitted": false,
      "closing_gap": 0.93,
+     "defn": "the base fit with: curve a polynomial of degree 2 in (load - 2) with no constant above a load of 2, zero below",
+     "family": "poly",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.5,
      "holt_boardings": 2026.0,
      "missed_at_one_pct": 0.0,
      "name": "quadratic above 2",
+     "param": "d = 2, b = 2",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 8.4
+     "type_disagreement": 8.4,
+     "verdict": "refused",
+     "why": "closing gap 1.50 times the base's; type disagreement 8.4 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 0.79,
+     "defn": "the base fit with: curve a polynomial of degree 3 in (load - 2) with no constant above a load of 2, zero below",
+     "family": "poly",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.27,
      "holt_boardings": 2024.0,
      "missed_at_one_pct": 0.0,
      "name": "cubic above 2",
+     "param": "d = 3, b = 2",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 9.2
+     "type_disagreement": 9.2,
+     "verdict": "refused",
+     "why": "closing gap 1.27 times the base's; type disagreement 9.2 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 0.85,
+     "defn": "the base fit with: curve a polynomial of degree 3 in (load - 1) with no constant above a load of 1, zero below",
+     "family": "poly",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.37,
      "holt_boardings": 2065.0,
      "missed_at_one_pct": 0.0,
      "name": "cubic above 1",
+     "param": "d = 3, b = 1",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 10.9
+     "type_disagreement": 10.9,
+     "verdict": "refused",
+     "why": "closing gap 1.37 times the base's; type disagreement 10.9 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 0.68,
+     "defn": "the base fit with: curve a polynomial of degree 4 in (load - 0) with no constant above a load of 0, zero below",
+     "family": "poly",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 1.1,
      "holt_boardings": 1991.0,
      "missed_at_one_pct": 2.88,
      "name": "quartic above 0",
+     "param": "d = 4, b = 0",
+     "quiet8": [
+      -0.86,
+      -2.47,
+      0.83,
+      0.75,
+      -2.34,
+      -2.88,
+      -0.36,
+      -0.48
+     ],
+     "quiet_abs_first": 2.72,
      "refused_on": [
       "missed at one passage per door"
      ],
-     "type_disagreement": 3.5
+     "type_disagreement": 3.5,
+     "verdict": "refused",
+     "why": "2.88 per cent of true passages off zero at one passage per door"
     },
     {
      "admitted": false,
      "closing_gap": 1.94,
+     "defn": "the base fit with: curve c x (load - 0) above a load of 0, zero below",
+     "family": "lin",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 3.13,
      "holt_boardings": 2036.0,
      "missed_at_one_pct": 4.02,
      "name": "linear above 0",
+     "param": "b = 0",
+     "quiet8": [
+      2.61,
+      4.02,
+      1.32,
+      1.93,
+      2.19,
+      2.92,
+      1.42,
+      1.79
+     ],
+     "quiet_abs_first": 4.02,
      "refused_on": [
       "closing gap",
       "type disagreement",
       "missed at one passage per door"
      ],
-     "type_disagreement": 6.7
+     "type_disagreement": 6.7,
+     "verdict": "refused",
+     "why": "closing gap 3.13 times the base's; type disagreement 6.7 per 100; 4.02 per cent of true passages off zero at one passage per door"
     },
     {
      "admitted": false,
      "closing_gap": 1.92,
+     "defn": "the base fit with: curve c x (load - 1) above a load of 1, zero below",
+     "family": "lin",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 3.09,
      "holt_boardings": 1992.0,
      "missed_at_one_pct": 0.0,
      "name": "linear above 1",
+     "param": "b = 1",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 8.2
+     "type_disagreement": 8.2,
+     "verdict": "refused",
+     "why": "closing gap 3.09 times the base's; type disagreement 8.2 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 1.95,
+     "defn": "the base fit with: curve c x (load - 2) above a load of 2, zero below",
+     "family": "lin",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 3.14,
      "holt_boardings": 1961.0,
      "missed_at_one_pct": 0.0,
      "name": "linear above 2",
+     "param": "b = 2",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 9.5
+     "type_disagreement": 9.5,
+     "verdict": "refused",
+     "why": "closing gap 3.14 times the base's; type disagreement 9.5 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 2.01,
+     "defn": "the base fit with: curve c x (load - 3) above a load of 3, zero below",
+     "family": "lin",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 3.24,
      "holt_boardings": 1942.0,
      "missed_at_one_pct": 0.0,
      "name": "linear above 3",
+     "param": "b = 3",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 10.3
+     "type_disagreement": 10.3,
+     "verdict": "refused",
+     "why": "closing gap 3.24 times the base's; type disagreement 10.3 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 1.72,
+     "defn": "the base fit with: curve c x (load - 1)^0.8 above a load of 1, zero below",
+     "family": "pow",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 2.77,
      "holt_boardings": 2046.0,
      "missed_at_one_pct": 0.0,
      "name": "power 0.8 above 1",
+     "param": "p = 0.8, b = 1",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 6.0
+     "type_disagreement": 6.0,
+     "verdict": "refused",
+     "why": "closing gap 2.77 times the base's; type disagreement 6.0 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 1.62,
+     "defn": "the base fit with: curve c x (load - 1)^0.65 above a load of 1, zero below",
+     "family": "pow",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 2.61,
      "holt_boardings": 2108.0,
      "missed_at_one_pct": 0.0,
      "name": "power 0.65 above 1",
+     "param": "p = 0.65, b = 1",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 10.2
+     "type_disagreement": 10.2,
+     "verdict": "refused",
+     "why": "closing gap 2.61 times the base's; type disagreement 10.2 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 1.68,
+     "defn": "the base fit with: curve c x (load - 1)^0.5 above a load of 1, zero below",
+     "family": "pow",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 2.7,
      "holt_boardings": 2209.0,
      "missed_at_one_pct": 0.0,
      "name": "square root above 1",
+     "param": "p = 0.5, b = 1",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 17.1
+     "type_disagreement": 17.1,
+     "verdict": "refused",
+     "why": "closing gap 2.70 times the base's; type disagreement 17.1 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 1.4,
+     "defn": "the base fit with: curve c x (load - 3)^0.5 above a load of 3, zero below",
+     "family": "pow",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 2.26,
      "holt_boardings": 2010.0,
      "missed_at_one_pct": 0.0,
      "name": "square root above 3",
+     "param": "p = 0.5, b = 3",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 9.7
+     "type_disagreement": 9.7,
+     "verdict": "refused",
+     "why": "closing gap 2.26 times the base's; type disagreement 9.7 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 1.6,
+     "defn": "the base fit with: curve c x (load - 3)^0.25 above a load of 3, zero below",
+     "family": "pow",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 2.58,
      "holt_boardings": 2058.0,
      "missed_at_one_pct": 0.0,
      "name": "power 0.25 above 3",
+     "param": "p = 0.25, b = 3",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 20.4
+     "type_disagreement": 20.4,
+     "verdict": "refused",
+     "why": "closing gap 2.58 times the base's; type disagreement 20.4 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 1.33,
+     "defn": "the base fit with: curve c x (load - 5)^0.25 above a load of 5, zero below",
+     "family": "pow",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 2.14,
      "holt_boardings": 1988.0,
      "missed_at_one_pct": 0.0,
      "name": "power 0.25 above 5",
+     "param": "p = 0.25, b = 5",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 5.9
+     "type_disagreement": 5.9,
+     "verdict": "refused",
+     "why": "closing gap 2.14 times the base's; type disagreement 5.9 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 1.76,
+     "defn": "the base fit with: curve c x ln(load / 1) above a load of 1, zero below",
+     "family": "log",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 2.84,
      "holt_boardings": 2227.0,
      "missed_at_one_pct": 0.0,
      "name": "log above 1",
+     "param": "b = 1",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 21.8
+     "type_disagreement": 21.8,
+     "verdict": "refused",
+     "why": "closing gap 2.84 times the base's; type disagreement 21.8 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 1.34,
+     "defn": "the base fit with: curve c x ln(load / 2) above a load of 2, zero below",
+     "family": "log",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 2.16,
      "holt_boardings": 2056.0,
      "missed_at_one_pct": 0.0,
      "name": "log above 2",
+     "param": "b = 2",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 12.4
+     "type_disagreement": 12.4,
+     "verdict": "refused",
+     "why": "closing gap 2.16 times the base's; type disagreement 12.4 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 1.25,
+     "defn": "the base fit with: curve c x ln(load / 3) above a load of 3, zero below",
+     "family": "log",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 2.02,
      "holt_boardings": 1997.0,
      "missed_at_one_pct": 0.0,
      "name": "log above 3",
+     "param": "b = 3",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 7.2
+     "type_disagreement": 7.2,
+     "verdict": "refused",
+     "why": "closing gap 2.02 times the base's; type disagreement 7.2 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 1.28,
+     "defn": "the base fit with: curve c x ln(load / 4) above a load of 4, zero below",
+     "family": "log",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 2.07,
      "holt_boardings": 1975.0,
      "missed_at_one_pct": 0.0,
      "name": "log above 4",
+     "param": "b = 4",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 5.2
+     "type_disagreement": 5.2,
+     "verdict": "refused",
+     "why": "closing gap 2.07 times the base's; type disagreement 5.2 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 1.39,
+     "defn": "the base fit with: curve c x ln(load / 5) above a load of 5, zero below",
+     "family": "log",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 2.24,
      "holt_boardings": 1959.0,
      "missed_at_one_pct": 0.0,
      "name": "log above 5",
+     "param": "b = 5",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 6.2
+     "type_disagreement": 6.2,
+     "verdict": "refused",
+     "why": "closing gap 2.24 times the base's; type disagreement 6.2 per 100"
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.26,
+     "defn": "the base fit with: curve c x ln(1 + load - 3) above a load of 3, zero below",
+     "family": "log1p",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "gap_ratio": 2.03,
+     "holt_boardings": 2014.0,
+     "missed_at_one_pct": 0.0,
+     "name": "log of one plus the load above 3",
+     "param": "b = 3",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
+     "refused_on": [
+      "closing gap",
+      "type disagreement"
+     ],
+     "type_disagreement": 11.8,
+     "verdict": "refused",
+     "why": "closing gap 2.03 times the base's; type disagreement 11.8 per 100"
+    },
+    {
+     "admitted": false,
+     "closing_gap": 1.16,
+     "defn": "the base fit with: curve c x ln(1 + load - 5) above a load of 5, zero below",
+     "family": "log1p",
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
+     "gap_ratio": 1.86,
+     "holt_boardings": 1975.0,
+     "missed_at_one_pct": 0.0,
+     "name": "log of one plus the load above 5",
+     "param": "b = 5",
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
+     "refused_on": [
+      "closing gap"
+     ],
+     "type_disagreement": 2.9,
+     "verdict": "refused",
+     "why": "closing gap 1.86 times the base's"
     },
     {
      "admitted": false,
      "closing_gap": 2.74,
+     "defn": "the base fit with: curve c x (load - 1) above a load of 1, zero below; load = the same load taken in the month's own trips; true passages = recorded / (1 - c), the curve a share of true passages; the balance closed in every month group (route, direction, band, sensor type, month); each group's row scaled by one over its trips",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 4.41,
      "holt_boardings": 1868.0,
      "missed_at_one_pct": 0.0,
      "name": "linear above 1, as a share, by month",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 14.8
+     "type_disagreement": 14.8,
+     "verdict": "refused",
+     "why": "closing gap 4.41 times the base's; type disagreement 14.8 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 1.94,
+     "defn": "the base fit with: curve c x (load - 1)^0.5 above a load of 1, zero below; load = the same load taken in the month's own trips; true passages = recorded / (1 - c), the curve a share of true passages; the balance closed in every month group (route, direction, band, sensor type, month); each group's row scaled by one over its trips",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 3.13,
      "holt_boardings": 2044.0,
      "missed_at_one_pct": 0.0,
      "name": "square root above 1, as a share, by month",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 7.9
+     "type_disagreement": 7.9,
+     "verdict": "refused",
+     "why": "closing gap 3.13 times the base's; type disagreement 7.9 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 1.61,
+     "defn": "the base fit with: curve c x ln(load / 1) above a load of 1, zero below; load = the same load taken in the month's own trips; true passages = recorded / (1 - c), the curve a share of true passages; the balance closed in every month group (route, direction, band, sensor type, month); each group's row scaled by one over its trips",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 2.6,
      "holt_boardings": 2112.0,
      "missed_at_one_pct": 0.0,
      "name": "log above 1, as a share, by month",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 9.5
+     "type_disagreement": 9.5,
+     "verdict": "refused",
+     "why": "closing gap 2.60 times the base's; type disagreement 9.5 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 1.6,
+     "defn": "the base fit with: curve c x ln(load / 3) above a load of 3, zero below; load = the same load taken in the month's own trips; true passages = recorded / (1 - c), the curve a share of true passages; the balance closed in every month group (route, direction, band, sensor type, month); each group's row scaled by one over its trips",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 2.58,
      "holt_boardings": 1938.0,
      "missed_at_one_pct": 0.0,
      "name": "log above 3, as a share, by month",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 9.5
+     "type_disagreement": 9.5,
+     "verdict": "refused",
+     "why": "closing gap 2.58 times the base's; type disagreement 9.5 per 100"
     },
     {
      "admitted": false,
      "closing_gap": 1.99,
+     "defn": "the base fit with: curve c x ln(load / 5) above a load of 5, zero below; load = the same load taken in the month's own trips; true passages = recorded / (1 - c), the curve a share of true passages; the balance closed in every month group (route, direction, band, sensor type, month); each group's row scaled by one over its trips",
+     "family": null,
+     "files": [
+      "Ashby",
+      "Brook",
+      "Garrow",
+      "Holt"
+     ],
      "gap_ratio": 3.21,
      "holt_boardings": 1891.0,
      "missed_at_one_pct": 0.0,
      "name": "log above 5, as a share, by month",
+     "param": null,
+     "quiet8": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quiet_abs_first": 0.0,
      "refused_on": [
       "closing gap",
       "type disagreement"
      ],
-     "type_disagreement": 11.4
+     "type_disagreement": 11.4,
+     "verdict": "refused",
+     "why": "closing gap 3.21 times the base's; type disagreement 11.4 per 100"
     }
    ],
-   "start_at_zero_missed_pct": [
-    1.96,
-    10.95
-   ],
-   "tried": 67
+   "tried": 70
   },
   "counter_record": {
    "load_groups": 502,
@@ -1982,9 +6289,9 @@
    "truth": 1.9
   },
   "family_max": {
-   "Ashby": 541.0,
+   "Ashby": 544.8,
    "Brook": 453.8,
-   "Calder": 183.0,
+   "Calder": 185.2,
    "Dunmore": 186.2,
    "Elm": 152.1,
    "Fenner": 121.9,
@@ -1993,12 +6300,12 @@
   },
   "family_min": {
    "Ashby": 512.7,
-   "Brook": 433.2,
-   "Calder": 166.0,
-   "Dunmore": 177.5,
-   "Elm": 141.4,
-   "Fenner": 115.2,
-   "Garrow": 237.9,
+   "Brook": 424.7,
+   "Calder": 162.0,
+   "Dunmore": 172.8,
+   "Elm": 137.6,
+   "Fenner": 112.1,
+   "Garrow": 231.0,
    "Holt": 224.0
   },
   "fare_range": [
@@ -2024,7 +6331,7 @@
   "holt_recorded": 1620.0,
   "holt_to_mean": 1573.0,
   "holt_types_to_newest": 1573.0,
-  "holt_vendor": 1652.0,
+  "holt_vendor": 1636.0,
   "lines": {
    "Ashby": 198.5,
    "Brook": 195.3,
@@ -2035,6 +6342,77 @@
    "Garrow": 204.8,
    "Holt": 217.5
   },
+  "logit": [
+   {
+    "d": 7.2,
+    "files": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "garrow_pct": 11.01,
+    "inside": true,
+    "name": "logit link",
+    "off_pct": {
+     "Ashby": -3.0,
+     "Brook": -2.6,
+     "Calder": -0.0,
+     "Dunmore": 1.5,
+     "Elm": 0.8,
+     "Fenner": 1.6,
+     "Garrow": -1.0,
+     "Holt": 1.4
+    },
+    "p": 0.0074
+   },
+   {
+    "d": 6.1,
+    "files": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "garrow_pct": 11.02,
+    "inside": true,
+    "name": "logit link, stop order by step",
+    "off_pct": {
+     "Ashby": -2.9,
+     "Brook": -2.5,
+     "Calder": -0.1,
+     "Dunmore": 1.5,
+     "Elm": 0.8,
+     "Fenner": 1.7,
+     "Garrow": -0.9,
+     "Holt": 1.4
+    },
+    "p": 0.014
+   },
+   {
+    "d": 7.3,
+    "files": [
+     "Ashby",
+     "Brook",
+     "Garrow",
+     "Holt"
+    ],
+    "garrow_pct": 10.98,
+    "inside": true,
+    "name": "logit link, dress by hours",
+    "off_pct": {
+     "Ashby": -3.2,
+     "Brook": -2.8,
+     "Calder": -0.3,
+     "Dunmore": 1.2,
+     "Elm": 0.5,
+     "Fenner": 1.3,
+     "Garrow": -1.2,
+     "Holt": 1.1
+    },
+    "p": 0.0068
+   }
+  ],
   "margins": {
    "Ashby": 326.5,
    "Brook": 248.1,
@@ -2086,8 +6464,80 @@
    "Holt": 227.1
   },
   "perturbations": 12,
+  "pins": {
+   "by_corridor": [
+    1.29,
+    1.22,
+    1.42,
+    1.15,
+    1.26,
+    1.36,
+    1.23,
+    1.32
+   ],
+   "by_stop": [
+    1.25,
+    1.35,
+    1.43,
+    1.49,
+    1.66
+   ],
+   "checks": [
+    3860,
+    15793
+   ],
+   "dress_by_hours_d": 0.2,
+   "dress_by_hours_p": 0.62,
+   "early_uniformed": 7844,
+   "first_plain_h": 1.0,
+   "plain_pct": 7.79,
+   "riders": [
+    16.9,
+    16.7
+   ],
+   "uniformed_pct": 6.22
+  },
   "plain_earliest_min": 60.0,
   "plain_rows": 32656,
+  "readings": {
+   "read_hour_one": {
+    "files": [
+     "Ashby",
+     "Brook",
+     "Garrow"
+    ],
+    "garrow_pct": 9.78,
+    "label": "plain clothes, the first stop, hour one",
+    "lost": {
+     "Ashby": 461.7,
+     "Brook": 390.0,
+     "Calder": 148.2,
+     "Dunmore": 160.0,
+     "Elm": 131.6,
+     "Fenner": 103.6,
+     "Garrow": 224.1,
+     "Holt": 203.8
+    }
+   },
+   "read_uniformed": {
+    "files": [
+     "Ashby",
+     "Brook"
+    ],
+    "garrow_pct": 8.68,
+    "label": "a uniformed team, the first stop, hour zero",
+    "lost": {
+     "Ashby": 409.8,
+     "Brook": 346.1,
+     "Calder": 131.6,
+     "Dunmore": 142.0,
+     "Elm": 116.8,
+     "Fenner": 91.9,
+     "Garrow": 198.9,
+     "Holt": 180.9
+    }
+   }
+  },
   "recorded_below_fitted_pct": [
    30.5,
    46.2
@@ -2102,6 +6552,40 @@
    "Fenner": 57.4,
    "Garrow": 130.8,
    "Holt": 101.8
+  },
+  "refused_calder_over": {
+   "count": 7,
+   "of": 42,
+   "rows": [
+    {
+     "calder": 193.9,
+     "name": "all four effects by corridor and time band"
+    },
+    {
+     "calder": 192.7,
+     "name": "dress and hours effects by corridor and time band"
+    },
+    {
+     "calder": 190.9,
+     "name": "all four effects by corridor, peak and off-peak"
+    },
+    {
+     "calder": 190.9,
+     "name": "Calder's four effects by peak and off-peak"
+    },
+    {
+     "calder": 190.4,
+     "name": "dress effect by corridor, hours effect by corridor in the peak"
+    },
+    {
+     "calder": 189.2,
+     "name": "dress and hours effects by corridor, peak and off-peak"
+    },
+    {
+     "calder": 189.2,
+     "name": "Calder's dress and hours effects by peak and off-peak"
+    }
+   ]
   },
   "renumbered_routes": 6,
   "reposted_rows": 272,
@@ -2188,6 +6672,26 @@
     "Fenner": 74.1,
     "Garrow": 153.9,
     "Holt": 132.5
+   },
+   "cutoff:the joint fit read at a uniformed team, first stop, hour zero": {
+    "Ashby": 409.8,
+    "Brook": 346.1,
+    "Calder": 131.6,
+    "Dunmore": 142.0,
+    "Elm": 116.8,
+    "Fenner": 91.9,
+    "Garrow": 198.9,
+    "Holt": 180.9
+   },
+   "cutoff:the joint fit read at plain clothes, first stop, hour one": {
+    "Ashby": 461.7,
+    "Brook": 390.0,
+    "Calder": 148.2,
+    "Dunmore": 160.0,
+    "Elm": 131.6,
+    "Fenner": 103.6,
+    "Garrow": 224.1,
+    "Holt": 203.8
    },
    "generous": {
     "Ashby": 517.6,
@@ -2310,7 +6814,17 @@
   "sweeps": 6518,
   "team_cost": 45.0,
   "uniform_rows": 193753,
-  "variants": 594
+  "variants": 1007,
+  "vendor_lost": {
+   "Ashby": 463.8,
+   "Brook": 378.5,
+   "Calder": 152.0,
+   "Dunmore": 153.4,
+   "Elm": 134.3,
+   "Fenner": 101.3,
+   "Garrow": 224.3,
+   "Holt": 190.3
+  }
  },
  "steps_r1": {
   "check rows": 226409,

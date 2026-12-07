@@ -249,6 +249,36 @@ say(round(nfac, 3) == S["network_factor"] and round(100 * share(Bg, strat * nfac
     and all(round(nfl[i], 1) == S["network_factor_lost"][cn] for i, cn in enumerate(CORR)),
     "the network factor %.3f: Garrow %.2f, Calder %.1f, Holt %.1f" % (nfac, 100 * share(Bg, strat * nfac)[garrow],
                                                                      nfl[CORR.index("Calder")], nfl[holt]))
+# the same fit read at the two other recording conditions (a uniformed team at the first stop at hour zero; plain
+# clothes at the first stop one hour in), and what the check rows show at the boarding stop one to two hours in
+for key, bump in (("read_uniformed", beta[NC * NB]), ("read_hour_one", beta[NC * NB + 3])):
+    rr_ = rate * np.exp(bump)
+    lr = lost(Bg, rr_)
+    want = S["readings"][key]
+    say(round(100 * share(Bg, rr_)[garrow], 2) == want["garrow_pct"] and fund(lr) == want["files"] and
+        all(round(lr[i], 1) == want["lost"][cn] for i, cn in enumerate(CORR)),
+        "the fit read at %s: Garrow %.2f, funds %s" % (want["label"], 100 * share(Bg, rr_)[garrow], ", ".join(fund(lr))))
+say(fund(lost(Bg, rate * np.exp(beta[NC * NB]))) == ["Ashby", "Brook"] and
+    fund(lost(Bg, rate * np.exp(beta[NC * NB + 3]))) == ["Ashby", "Brook", "Garrow"],
+    "read uniformed the fit funds Ashby and Brook only; read at hour one, Ashby, Brook and Garrow")
+win = (h >= 1.0) & (h < 2.0)
+pa, pb = (u == 0) & (k == 0) & win, (u == 1) & (k == 0) & win
+shr = lambda m: y[m].sum() / n[m].sum()
+pn = S["pins"]
+say(round(100 * shr(pa), 2) == pn["plain_pct"] and round(100 * shr(pb), 2) == pn["uniformed_pct"] and
+    [int(pa.sum()), int(pb.sum())] == pn["checks"] and [round(n[pa].mean(), 1), round(n[pb].mean(), 1)] == pn["riders"],
+    "at the boarding stop one to two hours in: plain clothes %.2f (%d checks), uniformed %.2f (%d)" % (
+        100 * shr(pa), pa.sum(), 100 * shr(pb), pb.sum()))
+say([round(shr(pa & (ci == i)) / shr(pb & (ci == i)), 2) for i in range(NC)] == pn["by_corridor"] and
+    [round(shr((u == 0) & (k == j) & win) / shr((u == 1) & (k == j) & win), 2) for j in range(5)] == pn["by_stop"],
+    "plain over uniformed by corridor and by stop order re-derived")
+say(round(h[u == 0].min(), 2) == pn["first_plain_h"] and int(((u == 1) & (k == 0) & (h < 0.25)).sum()) == pn["early_uniformed"],
+    "the earliest plain-clothes check at %.2f hours; %d uniformed first-stop checks in a sweep's first quarter hour" % (
+        h[u == 0].min(), ((u == 1) & (k == 0) & (h < 0.25)).sum()))
+# annex A's single-file tolerance laid flat on the recorded passages
+vend = lost(Braw * 1.01, rate)
+say(round(Braw[holt].sum() * 1.01) == S["holt_vendor"] and all(round(vend[i], 1) == S["vendor_lost"][cn] for i, cn in enumerate(CORR)),
+    "annex A's 1 per cent laid flat: Holt %.0f thousand" % (Braw[holt].sum() * 1.01))
 # the condition profile: recorded against fitted no-fare riders over dress x stop order x hours, per 100 recorded
 pkey = (u.astype(int) * 4 + np.minimum(k, 3).astype(int)) * 4 + np.digitize(h, [1.0, 2.0, 4.0])
 
@@ -323,6 +353,22 @@ fr = re.search(r"## Final Recommendation\n\n(.+?)\n", SUB).group(1)
 say(fr.startswith("Fund the fare inspection program in 2027 on %s and %s" % (", ".join(fund(golden)[:-1]),
                                                                           fund(golden)[-1])), "the recommendation names "
     "the set re-derived")
+# ------------------------------------------------------------------------------------------------ the third ruling
+PJ = json.load(open(os.path.join(TASK, "pipeline.json"), encoding="utf-8"))["core"]["bands"]
+say(F["holt_boardings_2026_band"] == PJ["C1 Holt boardings 2026 (thousand)"] and
+    F["garrow_no_fare_pct_band"] == PJ["C2 Garrow no-fare rate (per cent)"] and
+    all(F["lost_2027_bands"][cn] == PJ[cn] for cn in CORR), "the ten bands are pipeline.json's core bands")
+say(S["variants"] == 1007, "the battery is 1,007 pairs beside the golden")
+eb_, cb_ = S["condition_rebuilds"], S["counter_rebuilds"]
+say((eb_["admitted"], eb_["banded"], eb_["refused"]) == (7, 21, 42) and (cb_["admitted"], cb_["refused"]) == (36, 34),
+    "share rebuilds 7 admitted, 21 banded, 42 refused; counter rebuilds 36 admitted, 34 refused")
+shipped = SUB + " " + open(os.path.join(GD, "corridor_lost_fares_2027.csv"), encoding="utf-8").read() + " " + " ".join(
+    str(v) for ws_ in openpyxl.load_workbook(os.path.join(GD, "inspection_program_2027.xlsx"), data_only=True)
+    for row in ws_.iter_rows(values_only=True) for v in row if v is not None)
+say(not re.search(r"(?<![\d.])2 ?(per ?cent|%)|two per cent", shipped, re.I), "no 2 per cent in submission.md or the goldens")
+prm = open(os.path.join(TASK, "prompt.txt"), encoding="utf-8").read()
+say("when they see no inspector about" in prm and SUB.count("when they see no inspector about") >= 3,
+    "the prompt's phrase, mirrored where the blocks name the rate")
 if BAD:
     print("verify: %d disagreement(s)" % len(BAD))
     sys.exit(1)

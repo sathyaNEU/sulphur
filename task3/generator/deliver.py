@@ -331,7 +331,8 @@ PROFILE_LABEL = [("golden", "This workbook's joint fit"), ("recorded", "The shar
 
 def sheet_rivals(wb, F, X):
     ws = wb.create_sheet("4 Other readings")
-    _title(ws, "Every other reading of the two records funds a different set, and fails the records' own checks",
+    _title(ws, "Every other reading of the two records funds a different set: the shortcuts fail the records' own "
+           "checks, and the joint fit read at another condition is not the rate the policy defines",
            "Lost fare revenue 2027 by corridor (CAD thousand) under each reading, the corridors it would fund, and "
            "three checks the records make of themselves (each per 100; lower is closer): the counters' closing gap and "
            "type disagreement, and the check log's condition profile. Definitions below the tables.", "N")
@@ -352,6 +353,21 @@ def sheet_rivals(wb, F, X):
                                                              cc[hb]["type_disagreement"], pc.get(he)],
              [None, None] + [K1] * 8 + [None, "0.00", "0.0", "0.00"], BOLD if k == "golden" else BODY,
              PICK if k == "golden" else None)
+        ws.merge_cells("A%d:B%d" % (row, row))
+        ws.cell(row=row, column=1).alignment = Alignment(wrap_text=True, vertical="center")
+        ws.row_dimensions[row].height = 26
+        row += 1
+    # annex A's flat tolerance on the counters, and the joint fit read at the two other recording conditions
+    extra = [(cc["vendor"]["label"][0].upper() + cc["vendor"]["label"][1:] + " on the counters, share read with no "
+              "inspector about", S["vendor_lost"], "vendor", "golden")]
+    for key in ("read_uniformed", "read_hour_one"):
+        rd = S["readings"][key]
+        extra.append(("Boardings restored, the joint fit read at %s" % rd["label"], rd["lost"], "golden", "golden"))
+    for lab, v, hb, he in extra:
+        fund = [n for n in NAMES if v[n] >= lines[n]]
+        _row(ws, row, [lab, None] + [v[n] for n in NAMES] + [", ".join(fund) or "none", cc[hb]["closing_gap"],
+                                                             cc[hb]["type_disagreement"], pc.get(he)],
+             [None, None] + [K1] * 8 + [None, "0.00", "0.0", "0.00"], BODY, None)
         ws.merge_cells("A%d:B%d" % (row, row))
         ws.cell(row=row, column=1).alignment = Alignment(wrap_text=True, vertical="center")
         ws.row_dimensions[row].height = 26
@@ -394,8 +410,14 @@ def sheet_rivals(wb, F, X):
           "ratios from 1, per 100. Condition profile: the sum of the absolute difference between recorded and fitted "
           "riders with no valid fare over the 32 cells of team dress by stop order (0, 1, 2, 3 or more) by hours into "
           "the sweep (under 1, 1 to under 2, 2 to under 4, 4 or more), per 100 recorded; a reading that holds one share "
-          "per corridor and band fits each check at that share." % "{:,}".format(cr["trip_groups"]),
-          "N%d" % (row + 1), 92)
+          "per corridor and band fits each check at that share. The joint fit read at another recording condition is "
+          "the same fit, so the records' checks read it as they read this workbook's; RP-1 section 2.3 defines the "
+          "share where no inspection is under way on the vehicle and none has been seen on the corridor that day, "
+          "section 2.2 starts a sweep when its first officers board, and plain-clothes checks record more riders with "
+          "no valid fare than uniformed checks at the same stop and hour on every corridor (%s to %s times, at the "
+          "boarding stop one to under two hours into a sweep), so neither other condition is that share." % (
+              "{:,}".format(cr["trip_groups"]), "%.2f" % min(S["pins"]["by_corridor"]), "%.2f" % max(S["pins"]["by_corridor"])),
+          "N%d" % (row + 1), 120)
     ws.freeze_panes = "C5"
 
 
@@ -403,36 +425,42 @@ def sheet_rebuilds(wb, F, X):
     ws = wb.create_sheet("5 Rebuilds")
     S = F["steps"]
     cb, eb = S["counter_rebuilds"], S["condition_rebuilds"]
-    _title(ws, "%d rebuilds of the miss curve and %d of the condition fit: %d and %d pass their tests, %d pairs beside "
-           "this workbook, one set" % (cb["tried"], eb["tried"], cb["admitted"], eb["admitted"], S["variants"]),
-           "A rebuild of the miss curve passes when its closing gap is within %.2f times the fitted curve's, no older "
-           "sensor type is more than %.1f per 100 off type D in any band, and it leaves no more than %.1f per cent missed "
-           "at one passage per door. A rebuild of the condition fit that fits worse is refused when chi-square rejects "
-           "its scaled deviance at %d per cent (scale %.3f, the base fit's Pearson statistic over its residual degrees of "
-           "freedom); one that fits no worse shows the test of its extra terms." % (
-               cb["gap_max"], cb["dev_max"], cb["quiet_max"], round(100 * eb["p_min"]), eb["scale"]), "I")
-    _hdr(ws, 4, ["Miss curve rebuild", "Closing gap", "Ratio to the fitted curve's", "Type disagreement",
-                 "Missed at one passage per door (%)", "Holt boardings 2026 (thousand)", "Passes", "Refused on"],
-         [40, 10, 11, 11, 13, 13, 8, 30])
+    _title(ws, "%d rebuilds of the counter fit and %d of the share fit: %d and %d admitted, %d more banded, %s pairs "
+           "beside this workbook, one set" % (cb["tried"], eb["tried"], cb["admitted"], eb["admitted"], eb["banded"],
+                                               "{:,}".format(S["variants"])),
+           "A counter rebuild is admitted when its closing gap is within %.2f times the base fit's, no older sensor type "
+           "is more than %.1f per 100 off type D in any band, and no fitted curve is more than %.1f per cent of true "
+           "passages off zero at one passage per door. A share rebuild is sorted by the likelihood ratio on the check "
+           "rows at %d per cent (Poisson deviance scaled by the base fit's Pearson statistic over its residual degrees "
+           "of freedom, %.3f): refused when the rows reject it or its link; admitted when the rows support what it adds; "
+           "otherwise banded when it frees effects one way and refused when it splits an effect inside a corridor by part "
+           "of the day. Each row carries its definition, its test and why." % (
+               cb["gap_max"], cb["dev_max"], cb["quiet_max"], round(100 * eb["p_min"]), eb["scale"]), "J")
+    _hdr(ws, 4, ["Counter rebuild", "Definition", "Closing gap", "Ratio to the base fit's", "Type disagreement",
+                 "Off zero at one passage per door (%)", "Holt boardings 2026 (thousand)", "Verdict", "Why"],
+         [34, 70, 10, 11, 11, 13, 13, 10, 40])
     row = 5
     for x in cb["rows"]:
-        nm = "the fitted curve (knots %s)" % ", ".join("%g" % v for v in S["curve"]["knots"]) if x["name"] == "base" else x["name"]
-        _row(ws, row, [nm, x["closing_gap"], x["gap_ratio"], x["type_disagreement"], x["missed_at_one_pct"],
-                       x["holt_boardings"], "yes" if x["admitted"] else "no", ", ".join(x["refused_on"]) or None],
-             [None, "0.00", "0.00", "0.0", "0.00", K0, None, None], BOLD if x["name"] == "base" else BODY)
-        ws.cell(row=row, column=7).alignment = Alignment(horizontal="center")
+        _row(ws, row, [x["name"], x["defn"], x["closing_gap"], x["gap_ratio"], x["type_disagreement"],
+                       x["missed_at_one_pct"], x["holt_boardings"], x["verdict"], x["why"] or None],
+             [None, None, "0.00", "0.00", "0.0", "0.00", K0, None, None], BOLD if x["name"] == "base" else BODY)
+        for col in (2, 9):
+            ws.cell(row=row, column=col).alignment = Alignment(wrap_text=True, vertical="top")
         row += 1
     row += 1
-    _hdr(ws, row, ["Condition fit rebuild", "Terms against the fit", "Scaled deviance against the fit", "p",
-                   "Garrow share (%)", "Calder lost 2027 (CAD thousand)", "Passes"])
+    _hdr(ws, row, ["Share rebuild", "Definition", "Terms against the base", "Scaled deviance against the base",
+                   "Deciding p", "AIC against the base", "Garrow share (%)", "Calder lost 2027 (CAD thousand)",
+                   "Verdict", "Why"])
     row += 1
     for x in eb["rows"]:
-        nm = "the fitted condition model" if x["name"] == "base" else x["name"]
-        _row(ws, row, [nm, x["terms"], x["scaled_deviance"], x["p"], x["garrow_pct"], x["calder"],
-                       "yes" if x["admitted"] else "no"], [None, "+0;-0;0", "+0.0;-0.0;0.0", "0.0E+00", P2, K1, None],
+        _row(ws, row, [x["name"], x["defn"], x["terms"], x["scaled_deviance"], x["p"], x["aic"], x["garrow_pct"],
+                       x["calder"], x["verdict"], x["why"]],
+             [None, None, "+0;-0;0", "+0.0;-0.0;0.0", "0.0E+00", "+0.0;-0.0;0.0", P2, K1, None, None],
              BOLD if x["name"] == "base" else BODY)
-        ws.cell(row=row, column=7).alignment = Alignment(horizontal="center")
+        for col in (2, 10):
+            ws.cell(row=row, column=col).alignment = Alignment(wrap_text=True, vertical="top")
         row += 1
+    ws.column_dimensions["J"].width = 60
     ws.freeze_panes = "B5"
 
 

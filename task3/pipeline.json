@@ -11,7 +11,7 @@
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "resume": "/build resume task3 at stage 3: the architect's third ruling is in (DESIGN_NOTE.md, Build brief, Addendum 12 to 22, on the re-judge of the re-cut build). The world, target/ and the ten golden figures did not move; core.py did (the md5 in this file's core block), with eight of the ten bands, the prices and one phrase of prompt.txt. Execute Addendum 21 in order: results.py (NOTE, VARIANTS 1007, the share side of the battery as admitted then banded, three verdicts, the definitions, the two readings, the re-based flat route), writeup.py and submission.md (Steps 3 and 4, the bands, the prompt's phrase), deliver.py (the rebuild sheets' definition, verdict and why columns, the rivals sheet), figures.json, effort.json, checks.py (with the six fork rows of Addendum 22 and their assertions, SF1's assertion extended), verify.py; gates.py task3 --full to 0 FAIL; the golden ZIP re-cut and target.zip confirmed byte-identical; then leak.py and voice-check.py on the prompt and the one re-judge of the final cut; then READY.",
+ "resume": "/build resume task3 at stage 4: stage 3's third pass is done (Addendum 12 to 22 applied; gates.py task3 --full 0 FAIL, 4 WARN; target.zip byte-identical, md5 665f50e2a021aa7c2b0dcd2977fc875b; the golden ZIP re-cut). Next, the coordinator's: leak.py and voice-check.py on the prompt (no pack file changed), the one re-judge of the final cut (bands and the prompt moved), then READY.",
  "call": "fund the 2027 fare inspection program on Ashby, Brook, Garrow and Holt; not on Dunmore, Calder, Elm or Fenner",
  "core": {
   "exit": 0,
@@ -193,29 +193,35 @@
   }
  ],
  "build": {
-  "date": "2026-12-06",
+  "date": "2026-12-07",
+  "pass": "third (Addendum 12 to 22)",
   "entry": "python3 task3/generator/make.py",
   "target_digest": "e61626460ed455fc",
-  "golden_digest": "71da34371cedec8e",
-  "core_md5": "69370018a56edf9d325f3f3db240bad5",
-  "core_on_pack": "CORE PASS level 4  task3 (output md5 d7ed443cb673aad87cacd327c434a3ee, byte for byte the world's run; graded figures equal the world's)",
-  "checks": 157,
-  "verify": "PASS",
+  "golden_digest": "c14cfd3750ed8b90",
+  "core_md5": "08968ed3d0f3fdb1dd726646ec987cfa",
+  "core_on_pack": "CORE PASS level 4  task3 (output md5 e3a23a44d5820638dfc9d159c91e24ec, the core block's; graded figures equal the note's)",
+  "checks": 178,
+  "verify": "PASS (90 re-derivations)",
   "effort": {
    "careful": 9.0,
-   "SB lost": 19,
-   "SE lost": 19,
-   "quick": 9.0
+   "quick": 9.0,
+   "stumps necessary": 2,
+   "level": 4
   },
-  "gates": "0 FAIL, 4 WARN (precut level 4 and nearest chain task6, effort conservative reading, leak REVIEW ruled, heart WARN: template.chain_near, repeat.decision, repeat.deliverables, skeleton.house_lesson, skeleton.house_shell; no BLOCK)",
+  "gates": "0 FAIL, 4 WARN (precut level 4 and nearest chain task6, effort conservative reading, leak REVIEW ruled, heart WARN: template.chain_near, repeat.decision, repeat.deliverables; no BLOCK)",
+  "precut": "exit 0, 117 checks, 0 FAIL, 2 WARN",
+  "audit_containers": "exit 0, 0 FAIL, 0 WARN",
   "departure": "data_dictionary.docx not shipped (leak.py and dataset-generation section 3); definitions in RP-1 2.2 and PCS-2 1 and 2",
   "target_zip_md5": "665f50e2a021aa7c2b0dcd2977fc875b",
-  "golden_zip_md5": "07adc90272b57300c7c4ab957d429b19",
-  "submission_md5": "3c43b8215b83eabd2c743f410a93dcff",
+  "golden_zip_md5": "cd06361cb10e354c000f916005d208de",
+  "submission_md5": "b67de4bce90fb31e356c66e122ca6673",
+  "submission_bytes": 46739,
+  "battery": "1007 variants (36 admitted counter fits by 7 admitted and 21 banded share fits, less the golden pair), one call",
+  "tables": "counter rebuilds 70: 36 admitted, 34 refused; share rebuilds 70: 7 admitted, 21 banded, 42 refused",
   "core_prices": {
    "SB lost": [
-    26,
-    30
+    39,
+    41
    ],
    "SE lost": [
     19,
@@ -230,7 +236,7 @@
     7
    ]
   },
-  "pack_vs_stage3": "every file byte-identical but revenue_protection_policy.pdf (section 3.3 reworded, Addendum 11)",
-  "policy_3_3": "3.3 The Manager, Revenue Protection, brings the corridor figures to the Board's regular February meeting, at which the Board votes on the corridors the program runs on in the coming year."
+  "pack_vs_second_cut": "target.zip byte-identical (no file under target/ moved)",
+  "fork_rows_added": "SF13 to SF18 with their checks.py assertions; SF1's assertion extended (the two readings and the rows' pins)"
  }
 }

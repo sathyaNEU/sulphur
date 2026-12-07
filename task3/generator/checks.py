@@ -187,6 +187,94 @@ def main():
     ok(docs.LITERAL["revenue_service"] in std, "SF12 runs out of service are not revenue service (PCS-2 section 1.2)")
     _, _, lost_dead = golden_from(cd, P["corr"], D, fl)
     inside(lost_dead, "SF12 same call with out-of-service runs kept")
+    # ------------------------------------------------------------------ the third ruling's forks (Addendum 22)
+    S_ = F["steps"]
+    W = dict(cells=P["cells"], routes=None, corr=P["corr"])
+    REB = dict(core.REB_B)
+    F0 = core.fit_miss(W)
+    gap0 = core.counter_stats(W, "golden", F=F0)["gap"]
+    bands = F["lost_2027_bands"]
+    funds = lambda L_: [n for c_, n in enumerate(NAMES) if L_[c_] >= line[c_]]
+
+    def crow(nm):
+        Fx = core.fit_miss(W, **REB[nm])
+        st = core.counter_stats(W, "golden", F=Fx)
+        ratio = st["gap"] / gap0
+        q8 = core.miss_curves(Fx)
+        adm = ratio <= core.GAP_MAX and st["dev"] <= core.DEV_MAX and max(abs(v) for v in q8) <= core.QUIET_MAX
+        return dict(ratio=ratio, dev=st["dev"], q8=q8, admitted=adm, B=st["B"], files=funds(core.loss(st["B"], eg, G)))
+    r1, r2 = crow("load each side's own"), crow("load twice each side's own")
+    ok(r1["admitted"] and r1["files"] == F["call"] and not r2["admitted"] and r2["files"] == F["call"],
+       "SF13 the load on a door: each side's own is admitted (gap %.2f times, type %.1f, Holt %.0f) and files the call; "
+       "twice each side's own is refused (%.2f, %.1f, Holt %.0f) and files the call" % (
+           r1["ratio"], r1["dev"], r1["B"][7].sum(), r2["ratio"], r2["dev"], r2["B"][7].sum()))
+    logs = ["log above %d" % j for j in range(1, 6)] + ["log of one plus the load above 3", "log of one plus the load above 5"]
+    lr = {nm: crow(nm) for nm in logs}
+    ok(all(not v["admitted"] and v["files"] == F["call"] for v in lr.values()),
+       "SF14 a log curve above a break: all five c x ln(load / b) rows and both c x ln(1 + load - b) rows are refused, "
+       "each files the call")
+    for nm in ("knots 0.5,1,2,4,7,11,16,24", "quartic above 0"):
+        q8 = crow(nm)["q8"]
+        signed = max(abs(v) for v in q8)
+        cs_ = [v / (100.0 - v) for v in q8]
+        absfirst = 100 * max(abs(x) / (1 + abs(x)) for x in cs_)
+        rowq = [x for x in S_["counter_rebuilds"]["rows"] if x["name"] == nm][0]
+        ok(abs(signed - rowq["missed_at_one_pct"]) < 0.005 and signed > core.QUIET_MAX and absfirst > core.QUIET_MAX,
+           "SF15 %s: the statistic is the largest absolute value of the eight signed curves, %.2f (%.2f with |c| first), "
+           "over %.1f under either reading" % (nm, signed, absfirst, core.QUIET_MAX))
+    lb = core.link_test(D, "base", core._T)
+    ok(lb[1] > core.P_MIN, "SF16 the log link: the square of its own predictor takes %.2f off, p %.2g" % lb)
+    for nm, v, terms in core.REB_E:
+        if "logit" in v:
+            d_, p_ = core.link_test(D, v, terms)
+            Ll = core.loss(Bg, core.model(D, v, terms)[0], G)
+            ok(p_ < core.P_MIN and funds(Ll) == F["call"] and all(bands[n][0] <= Ll[c_] <= bands[n][1] for c_, n in enumerate(NAMES)),
+               "SF16 %s: refused on its link test (%.1f, p %.2g); files the call with every corridor inside its band on the "
+               "golden boardings" % (nm, d_, p_))
+    for nm in ("rows unscaled", "rows scaled by one over passages", "rows scaled by one over trips", "rows scaled by one over root trips"):
+        x = crow(nm)
+        ok(x["admitted"] and 1974 <= round(x["B"][7].sum()) <= 1983 and x["files"] == F["call"],
+           "SF17 %s: admitted, Holt %.0f thousand (1,974 to 1,983), files the call" % (nm, x["B"][7].sum()))
+    erow = {x["name"]: x for x in S_["condition_rebuilds"]["rows"]}
+    for nm, v, verdict in (("dress effect by corridor", "free(d@corr)", "admitted"),
+                           ("dress and hours effects by corridor", "free(dh@corr)", "banded"),
+                           ("all three effects by corridor", "free(dsh@corr)", "banded"),
+                           ("all four effects by corridor", "free(dsxh@corr)", "banded")):
+        Lc = core.loss(Bg, core.model(D, v)[0], G)
+        ok(erow[nm]["verdict"] == verdict and Lc[2] < line[2] and funds(Lc) == F["call"] and abs(round(Lc[2], 1) - erow[nm]["calder"]) < 0.05,
+           "SF18 %s: %s, Calder %.1f under its line of %.1f" % (nm, verdict, Lc[2], line[2]))
+    # SF1 extended: the fit read at the two other conditions, and the rows' own pins, from the check log
+    ru, rh = core.model(D, "base", at=(1.0, 0.0, 0.0))[0], core.model(D, "base", at=(0.0, 0.0, 1.0))[0]
+    ok(funds(core.loss(Bg, ru, G)) == ["Ashby", "Brook"] and funds(core.loss(Bg, rh, G)) == ["Ashby", "Brook", "Garrow"] and
+       abs(100 * core.share(Bg, ru)[6] - S_["readings"]["read_uniformed"]["garrow_pct"]) < 0.005 and
+       abs(100 * core.share(Bg, rh)[6] - S_["readings"]["read_hour_one"]["garrow_pct"]) < 0.005,
+       "SF1 the fit read at a uniformed team, first stop, hour zero funds Ashby and Brook only (Garrow %.2f); read at "
+       "plain clothes, first stop, hour one, Ashby, Brook and Garrow (%.2f)" % (100 * core.share(Bg, ru)[6], 100 * core.share(Bg, rh)[6]))
+    cp = core.condition_pins(D)
+    pn = S_["pins"]
+    ok(round(cp["plain"], 2) == pn["plain_pct"] == 7.79 and round(cp["uniformed"], 2) == pn["uniformed_pct"] == 6.22 and
+       list(cp["checks"]) == pn["checks"] == [3860, 15793] and [round(x, 2) for x in cp["by_corridor"]] == pn["by_corridor"] and
+       min(cp["by_corridor"]) > 1 and [round(x, 2) for x in cp["by_stop"]] == pn["by_stop"] and
+       all(np.diff(cp["by_stop"]) > 0) and round(cp["first_plain"], 2) == 1.0 and cp["early_uniformed"] == 7844,
+       "SF1 the rows' pins: at the boarding stop one to two hours in, plain clothes %.2f against uniformed %.2f, more on every "
+       "corridor (%.2f to %.2f times) and at each stop ridden; the earliest plain-clothes check at %.2f hours, %d uniformed "
+       "first-stop checks in the first quarter hour" % (cp["plain"], cp["uniformed"], min(cp["by_corridor"]),
+                                                        max(cp["by_corridor"]), cp["first_plain"], cp["early_uniformed"]))
+    eb_ = S_["condition_rebuilds"]
+    cb_ = S_["counter_rebuilds"]
+    ok((eb_["tried"], eb_["admitted"], eb_["banded"], eb_["refused"]) == (70, 7, 21, 42) and
+       (cb_["tried"], cb_["admitted"], cb_["refused"]) == (70, 36, 34),
+       "the two tables: 70 share rebuilds, 7 admitted, 21 banded, 42 refused; 70 counter rebuilds, 36 admitted, 34 refused")
+    ok(all(not re.search(r"(?<![\d.])2 ?(per ?cent|%)|two per cent", v) for v in list(blob.values()) + [SUB.lower()]) and
+       all(re.search(r"\d[\d.]*$", SUB[:m_.start()]) for m_ in re.finditer("2 per cent", SUB)),
+       "2 per cent appears in no shipped file and not in submission.md, but as the tail of a larger figure (11.12, 11.42, "
+       "46.2 per cent)")
+    prm_ = open(os.path.join(TASK, "prompt.txt"), encoding="utf-8").read()
+    ok("when they see no inspector about" in prm_ and all(
+        s_ in SUB for s_ in ("Garrow's riders travel without a valid fare when they see no inspector about",
+                             "to riders who travel without a valid fare when they see no inspector about, in CAD thousand",
+                             "4. The share of riders who travel without a valid fare when they see no inspector about")),
+       "the prompt's phrase, mirrored in the Garrow component, Supplementary Question 1 and Step 4")
     # ------------------------------------------------------------------ mess is neutral, item by item
     cdup, _ = reader.counters(T, reg, keep_dups=True)
     _, _, l1 = golden_from(cdup, P["corr"], D, fl)
@@ -238,8 +326,10 @@ def main():
        "%.2f per cent" % F["garrow_no_fare_pct"] in SUB, "submission.md states both components as figures.json does")
     for n in NAMES:
         b = F["lost_2027_bands"][n]
-        ok("%s: %.1f (band %.1f to %.1f)" % (n, F["lost_2027"][n], b[0], b[1]) in SUB, "submission.md states %s's lost "
-           "revenue with its band" % n)
+        ln = F["corridors"][n]["line"]
+        to = "to under" if (F["lost_2027"][n] < ln and abs(b[1] - ln) < 0.05) else "to"
+        ok("%s: %.1f (band %.1f %s %.1f)" % (n, F["lost_2027"][n], b[0], to, b[1]) in SUB, "submission.md states %s's lost "
+           "revenue with its band%s" % (n, ", stopping short of its line" if to == "to under" else ""))
     heads = re.findall(r"^## (.+)$", SUB, re.M)
     ok(heads == ["Tags", "Final Recommendation", "Supplementary Questions", "Critical Components", "Step-by-Step"],
        "submission.md holds the four blocks after the Tags, and no stump block before the runs: %s" % heads)
@@ -253,16 +343,23 @@ def main():
     ok("band **%s to %s thousand**" % ("{:,}".format(hb[0]), "{:,}".format(hb[1])) in SUB and
        "band **%.2f to %.2f per cent**" % tuple(gb) in SUB, "submission.md states both components' bands")
     S_ = F["steps"]
-    ok(S_["variants"] == 594 and "594 pairs" in SUB, "the battery is 594 variants, one call")
+    ok(S_["variants"] == 1007 and "1,007 pairs" in SUB, "the battery is 1,007 variants, one call")
     gold_txt = xlsx_text(os.path.join(GD, "inspection_program_2027.xlsx")) + " " + \
         open(os.path.join(GD, "corridor_lost_fares_2027.csv"), encoding="utf-8").read()
-    # 207.8 was the network factor's Holt; the only 207.8 left is a refused condition rebuild's scaled deviance (+207.8)
-    sub_n = SUB.replace("| +207.8 |", "")
-    gold_n = gold_txt
-    wb_rb = openpyxl.load_workbook(os.path.join(GD, "inspection_program_2027.xlsx"), data_only=True)["5 Rebuilds"]
-    sd = [r_[2] for r_ in wb_rb.iter_rows(values_only=True) if r_ and r_[0] == "separate effects, stop order by step"]
-    ok(sd == [207.8], "207.8 stands in the goldens only as the scaled deviance of a refused condition rebuild")
-    gold_n = re.sub(r"separate effects, stop order by step -18 207\.8", "", gold_n)
+    # two dropped figures recur by coincidence as a share rebuild's own figure on its row of the rebuild tables: 207.8
+    # (the network factor's Holt) as the scaled deviance of a refused rebuild, 186.1 (an old band edge) as Calder's lost
+    # fares under another; those two rows are read apart, and every other line and cell is scanned
+    SAME = {"separate effects, stop order by step": 207.8, "all four effects by corridor, hours also by peak and off-peak": 186.1}
+    sub_n = "\n".join(ln_ for ln_ in SUB.splitlines() if not any(ln_.startswith("   | %s |" % k_) for k_ in SAME))
+    wbg = openpyxl.load_workbook(os.path.join(GD, "inspection_program_2027.xlsx"), data_only=True)
+    gold_n = " ".join(str(v) for ws_ in wbg for row in ws_.iter_rows(values_only=True) if not (row and row[0] in SAME)
+                      for v in row if v is not None) + " " + open(os.path.join(GD, "corridor_lost_fares_2027.csv"), encoding="utf-8").read()
+    rbs = {r_[0]: r_ for r_ in wbg["5 Rebuilds"].iter_rows(values_only=True) if r_ and r_[0] in SAME}
+    erows = {x["name"]: x for x in F["steps"]["condition_rebuilds"]["rows"]}
+    ok(rbs["separate effects, stop order by step"][3] == 207.8 and erows["separate effects, stop order by step"]["verdict"] == "refused"
+       and rbs["all four effects by corridor, hours also by peak and off-peak"][7] == 186.1 and
+       erows["all four effects by corridor, hours also by peak and off-peak"]["verdict"] == "refused",
+       "207.8 and 186.1 stand in the goldens only as a refused share rebuild's own figures")
     for fig in ("6.40", "16.26", "12.37", "5.41", "11.59", "207.8", "77.34", "1.773", "191.3", "195.7",
                 "1,869", "2,035", "10.35", "11.38", "495.3", "543.4", "421.0", "451.6", "160.8", "185.6", "176.8",
                 "186.1", "140.7", "152.8", "111.5", "122.4", "237.2", "260.8", "218.0", "240.9"):

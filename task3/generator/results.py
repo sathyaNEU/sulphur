@@ -31,15 +31,16 @@ NAMES, R, B = core.NAMES, core.R, core.B
 with open(os.path.join(HERE, "..", "pipeline.json"), encoding="utf-8") as _f:
     CORE_MD5 = json.load(_f)["core"]["md5"]       # core.py as the architect last froze it (pipeline.json's core block)
 BAND_LABEL = ["AM peak", "Midday", "PM peak", "Evening"]
-# the design note's graded figures at their stated precision (## Stump core), and its bands (Build brief, Addendum 4)
+# the design note's graded figures at their stated precision (## Stump core), and its bands (Build brief, Addendum 14;
+# a corridor's band stops at its line, so Calder's upper edge is its line and the blocks say "to under")
 NOTE = {
     "C1": (1982, (1918, 2029)),
     "C2": (11.12, (10.34, 11.42)),
-    "lost": {"Ashby": (525.0, (505.6, 548.1)), "Brook": (443.4, (428.1, 458.9)), "Calder": (168.5, (161.7, 187.2)),
-             "Dunmore": (181.9, (175.3, 188.3)), "Elm": (149.6, (138.7, 154.8)), "Fenner": (117.8, (113.5, 123.6)),
-             "Garrow": (254.8, (232.3, 265.4)), "Holt": (231.7, (219.9, 244.5))},
+    "lost": {"Ashby": (525.0, (504.6, 552.9)), "Brook": (443.4, (417.4, 461.0)), "Calder": (168.5, (156.2, 189.0)),
+             "Dunmore": (181.9, (169.5, 189.5)), "Elm": (149.6, (133.9, 155.8)), "Fenner": (117.8, (109.7, 124.4)),
+             "Garrow": (254.8, (223.8, 267.1)), "Holt": (231.7, (219.9, 244.5))},
 }
-VARIANTS = 594                                    # the battery beside the golden (Addendum 4)
+VARIANTS = 1007                                   # the battery beside the golden: 36 counter fits by 28 share fits (Addendum 14)
 CALL = ["Ashby", "Brook", "Garrow", "Holt"]
 LATTICE_CALLS = {"SB": ["Ashby", "Brook", "Garrow"], "SE": ["Ashby", "Brook"], "SB+SE": ["Ashby", "Brook"]}
 
@@ -94,20 +95,26 @@ def run(target, w, order):
     def grab(spec):
         cap["spec"] = spec
         return r0(spec)
+    ct0 = core.cond_table
+
+    def ct(D_):
+        cap["ET"] = ct0(D_)
+        return cap["ET"]
     core.build = lambda seed: Gp
+    core.cond_table = ct
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
             spec = core.core(core.SEED, verbose=True)
             rc = grab(spec)
     finally:
-        core.build, corelib.run = b0, r0
+        core.build, corelib.run, core.cond_table = b0, r0, ct0
     out = buf.getvalue()
     assert rc == 0 and out.rstrip().endswith("CORE PASS level 4  task3"), out[-800:]
     X = dict(P=P, G=Gp, spec=spec, out=out, md5=hashlib.md5(out.encode()).hexdigest(), w=w)
     D = Gp["D"]
     X["ER"] = core.e_routes(D)
-    X["ET"], X["scale"] = core.cond_table(D)
+    X["ET"], X["scale"] = cap["ET"]
     X["eg"], X["fit_g"] = X["ET"][0]["rate"], X["ET"][0]["mu"]
     X["Bg"] = Gp["Brt"]["golden"]
     assert_note(X)
@@ -317,7 +324,7 @@ def miss_pct(F, t, side, xs):
 
 LOADS = [4.0, 7.0, 11.0, 16.0, 24.0]
 COUNTER_ROUTES = [("golden", "the fitted curve"), ("raw", "as recorded"), ("to_mean", "balanced to the mean"),
-                  ("to_max", "the larger side"), ("vendor", "the specification's flat 2 per cent"),
+                  ("to_max", "the larger side"), ("vendor", "annex A's 1 per cent laid flat"),
                   ("crowd_flat", "a flat tenth on busy doors"), ("xtype_bal", "sensor types scaled to type D")]
 
 
@@ -345,12 +352,51 @@ def counter_part(X):
     return out, rec
 
 
+SYM = {-901.0: "b", -902.0: "p", -903.0: "L", -904.0: "k1, k2, ..."}
+
+
+def _sym_defn_b(kw):
+    """core.defn_b on a family's switches with its parameter left as a symbol (b the break, p the power, L the lean,
+    the knots listed), so the family's definition is core.py's own words."""
+    n0 = core._num
+    core._num = lambda x: SYM.get(x, n0(x))
+    try:
+        return core.defn_b(kw).replace("degree 99 ", "degree d ")
+    finally:
+        core._num = n0
+
+
+def counter_family(kw):
+    """(family id, its definition, the row's parameter) for a counter rebuild; the family is None for a rebuild that
+    changes more than one switch or a switch no other row shares (its own definition stands)."""
+    ks = set(kw)
+    if ks == {"kn"}:
+        return "knots", _sym_defn_b({"kn": [-904.0]}), "knots " + ",".join("%g" % x for x in kw["kn"])
+    if ks == {"lean"}:
+        return "lean", _sym_defn_b({"lean": -903.0}), "L = %g" % kw["lean"]
+    if ks == {"form"}:
+        f = kw["form"]
+        if f[0] in ("lin", "log", "log1p"):
+            return f[0], _sym_defn_b({"form": (f[0], -901.0)}), "b = %g" % f[1]
+        if f[0] == "pow":
+            return "pow", _sym_defn_b({"form": ("pow", -902.0, -901.0)}), "p = %g, b = %g" % (f[1], f[2])
+        if f[0] == "poly":
+            return "poly", _sym_defn_b({"form": ("poly", 99, -901.0)}), "d = %d, b = %g" % (f[1], f[2])
+    return None, None, None
+
+
+def quiet_abs_first(q):
+    """The statistic's second reading: |c| / (1 + |c|) per curve, from the signed c / (1 + c) (per cent)."""
+    c = [x / (100.0 - x) for x in q]
+    return 100 * max(abs(x) / (1 + abs(x)) for x in c)
+
+
 def counter_rebuilds(X):
     """core.py's table of counter rebuilds with the admission test (closing gap ratio, type disagreement, the miss at
-    one passage per door) and where each files Holt."""
-    G = X["G"]
-    m1 = G["m1"]
-    rows = []
+    one passage per door), each rebuild's one-line definition and verdict, and where each files Holt and the set."""
+    G, eg = X["G"], X["eg"]
+    m1, line = G["m1"], G["line"]
+    rows, fams = [], {}
     for t in G["BT"]:
         why = []
         if t["ratio"] > core.GAP_MAX:
@@ -359,51 +405,109 @@ def counter_rebuilds(X):
             why.append("type disagreement")
         if t["quiet"] > core.QUIET_MAX:
             why.append("missed at one passage per door")
-        rows.append({"name": t["name"], "closing_gap": r(t["gap"], 2), "gap_ratio": r(t["ratio"], 2),
+        fid, fdef, par = counter_family(t["kw"])
+        if fid:
+            fams.setdefault(fid, fdef)
+        rows.append({"name": t["name"], "defn": t["defn"], "family": fid, "param": par,
+                     "verdict": "admitted" if t["admitted"] else "refused", "why": t["why"] if not t["admitted"] else "",
+                     "closing_gap": r(t["gap"], 2), "gap_ratio": r(t["ratio"], 2),
                      "type_disagreement": r(t["dev"], 1), "missed_at_one_pct": r(t["quiet"], 2),
-                     "admitted": t["admitted"], "refused_on": why, "holt_boardings": r(t["B"][m1].sum(), 0)})
+                     "quiet8": [r(x, 2) for x in t["quiet8"]], "quiet_abs_first": r(quiet_abs_first(t["quiet8"]), 2),
+                     "admitted": t["admitted"], "refused_on": why, "holt_boardings": r(t["B"][m1].sum(), 0),
+                     "files": funded(loss(t["B"], eg, G), line)})
     adm = [x for x in rows[1:] if x["admitted"]]
     ref = [x for x in rows if not x["admitted"]]
-
-    def span(names, key, dp):
-        v = [x[key] for x in rows if x["name"] in names]
-        return [r(min(v), dp), r(max(v), dp)]
-    fam = {"straight line above 0 to 3": ["linear above %d" % j for j in range(4)],
-           "powers of the load (0.8, 0.65, a square root, 0.25)": ["power 0.8 above 1", "power 0.65 above 1",
-                                                                     "square root above 1", "square root above 3",
-                                                                     "power 0.25 above 3", "power 0.25 above 5"],
-           "a log above 1 to 5": ["log above %d" % j for j in range(1, 6)],
-           "one curve for all sensor types": ["sensor types pooled"], "one curve for both sides": ["in and out pooled"]}
-    families = {k: {"closing_gap": span(v, "closing_gap", 2), "type_disagreement": span(v, "type_disagreement", 1)}
-                for k, v in fam.items()}
-    start = [x for x in rows if x["name"].startswith("knots 0")]
-    return {"rows": rows, "tried": len(rows), "admitted": len(adm) + 1, "admitted_besides_base": len(adm),
-            "refused": len(ref), "holt_admitted": [min(x["holt_boardings"] for x in adm), max(x["holt_boardings"] for x in adm)],
-            "families": families, "start_at_zero_missed_pct": [min(x["missed_at_one_pct"] for x in start),
-                                                               max(x["missed_at_one_pct"] for x in start)],
+    sets = sorted({", ".join(x["files"]) for x in ref})
+    return {"rows": rows, "families": fams, "base_defn": G["BT"][0]["defn"], "tried": len(rows), "admitted": len(adm) + 1,
+            "admitted_besides_base": len(adm), "refused": len(ref),
+            "holt_admitted": [min(x["holt_boardings"] for x in adm), max(x["holt_boardings"] for x in adm)],
             "gap_max": core.GAP_MAX, "dev_max": core.DEV_MAX, "quiet_max": core.QUIET_MAX,
-            "max_admitted_ratio": max(x["gap_ratio"] for x in adm), "max_admitted_dev": max(x["type_disagreement"] for x in adm)}
+            "max_admitted_ratio": max(x["gap_ratio"] for x in adm), "max_admitted_dev": max(x["type_disagreement"] for x in adm),
+            "refused_sets": sets}
+
+
+def condition_family(v, terms):
+    """(family id, its definition, the row's parameter) for a share rebuild, from core.defn_e: the effects freed on one
+    classification, one corridor's own effects, or a lean; None for every other rebuild (its own definition stands)."""
+    toks = core.FREE.findall(v)
+    if v.startswith("lean:"):
+        return "lean", core.defn_e("lean:L", terms), "L = " + v[5:]
+    if len(toks) == 1 and core.FREE.fullmatch(v) and terms == core._T:
+        effs, g = toks[0]
+        m = re.fullmatch(r"c(\d)(peak)?", g)
+        if m:
+            nm = NAMES[int(m.group(1))]
+            return "own:%s@%s" % (effs, "cpeak" if m.group(2) else "c"), core.defn_e(v, terms).replace(nm, "the corridor named"), nm
+        d = core.defn_e(v, terms)
+        names = [core.EFFECT[e] for e in effs]
+        said = "the %s effect%s free" % (", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1], "s" if len(names) > 1 else "")
+        assert said in d, (d, said)
+        return "free@" + g, d.replace(said, "the effects named free"), (", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1])
+    return None, None, None
+
+
+def _tests_text(t):
+    """A share rebuild's tests in short: the terms and the scaled deviance of each, and its p (for a rebuild freeing an
+    effect over part of a classification, the tests are over the whole classification)."""
+    out = ["over the whole classification"] if (t["aic"] is not None and core.whole(t["v"]) != t["v"]) else []
+    for lab, k, d, p in t["tests"]:
+        out.append("%s: %.1f, p %.2g" % (lab, d, p))
+    return out[0] + ", " + "; ".join(out[1:]) if out[0] == "over the whole classification" else "; ".join(out)
 
 
 def condition_rebuilds(X):
-    """core.py's table of condition rebuilds with the scaled-deviance test and where each files Garrow and Calder."""
+    """core.py's table of share rebuilds: the one test, the three verdicts with core's why, each rebuild's one-line
+    definition, the thinnest group behind a freed effect, Calder's log standard errors, and where each files Garrow,
+    Calder and the set on the golden boardings."""
     G, Bg = X["G"], X["Bg"]
-    m2 = G["m2"]
+    m2, line = G["m2"], G["line"]
     ci = NAMES.index("Calder")
     golden = loss(Bg, X["eg"], G)
-    rows = []
+    rows, fams = [], {}
+    base = X["ET"][0]
     for t in X["ET"]:
         L = loss(Bg, t["rate"], G)
-        rows.append({"name": t["name"], "terms": int(t["df"]), "scaled_deviance": r(t["d"], 1), "p": float("%.2g" % t["pval"]),
-                     "admitted": t["admitted"], "garrow_pct": r(100 * core.share(Bg, t["rate"])[m2], 2),
-                     "calder": r(L[ci], 1), "calder_move_pct": r(100 * (L[ci] / golden[ci] - 1), 1)})
+        fid, fdef, par = condition_family(t["v"], t["terms"])
+        if fid:
+            fams.setdefault(fid, fdef)
+        se = t["se"] if (t["se"] is not None and core.FREE.search(t["v"])) else None
+        rows.append({"name": t["name"], "defn": t["defn"], "family": fid, "param": par, "verdict": t["verdict"],
+                     "why": t["why"], "tests": _tests_text(t), "terms": int(t["df"]), "scaled_deviance": r(t["d"], 1),
+                     "p": float("%.2g" % t["pval"]), "aic": None if t["aic"] is None else r(t["aic"], 1),
+                     "own": None if t["aic"] is None else [int(t["df"]), r(-t["d"], 1), float("%.2g" % core.chi2_sf(-t["d"], t["df"]))],
+                     "whole": core.whole(t["v"]) != t["v"],
+                     "thin": t["thin"], "calder_se": None if se is None else [r(se[ci].min(), 2), r(se[ci].max(), 2)],
+                     "admitted": t["admitted"], "banded": t["banded"],
+                     "garrow_pct": r(100 * core.share(Bg, t["rate"])[m2], 2), "calder": r(L[ci], 1),
+                     "calder_move_pct": r(100 * (L[ci] / golden[ci] - 1), 1), "lost": [r(x, 1) for x in L],
+                     "files": funded(L, line)})
+    # the thinnest group a rebuild frees an effect for, where it is a corridor's time band: its plain-clothes checks and
+    # the stop orders they sit at (a group whose checks all sit at one stop order cannot carry a stop order term)
+    D = G["D"]
+    for x, t in zip(rows, X["ET"]):
+        if x["thin"] is not None and any(g == "cell" for _, g in core.FREE.findall(t["v"])):
+            n_pl = np.zeros((R, B))
+            pl = D[:, 2] == 0
+            np.add.at(n_pl, (D[pl, 0].astype(int), D[pl, 1].astype(int)), 1)
+            c, b = np.unravel_index(int(np.argmin(n_pl)), n_pl.shape)
+            m = pl & (D[:, 0] == c) & (D[:, 1] == b)
+            nominal = sum(len(effs) * (R * B - 1) for effs, g in core.FREE.findall(t["v"]) if g == "cell")
+            x["thin_cell"] = {"corridor": NAMES[c], "band": BAND_LABEL[b], "plain_checks": int(m.sum()),
+                              "stop_orders": sorted(int(s) for s in np.unique(D[m, 3])), "nominal_terms": int(nominal)}
     adm = [x for x in rows if x["admitted"]]
-    top = max(adm, key=lambda x: x["calder_move_pct"])
-    return {"rows": rows, "tried": len(rows), "admitted": len(adm), "refused": len(rows) - len(adm),
-            "base_terms": int(X["ET"][0]["p"]), "base_deviance": r(X["ET"][0]["dev"], 1), "scale": r(X["scale"], 3),
-            "p_min": core.P_MIN, "garrow_admitted_min": min(x["garrow_pct"] for x in adm),
-            "garrow_admitted_max": max(x["garrow_pct"] for x in adm),
-            "calder_admitted_max": top["calder"], "calder_admitted_move_pct": top["calder_move_pct"]}
+    bnd = [x for x in rows if x["banded"]]
+    ref = [x for x in rows if x["verdict"] == "refused"]
+    ab = adm + bnd
+    top = max(ab, key=lambda x: x["calder"])
+    lt = base["link_test"]
+    return {"rows": rows, "families": fams, "base_defn": base["defn"], "tried": len(rows), "admitted": len(adm),
+            "banded": len(bnd), "refused": len(ref), "base_terms": int(base["p"]), "base_deviance": r(base["dev"], 1),
+            "scale": r(X["scale"], 3), "p_min": core.P_MIN, "base_link_test": [r(lt[0], 2), float("%.2g" % lt[1])],
+            "base_calder_se": [r(base["se"][ci].min(), 2), r(base["se"][ci].max(), 2)],
+            "garrow_ab_min": min(x["garrow_pct"] for x in ab), "garrow_ab_max": max(x["garrow_pct"] for x in ab),
+            "calder_ab_min": min(x["calder"] for x in ab), "calder_ab_max": top["calder"],
+            "calder_ab_move_pct": top["calder_move_pct"], "calder_ab_max_name": top["name"],
+            "movers": [x["name"] for x in rows if x["files"] != CALL]}
 
 
 def condition_part(X):
@@ -505,6 +609,45 @@ def steps(X):
     S["plain_rows"] = int(pl.sum())
     S["plain_earliest_min"] = r(60 * D[pl, 4].min(), 0)
     S["uniform_rows"] = int((~pl).sum())
+    vl = loss(Brt["vendor"], eg, G)
+    S["vendor_lost"] = {n: r(vl[c], 1) for c, n in enumerate(NAMES)}
+    # the two other readings of the finished fit (Addendum 17) and what the check rows show about the condition
+    S["readings"] = {}
+    for key, lab in (("read_uniformed", "a uniformed team, the first stop, hour zero"),
+                     ("read_hour_one", "plain clothes, the first stop, hour one")):
+        L_ = loss(Bg, ER[key], G)
+        S["readings"][key] = {"label": lab, "garrow_pct": r(100 * core.share(Bg, ER[key])[m2], 2),
+                              "lost": {n: r(L_[c], 1) for c, n in enumerate(NAMES)}, "files": funded(L_, G["line"])}
+    cp = core.condition_pins(D)
+    uh = [t for t in X["ET"] if t["name"] == "dress by hours"][0]
+    S["pins"] = {"plain_pct": r(cp["plain"], 2), "uniformed_pct": r(cp["uniformed"], 2), "checks": list(cp["checks"]),
+                 "riders": [r(x, 1) for x in cp["riders"]], "by_corridor": [r(x, 2) for x in cp["by_corridor"]],
+                 "by_stop": [r(x, 2) for x in cp["by_stop"]], "first_plain_h": r(cp["first_plain"], 2),
+                 "early_uniformed": cp["early_uniformed"], "dress_by_hours_d": r(-uh["d"], 1),
+                 "dress_by_hours_p": float("%.2g" % uh["tests"][0][3])}
+    # the battery's largest Calder, and the refused share rebuilds crossed with the admitted counter rebuilds
+    ci = NAMES.index("Calder")
+    S["calder_battery_max"] = r(max(spec["members"]["Calder"]["family"]), 1)
+    BA = [t for t in G["BT"] if t["admitted"]]
+    over = []
+    for te in X["ET"]:
+        if te["verdict"] == "refused":
+            x = max(loss(tb["B"], te["rate"], G)[ci] for tb in BA)
+            if x >= G["line"][ci]:
+                over.append((r(x, 1), te["name"]))
+    over.sort(reverse=True)
+    S["refused_calder_over"] = {"count": len(over), "of": sum(1 for t in X["ET"] if t["verdict"] == "refused"),
+                                "rows": [{"name": nm, "calder": x} for x, nm in over]}
+    # the logit rows on the base counters: every corridor inside its band
+    S["logit"] = []
+    for t in X["ET"]:
+        if "logit" in t["v"]:
+            L_ = loss(Bg, t["rate"], G)
+            S["logit"].append({"name": t["name"], "d": r(t["d"], 1), "p": float("%.2g" % t["pval"]),
+                               "garrow_pct": r(100 * core.share(Bg, t["rate"])[m2], 2), "files": funded(L_, G["line"]),
+                               "off_pct": {n: r(100 * (L_[c] / golden[c] - 1), 1) for c, n in enumerate(NAMES)},
+                               "inside": all(X["bands"]["lost fares 2027 %s" % n][0] <= L_[c] <= X["bands"]["lost fares 2027 %s" % n][1]
+                                             for c, n in enumerate(NAMES))})
     return S
 
 
@@ -552,7 +695,7 @@ def effort(X, F, pert):
     fam = spec["members"]
     golden_family = []
     BA = [t["name"] for t in G["BT"] if t["admitted"]]
-    EA = [t["name"] for t in X["ET"] if t["admitted"]]
+    EA = [t["name"] for t in X["ET"] if t["admitted"]] + [t["name"] for t in X["ET"] if t["banded"]]
     names = ["counter fit: %s; condition fit: %s" % (b, e) for b in BA for e in EA if not (b == BA[0] and e == EA[0])]
     assert len(names) == len(fam["Ashby"]["family"]) == VARIANTS
     for i, nm in enumerate(names):
