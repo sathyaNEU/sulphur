@@ -1,42 +1,49 @@
 #!/usr/bin/env python3
-"""Master end-to-end build script for ag_task10 with byte-identical rebuild verification."""
+"""One-command deterministic build, byte-identical verification, golden generation, and checks for ag_task10 v2."""
 import hashlib
 import os
-import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
-GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
+sys.path.insert(0, HERE)
+
+import build  # noqa: E402
+import checks  # noqa: E402
+import deliver  # noqa: E402
+import metadata  # noqa: E402
+import results  # noqa: E402
+import verify  # noqa: E402
+import writeup  # noqa: E402
 
 
-def _sha(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
+def _dir_hashes(d):
+    out = {}
+    for fn in sorted(os.listdir(d)):
+        fp = os.path.join(d, fn)
+        if os.path.isfile(fp):
+            out[fn] = hashlib.sha256(open(fp, "rb").read()).hexdigest()
+    return out
 
 
-def _run(script):
-    subprocess.run([sys.executable, os.path.join(HERE, script)], check=True)
+def main():
+    # Byte-identical rebuild test in two clean scratch dirs
+    with tempfile.TemporaryDirectory(prefix="rb1_ag10_") as d1, tempfile.TemporaryDirectory(prefix="rb2_ag10_") as d2:
+        build.build_pack(d1, None)
+        build.build_pack(d2, None)
+        h1, h2 = _dir_hashes(d1), _dir_hashes(d2)
+        assert h1 == h2, f"Non-deterministic rebuild! Diff: {[k for k in h1 if h1[k] != h2.get(k)]}"
 
-
-def run_build(verify_identical=True):
-    for step in ("build.py", "results.py", "deliver.py", "writeup.py", "metadata.py"):
-        _run(step)
-    if verify_identical:
-        h1_t, h1_g = _sha(TARGET_ZIP), _sha(GOLDEN_ZIP)
-        for step in ("build.py", "results.py", "deliver.py", "writeup.py", "metadata.py"):
-            _run(step)
-        h2_t, h2_g = _sha(TARGET_ZIP), _sha(GOLDEN_ZIP)
-        assert h1_t == h2_t, f"Non-deterministic target.zip: {h1_t} vs {h2_t}"
-        assert h1_g == h2_g, f"Non-deterministic golden.zip: {h1_g} vs {h2_g}"
-        print(f"Byte-identical rebuild PASS: target={h1_t[:16]}, golden={h1_g[:16]}")
-    _run("checks.py")
-    _run("verify.py")
+    build.build_pack(os.path.join(TASK_DIR, "target"), os.path.join(TASK_DIR, "target.zip"))
+    metadata.write_metadata()
+    results.build_results()
+    deliver.build_golden()
+    writeup.build_submission()
+    checks.run_checks()
+    verify.verify()
+    print("Byte-identical rebuild PASS across 12 files.")
 
 
 if __name__ == "__main__":
-    run_build(verify_identical=("--once" not in sys.argv))
+    main()

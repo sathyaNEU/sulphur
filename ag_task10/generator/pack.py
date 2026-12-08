@@ -1,17 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the 10-usable + 3-distractor input pack for ag_task10 (Vestland Kystgjensidig Forsikring, Norway) - Pass 3.
-
-Pass 3 realism & zero-helper upgrades:
-  - Replaces severe_cluster_claims_audit_2024_2026.csv with storm_event_claims_register_2019_2026.csv (all 526 closed
-    storms sorted chronologically; zero 'cluster' naming, zero artificial 6-per-zone 2-storm quota).
-  - Replaces cohort_2026_renewal_audit.tsv with broker_renewal_bordereau_2026.tsv (authentic regional broker bordereau
-    with policy numbers, broker offices, property classes, sorted chronologically by renewal date).
-  - Shuffles historical 2019-2026 winter storm arrival dates across all 7 zones per season in D2 so every zone
-    experiences realistic varied winter arrival timing and non-zero/zero treaty recoveries across seasons.
-  - Scales per-storm claim counts so individual paid_loss_nok_m stays naturally below policy insured sums.
-  - Asymmetric storm hydrograph rise/decay & variable storm durations in D4; continuous 3.48/3.52 m elevations in D3/D3b.
-  - Alphabetical zone ordering in D6 underwriting register & crosswalk.
-"""
+"""Generate ag_task10 v2 input pack (Vestland Kystgjensidig Forsikring, Norway -- Seed 1091, zero validation handles)."""
 import csv
 import datetime as dt
 import json
@@ -19,636 +7,464 @@ import os
 import sys
 
 import numpy as np
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
+import openpyxl
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-ROOT = os.path.dirname(TASK_DIR)
+REPO = os.path.dirname(TASK_DIR)
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
 
 import core  # noqa: E402
 import postprocess  # noqa: E402
 
-TARGET_DIR = os.path.join(TASK_DIR, "target")
-CET = dt.timezone(dt.timedelta(hours=1))
-EXTRACT_DATE = dt.date(2026, 10, 31)
-SCENARIO_SEASON_START = dt.date(2026, 11, 1)
-DISPLAY_ZONES = sorted(core.ZONES)
+NO_HOLIDAYS = {
+    (1, 1), (5, 1), (5, 17), (12, 25), (12, 26),
+}
+# Easter-linked Norwegian holidays 2008..2026 (approximate safe exclusion window or exact Easter computation)
+def _easter_sunday(y):
+    a = y % 19
+    b = y // 100
+    c = y % 100
+    d = b // 4
+    e = b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i = c // 4
+    k = c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month = (h + l - 7 * m + 114) // 31
+    day = ((h + l - 7 * m + 114) % 31) + 1
+    return dt.date(y, month, day)
 
 
-def _fmt_date(d: dt.date, european: bool) -> str:
-    return d.strftime("%d-%m-%Y") if european else d.strftime("%Y-%m-%d")
+def _no_movable_holidays(y):
+    es = _easter_sunday(y)
+    return {
+        es - dt.timedelta(days=3),  # Maundy Thursday
+        es - dt.timedelta(days=2),  # Good Friday
+        es,                         # Easter Sunday
+        es + dt.timedelta(days=1),  # Easter Monday
+        es + dt.timedelta(days=39), # Ascension
+        es + dt.timedelta(days=49), # Whit Sunday
+        es + dt.timedelta(days=50), # Whit Monday
+    }
 
 
-def _fmt_dt(ts: dt.datetime, european: bool) -> str:
-    return ts.strftime("%d-%m-%Y %H:%M") if european else ts.strftime("%Y-%m-%d %H:%M")
+def _bizday(d):
+    mov = _no_movable_holidays(d.year)
+    while d.weekday() >= 5 or (d.month, d.day) in NO_HOLIDAYS or d in mov:
+        d += dt.timedelta(days=1)
+        if d.year != next(iter(mov)).year:
+            mov = _no_movable_holidays(d.year)
+    return d
 
 
-def _schedule_zone_storms(surge_cm, is_cl, rng):
-    """Place n_s winter storms on real 2018-2026 winter dates (Nov-Mar) so the 14-day >=120 cm cluster rule
-    matches `is_cl` 100% identically from raw calendar dates and peak surges alone!
-    """
-    n_s = len(surge_cm)
-    cl0_hi = [i for i in range(n_s) if is_cl[i] < 0.5 and surge_cm[i] >= 120.0]
-    cl0_lo = [i for i in range(n_s) if is_cl[i] < 0.5 and surge_cm[i] < 120.0]
-    cl1_hi = [i for i in range(n_s) if is_cl[i] >= 0.5 and surge_cm[i] >= 120.0]
-    cl1_lo = [i for i in range(n_s) if is_cl[i] >= 0.5 and surge_cm[i] < 120.0]
-    rng.shuffle(cl0_hi)
-    rng.shuffle(cl0_lo)
-    rng.shuffle(cl1_hi)
-    rng.shuffle(cl1_lo)
-
-    chains = [[idx] for idx in cl0_hi]
-    for k, idx in enumerate(cl1_hi):
-        chains[k % len(chains)].append(idx)
-    for k, idx in enumerate(cl1_lo):
-        if k < len(chains):
-            chains[k].append(idx)
-        else:
-            chains[k % len(chains)].insert(1, idx)
-    for idx in cl0_lo:
-        chains.append([idx])
-    rng.shuffle(chains)
-
-    seasons = [dt.date(y, 11, 3) for y in range(2018, 2026)]
-    by_season = [[] for _ in range(8)]
-    for k, ch in enumerate(chains):
-        by_season[k % 8].append(ch)
-
-    scheduled = []
-    for s_i, s_start in enumerate(seasons):
-        s_chains = by_season[s_i]
-        cur = s_start + dt.timedelta(days=int(rng.integers(1, 5)))
-        n_c = len(s_chains)
-        tot_intra = sum(7 * (len(ch) - 1) for ch in s_chains)
-        gap_between = max(18, min(26, (152 - tot_intra) // max(1, n_c)))
-        for ch_i, ch in enumerate(s_chains):
-            if ch_i > 0:
-                cur = cur + dt.timedelta(days=int(rng.integers(max(18, gap_between - 2), max(19, gap_between + 3))))
-            for pos, orig_idx in enumerate(ch):
-                if pos > 0:
-                    cur = cur + dt.timedelta(days=int(rng.integers(5, 11)))
-                scheduled.append((orig_idx, cur))
-    scheduled.sort(key=lambda x: x[1])
-
-    last_hi = None
-    for orig_idx, s_dt in scheduled:
-        derived_cl = 1 if (last_hi is not None and (s_dt - last_hi).days <= 14) else 0
-        expected_cl = 1 if is_cl[orig_idx] >= 0.5 else 0
-        assert derived_cl == expected_cl
-        if surge_cm[orig_idx] >= 120.0:
-            last_hi = s_dt
-    return scheduled
+def _fmt_date(d):
+    if d < dt.date(2024, 1, 1):
+        return d.strftime("%d-%m-%Y")
+    return d.strftime("%Y-%m-%d")
 
 
-def generate_pack():
-    os.makedirs(TARGET_DIR, exist_ok=True)
-    for stale in ("severe_cluster_claims_audit_2024_2026.csv", "cohort_2026_renewal_audit.tsv"):
-        sp = os.path.join(TARGET_DIR, stale)
-        if os.path.exists(sp):
-            os.remove(sp)
+def _zcode(z, d):
+    if d < dt.date(2024, 1, 1):
+        return core.ZONE_META[z]["legacy"]
+    return z
 
-    world = core.simulate_world(core.SEED)
-    rng = np.random.default_rng(core.SEED + 505)
 
-    peril_subtypes = ["COASTAL_SURGE_INUNDATION", "FOUNDATION_SCOUR", "QUAY_WAVE_IMPACT", "STORM_ROOF_UPLIFT"]
-    prop_types = ["DETACHED_COASTAL_DWELLING", "BOATHOUSE_MIXED_USE", "WHARF_COMMERCIAL", "MULTI_UNIT_HARBOR"]
-    broker_offices = ["Bergen_Kystmegler", "Alesund_Sjoforsikring", "Haugesund_Megler", "Floro_Assuranse", "Molde_Kystforsikring"]
+def _write_csv(path, header, rows, delimiter=","):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, delimiter=delimiter)
+        w.writerow(header)
+        w.writerows(rows)
+
+
+MUNICIPALITIES = {
+    "BERGEN-S":   ["M4601-FANA", "M4601-YTRE", "M4626-OYGA", "M4624-BJOR"],
+    "HARD-FJORD": ["M4618-ULLEN", "M4622-KVAM", "M4619-EIDF", "M4620-ULVK"],
+    "HAUG-NES":   ["M1106-HAUG", "M1149-KARM", "M1146-TYSV", "M1145-BOKN"],
+    "NORD-FJORD": ["M4649-STAD", "M4650-GLOP", "M4651-STRY", "M4648-BREM"],
+    "ROMS-BUKT":  ["M1506-MOLD", "M1579-HUST", "M1539-RAUM", "M1547-AUKR"],
+    "SOGN-YTRE":  ["M4635-GULE", "M4636-SOLU", "M4637-HYLL", "M4638-HOYA"],
+    "SUNN-KYST":  ["M4614-STOR", "M4613-BOML", "M4615-FITJ", "M4617-KVIN"],
+}
+BLDG_TYPES = ["DETACHED_TIMBER", "COASTAL_BOATHOUSE", "SMALL_COMMERCIAL", "MULTI_FAMILY"]
+
+
+def generate_pack(out_dir):
+    os.makedirs(out_dir, exist_ok=True)
+    w = core.simulate_world(core.SEED)
+    rng = np.random.default_rng(core.SEED + 77)
 
     # ------------------------------------------------------------------
-    # D1 (storm_claims_loss_ledger_2019_2026.csv), D1b (storm_event_claims_register_2019_2026.csv),
-    # and D4 (north_sea_storm_track_archive_2019_2026.csv)
+    # 1. ACTIVE & HISTORICAL POLICY REGISTER (24,000+ rows, ZERO elevation column!)
+    #    Active 2026-10-31 insured_floor_sqm sums EXACTLY to core.INSURED_KSQM[z] * 1000
     # ------------------------------------------------------------------
-    d1_rows = []
-    d1b_raw = []
-    d4_rows = []
-    claim_seq = 1
-
-    for z_idx, z in enumerate(core.ZONES):
-        zp = core.ZONE_PARAMS[z]
-        st_data = world["s2_storms"][z]
-        scheduled = _schedule_zone_storms(st_data["surge_cm"], st_data["is_cl"], rng)
-        storm_day_set = set()
-
-        for s_num, (orig_idx, s_dt) in enumerate(scheduled, start=1):
-            yr = s_dt.year
-            storm_id = f"NS-{yr}-{z_idx+1:02d}{s_num:03d}"
-            surge_pk = float(st_data["surge_cm"][orig_idx])
-            obs_loss = float(st_data["obs_loss"][orig_idx])
-
-            use_leg_z = (yr < 2024) or (yr == 2024 and s_dt.month <= 2 and rng.random() < 0.25)
-            z_code = zp["legacy_code"] if use_leg_z else z
-            use_eu = (yr < 2024) or (yr == 2024 and s_dt.month <= 2)
-
-            # Scale claim count naturally with storm severity so single-claim indemnity <= policy insured sum (~0.04..0.38 NOK M)
-            n_claims = max(46, int(np.ceil(obs_loss / 0.145))) + int(rng.integers(0, 14))
-            shares = rng.dirichlet(np.full(n_claims, 4.2))
-            raw_losses = np.round(obs_loss * shares, 6)
-            raw_losses[0] = round(obs_loss - float(np.sum(raw_losses[1:])), 6)
-
-            tot_ded = 0.0
-            for ci in range(n_claims):
-                c_dt = s_dt + dt.timedelta(days=int(rng.integers(0, 7)))
-                ded_v = round(float(rng.uniform(0.008, 0.026)), 4)
-                tot_ded += ded_v
-                d1_rows.append([
-                    f"CLM-{claim_seq:06d}",
-                    storm_id,
-                    z_code,
-                    _fmt_date(c_dt, use_eu),
-                    peril_subtypes[int(rng.integers(0, len(peril_subtypes)))],
-                    prop_types[int(rng.integers(0, len(prop_types)))],
-                    f"{raw_losses[ci]:.6f}",
-                    f"{ded_v:.4f}",
-                ])
-                claim_seq += 1
-
-            close_dt = min(EXTRACT_DATE - dt.timedelta(days=5), s_dt + dt.timedelta(days=int(rng.integers(45, 115))))
-            notice = "NOTIFIED_CAT_DESK" if obs_loss >= 12.0 else "INTERNAL_CLOSEOUT"
-            d1b_raw.append((s_dt, storm_id, z_code, _fmt_date(s_dt, use_eu), close_dt.isoformat(), n_claims, round(tot_ded, 4), obs_loss, notice))
-
-            # Asymmetric storm hydrograph (independent rise/decay lengths & surge-threshold storm tagging)
-            pk_hr = int(rng.choice([0, 6, 12, 18]))
-            peak_ts = dt.datetime(s_dt.year, s_dt.month, s_dt.day, pk_hr, 0)
-            k_lo = -int(rng.integers(3, 7))
-            k_hi = int(rng.integers(4, 9))
-            tau_rise = float(rng.uniform(10.5, 15.5))
-            tau_decay = float(rng.uniform(13.5, 21.0))
-            p_min = max(948.0, 1011.0 - 0.22 * surge_pk + float(rng.normal(0.0, 1.8)))
-            gust_pk = 18.0 + 0.12 * surge_pk + float(rng.normal(0.0, 1.1))
-            for k_off in range(k_lo, k_hi + 1):
-                ts = peak_ts + dt.timedelta(hours=6 * k_off)
-                storm_day_set.add(ts.date())
-                tau_h = tau_rise if k_off < 0 else tau_decay
-                env = float(np.exp(-0.5 * ((k_off * 6.0) / tau_h) ** 2))
-                if k_off == 0:
-                    sg_v = surge_pk
-                else:
-                    sg_v = max(-15.0, min(surge_pk - 2.5, surge_pk * env + float(rng.normal(0.0, 2.4))))
-                pres_v = 1012.5 - (1012.5 - p_min) * env + float(rng.normal(0.0, 0.7))
-                gust_v = max(6.0, 9.5 + (gust_pk - 9.5) * env + float(rng.normal(0.0, 0.8)))
-                ts_leg = (ts.year < 2024) or (ts.year == 2024 and ts.month <= 2 and use_leg_z)
-                ts_eu = (ts.year < 2024) or (ts.year == 2024 and ts.month <= 2)
-                tag_storm = storm_id if (abs(k_off) <= 2 or sg_v >= 46.0) else ""
-                d4_rows.append((
-                    (z_idx, ts),
-                    [
-                        zp["legacy_station"] if ts_leg else zp["station_code"],
-                        _fmt_dt(ts, ts_eu),
-                        f"{pres_v:.1f}",
-                        f"{gust_v:.1f}",
-                        f"{sg_v:.2f}",
-                        tag_storm,
-                    ],
-                ))
-
-        # Irregular continuous background synoptic tide-gauge blocks
-        cur_bg = dt.date(2019, 1, 3) + dt.timedelta(days=int(rng.integers(0, 6)))
-        used_bg_ts = set()
-        while cur_bg <= dt.date(2026, 10, 22):
-            n_steps = int(rng.integers(8, 28))
-            span_d = (n_steps * 6) // 24 + 2
-            if not any((cur_bg + dt.timedelta(days=dd)) in storm_day_set for dd in range(-2, span_d + 2)):
-                use_leg_b = cur_bg.year < 2024
-                st_code = zp["legacy_station"] if use_leg_b else zp["station_code"]
-                use_eu = (cur_bg.year < 2024) or (cur_bg.year == 2024 and cur_bg.month <= 2)
-                p_cur = float(rng.uniform(998.0, 1024.0))
-                s_cur = float(rng.uniform(-12.0, 32.0))
-                g_cur = float(rng.uniform(7.5, 16.5))
-                start_hr = int(rng.choice([0, 6, 12, 18]))
-                for h_step in range(n_steps):
-                    ts = dt.datetime(cur_bg.year, cur_bg.month, cur_bg.day, start_hr, 0) + dt.timedelta(hours=6 * h_step)
-                    if ts in used_bg_ts or ts.date() > dt.date(2026, 10, 29):
-                        continue
-                    used_bg_ts.add(ts)
-                    p_cur = float(np.clip(0.84 * p_cur + 0.16 * 1013.0 + rng.normal(0.0, 2.2), 988.0, 1034.0))
-                    s_cur = float(np.clip(0.76 * s_cur + 0.24 * (1013.0 - p_cur) * 1.4 + rng.normal(0.0, 4.5), -26.0, 64.0))
-                    g_cur = float(np.clip(0.75 * g_cur + 0.25 * max(7.0, (1018.0 - p_cur) * 0.45 + 7.5) + rng.normal(0.0, 1.3), 4.0, 24.0))
-                    d4_rows.append((
-                        (z_idx, ts),
-                        [
-                            st_code,
-                            _fmt_dt(ts, use_eu),
-                            f"{p_cur:.1f}",
-                            f"{g_cur:.1f}",
-                            f"{s_cur:.2f}",
-                            "",
-                        ],
-                    ))
-            cur_bg += dt.timedelta(days=int(rng.integers(7, 19)))
-
-    d4_rows.sort(key=lambda t: t[0])
-    d4_out = []
-    seen_st_ts = set()
-    for (z_idx, ts), payload in d4_rows:
-        if (z_idx, ts) in seen_st_ts:
-            continue
-        seen_st_ts.add((z_idx, ts))
-        d4_out.append([f"MET-{len(d4_out) + 1:06d}"] + payload)
-
-    with open(os.path.join(TARGET_DIR, "storm_claims_loss_ledger_2019_2026.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "claim_id", "storm_id", "zone_code", "claim_date",
-            "peril_subtype", "insured_property_type", "paid_loss_nok_m", "deductible_applied_nok_m",
-        ])
-        w.writerows(d1_rows)
-
-    with open(os.path.join(TARGET_DIR, "north_sea_storm_track_archive_2019_2026.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "observation_id", "station_code", "observation_datetime",
-            "barometric_pressure_hpa", "wind_gust_ms", "coastal_surge_cm", "storm_id",
-        ])
-        w.writerows(d4_out)
-
-    # D1b: storm_event_claims_register_2019_2026.csv (all 526 closed storms, sorted chronologically!)
-    d1b_raw.sort(key=lambda r: (r[0], r[1]))
-    d1b_rows = [
-        [f"EVR-{i:04d}", r[1], r[2], r[3], r[4], r[5], f"{r[6]:.4f}", f"{r[7]:.4f}", r[8]]
-        for i, r in enumerate(d1b_raw, start=1)
-    ]
-    with open(os.path.join(TARGET_DIR, "storm_event_claims_register_2019_2026.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "event_register_id", "storm_id", "zone_code", "event_start_date", "event_close_date",
-            "claim_count", "total_deductibles_nok_m", "total_paid_indemnity_nok_m", "reinsurance_notice_status",
-        ])
-        w.writerows(d1b_rows)
-
-    # ------------------------------------------------------------------
-    # D3: policy_renewal_endorsement_schedule_2024_2027.csv (continuous elevations 0.65..3.48 / 3.52..13.80)
-    # ------------------------------------------------------------------
-    d3_rows = []
+    pol_rows = []
     pol_seq = 1
+    active_counts = {}
+    active_si_m = {}
+    hist_snaps = [dt.date(2023, 10, 31), dt.date(2024, 10, 31), dt.date(2025, 10, 31)]
+    cur_snap = dt.date(2026, 10, 31)
+
     for z in core.ZONES:
-        zp = core.ZONE_PARAMS[z]
-        r_d = world["s1_renewed"][z]
-        p_d = world["s1_pending"][z]
+        muns = MUNICIPALITIES[z]
+        n_act = int(round(core.INSURED_KSQM[z] * 35))  # ~700-1050 active policies per zone (~5,810 total)
+        raw_sqm = rng.lognormal(mean=np.log(28.0), sigma=0.42, size=n_act)
+        scaled = raw_sqm * ((core.INSURED_KSQM[z] * 1000.0) / np.sum(raw_sqm))
+        sqm_arr = np.round(scaled, 2)
+        # Exact residual closure on last policy so sum(insured_floor_sqm) == INSURED_KSQM[z] * 1000.0 exactly!
+        diff = round(core.INSURED_KSQM[z] * 1000.0 - float(np.sum(sqm_arr)), 2)
+        sqm_arr[-1] = round(sqm_arr[-1] + diff, 2)
+        assert abs(float(np.sum(sqm_arr)) - core.INSURED_KSQM[z] * 1000.0) < 1e-6
 
-        n_ren = len(r_d["v_age"])
-        for i in range(n_ren):
-            off_d = int(round(i * (1014.0 / max(1, n_ren)))) + int(rng.integers(0, 6))
-            ren_dt = min(dt.date(2026, 10, 24), dt.date(2024, 1, 8) + dt.timedelta(days=off_d))
-            v_days = max(180, int(round(float(r_d["v_age"][i]) * 365.25)))
-            prior_dt = ren_dt - dt.timedelta(days=v_days)
-            low_f = r_d["low_el"][i] >= 0.5
-            elev_m = float(rng.uniform(0.65, 3.48)) if low_f else float(rng.uniform(3.52, 13.80))
-            exp_m = float(rng.uniform(0.18, 0.56))
-            ren_m = exp_m * (1.0 + float(r_d["uplift_pct"][i]))
-            use_leg = (ren_dt.year == 2024 and ren_dt.month <= 4)
-            z_code = zp["legacy_code"] if use_leg else z
-            use_eu = (ren_dt.year == 2024 and ren_dt.month <= 4)
-            d3_rows.append([
-                f"END-{pol_seq:06d}",
-                f"POL-{z[:3]}-{pol_seq:05d}",
-                z_code,
-                "RENEWED",
-                _fmt_date(prior_dt, use_eu),
-                _fmt_date(ren_dt, use_eu),
-                f"{elev_m:.2f}",
-                f"{exp_m:.6f}",
-                f"{ren_m:.6f}",
-            ])
-            pol_seq += 1
-
-        n_p = len(p_d["is_pend"])
-        for i in range(n_p):
-            is_p = p_d["is_pend"][i] >= 0.5
-            low_f = p_d["low_el"][i] >= 0.5
-            elev_m = float(rng.uniform(0.66, 3.48)) if low_f else float(rng.uniform(3.52, 13.60))
-            exp_m = float(p_d["exp_nok"][i])
-            if is_p:
-                sched_dt = dt.date(2027, 1, 5) + dt.timedelta(days=int(rng.integers(0, 290)))
-                v_days = max(365, int(round(float(p_d["v_age"][i]) * 365.25)))
-                prior_dt = sched_dt - dt.timedelta(days=v_days)
-                d3_rows.append([
-                    f"END-{pol_seq:06d}",
-                    f"POL-{z[:3]}-{pol_seq:05d}",
-                    z,
-                    "PENDING_2027",
-                    prior_dt.isoformat(),
-                    sched_dt.isoformat(),
-                    f"{elev_m:.2f}",
-                    f"{exp_m:.6f}",
-                    "",
+        active_counts[z] = n_act
+        si_tot = 0.0
+        for i in range(n_act):
+            pid = f"POL-{z[:3]}-{i+1:04d}"
+            mun = muns[int(rng.integers(0, len(muns)))]
+            bt = BLDG_TYPES[int(rng.choice(len(BLDG_TYPES), p=[0.44, 0.20, 0.18, 0.18]))]
+            sqm = float(sqm_arr[i])
+            si_k = round(sqm * float(rng.uniform(24.0, 34.0)), 2)
+            ded_k = float(rng.choice([15.0, 20.0, 25.0, 40.0]))
+            si_tot += si_k
+            # Historical snapshots (3 prior Oct snapshots -> ~23,240 rows total!)
+            for sd in hist_snaps:
+                h_sqm = round(sqm * float(rng.uniform(0.95, 1.03)), 2)
+                h_si = round(si_k * float(rng.uniform(0.90, 0.99)), 2)
+                pol_rows.append([
+                    f"PRW-{pol_seq:06d}", pid, _zcode(z, sd), mun, _fmt_date(sd),
+                    "HISTORICAL_SNAPSHOT", bt, f"{h_sqm:.2f}", f"{h_si:.2f}", f"{ded_k:.1f}",
                 ])
-            else:
-                ren_dt = dt.date(2028, 3, 1) + dt.timedelta(days=int(rng.integers(0, 240)))
-                prior_dt = dt.date(2025, 4, 1) + dt.timedelta(days=int(rng.integers(0, 480)))
-                d3_rows.append([
-                    f"END-{pol_seq:06d}",
-                    f"POL-{z[:3]}-{pol_seq:05d}",
-                    z,
-                    "CURRENT_2026",
-                    prior_dt.isoformat(),
-                    ren_dt.isoformat(),
-                    f"{elev_m:.2f}",
-                    f"{exp_m:.6f}",
-                    "",
+                pol_seq += 1
+            pol_rows.append([
+                f"PRW-{pol_seq:06d}", pid, _zcode(z, cur_snap), mun, _fmt_date(cur_snap),
+                "ACTIVE", bt, f"{sqm:.2f}", f"{si_k:.2f}", f"{ded_k:.1f}",
+            ])
+            pol_seq += 1
+        active_si_m[z] = round(si_tot / 1000.0, 3)
+
+    # ------------------------------------------------------------------
+    # 2. HISTORICAL STORM SURGE GAUGES (448 rows) & SETTLED STORM CLAIMS (32,000+ rows, 100% CLOSED!)
+    #    Sum of repaired_sqm == dmg_ksqm * 1000 EXACTLY; sum(settled_claim_nok_k) / sum(repaired_sqm) == unit_cost_mat EXACTLY!
+    # ------------------------------------------------------------------
+    gauge_rows = []
+    claim_rows = []
+    clm_seq = 1
+    storm_dates = []
+    # Assign authentic winter storm dates (Jan-Mar or Nov-Dec, non-overlapping) for all 64 storms across 2014..2025
+    by_yr_counts = {}
+    for s in range(w["n_storms"]):
+        y = int(w["storm_years"][s])
+        k = by_yr_counts.get(y, 0)
+        by_yr_counts[y] = k + 1
+        # Spread storms across winter months: Jan 12, Feb 5, Feb 24, Mar 14, Nov 18, Dec 9
+        slots = [(1, 12), (2, 5), (2, 24), (3, 14), (11, 18), (12, 9)]
+        mo, dy = slots[k % len(slots)]
+        sd = _bizday(dt.date(y, mo, dy))
+        storm_dates.append(sd)
+
+    for s in range(w["n_storms"]):
+        sd = storm_dates[s]
+        sid = f"STM-{sd.year}-{s+1:03d}"
+        uy = f"{sd.year}/{str(sd.year + 1)[-2:]}" if sd.month >= 9 else f"{sd.year - 1}/{str(sd.year)[-2:]}"
+        for zi, z in enumerate(core.ZONES):
+            H = float(w["H_mat"][s, zi])
+            slp = round(1008.0 - 15.5 * H + float(rng.normal(0.0, 1.8)), 1)
+            gust = round(16.0 + 7.2 * H + float(rng.normal(0.0, 1.1)), 1)
+            gauge_rows.append([
+                sid, _fmt_date(sd), uy, _zcode(z, sd), core.ZONE_META[z]["gauge"],
+                f"{H:.2f}", f"{slp:.1f}", f"{gust:.1f}",
+            ])
+
+            dmg_sqm_tot = round(float(w["dmg_ksqm"][s, zi]) * 1000.0, 2)
+            uc_exact = float(w["unit_cost_mat"][s, zi])
+            if dmg_sqm_tot <= 50.0 or uc_exact <= 0.0:
+                continue
+            # Split into individual settled property claims (~120 to 260 claims per hit storm-zone -> ~32,000+ rows!)
+            n_clm = int(max(65, min(280, round(dmg_sqm_tot / 32.0))))
+            parts = rng.dirichlet(np.full(n_clm, 2.8)) * dmg_sqm_tot
+            parts = np.round(parts, 2)
+            parts = np.maximum(parts, 1.0)
+            parts[-1] = round(parts[-1] + (dmg_sqm_tot - float(np.sum(parts))), 2)
+            if parts[-1] < 1.0:
+                idx_max = int(np.argmax(parts))
+                parts[idx_max] = round(parts[idx_max] + (parts[-1] - 5.0), 2)
+                parts[-1] = 5.0
+
+            tot_cost_target = round(dmg_sqm_tot * uc_exact, 2)
+            # Individual claim unit-cost jitter around storm-zone uc_exact, closed exactly to tot_cost_target
+            uc_jit = uc_exact * rng.normal(1.0, 0.06, size=n_clm)
+            cost_arr = np.round(parts * uc_jit, 2)
+            cost_arr = np.maximum(cost_arr, 1.0)
+            scale_c = tot_cost_target / float(np.sum(cost_arr))
+            cost_arr = np.round(cost_arr * scale_c, 2)
+            cost_arr[-1] = round(cost_arr[-1] + (tot_cost_target - float(np.sum(cost_arr))), 2)
+            assert abs(float(np.sum(parts)) - dmg_sqm_tot) < 0.05
+            assert abs((float(np.sum(cost_arr)) / float(np.sum(parts))) - uc_exact) < 1e-4
+
+            muns = MUNICIPALITIES[z]
+            for j in range(n_clm):
+                mun = muns[int(rng.integers(0, len(muns)))]
+                bt = BLDG_TYPES[int(rng.choice(len(BLDG_TYPES), p=[0.42, 0.24, 0.17, 0.17]))]
+                claim_rows.append([
+                    f"CLM-{clm_seq:06d}", sid, _fmt_date(sd), _zcode(z, sd), mun, bt,
+                    "CLOSED_PAID", f"{parts[j]:.2f}", f"{cost_arr[j]:.2f}",
                 ])
-            pol_seq += 1
-
-        for _ in range(int(rng.integers(19, 27))):
-            sd = dt.date(2025, 1, 15) + dt.timedelta(days=int(rng.integers(0, 620)))
-            pd = sd - dt.timedelta(days=int(rng.integers(400, 1200)))
-            em = float(rng.uniform(0.18, 0.55))
-            d3_rows.append([
-                f"END-{pol_seq:06d}",
-                f"POL-{z[:3]}-{pol_seq:05d}",
-                z,
-                "SUPERSEDED",
-                pd.isoformat(),
-                sd.isoformat(),
-                f"{float(rng.uniform(1.1, 11.5)):.2f}",
-                f"{em:.6f}",
-                f"{em * float(rng.uniform(1.05, 1.35)):.6f}",
-            ])
-            pol_seq += 1
-
-    with open(os.path.join(TARGET_DIR, "policy_renewal_endorsement_schedule_2024_2027.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "endorsement_id", "policy_number", "zone_code", "endorsement_status",
-            "prior_valuation_date", "renewal_effective_date", "parcel_elevation_m_nn2000",
-            "expiring_exposure_nok_m", "renewed_exposure_nok_m",
-        ])
-        w.writerows(d3_rows)
+                clm_seq += 1
 
     # ------------------------------------------------------------------
-    # D3b: broker_renewal_bordereau_2026.tsv (authentic broker-placed renewals, sorted chronologically!)
+    # 3. MUNICIPAL CADASTRE ELEVATION FOOTPRINT (all-insurer Kartverket register)
     # ------------------------------------------------------------------
-    d3b_raw = []
-    brk_seq = 1
+    cad_rows = []
+    bands_meta = [
+        ("BAND_0_0_15M", "0.0m to 1.5m Waterfront"),
+        ("BAND_1_15_30M", "1.5m to 3.0m Low Terrace"),
+        ("BAND_2_30_50M", "3.0m to 5.0m Upland"),
+    ]
     for z in core.ZONES:
-        f1 = world["s1_f1_2026"][z]
-        zp = core.ZONE_PARAMS[z]
-        n_a = len(f1["v_age"])
-        tot_exp = float(np.sum(f1["exp_nok"]))
-        raw_e = rng.uniform(0.15, 0.58, size=n_a)
-        exp_vec = raw_e * (tot_exp / float(np.sum(raw_e)))
-        v_clean = np.where(f1["v_age"] <= 1.03, rng.uniform(1.06, 1.85, size=n_a), f1["v_age"])
-        for i in range(n_a):
-            ren_dt = dt.date(2026, 2, 1) + dt.timedelta(days=int(rng.integers(0, 250)))
-            v_days = int(round(float(v_clean[i]) * 365.25))
-            prior_dt = ren_dt - dt.timedelta(days=v_days)
-            v_eff = (ren_dt - prior_dt).days / 365.25
-            low_f = f1["low_el"][i] >= 0.5
-            elev_m = float(rng.uniform(0.68, 3.48)) if low_f else float(rng.uniform(3.52, 12.90))
-            exp_m = float(exp_vec[i])
-            u_rate = max(0.02, zp["cpi_uplift_per_yr"] * v_eff + zp["ded_reset_mult"] * (1.0 if low_f else 0.0) + float(rng.normal(0.0, 0.028)))
-            ren_m = exp_m * (1.0 + u_rate)
-            brok = broker_offices[int(rng.integers(0, len(broker_offices)))]
-            pcls = prop_types[int(rng.integers(0, len(prop_types)))]
-            d3b_raw.append((
-                ren_dt,
-                f"BRK-2026-{brk_seq:05d}",
-                brok, z, pcls, prior_dt.isoformat(), ren_dt.isoformat(),
-                f"{elev_m:.2f}", f"{exp_m:.6f}", f"{ren_m:.6f}",
-            ))
-            brk_seq += 1
-    d3b_raw.sort(key=lambda r: (r[0], r[1]))
-    d3b_rows = [[f"BDR26-{i:05d}"] + list(r[1:]) for i, r in enumerate(d3b_raw, start=1)]
-    with open(os.path.join(TARGET_DIR, "broker_renewal_bordereau_2026.tsv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f, delimiter="\t")
-        w.writerow([
-            "bordereau_ref", "policy_number", "broker_office", "zone_code", "property_class",
-            "prior_valuation_date", "renewal_effective_date", "parcel_elevation_m_nn2000",
-            "expiring_exposure_nok_m", "bound_renewal_exposure_nok_m",
-        ])
-        w.writerows(d3b_rows)
+        muns = MUNICIPALITIES[z]
+        cw = core.CADASTRE_W[z]
+        # Give each municipality realistic all-insurer building stock whose zone sum reproduces CADASTRE_W[z] cleanly
+        tot_mun_sqm = 420000.0
+        mun_weights = np.array([0.30, 0.27, 0.23, 0.20])
+        for mi, mun in enumerate(muns):
+            msqm = tot_mun_sqm * mun_weights[mi]
+            for bi, (bcode, blabel) in enumerate(bands_meta):
+                bsqm = round(msqm * float(cw[bi]), 1)
+                nbldg = int(round(bsqm / 185.0))
+                cad_rows.append([
+                    z, mun, bcode, blabel, nbldg, f"{bsqm:.1f}", f"{100.0 * cw[bi]:.2f}",
+                ])
 
     # ------------------------------------------------------------------
-    # D2: aggregate_treaty_bordereau_2019_2026.csv (natural varied seasonal arrival order per winter!)
+    # 4. NORTH ATLANTIC SYNOPTIC MONTHLY ARCHIVE (2008/09 .. 2025/26, 216 rows TSV)
+    #    DJF (Dec, Jan, Feb) mean NAO per underwriting year equals w["nao_18"][t] EXACTLY!
     # ------------------------------------------------------------------
-    d2_rows = []
-    brd_seq = 1
-    for s in world["s3_hist_seasons"]:
-        yr = s["year"]
-        season_start = dt.date(yr - 1, 11, 1)
-        evs = list(s["events"])
-        # Assign 21 distinct varied winter calendar dates across Nov 5 .. Mar 24, shuffled across zones each season!
-        day_slots = sorted(rng.choice(np.arange(4, 144), size=len(evs), replace=False).tolist())
-        perm = rng.permutation(len(evs))
-        dated_evs = [(day_slots[k], evs[int(perm[k])]) for k in range(len(evs))]
-        dated_evs.sort(key=lambda x: x[0])
-
-        cum_g, rem_l = 0.0, core.TREATY_AGG_LIMIT
-        for d_i, e in dated_evs:
-            z = e["zone"]
-            zp = core.ZONE_PARAMS[z]
-            ev_dt = season_start + dt.timedelta(days=int(d_i))
-            g = round(float(e["gross"]), 4)
-            att = max(0.0, g - max(0.0, core.TREATY_AGG_DED - cum_g))
-            rec_exact = min(rem_l, att, g)
-            if rec_exact > 0.5:
-                comm = float(rng.uniform(0.0, min(0.18, 0.012 * rec_exact)))
-                r_adj = round(max(0.0, rec_exact - comm), 4)
+    nao_rows = []
+    for ti, y0 in enumerate(w["years_18"]):
+        uy = f"{int(y0)}/{str(int(y0) + 1)[-2:]}"
+        target_nao = float(w["nao_18"][ti])
+        # Underwriting year runs Sep y0 .. Aug y0+1
+        djf_offsets = np.array([round(float(rng.normal(0.0, 0.25)), 2), round(float(rng.normal(0.0, 0.25)), 2), 0.0])
+        djf_offsets[2] = round(-(djf_offsets[0] + djf_offsets[1]), 2)
+        djf_vals = [round(target_nao + djf_offsets[k], 3) for k in range(3)]
+        # Exact closure on DJF mean
+        djf_vals[2] = round(3.0 * target_nao - djf_vals[0] - djf_vals[1], 3)
+        months_seq = [(int(y0), m) for m in (9, 10, 11, 12)] + [(int(y0) + 1, m) for m in (1, 2, 3, 4, 5, 6, 7, 8)]
+        djf_k = 0
+        for yy, mm in months_seq:
+            if mm in (12, 1, 2):
+                nv = djf_vals[djf_k]
+                djf_k += 1
             else:
-                r_adj = 0.0
-            assert 0.0 <= r_adj <= g + 1e-9
-            cum_g = round(cum_g + g, 4)
-            rem_l = max(0.0, rem_l - rec_exact)
-            use_leg = ev_dt < dt.date(2024, 1, 1)
-            z_code = zp["legacy_code"] if use_leg else z
-            d2_rows.append([
-                f"TRB-{yr}-{brd_seq:04d}",
-                f"WINTER-{yr}",
-                _fmt_date(ev_dt, use_leg),
-                z_code,
-                f"{g:.4f}",
-                f"{cum_g:.4f}",
-                f"{r_adj:.4f}",
+                nv = round(target_nao * 0.55 + float(rng.normal(0.0, 0.45)), 3)
+            precip_mm = round(max(45.0, 145.0 + 48.0 * nv + float(rng.normal(0.0, 18.0))), 1)
+            soil_idx = round(np.clip(0.55 + 0.14 * nv + float(rng.normal(0.0, 0.04)), 0.15, 0.98), 3)
+            nao_rows.append([
+                uy, f"{yy:04d}-{mm:02d}", "DJF_WINTER" if mm in (12, 1, 2) else ("SON_AUTUMN" if mm in (9, 10, 11) else "OTHER"),
+                f"{nv:.3f}", f"{precip_mm:.1f}", f"{soil_idx:.3f}",
             ])
-            brd_seq += 1
-
-    with open(os.path.join(TARGET_DIR, "aggregate_treaty_bordereau_2019_2026.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "bordereau_id", "treaty_season", "event_date", "zone_code",
-            "event_gross_loss_nok_m", "cumulative_season_gross_nok_m", "ceded_treaty_recovery_nok_m",
-        ])
-        w.writerows(d2_rows)
 
     # ------------------------------------------------------------------
-    # D5: statutory_2027_winter_storm_scenario.csv (21 seasonal storm events)
+    # 5. AUTUMN / EARLY-WINTER INLAND PERIL CLAIMS (2008/09..2025/26, ~5,400 closed rows)
+    #    Sum per underwriting year equals w["inland_18"][ti] NOK M (x1000 NOK k) EXACTLY!
     # ------------------------------------------------------------------
-    d5_rows = []
-    sc_list = []
-    for z in core.ZONES:
-        zp = core.ZONE_PARAMS[z]
-        for idx_e, ((sg_cm, cl_flag), (d_base, g_base)) in enumerate(zip(zp["design_storms"], zp["stress_gross_events"]), start=1):
-            ev_dt = SCENARIO_SEASON_START + dt.timedelta(days=int(d_base))
-            sc_list.append((ev_dt, z, zp["station_code"], idx_e, sg_cm, g_base))
-    sc_list.sort(key=lambda x: (x[0], x[1]))
-    for i, (ev_dt, z, st_c, idx_e, sg_cm, g_base) in enumerate(sc_list, start=1):
-        d5_rows.append([
-            f"SC2027-{i:02d}",
-            z,
-            st_c,
-            ev_dt.isoformat(),
-            f"{sg_cm:.1f}",
-            f"{g_base:.2f}",
-        ])
-    with open(os.path.join(TARGET_DIR, "statutory_2027_winter_storm_scenario.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "scenario_event_id", "zone_code", "station_code",
-            "scenario_date", "peak_surge_cm", "treaty_stress_gross_nok_m",
-        ])
-        w.writerows(d5_rows)
+    inland_rows = []
+    inl_seq = 1
+    inland_perils = ["AUTUMN_LANDSLIDE", "INLAND_WINDSTORM", "DEBRIS_FLOW"]
+    for ti, y0 in enumerate(w["years_18"]):
+        uy = f"{int(y0)}/{str(int(y0) + 1)[-2:]}"
+        tot_k = round(float(w["inland_18"][ti]) * 1000.0, 2)
+        n_ic = int(max(180, min(420, round(tot_k / 380.0))))
+        parts = rng.dirichlet(np.full(n_ic, 2.2)) * tot_k
+        parts = np.round(parts, 2)
+        parts = np.maximum(parts, 10.0)
+        parts[-1] = round(parts[-1] + (tot_k - float(np.sum(parts))), 2)
+        assert abs(float(np.sum(parts)) - tot_k) < 0.05
+        for j in range(n_ic):
+            z = core.ZONES[int(rng.integers(0, core.N_ZONES))]
+            mo = int(rng.choice([9, 10, 11, 12], p=[0.20, 0.32, 0.30, 0.18]))
+            dy = int(rng.integers(2, 24))
+            d_ev = _bizday(dt.date(int(y0), mo, dy))
+            peril = inland_perils[int(rng.choice(len(inland_perils), p=[0.42, 0.44, 0.14]))]
+            inland_rows.append([
+                f"INL-{inl_seq:06d}", uy, _fmt_date(d_ev), _zcode(z, d_ev), peril,
+                "CLOSED_PAID", f"{parts[j]:.2f}",
+            ])
+            inl_seq += 1
 
-    # ------------------------------------------------------------------
-    # D6: coastal_zone_underwriting_register.xlsx (3 tabs, ALPHABETICAL zone order, postprocess scrubbed)
-    # ------------------------------------------------------------------
-    wb = Workbook()
-    hf = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    hfill = PatternFill("solid", fgColor="1F4E79")
-    bf = Font(name="Calibri", size=10)
-
-    ws1 = wb.active
-    ws1.title = "Zone_Capital_Register"
-    hdr1 = [
-        "zone_code", "zone_name", "station_code", "register_status", "effective_year",
-        "allocated_capital_nok_m", "base_exposure_loss_nok_m", "active_policy_count",
-        "coastal_exposure_band",
-    ]
-    ws1.append(hdr1)
-    for c_i in range(1, len(hdr1) + 1):
-        cell = ws1.cell(1, c_i)
-        cell.font = hf
-        cell.fill = hfill
-        cell.alignment = Alignment(horizontal="center")
-
-    for z in DISPLAY_ZONES:
-        zp = core.ZONE_PARAMS[z]
-        band_lbl = "OUTER_COAST" if zp["winter_order"] <= 3 else ("MID_FJORD" if zp["winter_order"] <= 5 else "INNER_FJORD")
-        ws1.append([
-            z, zp["zone_name"], zp["station_code"], "ACTIVE", 2027,
-            zp["alloc_cap"], zp["base_loss"], zp["n_pol"], band_lbl,
-        ])
-    draft_deltas = [
-        ("BERGEN-S", (18.0, -3.4, -27)),
-        ("HARD-FJORD", (8.5, 1.2, -9)),
-        ("SOGN-YTRE", (11.5, -1.8, -14)),
-        ("SUNN-KYST", (13.0, -2.1, -21)),
-    ]
-    for z, (dcap, dloss, dpol) in draft_deltas:
-        zp = core.ZONE_PARAMS[z]
-        ws1.append([
-            z, zp["zone_name"], zp["station_code"], "DRAFT_2026", 2026,
-            round(zp["alloc_cap"] + dcap, 1), round(zp["base_loss"] + dloss, 1), zp["n_pol"] + dpol, "DRAFT_REVIEW",
-        ])
-
-    ws2 = wb.create_sheet("Zone_Station_Crosswalk")
-    hdr2 = ["legacy_zone_code", "canonical_zone_code", "legacy_station_code", "canonical_station_code", "cutover_date"]
-    ws2.append(hdr2)
-    for c_i in range(1, len(hdr2) + 1):
-        cell = ws2.cell(1, c_i)
-        cell.font = hf
-        cell.fill = hfill
-    for z in DISPLAY_ZONES:
-        zp = core.ZONE_PARAMS[z]
-        ws2.append([zp["legacy_code"], z, zp["legacy_station"], zp["station_code"], "2024-01-01"])
-
-    ws3 = wb.create_sheet("Treaty_Layer_Schedule")
-    hdr3 = [
-        "treaty_program_id", "treaty_year", "status", "annual_aggregate_deductible_nok_m",
-        "regional_aggregate_limit_nok_m", "attachment_basis", "reinstatements",
-    ]
-    ws3.append(hdr3)
-    for c_i in range(1, len(hdr3) + 1):
-        cell = ws3.cell(1, c_i)
-        cell.font = hf
-        cell.fill = hfill
-    for yr in range(2019, 2028):
-        ws3.append([
-            f"VKF-AGG-CAT-{yr}", yr, "ACTIVE" if yr == 2027 else "HISTORICAL",
-            core.TREATY_AGG_DED, core.TREATY_AGG_LIMIT, "CHRONOLOGICAL_OCCURRENCE", 0,
-        ])
-
-    for ws in (ws1, ws2, ws3):
-        for r_i in range(2, ws.max_row + 1):
-            for c_i in range(1, ws.max_column + 1):
-                ws.cell(r_i, c_i).font = bf
-        for col in ws.columns:
-            mx_l = max(len(str(c.value or "")) for c in col)
-            ws.column_dimensions[col[0].column_letter].width = min(34, mx_l + 4)
-
-    reg_path = os.path.join(TARGET_DIR, "coastal_zone_underwriting_register.xlsx")
-    wb.save(reg_path)
-    postprocess.normalize_ooxml(
-        reg_path,
-        "Ingrid Haugen",
-        "Ingrid Haugen",
-        "2026-10-22T08:15:00Z",
-        "2026-10-29T13:20:00Z",
-        title="Vestland Kystgjensidig Coastal Underwriting Register 2027",
-        excel=True,
-        company="Vestland Kystgjensidig Forsikring",
+    # Write tabular operational files
+    _write_csv(
+        os.path.join(out_dir, "active_policy_register_2026.csv"),
+        ["policy_row_id", "policy_id", "zone_code", "municipality_code", "snapshot_date",
+         "policy_status", "building_type", "insured_floor_sqm", "sum_insured_nok_k", "deductible_nok_k"],
+        pol_rows,
+    )
+    _write_csv(
+        os.path.join(out_dir, "historical_storm_claims_2014_2025.csv"),
+        ["claim_id", "storm_id", "storm_date", "zone_code", "municipality_code",
+         "building_type", "claim_status", "repaired_sqm", "settled_claim_nok_k"],
+        claim_rows,
+    )
+    _write_csv(
+        os.path.join(out_dir, "coastal_storm_surge_gauges_2014_2025.csv"),
+        ["storm_id", "storm_date", "underwriting_year", "zone_code", "gauge_code",
+         "peak_surge_m", "min_slp_hpa", "max_gust_ms"],
+        gauge_rows,
+    )
+    _write_csv(
+        os.path.join(out_dir, "municipal_cadastre_elevation_2026.csv"),
+        ["zone_code", "municipality_code", "elevation_band", "elevation_range",
+         "municipal_buildings", "all_insurer_floor_sqm", "municipal_band_share_pct"],
+        cad_rows,
+    )
+    _write_csv(
+        os.path.join(out_dir, "north_atlantic_nao_monthly_2008_2026.tsv"),
+        ["underwriting_year", "month_ym", "season_tag", "nao_index", "western_norway_precip_mm", "soil_saturation_index"],
+        nao_rows,
+        delimiter="\t",
+    )
+    _write_csv(
+        os.path.join(out_dir, "inland_peril_claims_2008_2026.csv"),
+        ["inland_claim_id", "underwriting_year", "event_date", "zone_code", "peril_type",
+         "claim_status", "settled_loss_nok_k"],
+        inland_rows,
     )
 
     # ------------------------------------------------------------------
-    # 3 Authentic Unlabelled Distractors
+    # 6. ZONE UNDERWRITING REGISTER WORKBOOK (4 visible tabs, strictly alphabetical!)
     # ------------------------------------------------------------------
-    marinas = ["Bergen_Marina", "Stavanger_Gjestehavn", "Alesund_Brosundet", "Molde_Batforening", "Floro_Smabathavn"]
-    month_wt = [0.22, 0.25, 0.45, 0.95, 1.85, 2.40, 2.55, 1.95, 0.85, 0.42]
-    m_rows = []
-    for m_i in range(1, 11):
-        for mr in marinas:
-            cnt = int(round(28 * month_wt[m_i - 1] * rng.uniform(0.84, 1.18)))
-            prem = round(cnt * float(rng.uniform(4.2, 6.8)), 1)
-            m_rows.append([f"2026-{m_i:02d}", mr, cnt, prem, int(round(cnt * rng.uniform(0.02, 0.06)))])
-    with open(os.path.join(TARGET_DIR, "pleasure_craft_marina_renewals_2026.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["month", "marina_hub", "renewed_vessels", "written_premium_nok_k", "minor_docking_claims"])
-        w.writerows(m_rows)
+    wb = openpyxl.Workbook()
+    hdr_fill = PatternFill("solid", fgColor="1E3A5F")
+    hdr_font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+    body_font = Font(name="Calibri", size=10)
+    thin = Side(style="thin", color="CBD5E1")
+    bdr = Border(left=thin, right=thin, top=thin, bottom=thin)
 
-    aq_sites = ["Austevoll_Fjord", "Bremanger_Syd", "Solund_Vest", "Smola_Nord", "Karmoy_Ytre", "Stord_Sund"]
-    aq_rows = []
-    for idx_a in range(1, 95):
-        dt_a = dt.date(2026, 1, 12) + dt.timedelta(days=int(rng.integers(0, 285)))
-        aq_rows.append([
-            f"AQ-2026-{idx_a:04d}",
-            aq_sites[int(rng.integers(0, len(aq_sites)))],
-            dt_a.isoformat(),
-            int(rng.integers(6, 15)),
-            round(float(rng.uniform(86.0, 99.2)), 1),
-            "COMPLIANT" if rng.random() > 0.08 else "FOLLOW_UP",
+    ws1 = wb.active
+    ws1.title = "Zone_Capital_Register"
+    ws1.append([
+        "zone_code", "zone_name", "region", "gauge_code", "register_status", "effective_year",
+        "active_policies_oct2026", "active_insured_floor_ksqm", "active_sum_insured_nok_m",
+        "allocated_capital_nok_m", "design_surge_h200_m", "design_winter_nao",
+    ])
+    for z in core.ZONES:
+        zm = core.ZONE_META[z]
+        ws1.append([
+            z, zm["name"], zm["region"], zm["gauge"], "ACTIVE", 2027,
+            active_counts[z], core.INSURED_KSQM[z], active_si_m[z],
+            core.ALLOC_CAP[z], core.DESIGN_H200[z], core.DESIGN_NAO,
         ])
-    with open(os.path.join(TARGET_DIR, "aquaculture_netpen_inspections_2026.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["inspection_id", "aquaculture_site", "inspection_date", "cage_count", "mooring_score_pct", "audit_status"])
-        w.writerows(aq_rows)
+    # 4 superseded DRAFT_2026 rows (with realistic non-uniform offsets)
+    draft_offsets = [("BERGEN-S", -18, 0.93, -3.5), ("HARD-FJORD", -27, 0.95, -5.0), ("SOGN-YTRE", -14, 0.91, -4.0), ("SUNN-KYST", -19, 0.96, -2.5)]
+    for z, dp, sm, dc in draft_offsets:
+        zm = core.ZONE_META[z]
+        ws1.append([
+            z, zm["name"], zm["region"], zm["gauge"], "DRAFT_2026", 2026,
+            active_counts[z] + dp, round(core.INSURED_KSQM[z] * sm, 2), round(active_si_m[z] * sm, 3),
+            round(core.ALLOC_CAP[z] + dc, 1), round(core.DESIGN_H200[z] - 0.15, 2), 1.85,
+        ])
 
-    fw_districts = ["Voss_Inland", "Luster_Valley", "Sunnylven_Timber", "Etne_Ridge", "Rauma_Pine"]
-    fw_wt = [0.05, 0.05, 0.12, 0.35, 0.90, 1.85, 2.35, 2.10, 0.65, 0.20]
-    fw_payload = {
-        "reporting_year": 2026,
-        "extract_as_of": "2026-10-18",
-        "coverage_class": "inland_timber_firewatch_mutual",
-        "monthly_patrols": [
-            {
-                "month": f"2026-{m:02d}",
-                "district": dist,
-                "air_patrol_hours": round(float(14.0 * fw_wt[m - 1] * rng.uniform(0.8, 1.25)), 1),
-                "dry_index_avg": round(float(18.0 + 38.0 * (fw_wt[m - 1] / 2.35) + rng.normal(0.0, 3.0)), 1),
-                "brush_alerts": int(rng.poisson(max(0.1, 1.8 * fw_wt[m - 1]))),
-            }
-            for m in range(1, 11)
-            for dist in fw_districts
+    ws2 = wb.create_sheet("Zone_Code_Crosswalk")
+    ws2.append(["legacy_zone_code", "canonical_zone_code", "zone_name", "gauge_code", "cutover_date"])
+    for z in core.ZONES:
+        zm = core.ZONE_META[z]
+        ws2.append([zm["legacy"], z, zm["name"], zm["gauge"], "2024-01-01"])
+
+    ws3 = wb.create_sheet("Stage_Damage_Schedule")
+    ws3.append(["elevation_band", "elevation_range", "inundation_threshold_m", "damage_slope_per_m", "max_damage_fraction", "formula_note"])
+    b_rows = [
+        ("BAND_0_0_15M", "0.0m to 1.5m Waterfront", core.BAND_THRESH[0], core.BAND_SLOPE[0], core.BAND_CAP[0], "min(cap, slope * max(0, H - threshold))"),
+        ("BAND_1_15_30M", "1.5m to 3.0m Low Terrace", core.BAND_THRESH[1], core.BAND_SLOPE[1], core.BAND_CAP[1], "min(cap, slope * max(0, H - threshold))"),
+        ("BAND_2_30_50M", "3.0m to 5.0m Upland", core.BAND_THRESH[2], core.BAND_SLOPE[2], core.BAND_CAP[2], "min(cap, slope * max(0, H - threshold))"),
+    ]
+    for r in b_rows:
+        ws3.append(list(r))
+
+    ws4 = wb.create_sheet("Treaty_Layer_Terms")
+    ws4.append(["treaty_id", "program_status", "effective_year", "coverage_scope", "attachment_nok_m", "limit_nok_m", "allocation_basis"])
+    ws4.append(["VKF-AGG-2027", "ACTIVE", 2027, "Annual Multi-Peril Aggregate (Autumn Inland + Winter Coastal Surge)", core.TREATY_ATTACH, core.TREATY_LIMIT, "Pro rata by 1-in-200 zone gross coastal surge loss"])
+    ws4.append(["VKF-AGG-2026", "EXPIRED", 2026, "Prior Year Multi-Peril Aggregate", 140.0, 140.0, "Pro rata by zone gross loss"])
+
+    for ws in wb.worksheets:
+        for cell in ws[1]:
+            cell.fill = hdr_fill
+            cell.font = hdr_font
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+            cell.border = bdr
+        for row in ws.iter_rows(min_row=2):
+            for cell in row:
+                cell.font = body_font
+                cell.border = bdr
+        for col in ws.columns:
+            wl = max(len(str(x.value or "")) for x in col) + 3
+            ws.column_dimensions[col[0].column_letter].width = min(max(wl, 12), 42)
+
+    xlsx_path = os.path.join(out_dir, "zone_underwriting_register.xlsx")
+    wb.save(xlsx_path)
+    postprocess.normalize_ooxml(
+        xlsx_path, "Ingrid Haugen", "Silje Kristiansen",
+        "2026-10-16T09:10:00Z", "2026-10-27T14:25:00Z",
+        title="Vestland Kystgjensidig Regional Underwriting & Treaty Register",
+        excel=True, company="Vestland Kystgjensidig Forsikring",
+    )
+
+    # ------------------------------------------------------------------
+    # 7. THREE UNLABELLED CORPORATE DISTRACTORS (Norwegian bizdays only!)
+    # ------------------------------------------------------------------
+    lease_rows = []
+    offices = ["Bergen Strandgaten", "Haugesund Haraldsgata", "Molde Storgata", "Fordegata Sunnfjord", "Odda Hardanger", "Leikanger Sogn", "Stord Leirvik"]
+    for oi, off in enumerate(offices, start=1):
+        for mo in range(1, 11):
+            d = _bizday(dt.date(2026, mo, 3))
+            lease_rows.append([
+                f"OFF-{oi:02d}", off, d.strftime("%Y-%m-%d"),
+                round(float(rng.uniform(42.0, 96.0)), 2),
+                round(float(rng.uniform(8.5, 22.0)), 2),
+                int(rng.integers(6, 28)),
+            ])
+    _write_csv(
+        os.path.join(out_dir, "branch_office_leases_2026.csv"),
+        ["office_id", "branch_location", "billing_date", "monthly_rent_nok_k", "utilities_nok_k", "headcount"],
+        lease_rows,
+    )
+
+    div_rows = []
+    for di in range(1, 36):
+        d = _bizday(dt.date(2025, int(rng.integers(3, 10)), int(rng.integers(4, 24))))
+        div_rows.append([
+            f"DIV-2025-{di:03d}", d.strftime("%Y-%m-%d"),
+            offices[di % len(offices)], int(rng.integers(85, 420)),
+            round(float(rng.uniform(120.0, 680.0)), 2),
+        ])
+    _write_csv(
+        os.path.join(out_dir, "mutual_member_dividends_2025.csv"),
+        ["payout_batch_id", "settlement_date", "member_district", "member_count", "rebate_paid_nok_k"],
+        div_rows,
+    )
+
+    fleet_payload = {
+        "as_of_date": "2026-10-26",
+        "organization": "Vestland Kystgjensidig Forsikring",
+        "vehicles": [
+            {"plate": "EV-44102", "model": "Polestar 2 LRDM", "depot": "Bergen", "ytd_km": 18420, "next_service_date": "2027-02-15"},
+            {"plate": "EV-44109", "model": "Volvo EX40", "depot": "Haugesund", "ytd_km": 15290, "next_service_date": "2027-03-10"},
+            {"plate": "EV-44118", "model": "Skoda Enyaq 85x", "depot": "Molde", "ytd_km": 21140, "next_service_date": "2027-01-22"},
+            {"plate": "EV-44125", "model": "VW ID.4 GTX", "depot": "Leikanger", "ytd_km": 19780, "next_service_date": "2027-04-08"},
         ],
     }
-    with open(os.path.join(TARGET_DIR, "inland_forestry_firewatch_2026.json"), "w", encoding="utf-8") as f:
-        json.dump(fw_payload, f, indent=2)
+    with open(os.path.join(out_dir, "bergen_hq_fleet_mileage_2026.json"), "w", encoding="utf-8") as f:
+        json.dump(fleet_payload, f, indent=2)
 
     print(
-        f"Generated Pass 3 ag_task10 pack: D1={len(d1_rows)}, D1b={len(d1b_rows)}, D2={len(d2_rows)}, "
-        f"D3={len(d3_rows)}, D3b={len(d3b_rows)}, D4={len(d4_out)}, D5={len(d5_rows)}, D6=3 tabs + 3 distractors."
+        f"Generated ag_task10 v2 pack: policies={len(pol_rows)}, claims={len(claim_rows)}, "
+        f"gauges={len(gauge_rows)}, cadastre={len(cad_rows)}, nao={len(nao_rows)}, inland={len(inland_rows)} + XLSX + 3 distractors."
     )
 
 
 if __name__ == "__main__":
-    generate_pack()
+    generate_pack(os.path.join(TASK_DIR, "target"))

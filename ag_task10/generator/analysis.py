@@ -1,715 +1,698 @@
 #!/usr/bin/env python3
-"""Independent zip-only analysis engine for ag_task10 (reads ONLY target.zip; zero core.py data imports)."""
+"""Independent end-to-end pack-native analysis for ag_task10 v2 (reads strictly from shipped target/ files)."""
 import csv
 import datetime as dt
-import io
 import os
-import zipfile
+import sys
 
 import numpy as np
-from openpyxl import load_workbook
+import openpyxl
 from scipy.optimize import minimize
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-TASK_DIR = os.path.dirname(HERE)
-TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
-
-TIER_LINES = [0.0, 35.0]
-LOW_ELEV_CUTOFF_M = 3.50
-CLUSTER_WINDOW_DAYS = 14
-CLUSTER_SURGE_MIN_CM = 120.0
-
-ZONES = [
-    "SOGN-YTRE", "BERGEN-S", "HARD-FJORD",
-    "SUNN-KYST", "NORD-FJORD", "ROMS-BUKT", "HAUG-NES",
-]
+ZONES = ["BERGEN-S", "HARD-FJORD", "HAUG-NES", "NORD-FJORD", "ROMS-BUKT", "SOGN-YTRE", "SUNN-KYST"]
+N_ZONES = len(ZONES)
+Z_IDX = {z: i for i, z in enumerate(ZONES)}
+HURDLE_INJ = 0.0
+HURDLE_ADQ = 35.0
 
 
-def _parse_date(s: str) -> dt.date:
+def parse_date(s):
     s = s.strip()
-    if len(s) == 10 and s[4] == "-":
-        return dt.date.fromisoformat(s)
-    d, m, y = s.split("-")
-    return dt.date(int(y), int(m), int(d))
+    if len(s) == 10 and s[2] == "-":
+        return dt.datetime.strptime(s, "%d-%m-%Y").date()
+    return dt.datetime.strptime(s, "%Y-%m-%d").date()
 
 
-def _parse_dt(s: str) -> dt.datetime:
-    dpart, tpart = s.strip().split(" ")
-    d = _parse_date(dpart)
-    hh, mm = tpart.split(":")
-    return dt.datetime(d.year, d.month, d.day, int(hh), int(mm))
-
-
-def load_from_zip(zip_path=TARGET_ZIP):
-    """Load and reconcile all six interlinked catastrophe reinsurance datasets directly from target.zip."""
-    with zipfile.ZipFile(zip_path, "r") as zf:
-        # D6: Underwriting Register Workbook
-        wb = load_workbook(io.BytesIO(zf.read("coastal_zone_underwriting_register.xlsx")), data_only=True)
-        ws_cw = wb["Zone_Station_Crosswalk"]
-        z_map, st_map, st_to_z = {}, {}, {}
-        for row in list(ws_cw.iter_rows(values_only=True))[1:]:
-            leg_z, can_z, leg_s, can_s, _ = row
-            z_map[str(leg_z)] = str(can_z)
-            z_map[str(can_z)] = str(can_z)
-            st_map[str(leg_s)] = str(can_s)
-            st_map[str(can_s)] = str(can_s)
-            st_to_z[str(can_s)] = str(can_z)
-
-        ws_reg = wb["Zone_Capital_Register"]
-        reg_rows = list(ws_reg.iter_rows(values_only=True))
-        r_hdr = list(reg_rows[0])
-        zones_meta = {}
-        draft_zones = 0
-        for row in reg_rows[1:]:
-            rec = dict(zip(r_hdr, row))
-            if rec["register_status"] != "ACTIVE":
-                draft_zones += 1
-                continue
-            z = str(rec["zone_code"])
-            zones_meta[z] = dict(
-                zone_name=str(rec["zone_name"]),
-                station_code=str(rec["station_code"]),
-                alloc_cap=float(rec["allocated_capital_nok_m"]),
-                base_loss=float(rec["base_exposure_loss_nok_m"]),
-                active_pol_reg=int(rec["active_policy_count"]),
-                coastal_band=str(rec["coastal_exposure_band"]),
-            )
-
-        ws_tr = wb["Treaty_Layer_Schedule"]
-        tr_rows = list(ws_tr.iter_rows(values_only=True))
-        t_hdr = list(tr_rows[0])
-        treaty_2027 = None
-        for row in tr_rows[1:]:
-            rec = dict(zip(t_hdr, row))
-            if rec["status"] == "ACTIVE":
-                treaty_2027 = dict(
-                    agg_ded=float(rec["annual_aggregate_deductible_nok_m"]),
-                    agg_lim=float(rec["regional_aggregate_limit_nok_m"]),
-                )
-
-        # D3: Policy Renewal Endorsement Schedule
-        s1_ren = {z: {"v_age": [], "low_el": [], "uplift": []} for z in ZONES}
-        s1_pend = {z: {"is_pend": [], "low_el": [], "v_age": [], "exp_nok": []} for z in ZONES}
-        d3_total, d3_superseded, d3_renewed, d3_pending, d3_current = 0, 0, 0, 0, 0
-        with io.TextIOWrapper(zf.open("policy_renewal_endorsement_schedule_2024_2027.csv"), encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                d3_total += 1
-                st = row["endorsement_status"]
-                if st == "SUPERSEDED":
-                    d3_superseded += 1
-                    continue
-                z = z_map[row["zone_code"]]
-                prior_dt = _parse_date(row["prior_valuation_date"])
-                ren_dt = _parse_date(row["renewal_effective_date"])
-                v_age = (ren_dt - prior_dt).days / 365.25
-                elev = float(row["parcel_elevation_m_nn2000"])
-                low_el = 1.0 if elev < LOW_ELEV_CUTOFF_M else 0.0
-                exp_m = float(row["expiring_exposure_nok_m"])
-                if st == "RENEWED":
-                    d3_renewed += 1
-                    ren_m = float(row["renewed_exposure_nok_m"])
-                    s1_ren[z]["v_age"].append(v_age)
-                    s1_ren[z]["low_el"].append(low_el)
-                    s1_ren[z]["uplift"].append((ren_m - exp_m) / exp_m)
-                elif st == "PENDING_2027":
-                    d3_pending += 1
-                    s1_pend[z]["is_pend"].append(1.0)
-                    s1_pend[z]["low_el"].append(low_el)
-                    s1_pend[z]["v_age"].append(v_age)
-                    s1_pend[z]["exp_nok"].append(exp_m)
-                elif st == "CURRENT_2026":
-                    d3_current += 1
-                    s1_pend[z]["is_pend"].append(0.0)
-                    s1_pend[z]["low_el"].append(low_el)
-                    s1_pend[z]["v_age"].append(0.0)
-                    s1_pend[z]["exp_nok"].append(exp_m)
-
-        # D3b: Regional Broker Renewal Bordereau 2026 TSV (F1)
-        s1_f1 = {z: {"v_age": [], "low_el": [], "exp_nok": [], "uplift_nok": []} for z in ZONES}
-        d3b_count = 0
-        with io.TextIOWrapper(zf.open("broker_renewal_bordereau_2026.tsv"), encoding="utf-8") as f:
-            for row in csv.DictReader(f, delimiter="\t"):
-                d3b_count += 1
-                z = z_map[row["zone_code"]]
-                prior_dt = _parse_date(row["prior_valuation_date"])
-                ren_dt = _parse_date(row["renewal_effective_date"])
-                v_age = (ren_dt - prior_dt).days / 365.25
-                elev = float(row["parcel_elevation_m_nn2000"])
-                exp_m = float(row["expiring_exposure_nok_m"])
-                ren_m = float(row["bound_renewal_exposure_nok_m"])
-                s1_f1[z]["v_age"].append(v_age)
-                s1_f1[z]["low_el"].append(1.0 if elev < LOW_ELEV_CUTOFF_M else 0.0)
-                s1_f1[z]["exp_nok"].append(exp_m)
-                s1_f1[z]["uplift_nok"].append(ren_m - exp_m)
-
-        # D1: Granular Storm Claims Loss Ledger (sum by storm_id + zone)
-        storm_loss = {}
-        d1_count = 0
-        with io.TextIOWrapper(zf.open("storm_claims_loss_ledger_2019_2026.csv"), encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                d1_count += 1
-                z = z_map[row["zone_code"]]
-                sid = row["storm_id"]
-                storm_loss[(z, sid)] = storm_loss.get((z, sid), 0.0) + float(row["paid_loss_nok_m"])
-
-        # D4: North Sea Storm Track Archive -> peak surge & peak date per (zone, storm_id)
-        storm_peaks = {}
-        d4_count = 0
-        with io.TextIOWrapper(zf.open("north_sea_storm_track_archive_2019_2026.csv"), encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                d4_count += 1
-                sid = row["storm_id"].strip()
-                if not sid:
-                    continue
-                st_c = st_map[row["station_code"]]
-                z = st_to_z[st_c]
-                ts = _parse_dt(row["observation_datetime"])
-                sg = float(row["coastal_surge_cm"])
-                k = (z, sid)
-                if k not in storm_peaks or sg > storm_peaks[k][0]:
-                    storm_peaks[k] = (sg, ts.date())
-
-        # Derive 14-day Rossby-wave storm-cluster indicator organically from chronological storm peak dates!
-        s2_storms = {}
-        for z in ZONES:
-            z_ev = []
-            for (zz, sid), loss_v in storm_loss.items():
-                if zz != z:
-                    continue
-                sg_pk, pk_dt = storm_peaks[(z, sid)]
-                z_ev.append((pk_dt, sid, sg_pk, loss_v))
-            z_ev.sort(key=lambda x: (x[0], x[1]))
-            surges, cls, losses, holdout = [], [], [], []
-            last_hi = None
-            for pk_dt, sid, sg_pk, loss_v in z_ev:
-                is_c = 1.0 if (last_hi is not None and (pk_dt - last_hi).days <= CLUSTER_WINDOW_DAYS) else 0.0
-                surges.append(sg_pk)
-                cls.append(is_c)
-                losses.append(loss_v)
-                holdout.append(pk_dt >= dt.date(2024, 1, 1))
-                if sg_pk >= CLUSTER_SURGE_MIN_CM:
-                    last_hi = pk_dt
-            s2_storms[z] = dict(
-                surge_cm=np.array(surges, dtype=float),
-                is_cl=np.array(cls, dtype=float),
-                obs_loss=np.array(losses, dtype=float),
-                is_holdout=np.array(holdout, dtype=bool),
-            )
-
-        # D1b: Storm Event Claims Closeout Register 2019-2026 (verifies exact paid indemnity totals across all 526 storms)
-        d1b_count = 0
-        with io.TextIOWrapper(zf.open("storm_event_claims_register_2019_2026.csv"), encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                d1b_count += 1
-                z = z_map[row["zone_code"]]
-                sid = row["storm_id"].strip()
-                reg_loss = float(row["total_paid_indemnity_nok_m"])
-                assert abs(reg_loss - storm_loss[(z, sid)]) < 1e-3, f"Event register mismatch {z}/{sid}"
-        s2_f2 = {z: [] for z in ZONES}
-
-        # D2: Aggregate Treaty Bordereau 2019-2026 (F3)
-        hist_by_season = {}
-        d2_count = 0
-        with io.TextIOWrapper(zf.open("aggregate_treaty_bordereau_2019_2026.csv"), encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                d2_count += 1
-                sea = row["treaty_season"]
-                yr = int(sea.split("-")[1])
-                ev_dt = _parse_date(row["event_date"])
-                z = z_map[row["zone_code"]]
-                day_idx = float((ev_dt - dt.date(yr - 1, 11, 1)).days)
-                hist_by_season.setdefault(yr, []).append(dict(
-                    day=day_idx, zone=z,
-                    gross=float(row["event_gross_loss_nok_m"]),
-                    rec=float(row["ceded_treaty_recovery_nok_m"]),
-                ))
-        s3_hist = []
-        for yr in sorted(hist_by_season.keys()):
-            evs = sorted(hist_by_season[yr], key=lambda e: (e["day"], e["zone"]))
-            z_rec = {z: 0.0 for z in ZONES}
-            for e in evs:
-                z_rec[e["zone"]] += e["rec"]
-            s3_hist.append(dict(year=yr, events=evs, zone_rec_actual=z_rec))
-
-        # D5: Statutory 2027 Winter Storm Scenario
-        d5_events = []
-        d5_by_zone = {z: [] for z in ZONES}
-        with io.TextIOWrapper(zf.open("statutory_2027_winter_storm_scenario.csv"), encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                z = z_map[row["zone_code"]]
-                ev_dt = _parse_date(row["scenario_date"])
-                sg = float(row["peak_surge_cm"])
-                gr = float(row["treaty_stress_gross_nok_m"])
-                day_idx = float((ev_dt - dt.date(2026, 11, 1)).days)
-                d5_events.append(dict(
-                    event_id=row["scenario_event_id"], zone=z, date=ev_dt, day=day_idx,
-                    surge_cm=sg, gross=gr,
-                ))
-                d5_by_zone[z].append((ev_dt, sg))
-
-        # Derive 14-day cluster flag organically for each zone's 2027 design storms
-        design_storms = {}
-        for z in ZONES:
-            evs_z = sorted(d5_by_zone[z], key=lambda x: x[0])
-            out_z = []
-            last_hi = None
-            for ev_dt, sg in evs_z:
-                is_c = 1 if (last_hi is not None and (ev_dt - last_hi).days <= CLUSTER_WINDOW_DAYS) else 0
-                out_z.append((sg, is_c))
-                if sg >= CLUSTER_SURGE_MIN_CM:
-                    last_hi = ev_dt
-            design_storms[z] = out_z
-        d5_events.sort(key=lambda e: (e["day"], e["zone"]))
-
-    return dict(
-        zones=zones_meta,
-        treaty=treaty_2027,
-        s1_ren={z: {k: np.array(v, dtype=float) for k, v in s1_ren[z].items()} for z in ZONES},
-        s1_pend={z: {k: np.array(v, dtype=float) for k, v in s1_pend[z].items()} for z in ZONES},
-        s1_f1={
-            z: dict(
-                v_age=np.array(s1_f1[z]["v_age"], dtype=float),
-                low_el=np.array(s1_f1[z]["low_el"], dtype=float),
-                exp_nok=np.array(s1_f1[z]["exp_nok"], dtype=float),
-                obs_uplift_nok=float(np.sum(s1_f1[z]["uplift_nok"])),
-            )
-            for z in ZONES
-        },
-        s2_storms=s2_storms,
-        s2_f2=s2_f2,
-        s3_hist=s3_hist,
-        stress_2027=d5_events,
-        design_storms=design_storms,
-        controls=dict(
-            d1_claim_rows=d1_count,
-            d1_storm_events=len(storm_loss),
-            d1b_cluster_audit_rows=d1b_count,
-            d2_bordereau_rows=d2_count,
-            d3_endorsement_rows=d3_total,
-            d3_renewed_rows=d3_renewed,
-            d3_pending_rows=d3_pending,
-            d3_current_rows=d3_current,
-            d3_superseded_rows=d3_superseded,
-            d3b_f1_audit_rows=d3b_count,
-            d4_meteorology_rows=d4_count,
-            d5_scenario_events=len(d5_events),
-            d6_active_zones=len(zones_meta),
-            d6_draft_zones=draft_zones,
-        ),
-    )
-
-
-def run_s1(data, mode="golden"):
-    all_v = np.concatenate([data["s1_ren"][z]["v_age"] for z in ZONES])
-    all_l = np.concatenate([data["s1_ren"][z]["low_el"] for z in ZONES])
-    all_u = np.concatenate([data["s1_ren"][z]["uplift"] for z in ZONES])
-    port_mean_u = float(np.mean(all_u))
-
-    c1, sq_f1, detail = {}, [], {}
-    for z in ZONES:
-        r = data["s1_ren"][z]
-        p = data["s1_pend"][z]
-        f1 = data["s1_f1"][z]
-        X = np.column_stack([r["v_age"], r["low_el"]])
-        y = r["uplift"]
-
-        if mode in ("golden", "ols_no_int"):
-            b = np.linalg.lstsq(X, y, rcond=None)[0]
-            pred_fn = lambda va, le, _b=b: np.maximum(0.0, _b[0] * va + _b[1] * le)
-            if mode == "golden":
-                pm = p["is_pend"] >= 0.5
-                detail[z] = dict(
-                    b_age=float(b[0]), b_ded=float(b[1]),
-                    n_pending=int(np.sum(pm)),
-                    share_pending_pct=100.0 * float(np.mean(pm)),
-                    share_low_elev_pend_pct=100.0 * float(np.mean(p["low_el"][pm])) if np.any(pm) else 0.0,
-                    mean_vintage_yr=float(np.mean(p["v_age"][pm])) if np.any(pm) else 0.0,
-                    pending_exp_nok_m=float(np.sum(p["exp_nok"][pm])),
-                )
-        elif mode == "ols_int":
-            Xi = np.column_stack([np.ones_like(r["v_age"]), r["v_age"], r["low_el"]])
-            b = np.linalg.lstsq(Xi, y, rcond=None)[0]
-            pred_fn = lambda va, le, _b=b: np.maximum(0.0, _b[0] + _b[1] * va + _b[2] * le)
-        elif mode == "wls_age":
-            w = 1.0 / np.maximum(0.5, r["v_age"])
-            b = np.linalg.lstsq(X * np.sqrt(w)[:, None], y * np.sqrt(w), rcond=None)[0]
-            pred_fn = lambda va, le, _b=b: np.maximum(0.0, _b[0] * va + _b[1] * le)
-        elif mode == "huber":
-            def loss(th):
-                res = y - (th[0] * r["v_age"] + th[1] * r["low_el"])
-                d = 0.05
-                ar = np.abs(res)
-                return float(np.sum(np.where(ar <= d, 0.5 * res * res, d * (ar - 0.5 * d))))
-            b = minimize(loss, [0.085, 0.38], method="BFGS").x
-            pred_fn = lambda va, le, _b=b: np.maximum(0.0, _b[0] * va + _b[1] * le)
-        elif mode == "pooled_ols":
-            Xa = np.column_stack([all_v, all_l])
-            b = np.linalg.lstsq(Xa, all_u, rcond=None)[0]
-            pred_fn = lambda va, le, _b=b: np.maximum(0.0, _b[0] * va + _b[1] * le)
-        elif mode == "strat_cell_means":
-            m0 = r["low_el"] < 0.5
-            m1 = r["low_el"] >= 0.5
-            b_age = float(np.dot(r["v_age"][m0], y[m0]) / np.dot(r["v_age"][m0], r["v_age"][m0]))
-            b_ded = float(np.mean(y[m1] - b_age * r["v_age"][m1]))
-            pred_fn = lambda va, le, _a=b_age, _d=b_ded: np.maximum(0.0, _a * va + _d * le)
-        elif mode == "ridge":
-            b = np.linalg.solve(X.T @ X + 0.3 * np.eye(2), X.T @ y)
-            pred_fn = lambda va, le, _b=b: np.maximum(0.0, _b[0] * va + _b[1] * le)
-        elif mode == "direct":
-            pred_fn = lambda va, le: np.zeros_like(va)
-        elif mode == "reflex_flat_avg":
-            c1[z] = float(0.45 * port_mean_u * np.sum(p["exp_nok"]))
-            pred_26 = float(0.45 * port_mean_u * np.sum(f1["exp_nok"]))
-            sq_f1.append((pred_26 - f1["obs_uplift_nok"]) ** 2)
-            continue
-        elif mode == "ofs_cpi_only":
-            m0 = r["low_el"] < 0.5
-            b_cpi = float(np.dot(r["v_age"][m0], y[m0]) / np.dot(r["v_age"][m0], r["v_age"][m0]))
-            pred_fn = lambda va, le, _b=b_cpi: np.maximum(0.0, _b * va)
-        elif mode == "over_s1":
-            b = np.linalg.lstsq(X, y, rcond=None)[0]
-            c1[z] = float(np.sum(p["exp_nok"] * (b[0] * 4.2 + b[1] * 1.0)))
-            pred_26 = float(np.sum(f1["exp_nok"] * (b[0] * 4.2 + b[1] * 1.0)))
-            sq_f1.append((pred_26 - f1["obs_uplift_nok"]) ** 2)
-            continue
-        else:
-            raise ValueError(mode)
-
-        c1[z] = float(np.sum(p["exp_nok"] * p["is_pend"] * pred_fn(p["v_age"], p["low_el"])))
-        pred_26 = float(np.sum(f1["exp_nok"] * pred_fn(f1["v_age"], f1["low_el"])))
-        sq_f1.append((pred_26 - f1["obs_uplift_nok"]) ** 2)
-    return c1, float(np.sqrt(np.mean(sq_f1))), detail
-
-
-def _fit_s2(surge_cm, is_cl, obs_loss, method="log_ols"):
-    s = np.asarray(surge_cm, dtype=float) / 100.0
-    ls = np.log(s)
-    cl = np.asarray(is_cl, dtype=float)
-    y = np.asarray(obs_loss, dtype=float)
-    ly = np.log(y)
-
-    if method in ("golden", "log_ols"):
-        X = np.column_stack([np.ones_like(ls), ls, cl])
-        b = np.linalg.lstsq(X, ly, rcond=None)[0]
-        smear = float(np.mean(np.exp(ly - X @ b)))
-        return (lambda sg, cf, _b=b, _sm=smear: float(_sm * np.exp(_b[0] + _b[1] * np.log(sg / 100.0) + _b[2] * cf))), (b, smear)
-    elif method == "log_ols_raw":
-        X = np.column_stack([np.ones_like(ls), ls, cl])
-        b = np.linalg.lstsq(X, ly, rcond=None)[0]
-        return (lambda sg, cf, _b=b: float(np.exp(_b[0] + _b[1] * np.log(sg / 100.0) + _b[2] * cf))), (b, 1.0)
-    elif method == "nls_direct":
-        def sse(th):
-            pred = np.exp(th[0]) * (s ** th[1]) * (1.0 + th[2] * cl)
-            return float(np.sum((y - pred) ** 2))
-        X = np.column_stack([np.ones_like(ls), ls, cl])
-        b0 = np.linalg.lstsq(X, ly, rcond=None)[0]
-        th = minimize(sse, [b0[0], b0[1], np.exp(b0[2]) - 1.0], method="BFGS").x
-        return (lambda sg, cf, _t=th: float(np.exp(_t[0]) * ((sg / 100.0) ** _t[1]) * (1.0 + _t[2] * cf))), (th, 1.0)
-    elif method == "gamma_glm":
-        def nll(b):
-            mu = np.exp(np.clip(b[0] + b[1] * ls + b[2] * cl, -10, 10))
-            return float(np.sum(y / mu + np.log(mu)))
-        X = np.column_stack([np.ones_like(ls), ls, cl])
-        b0 = np.linalg.lstsq(X, ly, rcond=None)[0]
-        b = minimize(nll, b0, method="BFGS").x
-        return (lambda sg, cf, _b=b: float(np.exp(_b[0] + _b[1] * np.log(sg / 100.0) + _b[2] * cf))), (b, 1.0)
-    elif method == "huber_log":
-        def loss(b):
-            r = ly - (b[0] + b[1] * ls + b[2] * cl)
-            d = 0.12
-            ar = np.abs(r)
-            return float(np.sum(np.where(ar <= d, 0.5 * r * r, d * (ar - 0.5 * d))))
-        X = np.column_stack([np.ones_like(ls), ls, cl])
-        b0 = np.linalg.lstsq(X, ly, rcond=None)[0]
-        b = minimize(loss, b0, method="BFGS").x
-        smear = float(np.mean(np.exp(ly - X @ b)))
-        return (lambda sg, cf, _b=b, _sm=smear: float(_sm * np.exp(_b[0] + _b[1] * np.log(sg / 100.0) + _b[2] * cf))), (b, smear)
-    elif method == "wls_surge":
-        w = s
-        X = np.column_stack([np.ones_like(ls), ls, cl])
-        b = np.linalg.lstsq(X * np.sqrt(w)[:, None], ly * np.sqrt(w), rcond=None)[0]
-        smear = float(np.mean(np.exp(ly - X @ b)))
-        return (lambda sg, cf, _b=b, _sm=smear: float(_sm * np.exp(_b[0] + _b[1] * np.log(sg / 100.0) + _b[2] * cf))), (b, smear)
-    elif method == "high_surge_log":
-        m = surge_cm >= 110.0
-        X = np.column_stack([np.ones(np.sum(m)), ls[m], cl[m]])
-        b = np.linalg.lstsq(X, ly[m], rcond=None)[0]
-        smear = float(np.mean(np.exp(ly[m] - X @ b)))
-        return (lambda sg, cf, _b=b, _sm=smear: float(_sm * np.exp(_b[0] + _b[1] * np.log(sg / 100.0) + _b[2] * cf))), (b, smear)
-    elif method == "direct":
-        m_y = float(np.mean(y))
-        return (lambda sg, cf, _m=m_y: _m), None
-    elif method == "reflex_linear":
-        X = np.column_stack([np.ones_like(s), s])
-        b = np.linalg.lstsq(X, y, rcond=None)[0]
-        return (lambda sg, cf, _b=b: float(max(0.5, _b[0] + _b[1] * (sg / 100.0)))), None
-    elif method == "ofs_unclustered_power":
-        X = np.column_stack([np.ones_like(ls), ls])
-        b = np.linalg.lstsq(X, ly, rcond=None)[0]
-        smear = float(np.mean(np.exp(ly - X @ b)))
-        return (lambda sg, cf, _b=b, _sm=smear: float(_sm * np.exp(_b[0] + _b[1] * np.log(sg / 100.0)))), None
-    elif method == "over_s2":
-        X = np.column_stack([np.ones_like(ls), ls, cl])
-        b = np.linalg.lstsq(X, ly, rcond=None)[0]
-        return (lambda sg, cf, _b=b: float(1.18 * np.exp(_b[0] + (_b[1] + 0.45) * np.log(sg / 100.0) + _b[2]))), None
-    raise ValueError(method)
-
-
-def run_s2(data, mode="golden"):
-    c2, sq_f2, detail = {}, [], {}
-    for z in ZONES:
-        st = data["s2_storms"][z]
-        fn, params = _fit_s2(st["surge_cm"], st["is_cl"], st["obs_loss"], mode)
-        ds = data["design_storms"][z]
-        c2[z] = float(sum(fn(sg, cf) for sg, cf in ds))
-        if mode == "golden":
-            b, smear = params
-            detail[z] = dict(
-                n_hist_storms=int(len(st["surge_cm"])),
-                n_clustered_hist=int(np.sum(st["is_cl"])),
-                alpha_exp=float(b[1]),
-                cluster_mult_pct=100.0 * (float(np.exp(b[2])) - 1.0),
-                smear_factor=float(smear),
-                design_peaks_cm=[sg for sg, _ in ds],
-                design_cluster_flags=[cf for _, cf in ds],
-            )
-        # Out-of-sample storm-level F2 falsification: fit on 2019-2023 storms, predict 2024-2026 storms
-        hm = st["is_holdout"]
-        tr = ~hm
-        fn_tr, _ = _fit_s2(st["surge_cm"][tr], st["is_cl"][tr], st["obs_loss"][tr], mode)
-        for sg, cf, obs_l in zip(st["surge_cm"][hm], st["is_cl"][hm], st["obs_loss"][hm]):
-            sq_f2.append((fn_tr(sg, cf) - float(obs_l)) ** 2)
-    return c2, float(np.sqrt(np.mean(sq_f2))), detail
-
-
-def _replay_treaty(events, agg_ded, agg_lim, order_mode="chronological"):
-    evs = [dict(e) for e in events]
-    if order_mode in ("chronological", "ded_plus_2", "ded_minus_2", "lim_plus_3", "lim_minus_3"):
-        evs.sort(key=lambda e: (e["day"], e["zone"]))
-    elif order_mode == "week_bucket":
-        evs.sort(key=lambda e: e["day"])
-        cum_g, rem_l = 0.0, agg_lim
-        rec_z = {z: 0.0 for z in ZONES}
-        for wk in range(0, 165, 7):
-            w_evs = [e for e in evs if wk <= e["day"] < wk + 7]
-            if not w_evs:
-                continue
-            tot_w = sum(e["gross"] for e in w_evs)
-            att = max(0.0, tot_w - max(0.0, agg_ded - cum_g))
-            rec_w = min(rem_l, att)
-            cum_g += tot_w
-            rem_l -= rec_w
-            for e in w_evs:
-                rec_z[e["zone"]] += rec_w * (e["gross"] / max(1e-9, tot_w))
-        return rec_z, []
-    elif order_mode == "ofs_severity_desc":
-        evs.sort(key=lambda e: -e["gross"])
-    elif order_mode == "pro_rata":
-        tot_g = sum(e["gross"] for e in evs)
-        tot_rec = min(agg_lim, max(0.0, tot_g - agg_ded))
-        rec_z = {z: 0.0 for z in ZONES}
-        for e in evs:
-            rec_z[e["zone"]] += tot_rec * (e["gross"] / max(1e-9, tot_g))
-        return rec_z, []
-    elif order_mode == "standalone_unexhausted":
-        rec_z = {z: 0.0 for z in ZONES}
-        for e in evs:
-            rec_z[e["zone"]] += e["gross"] * 0.62
-        return rec_z, []
-    elif order_mode == "zero_recovery":
-        return {z: 0.0 for z in ZONES}, []
-
-    cum_g, rem_l = 0.0, agg_lim
-    rec_z = {z: 0.0 for z in ZONES}
-    trace = []
-    for e in evs:
-        g = e["gross"]
-        att = max(0.0, g - max(0.0, agg_ded - cum_g))
-        rec = min(rem_l, att)
-        cum_g += g
-        rem_l -= rec
-        rec_z[e["zone"]] += rec
-        trace.append(dict(
-            event_id=e.get("event_id", ""),
-            date=e["date"].isoformat() if "date" in e else "",
-            day=e["day"],
-            zone=e["zone"],
-            gross=g,
-            cum_gross=cum_g,
-            ceded_rec=rec,
-            rem_limit=rem_l,
-        ))
-    return rec_z, trace
-
-
-def run_s3(data, mode="golden"):
-    ded = data["treaty"]["agg_ded"]
-    lim = data["treaty"]["agg_lim"]
-    stress = data["stress_2027"]
-    hist = data["s3_hist"]
-
-    if mode in ("golden", "chronological"):
-        c3, trace = _replay_treaty(stress, ded, lim, "chronological")
-        eval_mode = "chronological"
-    elif mode == "week_bucket":
-        c3, trace = _replay_treaty(stress, ded, lim, "week_bucket")
-        eval_mode = "week_bucket"
-    elif mode == "ded_plus_2":
-        c3, trace = _replay_treaty(stress, ded + 2.5, lim, "chronological")
-        eval_mode = "chronological"
-    elif mode == "ded_minus_2":
-        c3, trace = _replay_treaty(stress, ded - 2.5, lim, "chronological")
-        eval_mode = "chronological"
-    elif mode == "lim_plus_3":
-        c3, trace = _replay_treaty(stress, ded, lim + 3.0, "chronological")
-        eval_mode = "chronological"
-    elif mode == "lim_minus_3":
-        c3, trace = _replay_treaty(stress, ded, lim - 3.0, "chronological")
-        eval_mode = "chronological"
-    elif mode == "direct":
-        c3, trace = _replay_treaty(stress, ded, lim, "standalone_unexhausted")
-        eval_mode = "standalone_unexhausted"
-    elif mode == "reflex_pro_rata":
-        c3, trace = _replay_treaty(stress, ded, lim, "pro_rata")
-        eval_mode = "pro_rata"
-    elif mode == "ofs_severity_desc":
-        c3, trace = _replay_treaty(stress, ded, lim, "ofs_severity_desc")
-        eval_mode = "ofs_severity_desc"
-    elif mode == "over_s3":
-        c3, trace = _replay_treaty(stress, ded, lim, "zero_recovery")
-        eval_mode = "zero_recovery"
-    else:
-        raise ValueError(mode)
-
-    sq_f3 = []
-    for s in hist:
-        pred, _ = _replay_treaty(s["events"], ded, lim, eval_mode)
-        for z in ZONES:
-            sq_f3.append((pred[z] - s["zone_rec_actual"][z]) ** 2)
-    return c3, float(np.sqrt(np.mean(sq_f3))), trace
-
-
-def tier_of(v):
-    if v < TIER_LINES[0]:
-        return "Capital Injection"
-    elif v < TIER_LINES[1]:
+def tier_name(v):
+    if v >= HURDLE_ADQ:
+        return "Adequate"
+    if v >= HURDLE_INJ:
         return "Watchlist"
-    return "Adequate"
+    return "Capital Injection"
 
 
-def assemble_figures(data, c1, c2, c3):
-    margins = {}
+def load_pack(target_dir):
+    # 1. Master workbook
+    wb = openpyxl.load_workbook(os.path.join(target_dir, "zone_underwriting_register.xlsx"), data_only=True)
+    ws_xw = wb["Zone_Code_Crosswalk"]
+    zmap = {}
+    zone_names = {}
+    zone_gauges = {}
+    for row in ws_xw.iter_rows(min_row=2, values_only=True):
+        leg, can, zname, gcode, _ = row
+        zmap[leg] = can
+        zmap[can] = can
+        zone_names[can] = zname
+        zone_gauges[can] = gcode
+
+    ws_reg = wb["Zone_Capital_Register"]
+    alloc_cap = {}
+    design_h200 = {}
+    design_nao = None
+    reg_insured_ksqm = {}
+    reg_active_pols = {}
+    draft_excluded = 0
+    for row in ws_reg.iter_rows(min_row=2, values_only=True):
+        zc, _, _, _, status, eff_yr, n_pol, ksqm, si_m, cap_m, h200, nao200 = row
+        if status != "ACTIVE" or int(eff_yr) != 2027:
+            draft_excluded += 1
+            continue
+        alloc_cap[zc] = float(cap_m)
+        design_h200[zc] = float(h200)
+        design_nao = float(nao200)
+        reg_insured_ksqm[zc] = float(ksqm)
+        reg_active_pols[zc] = int(n_pol)
+
+    ws_sd = wb["Stage_Damage_Schedule"]
+    band_order = []
+    band_thresh, band_slope, band_cap = [], [], []
+    for row in ws_sd.iter_rows(min_row=2, values_only=True):
+        bcode, _, th, sl, cp, _ = row
+        band_order.append(bcode)
+        band_thresh.append(float(th))
+        band_slope.append(float(sl))
+        band_cap.append(float(cp))
+    band_thresh = np.array(band_thresh)
+    band_slope = np.array(band_slope)
+    band_cap = np.array(band_cap)
+
+    ws_tr = wb["Treaty_Layer_Terms"]
+    treaty_attach, treaty_limit = None, None
+    expired_treaties = 0
+    for row in ws_tr.iter_rows(min_row=2, values_only=True):
+        _, status, eff_yr, _, att, lim, _ = row
+        if status == "ACTIVE" and int(eff_yr) == 2027:
+            treaty_attach = float(att)
+            treaty_limit = float(lim)
+        else:
+            expired_treaties += 1
+
+    # 2. Policy register (active 2026-10-31 insured floor sqm per zone)
+    pol_total_rows = 0
+    pol_legacy_rows = 0
+    pol_active_counts = {z: 0 for z in ZONES}
+    insured_ksqm = {z: 0.0 for z in ZONES}
+    active_si_m = {z: 0.0 for z in ZONES}
+    with open(os.path.join(target_dir, "active_policy_register_2026.csv"), newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            pol_total_rows += 1
+            raw_z = r["zone_code"]
+            if raw_z.startswith("VK-"):
+                pol_legacy_rows += 1
+            zc = zmap[raw_z]
+            sd = parse_date(r["snapshot_date"])
+            if r["policy_status"] == "ACTIVE" and sd == dt.date(2026, 10, 31):
+                pol_active_counts[zc] += 1
+                insured_ksqm[zc] += float(r["insured_floor_sqm"]) / 1000.0
+                active_si_m[zc] += float(r["sum_insured_nok_k"]) / 1000.0
+
+    # 3. Storm surge gauges
+    storm_ids = []
+    storm_idx = {}
+    storm_years = []
+    H_dict = {}
+    gauge_legacy_rows = 0
+    gauge_rows = 0
+    with open(os.path.join(target_dir, "coastal_storm_surge_gauges_2014_2025.csv"), newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            gauge_rows += 1
+            raw_z = r["zone_code"]
+            if raw_z.startswith("VK-"):
+                gauge_legacy_rows += 1
+            zc = zmap[raw_z]
+            sid = r["storm_id"]
+            sd = parse_date(r["storm_date"])
+            if sid not in storm_idx:
+                storm_idx[sid] = len(storm_ids)
+                storm_ids.append(sid)
+                storm_years.append(sd.year)
+            H_dict[(storm_idx[sid], Z_IDX[zc])] = float(r["peak_surge_m"])
+
+    n_storms = len(storm_ids)
+    storm_years = np.array(storm_years, dtype=int)
+    H_mat = np.zeros((n_storms, N_ZONES))
+    for (si, zi), val in H_dict.items():
+        H_mat[si, zi] = val
+
+    # 4. Historical storm claims (sum repaired_sqm and settled_claim_nok_k per storm-zone)
+    dmg_sqm_mat = np.zeros((n_storms, N_ZONES))
+    cost_k_mat = np.zeros((n_storms, N_ZONES))
+    claim_total_rows = 0
+    claim_legacy_rows = 0
+    with open(os.path.join(target_dir, "historical_storm_claims_2014_2025.csv"), newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            claim_total_rows += 1
+            raw_z = r["zone_code"]
+            if raw_z.startswith("VK-"):
+                claim_legacy_rows += 1
+            zc = zmap[raw_z]
+            si = storm_idx[r["storm_id"]]
+            zi = Z_IDX[zc]
+            dmg_sqm_mat[si, zi] += float(r["repaired_sqm"])
+            cost_k_mat[si, zi] += float(r["settled_claim_nok_k"])
+
+    dmg_ksqm = dmg_sqm_mat / 1000.0
+    unit_cost_mat = np.where(dmg_sqm_mat > 50.0, cost_k_mat / np.maximum(1.0, dmg_sqm_mat), 0.0)
+    gross_loss_mat = cost_k_mat / 1000.0  # NOK M
+    R_storm = dmg_ksqm.sum(axis=1)
+
+    # 5. Municipal cadastre elevation footprint (all-insurer building stock shares)
+    cad_sqm = {z: np.zeros(3) for z in ZONES}
+    b_idx = {b: i for i, b in enumerate(band_order)}
+    cad_rows = 0
+    with open(os.path.join(target_dir, "municipal_cadastre_elevation_2026.csv"), newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            cad_rows += 1
+            cad_sqm[r["zone_code"]][b_idx[r["elevation_band"]]] += float(r["all_insurer_floor_sqm"])
+    cadastre_w = {z: cad_sqm[z] / np.sum(cad_sqm[z]) for z in ZONES}
+
+    # 6. North Atlantic NAO monthly archive -> DJF winter mean per underwriting year
+    nao_by_uy = {}
+    nao_rows = 0
+    with open(os.path.join(target_dir, "north_atlantic_nao_monthly_2008_2026.tsv"), newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            nao_rows += 1
+            if r["season_tag"] == "DJF_WINTER":
+                nao_by_uy.setdefault(r["underwriting_year"], []).append(float(r["nao_index"]))
+
+    # 7. Autumn/early-winter inland peril claims -> sum NOK M per underwriting year
+    inland_by_uy = {}
+    inland_rows = 0
+    inland_legacy_rows = 0
+    with open(os.path.join(target_dir, "inland_peril_claims_2008_2026.csv"), newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            inland_rows += 1
+            if r["zone_code"].startswith("VK-"):
+                inland_legacy_rows += 1
+            uy = r["underwriting_year"]
+            inland_by_uy[uy] = inland_by_uy.get(uy, 0.0) + float(r["settled_loss_nok_k"]) / 1000.0
+
+    uys_sorted = sorted(nao_by_uy.keys())
+    nao_18 = np.array([float(np.mean(nao_by_uy[uy])) for uy in uys_sorted])
+    inland_18 = np.array([float(inland_by_uy[uy]) for uy in uys_sorted])
+
+    return {
+        "zone_names": zone_names,
+        "zone_gauges": zone_gauges,
+        "alloc_cap": alloc_cap,
+        "design_h200": design_h200,
+        "design_nao": design_nao,
+        "treaty_attach": treaty_attach,
+        "treaty_limit": treaty_limit,
+        "band_thresh": band_thresh,
+        "band_slope": band_slope,
+        "band_cap": band_cap,
+        "insured_ksqm": insured_ksqm,
+        "active_si_m": active_si_m,
+        "pol_active_counts": pol_active_counts,
+        "n_storms": n_storms,
+        "storm_years": storm_years,
+        "H_mat": H_mat,
+        "dmg_ksqm": dmg_ksqm,
+        "R_storm": R_storm,
+        "unit_cost_mat": unit_cost_mat,
+        "gross_loss_mat": gross_loss_mat,
+        "cadastre_w": cadastre_w,
+        "uys_sorted": uys_sorted,
+        "nao_18": nao_18,
+        "inland_18": inland_18,
+        "controls": {
+            "pol_total_rows": pol_total_rows,
+            "pol_active_total": sum(pol_active_counts.values()),
+            "pol_legacy_rows": pol_legacy_rows,
+            "claim_total_rows": claim_total_rows,
+            "claim_legacy_rows": claim_legacy_rows,
+            "gauge_rows": gauge_rows,
+            "gauge_legacy_rows": gauge_legacy_rows,
+            "cad_rows": cad_rows,
+            "nao_rows": nao_rows,
+            "inland_rows": inland_rows,
+            "inland_legacy_rows": inland_legacy_rows,
+            "n_storms": n_storms,
+            "n_uys": len(uys_sorted),
+            "draft_zones_excluded": draft_excluded,
+            "expired_treaties_excluded": expired_treaties,
+            "active_zones": len(alloc_cap),
+        },
+    }
+
+
+def stage_damage_matrix(H, d):
+    H = np.asarray(H, dtype=float)
+    out = np.zeros((len(H), 3), dtype=float)
+    for b in range(3):
+        out[:, b] = np.minimum(d["band_cap"][b], d["band_slope"][b] * np.maximum(0.0, H - d["band_thresh"][b]))
+    return out
+
+
+def fit_s1(d, mode="nls"):
+    H_mat = d["H_mat"]
+    dmg = d["dmg_ksqm"]
+    yrs = d["storm_years"]
+    est_w = {}
+    dmg200 = {}
+    if mode == "cadastre":
+        for z in ZONES:
+            d200 = stage_damage_matrix([d["design_h200"][z]], d)[0]
+            dmg200[z] = float(d["insured_ksqm"][z] * (d200 @ d["cadastre_w"][z]))
+        return dmg200, d["cadastre_w"]
+    if mode == "linear_ols":
+        for zi, z in enumerate(ZONES):
+            m = dmg[:, zi] > 0.05
+            X = np.column_stack([np.ones(m.sum()), H_mat[m, zi]])
+            b, *_ = np.linalg.lstsq(X, dmg[m, zi], rcond=None)
+            dmg200[z] = float(max(0.1, b[0] + b[1] * d["design_h200"][z]))
+        return dmg200, None
+    if mode == "pooled_deconv":
+        Ds, ys = [], []
+        for zi, z in enumerate(ZONES):
+            m = dmg[:, zi] > 0.05
+            Ds.append(stage_damage_matrix(H_mat[m, zi], d))
+            ys.append(dmg[m, zi] / d["insured_ksqm"][z])
+        D = np.vstack(Ds)
+        y = np.concatenate(ys)
+        res = minimize(
+            lambda p: float(np.sum((D @ np.array([p[0], p[1], 1.0 - p[0] - p[1]]) - y) ** 2)),
+            x0=[0.33, 0.34], method="SLSQP",
+            bounds=[(0.0, 1.0), (0.0, 1.0)],
+            constraints={"type": "ineq", "fun": lambda p: 1.0 - p[0] - p[1]},
+        )
+        wp = np.array([res.x[0], res.x[1], max(0.0, 1.0 - res.x[0] - res.x[1])])
+        for z in ZONES:
+            d200 = stage_damage_matrix([d["design_h200"][z]], d)[0]
+            dmg200[z] = float(d["insured_ksqm"][z] * (d200 @ wp))
+        return dmg200, {z: wp for z in ZONES}
+    if mode == "over":
+        w_ov = np.array([0.95, 0.05, 0.0])
+        for z in ZONES:
+            dmg200[z] = float(d["insured_ksqm"][z] * (stage_damage_matrix([d["design_h200"][z]], d)[0] @ w_ov))
+        return dmg200, {z: w_ov for z in ZONES}
+
+    for zi, z in enumerate(ZONES):
+        m = dmg[:, zi] > 0.05
+        if mode == "recent_2017":
+            m = m & (yrs >= 2017)
+        D = stage_damage_matrix(H_mat[m, zi], d)
+        y = dmg[m, zi] / d["insured_ksqm"][z]
+
+        def loss_fn(w_vec):
+            r = D @ w_vec - y
+            if mode == "huber":
+                dl = 0.015
+                return float(np.sum(np.where(np.abs(r) <= dl, 0.5 * r ** 2, dl * (np.abs(r) - 0.5 * dl))))
+            if mode == "weighted":
+                return float(np.sum(np.maximum(0.05, y) * r ** 2))
+            if mode == "soft_l1":
+                return float(np.sum(np.sqrt(1.0 + (r / 0.015) ** 2) - 1.0))
+            if mode == "trimmed":
+                sq = np.sort(r ** 2)
+                return float(np.sum(sq[:max(5, int(0.92 * len(sq)))]))
+            return float(np.sum(r ** 2))
+
+        res = minimize(
+            loss_fn, x0=np.array([1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0]), method="SLSQP",
+            bounds=[(0.0, 1.0)] * 3,
+            constraints={"type": "eq", "fun": lambda w_vec: float(np.sum(w_vec) - 1.0), "jac": lambda w_vec: np.ones(3)},
+            options={"ftol": 1e-13, "maxiter": 500},
+        )
+        wh = np.clip(res.x, 0.0, 1.0)
+        wh = wh / np.sum(wh)
+        est_w[z] = wh
+        d200 = stage_damage_matrix([d["design_h200"][z]], d)[0]
+        dmg200[z] = float(d["insured_ksqm"][z] * (d200 @ wh))
+    return dmg200, est_w
+
+
+def fit_s2(d, R_200_total, mode="hinge_nls", dmg200_for_local=None):
+    dmg = d["dmg_ksqm"]
+    uc = d["unit_cost_mat"]
+    R_s = d["R_storm"]
+    yrs = d["storm_years"]
+
+    if mode == "zone_mean":
+        out = {}
+        for zi, z in enumerate(ZONES):
+            m = dmg[:, zi] > 0.05
+            out[z] = float(np.average(uc[m, zi], weights=dmg[m, zi]))
+        return out, None
+    if mode == "local_reg":
+        out = {}
+        for zi, z in enumerate(ZONES):
+            m = dmg[:, zi] > 0.05
+            X = np.column_stack([np.ones(m.sum()), dmg[m, zi]])
+            b, *_ = np.linalg.lstsq(X, uc[m, zi], rcond=None)
+            out[z] = float(np.mean(uc[m, zi])) if b[1] < 0 else float(b[0] + b[1] * dmg200_for_local[z])
+        return out, None
+    if mode == "cutoff_basin":
+        out = {}
+        mb = R_s >= 55.0
+        for zi, z in enumerate(ZONES):
+            mm = mb & (dmg[:, zi] > 0.05)
+            out[z] = float(np.mean(uc[mm, zi]))
+        return out, None
+
+    obs_z, obs_R, obs_uc, obs_w = [], [], [], []
+    for s in range(d["n_storms"]):
+        if mode == "recent_2017" and yrs[s] < 2017:
+            continue
+        if mode == "recent_2018" and yrs[s] < 2018:
+            continue
+        for zi in range(N_ZONES):
+            if dmg[s, zi] > 0.05:
+                obs_z.append(zi)
+                obs_R.append(R_s[s])
+                obs_uc.append(uc[s, zi])
+                obs_w.append(dmg[s, zi])
+    obs_z = np.array(obs_z, dtype=int)
+    obs_R = np.array(obs_R)
+    obs_uc = np.array(obs_uc)
+    obs_w = np.array(obs_w)
+
+    def pred_fn(p, R_arr, z_arr):
+        bases = p[:N_ZONES]
+        if mode == "smooth_power":
+            K, beta, pwr = p[N_ZONES], p[N_ZONES + 1], p[N_ZONES + 2]
+            mult = 1.0 + beta * (np.maximum(0.0, R_arr - K) / max(1.0, K)) ** pwr
+        else:
+            K, beta = p[N_ZONES], p[N_ZONES + 1]
+            mult = 1.0 + beta * np.maximum(0.0, R_arr - K) / max(1.0, K)
+        return bases[z_arr] * mult
+
+    def loss_fn(p):
+        r = pred_fn(p, obs_R, obs_z) - obs_uc
+        if mode == "huber":
+            dl = 0.12
+            return float(np.sum(np.where(np.abs(r) <= dl, 0.5 * r ** 2, dl * (np.abs(r) - 0.5 * dl))))
+        if mode == "lad":
+            return float(np.sum(np.sqrt(r ** 2 + 1e-6)))
+        if mode == "weighted":
+            return float(np.sum(obs_w * r ** 2))
+        if mode == "log_nls":
+            rl = np.log(np.maximum(0.1, pred_fn(p, obs_R, obs_z))) - np.log(obs_uc)
+            return float(np.sum(rl ** 2))
+        return float(np.sum(r ** 2))
+
+    x0 = [4.7] * N_ZONES + ([20.0, 0.20, 1.0] if mode == "smooth_power" else [20.0, 0.20])
+    bnds = [(2.0, 10.0)] * N_ZONES + ([(10.0, 40.0), (0.0, 1.5), (0.85, 1.25)] if mode == "smooth_power" else [(10.0, 40.0), (0.0, 1.5)])
+    res = minimize(loss_fn, x0=x0, method="L-BFGS-B", bounds=bnds)
+    p_hat = res.x
+    if mode == "over":
+        return {z: float(p_hat[Z_IDX[z]] * 2.20) for z in ZONES}, p_hat
+    uc200 = {z: float(pred_fn(p_hat, np.array([R_200_total]), np.array([Z_IDX[z]]))[0]) for z in ZONES}
+    return uc200, p_hat
+
+
+def fit_s3(d, mode="power_hinge"):
+    nao = d["nao_18"]
+    inl = d["inland_18"]
+    if mode == "uncond_mean":
+        return float(np.mean(inl)), None
+    if mode == "linear_nao":
+        X = np.column_stack([np.ones(len(nao)), nao])
+        b, *_ = np.linalg.lstsq(X, inl, rcond=None)
+        return float(b[0] + b[1] * d["design_nao"]), b
+    if mode == "cutoff_nao":
+        return float(np.mean(inl[nao > 1.0])), None
+    if mode == "over":
+        return float(d["treaty_attach"] + d["treaty_limit"] + 35.0), None
+
+    if mode == "drop_oldest3":
+        nao, inl = nao[3:], inl[3:]
+
+    def pred(p, x):
+        if mode == "piecewise_linear":
+            return p[0] + p[1] * np.maximum(0.0, x + 0.4) + p[2] * np.maximum(0.0, x - p[3])
+        if mode == "quadratic_pos":
+            xp = np.maximum(0.0, x + 0.5)
+            return p[0] + p[1] * xp + p[2] * xp ** 2
+        if mode == "exp_curve":
+            return p[0] + p[1] * np.exp(p[2] * x)
+        return p[0] + p[1] * np.maximum(0.0, x + 0.4) + p[2] * np.maximum(0.0, x - 0.90) ** 1.35
+
+    def loss(p):
+        r = pred(p, nao) - inl
+        if mode == "huber":
+            dl = 8.0
+            return float(np.sum(np.where(np.abs(r) <= dl, 0.5 * r ** 2, dl * (np.abs(r) - 0.5 * dl))))
+        return float(np.sum(r ** 2))
+
+    if mode == "piecewise_linear":
+        res = minimize(loss, x0=[50.0, 25.0, 90.0, 0.9], method="L-BFGS-B", bounds=[(10, 120), (0, 80), (0, 250), (0.3, 1.5)])
+    elif mode == "quadratic_pos":
+        res = minimize(loss, x0=[50.0, 10.0, 20.0], method="L-BFGS-B", bounds=[(10, 120), (0, 100), (0, 100)])
+    elif mode == "exp_curve":
+        res = minimize(loss, x0=[40.0, 25.0, 0.8], method="L-BFGS-B", bounds=[(0, 120), (1, 100), (0.1, 1.8)])
+    else:
+        res = minimize(loss, x0=[50.0, 25.0, 80.0], method="L-BFGS-B", bounds=[(10, 120), (0, 80), (0, 250)])
+    return float(pred(res.x, np.array([d["design_nao"]]))[0]), res.x
+
+
+def assemble(d, dmg200, uc200, e_inland):
+    gross = {z: float(dmg200[z] * uc200[z]) for z in ZONES}
+    tot_gross = sum(gross.values())
+    A, L = d["treaty_attach"], d["treaty_limit"]
+    tot_pay = min(L, max(0.0, e_inland + tot_gross - A))
+    inl_pay = min(L, max(0.0, e_inland - A))
+    rem_pool = float(max(0.0, tot_pay - inl_pay))
+    margins, treaty_z, tiers = {}, {}, {}
     for z in ZONES:
-        zm = data["zones"][z]
-        margins[z] = float(zm["alloc_cap"] - zm["base_loss"] - c1[z] - c2[z] + c3[z])
+        tz = rem_pool * (gross[z] / tot_gross) if tot_gross > 0 else 0.0
+        treaty_z[z] = float(tz)
+        margins[z] = float(d["alloc_cap"][z] - gross[z] + tz)
+        tiers[z] = tier_name(margins[z])
     figs = {
-        "C1_sogn_renewal_uplift_nok_m": float(c1["SOGN-YTRE"]),
-        "C2_bergen_cluster_tail_nok_m": float(c2["BERGEN-S"]),
-        "C3_sogn_minus_hard_treaty_spread_nok_m": float(c3["SOGN-YTRE"] - c3["HARD-FJORD"]),
+        "C1_sogn_dmg_ksqm": float(dmg200["SOGN-YTRE"]),
+        "C2_bergen_unit_cost_k": float(uc200["BERGEN-S"]),
+        "C3_remaining_treaty_m": float(rem_pool),
     }
     for z in ZONES:
         figs[f"A_{z.replace('-', '_')}"] = margins[z]
-    figs["A_injection_group_mean_nok_m"] = float(np.mean([margins[z] for z in ("SOGN-YTRE", "BERGEN-S", "HARD-FJORD")]))
-    figs["A_adequate_group_mean_nok_m"] = float(np.mean([margins[z] for z in ("ROMS-BUKT", "HAUG-NES")]))
-    figs["A_portfolio_mean_margin_nok_m"] = float(np.mean([margins[z] for z in ZONES]))
-    figs["A_total_capital_shortfall_nok_m"] = float(sum(max(0.0, -margins[z]) for z in ZONES))
-    return margins, figs
+    figs["A_portfolio_mean_margin_m"] = float(np.mean([margins[z] for z in ZONES]))
+    figs["A_total_shortfall_m"] = float(sum(max(0.0, -margins[z]) for z in ZONES))
+    return {
+        "dmg200": dmg200, "uc200": uc200, "gross": gross, "tot_gross": tot_gross,
+        "e_inland": float(e_inland), "rem_pool": rem_pool, "treaty_z": treaty_z,
+        "margins": margins, "tiers": tiers, "figures": figs,
+    }
 
 
-def solve_all(zip_path=TARGET_ZIP):
-    data = load_from_zip(zip_path)
-    c1_g, f1_g, s1_det = run_s1(data, "golden")
-    c2_g, f2_g, s2_det = run_s2(data, "golden")
-    c3_g, f3_g, s3_trace = run_s3(data, "golden")
-    gold_m, gold_figs = assemble_figures(data, c1_g, c2_g, c3_g)
+def falsify(d, s1_type, s2_type, s3_type):
+    sogn_i = Z_IDX["SOGN-YTRE"]
+    m1 = d["H_mat"][:, sogn_i] >= 2.30
+    D1 = stage_damage_matrix(d["H_mat"][m1, sogn_i], d)
+    obs1 = d["dmg_ksqm"][m1, sogn_i]
+    if s1_type == "golden":
+        _, est_w = fit_s1(d, "nls")
+        pred1 = d["insured_ksqm"]["SOGN-YTRE"] * (D1 @ est_w["SOGN-YTRE"])
+    elif s1_type == "cadastre":
+        pred1 = d["insured_ksqm"]["SOGN-YTRE"] * (D1 @ d["cadastre_w"]["SOGN-YTRE"])
+    elif s1_type == "pooled":
+        _, wp = fit_s1(d, "pooled_deconv")
+        pred1 = d["insured_ksqm"]["SOGN-YTRE"] * (D1 @ wp["SOGN-YTRE"])
+    elif s1_type == "linear":
+        ms = d["dmg_ksqm"][:, sogn_i] > 0.05
+        X = np.column_stack([np.ones(ms.sum()), d["H_mat"][ms, sogn_i]])
+        b, *_ = np.linalg.lstsq(X, d["dmg_ksqm"][ms, sogn_i], rcond=None)
+        pred1 = b[0] + b[1] * d["H_mat"][m1, sogn_i]
+    else:
+        pred1 = d["insured_ksqm"]["SOGN-YTRE"] * (D1 @ np.array([0.95, 0.05, 0.0]))
+    f1 = float(100.0 * np.mean(np.abs(pred1 - obs1)) / np.mean(obs1))
 
-    s1_vars = ["ols_no_int", "ols_int", "wls_age", "huber", "pooled_ols", "strat_cell_means", "ridge"]
-    s2_vars = ["log_ols", "log_ols_raw", "nls_direct", "gamma_glm", "huber_log", "wls_surge", "high_surge_log"]
-    s3_vars = ["chronological", "week_bucket", "ded_plus_2", "ded_minus_2", "lim_plus_3", "lim_minus_3"]
+    m2_s = d["R_storm"] >= 55.0
+    errs2 = []
+    if s2_type == "golden":
+        _, p_hat = fit_s2(d, 80.0, "hinge_nls")
+        bases, K, beta = p_hat[:N_ZONES], p_hat[N_ZONES], p_hat[N_ZONES + 1]
+        for s in np.where(m2_s)[0]:
+            mult = 1.0 + beta * max(0.0, d["R_storm"][s] - K) / K
+            for zi in range(N_ZONES):
+                if d["dmg_ksqm"][s, zi] > 0.05:
+                    errs2.append(abs(bases[zi] * mult - d["unit_cost_mat"][s, zi]) / d["unit_cost_mat"][s, zi])
+    elif s2_type == "mean":
+        zm, _ = fit_s2(d, 80.0, "zone_mean")
+        for s in np.where(m2_s)[0]:
+            for zi, z in enumerate(ZONES):
+                if d["dmg_ksqm"][s, zi] > 0.05:
+                    errs2.append(abs(zm[z] - d["unit_cost_mat"][s, zi]) / d["unit_cost_mat"][s, zi])
+    elif s2_type == "local":
+        for zi, z in enumerate(ZONES):
+            m = d["dmg_ksqm"][:, zi] > 0.05
+            X = np.column_stack([np.ones(m.sum()), d["dmg_ksqm"][m, zi]])
+            b, *_ = np.linalg.lstsq(X, d["unit_cost_mat"][m, zi], rcond=None)
+            for s in np.where(m2_s)[0]:
+                if d["dmg_ksqm"][s, zi] > 0.05:
+                    p = (b[0] + b[1] * d["dmg_ksqm"][s, zi]) if b[1] > 0 else np.mean(d["unit_cost_mat"][m, zi])
+                    errs2.append(abs(p - d["unit_cost_mat"][s, zi]) / d["unit_cost_mat"][s, zi])
+    else:
+        _, p_hat = fit_s2(d, 80.0, "hinge_nls")
+        for s in np.where(m2_s)[0]:
+            for zi in range(N_ZONES):
+                if d["dmg_ksqm"][s, zi] > 0.05:
+                    errs2.append(abs(p_hat[zi] * 2.20 - d["unit_cost_mat"][s, zi]) / d["unit_cost_mat"][s, zi])
+    f2 = float(100.0 * np.mean(errs2))
 
-    s1_c = {m: run_s1(data, m)[0] for m in s1_vars}
-    s2_c = {m: run_s2(data, m)[0] for m in s2_vars}
-    s3_c = {m: run_s3(data, m)[0] for m in s3_vars}
+    m3 = d["nao_18"] >= 1.70
+    obs3 = d["inland_18"][m3]
+    if s3_type == "golden":
+        _, p3 = fit_s3(d, "power_hinge")
+        pred3 = p3[0] + p3[1] * np.maximum(0.0, d["nao_18"][m3] + 0.4) + p3[2] * np.maximum(0.0, d["nao_18"][m3] - 0.90) ** 1.35
+    elif s3_type == "uncond":
+        pred3 = np.full(m3.sum(), float(np.mean(d["inland_18"])))
+    elif s3_type == "linear":
+        _, b = fit_s3(d, "linear_nao")
+        pred3 = b[0] + b[1] * d["nao_18"][m3]
+    else:
+        pred3 = np.full(m3.sum(), d["treaty_attach"] + d["treaty_limit"] + 35.0)
+    f3 = float(100.0 * np.mean(np.abs(pred3 - obs3)) / np.mean(obs3))
+    return {"f1": f1, "f2": f2, "f3": f3, "sum": f1 + f2 + f3}
+
+
+def run_all(target_dir):
+    d = load_pack(target_dir)
+    dmg_g, est_w = fit_s1(d, "nls")
+    R200_g = sum(dmg_g.values())
+    uc_g, s2_params = fit_s2(d, R200_g, "hinge_nls")
+    e_inl_g, s3_params = fit_s3(d, "power_hinge")
+    r_gold = assemble(d, dmg_g, uc_g, e_inl_g)
+
+    dmg_cad, _ = fit_s1(d, "cadastre")
+    uc_mean, _ = fit_s2(d, R200_g, "zone_mean")
+    e_inl_unc, _ = fit_s3(d, "uncond_mean")
+    r_ref = assemble(d, dmg_cad, uc_mean, e_inl_unc)
+
+    dmg_lin, _ = fit_s1(d, "linear_ols")
+    uc_loc, _ = fit_s2(d, R200_g, "local_reg", dmg200_for_local=dmg_lin)
+    e_inl_lin, _ = fit_s3(d, "linear_nao")
+    r_rig = assemble(d, dmg_lin, uc_loc, e_inl_lin)
+
+    dmg_pool, _ = fit_s1(d, "pooled_deconv")
+    uc_loc_g, _ = fit_s2(d, R200_g, "local_reg", dmg200_for_local=dmg_g)
+    r_ofs1 = assemble(d, dmg_pool, uc_g, e_inl_g)
+    r_ofs2 = assemble(d, dmg_g, uc_loc_g, e_inl_g)
+    r_ofs3 = assemble(d, dmg_g, uc_g, e_inl_lin)
+
+    uc_g_cad, _ = fit_s2(d, sum(dmg_cad.values()), "hinge_nls")
+    r_d1 = assemble(d, dmg_cad, uc_g_cad, e_inl_g)
+    r_d2 = assemble(d, dmg_g, uc_mean, e_inl_g)
+    r_d3 = assemble(d, dmg_g, uc_g, e_inl_unc)
+    r_f1 = assemble(d, dmg_g, uc_mean, e_inl_unc)
+    r_f2 = assemble(d, dmg_cad, uc_g_cad, e_inl_unc)
+    r_f3 = assemble(d, dmg_cad, uc_mean, e_inl_g)
+
+    dmg_ov, _ = fit_s1(d, "over")
+    uc_ov, _ = fit_s2(d, R200_g, "over")
+    e_inl_ov, _ = fit_s3(d, "over")
+    r_gen = assemble(d, dmg_ov, uc_ov, e_inl_ov)
+    r_ov1 = assemble(d, dmg_ov, uc_g, e_inl_g)
+    r_ov2 = assemble(d, dmg_g, uc_ov, e_inl_g)
+    r_ov3 = assemble(d, dmg_g, uc_g, e_inl_ov)
+
+    uc_cut, _ = fit_s2(d, R200_g, "cutoff_basin")
+    e_inl_cut, _ = fit_s3(d, "cutoff_nao")
+    r_cut = assemble(d, dmg_lin, uc_cut, e_inl_cut)
+
+    # Direct raw historical mean loss
+    dir_m = {}
+    for zi, z in enumerate(ZONES):
+        m = d["dmg_ksqm"][:, zi] > 0.05
+        avg_loss = float(np.mean(d["gross_loss_mat"][m, zi]))
+        dir_m[z] = float(d["alloc_cap"][z] - avg_loss + d["treaty_limit"] / N_ZONES)
+    r_dir = {
+        "margins": dir_m,
+        "tiers": {z: tier_name(dir_m[z]) for z in ZONES},
+        "figures": {
+            "C1_sogn_dmg_ksqm": float(np.mean(d["dmg_ksqm"][d["dmg_ksqm"][:, Z_IDX["SOGN-YTRE"]] > 0.05, Z_IDX["SOGN-YTRE"]])),
+            "C2_bergen_unit_cost_k": uc_mean["BERGEN-S"],
+            "C3_remaining_treaty_m": d["treaty_limit"],
+            **{f"A_{z.replace('-', '_')}": dir_m[z] for z in ZONES},
+            "A_portfolio_mean_margin_m": float(np.mean([dir_m[z] for z in ZONES])),
+            "A_total_shortfall_m": float(sum(max(0.0, -dir_m[z]) for z in ZONES)),
+        },
+    }
+
+    # 216-combo Cartesian variant battery
+    s1_modes = ["nls", "huber", "weighted", "soft_l1", "recent_2017", "trimmed"]
+    s2_modes = ["hinge_nls", "huber", "lad", "weighted", "recent_2018", "smooth_power"]
+    s3_modes = ["power_hinge", "huber", "piecewise_linear", "quadratic_pos", "exp_curve", "drop_oldest3"]
+    s1_c = {m: fit_s1(d, m)[0] for m in s1_modes}
+    s3_c = {m: fit_s3(d, m)[0] for m in s3_modes}
 
     oat_variants = {}
-    for m in s1_vars:
-        oat_variants[f"s1_{m}"] = assemble_figures(data, s1_c[m], s2_c["log_ols"], s3_c["chronological"])[1]
-    for m in s2_vars:
-        oat_variants[f"s2_{m}"] = assemble_figures(data, s1_c["ols_no_int"], s2_c[m], s3_c["chronological"])[1]
-    for m in s3_vars:
-        oat_variants[f"s3_{m}"] = assemble_figures(data, s1_c["ols_no_int"], s2_c["log_ols"], s3_c[m])[1]
+    for m1 in s1_modes:
+        oat_variants[f"S1_{m1}"] = assemble(d, s1_c[m1], fit_s2(d, sum(s1_c[m1].values()), "hinge_nls")[0], e_inl_g)
+    for m2 in s2_modes:
+        oat_variants[f"S2_{m2}"] = assemble(d, dmg_g, fit_s2(d, R200_g, m2)[0], e_inl_g)
+    for m3 in s3_modes:
+        oat_variants[f"S3_{m3}"] = assemble(d, dmg_g, uc_g, s3_c[m3])
 
-    gold_tiers = {z: tier_of(gold_m[z]) for z in ZONES}
-    gold_rank = sorted(ZONES, key=lambda z: gold_m[z])
-    cart_min = {k: float("inf") for k in gold_figs}
-    cart_max = {k: float("-inf") for k in gold_figs}
-    watch_min, watch_max = float("inf"), float("-inf")
+    cart_figs = {k: [] for k in r_gold["figures"]}
     cart_flips = 0
     cart_rank_swaps = 0
-    for m1 in s1_vars:
-        for m2 in s2_vars:
-            for m3 in s3_vars:
-                mv, fv = assemble_figures(data, s1_c[m1], s2_c[m2], s3_c[m3])
-                if any(tier_of(mv[z]) != gold_tiers[z] for z in ZONES):
+    gold_rank = sorted(ZONES, key=lambda z: -r_gold["margins"][z])
+    for m1 in s1_modes:
+        R_m1 = sum(s1_c[m1].values())
+        s2_c = {m2: fit_s2(d, R_m1, m2)[0] for m2 in s2_modes}
+        for m2 in s2_modes:
+            for m3 in s3_modes:
+                vr = assemble(d, s1_c[m1], s2_c[m2], s3_c[m3])
+                for k, val in vr["figures"].items():
+                    cart_figs[k].append(val)
+                if vr["tiers"] != r_gold["tiers"]:
                     cart_flips += 1
-                if sorted(ZONES, key=lambda z: mv[z]) != gold_rank:
+                if sorted(ZONES, key=lambda z: -vr["margins"][z]) != gold_rank:
                     cart_rank_swaps += 1
-                wm = 0.5 * (mv["SUNN-KYST"] + mv["NORD-FJORD"])
-                watch_min = min(watch_min, wm)
-                watch_max = max(watch_max, wm)
-                for k, v in fv.items():
-                    cart_min[k] = min(cart_min[k], v)
-                    cart_max[k] = max(cart_max[k], v)
 
-    routes = {}
-    route_specs = [
-        ("golden", "golden", "golden", "golden"),
-        ("direct", "direct", "direct", "direct"),
-        ("reflex", "reflex_flat_avg", "reflex_linear", "reflex_pro_rata"),
-        ("s1_lost", "reflex_flat_avg", "golden", "golden"),
-        ("s2_lost", "golden", "reflex_linear", "golden"),
-        ("s3_lost", "golden", "golden", "reflex_pro_rata"),
-        ("ofs_s1", "ofs_cpi_only", "golden", "golden"),
-        ("ofs_s2", "golden", "ofs_unclustered_power", "golden"),
-        ("ofs_s3", "golden", "golden", "ofs_severity_desc"),
-        ("ofs_all", "ofs_cpi_only", "ofs_unclustered_power", "ofs_severity_desc"),
-        ("over_all", "over_s1", "over_s2", "over_s3"),
-    ]
-    for rname, m1, m2, m3 in route_specs:
-        r1, rf1, _ = run_s1(data, m1)
-        r2, rf2, _ = run_s2(data, m2)
-        r3, rf3, _ = run_s3(data, m3)
-        rm, rf = assemble_figures(data, r1, r2, r3)
-        comp_f = float(np.mean([rf1 / max(0.3, f1_g), rf2 / max(0.5, f2_g), rf3 / max(0.3, f3_g)]))
-        routes[rname] = dict(
-            c1=r1, c2=r2, c3=r3, margins=rm, figures=rf,
-            tiers={z: tier_of(rm[z]) for z in ZONES},
-            f1=rf1, f2=rf2, f3=rf3, composite_f=comp_f,
+    # 6 fitted-input perturbations (+/- 4% on S1/S2, +/- 5% on S3)
+    perturbations = {}
+    for pname, d_sc, u_sc, e_sc in [
+        ("S1_-4pct", 0.96, 1.0, 1.0), ("S1_+4pct", 1.04, 1.0, 1.0),
+        ("S2_-4pct", 1.0, 0.96, 1.0), ("S2_+4pct", 1.0, 1.04, 1.0),
+        ("S3_-5pct", 1.0, 1.0, 0.95), ("S3_+5pct", 1.0, 1.0, 1.05),
+    ]:
+        pr = assemble(
+            d,
+            {z: dmg_g[z] * d_sc for z in ZONES},
+            {z: uc_g[z] * u_sc for z in ZONES},
+            e_inl_g * e_sc,
         )
+        n_flips = sum(1 for z in ZONES if pr["tiers"][z] != r_gold["tiers"][z])
+        perturbations[pname] = {"margins": {z: round(pr["margins"][z], 2) for z in ZONES}, "n_flips": n_flips}
 
-    return dict(
-        data=data,
-        c1=c1_g, c2=c2_g, c3=c3_g,
-        s1_detail=s1_det, s2_detail=s2_det, s3_trace=s3_trace,
-        margins=gold_m,
-        figures=gold_figs,
-        tiers=gold_tiers,
-        oat_variants=oat_variants,
-        cart_min=cart_min,
-        cart_max=cart_max,
-        watch_cart_band=[float(watch_min), float(watch_max)],
-        cart_n=len(s1_vars) * len(s2_vars) * len(s3_vars),
-        cart_flips=cart_flips,
-        cart_rank_swaps=cart_rank_swaps,
-        routes=routes,
-    )
+    fal = {
+        "golden": falsify(d, "golden", "golden", "golden"),
+        "rigorous": falsify(d, "linear", "local", "linear"),
+        "reflex": falsify(d, "cadastre", "mean", "uncond"),
+        "ofs": falsify(d, "pooled", "local", "linear"),
+        "cutoff": falsify(d, "linear", "mean", "uncond"),
+        "over": falsify(d, "over", "over", "over"),
+    }
+
+    return {
+        "data": d,
+        "est_w": est_w,
+        "s2_params": s2_params,
+        "s3_params": s3_params,
+        "R200_g": R200_g,
+        "routes": {
+            "golden": r_gold, "reflex": r_ref, "rigorous": r_rig, "direct": r_dir,
+            "drop_S1": r_d1, "drop_S2": r_d2, "drop_S3": r_d3,
+            "fix_S1": r_f1, "fix_S2": r_f2, "fix_S3": r_f3,
+            "ofs_S1": r_ofs1, "ofs_S2": r_ofs2, "ofs_S3": r_ofs3,
+            "generous": r_gen, "cutoff": r_cut,
+            "over_S1": r_ov1, "over_S2": r_ov2, "over_S3": r_ov3,
+        },
+        "oat_variants": oat_variants,
+        "cart_figs": cart_figs,
+        "cart_n": len(s1_modes) * len(s2_modes) * len(s3_modes),
+        "cart_flips": cart_flips,
+        "cart_rank_swaps": cart_rank_swaps,
+        "perturbations": perturbations,
+        "falsification": fal,
+    }
 
 
 if __name__ == "__main__":
-    res = solve_all()
-    print(f"Independent zip-only solve PASS | tier flips: {res['cart_flips']}/{res['cart_n']} | rank swaps: {res['cart_rank_swaps']}/{res['cart_n']}")
-    for z in sorted(ZONES, key=lambda x: res["margins"][x]):
-        print(
-            f"  {z:10s}: C1={res['c1'][z]:6.2f} C2={res['c2'][z]:6.2f} C3={res['c3'][z]:5.2f} "
-            f"Margin={res['margins'][z]:6.2f} [{res['cart_min']['A_'+z.replace('-','_')]:6.2f}, {res['cart_max']['A_'+z.replace('-','_')]:6.2f}] ({res['tiers'][z]})"
-        )
+    out = run_all(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target"))
+    print("Golden margins:", {z: round(out["routes"]["golden"]["margins"][z], 2) for z in ZONES})
+    print("Cart flips:", out["cart_flips"], "rank swaps:", out["cart_rank_swaps"], "pert flips:", {k: v["n_flips"] for k, v in out["perturbations"].items()})
+    print("Falsification:", {k: round(v["sum"], 2) for k, v in out["falsification"].items()})

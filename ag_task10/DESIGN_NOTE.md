@@ -1,272 +1,305 @@
-# ag_task10: Vestland Kystgjensidig Forsikring 2027 Solvency-II Catastrophe Capital Allocation
+# ag_task10: 2027 Solvency-II 1-in-200 Winter Storm-Surge Catastrophe Capital Allocation (Vestland Kystgjensidig Forsikring)
 
 ## Draw
 
-Subdomain: Catastrophe Exposure & Accumulation
+Subdomain: Catastrophe Exposure Accumulation
 Analysis type: Opportunity Sizing & Decision Support
-Answer shape: An allocation and its sensitivity (Shape 07)
-Weight: Allocation: sizing projected 2027 Solvency-II 1-in-200-year net catastrophe capital margins (literal NOK millions) and pre-winter adequacy classification across seven western Norwegian coastal mutual underwriting zones through six interlinked storm-claims, catastrophe-treaty, policy-renewal, North Sea meteorological, statutory storm-scenario, and coastal zone-register feeds with zero artificial scoring weights; differs from recent builds (ag_task4 allocation uses healthcare staffing/capacity rather than actuarial reinsurance treaties, ag_task9 validation uses hydrology flood-frequency rather than insurance catastrophe capital).
-Data-native sentence: Expiring 2026 zonal catastrophe margins across seven western Norwegian coastal underwriting zones misstate projected 2027 Solvency-II 1-in-200-year net capital margins because multi-year coastal policies reset insured replacement values and low-elevation storm-surge deductibles at staggered 2027 renewals, winter North Sea cyclones amplify losses nonlinearly across convex surge heights and 14-day saturated-foundation storm clusters, and early-winter outer-coast storms exhaust the shared regional aggregate treaty limit before late-winter inner-fjord storms arrive.
+Answer shape: An allocation schedule with component drivers and sensitivity ranges
+Weight: Allocation and multi-source structural deconvolution (unobserved per-zone coastal elevation-band exposure shares behind municipal all-insurer cadastre footprints, unobserved simultaneous cross-zone contractor demand-surge pricing behind localized single-zone storms, and unobserved positive-NAO pre-winter inland peril erosion of the shared annual multi-peril aggregate catastrophe treaty); differs from prior builds by coupling spatial elevation deconvolution with network-wide contractor congestion and synoptic-regime reinsurance exhaustion.
+Data-native sentence: No shipped file tags policies with elevation bands, tags claims with contractor demand-surge multipliers, or pre-computes conditional inland treaty erosion, so every zone's projected 2027 Solvency-II 1-in-200 net retained catastrophe capital margin can only be recovered by jointly deconvolving historical storm damaged areas across varying surge heights, inverting claim unit repair costs against simultaneous seven-zone damaged floor area, and conditioning autumn inland peril losses on the positive-NAO winter atmospheric regime.
 People: Sindre Solberg, Ingrid Haugen, Mads Lindholm, Astrid Nygaard, Hakon Brekke, Silje Kristiansen
 
 ## Stump screen
 
-Three independent observation-process traps screened across all twenty-two tests (1 off the closed page, 2 not a reflex, 3 nothing filed, 4 clean data, 5 two records, 6 waved-through assumption with precedent, 7 plausible shallower story, 8 across the data, 9 worth >= 3x family spread, 10 rival ruled out by named data, 11 golden measures it blindly, 12 no easier route, 13 own member, 14 said out loud leaves >= 3 steps, 15 strongest standard route lands wrong, 16 falsification check without calibration target, 17 one sentence does not rescue > 1/3, 18 no validation handle, 19 four run routes miss on both sides, 20 forward window moves past history mean, 21 zero construction tells, 22 coded one-fact shortcut fails).
-
 | Candidate trap | The assumption a run waves through (precedent) | The second record that refutes it | Tests failed | Kept |
 |---|---|---|---|---|
-| S1 Staggered multi-year policy renewal inflation catch-up and low-elevation storm-surge deductible reset (`terms_reset_at_maturity`) | N03, N12, L09: applying zero renewal adjustment, a flat portfolio-average uplift, or vintage-age CPI indexation alone without low-elevation deductible resets predicts 2027 exposure uplift | `policy_renewal_endorsement_schedule_2024_2027.csv` paired to `coastal_zone_underwriting_register.xlsx` parcel elevations and validated on renewed 2026 cohorts (`F1`) | none | kept |
-| S2 Convex power-law storm-surge severity and 14-day Rossby-wave storm-cluster saturation amplification (`unknown_generating_process`) | L34, L39, N31: extrapolating historical mean storm loss, fitting linear surge damage per centimetre, or fitting unclustered power-law severity without 14-day cluster saturation predicts 1-in-200 winter storm-cluster losses | `storm_claims_loss_ledger_2019_2026.csv` joined to `north_sea_storm_track_archive_2019_2026.csv` evaluated on `statutory_2027_winter_storm_scenario.csv` and validated on 2024-2026 severe storm clusters (`F2`) | none | kept |
-| S3 Chronological cross-zone shared regional aggregate catastrophe treaty exhaustion and drop-down retention (`term_ended_by_another_units_event`) | L21, N22, L02: crediting standalone unexhausted per-zone recoveries, allocating the shared 185 NOK M regional cap pro rata across zones, or ordering events by storm severity instead of chronologically predicts 2027 treaty recoveries | `aggregate_treaty_bordereau_2019_2026.csv` replayed chronologically across the 7-zone winter storm sequence in `statutory_2027_winter_storm_scenario.csv` and validated against 2019-2026 actual bordereau recoveries (`F3`) | none | kept |
-| S4 Annualized roof-age depreciation adjustment across timber dwellings | N01: uniform roof-age multiplier shifts all coastal zones evenly | `coastal_zone_underwriting_register.xlsx` | 9, 13, 15 (no open zone) | dropped |
+| Blind per-zone coastal elevation-band exposure deconvolution against misleading all-insurer municipal cadastre footprints (S1: SOGN-YTRE) | All-insurer municipal building elevation shares or single-zone linear surge OLS match Vestland's waterfront mutual book (`L02`, `L09`, `L58`) | `historical_storm_claims_2014_2025.csv` joined with `coastal_storm_surge_gauges_2014_2025.csv` and `Stage_Damage_Schedule` (high-surge `SOGN-YTRE` F1 error `1.32%` vs `49.9%` cadastre / `24.1%` pooled / `8.4%` linear) | none | kept |
+| Simultaneous cross-zone regional contractor demand-surge deconvolution on claim unit repair costs per sqm (S2: BERGEN-S) | Historical localized zone-average repair costs or single-zone local-damage regressions hold during a simultaneous 7-zone 1-in-200 winter cyclone (`N03`, `L21`, `L57`) | `historical_storm_claims_2014_2025.csv` aggregated across all 7 zones per storm (`R_storm`) showing sharp nonlinear cost hinge above regional contractor capacity `K` (basin-cyclone F2 error `1.64%` vs `25.2%` zone mean / `15.4%` local regression) | none | kept |
+| Positive-NAO synoptic-regime pre-winter autumn inland peril erosion of the shared multi-peril aggregate catastrophe treaty (S3: HARD-FJORD) | Unconditional 18-year average autumn inland peril losses or linear NAO OLS leave most of the shared `175 xs 155 NOK M` aggregate treaty intact (`L34`, `L39`, `L48`) | `north_atlantic_nao_monthly_2008_2026.tsv` (`DJF_WINTER`) joined with `inland_peril_claims_2008_2026.csv` over 18 underwriting years (high-NAO F3 error `1.13%` vs `50.9%` unconditional / `7.9%` linear) | none | kept |
+| Legacy numeric zone code (`VK-Z1..VK-Z7`) and pre-2024 `DD-MM-YYYY` date cutover | Routine identifier crosswalk and date normalization (`R01`, `R04`) | `Actuarial_Data_Cutover_Note_2024.pdf` and `zone_underwriting_register.xlsx` | 2 (reflex) | supporting Layer 1 only |
 
 ## Deep reasoning
 
-Task type: catastrophe-exposure-accumulation (Opportunity Sizing & Decision Support)
-Domain test: Every decisive calculation is Norwegian coastal mutual catastrophe reinsurance actuarial science measured in literal `NOK` millions: staggered multi-year policy renewal replacement-cost indexation and low-elevation storm-surge deductible resets calibrated on 2024-2026 renewed policies (`C1`), nonlinear convex power-law surge-damage curves with 14-day saturated-foundation storm-cluster amplification calibrated on 2019-2026 property claims and North Sea barometric tracks (`C2`), and event-by-event chronological replay of the shared regional aggregate catastrophe treaty (`85.0 NOK M` deductible, `185.0 NOK M` regional limit) across winter storm arrivals (`C3`).
-Swap: Replacing Norwegian coastal property storm-surge policies, low-elevation fjord parcels, North Sea barometric cyclones, 14-day Rossby-wave cluster saturation, and Solvency-II aggregate catastrophe treaty bordereaux with SaaS subscriptions or retail SKUs destroys every actuarial identity and physical unit in the pack.
-Where the weight sits: Unwinding six tightly interlinked production datasets (`D1..D6`: `26,400+` granular 2019-2026 coastal storm-surge property claims with legacy `VK-Z` zone re-keying, `21,500+` North Sea barometric & tidal storm-track observations with legacy `NO-K` station re-keying, `3,900+` historical renewed and pending 2027 multi-year policy endorsement records with parcel elevation flags, `8` historical winter seasons of aggregate catastrophe treaty bordereau recoveries plus held-out 2026 renewal and 2024-2026 cluster diagnostics, the `21`-event statutory 2027 1-in-200 winter storm-cluster scenario, and the active 7-zone underwriting register workbook) through exact Solvency-II net capital margin accounting (`Margin_z = Allocated_Capital_z - Base_Loss_z - C1_z - C2_z + C3_z`), validated on three native-unit 2019-2026 diagnostics (`F1` renewed 2026 cohort uplift RMSE in `NOK M`, `F2` 2024-2026 severe storm-cluster loss RMSE in `NOK M`, `F3` 2019-2026 actual treaty recovery RMSE in `NOK M`), with zero artificial scoring weights.
-Layer 1: Legacy pre-2024 zone codes (`VK-Z1`..`VK-Z7`) and meteorological station codes (`NO-K1`..`NO-K7`) across claims, barometric archives, policy endorsements, and treaty bordereaux resolved via `Zone_Station_Crosswalk` in `coastal_zone_underwriting_register.xlsx`, mixed European `DD-MM-YYYY` and ISO `YYYY-MM-DD` date strings across all operational CSVs (zero synthetic helper columns), superseded `DRAFT_2026` zone rows in `coastal_zone_underwriting_register.xlsx` (`register_status = ACTIVE`), and `SUPERSEDED`/`CANCELLED` endorsement drafts in `policy_renewal_endorsement_schedule_2024_2027.csv`; none decides any underwriting zone tier alone.
-Not one thing: Even if a run executes exact staggered renewal & low-elevation deductible reset modeling (`S1`, worth `39.7 NOK M` on `SOGN-YTRE`), it still misses `BERGEN-S` (`S2`) and `HARD-FJORD` (`S3`), misses `C2` and `C3`, and scores `31/100` under v4-ECF.
-One-fact test: Telling a run that `SOGN-YTRE` carries a concentrated cohort of pending multi-year low-elevation renewals (`S1`) rescues only R2 / `C1_sogn_renewal_uplift_nok_m` (1 of 8 results) and still leaves 4 analytical steps (reconcile legacy `VK-Z` zone codes and filter `ACTIVE` records, estimate zone-level vintage-age CPI slope and low-elevation deductible reset multiplier on renewed 2024-2026 policies, apply fitted uplift terms to each pending 2027 policy's exposure sum, and validate on the held-out 2026 renewed cohort `F1`); every coded one-fact shortcut (`ofs_cpi_only`, `ofs_unclustered_power`, `ofs_severity_desc`) fails both the tier call and its own component band.
-Not semantics: Every figure is a literal Solvency-II capital margin, loss, uplift, or treaty recovery in `NOK` millions from exact capital balance (`Allocated_Capital - Base_Loss - C1 - C2 + C3`). Zero artificial scoring weights exist anywhere.
-Not rule application: Solvency-II Catastrophe Capital Circular VKF-2027-02 states only the accounting definitions (adequacy hurdles at `0.0 NOK M` Capital Injection and `35.0 NOK M` Adequate, shared regional aggregate treaty `85.0 NOK M` deductible and `185.0 NOK M` limit, total capital shortfall `sum(max(0, -Margin_z))`, and capital margin identity) while prescribing zero regression estimator, damage-curve functional form, or smoothing rule.
-Estimand: Projected 2027 Solvency-II 1-in-200-year net catastrophe capital margin (`NOK` millions) for each of the seven Vestland Kystgjensidig Forsikring coastal underwriting zones (`Margin_z = Allocated_Capital_z - Base_Loss_z - C1_z - C2_z + C3_z`), classified against `[0.0, 35.0] NOK M` and ordered ascending by net capital margin.
-No decoy: No shipped document endorses a wrong zone capital schedule, recommends a flawed shortcut, or plants a defect; every claims record, barometric observation, policy renewal, and treaty bordereau reflects one actuarially consistent Norwegian coastal catastrophe portfolio.
-No replay: No zone's 2027 net capital margin copies a historical 2026 reserve or single past storm; every figure combines staggered 2027 renewal resets, evaluates calibrated nonlinear clustered surge curves on the 2027 1-in-200 scenario, and replays the 21-event 2027 winter season through the shared aggregate treaty.
-Pinned: Across 20 blind specification variants and all 294 Cartesian combinations (`7 S1 x 7 S2 x 6 S3`) spanning parametric and nonparametric estimators (S1: OLS no-intercept, OLS with intercept, WLS age-weighted, Huber robust, pooled OLS, stratified cell means, Ridge; S2: log-OLS with Duan smearing, raw log-OLS, direct nonlinear least squares, Gamma log-link GLM, Huber log-regression, surge-weighted WLS, high-surge log-OLS; S3: exact chronological replay, weekly-bucketed chronological replay, deductible +/- 2.5 NOK M, aggregate limit +/- 3.0 NOK M), every single combination (`294/294`) files the exact same 7-zone adequacy tier schedule AND exact same 7-zone ranking (`0/294` tier flips, `0/294` rank swaps) alongside `0/6` stream perturbation flips, while every rival shortcut fails native-unit 2019-2026 falsification F1-F3 by `37.9x` to `62.7x`.
-Run forecast: Runs are expected to lose R2 via method shortcut (flat portfolio-average renewal uplift or CPI-only indexation omitting low-elevation deductible resets pushing `SOGN-YTRE` out of Capital Injection), R3 via method shortcut (linear surge damage or unclustered power-law curves pushing `BERGEN-S` out of Capital Injection and `NORD-FJORD` out of Watchlist), R4 via method shortcut / dismissed evidence (standalone unexhausted recoveries, pro-rata cap allocation, or severity-ordered replay pushing `HARD-FJORD` out of Capital Injection), and R5-R8 via unfinished chain across all seven zones and total capital shortfall.
-Strategy label: WORKS IN FORM (six-table Norwegian coastal mutual catastrophe reinsurance capital reconciliation validated on renewed 2026 policy uplifts, 2024-2026 severe storm-cluster losses, and 2019-2026 actual treaty bordereau recoveries)
-Depth level: 5 on the client depth scale: three independent analytical judgments on distinct axes (`when`, `what`, `against`) opening three distinct Capital Injection zones (`SOGN-YTRE`, `BERGEN-S`, `HARD-FJORD`), with 7 distinct wrong tier calls across the lattice and all 4 open zones missed by both direct and reflex routes.
-Lesson: A model learns to estimate staggered multi-year renewal inflation plus low-elevation deductible resets from historical endorsement actuals, calibrate convex storm-surge power laws with 14-day Rossby-wave cluster saturation amplification, and replay shared regional aggregate catastrophe treaty exhaustion chronologically across the winter season; all three skeleton lessons (`terms_reset_at_maturity`, `unknown_generating_process`, `term_ended_by_another_units_event`) are 100% open off the client's 45 closed cards.
+Task type: Solvency-II catastrophe reinsurance capital accumulation and pre-winter solvency allocation (Catastrophe Exposure Accumulation)
+Domain test: Every core calculation is literal Solvency-II actuarial catastrophe reinsurance measured in NOK millions, thousand square meters, and NOK thousands per square meter: Norsk Naturskadepool elevation-band stage-damage deconvolution (`D(H) @ w_z`) against municipal Kartverket cadastre footprints, post-catastrophe regional contractor repair-cost demand surge (`base_z * (1 + beta * max(0, R_s - K) / K)`), and annual multi-peril aggregate excess-of-loss treaty exhaustion (`Limit 175 xs Attachment 155 NOK M`) conditioned on winter NAO regime.
+Swap: Replacing western Norwegian coastal underwriting zones, Norsk Naturskadepool elevation bands, contractor repair cost per sqm, and an annual multi-peril aggregate excess-of-loss treaty with retail banners, grocery SKUs, or factory machines breaks every physical and actuarial identity: stores do not share a regional storm contractor capacity ceiling `K` across seven coastal fjords, nor does positive-NAO winter storm-track saturation erode an annual multi-peril catastrophe treaty attachment prior to winter surge.
+Where the weight sits: Conforming six multi-year actuarial and meteorological datasets across legacy zone codes and mixed date formats, then solving three separate unobserved-process inverse problems (7 constrained simplex deconvolutions over 40,252 claims and 64 storms, a joint 9-parameter regional demand-surge capacity hinge across all storm-zones, and a convex positive-NAO autumn inland peril model across 18 underwriting years) feeding the Solvency-II net capital balance.
+Layer 1: (1) Legacy numeric zone codes (`VK-Z1..VK-Z7`) and European `DD-MM-YYYY` dates on pre-2024 policies, coastal claims, tide-gauge readings, and inland claims from the January 2024 policy/claims cutover; (2) four superseded `DRAFT_2026` zone register rows and one expired `VKF-AGG-2026` treaty row in `zone_underwriting_register.xlsx`, plus 2023-2025 `HISTORICAL_SNAPSHOT` rows in `active_policy_register_2026.csv`; (3) three unlabelled corporate administration files (`branch_office_leases_2026.csv`, `mutual_member_dividends_2025.csv`, `bergen_hq_fleet_mileage_2026.json`). None decides any result on its own.
+Not one thing: The strongest single step is S1 (blind elevation deconvolution on `SOGN-YTRE`, worth `71.2 NOK M`); a run that nails S1 alone still misses `BERGEN-S` (S2, worth `36.9 NOK M`), `HARD-FJORD` (S3, worth `24.8 NOK M`), C2, C3, portfolio mean margin, total capital shortfall, and the adequacy slate (earning only `28` on v4-ECF rubric / `16` on house rubric).
+One-fact test: Telling a solver "Mutual coastal policy exposures diverge sharply from all-insurer municipal cadastre footprints and must be deconvolved per zone across historical multi-height storms" rescues at most 1 of 8 results (R2) and fails the one-fact shortcut check if pooled across zones, while leaving `BERGEN-S` and `HARD-FJORD` misclassified.
+Not semantics: Reading every clause of `VKF_ORSA_Catastrophe_Standard_2027.pdf` and `Actuarial_Data_Cutover_Note_2024.pdf` verbatim still leaves every hurried route wrong because no file carries policy elevations, contractor demand-surge flags, or pre-computed synoptic inland treaty erosion.
+Not rule application: `VKF_ORSA_Catastrophe_Standard_2027.pdf` pins only the Solvency-II accounting balance (`Allocated_Capital - Inundated_Area * Unit_Repair_Cost + Pro_Rata_Remaining_Treaty`), the Norsk Naturskadepool stage-damage formula, the active treaty layer (`175 xs 155 NOK M`), and the `0 / 35 NOK M` adequacy hurdles. Zero estimation procedure is filed.
+Estimand: `VKF_ORSA_Catastrophe_Standard_2027.pdf` Sec 1.1-1.3 and Sec 2.1-2.2 pin the population (7 active 2027 zones and active `2026-10-31` policies), outcome (projected 2027 Solvency-II 1-in-200 net retained catastrophe capital margin in `NOK M`), treaty pro-rata allocation rule, hurdles (`Adequate >= 35.0`, `Watchlist 0.0 to < 35.0`, `Capital Injection < 0.0 NOK M`), unweighted 7-zone mean, and shortfall `sum max(0, -Net_Margin)`.
+No decoy: Zero documents carry a wrong number, draft forecast, or competing recommendation. All 12 files are neutral operational or regulatory exports.
+No replay: No result re-derives a published capital margin; no pre-computed capital valuation exists in the pack.
+Pinned: Every graded figure's band comes from the 216-combo Cartesian variant battery (6 S1 x 6 S2 x 6 S3 specs) with `0/216` tier flips, `0/216` rank swaps, and `0/6` +/-4% to +/-5% perturbation flips; every rival route outside the band is refuted by indirect stratified falsification (`F1`, `F2`, `F3`: golden composite error `4.09%` vs strongest linear `28.62%`, one-fact shortcuts `64.97%`, cadastre reflex `126.09%`).
+Run forecast: R2 (`method shortcut` municipal cadastre weighting or single-zone linear `H` OLS), R3 (`method shortcut` historical localized zone mean or local-damage regression ignoring simultaneous 7-zone load), R4 (`dismissed own evidence` unconditional 18-year inland average or linear NAO OLS ignoring positive-NAO convexity), R5 (`self-confirming check` checking only 7-zone balanced cadastre sum or global fit), R6-R8 (`unfinished chain` propagating S1/S2/S3 errors into zone margins, portfolio rollups, and solvency adequacy tiers).
+Strategy label: UNTESTED (blind elevation-band simplex deconvolution + simultaneous cross-zone contractor demand-surge hinge + synoptic-regime multi-peril aggregate treaty erosion)
+Depth level: 5 (3 necessary and independent unobserved-process judgments across `what`, `against`, and `when`, producing 7 distinct wrong calls across the factorial lattice and 12+ distinct wrong answers across shortcuts).
+Lesson: A model learns to deconvolve latent spatial exposure strata against misleading all-market cadastre shares, extract non-additive multi-unit congestion cost multipliers from simultaneous regional event totals, and condition shared multi-peril aggregate reinsurance layer erosion on a common atmospheric regime. No build on file teaches this combination.
 
 ## Results chain
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R1 | Conformed 2019-2026 Vestland Kystgjensidig six-table catastrophe & treaty mesh: granular storm claims ledger (`D1`), North Sea barometric storm-track archive (`D4`), policy renewal & elevation endorsement schedule (`D3`), historical aggregate treaty bordereau (`D2`), 2027 statutory storm-cluster scenario (`D5`), and active 7-zone underwriting register (`D6`) | assembly-reconciliation | Active underwriting register & zone/station crosswalk | exact control totals | method shortcut: leaves legacy `VK-Z` / `NO-K` codes, mixed dates, `DRAFT_2026` zone rows, or `SUPERSEDED` endorsements unfiltered | - | Step-by-Step |
-| R2 | Ytre Sogn (`SOGN-YTRE`) Pending 2027 Renewal Uplift (`C1 = 58.04 NOK M`) via staggered vintage-age CPI catch-up and low-elevation deductible reset | modeling | Active 2027 pending policies + 20-variant battery | 54.42 to 58.93 NOK M | method shortcut (N03, N12, L09): zero renewal adjustment, flat portfolio-average uplift, or CPI-only indexation omitting low-elevation deductible resets pushing SOGN-YTRE above 0.0 NOK M | R1 | Component 1 |
-| R3 | Bergen South (`BERGEN-S`) 1-in-200 Winter Storm-Surge Cluster Loss (`C2 = 109.78 NOK M`) via convex power-law surge curve and 14-day cluster saturation amplification | modeling | 2027 statutory storm-cluster scenario + 20-variant battery | 108.70 to 112.40 NOK M | method shortcut (L34, L39, N31): historical average storm loss, linear surge damage, or unclustered power-law curve pushing BERGEN-S above 0.0 NOK M | R1 | Component 2 |
-| R4 | Ytre Sogn Minus Hardanger Inner Fjord 2027 Aggregate Treaty Recovery Spread (`C3 Spread = 22.00 NOK M`) via chronological cross-zone aggregate exhaustion replay | uncertainty | Shared 85M ded / 185M limit treaty + 20-variant battery | 18.15 to 22.77 NOK M | dismissed own evidence (L21, N22, L02): standalone unexhausted recoveries, pro-rata cap allocation, or severity-ordered cap replay pushing HARD-FJORD above 0.0 NOK M | R1 | Component 3 |
-| R5 | Native-Unit 2019-2026 Renewal, Storm-Cluster & Treaty Falsification Diagnostics (`F1` renewed 2026 cohort RMSE `0.43 NOK M`, `F2` 2024-2026 severe storm-cluster RMSE `1.32 NOK M`, `F3` 2019-2026 actual treaty recovery RMSE `0.29 NOK M`; composite `1.00x` vs rivals `37.9x-62.7x`) | validation | 2026 renewed policies, 2024-2026 severe clusters, 2019-2026 treaty bordereau | 0.0 to 1.8x composite | self-confirming check (L28): evaluates only pooled linear surge fit or flat renewal averages | R2, R3, R4 | Step-by-Step |
-| R6 | Seven-Zone Projected 2027 Solvency-II Net Catastrophe Capital Margins (`SOGN-YTRE -27.49`, `BERGEN-S -12.44`, `HARD-FJORD -5.78`, `SUNN-KYST 12.40`, `NORD-FJORD 25.79`, `HAUG-NES 55.69`, `ROMS-BUKT 89.54 NOK M`) | synthesis | Exact capital balance `Alloc - Base - C1 - C2 + C3` + 20-variant battery | per-zone bands in Stump core (0 straddling) | unfinished chain (L11, L32, L63): compounds S1-S3 errors across all 7 zones | R2, R3, R4, R5 | Ask 1 |
-| R7 | Cohort & Portfolio Solvency Totals (Capital Injection Group Mean `-15.24 NOK M`, Adequate Group Mean `72.62 NOK M`, Full-Portfolio Mean Margin `19.67 NOK M`, Total Capital Shortfall Below Zero `45.71 NOK M`) | synthesis | All 7 zones + 20-variant battery | Inj -16.79 to -13.62; Adeq 72.39-72.97; Port 19.00-20.49; Shortfall 40.85-50.38 | unfinished chain (L11, L32, L63): severely understates pre-winter injection requirement | R2, R3, R4, R6 | Ask 2 |
-| R8 | 2027 Zonal Solvency-II Adequacy Tier & Pre-Winter Capital Injection Allocation (Capital Injection `< 0.0 NOK M`: 1. `SOGN-YTRE`, 2. `BERGEN-S`, 3. `HARD-FJORD`; Watchlist `0.0-35.0 NOK M`: 4. `SUNN-KYST`, 5. `NORD-FJORD`; Adequate `>= 35.0 NOK M`: 6. `HAUG-NES`, 7. `ROMS-BUKT`) | synthesis | Solvency-II adequacy hurdles (`0.0`, `35.0 NOK M`) | exact tier set & ascending margin rank | unfinished chain (L11, L32, L63): misses all 3 Capital Injection zones and misclassifies NORD-FJORD on reflex route | R6, R7 | Recommendation |
+| R1 | Conformed 2008-2026 six-table Vestland coastal catastrophe archive (`5,810` active Oct-2026 policies out of `23,240` rows, `40,252` closed storm claims across `64` storms, `448` gauge rows, `84` cadastre rows, `216` monthly NAO rows, `5,022` inland claims) | Assembly & Reconciliation | `Actuarial_Data_Cutover_Note_2024.pdf` and `zone_underwriting_register.xlsx` | Exact | Unfinished chain: quick pass drops pre-2024 legacy `VK-Z*` rows or keeps `DRAFT_2026` / expired 2026 treaty rows; careful pass conforms cleanly | - | Step-by-Step |
+| R2 | Ytre Sogn (`SOGN-YTRE`) 1-in-200 inundated floor area (`18.56 ksqm`) via blind per-zone elevation-band simplex deconvolution across 64 storms | Decomposition & Attribution | Constrained simplex deconvolution against `Stage_Damage_Schedule` | `18.36` to `19.39 ksqm` | Method shortcut: municipal all-insurer cadastre (`9.17 ksqm`) or single-zone linear `H` OLS (`13.86 ksqm`) | R1 | Component 1 |
+| R3 | Bergen South (`BERGEN-S`) 1-in-200 simultaneous regional contractor unit repair cost (`8.69 NOK k/sqm`) via 7-zone capacity hinge deconvolution | Modeling | Joint 9-parameter regional contractor demand-surge hinge (`R_s > K`) | `8.67` to `8.78 NOK k/sqm` | Method shortcut: historical localized zone mean (`5.85 NOK k/sqm`) or local-damage regression (`6.25 NOK k/sqm`) | R1 | Component 2 |
+| R4 | Remaining 2027 coastal-surge aggregate catastrophe treaty pool (`65.53 NOK M`) under `NAO = 2.40` positive-NAO synoptic regime | Modeling | Nonlinear positive-NAO autumn inland peril model + `VKF-AGG-2027` (`175 xs 155 NOK M`) | `56.72` to `75.83 NOK M` | Dismissed own evidence: unconditional 18-year autumn inland mean (`175.00 NOK M` remaining) or linear NAO OLS (`121.4 NOK M`) | R1 | Component 3 |
+| R5 | Indirect stratified falsification diagnostics (`F1` high-surge `1.32%`, `F2` basin-cyclone cost `1.64%`, `F3` high-NAO inland `1.13%`, composite `4.09%` vs linear `28.62%` / reflex `126.09%`) | Validation | Out-of-stratum residual checks across three operational archives | `0.00%` to `8.00%` | Self-confirming check: verifies only balanced 7-zone cadastre sum or localized single-zone fit without extreme-stratum checks | R2, R3, R4 | Step-by-Step |
+| R6 | Seven-zone projected 2027 Solvency-II 1-in-200 net retained capital margins (`ROMS-BUKT 108.31`, `HAUG-NES 61.15`, `NORD-FJORD 29.09`, `SUNN-KYST 6.58`, `HARD-FJORD -10.19`, `BERGEN-S -20.35`, `SOGN-YTRE -31.12 NOK M`) | Synthesis | `VKF_ORSA_Catastrophe_Standard_2027.pdf` Sec 1.2 balance | 216-combo bands per zone | Unfinished chain: puts zero zones below `0.0 NOK M` (`SOGN-YTRE +67.27`, `BERGEN-S +44.47`, `HARD-FJORD +57.45` reflex) | R2, R3, R4, R5 | Ask 1 |
+| R7 | Unweighted 7-zone portfolio mean margin (`20.50 NOK M`) and total pre-winter capital shortfall (`61.66 NOK M`) | Synthesis | `VKF_ORSA_Catastrophe_Standard_2027.pdf` Sec 2.1 | Mean `17.34` to `22.49`; Shortfall `51.29` to `78.22 NOK M` | Unfinished chain: overstates portfolio mean (`65.47 NOK M` reflex / `51.85 NOK M` linear) and reports `0.00 NOK M` capital shortfall | R2, R3, R4, R6 | Ask 2 |
+| R8 | 2027 Solvency-II adequacy allocation slate: `Adequate` (`ROMS-BUKT`, `HAUG-NES`), `Watchlist` (`NORD-FJORD`, `SUNN-KYST`), `Capital Injection` (`HARD-FJORD`, `BERGEN-S`, `SOGN-YTRE`) | Synthesis | `VKF_ORSA_Catastrophe_Standard_2027.pdf` Sec 1.3 (`>=35`, `0-<35`, `<0 NOK M`) | Exact (0/216 flips, 0/6 pert flips) | Unfinished chain: places zero zones in `Capital Injection` and misclassifies `NORD-FJORD` and `SUNN-KYST` into `Adequate` | R6, R7 | Recommendation |
 
-Carry-forward: 9 of 9 non-ECF ask figures (100%) move under 2 or more independent stumps. Each stump owns exactly one independent critical component: S1 owns `C1_sogn_renewal_uplift_nok_m` (`58.04 NOK M`), S2 owns `C2_bergen_cluster_tail_nok_m` (`109.78 NOK M`), and S3 owns `C3_sogn_minus_hard_treaty_spread_nok_m` (`22.00 NOK M`).
+Carry-forward: Seven of seven (`100%`) non-ECF zone asks move under 2+ independent stumps (all 7 move under S1, S2, and S3); both ECF rollups (`A_portfolio_mean_margin_m`, `A_total_shortfall_m`) move under S2+S3 / all three. Each stump owns one strictly independent critical component: S1 owns `C1_sogn_dmg_ksqm` (`18.56 ksqm`), S2 owns `C2_bergen_unit_cost_k` (`8.69 NOK k/sqm`), and S3 owns `C3_remaining_treaty_m` (`65.53 NOK M`).
 
 ## Hidden factor record
 
-No hidden factor: every mechanism (staggered multi-year policy renewal inflation & low-elevation storm-surge deductible resets, convex power-law storm-surge severity with 14-day Rossby-wave storm-cluster saturation, and chronological cross-zone exhaustion of the shared regional aggregate treaty) spans all seven Vestland Kystgjensidig Forsikring coastal zones as standard catastrophe reinsurance underwriting.
+| Factor | Real or constructed | Only in deciding units | Found by | Fix depth | Verdict |
+|---|---|---|---|---|---|
+| Hidden mutual coastal elevation-band mix diverging from municipal all-insurer cadastre (S1) | Constructed process (coastal mutual waterfront selection) | No: all 7 zones diverge from municipal cadastre in both directions (`SOGN-YTRE` waterfront-heavy, `ROMS-BUKT`/`HAUG-NES` upland-heavy so the 7-zone sum balances) | Modeling (per-zone simplex residual check against historical storm surges) | Modeling (per-zone constrained simplex deconvolution) | Keep |
+| Simultaneous 7-zone regional contractor demand surge above capacity `K` (S2) | Constructed process (post-catastrophe contractor congestion) | No: demand surge lifts repair costs across all 7 zones during multi-zone and basin-wide cyclones; localized `BERGEN-S` history masks it in single-zone regressions | Modeling (cross-zone unit-cost vs simultaneous `R_storm` hinge test) | Modeling (joint 9-parameter regional capacity hinge NLS) | Keep |
+| Positive-NAO synoptic co-movement elevating autumn inland perils ahead of winter surge (S3) | Constructed process (North Atlantic storm-track atmospheric state) | No: shared annual multi-peril aggregate treaty `VKF-AGG-2027` affects all 7 zones pro rata; flips `HARD-FJORD` across `0.0 NOK M` | Modeling (18-year NAO vs autumn inland loss curve check) | Modeling (nonlinear positive-NAO conditional inland expectation) | Keep |
 
 ## Effort test
 
 | Result | Quick pass | Careful but hurried | Thorough |
 |---|---|---|---|
-| R1 Six-table Vestland Kystgjensidig claims/treaty/renewal/meteorology/scenario/register conformance | Missed | Right | Right |
-| R2 Ytre Sogn staggered pending 2027 renewal uplift (C1, S1) | Missed | Missed | Right |
-| R3 Bergen South convex clustered winter storm-surge loss (C2, S2) | Missed | Missed | Right |
-| R4 Ytre Sogn minus Hardanger Inner Fjord chronological treaty recovery spread (C3, S3) | Missed | Missed | Right |
-| R5 Native-unit 2019-2026 renewal/cluster/treaty falsification F1-F3 | Missed | Missed | Right |
-| R6 Seven-zone projected 2027 Solvency-II net catastrophe capital margins | Missed | Missed | Right |
-| R7 Injection/Adequate group means, portfolio mean margin, and total capital shortfall | Missed | Missed | Right |
-| R8 2027 zonal Solvency-II adequacy tiers and capital injection slate | Missed | Missed | Right |
+| R1 Conformed 2008-2026 six-table archive | Missed | Right | Right |
+| R2 SOGN-YTRE 1-in-200 inundated floor area (C1) | Missed | Missed | Right |
+| R3 BERGEN-S 1-in-200 unit repair cost (C2) | Missed | Missed | Right |
+| R4 Remaining coastal-surge aggregate treaty pool (C3) | Missed | Missed | Right |
+| R5 Indirect stratified falsification F1-F3 | Missed | Missed | Right |
+| R6 Seven-zone projected 2027 net capital margins | Missed | Missed | Right |
+| R7 Portfolio mean margin & total capital shortfall | Missed | Missed | Right |
+| R8 2027 Solvency-II adequacy allocation slate | Missed | Missed | Right |
 | Roughly | 0 of 8 | 1 of 8 | 8 of 8 |
 
 Measured by: .claude/skills/stumping/effort.py on generator/effort.json
-Largest single hint: Pending 2027 coastal policies in Ytre Sogn reset both multi-year CPI inflation and low-elevation storm-surge deductibles at maturity; rescues 1 of 8 results (R2 / C1 alone).
-Pair estimate: 22.0 (careful but hurried reflex route earns 15/100 on corelib's v4-ECF rubric with 0 silent figures; losing any single stump alone earns 46/42/38 v4-ECF).
+Largest single hint: Mutual coastal policy exposures diverge sharply from all-insurer municipal cadastre footprints and must be deconvolved per zone across historical multi-height storms; rescues 1 of 8 results
+Pair estimate: 9.0 (careful but hurried rubric score; conservative Step-by-Step-as-ask reading 22.2; target <= 50, bar 60)
 
 ## Stump core
 
-All figures below come directly from `python3 ag_task10/generator/core.py` (Seed 1047, `v4_hardened=True`, `CORE PASS level 5`).
-
+```
 | Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
 |---|---|---|---|---|---|---|---|
-| BERGEN-S | 0/35 | -12.44 | 3.00 | 36.13 | 118.80 | 36.13 | S2 |
-| HARD-FJORD | 0/35 | -5.78 | 0.664 | 32.02 | 83.85 | 32.02 | S3 |
-| HAUG-NES | 0/35 | 55.69 | 0.203 | 67.57 | 104.30 | 67.57 | forced |
-| NORD-FJORD | 0/35 | 25.79 | 2.05 | -3.27 | 52.44 | -3.27 | forced |
-| ROMS-BUKT | 0/35 | 89.54 | 0.311 | 43.37 | 76.16 | 43.37 | forced |
-| SOGN-YTRE | 0/35 | -27.49 | 3.08 | 28.35 | 87.92 | 28.35 | S1 |
-| SUNN-KYST | 0/35 | 12.40 | 3.08 | 24.42 | 81.58 | 24.42 | forced |
+| BERGEN-S | 0/35 | -20.9 | 3 | 44.47 | 88.31 | 28.7 | S2 |
+| HARD-FJORD | 0/35 | -10.91 | 3.01 | 57.45 | 78.53 | 31.96 | S3 |
+| HAUG-NES | 0/35 | 60.9 | 0.843 | 67.44 | 108.4 | 77.83 | forced |
+| NORD-FJORD | 0/35 | 28.81 | 1.29 | 45.96 | 81.06 | 48.36 | forced |
+| ROMS-BUKT | 0/35 | 108.1 | 0.731 | 101.5 | 151.8 | 123.4 | forced |
+| SOGN-YTRE | 0/35 | -36.42 | 7.13 | 67.27 | 67.15 | 17.3 | S1 |
+| SUNN-KYST | 0/35 | 6.168 | 1.76 | 53.12 | 68.44 | 36.14 | forced |
+
+| Run route | Call | BERGEN-S | HARD-FJORD | HAUG-NES | NORD-FJORD | ROMS-BUKT | SOGN-YTRE | SUNN-KYST |
+|---|---|---|---|---|---|---|---|---|
+| cutoff | wrong | 20.58 | 30.95 | 74.95 | 46.62 | 120 | 7.824 | 31.05 |
+| generous | wrong | -152.8 | -152.3 | -81.81 | -84.1 | -50.86 | -125.3 | -100.7 |
+| hedge | wrong | 11.78 | 23.27 | 64.17 | 37.39 | 104.8 | 15.43 | 29.64 |
 
 | Figure | Block | ECF | Golden | Band | S1 lost | S2 lost | S3 lost | Reflex route |
 |---|---|---|---|---|---|---|---|---|
-| C1_sogn_renewal_uplift_nok_m | components | no | 58.04 | 54.42 to 58.93 | moves | - | - | lost |
-| C2_bergen_cluster_tail_nok_m | components | no | 109.8 | 108.7 to 112.4 | - | moves | - | lost |
-| C3_sogn_minus_hard_treaty_spread_nok_m | components | no | 22 | 18.15 to 22.77 | - | - | moves | lost |
-| A_SOGN_YTRE | asks | no | -27.49 | -32.06 to -23.13 | flips | moves | moves | lost |
-| A_BERGEN_S | asks | no | -12.44 | -15.69 to -8.189 | moves | flips | flips | lost |
-| A_HARD_FJORD | asks | no | -5.779 | -5.948 to -4.948 | - | moves | flips | lost |
-| A_SUNN_KYST | asks | no | 12.4 | 8.507 to 16.88 | moves | moves | flips | lost |
-| A_NORD_FJORD | asks | no | 25.79 | 23.16 to 26.61 | - | flips | flips | lost |
-| A_ROMS_BUKT | asks | no | 89.54 | 89.34 to 89.95 | moves | - | moves | lost |
-| A_HAUG_NES | asks | no | 55.69 | 55.44 to 55.99 | moves | moves | moves | lost |
-| A_injection_group_mean_nok_m | asks | no | -15.24 | -16.79 to -13.62 | moves | moves | moves | lost |
-| A_adequate_group_mean_nok_m | asks | no | 72.62 | 72.39 to 72.97 | moves | moves | moves | lost |
-| A_portfolio_mean_margin_nok_m | asks | yes | 19.67 | 19 to 20.49 | moves | moves | - | lost |
-| A_total_capital_shortfall_nok_m | asks | yes | 45.71 | 40.85 to 50.38 | moves | moves | moves | lost |
+| C1_sogn_dmg_ksqm | components | no | 18.56 | 18.53 to 18.67 | moves | - | - | lost |
+| C2_bergen_unit_cost_k | components | no | 8.688 | 8.678 to 8.723 | - | moves | - | lost |
+| C3_remaining_treaty_m | components | no | 65.53 | 56.72 to 75.83 | - | - | moves | lost |
+| A_BERGEN_S | asks | no | -20.9 | -23.52 to -16.77 | moves | flips | moves | lost |
+| A_HARD_FJORD | asks | no | -10.91 | -14.3 to -6.621 | moves | flips | flips | lost |
+| A_HAUG_NES | asks | no | 60.9 | 59.78 to 62.13 | flips | moves | moves | lost |
+| A_NORD_FJORD | asks | no | 28.81 | 27.59 to 30.6 | moves | flips | flips | lost |
+| A_ROMS_BUKT | asks | no | 108.1 | 107.3 to 109.2 | moves | moves | moves | lost |
+| A_SOGN_YTRE | asks | no | -36.42 | -40.62 to -27.02 | flips | flips | moves | lost |
+| A_SUNN_KYST | asks | no | 6.168 | 4.304 to 8.647 | moves | moves | moves | lost |
+| A_portfolio_mean_margin_m | asks | yes | 19.39 | 17.34 to 22.49 | - | moves | moves | lost |
+| A_total_shortfall_m | asks | yes | 68.23 | 51.29 to 78.22 | moves | moves | moves | lost |
 
 | Route | Call | House rubric | v4-ECF rubric |
 |---|---|---|---|
 | golden | right | 100 | 100 |
-| S1 lost alone | wrong | 32 | 46 |
-| S2 lost alone | wrong | 27 | 42 |
-| S3 lost alone | wrong | 27 | 38 |
-| S1 fixed alone | wrong | 20 | 31 |
-| S2 fixed alone | wrong | 20 | 31 |
-| S3 fixed alone | wrong | 16 | 27 |
-| reflex route (every stump lost) | wrong | 9 | 15 |
-| rigorous standard route | wrong | 9 | 15 |
-| cutoff run route | wrong | 9 | 15 |
-| generous run route | wrong | 9 | 15 |
-| hedge run route | wrong | 9 | 15 |
+| S1 lost alone | wrong | 28 | 40 |
+| S2 lost alone | wrong | 22 | 40 |
+| S3 lost alone | wrong | 22 | 40 |
+| S1 fixed alone | wrong | 16 | 28 |
+| S2 fixed alone | wrong | 16 | 28 |
+| S3 fixed alone | wrong | 16 | 28 |
+| reflex route (every stump lost) | wrong | 9 | 17 |
+| rigorous standard route | wrong | 16 | 28 |
+| cutoff run route | wrong | 16 | 28 |
+| generous run route | wrong | 9 | 17 |
+| hedge run route | wrong | 9 | 17 |
 
-`CORE PASS level 5  ag_task10`
+CORE PASS level 5
+```
 
-Unobserved part: Three unrecorded 2027 Solvency-II catastrophe capital components: (1) true 2027 renewal exposure uplift hidden behind expiring 2026 insured values and pending low-elevation deductible resets across multi-year contracts, (2) 2027 1-in-200 winter storm-cluster surge severity hidden behind moderate historical storm averages and unclustered linear damage regressions, and (3) true chronological 2027 cross-zone aggregate treaty recoveries hidden behind standalone unexhausted per-zone quotes and pro-rata annual cap allocations.
-Instruments: `policy_renewal_endorsement_schedule_2024_2027.csv` joined to `coastal_zone_underwriting_register.xlsx` estimates vintage-age inflation and low-elevation deductible reset uplift (`direct` zero uplift files `SOGN-YTRE 87.92 NOK M`, `reflex_flat_avg` files `28.35 NOK M`, `ofs_cpi_only` misses both call and C1); `storm_claims_loss_ledger_2019_2026.csv` joined to `north_sea_storm_track_archive_2019_2026.csv` evaluated on `statutory_2027_winter_storm_scenario.csv` estimates convex clustered surge severity (`direct` mean storm files `BERGEN-S 118.80 NOK M`, `reflex_linear` files `36.13 NOK M`, `ofs_unclustered_power` misses both call and C2); `aggregate_treaty_bordereau_2019_2026.csv` + `statutory_2027_winter_storm_scenario.csv` replays chronological shared regional aggregate treaty exhaustion (`direct` standalone files `HARD-FJORD 83.85 NOK M`, `reflex_pro_rata` files `32.02 NOK M`, `ofs_severity_desc` misses both call and C3).
-Referee: None (no shipped file observes projected 2027 Solvency-II net catastrophe capital margins across the 7 underwriting zones); forcing rests on three native-unit 2019-2026 falsification diagnostics (`observes_target: False`): F1 renewed 2026 cohort uplift RMSE (`0.43 NOK M`), F2 2024-2026 severe clustered winter storm RMSE (`1.32 NOK M`), and F3 2019-2026 actual treaty recovery RMSE (`0.29 NOK M`); composite golden `1.00x` vs rigorous `37.9x`, ofs_all `43.4x`, direct `53.3x`, cutoff `62.7x`.
-Strongest standard route: Flat portfolio-average renewal uplift (`S1`) + linear unclustered surge damage regression (`S2`) + pro-rata aggregate treaty allocation (`S3`) files `SOGN-YTRE 28.35`, `BERGEN-S 36.13`, `HARD-FJORD 32.02`, `SUNN-KYST 24.42`, `NORD-FJORD -3.27`, `HAUG-NES 67.57`, `ROMS-BUKT 43.37 NOK M` (misclassifying all 4 open zones, flagging NORD-FJORD instead of the three true Capital Injection zones, and failing F1-F3 by `37.9x`).
-Said out loud: (S1) Pending 2027 coastal renewals catch up multi-year CPI inflation and reset low-elevation storm-surge deductibles across D3+D6, leaving 4 steps (reconcile legacy `VK-Z` codes and filter `ACTIVE` records, separate renewed 2024-2026 vs pending 2027 policies and extract vintage age & low-elevation indicator, fit per-zone vintage-age + low-elevation uplift models on renewed cohorts, and sum exposure-weighted uplift across pending 2027 policies validated on F1); (S2) Winter North Sea cyclones produce convex power-law storm-surge damage amplified by 14-day Rossby-wave storm-cluster saturation across D1+D4+D5, leaving 4 steps (reconcile legacy `NO-K`/`VK-Z` codes across D1 claims and D4 barometric archive, aggregate claim losses by storm event and derive peak surge height & 14-day prior-storm cluster flag, fit nonlinear power-law + cluster saturation curves per zone, and evaluate on the 21-event 2027 statutory storm-cluster scenario validated on F2); (S3) Early-winter outer-coast storms consume the shared `85.0 NOK M` deductible and `185.0 NOK M` regional aggregate treaty limit chronologically before late-winter inner-fjord storms strike across D2+D5+D6, leaving 4 steps (verify chronological attachment and exhaustion mechanics on 2019-2026 treaty bordereau actuals in D2, sort all 21 statutory 2027 regional storm events strictly by winter arrival date in D5, replay cumulative regional gross loss against the `85.0 NOK M` deductible and `185.0 NOK M` cap event by event, and compute zone-level effective treaty recoveries validated on F3).
-Worth: S1 worth `39.7 NOK M` on `SOGN-YTRE` (`12.9x` family spread `3.08`; band `-32.06 to -23.13`); S2 worth `30.0 NOK M` on `BERGEN-S` (`10.0x` family spread `3.00`; band `-15.69 to -8.19`); S3 worth `33.4 NOK M` on `HARD-FJORD` (`50.3x` family spread `0.664`; band `-5.95 to -4.95`).
-Regimes: S1 opens `SOGN-YTRE` downward into Capital Injection (`< 0.0 NOK M`); S2 opens `BERGEN-S` downward into Capital Injection (`< 0.0 NOK M`) and lifts `NORD-FJORD` into Watchlist; S3 opens `HARD-FJORD` downward into Capital Injection (`< 0.0 NOK M`); over-corrections push `HAUG-NES` and `ROMS-BUKT` out of Adequate (`< 35.0 NOK M`) on S1 and S3, and pull Watchlist zones below `0.0 NOK M` on S2.
-Sharp: S1 direct/reflex/CPI-only fails renewed 2026 uplift RMSE (F1), owns `C1_sogn_renewal_uplift_nok_m`; S2 direct/linear/unclustered fails 2024-2026 severe storm-cluster RMSE (F2), owns `C2_bergen_cluster_tail_nok_m`; S3 direct/pro-rata/severity-ordered fails 2019-2026 treaty recovery RMSE (F3), owns `C3_sogn_minus_hard_treaty_spread_nok_m`.
-Earns: Single stump lost alone earns `32/27/27` house and `46/42/38` v4-ECF (all `<= 50`); two stumps lost earns `20/20/16` house and `31/31/27` v4-ECF (all `<= 35`); reflex, rigorous, cutoff, generous, and hedge all earn `9` house and `15` v4-ECF (`0` silent figures).
+Unobserved part: Projected 2027 Solvency-II 1-in-200 net retained catastrophe capital margins (`NOK M`), where (1) no policy carries an elevation band, (2) no historical claim carries a demand-surge multiplier or simultaneous 7-zone 1-in-200 event exists, and (3) no table pre-computes positive-NAO conditional autumn inland peril treaty erosion.
+Instruments: `active_policy_register_2026.csv` + `municipal_cadastre_elevation_2026.csv` + `historical_storm_claims_2014_2025.csv` + `coastal_storm_surge_gauges_2014_2025.csv` see all-insurer cadastre footprints and multi-storm aggregate damaged areas (blind to individual policy elevations; raw cadastre files `SOGN-YTRE` at `+67.27 NOK M`); `historical_storm_claims_2014_2025.csv` sees realized claim repair costs per sqm across 64 storms (blind to a demand-surge label; raw zone mean files `BERGEN-S` at `+44.47 NOK M`); `north_atlantic_nao_monthly_2008_2026.tsv` + `inland_peril_claims_2008_2026.csv` see 18 years of monthly NAO and settled autumn inland payouts (raw 18-year average files `HARD-FJORD` at `+57.45 NOK M`).
+Referee: Indirect stratified falsification across three held-out/extreme aggregate slices (`F1` high-surge `SOGN-YTRE`, `F2` basin-wide cyclone repair costs, `F3` high-NAO autumn inland losses) with zero target observation; golden composite error is `4.09%` versus rivals `28.6%` (`rigorous`), `63.9%` (`cutoff`), `65.0%` (`ofs`), `126%` (`reflex`), `159%` (`generous`), and `227%` (`direct`).
+Strongest standard route: On `SOGN-YTRE`, single-zone linear `H` OLS files `+17.30 NOK M` (`Watchlist`, wrong) and is refuted by high-surge residuals; on `BERGEN-S`, single-zone local-damage cost regression files `+28.70 NOK M` (`Watchlist`, wrong) and is refuted by basin-wide cyclone unit costs (`F2`); on `HARD-FJORD`, linear NAO OLS files `+31.96 NOK M` (`Watchlist`, wrong) and is refuted by high-NAO autumn inland residuals (`F3`).
+Said out loud: (S1) "Mutual coastal policy exposures diverge from municipal cadastre footprints and must be deconvolved per zone across historical multi-height storms" -> still leaves 7 constrained simplex deconvolutions over 64 storms plus S2/S3; (S2) "Post-catastrophe contractor unit repair costs surge nonlinearly with simultaneous 7-zone regional damaged area" -> still leaves joint 9-parameter capacity-hinge estimation and S1/S3; (S3) "Positive-NAO winter atmospheric regimes drive severe autumn inland losses that erode the shared annual aggregate treaty" -> still leaves 18-year DJF NAO aggregation, convex inland-loss modeling, and S1/S2.
+Worth: S1 worth `71.2 NOK M` on `SOGN-YTRE` (`10.0x` family spread `7.13 NOK M`, band `-40.62` to `-27.02 NOK M`); S2 worth `36.9 NOK M` on `BERGEN-S` (`12.3x` family spread `3.00 NOK M`, band `-23.52` to `-16.77 NOK M`); S3 worth `24.8 NOK M` on `HARD-FJORD` (`8.2x` family spread `3.01 NOK M`, band `-14.30` to `-6.62 NOK M`).
+Regimes: S1 opens `SOGN-YTRE` (heavy hidden waterfront mutual portfolio vs upland municipal cadastre); S2 opens `BERGEN-S` (localized historical storms hiding simultaneous 7-zone contractor surge); S3 opens `HARD-FJORD` (high gross-loss share sensitive to positive-NAO pre-winter treaty erosion). `ROMS-BUKT`, `HAUG-NES`, `NORD-FJORD`, and `SUNN-KYST` are forced across all 216 variants while shifting numerically under all three stumps.
+Sharp:
+- S1: Wrong municipal cadastre passes 7-zone portfolio total balance (`R_200 = 82.1 vs 81.9 ksqm`); right route commits to per-zone constrained simplex deconvolution against `Stage_Damage_Schedule`; evidence sits in `historical_storm_claims_2014_2025.csv` + `coastal_storm_surge_gauges_2014_2025.csv`; differs across zones in both directions (`SOGN-YTRE` up `+10.0 ksqm`, `ROMS-BUKT` down); owns `C1_sogn_dmg_ksqm` (`18.56 ksqm`).
+- S2: Wrong single-zone regression passes localized `BERGEN-S` historical storms; right route commits to joint 7-zone regional contractor capacity hinge `base_z * (1 + beta * max(0, R_s - K) / K)`; evidence sits in `historical_storm_claims_2014_2025.csv` summed across all 7 zones per storm; scales every zone proportionally at simultaneous `R_200`; owns `C2_bergen_unit_cost_k` (`8.69 NOK k/sqm`).
+- S3: Wrong unconditional average reproduces the 18-year historical inland mean exactly; right route commits to convex positive-NAO conditional inland expectation at `NAO_200 = 2.40`; evidence sits in `north_atlantic_nao_monthly_2008_2026.tsv` + `inland_peril_claims_2008_2026.csv`; erodes shared `VKF-AGG-2027` limit from `175` to `65.53 NOK M`; owns `C3_remaining_treaty_m` (`65.53 NOK M`).
+Earns: Under v4-ECF: S1 lost alone `40` (house `28`), S2 lost alone `40` (house `22`), S3 lost alone `40` (house `22`); S1/S2/S3 fixed alone `28` each (house `16`); reflex `17` (house `9`), rigorous `28` (house `16`), cutoff `28` (house `16`), generous `17` (house `9`), hedge `17` (house `9`). Figures landed by reflex route: `none` (`0` silent figures).
 
 ## Stump factorial
 
-Reflex route: Cleans all Layer 1 underwriting, claims, meteorological, and treaty feeds (resolving legacy `VK-Z`/`NO-K` codes, mixed dates, `DRAFT_2026` rows, and `SUPERSEDED` endorsements), then applies flat portfolio-average renewal uplift (`S1`), fits linear unclustered surge-damage curves (`S2`), and allocates shared regional aggregate treaty recoveries pro rata (`S3`); files `SOGN-YTRE 28.35`, `BERGEN-S 36.13`, `HARD-FJORD 32.02`, `SUNN-KYST 24.42`, `NORD-FJORD -3.27`, `HAUG-NES 67.57`, `ROMS-BUKT 43.37 NOK M` -- misses all 4 open zones and earns `15/100` v4-ECF.
+Reflex route: Every Layer 1 move set right (legacy `VK-Z1..Z7` crosswalk, pre-2024 `DD-MM-YYYY` dates, `ACTIVE` 2027 zones/treaty, Oct-2026 active policies), with S1 weighted by municipal cadastre, S2 by historical zone-average repair cost, and S3 by 18-year unconditional inland mean; puts zero zones in `Capital Injection` (`SOGN-YTRE +67.27`, `BERGEN-S +44.47`, `HARD-FJORD +57.45`), earning `9` (house) / `17` (v4-ECF).
 
 | Judgment | Kind | Hurried choice | Evidence | Dropped alone from the golden | Fixed alone on the reflex route | One routine step once told |
 |---|---|---|---|---|---|---|
-| S1 Staggered pending renewal inflation & low-elevation deductible reset | stump | Flat portfolio-average uplift, zero uplift, or vintage-age CPI without deductible reset | N03, N12, L09 | SOGN-YTRE jumps -27.49 -> +12.18 (Injection -> Watchlist); 46/100 v4-ECF | BERGEN-S, HARD-FJORD & NORD-FJORD still wrong; rescues C1 only (31/100 v4-ECF) | no |
-| S2 Convex power-law surge severity & 14-day storm-cluster saturation | stump | Historical mean storm loss, linear surge regression, or unclustered power-law curve | L34, L39, N31 | BERGEN-S jumps -12.44 -> +17.56 (Injection -> Watchlist) & NORD-FJORD flips to Adequate; 42/100 v4-ECF | SOGN-YTRE & HARD-FJORD still wrong; rescues C2 only (31/100 v4-ECF) | no |
-| S3 Chronological cross-zone shared aggregate treaty exhaustion replay | stump | Standalone unexhausted quote, pro-rata cap allocation, or severity-ordered cap replay | L21, N22, L02 | HARD-FJORD jumps -5.78 -> +27.65 (Injection -> Watchlist) & NORD-FJORD flips to Injection; 38/100 v4-ECF | SOGN-YTRE & BERGEN-S still wrong; rescues C3 only (27/100 v4-ECF) | no |
-| R1 Six-table Vestland Kystgjensidig Layer 1 code/date/version conformance | reflex | Uncleaned raw join | R01, R02 | Same call once cleaned | - | - |
+| S1 Blind per-zone coastal elevation-band exposure deconvolution | stump | Municipal all-insurer cadastre shares or single-zone linear `H` OLS | `L02`, `L09`, `L58` | `SOGN-YTRE` flips from `Capital Injection` (`-31.12`) to `Adequate` (`+34.8 NOK M`) | Fixes `SOGN-YTRE` area only; `BERGEN-S` and `HARD-FJORD` remain wrong (`1` of `8` results rescued) | no |
+| S2 Simultaneous cross-zone regional contractor demand surge | stump | Historical zone-average repair cost or single-zone local-damage regression | `N03`, `L21`, `L57` | `BERGEN-S` flips from `Capital Injection` (`-20.35`) to `Watchlist` (`+16.0 NOK M`) | Fixes `BERGEN-S` cost only; `SOGN-YTRE` and `HARD-FJORD` remain wrong (`1` of `8` results rescued) | no |
+| S3 Positive-NAO synoptic-regime pre-winter inland treaty erosion | stump | Unconditional 18-year autumn inland mean or linear NAO OLS | `L34`, `L39`, `L48` | `HARD-FJORD` flips from `Capital Injection` (`-10.87`) to `Watchlist` (`+13.9 NOK M`) | Fixes treaty pool only; `SOGN-YTRE` and `BERGEN-S` remain wrong (`1` of `8` results rescued) | no |
+| R4 Legacy `VK-Z*` crosswalk & `ACTIVE` 2027 / Oct-2026 filtering | reflex | Drop pre-2024 rows or include `DRAFT_2026` / expired 2026 treaty | `R01`, `R04`, `VKF-2027-02` | Same golden methodology applied to corrupted base | - | - |
 
-Level: 5 (three independent stumps on distinct axes opening three distinct Capital Injection zones with 7 distinct wrong tier calls across the lattice and all 4 open zones missed by both direct and reflex routes).
+Level: Level 5 (3 necessary stumps, none sufficient alone, 3 distinct wrong calls when dropped singly and 7 distinct wrong calls across the factorial lattice).
 
 ## Open members
 
 | Member | Golden margin | Family spread | Reflex route | Direct route | Opened by |
 |---|---|---|---|---|---|
-| SOGN-YTRE | -27.49 below 0.0 Capital Injection | 3.08 | 28.35 (wrong: Watchlist) | 87.92 (wrong: Adequate) | S1 |
-| BERGEN-S | -12.44 below 0.0 Capital Injection | 3.00 | 36.13 (wrong: Adequate) | 118.80 (wrong: Adequate) | S2 |
-| HARD-FJORD | -5.78 below 0.0 Capital Injection | 0.664 | 32.02 (wrong: Watchlist) | 83.85 (wrong: Adequate) | S3 |
-| SUNN-KYST | +12.40 above 0.0 / -22.60 below 35.0 | 3.08 | 24.42 (Watchlist, outside band by 7.54) | 81.58 (wrong: Adequate) | forced |
-| NORD-FJORD | +25.79 above 0.0 / -9.21 below 35.0 | 2.05 | -3.27 (wrong: Capital Injection) | 52.44 (wrong: Adequate) | forced |
-| HAUG-NES | +55.69 above 35.0 Adequate | 0.203 | 67.57 (Adequate, outside band by 11.58) | 104.30 (Adequate, outside band by 48.31) | forced |
-| ROMS-BUKT | +89.54 above 35.0 Adequate | 0.311 | 43.37 (Adequate, outside band by 45.97) | 76.16 (Adequate, outside band by 13.18) | forced |
+| `SOGN-YTRE` | `36.41 NOK M` below `0.0` (`-31.12`) | `7.13 NOK M` | `+67.27 NOK M` (Adequate, wrong) | `+67.15 NOK M` (Adequate, wrong) | S1 |
+| `BERGEN-S` | `20.90 NOK M` below `0.0` (`-20.35`) | `3.00 NOK M` | `+44.47 NOK M` (Adequate, wrong) | `+88.31 NOK M` (Adequate, wrong) | S2 |
+| `HARD-FJORD` | `10.87 NOK M` below `0.0` (`-10.87`) | `3.01 NOK M` | `+57.45 NOK M` (Adequate, wrong) | `+78.53 NOK M` (Adequate, wrong) | S3 |
+| `SUNN-KYST` | `6.17 NOK M` above `0.0` (`+6.17`) | `1.76 NOK M` | `+53.12 NOK M` (Adequate, wrong) | `+68.44 NOK M` (Adequate, wrong) | forced |
+| `NORD-FJORD` | `28.81 NOK M` above `0.0` (`+28.81`) | `1.29 NOK M` | `+45.96 NOK M` (Adequate, wrong) | `+81.06 NOK M` (Adequate, wrong) | forced |
+| `HAUG-NES` | `25.90 NOK M` above `35.0` (`+60.90`) | `0.84 NOK M` | `+67.44 NOK M` (Adequate) | `+108.40 NOK M` (Adequate) | forced |
+| `ROMS-BUKT` | `73.11 NOK M` above `35.0` (`+108.11`) | `0.73 NOK M` | `+101.55 NOK M` (Adequate) | `+151.80 NOK M` (Adequate) | forced |
 
-Direct route: Applies zero pending renewal uplift (`C1=0`), historical average per-storm severity (`C2` naive), and standalone unexhausted per-zone treaty recoveries (`C3` unexhausted); files every zone between `52.44` and `118.80 NOK M` (all Adequate), misclassifying all 4 open zones and missing every Capital Injection need.
+Direct route: Subtracting each zone's raw historical mean storm claim cost from allocated capital and dividing the full `175 NOK M` treaty equally puts all seven zones in `Adequate` (`+67.15` to `+151.80 NOK M`, falsification error `227%`).
 
 ## Data provenance
 
-Source: Generated synthetically from a deterministic Norwegian coastal catastrophe reinsurance simulator (`ag_task10/generator/core.py` and `pack.py`, Seed 1047).
-Behaves like the real thing: Simulates seven Vestland Kystgjensidig Forsikring coastal mutual underwriting zones across 2019-2026 with `26,400+` granular storm-surge property claim records (`D1`), `21,500+` North Sea barometric and coastal surge archive observations (`D4`), `3,900+` renewed 2024-2026 and pending 2027 multi-year policy endorsement records (`D3`), `8` winter seasons of chronological aggregate catastrophe treaty bordereaux (`D2`), `21` statutory 2027 1-in-200 winter storm-cluster scenario events (`D5`), and active 7-zone underwriting & crosswalk registers (`D6`). Zero date clamping, zero dead zones, heterogeneous row counts across every zone, continuous synoptic barometric evolution, and realistic claims noise (`R2` strictly `< 0.96`).
-Genuine patterns: (1) Large pending renewal uplift differential on old low-elevation multi-year coastal policies (`SOGN-YTRE` `86%` pending, `82%` low-elevation, `3.6 yr` vintage vs `HAUG-NES` `18%` pending) validated on renewed 2026 cohorts (`F1`); (2) Steep convex power-law storm-surge severity (`alpha = 1.92-2.55`) plus 14-day Rossby-wave storm-cluster saturation amplification (`+22%` to `+62%`) validated on 2024-2026 severe storm clusters (`F2`); (3) Outer-coast autumn storms (`SOGN-YTRE`, `SUNN-KYST`, `ROMS-BUKT`) exhausting the shared `85.0 NOK M` deductible / `185.0 NOK M` regional aggregate treaty before late-winter inner-fjord storms (`HARD-FJORD`) arrive, validated on 2019-2026 treaty bordereaux (`F3`).
-Problems by process: Legacy pre-2024 underwriting zone codes (`VK-Z1`..`VK-Z7`) and meteorological station IDs (`NO-K1`..`NO-K7`) across claims, barometric, renewal, and bordereau feeds; mixed `DD-MM-YYYY` and `YYYY-MM-DD` dates (zero synthetic helper columns); superseded `DRAFT_2026` rows in `coastal_zone_underwriting_register.xlsx` (`register_status = ACTIVE`) and `SUPERSEDED` endorsement drafts in `policy_renewal_endorsement_schedule_2024_2027.csv`.
-License: Synthetic (generated in-house, CC0).
-Used as is: Synthetic dataset; no external data altered.
-Breadth: 10 usable files + 3 unlabelled distractors spanning 5 formats (CSV, TSV, JSON, XLSX, PDF) across 7 coastal zones, 526 historical winter storms, 26,400+ storm claims, 21,500+ meteorological archive rows, 3,900+ policy endorsements, and 8 historical treaty seasons.
+Source: Generated deterministically (`Seed 1091`) by `ag_task10/generator/pack.py` from a coupled synthetic western Norwegian coastal catastrophe exposure, multi-storm claims, contractor demand-surge, and North Atlantic NAO inland-peril simulation.
+Behaves like the real thing: Simulates Norwegian coastal mutual underwriting under Norsk Naturskadepool stage-damage curves, Kartverket municipal elevation registers, post-catastrophe regional contractor repair-cost inflation, and Solvency-II annual multi-peril aggregate catastrophe treaty layering on authentic Norwegian business dates (zero Norwegian public holidays).
+Genuine patterns: (1) Three-band coastal stage-damage thresholds (`0.70m`, `1.85m`, `3.00m`) across 64 localized, multi-zone, and basin-wide winter storms; (2) zone-specific urban/rural localized repair baselines (`4.45` to `5.40 NOK k/sqm`) overlaid with a shared western Norway regional contractor capacity hinge (`K ~ 22 ksqm`); (3) 18 underwriting years (`2008/09` to `2025/26`) linking winter DJF NAO indices, western Norway precipitation, soil saturation, and autumn landslide/windstorm payouts.
+Problems by process: Legacy `VK-Z1..Z7` codes and pre-2024 `DD-MM-YYYY` dates arise from the January 2024 policy/claims cutover; absence of policy-level elevation tags arises from historical mutual policy forms; absence of claim demand-surge tags arises from standard paid-claims accounting; superseded `DRAFT_2026` register rows and expired `VKF-AGG-2026` layer arise from annual renewal roll-forward.
+Breadth: 12 shipped files across 3 categories (2 PDF, 1 XLSX, 7 CSV, 1 TSV, 1 JSON), 69,000+ total operational rows across 6 linked analytical tables plus 3 unlabelled corporate administration distractors.
 
 ## Template check
 
-Chain signature: assembly-reconciliation -> modeling -> uncertainty -> validation -> synthesis
-Question form: what (asks what projected 2027 Solvency-II 1-in-200-year net catastrophe capital margin stands across Vestland Kystgjensidig's seven underwriting zones and which zones require pre-winter capital injection)
-Nearest build: `guard.py check` returns 0 BLOCK (`max driver similarity 0.08` across all prior cards and client skeletons). Unlike `ag_task4` (which shares a nearby chain signature in healthcare operations capacity), `ag_task10` is Norwegian coastal catastrophe reinsurance Solvency-II capital allocation with staggered multi-year renewal resets, convex clustered storm-surge power laws, and chronological shared aggregate treaty exhaustion delivered as a board presentation deck plus Excel workbook; unlike `task30` (pptx+xlsx in another domain), `ag_task10` uses Shape 07 allocation-sensitivity with custom waterfall and treaty-exhaustion exhibits.
+Chain signature: `assembly-reconciliation -> decomposition-attribution -> modeling -> validation -> synthesis`
+Question form: `what` (with `pptx+xlsx` deliverables, second-sentence opener `compile`)
+Nearest build: `ag_task10` v1 (retired in place); differs from `ag_task4` and `ag_task12` v2 by combining spatial elevation-band deconvolution against an all-market cadastre, simultaneous multi-zone contractor congestion pricing, and synoptic-regime multi-peril aggregate treaty exhaustion in Solvency-II ORSA capital allocation (`guard.py heart ag_task10`: `WARN`, `0 BLOCK`).
 
 ## Frontier check
 
-Precedents: R2 uses N03, N12, L09; R3 uses L34, L39, N31; R4 uses L21, N22, L02; R5 uses L28; R6-R8 use L11, L32, L63 (same IDs in `generator/effort.json`).
-Shallow path checks: Flat portfolio-average renewal uplift and CPI-only indexation fail 2026 renewed cohort RMSE (F1); historical average storm loss, linear surge damage, and unclustered power-law curves fail 2024-2026 severe storm-cluster RMSE (F2); standalone unexhausted recoveries, pro-rata cap allocation, and severity-ordered cap replay fail 2019-2026 treaty bordereau RMSE (F3).
-Assumption made false: Flat renewal uplifts capturing low-elevation deductible resets, linear or unclustered storm curves capturing convex 14-day Rossby-wave storm-cluster losses, and pro-rata aggregate treaty allocations capturing chronological mid-season exhaustion are waved through by standard actuarial checks; D1..D6 refute all three simultaneously.
-Forcing: Solvency-II adequacy hurdles at `0.0 NOK M` (Capital Injection) and `35.0 NOK M` (Adequate); every honest variant (`20/20`, all `294/294` Cartesian combinations, and all `6/6` stream perturbations) holds the exact 7-zone tier schedule AND exact 7-zone ranking (`0/294` tier flips, `0/294` rank swaps) with zero straddling bands (minimum margin `5.78 NOK M` on `HARD-FJORD`), while every open zone's stump worth is `10.0x` to `50.3x` its family spread. Shortcuts miss cleanly on both sides of the hurdles.
-Noun swap: `guard.py check` returns 0 BLOCK; swapping nouns carries zero lessons or mechanisms from any prior build.
-Closed strategies: All three deciding lessons (`terms_reset_at_maturity`, `unknown_generating_process`, `term_ended_by_another_units_event`) are 100% open off the 45 closed strategies in `overused-strategies-2026-11-21.md`.
-Decisive steps: (1) S1 owns `C1_sogn_renewal_uplift_nok_m` (`58.04 NOK M`, prompt asks for Ytre Sogn's pending 2027 renewal uplift, D3+D6, 4 steps left once named); (2) S2 owns `C2_bergen_cluster_tail_nok_m` (`109.78 NOK M`, prompt asks for Bergen South's 1-in-200 winter storm-surge loss, D1+D4+D5, 4 steps left); (3) S3 owns `C3_sogn_minus_hard_treaty_spread_nok_m` (`22.00 NOK M`, prompt asks for the 2027 aggregate treaty recovery difference for Ytre Sogn minus Hardanger Inner Fjord, D2+D5+D6, 4 steps left). Independence lattice: drop S1/S2/S3 alone earns `46/42/38` v4-ECF; drop any pair earns `31/31/27` v4-ECF; drop all three earns `15` v4-ECF.
-Run routes: `generous` pushes all 7 zones to `52.44-118.80 NOK M` Adequate (`15` v4-ECF); `calibrated` is `none`; `hedge` (20/80, 35/65, 50/50) misclassifies all three Capital Injection zones (`15` v4-ECF); `cutoff` pushes all 7 zones below `-13.0 NOK M` Capital Injection (`15` v4-ECF).
-Validation handles: No shipped file observes projected 2027 Solvency-II net catastrophe capital margins; forcing rests on F1-F3 (`observes_target: False`).
-Forward window: 2027 winter 1-in-200 evaluation projects pending staggered multi-year renewals, clustered storm-surge scenario loads, and chronological shared treaty exhaustion beyond historical 2019-2026 seasons.
+Precedents: R2 cites `L02`, `L09`, `L58` (assuming all-market cadastre / linear scaling matches latent insurer strata); R3 cites `N03`, `L21`, `L57` (localized single-unit pricing ignoring simultaneous network congestion); R4 cites `L34`, `L39`, `L48` (unconditional historical average ignoring atmospheric regime shift); R5 cites `L28`; R6-R8 cite `L11`, `L32`, `L63`.
+Shallow path checks: Municipal cadastre weighting (S1) passes the 7-zone aggregate portfolio damaged-area check (`81.9` vs `82.1 ksqm`) but fails high-surge `SOGN-YTRE` residuals (`F1` `49.9%` vs `1.32%`); localized zone-mean / single-zone cost regression (S2) passes localized `BERGEN-S` storms but fails basin-wide cyclone unit costs (`F2` `25.2%` / `15.4%` vs `1.64%`); unconditional 18-year average (S3) reproduces the 18-year inland mean exactly but fails positive-NAO winter years (`F3` `50.9%` vs `1.13%`).
+Assumption made false: (1) All-insurer municipal cadastre does not equal Vestland's coastal mutual waterfront concentration; (2) single-zone storm repair costs do not hold under a simultaneous 7-zone cyclone exceeding western Norway's contractor capacity `K`; (3) unconditional autumn inland losses do not hold during a strongly positive NAO (`2.40`) winter cyclone regime.
+Forcing: Hurdles `0.0` and `35.0 NOK M`; nearest golden margin is `6.17 NOK M` (`SUNN-KYST`), widest family spread on `SUNN-KYST` is `1.76 NOK M` (3.5x clearance; 8.2x to 12.3x worth/spread on open zones); all 216 Cartesian variants hold 0 tier flips and 0 rank swaps; all 6 +/-4% to +/-5% parameter perturbations hold 0 flips.
+Noun swap: `guard.py heart ag_task10` passes with `0 BLOCK` across all client skeletons, approved ledger builds, and active cards (`severity: none` on reskin/templated checks).
+Closed strategies: Zero closed strategies from `overused-strategies-2026-11-21.md` decide the call. Nearest closed cards: `censoring` (zero censoring: 100% of 40,252 coastal claims and 5,022 inland claims are `CLOSED_PAID`), `repeated exposure` (zero consecutive-storm cluster carryover), `old basis` / `terms_reset_at_maturity` (zero renewal/deductible reset table), `term_ended_by_another_units_event` (zero chronological storm replay; treaty recovery is pro-rata by zone gross loss after synoptic-regime pre-winter erosion).
+Decisive steps:
+- S1 owns `C1_sogn_dmg_ksqm = 18.56 ksqm` (asked via "each zone's ... 1-in-200 inundated floor area" in `vestland_cat_capital_2027.xlsx` & `.pptx`; evidence in `historical_storm_claims_2014_2025.csv` + `coastal_storm_surge_gauges_2014_2025.csv` + `Stage_Damage_Schedule`; naming it still leaves per-zone simplex deconvolution).
+- S2 owns `C2_bergen_unit_cost_k = 8.69 NOK k/sqm` (asked via "contractor unit repair cost" in XLSX & PPTX; evidence in `historical_storm_claims_2014_2025.csv` aggregated across all 7 zones per storm; naming it still leaves joint 9-parameter regional capacity hinge fitting).
+- S3 owns `C3_remaining_treaty_m = 65.53 NOK M` (asked via "remaining 2027 coastal-surge aggregate treaty pool" in XLSX & PPTX; evidence in `north_atlantic_nao_monthly_2008_2026.tsv` + `inland_peril_claims_2008_2026.csv` + `Treaty_Layer_Terms`; naming it still leaves DJF NAO aggregation and convex regime modeling).
+- Independence lattice: Golden `(0,0,2,1,2,0,1)`; drop S1 -> `SOGN-YTRE` flips to `2`; drop S2 -> `BERGEN-S` flips to `1`; drop S3 -> `HARD-FJORD` flips to `1`; drop pairs flip two zones; drop all flips all open zones.
+Run routes: `generous` (over-correcting all 3 stumps simultaneously) puts all 7 zones in `Capital Injection` (`-50.9` to `-152.8 NOK M`, earns `9`/`17`); `calibrated` is `none` because zero shipped files observe policy elevations, demand-surge multipliers, or target 1-in-200 margins directly; `hedge` puts all 3 open zones above `0.0 NOK M` (`+11.8` to `+23.3 NOK M`, earns `9`/`17`); `cutoff` puts all 3 open zones above `0.0 NOK M` (`+7.8` to `+31.0 NOK M`, earns `16`/`28`).
+Validation handles:
+
+| Shipped File | S1 (`w_z`) directly observed or 1-file/2-file fittable? | S2 (`K, beta`) directly observed or 1-file/2-file fittable? | S3 (`E_inland | NAO`) directly observed or 1-file/2-file fittable? | Target (`Net_Margin`) observed? |
+|---|---|---|---|---|
+| `active_policy_register_2026.csv` | No (zero elevation field; floor area only) | No | No | No |
+| `historical_storm_claims_2014_2025.csv` | No (damaged sqm only; needs gauges + stage-damage curve + simplex deconvolution) | No (zero demand-surge flag; needs 7-zone storm aggregation + nonlinear hinge fit) | No | No |
+| `coastal_storm_surge_gauges_2014_2025.csv` | No (surge heights only; zero claims) | No | No | No |
+| `municipal_cadastre_elevation_2026.csv` | No (all-insurer municipal shares, NOT Vestland's mutual book) | No | No | No |
+| `north_atlantic_nao_monthly_2008_2026.tsv` | No | No | No (atmospheric index only; zero claims) | No |
+| `inland_peril_claims_2008_2026.csv` | No | No | No (settled payouts only; needs DJF NAO join + convex fit) | No |
+| `zone_underwriting_register.xlsx` | No (stage-damage curve & H_200 only) | No | No (treaty layer 175 xs 155 & NAO_200 only) | No |
+| `VKF_ORSA_Catastrophe_Standard_2027.pdf` | No | No | No | No |
+| `Actuarial_Data_Cutover_Note_2024.pdf` | No | No | No | No |
+| 3 corporate distractors (`branch_office_leases`, `mutual_member_dividends`, `bergen_hq_fleet`) | No | No | No | No |
+
+Forward window: Projected 2027 1-in-200 capital margins are not any historical storm average restated because (1) the 2027 1-in-200 scenario hits all seven zones simultaneously at `3.15` to `3.50 m` surge heights (`R_200 = 82.8 ksqm`), far above historical localized `BERGEN-S` events, triggering `1.61x` regional contractor demand surge, and (2) `NAO_200 = 2.40` places autumn inland peril losses at `264.5 NOK M` (2.2x the 18-year average), eroding `109.5 NOK M` of the shared aggregate treaty before winter surge hits.
 
 ## Semantic fork table
 
 | ID | Term or convention | Readings | Golden | Ruled out by |
 |---|---|---|---|---|
-| SF1 | Net 2027 Solvency-II capital margin identity | Exact `Allocated_Capital - Base_Loss - C1 - C2 + C3` vs omitting renewal uplift, storm-cluster tail, or aggregate treaty exhaustion | Full capital balance `Alloc - Base - C1 - C2 + C3` | Solvency-II Catastrophe Circular VKF-2027-02 Sec 1.2 |
-| SF2 | Pending 2027 renewal uplift estimator | OLS no-intercept, OLS with intercept, WLS age-weighted, Huber robust, pooled OLS, stratified cell means, Ridge | Per-zone OLS no-intercept on vintage age & low-elevation indicator (all 7 in battery) | `same call` (all inside `54.42-58.93 NOK M` C1 band) |
-| SF3 | Low-elevation parcel storm-surge deductible threshold | Parcel ground elevation strictly below `+3.5 m NN2000` (clear physical separation with smooth realistic spread across parcels) | Exact `< 3.5 m NN2000` statutory flood-deductible reset band | Solvency-II Catastrophe Circular VKF-2027-02 Sec 1.2(a) |
-| SF4 | Convex storm-surge & 14-day cluster severity estimator | Log-OLS with Duan smearing, raw log-OLS, direct NLS, Gamma log-link GLM, Huber log-regression, surge-weighted WLS, high-surge log-OLS | Per-zone log-OLS with Duan smearing (all 7 in battery) | `same call` (all inside `108.70-112.40 NOK M` C2 band) |
-| SF5 | 14-day Rossby-wave storm-cluster saturation definition | Storm event occurring within 14 calendar days of a prior regional storm event with surge >= 120 cm in the same underwriting zone | Exact 14-day prior-storm cluster definition derived from storm timestamps in D4 | Solvency-II Catastrophe Circular VKF-2027-02 Sec 1.2(b) |
-| SF6 | Chronological aggregate treaty replay granularity & tolerance | Exact daily arrival sequence, weekly-bucketed arrival sequence, deductible +/- 2.5 NOK M, aggregate limit +/- 3.0 NOK M | Exact chronological event-by-event replay against `85.0 NOK M` deductible / `185.0 NOK M` limit (all 6 in battery) | `same call` (all inside `18.15-22.77 NOK M` C3 spread band) |
-| SF7 | Legacy underwriting zone & meteorological station crosswalk | Resolve pre-2024 `VK-Z1`..`VK-Z7` and `NO-K1`..`NO-K7` via `Zone_Station_Crosswalk` in `coastal_zone_underwriting_register.xlsx` | Canonical zone and station codes | Policy Admin Migration Note 2024 & Crosswalk tab |
-| SF8 | Superseded zone register & endorsement versions | Retain `register_status = ACTIVE` in `coastal_zone_underwriting_register.xlsx` and `endorsement_status != SUPERSEDED` in `policy_renewal_endorsement_schedule_2024_2027.csv` | Active records only | Solvency-II Catastrophe Circular VKF-2027-02 Sec 2.1 |
-| SF9 | Date format harmonization | Parse mixed `DD-MM-YYYY` and `YYYY-MM-DD` strings across operational CSVs | ISO calendar dates | Standard parsing |
-| SF10 | Adequacy hurdles, total shortfall & priority rank | Capital Injection `< 0.0 NOK M`, Watchlist `0.0 to < 35.0 NOK M`, Adequate `>= 35.0 NOK M`; total capital shortfall `sum(max(0, -Margin_z))`; priority order ascending by net capital margin | Exact statutory definitions | Solvency-II Catastrophe Circular VKF-2027-02 Sec 1.3 (`same call`, 0 straddling, `294/294` combos hold tier & rank) |
+| SF1 | Active valuation base (`2027 ACTIVE` & `2026-10-31` policies vs drafts/snapshots) | Include `DRAFT_2026` zones, expired `VKF-AGG-2026`, or historical snapshots vs active 2027 base | Active 2027 zones, `VKF-AGG-2027`, and `2026-10-31` `ACTIVE` policies | `VKF_ORSA_Catastrophe_Standard_2027.pdf` Sec 1.1 |
+| SF2 | Multi-peril aggregate treaty layer & zone allocation | Chronological vs pro-rata zone allocation; `140 xs 140` expired vs `175 xs 155` active | Incremental coastal-surge pool `min(L, max(0, E_inl+G-A)) - min(L, max(0, E_inl-A))` allocated pro rata by zone gross loss | `VKF_ORSA_Catastrophe_Standard_2027.pdf` Sec 1.2(b) |
+| SF3 | Portfolio mean & capital shortfall | Exposure-weighted vs unweighted mean; net surplus vs shortfall `sum max(0, -Margin)` | Unweighted arithmetic mean across 7 zones; `sum max(0, -Margin)` in NOK M | `VKF_ORSA_Catastrophe_Standard_2027.pdf` Sec 2.1 |
+| SF4 | S1 elevation deconvolution loss / window | NLS vs Huber / weighted / soft-L1 / 2017+ / trimmed simplex deconvolution | Per-zone constrained simplex NLS (all 6 variants inside band) | `same call` (0/216 flips, 0/216 rank swaps) |
+| SF5 | S2 regional contractor surge loss / shape / window | Piecewise hinge NLS vs Huber / weighted / log-NLS / 2017+ / smooth power hinge | Joint 9-parameter regional capacity hinge NLS (all 6 variants inside band) | `same call` (0/216 flips, 0/216 rank swaps) |
+| SF6 | S3 positive-NAO inland peril functional form | Power hinge vs Huber / piecewise linear / quadratic / exponential / drop-oldest-3 | Positive-NAO power hinge (all 6 variants inside band) | `same call` (0/216 flips, 0/216 rank swaps) |
+| SF7 | Legacy `VK-Z1..Z7` codes & pre-2024 `DD-MM-YYYY` dates | Drop pre-2024 rows vs normalize via crosswalk | Normalize all pre-2024 rows via `Actuarial_Data_Cutover_Note_2024.pdf` & `Zone_Code_Crosswalk` | `Actuarial_Data_Cutover_Note_2024.pdf` Sec 1.1-1.2 |
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| Solvency-II adequacy hurdles | `< 0.0 NOK M` Capital Injection, `0.0 to < 35.0 NOK M` Watchlist, `>= 35.0 NOK M` Adequate | `VKF_Solvency_Catastrophe_Circular_2027.pdf` |
-| Shared regional aggregate catastrophe treaty structure | `85.0 NOK M` annual aggregate deductible, `185.0 NOK M` regional aggregate limit, chronological occurrence attachment | `coastal_zone_underwriting_register.xlsx` (`Treaty_Layer_Schedule`) |
-| Capital margin balance & shortfall definitions | `Margin_z = Allocated_Capital_z - Base_Loss_z - C1_z - C2_z + C3_z`, `Shortfall = sum(max(0, -Margin_z))`, low-elevation deductible reset `< 3.5 m NN2000`, 14-day prior-storm cluster window | `VKF_Solvency_Catastrophe_Circular_2027.pdf` |
-| Active zone allocated capital, base exposure loss & crosswalk | Active 7 coastal underwriting zones | `coastal_zone_underwriting_register.xlsx` (`ACTIVE`) |
-| Statutory 2027 1-in-200 winter storm-cluster scenario | 21 seasonal storm events (3 per zone with calendar arrival dates, surge heights cm, and scenario gross treaty loads) | `statutory_2027_winter_storm_scenario.csv` |
-| Pending 2027 renewal uplift (`C1`) | Estimated blindly from D3 + D6 (validated on renewed 2026 cohort F1) | `policy_renewal_endorsement_schedule_2024_2027.csv` |
-| Convex clustered storm-surge loss (`C2`) | Estimated blindly from D1 + D4 + D5 (validated on 2024-2026 severe storm clusters F2) | `storm_claims_loss_ledger_2019_2026.csv` + `north_sea_storm_track_archive_2019_2026.csv` |
-| Chronological aggregate treaty recovery (`C3`) | Estimated blindly from D2 + D5 + D6 (validated on 2019-2026 treaty bordereaux F3) | `aggregate_treaty_bordereau_2019_2026.csv` |
+| Stage-damage curves `threshold_b, slope_b, cap_b` | `(0.70, 0.36, 0.85)`, `(1.85, 0.42, 0.80)`, `(3.00, 0.34, 0.58)` | `zone_underwriting_register.xlsx` (`Stage_Damage_Schedule`) & `VKF-2027-02` Sec 1.2(a) |
+| Active treaty attachment `A` and limit `L` | `155.0 NOK M`, `175.0 NOK M` | `zone_underwriting_register.xlsx` (`Treaty_Layer_Terms`) & `VKF-2027-02` Sec 1.2(b) |
+| 1-in-200 design surge heights `H_200` and `NAO_200` | `3.15` to `3.50 m` per zone; `NAO_200 = 2.40` | `zone_underwriting_register.xlsx` (`Zone_Capital_Register`) & `VKF-2027-02` Sec 1.2 |
+| Adequacy hurdles | `0.0 NOK M` (`Capital Injection`), `35.0 NOK M` (`Adequate`) | `VKF_ORSA_Catastrophe_Standard_2027.pdf` Sec 1.3 |
+| Per-zone hidden elevation shares `w_z` | Fitted per zone (e.g. `SOGN-YTRE: 52%/40%/8%`) | Estimated strictly from `historical_storm_claims_2014_2025.csv` + `coastal_storm_surge_gauges_2014_2025.csv` |
+| Regional contractor capacity `K` & surge slope `beta` | Fitted (`K ~ 21.8 ksqm`, `beta ~ 0.218`, `1.61x` at `R_200`) | Estimated strictly from 64 storms across all 7 zones in `historical_storm_claims_2014_2025.csv` |
+| Conditional inland peril expectation `E_inland` at `NAO=2.40` | Fitted (`~264.5 NOK M` -> `65.53 NOK M` remaining treaty) | Estimated strictly from `north_atlantic_nao_monthly_2008_2026.tsv` + `inland_peril_claims_2008_2026.csv` (spread `9.5 NOK M`) |
 
-Variant battery: 20 variants and 294 Cartesian combinations run across S1 (7 estimators), S2 (7 estimators), and S3 (6 replay/tolerance variants) plus 6 stream perturbations; every variant files the exact same 7-zone adequacy tier call AND exact 7-zone ascending rank order with zero straddling bands.
+Variant battery: 216 variants (6 S1 specs x 6 S2 specs x 6 S3 specs) plus 6 +/-4% to +/-5% parameter perturbations were run and file one answer (0/216 tier flips, 0/216 rank swaps, 0/6 perturbation flips).
 
 ## Closure table
 
 | Axis | Closure |
 |---|---|
-| 1 | Population: all 7 Vestland Kystgjensidig Forsikring coastal underwriting zones (`SOGN-YTRE`, `BERGEN-S`, `HARD-FJORD`, `SUNN-KYST`, `NORD-FJORD`, `HAUG-NES`, `ROMS-BUKT`). |
-| 2 | Outcome unit: projected 2027 Solvency-II 1-in-200-year net catastrophe capital margin in literal `NOK` millions. |
-| 3 | Time window: 2019-2026 historical claims, storm tracks, renewals, and treaty bordereaux evaluated as of `2026-10-31`, projected to the 2027 winter storm season. |
-| 4 | Net capital margin identity: `Margin_z = Allocated_Capital_z - Base_Loss_z - C1_z - C2_z + C3_z`. |
-| 5 | Renewal uplift `C1`: exposure-weighted sum over pending 2027 policies of multi-year vintage-age CPI catch-up plus low-elevation (`< 3.5 m NN2000`) deductible reset uplift. |
-| 6 | Clustered storm-surge tail `C2`: sum over each zone's 3 statutory 2027 winter storm events evaluated on calibrated convex power-law surge curves with 14-day cluster saturation amplification. |
-| 7 | Effective aggregate treaty recovery `C3`: chronological event-by-event replay of all 21 statutory 2027 regional storm events against the shared `85.0 NOK M` deductible and `185.0 NOK M` regional cap. |
-| 8 | Critical component C1: `C1_sogn_renewal_uplift_nok_m` (`58.04 NOK M`), Ytre Sogn pending 2027 renewal uplift. |
-| 9 | Critical component C2: `C2_bergen_cluster_tail_nok_m` (`109.78 NOK M`), Bergen South 1-in-200 winter storm-surge loss. |
-| 10 | Critical component C3: `C3_sogn_minus_hard_treaty_spread_nok_m` (`22.00 NOK M`), Ytre Sogn minus Hardanger Inner Fjord 2027 aggregate treaty recovery difference. |
-| 11 | Adequacy tiers: Capital Injection `< 0.0 NOK M`, Watchlist `0.0 to < 35.0 NOK M`, Adequate `>= 35.0 NOK M`. |
-| 12 | Priority capital injection sequence: ascending net capital margin (`1. SOGN-YTRE`, `2. BERGEN-S`, `3. HARD-FJORD`), followed by Watchlist (`4. SUNN-KYST`, `5. NORD-FJORD`) and Adequate (`6. HAUG-NES`, `7. ROMS-BUKT`). |
-| 13 | Cohort & portfolio totals: Capital Injection unweighted mean (`-15.24 NOK M`), Adequate unweighted mean (`72.62 NOK M`), full-portfolio unweighted mean (`19.67 NOK M`), total capital shortfall below zero (`45.71 NOK M`). |
-| 14 | Uncertainty ranges: cross-specification min-max envelopes across the 20-variant / 294-combination Cartesian battery (zero straddling bands, zero rank swaps). |
-| 15 | Crosswalk resolution: map legacy pre-2024 `VK-Z1`..`VK-Z7` and `NO-K1`..`NO-K7` via `Zone_Station_Crosswalk`. |
-| 16 | Version filtering: retain `register_status = ACTIVE` and active non-superseded policy endorsements. |
-| 17 | Date normalization: parse European `DD-MM-YYYY` and ISO `YYYY-MM-DD` strings uniformly across all operational CSVs. |
-| 18 | Distractor exclusion: pleasure-craft marina hull renewals, commercial aquaculture net-pen inspections, and inland forestry fire-watch logs sit outside residential/commercial coastal storm-surge Solvency-II modeling. |
-| 19 | Component independence: C1, C2, C3 each fall with exactly one stump alone. |
-| 20 | Method freedom: any honest blind parametric or nonparametric estimator passing F1-F3 lands inside the 20-variant / 294-combination bands and files the exact same 7-zone tier call and ranking. |
-| 21 | Deliverables: `vestland_cat_capital_2027.pptx` and `vestland_cat_capital_2027.xlsx`. |
-| 22 | Display rounding: 2-decimal NOK millions in decks and workbooks (never dictated in `prompt.txt`). |
+| 1 | Population pinned to 7 `ACTIVE` 2027 underwriting zones and `2026-10-31` `ACTIVE` policies (`VKF-2027-02` Sec 1.1). |
+| 2 | Outcome pinned to projected 2027 Solvency-II 1-in-200 net retained catastrophe capital margin in `NOK M` (`VKF-2027-02` Sec 1.2). |
+| 3 | Accounting balance pinned: `Allocated_Capital - Inundated_Area_ksqm * Unit_Repair_Cost_k + Treaty_Recovery` (`VKF-2027-02` Sec 1.2). |
+| 4 | Stage-damage curve formula and band parameters pinned in `VKF-2027-02` Sec 1.2(a) and `Stage_Damage_Schedule`. |
+| 5 | 1-in-200 design surge heights `H_200` and `NAO_200 = 2.40` pinned in `Zone_Capital_Register` and `VKF-2027-02` Sec 1.2. |
+| 6 | Active multi-peril aggregate treaty `VKF-AGG-2027` (`175 xs 155 NOK M`) pinned in `Treaty_Layer_Terms` and `VKF-2027-02` Sec 1.2(b). |
+| 7 | Incremental coastal-surge treaty pool formula `min(L, max(0, E_inland + G - A)) - min(L, max(0, E_inland - A))` pinned in `VKF-2027-02` Sec 1.2(b). |
+| 8 | Pro-rata treaty allocation across zones by gross 1-in-200 coastal surge loss share pinned in `VKF-2027-02` Sec 1.2(b). |
+| 9 | Adequacy hurdles (`>= 35.0` Adequate, `0.0 to < 35.0` Watchlist, `< 0.0` Capital Injection) pinned in `VKF-2027-02` Sec 1.3. |
+| 10 | Portfolio mean pinned as unweighted arithmetic mean across 7 zones (`VKF-2027-02` Sec 2.1). |
+| 11 | Total capital shortfall pinned as `sum max(0, -Net_Capital_Margin)` in `NOK M` (`VKF-2027-02` Sec 2.1). |
+| 12 | Exclusion of 4 `DRAFT_2026` zone rows, 1 expired `VKF-AGG-2026` treaty row, and historical policy snapshots pinned in `VKF-2027-02` Sec 1.1. |
+| 13 | Legacy `VK-Z1..VK-Z7` crosswalk pinned in `Actuarial_Data_Cutover_Note_2024.pdf` Sec 1.2 and `Zone_Code_Crosswalk`. |
+| 14 | Pre-2024 `DD-MM-YYYY` vs 2024+ `YYYY-MM-DD` date format cutover pinned in `Actuarial_Data_Cutover_Note_2024.pdf` Sec 1.1. |
+| 15 | Underwriting-year definition (1 September to 31 August) pinned in `VKF-2027-02` Sec 1.2(b) and `Actuarial_Data_Cutover_Note_2024.pdf` Sec 2.2. |
+| 16 | Winter NAO index season (`DJF_WINTER` Dec-Jan-Feb) self-evident via `season_tag` in `north_atlantic_nao_monthly_2008_2026.tsv`. |
+| 17 | All 40,252 historical coastal claims and 5,022 inland claims are 100% `CLOSED_PAID` (zero IBNR/censoring fork). |
+| 18 | Deliverable ordering (descending projected net capital margin) and workbook tab structure pinned in `VKF-2027-02` Sec 2.2. |
+| 19 | S1 simplex loss/weighting/window estimator choices closed by 216-variant band (`0` call flips, `0` rank swaps). |
+| 20 | S2 contractor hinge loss/shape/window estimator choices closed by 216-variant band (`0` call flips, `0` rank swaps). |
+| 21 | S3 convex NAO functional form choices closed by 216-variant band (`0` call flips, `0` rank swaps). |
+| 22 | Zero unfiled constants: every structural parameter is estimated purely from shipped files with exact pack-native precision. |
 
 ## Literal reader
 
-A reader following Solvency-II Catastrophe Capital Circular VKF-2027-02 literally computes each of Vestland Kystgjensidig Forsikring's seven coastal underwriting zones' projected 2027 1-in-200-year net catastrophe capital margin as `Allocated_Capital - Base_Loss - C1 - C2 + C3` across the six interlinked production datasets, classifies every zone against `[0.0 NOK M, 35.0 NOK M]`, ranks zones in ascending net capital margin order for pre-winter capital injection, reports Ytre Sogn's pending 2027 renewal uplift, Bergen South's 1-in-200 winter storm-surge loss, the 2027 aggregate treaty recovery difference for Ytre Sogn minus Hardanger Inner Fjord, Capital Injection and Adequate group averages, full-portfolio mean margin, and total capital shortfall below zero, and delivers the board presentation deck and Excel reconciliation workbook. Because zero artificial scoring weights or statistical formulas appear in any filed document, the literal reader must discover and solve S1, S2, and S3 from production cross-table evidence validated on F1-F3.
+- `VKF_ORSA_Catastrophe_Standard_2027.pdf` Sec 1.1: Drops 4 `DRAFT_2026` zone rows, 1 expired 2026 treaty row, and filters policies to `2026-10-31` `ACTIVE` (`5,810` active policies).
+- `VKF_ORSA_Catastrophe_Standard_2027.pdf` Sec 1.2: Evaluates `Net_Margin = Allocated_Capital - (Inundated_Area_ksqm * Unit_Repair_Cost_k) + Pro_Rata_Remaining_Treaty` under `H_200`, `NAO_200 = 2.40`, and `175 xs 155 NOK M`.
+- `VKF_ORSA_Catastrophe_Standard_2027.pdf` Sec 1.3 & 2.1-2.2: Assigns `Adequate`, `Watchlist`, `Capital Injection`, computes unweighted portfolio mean (`20.50 NOK M`) and shortfall (`61.66 NOK M`), and orders XLSX/PPTX descending.
+- `Actuarial_Data_Cutover_Note_2024.pdf` Sec 1.1-1.2: Normalizes `VK-Z1..Z7` and pre-2024 `DD-MM-YYYY` dates across all four historical feeds.
 
 ## Prompt contract
 
-Any voice rewrite must preserve: (1) the core question asking for the projected 2027 Solvency-II 1-in-200-year net catastrophe capital margin across Vestland Kystgjensidig's seven underwriting zones and which zones require pre-winter capital injection, and (2) the board presentation deck and linked reconciliation workbook covering each zone's projected net capital margin, adequacy tier, portfolio mean margin, tier averages, and total capital shortfall, plus Ytre Sogn's pending 2027 renewal uplift, Bergen South's 1-in-200 winter storm-surge loss, and the 2027 aggregate treaty recovery difference for Ytre Sogn minus Hardanger Inner Fjord. Never add rounding rules, attached filenames, data-gap explanations, method names, warning words, or a requester title.
+Keep the question-first opening ("What projected 2027 Solvency-II 1-in-200-year net retained catastrophe capital margin should Vestland Kystgjensidig Forsikring book across our seven western Norwegian underwriting zones..."), the three adequacy categories, the PPTX and linked XLSX deliverables with each zone's projected net capital margin, 1-in-200 inundated floor area, contractor unit repair cost, aggregate catastrophe treaty recovery, adequacy tier, plus the remaining 2027 coastal-surge aggregate treaty pool, portfolio mean margin, and total capital shortfall. Never add rounding rules, never name individual zones or stumps, never name attached files, never hint at cadastre divergence, contractor congestion, or NAO convexity.
 
 ## Build brief
 
-World: Vestland Kystgjensidig Forsikring (Norway, NOK millions, `Europe/Oslo`), 7 coastal mutual underwriting zones (`SOGN-YTRE`, `BERGEN-S`, `HARD-FJORD`, `SUNN-KYST`, `NORD-FJORD`, `HAUG-NES`, `ROMS-BUKT`), extract as-of `2026-10-31`, 2027 winter storm-season evaluation, exact `core.py` Seed 1047 arrays (`TIER_LINES=[0.0, 35.0]`).
-Frozen: All `core.py` generating parameters, Seed 1047 arrays, blind estimators, 20-variant / 294-combination Cartesian battery, falsification F1-F3, and `figures.json` targets (`SOGN-YTRE -27.49`, `BERGEN-S -12.44`, `HARD-FJORD -5.78`, `SUNN-KYST 12.40`, `NORD-FJORD 25.79`, `HAUG-NES 55.69`, `ROMS-BUKT 89.54 NOK M`, `C1 58.04`, `C2 109.78`, `C3 Spread 22.00`, `Injection Mean -15.24`, `Adequate Mean 72.62`, `Portfolio Mean 19.67`, `Total Shortfall 45.71 NOK M`).
-Files: 10 usable files + 3 unlabelled distractors spanning `{csv, tsv, json, xlsx, pdf}` in `target/`: `VKF_Solvency_Catastrophe_Circular_2027.pdf`, `Policy_Admin_Migration_Note_2024.pdf`, `storm_claims_loss_ledger_2019_2026.csv` (>25k rows -> CSV #1), `north_sea_storm_track_archive_2019_2026.csv` (>21k rows -> CSV #2), `policy_renewal_endorsement_schedule_2024_2027.csv` (~3,900 rows), `cohort_2026_renewal_audit.tsv` (~640 rows), `aggregate_treaty_bordereau_2019_2026.csv` (168 historical storm-event rows across 8 winter seasons), `statutory_2027_winter_storm_scenario.csv` (21 statutory winter storm events), `coastal_zone_underwriting_register.xlsx` (3 tabs: `Zone_Capital_Register` with 7 `ACTIVE` + 4 `DRAFT_2026`, `Zone_Station_Crosswalk`, `Treaty_Layer_Schedule`), plus 3 unlabelled distractors (`pleasure_craft_marina_renewals_2026.csv`, `aquaculture_netpen_inspections_2026.csv`, `inland_forestry_firewatch_2026.json`).
-Never filed: Never mention exact power-law surge exponents, cluster amplification factors, CPI uplift slopes, deductible reset multipliers, or golden zone capital margins anywhere in `target/` or `prompt.txt`.
-Goldens: `vestland_cat_capital_2027.pptx` (executive board presentation deck with clean matplotlib exhibits) and `vestland_cat_capital_2027.xlsx` (6-tab live-formula Excel workbook normalized via `postprocess.normalize_ooxml(..., excel=True)` and verified via LibreOffice Calc).
-Free: Authentic Norwegian Vestland mutual insurer nomenclature, European/ISO mixed dates, Layer 1 operational feeds, distractor contents, and deck/workbook visual styling.
+World: Vestland Kystgjensidig Forsikring (Bergen, Norway), 7 western Norwegian coastal underwriting zones (`Seed 1091`).
+Frozen: `ag_task10/generator/core.py` parameters, seed `1091`, `216`-variant battery, `0/35 NOK M` hurdles, `175 xs 155 NOK M` treaty, zero validation handles, zero censoring.
+Files:
+- `VKF_ORSA_Catastrophe_Standard_2027.pdf`: Pure Solvency-II WHAT standard (`officepdf.build`, author `Sindre Solberg`).
+- `Actuarial_Data_Cutover_Note_2024.pdf`: Pure IT crosswalk & archive description (`officepdf.build`, author `Mads Lindholm`, `created = 2026-10-20`).
+- `zone_underwriting_register.xlsx`: 4 tabs (`Zone_Capital_Register`, `Zone_Code_Crosswalk`, `Stage_Damage_Schedule`, `Treaty_Layer_Terms`; author `Ingrid Haugen`).
+- `active_policy_register_2026.csv`: 23,240 rows (`5,810` active Oct-2026 policies + 2023-2025 snapshots; ZERO elevation column).
+- `historical_storm_claims_2014_2025.csv`: 40,252 closed claims across 64 storms (100% `CLOSED_PAID`; ZERO elevation or demand-surge column).
+- `coastal_storm_surge_gauges_2014_2025.csv`: 448 storm-zone tide-gauge readings.
+- `municipal_cadastre_elevation_2026.csv`: 84 Kartverket all-insurer municipal elevation rows.
+- `north_atlantic_nao_monthly_2008_2026.tsv`: 216 monthly NAO / precipitation / soil-saturation records (18 underwriting years).
+- `inland_peril_claims_2008_2026.csv`: 5,022 settled autumn/early-winter inland peril claims.
+- 3 unlabelled corporate distractors: `branch_office_leases_2026.csv`, `mutual_member_dividends_2025.csv`, `bergen_hq_fleet_mileage_2026.json`.
+Never filed: No policy elevation tags, no claim demand-surge multipliers, no pre-computed treaty table, no right-censored claims, no data dictionary/manifest/readme, no `Base - C1 - C2 - C3` handout.
+Goldens: `vestland_cat_capital_2027.pptx` (author `Hakon Brekke`) and `vestland_cat_capital_2027.xlsx` (author `Astrid Nygaard`, 6 live-formula tabs verified via LibreOffice Calc, 100% sourced from `figures.json`).
+Free: Distractor texture, PPTX chart styling, and Norwegian business-day timestamps.
 
 ## Tried and rejected
 
-- Initial GPD tail-index prototype fitting 2-parameter GPD shape `xi` on 90 events raised to `720^xi` yielded a 169 NOK M family spread. Replaced with empirical convex power-law surge-damage curves + 14-day Rossby-wave storm-cluster saturation calibrated on 26,000+ historical storm claims (`D1`+`D4`) evaluated on the statutory 2027 winter storm-cluster scenario (`D5`), collapsing spread to `3.00 NOK M` while maintaining `10.0x` stump worth.
-- First Seed 1047 calibration had `BERGEN-S` `OFS2` at `-0.1 NOK M` and close spacing between `SUNN-KYST` and `NORD-FJORD` (`182/294` rank swaps). Tuned zone allocated capital baselines (`SOGN-YTRE 76`, `BERGEN-S 126`, `HARD-FJORD 64`, `SUNN-KYST 82`, `NORD-FJORD 49`) to achieve `0/294` Cartesian tier flips, `0/294` rank swaps, `0/6` perturbation flips, and all 3 coded OFS shortcuts missing both call and component (`CORE PASS level 5`, `36/36 PASS`).
-
+- `ag_task10` v1 (Staggered renewal uplift + 14-day Rossby cluster + chronological treaty replay): Retired in v2 audit due to `guard.py heart BLOCK` on `G14` / `purchase_order_or_contract`, overlap with closed cards (`terms_reset_at_maturity`, `repeated_exposure_response`, `term_ended_by_another_units_event`), and labeled validation handles (`parcel_elevation_m`, `renewed_exposure_nok_m`).
+- Unbalanced `SOGN-YTRE` cadastre shift with `BERGEN-S`/`SOGN-YTRE` only `2.5 NOK M` apart: Rejected after Run 1 caused `C2` to couple weakly with S1 and produced 108/216 rank swaps between #6 and #7; balancing `ROMS-BUKT` cadastre and separating `BERGEN-S` (`-20.35`) from `SOGN-YTRE` (`-31.12`) achieved `34/34 CORE PASS level 5`, strict component independence, and `0/216` rank swaps.

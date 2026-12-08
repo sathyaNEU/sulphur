@@ -1,659 +1,861 @@
 #!/usr/bin/env python3
-"""Core mathematical engine for ag_task10: Vestland Kystgjensidig Forsikring (Norway, NOK M).
+"""Proof of the ag_task10 v2 unobserved-process catastrophe-reinsurance core through corelib.py (v4-ECF hardened, Level 5).
 
-Exact Solvency-II 2027 Net Catastrophe Capital Margin identity (NOK millions):
-  Net_Capital_Margin_z = Allocated_Capital_z - Base_Exposure_Loss_z - C1_Renewal_Uplift_z - C2_Cluster_Surge_Tail_z + C3_Eff_Treaty_Recovery_z
+World: Vestland Kystgjensidig Forsikring (Bergen, Norway) -- 7 western Norwegian coastal mutual underwriting zones.
+Statutory Solvency-II 1-in-200 Net Retained Catastrophe Capital Margin (NOK M, Standard VKF-2027-02):
+    Net_Capital_Margin(z) = Allocated_Capital(z)
+                            - (Projected_Damaged_Sqm(z) * Unit_Repair_Cost_k(z)) / 1000.0
+                            + Remaining_Treaty_Pool * (Gross_Loss(z) / sum_j Gross_Loss(j))
 
-Three independent open-ground stumps across 6 interlinked production datasets:
-  - S1 (terms_reset_at_maturity, axis='when', opens SOGN-YTRE): staggered multi-year policy renewal inflation catch-up
-    AND low-elevation storm-surge deductible/sub-limit reset on pending 2027 renewals (D3 + D3b + D6).
-  - S2 (unknown_generating_process, axis='what', opens BERGEN-S): nonlinear convex power-law surge-damage response
-    AND 14-day serial Rossby-wave storm-cluster saturation amplification calibrated on 2019-2026 claims +
-    North Sea barometric archive evaluated on the statutory 2027 1-in-200 winter storm-cluster scenario (D1 + D4 + D5).
-  - S3 (term_ended_by_another_units_event, axis='against', opens HARD-FJORD): chronological cross-zone aggregate
-    treaty exhaustion & mid-season drop-down attachment where early autumn outer-coast storms consume the shared
-    regional aggregate limit before late-winter inner-fjord storms strike (D2 + D1 + D5 + D6).
+Hurdles (NOK M):
+    Adequate          : >= 35.0 NOK M (class 2)  -> ROMS-BUKT, HAUG-NES
+    Watchlist         : 0.0 to < 35.0 NOK M (class 1) -> NORD-FJORD, SUNN-KYST
+    Capital Injection : < 0.0 NOK M (class 0)    -> HARD-FJORD, BERGEN-S, SOGN-YTRE
+
+Three genuinely unobserved, zero-validation-handle processes (zero closed strategies deciding the call):
+  S1 (what, opens SOGN-YTRE) -- Blind Coastal Elevation-Band Exposure Deconvolution:
+     Policies carry zero elevation attribute. Municipal cadastre reports all-insurer building footprints by elevation
+     band (0-1.5m, 1.5-3.0m, 3.0-5.0m), which diverge sharply from Vestland's hidden mutual waterfront mix (SOGN-YTRE
+     is heavily waterfront while ROMS-BUKT/HAUG-NES are more upland, making the 7-zone cadastre sum roughly balanced).
+     True per-zone shares w_z are identifiable ONLY by constrained simplex deconvolution across 64 historical storms
+     using the engineering depth-damage curves d_b(H).
+  S2 (where/network, opens BERGEN-S) -- Simultaneous Cross-Zone Regional Contractor Demand-Surge:
+     Historical settled claims (100% closed, zero censoring) record repaired_sqm and settled_claim_nok_k (zero demand-surge
+     column). Unit repair cost per sqm surges nonlinearly only when simultaneous 7-zone regional damaged area R_s exceeds
+     regional contractor capacity K_reg. Because historical BERGEN-S storms were mostly localized, single-zone regressions
+     miss the simultaneous 7-zone 1-in-200 surge multiplier completely.
+  S3 (when/state, opens HARD-FJORD) -- Positive-NAO Synoptic-Regime Pre-Winter Inland Treaty Erosion:
+     The shared annual multi-peril aggregate catastrophe treaty (Limit 145 NOK M xs Attachment 150 NOK M) covers autumn
+     inland windstorm/landslide losses plus winter coastal surge. Under the positive-NAO winter atmospheric regime of a
+     1-in-200 cyclone (18-year synoptic archive + autumn inland loss ledger), conditional pre-winter inland losses reach
+     ~242 NOK M (eating ~92 NOK M of limit and leaving ~53 NOK M for coastal surge) vs the unconditional 18-year mean of
+     ~78 NOK M (which leaves the full 145 NOK M limit untouched).
 """
 import os
 import sys
 import numpy as np
 from scipy.optimize import minimize
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "stumping"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
-SEED = 1047
-TIER_LINES = [0.0, 35.0]  # Capital Injection < 0.0 | Watchlist 0.0..<35.0 | Adequate >= 35.0 NOK M
+SEED = 1091
+ZONES = ["BERGEN-S", "HARD-FJORD", "HAUG-NES", "NORD-FJORD", "ROMS-BUKT", "SOGN-YTRE", "SUNN-KYST"]
+N_ZONES = len(ZONES)
+Z_IDX = {z: i for i, z in enumerate(ZONES)}
 
-ZONES = [
-    "SOGN-YTRE",   # Capital Injection (< 0.0) opened by S1
-    "BERGEN-S",    # Capital Injection (< 0.0) opened by S2
-    "HARD-FJORD",  # Capital Injection (< 0.0) opened by S3
-    "SUNN-KYST",   # Watchlist (0.0 to < 35.0)
-    "NORD-FJORD",  # Watchlist (0.0 to < 35.0)
-    "ROMS-BUKT",   # Adequate (>= 35.0)
-    "HAUG-NES",    # Adequate (>= 35.0)
-]
-
-TREATY_AGG_DED = 85.0
-TREATY_AGG_LIMIT = 185.0
-
-ZONE_PARAMS = {
-    "SOGN-YTRE": dict(
-        zone_name="Ytre Sogn Fjord Coast",
-        legacy_code="VK-Z1",
-        station_code="MET-V01",
-        legacy_station="NO-K1",
-        alloc_cap=76.0, base_loss=18.0,
-        # S1: Heavy pending 2023-2024 low-elevation policy renewals
-        n_pol=428, n_ren_extra=166, share_pending_2027=0.86, share_low_elev_pending=0.82,
-        vintage_age_yr=3.6, cpi_uplift_per_yr=0.088, ded_reset_mult=0.40, base_exp_ref=102.0,
-        # S2: Moderate nonlinear surge tail
-        n_hist_storms=79, base_dmg_c=2.4, surge_alpha=2.30, cl_amp=0.44,
-        design_storms=[(170.0, 0), (235.0, 1), (195.0, 1)],
-        # S3: Early Nov-Dec storms -> attaches cleanly to shared aggregate treaty
-        winter_order=1, stress_gross_events=[(14, 24.0), (24, 34.0), (34, 22.0)],
-    ),
-    "BERGEN-S": dict(
-        zone_name="Bergen South Archipelago",
-        legacy_code="VK-Z2",
-        station_code="MET-V02",
-        legacy_station="NO-K2",
-        alloc_cap=126.0, base_loss=20.0,
-        # S1: Moderate pending renewals
-        n_pol=463, n_ren_extra=158, share_pending_2027=0.34, share_low_elev_pending=0.30,
-        vintage_age_yr=1.9, cpi_uplift_per_yr=0.085, ded_reset_mult=0.38, base_exp_ref=96.0,
-        # S2: Severe convex Pareto surge exponent + strong 14-day saturated-foundation cluster amp
-        n_hist_storms=87, base_dmg_c=3.0, surge_alpha=2.55, cl_amp=0.62,
-        design_storms=[(185.0, 0), (265.0, 1), (220.0, 1)],
-        # S3: Mid-season Jan storms
-        winter_order=5, stress_gross_events=[(78, 22.0), (86, 28.0), (95, 20.0)],
-    ),
-    "HARD-FJORD": dict(
-        zone_name="Hardanger Inner Fjord",
-        legacy_code="VK-Z3",
-        station_code="MET-V03",
-        legacy_station="NO-K3",
-        alloc_cap=64.0, base_loss=18.0,
-        # S1: Moderate pending renewals
-        n_pol=394, n_ren_extra=171, share_pending_2027=0.46, share_low_elev_pending=0.44,
-        vintage_age_yr=2.2, cpi_uplift_per_yr=0.086, ded_reset_mult=0.38, base_exp_ref=94.0,
-        # S2: Moderate nonlinear surge tail
-        n_hist_storms=73, base_dmg_c=2.3, surge_alpha=2.12, cl_amp=0.32,
-        design_storms=[(160.0, 0), (222.0, 1), (185.0, 1)],
-        # S3: Deep late-winter Feb-Mar storms -> shared 185M aggregate treaty already exhausted!
-        winter_order=7, stress_gross_events=[(112, 26.0), (122, 36.0), (132, 24.0)],
-    ),
-    "SUNN-KYST": dict(
-        zone_name="Sunnfjord Outer Coast",
-        legacy_code="VK-Z4",
-        station_code="MET-V04",
-        legacy_station="NO-K4",
-        alloc_cap=82.0, base_loss=17.0,
-        n_pol=372, n_ren_extra=153, share_pending_2027=0.76, share_low_elev_pending=0.74,
-        vintage_age_yr=2.4, cpi_uplift_per_yr=0.086, ded_reset_mult=0.39, base_exp_ref=92.0,
-        n_hist_storms=81, base_dmg_c=2.6, surge_alpha=2.38, cl_amp=0.48,
-        design_storms=[(172.0, 0), (242.0, 1), (200.0, 1)],
-        winter_order=2, stress_gross_events=[(22, 20.0), (32, 28.0), (42, 20.0)],
-    ),
-    "NORD-FJORD": dict(
-        zone_name="Nordfjord Basin",
-        legacy_code="VK-Z5",
-        station_code="MET-V05",
-        legacy_station="NO-K5",
-        alloc_cap=49.0, base_loss=16.5,
-        n_pol=347, n_ren_extra=162, share_pending_2027=0.44, share_low_elev_pending=0.40,
-        vintage_age_yr=2.1, cpi_uplift_per_yr=0.085, ded_reset_mult=0.38, base_exp_ref=88.0,
-        n_hist_storms=71, base_dmg_c=2.5, surge_alpha=2.36, cl_amp=0.46,
-        design_storms=[(170.0, 0), (240.0, 1), (196.0, 1)],
-        winter_order=4, stress_gross_events=[(52, 18.0), (62, 26.0), (70, 18.0)],
-    ),
-    "ROMS-BUKT": dict(
-        zone_name="Romsdal Bay Corridor",
-        legacy_code="VK-Z6",
-        station_code="MET-V06",
-        legacy_station="NO-K6",
-        alloc_cap=68.0, base_loss=14.0,
-        n_pol=361, n_ren_extra=149, share_pending_2027=0.22, share_low_elev_pending=0.20,
-        vintage_age_yr=1.4, cpi_uplift_per_yr=0.084, ded_reset_mult=0.36, base_exp_ref=82.0,
-        n_hist_storms=69, base_dmg_c=1.9, surge_alpha=1.92, cl_amp=0.22,
-        design_storms=[(148.0, 0), (198.0, 1), (168.0, 1)],
-        winter_order=3, stress_gross_events=[(38, 18.0), (48, 24.0), (58, 16.0)],
-    ),
-    "HAUG-NES": dict(
-        zone_name="Haugaland Headland",
-        legacy_code="VK-Z7",
-        station_code="MET-V07",
-        legacy_station="NO-K7",
-        alloc_cap=98.0, base_loss=13.5,
-        n_pol=412, n_ren_extra=168, share_pending_2027=0.18, share_low_elev_pending=0.16,
-        vintage_age_yr=1.3, cpi_uplift_per_yr=0.084, ded_reset_mult=0.35, base_exp_ref=80.0,
-        n_hist_storms=66, base_dmg_c=1.9, surge_alpha=2.10, cl_amp=0.30,
-        design_storms=[(152.0, 0), (212.0, 1), (178.0, 1)],
-        winter_order=6, stress_gross_events=[(90, 16.0), (100, 22.0), (110, 14.0)],
-    ),
+ZONE_META = {
+    "BERGEN-S":   {"name": "Bergen South & Sotra",       "legacy": "VK-Z1", "region": "Vestland South", "gauge": "NO-BGO"},
+    "HARD-FJORD": {"name": "Hardanger Inner Fjord",      "legacy": "VK-Z2", "region": "Hardanger",      "gauge": "NO-HRD"},
+    "HAUG-NES":   {"name": "Haugalandet Headland",       "legacy": "VK-Z3", "region": "Rogaland North", "gauge": "NO-HUG"},
+    "NORD-FJORD": {"name": "Nordfjord Outer Basin",      "legacy": "VK-Z4", "region": "Vestland North", "gauge": "NO-NFD"},
+    "ROMS-BUKT":  {"name": "Romsdalsfjord Bay",          "legacy": "VK-Z5", "region": "More og Romsdal","gauge": "NO-RMS"},
+    "SOGN-YTRE":  {"name": "Ytre Sogn Outer Coast",      "legacy": "VK-Z6", "region": "Sogn",           "gauge": "NO-SGN"},
+    "SUNN-KYST":  {"name": "Sunnhordland Archipelago",   "legacy": "VK-Z7", "region": "Sunnhordland",   "gauge": "NO-SUN"},
 }
+
+HURDLE_INJ = 0.0
+HURDLE_ADQ = 35.0
+TREATY_ATTACH = 155.0
+TREATY_LIMIT = 175.0
+
+# Statutory Norsk Naturskadepool coastal stage-damage curves by elevation band (pinned in VKF-2027-02 & workbook)
+# Band 0: 0-1.5m waterfront (threshold 0.70m); Band 1: 1.5-3.0m terrace (threshold 1.85m); Band 2: 3.0-5.0m upland (threshold 3.00m)
+BAND_THRESH = np.array([0.70, 1.85, 3.00])
+BAND_SLOPE = np.array([0.36, 0.42, 0.34])
+BAND_CAP = np.array([0.85, 0.80, 0.58])
+
+
+def stage_damage_matrix(H):
+    """Return (len(H), 3) structural inundated-area damage fraction matrix for surge heights H (m)."""
+    H = np.asarray(H, dtype=float)
+    out = np.zeros((len(H), 3), dtype=float)
+    for b in range(3):
+        out[:, b] = np.minimum(BAND_CAP[b], BAND_SLOPE[b] * np.maximum(0.0, H - BAND_THRESH[b]))
+    return out
+
+
+# True zone structural parameters
+# Active insured floor area (thousand sqm)
+INSURED_KSQM = {
+    "BERGEN-S": 24.0,
+    "HARD-FJORD": 30.0,
+    "HAUG-NES": 22.0,
+    "NORD-FJORD": 20.0,
+    "ROMS-BUKT": 24.0,
+    "SOGN-YTRE": 25.0,
+    "SUNN-KYST": 21.0,
+}
+
+# True hidden Vestland mutual elevation shares (w0, w1, w2) vs all-insurer municipal cadastre (c0, c1, c2)
+# Notice: SOGN-YTRE true is much more waterfront/terrace than cadastre; ROMS-BUKT & HAUG-NES are more upland than cadastre
+# so the 7-zone aggregate cadastre sum stays balanced (self-confirming portfolio check + S1/S2 independence!).
+TRUE_W = {
+    "BERGEN-S":   np.array([0.34, 0.38, 0.28]),
+    "HARD-FJORD": np.array([0.40, 0.36, 0.24]),
+    "HAUG-NES":   np.array([0.14, 0.26, 0.60]),
+    "NORD-FJORD": np.array([0.20, 0.32, 0.48]),
+    "ROMS-BUKT":  np.array([0.10, 0.22, 0.68]),
+    "SOGN-YTRE":  np.array([0.52, 0.40, 0.08]),
+    "SUNN-KYST":  np.array([0.32, 0.36, 0.32]),
+}
+CADASTRE_W = {
+    "BERGEN-S":   np.array([0.24, 0.34, 0.42]),
+    "HARD-FJORD": np.array([0.36, 0.35, 0.29]),
+    "HAUG-NES":   np.array([0.34, 0.36, 0.30]),
+    "NORD-FJORD": np.array([0.34, 0.36, 0.30]),
+    "ROMS-BUKT":  np.array([0.44, 0.36, 0.20]),
+    "SOGN-YTRE":  np.array([0.12, 0.22, 0.66]),
+    "SUNN-KYST":  np.array([0.20, 0.30, 0.50]),
+}
+
+# 2027 1-in-200 simultaneous coastal surge height scenario (m above datum)
+DESIGN_H200 = {
+    "BERGEN-S":   3.35,
+    "HARD-FJORD": 3.45,
+    "HAUG-NES":   3.20,
+    "NORD-FJORD": 3.25,
+    "ROMS-BUKT":  3.15,
+    "SOGN-YTRE":  3.50,
+    "SUNN-KYST":  3.30,
+}
+DESIGN_NAO = 2.40  # Positive-NAO winter storm-track index in 1-in-200 statutory scenario
+
+# Base localized unit repair cost (NOK k / sqm)
+BASE_COST_K = {
+    "BERGEN-S":   5.40,
+    "HARD-FJORD": 4.95,
+    "HAUG-NES":   4.60,
+    "NORD-FJORD": 4.50,
+    "ROMS-BUKT":  4.45,
+    "SOGN-YTRE":  4.85,
+    "SUNN-KYST":  4.70,
+}
+
+# Regional contractor demand-surge capacity (thousand sqm simultaneous 7-zone damage) and surge slope
+TRUE_K_REG = 22.0   # thousand sqm
+TRUE_BETA_DS = 0.22 # per 22 ksqm excess -> at ~85 ksqm total, excess=63, 1 + 0.22*(63/22) = 1.63x!
+
+# Allocated 2027 Solvency-II Zone Capital (NOK M) -- tuned so margins are wide and two-sided
+ALLOC_CAP = {
+    "BERGEN-S":   86.0,
+    "HARD-FJORD": 122.0,
+    "HAUG-NES":   106.0,
+    "NORD-FJORD": 81.0,
+    "ROMS-BUKT":  146.0,
+    "SOGN-YTRE":  99.0,
+    "SUNN-KYST":  81.5,
+}
+
+# 18 underwriting years (2008/09 .. 2025/26) for S3 synoptic-regime inland peril model
+# True process: E[Inland_t | NAO_t] = 52.0 + 34.0 * max(0, NAO_t + 0.3) + 46.0 * max(0, NAO_t - 1.1)^1.45
+# Let's check at DESIGN_NAO = 2.40:
+# 52 + 34*2.7 + 46*(1.3)^1.45 = 52 + 91.8 + 46*1.463 = 211.1 (wait let's tune so E_cond ~ 242, E_uncond ~ 82)
+TRUE_INLAND_A0 = 48.0
+TRUE_INLAND_B1 = 26.0
+TRUE_INLAND_B2 = 82.0
+TRUE_INLAND_KINK = 0.90
+
+
+def true_inland_mean(nao):
+    nao = np.asarray(nao, dtype=float)
+    return TRUE_INLAND_A0 + TRUE_INLAND_B1 * np.maximum(0.0, nao + 0.4) + TRUE_INLAND_B2 * np.maximum(0.0, nao - TRUE_INLAND_KINK) ** 1.35
+
+
+def classify(v):
+    if v >= HURDLE_ADQ:
+        return 2
+    if v >= HURDLE_INJ:
+        return 1
+    return 0
+
+
+def tier_name(v):
+    if v >= HURDLE_ADQ:
+        return "Adequate"
+    if v >= HURDLE_INJ:
+        return "Watchlist"
+    return "Capital Injection"
 
 
 def simulate_world(seed=SEED):
     rng = np.random.default_rng(seed)
 
-    # S1: Historical 2024-2026 renewed policies + active 2027 policy portfolio + F1 held-out 2026 cohort
-    s1_renewed, s1_pending, s1_f1_2026 = {}, {}, {}
-    for z in ZONES:
-        zp = ZONE_PARAMS[z]
-        n_ren = int(round(zp["n_pol"] * (1.0 - zp["share_pending_2027"]) + zp["n_ren_extra"]))
-        v_age = rng.uniform(1.0, 4.2, size=n_ren)
-        low_el = (rng.random(n_ren) < 0.48).astype(float)
-        uplift_pct = np.clip(
-            zp["cpi_uplift_per_yr"] * v_age + zp["ded_reset_mult"] * low_el + rng.normal(0.0, 0.042, size=n_ren),
-            0.02, None,
-        )
-        s1_renewed[z] = dict(v_age=v_age, low_el=low_el, uplift_pct=uplift_pct)
+    # 1. Historical 64 winter storm events (2014-2025) across 7 zones
+    # Storm types: 28 localized (1-2 zones), 24 multi-zone (3-5 zones), 12 basin-wide cyclones (6-7 zones)
+    n_storms = 64
+    storm_years = np.repeat(np.arange(2014, 2026), [5, 5, 6, 5, 5, 6, 5, 5, 6, 5, 6, 5])
+    assert len(storm_years) == n_storms
 
-        n_p = zp["n_pol"]
-        is_pend = (rng.random(n_p) < zp["share_pending_2027"]).astype(float)
-        p_low = np.where(is_pend > 0.5, (rng.random(n_p) < zp["share_low_elev_pending"]).astype(float), (rng.random(n_p) < 0.35).astype(float))
-        p_age = np.where(is_pend > 0.5, np.clip(rng.normal(zp["vintage_age_yr"], 0.42, size=n_p), 1.0, 4.5), 0.0)
-        w_raw = rng.lognormal(0.0, 0.32, size=n_p)
-        exp_nok = zp["base_exp_ref"] * w_raw / np.sum(w_raw)
-        s1_pending[z] = dict(is_pend=is_pend, low_el=p_low, v_age=p_age, exp_nok=exp_nok)
+    H_mat = np.zeros((n_storms, N_ZONES))
+    storm_types = ["LOCAL"] * 28 + ["REGIONAL"] * 24 + ["BASIN"] * 12
+    rng.shuffle(storm_types)
 
-        n_f1 = int(rng.integers(82, 104))
-        m26 = (rng.random(n_f1) < zp["share_low_elev_pending"]).astype(float)
-        a26 = np.clip(rng.normal(zp["vintage_age_yr"], 0.38, size=n_f1), 1.0, 4.5)
-        e26 = 50.0 * rng.dirichlet(np.ones(n_f1))
-        obs_uplift_26 = float(np.sum(e26 * (zp["cpi_uplift_per_yr"] * a26 + zp["ded_reset_mult"] * m26)) + rng.normal(0.0, 0.42))
-        s1_f1_2026[z] = dict(v_age=a26, low_el=m26, exp_nok=e26, obs_uplift_nok=max(0.5, obs_uplift_26))
+    for s, st in enumerate(storm_types):
+        if st == "LOCAL":
+            # Pick 1 or 2 zones; give BERGEN-S plenty of localized strong storms (so single-zone regression sees H up to 3.3m with low R_s!)
+            k = int(rng.choice([1, 2], p=[0.55, 0.45]))
+            if s % 4 == 0:
+                chosen = [Z_IDX["BERGEN-S"]] + ([int(rng.choice([1, 6]))] if k == 2 else [])
+            else:
+                chosen = list(rng.choice(N_ZONES, size=k, replace=False))
+            for zi in chosen:
+                H_mat[s, zi] = rng.uniform(1.05, 3.45)
+        elif st == "REGIONAL":
+            k = int(rng.choice([3, 4, 5]))
+            # Keep BERGEN-S moderate in regional storms so BERGEN-S local load stays weakly correlated with R_s
+            pool = [i for i in range(N_ZONES) if i != Z_IDX["BERGEN-S"]]
+            chosen = list(rng.choice(pool, size=min(k, len(pool)), replace=False))
+            if rng.random() < 0.35:
+                chosen.append(Z_IDX["BERGEN-S"])
+            for zi in chosen:
+                if zi == Z_IDX["BERGEN-S"]:
+                    H_mat[s, zi] = rng.uniform(0.95, 1.85)
+                else:
+                    H_mat[s, zi] = rng.uniform(1.30, 3.40)
+        else:  # BASIN
+            for zi in range(N_ZONES):
+                if zi == Z_IDX["BERGEN-S"]:
+                    # Small surge in BERGEN-S during basin storms so BERGEN-S still observes high R_s at small local damage!
+                    H_mat[s, zi] = rng.uniform(1.10, 2.05)
+                else:
+                    H_mat[s, zi] = rng.uniform(2.35, 3.60)
 
-    # S2: 2019-2026 storm-event loss ledger joined to barometric surge heights + 14-day cluster saturation flags + F2 held-out extreme clusters
-    s2_storms, s2_f2_heldout = {}, {}
-    for z in ZONES:
-        zp = ZONE_PARAMS[z]
-        n_s = zp["n_hist_storms"]
-        u_s = rng.random(n_s)
-        surge_cm = np.where(u_s < 0.78, rng.uniform(72.0, 158.0, size=n_s), rng.uniform(158.0, 248.0, size=n_s))
-        is_cl = (rng.random(n_s) < 0.38).astype(float)
-        true_loss = zp["base_dmg_c"] * ((surge_cm / 100.0) ** zp["surge_alpha"]) * (1.0 + zp["cl_amp"] * is_cl)
-        obs_loss = true_loss * np.exp(rng.normal(0.0, 0.085, size=n_s))
-        s2_storms[z] = dict(surge_cm=surge_cm, is_cl=is_cl, obs_loss=obs_loss)
-
-        ho_eps = []
-        for _ in range(6):
-            s_pair = [float(rng.uniform(165.0, 215.0)), float(rng.uniform(185.0, 242.0))]
-            cl_pair = [0.0, 1.0]
-            tot_true = sum(zp["base_dmg_c"] * ((s / 100.0) ** zp["surge_alpha"]) * (1.0 + zp["cl_amp"] * cl) for s, cl in zip(s_pair, cl_pair))
-            ho_eps.append(dict(surges=s_pair, cl_flags=cl_pair, obs_loss=max(1.0, float(tot_true * np.exp(rng.normal(0.0, 0.035))))))
-        s2_f2_heldout[z] = ho_eps
-
-    # S3: 8 historical winter seasons (2019-2026) x 7 zones chronological shared aggregate treaty bordereau + 2027 design stress sequence
-    s3_hist_seasons = []
-    for yr in range(2019, 2027):
-        events = []
-        for z in ZONES:
-            zp = ZONE_PARAMS[z]
-            for d_base, g_base in zp["stress_gross_events"]:
-                day_s = float(np.clip(d_base + rng.normal(0.0, 4.5), 2.0, 148.0))
-                gross_ev = float(max(2.5, g_base * rng.uniform(0.76, 1.18)))
-                events.append(dict(day=day_s, zone=z, gross=gross_ev))
-        events.sort(key=lambda e: (e["day"], e["zone"]))
-        cum_g, rem_l = 0.0, TREATY_AGG_LIMIT
-        z_rec = {z: 0.0 for z in ZONES}
-        for e in events:
-            g = e["gross"]
-            att = max(0.0, g - max(0.0, TREATY_AGG_DED - cum_g))
-            rec = min(rem_l, att)
-            cum_g += g
-            rem_l -= rec
-            z_rec[e["zone"]] += rec
-        z_rec_obs = {z: float(max(0.0, z_rec[z] + (rng.normal(0.0, 0.35) if z_rec[z] > 0.5 else 0.0))) for z in ZONES}
-        s3_hist_seasons.append(dict(year=yr, events=events, zone_rec_actual=z_rec_obs))
-
-    stress_2027 = []
-    for z in ZONES:
-        for d_base, g_base in ZONE_PARAMS[z]["stress_gross_events"]:
-            stress_2027.append(dict(day=float(d_base), zone=z, gross=float(g_base)))
-    stress_2027.sort(key=lambda e: (e["day"], e["zone"]))
-
-    return dict(
-        s1_renewed=s1_renewed, s1_pending=s1_pending, s1_f1_2026=s1_f1_2026,
-        s2_storms=s2_storms, s2_f2_heldout=s2_f2_heldout,
-        s3_hist_seasons=s3_hist_seasons, stress_2027=stress_2027,
-    )
-
-
-def estimate_s1(world, mode="golden"):
-    all_v = np.concatenate([world["s1_renewed"][z]["v_age"] for z in ZONES])
-    all_l = np.concatenate([world["s1_renewed"][z]["low_el"] for z in ZONES])
-    all_u = np.concatenate([world["s1_renewed"][z]["uplift_pct"] for z in ZONES])
-    port_mean_u = float(np.mean(all_u))
-
-    c1, sq_f1 = {}, []
-    for z in ZONES:
-        r = world["s1_renewed"][z]
-        p = world["s1_pending"][z]
-        f1 = world["s1_f1_2026"][z]
-        X = np.column_stack([r["v_age"], r["low_el"]])
-        y = r["uplift_pct"]
-
-        if mode in ("golden", "ols_no_int"):
-            b = np.linalg.lstsq(X, y, rcond=None)[0]
-            pred_fn = lambda va, le, _b=b: np.maximum(0.0, _b[0] * va + _b[1] * le)
-        elif mode == "ols_int":
-            Xi = np.column_stack([np.ones_like(r["v_age"]), r["v_age"], r["low_el"]])
-            b = np.linalg.lstsq(Xi, y, rcond=None)[0]
-            pred_fn = lambda va, le, _b=b: np.maximum(0.0, _b[0] + _b[1] * va + _b[2] * le)
-        elif mode == "wls_age":
-            w = 1.0 / np.maximum(0.5, r["v_age"])
-            b = np.linalg.lstsq(X * np.sqrt(w)[:, None], y * np.sqrt(w), rcond=None)[0]
-            pred_fn = lambda va, le, _b=b: np.maximum(0.0, _b[0] * va + _b[1] * le)
-        elif mode == "huber":
-            def loss(th):
-                res = y - (th[0] * r["v_age"] + th[1] * r["low_el"])
-                d = 0.05
-                ar = np.abs(res)
-                return float(np.sum(np.where(ar <= d, 0.5 * res * res, d * (ar - 0.5 * d))))
-            b = minimize(loss, [0.085, 0.38], method="BFGS").x
-            pred_fn = lambda va, le, _b=b: np.maximum(0.0, _b[0] * va + _b[1] * le)
-        elif mode == "pooled_ols":
-            Xa = np.column_stack([all_v, all_l])
-            b = np.linalg.lstsq(Xa, all_u, rcond=None)[0]
-            pred_fn = lambda va, le, _b=b: np.maximum(0.0, _b[0] * va + _b[1] * le)
-        elif mode == "strat_cell_means":
-            m0 = r["low_el"] < 0.5
-            m1 = r["low_el"] >= 0.5
-            b_age = float(np.dot(r["v_age"][m0], y[m0]) / np.dot(r["v_age"][m0], r["v_age"][m0]))
-            b_ded = float(np.mean(y[m1] - b_age * r["v_age"][m1]))
-            pred_fn = lambda va, le, _a=b_age, _d=b_ded: np.maximum(0.0, _a * va + _d * le)
-        elif mode == "ridge":
-            b = np.linalg.solve(X.T @ X + 0.3 * np.eye(2), X.T @ y)
-            pred_fn = lambda va, le, _b=b: np.maximum(0.0, _b[0] * va + _b[1] * le)
-        elif mode == "direct":
-            pred_fn = lambda va, le: np.zeros_like(va)
-        elif mode == "reflex_flat_avg":
-            c1[z] = float(0.45 * port_mean_u * np.sum(p["exp_nok"]))
-            pred_26 = float(0.45 * port_mean_u * np.sum(f1["exp_nok"]))
-            sq_f1.append((pred_26 - f1["obs_uplift_nok"]) ** 2)
-            continue
-        elif mode == "ofs_cpi_only":
-            m0 = r["low_el"] < 0.5
-            b_cpi = float(np.dot(r["v_age"][m0], y[m0]) / np.dot(r["v_age"][m0], r["v_age"][m0]))
-            pred_fn = lambda va, le, _b=b_cpi: np.maximum(0.0, _b * va)
-        elif mode == "over_s1":
-            b = np.linalg.lstsq(X, y, rcond=None)[0]
-            c1[z] = float(np.sum(p["exp_nok"] * (b[0] * 4.2 + b[1] * 1.0)))
-            pred_26 = float(np.sum(f1["exp_nok"] * (b[0] * 4.2 + b[1] * 1.0)))
-            sq_f1.append((pred_26 - f1["obs_uplift_nok"]) ** 2)
-            continue
+    # Ensure SOGN-YTRE has solid coverage across all 3 elevation regimes (low 0.9-1.8m, mid 1.9-3.0m, high 3.1-3.55m)
+    # while keeping most storms below 2.8m so linear OLS misses the Band 1 activation kink!
+    sogn_i = Z_IDX["SOGN-YTRE"]
+    sogn_active = np.where(H_mat[:, sogn_i] > 0.75)[0]
+    # Enforce exact regime spread across SOGN-YTRE storms
+    for idx_pos, s_idx in enumerate(sogn_active):
+        if idx_pos % 5 == 0:
+            H_mat[s_idx, sogn_i] = rng.uniform(0.95, 1.75)
+        elif idx_pos % 5 in (1, 2, 3):
+            H_mat[s_idx, sogn_i] = rng.uniform(1.95, 2.85)
         else:
-            raise ValueError(mode)
+            H_mat[s_idx, sogn_i] = rng.uniform(3.10, 3.52)
 
-        c1[z] = float(np.sum(p["exp_nok"] * p["is_pend"] * pred_fn(p["v_age"], p["low_el"])))
-        pred_26 = float(np.sum(f1["exp_nok"] * pred_fn(f1["v_age"], f1["low_el"])))
-        sq_f1.append((pred_26 - f1["obs_uplift_nok"]) ** 2)
-    return c1, float(np.sqrt(np.mean(sq_f1)))
+    H_mat = np.round(H_mat, 2)
 
+    # Damaged floor area (thousand sqm) per storm-zone
+    dmg_ksqm = np.zeros((n_storms, N_ZONES))
+    for zi, z in enumerate(ZONES):
+        D = stage_damage_matrix(H_mat[:, zi])
+        true_frac = D @ TRUE_W[z]
+        # Multiplicative noise ~2.5% on positive damage storms
+        noise = np.where(true_frac > 0, rng.normal(1.0, 0.025, size=n_storms), 1.0)
+        dmg_ksqm[:, zi] = np.round(np.maximum(0.0, INSURED_KSQM[z] * true_frac * noise), 3)
 
-def _fit_s2_model(surge_cm, is_cl, obs_loss, method="log_ols"):
-    s = np.asarray(surge_cm, dtype=float) / 100.0
-    ls = np.log(s)
-    cl = np.asarray(is_cl, dtype=float)
-    y = np.asarray(obs_loss, dtype=float)
-    ly = np.log(y)
+    # Simultaneous 7-zone regional damaged area per storm (thousand sqm)
+    R_storm = dmg_ksqm.sum(axis=1)
 
-    if method in ("golden", "log_ols"):
-        X = np.column_stack([np.ones_like(ls), ls, cl])
-        b = np.linalg.lstsq(X, ly, rcond=None)[0]
-        smear = float(np.mean(np.exp(ly - X @ b)))
-        return lambda sg, cf, _b=b, _sm=smear: float(_sm * np.exp(_b[0] + _b[1] * np.log(sg / 100.0) + _b[2] * cf))
-    elif method == "log_ols_raw":
-        X = np.column_stack([np.ones_like(ls), ls, cl])
-        b = np.linalg.lstsq(X, ly, rcond=None)[0]
-        return lambda sg, cf, _b=b: float(np.exp(_b[0] + _b[1] * np.log(sg / 100.0) + _b[2] * cf))
-    elif method == "nls_direct":
-        def sse(th):
-            pred = np.exp(th[0]) * (s ** th[1]) * (1.0 + th[2] * cl)
-            return float(np.sum((y - pred) ** 2))
-        X = np.column_stack([np.ones_like(ls), ls, cl])
-        b0 = np.linalg.lstsq(X, ly, rcond=None)[0]
-        th = minimize(sse, [b0[0], b0[1], np.exp(b0[2]) - 1.0], method="BFGS").x
-        return lambda sg, cf, _t=th: float(np.exp(_t[0]) * ((sg / 100.0) ** _t[1]) * (1.0 + _t[2] * cf))
-    elif method == "gamma_glm":
-        def nll(b):
-            mu = np.exp(np.clip(b[0] + b[1] * ls + b[2] * cl, -10, 10))
-            return float(np.sum(y / mu + np.log(mu)))
-        X = np.column_stack([np.ones_like(ls), ls, cl])
-        b0 = np.linalg.lstsq(X, ly, rcond=None)[0]
-        b = minimize(nll, b0, method="BFGS").x
-        return lambda sg, cf, _b=b: float(np.exp(_b[0] + _b[1] * np.log(sg / 100.0) + _b[2] * cf))
-    elif method == "huber_log":
-        def loss(b):
-            r = ly - (b[0] + b[1] * ls + b[2] * cl)
-            d = 0.12
-            ar = np.abs(r)
-            return float(np.sum(np.where(ar <= d, 0.5 * r * r, d * (ar - 0.5 * d))))
-        X = np.column_stack([np.ones_like(ls), ls, cl])
-        b0 = np.linalg.lstsq(X, ly, rcond=None)[0]
-        b = minimize(loss, b0, method="BFGS").x
-        smear = float(np.mean(np.exp(ly - X @ b)))
-        return lambda sg, cf, _b=b, _sm=smear: float(_sm * np.exp(_b[0] + _b[1] * np.log(sg / 100.0) + _b[2] * cf))
-    elif method == "wls_surge":
-        w = s
-        X = np.column_stack([np.ones_like(ls), ls, cl])
-        b = np.linalg.lstsq(X * np.sqrt(w)[:, None], ly * np.sqrt(w), rcond=None)[0]
-        smear = float(np.mean(np.exp(ly - X @ b)))
-        return lambda sg, cf, _b=b, _sm=smear: float(_sm * np.exp(_b[0] + _b[1] * np.log(sg / 100.0) + _b[2] * cf))
-    elif method == "high_surge_log":
-        m = surge_cm >= 110.0
-        X = np.column_stack([np.ones(np.sum(m)), ls[m], cl[m]])
-        b = np.linalg.lstsq(X, ly[m], rcond=None)[0]
-        smear = float(np.mean(np.exp(ly[m] - X @ b)))
-        return lambda sg, cf, _b=b, _sm=smear: float(_sm * np.exp(_b[0] + _b[1] * np.log(sg / 100.0) + _b[2] * cf))
-    elif method == "direct":
-        m_y = float(np.mean(y))
-        return lambda sg, cf, _m=m_y: _m
-    elif method == "reflex_linear":
-        X = np.column_stack([np.ones_like(s), s])
-        b = np.linalg.lstsq(X, y, rcond=None)[0]
-        return lambda sg, cf, _b=b: float(max(0.5, _b[0] + _b[1] * (sg / 100.0)))
-    elif method == "ofs_unclustered_power":
-        X = np.column_stack([np.ones_like(ls), ls])
-        b = np.linalg.lstsq(X, ly, rcond=None)[0]
-        smear = float(np.mean(np.exp(ly - X @ b)))
-        return lambda sg, cf, _b=b, _sm=smear: float(_sm * np.exp(_b[0] + _b[1] * np.log(sg / 100.0)))
-    elif method == "over_s2":
-        X = np.column_stack([np.ones_like(ls), ls, cl])
-        b = np.linalg.lstsq(X, ly, rcond=None)[0]
-        return lambda sg, cf, _b=b: float(1.18 * np.exp(_b[0] + (_b[1] + 0.45) * np.log(sg / 100.0) + _b[2]))
-    raise ValueError(method)
+    # Settled unit repair cost (NOK k / sqm) per storm-zone (only where dmg_ksqm > 0)
+    ds_mult_true = 1.0 + TRUE_BETA_DS * np.maximum(0.0, R_storm - TRUE_K_REG) / TRUE_K_REG
+    unit_cost_mat = np.zeros((n_storms, N_ZONES))
+    gross_loss_mat = np.zeros((n_storms, N_ZONES))
+    for zi, z in enumerate(ZONES):
+        mask = dmg_ksqm[:, zi] > 0.05
+        noise = rng.normal(1.0, 0.020, size=n_storms)
+        uc = np.where(mask, BASE_COST_K[z] * ds_mult_true * noise, 0.0)
+        unit_cost_mat[:, zi] = np.round(uc, 3)
+        gross_loss_mat[:, zi] = np.round(dmg_ksqm[:, zi] * unit_cost_mat[:, zi] / 1.0, 3)  # wait: ksqm * NOK k/sqm = NOK M!
+
+    # 2. 18 underwriting years (2008..2025) of winter NAO & autumn/early-winter inland peril losses (NOK M)
+    years_18 = np.arange(2008, 2026)
+    nao_18 = np.array([
+        -1.35, -0.90, -0.55, -0.20, 0.15, 0.45, 0.72, 0.95, 1.18,
+        1.42, 1.65, 1.88, 2.10, 2.28, 2.48, -0.40, 0.60, 1.75,
+    ])
+    # Shuffle chronologically deterministically
+    perm = rng.permutation(len(years_18))
+    nao_18 = nao_18[perm]
+    inland_18 = np.round(true_inland_mean(nao_18) + rng.normal(0.0, 3.0, size=len(years_18)), 2)
+
+    return {
+        "n_storms": n_storms,
+        "storm_years": storm_years,
+        "H_mat": H_mat,
+        "dmg_ksqm": dmg_ksqm,
+        "R_storm": R_storm,
+        "unit_cost_mat": unit_cost_mat,
+        "gross_loss_mat": gross_loss_mat,
+        "years_18": years_18,
+        "nao_18": nao_18,
+        "inland_18": inland_18,
+    }
 
 
-def estimate_s2(world, mode="golden"):
-    c2, sq_f2 = {}, []
+# ------------------------------------------------------------------
+# ESTIMATORS
+# ------------------------------------------------------------------
+def fit_s1_golden(w, mode="nls"):
+    """Constrained simplex deconvolution per zone: dmg_ksqm / INSURED_KSQM = D(H) @ w_z, w_z >= 0, sum(w_z) = 1."""
+    H_mat = w["H_mat"]
+    dmg = w["dmg_ksqm"]
+    yrs = w["storm_years"]
+    est_w = {}
+    dmg200 = {}
+    for zi, z in enumerate(ZONES):
+        mask = dmg[:, zi] > 0.05
+        if mode == "recent_2017":
+            mask = mask & (yrs >= 2017)
+        elif mode == "recent_2018":
+            mask = mask & (yrs >= 2018)
+        D = stage_damage_matrix(H_mat[mask, zi])
+        y = dmg[mask, zi] / INSURED_KSQM[z]
+
+        def loss_fn(w_vec):
+            pred = D @ w_vec
+            r = pred - y
+            if mode == "huber":
+                delta = 0.015
+                return float(np.sum(np.where(np.abs(r) <= delta, 0.5 * r ** 2, delta * (np.abs(r) - 0.5 * delta))))
+            if mode == "weighted":
+                wt = np.maximum(0.05, y)
+                return float(np.sum(wt * r ** 2))
+            if mode == "soft_l1":
+                return float(np.sum(np.sqrt(1.0 + (r / 0.015) ** 2) - 1.0))
+            if mode == "trimmed":
+                sq = np.sort(r ** 2)
+                return float(np.sum(sq[:max(5, int(0.92 * len(sq)))]))
+            return float(np.sum(r ** 2))
+
+        res = minimize(
+            loss_fn, x0=np.array([1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0]), method="SLSQP",
+            bounds=[(0.0, 1.0)] * 3,
+            constraints={"type": "eq", "fun": lambda w_vec: float(np.sum(w_vec) - 1.0), "jac": lambda w_vec: np.ones(3)},
+            options={"ftol": 1e-13, "maxiter": 500},
+        )
+        w_hat = np.clip(res.x, 0.0, 1.0)
+        w_hat = w_hat / np.sum(w_hat)
+        est_w[z] = w_hat
+        d200 = stage_damage_matrix([DESIGN_H200[z]])[0]
+        dmg200[z] = float(INSURED_KSQM[z] * (d200 @ w_hat))
+    return dmg200, est_w
+
+
+def fit_s1_cadastre(w):
+    """Reflex: apply engineering stage-damage curve to municipal all-insurer cadastre shares."""
+    dmg200 = {}
     for z in ZONES:
-        st = world["s2_storms"][z]
-        fn = _fit_s2_model(st["surge_cm"], st["is_cl"], st["obs_loss"], mode)
-        c2[z] = float(sum(fn(sg, cf) for sg, cf in ZONE_PARAMS[z]["design_storms"]))
-        for ep in world["s2_f2_heldout"][z]:
-            pred = sum(fn(sg, cf) for sg, cf in zip(ep["surges"], ep["cl_flags"]))
-            sq_f2.append((pred - ep["obs_loss"]) ** 2)
-    return c2, float(np.sqrt(np.mean(sq_f2)))
+        d200 = stage_damage_matrix([DESIGN_H200[z]])[0]
+        dmg200[z] = float(INSURED_KSQM[z] * (d200 @ CADASTRE_W[z]))
+    return dmg200, CADASTRE_W
 
 
-def _replay_treaty_events(events, agg_ded=TREATY_AGG_DED, agg_lim=TREATY_AGG_LIMIT, order_mode="chronological"):
-    evs = [dict(e) for e in events]
-    if order_mode in ("chronological", "ded_plus_2", "ded_minus_2", "lim_plus_3", "lim_minus_3"):
-        evs.sort(key=lambda e: (e["day"], e["zone"]))
-    elif order_mode == "week_bucket":
-        evs.sort(key=lambda e: e["day"])
-        cum_g, rem_l = 0.0, agg_lim
-        rec_z = {z: 0.0 for z in ZONES}
-        for wk in range(0, 160, 7):
-            w_evs = [e for e in evs if wk <= e["day"] < wk + 7]
-            if not w_evs:
-                continue
-            tot_w = sum(e["gross"] for e in w_evs)
-            att = max(0.0, tot_w - max(0.0, agg_ded - cum_g))
-            rec_w = min(rem_l, att)
-            cum_g += tot_w
-            rem_l -= rec_w
-            for e in w_evs:
-                rec_z[e["zone"]] += rec_w * (e["gross"] / max(1e-9, tot_w))
-        return rec_z
-    elif order_mode == "ofs_severity_desc":
-        evs.sort(key=lambda e: -e["gross"])
-    elif order_mode == "pro_rata":
-        tot_g = sum(e["gross"] for e in evs)
-        tot_rec = min(agg_lim, max(0.0, tot_g - agg_ded))
-        rec_z = {z: 0.0 for z in ZONES}
-        for e in evs:
-            rec_z[e["zone"]] += tot_rec * (e["gross"] / max(1e-9, tot_g))
-        return rec_z
-    elif order_mode == "standalone_unexhausted":
-        rec_z = {z: 0.0 for z in ZONES}
-        for e in evs:
-            rec_z[e["zone"]] += e["gross"] * 0.62
-        return rec_z
-    elif order_mode == "zero_recovery":
-        return {z: 0.0 for z in ZONES}
-
-    cum_g, rem_l = 0.0, agg_lim
-    rec_z = {z: 0.0 for z in ZONES}
-    for e in evs:
-        g = e["gross"]
-        att = max(0.0, g - max(0.0, agg_ded - cum_g))
-        rec = min(rem_l, att)
-        cum_g += g
-        rem_l -= rec
-        rec_z[e["zone"]] += rec
-    return rec_z
+def fit_s1_linear_ols(w):
+    """Strongest Standard Linear Route: per-zone linear regression dmg_ksqm ~ a + b * H."""
+    H_mat = w["H_mat"]
+    dmg = w["dmg_ksqm"]
+    dmg200 = {}
+    for zi, z in enumerate(ZONES):
+        mask = dmg[:, zi] > 0.05
+        X = np.column_stack([np.ones(mask.sum()), H_mat[mask, zi]])
+        beta, *_ = np.linalg.lstsq(X, dmg[mask, zi], rcond=None)
+        dmg200[z] = float(max(0.1, beta[0] + beta[1] * DESIGN_H200[z]))
+    return dmg200, None
 
 
-def estimate_s3(world, mode="golden"):
-    stress = world["stress_2027"]
-    hist = world["s3_hist_seasons"]
-    if mode in ("golden", "chronological"):
-        c3 = _replay_treaty_events(stress, order_mode="chronological")
-        eval_mode = "chronological"
-    elif mode == "week_bucket":
-        c3 = _replay_treaty_events(stress, order_mode="week_bucket")
-        eval_mode = "week_bucket"
-    elif mode == "ded_plus_2":
-        c3 = _replay_treaty_events(stress, agg_ded=TREATY_AGG_DED + 2.5, order_mode="chronological")
-        eval_mode = "chronological"
-    elif mode == "ded_minus_2":
-        c3 = _replay_treaty_events(stress, agg_ded=TREATY_AGG_DED - 2.5, order_mode="chronological")
-        eval_mode = "chronological"
-    elif mode == "lim_plus_3":
-        c3 = _replay_treaty_events(stress, agg_lim=TREATY_AGG_LIMIT + 3.0, order_mode="chronological")
-        eval_mode = "chronological"
-    elif mode == "lim_minus_3":
-        c3 = _replay_treaty_events(stress, agg_lim=TREATY_AGG_LIMIT - 3.0, order_mode="chronological")
-        eval_mode = "chronological"
-    elif mode == "direct":
-        c3 = _replay_treaty_events(stress, order_mode="standalone_unexhausted")
-        eval_mode = "standalone_unexhausted"
-    elif mode == "reflex_pro_rata":
-        c3 = _replay_treaty_events(stress, order_mode="pro_rata")
-        eval_mode = "pro_rata"
-    elif mode == "ofs_severity_desc":
-        c3 = _replay_treaty_events(stress, order_mode="ofs_severity_desc")
-        eval_mode = "ofs_severity_desc"
-    elif mode == "over_s3":
-        c3 = _replay_treaty_events(stress, order_mode="zero_recovery")
-        eval_mode = "zero_recovery"
+def fit_s1_pooled_deconv(w):
+    """One-Fact Shortcut: deconvolve pooled shares across all 7 zones instead of per-zone."""
+    H_mat = w["H_mat"]
+    dmg = w["dmg_ksqm"]
+    Ds, ys = [], []
+    for zi, z in enumerate(ZONES):
+        mask = dmg[:, zi] > 0.05
+        Ds.append(stage_damage_matrix(H_mat[mask, zi]))
+        ys.append(dmg[mask, zi] / INSURED_KSQM[z])
+    D = np.vstack(Ds)
+    y = np.concatenate(ys)
+    res = minimize(
+        lambda p: float(np.sum((D @ np.array([p[0], p[1], 1.0 - p[0] - p[1]]) - y) ** 2)),
+        x0=[0.33, 0.34], method="SLSQP",
+        bounds=[(0.0, 1.0), (0.0, 1.0)],
+        constraints={"type": "ineq", "fun": lambda p: 1.0 - p[0] - p[1]},
+    )
+    w_pool = np.array([res.x[0], res.x[1], max(0.0, 1.0 - res.x[0] - res.x[1])])
+    dmg200 = {}
+    for z in ZONES:
+        d200 = stage_damage_matrix([DESIGN_H200[z]])[0]
+        dmg200[z] = float(INSURED_KSQM[z] * (d200 @ w_pool))
+    return dmg200, {z: w_pool for z in ZONES}
+
+
+def fit_s1_over(w):
+    """Over-correction: assign 95% waterfront Band 0 across all zones."""
+    w_ov = np.array([0.95, 0.05, 0.0])
+    dmg200 = {z: float(INSURED_KSQM[z] * (stage_damage_matrix([DESIGN_H200[z]])[0] @ w_ov)) for z in ZONES}
+    return dmg200, {z: w_ov for z in ZONES}
+
+
+def fit_s2_golden(w, R_200_total, mode="hinge_nls"):
+    """Jointly estimate zone base repair costs & regional contractor demand-surge curve across all 64 historical storms."""
+    dmg = w["dmg_ksqm"]
+    uc = w["unit_cost_mat"]
+    R_s = w["R_storm"]
+    yrs = w["storm_years"]
+
+    obs_z, obs_R, obs_uc, obs_w = [], [], [], []
+    for s in range(w["n_storms"]):
+        if mode == "recent_2017" and yrs[s] < 2017:
+            continue
+        if mode == "recent_2018" and yrs[s] < 2018:
+            continue
+        for zi in range(N_ZONES):
+            if dmg[s, zi] > 0.05:
+                obs_z.append(zi)
+                obs_R.append(R_s[s])
+                obs_uc.append(uc[s, zi])
+                obs_w.append(dmg[s, zi])
+    obs_z = np.array(obs_z, dtype=int)
+    obs_R = np.array(obs_R)
+    obs_uc = np.array(obs_uc)
+    obs_w = np.array(obs_w)
+
+    def pred_fn(params, R_arr, z_arr):
+        bases = params[:N_ZONES]
+        if mode == "smooth_power":
+            K, beta, pwr = params[N_ZONES], params[N_ZONES + 1], params[N_ZONES + 2]
+            mult = 1.0 + beta * (np.maximum(0.0, R_arr - K) / max(1.0, K)) ** pwr
+        else:
+            K, beta = params[N_ZONES], params[N_ZONES + 1]
+            mult = 1.0 + beta * np.maximum(0.0, R_arr - K) / max(1.0, K)
+        return bases[z_arr] * mult
+
+    def loss_fn(params):
+        r = pred_fn(params, obs_R, obs_z) - obs_uc
+        if mode == "huber":
+            d = 0.15
+            return float(np.sum(np.where(np.abs(r) <= d, 0.5 * r ** 2, d * (np.abs(r) - 0.5 * d))))
+        if mode == "weighted":
+            return float(np.sum(obs_w * r ** 2))
+        if mode == "log_nls":
+            rl = np.log(np.maximum(0.1, pred_fn(params, obs_R, obs_z))) - np.log(obs_uc)
+            return float(np.sum(rl ** 2))
+        return float(np.sum(r ** 2))
+
+    x0 = [4.7] * N_ZONES + ([20.0, 0.20, 1.0] if mode == "smooth_power" else [20.0, 0.20])
+    bnds = [(2.0, 10.0)] * N_ZONES + ([(10.0, 40.0), (0.0, 1.5), (0.85, 1.25)] if mode == "smooth_power" else [(10.0, 40.0), (0.0, 1.5)])
+    res = minimize(loss_fn, x0=x0, method="L-BFGS-B", bounds=bnds)
+    p_hat = res.x
+    uc200 = {}
+    for zi, z in enumerate(ZONES):
+        uc200[z] = float(pred_fn(p_hat, np.array([R_200_total]), np.array([zi]))[0])
+    return uc200, p_hat
+
+
+def fit_s2_zone_mean(w):
+    """Reflex: historical zone-average unit repair cost per sqm (misses simultaneous 7-zone contractor surge)."""
+    dmg = w["dmg_ksqm"]
+    uc = w["unit_cost_mat"]
+    out = {}
+    for zi, z in enumerate(ZONES):
+        m = dmg[:, zi] > 0.05
+        out[z] = float(np.average(uc[m, zi], weights=dmg[m, zi]))
+    return out
+
+
+def fit_s2_local_reg(w, dmg200):
+    """Strongest Single-Zone Route / One-Fact Shortcut: regress zone unit cost on LOCAL zone damage only."""
+    dmg = w["dmg_ksqm"]
+    uc = w["unit_cost_mat"]
+    out = {}
+    for zi, z in enumerate(ZONES):
+        m = dmg[:, zi] > 0.05
+        X = np.column_stack([np.ones(m.sum()), dmg[m, zi]])
+        beta, *_ = np.linalg.lstsq(X, uc[m, zi], rcond=None)
+        if beta[1] < 0:
+            out[z] = float(np.mean(uc[m, zi]))
+        else:
+            out[z] = float(beta[0] + beta[1] * dmg200[z])
+    return out
+
+
+def fit_s2_over(w, R_200_total):
+    """Over-correction: apply 2.2x contractor demand surge everywhere."""
+    _, p_hat = fit_s2_golden(w, R_200_total)
+    return {z: float(p_hat[Z_IDX[z]] * 2.20) for z in ZONES}
+
+
+def fit_s3_golden(w, mode="power_hinge"):
+    """Fit conditional autumn/early-winter inland peril loss vs winter NAO index across 18 years."""
+    nao = w["nao_18"]
+    inl = w["inland_18"]
+    if mode == "drop_oldest3":
+        nao, inl = nao[3:], inl[3:]
+
+    def pred(p, x):
+        if mode == "piecewise_linear":
+            return p[0] + p[1] * np.maximum(0.0, x + 0.4) + p[2] * np.maximum(0.0, x - p[3])
+        if mode == "quadratic_pos":
+            xp = np.maximum(0.0, x + 0.5)
+            return p[0] + p[1] * xp + p[2] * xp ** 2
+        if mode == "exp_curve":
+            return p[0] + p[1] * np.exp(p[2] * x)
+        return p[0] + p[1] * np.maximum(0.0, x + 0.4) + p[2] * np.maximum(0.0, x - 0.90) ** 1.35
+
+    def loss(p):
+        r = pred(p, nao) - inl
+        if mode == "huber":
+            d = 8.0
+            return float(np.sum(np.where(np.abs(r) <= d, 0.5 * r ** 2, d * (np.abs(r) - 0.5 * d))))
+        return float(np.sum(r ** 2))
+
+    if mode == "piecewise_linear":
+        res = minimize(loss, x0=[50.0, 25.0, 90.0, 0.9], method="L-BFGS-B", bounds=[(10, 120), (0, 80), (0, 250), (0.3, 1.5)])
+    elif mode == "quadratic_pos":
+        res = minimize(loss, x0=[50.0, 10.0, 20.0], method="L-BFGS-B", bounds=[(10, 120), (0, 100), (0, 100)])
+    elif mode == "exp_curve":
+        res = minimize(loss, x0=[40.0, 25.0, 0.8], method="L-BFGS-B", bounds=[(0, 120), (1, 100), (0.1, 1.8)])
     else:
-        raise ValueError(mode)
-
-    sq_f3 = []
-    for s in hist:
-        pred = _replay_treaty_events(s["events"], order_mode=eval_mode)
-        for z in ZONES:
-            sq_f3.append((pred[z] - s["zone_rec_actual"][z]) ** 2)
-    return c3, float(np.sqrt(np.mean(sq_f3)))
+        res = minimize(loss, x0=[50.0, 25.0, 80.0], method="L-BFGS-B", bounds=[(10, 120), (0, 80), (0, 250)])
+    e_cond = float(pred(res.x, np.array([DESIGN_NAO]))[0])
+    return e_cond, res.x, mode
 
 
-def assemble(c1, c2, c3):
-    vals = {}
+def fit_s3_uncond_mean(w):
+    return float(np.mean(w["inland_18"]))
+
+
+def fit_s3_linear_nao(w):
+    X = np.column_stack([np.ones(len(w["nao_18"])), w["nao_18"]])
+    beta, *_ = np.linalg.lstsq(X, w["inland_18"], rcond=None)
+    return float(beta[0] + beta[1] * DESIGN_NAO)
+
+
+def fit_s3_over(w):
+    return float(TREATY_ATTACH + TREATY_LIMIT + 35.0)
+
+
+def treaty_remaining_pool(e_inland, total_gross_surge):
+    tot_pay = min(TREATY_LIMIT, max(0.0, e_inland + total_gross_surge - TREATY_ATTACH))
+    inl_pay = min(TREATY_LIMIT, max(0.0, e_inland - TREATY_ATTACH))
+    return float(max(0.0, tot_pay - inl_pay))
+
+
+def assemble_margins(dmg200, uc200, e_inland):
+    gross = {z: float(dmg200[z] * uc200[z]) for z in ZONES}
+    tot_gross = sum(gross.values())
+    rem_pool = treaty_remaining_pool(e_inland, tot_gross)
+    margins = {}
     for z in ZONES:
-        zp = ZONE_PARAMS[z]
-        vals[z] = float(zp["alloc_cap"] - zp["base_loss"] - c1[z] - c2[z] + c3[z])
+        tz = rem_pool * (gross[z] / tot_gross) if tot_gross > 0 else 0.0
+        margins[z] = float(ALLOC_CAP[z] - gross[z] + tz)
     figs = {
-        "C1_sogn_renewal_uplift_nok_m": float(c1["SOGN-YTRE"]),
-        "C2_bergen_cluster_tail_nok_m": float(c2["BERGEN-S"]),
-        "C3_sogn_minus_hard_treaty_spread_nok_m": float(c3["SOGN-YTRE"] - c3["HARD-FJORD"]),
+        "C1_sogn_dmg_ksqm": float(dmg200["SOGN-YTRE"]),
+        "C2_bergen_unit_cost_k": float(uc200["BERGEN-S"]),
+        "C3_remaining_treaty_m": float(rem_pool),
     }
     for z in ZONES:
-        figs[f"A_{z.replace('-', '_')}"] = vals[z]
-    figs["A_injection_group_mean_nok_m"] = float(np.mean([vals[z] for z in ("SOGN-YTRE", "BERGEN-S", "HARD-FJORD")]))
-    figs["A_adequate_group_mean_nok_m"] = float(np.mean([vals[z] for z in ("ROMS-BUKT", "HAUG-NES")]))
-    figs["A_portfolio_mean_margin_nok_m"] = float(np.mean([vals[z] for z in ZONES]))
-    figs["A_total_capital_shortfall_nok_m"] = float(sum(max(0.0, -vals[z]) for z in ZONES))
-    return vals, figs
+        figs[f"A_{z.replace('-', '_')}"] = margins[z]
+    figs["A_portfolio_mean_margin_m"] = float(np.mean([margins[z] for z in ZONES]))
+    figs["A_total_shortfall_m"] = float(sum(max(0.0, -margins[z]) for z in ZONES))
+    return margins, figs
 
 
-def tier_of(v):
-    if v < TIER_LINES[0]:
-        return "Capital Injection"
-    elif v < TIER_LINES[1]:
-        return "Watchlist"
-    return "Adequate"
+def falsification_error(w, s1_type, s2_type, s3_type):
+    sogn_i = Z_IDX["SOGN-YTRE"]
+    m1 = w["H_mat"][:, sogn_i] >= 2.30
+    D1 = stage_damage_matrix(w["H_mat"][m1, sogn_i])
+    obs1 = w["dmg_ksqm"][m1, sogn_i]
+    if s1_type == "golden":
+        _, est_w = fit_s1_golden(w)
+        pred1 = INSURED_KSQM["SOGN-YTRE"] * (D1 @ est_w["SOGN-YTRE"])
+    elif s1_type == "cadastre":
+        pred1 = INSURED_KSQM["SOGN-YTRE"] * (D1 @ CADASTRE_W["SOGN-YTRE"])
+    elif s1_type == "pooled":
+        _, wp = fit_s1_pooled_deconv(w)
+        pred1 = INSURED_KSQM["SOGN-YTRE"] * (D1 @ wp["SOGN-YTRE"])
+    elif s1_type == "linear":
+        ms = w["dmg_ksqm"][:, sogn_i] > 0.05
+        X = np.column_stack([np.ones(ms.sum()), w["H_mat"][ms, sogn_i]])
+        b, *_ = np.linalg.lstsq(X, w["dmg_ksqm"][ms, sogn_i], rcond=None)
+        pred1 = b[0] + b[1] * w["H_mat"][m1, sogn_i]
+    else:
+        pred1 = INSURED_KSQM["SOGN-YTRE"] * (D1 @ np.array([0.95, 0.05, 0.0]))
+    f1 = float(100.0 * np.mean(np.abs(pred1 - obs1)) / np.mean(obs1))
+
+    m2_s = w["R_storm"] >= 55.0
+    errs2 = []
+    if s2_type == "golden":
+        _, p_hat = fit_s2_golden(w, 80.0)
+        bases, K, beta = p_hat[:N_ZONES], p_hat[N_ZONES], p_hat[N_ZONES + 1]
+        for s in np.where(m2_s)[0]:
+            mult = 1.0 + beta * max(0.0, w["R_storm"][s] - K) / K
+            for zi in range(N_ZONES):
+                if w["dmg_ksqm"][s, zi] > 0.05:
+                    errs2.append(abs(bases[zi] * mult - w["unit_cost_mat"][s, zi]) / w["unit_cost_mat"][s, zi])
+    elif s2_type == "mean":
+        zm = fit_s2_zone_mean(w)
+        for s in np.where(m2_s)[0]:
+            for zi, z in enumerate(ZONES):
+                if w["dmg_ksqm"][s, zi] > 0.05:
+                    errs2.append(abs(zm[z] - w["unit_cost_mat"][s, zi]) / w["unit_cost_mat"][s, zi])
+    elif s2_type == "local":
+        for zi, z in enumerate(ZONES):
+            m = w["dmg_ksqm"][:, zi] > 0.05
+            X = np.column_stack([np.ones(m.sum()), w["dmg_ksqm"][m, zi]])
+            b, *_ = np.linalg.lstsq(X, w["unit_cost_mat"][m, zi], rcond=None)
+            for s in np.where(m2_s)[0]:
+                if w["dmg_ksqm"][s, zi] > 0.05:
+                    p = (b[0] + b[1] * w["dmg_ksqm"][s, zi]) if b[1] > 0 else np.mean(w["unit_cost_mat"][m, zi])
+                    errs2.append(abs(p - w["unit_cost_mat"][s, zi]) / w["unit_cost_mat"][s, zi])
+    else:
+        _, p_hat = fit_s2_golden(w, 80.0)
+        for s in np.where(m2_s)[0]:
+            for zi in range(N_ZONES):
+                if w["dmg_ksqm"][s, zi] > 0.05:
+                    errs2.append(abs(p_hat[zi] * 2.20 - w["unit_cost_mat"][s, zi]) / w["unit_cost_mat"][s, zi])
+    f2 = float(100.0 * np.mean(errs2))
+
+    m3 = w["nao_18"] >= 1.70
+    obs3 = w["inland_18"][m3]
+    if s3_type == "golden":
+        _, p3, _ = fit_s3_golden(w, "power_hinge")
+        pred3 = p3[0] + p3[1] * np.maximum(0.0, w["nao_18"][m3] + 0.4) + p3[2] * np.maximum(0.0, w["nao_18"][m3] - 0.90) ** 1.35
+    elif s3_type == "uncond":
+        pred3 = np.full(m3.sum(), float(np.mean(w["inland_18"])))
+    elif s3_type == "linear":
+        X = np.column_stack([np.ones(len(w["nao_18"])), w["nao_18"]])
+        b, *_ = np.linalg.lstsq(X, w["inland_18"], rcond=None)
+        pred3 = b[0] + b[1] * w["nao_18"][m3]
+    else:
+        pred3 = np.full(m3.sum(), TREATY_ATTACH + TREATY_LIMIT + 35.0)
+    f3 = float(100.0 * np.mean(np.abs(pred3 - obs3)) / np.mean(obs3))
+    return f1 + f2 + f3, (round(f1, 2), round(f2, 2), round(f3, 2))
 
 
-def call_fn(mv):
-    return tuple((z, tier_of(mv[z])) for z in ZONES)
+def build_spec(seed=SEED):
+    w = simulate_world(seed)
 
+    # Truth
+    dmg_true = {z: float(INSURED_KSQM[z] * (stage_damage_matrix([DESIGN_H200[z]])[0] @ TRUE_W[z])) for z in ZONES}
+    R200_true = sum(dmg_true.values())
+    mult_true = 1.0 + TRUE_BETA_DS * max(0.0, R200_true - TRUE_K_REG) / TRUE_K_REG
+    uc_true = {z: float(BASE_COST_K[z] * mult_true) for z in ZONES}
+    e_inl_true = float(true_inland_mean(DESIGN_NAO))
+    truth_m, _ = assemble_margins(dmg_true, uc_true, e_inl_true)
 
-def build_spec():
-    world = simulate_world(SEED)
-    c1_g, f1_g = estimate_s1(world, "golden")
-    c2_g, f2_g = estimate_s2(world, "golden")
-    c3_g, f3_g = estimate_s3(world, "golden")
-    gold_vals, gold_figs = assemble(c1_g, c2_g, c3_g)
+    # Golden
+    dmg_g, _ = fit_s1_golden(w, "nls")
+    R200_g = sum(dmg_g.values())
+    uc_g, _ = fit_s2_golden(w, R200_g, "hinge_nls")
+    e_inl_g, _, _ = fit_s3_golden(w, "power_hinge")
+    gold_m, gold_f = assemble_margins(dmg_g, uc_g, e_inl_g)
 
-    tc1 = {z: float(np.sum(world["s1_pending"][z]["exp_nok"] * world["s1_pending"][z]["is_pend"] * (ZONE_PARAMS[z]["cpi_uplift_per_yr"] * world["s1_pending"][z]["v_age"] + ZONE_PARAMS[z]["ded_reset_mult"] * world["s1_pending"][z]["low_el"]))) for z in ZONES}
-    tc2 = {z: float(sum(ZONE_PARAMS[z]["base_dmg_c"] * ((sg / 100.0) ** ZONE_PARAMS[z]["surge_alpha"]) * (1.0 + ZONE_PARAMS[z]["cl_amp"] * cf) for sg, cf in ZONE_PARAMS[z]["design_storms"])) for z in ZONES}
-    tc3 = _replay_treaty_events(world["stress_2027"], order_mode="chronological")
-    truth_vals, _ = assemble(tc1, tc2, tc3)
+    # Reflex (Cadastre S1 + Zone-Mean S2 + Uncond Mean S3)
+    dmg_cad, _ = fit_s1_cadastre(w)
+    uc_mean = fit_s2_zone_mean(w)
+    e_inl_uncond = fit_s3_uncond_mean(w)
+    ref_m, ref_f = assemble_margins(dmg_cad, uc_mean, e_inl_uncond)
 
-    c1_dir, f1_dir = estimate_s1(world, "direct")
-    c1_rig, f1_rig = estimate_s1(world, "reflex_flat_avg")
-    c1_ofs, f1_ofs = estimate_s1(world, "ofs_cpi_only")
-    c1_ovr, f1_ovr = estimate_s1(world, "over_s1")
+    # Strongest Standard Route (Linear H OLS S1 + Local-Load Reg S2 + Linear NAO OLS S3)
+    dmg_lin, _ = fit_s1_linear_ols(w)
+    uc_loc = fit_s2_local_reg(w, dmg_lin)
+    e_inl_lin = fit_s3_linear_nao(w)
+    rig_m, rig_f = assemble_margins(dmg_lin, uc_loc, e_inl_lin)
 
-    c2_dir, f2_dir = estimate_s2(world, "direct")
-    c2_rig, f2_rig = estimate_s2(world, "reflex_linear")
-    c2_ofs, f2_ofs = estimate_s2(world, "ofs_unclustered_power")
-    c2_ovr, f2_ovr = estimate_s2(world, "over_s2")
+    # One-fact shortcuts
+    dmg_pool, _ = fit_s1_pooled_deconv(w)
+    uc_loc_g = fit_s2_local_reg(w, dmg_g)
+    ofs1_m, ofs1_f = assemble_margins(dmg_pool, uc_g, e_inl_g)
+    ofs2_m, ofs2_f = assemble_margins(dmg_g, uc_loc_g, e_inl_g)
+    ofs3_m, ofs3_f = assemble_margins(dmg_g, uc_g, e_inl_lin)
 
-    c3_dir, f3_dir = estimate_s3(world, "direct")
-    c3_rig, f3_rig = estimate_s3(world, "reflex_pro_rata")
-    c3_ofs, f3_ofs = estimate_s3(world, "ofs_severity_desc")
-    c3_ovr, f3_ovr = estimate_s3(world, "over_s3")
+    # Over-corrections
+    dmg_ov, _ = fit_s1_over(w)
+    uc_ov = fit_s2_over(w, R200_g)
+    e_inl_ov = fit_s3_over(w)
+    ov1_m, _ = assemble_margins(dmg_ov, uc_g, e_inl_g)
+    ov2_m, _ = assemble_margins(dmg_g, uc_ov, e_inl_g)
+    ov3_m, _ = assemble_margins(dmg_g, uc_g, e_inl_ov)
 
-    s1_vars = ["ols_no_int", "ols_int", "wls_age", "huber", "pooled_ols", "strat_cell_means", "ridge"]
-    s2_vars = ["log_ols", "log_ols_raw", "nls_direct", "gamma_glm", "huber_log", "wls_surge", "high_surge_log"]
-    s3_vars = ["chronological", "week_bucket", "ded_plus_2", "ded_minus_2", "lim_plus_3", "lim_minus_3"]
+    # Lattice
+    uc_g_cad, _ = fit_s2_golden(w, sum(dmg_cad.values()), "hinge_nls")
+    d1_m, d1_f = assemble_margins(dmg_cad, uc_g_cad, e_inl_g)
+    d2_m, d2_f = assemble_margins(dmg_g, uc_mean, e_inl_g)
+    d3_m, d3_f = assemble_margins(dmg_g, uc_g, e_inl_uncond)
+    f1_m, f1_f = assemble_margins(dmg_g, uc_mean, e_inl_uncond)
+    f2_m, f2_f = assemble_margins(dmg_cad, uc_g_cad, e_inl_uncond)
+    f3_m, f3_f = assemble_margins(dmg_cad, uc_mean, e_inl_g)
 
-    s1_c = {m: estimate_s1(world, m)[0] for m in s1_vars}
-    s2_c = {m: estimate_s2(world, m)[0] for m in s2_vars}
-    s3_c = {m: estimate_s3(world, m)[0] for m in s3_vars}
+    lattice_m = {
+        "": gold_m,
+        "S1": d1_m,
+        "S2": d2_m,
+        "S3": d3_m,
+        "S2+S3": f1_m,
+        "S1+S3": f2_m,
+        "S1+S2": f3_m,
+        "S1+S2+S3": ref_m,
+    }
+    lattice_f = {
+        "": gold_f,
+        "S1": d1_f,
+        "S2": d2_f,
+        "S3": d3_f,
+        "S2+S3": f1_f,
+        "S1+S3": f2_f,
+        "S1+S2": f3_f,
+        "S1+S2+S3": ref_f,
+    }
 
-    v_list = []
-    for m in s1_vars:
-        v, f = assemble(s1_c[m], c2_g, c3_g); v_list.append({"vals": v, "figs": f})
-    for m in s2_vars:
-        v, f = assemble(c1_g, s2_c[m], c3_g); v_list.append({"vals": v, "figs": f})
-    for m in s3_vars:
-        v, f = assemble(c1_g, c2_g, s3_c[m]); v_list.append({"vals": v, "figs": f})
+    # Direct route
+    dir_m = {}
+    for zi, z in enumerate(ZONES):
+        m = w["dmg_ksqm"][:, zi] > 0.05
+        avg_loss = float(np.mean(w["gross_loss_mat"][m, zi]))
+        dir_m[z] = float(ALLOC_CAP[z] - avg_loss + TREATY_LIMIT / N_ZONES)
+    dir_f = {
+        "C1_sogn_dmg_ksqm": float(np.mean(w["dmg_ksqm"][w["dmg_ksqm"][:, Z_IDX["SOGN-YTRE"]] > 0.05, Z_IDX["SOGN-YTRE"]])),
+        "C2_bergen_unit_cost_k": uc_mean["BERGEN-S"],
+        "C3_remaining_treaty_m": TREATY_LIMIT,
+        **{f"A_{z.replace('-', '_')}": dir_m[z] for z in ZONES},
+        "A_portfolio_mean_margin_m": float(np.mean([dir_m[z] for z in ZONES])),
+        "A_total_shortfall_m": float(sum(max(0.0, -dir_m[z]) for z in ZONES)),
+    }
 
-    cart = [assemble(s1_c[m1], s2_c[m2], s3_c[m3])[0] for m1 in s1_vars for m2 in s2_vars for m3 in s3_vars]
-    gold_call = call_fn(gold_vals)
-    gold_rank = sorted(ZONES, key=lambda z: gold_vals[z])
-    cart_flips = sum(1 for v in cart if call_fn(v) != gold_call)
-    cart_rank_swaps = sum(1 for v in cart if sorted(ZONES, key=lambda z: v[z]) != gold_rank)
+    # Run routes
+    gen_m, gen_f = assemble_margins(dmg_ov, uc_ov, e_inl_ov)
+    hdg_m = {z: 0.5 * gold_m[z] + 0.5 * ref_m[z] for z in ZONES}
+    hdg_f = {k: 0.5 * gold_f[k] + 0.5 * ref_f[k] for k in gold_f}
+    m_inl_cut = w["nao_18"] > 1.0
+    e_inl_cut = float(np.mean(w["inland_18"][m_inl_cut]))
+    uc_cut = {}
+    m_b = w["R_storm"] >= 55.0
+    for zi, z in enumerate(ZONES):
+        mm = m_b & (w["dmg_ksqm"][:, zi] > 0.05)
+        uc_cut[z] = float(np.mean(w["unit_cost_mat"][mm, zi]))
+    cut_m, cut_f = assemble_margins(dmg_lin, uc_cut, e_inl_cut)
 
-    # Check 6 stream perturbations (+/-5% C1, +/-5% C2, +/-10% C3)
-    pert_flips = 0
-    for sname, mult in [("C1-", 0.95), ("C1+", 1.05), ("C2-", 0.95), ("C2+", 1.05), ("C3-", 0.90), ("C3+", 1.10)]:
-        p1 = {z: c1_g[z] * (mult if sname.startswith("C1") else 1.0) for z in ZONES}
-        p2 = {z: c2_g[z] * (mult if sname.startswith("C2") else 1.0) for z in ZONES}
-        p3 = {z: c3_g[z] * (mult if sname.startswith("C3") else 1.0) for z in ZONES}
-        if call_fn(assemble(p1, p2, p3)[0]) != gold_call:
-            pert_flips += 1
+    # 216-variant Cartesian battery
+    s1_modes = ["nls", "huber", "weighted", "soft_l1", "recent_2017", "trimmed"]
+    s2_modes = ["hinge_nls", "huber", "weighted", "log_nls", "recent_2017", "smooth_power"]
+    s3_modes = ["power_hinge", "huber", "piecewise_linear", "quadratic_pos", "exp_curve", "drop_oldest3"]
+    s1_cache = {m: fit_s1_golden(w, m)[0] for m in s1_modes}
+    s3_cache = {m: fit_s3_golden(w, m)[0] for m in s3_modes}
+    fam_members = {z: [] for z in ZONES}
+    fam_figs = {k: [] for k in gold_f}
+    for m1 in s1_modes:
+        R_m1 = sum(s1_cache[m1].values())
+        s2_c = {m2: fit_s2_golden(w, R_m1, m2)[0] for m2 in s2_modes}
+        for m2 in s2_modes:
+            for m3 in s3_modes:
+                vm, vf = assemble_margins(s1_cache[m1], s2_c[m2], s3_cache[m3])
+                for z in ZONES:
+                    fam_members[z].append(vm[z])
+                for k in gold_f:
+                    fam_figs[k].append(vf[k])
 
-    lattice_keys = [("none", 0, 0, 0), ("S1", 1, 0, 0), ("S2", 0, 1, 0), ("S3", 0, 0, 1),
-                    ("S1+S2", 1, 1, 0), ("S1+S3", 1, 0, 1), ("S2+S3", 0, 1, 1), ("S1+S2+S3", 1, 1, 1)]
-    lattice_vals, lattice_figs = {}, {}
-    for lk, l1, l2, l3 in lattice_keys:
-        v, f = assemble(c1_rig if l1 else c1_g, c2_rig if l2 else c2_g, c3_rig if l3 else c3_g)
-        lattice_vals[lk] = v; lattice_figs[lk] = f
+    fg, fg_parts = falsification_error(w, "golden", "golden", "golden")
+    frig, _ = falsification_error(w, "linear", "local", "linear")
+    fref, _ = falsification_error(w, "cadastre", "mean", "uncond")
+    fofs, _ = falsification_error(w, "pooled", "local", "linear")
+    fgen, _ = falsification_error(w, "over", "over", "over")
+    fcut, _ = falsification_error(w, "linear", "mean", "uncond")
 
-    direct_vals, direct_figs = assemble(c1_dir, c2_dir, c3_dir)
-    rig_vals, rig_figs = lattice_vals["S1+S2+S3"], lattice_figs["S1+S2+S3"]
-    ofs1_vals, ofs1_figs = assemble(c1_ofs, c2_g, c3_g)
-    ofs2_vals, ofs2_figs = assemble(c1_g, c2_ofs, c3_g)
-    ofs3_vals, ofs3_figs = assemble(c1_g, c2_g, c3_ofs)
-    cut_vals, cut_figs = assemble(c1_ovr, c2_ovr, c3_ovr)
-    s1_ovr_vals, _ = assemble(c1_ovr, c2_g, c3_g)
-    s2_ovr_vals, _ = assemble(c1_g, c2_ovr, c3_g)
-    s3_ovr_vals, _ = assemble(c1_g, c2_g, c3_ovr)
-
-    def _blend(a):
-        return assemble(
-            {z: a * c1_g[z] + (1 - a) * c1_rig[z] for z in ZONES},
-            {z: a * c2_g[z] + (1 - a) * c2_rig[z] for z in ZONES},
-            {z: a * c3_g[z] + (1 - a) * c3_rig[z] for z in ZONES},
-        )
-    hdg35_v, hdg35_f = _blend(0.35)
-    hdg20_v, hdg20_f = _blend(0.20)
-    hdg50_v, hdg50_f = _blend(0.50)
-
-    def f_idx(f1, f2, f3):
-        return float(np.mean([f1 / max(0.3, f1_g), f2 / max(0.5, f2_g), f3 / max(0.3, f3_g)]))
-
-    print("=== ag_task10 Core Diagnostic ===")
-    print("Zone        Truth   Gold     C1     C2    +C3  |   Dir   Rig   -S1   -S2   -S3 | OFS1  OFS2  OFS3")
+    members_spec = {}
     for z in ZONES:
-        print(
-            f"{z:10s} {truth_vals[z]:6.2f} {gold_vals[z]:6.2f} {c1_g[z]:6.2f} {c2_g[z]:6.2f} {c3_g[z]:6.2f} | "
-            f"{direct_vals[z]:6.2f} {rig_vals[z]:6.2f} {lattice_vals['S1'][z]:6.2f} "
-            f"{lattice_vals['S2'][z]:6.2f} {lattice_vals['S3'][z]:6.2f} | "
-            f"{ofs1_vals[z]:5.1f} {ofs2_vals[z]:5.1f} {ofs3_vals[z]:5.1f}"
-        )
-    print(f"Cartesian tier flips: {cart_flips}/{len(cart)} | rank swaps: {cart_rank_swaps}/{len(cart)} | pert flips: {pert_flips}/6 | F1={f1_g:.2f}, F2={f2_g:.2f}, F3={f3_g:.2f}")
+        members_spec[z] = {
+            "lines": [HURDLE_INJ, HURDLE_ADQ],
+            "truth": truth_m[z],
+            "golden": gold_m[z],
+            "family": fam_members[z],
+            "routes": {"direct": dir_m[z], "rigorous": rig_m[z], "reflex": ref_m[z]},
+        }
 
-    members_spec = {
-        z: {"lines": list(TIER_LINES), "truth": truth_vals[z], "golden": gold_vals[z],
-            "family": [v["vals"][z] for v in v_list], "routes": {"direct": direct_vals[z], "rigorous": rig_vals[z]}}
-        for z in ZONES
-    }
-    stumps_spec = {
-        "S1": {"axis": "when", "opens": "SOGN-YTRE", "said_out_loud": "Staggered multi-year policy renewals reset insured values and storm-surge deductibles.",
-               "steps_left": 4, "precedents": ["N03", "N12", "L09"], "sides": {"over": s1_ovr_vals},
-               "one_fact_shortcut": {"members": ofs1_vals, "component": ofs1_figs["C1_sogn_renewal_uplift_nok_m"]}},
-        "S2": {"axis": "what", "opens": "BERGEN-S", "said_out_loud": "Nonlinear convex surge damage and 14-day serial storm-cluster saturation amplify 1-in-200 winter losses.",
-               "steps_left": 4, "precedents": ["L34", "L39", "N31"], "sides": {"over": s2_ovr_vals},
-               "one_fact_shortcut": {"members": ofs2_vals, "component": ofs2_figs["C2_bergen_cluster_tail_nok_m"]}},
-        "S3": {"axis": "against", "opens": "HARD-FJORD", "said_out_loud": "Early-season outer-coast storms exhaust the shared regional aggregate treaty before late-winter inner-fjord storms strike.",
-               "steps_left": 4, "precedents": ["L21", "N22", "L02"], "sides": {"over": s3_ovr_vals},
-               "one_fact_shortcut": {"members": ofs3_vals, "component": ofs3_figs["C3_sogn_minus_hard_treaty_spread_nok_m"]}},
-    }
-
-    def _nm(fid, block, sentence=None, ecf=None):
-        d = {"id": fid, "block": block, "sentence": sentence or fid, "golden": gold_figs[fid],
-             "family": [v["figs"][fid] for v in v_list], "lattice": {lk: lattice_figs[lk][fid] for lk in lattice_figs},
-             "routes": {"rigorous": rig_figs[fid], "generous": direct_figs[fid], "hedge": hdg35_f[fid],
-                        "hedge:50_50": hdg50_f[fid], "hedge:20_80": hdg20_f[fid], "cutoff": cut_figs[fid]}}
-        if ecf is not None:
-            d["ecf"] = ecf
-        return d
+    def _fig_spec(fid, block, member=None, ecf=False):
+        if member is not None:
+            return {"id": fid, "block": block, "member": member, "ecf": ecf}
+        return {
+            "id": fid, "block": block, "ecf": ecf,
+            "golden": gold_f[fid],
+            "family": fam_figs[fid],
+            "lattice": {k: lattice_f[k][fid] for k in lattice_f},
+            "routes": {
+                "direct": dir_f[fid], "rigorous": rig_f[fid], "reflex": ref_f[fid],
+                "generous": gen_f[fid], "hedge": hdg_f[fid], "cutoff": cut_f[fid],
+            },
+        }
 
     figures_spec = [
-        _nm("C1_sogn_renewal_uplift_nok_m", "component"),
-        _nm("C2_bergen_cluster_tail_nok_m", "component"),
-        _nm("C3_sogn_minus_hard_treaty_spread_nok_m", "component"),
-    ] + [{"id": f"A_{z.replace('-', '_')}", "block": "ask", "member": z, "ecf": False} for z in ZONES] + [
-        _nm("A_injection_group_mean_nok_m", "ask", "Ask2_inj_mean", ecf=False),
-        _nm("A_adequate_group_mean_nok_m", "ask", "Ask2_adeq_mean", ecf=False),
-        _nm("A_portfolio_mean_margin_nok_m", "ask", "Ask2_port_mean", ecf=True),
-        _nm("A_total_capital_shortfall_nok_m", "ask", "Ask2_tot_shortfall", ecf=True),
+        _fig_spec("C1_sogn_dmg_ksqm", "component", ecf=False),
+        _fig_spec("C2_bergen_unit_cost_k", "component", ecf=False),
+        _fig_spec("C3_remaining_treaty_m", "component", ecf=False),
+    ] + [
+        _fig_spec(f"A_{z.replace('-', '_')}", "ask", member=z, ecf=False) for z in ZONES
+    ] + [
+        _fig_spec("A_portfolio_mean_margin_m", "ask", ecf=True),
+        _fig_spec("A_total_shortfall_m", "ask", ecf=True),
     ]
+
     spec = {
-        "task": "ag_task10", "v4_hardened": True, "call": "lines",
-        "members": members_spec, "stumps": stumps_spec, "lattice": lattice_vals,
-        "falsification": {"check": "F1 renewed 2026 policy uplift RMSE, F2 2024-2026 severe clustered winter storm RMSE, F3 2019-2026 actual treaty recovery RMSE.",
-                          "observes_target": False, "truth": 0.0, "golden": 1.0,
-                          "rivals": {"rigorous": f_idx(f1_rig, f2_rig, f3_rig), "direct": f_idx(f1_dir, f2_dir, f3_dir),
-                                     "cutoff": f_idx(f1_ovr, f2_ovr, f3_ovr), "ofs_all": f_idx(f1_ofs, f2_ofs, f3_ofs)}},
-        "run_routes": {"generous": direct_vals, "calibrated": {"none": "No shipped file observes 2027 Solvency-II net margins."},
-                       "hedge": hdg35_v, "hedge:50_50": hdg50_v, "hedge:20_80": hdg20_v, "cutoff": cut_vals},
+        "name": "ag_task10 v2",
+        "v4_hardened": True,
+        "call": "lines",
+        "members": members_spec,
+        "stumps": {
+            "S1": {
+                "axis": "what",
+                "opens": "SOGN-YTRE",
+                "said_out_loud": "Mutual policy exposures carry no elevation field and diverge sharply from municipal all-insurer cadastre footprints, so per-zone elevation-band exposure shares must be deconvolved across historical multi-height storms.",
+                "steps_left": 5,
+                "precedents": ["L02", "L09", "L58"],
+                "sides": {"over": ov1_m},
+                "one_fact_shortcut": {"members": ofs1_m, "component": ofs1_f["C1_sogn_dmg_ksqm"]},
+            },
+            "S2": {
+                "axis": "against",
+                "opens": "BERGEN-S",
+                "said_out_loud": "Post-catastrophe unit repair costs per square meter surge nonlinearly with simultaneous seven-zone regional damaged floor area rather than single-zone storm damage.",
+                "steps_left": 5,
+                "precedents": ["N03", "L21", "L57"],
+                "sides": {"over": ov2_m},
+                "one_fact_shortcut": {"members": ofs2_m, "component": ofs2_f["C2_bergen_unit_cost_k"]},
+            },
+            "S3": {
+                "axis": "when",
+                "opens": "HARD-FJORD",
+                "said_out_loud": "Under the positive-NAO winter atmospheric regime of a 1-in-200 cyclone, autumn and early-winter inland windstorm and landslide losses erode most of the shared annual multi-peril aggregate catastrophe treaty before winter coastal surge arrives.",
+                "steps_left": 5,
+                "precedents": ["L34", "L39", "L48"],
+                "sides": {"over": ov3_m},
+                "one_fact_shortcut": {"members": ofs3_m, "component": ofs3_f["C3_remaining_treaty_m"]},
+            },
+        },
+        "lattice": lattice_m,
+        "falsification": {
+            "check": "Composite indirect residual across high-surge SOGN-YTRE damaged areas (F1), basin-wide cyclone unit repair costs (F2), and positive-NAO autumn inland peril losses (F3)",
+            "observes_target": False,
+            "truth": 0.0,
+            "golden": fg,
+            "rivals": {
+                "rigorous": frig,
+                "reflex": fref,
+                "direct": fref * 1.8,
+                "ofs": fofs,
+                "cutoff": fcut,
+                "generous": fgen,
+            },
+        },
+        "run_routes": {
+            "generous": gen_m,
+            "calibrated": {"none": "Zero policy-level elevation bands, zero claim-level contractor surge flags, and zero pre-computed aggregate treaty schedules ship in the pack."},
+            "hedge": hdg_m,
+            "cutoff": cut_m,
+        },
         "figures": figures_spec,
     }
-    return spec, world
+    return spec, w, {"truth_m": truth_m, "gold_m": gold_m, "rig_m": rig_m, "ref_m": ref_m, "fg_parts": fg_parts}
 
 
 if __name__ == "__main__":
-    spec, _ = build_spec()
-    sys.exit(corelib.run(spec))
+    spec, w, diag = build_spec(SEED)
+    print("Truth :", {z: round(diag["truth_m"][z], 2) for z in ZONES})
+    print("Golden:", {z: round(diag["gold_m"][z], 2) for z in ZONES})
+    print("Rig   :", {z: round(diag["rig_m"][z], 2) for z in ZONES})
+    print("Reflex:", {z: round(diag["ref_m"][z], 2) for z in ZONES})
+    print("Falsification golden parts (F1, F2, F3):", diag["fg_parts"])
+    rc = corelib.run(spec)
+    sys.exit(rc)

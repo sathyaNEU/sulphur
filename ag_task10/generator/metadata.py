@@ -1,58 +1,54 @@
 #!/usr/bin/env python3
-"""Write ag_task10/metadata.json recording provenance, license, pull date, and file inventory."""
+"""Write ag_task10/metadata.json recording exact provenance, checksums, as_of date, and neutral descriptions."""
+import hashlib
 import json
 import os
-import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
+TARGET_DIR = os.path.join(TASK_DIR, "target")
 META_PATH = os.path.join(TASK_DIR, "metadata.json")
 
-ROLES = {
-    "VKF_Solvency_Catastrophe_Circular_2027.pdf": ("document", "governing_standard", "Solvency-II Catastrophe Capital Circular VKF-2027-02"),
-    "Policy_Admin_Migration_Note_2024.pdf": ("document", "reference_memo", "2024 legacy zone/station crosswalk and systems cutover note"),
-    "coastal_zone_underwriting_register.xlsx": ("spreadsheet", "reference_register", "Active 7-zone capital register, crosswalk, and aggregate treaty layer schedule"),
-    "storm_claims_loss_ledger_2019_2026.csv": ("structured", "primary_record", "2019-2026 granular coastal storm-surge property claims ledger (>26k rows)"),
-    "north_sea_storm_track_archive_2019_2026.csv": ("structured", "exogenous_long_record", "2019-2026 6-hourly North Sea barometric pressure and coastal surge archive (>21k rows)"),
-    "policy_renewal_endorsement_schedule_2024_2027.csv": ("structured", "second_grain_source", "2024-2027 coastal property endorsement ledger with valuation dates and ground elevations"),
-    "broker_renewal_bordereau_2026.tsv": ("structured", "second_grain_source", "2026 regional broker-placed coastal property renewal bordereau"),
-    "storm_event_claims_register_2019_2026.csv": ("structured", "validation_record", "2019-2026 catastrophe storm event claims closeout register"),
-    "aggregate_treaty_bordereau_2019_2026.csv": ("structured", "validation_record", "2019-2026 historical aggregate catastrophe treaty bordereau"),
-    "statutory_2027_winter_storm_scenario.csv": ("structured", "schedule_or_plan", "2027 statutory 1-in-200 winter coastal cyclone event table (21 events)"),
-    "pleasure_craft_marina_renewals_2026.csv": ("structured", "unused_distractor", "2026 recreational marina hull renewals (out of scope)"),
-    "aquaculture_netpen_inspections_2026.csv": ("structured", "unused_distractor", "2026 commercial aquaculture net-pen inspections (out of scope)"),
-    "inland_forestry_firewatch_2026.json": ("structured", "unused_distractor", "2026 inland timber firewatch patrol log (out of scope)"),
+DESCS = {
+    "VKF_ORSA_Catastrophe_Standard_2027.pdf": ("policy_standard", "Vestland Kystgjensidig Actuarial Standard VKF-2027-02 governing 2027 Solvency-II 1-in-200 capital margin definitions and adequacy tiers."),
+    "Actuarial_Data_Cutover_Note_2024.pdf": ("systems_note", "Actuarial Systems cutover note IT-2024-03 covering 2024 legacy zone identifiers, date formats, and October 2026 archival extracts."),
+    "zone_underwriting_register.xlsx": ("reference_register", "Regional underwriting register workbook holding active 2027 and draft 2026 zone parameters, code crosswalk, Norsk Naturskadepool stage-damage table, and aggregate reinsurance program terms."),
+    "active_policy_register_2026.csv": ("policy_register", "Annual October 2023-2026 property policy snapshots and active 2026-10-31 coastal mutual policies with floor area, sum insured, and deductibles."),
+    "historical_storm_claims_2014_2025.csv": ("primary_claims", "Closed and settled 2014-2025 coastal property claim records with repaired floor area and paid settlement amounts across 64 winter weather events."),
+    "coastal_storm_surge_gauges_2014_2025.csv": ("meteorology", "Met Norway coastal tide-gauge peak water level, barometric pressure, and peak gust observations across 2014-2025 winter events."),
+    "municipal_cadastre_elevation_2026.csv": ("cadastre", "Kartverket municipal building stock summaries by coastal elevation stratum across western Norwegian municipalities."),
+    "north_atlantic_nao_monthly_2008_2026.tsv": ("synoptic_index", "Monthly 2008/09-2025/26 North Atlantic atmospheric index, western Norway precipitation, and soil saturation series."),
+    "inland_peril_claims_2008_2026.csv": ("inland_claims", "Settled 2008/09-2025/26 autumn and early-winter inland windstorm, landslide, and debris-flow claim payouts."),
+    "branch_office_leases_2026.csv": ("distractor", "2026 monthly regional office rental, utilities, and branch staff counts."),
+    "mutual_member_dividends_2025.csv": ("distractor", "2025 regional mutual policyholder rebate disbursement schedule."),
+    "bergen_hq_fleet_mileage_2026.json": ("distractor", "2026 Bergen headquarters electric vehicle mileage and scheduled maintenance register."),
 }
 
 
 def write_metadata():
     files = []
-    with zipfile.ZipFile(TARGET_ZIP, "r") as zf:
-        for info in sorted(zf.infolist(), key=lambda x: x.filename):
-            cat, role, desc = ROLES[info.filename]
-            files.append({
-                "filename": info.filename,
-                "category": cat,
-                "role": role,
-                "bytes": info.file_size,
-                "description": desc,
-                "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
-                "pull_date": "2026-10-31",
-                "license": "CC0-1.0 (generated in-house)",
-            })
+    for fn in sorted(DESCS):
+        fp = os.path.join(TARGET_DIR, fn)
+        raw = open(fp, "rb").read()
+        role, desc = DESCS[fn]
+        files.append({
+            "filename": fn,
+            "role": role,
+            "size_bytes": len(raw),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "source": "Synthetic deterministic simulation (ag_task10 v2 generator, seed 1091)",
+            "pull_date": "2026-10-31",
+            "license": "Synthetic benchmark data (CC0-1.0)",
+            "description": desc,
+        })
     payload = {
         "task": "ag_task10",
-        "domain": "actuarial-science-insurance",
-        "subdomain": "catastrophe-exposure-accumulation",
-        "analysis_type": "opportunity-sizing-decision",
-        "geography": "Norway (Vestland & More og Romsdal fjord coast)",
+        "architecture": "v2",
+        "organization": "Vestland Kystgjensidig Forsikring",
+        "country": "Norway",
         "currency": "NOK",
         "as_of": "2026-10-31",
-        "extract_date": "2026-10-31",
-        "source": "Synthetic deterministic generator (ag_task10/generator/pack.py, Seed 1047)",
-        "pull_date": "2026-10-31",
-        "license": "CC0-1.0",
+        "reporting_cutoff": "2026-10-31",
         "file_count": len(files),
         "files": files,
     }

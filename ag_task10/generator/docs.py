@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""Generate authentic Vestland Kystgjensidig Forsikring governing & operational PDFs via officepdf.py (Pass 3).
-
-Pass 3 updates:
-  - Circular Sec 1.2(a) & 1.2(c): pure statutory accounting WHAT definitions (closes Fork #1 multi-peril treaty basis
-    without announcing chronological exhaustion, deductible/limit mechanics, or elapsed-valuation-period covariate).
-  - Circular Sec 2.2: removes academic cross-specification/diagnostic coaching language.
-  - Policy_Admin_Migration_Note_2024.pdf: alphabetical zone directory, Updated 2026-10-29, authentic operational
-    overview covering all mutual data feeds without curating analytical vs distractor files.
-"""
+"""Generate authentic LibreOffice-exported PDFs for ag_task10 v2 via officepdf.build (pure WHAT, zero coaching, zero em/en dashes)."""
 import datetime as dt
 import os
 import sys
@@ -17,12 +9,11 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table, TableStyle
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
 
 import officepdf  # noqa: E402
 
-TARGET_DIR = os.path.join(os.path.dirname(HERE), "target")
 CET = dt.timezone(dt.timedelta(hours=1))
 
 
@@ -30,8 +21,10 @@ def _styles():
     ss = getSampleStyleSheet()
     body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=8.7, leading=11.4, spaceAfter=3.6)
     h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=11.8, leading=14.4, spaceAfter=2.8)
-    h2 = ParagraphStyle("h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=9.6, leading=12.0,
-                        spaceBefore=5.5, spaceAfter=2.0, keepWithNext=1)
+    h2 = ParagraphStyle(
+        "h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=9.6, leading=12.0,
+        spaceBefore=5.5, spaceAfter=2.0, keepWithNext=1,
+    )
     cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.0, leading=10.0)
     hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.0, leading=10.0)
     return body, h1, h2, cell, hdr
@@ -48,137 +41,162 @@ def _grid(rows, widths, cell, hdr):
     return t
 
 
-def generate_docs():
-    os.makedirs(TARGET_DIR, exist_ok=True)
+def generate_docs(out_dir):
+    os.makedirs(out_dir, exist_ok=True)
     body, h1, h2, cell, hdr = _styles()
 
-    # 1. Governing Standard: VKF_Solvency_Catastrophe_Circular_2027.pdf
+    # 1. Governing Actuarial Valuation Standard VKF-2027-02 (pure Solvency-II accounting WHAT, zero estimation hints)
     story1 = [
-        Paragraph("VESTLAND KYSTGJENSIDIG FORSIKRING | SOLVENCY-II CIRCULAR VKF-2027-02", h2),
-        Paragraph("2027 Winter Storm-Season 1-in-200-Year Net Catastrophe Capital Adequacy Standard", h1),
-        Paragraph("Issued: 2026-10-31 | Authority: Sindre Solberg, Chief Actuary &amp; Ingrid Haugen, Reinsurance Treaty Director", body),
+        Paragraph("VESTLAND KYSTGJENSIDIG FORSIKRING | ACTUARIAL STANDARD VKF-2027-02", h2),
+        Paragraph("2027 Solvency-II 1-in-200-Year Winter Storm-Surge Capital Margin and Adequacy Standard", h1),
+        Paragraph(
+            "Issued: 2026-10-21 | Authority: Sindre Solberg, Chief Actuary | Bergen, Norway",
+            body,
+        ),
         Spacer(1, 2.5),
-        Paragraph("1. Capital Adequacy Accounting Identity and Scope", h2),
+        Paragraph("1. Scope and Solvency-II Catastrophe Capital Balance", h2),
         Paragraph(
-            "1.1 Ahead of the 2027 North Sea winter storm season, Vestland Kystgjensidig evaluates Solvency-II "
-            "1-in-200-year net catastrophe capital adequacy across all seven active coastal underwriting zones "
-            "(Bergen South Archipelago, Hardanger Inner Fjord, Haugaland Headland, Nordfjord Basin, Romsdal Bay "
-            "Corridor, Sunnfjord Outer Coast, and Ytre Sogn Fjord Coast) as of the 2026-10-31 actuarial extract date. "
-            "All monetary amounts are stated in Norwegian kroner millions (NOK M).", body),
+            "1.1 Ahead of the 2027 Solvency-II Own Risk and Solvency Assessment (ORSA) filing to Finanstilsynet, "
+            "Actuarial Risk evaluates projected 2027 1-in-200-year net retained winter storm-surge capital margins "
+            "(stated in NOK millions, NOK M) across all active 2027 coastal underwriting zones and active property "
+            "policies in force as of 2026-10-31. Superseded 2026 draft zone register rows, expired reinsurance treaty "
+            "layers, and prior historical policy snapshots are excluded from the active 2027 valuation base.",
+            body,
+        ),
         Paragraph(
-            "1.2 For each active coastal underwriting zone z, projected 2027 net catastrophe capital margin (NOK M) "
-            "is defined by the capital adequacy balance:", body),
+            "1.2 Under the statutory 2027 simultaneous 1-in-200-year regional winter cyclone scenario specified in the "
+            "active zone capital register (zone design surge heights H_200 and winter North Atlantic Oscillation index "
+            "NAO_200 = 2.40), each underwriting zone z's projected net retained catastrophe capital margin (NOK M) is "
+            "defined by:",
+            body,
+        ),
         Paragraph(
-            "<b>Net Capital Margin (z) = Allocated Capital (z) - Base Exposure Loss (z) "
-            "- Pending 2027 Renewal Uplift (z) - 1-in-200 Winter Storm-Surge Loss (z) "
-            "+ Effective 2027 Aggregate Treaty Recovery (z)</b>", body),
+            "<b>Net Capital Margin (z) = Allocated Solvency Capital (z) - Gross 1-in-200 Storm-Surge Loss (z) + "
+            "Allocated Coastal-Surge Aggregate Treaty Recovery (z)</b>",
+            body,
+        ),
         Paragraph(
-            "<b>(a) Pending 2027 Renewal Uplift:</b> Expected incremental 2027 exposure uplift (renewed minus expiring "
-            "insured sum) across active policies scheduled for renewal in 2027.", body),
+            "<b>(a) Gross 1-in-200 Storm-Surge Loss (NOK M):</b> Equals projected 1-in-200 inundated floor area in "
+            "zone z (expressed in thousand square meters, ksqm) multiplied by zone z's projected 1-in-200 contractor "
+            "unit repair cost (expressed in NOK thousands per square meter, NOK k/sqm). Structural inundation damage "
+            "fractions by coastal elevation stratum follow the Norsk Naturskadepool stage-damage schedule "
+            "min(cap_b, slope_b * max(0, H - threshold_b)) published in the active underwriting register.",
+            body,
+        ),
         Paragraph(
-            "<b>(b) 1-in-200 Winter Storm-Surge Loss:</b> Projected total winter storm-surge claims loss across the "
-            "three statutory 2027 winter scenario cyclones assigned to zone z.", body),
-        Paragraph(
-            "<b>(c) Effective 2027 Aggregate Treaty Recovery:</b> Ceded reinsurance recovery credited to zone z under "
-            "Vestland Kystgjensidig's shared regional multi-peril aggregate catastrophe treaty (covering property, "
-            "marine quay, and business-interruption lines), evaluated against the statutory prescribed multi-peril "
-            "treaty stress gross event losses in the 2027 winter storm scenario and credited in full to each zone in "
-            "the capital adequacy balance without capping against coastal storm-surge claims alone.", body),
+            "<b>(b) Shared Multi-Peril Aggregate Catastrophe Treaty Recovery (NOK M):</b> Under active 2027 treaty "
+            "VKF-AGG-2027 (Limit L = 175.0 NOK M excess of Attachment A = 155.0 NOK M over the 1 September to "
+            "31 August underwriting year), the aggregate layer covers combined autumn and early-winter inland peril "
+            "losses (landslides, debris flows, and inland windstorms) plus winter coastal storm-surge losses. The "
+            "incremental aggregate treaty recovery pool available for the 1-in-200 winter coastal storm surge equals "
+            "min(L, max(0, E_inland + Total_Gross_Surge - A)) - min(L, max(0, E_inland - A)), where E_inland denotes "
+            "expected pre-winter autumn and early-winter inland peril losses under the 1-in-200 winter synoptic regime. "
+            "The remaining coastal-surge treaty recovery pool is allocated across the seven zones pro rata by each "
+            "zone's share of total seven-zone gross 1-in-200 coastal storm-surge loss.",
+            body,
+        ),
         Spacer(1, 2.0),
         KeepTogether([
-            Paragraph("1.3 Solvency-II Zonal Adequacy Tiers and Pre-Winter Capital Actions", h2),
+            Paragraph("1.3 2027 Pre-Winter Solvency Adequacy Hurdles", h2),
             _grid([
-                ["Adequacy Tier", "Net Capital Margin (NOK M)", "Board Capital Action"],
-                ["Capital Injection", "Below 0.0 NOK M", "Mandatory pre-winter member capital injection in ascending margin order"],
-                ["Watchlist", "0.0 NOK M to under 35.0 NOK M", "Enhanced exposure monitoring and interim treaty buffer review"],
-                ["Adequate", "35.0 NOK M or above", "Meets 2027 Solvency-II 1-in-200 internal capital buffer"],
-            ], [42, 48, 86], cell, hdr),
+                ["Adequacy Tier", "Projected 2027 Net Capital Margin", "Solvency Governance Action"],
+                ["Adequate", "35.0 NOK M or higher", "Capital buffer satisfies internal ORSA solvency target"],
+                ["Watchlist", "0.0 NOK M to under 35.0 NOK M", "Monitor quarterly accumulation and facultative cessions"],
+                ["Capital Injection", "Below 0.0 NOK M", "Mandate pre-winter mutual capital allocation before season open"],
+            ], [38, 56, 82], cell, hdr),
         ]),
         Spacer(1, 3.0),
-        Paragraph("2. Portfolio Reporting Definitions and Active Book Scope", h2),
+        Paragraph("2. Portfolio Aggregates and Board Filing Deliverables", h2),
         Paragraph(
-            "2.1 Board and supervisory filings evaluate active 2027 underwriting book records as of the reporting date. "
-            "Group adequacy averages are computed as unweighted arithmetic means across zones classified in each "
-            "respective tier (Capital Injection, Watchlist, and Adequate), alongside the full seven-zone unweighted "
-            "portfolio mean margin. Total portfolio capital shortfall is defined as the sum across all seven active "
-            "zones of max(0, -Net Capital Margin).", body),
+            "2.1 Portfolio mean margin equals the unweighted arithmetic mean of projected 2027 net capital margins "
+            "across all seven active underwriting zones. Total solvency capital shortfall equals the sum across all "
+            "active zones of max(0, -Net Capital Margin), stated in NOK M.",
+            body,
+        ),
         Paragraph(
-            "2.2 The board presentation deck and linked Excel reconciliation workbook shall present all seven zones "
-            "in ascending net capital margin order with component breakdowns (renewal uplift, winter storm-surge loss, "
-            "and effective aggregate treaty recovery), adequacy tier classifications, range envelopes, and portfolio totals.", body),
+            "2.2 The board presentation deck and linked Excel reconciliation workbook shall order all seven active "
+            "underwriting zones in descending projected net capital margin order. The workbook shall carry the "
+            "executive summary, zone capital model, coastal exposure schedule, repair-cost schedule, aggregate treaty "
+            "schedule, and cross-specification sensitivity diagnostics with live linked formulas.",
+            body,
+        ),
     ]
     officepdf.build(
-        os.path.join(TARGET_DIR, "VKF_Solvency_Catastrophe_Circular_2027.pdf"),
+        os.path.join(out_dir, "VKF_ORSA_Catastrophe_Standard_2027.pdf"),
         story1,
-        title="Vestland Kystgjensidig Solvency-II Catastrophe Capital Standard 2027",
+        title="Vestland Kystgjensidig 2027 Solvency-II ORSA Catastrophe Standard VKF-2027-02",
         author="Sindre Solberg",
-        subject="2027 Solvency-II 1-in-200-Year Net Catastrophe Capital Adequacy Circular VKF-2027-02",
-        created=dt.datetime(2026, 10, 26, 9, 40, 0, tzinfo=CET),
-        modified=dt.datetime(2026, 10, 31, 9, 15, 0, tzinfo=CET),
-        header="Vestland Kystgjensidig Forsikring | Circular VKF-2027-02",
-        footer="Actuarial & Solvency Risk Management | Bergen, Norway | 2026-10-31",
+        subject="2027 Solvency-II 1-in-200-Year Winter Storm-Surge Capital Margin and Adequacy Standard",
+        created=dt.datetime(2026, 10, 18, 9, 15, 0, tzinfo=CET),
+        modified=dt.datetime(2026, 10, 21, 14, 10, 0, tzinfo=CET),
+        header="Vestland Kystgjensidig Forsikring | Standard VKF-2027-02",
+        footer="Actuarial Risk & Reinsurance | Bergen, Norway | 2026-10-21",
         producer="LibreOffice 24.2",
     )
 
-    # 2. Operational Reference: Policy_Admin_Migration_Note_2024.pdf
+    # 2. Systems Cutover Note IT-2024-03 (pure IT crosswalk & operational systems note, zero distractor curation)
     story2 = [
-        Paragraph("VESTLAND KYSTGJENSIDIG FORSIKRING | SYSTEMS &amp; DATA NOTE IT-2024-11", h2),
-        Paragraph("2024 Policy Administration, Claims Ledger, and Coastal Meteorology Cutover Reference", h1),
-        Paragraph("Originally Issued: 2024-02-15 | Updated: 2026-10-29 | Prepared by: Mads Lindholm, Actuarial Data Engineering &amp; Astrid Nygaard, Claims Systems Lead", body),
-        Spacer(1, 2.5),
-        Paragraph("1. Legacy Underwriting Zone and Coastal Gauge Re-Keying", h2),
+        Paragraph("VESTLAND KYSTGJENSIDIG FORSIKRING | SYSTEMS NOTE IT-2024-03", h2),
+        Paragraph("2024 Policy Administration, Claims Archive, and Meteorological Identifier Cutover", h1),
         Paragraph(
-            "1.1 On 1 January 2024, Vestland Kystgjensidig migrated its core policy administration, storm claims, "
-            "and catastrophe treaty bordereau feeds from legacy numerical zone identifiers (VK-Z1 through VK-Z7) to "
-            "geographic coastal zone codes, and harmonized Norwegian coastal tide-gauge feeds from legacy coastal "
-            "station identifiers (NO-K1 through NO-K7) to standardized regional station codes (MET-V01 through MET-V07). "
-            "Pre-cutover extracts spanning 2019 through early 2024 retain legacy identifiers and European DD-MM-YYYY "
-            "date strings; the authoritative identifier mapping sits in the crosswalk worksheet of the coastal "
-            "underwriting register.", body),
+            "Originally Issued: 2024-02-01 | Updated: 2026-10-25 | Authority: Mads Lindholm, Actuarial Systems Lead",
+            body,
+        ),
+        Spacer(1, 2.5),
+        Paragraph("1. Legacy Underwriting Zone Code and Date Format Migration", h2),
+        Paragraph(
+            "1.1 Effective 1 January 2024, Vestland Kystgjensidig migrated its policy administration register, "
+            "historical coastal storm-surge claims archive, inland peril claims archive, and tide-gauge extracts from "
+            "legacy numeric zone codes (VK-Z1 through VK-Z7) to canonical geographic zone codes. Historical entries "
+            "dated prior to 1 January 2024 retain European DD-MM-YYYY date formatting, while records dated from "
+            "1 January 2024 onward use ISO YYYY-MM-DD formatting.",
+            body,
+        ),
         Spacer(1, 2.0),
         KeepTogether([
-            Paragraph("1.2 Coastal Zone and Synoptic Gauge Directory (Alphabetical)", h2),
+            Paragraph("1.2 Underwriting Zone and Tide-Gauge Directory (Alphabetical)", h2),
             _grid([
-                ["Canonical Zone", "Coastal Area", "Station Code", "Primary Exposure Corridor"],
-                ["BERGEN-S", "Bergen South Archipelago", "MET-V02", "Sotra, Austevoll, and southern harbor islands"],
-                ["HARD-FJORD", "Hardanger Inner Fjord", "MET-V03", "Inner Hardangerfjord marine basins"],
-                ["HAUG-NES", "Haugaland Headland", "MET-V07", "Karmoy and Haugesund outer coastline"],
-                ["NORD-FJORD", "Nordfjord Basin", "MET-V05", "Stad and Nordfjord tidal inlets"],
-                ["ROMS-BUKT", "Romsdal Bay Corridor", "MET-V06", "Molde and Romsdalsfjord waterfronts"],
-                ["SOGN-YTRE", "Ytre Sogn Fjord Coast", "MET-V01", "Outer Sognefjord headlands and low quays"],
-                ["SUNN-KYST", "Sunnfjord Outer Coast", "MET-V04", "Floro and outer Sunnfjord coastal parishes"],
-            ], [30, 44, 26, 76], cell, hdr),
+                ["Legacy Code", "Canonical Zone", "Underwriting Zone Name", "Tide Gauge", "Coastal Region"],
+                ["VK-Z1", "BERGEN-S", "Bergen South & Sotra", "NO-BGO", "Vestland South"],
+                ["VK-Z2", "HARD-FJORD", "Hardanger Inner Fjord", "NO-HRD", "Hardanger"],
+                ["VK-Z3", "HAUG-NES", "Haugalandet Headland", "NO-HUG", "Rogaland North"],
+                ["VK-Z4", "NORD-FJORD", "Nordfjord Outer Basin", "NO-NFD", "Vestland North"],
+                ["VK-Z5", "ROMS-BUKT", "Romsdalsfjord Bay", "NO-RMS", "More og Romsdal"],
+                ["VK-Z6", "SOGN-YTRE", "Ytre Sogn Outer Coast", "NO-SGN", "Sogn"],
+                ["VK-Z7", "SUNN-KYST", "Sunnhordland Archipelago", "NO-SUN", "Sunnhordland"],
+            ], [24, 28, 52, 24, 48], cell, hdr),
         ]),
         Spacer(1, 3.0),
-        Paragraph("2. Underwriting, Claims, Meteorology, and Mutual Operations Archives", h2),
+        Paragraph("2. Archival Extracts in the October 2026 Underwriting Package", h2),
         Paragraph(
-            "2.1 Coastal storm property claims are logged at the individual claim level with paid indemnity in NOK "
-            "millions and reconciled against the catastrophe event closeout register, linked by storm identifier to "
-            "the 6-hourly North Sea synoptic barometric and coastal surge archive. Parcel ground elevations across "
-            "direct policy administration endorsements and regional broker renewal bordereaux reference the Norwegian "
-            "vertical datum NN2000 in metres.", body),
+            "2.1 The policy administration export holds annual October snapshots from 2023 through 2026 alongside "
+            "active 2026-10-31 policies. Historical coastal storm-surge claims from 2014 through 2025 are closed and "
+            "settled in full, recorded alongside Met Norway tide-gauge surge readings and Kartverket municipal "
+            "building elevation summaries.",
+            body,
+        ),
         Paragraph(
-            "2.2 The historical 2019-2026 aggregate catastrophe treaty bordereau and the 2027 statutory winter storm "
-            "scenario schedule report multi-peril treaty subject gross event losses (spanning property, marine quay, "
-            "and business-interruption lines, distinct from coastal storm-surge property claims alone) alongside "
-            "settled treaty recoveries. Policy endorsement extracts reflect underwriting system status as of "
-            "2026-10-31; ancillary specialty mutual lines (marina hull, aquaculture, and inland forestry firewatch) "
-            "are archived separately under general mutual operations.", body),
+            "2.2 Underwriting-year meteorological series cover 2008/09 through 2025/26 (September through August) "
+            "alongside settled autumn and early-winter inland peril claims. Routine mutual administration extracts "
+            "covering branch premises, prior-year member rebates, and Bergen headquarters electric fleet mileage are "
+            "exported from corporate finance systems.",
+            body,
+        ),
     ]
     officepdf.build(
-        os.path.join(TARGET_DIR, "Policy_Admin_Migration_Note_2024.pdf"),
+        os.path.join(out_dir, "Actuarial_Data_Cutover_Note_2024.pdf"),
         story2,
-        title="Vestland Kystgjensidig 2024 Systems Cutover and Data Dictionary Note",
+        title="Vestland Kystgjensidig 2024 Policy and Claims Identifier Cutover Note IT-2024-03",
         author="Mads Lindholm",
-        subject="Legacy Zone/Station Crosswalk, Storm Claims, Meteorology, Treaty Bordereau, and Endorsement Extracts",
-        created=dt.datetime(2026, 10, 23, 10, 20, 0, tzinfo=CET),
-        modified=dt.datetime(2026, 10, 29, 16, 15, 0, tzinfo=CET),
-        header="Vestland Kystgjensidig Forsikring | Systems Note IT-2024-11",
-        footer="Actuarial Data Engineering & Claims Systems | Updated 2026-10-29",
+        subject="Legacy Zone Code Crosswalk, Claims Archive, and Meteorological Feeds",
+        created=dt.datetime(2026, 10, 20, 10, 0, 0, tzinfo=CET),
+        modified=dt.datetime(2026, 10, 25, 11, 45, 0, tzinfo=CET),
+        header="Vestland Kystgjensidig Forsikring | Systems Note IT-2024-03",
+        footer="Actuarial Systems & Data Administration | Updated 2026-10-25",
         producer="LibreOffice 24.2",
     )
-    print("Generated 2 Pass 3 ag_task10 PDFs via officepdf.py.")
+    print("Generated 2 ag_task10 v2 PDFs via officepdf.build.")
 
 
 if __name__ == "__main__":
-    generate_docs()
+    generate_docs(os.path.join(os.path.dirname(HERE), "target"))

@@ -1,146 +1,132 @@
 {
   "task": "ag_task10",
-  "domain": "actuarial-science-insurance",
-  "subdomain": "catastrophe-exposure-accumulation",
-  "analysis_type": "opportunity-sizing-decision",
-  "geography": "Norway (Vestland & More og Romsdal fjord coast)",
+  "architecture": "v2",
+  "organization": "Vestland Kystgjensidig Forsikring",
+  "country": "Norway",
   "currency": "NOK",
   "as_of": "2026-10-31",
-  "extract_date": "2026-10-31",
-  "source": "Synthetic deterministic generator (ag_task10/generator/pack.py, Seed 1047)",
-  "pull_date": "2026-10-31",
-  "license": "CC0-1.0",
-  "file_count": 13,
+  "reporting_cutoff": "2026-10-31",
+  "file_count": 12,
   "files": [
     {
-      "filename": "Policy_Admin_Migration_Note_2024.pdf",
-      "category": "document",
-      "role": "reference_memo",
-      "bytes": 46529,
-      "description": "2024 legacy zone/station crosswalk and systems cutover note",
-      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "filename": "Actuarial_Data_Cutover_Note_2024.pdf",
+      "role": "systems_note",
+      "size_bytes": 48807,
+      "sha256": "a3f4d5652a8f0eceffacfadf6578aca7027a8d2e5016d6823967fad6bab92c9b",
+      "source": "Synthetic deterministic simulation (ag_task10 v2 generator, seed 1091)",
       "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (generated in-house)"
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Actuarial Systems cutover note IT-2024-03 covering 2024 legacy zone identifiers, date formats, and October 2026 archival extracts."
     },
     {
-      "filename": "VKF_Solvency_Catastrophe_Circular_2027.pdf",
-      "category": "document",
-      "role": "governing_standard",
-      "bytes": 41119,
-      "description": "Solvency-II Catastrophe Capital Circular VKF-2027-02",
-      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "filename": "VKF_ORSA_Catastrophe_Standard_2027.pdf",
+      "role": "policy_standard",
+      "size_bytes": 41385,
+      "sha256": "9cecb5f012dcd6d92ac1affae0c8d10af4fa3476a56fa3912c6796884d0717c3",
+      "source": "Synthetic deterministic simulation (ag_task10 v2 generator, seed 1091)",
       "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (generated in-house)"
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Vestland Kystgjensidig Actuarial Standard VKF-2027-02 governing 2027 Solvency-II 1-in-200 capital margin definitions and adequacy tiers."
     },
     {
-      "filename": "aggregate_treaty_bordereau_2019_2026.csv",
-      "category": "structured",
-      "role": "validation_record",
-      "bytes": 11817,
-      "description": "2019-2026 historical aggregate catastrophe treaty bordereau",
-      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "filename": "active_policy_register_2026.csv",
+      "role": "policy_register",
+      "size_bytes": 2488547,
+      "sha256": "aba5b02719c3dd15236531c9c01d9f81a3f32e62a861fadcbaa3ecd455ccb102",
+      "source": "Synthetic deterministic simulation (ag_task10 v2 generator, seed 1091)",
       "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (generated in-house)"
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Annual October 2023-2026 property policy snapshots and active 2026-10-31 coastal mutual policies with floor area, sum insured, and deductibles."
     },
     {
-      "filename": "aquaculture_netpen_inspections_2026.csv",
-      "category": "structured",
-      "role": "unused_distractor",
-      "bytes": 5305,
-      "description": "2026 commercial aquaculture net-pen inspections (out of scope)",
-      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "filename": "bergen_hq_fleet_mileage_2026.json",
+      "role": "distractor",
+      "size_bytes": 751,
+      "sha256": "131136872b2c6c269a782ed9690b60a8d44ddb83113d924f9567195d2ed11db0",
+      "source": "Synthetic deterministic simulation (ag_task10 v2 generator, seed 1091)",
       "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (generated in-house)"
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "2026 Bergen headquarters electric vehicle mileage and scheduled maintenance register."
     },
     {
-      "filename": "broker_renewal_bordereau_2026.tsv",
-      "category": "structured",
-      "role": "second_grain_source",
-      "bytes": 82947,
-      "description": "2026 regional broker-placed coastal property renewal bordereau",
-      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "filename": "branch_office_leases_2026.csv",
+      "role": "distractor",
+      "size_bytes": 3637,
+      "sha256": "3414cc8448bee56511a453f3feda92df0e1c2d97e2302d5c2e751695ceff273a",
+      "source": "Synthetic deterministic simulation (ag_task10 v2 generator, seed 1091)",
       "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (generated in-house)"
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "2026 monthly regional office rental, utilities, and branch staff counts."
     },
     {
-      "filename": "coastal_zone_underwriting_register.xlsx",
-      "category": "spreadsheet",
+      "filename": "coastal_storm_surge_gauges_2014_2025.csv",
+      "role": "meteorology",
+      "size_bytes": 28398,
+      "sha256": "507f1cfffd2c0e15093c787bef31febb85a4de333050443eef13ed03b66c64d0",
+      "source": "Synthetic deterministic simulation (ag_task10 v2 generator, seed 1091)",
+      "pull_date": "2026-10-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Met Norway coastal tide-gauge peak water level, barometric pressure, and peak gust observations across 2014-2025 winter events."
+    },
+    {
+      "filename": "historical_storm_claims_2014_2025.csv",
+      "role": "primary_claims",
+      "size_bytes": 3808641,
+      "sha256": "343abd559c3562c39c10e28f8837db43d96aa6af6605294730a15b765477074f",
+      "source": "Synthetic deterministic simulation (ag_task10 v2 generator, seed 1091)",
+      "pull_date": "2026-10-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Closed and settled 2014-2025 coastal property claim records with repaired floor area and paid settlement amounts across 64 winter weather events."
+    },
+    {
+      "filename": "inland_peril_claims_2008_2026.csv",
+      "role": "inland_claims",
+      "size_bytes": 365720,
+      "sha256": "534a9adede3220eb3eb9838b9e53819e98b9f873009eaa22e991833f1d700b24",
+      "source": "Synthetic deterministic simulation (ag_task10 v2 generator, seed 1091)",
+      "pull_date": "2026-10-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Settled 2008/09-2025/26 autumn and early-winter inland windstorm, landslide, and debris-flow claim payouts."
+    },
+    {
+      "filename": "municipal_cadastre_elevation_2026.csv",
+      "role": "cadastre",
+      "size_bytes": 6564,
+      "sha256": "8517d002b3f2749d40dc6545870808895c773aa39ef6c0bbadb1abfb45ec4cf2",
+      "source": "Synthetic deterministic simulation (ag_task10 v2 generator, seed 1091)",
+      "pull_date": "2026-10-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Kartverket municipal building stock summaries by coastal elevation stratum across western Norwegian municipalities."
+    },
+    {
+      "filename": "mutual_member_dividends_2025.csv",
+      "role": "distractor",
+      "size_bytes": 1935,
+      "sha256": "11396c56719b1dd3105e7263a2b1ba66895118f218ed34bd17ea0ae575a3a862",
+      "source": "Synthetic deterministic simulation (ag_task10 v2 generator, seed 1091)",
+      "pull_date": "2026-10-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "2025 regional mutual policyholder rebate disbursement schedule."
+    },
+    {
+      "filename": "north_atlantic_nao_monthly_2008_2026.tsv",
+      "role": "synoptic_index",
+      "size_bytes": 9541,
+      "sha256": "eab2a7b3567e2b6c36508a930fc1152f4809ae84e1d0afca37d09a8fc6b24a4f",
+      "source": "Synthetic deterministic simulation (ag_task10 v2 generator, seed 1091)",
+      "pull_date": "2026-10-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Monthly 2008/09-2025/26 North Atlantic atmospheric index, western Norway precipitation, and soil saturation series."
+    },
+    {
+      "filename": "zone_underwriting_register.xlsx",
       "role": "reference_register",
-      "bytes": 9529,
-      "description": "Active 7-zone capital register, crosswalk, and aggregate treaty layer schedule",
-      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
+      "size_bytes": 10683,
+      "sha256": "88b379c8ffee13492602675afdf0ae377543e7ce368bfe09e5ff0dfb1d5a9abd",
+      "source": "Synthetic deterministic simulation (ag_task10 v2 generator, seed 1091)",
       "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (generated in-house)"
-    },
-    {
-      "filename": "inland_forestry_firewatch_2026.json",
-      "category": "structured",
-      "role": "unused_distractor",
-      "bytes": 8014,
-      "description": "2026 inland timber firewatch patrol log (out of scope)",
-      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
-      "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (generated in-house)"
-    },
-    {
-      "filename": "north_sea_storm_track_archive_2019_2026.csv",
-      "category": "structured",
-      "role": "exogenous_long_record",
-      "bytes": 1471933,
-      "description": "2019-2026 6-hourly North Sea barometric pressure and coastal surge archive (>21k rows)",
-      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
-      "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (generated in-house)"
-    },
-    {
-      "filename": "pleasure_craft_marina_renewals_2026.csv",
-      "category": "structured",
-      "role": "unused_distractor",
-      "bytes": 1926,
-      "description": "2026 recreational marina hull renewals (out of scope)",
-      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
-      "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (generated in-house)"
-    },
-    {
-      "filename": "policy_renewal_endorsement_schedule_2024_2027.csv",
-      "category": "structured",
-      "role": "second_grain_source",
-      "bytes": 484113,
-      "description": "2024-2027 coastal property endorsement ledger with valuation dates and ground elevations",
-      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
-      "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (generated in-house)"
-    },
-    {
-      "filename": "statutory_2027_winter_storm_scenario.csv",
-      "category": "structured",
-      "role": "schedule_or_plan",
-      "bytes": 1188,
-      "description": "2027 statutory 1-in-200 winter coastal cyclone event table (21 events)",
-      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
-      "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (generated in-house)"
-    },
-    {
-      "filename": "storm_claims_loss_ledger_2019_2026.csv",
-      "category": "structured",
-      "role": "primary_record",
-      "bytes": 3542777,
-      "description": "2019-2026 granular coastal storm-surge property claims ledger (>26k rows)",
-      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
-      "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (generated in-house)"
-    },
-    {
-      "filename": "storm_event_claims_register_2019_2026.csv",
-      "category": "structured",
-      "role": "validation_record",
-      "bytes": 46692,
-      "description": "2019-2026 catastrophe storm event claims closeout register",
-      "source": "Synthetic (Vestland Kystgjensidig Forsikring catastrophe simulator, Seed 1047)",
-      "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (generated in-house)"
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Regional underwriting register workbook holding active 2027 and draft 2026 zone parameters, code crosswalk, Norsk Naturskadepool stage-damage table, and aggregate reinsurance program terms."
     }
   ]
 }

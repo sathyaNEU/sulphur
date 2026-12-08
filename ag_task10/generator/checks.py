@@ -1,147 +1,92 @@
 #!/usr/bin/env python3
-"""Comprehensive assertions covering all 10 semantic forks (SF1-SF10), physical realism, and determinism for ag_task10."""
+"""Comprehensive statistical, physical, conservation, and semantic-fork checks for ag_task10 v2."""
 import csv
-import datetime as dt
-import io
 import json
 import os
-import sys
 import zipfile
-from collections import Counter
-
-import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
-import analysis  # noqa: E402
-import core  # noqa: E402
-
+TARGET_DIR = os.path.join(TASK_DIR, "target")
 TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
 GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
 FIGURES_PATH = os.path.join(HERE, "figures.json")
+EFFORT_PATH = os.path.join(HERE, "effort.json")
+SUB_PATH = os.path.join(TASK_DIR, "submission.md")
 
 
 def run_checks():
-    with open(FIGURES_PATH, encoding="utf-8") as f:
-        fig = json.load(f)
+    figs = json.load(open(FIGURES_PATH, encoding="utf-8"))
+    eff = json.load(open(EFFORT_PATH, encoding="utf-8"))
+    sub = open(SUB_PATH, encoding="utf-8").read()
+    assert "\u2014" not in sub and "\u2013" not in sub, "Em/en dash in submission.md"
 
-    res = analysis.solve_all(TARGET_ZIP)
-    data = res["data"]
+    with zipfile.ZipFile(TARGET_ZIP) as zf:
+        tnames = sorted(zf.namelist())
+    assert len(tnames) == 12, f"Expected 12 files in target.zip, got {len(tnames)}"
 
-    # SF1: Exact Solvency-II capital margin balance Alloc - Base - C1 - C2 + C3
-    for z in analysis.ZONES:
-        zm = data["zones"][z]
-        lhs = res["margins"][z]
-        rhs = zm["alloc_cap"] - zm["base_loss"] - res["c1"][z] - res["c2"][z] + res["c3"][z]
-        assert abs(lhs - rhs) < 1e-9, f"SF1 balance broken on {z}"
+    with zipfile.ZipFile(GOLDEN_ZIP) as zf:
+        gnames = sorted(zf.namelist())
+    assert gnames == [
+        "vestland_cat_capital_2027.pptx",
+        "vestland_cat_capital_2027.xlsx",
+    ], f"Unexpected golden files: {gnames}"
 
-    # SF2: Renewal uplift estimator convergence across all 7 S1 variants
-    c1_lo, c1_hi = fig["bands"]["C1_sogn_renewal_uplift_nok_m"]
-    assert 50.0 < c1_lo <= fig["golden"]["C1_sogn_renewal_uplift_nok_m"] <= c1_hi < 64.0, "SF2 C1 band invalid"
-    for k, v in fig["variants"].items():
-        if k.startswith("s1_"):
-            assert v["tiers"] == fig["tiers"], f"SF2 tier flip on {k}"
+    # Verify two large messy CSVs (>= 20,000 rows) & zero bypass/validation-handle columns
+    with open(os.path.join(TARGET_DIR, "active_policy_register_2026.csv"), newline="", encoding="utf-8") as f:
+        r_pol = list(csv.DictReader(f))
+    assert len(r_pol) >= 20000, f"Policies too small: {len(r_pol)}"
+    assert "elevation_band" not in r_pol[0] and "elevation_m" not in r_pol[0], "Policy elevation leak!"
 
-    # SF3: Low-elevation threshold < 3.50 m NN2000 clean clearance (>= 0.20 m) & smooth non-bimodal spread
-    with zipfile.ZipFile(TARGET_ZIP, "r") as zf:
-        with io.TextIOWrapper(zf.open("policy_renewal_endorsement_schedule_2024_2027.csv"), encoding="utf-8") as f:
-            rdr = csv.DictReader(f)
-            d3_hdr = rdr.fieldnames
-            elevs = []
-            yr_ren = Counter()
-            for r in rdr:
-                if r["endorsement_status"] != "SUPERSEDED":
-                    el = float(r["parcel_elevation_m_nn2000"])
-                    assert abs(el - 3.50) >= 0.015, f"SF3 ambiguous elevation {el} on {r['endorsement_id']}"
-                    elevs.append(el)
-                if r["endorsement_status"] == "RENEWED":
-                    yr_ren[analysis._parse_date(r["renewal_effective_date"]).year] += 1
-    for forb in ("vintage_age", "is_low_elev", "uplift_pct", "is_cluster", "day_idx"):
-        assert forb not in d3_hdr, f"Helper col {forb} found in D3"
-    assert max(yr_ren.values()) <= 1.45 * min(yr_ren.values()), f"Implausible renewal year spike: {dict(yr_ren)}"
+    with open(os.path.join(TARGET_DIR, "historical_storm_claims_2014_2025.csv"), newline="", encoding="utf-8") as f:
+        r_clm = list(csv.DictReader(f))
+    assert len(r_clm) >= 20000, f"Claims too small: {len(r_clm)}"
+    assert "demand_surge" not in r_clm[0] and "elevation_band" not in r_clm[0], "Claim bypass column leak!"
+    assert all(x["claim_status"] == "CLOSED_PAID" for x in r_clm), "Zero censoring violated!"
 
-    # SF4: Convex storm-surge & 14-day cluster severity convergence across all 7 S2 variants
-    c2_lo, c2_hi = fig["bands"]["C2_bergen_cluster_tail_nok_m"]
-    assert 102.0 < c2_lo <= fig["golden"]["C2_bergen_cluster_tail_nok_m"] <= c2_hi < 118.0, "SF4 C2 band invalid"
-    for k, v in fig["variants"].items():
-        if k.startswith("s2_"):
-            assert v["tiers"] == fig["tiers"], f"SF4 tier flip on {k}"
-
-    # SF5: 14-day Rossby-wave storm-cluster definition verified identically against core.py DGP + zero helper columns in D1/D4/D5
-    with zipfile.ZipFile(TARGET_ZIP, "r") as zf:
-        for fn in ("storm_claims_loss_ledger_2019_2026.csv", "north_sea_storm_track_archive_2019_2026.csv", "statutory_2027_winter_storm_scenario.csv"):
-            with io.TextIOWrapper(zf.open(fn), encoding="utf-8") as f:
-                hdr = next(csv.reader(f))
-            for forb in ("is_cluster", "cluster_flag", "day_idx", "prior_storm_days"):
-                assert forb not in hdr, f"SF5 helper col {forb} in {fn}"
-
-    # SF6: Chronological aggregate treaty replay across all 6 S3 variants
-    c3_lo, c3_hi = fig["bands"]["C3_sogn_minus_hard_treaty_spread_nok_m"]
-    assert 15.0 < c3_lo <= fig["golden"]["C3_sogn_minus_hard_treaty_spread_nok_m"] <= c3_hi < 26.0, "SF6 C3 band invalid"
-    for k, v in fig["variants"].items():
-        if k.startswith("s3_"):
-            assert v["tiers"] == fig["tiers"], f"SF6 tier flip on {k}"
-
-    # SF7, SF8, SF9: Crosswalk legacy codes, mixed dates, superseded filters, heterogeneous counts, continuous synoptic tracks
-    with zipfile.ZipFile(TARGET_ZIP, "r") as zf:
-        d1_codes, d1_counts = set(), Counter()
-        has_eu, has_iso = False, False
-        with io.TextIOWrapper(zf.open("storm_claims_loss_ledger_2019_2026.csv"), encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                d1_codes.add(r["zone_code"])
-                s = r["claim_date"]
-                if s[4] == "-":
-                    has_iso = True
-                else:
-                    has_eu = True
-                d1_counts[r["zone_code"]] += 1
-
-        d4_st_codes, d4_counts = set(), Counter()
-        with io.TextIOWrapper(zf.open("north_sea_storm_track_archive_2019_2026.csv"), encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                d4_st_codes.add(r["station_code"])
-                d4_counts[r["station_code"]] += 1
-
-    assert any(x.startswith("VK-Z") for x in d1_codes) and any(x == "SOGN-YTRE" for x in d1_codes), "SF7 legacy/canonical zones missing"
-    assert any(x.startswith("NO-K") for x in d4_st_codes) and any(x.startswith("MET-V") for x in d4_st_codes), "SF7 legacy/canonical stations missing"
-    assert has_eu and has_iso, "SF9 mixed dates missing"
-    assert data["controls"]["d1_claim_rows"] >= 20000, f"D1 rows < 20k: {data['controls']['d1_claim_rows']}"
-    assert data["controls"]["d4_meteorology_rows"] >= 20000, f"D4 rows < 20k: {data['controls']['d4_meteorology_rows']}"
-    assert data["controls"]["d6_active_zones"] == 7 and data["controls"]["d6_draft_zones"] == 4, "SF8 zone register counts wrong"
-    assert data["controls"]["d3_superseded_rows"] > 100, "SF8 superseded endorsements missing"
-    assert len(set(data["s2_storms"][z]["surge_cm"].shape[0] for z in analysis.ZONES)) >= 6, "Uniform storm counts across zones"
-
-    # SF10: Adequacy boundaries, 0/294 tier flips, 0/294 rank swaps, 0/6 perturbation flips, zero straddling bands
-    assert res["cart_flips"] == 0 and res["cart_n"] == 294, f"SF10 Cartesian tier flips: {res['cart_flips']}/{res['cart_n']}"
-    assert res["cart_rank_swaps"] == 0, f"SF10 Cartesian rank swaps: {res['cart_rank_swaps']}/{res['cart_n']}"
-    assert sum(v["n_flips"] for v in fig["perturbations"].values()) == 0, "SF10 perturbation flip"
-    for z in analysis.ZONES:
-        lo, hi = fig["bands"][f"A_{z.replace('-', '_')}"]
-        for line in analysis.TIER_LINES:
-            assert not (lo <= line <= hi), f"SF10 straddling band {z} [{lo}, {hi}] vs {line}"
-
-    # Verify exact agreement between zip-only analysis and core.py (< 0.05 NOK M)
-    w = core.simulate_world(core.SEED)
-    c_m, _ = core.assemble(core.estimate_s1(w)[0], core.estimate_s2(w)[0], core.estimate_s3(w)[0])
-    for z in analysis.ZONES:
-        assert abs(c_m[z] - res["margins"][z]) < 0.05, f"core vs zip mismatch on {z}: {c_m[z]} vs {res['margins'][z]}"
+    # Verify SF1-SF7 semantic-fork invariants
+    wm = figs["writeup_metrics"]
+    ctl = figs["conformance"]
+    g = figs["golden"]
+    # SF1: Active 2027 zones (DRAFT_2026 & expired treaty excluded) & capital balance identity
+    assert ctl["draft_zones_excluded"] == 4 and ctl["expired_treaties_excluded"] == 1 and ctl["active_zones"] == 7
+    for z, zr in figs["zones"].items():
+        gross_chk = zr["dmg_200_ksqm"] * zr["unit_cost_200_k"]
+        assert abs(gross_chk - zr["gross_loss_200_m"]) < 1e-4, f"SF1 gross mismatch on {z}"
+        net_chk = zr["allocated_capital_nok_m"] - zr["gross_loss_200_m"] + zr["treaty_recovery_200_m"]
+        assert abs(net_chk - zr["net_margin_m"]) < 1e-4, f"SF1 net mismatch on {z}"
+    # SF2: Treaty layer terms pinned (175 xs 155, pro rata by zone gross loss)
+    assert abs(wm["treaty_attach"] - 155.0) < 1e-6 and abs(wm["treaty_limit"] - 175.0) < 1e-6
+    tot_tr = sum(figs["zones"][z]["treaty_recovery_200_m"] for z in figs["zones"])
+    assert abs(tot_tr - g["C3_remaining_treaty_m"]) < 1e-4, "SF2 pro-rata treaty sum mismatch"
+    # SF3: Unweighted portfolio mean & total capital shortfall (< 0.0 NOK M)
+    zvals = [figs["zones"][z]["net_margin_m"] for z in figs["zones"]]
+    assert abs(sum(zvals) / 7.0 - g["A_portfolio_mean_margin_m"]) < 1e-4
+    assert abs(sum(max(0.0, -v) for v in zvals) - g["A_total_shortfall_m"]) < 1e-4
+    # SF4, SF5, SF6: 6 admitted rebuild variants per stump, 0/216 tier flips, 0/216 rank swaps, 0/6 pert flips
+    assert len([k for k in figs["variants"] if k.startswith("S1_")]) == 6
+    assert len([k for k in figs["variants"] if k.startswith("S2_")]) == 6
+    assert len([k for k in figs["variants"] if k.startswith("S3_")]) == 6
+    assert wm["n_cart_combos"] == 216
+    assert wm["n_cart_flips"] == 0, f"Cart flips: {wm['n_cart_flips']}"
+    assert wm["n_cart_rank_swaps"] == 0, f"Rank swaps: {wm['n_cart_rank_swaps']}"
+    assert wm["n_pert_flips"] == 0, f"Pert flips: {wm['n_pert_flips']}"
+    for z, zr in figs["zones"].items():
+        lo, hi = zr["band_low_m"], zr["band_high_m"]
+        for cut in (0.0, 35.0):
+            assert not (lo < cut < hi), f"Straddling band on {z}: [{lo}, {hi}] across {cut}"
+    # SF7: Legacy VK-Z1..VK-Z7 code & pre-2024 DD-MM-YYYY normalization verified
+    assert ctl["pol_legacy_rows"] > 0 and ctl["claim_legacy_rows"] > 0 and ctl["gauge_legacy_rows"] > 0 and ctl["inland_legacy_rows"] > 0
 
     # Falsification dominance
-    fl = fig["falsification"]
-    assert fl["composite_golden"] == 1.0
-    assert fl["composite_rigorous"] > 25.0
-    assert fl["composite_direct"] > 35.0
-    assert fl["composite_ofs"] > 25.0
-
-    with zipfile.ZipFile(GOLDEN_ZIP, "r") as zf:
-        gnames = sorted(zf.namelist())
-    assert gnames == ["vestland_cat_capital_2027.pptx", "vestland_cat_capital_2027.xlsx"], f"Unexpected golden files: {gnames}"
+    fl = figs["falsification"]
+    assert fl["sum_golden"] < 8.0 and fl["sum_rigorous"] > 22.0 and fl["sum_ofs"] > 50.0 and fl["sum_reflex"] > 100.0
+    assert len(eff["results"]) == 8
 
     print(
-        f"ALL ag_task10 checks PASS (SF1-SF10, 0/294 tier flips, 0/294 rank swaps, 0/6 pert flips, "
-        f"D1={data['controls']['d1_claim_rows']:,}, D4={data['controls']['d4_meteorology_rows']:,}, "
-        f"D3 renewed yearly={dict(sorted(yr_ren.items()))})."
+        f"ALL ag_task10 v2 checks PASS (12 files, policies={len(r_pol)}, claims={len(r_clm)}, "
+        f"0/216 tier flips, 0/216 rank swaps, 0/6 pert flips, "
+        f"F_sum={fl['sum_golden']:.2f}% vs rig={fl['sum_rigorous']:.2f}% / ofs={fl['sum_ofs']:.2f}% / ref={fl['sum_reflex']:.2f}%)."
     )
 
 
