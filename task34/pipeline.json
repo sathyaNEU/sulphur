@@ -1,11 +1,11 @@
 {
  "task": "task34",
- "status": "DRAWING",
+ "status": "DESIGN",
  "domain": "banking-credit-financial-risk",
  "subdomain": "expected-credit-loss-provisioning",
  "objective": "forecasting",
- "stage": 1,
- "stage_name": "draw",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-08",
  "doctrine": "throughout",
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the lender's servicing, collections and recovery systems and the world's process",
@@ -41,21 +41,25 @@
   {
    "date": "2026-12-08",
    "event": "send-back repair by the stump-architect (the judge's second pass, NOT_DETERMINISTIC on Investor's call): the published rate path re-timed (4.25 to December 2022, rises January to October 2023 in half and quarter points, the 2026 cuts as before) so the tape's 2022 conversions meet 2027's step-up of 0.530 (895 conversions within 0.01 of it); the interest-only book simulated again on its own streams (seed plus 30) and every other loan kept on the first cut's draw; Investor's carried allowance AUD 5.300 million; step 2's battery at sixteen forms reads Investor's interest-only rate 5.763 to 6.082 (5.840 filed) and all 1,792 rebuilds file the six calls. core.py exits 1 on two rows of step 3 once its battery takes the sales-read forms the cut pack already runs and three other cuts of the sales table: S3 on Eastlake worth 2.5 times the family's spread (3 is the floor), and step 3 lost with step 1 or step 2 earns 48 (45 is the gate). Not handed to the build: the one-hour box was overrun several times over and the candidate is handed back with its figures (DESIGN_NOTE.md, Repair candidate)"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "step 3 re-drawn by the stump-architect on the coordinator's decision (way out 1, a local population): the Rural and lifestyle book's principal-and-interest loans simulated on their own streams (seed plus 40, 12,000 slots, the book's own ages and mix), the main stream's rural lives set aside, every other loan and the interest-only book as they were. The size was chosen on thirty throwaway seeds (S3 worth 3.8 to 13.9 times the spread of step 3's own forms at 12,000; with step 1's spread on Eastlake crossed in, as corelib prices it, 26 of 30 clear 3 times at 12,000 and 30 of 30 at 15,000), the filed seed run once and not again: 1,249 regional sales, 293 with a valuation ten years old or more, S3 worth 4.0 times on all fourteen step 3 forms, Eastlake's loss given default 2.906 (2.769 to 3.034) against 1.658 on the loss record. Rural's carried allowance AUD 3.200 million (the book is four times its first size); the six calls unchanged. core.py's batteries carry results.py's members for steps 1 and 2 (payout rates apart by repayment state in four members, three direct default hazards): 3,192 rebuilds (12 by 19 by 14), one call; S1 worth 7.5 times, S2 5.8 times. Step 3's two criteria regrouped by security (four capital-city books; the two regional books at twice the weight, 16.7 of 25 points). core.py exit 0 (CORE PASS level 5), precut.py exit 0 (122 checks, 0 FAIL, 0 WARN); the note rewritten on the repaired world. SF7's other reading (repayment instructions reset) now files a top up on Variable owner-occupier (1.211 of carried) and rests on the policy's forward-looking clause as filed."
   }
  ],
- "resume": "architect, after the author's word on step 3 (DESIGN_NOTE.md, Repair candidate, Ways out): either re-draw step 3's evidence (regional sales thick at Eastlake's valuation ages, the hurried figure lost on more books) or rule on step 3's family; then the note's remaining sections rewritten on the repaired world, core.py and precut.py to exit 0, status DESIGN, and /build task34 from 3 (the pack is cut again: the new rate path and interest-only book, Investor's carried AUD 5.300 million, render.py reading W.exit_t and W.exit_kind in place of its frame tracer). The heart BLOCK still waits for the author's override before /approve",
+ "resume": "/build task34 from 3 (the pack is cut again on the repaired world: the re-timed rate path, the interest-only book and the Rural and lifestyle book's principal-and-interest loans on their own streams, 78,963 loans on the register and 2,177,668 loan-months on the tape; Investor's carried allowance AUD 5.300 million and Rural's 3.200; render.py reading W.exit_t and W.exit_kind; results.py's batteries brought to core.py's members, 12 by 19 by 14; step 3's two criteria as the note's Independent steps state them). The heart BLOCK still waits for the author's override before /approve",
  "precut": {
-  "exit": 1,
+  "exit": 0,
   "date": "2026-12-08",
-  "last_line": "FAIL  task34: 122 checks, 1 FAIL, 0 WARN"
+  "last_line": "PASS  task34: 122 checks, 0 FAIL, 0 WARN"
  },
  "core": {
-  "exit": 1,
+  "exit": 0,
   "date": "2026-12-08",
-  "last_line": "CORE FAIL  task34: 2 failing checks",
+  "last_line": "CORE PASS level 5  task34",
   "seed": 3407
  },
- "level": null,
+ "level": 5,
  "guard_heart": {
   "date": "2026-12-08",
   "verdict": "BLOCK",

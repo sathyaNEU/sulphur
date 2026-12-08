@@ -177,6 +177,9 @@ def bal_of(L0, typ, o, ioend, t):
     return L0 * (1.0 - np.minimum(AMORT * np.maximum(m, 0), 0.60))
 
 
+AGES0 = (("e", 60, 150), ("e", 30, 90), ("u", 0, 30), ("e", 55, 150), ("e", 70, 150), ("u", 30, 66))
+
+
 def _run(seed, slot_book, type_p, dose_table, seed_redraw, seed_cost):
     """one population's months on its own streams: every slot holds a loan, replaced when it leaves"""
     rng = np.random.default_rng(seed)
@@ -196,8 +199,7 @@ def _run(seed, slot_book, type_p, dose_table, seed_redraw, seed_cost):
         vf = (typ == 0) & (rng.random(m) < VF_SHARE)
         if initial:
             age = np.zeros(m)
-            for i, (kind, a, c) in enumerate((("e", 60, 150), ("e", 30, 90), ("u", 0, 30), ("e", 55, 150),
-                                              ("e", 70, 150), ("u", 30, 66))):
+            for i, (kind, a, c) in enumerate(AGES0):
                 mm = bk == i
                 k = int(mm.sum())
                 age[mm] = np.minimum(rng.exponential(a, k), c) if kind == "e" else rng.uniform(a, c, k)
@@ -338,51 +340,77 @@ def _run(seed, slot_book, type_p, dose_table, seed_redraw, seed_cost):
 TYPE_IO = {b: [0.0, 0.0, 1.0] for b in BOOKS}
 
 
-def build_world():
-    """the lender, in two populations that share nothing but the calendar. The principal-and-interest lives are the
-    main stream's (seed SEED, as first cut: its interest-only lives are placeholders, set aside here). The
-    interest-only book is simulated on its own streams under the rate path as published, one slot for each
-    interest-only loan the main stream opened with, each replaced by a new interest-only loan when it leaves. A change
-    to the interest-only process therefore moves no other loan's history. W.exit_t and W.exit_kind give each loan's
-    month and kind of exit (1 default, 2 paid out; 999 and 0 while on the book)."""
-    main_slots = np.concatenate([np.full(NB[b], i, np.int8) for i, b in enumerate(BOOKS)])
-    A = _run(SEED, main_slots, TYPE_P, PLACEHOLDER_DOSE, SEED + 22, SEED + 21)
-    first = A.L["typ"][:len(main_slots)] == 2
-    io_slots = np.concatenate([np.full(int((first & (main_slots == i)).sum()), i, np.int8) for i in range(len(BOOKS))])
-    B = _run(SEED + IO_SEED, io_slots, TYPE_IO, DOSE, SEED + IO_SEED + 2, SEED + IO_SEED + 1)
-    keep = A.L["typ"] != 2
-    newid = np.where(keep, np.cumsum(keep) - 1, -1).astype(np.int32)
-    nk = int(keep.sum())
+RUR_SEED = 40                                # the rural book's own streams: SEED + 40, + 41, + 42
+NB_RUR = 12000                               # Rural and lifestyle principal-and-interest loans on the book in January 2019
+TYPE_RUR = {b: [TYPE_P["rur"][0] / (1.0 - TYPE_P["rur"][2]), TYPE_P["rur"][1] / (1.0 - TYPE_P["rur"][2]), 0.0] for b in BOOKS}
+_PARTS = {}
 
-    def remap(x):
+
+def _merge(parts):
+    """populations that share nothing but the calendar, as one lender: parts is a list of (population, the lives of
+    it that are kept); lives are numbered again in that order"""
+    maps, n0 = [], 0
+    for P, keep in parts:
+        maps.append(np.where(keep, np.cumsum(keep) - 1 + n0, -1).astype(np.int32))
+        n0 += int(keep.sum())
+
+    def remap(x, newid):
         return np.where(x >= 0, newid[np.where(x >= 0, x, 0)], -1).astype(np.int32)
-    lifeA = remap(A.LIFE)
-    out = (A.LIFE >= 0) & (lifeA < 0)                      # slot-months of the placeholder lives
+    lifes = [remap(P.LIFE, m) for (P, keep), m in zip(parts, maps)]
     W = NS()
-    W.n = A.n + B.n
-    W.LIFE = np.concatenate([lifeA, np.where(B.LIFE >= 0, B.LIFE + nk, -1).astype(np.int32)], axis=1)
+    W.n = sum(P.n for P, keep in parts)
+    W.LIFE = np.concatenate(lifes, axis=1)
     for k in ("STP", "D", "B", "EV", "NSW", "RSW", "RED", "PRE_S", "PRE_D", "PRE_B", "GAIN", "ELG"):
-        a = getattr(A, k).copy()
-        a[out] = 0
-        setattr(W, k, np.concatenate([a, getattr(B, k)], axis=1))
-    W.L = {k: np.concatenate([A.L[k][keep], B.L[k]]) for k in A.L}
-    ca, pa = A.cases[keep[A.cases[:, 0].astype(int)]].copy(), A.pairs[keep[A.pairs[:, 0].astype(int)]].copy()
-    ca[:, 0], pa[:, 0] = newid[ca[:, 0].astype(int)], newid[pa[:, 0].astype(int)]
-    cb, pb = B.cases.copy(), B.pairs.copy()
-    cb[:, 0] += nk
-    pb[:, 0] += nk
-    W.cases = np.concatenate([ca, cb])[np.argsort(np.concatenate([ca[:, 1], cb[:, 1]]), kind="stable")]
-    W.pairs = np.concatenate([pa, pb])[np.argsort(np.concatenate([pa[:, 3], pb[:, 3]]), kind="stable")]
-    lifeT = remap(A.life)
-    gone = (A.life >= 0) & (lifeT < 0)
-    W.life = np.concatenate([lifeT, np.where(B.life >= 0, B.life + nk, -1).astype(np.int32)])
-    W.stopped = np.concatenate([A.stopped & ~gone, B.stopped])
-    W.d = np.concatenate([np.where(gone, 0, A.d), B.d]).astype(np.int16)
-    W.b = np.concatenate([np.where(gone, 0.0, A.b), B.b])
-    W.slot_book = np.concatenate([main_slots, io_slots])
-    W.exit_t = np.concatenate([A.exit_t[keep], B.exit_t])
-    W.exit_kind = np.concatenate([A.exit_kind[keep], B.exit_kind])
+        arrs = []
+        for (P, keep), lf in zip(parts, lifes):
+            a = getattr(P, k).copy()
+            a[(P.LIFE >= 0) & (lf < 0)] = 0                # slot-months of the lives set aside
+            arrs.append(a)
+        setattr(W, k, np.concatenate(arrs, axis=1))
+    W.L = {k: np.concatenate([P.L[k][keep] for P, keep in parts]) for k in parts[0][0].L}
+    cs, ps = [], []
+    for (P, keep), m in zip(parts, maps):
+        c, q = P.cases[keep[P.cases[:, 0].astype(int)]].copy(), P.pairs[keep[P.pairs[:, 0].astype(int)]].copy()
+        c[:, 0], q[:, 0] = m[c[:, 0].astype(int)], m[q[:, 0].astype(int)]
+        cs.append(c)
+        ps.append(q)
+    cs, ps = np.concatenate(cs), np.concatenate(ps)
+    W.cases = cs[np.argsort(cs[:, 1], kind="stable")]
+    W.pairs = ps[np.argsort(ps[:, 3], kind="stable")]
+    lifeT = [remap(P.life, m) for (P, keep), m in zip(parts, maps)]
+    gone = [(P.life >= 0) & (lt < 0) for (P, keep), lt in zip(parts, lifeT)]
+    W.life = np.concatenate(lifeT)
+    W.stopped = np.concatenate([P.stopped & ~g for (P, keep), g in zip(parts, gone)])
+    W.d = np.concatenate([np.where(g, 0, P.d) for (P, keep), g in zip(parts, gone)]).astype(np.int16)
+    W.b = np.concatenate([np.where(g, 0.0, P.b) for (P, keep), g in zip(parts, gone)])
+    W.slot_book = np.concatenate([P.slot_book for P, keep in parts])
+    W.exit_t = np.concatenate([P.exit_t[keep] for P, keep in parts])
+    W.exit_kind = np.concatenate([P.exit_kind[keep] for P, keep in parts])
     return W
+
+
+def build_world(rur_seed=None, nb_rur=None):
+    """the lender, in three populations that share nothing but the calendar. The main stream (seed SEED) is run as
+    the first cut ran it and keeps every loan that is neither interest-only nor a Rural and lifestyle loan: its
+    interest-only and rural lives are placeholders, set aside here. The interest-only book is simulated on its own
+    streams under the rate path as published, one slot for each interest-only loan the main stream opened with, each
+    replaced by a new interest-only loan when it leaves. The Rural and lifestyle book's principal-and-interest loans
+    are simulated on their own streams too: NB_RUR slots, the book's own ages and its own mix of variable and fixed
+    loans, each replaced when it leaves, so the regional sale record is as thick as a book of that size makes it. A
+    change to either process therefore moves no other loan's history. W.exit_t and W.exit_kind give each loan's
+    month and kind of exit (1 default, 2 paid out; 999 and 0 while on the book)."""
+    if "A" not in _PARTS:
+        main_slots = np.concatenate([np.full(NB[b], i, np.int8) for i, b in enumerate(BOOKS)])
+        A = _run(SEED, main_slots, TYPE_P, PLACEHOLDER_DOSE, SEED + 22, SEED + 21)
+        first = A.L["typ"][:len(main_slots)] == 2
+        io_slots = np.concatenate([np.full(int((first & (main_slots == i)).sum()), i, np.int8) for i in range(len(BOOKS))])
+        _PARTS["A"] = A
+        _PARTS["B"] = _run(SEED + IO_SEED, io_slots, TYPE_IO, DOSE, SEED + IO_SEED + 2, SEED + IO_SEED + 1)
+    A, B = _PARTS["A"], _PARTS["B"]
+    rs = SEED + (RUR_SEED if rur_seed is None else rur_seed)
+    D = _run(rs, np.full(NB_RUR if nb_rur is None else nb_rur, BOOKS.index("rur"), np.int8), TYPE_RUR, DOSE, rs + 2, rs + 1)
+    return _merge([(A, (A.L["typ"] != 2) & (A.L["book"] != BOOKS.index("rur"))), (B, np.ones(len(B.L["typ"]), bool)),
+                   (D, np.ones(len(D.L["typ"]), bool))])
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -577,6 +605,89 @@ def table_effect(W, P, edges=TABLE_EDGES, kmax=48, min_stops=30):
             cells.append((j, lo, bands[e][1], int(obs[m].sum()), float(ex[m].sum())))
             i = e + 1
     return out, cells
+
+
+def close_by_state(W):
+    """the monthly payout rate by book over the golden's window (January 2023 on), apart for loans paying on time and
+    for loans stopped or behind"""
+    ts = np.arange(13, T + 1)
+    lf = W.LIFE[ts]
+    act = lf >= 0
+    a = attrs(W, np.where(act, lf, 0))
+    paying = act & ~W.PRE_S[ts] & (W.PRE_B[ts] >= 0)
+    late = act & ~paying
+    out = W.EV[ts] == 2
+    rate = lambda m: np.array([out[m & (a["book"] == i)].sum() / max((m & (a["book"] == i)).sum(), 1) for i in range(6)])
+    return rate(paying), rate(late), {"late_months": int(late.sum()), "late_payouts": int(out[late].sum()),
+                                      "paying_months": int(paying.sum()), "paying_payouts": int(out[paying].sum())}
+
+
+HZ_BANDS = ((0, 5), (6, 11), (12, 23), (24, 59))
+HZ_IO_BOOKS = (1, 2, 3, 4)
+
+
+def hazard_io(W, S2, P0):
+    """the 2027 default rate of interest-only loans from a default hazard fitted directly on the tape's interest-only
+    loan-months: Poisson, by book, grade and band of months since conversion (0 to 5, 6 to 11, 12 to 23, 24 to 59, 60
+    on, against the months before), the step-up's effect in one of four forms (A one effect for every month after
+    conversion, B over the first two years, C decaying, D by band); each loan followed through 2027 with its book's
+    payout rate as fitted, the step-up of a 2027 conversion at the rate held at its balance-date level."""
+    ts = np.arange(1, T + 1)
+    lf = W.LIFE[ts]
+    act = lf >= 0
+    a = attrs(W, np.where(act, lf, 0))
+    io = act & (a["typ"] == 2)
+    k = (ts[:, None] - a["ioend"])[io]
+    dose, book, grade = a["dose"][io], a["book"][io], a["grade"][io]
+    ev = (W.EV[ts] == 1)[io].astype(float)
+
+    def X_of(form, bk, gr, kk, ds, tau=12.0):
+        cols = [(bk == i).astype(float) for i in HZ_IO_BOOKS] + [(gr == g).astype(float) for g in (1, 3)]
+        cols += [((kk >= lo) & (kk <= hi)).astype(float) for lo, hi in HZ_BANDS] + [(kk >= 60).astype(float)]
+        post = kk >= 0
+        if form == "A":
+            cols.append(ds * post)
+        elif form == "B":
+            cols.append(ds * ((kk >= 0) & (kk < 24)))
+        elif form == "C":
+            cols.append(ds * np.where(post, np.exp(-np.clip(kk, 0, None) / tau), 0.0))
+        else:
+            cols += [ds * ((kk >= lo) & (kk <= hi)) for lo, hi in HZ_BANDS]
+        return np.column_stack(cols)
+
+    def fit(X):
+        b = np.zeros(X.shape[1])
+        b[:len(HZ_IO_BOOKS)] = math.log(ev.mean())
+        for _ in range(60):
+            mu = np.exp(np.clip(X @ b, -30.0, 5.0))
+            step = np.linalg.solve(X.T @ (X * mu[:, None]) + 1e-9 * np.eye(len(b)), X.T @ (ev - mu))
+            b += step
+            if np.abs(step).max() < 1e-10:
+                break
+        mu = np.exp(X @ b)
+        return b, float((ev * np.log(mu) - mu).sum())
+    d27 = np.where(S2["ioend"] > T, DOSE[T - T0], S2["dose"])
+
+    def follow(form, b, tau=12.0):
+        alive, p = np.ones(len(S2["bal"])), np.zeros(len(S2["bal"]))
+        q = P0["close"][S2["book"]]                               # a loan repaid first cannot reach default
+        for m in range(1, H + 1):
+            h = np.exp(X_of(form, S2["book"], S2["grade"], (T + m) - S2["ioend"], d27, tau) @ b)
+            p += alive * h
+            alive *= 1.0 - h - q
+        return by_book(S2, p, IO)
+    out = {"forms": {}, "loglik": {}}
+    for form in ("A", "B", "D"):
+        b, ll = fit(X_of(form, book, grade, k, dose))
+        out["forms"][form], out["loglik"][form] = follow(form, b), ll
+    best = None
+    for tau in np.arange(3.0, 61.0, 1.0):
+        b, ll = fit(X_of("C", book, grade, k, dose, tau))
+        if best is None or ll > best[0]:
+            best = (ll, float(tau), b)
+    out["forms"]["C"], out["loglik"]["C"], out["tau"] = follow("C", best[2], best[1]), best[0], best[1]
+    out["loan_months"], out["defaults"] = int(io.sum()), int(ev.sum())
+    return out
 
 
 TRUE_P = {"qb": np.array([Q0[b] for b in BOOKS]) * PR_NO, "gg": GM.copy(), "pv": np.array([1.0, PR_VF / PR_NO]),
@@ -1002,7 +1113,7 @@ def sev_by_book(S, s):
 # ---------------------------------------------------------------------------------------------------------------
 TOL = 0.20                                    # the policy's tolerance: true up or release beyond 20 per cent
 # the allowance carried on the general ledger at 31 December 2026 before the review, AUD million (frozen)
-BOOKED = {"voo": 0.640, "fhb": 1.250, "con": 0.470, "inv": 5.300, "rur": 1.070, "est": 0.380}
+BOOKED = {"voo": 0.640, "fhb": 1.250, "con": 0.470, "inv": 5.300, "rur": 3.200, "est": 0.380}
 
 
 FAL_FIT, FAL_FROM, FAL_TO, FAL_HOLD, FAL_WIN = 36, 37, 58, 1.0, 5
@@ -1081,13 +1192,27 @@ def main():
     Pnr = dict(P0)
     Pnr["redp"] = 0.0
     Padv = fit_hazards(W, adv_term=True)
+    cp, cl_late, cl_info = close_by_state(W)             # payout rates apart for loans paying on time and loans stopped or behind
+    Pcs = dict(P0)
+    Pcs["close"], Pcs["close_st"] = cp, cl_late
+    Pc3 = fit_hazards(W, d_groups=[tuple(range(4, DMAX + 1))], vf_split=False)     # three choices taken together
+    Pc3["close"], Pc3["close_st"] = cp, cl_late
+    Pc4 = fit_hazards(W, d_groups=[tuple(range(4, DMAX + 1))], vf_split=False, base_from=25)
+    Pc4["close"], Pc4["close_st"] = cp, cl_late
+    Pc2 = fit_hazards(W, base_from=25)
+    Pc2["redp"] = 0.0
     fam1 = [by_book(S1, project(S1, x, R=R1), PI) for x in (
         P0, fit_hazards(W, d_groups=[tuple(range(4, DMAX + 1))]),
         fit_hazards(W, d_groups=[(4,), (5,), (6,), tuple(range(7, DMAX + 1))]), fit_hazards(W, vf_split=False),
-        fit_hazards(W, base_from=25), Pnr, Padv)] + [by_book(S1, project(S1, P0, R=R1, seed=SEED + 2), PI)]
+        fit_hazards(W, base_from=25), Pnr, Pcs, Pc3, Pc4, Pc2, Padv)] + [by_book(S1, project(S1, P0, R=R1, seed=SEED + 2), PI)]
     lab1 = ["as filed", "one resume rate from the fourth month", "a resume rate for each month to the sixth",
             "no split by payment habit", "every rate fitted on the last 36 months", "redraws left out",
+            "payout rates by book fitted apart for loans paying on time and for loans stopped or behind",
+            "one resume rate from the fourth month, no habit split and payout rates apart by repayment state, together",
+            "the same three with every rate fitted on the last 36 months",
+            "every rate fitted on the last 36 months with redraws left out",
             "the habit split and one instalment or more held in advance fitted together", "another simulation seed"]
+    assert len(lab1) == len(fam1)
     r1 = pd_routes(W, SS, PI, 1)
     r1["over"] = by_book(S1, project(S1, P0, R=200, safe_from=1.0), PI)
     # step 2
@@ -1106,14 +1231,20 @@ def main():
     Pio = fit_hazards(W, io_only=True)
     Plog = fit_hazards(W, conv_form="loglin")
     hz2 = [P0, Pb, fit_hazards(W, kmax=36), fit_hazards(W, base_from=13), fit_hazards(W, base_from=7), Pt] + tabs + [Pio]
-    fam2 = [by_book(S2, project(S2, x, R=R2), IO) for x in hz2] + [by_book(S2, project(S2, P0, R=R2, seed=SEED + 2), IO)]
+    hzd = hazard_io(W, S2, P0)                           # defaults fitted directly on interest-only loan-months
+    fam2 = ([by_book(S2, project(S2, x, R=R2), IO) for x in hz2] + [hzd["forms"][f] for f in ("C", "D", "B")]
+            + [by_book(S2, project(S2, P0, R=R2, seed=SEED + 2), IO)])
     lab2 = (["as filed", "the conversion effect in bands of months", "fitted on the first 36 months after conversion",
              "every rate fitted on 2023 to 2026", "every rate fitted from July 2022",
              "a table of step-up band by months since conversion, edges 0.25, 0.50"]
             + ["the table at edges %s, cells pooled under %d stops" % (", ".join("%.2f" % e for e in edges), ms)
                for edges in TABLE_BANDINGS for ms in (30, 15)]
             + ["base and resume rates fitted on interest-only loans alone, a level for converted loans",
+               "defaults fitted directly, the step-up's effect decaying with months since conversion",
+               "defaults fitted directly, the step-up's effect by band of months since conversion",
+               "defaults fitted directly, the step-up's effect over the first two years after conversion",
                "another simulation seed"])
+    assert len(lab2) == len(fam2)
     r2 = pd_routes(W, SS, IO, 2)
     r2["over"] = by_book(S2, project(S2, P0, R=200, over_io=True), IO)
     Pone = fit_hazards(W, dose_term=False)
@@ -1171,7 +1302,10 @@ def main():
     # the graded figures: each step's own results, book by book
     figures = []
     sent = {1: (("voo", "fhb", "con"), ("inv", "rur", "est")), 2: (("fhb", "con"), ("inv", "rur")),
-            3: (("voo", "fhb", "con"), ("inv", "rur", "est"))}
+            3: (("voo", "fhb", "con", "inv"), ("rur", "est"))}
+    # step 3 is stated in two sentences, the four books on capital-city security and the two on regional security;
+    # the regional sentence carries two thirds of the step (16.7 of 25 points, under the 20 an item may carry)
+    wt = {("step3", 1): 2.0}
     fams = {1: fam1, 2: fam2, 3: fam3}
     pre = {1: "pd_pi", 2: "pd_io", 3: "sev"}
     for k in (1, 2, 3):
@@ -1179,7 +1313,7 @@ def main():
             for b in bks:
                 fam = [fams[k][(a, bb, c)[k - 1]][b] for a, bb, c in combos]
                 figures.append({"id": "%s_%s" % (pre[k], b), "step": "step%d" % k, "sentence": "s%d%s" % (k, "ab"[si]),
-                                "golden": G[k][b], "family": fam,
+                                "weight": wt.get(("step%d" % k, si), 1.0), "golden": G[k][b], "family": fam,
                                 "lattice": {"+".join(SID[x] for x in ks): (R[k]["hurried"][b] if k in ks else G[k][b]) for ks in keys},
                                 "routes": {"rigorous": R[k]["rigorous"][b], "direct": R[k]["direct"][b],
                                            "generous": R[k]["over"][b], "calibrated": R[k]["calibrated"][b],
@@ -1259,6 +1393,12 @@ def report(W, v):
             print("VARIANT step %d: %-55s %s" % (k, lab, f(v["fams"][k][i])))
     print("BATTERY %d rebuilds (%d x %d x %d), the call the same under every one: %s" % (len(v["combos"]), len(v["fam1"]), len(v["fam2"]), len(v["fam3"]),
           all(cls(m) == cls(v["golden"]) for m in v["famM"])))
+    ci, hz = v["cl_info"], v["hzd"]
+    print("PAYOUT  monthly payout rate by book from January 2023, loans paying on time %s (%d payouts in %d loan-months); loans stopped or behind %s (%d payouts in %d loan-months)"
+          % (np.round(v["cp"], 4), ci["paying_payouts"], ci["paying_months"], np.round(v["cl_late"], 4), ci["late_payouts"], ci["late_months"]))
+    print("HAZARD  defaults fitted directly on %d interest-only loan-months (%d defaults): log likelihood with one effect for every month %.1f, "
+          "over the first two years %.1f, decaying (%.0f months) %.1f, by band %.1f; one effect for every month files %s (refused above)"
+          % (hz["loan_months"], hz["defaults"], hz["loglik"]["A"], hz["loglik"]["B"], hz["tau"], hz["loglik"]["C"], hz["loglik"]["D"], f(hz["forms"]["A"])))
     print("MEMBERS expected credit loss 2027, AUD m (booked allowance, lines at -/+ %d per cent)" % round(TOL * 100))
     print("  booked     " + f(BOOKED))
     print("  truth      " + f(v["truth"]) + "   " + str(cls(v["truth"])))
