@@ -70,6 +70,9 @@ figure.
   fit, another link for a yes/no outcome, pooled against per-unit coefficients and an unseen unit's default, the fit
   window, flexible forms near the edge, each fitted constant at either end, a short-window difference beside a fitted
   share, a mixture or deconvolution beside a placebo netting (task33, task35).
+- A link no record carries must survive a match on value and time: values sit on the process's own grid (price
+  points, round amounts), so a join attributes nothing; core.py prints the candidates per unmatched line and runs the
+  match as a route (task35's returns and deposits matched their till refunds one to one on pence values).
 - A step with no stump is still a v6 step: an exact reconciliation across records, a second-stage estimate that needs
   the right method, or a sensitivity check that must hold, on its own record. A filtered sum, a ratio of totals, or a
   series a hard step also fits on is not a step, and the audit fails the task on it (task35's chain total).
