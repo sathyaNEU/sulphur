@@ -1,0 +1,39 @@
+{
+ "task": "task34",
+ "status": "DESIGN",
+ "domain": "banking-credit-financial-risk",
+ "subdomain": "expected-credit-loss-provisioning",
+ "objective": "forecasting",
+ "stage": 2,
+ "stage_name": "design",
+ "updated": "2026-12-08",
+ "doctrine": "throughout",
+ "data_route": "simulated process (dataset-generation section 2): the generator simulates the lender's servicing, collections and recovery systems and the world's process",
+ "call": "At 31 December 2026 top up First-home and Construction and land, release on Rural and lifestyle, and hold Variable owner-occupier, Investor and Eastlake legacy, each of the three inside the policy's 20 per cent tolerance of the allowance carried",
+ "chain": "R1 the loan-month panel rebuilt from the tape and the ledger (reflex, Step-by-Step only); R2 the 2027 default rate of principal-and-interest loans by book (step 1, hard, S1: a first passage through each loan's instalments in advance with a resume rate by months stopped); R3 the 2027 default rate of interest-only loans by book (step 2, hard, S2: the conversion effect fitted jointly on step-up and months since conversion, each conversion followed through 2027); R4 loss given default by book (step 3, hard, S3: an expected shortfall under a spread that grows with each valuation's age); R5 the first-miss check that rules between step 1's routes; R6 the six calls against the carried allowances",
+ "architecture": 1,
+ "loops": 0,
+ "history": [
+  {
+   "date": "2026-12-08",
+   "event": "intake: the author asked for a new banking, credit and financial risk build end to end, three independent analytical methodological stumps, a raw data-engineering pack the solver must code against; subdomain expected-credit-loss-provisioning (never drawn in the domain), analysis type forecasting (client most-wanted); stump-architect spawned for stages 0 to 2"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "core proved (generator/core.py, seed 3407, CORE PASS level 5: three independent steps, all hard, a 294-variant battery, every coded one-fact shortcut failing; any two steps lost 35, the reflex, rigorous and four run routes 10 on the v6 rubric), card registered (WARN, no BLOCK), design note to precut exit 0 (123 checks, 0 FAIL, 3 WARN), prompt drafted to voice-check PASS; handed to /build from stage 3"
+  }
+ ],
+ "resume": "/build task34 from 3",
+ "precut": {
+  "exit": 0,
+  "date": "2026-12-08",
+  "last_line": "PASS  task34: 123 checks, 0 FAIL, 3 WARN"
+ },
+ "core": {
+  "exit": 0,
+  "date": "2026-12-08",
+  "last_line": "CORE PASS level 5  task34",
+  "seed": 3407
+ },
+ "level": 5
+}
