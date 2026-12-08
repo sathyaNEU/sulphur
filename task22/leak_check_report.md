@@ -28,7 +28,7 @@ Stump terms swept: station, industrial, riverside, pressure, correctors, missed,
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
 ## 11 prompt gate (REVIEW 1)
-- **REVIEW** `prompt.txt`: shell quota: question form 'which' at 33% of 24 prompts (cap 30%); deliverable set 'pptx+xlsx' at 25% of 24 prompts (cap 20%); reword at the role level, not the verb
+- **REVIEW** `prompt.txt`: shell quota: question form 'which' at 31% of 32 prompts (cap 30%); reword at the role level, not the verb
 
 ## 12 client quality check (INFO 2)
 - **INFO** `-`: 22 usable files (10 or more required)
@@ -43,6 +43,7 @@ Stump terms swept: station, industrial, riverside, pressure, correctors, missed,
 ## 7 hidden content (clean)
 
 ## 8 column names (clean)
+
 
 ## Solver's-eye read
 

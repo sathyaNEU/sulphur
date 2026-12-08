@@ -151,7 +151,7 @@
       "unused_distractor"
     ]
   },
-  "notes": "Architecture 2, re-rooted 2026-11-12 after architecture 1 (Delmont Power and Light's feeder energy balance) was landed by both platform runs (runs/arch1_triage.md). New world, dataset and shell (a city gas utility in Minnesota; which districts; a reconciled table; a workbook and a Word memo). The deciding lessons come from what the arch 1 runs named and waved through (N20 uniform calendarization, N22 scheduled starts) and from an exposure basis that decoupled in the target winter; arch 1's lessons (nonlinear path, network position, time-varying membership) are not reused, and the balance residual is a supporting frame only. Redesigned 2026-11-13 after the review (runs/arch2_review_2026-11-13.md): the unauthorized-use screen the runs lost stays, split into two independent judgments (absence by the May test, dual-fuel heat pumps by the cold-day response), beside a third in another term (the correctors' real-gas basis); the soil temperature, calendarization, station repairs and changeout pace both runs made unprompted are reflexes priced Right, the 2027 changeout count is no longer asked. conservation_residual_attribution leads because the call needs every balance term on one basis before the residual is read. context_artifact register (2026-11-13 redesign): the premise meter register's stations and corrector accounts sheets (each station's corrector model, each customer's delivery pressure, each meter's compensation and location) are the stakeholder's file the deciding work reads; filed_standard met task1 v5 inside the three-build window. Redrawn at re-registration (2026-11-13, the window moved to task25, task20 v5 and task1 v5): weight triage (112 falls in use across 10,282 premises read one by one for their cause; measurement and modeling are the last two builds'), calibration gold_standard_subsample (the dual-fuel controls rebates and the revenue protection cases are the verified subsamples the classification is checked on; parallel_run_overlap repeats task25), stump strategy stated_rule_hard_construction (the rules file leak loss and base conditions in full; the difficulty is building each term on one basis across files and grains; grain_or_unit repeats task24). forcing_event statutory_or_regulatory_filing: Resolution 2026-11 has the Engineering Manager file the districts with the Utilities Commission by December 1, 2026 (budget_or_appropriation repeats task25).",
+  "notes": "Architecture 2, re-rooted 2026-11-12 after architecture 1 (Delmont Power and Light's feeder energy balance) was landed by both platform runs (runs/arch1_triage.md). New world, dataset and shell (a city gas utility in Minnesota; which districts; a reconciled table; a workbook and a Word memo). The deciding lessons come from what the arch 1 runs named and waved through (N20 uniform calendarization, N22 scheduled starts) and from an exposure basis that decoupled in the target winter; arch 1's lessons (nonlinear path, network position, time-varying membership) are not reused, and the balance residual is a supporting frame only. Redesigned 2026-11-13 after the review (runs/arch2_review_2026-11-13.md): the unauthorized-use screen the runs lost stays, split into two independent judgments (absence by the May test, dual-fuel heat pumps by the cold-day response), beside a third in another term (the correctors' real-gas basis); the soil temperature, calendarization, station repairs and changeout pace both runs made unprompted are reflexes priced Right, the 2027 changeout count is no longer asked. conservation_residual_attribution leads because the call needs every balance term on one basis before the residual is read. context_artifact register (2026-11-13 redesign): the premise meter register's stations and corrector accounts sheets (each station's corrector model, each customer's delivery pressure, each meter's compensation and location) are the stakeholder's file the deciding work reads; filed_standard met task1 v5 inside the three-build window. Redrawn at re-registration (2026-11-13, the window moved to task25, task20 v5 and task1 v5): weight triage (112 falls in use across 10,282 premises read one by one for their cause; measurement and modeling are the last two builds'), calibration gold_standard_subsample (the dual-fuel controls rebates and the revenue protection cases are the verified subsamples the classification is checked on; parallel_run_overlap repeats task25), stump strategy stated_rule_hard_construction (the rules file leak loss and base conditions in full; the difficulty is building each term on one basis across files and grains; grain_or_unit repeats task24). forcing_event statutory_or_regulatory_filing: Resolution 2026-11 has the Engineering Manager file the districts with the Utilities Commission by December 1, 2026 (budget_or_appropriation repeats task25). Architecture 2's draw is dead and the slot has moved past it (2026-12-08): its READY cut failed the spec of 2026-12-07, the architect's architecture 3 in the same world was withdrawn at its own audit (lineage, v3 draft), and the gas Schedule B world carries one hard step; the next draw is a new world in another subdomain, so architecture_spent is true and this card holds no axis ban while its driver, stump and lineage stay screened against.",
   "lineage": [
     {
       "architecture": "v1",
@@ -300,6 +300,62 @@
       ],
       "answer_shape": "reconciled-table",
       "weight": "measurement"
+    },
+    {
+      "architecture": "v3 (draft, never registered)",
+      "fate": "withdrawn 2026-12-08 at the stump-architect's own Part D audit, before any card, note or pack: generator/core.py reached corelib CORE PASS level 4 at seed 22083 on three independent steps (meters, gas taken without authorization, repaired leaks), but a simple walk-back of each leak on the district's daily balance could not be rejected in three of the four graded districts and filed the golden's call, so the repaired-leak step is a catch and the world carries one hard step; a run that deducts every fall keeps 57.5 once that rival is admitted to the bands (task22/DESIGN_NOTE.md, Tried and rejected, 2026-12-08)",
+      "driver": "Each unit's wanted quantity is what is left of a balance after three lines no meter holds are each estimated on their own records: an instrument's under-registration from a study of its operating state, unrecorded draws told from lawful falls in use by a per-unit likelihood over the rival processes' own profiles, and losses the log dates at their repair dated instead by when the unit's own daily balance stepped.",
+      "stump": "The careful but hurried pass deducts every premise with a fall as gas taken and prices each repaired leak from the log's found date at the filed factor, so it designates Halvorsen and leaves Lakeview and Sundquist under the 1.0 per cent line (Downtown, Halvorsen, Old Town and Riverside in place of Downtown, Lakeview, Old Town, Riverside and Sundquist).",
+      "skeleton": {
+        "decision_form": "set_over_threshold",
+        "answer_pattern": "naive_set_swaps_members",
+        "lessons": [
+          "rival_process_by_state_dependence",
+          "dated_cause_by_own_metric",
+          "conservation_residual_attribution",
+          "source_bias_calibrated_on_checked_cases"
+        ],
+        "mechanisms": [
+          "furnace_tap_keeps_base_load",
+          "bypassed_meter_takes_summer_base_load_too",
+          "dual_fuel_heat_pump_furnace_below_switchover",
+          "snowbird_winter_absence_home_in_may",
+          "main_leak_runs_from_onset_to_repair_as_a_pulse_on_district_balance",
+          "non_compensating_meter_registers_gas_at_service_temperature"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "conservation_residual_sign",
+          "flow_step_at_dated_operation",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "em_latent_fit",
+          "changepoint_on_own_metric",
+          "weighted_balance_reconciliation",
+          "rate_on_driver_exposure",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "incumbent_figure_or_method",
+          "governing_standard",
+          "schedule_or_plan",
+          "exogenous_long_record",
+          "unused_distractor"
+        ]
+      },
+      "chain_signature": [
+        "assembly-reconciliation",
+        "missingness-measurement",
+        "modeling",
+        "investigation-loops",
+        "synthesis"
+      ],
+      "answer_shape": "reconciled-table",
+      "weight": "modeling"
     }
   ],
   "lineage_shells": [
@@ -309,7 +365,7 @@
       "deliverable set": "pdf+xlsx"
     }
   ],
-  "architecture_spent": false,
+  "architecture_spent": true,
   "differentiation": {
     "task5": "task5 v2 read each dwelling's occupancy from its own meter's departure from its typical day; this build converts registered gas volumes to base conditions with the gas temperature buried services actually carry (not the air temperature the incumbent tied it to), re-cuts cycle reads on each district's daily sendout and decides a residual against a filed per-district line"
   },

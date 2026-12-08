@@ -1,20 +1,21 @@
 {
  "task": "task22",
- "status": "READY",
+ "status": "DRAWING",
  "domain": "energy-systems-utilities",
  "subdomain": "distribution-losses-energy-balance",
  "objective": "etl",
- "stage": 5,
- "stage_name": "ready",
- "updated": "2026-11-13",
+ "stage": 1,
+ "stage_name": "draw",
+ "updated": "2026-12-08",
  "doctrine": "throughout",
  "call": "Main replacement 2027-2029: Downtown, Lakeview, Old Town, Riverside and Sundquist; 2027 changeout: Elm Grove, Halvorsen, Lakeview, North End, Prairie Rose, Riverside and Sundquist",
  "chain": "R1 each district's gas in and its corrector customers on one real-gas basis (four EVC-I station correctors and every customer corrector correct for pressure and temperature only); R2 the premises where gas was taken without authorization and their accounts, told from households away for the winter (May test) and dual-fuel heat pumps (cold-day response); R3 each district's leak loss share; R4 the main replacement set; R5 the gas taken without authorization by district; R6 the changeout set (reflex)",
  "architecture": 2,
  "loops": 1,
  "precut": {
-  "exit": 0,
-  "date": "2026-11-13"
+  "exit": 1,
+  "date": "2026-12-08",
+  "note": "7 FAIL on the folder as it stands: the note is architecture 2 loop 1's (no Stump core, Build brief, Independent steps) and generator/core.py is the withdrawn architecture 3, which exits 1; architecture 2's exit 0 of 2026-11-13 was on the retired spec"
  },
  "leak": {
   "leak_py": "REVIEW (2026-11-13, --asof 2026-11-05: 12 REVIEW lines, each ruled harmless in the design note's Pre-ship check; no LEAK)",
@@ -105,9 +106,23 @@
    "repair": "design",
    "commit": "",
    "note": "reward 71.0, stumped type match failed: the call rested on the unauthorized-use screen alone; golden fixes: premise 3135379 a furnace tap, the step 4 count, premises against accounts"
+  },
+  {
+   "date": "2026-12-08",
+   "source": "spec",
+   "repair": "design",
+   "commit": "",
+   "note": "Batch 5 (2026-12-07): every unapproved build re-rooted to three or more independent steps, two hard; the READY cut of 2026-11-13 fails precut, effort and the steps gate"
+  },
+  {
+   "date": "2026-12-08",
+   "source": "architect",
+   "repair": "redraw",
+   "commit": "",
+   "note": "architecture 3 (same world, three Schedule B lines: meters, gas taken without authorization, repaired leaks) reached corelib CORE PASS level 4 at seed 22083 and was withdrawn at the architect's Part D audit: the repaired-leak step is a catch (a simple walk-back on the district balance cannot be rejected in three of four graded districts and files the golden's call), so the world carries one hard step and a run that deducts every fall keeps 57.5; DESIGN_NOTE.md Tried and rejected, 2026-12-08"
   }
  ],
- "resume": "READY: the author rewrites prompt.txt in their own words (voice-check.py --rewrite, leak.py), uploads it with target.zip, then /triage-runs task22 with both runs and the rubric",
+ "resume": "stage 1: the draw is open. Architecture 3 is withdrawn and the gas Schedule B world is spent for the spec of 2026-12-07 (DESIGN_NOTE.md Tried and rejected, 2026-12-08; this file's redraw block). Next: /draw task22 energy-systems-utilities etl (or /build task22 from 1) on a new world in another subdomain, the core's bands set by every rival the step's own record cannot reject; the present generator/core.py exits 1 and is replaced by the new core",
  "approved": null,
  "submitted": null,
  "portal": {
@@ -115,5 +130,26 @@
   "date": "2026-11-13",
   "note": "version 13, reward 71.0, stumped failed, stumped type match failed, determinism and solution passed (runs/arch2_review_2026-11-13.md)"
  },
- "level": 5
+ "level": null,
+ "core": {
+  "file": "generator/core.py",
+  "architecture": 3,
+  "seed": 22083,
+  "exit": 1,
+  "corelib": "CORE PASS level 4 (34 rows) on bands from one estimator class",
+  "last_line": "CORE WITHDRAWN  corelib grades level 4 on bands from one estimator; on the audit step 3 is a catch (hard to notice, not hard to solve), so the world carries one hard step (step 2): a run that deducts every fall keeps 57.5 and the strongest step 2 shortcut 72.5",
+  "note": "not for build; the next draw replaces it. Its imposed() and audit() are the rival-on-the-record test to carry into the next core"
+ },
+ "redraw": {
+  "date": "2026-12-08",
+  "decision": "the gas Schedule B world is spent for the spec of 2026-12-07 (one hard step, the unauthorized-use screen); this slot's other balance world (architecture 1's electric feeders) landed and is never re-pointed; the draw moves to another world in another subdomain of energy-systems-utilities under etl; no core is proved for it",
+  "hard_step_test": "Part D: a constructed factor can be one hard step, never two, so at most one hard step may be a hidden process told apart by a fitted per-unit model (the kind both architecture 2 runs lost, L47) and the other has to be hard in plain sight; every hard step's band is set by every rival its own record cannot reject, simple ones included, before a route is priced; an effect with a recorded date, a factor a study hands over and a regression on a known covariate are catches or demanding steps, never hard ones",
+  "leads_screened_on_paper": [
+   "outage ledger to IEEE 1366 indices (OMS, calls, crew tickets, SCADA, partial AMI): the predicted device against the true one is a recording algorithm to invert, but one event's calls carry little information outside AMI areas, so the honest family is wide; first-report delay falls as one over the customers out, which needs the scope step's result; unknown-cause events against trim age is a regression on a known covariate unless tangled with crews' coding",
+   "wind farm warranty availability ledger (10-minute SCADA, alarms, grid dispatch orders): un-coded derates told apart by signature is one hard step of the kind already proved; lost energy in downtime from neighbours is demanding, shortcuts off by 10 per cent and not by a factor",
+   "meter-to-transformer map from voltage and transformer loading: the map is upstream of every per-transformer figure, so no second step is independent of it",
+   "behind-the-meter solar by feeder (registered systems as operating, unregistered systems): both parts follow from one fitted signature on one record, so one step"
+  ],
+  "owed_in_any_golden_of_this_task": "the review of 2026-11-13 asked for premise 3135379 (a furnace tap) in the committed set, a step count that agrees with the data, and the unit (premises, not accounts) stated in the prompt; they bind only if a later draw returns to this world"
+ }
 }

@@ -475,3 +475,60 @@ a role, or a count the data hold, and it asks for no count of the 2027 scheduled
 - 2026-11-13, redesign: the station gap filled at the station's interpolated share of the gate as a golden-family
   rival: on Riverside's gap days every other station is metered, so the gate balance pins Riverside and the share fill
   moves its twelve months 0.4 per cent; it stays a recorded shortcut (run 1's method on architecture 2).
+- **Architecture 2 loop 1 (2026-11-13), re-rooted to the client's spec of 2026-12-07 before any upload (2026-12-08):** the cut was READY but never run; under Batch 5 its two theft tests (the May return and the cold-day response) move the same premises and figures, so the v6 pair test reads them as one step; the supercompressibility judgment is routine once told (a catch, Part D); and the leak loss shares need two steps right, so they are Combine work and ungraded. It fails `precut.py`, `effort.py` and `steps_block_check.py` on the new spec (no independent steps, no alternative paths, a Critical Components block). Sent back to stage 2 for three or more independent steps, two or more hard, each owning its graded figures.
+- **Architecture 3 (2026-12-08, the stump-architect's re-root to the spec of 2026-12-07), withdrawn at the
+  architect's own audit before any card, note or prompt:** the same world (Brandvold Public Utilities, fourteen
+  districts, the gas year October 2025 to September 2026, the Rule 1 line of 1.0 per cent) with three Schedule B
+  lines as independent steps: step 1 the outdoor non-compensating meters' under-registration from the logger study
+  (demanding, 40,376 Mcf); step 2 gas taken without authorization by a per-premise profile likelihood over tap,
+  bypass, dual fuel and away (hard: 98 premises with a fall, 18 with gas taken, 1,078.1 Mcf against 4,686.7 with
+  every fall deducted); step 3 the repaired leaks dated as pulses on two gas years of each district's daily balance
+  (19 leaks repaired in the gas year, 2,032.7 Mcf against 105.6 from the leak log). `generator/core.py` at seed
+  22083 reached corelib's `CORE PASS level 4` on the v6 shape (34 rows; golden call Downtown, Lakeview, Old Town,
+  Riverside and Sundquist; reflex call Downtown, Halvorsen, Old Town and Riverside; one hard step lost 57.5, both
+  30, the reflex route and every run route 30 to 43.75; 1,152 rebuilds on one call). It died on Part D of the
+  Holistic Audit v6, run in code as core.py's `audit()`: step 3's bands came from twelve rebuilds of one estimator
+  class, and the simplest balance-based rival (each leak walked back by weeks over half the step at its repair),
+  laid on the district's own daily balance with the other terms refitted, cannot be rejected in three of the four
+  graded districts (9.0 against 9.21 in Downtown, 2.2 and 1.4 against 9.21 in Elm Grove and Heritage Park; rejected
+  only in Halvorsen, 36.2 against 13.28), files the golden's call with step 2 right, and once admitted to the bands
+  leaves a run that deducts every fall at 57.5 and the strongest step 2 shortcut (the 2026 visits' classifier) at
+  72.5. Only the leak log at face value misses (446.7, 69.1, 86.3 and 159.6 on the same statistic). So step 3 is a
+  catch in Part D's words (once the fact is named, every reasonable way of sizing it gives the same answer), the
+  world carries one hard step, and core.py now prints `CORE WITHDRAWN` and exits 1.
+- 2026-12-08, architect, the rule the audit leaves behind: a step's band is set by every rival its own record
+  cannot reject, simple ones included, before any route is priced; a simple rival that survives and files the
+  golden's call makes the step a catch, whatever twelve rebuilds of the elaborate estimator span.
+- 2026-12-08, architect: any second step built on an effect with a recorded date (a leak's repair, a valve opened,
+  a pressure setting, a station repair) dies the same way: it is a difference or a regression on a dated
+  indicator, right on average once named; where the signal is strong every method agrees and where it is weak
+  nothing forces one.
+- 2026-12-08, architect: many small leaks pooled (class factors from stacked district balances): a year-over-year
+  difference lands the total, and pooled against per-district grouping is an open fork.
+- 2026-12-08, architect: the meters' compensation class where the register's flag is blank: at lot level a lot's
+  winter dip against the flagged lots is one group-by (a catch); at premise level nothing forces it, and the
+  district balance is a rough aggregate instrument for the same quantity. Meter under-registration stays a
+  demanding step, never a hard one (the logger study hands over the factor).
+- 2026-12-08, architect: station meter error against the city gate is not identifiable at the precision the 1.0
+  per cent line needs; a tie valve left open and unlogged reads as planted and its log replay is a re-key; boundary
+  premises have no record that places them.
+- 2026-12-08, architect: vacancy, slow meters and a forward leak stock between surveys each sit on a closed card
+  (censoring, a factor from checked cases, shrinkage, competing risks, limits as bounds, occurrence sampling).
+- 2026-12-08, architect: the unauthorized-use screen split into two hard steps (taps against dual-fuel heat pumps;
+  bypasses against absences): independent by result, but one lesson and one insight, the reading the review of
+  2026-11-13 made of the call and the v6 pair test made of loop 1's two theft tests; a four-step shape with two
+  demanding steps fails the pricing (the reflex route over 35, one landed hard sentence over 50).
+- 2026-12-08, architect: graded system totals, a count of premises and the crossing's days: rollups and fuzzy
+  counts are not criteria on the v6 rubric; the summer-residual route is a cross-check that does not produce the
+  lines.
+- 2026-12-08, architect: an electric feeder balance whose secondary-system load losses are built from monthly reads
+  and a load research sample (a coincident, non-additive term in plain sight) beside the screen: that world is this
+  slot's architecture 1, landed on both runs with the loss physics computed hour by hour unprompted (R40), and a
+  landed scaffold is never re-pointed.
+- **The world is spent for the spec of 2026-12-07 (2026-12-08):** it carries one hard step, the unauthorized-use
+  screen both architecture 2 runs lost (L47), and gas Schedule B holds no second step that stays hard once named.
+  Part D lets a constructed factor be "one hard step, never two", so a second hard step has to be hard in plain
+  sight (the estimator is the work), and neither balance world of this slot (the electric feeders of architecture
+  1, the gas districts of architectures 2 and 3) has one the runs have not already made. The draw moves to another
+  world in another subdomain of Energy Systems & Utilities, still Data Extraction & Conformation; no core is
+  proved for it yet.
