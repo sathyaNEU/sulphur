@@ -76,6 +76,10 @@ figure.
 - A step with no stump is still a v6 step: an exact reconciliation across records, a second-stage estimate that needs
   the right method, or a sensitivity check that must hold, on its own record. A filtered sum, a ratio of totals, or a
   series a hard step also fits on is not a step, and the audit fails the task on it (task35's chain total).
+- A shortcut with a setting (a window, a threshold, a tolerance) lands each unit's band at some setting, so a step
+  graded at several units grades units whose landing settings differ, and core.py runs the shortcut's whole setting
+  grid: no one setting lands two of a step's graded figures (task35's raw pairing at five minutes and full value landed
+  two of three stores).
 - Never a template (`skeleton.py check` run, not assumed); no stump whose remedy is a join, union, filter or re-key;
   never one hard step; no catch, no construction tell (`construction_tells.py`), no constant only core.py knows.
 - You write only `DESIGN_NOTE.md`, `generator/core.py`, `prompt.txt`, `pipeline.json` and the card; you commit nothing
