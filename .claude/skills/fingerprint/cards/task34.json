@@ -38,19 +38,19 @@
  "layer2_family": "field_method",
  "layer2_pattern": "own:first_passage_default_and_shortfall_on_an_ageing_valuation",
  "layer1": [
-  "status codes that changed at a servicing platform migration",
-  "reversed and re-presented direct debits in the payment ledger",
-  "several valuations per security with the type and date of each",
-  "recovery cash flows spread over many rows per defaulted loan",
-  "mixed date formats and month-end against posting dates",
-  "loans re-numbered at a refinance into a new term"
+  "status codes and the date format that changed at a servicing platform migration",
+  "a second, earlier-stamped tape row for a loan-month when a rate change is processed mid-month",
+  "reversed and re-presented direct debits in the payment ledger, posting dates trailing value dates",
+  "several valuations per security with the type and date of each, and same-day repeats under a new reference",
+  "recovery cash flows spread over many rows per defaulted loan, the final costs invoice after the proceeds",
+  "legacy loans re-numbered at the platform migration, the old numbers mapped on the register"
  ],
  "stakeholder_role": "not stated in the prompt",
  "role_family": "research_desk",
  "scoring_unit": "other",
  "spine": {
   "file": "servicing_tape_2022_2026.csv",
-  "rows": 1550650,
+  "rows": 1650487,
   "entity": "one row is one home loan in one month of the servicing tape, with its balance, rate, scheduled instalment and status code",
   "grain": "loan x month",
   "source": "synthetic"
@@ -61,7 +61,7 @@
  "world": {
   "geography": "Australia (Victoria and southern New South Wales); an invented regional bank, its books and its people are fictional",
   "currency": "AUD",
-  "org_type": "regional bank, six home-loan books, about 24,600 performing loans and AUD 12.6 billion",
+  "org_type": "regional bank, six home-loan books, about 24,800 performing loans and AUD 12.7 billion",
   "invented_names": [
    "Murray Plains Bank",
    "Eastlake Building Society"
@@ -70,7 +70,8 @@
    "Melanie Sanchez",
    "Richard Green",
    "Julia Wilson",
-   "Melissa Stewart"
+   "Melissa Stewart",
+   "Tina Williams"
   ]
  },
  "deliverables": [

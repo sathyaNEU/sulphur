@@ -1,0 +1,693 @@
+"""Every owed figure, computed from the cut pack. reader.py reads the files back into the loan-month arrays, and
+core.py's estimators, loaded on their own and pointed at the pack's lending rates, price index and month-end states,
+run on what the pack holds: the golden, the 294-variant battery, every route and lattice point, the first-miss check,
+the refused rebuilds with the data checks that refuse them, and the forcing rows. Nothing here reads the world the
+pack was cut from. Writes nothing; make.py writes figures.json and effort.json from run()."""
+import math
+import os
+import sys
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import reader  # noqa: E402
+
+BOOKS = ["voo", "fhb", "con", "inv", "rur", "est"]
+NAME = {"voo": "Variable owner-occupier", "fhb": "First home", "con": "Construction and land", "inv": "Investor",
+        "rur": "Rural and lifestyle", "est": "Eastlake legacy"}
+CODE = dict(zip(BOOKS, reader.BOOK_CODE))
+IO_BOOKS = ["fhb", "con", "inv", "rur"]
+CALLS = ("release", "hold", "top up")
+R1, R2 = 400, 600                       # replications: step 1, step 2 (the seed is the estimators' own, 3407 + 1)
+SID = {1: "S1", 2: "S2", 3: "S3"}
+KEYS = [(1,), (2,), (3,), (1, 2), (1, 3), (2, 3), (1, 2, 3)]
+PRE = {1: "pd_pi", 2: "pd_io", 3: "sev"}
+LAB1 = ["as filed", "one resume rate from the fourth month stopped", "a resume rate for each month to the sixth",
+        "no split by repayment habit", "every rate fitted on the last 36 months", "redraws left out",
+        "another simulation seed (3409)"]
+LAB2 = ["as filed", "the conversion effect in bands of months since conversion",
+        "fitted on the first 36 months after conversion", "every rate fitted on 2023 to 2026",
+        "a table of step-up band by months since conversion", "another simulation seed (3409)"]
+LAB3 = ["as filed", "the spread read from a table by years since valuation", "a fitted (lognormal) time to sale",
+        "sale noise by property class", "the cure share by book", "the sale ratio by book",
+        "sale costs as a share of the price"]
+
+
+def call_of(m, carried, tol):
+    """hold where the estimate lies between 80 and 120 per cent of the allowance carried, release below, top up above"""
+    return {b: (CALLS[0] if m[b] < (1 - tol) * carried[b] else CALLS[2] if m[b] > (1 + tol) * carried[b] else CALLS[1])
+            for b in BOOKS}
+
+
+def answer(call):
+    return ["%s: %s" % (NAME[b], call[b]) for b in BOOKS]
+
+
+def letters(call):
+    return " ".join({"release": "r", "hold": "h", "top up": "t"}[call[b]] for b in BOOKS)
+
+
+def mid(a, b):
+    return {k: 0.5 * (a[k] + b[k]) for k in a}
+
+
+def r3(x):
+    return float(round(float(x), 3))
+
+
+def clean(x, nd=6):
+    """JSON-ready: numpy to Python, floats to nd decimals"""
+    if isinstance(x, dict):
+        return {str(k): clean(v, nd) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [clean(v, nd) for v in x]
+    if isinstance(x, np.ndarray):
+        return [clean(v, nd) for v in x.tolist()]
+    if isinstance(x, (bool, np.bool_)):
+        return bool(x)
+    if isinstance(x, (int, np.integer)):
+        return int(x)
+    if isinstance(x, (float, np.floating)):
+        v = float(x)
+        return None if math.isnan(v) else float(round(v, nd))
+    return x
+
+
+def run(target, log=None):
+    log = log or (lambda *a: None)
+    t0 = time.time()
+    Wf, Wp, P, info = reader.build(target)
+    M = reader.patch(reader.estimators(), P)
+    T, PI, IO, SEED, TOL = M.T, M.PI, M.IO, M.SEED, M.TOL
+    carried = reader.read_carried(target)
+    log("read the pack: %.0f s" % (time.time() - t0))
+    SS = M.state_at(Wp, T)
+    S1 = M.sub(SS, np.isin(SS["typ"], PI))
+    S2 = M.sub(SS, SS["typ"] == 2)
+    S3 = M.sev_state(Wp)
+    bal_pi = {b: float(SS["bal"][(SS["book"] == i) & (SS["typ"] != 2)].sum()) for i, b in enumerate(BOOKS)}
+    bal_io = {b: float(SS["bal"][(SS["book"] == i) & (SS["typ"] == 2)].sum()) for i, b in enumerate(BOOKS)}
+
+    def ecl(p1, p2, sv):
+        """the policy's measure, AUD million: (balance x default rate, by repayment type) x the book's severity"""
+        return {b: (bal_pi[b] * p1[b] + bal_io[b] * p2.get(b, 0.0)) * sv[b] / 1e10 for b in BOOKS}
+    by_book, project, fit = M.by_book, M.project, M.fit_hazards
+
+    # step 1: the golden and its admitted rebuilds -------------------------------------------------------------
+    P0 = fit(Wf)
+    Pnr = dict(P0)
+    Pnr["redp"] = 0.0
+    hz1 = [P0, fit(Wf, d_groups=[tuple(range(4, M.DMAX + 1))]),
+           fit(Wf, d_groups=[(4,), (5,), (6,), tuple(range(7, M.DMAX + 1))]), fit(Wf, vf_split=False),
+           fit(Wf, base_from=25), Pnr]
+    fam1 = [by_book(S1, project(S1, x, R=R1), PI) for x in hz1] + [by_book(S1, project(S1, P0, R=R1, seed=SEED + 2), PI)]
+    r1 = M.pd_routes(Wp, SS, PI, 1)
+    r1["over"] = by_book(S1, project(S1, P0, R=200, safe_from=1.0), PI)
+    log("step 1: %.0f s" % (time.time() - t0))
+    # step 2 ---------------------------------------------------------------------------------------------------
+    Pb = fit(Wf, conv_form="steps")
+    Pt = dict(P0)
+    Pt["gk2"], cells2 = M.table_effect(Wf, P0)
+    Pt["gk2_edges"] = M.TABLE_EDGES
+    hz2 = [P0, Pb, fit(Wf, kmax=36), fit(Wf, base_from=13), Pt]
+    fam2 = [by_book(S2, project(S2, x, R=R2), IO) for x in hz2] + [by_book(S2, project(S2, P0, R=R2, seed=SEED + 2), IO)]
+    r2 = M.pd_routes(Wp, SS, IO, 2)
+    r2["over"] = by_book(S2, project(S2, P0, R=200, over_io=True), IO)
+    timing_only = by_book(S2, project(S2, fit(Wf, dose_term=False), R=300), IO)
+    log("step 2: %.0f s" % (time.time() - t0))
+    # step 3 ---------------------------------------------------------------------------------------------------
+    F0 = M.fit_severity(Wp)
+    fs3 = [F0, M.fit_severity(Wp, disp="table"), M.fit_severity(Wp, ts="lognormal"), M.fit_severity(Wp, sale_noise="class"),
+           M.fit_severity(Wp, cure_by="book"), M.fit_severity(Wp, ratio_by="book"), M.fit_severity(Wp, costs="share")]
+    fam3 = [M.sev_by_book(S3, M.severity(S3, F)) for F in fs3]
+    tb = M.sev_tables(Wp, S3)
+    rig3 = M.sev_by_book(S3, M.severity(S3, F0, "pooled"))
+    kcal = M.sev_calibration(Wp, F0)
+    r3 = {"hurried": M.sev_by_book(S3, tb["hurried"]), "direct": M.sev_by_book(S3, tb["direct"]), "rigorous": rig3,
+          "shortcut": M.sev_by_book(S3, tb["shortcut"]), "over": M.sev_by_book(S3, M.severity(S3, F0, "double")),
+          "calibrated": {b: rig3[b] * kcal for b in BOOKS}, "cutoff": M.sev_by_book(S3, M.severity(S3, F0, "none"))}
+    log("step 3: %.0f s" % (time.time() - t0))
+    G = {1: fam1[0], 2: fam2[0], 3: fam3[0]}
+    RT = {1: r1, 2: r2, 3: r3}
+    fams = {1: fam1, 2: fam2, 3: fam3}
+    for k in (1, 2, 3):
+        RT[k]["hedge"] = dict(RT[k]["rigorous"])          # the face value kept central, the signal a sensitivity
+        RT[k]["half"] = mid(RT[k]["rigorous"], G[k])      # or half of it taken
+
+    def members_with(over):
+        use = {k: (RT[k][over[k]] if k in over else G[k]) for k in (1, 2, 3)}
+        return ecl(use[1], use[2], use[3])
+    golden = ecl(G[1], G[2], G[3])
+    gcall = call_of(golden, carried, TOL)
+    combos = [(a, b, c) for a in range(len(fam1)) for b in range(len(fam2)) for c in range(len(fam3))]
+    famM = [ecl(fam1[a], fam2[b], fam3[c]) for a, b, c in combos]
+    battery_same = all(call_of(m, carried, TOL) == gcall for m in famM)
+    lattice = {"+".join(SID[k] for k in ks): members_with({k: "hurried" for k in ks}) for ks in KEYS}
+    allr = lambda name: members_with({1: name, 2: name, 3: name})
+    route_m = {"direct": allr("direct"), "rigorous": allr("rigorous"), "generous": allr("over"),
+               "calibrated": allr("calibrated"), "hedge": allr("hedge"), "cutoff": allr("cutoff"),
+               "hedge:half the signal taken": allr("half"), "cutoff:the shortcut tables": allr("shortcut")}
+    stump_m = {SID[k]: {"over": members_with({k: "over"}), "shortcut": members_with({k: "shortcut"}),
+                        "hurried": members_with({k: "hurried"})} for k in (1, 2, 3)}
+    fal = M.falsify(Wf)
+    log("routes and the first-miss check: %.0f s" % (time.time() - t0))
+
+    X = {"carried": carried, "tol": TOL, "seed_sim": SEED + 1, "seed_alt": SEED + 2, "reps": {"step1": R1, "step2": R2}}
+    X["info"] = {k: v for k, v in info.items() if isinstance(v, (int, float, np.integer))}
+    X["bal_pi"], X["bal_io"] = bal_pi, bal_io
+    X["golden"] = {"step1": G[1], "step2": G[2], "step3": G[3]}
+    X["families"] = {"step1": {"labels": LAB1, "values": fam1}, "step2": {"labels": LAB2, "values": fam2},
+                     "step3": {"labels": LAB3, "values": fam3}}
+    X["routes"] = {"step%d" % k: {nm: RT[k][nm] for nm in ("hurried", "direct", "rigorous", "shortcut", "over",
+                                                           "calibrated", "cutoff", "half", "hedge")} for k in (1, 2, 3)}
+    X["backtest"] = {"step1": r1["back_all"], "step2": r2["back_all"]}
+    X["ecl"] = golden
+    X["call"] = gcall
+    X["answer"] = answer(gcall)
+    X["ratio"] = {b: golden[b] / carried[b] for b in BOOKS}
+    X["battery"] = {"n": len(combos), "same_call": battery_same,
+                    "ratio_lo": {b: min(m[b] for m in famM) / carried[b] for b in BOOKS},
+                    "ratio_hi": {b: max(m[b] for m in famM) / carried[b] for b in BOOKS},
+                    "ecl_lo": {b: min(m[b] for m in famM) for b in BOOKS},
+                    "ecl_hi": {b: max(m[b] for m in famM) for b in BOOKS}}
+    X["lattice"] = {k: {"ecl": m, "call": call_of(m, carried, TOL)} for k, m in lattice.items()}
+    X["route_members"] = {k: {"ecl": m, "call": call_of(m, carried, TOL)} for k, m in route_m.items()}
+    X["stump_members"] = {s: {k: {"ecl": m, "call": call_of(m, carried, TOL)} for k, m in d.items()}
+                          for s, d in stump_m.items()}
+    X["falsify"] = fal
+
+    # the graded figures, each with its band: the battery's range, never under 3 per cent of the figure each side
+    figs = {}
+    sent = {1: (("voo", "fhb", "con"), ("inv", "rur", "est")), 2: (("fhb", "con"), ("inv", "rur")),
+            3: (("voo", "fhb", "con"), ("inv", "rur", "est"))}
+    for k in (1, 2, 3):
+        for si, bks in enumerate(sent[k]):
+            for b in bks:
+                g = G[k][b]
+                vals = [f[b] for f in fams[k]]
+                lo, hi = min(min(vals), g * 0.97), max(max(vals), g * 1.03)
+                figs["%s_%s" % (PRE[k], b)] = {"step": "step%d" % k, "sentence": "s%d%s" % (k, "ab"[si]), "book": b,
+                                                "golden": g, "band": [lo, hi], "family": vals,
+                                                "routes": {nm: RT[k][nm][b] for nm in ("hurried", "direct", "rigorous",
+                                                                                       "shortcut", "over", "calibrated",
+                                                                                       "cutoff", "half")}}
+    X["figures"] = figs
+
+    # what the records hold, the fits, and the checks that refuse other rebuilds --------------------------------
+    X.update(_backup(M, Wf, Wp, SS, S1, S2, S3, P0, Pb, F0, cells2, G, ecl, carried, TOL, timing_only, gcall))
+    X["forcing"] = _forcing(M, S1, S2, S3, P0, F0, G, ecl, carried, TOL, gcall)
+    X["elapsed"] = time.time() - t0
+    log("done: %.0f s" % X["elapsed"])
+    X["_objects"] = {"M": M, "Wf": Wf, "Wp": Wp, "SS": SS, "S1": S1, "S2": S2, "S3": S3, "P0": P0, "F0": F0}
+    return X
+
+
+def _backup(M, Wf, Wp, SS, S1, S2, S3, P0, Pb, F0, cells2, G, ecl, carried, TOL, timing_only, gcall):
+    T, PI, IO = M.T, M.PI, M.IO
+    B = {}
+    W = Wf
+    act_all = W.LIFE >= 0
+    C = M.case_table(Wp)
+    B["counts"] = {
+        "performing_loans": int(len(SS["bal"])), "register_loans": int(len(W.L["book"])),
+        "loans_on_tape": int(len(np.unique(Wp.LIFE[Wp.LIFE >= 0]))), "loan_months": int((Wp.LIFE >= 0).sum()),
+        "transition_months": int(act_all[1:].sum()),
+        "first_stops": int(W.NSW[1:].sum()), "resumes": int(W.RSW[1:].sum()), "redraws": int(W.RED[1:].sum()),
+        "defaults_on_tape": int((W.EV[1:] == 1).sum()), "payouts": int((W.EV[1:] == 2).sum()),
+        "cases": int(len(W.cases)), "sales_settled": int((~C["cured"] & (C["tres"] <= T)).sum()),
+        "open_cases": int((C["tres"] > T).sum()), "repeat_valuations": int(len(W.pairs)),
+        "performing_balance": float(SS["bal"].sum()),
+        "by_book": {b: {"pi_loans": int(((SS["book"] == i) & (SS["typ"] != 2)).sum()),
+                        "io_loans": int(((SS["book"] == i) & (SS["typ"] == 2)).sum())} for i, b in enumerate(BOOKS)}}
+    B["fitted"] = {"stop_by_book": {b: P0["qb"][i] for i, b in enumerate(BOOKS)}, "grade": list(P0["gg"][1:]),
+                   "over_payer": float(P0["pv"][1]), "behind": float(P0["am"]),
+                   "resume": {str(x): float(P0["r"][x]) for x in range(1, M.DMAX + 1)},
+                   "redraw_rate": float(P0["redp"]), "redraw_left": float(P0["redkeep"]),
+                   "payout_by_book": {b: float(P0["close"][i]) for i, b in enumerate(BOOKS)},
+                   "conv_A": float(P0["A"]), "conv_tau": float(P0["tau"]), "conv_A_se": float(P0["conv_se"]["A_se"]),
+                   "conv_tau_lo": list(P0["conv_se"]["tau_lo"]), "conv_tau_hi": list(P0["conv_se"]["tau_hi"]),
+                   "conv_bands": {"%d-%d" % (lo, hi): float(Pb["gk"][lo]) for lo, hi in
+                                  ((0, 4), (4, 8), (8, 14), (14, 24), (24, 48))},
+                   "counts": {"stops_quiet_by_book": list(P0["cnt"]["qb"]), "stops_behind": P0["cnt"]["am"],
+                              "stops_over_payers": P0["cnt"]["pv"],
+                              "stopped_months_by_group": [[list(g), n] for g, n in P0["cnt"]["r"]]}}
+    B["severity_fit"] = {"valuer_error": math.sqrt(F0["sig0sq"]), "stray_per_root_year": list(np.sqrt(F0["ssq"])),
+                         "stray_var_per_year": list(F0["ssq"]), "stray_var_se": list(F0["se"]["ssq"]),
+                         "sale_ratio": list(np.exp(F0["lnh"])), "sale_ratio_2se": list(2 * F0["se"]["lnh"]),
+                         "sale_noise": math.sqrt(F0["sigs"][0]), "cure": float(F0["cure"][0]),
+                         "pooled_sale_sd": list(F0["pooled_sd"]), "cost_fix": float(F0["cost_fix"]),
+                         "cost_pct": float(F0["cost_pct"]),
+                         "months_to_sale": {str(m): float(F0["pmf"][m]) for m in range(len(F0["pmf"])) if F0["pmf"][m] > 0},
+                         "months_to_sale_mean": float((np.arange(len(F0["pmf"])) * F0["pmf"]).sum())}
+    # the stray of repeat valuations by years apart (the check that refuses one spread for every valuation age)
+    p = W.pairs
+    lf = p[:, 0].astype(int)
+    pcl = W.L["pcl"][lf]
+    reg = (pcl == 2).astype(int)
+    gap = (p[:, 3] - p[:, 1]) / 12.0
+    x = np.log(p[:, 4] / p[:, 2]) - (M.lix(reg, p[:, 3].astype(int)) - M.lix(reg, p[:, 1].astype(int)))
+    bins = [(0, 3), (3, 7), (7, 11), (11, 99)]
+    B["stray_by_gap"] = [{"years": "%d-%d" % (a, b) if b < 99 else "%d+" % a, "pairs": int(((gap >= a) & (gap < b)).sum()),
+                          "mean_sq": float((x[(gap >= a) & (gap < b)] ** 2).mean())} for a, b in bins]
+    B["stray_by_gap_class"] = [{"class": c, "years": "%d-%d" % (a, b) if b < 99 else "%d+" % a,
+                                "pairs": int(((gap >= a) & (gap < b) & (pcl == c)).sum()),
+                                "mean_sq": float((x[(gap >= a) & (gap < b) & (pcl == c)] ** 2).mean())
+                                if ((gap >= a) & (gap < b) & (pcl == c)).sum() else None}
+                               for c in range(3) for a, b in bins]
+    # stops after conversion by step-up, first twelve months (the check that refuses one effect whatever the step-up)
+    ts = np.arange(1, T + 1)
+    lfm = W.LIFE[ts]
+    act = lfm >= 0
+    a = M.attrs(W, np.where(act, lfm, 0))
+    k = ts[:, None] - a["ioend"]
+    base = P0["qb"][a["book"]] * P0["gg"][a["grade"]]
+    cv = act & ~W.PRE_S[ts] & (W.PRE_B[ts] >= 0) & (a["typ"] == 2) & (k >= 0) & (k < 12)
+    B["conv_by_stepup"] = []
+    for lo, hi in ((0.0, 0.25), (0.25, 0.5), (0.5, 9.0)):
+        m = cv & (a["dose"] >= lo) & (a["dose"] < hi)
+        B["conv_by_stepup"].append({"from": lo, "to": min(hi, 1.0), "loan_months": int(m.sum()),
+                                    "stops": int(W.NSW[ts][m].sum()), "expected_quiet": float(base[m].sum())})
+    B["conv_table"] = [{"band": c[0], "from": c[1], "to": c[2], "stops": c[3], "expected": c[4]} for c in cells2]
+    # timing only: the conversions followed month by month with one effect whatever the step-up
+    tm = ecl(G[1], G[2], G[3])
+    io_only = ecl(G[1], timing_only, G[3])
+    B["refused_timing_only"] = {"rate": timing_only, "inv_ecl": io_only["inv"], "inv_ratio": io_only["inv"] / carried["inv"],
+                                "inv_call": call_of(io_only, carried, TOL)["inv"], "golden_inv_ecl": tm["inv"]}
+    # one resume rate whatever the months stopped
+    st = act & W.PRE_S[ts]
+    dd = np.minimum(W.PRE_D[ts], M.DMAX)
+    rsw = W.RSW[ts]
+    grp = [("1", dd == 1), ("2", dd == 2), ("3", dd == 3), ("4 to 6", (dd >= 4) & (dd <= 6)), ("7 or more", dd >= 7)]
+    Pc = dict(P0)
+    flat = rsw[st].sum() / st.sum()
+    Pc["r"] = np.r_[0.0, np.full(M.DMAX, flat)]
+    one = M.by_book(S1, M.project(S1, Pc, R=R1), PI)
+    m = ecl(one, G[2], G[3])
+    B["refused_one_resume"] = {"flat": float(flat), "groups": [{"months": nm, "resumed": int(rsw[st & g].sum()),
+                                                                 "stopped": int((st & g).sum())} for nm, g in grp],
+                               "rate": one, "voo_ratio": m["voo"] / carried["voo"],
+                               "call": call_of(m, carried, TOL), "same_call": call_of(m, carried, TOL) == gcall}
+    # one sale ratio for every property class
+    Fa = dict(F0)
+    Fa["lnh"] = np.full(3, F0["y"].mean())
+    one = M.sev_by_book(S3, M.severity(S3, Fa))
+    m = ecl(G[1], G[2], one)
+    B["refused_one_ratio"] = {"ratio": math.exp(F0["y"].mean()), "sev": one, "est_ratio": m["est"] / carried["est"],
+                              "rur_ratio": m["rur"] / carried["rur"], "call": call_of(m, carried, TOL)}
+    # one stray per year for every property class
+    Xr = np.column_stack([np.ones(len(x)), gap])
+    be = np.linalg.lstsq(Xr, x * x, rcond=None)[0]
+    Fb = dict(F0)
+    Fb["strayvar"] = lambda c, g: max(be[0] / 2.0, 1e-6) + be[1] * g
+    one = M.sev_by_book(S3, M.severity(S3, Fb))
+    m = ecl(G[1], G[2], one)
+    B["refused_one_stray"] = {"per_year": float(be[1]), "sev": one, "est_ratio": m["est"] / carried["est"],
+                              "call": call_of(m, carried, TOL)}
+    # one spread for every valuation age: the whole observed sale spread with no age term (the rigorous route)
+    B["refused_one_spread"] = {"sev": M.sev_by_book(S3, M.severity(S3, F0, "pooled"))}
+    m = ecl(G[1], G[2], B["refused_one_spread"]["sev"])
+    B["refused_one_spread"].update({"est_ratio": m["est"] / carried["est"], "call": call_of(m, carried, TOL)})
+    # the 2027 scenario pinned: every repayment instruction reset to the instalment due
+    ng = M.by_book(S1, M.project(S1, P0, R=200, no_gain=True), PI)
+    m = ecl(ng, G[2], G[3])
+    B["pinned_no_gain"] = {"rate": ng, "voo_ratio": m["voo"] / carried["voo"], "call": call_of(m, carried, TOL),
+                           "others_same": all(call_of(m, carried, TOL)[b] == gcall[b] for b in BOOKS if b != "voo")}
+    # the state at the balance date
+    var = SS["typ"] == 0
+    io = SS["typ"] == 2
+    conv27 = io & (SS["ioend"] > T) & (SS["ioend"] <= T + 12)
+    B["state"] = {"variable_loans": int(var.sum()), "advance_mean": float(SS["b"][var].clip(0).mean()),
+                  "advance_share_1plus": float((SS["b"][var] >= 1).mean()),
+                  "stopped_shown_current": int((SS["stopped"] & (SS["b"] >= 0)).sum()),
+                  "io_loans": int(io.sum()), "io_converting_2027": int(conv27.sum()),
+                  "io_converted_oct_dec_2026": int((io & (SS["ioend"] > T - 3) & (SS["ioend"] <= T)).sum()),
+                  "stepup_2027": float(M.DOSE[T - M.T0]),
+                  "valuation_age": {b: float(S3["age"][S3["book"] == i].mean()) for i, b in enumerate(BOOKS)},
+                  "indexed_lvr": {b: float(np.average(S3["lvr"][S3["book"] == i], weights=S3["bal"][S3["book"] == i]))
+                                  for i, b in enumerate(BOOKS)}}
+    # the 2027 conversion schedule: interest-only loans performing at the balance date, by book and month
+    sched = []
+    for i, b in enumerate(BOOKS):
+        mm = conv27 & (SS["book"] == i)
+        if not mm.any():
+            continue
+        for kk in range(T + 1, T + 13):
+            q = mm & (SS["ioend"] == kk)
+            sched.append({"book": b, "month": kk - T, "loans": int(q.sum()), "balance": float(SS["bal"][q].sum())})
+    B["conversions_2027"] = sched
+    # conversions on the tape by year and the step-up each met
+    conv_hist = []
+    L = W.L
+    tape_loans = np.unique(Wp.LIFE[Wp.LIFE >= 0])
+    for yr, (a0, a1) in ((2022, (1, 12)), (2023, (13, 24)), (2024, (25, 36)), (2025, (37, 48)), (2026, (49, 60))):
+        q = tape_loans[(L["typ"][tape_loans] == 2) & (L["ioend"][tape_loans] >= a0) & (L["ioend"][tape_loans] <= a1)]
+        conv_hist.append({"year": yr, "loans": int(len(q)), "stepup_mean": float(L["dose"][q].mean()) if len(q) else None})
+    q = SS["ioend"][conv27]
+    conv_hist.append({"year": 2027, "loans": int(conv27.sum()), "stepup_mean": float(M.DOSE[T - M.T0])})
+    B["conversions_by_year"] = conv_hist
+    full = C["tdef"] <= T - M.TS_MAX
+    B["resolved"] = {"cases": int(full.sum()), "sales": int((full & ~C["cured"]).sum()),
+                     "with_loss": int((full & (C["loss"] > 0)).sum()),
+                     "regional_old_valuation_sales": int((full & ~C["cured"] & (C["reg"] == 1) & (C["age"] >= 10)).sum()),
+                     "cure_share": float(C["cured"][full].mean())}
+    # the shortfall build: each book's balance, valuation age, indexed loan-to-value and loss given default
+    B["shortfall"] = {b: {"balance": float(S3["bal"][S3["book"] == i].sum()),
+                          "age": float(np.average(S3["age"][S3["book"] == i], weights=S3["bal"][S3["book"] == i])),
+                          "lvr": float(np.average(S3["lvr"][S3["book"] == i], weights=S3["bal"][S3["book"] == i])),
+                          "sev": float(G[3][b])} for i, b in enumerate(BOOKS)}
+    return B
+
+
+def _forcing(M, S1, S2, S3, P0, F0, G, ecl, carried, TOL, gcall):
+    """each fitted input moved two standard errors either way (and, for the largest, the blunt 20 per cent), every
+    other figure as filed: the six books' expected credit loss over the allowance carried, and the call"""
+    PI, IO = M.PI, M.IO
+    rows = []
+
+    def show(label, step, fig):
+        use = {1: G[1], 2: G[2], 3: G[3]}
+        use[step] = fig
+        m = ecl(use[1], use[2], use[3])
+        c = call_of(m, carried, TOL)
+        rows.append({"input": label, "step": step, "ratio": {b: m[b] / carried[b] for b in BOOKS}, "call": c,
+                     "answer": answer(c), "same": c == gcall})
+
+    def p1(label, **chg):
+        P = dict(P0)
+        P.update(chg)
+        show(label, 1, M.by_book(S1, M.project(S1, P, R=60), PI))
+
+    def p2(label, **chg):
+        P = dict(P0)
+        P.update(chg)
+        show(label, 2, M.by_book(S2, M.project(S2, P, R=120), IO))
+
+    def p3(label, **chg):
+        F = dict(F0)
+        s0, sq = chg.pop("sig0sq", F0["sig0sq"]), chg.pop("ssq", F0["ssq"])
+        F.update(chg)
+        F["strayvar"] = lambda c, g: s0 + sq[c] * g
+        show(label, 3, M.sev_by_book(S3, M.severity(S3, F)))
+    c = P0["cnt"]
+    rel = 2.0 / np.sqrt(c["qb"])
+    rse = np.zeros(M.DMAX + 1)
+    for g, n in c["r"]:
+        rse[list(g)] = 2.0 * math.sqrt(max(P0["r"][g[0]] * (1 - P0["r"][g[0]]), 1e-9) / max(n, 1))
+    spread = {"stop_by_book_pct": list(100 * rel), "behind_pct": 200 / math.sqrt(c["am"]),
+              "over_payer_pct": 200 / math.sqrt(c["pv"]), "resume": [rse[1], rse[2], rse[3], rse[4], rse[7]],
+              "conv_pct": 200 * P0["conv_se"]["A_se"] / P0["A"], "tau_lo": P0["conv_se"]["tau_lo"][0],
+              "tau_hi": P0["conv_se"]["tau_hi"][0], "stray_pct": list(200 * F0["se"]["ssq"] / F0["ssq"]),
+              "valuer_pct": 200 * F0["se"]["sig0sq"] / F0["sig0sq"], "ratio": list(2 * F0["se"]["lnh"]),
+              "noise_pct": 200 * F0["se"]["sigs"] / F0["sigs"][0], "cure_pts": 200 * F0["se"]["cure"]}
+    for sg, nm in ((1, "up"), (-1, "down")):
+        p1("step 1: stop hazards two standard errors %s" % nm, qb=P0["qb"] * (1 + sg * rel))
+        p1("step 1: arrears multiplier two standard errors %s" % nm, am=P0["am"] * (1 + sg * 2 / math.sqrt(c["am"])))
+        p1("step 1: over-payer multiplier two standard errors %s" % nm,
+           pv=np.array([1.0, P0["pv"][1] * (1 + sg * 2 / math.sqrt(c["pv"]))]))
+        p1("step 1: every resume rate two standard errors %s" % nm, r=np.clip(P0["r"] + sg * rse, 0.0, 1.0))
+        p2("step 2: conversion effect two standard errors %s" % nm,
+           gk=P0["gk"] * (1 + sg * 2 * P0["conv_se"]["A_se"] / P0["A"]))
+        t2, A2 = P0["conv_se"]["tau_hi" if sg > 0 else "tau_lo"]
+        p2("step 2: decay at the %s end of its range (%.1f months)" % ("long" if sg > 0 else "short", t2),
+           gk=A2 * np.exp(-np.arange(M.GK_LEN) / t2))
+        p3("step 3: stray per year two standard errors %s" % nm, ssq=F0["ssq"] + sg * 2 * F0["se"]["ssq"])
+        p3("step 3: valuer's error two standard errors %s" % nm, sig0sq=F0["sig0sq"] + sg * 2 * F0["se"]["sig0sq"])
+        p3("step 3: sale ratio two standard errors %s" % nm, lnh=F0["lnh"] + sg * 2 * F0["se"]["lnh"])
+        p3("step 3: sale noise two standard errors %s" % nm, sigs=F0["sigs"] + sg * 2 * F0["se"]["sigs"])
+        p3("step 3: cure share two standard errors %s" % nm, cure=F0["cure"] + sg * 2 * F0["se"]["cure"])
+        p1("step 1: stop hazards 20 per cent %s" % nm, qb=P0["qb"] * (1 + sg * 0.2))
+        p1("step 1: every resume rate 20 per cent %s" % nm, r=np.clip(P0["r"] * (1 + sg * 0.2), 0.0, 1.0))
+        p2("step 2: conversion effect 20 per cent %s" % nm, gk=P0["gk"] * (1 + sg * 0.2))
+        p3("step 3: stray per year 20 per cent %s" % nm, ssq=F0["ssq"] * (1 + sg * 0.2))
+    two_se = [r for r in rows if "20 per cent" not in r["input"]]
+    return {"rows": rows, "spread": spread, "two_se_all_same": all(r["same"] for r in two_se)}
+
+
+# ------------------------------------------------------------------------------------------- figures.json
+TYPE_NAME = {"pi": "Principal and interest", "io": "Interest only"}
+ACTION = {"release": "Release", "hold": "Hold", "top up": "Top up"}
+CONSTANTS = [3, 5, 8, 12, 20, 24, 25, 30, 36, 80, 120, 2006, 2017, 2019, 2021, 2022, 2023, 2024, 2025, 2026, 2027,
+             3408, 3409, 400, 600, 294, 0.8, 1.2]
+
+
+def down3(x):
+    return math.floor(float(x) * 1000 + 1e-9) / 1000.0
+
+
+def up3(x):
+    return math.ceil(float(x) * 1000 - 1e-9) / 1000.0
+
+
+def figures(X):
+    """every figure the answer blocks and the golden files state, at the precision they state it; nothing typed"""
+    O = X["_objects"]
+    SS = O["SS"]
+    car = X["carried"]
+    F = {"as_at": "2026-12-31", "books": {b: NAME[b] for b in BOOKS}, "codes": {b: CODE[b] for b in BOOKS}}
+    F["call"] = {NAME[b]: X["call"][b] for b in BOOKS}
+    F["call_letters"] = letters(X["call"])
+    F["answer"] = X["answer"]
+    # the sixteen graded figures, each with its band: the battery's range, never under 3 per cent each side
+    for k, pre in PRE.items():
+        bks = IO_BOOKS if k == 2 else BOOKS
+        F[pre] = {NAME[b]: r3(X["golden"]["step%d" % k][b]) for b in bks}
+        F[pre + "_band"] = {NAME[b]: [down3(X["figures"]["%s_%s" % (pre, b)]["band"][0]),
+                                      up3(X["figures"]["%s_%s" % (pre, b)]["band"][1])] for b in bks}
+        F[pre + "_sentence"] = {NAME[b]: X["figures"]["%s_%s" % (pre, b)]["sentence"] for b in bks}
+        F["step%d_family" % k] = [{"label": lab, "values": {NAME[b]: r3(v[b]) for b in bks}}
+                                  for lab, v in zip(X["families"]["step%d" % k]["labels"],
+                                                    X["families"]["step%d" % k]["values"])]
+        F["step%d_routes" % k] = {nm: {NAME[b]: r3(v[b]) for b in bks} for nm, v in X["routes"]["step%d" % k].items()}
+    # the schedule lines: balance x default rate x loss given default, at the rates the review states
+    lines, book_ecl = [], {}
+    for b in BOOKS:
+        tot = 0.0
+        for t, bal, rate in (("pi", X["bal_pi"][b], F["pd_pi"][NAME[b]]),
+                             ("io", X["bal_io"][b], F["pd_io"].get(NAME[b]))):
+            if bal <= 0:
+                continue
+            bal = round(bal, 2)
+            e = round(bal * rate / 100.0 * F["sev"][NAME[b]] / 100.0, 2)
+            tot += e
+            lines.append({"book": NAME[b], "code": CODE[b], "type": TYPE_NAME[t], "balance": bal, "rate": rate,
+                          "lgd": F["sev"][NAME[b]], "ecl": e, "carried": round(car[b] * 1e6, 2)})
+        book_ecl[b] = round(tot, 2)
+    ratio = {b: book_ecl[b] / (car[b] * 1e6) for b in BOOKS}
+    call = {b: ("release" if ratio[b] < 1 - X["tol"] else "top up" if ratio[b] > 1 + X["tol"] else "hold") for b in BOOKS}
+    assert call == X["call"], (call, X["call"])
+    for ln in lines:
+        b = [k for k in BOOKS if NAME[k] == ln["book"]][0]
+        ln["action"] = ACTION[call[b]]
+    F["lines"] = lines
+    F["ecl_aud"] = {NAME[b]: book_ecl[b] for b in BOOKS}
+    F["ecl_m"] = {NAME[b]: r3(book_ecl[b] / 1e6) for b in BOOKS}
+    F["ecl_total_m"] = r3(sum(book_ecl.values()) / 1e6)
+    F["carried_aud"] = {NAME[b]: round(car[b] * 1e6, 2) for b in BOOKS}
+    F["carried_m"] = {NAME[b]: r3(car[b]) for b in BOOKS}
+    F["carried_total_m"] = r3(sum(car.values()))
+    F["ratio"] = {NAME[b]: r3(ratio[b]) for b in BOOKS}
+    F["ratio_pct"] = {NAME[b]: round(100 * ratio[b], 1) for b in BOOKS}
+    F["line_80_m"] = {NAME[b]: r3(0.8 * car[b]) for b in BOOKS}
+    F["line_120_m"] = {NAME[b]: r3(1.2 * car[b]) for b in BOOKS}
+    F["balance_pi_m"] = {NAME[b]: round(X["bal_pi"][b] / 1e6, 1) for b in BOOKS}
+    F["balance_io_m"] = {NAME[b]: round(X["bal_io"][b] / 1e6, 1) for b in IO_BOOKS}
+    F["balance_total_m"] = round((sum(X["bal_pi"].values()) + sum(X["bal_io"].values())) / 1e6, 1)
+    # the battery and the lattice
+    bt = X["battery"]
+    F["battery"] = {"n": bt["n"], "same_call": bt["same_call"],
+                    "ratio_lo": {NAME[b]: r3(bt["ratio_lo"][b]) for b in BOOKS},
+                    "ratio_hi": {NAME[b]: r3(bt["ratio_hi"][b]) for b in BOOKS}}
+    F["lattice"] = {k: {"letters": letters(v["call"]), "answer": answer(v["call"]),
+                        "ratio": {NAME[b]: r3(v["ecl"][b] / car[b]) for b in BOOKS},
+                        "ecl_m": {NAME[b]: r3(v["ecl"][b]) for b in BOOKS}} for k, v in X["lattice"].items()}
+    F["whole_routes"] = {k: {"letters": letters(v["call"]), "answer": answer(v["call"]),
+                             "ratio": {NAME[b]: r3(v["ecl"][b] / car[b]) for b in BOOKS},
+                             "ecl_m": {NAME[b]: r3(v["ecl"][b]) for b in BOOKS}} for k, v in X["route_members"].items()}
+    F["stump_routes"] = {s: {k: {"letters": letters(v["call"]), "answer": answer(v["call"]),
+                                 "ratio": {NAME[b]: r3(v["ecl"][b] / car[b]) for b in BOOKS}} for k, v in d.items()}
+                         for s, d in X["stump_members"].items()}
+    # the panel every route rebuilds, and the first-miss check
+    stopped = int(SS["stopped"].sum())
+    F["r1_panel"] = {"performing_loans": int(len(SS["bal"])), "performing_balance_m": F["balance_total_m"],
+                     **{"pi_%s" % b: F["balance_pi_m"][NAME[b]] for b in BOOKS},
+                     **{"io_%s" % b: F["balance_io_m"][NAME[b]] for b in IO_BOOKS},
+                     "stopped_loans": stopped}
+    F["r1_tape_arrears"] = int((SS["b"] < 0).sum())
+    fa = X["falsify"]
+    F["first_miss_check"] = {"n": int(fa["n"]), "observed": int(fa["truth"]), "predicted": round(float(fa["golden"]), 1)}
+    F["first_miss_roll"] = round(float(fa["roll"]), 1)
+    F["first_miss"] = clean({k: v for k, v in fa.items()}, 4)
+    F["backtest"] = clean(X["backtest"], 4)
+    # the backup: what the records hold, the fits, the refused rebuilds with their checks
+    keep = ("counts", "fitted", "severity_fit", "stray_by_gap", "stray_by_gap_class", "conv_by_stepup", "conv_table",
+            "refused_timing_only", "refused_one_resume", "refused_one_ratio", "refused_one_stray", "refused_one_spread",
+            "pinned_no_gain", "state", "conversions_2027", "conversions_by_year", "resolved", "shortfall")
+    F["backup"] = clean({k: X[k] for k in keep}, 6)
+    F["forcing"] = clean({"two_se_all_same": X["forcing"]["two_se_all_same"], "spread": X["forcing"]["spread"],
+                          "rows": [{"input": r["input"], "step": r["step"], "letters": letters(r["call"]),
+                                    "same": r["same"], "ratio": {NAME[b]: r["ratio"][b] for b in BOOKS}}
+                                   for r in X["forcing"]["rows"]]}, 4)
+    F["seeds"] = {"simulation": X["seed_sim"], "alternate": X["seed_alt"], "replications_step1": X["reps"]["step1"],
+                  "replications_step2": X["reps"]["step2"]}
+    F["tolerance"] = {"hold_from_pct": 80, "hold_to_pct": 120}
+    F["constants"] = CONSTANTS
+    F = clean(F, 6)
+    F["derived"] = derive(F)
+    return F
+
+
+def derive(F):
+    """the figures the write-up states in another unit than figures() keeps them (a share as a per cent, two standard
+    errors, a margin to the nearer line), computed from the figures above and never typed"""
+    B = F["backup"]
+    D = {"pi_loans": sum(v["pi_loans"] for v in B["counts"]["by_book"].values()),
+         "io_loans": sum(v["io_loans"] for v in B["counts"]["by_book"].values()),
+         "advance_share_pct": round(100 * B["state"]["advance_share_1plus"], 1),
+         "cost_pct_pct": round(100 * B["severity_fit"]["cost_pct"], 2),
+         "conv_A_2se": round(2 * B["fitted"]["conv_A_se"], 2),
+         "battery_pct": {b: [round(100 * F["battery"]["ratio_lo"][b], 1), round(100 * F["battery"]["ratio_hi"][b], 1)]
+                         for b in F["battery"]["ratio_lo"]},
+         "lattice_pct": {k: {b: round(100 * v, 1) for b, v in L["ratio"].items()} for k, L in F["lattice"].items()},
+         "whole_routes_pct": {k: {b: round(100 * v, 1) for b, v in L["ratio"].items()}
+                              for k, L in F["whole_routes"].items()},
+         "margin_pts": {b: round(min(abs(v - 80.0), abs(v - 120.0)), 1) for b, v in F["ratio_pct"].items()},
+         "refused_pct": {"timing_only_inv": round(100 * B["refused_timing_only"]["inv_ratio"], 1),
+                         "one_spread_est": round(100 * B["refused_one_spread"]["est_ratio"], 1),
+                         "one_ratio_est": round(100 * B["refused_one_ratio"]["est_ratio"], 1),
+                         "one_stray_est": round(100 * B["refused_one_stray"]["est_ratio"], 1),
+                         "one_resume_voo": round(100 * B["refused_one_resume"]["voo_ratio"], 1)},
+         "days_past_due": 90}
+    return clean(D, 6)
+
+def effort(X, F):
+    """effort.json on the v6 rubric: three passes computed from the generator's own routes on the cut pack"""
+    car = X["carried"]
+    gold = F["answer"]
+    lat = X["lattice"]
+    reflex = answer(lat["S1+S2+S3"]["call"])
+    direct = answer(X["route_members"]["direct"]["call"])
+    vals = lambda k, nm: {NAME[b]: r3(X["routes"]["step%d" % k][nm][b]) for b in (IO_BOOKS if k == 2 else BOOKS)}
+    quick_panel = dict(F["r1_panel"])
+    quick_panel["stopped_loans"] = F["r1_tape_arrears"]
+    pb = {c: [v - 0.5, v + 0.5] for c, v in F["r1_panel"].items() if c.startswith(("pi_", "io_", "performing_balance"))}
+    res = [
+        {"id": "R1", "name": "the loan-month panel", "graded_as": "Step-by-Step sub-steps (no criterion)",
+         "figure": "r1_panel", "depends": [], "independent": "", "golden": F["r1_panel"], "bands": pb,
+         "passes": {"quick": quick_panel, "careful": F["r1_panel"], "thorough": F["r1_panel"]}},
+        {"id": "R2", "name": "principal-and-interest default rate", "graded_as": "Supplementary Questions 2",
+         "figure": "pd_pi", "depends": ["R1"], "independent": "", "golden": F["pd_pi"], "bands": F["pd_pi_band"],
+         "partly_share": 0.5, "step": "1", "precedent": ["L59", "N35", "L57"],
+         "passes": {"quick": vals(1, "direct"), "careful": vals(1, "hurried"), "thorough": F["pd_pi"]}},
+        {"id": "R3", "name": "interest-only default rate", "graded_as": "Supplementary Questions 3",
+         "figure": "pd_io", "depends": ["R1"], "independent": "", "golden": F["pd_io"], "bands": F["pd_io_band"],
+         "partly_share": 0.5, "step": "2", "precedent": ["L61", "L26"],
+         "passes": {"quick": vals(2, "direct"), "careful": vals(2, "hurried"), "thorough": F["pd_io"]}},
+        {"id": "R4", "name": "loss given default", "graded_as": "Supplementary Questions 4",
+         "figure": "sev", "depends": ["R1"], "independent": "", "golden": F["sev"], "bands": F["sev_band"],
+         "partly_share": 0.5, "step": "3", "precedent": ["L57", "N35"],
+         "passes": {"quick": vals(3, "direct"), "careful": vals(3, "hurried"), "thorough": F["sev"]}},
+        {"id": "R5", "name": "the first-miss check", "graded_as": "Step-by-Step sub-step (no criterion)",
+         "figure": "first_miss_check", "depends": ["R1"], "independent": "", "golden": F["first_miss_check"],
+         "bands": {"predicted": [F["first_miss_check"]["observed"] - 5, F["first_miss_check"]["observed"] + 5]},
+         "precedent": ["L28", "L37"],
+         "passes": {"quick": {"predicted": F["first_miss_roll"]}, "careful": {"predicted": F["first_miss_roll"]},
+                    "thorough": F["first_miss_check"]}},
+        {"id": "R6", "name": "the call", "graded_as": "Recommendation", "figure": "answer", "depends": ["R2", "R3", "R4"],
+         "independent": "", "golden": gold, "precedent": ["L63", "L60", "N33"],
+         "passes": {"quick": direct, "careful": reflex, "thorough": gold}},
+    ]
+    steps = {"1": {"title": "the 2027 default rate of principal-and-interest loans, by book", "hard": True, "share": 25},
+             "2": {"title": "the 2027 default rate of interest-only loans, by book", "hard": True, "share": 25},
+             "3": {"title": "the loss given default, by book", "hard": True, "share": 25}}
+    hints = [{"sentence": "interest-only loans default mostly in the months after they convert, by the size of the "
+                          "step-up, and far more convert in 2027 at a larger step-up than in any year on the tape",
+              "rescues": ["R3"]},
+             {"sentence": "an instalment a borrower does not pay is met from the instalments they hold in advance, so "
+                          "the arrears clock starts late", "rescues": []},
+             {"sentence": "a valuation drifts from the indexed value more the older it is", "rescues": []}]
+    routes = [{"name": "the golden", "answer": gold, "golden": True},
+              {"name": "the reflex route (every stump hurried)", "answer": reflex}]
+    for k, v in X["route_members"].items():
+        routes.append({"name": "whole route: %s" % k, "answer": answer(v["call"])})
+    sid = {"S1": "1", "S2": "2", "S3": "3"}
+    alone = {"S1": "S2+S3", "S2": "S1+S3", "S3": "S1+S2"}
+    names = {"S1": "default as a first passage through each loan's own payments in advance, with a resume rate by "
+                   "months stopped",
+             "S2": "the conversion effect fitted jointly on step-up and months since conversion, each conversion "
+                   "followed through 2027",
+             "S3": "the expected shortfall under a spread that grows with each valuation's age, measured on repeat "
+                   "valuations"}
+    prec = {"S1": ["N02", "N13", "N33", "L61"], "S2": ["L59", "L60", "L58", "L65"], "S3": ["L57", "N35", "L56"]}
+    moved = {"S1": ["R2", "R5", "R6"], "S2": ["R3", "R6"], "S3": ["R4", "R6"]}
+    js = []
+    for s in ("S1", "S2", "S3"):
+        js.append({"id": s, "name": names[s], "kind": "stump", "step": sid[s], "precedent": prec[s],
+                   "dropped": {"answer": answer(lat[s]["call"]), "results_moved": moved[s]},
+                   "alone": {"answer": answer(lat[alone[s]]["call"]), "results_rescued": ["R%d" % (int(sid[s]) + 1)]}})
+    js += [{"id": "J4", "name": "one row per loan and month: repeated tape rows, the re-keyed Eastlake loans, reversed "
+                                "and re-presented debits", "kind": "reflex", "precedent": ["R01"]},
+           {"id": "J5", "name": "payout and default as competing exits; loss rates from defaults old enough to have "
+                                "every exit on file", "kind": "reflex", "precedent": ["R07", "R22"]},
+           {"id": "J6", "name": "valuations indexed to the balance date on the region's index", "kind": "reflex",
+            "precedent": []},
+           {"id": "J7", "name": "a twelve-month back-test and an interval on whatever rates are fitted",
+            "kind": "reflex", "precedent": ["R03", "R04"]},
+           {"id": "J8", "name": "the policy's measure, default definition, tolerance and 2027 settings as filed",
+            "kind": "reflex", "precedent": []}]
+    fam = []
+    for k, pre in PRE.items():
+        for lab, v in zip(X["families"]["step%d" % k]["labels"], X["families"]["step%d" % k]["values"]):
+            use = {j: X["golden"]["step%d" % j] for j in (1, 2, 3)}
+            use[k] = v
+            m = {b: (X["bal_pi"][b] * use[1][b] + X["bal_io"][b] * use[2].get(b, 0.0)) * use[3][b] / 1e10
+                 for b in BOOKS}
+            fam.append({"name": "step %d: %s" % (k, lab), "answer": answer(call_of(m, car, X["tol"]))})
+    fam.append({"name": "all %d crossings of the three families" % X["battery"]["n"],
+                "answer": gold if X["battery"]["same_call"] else ["differs"]})
+    rows = X["forcing"]["rows"]
+    pert = [{"input": r["input"], "answer": r["answer"]} for r in rows if "20 per cent" not in r["input"]]
+    blunt = [{"input": r["input"], "answer": r["answer"], "same": r["same"]} for r in rows if "20 per cent" in r["input"]]
+    E = {"rubric": "v6", "steps": steps, "results": res, "hints": hints, "routes": routes,
+         "forcing": {"kind": "set", "golden_answer": gold, "golden_family": fam, "perturbations": pert,
+                     "blunt_moves": blunt},
+         "factorial": {"golden_answer": gold, "reflex_route": {"answer": reflex}, "judgments": js}}
+    return clean(E, 6)
+
+
+def summary(X):
+    """the lines a reader checks against the design note"""
+    f = lambda d, fmt="%.3f": " ".join(("%s " + fmt) % (k, d[k]) for k in d)
+    out = []
+    for k in (1, 2, 3):
+        out.append("STEP %d golden   %s" % (k, f(X["golden"]["step%d" % k])))
+        for nm in ("hurried", "direct", "rigorous", "shortcut", "over", "calibrated", "cutoff"):
+            out.append("       %-10s %s" % (nm, f(X["routes"]["step%d" % k][nm])))
+    for fid, v in sorted(X["figures"].items()):
+        out.append("FIGURE %-10s %.3f  band %.3f to %.3f" % (fid, v["golden"], v["band"][0], v["band"][1]))
+    out.append("ECL     %s" % f(X["ecl"]))
+    out.append("RATIO   %s" % f(X["ratio"]))
+    out.append("CALL    %s   battery %d, same call %s, ratio lo %s, hi %s" % (
+        letters(X["call"]), X["battery"]["n"], X["battery"]["same_call"], f(X["battery"]["ratio_lo"]),
+        f(X["battery"]["ratio_hi"])))
+    for k, v in X["lattice"].items():
+        out.append("LOST %-9s %s  %s" % (k, letters(v["call"]), f({b: v["ecl"][b] / X["carried"][b] for b in BOOKS})))
+    for k, v in X["route_members"].items():
+        out.append("ROUTE %-28s %s  %s" % (k[:28], letters(v["call"]), f({b: v["ecl"][b] / X["carried"][b] for b in BOOKS})))
+    for s, d in X["stump_members"].items():
+        for k, v in d.items():
+            out.append("STUMP %s %-9s %s" % (s, k, letters(v["call"])))
+    fa = X["falsify"]
+    out.append("CHECK  n %d truth %d golden %.1f roll %.1f" % (fa["n"], fa["truth"], fa["golden"], fa["roll"]))
+    out.append("FORCING two standard errors all same: %s" % X["forcing"]["two_se_all_same"])
+    for r in X["forcing"]["rows"]:
+        if not r["same"]:
+            out.append("  MOVES %s %s" % (r["input"], letters(r["call"])))
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    tgt = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(HERE), "target")
+    X = run(tgt, log=lambda s: print(s, flush=True))
+    print(summary(X))

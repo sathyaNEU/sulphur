@@ -1,0 +1,928 @@
+"""The generator's assertions on the cut pack (dataset-generation sections 7.1 and 11; determinism-check section 4):
+the input gates; the pack read back against the world it was cut from (every stop, resume, redraw, exit, valuation
+and recovery outcome); the process and realism checks on each file; every row of the design note's semantic fork
+table under its own id (SF1 to SF14); the bar block (R1 to R7, with R2's golden rerun once per Layer 1 item
+mishandled); the graded figures in their bands, the call's margins and the factorial; the pack's figures inside the
+bands core.py printed on the world; the golden files against figures.json. Reads target/, golden/, figures.json,
+effort.json, metadata.json, submission.md and DESIGN_NOTE.md. Exit 1 on any FAIL.
+
+    python3 task34/generator/checks.py
+"""
+import json
+import os
+import re
+import sqlite3
+import subprocess
+import sys
+import time
+
+os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+import numpy as np  # noqa: E402
+import openpyxl  # noqa: E402
+import pandas as pd  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import core  # noqa: E402
+import deliver  # noqa: E402
+import reader  # noqa: E402
+import render  # noqa: E402
+import results  # noqa: E402
+
+TASK = os.path.dirname(HERE)
+ROOT = os.path.dirname(TASK)
+TARGET = os.path.join(TASK, "target")
+GOLDEN = os.path.join(TASK, "golden")
+F = json.load(open(os.path.join(HERE, "figures.json"), encoding="utf-8"))
+E = json.load(open(os.path.join(HERE, "effort.json"), encoding="utf-8"))
+META = json.load(open(os.path.join(TASK, "metadata.json"), encoding="utf-8"))
+SUB = open(os.path.join(TASK, "submission.md"), encoding="utf-8").read()
+NOTE = open(os.path.join(TASK, "DESIGN_NOTE.md"), encoding="utf-8").read()
+BOOKS, IO_BOOKS, NAME = results.BOOKS, results.IO_BOOKS, results.NAME
+PRE = {"pd_pi": BOOKS, "pd_io": IO_BOOKS, "sev": BOOKS}
+STEP_OF = {"pd_pi": "1", "pd_io": "2", "sev": "3"}
+GOLD_LETTERS = F["call_letters"]
+GAPS, ORGS = [], []
+# the distinctive words of real Australian lenders, aggregators, brokers and valuers (H21); geography is texture
+REAL_ORGS = ["connective", "bluestone", "la trobe", "latrobe", "hume", "pepper", "resimac", "firstmac", "liberty",
+             "afg", "finsure", "loan market", "aussie", "mortgage choice", "herron todd", "opteon", "corelogic",
+             "proptrack", "valocity", "westpac", "commonwealth", "anz", "nab", "bendigo", "suncorp", "ing",
+             "macquarie", "heritage", "newcastle permanent", "greater bank", "beyond bank", "bank australia",
+             "teachers mutual", "police bank", "defence bank", "plan australia", "vow", "outsource", "nexus",
+             "smartline", "yellow brick", "astute", "lendi", "athena", "bankwest", "st george", "bank of melbourne",
+             "ubank", "amp", "me bank", "mystate", "auswide", "people's choice", "great southern", "rams", "keystart",
+             "homestart", "prd", "savills", "cbre", "jll", "knight frank", "colliers", "lendwise", "loanworks"]
+FAILS, COUNT = [], [0]
+T = reader.T
+
+
+def check(label, cond, detail=""):
+    COUNT[0] += 1
+    print("%s %s%s" % ("PASS" if cond else "FAIL", label, (" (%s)" % (detail,)) if detail != "" else ""))
+    sys.stdout.flush()
+    if not cond:
+        FAILS.append(label)
+
+
+def pdf_text(name):
+    r = subprocess.run(["pdftotext", "-layout", os.path.join(TARGET, name), "-"], capture_output=True, text=True)
+    return re.sub(r"\s+", " ", r.stdout)
+
+
+def tf(x):
+    return {NAME[b]: x[b] for b in x} if x and next(iter(x)) in NAME else x
+
+
+def call_of(r, lo=0.8, hi=1.2):
+    return "release" if r < lo else ("top up" if r > hi else "hold")
+
+
+def letters(calls):
+    return " ".join({"release": "r", "hold": "h", "top up": "t"}[c] for c in calls)
+
+
+BAL_PI = {b: sum(l["balance"] for l in F["lines"] if l["book"] == NAME[b] and l["type"].startswith("Principal"))
+          for b in BOOKS}
+BAL_IO = {b: sum(l["balance"] for l in F["lines"] if l["book"] == NAME[b] and l["type"].startswith("Interest"))
+          for b in BOOKS}
+CARRIED = {b: F["carried_aud"][NAME[b]] for b in BOOKS}
+
+
+def ecl_letters(p1, p2, sv):
+    """the call from three steps' figures by book (keys short or named), on the schedule lines' own balances"""
+    g = lambda d, b: d.get(b, d.get(NAME[b], 0.0))
+    ratio = {b: (BAL_PI[b] * g(p1, b) + BAL_IO[b] * g(p2, b)) * g(sv, b) / 1e4 / CARRIED[b] for b in BOOKS}
+    return letters([call_of(ratio[b]) for b in BOOKS]), ratio
+
+
+def in_band(pre, b, v):
+    lo, hi = F[pre + "_band"][NAME[b]]
+    return lo <= v <= hi
+
+
+# ------------------------------------------------------------------------------------------------- the input gates
+def inputs():
+    files = sorted(os.listdir(TARGET))
+    usable = [f for f in files if not f.startswith(".") and os.path.getsize(os.path.join(TARGET, f)) > 0]
+    check("input: ten or more usable files, none empty", len(usable) >= 10 and usable == files, len(usable))
+    cat = {".csv": "spreadsheet", ".xlsx": "spreadsheet", ".db": "database", ".pdf": "text"}
+    cats = {cat.get(os.path.splitext(f)[1], "other") for f in usable}
+    check("input: two or more file categories, every file in one", len(cats) >= 2 and "other" not in cats,
+          sorted(cats))
+    csvs = [f for f in usable if f.endswith(".csv")]
+    rows = {f: sum(1 for _ in open(os.path.join(TARGET, f), "rb")) - 1 for f in csvs}
+    pages = {f: os.path.getsize(os.path.join(TARGET, f)) / 4800.0 for f in csvs}   # 60 lines of 80 characters
+    big = max(rows, key=rows.get)
+    check("input: a CSV of 20,000 rows or more", rows[big] >= 20000, "%s, %d rows" % (big, rows[big]))
+    second = max((f for f in csvs if f != big), key=lambda f: pages[f])
+    check("input: a second CSV of 10 to 20 printed pages or more", pages[second] >= 10,
+          "%s, about %d pages" % (second, pages[second]))
+    dis = META.get("distractor_files", [])
+    check("input: two or more distractors, each shipped", len(dis) >= 2 and all(d in usable for d in dis), dis)
+    check("input: no distractor is read by the golden", not (set(dis) & set(reader.FILES.values())))
+    bad = re.compile(r"distract|decoy|trap|unused|irrelevant|golden|answer|solution|advance|buffer|shock|conver|stale|"
+                     r"synthetic|sample|test", re.I)
+    check("input: no file name labels a distractor, a trap or a mechanism", not [f for f in usable if bad.search(f)])
+    fm = META.get("files", {})
+    miss = [f for f in usable if not (f in fm and all(fm[f].get(k) for k in ("covers", "pulled", "license", "source")))]
+    check("input: metadata.json outside target/ with the as-of date, and coverage, source, pull date and license for "
+          "every shipped file", bool(META.get("as_of")) and not miss and "metadata.json" not in files, miss)
+    sheets = []
+    for f in usable:
+        if f.endswith(".xlsx"):
+            wb = openpyxl.load_workbook(os.path.join(TARGET, f), read_only=True)
+            sheets += ["%s:%s" % (f, s) for s in wb.sheetnames]
+            wb.close()
+    desc = re.compile(r"dictionar|readme|read me|notes|manifest|field guide|schema|about this|how to read|glossary", re.I)
+    check("input: no dictionary, readme, notes or manifest file or sheet", not [x for x in usable + sheets
+                                                                               if desc.search(x)], sheets)
+    r = subprocess.run([sys.executable, os.path.join(ROOT, ".claude", "skills", "reduce-house-fixes", "scripts",
+                                                     "audit_containers.py"), os.path.basename(TASK)],
+                       capture_output=True, text=True, cwd=ROOT)
+    check("input: every container through the house writers (audit_containers.py exit 0)", r.returncode == 0,
+          (r.stdout.strip().splitlines() or ["no output"])[-1][:160])
+    gold = sorted(os.listdir(GOLDEN))
+    check("golden: exactly the two files the prompt asks for", gold == sorted(deliver.FILES.values()), gold)
+    return usable
+
+
+# ------------------------------------------------------------------------- the pack against the world it was cut from
+def world():
+    P = render.Pack()
+    W = P.W
+    Wf, Wp, PP, info = reader.build(TARGET)
+    R = info["register"]
+    pos = {x: i for i, x in enumerate(P.ids)}
+    life_of = np.array([pos[x] for x in R.ids])
+    check("world: the register holds every loan of the world once", len(set(life_of.tolist())) == R.n == len(P.ids),
+          R.n)
+    col = np.empty(R.n, int)
+    col[life_of] = np.arange(R.n)
+    bad = {k: 0 for k in ("STP", "EV", "NSW", "RSW", "RED", "ELG", "PRE_S", "B", "PRE_B", "GAIN", "D", "BAL", "PRES")}
+    edge = {"B0": 0, "D_early": 0}
+    n_cells = 0
+    for t in range(0, T + 1):
+        lf = W.LIFE[t]
+        sl = np.where(lf >= 0)[0]
+        c = col[lf[sl]]
+        n_cells += len(sl)
+        for nm in ("STP", "EV", "NSW", "RSW", "RED", "ELG", "PRE_S"):
+            if t >= 1 or nm in ("STP", "EV"):
+                bad[nm] += int((getattr(W, nm)[t][sl] != getattr(Wf, nm)[t][c]).sum())
+        for nm, tol in (("B", 0.0051), ("PRE_B", 0.0051), ("GAIN", 1e-4)):
+            if t == 0 and nm == "PRE_B":
+                continue
+            k = int((np.abs(getattr(W, nm)[t][sl].astype(float) - getattr(Wf, nm)[t][c].astype(float)) > tol).sum())
+            if nm == "B" and t == 0:
+                edge["B0"] += k
+            else:
+                bad[nm] += k
+        k = int((W.D[t][sl] != Wf.D[t][c]).sum())
+        if t >= 7:
+            bad["D"] += k
+        else:
+            edge["D_early"] += k
+        a = core.bal_of(W.L["L0"][lf[sl]], W.L["typ"][lf[sl]], W.L["o"][lf[sl]], W.L["ioend"][lf[sl]], t)
+        out = W.EV[t][sl] == 2
+        bad["BAL"] += int((np.abs(a - Wf.BAL[t][c])[~out] > 0.006).sum())
+        bad["PRES"] += int((Wf.LIFE[t] >= 0).sum() != len(sl))
+    check("world: every month stopped, and every stop's start and resume, read back from the ledger and the tape as "
+          "the world made them (%d loan-months)" % n_cells, bad["STP"] + bad["NSW"] + bad["RSW"] + bad["PRE_S"] == 0,
+          {k: bad[k] for k in ("STP", "NSW", "RSW", "PRE_S")})
+    check("world: every default and payout read back as the world made it", bad["EV"] == 0, bad["EV"])
+    check("world: every redraw and every month that adds to instalments in advance read back", bad["RED"] + bad["ELG"]
+          == 0, {k: bad[k] for k in ("RED", "ELG")})
+    check("world: instalments in advance and arrears at every month end from January 2022, and each loan's monthly "
+          "gain, as the world held them", bad["B"] + bad["PRE_B"] + bad["GAIN"] == 0,
+          {k: bad[k] for k in ("B", "PRE_B", "GAIN")})
+    check("world: the tape's first month end differs only at its left edge (spells and balances begun before "
+          "December 2021; under one loan in four hundred)", edge["B0"] <= 0.0025 * (W.LIFE[0] >= 0).sum(), edge)
+    check("world: months stopped as the world counted them from July 2022, once spells begun before the tape's first "
+          "month have run out", bad["D"] == 0, bad["D"])
+    check("world: the scheduled balance of every performing loan-month to the cent, and the loans present each month",
+          bad["BAL"] + bad["PRES"] == 0, {k: bad[k] for k in ("BAL", "PRES")})
+    L = W.L
+    lbad = {nm: int((L[nm][life_of] != Wf.L[nm])[(L["typ"][life_of] == 2) if nm == "ioend" else slice(None)].sum())
+            for nm in ("book", "typ", "grade", "o", "ioend", "pcl", "tval")}
+    on_tape = np.zeros(R.n, bool)
+    on_tape[np.unique(np.where(Wf.LIFE >= 0)[1])] = True
+    lbad["vf"] = int((L["vf"][life_of] != Wf.L["vf"])[on_tape].sum())
+    check("world: every loan's book, product, grade, settlement, interest-only expiry, security class, latest "
+          "valuation date and standing over-payment read back", sum(lbad.values()) == 0, lbad)
+    vr = float(np.abs(L["vrec"][life_of] / Wf.L["vrec"] - 1).max())
+    check("world: every latest valuation within its rendering to the nearest thousand (or five thousand)", vr < 0.005,
+          "%.4f" % vr)
+    C, Cp = W.cases, Wf.cases
+    wc = {(int(l), int(t)): r for l, t, r in zip(C[:, 0], C[:, 1], C)}
+    d = []
+    for r in Cp:
+        w = wc[(int(life_of[int(r[0])]), int(r[1]))]
+        open_ = w[4] > T
+        d.append([abs(w[2] - r[2]), 0 if open_ else abs(w[3] - r[3]), (61 if open_ else w[4]) != r[4],
+                  0 if open_ else abs(w[5] - r[5]), 0 if open_ else abs(w[6] - r[6]), 0 if open_ else abs(w[7] - r[7]),
+                  0 if open_ else abs(w[8] - r[8])])
+    d = np.array(d, float).max(0)
+    check("world: every recovery case read back (balance, cure, resolution month and costs to the cent, default "
+          "interest to the dollar, proceeds and loss within their rendering to the nearest 500)",
+          len(C) == len(Cp) and d[0] <= 0.005 and d[1] == 0 and d[2] == 0 and d[4] <= 0.006 and d[5] <= 0.5
+          and d[3] <= 250 and d[6] <= 250.01, np.round(d, 3).tolist())
+    pw = sorted((int(l), int(a), int(b)) for l, a, _, b, _ in W.pairs)
+    pp = sorted((int(life_of[int(l)]), int(a), int(b)) for l, a, _, b, _ in Wf.pairs)
+    check("world: every repeat valuation read back (%d)" % len(pp), pw == pp)
+    base = 167                                              # December 2019, the index's base month (100)
+    lix = float(np.abs(PP.LIX[:, :252] - (core.LIX[:, :252] - core.LIX[:, base:base + 1] + np.log(100))).max())
+    check("world: both price index series read back within their two-decimal rendering", lix < 0.0002, "%.6f" % lix)
+    check("world: the lending rate at every month read back", float(np.abs(PP.DOSE - core.DOSE).max()) < 1e-9)
+    return Wf, Wp, PP, info
+
+
+# ------------------------------------------------------------------------------------- the files, their process
+def process(usable):
+    tp = pd.read_csv(os.path.join(TARGET, reader.FILES["tape"]), dtype={
+        "loan_id": str, "month_end": str, "book_cd": str, "product_cd": str, "dpd_band": str, "status_cd": str,
+        "processed_at": str, "instalments_in_advance": str})
+    cols = ["loan_id", "month_end", "book_cd", "product_cd", "sched_balance", "int_rate_pct", "instalment_due",
+            "repayment_instruction", "instalments_in_advance", "arrears_amt", "dpd_band", "status_cd", "processed_at"]
+    check("tape: the servicing system's columns and no others (no receipts, interest charged, principal, remaining "
+          "term, stopped flag, months since, step-up, outcome flag or stage)", list(tp.columns) == cols,
+          list(tp.columns))
+    me = tp["month_end"]
+    iso = me.str.match(r"^\d{4}-\d{2}-\d{2}$")
+    dmy = me.str.match(r"^\d{2}/\d{2}/\d{4}$")
+    tt = reader.t_of_any(me.values)
+    days = me[dmy].str[0:2].astype(int)
+    check("tape: month ends day-first before the July 2022 migration and ISO from it, every day-first day 28 or later "
+          "so a month-first read fails loudly (R2)", bool((iso | dmy).all() and (tt[dmy.values] < render.MIGR_T).all()
+                                                          and (tt[iso.values] >= render.MIGR_T).all()
+                                                          and (days >= 28).all()))
+    check("tape: 61 month ends, December 2021 to December 2026", sorted(set(tt.tolist())) == list(range(T + 1)))
+    st = tp["status_cd"].values
+    old = np.isin(st, ["A", "B", "R", "X"])
+    check("tape: legacy status codes only before July 2022 and the platform's only from it, each on the code table",
+          bool((tt[old] < render.MIGR_T).all() and (tt[~old] >= render.MIGR_T).all()
+               and set(st) <= set(pd.read_csv(os.path.join(TARGET, reader.FILES["codes"]))["code"])))
+    R = reader.read_register(TARGET)
+    j = reader.key_of(R, tp["loan_id"].values)
+    k = pd.DataFrame({"j": j, "t": tt, "s": tp["processed_at"].values})
+    dup = k.duplicated(["j", "t"], keep=False)
+    first = k[dup].sort_values(["j", "t", "s"]).groupby(["j", "t"]).head(1)
+    last = k[dup].sort_values(["j", "t", "s"]).groupby(["j", "t"]).tail(1)
+    check("tape: a loan-month repeats only in a rate-change month, the earlier row stamped before the month end and "
+          "the later at the month-end batch (%d repeats)" % len(first),
+          len(first) > 0 and set(first["t"]) <= set(render.RATE_MONTHS) and bool((first["s"].values < last["s"].values).all())
+          and k[dup].groupby(["j", "t"]).size().max() == 2)
+    check("tape: no month end after 31 December 2026 and no row processed after the pull (H16)",
+          tt.max() == T and tp["processed_at"].max()[:10] <= META["as_of"], tp["processed_at"].max())
+    adv = tp["instalments_in_advance"]
+    advf = adv.astype(float)
+    check("tape: instalments in advance a count to two decimals between 0 and 24 (SF12)",
+          bool(adv.str.match(r"^\d+\.\d{2}$").all() and (advf >= 0).all() and (advf <= 24.0).all()))
+    check("tape: instalments in advance held on the standard variable product only",
+          bool((tp.loc[advf > 0, "product_cd"] == "SVP").all()))
+    inst = tp["instalment_due"].astype(float).values
+    unmet = tp["arrears_amt"].astype(float).values / np.where(inst > 0, inst, 1.0)
+    band = np.select([unmet <= 1e-4, unmet <= 1 + 1e-4, unmet <= 2 + 1e-4, unmet < 3 - 1e-4], ["0", "1-30", "31-60",
+                                                                                                "61-90"], "90+")
+    perf = np.isin(st, ["A", "B", "CURR", "ARRS"])
+    check("tape: the days-past-due band follows the instalments unmet once instalments in advance are applied, on "
+          "every performing row (SF3: (c) is (a))", bool((band[perf] == tp["dpd_band"].values[perf]).all()),
+          int((band[perf] != tp["dpd_band"].values[perf]).sum()))
+    io = R.typ == 2
+    exp = np.where(io, R.ioend, 9999)
+    after = tt >= exp[j]
+    check("tape: an interest-only loan keeps its product code after its interest-only period ends (SF8)",
+          bool(after.sum() > 1000 and (tp["product_cd"].values[after] == "IOP").all()), int(after.sum()))
+    check("tape: every row's book code is the register's for the loan (SF9)",
+          bool((reader.norm_code(tp["book_cd"].values) == np.array(reader.BOOK_CODE)[R.book[j]]).all()))
+    rg = R.df
+    check("register: one row per loan, former identifiers on Eastlake loans only and each unique (SF9), no maturity "
+          "date, contract term, loan-to-value or segment column",
+          rg["loan_id"].is_unique and bool(((rg["former_loan_id"] != "") == (R.book == 5)).all())
+          and rg.loc[rg["former_loan_id"] != "", "former_loan_id"].is_unique
+          and not [c for c in rg.columns if re.search(r"matur|term|lvr|ltv|segment|loan_to", c, re.I)], len(rg))
+    shown_old = ~tp["loan_id"].isin(R.index.index).values
+    check("tape: Eastlake building-society numbers appear only before the July 2022 migration and only on Eastlake "
+          "loans", bool((tt[shown_old] < render.MIGR_T).all() and (R.book[j[shown_old]] == 5).all()),
+          int(shown_old.sum()))
+    # performing population at the reporting date (SF2)
+    k60 = k.assign(st=st, bal=tp["sched_balance"].astype(float).values, prod=tp["product_cd"].values)
+    k60 = k60[k60["t"] == T].sort_values(["j", "s"]).groupby("j").tail(1)
+    perf60 = k60[np.isin(k60["st"].values, ["CURR", "ARRS"])]
+    check("tape: the loans performing at 31 December 2026 and their scheduled balance are the population the figures "
+          "carry (SF2, SF5)", len(perf60) == F["r1_panel"]["performing_loans"]
+          and abs(perf60["bal"].sum() - F["backup"]["counts"]["performing_balance"]) < 1.0,
+          "%d loans, AUD %.2f" % (len(perf60), perf60["bal"].sum()))
+    del tp, k, k60
+
+    lg = pd.read_csv(os.path.join(TARGET, reader.FILES["ledger"]), dtype=str, keep_default_na=False)
+    code = lg["txn_code"].values
+    amt = lg["amount_aud"].astype(float).values
+    txn = lg["txn_id"].astype(np.int64).values
+    by = pd.Series(np.arange(len(lg)), index=txn)
+    rel = lg["related_txn_id"].values
+    has = rel != ""
+    tgt = by.reindex(rel[has].astype(np.int64)).values
+    loan = reader.key_of(R, lg["account_no"].values)        # an Eastlake account under its old or new number
+    acct = lg["account_no"].values
+    ti = tgt.astype(int) if not np.isnan(tgt).any() else None
+    straddle = int((acct[has] != acct[ti]).sum()) if ti is not None else -1
+    check("ledger: every reversal and re-presentment points at an earlier posting on the same loan for the same amount "
+          "(%d Eastlake re-presentments straddle the July 2022 re-key, the dishonour under the building-society number "
+          "and its re-presentment under the bank's)" % straddle,
+          ti is not None and bool((loan[has] == loan[ti]).all() and (np.abs(amt[has] - amt[ti]) < 0.005).all()
+                                  and (lg["value_date"].values[ti] <= lg["value_date"].values[has]).all())
+          and set(code[has]) == {"REV", "RPD", "RPC"} and 0 <= straddle <= 10)
+    vd = np.array(lg["value_date"].tolist(), dtype="datetime64[D]")
+    pdte = np.array(lg["posting_date"].tolist(), dtype="datetime64[D]")
+    lag = np.busday_count(vd, pdte)
+    rv = code == "REV"
+    check("ledger: posting dates on or after value dates, within two business days, a reversal within a week (it is "
+          "booked once the error is found)", bool((lag >= 0).all() and lag[~rv].max() <= 2 and lag[rv].max() <= 5),
+          "%d to %d, reversals to %d" % (lag.min(), lag[~rv].max(), lag[rv].max()))
+    rpc = int((code == "RPC").sum())
+    check("ledger: dishonours re-presented and cleared are rare (R2: a misread one counts as a stop)", 0 < rpc <= 80,
+          rpc)
+    check("ledger: reversed postings and re-presented dishonours present (Layer 1)", int((code == "REV").sum()) > 50
+          and int((code == "RPD").sum()) > 1000, "%d reversals, %d re-presented dishonours" % (
+              (code == "REV").sum(), (code == "RPD").sum()))
+    check("ledger: transaction identifiers unique and never a constant step", lg["txn_id"].is_unique
+          and len(np.unique(np.diff(np.sort(txn)))) > 3)
+    GAPS.append(("ledger transactions", np.diff(np.sort(txn))))
+    del lg
+
+    vr = pd.read_csv(os.path.join(TARGET, reader.FILES["valuations"]), dtype=str, keep_default_na=False)
+    check("valuations: events only, no indexed value, valuation age or loan-to-value column",
+          not [c for c in vr.columns if re.search(r"index|age|lvr|ltv|loan_to|current", c, re.I)], list(vr.columns))
+    rep = vr.duplicated(["security_id", "valuation_date"], keep=False)
+    same = vr[rep].groupby(["security_id", "valuation_date"])["valuation_amt"].nunique()
+    check("valuations: same-day repeats under a new reference carry the first one's value (one event, Layer 1)",
+          len(same) > 100 and bool((same == 1).all()) and vr["valuation_ref"].is_unique, len(same))
+    GAPS.append(("valuation references", np.diff(np.sort(vr["valuation_ref"].str[1:].astype(np.int64).values))))
+    vdate = pd.to_datetime(vr["valuation_date"], format="%d-%b-%Y")
+    check("valuations: no valuation dated after 31 December 2026 (H16)", vdate.max() <= pd.Timestamp("2026-12-31"),
+          str(vdate.max().date()))
+    ORGS.extend(vr["valuer"].unique().tolist())
+    check("valuations: valuations by many firms and models, of four types", vr["valuer"].nunique() > 5
+          and set(vr["valuation_type"]) == {"Full", "Kerbside", "Desktop", "AVM"}, vr["valuer"].nunique())
+    del vr
+
+    con = sqlite3.connect("file:%s?mode=ro" % os.path.join(TARGET, reader.FILES["recoveries"]), uri=True)
+    cs = pd.read_sql_query("SELECT * FROM recovery_case", con)
+    ps = pd.read_sql_query("SELECT * FROM case_posting", con)
+    ccols = [r[1] for t in ("recovery_case", "case_posting", "posting_type")
+             for r in con.execute("PRAGMA table_info(%s)" % t)]
+    con.close()
+    check("recoveries: cases and postings only, no loss rate, case-level loss total or loss given default column",
+          not [c for c in ccols if re.search(r"loss|lgd|rate|recovery_pct|shortfall", c, re.I)], ccols)
+    GAPS.append(("case postings", np.diff(np.sort(ps["posting_id"].astype(np.int64).values))))
+    last = max(cs["default_date"].max(), cs["closed_date"].dropna().max(), ps["posting_date"].max())
+    check("recoveries: no case or posting dated after 31 December 2026 (H16)", last <= "2026-12-31", last)
+    res = cs["resolution"].fillna("")
+    openc = cs[res == ""]
+    check("recoveries: 5,488 cases since January 2019, 2,447 mortgagee sales settled and 319 open at the balance date",
+          (len(cs), int((res == "Mortgagee sale").sum()), len(openc)) == (F["backup"]["counts"]["cases"],
+                                                                          F["backup"]["counts"]["sales_settled"],
+                                                                          F["backup"]["counts"]["open_cases"])
+          == (5488, 2447, 319))
+    od = pd.to_datetime(openc["default_date"])
+    check("recoveries: every open case defaulted inside the 30 months before the balance date, and every older case is "
+          "closed (SF11)", bool((od > pd.Timestamp("2024-06-30")).all()), str(od.min().date()))
+    sold = cs[res == "Mortgagee sale"]
+    gap = (pd.to_datetime(sold["closed_date"]).dt.to_period("M") - pd.to_datetime(sold["default_date"]).dt.to_period(
+        "M")).apply(lambda x: x.n)
+    check("recoveries: every mortgagee sale settled by the thirtieth month after default", bool((gap <= 30).all()),
+          int(gap.max()))
+    pc = ps[ps["case_id"].isin(sold["case_id"])].groupby("case_id")["posting_type"].apply(set)
+    multi = pc[pc.apply(lambda s: {"SLP", "AGT", "LCI", "VAL", "LGL", "MKT"} <= s)]
+    late = ps[ps["posting_type"] == "LCI"].groupby("case_id")["posting_date"].min()
+    slp = ps[ps["posting_type"] == "SLP"].groupby("case_id")["posting_date"].max()
+    both = late.index.intersection(slp.index)
+    check("recoveries: every sale booked across its proceeds and five kinds of cost invoice, the final costs invoice "
+          "posted after the proceeds", len(multi) == len(sold) == len(both) and bool((late.loc[both] > slp.loc[both]
+                                                                                     ).all()), len(multi))
+    check("recoveries: every case carries the loan's current number (the collections system re-keyed at migration)",
+          bool(cs["loan_ref"].isin(R.index.index).all()))
+    cdef = cs[pd.to_datetime(cs["default_date"]) >= pd.Timestamp("2022-01-01")]
+    check("recoveries: a case for every default the tape records from January 2022, cured or not (SF10)",
+          len(cdef) == F["backup"]["counts"]["defaults_on_tape"], "%d cases, %d defaults" % (
+              len(cdef), F["backup"]["counts"]["defaults_on_tape"]))
+    check("recoveries: reinstated defaults on file, half the resolved cases (SF10: a cure is a default at nil loss)",
+          0.45 < F["backup"]["resolved"]["cure_share"] < 0.56, F["backup"]["resolved"]["cure_share"])
+
+    flat = {k: round(float((g == 1).mean() / max((g == 5).mean(), 1e-9)), 2) for k, g in GAPS}
+    check("identifiers: every sequence thins a shared one (gaps of one commoner than gaps of five), none a constant "
+          "or flat step (H13)", all(v > 1.5 for v in flat.values()) and len(flat) == 3, flat)
+    br = pd.read_csv(os.path.join(TARGET, "broker_commissions_2026.csv"), dtype=str)
+    ORGS.extend(br["aggregator"].unique().tolist() + br["broker_firm"].unique().tolist())
+    ORGS.extend(["Murray Plains Bank", "Eastlake Building Society"])
+    near = [(o, w) for o in ORGS for w in REAL_ORGS if re.search(r"\b%s\b" % re.escape(w), o.lower())]
+    check("names: no invented organisation (%d: the bank, the building society, valuers, aggregators, broker firms) "
+          "carries the distinctive word of a real lender, aggregator or valuer (H21)" % len(set(ORGS)), not near,
+          near[:5])
+    rt = pd.read_csv(os.path.join(TARGET, reader.FILES["rates"]), dtype=str)
+    check("rates: the standard variable rate at the reporting date 4.25 per cent (SF7)",
+          float(rt.sort_values("effective_date")["variable_rate_pct"].astype(float).iloc[-1]) == 4.25
+          and rt["effective_date"].max() <= "2026-12-31")
+    ix = pd.read_csv(os.path.join(TARGET, reader.FILES["index"]), dtype=str)
+    check("index: monthly from January 2006 to December 2026, a metropolitan and a regional series (SF13)",
+          list(ix.columns) == ["month", "metro_dwelling_index", "regional_dwelling_index"]
+          and ix["month"].iloc[0] == "2006-01" and ix["month"].iloc[-1] == "2026-12" and len(ix) == 252)
+    dl = np.diff(np.log(ix[["metro_dwelling_index", "regional_dwelling_index"]].astype(float).values), axis=0)
+    check("index: the two series are not one series shifted or scaled (R4)", abs(np.corrcoef(dl[:, 0], dl[:, 1])[0, 1])
+          < 0.98 and not np.allclose(dl[1:, 0], dl[:-1, 1], atol=1e-4))
+    car = reader.read_carried(TARGET)
+    check("carried: the schedule's six amounts", all(abs(car[b] * 1e6 - CARRIED[b]) < 0.5 for b in BOOKS),
+          {b: car[b] for b in BOOKS})
+    wb = openpyxl.load_workbook(os.path.join(TARGET, reader.FILES["carried"]), data_only=True)
+    nums = sorted({round(float(c.value), 2) for ws in wb.worksheets for row in ws.iter_rows() for c in row
+                   if isinstance(c.value, (int, float)) and not isinstance(c.value, bool)})
+    wb.close()
+    allowed = sorted({round(CARRIED[b], 2) for b in BOOKS} | {round(sum(CARRIED.values()), 2)})
+    check("carried: the schedule holds amounts only, no rate, loss or estimate (R4)", set(nums) <= set(allowed) | {2026},
+          nums)
+    return R
+
+
+def documents(usable):
+    pol = pdf_text("ecl_allowance_policy_home_lending.pdf")
+    ter = pdf_text("home_loan_product_terms.pdf")
+    col = pdf_text("collections_and_recoveries_standard.pdf")
+    check("documents: each PDF extracts to text (positive control: its own title on the same extractor)",
+          "Expected Credit Loss Allowance Policy: Home Lending" in pol and "Home Loan Product Terms" in ter
+          and "Collections and Recoveries Standard: Home Lending" in col, (len(pol), len(ter), len(col)))
+    PO, TE, CO = ("ecl_allowance_policy_home_lending.pdf", "home_loan_product_terms.pdf",
+                  "collections_and_recoveries_standard.pdf")
+    filed = [
+        (pol, "SF1", "between 80 and 120 per cent of the amount carried"),
+        (pol, "SF2", "twelve-month expected credit loss on the book's loans that are performing at the reporting date"),
+        (pol, "SF3", "three instalments are unmet after any instalments held in advance have been applied"),
+        (pol, "SF4", "share of the line's performing balance at the reporting date"),
+        (pol, "SF5", "Exposure is the loan's scheduled balance at the reporting date"),
+        (pol, "SF6", "plus default interest at the rate in the product terms from default to the sale"),
+        (pol, "SF7", "held at their levels at the reporting date for the twelve months"),
+        (pol, "SF8", "stays in the interest-only line for its whole life"),
+        (pol, "SF10", "counts as a default under this policy even where its arrears are later cleared"),
+        (pol, "SF13", "dwelling price index for the security's region (metropolitan or regional)"),
+        (ter, "SF12", "Payments in advance are held up to 24 instalments"),
+        (ter, "default interest", "Default interest is charged at 8 per cent a year"),
+        (ter, "the interest-only term", "The interest-only period runs for five years from settlement"),
+        (ter, "the reversion", "repay the amount borrowed over 25 years at the standard variable rate then applying"),
+        (col, "the arrangement", "the instalment due plus half an instalment each month"),
+        (col, "SF11", "settled, or the residual written off, by the thirtieth month after default"),
+    ]
+    miss = [k for doc, k, s in filed if s not in doc]
+    check("documents: every pinned clause is filed in its document (%d clauses)" % len(filed), not miss, miss)
+    import pdfplumber
+    import pypdf
+    other = {}
+    for f in (PO, TE, CO):
+        path = os.path.join(TARGET, f)
+        strict = " ".join(pg.extract_text() for pg in pypdf.PdfReader(path, strict=True).pages)
+        with pdfplumber.open(path) as pdf:
+            plumb = " ".join(pg.extract_text() or "" for pg in pdf.pages)
+        other[f] = (re.sub(r"\s+", " ", strict), re.sub(r"\s+", " ", plumb))
+    name_of = {id(pol): PO, id(ter): TE, id(col): CO}
+    miss2 = [k for doc, k, s in filed if not all(s in x for x in other[name_of[id(doc)]])]
+    check("documents: every pinned clause also read by a strict parser (pypdf, strict) and a second extractor "
+          "(pdfplumber), so no reader a solver reaches for loses a clause (H25)", not miss2, miss2)
+    never = r"hazard|surviv|simulat|cohort|roll rate|vintage|transition matri|probability of default|step-up|payment " \
+            r"shock|maturity wall|stale|less reliable|default later|conversion wave|stage [123]|overlay|last year's model"
+    hits = [(n, m.group(0)) for n, d in (("policy", pol), ("terms", ter), ("collections", col))
+            for m in re.finditer(never, d, re.I)]
+    check("documents: no method word and no sentence on a mechanism in any document (positive control above)",
+          not hits, hits[:4])
+    figs = [m.group(0) for d in (pol, ter, col) for m in re.finditer(r"\d+(\.\d+)? per cent", d)]
+    check("documents: the only per cent figures filed are the tolerance and default interest (no rate, loss or "
+          "estimate, R4)", set(figs) <= {"20 per cent", "80 per cent", "120 per cent", "8 per cent"}, sorted(set(figs)))
+    # a document is issued on or after the approval or issue it records; terms may be published before they take effect
+    dated = {"ecl_allowance_policy_home_lending.pdf": ("approved", "18 November 2026", "2026-11-18"),
+             "collections_and_recoveries_standard.pdf": ("issued", "3 March 2025", "2025-03-03"),
+             "home_loan_product_terms.pdf": ("effective", "1 July 2026", None)}
+    lines = []
+    for f, (what, said, d) in dated.items():
+        info = subprocess.run(["pdfinfo", "-isodates", os.path.join(TARGET, f)], capture_output=True, text=True).stdout
+        m = re.search(r"CreationDate:\s+(\S+)", info)
+        saved = str(pd.Timestamp(m.group(1)).tz_convert("Australia/Melbourne").date()) if m else None
+        lines.append((f, said in pdf_text(f), d, saved))
+    check("documents: each records its own approval, issue or effective date, is saved on or after the approval or "
+          "issue it records, and none is saved after the pull", all(
+              ok and saved is not None and (d is None or d <= saved) and saved <= META["as_of"]
+              for f, ok, d, saved in lines), lines)
+    words = re.compile(rb"synthetic|simulated|fictional|golden|ground truth|answer key|rubric|placeholder|example\.com|"
+                       rb"lorem|random_state|seed=|for this task|generated by", re.I)
+    found = []
+    for f in usable:
+        p = os.path.join(TARGET, f)
+        if f.endswith(".pdf"):
+            txt = pdf_text(f).encode()
+        elif f.endswith(".xlsx"):
+            wb = openpyxl.load_workbook(p, read_only=True)
+            txt = " ".join(str(c) for ws in wb.worksheets for row in ws.iter_rows(values_only=True) for c in row
+                           if c is not None).encode()
+            wb.close()
+        elif f.endswith(".db"):
+            c2 = sqlite3.connect("file:%s?mode=ro" % p, uri=True)
+            txt = " ".join(str(x) for t in ("recovery_case", "posting_type") for row in c2.execute(
+                "SELECT * FROM %s" % t) for x in row).encode()
+            c2.close()
+        else:
+            txt = open(p, "rb").read()
+        if len(txt) < 100:
+            found.append((f, "empty extraction"))
+        for m in words.finditer(txt):
+            found.append((f, m.group(0)))
+    check("pack: no build, grading or placeholder word in any file's text, every file extracted (non-empty)",
+          not found, found[:4])
+    asof = META["as_of"]
+    late = []
+    for f, cols in ((reader.FILES["ledger"], ("value_date", "posting_date")), (reader.FILES["rates"], ("effective_date",)),
+                    (reader.FILES["register"], ("settlement_date", "closed_date"))):
+        d = pd.read_csv(os.path.join(TARGET, f), dtype=str, keep_default_na=False, usecols=list(cols))
+        for c in cols:
+            v = d[c][d[c] != ""]
+            if len(v) and v.max() > asof:
+                late.append((f, c, v.max()))
+    check("pack: no extract carries an event dated after the pull (interest-only expiry is a contract date)", not late,
+          late)
+
+
+# ------------------------------------------------------------------------------------------ the fork table, SF1..SF14
+def forks(Wp, PP):
+    g = {b: F["ratio"][NAME[b]] for b in BOOKS}
+    lo = {b: F["battery"]["ratio_lo"][NAME[b]] for b in BOOKS}
+    hi = {b: F["battery"]["ratio_hi"][NAME[b]] for b in BOOKS}
+    same = all(call_of(x[b]) == call_of(x[b], 1 / 1.2, 1 / 0.8) for x in (g, lo, hi) for b in BOOKS)
+    check("SF1 the tolerance read as the carried amount within 20 per cent of the estimate files the same call on the "
+          "golden and on both ends of the 294 rebuilds", same)
+    check("SF2 the twelve-month measure on loans performing at the reporting date: the panel holds performing loans "
+          "only and no loan settled after it", F["r1_panel"]["performing_loans"] == F["backup"]["counts"][
+              "performing_loans"] and "Lending settled after the reporting date is outside this measure" in pdf_text(
+              "ecl_allowance_policy_home_lending.pdf"))
+    M = reader.patch(reader.estimators(), PP)
+    SS = M.state_at(Wp, T)
+    shown = int((SS["stopped"] & (SS["b"] >= 0)).sum())
+    check("SF3 reading (b), three payments not received whatever is held in advance, is refuted on the tape: loans "
+          "stopped at the balance date and shown under 30 days past due", shown == F["backup"]["state"][
+              "stopped_shown_current"] and shown > 0, shown)
+    ok4 = all(abs(l["ecl"] - round(l["balance"] * l["rate"] / 100 * l["lgd"] / 100, 2)) < 0.011 for l in F["lines"])
+    check("SF4 the default rate on balance: every schedule line's loss is its balance times its rate times the book's "
+          "loss given default", ok4)
+    bal = {b: float(SS["bal"][SS["book"] == i].sum()) for i, b in enumerate(BOOKS)}
+    check("SF5 exposure is the scheduled balance at the reporting date, advances not deducted: the lines' balances are "
+          "the tape's", all(abs(bal[b] - BAL_PI[b] - BAL_IO[b]) < 1.0 for b in BOOKS))
+    d3 = F["step3_routes"]["direct"]["Eastlake legacy"]
+    check("SF6 the realised loss rate on closed cases is a route, not the measure: on Eastlake it files %.3f, outside "
+          "the band, and the whole direct route tops Eastlake up" % d3,
+          not in_band("sev", "est", d3) and F["whole_routes"]["direct"]["letters"].split()[5] == "t")
+    pn = F["backup"]["pinned_no_gain"]
+    check("SF7 every repayment instruction reset to the instalment due files the same six calls (Variable "
+          "owner-occupier at %.3f of carried)" % pn["voo_ratio"],
+          pn["others_same"] and letters([pn["call"][b] for b in BOOKS]) == GOLD_LETTERS and pn["voo_ratio"] < 1.2)
+    check("SF8 the interest-only line holds loans written interest-only, converted or not: 386 converted in the last "
+          "quarter stay on it", F["backup"]["state"]["io_converted_oct_dec_2026"] > 0
+          and sum(F["backup"]["counts"]["by_book"][b]["io_loans"] for b in BOOKS) == F["backup"]["state"]["io_loans"])
+    R = reader.read_register(TARGET)
+    check("SF9 one book code per loan on the register (the tape agrees on every row, asserted above), Eastlake's "
+          "former identifiers mapping each to one register loan", R.n == F["backup"]["counts"]["register_loans"]
+          and set(np.unique(R.book).tolist()) == set(range(6)) and len(R.former) == int((R.book == 5).sum()))
+    check("SF10 a cured default is a default at nil loss: the cure share is fitted on resolved cases and the policy "
+          "counts it", F["backup"]["severity_fit"]["cure"] == F["backup"]["resolved"]["cure_share"])
+    check("SF11 sale outcomes measured on cohorts whose exits are all on file: every open case is younger than 30 "
+          "months (asserted above) and the resolved set excludes them", F["backup"]["resolved"]["cases"]
+          + F["backup"]["counts"]["open_cases"] <= F["backup"]["counts"]["cases"])
+    check("SF12 instalments in advance read as the system's count (asserted above) and capped at 24 in the rule",
+          reader.CAP == 24.0)
+    ix = pd.read_csv(os.path.join(TARGET, reader.FILES["index"]))
+    rel = ix["metro_dwelling_index"] / ix["regional_dwelling_index"]
+    regional = [reader.BOOK_CODE[i] for i in range(6) if ((R.book == i) & (R.pcl == 2)).any()]
+    check("SF13 each security indexed on its region's series: every security carries a class, regional dwellings "
+          "secure the %s books, and the two series part by %.0f per cent over the index's span, so the policy's region "
+          "clause (filed, above) settles a choice that matters" % (" and ".join(regional), 100 * (rel.max() / rel.min()
+                                                                                                   - 1)),
+          set(R.pcl.tolist()) == {0, 1, 2} and regional == ["RLS", "EBL"] and rel.max() / rel.min() > 1.05)
+    fam1 = {x["label"]: x["values"] for x in F["step1_family"]}
+    fam2 = {x["label"]: x["values"] for x in F["step2_family"]}
+    s1 = [v for k, v in fam1.items() if "seed" in k]
+    s2 = [v for k, v in fam2.items() if "seed" in k]
+    check("SF14 another seed (%d) moves no figure out of its band and files the same call" % F["seeds"]["alternate"],
+          len(s1) == 1 and len(s2) == 1 and all(in_band("pd_pi", b, s1[0][NAME[b]]) for b in BOOKS)
+          and all(in_band("pd_io", b, s2[0][NAME[b]]) for b in IO_BOOKS) and F["battery"]["same_call"])
+    return SS
+
+
+# ------------------------------------------------------------------------------------------------- the bar block
+def golden_with(items):
+    reader.MISHANDLE = frozenset(items)
+    try:
+        Wf, Wp, P, info = reader.build(TARGET)
+    finally:
+        reader.MISHANDLE = frozenset()
+    M = reader.patch(reader.estimators(), P)
+    SS = M.state_at(Wp, M.T)
+    S1 = M.sub(SS, np.isin(SS["typ"], M.PI))
+    S2 = M.sub(SS, SS["typ"] == 2)
+    S3 = M.sev_state(Wp)
+    P0 = M.fit_hazards(Wf)
+    g1 = M.by_book(S1, M.project(S1, P0, R=F["seeds"]["replications_step1"]), M.PI)
+    g2 = M.by_book(S2, M.project(S2, P0, R=F["seeds"]["replications_step2"]), M.IO)
+    g3 = M.sev_by_book(S3, M.severity(S3, M.fit_severity(Wp)))
+    return g1, g2, g3
+
+
+def lost_results(name):
+    """the results a pass files outside their bands (a figure result) or wrong (the call)"""
+    out = []
+    for r in E["results"]:
+        g, p = r["golden"], r["passes"][name]
+        if isinstance(g, list):
+            if p != g:
+                out.append(r["id"])
+        elif any(k in p and not (r["bands"][k][0] <= p[k] <= r["bands"][k][1]) for k in r["bands"]):
+            out.append(r["id"])
+    return out
+
+
+def bar(usable):
+    # R1 ------------------------------------------------------------------------------------------------------
+    heads = []
+    for f in usable:
+        p = os.path.join(TARGET, f)
+        if f.endswith(".csv"):
+            heads += [(f, c) for c in open(p, encoding="utf-8").readline().strip().split(",")]
+        elif f.endswith(".xlsx"):                           # a header row: three or more labels side by side
+            wb = openpyxl.load_workbook(p, read_only=True)
+            for ws in wb.worksheets:
+                for row in ws.iter_rows(values_only=True, max_row=12):
+                    labels = [c for c in row if isinstance(c, str)]
+                    if len(labels) >= 3:
+                        heads += [(f, c) for c in labels]
+            wb.close()
+        elif f.endswith(".db"):
+            c2 = sqlite3.connect("file:%s?mode=ro" % p, uri=True)
+            heads += [(f, r[1]) for t in ("recovery_case", "case_posting", "posting_type")
+                      for r in c2.execute("PRAGMA table_info(%s)" % t)]
+            c2.close()
+    res = re.compile(r"\bpd\b|probab|default_rate|default rate|lgd|loss_given|loss given|loss_rate|ecl\b|expected "
+                     r"credit|stage|cure|roll|transition|score|flag|months_since|stopped|step_up|step-up|shock|indexed|"
+                     r"\blvr\b|\bltv\b|valuation_age|maturity|remaining", re.I)
+    hits = [h for h in heads if res.search(h[1])]
+    check("R1 the field's raw material ships at its grain (loan-months, transactions, valuation events, case "
+          "postings) and no shipped column or header holds a result", not hits, hits[:5])
+    # R2 ------------------------------------------------------------------------------------------------------
+    gold = (F["pd_pi"], F["pd_io"], F["sev"])
+    for item, what in (("repeats_earlier", "the earlier of a loan-month's two tape rows kept"),
+                       ("former_dropped", "the Eastlake rows keyed by building-society numbers dropped"),
+                       ("reversals_kept", "reversed postings left live"),
+                       ("represented_missed", "dishonours re-presented and cleared counted as missed"),
+                       ("valuation_repeats_kept", "same-day repeat valuations kept twice"),
+                       ("late_costs_dropped", "the final costs invoice after a sale left out")):
+        t0 = time.time()
+        g1, g2, g3 = golden_with([item])
+        out = ["%s_%s %.3f" % (pre, b, v) for pre, g in (("pd_pi", g1), ("pd_io", g2), ("sev", g3))
+               for b, v in g.items() if not in_band(pre, b, v)]
+        moved = max(abs(v / gold[i][NAME[b]] - 1) for i, g in enumerate((g1, g2, g3)) for b, v in g.items())
+        lt, _ = ecl_letters(g1, g2, g3)
+        check("R2 %s: every graded figure stays inside its band and the call holds (largest move %.1f per cent, "
+              "%.0f s)" % (what, 100 * moved, time.time() - t0), not out and lt == GOLD_LETTERS, out or lt)
+    # R3 ------------------------------------------------------------------------------------------------------
+    res_ = {r["id"]: r for r in E["results"]}
+    rows = []
+    for rid, pre in (("R2", "pd_pi"), ("R3", "pd_io"), ("R4", "sev")):
+        r = res_[rid]
+        for b in PRE[pre]:
+            v = r["passes"]["careful"][NAME[b]]
+            lo, hi = F[pre + "_band"][NAME[b]]
+            gap = max(lo - v, v - hi) / F[pre][NAME[b]]
+            rows.append((pre, b, v, gap))
+    lost = [x for x in rows if x[3] > 0]
+    near = [x for x in lost if x[3] < 0.01]
+    check("R3 the careful but hurried pass files each figure it loses outside its band by 1 per cent of the figure or "
+          "more (%d of %d lost, the nearest %.1f per cent; the rest inside)" % (
+              len(lost), len(rows), 100 * min(x[3] for x in lost)), not near,
+          ["%s_%s %.3f %.1f%%" % (p, b, v, 100 * g) for p, b, v, g in near])
+    wide = {pre: sum(1 for x in lost if x[0] == pre and x[3] >= 0.03) for pre in PRE}
+    check("R3 on every hard step most of the figures the pass loses miss their band by 3 per cent or more",
+          all(wide[pre] * 2 >= sum(1 for x in lost if x[0] == pre) for pre in PRE), wide)
+    check("R3 the careful but hurried pass misses each hard step: every step loses most of its figures",
+          all(sum(1 for x in lost if x[0] == pre) >= len(PRE[pre]) / 2 for pre in PRE))
+    check("R3 the careful but hurried pass files the wrong call", res_["R6"]["passes"]["careful"] != res_["R6"]["golden"])
+    # R4 ------------------------------------------------------------------------------------------------------
+    tp = pd.read_csv(os.path.join(TARGET, reader.FILES["tape"]), usecols=["loan_id", "month_end", "sched_balance"],
+                     dtype=str)
+    tp["t"] = reader.t_of_any(tp["month_end"].values)
+    sums = tp.assign(b=tp["sched_balance"].astype(float)).groupby("t")["b"].agg(["sum", "count"])
+    dupm = int(sums.duplicated().sum())
+    check("R4 no copied or backfilled block: no two month ends on the tape carry the same balance total and count",
+          dupm == 0, dupm)
+    del tp
+    # R5 ------------------------------------------------------------------------------------------------------
+    st = F["backup"]["state"]
+    fp1 = F["backup"]["fitted"]["counts"]["stops_quiet_by_book"]
+    check("R5 S1's factor across the data: stops on every book and instalments in advance held by %.0f per cent of "
+          "standard variable borrowers, not on the deciding book alone" % (100 * st["advance_share_1plus"]),
+          min(fp1) > 100 and st["advance_share_1plus"] > 0.5)
+    conv = [r for r in F["backup"]["conversions_2027"]]
+    books27 = {r["book"] for r in conv}
+    check("R5 S2's factor across the data: 2027 conversions on all four interest-only books, and conversions in every "
+          "year on the tape", books27 == set(IO_BOOKS) and all(r["loans"] > 500 for r in F["backup"][
+              "conversions_by_year"]), sorted(books27))
+    age = st["valuation_age"]
+    check("R5 S3's factor across the data: valuations aged from %.1f to %.1f years across the six books and repeat "
+          "valuations in every class" % (min(age.values()), max(age.values())), min(age.values()) > 1.0
+          and min(r["pairs"] for r in F["backup"]["stray_by_gap"]) > 100)
+    gl = GOLD_LETTERS.split()
+    for s, opened in (("S1", "voo"), ("S2", "inv"), ("S3", "est")):
+        lt = F["lattice"][s]["letters"].split()
+        flips = [BOOKS[i] for i in range(6) if lt[i] != gl[i]]
+        check("R5 %s misread alone moves figures on several books and flips the call on %s only (the misreading "
+              "decides nothing elsewhere)" % (s, NAME[opened]), flips == [opened], flips)
+    lost_r = lost_results("careful")
+    for j in [x for x in E["factorial"]["judgments"] if x.get("kind") == "stump"]:
+        resc = j["alone"]["results_rescued"]
+        check("R5 %s alone corrected on the hurried pass rescues %d of the %d results that pass loses (a third or "
+              "fewer)" % (j["id"], len(resc), len(lost_r)), len(resc) <= len(lost_r) / 3.0 and set(resc) <= set(
+                  lost_r), resc)
+    # R6 ------------------------------------------------------------------------------------------------------
+    hur = {k: F["step%d_routes" % k]["hurried"] for k in (1, 2, 3)}
+    gol = {1: F["pd_pi"], 2: F["pd_io"], 3: F["sev"]}
+    literal = {0: (2, None), 1: (1, "shortcut"), 2: (3, "shortcut")}   # each hint as a hurried run would execute it
+    for i, h in enumerate(E["hints"]):
+        step, route = literal[i]
+        use = dict(hur)
+        use[step] = gol[step] if route is None else F["step%d_routes" % step][route]
+        got = []
+        for rid, k, pre in (("R2", 1, "pd_pi"), ("R3", 2, "pd_io"), ("R4", 3, "sev")):
+            if all(in_band(pre, b, use[k][NAME[b]]) for b in PRE[pre]) and not all(
+                    in_band(pre, b, hur[k][NAME[b]]) for b in PRE[pre]):
+                got.append(rid)
+        lt, _ = ecl_letters(use[1], use[2], use[3])
+        if lt == GOLD_LETTERS:
+            got.append("R6")
+        check("R6 hint %d executed literally on the hurried pass rescues %s and no others" % (i + 1, h["rescues"] or
+                                                                                              "nothing"),
+              sorted(got) == sorted(h["rescues"]), got)
+    # R7 ------------------------------------------------------------------------------------------------------
+    offs = []
+    for k, pre in ((1, "pd_pi"), (2, "pd_io"), (3, "sev")):
+        for m in F["step%d_family" % k]:
+            for b in PRE[pre]:
+                if not in_band(pre, b, m["values"][NAME[b]]):
+                    offs.append("%s %s_%s %.3f" % (m["label"], pre, b, m["values"][NAME[b]]))
+    check("R7 every golden-family rebuild lands inside each figure's band (%d rebuilds)" % sum(
+        len(F["step%d_family" % k]) for k in (1, 2, 3)), not offs, offs[:4])
+    check("R7 all %d crossed rebuilds file the golden call" % F["battery"]["n"], F["battery"]["same_call"]
+          and F["battery"]["n"] >= 12)
+    B = F["backup"]
+    rg = B["refused_one_resume"]["groups"]
+    r1, r7 = rg[0]["resumed"] / rg[0]["stopped"], rg[-1]["resumed"] / rg[-1]["stopped"]
+    se = np.sqrt(r1 * (1 - r1) / rg[0]["stopped"] + r7 * (1 - r7) / rg[-1]["stopped"])
+    check("R7 one resume rate whatever the months stopped is refused by the resume share falling from %.3f after one "
+          "month to %.3f after seven or more (%.1f standard errors)" % (r1, r7, (r1 - r7) / se), (r1 - r7) / se > 2)
+    cb = B["conv_by_stepup"]
+    rate = [r["stops"] / r["expected_quiet"] for r in cb]
+    check("R7 the conversion effect without the step-up is refused: stops after conversion over the quiet expectation "
+          "rise with the step-up (%s)" % ", ".join("%.1f" % x for x in rate), rate[0] < rate[1] < rate[2])
+    sv = B["severity_fit"]
+    sr, s2 = sv["sale_ratio"], sv["sale_ratio_2se"]
+    check("R7 one sale ratio for every class is refused: regional sales clear at %.3f against %.3f and %.3f "
+          "metropolitan, beyond two standard errors" % (sr[2], sr[0], sr[1]), sr[2] + s2[2] < min(sr[0] - s2[0],
+                                                                                                    sr[1] - s2[1]))
+    sg = B["stray_by_gap"]
+    check("R7 one sale spread whatever the valuation's age is refused: repeat valuations stray more the further apart "
+          "(%s)" % ", ".join("%.3f" % r["mean_sq"] for r in sg), all(sg[i]["mean_sq"] < sg[i + 1]["mean_sq"]
+                                                                     for i in range(len(sg) - 1)))
+    vs, vse = sv["stray_var_per_year"], sv["stray_var_se"]
+    check("R7 one stray rate for every class is refused: the regional class strays faster beyond two standard errors",
+          vs[2] - 2 * vse[2] > max(vs[0] + 2 * vse[0], vs[1] + 2 * vse[1]))
+    fm = F["first_miss"]
+    check("R7 the first-miss check rules between step 1's routes: the golden predicts %.1f of %d against %d observed, "
+          "the roll rate %.1f, the cut-off %.1f" % (fm["golden"], fm["n"], fm["truth"], fm["roll"], fm["cutoff"]),
+          abs(fm["golden"] - fm["truth"]) < 2 * np.sqrt(fm["truth"]) and abs(fm["roll"] - fm["truth"]) > 4 * np.sqrt(
+              fm["truth"]) and abs(fm["cutoff"] - fm["truth"]) > 4 * np.sqrt(fm["truth"]))
+
+
+# ------------------------------------------------------------------------------- bands, margins and the factorial
+def figures():
+    for pre in PRE:
+        for b in PRE[pre]:
+            g = F[pre][NAME[b]]
+            lo, hi = F[pre + "_band"][NAME[b]]
+            check("band: %s_%s %.3f inside %.3f to %.3f, 3 per cent or more each side" % (pre, b, g, lo, hi),
+                  lo <= 0.97 * g + 0.0011 and hi >= 1.03 * g - 0.0011 and lo < g < hi)
+    core_b = {}
+    for m in re.finditer(r"^\| (pd_pi|pd_io|sev)_(\w+) \| step\d \| ([\d.]+) \| ([\d.]+) to ([\d.]+) \|", NOTE, re.M):
+        core_b[(m.group(1), m.group(2))] = (float(m.group(4)), float(m.group(5)))
+    out = ["%s_%s %.3f" % (pre, b, F[pre][NAME[b]]) for pre in PRE for b in PRE[pre]
+           if not core_b[(pre, b)][0] <= F[pre][NAME[b]] <= core_b[(pre, b)][1]]
+    check("core: every pack figure inside the band core.py printed on the world (%d figures)" % len(core_b),
+          len(core_b) == 16 and not out, out)
+    m = re.search(r"^\| golden \|[^\n]*\| ([htr] [htr] [htr] [htr] [htr] [htr]) \|$", NOTE, re.M)
+    check("core: the pack's call is core.py's (%s)" % GOLD_LETTERS, m is not None and m.group(1) == GOLD_LETTERS)
+    lt, ratio = ecl_letters(F["pd_pi"], F["pd_io"], F["sev"])
+    check("call: the six calls recompute from the sixteen figures and the schedule lines' balances", lt == GOLD_LETTERS
+          and all(abs(ratio[b] - F["ratio"][NAME[b]]) < 0.0011 for b in BOOKS))
+    dist = {b: min(abs(F["ratio"][NAME[b]] - 0.8), abs(F["ratio"][NAME[b]] - 1.2)) for b in BOOKS}
+    check("call: every book 10 points or more from its nearest line (nearest %s at %.1f)" % (
+        min(dist, key=dist.get), 100 * min(dist.values())), min(dist.values()) >= 0.10)
+    side = all(call_of(F["battery"]["ratio_lo"][NAME[b]]) == call_of(F["battery"]["ratio_hi"][NAME[b]])
+               == call_of(F["ratio"][NAME[b]]) for b in BOOKS)
+    check("call: both ends of the battery on the golden's side of every line", side)
+    two = [r for r in F["forcing"]["rows"] if "20 per cent" not in r["input"]]
+    check("forcing: every fitted input moved by two standard errors either way files the golden call (%d moves)" %
+          len(two), len(two) >= 12 and all(r["same"] for r in two) and F["forcing"]["two_se_all_same"])
+    lat = {k: v["letters"] for k, v in F["lattice"].items()}
+    check("factorial: each stump lost alone moves the call", all(lat[s] != GOLD_LETTERS for s in ("S1", "S2", "S3")),
+          lat)
+    check("factorial: no stump fixed alone reaches the call (the other two lost)",
+          all(lat[k] != GOLD_LETTERS for k in ("S2+S3", "S1+S3", "S1+S2", "S1+S2+S3")))
+    wr = {k: v["letters"] for k, v in F["whole_routes"].items()}
+    check("routes: every whole route files a wrong call (%d routes)" % len(wr), all(v != GOLD_LETTERS for v in
+                                                                                       wr.values()), wr)
+    for s in ("S1", "S2", "S3"):
+        sh = F["stump_routes"][s]["shortcut"]["letters"]
+        check("routes: %s's coded one-fact shortcut, with the other steps right, misses the call" % s,
+              sh != GOLD_LETTERS, sh)
+    fr = re.search(r"## Final Recommendation\n(.*?)\n## ", SUB, re.S).group(1)
+    check("blocks: the Final Recommendation states no figure (a year names the window, nothing else)",
+          not re.search(r"\d", re.sub(r"\b20\d\d\b", "", fr)), fr[:80])
+    for pre in PRE:
+        for b in PRE[pre]:
+            pass
+    stated = {"%.3f" % F[pre][NAME[b]] for pre in PRE for b in PRE[pre]}
+    check("blocks: all sixteen graded figures stated in the answer blocks at three decimals",
+          all(s in SUB for s in stated), [s for s in stated if s not in SUB])
+
+
+# ---------------------------------------------------------------------------------------------- the golden files
+def golden():
+    csvp = os.path.join(GOLDEN, deliver.FILES["csv"])
+    g = pd.read_csv(csvp, dtype=str)
+    cols = ["Book code", "Book", "Repayment type", "Performing balance (AUD)", "Twelve-month default rate (per cent)",
+            "Loss given default (per cent)", "Expected credit loss (AUD)", "Allowance carried (AUD)", "Action"]
+    check("golden csv: the schedule's columns, one row per book and repayment type (10)", list(g.columns) == cols
+          and len(g) == 10, list(g.columns))
+    num = lambda c: g[c].str.replace(",", "").astype(float)
+    ecl = num("Expected credit loss (AUD)")
+    calc = (num("Performing balance (AUD)") * num("Twelve-month default rate (per cent)") / 100
+            * num("Loss given default (per cent)") / 100).round(2)
+    check("golden csv: every line's loss is its balance times its rate times the book's loss given default",
+          bool((np.abs(ecl - calc) < 0.011).all()))
+    bk = g.assign(e=ecl, c=num("Allowance carried (AUD)")).groupby("Book").agg(e=("e", "sum"), c=("c", "first"),
+                                                                             a=("Action", "first"))
+    acts = {r.Index: call_of(r.e / r.c) for r in bk.itertuples()}
+    check("golden csv: every book's action recomputes from its lines against its carried allowance and is the call",
+          all({"release": "Release", "hold": "Hold", "top up": "Top up"}[acts[NAME[b]]] == bk.loc[NAME[b], "a"]
+              and acts[NAME[b]] == F["call"][NAME[b]] for b in BOOKS))
+    rates = {(r["Book"], r["Repayment type"]): float(r["Twelve-month default rate (per cent)"]) for _, r in g.iterrows()}
+    ok = all(abs(rates[(NAME[b], "Principal and interest")] - F["pd_pi"][NAME[b]]) < 0.0005 for b in BOOKS) and all(
+        abs(rates[(NAME[b], "Interest only")] - F["pd_io"][NAME[b]]) < 0.0005 for b in IO_BOOKS)
+    check("golden csv: the ten rates are figures.json's", ok)
+    wb = openpyxl.load_workbook(os.path.join(GOLDEN, deliver.FILES["wb"]), data_only=True)
+    first = wb.worksheets[0]
+    txt = " ".join(str(c.value) for row in first.iter_rows() for c in row if c.value is not None)
+    check("golden workbook: the call on the first sheet, naming the route it rejects", "history" in txt.lower()
+          and all(NAME[b] in txt for b in BOOKS) and first.title == "Review", first.title)
+    vals = {round(float(c.value), 3) for ws in wb.worksheets for row in ws.iter_rows() for c in row
+            if isinstance(c.value, (int, float)) and not isinstance(c.value, bool)}
+    wb.close()
+    want = {round(F[pre][NAME[b]], 3) for pre in PRE for b in PRE[pre]}
+    check("golden workbook: all sixteen graded figures carried as numbers", want <= vals, sorted(want - vals))
+    wb = openpyxl.load_workbook(os.path.join(GOLDEN, deliver.FILES["wb"]))       # styles read back cell by cell (H1)
+    broken, heads = [], []
+    for ws in wb.worksheets:
+        for row in ws.iter_rows():
+            for c in row:
+                try:
+                    look = (c.font.name, c.font.b, c.font.color.rgb if c.font.color is not None else None,
+                            c.fill.fgColor.rgb, c.border.bottom.style, c.border.bottom.color.rgb
+                            if c.border.bottom.color is not None else None, c.number_format, c.alignment.horizontal)
+                except Exception as e:
+                    broken.append((ws.title, c.coordinate, type(e).__name__))
+                    continue
+                if str(look[3]).upper().endswith("1F3864"):
+                    heads.append((ws.title, c.coordinate, look))
+    wb.close()
+    off = [h for h in heads if not (h[2][1] and str(h[2][2]).upper().endswith("FFFFFF") and h[2][4] == "thin"
+                                    and str(h[2][5]).upper().endswith("BFBFBF"))]
+    check("golden workbook: every cell's font, fill, border, number format and alignment resolve, and every header "
+          "cell (%d, on %d sheets) keeps its white bold type, its navy fill and its rule" % (
+              len(heads), len({h[0] for h in heads})), not broken and heads and not off, (broken[:3], off[:3]))
+
+
+def main():
+    t0 = time.time()
+    usable = inputs()
+    Wf, Wp, PP, info = world()
+    process(usable)
+    documents(usable)
+    forks(Wp, PP)
+    figures()
+    golden()
+    bar(usable)
+    print("%s  %d checks, %d FAIL, %.0f s" % ("PASS" if not FAILS else "FAIL", COUNT[0], len(FAILS), time.time() - t0))
+    return 1 if FAILS else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
