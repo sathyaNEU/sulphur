@@ -1,0 +1,55 @@
+{
+ "task": "task35",
+ "status": "DESIGN",
+ "domain": "accounting-audit-forensic",
+ "subdomain": "forensic-investigation",
+ "objective": "anomaly-detection",
+ "stage": 2,
+ "stage_name": "design",
+ "updated": "2026-12-08",
+ "doctrine": "throughout",
+ "architecture": 1,
+ "loops": 0,
+ "history": [
+  {
+   "date": "2026-12-08",
+   "event": "intake: assigned Accounting, Audit & Compliance x Anomaly Detection (house accounting-audit-forensic, anomaly-detection; the pairing never built here); slot task35 from status.py new; stump-architect drawing stages 0 to 2"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "design: core proved in generator/core.py (CORE PASS level 4, seed 3535, nearest approach 15.50 against 13.31); card registered (guard WARN only, answered in notes); DESIGN_NOTE.md to precut.py exit 0 (101 checks, 0 FAIL, 2 WARN for stage-3 files); prompt.txt 712 characters, voice-check PASS; resume /build task35 from 3"
+  }
+ ],
+ "analysis_type": "Anomaly Detection",
+ "level": 4,
+ "call": "covert refund review in 2027 for s117, s122 and s131; no review for s104, s140 and s153 (2026 no-receipt refunds left after in-store web hand-backs and exchange refunds against the 30 thousand pound line, generator/core.py: s117 87.7, s131 57.8, s122 50.6, s153 9.1, s140 1.0, s104 -1.6)",
+ "steps": "step1 hard (S1: each store's share of the chain's in-store web hand-backs, fitted by regressing weekly no-receipt refunds on the chain's hand-back series with own sales, not a share of own till sales); step2 hard (S2: exchange refunds as refund-then-sale pairs netted of chance sales by a fitted till-clock chance model, not raw pairing); step3 demanding (the chain's 2026 in-store web hand-backs and that per 100 pounds of web sales)",
+ "core": {
+  "file": "generator/core.py",
+  "seed": 3535,
+  "exit": 0,
+  "last_line": "CORE PASS level 4  task35",
+  "date": "2026-12-08",
+  "rubric": "v6",
+  "prices": "golden 100; step1 lost alone 58; step2 lost alone 58; both hard steps lost 30; reflex 30; rigorous 30; calibrated 39; cut-off 30; generous 30; hedge 30; one-fact S1 keeps 33 per cent of step1, S2 keeps 0",
+  "nearest_approach": "15.50 against twice the largest step spread 13.31",
+  "falsification": "reverse-order pairs at s131: golden -2.04; raw 10 min any value 68.2, raw 10 min 0.8 of value 38.1, raw 15 min 0.7 of value 57.4"
+ },
+ "precut": {
+  "exit": 0,
+  "date": "2026-12-08",
+  "last_line": "PASS  task35: 101 checks, 0 FAIL, 2 WARN (checks.py and effort.json not yet written: stage 3)"
+ },
+ "voice_check": {
+  "verdict": "PASS",
+  "date": "2026-12-08",
+  "chars": 712,
+  "md5": "0664ee0a4c8e7df8292b33622723b520"
+ },
+ "guard": {
+  "verdict": "WARN",
+  "date": "2026-12-08",
+  "warns": "domain.house (Batch 5 client domain accounting-audit-compliance, not in the guard's client_domains enum), repeat.deliverables, skeleton.house_shell; each answered in the card's notes"
+ },
+ "resume": "/build task35 from 3"
+}
