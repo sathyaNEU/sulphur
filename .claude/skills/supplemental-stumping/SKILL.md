@@ -114,9 +114,9 @@ prices what it will build, not what the blocks hope for:
 
 1. **Every stated figure belongs to one step, and a hard step's figures sit downstream of its own stumps.** A figure
    the prompt asks for and the blocks state is a criterion; in a hard step it earns its place only when the reflex
-   route files it outside its band, and in a demanding step that is not hard it is part of that step's 20. An ask sited on quantities no
-   stump touches (a second family of files, an input of its own, a reconstruction) is collected by the run that
-   missed the call, which is the run the review reads.
+   route files it outside its band, and in a demanding step that is not hard it is part of that step's 20. An ask
+   sited on quantities no stump touches (a second family of files, an input of its own, a reconstruction) is collected
+   by the run that missed the call, which is the run the review reads.
 2. **Block-diagonal by step, never coupled.** A core has two matrices. The **call matrix** (members against stumps,
    the cells that flip a member across its line) is sparse: each stump flips a different member, which is the level
    (`../stumping/references/core-method.md`). The **figure matrix** (graded figures against stumps) is block-diagonal
@@ -130,30 +130,29 @@ prices what it will build, not what the blocks hope for:
    reaches 20, and a step carries 20 to 30), and a step whose single stump is the only analytical input of all its
    figures is still one step: the overlap that made depth under the old rubric is now a second hard step.
 3. **Ask for what the estimate is used for.** The client's level 5 tasks ask follow-ups only the corrected
-   intermediate answers (b9efebd1: the expected charge-offs among the loans still open, the older vintages on the
-   same footing, the plan by funding month; 279e74f2: "Corinne's mid-October plan needs the same figure"), and
-   every review of ours asked for the same thing. The kinds, each drawn from this world's own decision and never
-   from a list: the estimate for every member (the whole column, never spot cells); the estimate carried one step
-   further (a second date, the next period, the stock a month on, the money); the rejected or the incumbent option
-   priced on the golden's footing; each member's distance to its line or its break-even; the size of what the
-   record does not hold. Never name the intermediate the correction produces: an ask that names it hands over the
-   decomposition (`../stumping/references/sulfur-record.md`).
-   **Each step's result is asked for too, in the decision's words** (the page of 12/07: "Ask for the result of each
-   step so each can be graded on its own"). The prompt asks for the quantity each step settles as something the
-   decision uses and every route would have to produce: "the hours a case of each kind will take from start to finish under
-   the new agreement", "how many in-scope referrals we'll get each year" (example 16 asks for both of its decisive
-   steps' answers this way and names neither method). The test for the wording: a hurried analyst reads the
-   sentence and answers it with the hurried figure, without learning that anything needs correcting. "The hours
-   corrected for the queue", "the recording share by days to the deadline" and "the restated baseline" fail it; so
-   does a quantity that exists only on the golden's route. Where no neutral wording exists, the step's result is
-   the member-level estimate its stumps alone move (a named member's figure, a named period's), asked for inside the
-   ask that covers every member.
-4. **Reflex work is done, never stated as a graded figure.** Counts, joined totals, rebuilt series, cleaned bases
-   and reconciliations are needed by every route and reached by every frontier run. The prompt does not ask for
-   them, and the Supplementary Questions do not state them; the Step-by-Step's numbered sub-steps carry them so the
-   reviewer can reproduce the path, and no step's result line is one of them. The prompt asks for the estimates, never for the table they are
-   built from (a 504-row balance asked for by name is 504 cells a run rebuilds). An assembly result is asked only
-   where the assembly is itself a judgment a run has been seen to lose, cited like any other stump.
+   intermediate answers (b9efebd1: the expected charge-offs among the loans still open, the older vintages on the same
+   footing, the plan by funding month; 279e74f2: "Corinne's mid-October plan needs the same figure"), and every review
+   of ours asked for the same thing. The kinds, each drawn from this world's own decision and never from a list: the
+   estimate for every member (the whole column, never spot cells); the estimate carried one step further (a second
+   date, the next period, the stock a month on, the money); the rejected or the incumbent option priced on the
+   golden's footing; each member's distance to its line or its break-even; the size of what the record does not hold.
+   Never name the intermediate the correction produces: an ask that names it hands over the decomposition
+   (`../stumping/references/sulfur-record.md`). **Each step's result is asked for too, in the decision's words** (the
+   page of 12/07: "Ask for the result of each step so each can be graded on its own"). The prompt asks for the
+   quantity each step settles as something the decision uses and every route would have to produce: "the hours a case
+   of each kind will take from start to finish under the new agreement", "how many in-scope referrals we'll get each
+   year" (example 16 asks for both of its decisive steps' answers this way and names neither method). The test for the
+   wording: a hurried analyst reads the sentence and answers it with the hurried figure, without learning that
+   anything needs correcting. "The hours corrected for the queue", "the recording share by days to the deadline" and
+   "the restated baseline" fail it; so does a quantity that exists only on the golden's route. Where no neutral
+   wording exists, the step's result is the member-level estimate its stumps alone move (a named member's figure, a
+   named period's), asked for inside the ask that covers every member.
+4. **Reflex work is done, never stated as a graded figure.** Counts, joined totals, rebuilt series, cleaned bases and
+   reconciliations are needed by every route and reached by every frontier run. The prompt does not ask for them, and
+   the Supplementary Questions do not state them; the Step-by-Step's numbered sub-steps carry them so the reviewer can
+   reproduce the path, and no step's result line is one of them. The prompt asks for the estimates, never for the
+   table they are built from (a 504-row balance asked for by name is 504 cells a run rebuilds). An assembly result is
+   asked only where the assembly is itself a judgment a run has been seen to lose, cited like any other stump.
 5. **Bands come from the battery and sit inside the stump.** Each stated figure carries the band its twelve or more
    variants span, with room, and never narrower than the auditor's floor (3 per cent of a modelled figure's value
    on each side), and it is stated only where every stump claimed on it moves it outside that band
@@ -190,11 +189,12 @@ that no sentence states. Under Sulfur the asks are the results of the chain inst
 binds every ask: nothing written down may carry an ask's difficulty. These rules are applied before an ask is
 drafted:
 
-1. **Run the pin test first.** Write every asking sentence with the pins a determinism judge will force (basis,
-   grain, unit, source, window) and with the WHAT every governing document files, then ask whether each device
-   still bites. If the pin names the device's dimension, a filed sentence states its handling, or the frozen main-call files fix the figure, the device is dead at design however silent its
-   rows. Devices live only in the dimensions the pins leave open: how many rows carry the quantity, which rows
-   reached the file, which records are one event, which key is the true one.
+1. **Run the pin test first.** Write every asking sentence with the pins a determinism judge will force (basis, grain,
+   unit, source, window) and with the WHAT every governing document files, then ask whether each device still bites.
+   If the pin names the device's dimension, a filed sentence states its handling, or the frozen main-call files fix
+   the figure, the device is dead at design however silent its rows. Devices live only in the dimensions the pins
+   leave open: how many rows carry the quantity, which rows reached the file, which records are one event, which key
+   is the true one.
 2. **Demand work after the notice, and price the full includer.** The responses at 72 did the full
    handling the paper cracker said nobody would. Model the response that notices every problem and handles it
    the standard way, and require that it still files figures outside their bands. On Sulfur that response is the
@@ -273,15 +273,15 @@ level, all else ties under every handling.
 
 ## Part 3. Mark rules that Sulfur supersedes, and why
 
-- **"No ask keyed to the call or its construction"** (Mark ban 4), **"decoupled in
-  computation"** (Mark 1.3) and **"each ask graded on an input of its own"**: in Mark a coupled ask was collected by
-  every response that landed the call, so a separate device took points from it. On Sulfur a run that lands every
-  stump is a returned task whatever the asks do, and the run the review reads has missed the call: what it collects
-  is every ask sited away from the stumps (Part 0, task6 architecture 6 and task11). So the asks sit downstream of
-  the stumps. Two halves of the old rule survive. With one stump, coupled asks are that one judgment read at other
-  cells, which is the banned one-thing design, so the depth is three or more independent steps, each with its own
-  asks (Part 1 rule 2), and since 2026-12-07 nothing is graded across them. And no ask hands over a construction: no "for the option you recommend" that a wrong pick can still answer on
-  its own terms, no asking sentence that names the steps.
+- **"No ask keyed to the call or its construction"** (Mark ban 4), **"decoupled in computation"** (Mark 1.3) and
+  **"each ask graded on an input of its own"**: in Mark a coupled ask was collected by every response that landed the
+  call, so a separate device took points from it. On Sulfur a run that lands every stump is a returned task whatever
+  the asks do, and the run the review reads has missed the call: what it collects is every ask sited away from the
+  stumps (Part 0, task6 architecture 6 and task11). So the asks sit downstream of the stumps. Two halves of the old
+  rule survive. With one stump, coupled asks are that one judgment read at other cells, which is the banned one-thing
+  design, so the depth is three or more independent steps, each with its own asks (Part 1 rule 2), and since
+  2026-12-07 nothing is graded across them. And no ask hands over a construction: no "for the option you recommend"
+  that a wrong pick can still answer on its own terms, no asking sentence that names the steps.
 - **"An ask's device may turn on data semantics or rule application"** (Mark 2.1): Sulfur reviewers read where each run
   first went wrong, so an ask lost on a reading or a rule marks the task as a surface stump. Every ask's difficulty is
   analytical.
@@ -308,7 +308,8 @@ on the data's own structure (vintages and reporting lags, point-in-time universe
 exposure denominators, incomplete recent periods, event-level quantities on every line) are device seeds in D2,
 D5, D6 and D8; the seed is the structure, never the card's pin.
 
-**Held on Mark's portal or never leaked** (now texture; listed so a build knows which ones a careful run does not see, and keeps them off every graded path unless the handling is forced and standard):
+**Held on Mark's portal or never leaked** (now texture; listed so a build knows which ones a careful run does not see,
+and keeps them off every graded path unless the handling is forced and standard):
 - **Analytical rigor, a reconstruction left after noticing:** a catch-up half settled in a later period's line;
   terminal moves read from a prior-id chain with no dates; transfers dated from the arrival and
   identities left unresolved; orders replayed in sequence across a go-live; a specimen under two
@@ -346,10 +347,11 @@ without a script behind it is the author's exposure, not the solver's).
 
 ## Part 5. Each result's stops, determinism and the audit
 
-Each result has three to five stops, complete competent pipelines at distinct values outside its band: the quick
-read, the careful but hurried read (the deep class named in the results chain), the over-corrected read, the right
-method on the wrong population, the answer. These are the passes `effort.py` scores. The golden sits mid-bin; a miss inside the bin needs more device mass. The ladder file comes from the
-golden's code and never ships. Every figure is separately gradable, a quantity, never a treatment or device word.
+Each result has three to five stops, complete competent pipelines at distinct values outside its band: the quick read,
+the careful but hurried read (the deep class named in the results chain), the over-corrected read, the right method on
+the wrong population, the answer. These are the passes `effort.py` scores. The golden sits mid-bin; a miss inside the
+bin needs more device mass. The ladder file comes from the golden's code and never ships. Every figure is separately
+gradable, a quantity, never a treatment or device word.
 
 **The span floor:** eight or more files and ten to fifteen columns on the golden's causal path, each file moving
 the ask when misread. Split the quantity across sources, route through the resolution chain (fact, correction,
@@ -387,11 +389,11 @@ the ask's words) and word the quantity so the device's rows are inside it by con
 
 **The effort script** (`effort.py` on `generator/effort.json`, named on the `Measured by:` line): three passes, every
 result contributing a scored figure to each, computed end to end by the generator's own code on the cut pack and
-priced on 38, 7 and 55 so builds are comparable; the worst honest number in the gated field
-(one build wrote 39.1 for a response that skipped the filed rules while the cracker measured 75.2). The script is read,
-not just run: scoring the same stops on two passes, hardcoding a result to Missed, or a hand grade that ignores the
-chain have each passed a gate that only read the sheet. Re-run it after every change, not once at the end. Cutting a figure no device reaches is
-a correctness check as well as a ceiling lever (a plain quarterly count was hiding a quarter-basis defect).
+priced on 38, 7 and 55 so builds are comparable; the worst honest number in the gated field (one build wrote 39.1 for
+a response that skipped the filed rules while the cracker measured 75.2). The script is read, not just run: scoring
+the same stops on two passes, hardcoding a result to Missed, or a hand grade that ignores the chain have each passed a
+gate that only read the sheet. Re-run it after every change, not once at the end. Cutting a figure no device reaches
+is a correctness check as well as a ceiling lever (a plain quarterly count was hiding a quarter-basis defect).
 
 Every ask answer recomputes from the bundle, forced by the records; assert every stop and delta, recompute every
 ask in the verifier, and sweep: lazy, necessity matrix, pair simulation on the cut pack, over-cleaner, oracle,
@@ -401,14 +403,15 @@ device at a time, organ and records together; never delete an organ.
 ## Part 6. The returned-task revision
 
 **The losses were analytical but the average reached 50** (`/fix-rubric`, from `/triage-runs`' `FIX_ASKS`, proved by
-`freeze.py check --mode rubric`): read which criteria the higher-scoring run earned and why. A figure with no stump on its path
-leaves the prompt and the blocks (its work stays in the Step-by-Step); a figure a lost stump moved by less than its
-band is replaced by a consequence that stump moves further (Part 1 rule 3); a step's result the run got right
-though it lost that step's stumps is a reflex priced as a stump (a core repair), and one it got right because it
-made that judgment stays (the steps are independent, Part 0); a criterion the platform graded across steps or on
-the run's own upstream figure is a rubric edit. A result earned because its difficulty was a reflex (the textbook method,
-a plot, a holdout) is a core repair and goes to the architect. **The runs lost most of their points on one step**: the task is thin (one hard step, level 3), so the fix adds
-an independent step that needs its own work rather than hardening that one. Never harden by planting.
+`freeze.py check --mode rubric`): read which criteria the higher-scoring run earned and why. A figure with no stump on
+its path leaves the prompt and the blocks (its work stays in the Step-by-Step); a figure a lost stump moved by less
+than its band is replaced by a consequence that stump moves further (Part 1 rule 3); a step's result the run got right
+though it lost that step's stumps is a reflex priced as a stump (a core repair), and one it got right because it made
+that judgment stays (the steps are independent, Part 0); a criterion the platform graded across steps or on the run's
+own upstream figure is a rubric edit. A result earned because its difficulty was a reflex (the textbook method, a
+plot, a holdout) is a core repair and goes to the architect. **The runs lost most of their points on one step**: the
+task is thin (one hard step, level 3), so the fix adds an independent step that needs its own work rather than
+hardening that one. Never harden by planting.
 
 **A stopping rule checks its fallback is shippable**: "cut the layer back to what the records force" is not a
 fallback where pinning the open quantities kills the results' judgments and the pair sits near the bar (Mark 182).

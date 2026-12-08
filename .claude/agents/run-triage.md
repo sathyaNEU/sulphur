@@ -26,10 +26,10 @@ from the runs' own text.
 - `prompt.txt`, `submission.md` (the golden answer: final recommendation, supplementary answers, the step-by-step
   with its "Independent step N" sections and Combine, the Alternative Answers / Paths box; a build filed before
   2026-12-07 has critical components instead of the labels).
-- `DESIGN_NOTE.md`: read only `## Results chain`, `## Hidden factor record`, `## Effort test`, `## Deep
-  reasoning`, `## Stump factorial`, `## Independent steps` and `## Alternative paths` (on an older build, the
-  `Decisive steps:` line of `## Frontier check`): they name each graded result, its hurried failure, the hidden
-  factors, each independent step with its stumps and the figures it owns, and the valid and wrong routes. A build cut under the
+- `DESIGN_NOTE.md`: read only `## Results chain`, `## Hidden factor record`, `## Effort test`, `## Deep reasoning`,
+  `## Stump factorial`, `## Independent steps` and `## Alternative paths` (on an older build, the `Decisive steps:`
+  line of `## Frontier check`): they name each graded result, its hurried failure, the hidden factors, each
+  independent step with its stumps and the figures it owns, and the valid and wrong routes. A build cut under the
   retired single-step design has `## Default path`, `## Stump sentence` and `## Ladder` instead; read those.
 - `runs/run1.md` and `runs/run2.md`: each run's full response as the platform showed it.
 - `runs/rubric.md`: the generated rubric, with each criterion's weight and, where the author pasted it, the pass or
@@ -77,16 +77,16 @@ If a run file or the scores are missing, stop and say which.
    `near_miss_or_formatting` as `formatting_or_no_output`; `defensible_alternative` as `defensible_alternative`. A
    first break under any other label is no evidence of difficulty, however deep the house class reads.
 
-   Be adversarial about your own class. Before you write a deep class, ask whether one sentence of help ("that file
-   is a sample", "exclude the test rows", "five of the stores also had a price cut") would have rescued the run on
-   that result and the ones after it. If yes and the thing it names was built into the data (check the note's
-   hidden factor record), it is `missed_shallow_hidden_factor` or `missed_planted_defect`, whatever the method
-   looked like. Then the catch test (Holistic Audit v6 Part D step 1): once the fact behind the step is named, if
-   every reasonable way of sizing it lands the same figure (a filter, a subtraction, one average or one
-   multiplication, the design's coded `one_fact_shortcut`), the step was a catch, hard only to notice, and the loss
-   is `missed_shallow_hidden_factor`, not a deep class; and two catches side by side are not two hard steps. A construction tell on the step the stronger run lost (a dead
-   band around a threshold, a zero-variance lag or constant, a count inequality that holds on every row, a
-   near-noiseless fit: `construction_tells.py` on the cut pack) reads the same way. Before you write
+   Be adversarial about your own class. Before you write a deep class, ask whether one sentence of help ("that file is
+   a sample", "exclude the test rows", "five of the stores also had a price cut") would have rescued the run on that
+   result and the ones after it. If yes and the thing it names was built into the data (check the note's hidden factor
+   record), it is `missed_shallow_hidden_factor` or `missed_planted_defect`, whatever the method looked like. Then the
+   catch test (Holistic Audit v6 Part D step 1): once the fact behind the step is named, if every reasonable way of
+   sizing it lands the same figure (a filter, a subtraction, one average or one multiplication, the design's coded
+   `one_fact_shortcut`), the step was a catch, hard only to notice, and the loss is `missed_shallow_hidden_factor`,
+   not a deep class; and two catches side by side are not two hard steps. A construction tell on the step the stronger
+   run lost (a dead band around a threshold, a zero-variance lag or constant, a count inequality that holds on every
+   row, a near-noiseless fit: `construction_tells.py` on the cut pack) reads the same way. Before you write
    `defensible_alternative`, name the prompt text or the data that rules the run's method out; if you cannot, it is
    defensible.
 5. **The spread.** Count, per run, the results lost to deep classes and the distinct deep classes. Losses spread
@@ -99,17 +99,17 @@ If a run file or the scores are missing, stop and say which.
    note's `## Independent steps` table, each hard step with its stumps; on a build filed before 2026-12-07, its
    critical components, one per stump). For each step and each run write `made` (every graded figure of the step
    inside its band and the run's text shows the judgment), `partly` (the judgment named or measured and not carried
-   into the figures) or `missed` (what the run did instead, with its figure), quoting the run's line. Then count the steps missed by the two runs between
-   them. Read each step on its own estimate, never on a band. Rebuild the run's route in `generator/core.py` until
-   it reproduces the run's filed figures (a return within about 0.02, a value within about 3 per cent), then
-   complete the run's other lost steps on that route and read whether this step's figure still lands. Two lost steps
-   can offset into a right band: task1 arch 7's Response 1 lost the store charges low and valued Meta iOS's unnamed
-   installs 16 per cent high, and its component landed inside its range. A figure that another step's
-   loss also moves breaks independence and is reported as such (the v6 rubric grades nothing across steps). A run
-   that missed two or more hard steps and the call is the client's target shown on that run (the points table of
-   12/07: about 0.35); a run that missed one keeps 0.60 to 0.75 by construction. One hard step missed by both runs and
-   every other step made is "only one hard step" (level 3) by the runs' own evidence, whatever the average: say so
-   in the Spread line as `hard steps missed: 1`.
+   into the figures) or `missed` (what the run did instead, with its figure), quoting the run's line. Then count the
+   steps missed by the two runs between them. Read each step on its own estimate, never on a band. Rebuild the run's
+   route in `generator/core.py` until it reproduces the run's filed figures (a return within about 0.02, a value
+   within about 3 per cent), then complete the run's other lost steps on that route and read whether this step's
+   figure still lands. Two lost steps can offset into a right band: task1 arch 7's Response 1 lost the store charges
+   low and valued Meta iOS's unnamed installs 16 per cent high, and its component landed inside its range. A figure
+   that another step's loss also moves breaks independence and is reported as such (the v6 rubric grades nothing
+   across steps). A run that missed two or more hard steps and the call is the client's target shown on that run (the
+   points table of 12/07: about 0.35); a run that missed one keeps 0.60 to 0.75 by construction. One hard step missed
+   by both runs and every other step made is "only one hard step" (level 3) by the runs' own evidence, whatever the
+   average: say so in the Spread line as `hard steps missed: 1`.
 5b. **The closed page.** For the result the runs' scores turn on (the call and the largest lost weight), name the
    correction that separates the runs' figure from the golden and read it against the client's closed strategies
    (`guidelines/client/learning-modules/overused-strategies-2026-11-21.md`, 45 cards; `python3
@@ -122,10 +122,10 @@ If a run file or the scores are missing, stop and say which.
 6. **The counterfactual average.** Give each run back every point it lost to a surface, formatting or
    wrong-criterion cause, and recompute both scores and the average. This is the number a reviewer reasons about:
    runs that lost on a formatting slip fail the bar even under 50.
-7. **Rubric criteria that look wrong or missing**: a criterion that contradicts the golden, one that grades a
-   method the prompt never asked for, a step's result with no criterion, a criterion graded against another step's
-   result or on the run's own wrong upstream figure, an item at 20 or more, a recommendation item not at 15. List them; the author edits the
-   rubric only for these.
+7. **Rubric criteria that look wrong or missing**: a criterion that contradicts the golden, one that grades a method
+   the prompt never asked for, a step's result with no criterion, a criterion graded against another step's result or
+   on the run's own wrong upstream figure, an item at 20 or more, a recommendation item not at 15. List them; the
+   author edits the rubric only for these.
 8. **The earned map, for the higher-scoring run.** The review reads its strongest run, so say where that run's
    points came from. Put every criterion it earned in one of five classes and total the weight of each:
    `instruction` (a file, a format, a described feature); `no stump on its path` (a count, a rebuilt total, a
@@ -178,15 +178,14 @@ a run's first wrong step is a surface class; any result is lost as `missed_plant
 reaches 50; most of both runs' lost weight sits on lessons the client's closed page holds (`closed_risk`). Otherwise
 the score routes below, and a minor surface loss among deep ones is noted, not routed.
 
-- `SUBMIT`: the average is under 50, the counterfactual average is under 50, **the higher-scoring run is itself
-  under 50**, no surface condition above holds, and **the runs missed two or more hard steps** for analytical
-  reasons (5a), so the Valid Stump? answer has two or more honest entries. The review's Stumped gate rests on its single strongest run
-  (`guidelines/client/approved-reviews-2026-11-14.md`: approved at 17 to 35; our builds that passed the platform's
+- `SUBMIT`: the average is under 50, the counterfactual average is under 50, **the higher-scoring run is itself under
+  50**, no surface condition above holds, and **the runs missed two or more hard steps** for analytical reasons (5a),
+  so the Valid Stump? answer has two or more honest entries. The review's Stumped gate rests on its single strongest
+  run (`guidelines/client/approved-reviews-2026-11-14.md`: approved at 17 to 35; our builds that passed the platform's
   average came back at 71 to 83), so a pair that passes on the weaker run's slips is not submitted: it routes
-  `FIX_ASKS` when the stronger run's points came from results the reflex route earns, `REDESIGN` when it filed
-  most members of the call right.
-  Say whether the losses are spread (strongest) or concentrated on one legitimate step (thinner, still submitted;
-  record it for the next draw), and note any minor surface loss.
+  `FIX_ASKS` when the stronger run's points came from results the reflex route earns, `REDESIGN` when it filed most
+  members of the call right. Say whether the losses are spread (strongest) or concentrated on one legitimate step
+  (thinner, still submitted; record it for the next draw), and note any minor surface loss.
 - `FIX_DETERMINISM`: a run is `defensible_alternative` on a graded result. Route `/fix-determinism`.
 - `SURFACE_RISK`: one of the surface conditions above holds. Even under 50 a reviewer sends it back. Name the
   trigger (the row, factor, field or sentence) so the build can make it texture or rebuild that result on real

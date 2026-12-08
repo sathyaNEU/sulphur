@@ -13,19 +13,21 @@ This skill decides where a task is hard. Work Part 7 first (the draw), then Part
 `guidelines/client/guidelines-2026-12-07.md` (the page of 12/07: one recommendation fed by three or more independent
 steps, two or more hard, the pair test, the Step-by-Step labels, the Alternative Answers / Paths box, the rubric's
 shape, the `Valid Stump?` field, which asks per hard step the runs missed where it fails, why it's fair and why it
-takes reasoning) with the Holistic Audit v6 beside it (`guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`:
-its C0 step map, C1 rubric and Part D's shortcut, catch and construction tests are what a build is read against),
+takes reasoning) with the Holistic Audit v6 beside it
+(`guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`: its C0 step map, C1 rubric and Part D's shortcut,
+catch and construction tests are what a build is read against),
 `guidelines/client/learning-modules/overused-strategies-2026-11-21.md` (the 45 closed strategies) with
-`references/open-ground.md` (our record read against them, the four approved builds' anatomy and the open
-dimensions), `guidelines/client/depth-scale-2026-11-09-detail.md` (the client's level 4 and 5 tasks in full, the bar
-to beat and never a skeleton to copy), `guidelines/client/examples/1.txt`, `16.txt` and `17.txt` (the three shared as the
-library's hardest, runs averaging 0.26 to 0.31: a difficulty profile, never a template, and by the client's own word "likely
-already overused stumps"), `references/precedents.json` (where the runs lose and what they do by reflex),
+`references/open-ground.md` (our record read against them, the four approved builds' anatomy and the open dimensions),
+`guidelines/client/depth-scale-2026-11-09-detail.md` (the client's level 4 and 5 tasks in full, the bar to beat and
+never a skeleton to copy), `guidelines/client/examples/1.txt`, `16.txt` and `17.txt` (the three shared as the
+library's hardest, runs averaging 0.26 to 0.31: a difficulty profile, never a template, and by the client's own word
+"likely already overused stumps"), `references/precedents.json` (where the runs lose and what they do by reflex),
 `guidelines/client/project-lead-review-2026-11-09.md` (why tasks that passed every check here came back),
 `guidelines/client/deep-reasoning-2026-12-07.md` (the standard of 12/07, with `deep-reasoning.md` for the fourteen
-areas, the effort test and the shallow hidden factor), the strategies for the assigned domain group in `guidelines/client/learning-modules/stumping-strategies.md`
-(indexed in `references/sulfur-strategies.md`), and `references/sulfur-record.md` (what the Sulfur runs and reviews
-measured). The note's shape is `references/design-note-template.md`; `precut.py` reads it and `effort.py` scores it.
+areas, the effort test and the shallow hidden factor), the strategies for the assigned domain group in
+`guidelines/client/learning-modules/stumping-strategies.md` (indexed in `references/sulfur-strategies.md`), and
+`references/sulfur-record.md` (what the Sulfur runs and reviews measured). The note's shape is
+`references/design-note-template.md`; `precut.py` reads it and `effort.py` scores it.
 
 **The platform's two runs are the only measurement.** No solver, scored reader or probe runs on any build
 (`CLAUDE.md`, the STOP block). `effort.py` is arithmetic on the generator's own implementations of named methods; it
@@ -42,26 +44,27 @@ far enough, not by missing one hidden detail". A stump here is the judgment a ha
 figures the prompt asks for, those figures move with that step's stumps and no other's, and a run that lost another
 step still earns them (Part 1d rule 6, Part 3.4).
 
-**The opponent, as measured.** Mark's portal record (37 approvals, about 60 returns read in full) and the Sulfur
-runs agree on what a frontier run does unprompted: it reads every file and every document and executes any sentence
-that names a step; it runs the hygiene battery (duplicates, clocks, re-keyed records, latest versions); it runs the
-field's textbook method for each quantity by reflex; it models any pattern that one plot or one group-by of one file
-shows (`sulfur-record.md`, five rounds: "noticing was the whole stump"); it holds out, back-tests, bootstraps and
+**The opponent, as measured.** Mark's portal record (37 approvals, about 60 returns read in full) and the Sulfur runs
+agree on what a frontier run does unprompted: it reads every file and every document and executes any sentence that
+names a step; it runs the hygiene battery (duplicates, clocks, re-keyed records, latest versions); it runs the field's
+textbook method for each quantity by reflex; it models any pattern that one plot or one group-by of one file shows
+(`sulfur-record.md`, five rounds: "noticing was the whole stump"); it holds out, back-tests, bootstraps and
 stress-tests a fitted rate by 20 per cent (task7 arch 5's run held out 122 pairs and bootstrapped unasked). What it
-does in a hurry, by the client's table and our runs: stops at the first account that reconciles, never tests the
-rival explanation, looks at a handful of series where the question needs all of them, estimates a quantity and never
-carries it into the decision, reports pieces that do not add back to the total, and checks robustness only by
-varying nearby choices. **Every result that prices the task lives in that second list**, and only where a run has
-been seen to lose there: `references/precedents.json` holds one hundred and one reflexes the runs made unprompted and one hundred and fifteen places they lost or waved an assumption through, each with its run or client page (the client's three
-hardest examples are L56 to L67, N40, N41 and R94 to R97).
+does in a hurry, by the client's table and our runs: stops at the first account that reconciles, never tests the rival
+explanation, looks at a handful of series where the question needs all of them, estimates a quantity and never carries
+it into the decision, reports pieces that do not add back to the total, and checks robustness only by varying nearby
+choices. **Every result that prices the task lives in that second list**, and only where a run has been seen to lose
+there: `references/precedents.json` holds one hundred and one reflexes the runs made unprompted and one hundred and
+fifteen places they lost or waved an assumption through, each with its run or client page (the client's three hardest
+examples are L56 to L67, N40, N41 and R94 to R97).
 
 **Thirty Sulfur rounds, measured.** No Sulfur round to 2026-11-11 came back under 60 (the bar then) with analytical
-losses spread across the results. In most rounds both runs landed every graded figure, and the paper pair estimates were 40 to 60 points
-high: task10 arch 6 at 38.4 on paper came back at about 97, task16 arch 1 at 46.5 at about 95, and the stage 4
-judges' own first passes priced task16 arch 2 (46.7 on paper) at about 70 and task13 arch 2 (16.2) at about 73. The
-levelled-up task10 arch 7 and task4 arch 10 went the same way (the author's report of 2026-11-11). So a careful
-column cell is priced lost only when a precedent shows a frontier run losing that kind of move (`effort.py`, Part
-3.2), and the next draw is built where Part 1b says the runs lose. The review round of 2026-11-13 sent three
+losses spread across the results. In most rounds both runs landed every graded figure, and the paper pair estimates
+were 40 to 60 points high: task10 arch 6 at 38.4 on paper came back at about 97, task16 arch 1 at 46.5 at about 95,
+and the stage 4 judges' own first passes priced task16 arch 2 (46.7 on paper) at about 70 and task13 arch 2 (16.2) at
+about 73. The levelled-up task10 arch 7 and task4 arch 10 went the same way (the author's report of 2026-11-11). So a
+careful column cell is priced lost only when a precedent shows a frontier run losing that kind of move (`effort.py`,
+Part 3.2), and the next draw is built where Part 1b says the runs lose. The review round of 2026-11-13 sent three
 builds back for difficulty that had passed every gate here: task1 v5 (reviewer reward 83, paper careful 40.0, level 4
 claimed), task16 v3 (78, paper 34.5, level 5 claimed) and task13 v5 (75, paper 34.5, six stumps claimed). Each had one
 member of its call a run could get wrong; Part 3.4 is the rule that came out of it.
@@ -195,34 +198,41 @@ narrows places 2 and 6. The closed places stay as supporting steps only, and the
 where no card names the assumption, from place 6 where the check is of the wrong kind and not a reuse of the
 choosing data, or from the open dimensions of Part 1c.
 
-1. **The split carried through to the decision** (closed as a deciding lesson; L09 to L12, L24, L25). The client's words on example 7: "runs that
-   saw that big systems respond more still made the call on the pooled figure, so the loss sits in carrying
-   heterogeneity through to the decision, not in spotting a fact." The runs see the subgroup difference and decide on
-   the pooled figure, or carry the split into one step and drop it in the next (the buyer split kept for trial and
-   dropped for volume; the competing-risk curve right and the vintages pooled; one crime trend for a robbery surge and
-   an assault fall). Price the later step the split has to reach, where the target's mix differs from the estimation
-   sample's; the split on its own is a reflex.
-2. **The assumption the run names and waves through** (N01 to N19, L04, L06, L07, L13, L35; open while the assumption is not a closed card's, and the cards now hold proportional scaling and a single slope, a form carried past its range, an intermediate held fixed while the option moves it, old figures used on their old basis and a source taken at face value). Every frontier run writes
-   an "Assumptions and judgment calls" list: the contract scales in proportion, history stays informative, the works
-   finish on schedule, the network rate applies to the picks, the response is smooth. In our worlds those were true
-   (task10 arch 6's triage: "each thing the runs named as an untested assumption ... was true in the world"), so
-   naming them cost nothing. Make one false through the world's own process, testable from a second file at another
-   grain, and large enough to force the call; the run that names it and moves on loses the result.
-3. **The units in hand were selected** (closed as a deciding lesson where the selection is a peak, survival or an intervention; L13, L14; the client's a5a5efb1, 17adb5ca, 4e9c0a39, example 6). Claims picked
-   because they still pay, the riskiest shops on the list, segments picked on their peak year, an option opened on the
-   busy days: the run prices them at population rates or reads their own history. The correction needs a comparison
-   built from the wider record by the same selection rule.
-4. **The response measured, and the marginal unit** (closed as a deciding lesson by the read of 2026-11-21, "a straight line or an average misprices the margin"; L15, L17; 279e74f2, 35842bf8). A response with its own shape (a
+1. **The split carried through to the decision** (closed as a deciding lesson; L09 to L12, L24, L25). The client's
+   words on example 7: "runs that saw that big systems respond more still made the call on the pooled figure, so the
+   loss sits in carrying heterogeneity through to the decision, not in spotting a fact." The runs see the subgroup
+   difference and decide on the pooled figure, or carry the split into one step and drop it in the next (the buyer
+   split kept for trial and dropped for volume; the competing-risk curve right and the vintages pooled; one crime
+   trend for a robbery surge and an assault fall). Price the later step the split has to reach, where the target's mix
+   differs from the estimation sample's; the split on its own is a reflex.
+2. **The assumption the run names and waves through** (N01 to N19, L04, L06, L07, L13, L35; open while the assumption
+   is not a closed card's, and the cards now hold proportional scaling and a single slope, a form carried past its
+   range, an intermediate held fixed while the option moves it, old figures used on their old basis and a source taken
+   at face value). Every frontier run writes an "Assumptions and judgment calls" list: the contract scales in
+   proportion, history stays informative, the works finish on schedule, the network rate applies to the picks, the
+   response is smooth. In our worlds those were true (task10 arch 6's triage: "each thing the runs named as an
+   untested assumption ... was true in the world"), so naming them cost nothing. Make one false through the world's
+   own process, testable from a second file at another grain, and large enough to force the call; the run that names
+   it and moves on loses the result.
+3. **The units in hand were selected** (closed as a deciding lesson where the selection is a peak, survival or an
+   intervention; L13, L14; the client's a5a5efb1, 17adb5ca, 4e9c0a39, example 6). Claims picked because they still
+   pay, the riskiest shops on the list, segments picked on their peak year, an option opened on the busy days: the run
+   prices them at population rates or reads their own history. The correction needs a comparison built from the wider
+   record by the same selection rule.
+4. **The response measured, and the marginal unit** (closed as a deciding lesson by the read of 2026-11-21, "a
+   straight line or an average misprices the margin"; L15, L17; 279e74f2, 35842bf8). A response with its own shape (a
    step at an hour, a threshold a queue crosses) decides where added capacity pays; the run assumes a smooth response
    and spends the capacity where the problem looks largest.
-5. **The system's net, not the unit's own** (closed as a deciding lesson; L16; 8ec45b05). An action's gain at one unit is partly undone at the
-   units it touches (a wake recovered downwind, incidents displaced next door, a launch's take from its own lines); the
-   run prices the unit alone.
-6. **The shallow path passes its own checks** (L26 to L31; every strong client example carries the section; a check that passes because it reuses the data the choice was made on is now the card "scored on the same data used to choose it", so the open form is a check of the wrong kind on honest data). The
-   hurried route reproduces an incumbent figure exactly, fits the model the standard prescribes, and its back-test,
-   placebo or nearby variants confirm it; only a check of another kind (a like-for-like cohort, a split-half
-   replication, a workload calculation, a comparison on units the change could not reach) refutes it. A hurried route
-   the run's own reflexive back-test exposes is landed: write both checks down for every priced result.
+5. **The system's net, not the unit's own** (closed as a deciding lesson; L16; 8ec45b05). An action's gain at one unit
+   is partly undone at the units it touches (a wake recovered downwind, incidents displaced next door, a launch's take
+   from its own lines); the run prices the unit alone.
+6. **The shallow path passes its own checks** (L26 to L31; every strong client example carries the section; a check
+   that passes because it reuses the data the choice was made on is now the card "scored on the same data used to
+   choose it", so the open form is a check of the wrong kind on honest data). The hurried route reproduces an
+   incumbent figure exactly, fits the model the standard prescribes, and its back-test, placebo or nearby variants
+   confirm it; only a check of another kind (a like-for-like cohort, a split-half replication, a workload calculation,
+   a comparison on units the change could not reach) refutes it. A hurried route the run's own reflexive back-test
+   exposes is landed: write both checks down for every priced result.
 
 **The levers are where runs lose, and most are already taught.** The client's own accepted tasks carry them: the
 split carried to the decision on five, interference on four, the interval unit on four, selection on a peak and the
@@ -380,22 +390,24 @@ thing a new deciding step may not be):
   commonest corrections are now cards (Part 1d).
 
 **The stump screen, at the draw** (`references/stump-screen.md`): three to five candidate traps written on paper and
-each put through twenty-two tests (off the closed page, not a reflex, nothing filed, the clean-data test, two records at
-two grains, an assumption the run names and waves through with its precedent and its condition, a plausible shallower
-story, across the data, worth three times the variant battery's spread, the run's alternative ruled out by named data,
-the golden able to measure it, no easier second route, its own member, said out loud, the strongest route landing
-wrong, a referee or a falsification check and never a calibration set, one sentence not covering the members, no
-validation handle, the runs' four routes landing wrong on both sides of a line, and a forward window) before the card is registered and before any code; the three strongest independent ones are kept
-and the table goes in the note's `## Stump screen` (`precut.py` from 2026-11-13). The platform's runs are the only
-measure of difficulty: no judge, reader or in-house pass solves the task, so the idea has to hold on paper first.
+each put through twenty-two tests (off the closed page, not a reflex, nothing filed, the clean-data test, two records
+at two grains, an assumption the run names and waves through with its precedent and its condition, a plausible
+shallower story, across the data, worth three times the variant battery's spread, the run's alternative ruled out by
+named data, the golden able to measure it, no easier second route, its own member, said out loud, the strongest route
+landing wrong, a referee or a falsification check and never a calibration set, one sentence not covering the members,
+no validation handle, the runs' four routes landing wrong on both sides of a line, and a forward window) before the
+card is registered and before any code; the three strongest independent ones are kept and the table goes in the note's
+`## Stump screen` (`precut.py` from 2026-11-13). The platform's runs are the only measure of difficulty: no judge,
+reader or in-house pass solves the task, so the idea has to hold on paper first.
 
-**Our own live builds against the page** (`skeleton.py closed`): of the builds READY in slots 1 to 10, task8 v20
-turns on a lesson the read of 2026-11-21 closed (a second reading anchored on the first, measured on scripts also
-marked cold: the calibration card), task1 v6 and task4 v14 turn on lessons next to a card (the completeness card and the margin card), and task5 v5 and task9 v4 read open by key (task5's three stumps are
-recording shares measured against an independent count, which a reviewer may read as the completeness card whatever
-the key says). Among the older builds task12, task15, task19 and task21 turn on a closed lesson and task12 and
-task15 are stacks. Each was registered before its card and meets the rule as a WARN; each is a return risk at
-review, and a re-root moves its deciding lesson to the open ground.
+**Our own live builds against the page** (`skeleton.py closed`): of the builds READY in slots 1 to 10, task8 v20 turns
+on a lesson the read of 2026-11-21 closed (a second reading anchored on the first, measured on scripts also marked
+cold: the calibration card), task1 v6 and task4 v14 turn on lessons next to a card (the completeness card and the
+margin card), and task5 v5 and task9 v4 read open by key (task5's three stumps are recording shares measured against
+an independent count, which a reviewer may read as the completeness card whatever the key says). Among the older
+builds task12, task15, task19 and task21 turn on a closed lesson and task12 and task15 are stacks. Each was registered
+before its card and meets the rule as a WARN; each is a return risk at review, and a re-root moves its deciding lesson
+to the open ground.
 
 ## Part 1d. The core: the review's own run, and stumps of construction
 
@@ -478,18 +490,19 @@ difficulty, never a chain, and two of the three decide on lessons the page holds
    calibration sample or its record fail for a reason another record shows and its own placebo cannot see; or the run
    retreats, which is a loss only because the prompt asks for a committed figure and the pack carries what an
    estimate needs (L43, L44, L53). A member the rigorous route files right is forced.
-3. **A referee or a falsification check, never a key and never a calibration set.** Each sheet's determinism passed
-   on shipped evidence that rules between estimators: a random labelled pilot in one arm, a dated item on two of
-   three conditions, earlier years the treatment never reached. The golden reproduces the slice, each rival misses it
-   by a figure ("pinned out by the pilot", "rebutted by shipped evidence", "fails its own test"), and the slice does
-   not cover the target. **A referee is a calibration set first**: runs never read it raw; they calibrate the whole chain on it end to end, conditioned on the other instruments shipped, and carry it to the members. So a slice that observes the target, or a stump's
-   own quantity, under the members' instruments is shipped only where the calibrated run route on it (rule 7) files
-   the wrong call. Otherwise the call is forced by a falsification check: a statistic of the members' own records
-   that the golden's model reproduces and each rival misses, with no file observing the target (example 17's
-   qualifying share within the households that say they are falling behind, rising across the deadline bands while
-   their share of the sample stays flat), with the leave-one-out and leave-two-out table beside it. `corelib.py`
-   takes either (`referee` or `falsification`). Where a fork has neither, the design is changed until it has one; a
-   convention is filed only for the WHAT (Part 5).
+3. **A referee or a falsification check, never a key and never a calibration set.** Each sheet's determinism passed on
+   shipped evidence that rules between estimators: a random labelled pilot in one arm, a dated item on two of three
+   conditions, earlier years the treatment never reached. The golden reproduces the slice, each rival misses it by a
+   figure ("pinned out by the pilot", "rebutted by shipped evidence", "fails its own test"), and the slice does not
+   cover the target. **A referee is a calibration set first**: runs never read it raw; they calibrate the whole chain
+   on it end to end, conditioned on the other instruments shipped, and carry it to the members. So a slice that
+   observes the target, or a stump's own quantity, under the members' instruments is shipped only where the calibrated
+   run route on it (rule 7) files the wrong call. Otherwise the call is forced by a falsification check: a statistic
+   of the members' own records that the golden's model reproduces and each rival misses, with no file observing the
+   target (example 17's qualifying share within the households that say they are falling behind, rising across the
+   deadline bands while their share of the sample stays flat), with the leave-one-out and leave-two-out table beside
+   it. `corelib.py` takes either (`referee` or `falsification`). Where a fork has neither, the design is changed until
+   it has one; a convention is filed only for the WHAT (Part 5).
 4. **One sentence does not cover the members.** "Telling a solver 'net the reversals' still leaves linkage,
    weighting, annualisation, timing validation, the hypertension extension and the older-group break to do." Either
    independent stumps open different members (Part 3.4), or one correction's identifying assumption is checked on
@@ -514,27 +527,30 @@ difficulty, never a chain, and two of the three decide on lessons the page holds
    figure that moves with another step's stump (`steps independent`), a hard step that keeps over half its points
    with its own stumps lost, or a step with fewer than two criteria.
 7. **The runs' recorded routes are the opponent, and the misses fall on both sides of a line.** The careful column is
-   not our hurried route: frontier runs fit every correction a shipped file lets them check, at full strength with the residual integrated, so a design whose misses all fall on one side of the line loses to them. So
-   `core.py` implements four routes beside the lattice (`run_routes`), each filing a wrong call and each priced on the
-   rubric at 50 or under. Each is an estimator run on the simulated world, never a figure typed into the spec: the
-   generous route fits, by likelihood or least squares, every free parameter that any shipped file identifies,
-   integrates the residual and runs a held-out check, and a route whose parameter the designer sets is
-   not a run route. The four: the generous route (every correction the pack suggests at full strength, the uncertainty
-   integrated), the calibrated route (end to end on any slice that observes the target or a stump's quantity), the
-   hedge route (every signal noticed and kept as a sensitivity, the face value central: examples 16 and 17, L53) and
-   the cut-off route (a filter where a fitted model is needed: example 17's best run). Across the lattice and these
-   routes the misses fall above and below the golden's classes, so no blanket adjustment lands the call (`both sides
-   of the line`), and each stump is two-sided on its own: pushed past its fitted value to the far end a run might set, with everything else golden, it files a wrong call too
-   (`sides.over`, `stump S two-sided`). Each route is built against each stump's own mechanism and priced over its
-   whole family: the cut-off route is the filter a run puts in place of that stump's fit, at every cut it could
-   choose (`"cutoff:<label>"` keys), the calibrated route every slice it could match to the target, chosen per member
-   to match that member's own distribution (a run that sees one global setting fail picks one per member). And no stump has a validation handle (stump-screen test 18): where a shipped file lets a run score
+   not our hurried route: frontier runs fit every correction a shipped file lets them check, at full strength with the
+   residual integrated, so a design whose misses all fall on one side of the line loses to them. So `core.py`
+   implements four routes beside the lattice (`run_routes`), each filing a wrong call and each priced on the rubric at
+   50 or under. Each is an estimator run on the simulated world, never a figure typed into the spec: the generous
+   route fits, by likelihood or least squares, every free parameter that any shipped file identifies, integrates the
+   residual and runs a held-out check, and a route whose parameter the designer sets is not a run route. The four: the
+   generous route (every correction the pack suggests at full strength, the uncertainty integrated), the calibrated
+   route (end to end on any slice that observes the target or a stump's quantity), the hedge route (every signal
+   noticed and kept as a sensitivity, the face value central: examples 16 and 17, L53) and the cut-off route (a filter
+   where a fitted model is needed: example 17's best run). Across the lattice and these routes the misses fall above
+   and below the golden's classes, so no blanket adjustment lands the call (`both sides of the line`), and each stump
+   is two-sided on its own: pushed past its fitted value to the far end a run might set, with everything else golden,
+   it files a wrong call too (`sides.over`, `stump S two-sided`). Each route is built against each stump's own
+   mechanism and priced over its whole family: the cut-off route is the filter a run puts in place of that stump's
+   fit, at every cut it could choose (`"cutoff:<label>"` keys), the calibrated route every slice it could match to the
+   target, chosen per member to match that member's own distribution (a run that sees one global setting fail picks
+   one per member). And no stump has a validation handle (stump-screen test 18): where a shipped file lets a run score
    the stump's own quantity, the run fits the correction and checks it there. The stump the runs have been seen to
    lose is a parameter they must set to reach the figure, whose default (a pooled value, today's level, a literature
    constant, the same as another group, independence, a pro-rata split, the face value) the world's process makes
    false across every unit, identified only through a covariate the run builds from another file or an internal
-   consistency check, with no file that hands it over (L53; examples 16 and 17). The estimand is a forward window (test 20), never the record's own mean restated. The note's Frontier check carries `Run routes:`, `Validation handles:` and
-   `Forward window:` (`precut.py`, from `RUNS_FROM`).
+   consistency check, with no file that hands it over (L53; examples 16 and 17). The estimand is a forward window
+   (test 20), never the record's own mean restated. The note's Frontier check carries `Run routes:`, `Validation
+   handles:` and `Forward window:` (`precut.py`, from `RUNS_FROM`).
 
 **How the core is found** (`references/core-method.md`). Level 5 is an exposure matrix: members down the side,
 judgments across the top, and three or more judgments that each flip a different member, so every shortcut files a
@@ -549,16 +565,16 @@ and it has a graded figure of its own.
 
 **The core is designed first and handed over as numbers.** The stump architect (`.claude/agents/stump-architect.md`,
 the strongest model at its highest effort; `/draw`, or stages 0 to 2 of `/build`) writes the note's `## Stump core`
-(`Unobserved part:`, `Instruments:`, `Referee:`, `Strongest standard route:`, `Said out loud:`, `Worth:`,
-`Regimes:`) and `generator/core.py`: the world's observation process on arrays, the truth, the golden estimator,
-every route of rule 2, the lattice of shortcuts, the referee's scores and the variant battery, ending on
-`corelib.run(spec)` (`corelib.py`: it prints the core table and `CORE PASS level 5`, `level 4` or `CORE FAIL`, and
-its selftest holds thirty-one cases). Nothing in the note is typed that core.py did not print. The build (`/build` from stage 3) wraps core.py in the organisation's systems,
-files and documents under the note's `## Build brief` (`World:`, `Frozen:`, `Files:`, `Never filed:`, `Goldens:`,
-`Free:`) and moves no switch, size, margin or estimator in it. When the cut pack breaks a core assertion the build
-stops and the architect is resumed with the failing figure; a margin is never repaired by the builder.
-`precut.py` refuses a card registered from `CORE_FROM` without both sections, or whose `generator/core.py` does not
-exit 0 on `CORE PASS`.
+(`Unobserved part:`, `Instruments:`, `Referee:`, `Strongest standard route:`, `Said out loud:`, `Worth:`, `Regimes:`)
+and `generator/core.py`: the world's observation process on arrays, the truth, the golden estimator, every route of
+rule 2, the lattice of shortcuts, the referee's scores and the variant battery, ending on `corelib.run(spec)`
+(`corelib.py`: it prints the core table and `CORE PASS level 5`, `level 4` or `CORE FAIL`, and its selftest holds
+thirty-one cases). Nothing in the note is typed that core.py did not print. The build (`/build` from stage 3) wraps
+core.py in the organisation's systems, files and documents under the note's `## Build brief` (`World:`, `Frozen:`,
+`Files:`, `Never filed:`, `Goldens:`, `Free:`) and moves no switch, size, margin or estimator in it. When the cut pack
+breaks a core assertion the build stops and the architect is resumed with the failing figure; a margin is never
+repaired by the builder. `precut.py` refuses a card registered from `CORE_FROM` without both sections, or whose
+`generator/core.py` does not exit 0 on `CORE PASS`.
 
 **Never a template.** The three tasks are on file as skeletons (`fingerprint/corpus/client_skeletons.json`, ids
 `review:2d1b99c1`, `review:52ab454f`, `review:d311cbf0`) and the guard refuses a reskin at the pair severities. No
@@ -608,14 +624,14 @@ wrong, and counts two things: the units where the hurried route misreads, and th
 When every misreading decides, the factor sits only where it decides whatever the family's footprint. task6's
 architecture 7 listed callers slowing late in five of seven incidents, a footprint that passed, while the form that
 misled (a blocked caller ending further over its curve than the faulting service) sat in one incident, which alone
-decided one service: the returned shape again. It was rebuilt with the form in three incidents, two deciding
-different services and one deciding nothing, and `checks.py` asserts a misreading where nothing turns on it. **Calibrate on the client's seven designs** (the
-deep-reasoning page's exercise): a 12 per cent dip added to the four control stores in the launch month, send back;
-a public discharge file needing risk adjustment, shrinkage, a decomposition and intervals, keep; a churn flag
-recoded in one region from the decision month, send back; a replaced river gauge found by comparing neighbours
-inside a flood-frequency, persistence and return-level task, keep; a treatment that works only on one app version
-present only in the last two treated weeks, send back; competing exits as the one hard step on public loan data,
-keep but thin; survey microdata losing points at three different steps, keep.
+decided one service: the returned shape again. It was rebuilt with the form in three incidents, two deciding different
+services and one deciding nothing, and `checks.py` asserts a misreading where nothing turns on it. **Calibrate on the
+client's seven designs** (the deep-reasoning page's exercise): a 12 per cent dip added to the four control stores in
+the launch month, send back; a public discharge file needing risk adjustment, shrinkage, a decomposition and
+intervals, keep; a churn flag recoded in one region from the decision month, send back; a replaced river gauge found
+by comparing neighbours inside a flood-frequency, persistence and return-level task, keep; a treatment that works only
+on one app version present only in the last two treated weeks, send back; competing exits as the one hard step on
+public loan data, keep but thin; survey microdata losing points at three different steps, keep.
 
 ### 2.3 The client's three tests: one fact, clean data, effort
 
@@ -995,8 +1011,8 @@ cutover as the answer; a validated decoy; a grouping alone; an estimator family 
       (any two hard steps lost 45 or under, the reflex route 35 or under, each stump with figures of its own step)
 - [ ] Every hidden factor through the three conditions and the house rule; none refused
 - [ ] The stump factorial (Part 3.3) on paper before the generator and computed on the cut pack: the careful pass is
-      the reflex route, two or more stumps each necessary, none sufficient alone, level 4 at three steps with two hard, 5 at four or at
-      three all hard
+      the reflex route, two or more stumps each necessary, none sufficient alone, level 4 at three steps with two
+      hard, 5 at four or at three all hard
 - [ ] The effort test measured by `effort.py`: quick a third or less, strictly increasing, thorough all, the
       largest hint a third or less, the pair estimate 45 or under
 - [ ] Data provenance: the process simulated or the public source, three or more genuine patterns, problems by

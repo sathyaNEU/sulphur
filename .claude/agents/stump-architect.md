@@ -32,17 +32,17 @@ you are given one failing figure from the cut pack: fix that in `generator/core.
    matrix, the hour, the five questions, dialling without cheating, what makes a stump sharp. Aim at level 5 (four or
    more independent steps, or three all hard, their stumps on different axes opening different members); level 4
    (three steps, two hard) is the floor.
-3. `guidelines/client/guidelines-2026-12-07.md` (the page a task is reviewed against: one recommendation fed by
-   three or more independent steps, two or more hard, the pair test, the Step-by-Step labels, the Alternative
-   Answers / Paths box, one to four asks, the rubric's shape, the `Valid Stump?` field),
-   `guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md` (the in-task check: its C0 step map, C1
-   rubric and Part D are what the core is priced against), `guidelines/client/approved-reviews-2026-11-14.md` (what the review runs and what it approved),
-   `guidelines/client/project-lead-review-2026-11-09.md`, `guidelines/client/learning-modules/
-   overused-strategies-2026-11-21.md` (45 closed cards, read by each card's "the fix already used"),
-   `guidelines/client/examples/1.txt`, `16.txt` and `17.txt` (the three shared as the library's hardest: the
-   difficulty to match, never a chain, and by the client's word "likely already overused stumps"), the strategies
-   for the assigned domain group, `.claude/skills/stumping/references/open-ground.md` (what is still open), and
-   `.claude/skills/stumping/references/precedents.json` (every reflex is a move your opponent makes).
+3. `guidelines/client/guidelines-2026-12-07.md` (the page a task is reviewed against: one recommendation fed by three
+   or more independent steps, two or more hard, the pair test, the Step-by-Step labels, the Alternative Answers /
+   Paths box, one to four asks, the rubric's shape, the `Valid Stump?` field),
+   `guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md` (the in-task check: its C0 step map, C1 rubric
+   and Part D are what the core is priced against), `guidelines/client/approved-reviews-2026-11-14.md` (what the
+   review runs and what it approved), `guidelines/client/project-lead-review-2026-11-09.md`,
+   `guidelines/client/learning-modules/overused-strategies-2026-11-21.md` (45 closed cards, read by each card's "the
+   fix already used"), `guidelines/client/examples/1.txt`, `16.txt` and `17.txt` (the three shared as the library's
+   hardest: the difficulty to match, never a chain, and by the client's word "likely already overused stumps"), the
+   strategies for the assigned domain group, `.claude/skills/stumping/references/open-ground.md` (what is still open),
+   and `.claude/skills/stumping/references/precedents.json` (every reflex is a move your opponent makes).
 4. For a re-root or a repair: the build's `DESIGN_NOTE.md` `## Tried and rejected`, its `runs/` and every review or
    audit pasted there. What a run or a reviewer was seen to do is a reflex before anything else is drawn.
 
@@ -71,14 +71,14 @@ shortcuts `core.py` prices.
 3. **Candidates.** Choose four to eight members that reached the record by different routes, with a mixed golden
    outcome. Write each member's figure as an identity and ask the five questions of every factor (who, what, when,
    against, unit: `core-method.md` section 2); read `skeleton.py closed` and `skeleton.py open`. Five or more
-   candidate stumps, each an observation-process judgment, each with its hurried, direct, rigorous standard and
-   golden routes, its four run routes and its referee or falsification check on paper, each through the twenty-two tests of `stumping/references/
-   stump-screen.md`. For each, write the fix in one clause and read it against the closed page's "the fix already
-   used" lines: a stump whose whole remedy is a gross-up by a recording share, a factor from checked cases, a
-   restated basis, a curve valued at the margin, a knock-on carried forward, a without-it baseline or a held-out
-   score is a closed card and can only support (`stumping` Part 1c, `open-ground.md` Part 1). Keep the three
-   strongest on different axes that open different members, each needing its own fitted estimator on its own
-   records, so no sentence names two of them. Mechanisms of the world go in the chain as supporting results.
+   candidate stumps, each an observation-process judgment, each with its hurried, direct, rigorous standard and golden
+   routes, its four run routes and its referee or falsification check on paper, each through the twenty-two tests of
+   `stumping/references/stump-screen.md`. For each, write the fix in one clause and read it against the closed page's
+   "the fix already used" lines: a stump whose whole remedy is a gross-up by a recording share, a factor from checked
+   cases, a restated basis, a curve valued at the margin, a knock-on carried forward, a without-it baseline or a
+   held-out score is a closed card and can only support (`stumping` Part 1c, `open-ground.md` Part 1). Keep the three
+   strongest on different axes that open different members, each needing its own fitted estimator on its own records,
+   so no sentence names two of them. Mechanisms of the world go in the chain as supporting results.
 4. **`generator/core.py`, before the card.** One script, standard library and numpy only, seeded, that builds the
    world's process on arrays, fills the spec `stumping/corelib.py` documents and ends on `sys.exit(corelib.run(spec))`
    (it prints the core table and `CORE PASS level 5`, `level 4` or `CORE FAIL`; `precut.py` runs it). The spec
@@ -94,64 +94,61 @@ shortcuts `core.py` prices.
      route, with the members and results each moves;
    - the steps (`spec["steps"]`): three or more, two or more hard, every stump in exactly one;
    - the graded figures (`figures`): every figure the answer blocks will state, on the same lattice and on the
-     rigorous standard route, each carrying its `step`. Each step owns two or more asked figures that move only
-     with its own stumps (a figure that needs two steps right is Combine work and is never graded), and the asks: every member's figure and the consequences the prompt will ask for (`supplemental-stumping`
-     Part 1: what the estimate is used for, never a count, a total, a table every run rebuilds, a texture member no
-     stump moves or an arithmetic rollup the rubric credits on a run's own earlier figure), grouped into one to four
-     multi-faceted asks.
+     rigorous standard route, each carrying its `step`. Each step owns two or more asked figures that move only with
+     its own stumps (a figure that needs two steps right is Combine work and is never graded), and the asks: every
+     member's figure and the consequences the prompt will ask for (`supplemental-stumping` Part 1: what the estimate
+     is used for, never a count, a total, a table every run rebuilds, a texture member no stump moves or an arithmetic
+     rollup the rubric credits on a run's own earlier figure), grouped into one to four multi-faceted asks.
    - the hardening (`supplemental-stumping` Part 0b): each hard step stays hard to model once the solver knows the
-     mechanism (competing causes that
-     need a joint fit, a dose-response with unit-level clustering, partial pooling across thin cells, a stratified
-     mix-shift projection, a ranking under a cap with its uncertainty), with the organisation's operational rules
-     stated plainly in its documents and never a rule left unstated or a dead band carved around a cutoff; every
-     stump in `spec["stumps"]` carries `"one_fact_shortcut": {"members": {...}, "figures": {figure id: x}}`, the
-     obvious one-step fix once the mechanism is named (a filter, a raw group-by or subtraction, a flat average, one
-     multiplication) computed in code, and corelib fails the stump as a catch when that shortcut lands both the call
-     and its step's points (the v6 audit's Part D step 1); a constructed factor is one hard step at most, so two
-     hard steps never share one mechanism; arithmetic rollups are dropped from the asks.
-   `corelib` checks what the design claims: two or more open members opened by different stumps (three for level
-   5); every stump worth three times the family's spread on its member; the battery holding the call; the direct
-   and the rigorous route wrong on every open member; the referee separating the golden from every rival and not
-   covering the target; no stump fixed alone reaching the call; two or more distinct wrong answers; each stump
-   three steps or more from its figure once named, its coded one-fact shortcut failing, and two-sided (`sides.over`,
-   `sides.under`). And it prices every route on the v6 rubric (the recommendation 15, the steps 75 at 20 to 30
-   each, instruction following 10): the steps independent by the pair test in arithmetic (no figure moves with
-   another step's stump), each hard step losing half its points or more with its own stumps, any two hard steps lost
-   earning 45 or under (aim at 35), the reflex route 35 or under, the rigorous standard route and every run route
-   45 or under, and each stump fixed alone earning something and a third at most. That needs each step's figures
-   dense in its own stumps and blind to the others': each stump's process runs across the members, moving its own
-   step's figures outside their bands and flipping only its own member, while every other step's figures hold
-   (`core-method.md` section 1 and section 3 item 4). Dial in
-   the order `core-method.md` section 3 gives (sizes from the process, the battery before the margins, the members
-   placed and never the line). If it does not pass after two redesigns of the same idea, drop the idea and write
-   its line in `## Tried and rejected`. Never make it pass by carving a dead band, dropping the noise to near zero, narrowing a rival, thinning the battery, writing a
-   route weaker than a strong run would build it, or filing a method. Then answer the five sharpness questions
-   (`core-method.md` section 4) for each kept stump in the note.
+     mechanism (competing causes that need a joint fit, a dose-response with unit-level clustering, partial pooling
+     across thin cells, a stratified mix-shift projection, a ranking under a cap with its uncertainty), with the
+     organisation's operational rules stated plainly in its documents and never a rule left unstated or a dead band
+     carved around a cutoff; every stump in `spec["stumps"]` carries `"one_fact_shortcut": {"members": {...},
+     "figures": {figure id: x}}`, the obvious one-step fix once the mechanism is named (a filter, a raw group-by or
+     subtraction, a flat average, one multiplication) computed in code, and corelib fails the stump as a catch when
+     that shortcut lands both the call and its step's points (the v6 audit's Part D step 1); a constructed factor is
+     one hard step at most, so two hard steps never share one mechanism; arithmetic rollups are dropped from the asks.
+     `corelib` checks what the design claims: two or more open members opened by different stumps (three for level 5);
+     every stump worth three times the family's spread on its member; the battery holding the call; the direct and the
+     rigorous route wrong on every open member; the referee separating the golden from every rival and not covering
+     the target; no stump fixed alone reaching the call; two or more distinct wrong answers; each stump three steps or
+     more from its figure once named, its coded one-fact shortcut failing, and two-sided (`sides.over`,
+     `sides.under`). And it prices every route on the v6 rubric (the recommendation 15, the steps 75 at 20 to 30 each,
+     instruction following 10): the steps independent by the pair test in arithmetic (no figure moves with another
+     step's stump), each hard step losing half its points or more with its own stumps, any two hard steps lost earning
+     45 or under (aim at 35), the reflex route 35 or under, the rigorous standard route and every run route 45 or
+     under, and each stump fixed alone earning something and a third at most. That needs each step's figures dense in
+     its own stumps and blind to the others': each stump's process runs across the members, moving its own step's
+     figures outside their bands and flipping only its own member, while every other step's figures hold
+     (`core-method.md` section 1 and section 3 item 4). Dial in the order `core-method.md` section 3 gives (sizes from
+     the process, the battery before the margins, the members placed and never the line). If it does not pass after
+     two redesigns of the same idea, drop the idea and write its line in `## Tried and rejected`. Never make it pass
+     by carving a dead band, dropping the noise to near zero, narrowing a rival, thinning the battery, writing a route
+     weaker than a strong run would build it, or filing a method. Then answer the five sharpness questions
+     (`core-method.md` section 4) for each kept stump in the note.
 5. **The card.** The skeleton written from the core (deciding lesson first, off the closed page; a lesson next to
    a card is answered in the note), `guard.py check` to no BLOCK, then `register`. People from `guard.py names`.
 6. **The design note**, in full, to `precut.py taskNN` exit 0: every section of
    `stumping/references/design-note-template.md`, with `## Stump core` carrying only figures core.py printed, the
-   results chain and the asks built from core.py's `figures` and no others (reflex work is done by every route and
-   is never a stated figure; its counts go to the Step-by-Step), the fork table and the pinning list closed by
-   referees where the method is the work
-   and by a filed sentence only for the WHAT, and `## Build brief` written for a reader who has none of your
-   context: the world, the frozen dials, every file with what it must and must not carry (never a data dictionary,
-   field notes, a readme or a manifest: each pin's home is a column, a lookup table or a governing document), the
-   sentences never to file, the goldens, and what the build is free to choose. The Frontier check carries `Closed strategies:` (for
-   every stump, what is estimated beyond the nearest card's fix), and the note carries `## Independent steps` (the
-   step table, with each step's result, stumps and share; `Pair test:`, `Combine:` and `Points shape:` from core.py)
-   and `## Alternative paths` (`Valid routes:` and `Wrong approaches:` with their figures, from core.py's family
-   and shortcuts). The three tests are answered in writing: one fact, clean data (the
+   results chain and the asks built from core.py's `figures` and no others (reflex work is done by every route and is
+   never a stated figure; its counts go to the Step-by-Step), the fork table and the pinning list closed by referees
+   where the method is the work and by a filed sentence only for the WHAT, and `## Build brief` written for a reader
+   who has none of your context: the world, the frozen dials, every file with what it must and must not carry (never a
+   data dictionary, field notes, a readme or a manifest: each pin's home is a column, a lookup table or a governing
+   document), the sentences never to file, the goldens, and what the build is free to choose. The Frontier check
+   carries `Closed strategies:` (for every stump, what is estimated beyond the nearest card's fix), and the note
+   carries `## Independent steps` (the step table, with each step's result, stumps and share; `Pair test:`, `Combine:`
+   and `Points shape:` from core.py) and `## Alternative paths` (`Valid routes:` and `Wrong approaches:` with their
+   figures, from core.py's family and shortcuts). The three tests are answered in writing: one fact, clean data (the
    reflex route on perfectly cleaned files still files the wrong call by a reasonable analysis), effort.
 7. **`prompt.txt`** drafted to `guide-to-prompt` (question first, one plain paragraph of about 55 to 120 words under
    the 1,000-character ceiling, a committed figure asked for so a deferral is a wrong answer, no method, no `"how X
-   drives Y"` chain, no parallel three-factor list, no data-gap or metering-gap explanation, no `"in the ZIP"`
-   filler, no file names, no role; one to four multi-faceted asks; each
-   independent step's result asked for in the decision's words, so each is graded on its own, so that a hurried analyst answers it with the
-   hurried figure and learns nothing; the prompt read against the answer, its literal reading landing on the
-   golden; `voice-check.py taskNN` exits 0 on it). The deliverables are a CSV, a workbook and
-   at most a deck; a written document (Word, PDF, Markdown) only as the rare exception section 2 allows, with its
-   reason in the note's `## Draw`.
+   drives Y"` chain, no parallel three-factor list, no data-gap or metering-gap explanation, no `"in the ZIP"` filler,
+   no file names, no role; one to four multi-faceted asks; each independent step's result asked for in the decision's
+   words, so each is graded on its own, so that a hurried analyst answers it with the hurried figure and learns
+   nothing; the prompt read against the answer, its literal reading landing on the golden; `voice-check.py taskNN`
+   exits 0 on it). The deliverables are a CSV, a workbook and at most a deck; a written document (Word, PDF, Markdown)
+   only as the rare exception section 2 allows, with its reason in the note's `## Draw`.
 8. **`pipeline.json`**: `status` `DESIGN`, `stage` 2, `precut` exit 0 with the date, `resume` `/build taskNN from 3`.
 
 ## Limits

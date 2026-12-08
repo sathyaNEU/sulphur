@@ -1,37 +1,39 @@
 ---
 name: build-pipeline
-description: "The stage machine from an assigned Sulfur domain and analysis type to a submitted task: intake, draw, design (precut.py on the results chain), build (effort.py on the generator's passes), the leak reader and judge together, ready for the platform, the two runs triaged result by result with the platform's Holistic Audit v4 replayed beside them, submit. Owns pipeline.json, the stage gates, gates.py (every free gate in one pass), effort per role, the commit points, the run triage and its routes (/fix-determinism, /fix-rubric, a surface trigger rebuilt as analysis, redesign), freeze.py, status.py and re-rooting. Invoked by /build, /triage-runs, /holistic-check, the two fix commands, and when resuming a build in flight."
+description: "The stage machine from an assigned Sulfur domain and analysis type to a submitted task: intake, draw, design (precut.py on the results chain), build (effort.py on the generator's passes), the leak reader and judge together, ready for the platform, the two runs triaged result by result with the platform's Holistic Audit v6 replayed beside them, submit. Owns pipeline.json, the stage gates, gates.py (every free gate in one pass), effort per role, the commit points, the run triage and its routes (/fix-determinism, /fix-rubric, a surface trigger rebuilt as analysis, redesign), freeze.py, status.py and re-rooting. Invoked by /build, /triage-runs, /holistic-check, the two fix commands, and when resuming a build in flight."
 ---
 
 # Build pipeline
 
-Every gate is a script's exit status or a thread's verdict; no thread runs before the free gates pass. A build has
-two hands: the **stump architect** designs the core on the strongest model at its highest effort (stages 0 to 2,
+Every gate is a script's exit status or a thread's verdict; no thread runs before the free gates pass. A build has two
+hands: the **stump architect** designs the core on the strongest model at its highest effort (stages 0 to 2,
 `stumping` Part 1d), and the **build** executes the architect's brief in the session's main thread on Opus 5.5 at high
 (stages 3 to 5). The other spawned agents exist where isolation is the point (the leak reader and the judge must not
-have seen the design; the run triage must not be the designer arguing for its own design). There is no solver round: difficulty is screened on paper before any code (the
-stump screen), argued in the note (`precut.py`), computed from the generator's own passes (`effort.py`) and measured
-by the platform's two runs; the judge replays the platform's Holistic Audit v4 (determinism only before the runs,
-the whole audit on them) and the leak reader checks leaks only. **`python3 .claude/skills/build-pipeline/gates.py taskNN`** runs every free gate in one
-pass (precut, effort, tells, voice-check, leak, figures, stump, containers, guard heart and surface) and prints one
-summary.
+have seen the design; the run triage must not be the designer arguing for its own design). There is no solver round:
+difficulty is screened on paper before any code (the stump screen), argued in the note (`precut.py`), computed from
+the generator's own passes (`effort.py`) and measured by the platform's two runs; the judge replays the platform's
+Holistic Audit v6 (determinism only before the runs, the whole audit on them) and the leak reader checks leaks only.
+**`python3 .claude/skills/build-pipeline/gates.py taskNN`** runs every free gate in one pass (precut, effort, tells,
+voice-check, leak, figures, stump, containers, guard heart and surface) and prints one summary.
 
 ## The stages
 
 | # | Stage | Skills | Gate to leave the stage |
 |---|---|---|---|
 | 0 | intake | `fingerprint` (`recent`, `coverage`) | the assigned subdomain and analysis type named; the data route chosen (a simulated process or a public source, `dataset-generation` §2); `taskNN` from `status.py new`; `pipeline.json` with `status` `DRAWING` and `"doctrine": "throughout"` |
-| 1 | draw (the architect) | `guide-to-prompt`, `stumping`, `fingerprint` (`mechanisms`, `slots`, `check`, `register`, `names`; `skeleton.py closed`) | the observation process written and the unobserved part of the decision's quantity named (`stumping` Part 1d); the client's guidelines of 11/20 and its closed strategies read (`guidelines/client/guidelines-2026-11-20.md`; `guidelines/client/learning-modules/overused-strategies-2026-11-21.md`, 45 cards, `stumping` Part 1c) and the two or three decisive steps chosen off them, none a closed card's fix; **the stump screen passed on paper** (`stumping/references/stump-screen.md`: five or more candidate traps written, each through the twenty-two tests (zero construction tells and a coded one-fact shortcut among them), the three strongest that open different members kept, the four run routes implemented and landing wrong on both sides of a line) and **proved in `generator/core.py`** (the truth, the golden, the hurried, direct and most rigorous standard routes, the lattice of shortcuts, the referee's scores and the variant battery, ending on `stumping/corelib.py`'s `CORE PASS level 4` or `5` on the house rubric and, for a card registered from 2026-11-23, the v4-ECF rubric with every stump's `one_fact_shortcut` coded; found by `stumping/references/core-method.md`) before the card is registered; the client's strategies for the domain group read (`stumping/references/sulfur-strategies.md`); the weight and answer shape not leaned on recently; card at PASS or answered WARN against every card and every approved build in the ledger, carrying `answer_shape`, `weight` and `chain_signature`; the results chain sketched (four or more results, three or more areas) with the one-fact test answered; people drawn; commit `DRAWN (taskNN)` |
-| 2 | design (the architect) | `stumping` (the results chain, the hidden factor record, the effort test, **the stump factorial, Part 3.3**, **the core, Part 1d**), `determinism-check` (bands, closure), `supplemental-stumping`, `guide-to-prompt` | **`precut.py taskNN` exit 0** (runs `voice-check.py`) with `## Stump core` and `## Build brief` written and `python3 taskNN/generator/core.py` exit 0; its `## Stump factorial` read off core.py: two or more stumps each necessary, none sufficient alone on the reflex route, or the draw dies on paper; **the rubric priced by core.py** (`supplemental-stumping` Part 0: a run that loses any one stump earns 50 or under, the reflex route 30 or under, the rigorous standard route 50 or under; and the v4-ECF rows of Part 0b: one stump lost 50 or under, two lost 35 or under, the reflex route 25 or under, no silent figure, half or more of the non-ECF ask figures moving under two or more stumps, every stump's coded one-fact shortcut failing, binding on a card registered from 2026-11-23 and a WARN before), with the prompt asking only for figures downstream of the stumps; every defensible rival on every result run on the clean truth and landing inside its band or ruled out by named data |
+| 1 | draw (the architect) | `guide-to-prompt`, `stumping`, `fingerprint` (`mechanisms`, `slots`, `check`, `register`, `names`; `skeleton.py closed`) | the observation process written and the unobserved part of the decision's quantity named (`stumping` Part 1d); the client's page of 12/07, its Holistic Audit v6 and its closed strategies read (`guidelines/client/guidelines-2026-12-07.md`; `guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`; `guidelines/client/learning-modules/overused-strategies-2026-11-21.md`, 45 cards, `stumping` Part 1c) and the three or more independent steps chosen off them, two or more hard, no hard step a closed card's fix; **the stump screen passed on paper** (`stumping/references/stump-screen.md`: five or more candidate traps written, each through the twenty-two tests (zero construction tells and a coded one-fact shortcut among them), the three strongest that open different members kept, the four run routes implemented and landing wrong on both sides of a line) and **proved in `generator/core.py`** (the truth, the golden, the hurried, direct and most rigorous standard routes, the lattice of shortcuts, the referee's scores and the variant battery, ending on `stumping/corelib.py`'s `CORE PASS level 4` or `5` on the v6 rubric with `spec["steps"]` declared, every figure on its step and every stump's `one_fact_shortcut` coded; found by `stumping/references/core-method.md`) before the card is registered; the client's strategies for the domain group read (`stumping/references/sulfur-strategies.md`); the weight and answer shape not leaned on recently; card at PASS or answered WARN against every card and every approved build in the ledger, carrying `answer_shape`, `weight` and `chain_signature`; the results chain sketched (four or more results, three or more areas) with the one-fact test answered; people drawn; commit `DRAWN (taskNN)` |
+| 2 | design (the architect) | `stumping` (the results chain, the hidden factor record, the effort test, **the stump factorial, Part 3.3**, **the core, Part 1d**), `determinism-check` (bands, closure), `supplemental-stumping`, `guide-to-prompt` | **`precut.py taskNN` exit 0** (runs `voice-check.py`) with `## Stump core` and `## Build brief` written and `python3 taskNN/generator/core.py` exit 0; its `## Stump factorial` read off core.py: two or more stumps each necessary, none sufficient alone on the reflex route, or the draw dies on paper; **the rubric priced by core.py on the v6 shape** (`supplemental-stumping` Parts 0 and 0b: three or more independent steps, two or more hard, each owning two or more criteria that move with its own stumps only; any two hard steps lost 45 or under, aimed at 35; the reflex route 35 or under; the rigorous standard route and every run route 45 or under; every stump's coded one-fact shortcut failing), the note's `## Independent steps` and `## Alternative paths` written, with the prompt asking for each step's result in the decision's words; every defensible rival on every result run on the clean truth and landing inside its band or ruled out by named data |
 | 3 | build (this thread, executing `## Build brief`) | `dataset-generation`, `determinism-check`, `submission-writeup`, `golden-realism`, `reduce-house-fixes`, `leak-check`, `fingerprint` | generator green, every fork asserted, the bar block (`dataset-generation` §7.1, R1 to R7) green; **`effort.py taskNN` exit 0** with the note agreeing; `verify`; two byte-identical builds; the input gates; `metadata.json`; `figures_check.py` exit 0; **`construction_tells.py taskNN` exit 0** (gates.py's `tells` gate: no dead band around a threshold, no zero-variance lag, no deterministic count inequality, no near-noiseless fit, no step cliff); realism sweep; house-fix register; **`audit_containers.py taskNN` exit 0** (`reduce-house-fixes` H1: every container from the house writers, distinct stamps); `leak.py` not LEAK; `guard.py surface` clean and `heart` not BLOCK |
-| 4 | check | `leak-check` (reader), `determinism-check` (judge) | both spawned in one message, in the background. Reader: no sentence that hands over a result's step, no helping file, quoted sentences execute to the golden, no fork on any result. Judge (determinism mode: the platform's Holistic Audit v4, Step 0, Part A and Part B, through `determinism-check/holistic.py`; each deciding figure derived from the pack before it is compared with the blocks, a fork list of twelve or more run in code, the strongest standard rival computed and refuted by a shipped figure or reported, a pin quoted from the prompt or the data for every decision point that could move the call or NO PIN FOUND, the blocks rebuilt from the Step-by-Step alone; it never prices difficulty): DETERMINISTIC. Every finding fixed in the generator in one pass, stage 3 gates re-run; a FIX_NOW whose fixes only edit the answer blocks (a band, a stated convention, a wording) is not re-judged; re-judge once only when a fix moved a graded figure, the prompt or the pack; the reader re-runs only if a document or the prompt changed. SEND_BACK: the fork closed in the prompt or the pack (`/fix-determinism`) |
+| 4 | check | `leak-check` (reader), `determinism-check` (judge) | both spawned in one message, in the background. Reader: no sentence that hands over a result's step, no helping file, quoted sentences execute to the golden, no fork on any result. Judge (determinism mode: the platform's Holistic Audit v6, Step 0, Part A and Part B, through `determinism-check/holistic.py`; the Alternative Answers / Paths box's valid routes run in code and its wrong approaches' pins checked; every random step's seed stated and the call the same across seeds; each deciding figure derived from the pack before it is compared with the blocks, a fork list of twelve or more run in code, the strongest standard rival computed and refuted by a shipped figure or reported, a pin quoted from the prompt or the data for every decision point that could move the call or NO PIN FOUND, the blocks rebuilt from the Step-by-Step alone; it never prices difficulty): DETERMINISTIC. Every finding fixed in the generator in one pass, stage 3 gates re-run; a FIX_NOW whose fixes only edit the answer blocks (a band, a stated convention, a wording) is not re-judged; re-judge once only when a fix moved a graded figure, the prompt or the pack; the reader re-runs only if a document or the prompt changed. SEND_BACK: the fork closed in the prompt or the pack (`/fix-determinism`) |
 | 5 | ready | `fingerprint`, `reduce-house-fixes`, `submission-writeup` | the pre-ship check in the design note, the bar re-read against the built pack (the hidden factor record against the cut data, the effort test against `effort.py`); **every gate re-run on the final cut** (`gates.py taskNN`: `precut.py`, `effort.py`, `construction_tells.py`, `voice-check.py`, `leak.py`, `figures_check.py`, `stump_block_check.py`, `guard.py heart` and `surface`); `target.zip` and the golden ZIP (exactly the requested files) from the final rebuild, cut with each file's own save time; **`audit_containers.py taskNN` exit 0 on those zips**, the last command before the commit; card current; `status` `READY`; commit `READY (taskNN): <the call>` with both zips and `golden/` force-added; the author handed the prompt, the pack, the golden ZIP and the four answer blocks |
-| 6 | runs | the author, `/triage-runs` (the `run-triage` agent) | both runs' full text (the two rollouts of the submission) and the generated rubric saved under `runs/`, and `status` `RUNS` the moment both responses are saved; each run's losses mapped result by result and classed, the first wrong step named; each decisive step marked made or missed in each run; **the platform's Holistic Audit v4 replayed on the pair beside the triage** (the `determinism-judge` in holistic mode, `runs/holistic_check_v4.md`), its verdict, score and must_fix recorded in `pipeline.json` `holistic` and flagged to the author, nothing fixed on it unless the author says so; **the stump question's answer (How is each model stumped?) written into `submission.md` directly after the Final Recommendation, mandatory, before the scores and whatever the route**, emitted by the generator and checked against the saved runs (`stump_block_check.py taskNN` exit 0, gates.py's `stump` gate); both scores and the average recorded when the platform gives them; the route taken (below) |
-| 7 | submit | the author | triage `SUBMIT`; the Reward block filled from `pipeline.json`; the paste in order (Final Recommendation, How is each model stumped? as stage 6 wrote it, Supplementary Questions, Critical Components, Step-by-Step), the `stump` gate green; `status` `SUBMITTED`; commit `SUBMITTED (taskNN): <call>, runs <x> and <y>, average <z>`; later `APPROVED` or `RETURNED` from the review |
+| 6 | runs | the author, `/triage-runs` (the `run-triage` agent) | both runs' full text (the two rollouts of the submission) and the generated rubric saved under `runs/`, and `status` `RUNS` the moment both responses are saved; each run's losses mapped result by result and classed, the first wrong step named; each independent step marked made or missed in each run and each run's first break given its v6 label; **the platform's Holistic Audit v6 replayed on the pair beside the triage** (the `determinism-judge` in holistic mode, `runs/holistic_check_v6.md`), its verdict, score and must_fix recorded in `pipeline.json` `holistic` and flagged to the author, nothing fixed on it unless the author says so; **the form's Valid Stump? answer (How is each model stumped?, per hard step the runs missed under its step label: Where it fails, Why it's fair, Why it takes reasoning) written into `submission.md` directly after the Final Recommendation, mandatory, before the scores and whatever the route**, emitted by the generator and checked against the saved runs (`stump_block_check.py taskNN` exit 0, gates.py's `stump` gate); both scores and the average recorded when the platform gives them; the route taken (below) |
+| 7 | submit | the author | triage `SUBMIT`; the Reward block filled from `pipeline.json`; the paste in order (Final Recommendation, How is each model stumped? as stage 6 wrote it, Supplementary Questions, Step-by-Step, Alternative Answers / Paths), the `stump` and `steps` gates green; `status` `SUBMITTED`; commit `SUBMITTED (taskNN): <call>, runs <x> and <y>, average <z>`; later `APPROVED` or `RETURNED` from the review |
 
-Back to design: a reader finding a sentence that hands over a result or a fork on one; a FIX_NOW that moves a
-result's path; a reader or triage finding one thing carrying most of the results; a `construction_tells.py` FAIL; a coded one-fact shortcut that lands the call (a catch); a v4-ECF score over its bar on a card it binds; a triage `REDESIGN`; a review
-return that says the task hinges on one thing, a factor was planted, or the domain is a backdrop.
+Back to design: a reader finding a sentence that hands over a result or a fork on one; a FIX_NOW that moves a result's
+path; a reader or triage finding one thing carrying most of the results; a `construction_tells.py` FAIL; a coded
+one-fact shortcut that lands the call (a catch); a v6 row over its bar (two hard steps lost over 45, the reflex route
+over 35, a step without two criteria of its own) on a build it binds; a triage `REDESIGN`; a review return that says
+the task hinges on one thing, a factor was planted, or the domain is a backdrop.
 
 ## Effort per role
 
@@ -39,7 +41,7 @@ return that says the task hinges on one thing, a factor was planted, or the doma
 |---|---|---|---|
 | `stump-architect` (the brain: the core, the card, the note, the brief) | stages 0 to 2 of `/build`; `/draw` in the main thread; design judgments in `/fix-rubric` and `/fix-determinism` | Fable 5.2, xhigh (agent definition; `/draw` frontmatter) | the three or four judgments that stump the review's strongest run decide whether a build is approved; everything after them is execution |
 | The build (the body: generator around `core.py`, pack, goldens, blocks, pack repairs) | `/build` from stage 3, `/fix-determinism`, `/fix-rubric` | Opus 5.5, high (skill frontmatter) | it executes an exact brief; it never moves a frozen dial |
-| `determinism-judge` (one thread; the platform's Holistic Audit v4: determinism mode about 60 tool calls, holistic mode about 90) | determinism mode at stage 4 and in `/fix-determinism`; holistic mode in `/triage-runs` and `/holistic-check` | Opus 5.5, high (agent definition) | it replays the platform's own QC, whose forks cost a return each (task1, task7, task9, task13, task20, task24, task25); a thread of its own in a workspace that holds only what the audit gets, never the generator, the note, the figures file or the golden; one or two passes a build before the runs, one per saved pair |
+| `determinism-judge` (one thread; the platform's Holistic Audit v6: determinism mode about 60 tool calls, holistic mode about 90) | determinism mode at stage 4 and in `/fix-determinism`; holistic mode in `/triage-runs` and `/holistic-check` | Opus 5.5, high (agent definition) | it replays the platform's own QC, whose forks cost a return each (task1, task7, task9, task13, task20, task24, task25); a thread of its own in a workspace that holds only what the audit gets, never the generator, the note, the figures file or the golden; one or two passes a build before the runs, one per saved pair |
 | `leak-reader` | stage 4, `/leak-check` | Sonnet 5.5, medium (agent definition) | it reads and answers, it does not reason about method; no leak return on record since it was set |
 | `run-triage` | stage 6, `/triage-runs` | Opus 5.5, medium (agent definition) | reading two runs against a rubric |
 | `/approve` | author sign-off before upload | medium | mechanical |
@@ -85,11 +87,11 @@ the idea, the generator and the gates, in that order of value, so:
   finding otherwise. The build never widens a margin, files a method or adds an effect to pass a gate. Spawn a fresh
   build agent only when the session is near its context limit, briefed with `pipeline.json`, the design note and the
   finding.
-- **Stage 4 spawns `leak-reader` and `determinism-judge` together** (same pack, neither changes it). While they run, update the
-  card and write the pre-ship check. Collect both reports, fix everything in one generator pass, rebuild, and relay
-  nothing structural until both are in. Where they disagree on what a shipped sentence licenses, the judge
-  recomputed and the reader did not, so the judge settles it. In determinism mode the judge's report never
-  reprices the effort test and never sends a build back for difficulty.
+- **Stage 4 spawns `leak-reader` and `determinism-judge` together** (same pack, neither changes it). While they run,
+  update the card and write the pre-ship check. Collect both reports, fix everything in one generator pass, rebuild,
+  and relay nothing structural until both are in. Where they disagree on what a shipped sentence licenses, the judge
+  recomputed and the reader did not, so the judge settles it. In determinism mode the judge's report never reprices
+  the effort test and never sends a build back for difficulty.
 - **The free gates come first, always:** nothing with a token cost runs on a pack the scripts have not passed.
 - **No author checkpoints before READY.** The draw is shown in ten lines and the build carries on; the author can
   stop or redraw at any point, and `/approve` remains for a manual sign-off before upload.
@@ -98,36 +100,40 @@ the idea, the generator and the gates, in that order of value, so:
 
 The platform generates two runs from the prompt and `target.zip` (two rollouts of one submission; it can take more
 than twenty minutes), generates the rubric from the prompt and the answer blocks, and grades both. The bar is the
-average of the two under 60, with the losses analytical. Rollouts are cheap and the client has loosened its limit on
-them (the announcement of 2026-11-21: "you should still NOT be spamming"), so a pair is re-run on an unchanged
-submission only for a reason written into `pipeline.json` `runs.history` (a rollout that failed, stopped before the
-analysis or was cut short), never to draw a lower average; after any change to the prompt, the pack or the blocks
-the new pair is the measurement and the old one is history. `/triage-runs` saves the runs and the rubric under
-`runs/`, records the scores, and spawns `run-triage`, which maps where each run lost its points result by result and
-names the **first** place each run went wrong, classed on the client's table (`guidelines/client/deep-reasoning.md`, "Reading the runs").
-Beside it, the `determinism-judge` replays the platform's Holistic Audit v4 on the same saved pair (holistic mode;
-`/holistic-check` runs it alone). That audit is the QC the platform runs once the two responses are back, and its
-fail blocks a submission: it builds its own rubric from its reproduction (recommend at least 30 per cent, ideally
-about half), grades both runs on it against 0.65 (borderline from 0.60), runs the convention check wherever both
-runs reached the same alternative, and passes depth only at level 4 or 5 with a run failing at a decisive step on a
-valid label. Its verdict is recorded and flagged, and never changes the route below on its own: fixes wait for the
+average of the two below 50 (exactly 50 fails, with no borderline band), with the losses analytical. Rollouts are
+cheap and the client has loosened its limit on them (the announcement of 2026-11-21: "you should still NOT be
+spamming"), so a pair is re-run on an unchanged submission only for a reason written into `pipeline.json`
+`runs.history` (a rollout that failed, stopped before the analysis or was cut short), never to draw a lower average;
+after any change to the prompt, the pack or the blocks the new pair is the measurement and the old one is history.
+`/triage-runs` saves the runs and the rubric under `runs/`, records the scores, and spawns `run-triage`, which maps
+where each run lost its points result by result and names the **first** place each run went wrong, classed on the
+client's table (`guidelines/client/deep-reasoning.md`, "Reading the runs"). Beside it, the `determinism-judge` replays
+the platform's Holistic Audit v6 on the same saved pair (holistic mode; `/holistic-check` runs it alone). That audit
+is the QC the platform runs once the two responses are back, and its fail blocks a submission: it maps the independent
+steps (C0: each step's figures, hard or not, the pair test, the one-insight sentence), builds its own rubric from its
+reproduction on the v6 shape (the recommendation 15, the steps about 75 at 20 to 30 each, instruction following about
+10, nothing graded across steps), grades both runs on it against 0.50 with no tolerance, runs the obvious shortcut on
+every hard step (Part D), and fails fewer than three independent steps or two hard, one insight, or a mean of 0.50 or
+more; it scores 5 for four or more independent steps (or three all hard) and 4 for three, and labels each run's first
+break. Its verdict is recorded and flagged, and never changes the route below on its own: fixes wait for the
 platform's audit or the author's word. The routes:
 
 | Triage verdict | When | Route |
 |---|---|---|
-| `SUBMIT` | average under 60, the counterfactual average (surface and formatting losses given back) under 60, the higher-scoring run itself under 60 (the review's gate rests on its single strongest run), no run's first wrong step a surface class, and **the two runs between them missed two or more decisive steps** for analytical reasons (the client's "only one decisive step" is read off the runs: a step both runs made is a reflex by their own evidence) | fill the Reward block, submit, `SUBMITTED` |
+| `SUBMIT` | average under 50, the counterfactual average (surface and formatting losses given back) under 50, the higher-scoring run itself under 50 (the review's gate rests on its single strongest run), no run's first wrong step a surface class, and **each run missed two or more hard steps and the call** for analytical reasons (the client's "only one hard step" is read off the runs: a step both runs made is a reflex by their own evidence) | fill the Reward block, submit, `SUBMITTED` |
 | `FIX_DETERMINISM` | a run took a sound method the prompt allows to another answer | `/fix-determinism`; then new runs |
 | `SURFACE_RISK` | a run's first wrong step is a missed planted detail, a misread field or clause, a misapplied written procedure, or a formatting slip | the trigger is made texture in the generator (unmissable, or off every graded path); the deep step is untouched; then new runs |
-| `FIX_ASKS` | the losses were analytical, and the average or the higher-scoring run is 60 or more because the triage's earned map shows points on figures no stump touches or on figures a lost stump moved inside their bands | `/fix-rubric` (those figures leave the prompt and the blocks, or are replaced by consequences of the lost stumps); then new runs |
-| `REDESIGN` | the average 60 or more with the losses on one or two results, or the only losses were surface, or both runs made every decisive step but the same one whatever the average (one decisive step left: the landed steps go to `precedents.json` as reflexes and the architect redraws them) | `## Tried and rejected` line, `status` `DESIGN`, `/build taskNN from 2` |
+| `FIX_ASKS` | the losses were analytical, and the average or the higher-scoring run is 50 or more because the triage's earned map shows points on figures no stump touches, on figures a lost stump moved inside their bands, or on a step that carries too little of the 75 | `/fix-rubric` (those figures leave the prompt and the blocks, or are replaced by consequences of the lost stumps); then new runs |
+| `REDESIGN` | the average 50 or more with the losses on one step, or the only losses were surface, or both runs made every hard step but the same one whatever the average (one hard step left, level 3: the landed steps go to `precedents.json` as reflexes and the architect redraws them) | `## Tried and rejected` line, `status` `DESIGN`, `/build taskNN from 2` |
 | `RUBRIC_EDIT` | a generated criterion is clearly wrong or missing and fixing it moves the verdict | the author edits that criterion on the platform and re-runs the evaluation |
 
 **Reading the loss map** (back to stage 2 with this session as designer). Read where each run lost its points, result
 by result, against the design note's results chain and effort test:
 - losses spread across several results, the two runs losing in different places: the design held; submit;
-- each decisive step, made or missed in each run (the triage's table): two or more missed between the runs is the
-  client's "two or more decisive, independent steps" shown on the runs, and the stump answer has an entry for
-  each; one missed by both and the rest made is one decisive step, whatever the average; a step is read on its own
+- each independent step, made or missed in each run (the triage's table): two or more hard steps missed in each run
+  is the client's "three or more independent steps, at least two of them hard enough to stump" shown on the runs,
+  and the stump answer has an entry under each missed hard step's label; one missed by both and the rest made is one
+  hard step (level 3), whatever the average; a step is read on its own
   figure on the run's own inputs (the run's route rebuilt in `core.py` to its filed figures, the run's other lost
   steps then completed on it), never on a band, because two lost steps offset into a right band (task1 arch 7,
   where both responses lost two steps each and the review read one);
@@ -193,10 +199,10 @@ retired single-deep-step design is re-rooted to a results chain before any re-sh
   the snapshot to clear a mode the repair was always going to fail manufactures a pass on the author's own control:
   record both commands and both outputs instead, and let the author pick.
 - `freeze.py snapshot taskNN` before the first edit of a fix; `freeze.py check taskNN --mode determinism` or `--mode
-  rubric` after the rebuild. It freezes the Final Recommendation and Critical Components numbers, the figures.json
-  keys carrying them, the card's stump and driver, the design note's results chain and hidden factor record (the
-  ladder and default path on retired builds), and
-  the prompt's call sentence; in determinism mode also every Supplementary Questions number.
+  rubric` after the rebuild. It freezes the Final Recommendation numbers, each Independent step's result line (and the
+  Critical Components numbers on a build filed before 2026-12-07), the figures.json keys carrying them, the card's
+  stump and driver, the design note's results chain and hidden factor record (the ladder and default path on retired
+  builds), and the prompt's call sentence; in determinism mode also every Supplementary Questions number.
 - `status.py` prints every Sulfur build with its status and runs; `status.py next` the build to work next (returned,
   paused and in-runs builds first); `status.py new` the next free number (task1 up); `status.py taskNN` one build.
 
@@ -216,9 +222,11 @@ The one state file in a task folder: where the build is, never why.
  "leak": {"leak_py": "", "reader": ""},
  "duplicate_check": {"heart": "", "nearest": ""},
  "judge": {"verdict": "", "disposition": "", "report": ""},
- "holistic": [{"date": "", "mode": "holistic", "report": "runs/holistic_check_v4.md", "verdict": "", "score": null,
-               "rubric": {"run1": null, "run2": null, "mean": null, "stumped": ""}, "correctness": "",
-               "determinism": "", "depth_level": null, "must_fix": [], "md5": {}}],
+ "holistic": [{"date": "", "mode": "holistic", "report": "runs/holistic_check_v6.md", "verdict": "", "score": null,
+               "failed_checks": [], "rubric": {"run1": null, "run2": null, "mean": null, "stumped": ""},
+               "correctness": "", "determinism": "", "steps": {"independent": null, "hard": null, "labels": "",
+               "heaviest_share": null, "largest_item": null}, "first_break": {"run1": "", "run2": ""},
+               "must_fix": [], "md5": {}}],
  "paper_pair": null, "effort": {"quick": null, "careful": null, "thorough": null, "largest_hint": ""},
  "runs": {"run1": null, "run2": null, "average": null, "counterfactual_average": null,
           "first_wrong_step": {"run1": "", "run2": ""}, "triage": "", "recorded": "", "history": []},
@@ -243,21 +251,23 @@ An architecture is **spent** when a determinism fork can only be closed by namin
 or the effort test (re-root before any data is cut). A hardening deepens
 Layer 2 and never plants; if only a plant would hold, the architecture is spent.
 
-**Re-root:** a new draw at stage 1 in the same client domain and number (the card's `subdomain` is a house task type under that domain, not its boundary: a re-root may take any of the domain's task types, organisations, instruments and data, adding files or withholding them), `architecture` incremented, `loops` reset, the
-old card's lineage saying spent and why, one line in `## Tried and rejected`, committed `DRAWN`. **One architecture
-per world:** once a world's chain is spent the next draw moves to another world, another dataset and another
-shell (Mark: 251, 249 and 269 each spent two architectures in one world where one would have; 118, 305 and 273 kept
-one prompt shell across every re-root and `guard.py check` now blocks it). **A landed scaffold is never
-re-pointed:** a re-root, or a level-up a reviewer asks for in the same world, changes the deciding lessons and the
-decision form, never one more correction in the same chain. task4 ran ten architectures and task10 seven, most adding
-one correction to the same order or commit chain, and both runs landed every one that ran; the client's templating
-page sends that pattern back at severity 2. The new card's `skeleton` is screened against the slot's own lineage
-(`fingerprint` Part 1b), and a severity 1 or 2 match there BLOCKs. **No same-day serial re-roots without new
-evidence**: a re-root needs the runs, the judge or the leak reader to have killed the version it replaces. A build is
-**retired** only on the author's word: a `## Retired` section in the design note, `status` `RETIRED`, every card kept,
-committed `RETIRED`. A session never proposes retirement because a design space ran dry: it widens the draw (another
-task type in the client domain, another organisation and decision, other instruments, files added or withheld,
-public data) and keeps drawing, and no screen brief carries a stop short of a passing core.
+**Re-root:** a new draw at stage 1 in the same client domain and number (the card's `subdomain` is a house task type
+under that domain, not its boundary: a re-root may take any of the domain's task types, organisations, instruments and
+data, adding files or withholding them), `architecture` incremented, `loops` reset, the old card's lineage saying
+spent and why, one line in `## Tried and rejected`, committed `DRAWN`. **One architecture per world:** once a world's
+chain is spent the next draw moves to another world, another dataset and another shell (Mark: 251, 249 and 269 each
+spent two architectures in one world where one would have; 118, 305 and 273 kept one prompt shell across every re-root
+and `guard.py check` now blocks it). **A landed scaffold is never re-pointed:** a re-root, or a level-up a reviewer
+asks for in the same world, changes the deciding lessons and the decision form, never one more correction in the same
+chain. task4 ran ten architectures and task10 seven, most adding one correction to the same order or commit chain, and
+both runs landed every one that ran; the client's templating page sends that pattern back at severity 2. The new
+card's `skeleton` is screened against the slot's own lineage (`fingerprint` Part 1b), and a severity 1 or 2 match
+there BLOCKs. **No same-day serial re-roots without new evidence**: a re-root needs the runs, the judge or the leak
+reader to have killed the version it replaces. A build is **retired** only on the author's word: a `## Retired`
+section in the design note, `status` `RETIRED`, every card kept, committed `RETIRED`. A session never proposes
+retirement because a design space ran dry: it widens the draw (another task type in the client domain, another
+organisation and decision, other instruments, files added or withheld, public data) and keeps drawing, and no screen
+brief carries a stop short of a passing core.
 
 ## Throughput
 

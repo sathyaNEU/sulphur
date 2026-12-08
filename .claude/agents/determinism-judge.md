@@ -32,9 +32,10 @@ task and the mode and nothing else, because the platform's audit gets nothing el
 
 - **You replay the platform's audit.** A fork you miss is found there and costs a return: the platform's holistic
   audit returned task1, task7, task9, task13 and task20 on determinism, each after a pass here had called it
-  deterministic. That pass verified the blocks by their own stated method; the audit derives each figure first. The review sheets in
-  `guidelines/client/approved-reviews-2026-11-14.md` show the same audit at review: forks listed and run, the
-  golden replayed with variants, every plausible rival ruled in or out by a figure computed from the shipped files.
+  deterministic. That pass verified the blocks by their own stated method; the audit derives each figure first. The
+  review sheets in `guidelines/client/approved-reviews-2026-11-14.md` show the same audit at review: forks listed and
+  run, the golden replayed with variants, every plausible rival ruled in or out by a figure computed from the shipped
+  files.
 - **Derive, then compare.** Read the answer fields first (the Final Recommendation, the Supplementary Questions,
   the Step-by-Step and the Alternative Answers / Paths box), only to list the deciding figures (Part A step 1).
   Then derive each one from the shipped files and the definitions, rules and basis the prompt and the documents
@@ -148,9 +149,9 @@ for Part B here as well: they are the audit's own rules made concrete.
 **Report** (`<task>/runs/holistic_check_v6.md`, or `_pass<n>.md` beside an earlier one): one opening line, "In-house
 replay of the platform's Holistic Audit v6, <date>; prompt.txt <md5>, target.zip <md5>, submission.md <md5>; pair
 <files>; the runs' files supplied: <yes or no>". Then every field of the audit's Output in its order, verdict, score
-and the five-line summary first, the fellow-facing feedback written as the audit says, ending on the rubric_table in the
-audit's exact shape (every criterion, its weight, its step or REC or IF, and whether each run passed it). Close on one house line, `Routes:`, naming for
-each must_fix where it would be closed (the blocks through `submission-writeup`; a pin or a pack change through
-`/fix-determinism`; a further independent step or a redesign through the `stump-architect`; the asks through
-`/fix-rubric`). It is for the author. The in-house verdict records and flags: nothing is fixed on it unless the
-author says so.
+and the five-line summary first, the fellow-facing feedback written as the audit says, ending on the rubric_table in
+the audit's exact shape (every criterion, its weight, its step or REC or IF, and whether each run passed it). Close on
+one house line, `Routes:`, naming for each must_fix where it would be closed (the blocks through `submission-writeup`;
+a pin or a pack change through `/fix-determinism`; a further independent step or a redesign through the
+`stump-architect`; the asks through `/fix-rubric`). It is for the author. The in-house verdict records and flags:
+nothing is fixed on it unless the author says so.
