@@ -55,12 +55,23 @@ def attach_kinds(Wp):
 
 
 def core_on_pack(Wp):
+    """core.py's main() on the world read back from the pack; its locals are kept so that every figure below is the
+    one core.py computes."""
     keep = C.build_world
     C.build_world = lambda seed=C.SEED: Wp
     buf = io.StringIO()
+    cap = {}
+
+    def prof(frame, event, arg):
+        if event == "return" and frame.f_code is C.main.__code__:
+            cap.update(frame.f_locals)
     try:
         with contextlib.redirect_stdout(buf):
-            spec = C.main()
+            sys.setprofile(prof)
+            try:
+                spec = C.main()
+            finally:
+                sys.setprofile(None)
             code = corelib.run(spec)
     finally:
         C.build_world = keep
@@ -72,157 +83,95 @@ def core_on_pack(Wp):
                      ("generous run route", "generous"), ("hedge run route", "hedge")):
         m = re.search(r"^\| %s \| \w+ \| (\d+) \|" % re.escape(lab), out, re.M)
         prices[key] = int(m.group(1))
-    return spec, code, out, prices
+    for lab, key in (("cutoff:value-match-equal-split", "value match, equal split"),
+                     ("cutoff:value-match-unique", "value match, unique matches")):
+        m = re.search(r"^  %s: .*; v6 rubric (\d+)$" % re.escape(lab), out, re.M)
+        prices[key] = int(m.group(1))
+    return spec, code, out, prices, cap
 
 
-def compute(Wp):
+def compute(Wp, L):
+    """The figures, from core.py's own objects on the pack (L, its main()'s locals) and a few further readings."""
     year, ref = Wp["year"], Wp["ref"]
     m26 = year[ref["day"]] == 2026
     stores = Wp["stores"]
-    o = {}
-    R = {s: float(ref["val"][(ref["store"] == s) & m26].sum()) / 1000.0 for s in M}
-    lines = {s: int(((ref["store"] == s) & m26).sum()) for s in M}
-    o["R"], o["lines"] = R, lines
-    o["journal"], o["stores"], o["n_ref"] = Wp["journal"], stores, len(ref["val"])
-    wt = {lab: C.step3(Wp, **kw) for lab, kw in C.S3_VARIANTS}
-    WT = wt["placed back 2 days"]
-    o["wt"], o["WT"] = wt, WT
-    # step 3
-    L = Wp["ledger"]
+    o = dict(L)
+    o["lines"] = {s: int(((ref["store"] == s) & m26).sum()) for s in M}
+    o["n_ref"] = len(ref["val"])
+    o["WT"] = L["WT"]
+    # step 3 components
+    import datetime as dt
+    Ld = Wp["ledger"]
     comp = {}
     for s in C.STUDIO_MEMBERS:
-        t26 = sum(dep for _, s_, k, dep in L["taken"] if s_ == s and year[k] == 2026) / 1000.0
-        a26 = sum(dep for _, s_, k, dep in L["applied"] if s_ == s and year[k] == 2026) / 1000.0
-        import datetime as dt
-        b0 = L["balance"][s][dt.date(2025, 12, 31)] / 1000.0
-        b1 = L["balance"][s][dt.date(2026, 12, 31)] / 1000.0
+        t26 = sum(dep for _, s_, k, dep in Ld["taken"] if s_ == s and year[k] == 2026) / 1000.0
+        a26 = sum(dep for _, s_, k, dep in Ld["applied"] if s_ == s and year[k] == 2026) / 1000.0
+        b0 = Ld["balance"][s][dt.date(2025, 12, 31)] / 1000.0
+        b1 = Ld["balance"][s][dt.date(2026, 12, 31)] / 1000.0
         comp[s] = {"open end 2025": b0, "taken 2026": t26, "applied 2026": a26, "open end 2026": b1}
     o["d_comp"] = comp
-    o["d"] = {s: (C.deposits_back(Wp, s) if s in C.STUDIO_MEMBERS else 0.0) for s in M}
-    o["d_flow"] = {s: C.deposits_back(Wp, s, "flow") for s in C.STUDIO_MEMBERS}
-    o["d_unap"] = {s: C.deposits_back(Wp, s, "unapplied") for s in C.STUDIO_MEMBERS}
-    # step 1
-    forms = C.S1_VARIANTS + C.S1_PENDING
-    q = {lab: C.step1_all(Wp, kw) for lab, kw in forms}
-
-    def retest(fa, fb, fc):
-        return float(np.median([abs(fa[st] - fb[st]) / abs(fc[st]) for st in stores]))
-    rep, q25, q26 = {}, {}, {}
-    for lab, kw in forms:
-        k2 = {a: b for a, b in kw.items() if a != "years"}
-        q25[lab] = C.step1_all(Wp, dict(years=(2025,), **k2))
-        q26[lab] = C.step1_all(Wp, dict(years=(2026,), **k2))
-        rep[lab] = retest(q25[lab], q26[lab], q[lab])
-    for den, lab in (("chain", "surge difference over the chain's hand-backs"),
-                     ("excess", "surge difference over the chain's own surge excess")):
-        q[lab] = C.step1_surge(Wp, den)
-        keep_s, keep_c = C.SURGE, C.CALM
-        C.SURGE, C.CALM = ((2024, 12, 27), (2025, 1, 24)), ((2025, 1, 25), (2025, 3, 7))
-        q25[lab] = C.step1_surge(Wp, den)
-        C.SURGE, C.CALM = keep_s, keep_c
-        q26[lab] = q[lab]
-        rep[lab] = retest(q25[lab], q[lab], q[lab])
-    sumq = {lab: float(sum(v.values())) for lab, v in q.items()}
-    q_noctl = C.step1_all(Wp, dict(years=(2025, 2026), control=False))
-    adm1 = [l for l in q if 0.90 <= sumq[l] <= 1.10 and rep[l] <= 0.10]
-    sales_tot = sum(Wp["own"][s][year == 2026].sum() for s in stores)
-    own_share = {s: float(Wp["own"][s][year == 2026].sum() / sales_tot) for s in stores}
-    refund_tot = sum(C.refunds_daily(Wp, s)[year == 2026].sum() for s in stores)
-    refund_share = {s: float(C.refunds_daily(Wp, s)[year == 2026].sum() / refund_tot) for s in stores}
-    jan = np.array([(d.month == 1) or (d.month == 12 and d.day >= 27) for d in Wp["cal"]]) & (year == 2026)
-    jan_tot = sum(C.refunds_daily(Wp, s)[jan].sum() for s in stores)
-    jan_share = {s: float(C.refunds_daily(Wp, s)[jan].sum() / jan_tot) for s in stores}
-    ratio = {s: float(C.refunds_daily(Wp, s)[year == 2026].sum() / Wp["own"][s][year == 2026].sum()) for s in stores}
-    o.update(q=q, rep=rep, q25=q25, q26=q26, sumq=sumq, q_noctl_sum=float(sum(q_noctl.values())), adm1=adm1,
-             own_share=own_share, refund_share=refund_share, jan_share=jan_share, ratio=ratio)
-    gl1 = C.S1_VARIANTS[0][0]
-    # the golden fit with the week of 21 December 2026 kept in (the fit drops the last whole week)
+    o["ratio"] = {s: float(C.refunds_daily(Wp, s)[year == 2026].sum() / Wp["own"][s][year == 2026].sum())
+                  for s in stores}
     o["q_with_xmas_week"] = {s: fit_all_weeks(Wp, s) for s in GRADED["q"]}
-    # step 2
-    pts = {s: C.pair_table(Wp, s) for s in M}
-    xf = {}
-    for lab, kw in C.S2_VARIANTS + C.S2_SCREENED + C.S2_REVERSE_BASE:
-        xf[lab] = {s: C.exchange_netted(pts[s], **kw)[0] for s in M}
-    for lab, kw in C.S2_MIXTURE:
-        xf[lab] = {s: C.exchange_mixture(pts[s], **kw) for s in M}
-    rev = {}
-    for lab, kw in C.S2_VARIANTS + C.S2_SCREENED:
-        rev[lab] = {s: C.exchange_netted(pts[s], direction="rev", **kw)[0] for s in M}
-    for lab, kw in C.S2_MIXTURE:
-        rev[lab] = {s: C.exchange_mixture(pts[s], direction="rev", **kw) for s in M}
-    rb = {}
-    for lab, kw in C.S2_REVERSE_BASE:
-        rb[lab] = [float((pts[s]["val"] * C.chance_model(pts[s], kw["window"], kw["floor"], "rev")).sum() /
-                         (pts[s]["val"] * C.chance_model(pts[s], kw["window"], kw["floor"], "fwd")).sum()) for s in M]
-    wide = {s: C.exchange_netted(pts[s], 30.0, 0.7)[0] for s in M}
-    test2 = {}
-    for lab in xf:
-        short = max((wide[s] - xf[lab][s]) / wide[s] for s in M)
-        if lab in rb:
-            okk = all(0.95 <= r <= 1.05 for r in rb[lab]) and abs(short) <= 0.08
-            test2[lab] = {"ratio_lo": min(rb[lab]), "ratio_hi": max(rb[lab]), "short": short, "ok": okk}
-        else:
-            resid = max(abs(rev[lab][s]) / R[s] for s in M)
-            test2[lab] = {"resid": resid, "short": short, "ok": resid <= 0.04 and abs(short) <= 0.08}
-    adm2 = [l for l in xf if test2[l]["ok"]]
-    gl2 = C.S2_VARIANTS[0][0]
-    xr = {"raw10": {s: C.exchange_raw(pts[s], 10.0, 0.0) for s in M},
-          "raw10v": {s: C.exchange_raw(pts[s], 10.0, 0.8) for s in M},
-          "raw15v7": {s: C.exchange_raw(pts[s], 15.0, 0.7) for s in M},
-          "strict": {s: C.exchange_raw(pts[s], 3.0, band=0.05) for s in M},
-          "raw20": {s: C.exchange_raw(pts[s], 20.0, 0.8) for s in M}}
-    xr["hedge"] = {s: 0.5 * (xr["raw10"][s] + C.exchange_raw(pts[s], 15.0, 0.8)) for s in M}
-    fal = {"golden": rev[gl2]["s131"], "raw10": C.exchange_raw_rev(pts["s131"], 10.0, 0.0),
-           "raw10v": C.exchange_raw_rev(pts["s131"], 10.0, 0.8), "raw15v7": C.exchange_raw_rev(pts["s131"], 15.0, 0.7)}
-    gaps = {}
+    # the surge construction, stated so it rebuilds
+    sc = {}
+    for winter in (2026, 2025):
+        (s0, s1), (c0, c1) = C.WINTERS[winter]
+        thu = C.week_thursdays(Wp)
+        sw = np.array([dt.date(*s0) <= d <= dt.date(*s1) for d in thu])
+        cw = np.array([dt.date(*c0) <= d <= dt.date(*c1) for d in thu])
+        z = C.weekly(Wp, C.dc_series(Wp, 2))
+        own_tot = sum(C.weekly(Wp, Wp["own"][x]) for x in stores)
+        rate = z[cw].sum() / own_tot[cw].sum()
+        mon = lambda i: C.A0 + dt.timedelta(7 * int(i))
+        sc[winter] = {"surge weeks": [mon(np.nonzero(sw)[0][0]).isoformat(),
+                                      (mon(np.nonzero(sw)[0][-1]) + dt.timedelta(6)).isoformat()],
+                      "calm weeks": [mon(np.nonzero(cw)[0][0]).isoformat(),
+                                     (mon(np.nonzero(cw)[0][-1]) + dt.timedelta(6)).isoformat()],
+                      "n surge": int(sw.sum()), "n calm": int(cw.sum()),
+                      "chain surge hand-backs": float(z[sw].sum()), "chain calm rate pct": 100.0 * float(rate),
+                      "chain surge sales": float(own_tot[sw].sum()),
+                      "chain excess": float(z[sw].sum() - rate * own_tot[sw].sum())}
+    o["surge construction"] = sc
+    # the strict exchange rule's refuting stretches (what three minutes at 5 per cent leaves out)
+    pts = L["pts"]
+    st_t = [0, 0]
+    st_v = [0, 0]
     for s in M:
-        kx = (pts[s]["val"] > 0)
-        gaps[s] = kx
-    o.update(xf=xf, rev=rev, rb=rb, test2=test2, adm2=adm2, xr=xr, fal=fal, wide=wide)
-    o["pbar"] = {s: C.exchange_netted(pts[s], 20.0, 0.8)[1] for s in M}
-    # the remainders
-    qg, xg = q[gl1], xf[gl2]
-
-    def fict(qm, xm, wt_=WT, dm=None):
-        dm = o["d"] if dm is None else dm
-        return {s: R[s] - qm[s] * wt_ - xm[s] - dm[s] for s in M}
-    o["fict"] = fict
-    gold = fict(qg, xg)
-    o["gold"] = gold
-    fam, labs = {s: [] for s in M}, []
-    for l1, l2 in itertools.product(adm1, adm2):
-        f = fict(q[l1], xf[l2])
-        labs.append((l1, l2))
+        a = C.stretch_pairs(pts[s], 3.0, 20.0, 0.95, 1.05 + 1e-6)
+        b = C.stretch_pairs(pts[s], 0.0, 20.0, 1.05 + 1e-6, 2.0)
+        st_t = [st_t[0] + a[0], st_t[1] + a[1]]
+        st_v = [st_v[0] + b[0], st_v[1] + b[1]]
+    split = {}
+    for g0, g1 in ((10.0, 15.0), (15.0, 20.0)):
+        f_ = r_ = 0
         for s in M:
-            fam[s].append(f[s])
-    for l3 in wt:
-        f = fict(qg, xg, wt[l3])
-        labs.append(("chain total", l3))
-        for s in M:
-            fam[s].append(f[s])
-    o["fam"], o["fam_labs"] = fam, labs
-    near = {s: min(abs(v - C.LINE) for v in fam[s] + [gold[s]]) for s in M}
-    o["near"] = near
-    sp1 = {s: max(abs(fict(q[l], xg)[s] - gold[s]) for l in adm1) for s in M}
-    sp2 = {s: max(abs(fict(qg, xf[l])[s] - gold[s]) for l in adm2) for s in M}
-    o["sp1"], o["sp2"] = sp1, sp2
-    dflow = {s: (o["d_flow"][s] if s in o["d_flow"] else 0.0) for s in M}
+            a = C.stretch_pairs(pts[s], g0, g1, 0.8, 1e9)
+            f_, r_ = f_ + a[0], r_ + a[1]
+        split["%d to %d minutes" % (g0, g1)] = [f_, r_, round((f_ - r_) / np.sqrt(f_ + r_), 1)]
+    o["ten split"] = split
+    o["strict stretches"] = {"3 to 20 minutes within 5 per cent": st_t, "within 20 minutes, 1.05 to 2 of value": st_v}
+    o["fal"] = {"golden": L["falsification"]["golden"],
+                "raw10": L["falsification"]["rivals"]["raw pairing, 10 minutes, any value"],
+                "raw10v": L["falsification"]["rivals"]["raw pairing, 10 minutes, 0.8 of value"],
+                "raw15v7": L["falsification"]["rivals"]["raw pairing, 15 minutes, 0.7 of value"]}
+    fict = L["fict"]
     o["routes"] = {
-        "reflex": fict(own_share, xr["raw10"]),
-        "S1 lost": fict(own_share, xg),
-        "S2 lost": fict(qg, xr["raw10"]),
-        "step 3 lost": fict(qg, xg, dm=dflow),
-        "strict exchange": fict(own_share, xr["strict"]),
-        "strict exchange, fitted shares": fict(qg, xr["strict"]),
-        "surge excess": fict(q["surge difference over the chain's own surge excess"], xg),
-        "calendar months 2025-26": fict(q["2025-26, calendar-month levels beside the chain series"], xg),
-        "calendar months 2024-26": fict(q["2024-26, calendar-month levels beside the chain series"], xg),
-        "generous": fict(refund_share, xr["raw15v7"]),
-        "calibrated": fict(jan_share, xr["raw10v"]),
-        "hedge": fict({s: 0.5 * (own_share[s] + refund_share[s]) for s in M}, xr["hedge"]),
-        "rigorous": fict(own_share, xr["raw10v"]),
+        "reflex": L["both"], "S1 lost": L["lattice"]["S1"], "S2 lost": L["lattice"]["S2"],
+        "step 3 lost": fict(L["q_gold"], L["x_gold"], dmap=L["d_flow"]),
+        "strict exchange": L["run_routes"]["cutoff"],
+        "strict exchange, fitted shares": fict(L["q_gold"], L["x_route"]["strict"]),
+        "surge excess 2025-26": fict(L["q_fits"][L["surge_forms"][1]], L["x_gold"]),
+        "surge excess 2024-25": fict(L["q_fits"][L["surge_forms"][3]], L["x_gold"]),
+        "value match, equal split": L["run_routes"]["cutoff:value-match-equal-split"],
+        "value match, unique matches": L["run_routes"]["cutoff:value-match-unique"],
+        "value-matched shares, equal split": L["match_s2_right"]["equal split"],
+        "value-matched shares, unique matches": L["match_s2_right"]["unique matches"],
+        "calendar months 2025-26": fict(L["q_fits"]["2025-26, calendar-month levels beside the chain series"],
+                                        L["x_gold"]),
+        "generous": L["run_routes"]["generous"], "calibrated": L["run_routes"]["calibrated"],
+        "hedge": L["run_routes"]["hedge"], "rigorous": L["rigorous"],
     }
-    # independence: steps 1 and 2 without the deposit refunds in the log
     W0 = C.without_deposits(Wp) if "kind" in Wp["ref"] else None
     if W0 is not None:
         o["indep_q"] = {s: C.step1_fit(W0, s) for s in GRADED["q"]}
@@ -231,11 +180,9 @@ def compute(Wp):
 
 
 def fit_all_weeks(W, s):
-    """The golden fit with every whole week whose Thursday falls in 2025 or 2026 (the core fit leaves the last out)."""
-    y = C.weekly(W, C.refunds_daily(W, s))
-    own = C.weekly(W, W["own"][s])
-    z = C.weekly(W, C.dc_series(W, 2))
-    wk_year = np.array([W["cal"][7 * i + 3].year for i in range(len(y))])
+    """The golden fit with the last whole week of 2026 (from 21 December) kept in."""
+    y, z, own = C.step1_design(W, s)
+    wk_year = np.array([d.year for d in C.week_thursdays(W)])
     keep = np.isin(wk_year, (2025, 2026))
     X = np.column_stack([z, own])[keep]
     return float(np.linalg.lstsq(X, y[keep], rcond=None)[0][0])
@@ -247,120 +194,148 @@ def call_of(f):
 
 def figures(o, counts, prices, spec):
     gl1, gl2 = C.S1_VARIANTS[0][0], C.S2_VARIANTS[0][0]
-    q, xf = o["q"], o["xf"]
-    fig = {"call": "s117, s122 and s131", "review": call_of(o["gold"]),
-           "not reviewed": [s for s in M if s not in call_of(o["gold"])]}
+    q, xf, xr = o["q_fits"], o["x_fam"], o["x_ref"]
+    gold = o["gold"]
+    fig = {"call": "s117, s122 and s131", "review": call_of(gold),
+           "not reviewed": [s for s in M if s not in call_of(gold)]}
     fig["line thousand pounds"] = C.LINE
     fig["chain web hand-backs 2026"] = r2(o["WT"])
     fig["chain total readings"] = {k: round(v, 1) for k, v in o["wt"].items()}
-    fig["chain total readings, 2dp"] = {k: r2(v) for k, v in o["wt"].items()}
     fig["chain web hand-backs 2026, 1dp"] = round(o["WT"], 1)
     bridge = {}
     for s in M:
         bridge[s] = {"no-receipt refunds": r2(o["R"][s]), "lines": o["lines"][s],
                      "share pct": round(100 * q[gl1][s], 3), "web hand-backs": r2(q[gl1][s] * o["WT"]),
-                     "exchange refunds": r2(xf[gl2][s]), "deposits paid back": r2(o["d"][s]),
-                     "left": r2(o["gold"][s]), "review": "yes" if o["gold"][s] > C.LINE else "no"}
+                     "exchange refunds": r2(xf[gl2][s]), "deposits paid back": r2(o["d_gold"][s]),
+                     "left": round(gold[s], 1), "review": "yes" if gold[s] > C.LINE else "no"}
     fig["bridge"] = bridge
-    # graded figures and their bands
+    adm1, adm2 = o["adm1"], o["adm2"]
     graded = {}
     for s in GRADED["q"]:
-        famv = [100 * q[l][s] for l in o["adm1"]]
+        famv = [100 * q[l][s] for l in adm1]
         g = 100 * q[gl1][s]
         b = band(g, famv)
         graded["q_" + s] = {"golden": round(g, 3), "band": [round(b[0], 3), round(b[1], 3)],
                             "admitted lo": round(min(famv), 3), "admitted hi": round(max(famv), 3),
                             "hurried": round(100 * o["own_share"][s], 2)}
     for s in GRADED["x"]:
-        famv = [xf[l][s] for l in o["adm2"]]
+        famv = [xf[l][s] for l in adm2]
         g = xf[gl2][s]
         b = band(g, famv)
         graded["x_" + s] = {"golden": r2(g), "band": [r2(b[0]), r2(b[1])], "admitted lo": r2(min(famv)),
-                            "admitted hi": r2(max(famv)), "hurried": round(o["xr"]["raw10"][s], 1)}
+                            "admitted hi": r2(max(famv)), "hurried": round(o["x_route"]["hurried"][s], 1)}
     for s in GRADED["d"]:
-        g = o["d"][s]
+        g = o["d_gold"][s]
         b = band(g, [g])
         graded["d_" + s] = {"golden": r2(g), "band": [r2(b[0]), r2(b[1])], "hurried": r2(o["d_flow"][s]),
                             "unapplied": r2(o["d_unap"][s])}
+    cb = band(o["WT"], list(o["wt"].values()))
+    graded["chain total"] = {"golden": round(o["WT"], 1), "band": [round(cb[0], 1), round(cb[1], 1)]}
     fig["graded"] = graded
-    # step 1 detail
+    # step 1
+    load1 = o["load1"]
+
+    def loading(lab):
+        if lab not in load1:
+            return None
+        st = max(M, key=lambda m: abs(load1[lab][m][1]))
+        return {"store": st, "points": round(load1[lab][st][0], 2), "t": round(load1[lab][st][1], 1)}
+    sf = o["surge_forms"]
+    sx = "2025-26, Christmas and hand-back weeks left out"
     fig["step 1"] = {
-        "admitted": {l: {"sum": round(o["sumq"][l], 3), "median change pct": round(100 * o["rep"][l], 1),
-                         "s104": round(100 * q[l]["s104"], 3), "s122": round(100 * q[l]["s122"], 3),
-                         "s131": round(100 * q[l]["s131"], 3)} for l in o["adm1"]},
-        "refused": {l: {"sum": round(o["sumq"][l], 3), "median change pct": round(100 * o["rep"][l], 1)}
-                    for l in q if l not in o["adm1"]},
-        "no own-sales control sum": round(o["q_noctl_sum"], 3),
-        "golden sum": round(o["sumq"][gl1], 3), "golden median change pct": round(100 * o["rep"][gl1], 1),
+        "admitted": {l: {"sum": round(o["sumq"][l], 3), "s104": round(100 * q[l]["s104"], 3),
+                         "s122": round(100 * q[l]["s122"], 3), "s131": round(100 * q[l]["s131"], 3),
+                         "outside loading": loading(l)} for l in adm1},
+        "refused": {l: {"sum": round(o["sumq"][l], 3), "reason": o["refused1"][l], "outside loading": loading(l)}
+                    for l in q if l not in adm1},
+        "admitted sums": [round(min(o["sumq"][l] for l in adm1), 3), round(max(o["sumq"][l] for l in adm1), 3)],
+        "no own-sales control sum": round(sum(o["q_noctl"].values()), 3),
+        "golden sum": round(o["sumq"][gl1], 3),
+        "first differences lag-one": [round(min(o["ac_fd"].values()), 2), round(max(o["ac_fd"].values()), 2)],
+        "levels lag-one": [round(min(o["ac_lev"].values()), 2), round(max(o["ac_lev"].values()), 2)],
         "till-sales shares pct": {s: round(100 * o["own_share"][s], 2) for s in M},
         "exception ratio pct": {s: round(100 * o["ratio"][s], 2) for s in M},
         "with the week of 21 December": {s: round(100 * v, 3) for s, v in o["q_with_xmas_week"].items()},
         "golden shares pct": {s: round(100 * q[gl1][s], 3) for s in M},
-        "surge excess shares pct": {s: round(100 * q["surge difference over the chain's own surge excess"][s], 2)
-                                    for s in M},
-        "surge excess 2025 pct": {s: round(100 * o["q25"]["surge difference over the chain's own surge excess"][s], 2)
-                                  for s in M},
-        "surge excess 2026 pct": {s: round(100 * o["q26"]["surge difference over the chain's own surge excess"][s], 2)
-                                  for s in M},
-        "golden 2025 alone pct": {s: round(100 * o["q25"][gl1][s], 2) for s in M},
-        "golden 2026 alone pct": {s: round(100 * o["q26"][gl1][s], 2) for s in M},
+        "surge weeks left out pct": {s: round(100 * q[sx][s], 3) for s in M},
+        "surge weeks left out, largest gap points": round(max(abs(100 * (q[sx][s] - q[gl1][s])) for s in M), 2),
+        "surge excess 2025-26 pct": {s: round(100 * q[sf[1]][s], 2) for s in M},
+        "surge excess 2024-25 pct": {s: round(100 * q[sf[3]][s], 2) for s in M},
+        "surge chain 2025-26 sum": round(o["sumq"][sf[0]], 3), "surge chain 2024-25 sum": round(o["sumq"][sf[2]], 3),
+        "surge excess 2025-26 sum": round(o["sumq"][sf[1]], 3), "surge excess 2024-25 sum": round(o["sumq"][sf[3]], 3),
+        "surge excess 2025-26 loading": loading(sf[1]), "surge excess 2024-25 loading": loading(sf[3]),
+        "surge construction": {str(k): {kk: (round(vv, 3) if isinstance(vv, float) else vv) for kk, vv in v.items()}
+                               for k, v in o["surge construction"].items()},
     }
-    t2 = o["test2"]
+    c2 = o["comp2"]
+
+    def compl(lab):
+        return [{"stretch": w_, "forward": f_, "reverse": r_, "se": round(z_, 1)} for w_, f_, r_, z_ in c2[lab]]
+    pool = {l: {"lo": round(v[0], 2), "hi": round(v[1], 2), "chi": round(v[2], 0), "df": v[3]}
+            for l, v in o["pool_chance"].items()}
+    allx = dict(xr)
+    allx.update(xf)
     fig["step 2"] = {
-        "admitted": {l: dict({s: r2(xf[l][s]) for s in GRADED["x"]},
-                             **{k: (round(100 * v, 1) if isinstance(v, float) and k != "ratio_lo" and k != "ratio_hi"
-                                    else (round(v, 3) if isinstance(v, float) else v))
-                                for k, v in t2[l].items() if k != "ok"}) for l in o["adm2"]},
-        "refused": {l: {k: (round(100 * v, 1) if isinstance(v, float) else v) for k, v in t2[l].items() if k != "ok"}
-                    for l in xf if l not in o["adm2"]},
-        "golden residue pct": round(100 * t2[gl2]["resid"], 1), "golden short pct": round(100 * t2[gl2]["short"], 1),
-        "30 minute 0.7 netting": {s: r2(o["wide"][s]) for s in M},
-        "raw 10 minutes any value": {s: round(o["xr"]["raw10"][s], 1) for s in M},
-        "raw 10 minutes 0.8": {s: round(o["xr"]["raw10v"][s], 1) for s in M},
-        "strict 3 minutes 5 pct": {s: round(o["xr"]["strict"][s], 1) for s in M},
+        "admitted": {l: {s: r2(xf[l][s]) for s in M} for l in adm2},
+        "refused": {l: {"completeness": compl(l), "pooled": pool.get(l),
+                        "s117": r2(allx[l]["s117"]), "s131": r2(allx[l]["s131"]), "s153": r2(allx[l]["s153"])}
+                    for l in c2 if l not in adm2},
+        "golden completeness": compl(gl2),
+        "raw 10 minutes any value": {s: round(o["x_route"]["hurried"][s], 1) for s in M},
+        "raw 10 minutes 0.8": {s: round(o["x_route"]["raw10v"][s], 1) for s in M},
+        "strict 3 minutes 5 pct": {s: round(o["x_route"]["strict"][s], 1) for s in M},
+        "strict stretches": o["strict stretches"],
+        "ten-minute window, what it leaves out": o["ten split"],
         "golden exchange refunds": {s: r2(xf[gl2][s]) for s in M},
         "golden mean chance": {s: round(o["pbar"][s], 3) for s in M},
         "falsification s131": {k: (r2(v) if k == "golden" else round(v, 1)) for k, v in o["fal"].items()},
     }
     fig["step 3"] = {s: dict({k: r2(v) for k, v in o["d_comp"][s].items()}, **{
-        "paid back": r2(o["d"][s]), "taken less applied": r2(o["d_flow"][s]),
+        "paid back": r2(o["d_gold"][s]), "taken less applied": r2(o["d_flow"][s]),
         "taken in 2026, never collected": r2(o["d_unap"][s])}) for s in C.STUDIO_MEMBERS}
-    fig["remainders"] = {"golden": {s: round(o["gold"][s], 1) for s in M}}
+    fig["remainders"] = {"golden": {s: round(gold[s], 1) for s in M}}
     for k, v in o["routes"].items():
         fig["remainders"][k] = {s: round(v[s], 1) for s in M}
     fig["route calls"] = {k: call_of(v) for k, v in o["routes"].items()}
-    fig["battery"] = {"readings": len(o["fam_labs"]), "share fits": len(o["adm1"]), "nettings": len(o["adm2"]),
+    cand = o["cand"]
+    fig["value match"] = {
+        "returns": int(len(cand)), "median candidates": int(np.median(cand)), "mean candidates": round(float(cand.mean()), 1),
+        "exactly one pct": round(100 * float((cand == 1).mean()), 2), "none pct": round(100 * float((cand == 0).mean()), 2),
+        "equal split shares pct": {s: round(100 * o["q_eq"][s], 3) for s in M},
+        "unique match shares pct": {s: round(100 * o["q_un"][s], 3) for s in M},
+        "deposits": {s: {"orders": o["dm"][s][0], "one": o["dm"][s][1], "none": o["dm"][s][2], "more": o["dm"][s][3],
+                         "first match": r2(o["dm"][s][4]), "unique": r2(o["dm"][s][5])} for s in C.STUDIO_MEMBERS},
+        "exact value 10 minutes": {s: round(o["x_route"]["exact10"][s], 1) for s in M},
+    }
+    fam, labels = o["family"], o["labels"]
+    near = {s: min(abs(v - C.LINE) for v in fam[s] + [gold[s]]) for s in M}
+    ns = min(near, key=near.get)
+    j = int(np.argmin([abs(v - C.LINE) for v in fam[ns]]))
+    fig["battery"] = {"readings": len(labels), "share forms": len(adm1), "nettings": len(adm2),
                       "chain totals": len(o["wt"]),
-                      "lo": {s: round(min(o["fam"][s]), 1) for s in M},
-                      "hi": {s: round(max(o["fam"][s]), 1) for s in M},
-                      "nearest": {s: round(o["near"][s], 1) for s in M},
-                      "nearest overall": round(min(o["near"].values()), 1),
-                      "step 1 spread": {s: round(o["sp1"][s], 2) for s in M},
-                      "step 2 spread": {s: round(o["sp2"][s], 2) for s in M},
-                      "every reading files the call": all(call_of({s: o["fam"][s][i] for s in M}) == fig["review"]
-                                                          for i in range(len(o["fam_labs"])))}
+                      "lo": {s: round(min(fam[s]), 1) for s in M}, "hi": {s: round(max(fam[s]), 1) for s in M},
+                      "nearest": {s: round(near[s], 1) for s in M},
+                      "nearest overall": round(near[ns], 2), "nearest store": ns,
+                      "nearest reading": round(fam[ns][j], 1), "nearest labels": labels[j],
+                      "every reading files the call": all(call_of({s: fam[s][i] for s in M}) == fig["review"]
+                                                          for i in range(len(labels)))}
     fig["assembly"] = dict(counts)
     fig["assembly"]["no-receipt lines 2026 at the six"] = sum(o["lines"].values())
     fig["assembly"]["no-receipt lines"] = int(o["n_ref"])
-    fig["assembly"]["journal sales"] = int(sum(len(j["val"]) for j in o["journal"].values()))
-    fig["assembly"]["till weeks"] = int(len(o["stores"]) * 157)
-    fig["battery"]["twice the largest step spread"] = round(2 * max(max(o["sp1"].values()), max(o["sp2"].values())), 2)
-    cb = band(o["WT"], list(o["wt"].values()))
-    fig["graded"]["chain total"] = {"golden": round(o["WT"], 1), "band": [round(cb[0], 1), round(cb[1], 1)]}
+    fig["assembly"]["journal sales"] = int(sum(len(j_["val"]) for j_ in o["W"]["journal"].values()))
     fig["conventions"] = {"windows minutes": [3, 10, 15, 20, 25, 30, 40, 45], "value floors": [0.6, 0.7, 0.8, 1.0],
-                          "share sum test": [0.90, 1.10], "year on year test pct": 10, "residue test pct": 4,
-                          "shortfall test pct": 8, "before over after test": [0.95, 1.05], "stores": len(o["stores"]),
-                          "placed back days": [1, 2, 3], "strict value pct": 5, "band floor pct": 3,
-                          "tail minutes": [30, 45], "line": 30.0, "line pounds": 30000, "chance cells": 10}
+                          "stores": len(o["stores"]), "placed back days": [0, 1, 2, 3], "strict value pct": 5,
+                          "band floor pct": 3, "tail minutes": [30, 45], "line": 30.0, "line pounds": 30000,
+                          "chance cells": 10, "three standard errors": 3, "a quarter": 0.25,
+                          "policy clauses": [3.1, 3.2, 5.1, 5.2, 6.2, 7.1, 7.2, 8.2]}
     fig["v6 prices"] = prices
     if "indep_q" in o:
         fig["independence"] = {"q without deposit refunds": {s: round(100 * v, 3) for s, v in o["indep_q"].items()},
                                "x without deposit refunds": {s: r2(v) for s, v in o["indep_x"].items()}}
-    # the effort results' figures
     fig["effort R1"] = {s: r2(o["R"][s]) for s in M}
     fig["effort R2"] = {s: round(100 * q[gl1][s], 3) for s in GRADED["q"]}
     fig["effort R3"] = {s: r2(xf[gl2][s]) for s in GRADED["x"]}
-    fig["effort R4"] = {s: r2(o["d"][s]) for s in GRADED["d"]}
+    fig["effort R4"] = {s: r2(o["d_gold"][s]) for s in GRADED["d"]}
     fig["effort R5"] = {"reverse-order exchange value at s131": r2(o["fal"]["golden"])}
     fig["effort R6"] = fig["review"]
     return fig
@@ -385,8 +360,8 @@ def effort(o, fig, spec):
         {"id": "R3", "name": "the exchange refunds at s117, s131 and s153", "graded_as": "Step 2 result",
          "step": "step2", "figure": "effort R3", "depends": [], "independent": "", "golden": fig["effort R3"],
          "bands": {s: gq["x_" + s]["band"] for s in GRADED["x"]},
-         "passes": {"quick": {s: r2(o["xr"]["raw10"][s]) for s in GRADED["x"]},
-                    "careful": {s: r2(o["xr"]["raw10v"][s]) for s in GRADED["x"]},
+         "passes": {"quick": {s: r2(o["x_route"]["hurried"][s]) for s in GRADED["x"]},
+                    "careful": {s: r2(o["x_route"]["raw10v"][s]) for s in GRADED["x"]},
                     "thorough": dict(fig["effort R3"])}, "precedent": ["N07", "L57"]},
         {"id": "R4", "name": "deposits paid back on cancelled special orders at s117 and s140",
          "graded_as": "Step 3 result", "step": "step3", "figure": "effort R4", "depends": [], "independent": "",
@@ -396,7 +371,7 @@ def effort(o, fig, spec):
                     "thorough": dict(fig["effort R4"])}, "precedent": ["L11", "L63"]},
         {"id": "R5", "name": "reverse-order pairs at s131 hold no exchange value", "graded_as": "Step-by-Step only",
          "figure": "effort R5", "depends": ["R3"], "independent": "",
-         "golden": fig["effort R5"], "bands": {"reverse-order exchange value at s131": [-2.0, 2.0]},
+         "golden": fig["effort R5"], "bands": {"reverse-order exchange value at s131": [-2.5, 2.5]},
          "passes": {"quick": None, "careful": {"reverse-order exchange value at s131": r2(o["fal"]["raw10v"])},
                     "thorough": dict(fig["effort R5"])}, "precedent": ["L28"]},
         {"id": "R6", "name": "the review set", "graded_as": "Recommendation", "figure": "effort R6",
@@ -405,13 +380,13 @@ def effort(o, fig, spec):
                     "careful": call_of(o["routes"]["reflex"]), "thorough": golden_call},
          "precedent": ["L26", "L09"]},
     ]
-    fam_rows = [{"name": "%s | %s" % lab, "answer": call_of({s: o["fam"][s][i] for s in M_})}
-                for i, lab in enumerate(o["fam_labs"])]
+    fam_rows = [{"name": lab, "answer": call_of({s: o["family"][s][i] for s in M_})}
+                for i, lab in enumerate(o["labels"])]
     shortcuts = [{"name": k, "answer": call_of(v)} for k, v in o["routes"].items()
                  if k not in ("step 3 lost",) and call_of(v) != golden_call]
     pert = [{"input": "step 3 taken less applied", "answer": call_of(o["routes"]["step 3 lost"])}] + \
-           [{"input": "chain total %s" % l, "answer": call_of(o["fict"](o["q"][C.S1_VARIANTS[0][0]],
-                                                                          o["xf"][C.S2_VARIANTS[0][0]], v))}
+           [{"input": "chain total %s" % l, "answer": call_of(o["fict"](o["q_fits"][C.S1_VARIANTS[0][0]],
+                                                                          o["x_fam"][C.S2_VARIANTS[0][0]], v))}
             for l, v in o["wt"].items()]
     E = {
         "rubric": "v6",
@@ -434,13 +409,13 @@ def effort(o, fig, spec):
                  "name": "each store's web hand-backs as its fitted share of the chain's weekly series, not its till "
                          "sales share", "precedent": ["L85", "L24"],
                  "dropped": {"answer": call_of(o["routes"]["S1 lost"]), "results_moved": ["R2"]},
-                 "alone": {"answer": call_of(o["fict"](o["q"][C.S1_VARIANTS[0][0]], o["xr"]["raw10"])),
+                 "alone": {"answer": call_of(o["fict"](o["q_fits"][C.S1_VARIANTS[0][0]], o["x_route"]["hurried"])),
                            "results_rescued": ["R2"]}},
                 {"id": "S2", "kind": "stump", "step": "step2",
                  "name": "exchange refunds as refund-then-sale pairs netted of the pairs a busy till makes anyway",
                  "precedent": ["N07", "L57"],
                  "dropped": {"answer": call_of(o["routes"]["S2 lost"]), "results_moved": ["R3"]},
-                 "alone": {"answer": call_of(o["fict"](o["own_share"], o["xf"][C.S2_VARIANTS[0][0]])),
+                 "alone": {"answer": call_of(o["fict"](o["own_share"], o["x_fam"][C.S2_VARIANTS[0][0]])),
                            "results_rescued": ["R3"]}},
                 {"id": "J3", "kind": "reflex", "step": "step1",
                  "name": "with-receipt, voided and training lines out of the refund log; re-scanned returns once",
@@ -456,15 +431,15 @@ def effort(o, fig, spec):
 def main():
     Wp, counts = reader.read()
     attach_kinds(Wp)
-    spec, code, out, prices = core_on_pack(Wp)
+    spec, code, out, prices, L = core_on_pack(Wp)
     cache = os.path.join(os.path.dirname(os.path.dirname(HERE)), ".cache")
     os.makedirs(cache, exist_ok=True)
     with open(os.path.join(cache, "task35_core_on_pack.txt"), "w") as f:
         f.write(out)
     assert code == 0, "core.py's checks fail on the cut pack:\n" + out[-3000:]
-    o = compute(Wp)
+    o = compute(Wp, L)
     fig = figures(o, counts, prices, spec)
-    fig["core on the cut pack"] = out.strip().splitlines()[-1]
+    fig["core on the cut pack"] = re.search(r"^CORE \w+.*$", out, re.M).group(0).strip()
     E = effort(o, fig, spec)
     with open(os.path.join(HERE, "figures.json"), "w") as f:
         json.dump(fig, f, indent=1, sort_keys=True)

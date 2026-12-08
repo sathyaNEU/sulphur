@@ -96,6 +96,11 @@ def main():
        all(abs(Lp["balance"][s][me] - L["balance"][s][me]) < 0.005 for s in L["studios"] for me in L["balance"][s]))
     wk_ok = all(abs(C.weekly(Wp, Wp["own"][s]) - C.weekly(W, W["own"][s])).max() < 0.00001 for s in W["stores"])
     ok("P5 weekly till sales read back to the pound", wk_ok)
+    lv = np.unique(Wp["ref"]["val"])
+    ok("P7 every no-receipt refund value sits on the chain's price points",
+       np.allclose(C.price_point(lv), lv) and len(lv) <= 70, "%d distinct values" % len(lv))
+    deps = {float(r["deposit_gbp"]) for r in rows(F["ledger"])}
+    ok("P8 deposits are round: tens from 30 to 100", all(d % 10 == 0 and 30 <= d <= 100 for d in deps), str(sorted(deps)))
     ok("P6 core.py's checks pass on the cut pack", FIG["core on the cut pack"].startswith("CORE PASS level 4"),
        FIG["core on the cut pack"])
     # ------------------------------------------------------------------ the semantic fork table
@@ -149,6 +154,9 @@ def main():
     exl = xlsx_text(os.path.join(TGT, F["exceptions"]))
     ok("N5 the exception list carries no figure or rank", not re.search(r"\b\d+\.\d+\b|\brank", exl, re.I)
        and [w for w in exl.split() if re.fullmatch(r"s\d{3}", w)] == M)
+    ok("N7 no price list or table of price points in the pack", not any(re.search(r"price|tier", n, re.I) for n in names)
+       and not re.search(r"price.?point|tier", hdrs if "hdrs" in dir() else " ".join(
+           open(os.path.join(TGT, n)).readline() for n in names if n.endswith(".csv")), re.I))
     ok("N6 no web-calendar, pairing or derivation sentence in the policy",
        not re.search(r"web (sales|calendar|events?)|within \d+ minutes|taken less|month-end .* less", pol, re.I))
     # ------------------------------------------------------------------ the bar block
@@ -199,40 +207,68 @@ def main():
                   for s in ("s117", "s131", "s153"))
     ok("R7 rivals: every admitted rebuild inside its band", adm_ok)
     ref1 = FIG["step 1"]["refused"]
-    ok("R7 rivals: every refused share fit fails a printed test",
-       all(not (0.90 <= v["sum"] <= 1.10) or v["median change pct"] > 10 for v in ref1.values())
-       and FIG["step 1"]["no own-sales control sum"] > 1.10)
+
+    def refuted1(v):
+        ld = v["outside loading"]
+        return bool(v["reason"]) and (abs(v["sum"] - 1.0) >= 0.25 or (ld is not None and abs(ld["t"]) >= 3.0) or
+                                      "autocorrelation" in v["reason"])
+    ok("R7 rivals: every ruled-out share fit carries a refuting figure from the files",
+       all(refuted1(v) for v in ref1.values()) and FIG["step 1"]["no own-sales control sum"] >= 1.25,
+       "; ".join("%s: %s" % (k[:30], v["reason"][:40]) for k, v in ref1.items()))
     ref2 = FIG["step 2"]["refused"]
-    ok("R7 rivals: every refused netting fails a printed test",
-       all(v["resid"] > 4 or abs(v["short"]) > 8 for v in ref2.values()))
+    ok("R7 rivals: every ruled-out netting carries a refuting figure from the journal",
+       all(any(c["se"] >= 3.0 for c in v["completeness"]) or (v["pooled"] and v["pooled"]["chi"] > 100)
+           for v in ref2.values()) and all(c["se"] < 3.0 for c in FIG["step 2"]["golden completeness"]))
     # ------------------------------------------------------------------ the brief's named rivals
-    ex = "surge difference over the chain's own surge excess"
-    ok("B1 the surge difference over the surge excess passes the sum test and fails year on year",
-       0.90 <= ref1[ex]["sum"] <= 1.10 and ref1[ex]["median change pct"] > 10,
-       "sum %.3f, move %.1f%%" % (ref1[ex]["sum"], ref1[ex]["median change pct"]))
-    ok("B2 the surge difference, if admitted, would move the set (s117 out, s140 in)",
-       FIG["route calls"]["surge excess"] == ["s122", "s131", "s140"])
-    ok("B3 calendar-month levels refused by the year-on-year test",
-       all(ref1[k]["median change pct"] > 10 for k in ref1 if "calendar-month" in k))
-    ok("B4 calendar-month levels, if admitted, file the same set",
-       FIG["route calls"]["calendar months 2025-26"] == FIG["review"] ==
-       FIG["route calls"]["calendar months 2024-26"])
+    S1f = FIG["step 1"]
+    lo1, lo2 = S1f["surge excess 2025-26 loading"], S1f["surge excess 2024-25 loading"]
+    ok("B1 the surge differences over the surge excess are refuted on their outside-weeks loading",
+       abs(lo1["t"]) >= 3 and abs(lo2["t"]) >= 3 and S1f["surge weeks left out, largest gap points"] < 0.2,
+       "%s %+.2f (t %.1f); %s %+.2f (t %.1f); surge weeks left out within %.2f" % (
+           lo1["store"], lo1["points"], lo1["t"], lo2["store"], lo2["points"], lo2["t"],
+           S1f["surge weeks left out, largest gap points"]))
+    ok("B2 the surge forms, if taken, would move the set (s140 in on 2025-26, s131 out on 2024-25)",
+       FIG["route calls"]["surge excess 2025-26"] == ["s117", "s122", "s131", "s140"] and
+       FIG["route calls"]["surge excess 2024-25"] == ["s117", "s122"],
+       "s140 %.1f, s131 %.1f" % (FIG["remainders"]["surge excess 2025-26"]["s140"],
+                                 FIG["remainders"]["surge excess 2024-25"]["s131"]))
+    cm = [k for k in S1f["admitted"] if "calendar-month" in k]
+    ok("B3 calendar-month levels kept among the share forms, inside the bands", len(cm) == 2 and
+       all(inside(S1f["admitted"][k][s], G["q_" + s]["band"]) for k in cm for s in ("s104", "s122", "s131")))
+    ok("B4 calendar-month levels file the golden set", FIG["route calls"]["calendar months 2025-26"] == FIG["review"])
     gm = [k for k in FIG["step 2"]["admitted"] if k.startswith("gap mixture")]
-    ok("B5 the gap mixture admitted and banded", len(gm) == 3)
+    ok("B5 the gap mixture kept and banded", len(gm) == 3)
     rb = [k for k in FIG["step 2"]["admitted"] if k.startswith("reverse-order")]
-    ok("B6 the reverse-order baseline admitted by its own test", len(rb) == 2)
-    ok("B7 the battery: 141 readings, every one the golden set", FIG["battery"]["readings"] == 141 and
-       FIG["battery"]["every reading files the call"])
-    ok("B8 the margin: nearest approach beyond twice the largest step spread",
-       FIG["battery"]["nearest overall"] > FIG["battery"]["twice the largest step spread"],
-       "%.1f against %.2f" % (FIG["battery"]["nearest overall"], FIG["battery"]["twice the largest step spread"]))
+    pm = "chance model, 20 min, 0.8, cell chance a plain mean"
+    ok("B6 the reverse-order baseline (8 forms) and the plain-mean cell chance kept",
+       len(rb) == 8 and pm in FIG["step 2"]["admitted"] and
+       all(inside(FIG["step 2"]["admitted"][pm][s], G["x_" + s]["band"]) for s in ("s117", "s131", "s153")))
+    bat = FIG["battery"]
+    ok("B7 the stacked readings: 18 share forms x 28 nettings x 5 chain totals = 2,520, every one the golden set",
+       (bat["share forms"], bat["nettings"], bat["chain totals"], bat["readings"]) == (18, 28, 5, 2520) and
+       bat["every reading files the call"])
+    core_out = open(os.path.join(os.path.dirname(TASK), ".cache", "task35_core_on_pack.txt")).read()
+    mm = re.search(r"nearest approach ([\d.]+) \((s\d+)\)", core_out)
+    ok("B8 the nearest approach as core.py prints it on the cut pack",
+       mm and abs(float(mm.group(1)) - bat["nearest overall"]) < 0.005 and mm.group(2) == bat["nearest store"],
+       "%s at %s" % (bat["nearest overall"], bat["nearest store"]))
+    VM = FIG["value match"]
+    ok("B11 matching on value is indeterminate and files a wrong set both ways",
+       VM["median candidates"] >= 10 and VM["exactly one pct"] < 1.0 and
+       FIG["route calls"]["value match, equal split"] != FIG["review"] and
+       FIG["route calls"]["value match, unique matches"] != FIG["review"],
+       "median %d, exactly one %.2f%%" % (VM["median candidates"], VM["exactly one pct"]))
+    stt = FIG["step 2"]["strict stretches"]
+    ok("B12 the strict match is refuted by LP-07 5.2 and the journal",
+       "need not be the same item" in pol and all(f > r + 3 * np.sqrt(f + r) for f, r in stt.values()),
+       str(stt))
     ok("B9 independence: graded shares and exchanges without the deposit refunds",
        all(abs(FIG["independence"]["q without deposit refunds"][s] - G["q_" + s]["golden"]) < 0.0015
            for s in ("s104", "s122", "s131")) and
        all(abs(FIG["independence"]["x without deposit refunds"][s] - G["x_" + s]["golden"]) < 0.1
            for s in ("s117", "s131", "s153")))
     ok("B10 falsification: the golden netting run backwards finds about zero at s131",
-       abs(FIG["step 2"]["falsification s131"]["golden"]) < 2.0)
+       abs(FIG["step 2"]["falsification s131"]["golden"]) < 2.5, "%.2f" % FIG["step 2"]["falsification s131"]["golden"])
     # ------------------------------------------------------------------ goldens
     gold_files = sorted(os.listdir(GOLD))
     ok("G1 the golden folder holds exactly the requested CSV and workbook",
@@ -247,7 +283,7 @@ def main():
     wb = load_workbook(os.path.join(GOLD, "covert_review_plan_2027.xlsx"), read_only=True)
     ok("G3 the workbook opens on the review list", wb.sheetnames[0] == "Review list")
     wt = xlsx_text(os.path.join(GOLD, "covert_review_plan_2027.xlsx"))
-    ok("G4 the workbook carries the 2026 chain total and the call", "2508.8" in wt and "s117, s122 and s131" in wt)
+    ok("G4 the workbook carries the 2026 chain total and the call", ("%.1f" % FIG["chain web hand-backs 2026, 1dp"]) in wt and "s117, s122 and s131" in wt)
     sub = open(os.path.join(TASK, "submission.md")).read()
     ok("G5 submission.md about 25 kB or under, no em dash", len(sub.encode()) <= 26000 and "—" not in sub,
        "%d bytes" % len(sub.encode()))

@@ -4,7 +4,7 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: minutes, missed, hand-backs, reverse-order, chance, pairing, shares, applied, weekly, journal, exchanges, till-sales, admitted, ledger, carries, minute, forward, graded, result, standard, special-order, netting, hand-back, reviews, golden
+Stump terms swept: minutes, missed, hand-backs, chance, shares, exchanges, points, journal, reverse-order, pairing, forward, standard, unique, applied, minute, weekly, till-sales, reviews, golden, matches, ledger, carries, routes, matching, window
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)

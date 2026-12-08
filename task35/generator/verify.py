@@ -98,7 +98,7 @@ def main():
     for s in ("s104", "s122", "s131"):
         ok("V3 share of the chain's web hand-backs %s" % s, abs(100 * share[s] - FIG["graded"]["q_" + s]["golden"])
            < 0.0006, "%.4f per cent" % (100 * share[s]))
-    ok("V4 the shares sum to the chain within 0.90 to 1.10", 0.90 <= sum(share.values()) <= 1.10,
+    ok("V4 the shares sum to about the chain", 0.90 <= sum(share.values()) <= 1.10,
        "%.3f" % sum(share.values()))
     # ---------------------------------------------------------------- step 2: the chance netting
     sales = {}

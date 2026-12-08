@@ -124,7 +124,7 @@ def write_xlsx():
     rows = [["Store-route lines, each placed two days before its booked-in date", rd["placed back 2 days"]],
             ["Placed one day back", rd["placed back 1 day"]], ["Placed three days back", rd["placed back 3 days"]],
             ["Spread evenly over one to three days back", rd["spread over 1 to 3 days"]],
-            ["Booked in during 2026, as dated", rd["calendar arrivals"]]]
+            ["Booked in during 2026, as dated", rd["as booked in (placed back 0 days)"]]]
     table(ws, 3, ["Reading of the distribution centre's returns log", "Total"], rows, [None, "#,##0.0"], [62, 12])
     ws["A10"] = "Each return id counted once; post returns left out."
     ws["A10"].font = NOTE
@@ -133,22 +133,34 @@ def write_xlsx():
     ws["A1"] = "Rebuilds the record admits, and the readings it refuses"
     ws["A1"].font = TITLE
     s1, s2 = FIG["step 1"], FIG["step 2"]
-    rows = [[l, v["sum"], v["median change pct"], v["s104"], v["s122"], v["s131"], "admitted"]
-            for l, v in s1["admitted"].items()]
-    rows += [[l, v["sum"], v["median change pct"], None, None, None, "refused"] for l, v in s1["refused"].items()]
-    rows += [["no own-sales term", s1["no own-sales control sum"], None, None, None, None, "refused"]]
-    r = table(ws, 3, ["Share of the chain's web hand-backs: fit", "Shares sum to", "2025 against 2026, median "
-                      "store change %", "s104 %", "s122 %", "s131 %", ""], rows,
-              [None, "0.000", "0.0", "0.000", "0.000", "0.000", None], [58, 12, 16, 10, 10, 10, 10])
-    rows = []
-    for l, v in s2["admitted"].items():
-        test = ("reverse residue %.1f%%" % v["resid"]) if "resid" in v else (
-            "chance before/after %.3f to %.3f" % (v["ratio_lo"], v["ratio_hi"]))
-        rows.append([l, test, v["short"], v["s117"], v["s131"], v["s153"], "admitted"])
+
+    def load(v):
+        ld = v.get("outside loading")
+        return "" if not ld else "%s %+.2f points (t %.1f)" % (ld["store"], ld["points"], ld["t"])
+    rows = [[l, v["sum"], load(v), v["s104"], v["s122"], v["s131"], "kept"] for l, v in s1["admitted"].items()]
+    rows += [[l, v["sum"], load(v), None, None, None, "ruled out: " + v["reason"]] for l, v in s1["refused"].items()]
+    rows += [["2025-26, no own-sales term", s1["no own-sales control sum"], "", None, None, None,
+              "ruled out: the shares put half as much again in stores as the chain handed back"]]
+    r = table(ws, 3, ["Share of the chain's web hand-backs: fit", "Shares sum to",
+                      "Largest loading left in the weeks it did not fit on", "s104 %", "s122 %", "s131 %", ""], rows,
+              [None, "0.000", None, "0.000", "0.000", "0.000", None], [58, 12, 26, 10, 10, 10, 60])
+
+    def left_out(c):
+        return "; ".join("%s %d forward, %d reverse (%.1f se)" % (x["stretch"], x["forward"], x["reverse"], x["se"])
+                         for x in c)
+    rows = [[l, v["s117"], v["s131"], v["s153"], "kept"] for l, v in s2["admitted"].items()]
     for l, v in s2["refused"].items():
-        rows.append([l, "reverse residue %.1f%%" % v["resid"], v["short"], None, None, None, "refused"])
-    r = table(ws, r + 2, ["Exchange refunds: netting", "Test", "Short of the 30-minute 0.7 netting %", "s117",
-                          "s131", "s153", ""], rows, [None, None, "0.0", "#,##0.00", "#,##0.00", "#,##0.00", None])
+        why = ("one rate: the other till's chance by refund value runs %.2f to %.2f (chi-square %d on %d df)" % (
+            v["pooled"]["lo"], v["pooled"]["hi"], v["pooled"]["chi"], v["pooled"]["df"]) if v["pooled"] else
+            "leaves out pairs the journal shows: " + left_out(v["completeness"]))
+        rows.append([l, v["s117"], v["s131"], v["s153"], "ruled out, " + why])
+    st = s2["strict stretches"]
+    rows.append(["strict match, 3 minutes, value within 5%", s2["strict 3 minutes 5 pct"]["s117"],
+                 s2["strict 3 minutes 5 pct"]["s131"], s2["strict 3 minutes 5 pct"]["s153"],
+                 "ruled out, LP-07 5.2; the journal holds %d forward against %d reverse pairs within 5%% from 3 to 20 "
+                 "minutes" % tuple(st["3 to 20 minutes within 5 per cent"])])
+    r = table(ws, r + 2, ["Exchange refunds: netting", "s117", "s131", "s153", ""], rows,
+              [None, "#,##0.00", "#,##0.00", "#,##0.00", None])
     rows = []
     for s in C.STUDIO_MEMBERS:
         d = FIG["step 3"][s]
@@ -158,7 +170,10 @@ def write_xlsx():
                           "Open at 31 Dec 2026", "Paid back", "Taken less applied"], rows,
               [None] + ["#,##0.00"] * 6)
     names = {"golden": "This plan", "reflex": "Till-sales share, any sale within 10 minutes an exchange",
-             "surge excess": "Share from the post-Christmas surge over the chain's own surge excess",
+             "surge excess 2025-26": "Share from the 2025-26 post-Christmas surge over the chain's own surge excess",
+             "surge excess 2024-25": "Share from the 2024-25 post-Christmas surge over the chain's own surge excess",
+             "value match, equal split": "Every return, exchange and deposit matched on value, split equally",
+             "value match, unique matches": "Every return, exchange and deposit matched on value, unique matches",
              "strict exchange": "Till-sales share, exchanges only within 3 minutes at 5% of value",
              "rigorous": "Till-sales share, sale of 0.8 of value within 10 minutes",
              "step 3 lost": "Deposits paid back as taken less applied",
@@ -175,7 +190,7 @@ def write_xlsx():
         "Permitted no-receipt refunds are the three kinds in LP-07 3.2; the review line is LP-07 8.2 (more than "
         "30,000 pounds in a calendar year).",
         "A store's share of the web hand-backs is fitted on Monday-to-Sunday weeks from 30 December 2024 to 20 "
-        "December 2026 against its own till sales; the Routes sheet gives the other fits and their tests.",
+        "December 2026 against its own till sales; the Routes sheet gives the other fits and the figures that rule some out.",
         "Exchange refunds come from the 2026 till journal at the listed stores' refund tills.",
         "Deposits paid back use the special-order ledger and Finance's month-end open deposits.",
     ]

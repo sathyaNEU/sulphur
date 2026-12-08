@@ -83,7 +83,8 @@ def refund_lines():
         t0, s, tl, v, tender, opr, rsn = out[i][:7]
         k = rs.random()
         # most are keyed against the wrong tender or reason and keyed again at the same value; some carry a typo
-        bad = v if k < 0.6 else (round(v + float(rs.choice([-1, 1, 5, -5, 10])), 2) if k < 0.95 else v * 10)
+        bad = v if k < 0.6 else (float(C.price_point(v * float(rs.choice([0.8, 0.9, 1.12, 1.25])))) if k < 0.95
+                                 else v * 10)
         bad = bad if bad > 0 else v
         out.append((t0 - dt.timedelta(seconds=int(rs.integers(25, 240))), s, tl, round(bad, 2), tender, opr, rsn, "",
                     "VOIDED", "LIVE", ""))
@@ -94,7 +95,7 @@ def refund_lines():
         for i in np.nonzero(k)[0]:
             m = C.minutes_of_day(rs, cal[i], int(k[i]))
             for j in range(int(k[i])):
-                v = round(float(rs.gamma(2.2, 34.0 / 2.2)), 2)
+                v = float(C.price_point(rs.gamma(2.2, 34.0 / 2.2)))
                 tl = int(rs.integers(1, W["tills"][s] + 1))
                 d0 = cal[i] - dt.timedelta(int(rs.integers(1, 29)))
                 rcp = "%03d%d%s%04d" % (int(s[1:]), int(rs.integers(1, W["tills"][s] + 4)), d0.strftime("%y%m%d"),
@@ -111,7 +112,7 @@ def refund_lines():
                 continue
             m = float(rs.uniform(500.0, 1040.0))
             out.append((WD.ts(i, m), s, int(rs.integers(1, W["tills"][s] + 1)),
-                        float(rs.choice([4.99, 9.99, 12.5, 15.0, 20.0, 25.0, 1.0])), "CASH", "9001", "OTHER", "",
+                        float(rs.choice([4.99, 9.99, 12.99, 15.0, 20.0, 25.0, 1.99])), "CASH", "9001", "OTHER", "",
                         "COMPLETE", "TRAINING", ""))
     out.sort(key=lambda r: (r[0], r[1], r[2], r[3]))
     return out
@@ -190,7 +191,7 @@ def dc_lines():
         for _ in range(int(rs.poisson(0.6))):
             pa = int(tk) + int(rs.integers(2, 7))
             if pa <= int(dc["arrive"].max()):
-                out.append((pa, round(float(rs.gamma(2.0, 13.5)), 2), "POST", dispatch(tk),
+                out.append((pa, float(C.price_point(rs.gamma(2.0, 13.5))), "POST", dispatch(tk),
                             int(rs.choice(len(depts), p=dp))))
     rs.shuffle(out)
     out.sort(key=lambda r: r[0])
@@ -283,8 +284,9 @@ def write_calendar(target):
         elif d.month == 12 and d.day == 24:
             rows.append((d.isoformat(), "ALL", "OPEN", "Christmas Eve, normal hours"))
     rows.append(("2026-09-01", "s140", "OPEN", "Home floor closed for refit; home studio not taking special orders"))
-    rows.append(("2025-03-10", "s128", "OPEN", "Fitting rooms closed for refurbishment to 21 March"))
-    rows.append(("2024-07-22", "s119", "OPEN", "Car park resurfacing; reduced parking to 2 August"))
+    others = [s for s in WD.world()["stores"] if s not in C.MEMBERS]
+    rows.append(("2025-03-10", others[17], "OPEN", "Fitting rooms closed for refurbishment to 21 March"))
+    rows.append(("2024-07-22", others[8], "OPEN", "Car park resurfacing; reduced parking to 2 August"))
     rows.sort()
     _write(os.path.join(target, F["calendar"]), ["date", "store", "trading", "note"], rows)
     return len(rows)

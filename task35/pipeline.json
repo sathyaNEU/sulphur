@@ -4,8 +4,8 @@
  "domain": "accounting-audit-forensic",
  "subdomain": "forensic-investigation",
  "objective": "anomaly-detection",
- "stage": 3,
- "stage_name": "build",
+ "stage": 4,
+ "stage_name": "check",
  "updated": "2026-12-08",
  "doctrine": "throughout",
  "architecture": 1,
@@ -34,6 +34,10 @@
   {
    "date": "2026-12-08",
    "event": "repair 3 (core pass): price points on every value and round special-order deposits so a value match no longer attributes returns or deposits (median 37 candidate lines a return, exactly one 0.04 per cent; value-matching routes wrong, v6 19 and 38); the thirty unlisted stores numbered across s101 to s160 (labels only); the judge's pass-1 rivals folded into the battery with every refusal on a figure from the files (first differences, month levels, 2025 only, lag 0, Christmas weeks out, Huber, lines, daily lags; no value floor, reverse baselines, plain and twenty-cell chance); the surge forms refuted on outside-weeks loadings; the stacked margin printed (18.71 at s140 against twice the largest step range 41.98, not met; every stacked reading files the golden set); seed, members, line and policy kept; CORE PASS level 4; note current; precut exit 0; prompt unchanged"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "re-cut on the repair-3 core: pack (texture values on the price points too; the reader spreads weekly till sales over trading days so the daily share forms read the pack), goldens, figures.json and effort.json from core.py's own objects on the cut pack (2,520 stacked readings, 18 x 28 x 5, every one the golden set; nearest approach 18.74 at s140), checks.py 73 assertions, verify.py; judge pass 1 folded into the blocks (new bands, the chance model stated, every refused form with its refuting figure, wrong approaches surge-excess and value matching); CORE PASS level 4 on the cut pack; gates.py --full 0 FAIL, 1 WARN (heart); leak CLEAN; target.zip a4b5ef455b9893f9fa31fdd39101f01a, task35_golden.zip 4912b47b340812a759fea422e7a3ee72"
   }
  ],
  "analysis_type": "Anomaly Detection",
@@ -72,7 +76,7 @@
   "date": "2026-12-08",
   "warns": "domain.house (Batch 5 client domain accounting-audit-compliance, not in the guard's client_domains enum), repeat.deliverables, skeleton.house_shell; each answered in the card's notes; re-registered after the step-3 repair"
  },
- "resume": "/build task35 from 3: re-cut the pack, goldens, figures.json, checks.py and blocks on the repair-3 core (price points, round deposits, store numbering, the figure-refuted battery and its bands)",
+ "resume": "/build task35 from 4: judge pass 2 on the repair-3 re-cut",
  "effort": {
   "date": "2026-12-08",
   "pair_estimate": 10.0,

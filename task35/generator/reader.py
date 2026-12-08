@@ -3,7 +3,7 @@
   ref       the 2024 to 2026 no-receipt refund lines (no receipt number, status COMPLETE, mode LIVE): store, day
             index from 1 January 2024, minute of day (from the timestamp to the second), value, till
   dc        the returns log's STORE lines, each return id once: booked-in day index and value
-  own       each store's till sales, the week's value placed on its Monday (core.py reads them by the week)
+  own       each store's till sales, the week's value spread evenly over its trading days
   journal   the SALE lines at the six listed stores' refund tills in 2026
   ledger    the deposit lines taken and applied, and the month-end open deposits
   open      trading days (the calendar's CLOSED days out)
@@ -94,10 +94,13 @@ def read(target=TARGET):
     counts["re-scanned"] = counts["returns log rows"] - len(seen)
     dc = {"arrive": np.array(ar), "val": np.array(dv)}
 
+    # a week's till sales spread evenly over its trading days (the file is weekly; a daily reading needs a day's)
     own = {s: np.zeros(nd) for s in stores}
     for r in _rows(target, "trading"):
         k = _day(dt.date.fromisoformat(r["week_commencing"]))
-        own[r["store"]][k] += float(r["till_sales_gbp"]) / 1000.0
+        days_ = [i for i in range(k, min(k + 7, nd)) if open_[i]]
+        for i in days_:
+            own[r["store"]][i] += float(r["till_sales_gbp"]) / 1000.0 / len(days_)
 
     jr = {}
     for r in _rows(target, "journal"):
