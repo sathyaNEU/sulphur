@@ -21539,7 +21539,7 @@
    "figure": "effort R4",
    "golden": {
     "Ketch Point battery-save median": 11.85,
-    "Ketch Point restore median": 12.16,
+    "Ketch Point restore median": 12.14,
     "Swanwick battery-save median": 12.2,
     "Swanwick restore median": 12.57
    },
@@ -21552,7 +21552,7 @@
     "quick": null,
     "thorough": {
      "Ketch Point battery-save median": 11.85,
-     "Ketch Point restore median": 12.16,
+     "Ketch Point restore median": 12.14,
      "Swanwick battery-save median": 12.2,
      "Swanwick restore median": 12.57
     }
@@ -21565,76 +21565,76 @@
   {
    "bands": {
     "East Passage mon": [
-     2622,
-     3294
+     2842,
+     3389
     ],
     "East Passage monw": [
-     2148,
-     2754
+     2109,
+     2493
     ],
     "Harbour Entrance mon": [
-     1030,
-     1327
+     1022,
+     1368
     ],
     "Harbour Entrance monw": [
-     1062,
-     1157
+     973,
+     1136
     ],
     "Inner Basin mon": [
-     3771,
-     4398
+     3665,
+     4287
     ],
     "Inner Basin monw": [
-     3659,
-     3921
+     3235,
+     3457
     ],
     "Kelp Bay mon": [
-     4060,
-     4642
+     4011,
+     4569
     ],
     "Kelp Bay monw": [
-     4596,
-     4880
+     4181,
+     4441
     ],
     "Main Channel mon": [
-     1186,
-     1558
+     1245,
+     1699
     ],
     "Main Channel monw": [
-     983,
-     1068
+     1123,
+     1212
     ],
     "Marina Approach mon": [
-     4809,
-     5370
+     4667,
+     5308
     ],
     "Marina Approach monw": [
-     4521,
-     4951
+     3995,
+     4439
     ],
     "North Arm mon": [
-     434,
-     772
+     276,
+     870
     ],
     "North Arm monw": [
-     330,
-     349
+     335,
+     365
     ],
     "Outer Banks mon": [
-     5525,
-     6063
+     5544,
+     6094
     ],
     "Outer Banks monw": [
-     5662,
-     6183
+     5280,
+     5606
     ],
     "Southern Reach mon": [
-     5080,
-     5720
+     5134,
+     5823
     ],
     "Southern Reach monw": [
-     5043,
-     5354
+     4938,
+     5487
     ]
    },
    "depends": [
@@ -21642,24 +21642,24 @@
    ],
    "figure": "effort R5",
    "golden": {
-    "East Passage mon": 2927.359712125134,
-    "East Passage monw": 2347.685579546089,
-    "Harbour Entrance mon": 1183.2769417202035,
-    "Harbour Entrance monw": 1097.2871630531636,
-    "Inner Basin mon": 4022.771151260469,
-    "Inner Basin monw": 3798.450348903588,
-    "Kelp Bay mon": 4328.35196905091,
-    "Kelp Bay monw": 4737.2367088225055,
-    "Main Channel mon": 1340.1218130938519,
-    "Main Channel monw": 1013.0749174790208,
-    "Marina Approach mon": 5071.234926202233,
-    "Marina Approach monw": 4690.639066164865,
-    "North Arm mon": 541.2997660017111,
-    "North Arm monw": 339.3199999999815,
-    "Outer Banks mon": 5785.961377400414,
-    "Outer Banks monw": 6002.037666914097,
-    "Southern Reach mon": 5355.795300583166,
-    "Southern Reach monw": 5198.65028586557
+    "East Passage mon": 3081.401092021836,
+    "East Passage monw": 2324.233159883288,
+    "Harbour Entrance mon": 1217.4443203003282,
+    "Harbour Entrance monw": 1058.1001299201157,
+    "Inner Basin mon": 3924.8053685327777,
+    "Inner Basin monw": 3355.594135825494,
+    "Kelp Bay mon": 4254.4868370411405,
+    "Kelp Bay monw": 4311.143047226423,
+    "Main Channel mon": 1461.8275074417736,
+    "Main Channel monw": 1156.9283382289073,
+    "Marina Approach mon": 4939.341637046742,
+    "Marina Approach monw": 4220.061722738357,
+    "North Arm mon": 540.2977660172398,
+    "North Arm monw": 354.3811841585099,
+    "Outer Banks mon": 5812.373761089896,
+    "Outer Banks monw": 5442.752515478023,
+    "Southern Reach mon": 5422.480379842484,
+    "Southern Reach monw": 5090.963081660733
    },
    "graded_as": "Step 2 result; Ask 3",
    "id": "R5",
@@ -21671,14 +21671,14 @@
      "East Passage monw": 587.1799999999894,
      "Harbour Entrance mon": 350.62599589322633,
      "Harbour Entrance monw": 361.2200000000157,
-     "Inner Basin mon": 256.7924640657085,
-     "Inner Basin monw": 608.5199999999924,
-     "Kelp Bay mon": 275.96299794661076,
-     "Kelp Bay monw": 654.1799999999973,
+     "Inner Basin mon": 268.4526078028748,
+     "Inner Basin monw": 665.9999999999925,
+     "Kelp Bay mon": 293.0868377823397,
+     "Kelp Bay monw": 786.8999999999972,
      "Main Channel mon": 528.0107392197134,
      "Main Channel monw": 519.1399999999994,
-     "Marina Approach mon": 686.1097125256671,
-     "Marina Approach monw": 1108.249999999979,
+     "Marina Approach mon": 698.432464065708,
+     "Marina Approach monw": 1152.509999999979,
      "North Arm mon": 345.6094661190957,
      "North Arm monw": 339.3199999999815,
      "Outer Banks mon": 664.2449075975329,
@@ -21691,14 +21691,14 @@
      "East Passage monw": 587.1799999999894,
      "Harbour Entrance mon": 350.62599589322633,
      "Harbour Entrance monw": 361.2200000000157,
-     "Inner Basin mon": 256.7924640657085,
-     "Inner Basin monw": 608.5199999999924,
-     "Kelp Bay mon": 275.96299794661076,
-     "Kelp Bay monw": 654.1799999999973,
+     "Inner Basin mon": 268.4526078028748,
+     "Inner Basin monw": 665.9999999999925,
+     "Kelp Bay mon": 293.0868377823397,
+     "Kelp Bay monw": 786.8999999999972,
      "Main Channel mon": 528.0107392197134,
      "Main Channel monw": 519.1399999999994,
-     "Marina Approach mon": 686.1097125256671,
-     "Marina Approach monw": 1108.249999999979,
+     "Marina Approach mon": 698.432464065708,
+     "Marina Approach monw": 1152.509999999979,
      "North Arm mon": 345.6094661190957,
      "North Arm monw": 339.3199999999815,
      "Outer Banks mon": 664.2449075975329,
@@ -21707,24 +21707,24 @@
      "Southern Reach monw": 561.3400000000001
     },
     "thorough": {
-     "East Passage mon": 2927.359712125134,
-     "East Passage monw": 2347.685579546089,
-     "Harbour Entrance mon": 1183.2769417202035,
-     "Harbour Entrance monw": 1097.2871630531636,
-     "Inner Basin mon": 4022.771151260469,
-     "Inner Basin monw": 3798.450348903588,
-     "Kelp Bay mon": 4328.35196905091,
-     "Kelp Bay monw": 4737.2367088225055,
-     "Main Channel mon": 1340.1218130938519,
-     "Main Channel monw": 1013.0749174790208,
-     "Marina Approach mon": 5071.234926202233,
-     "Marina Approach monw": 4690.639066164865,
-     "North Arm mon": 541.2997660017111,
-     "North Arm monw": 339.3199999999815,
-     "Outer Banks mon": 5785.961377400414,
-     "Outer Banks monw": 6002.037666914097,
-     "Southern Reach mon": 5355.795300583166,
-     "Southern Reach monw": 5198.65028586557
+     "East Passage mon": 3081.401092021836,
+     "East Passage monw": 2324.233159883288,
+     "Harbour Entrance mon": 1217.4443203003282,
+     "Harbour Entrance monw": 1058.1001299201157,
+     "Inner Basin mon": 3924.8053685327777,
+     "Inner Basin monw": 3355.594135825494,
+     "Kelp Bay mon": 4254.4868370411405,
+     "Kelp Bay monw": 4311.143047226423,
+     "Main Channel mon": 1461.8275074417736,
+     "Main Channel monw": 1156.9283382289073,
+     "Marina Approach mon": 4939.341637046742,
+     "Marina Approach monw": 4220.061722738357,
+     "North Arm mon": 540.2977660172398,
+     "North Arm monw": 354.3811841585099,
+     "Outer Banks mon": 5812.373761089896,
+     "Outer Banks monw": 5442.752515478023,
+     "Southern Reach mon": 5422.480379842484,
+     "Southern Reach monw": 5090.963081660733
     }
    },
    "precedent": [
@@ -21738,7 +21738,7 @@
    ],
    "figure": "effort R6",
    "golden": {
-    "miss": 0.0115
+    "miss": 0.0151
    },
    "graded_as": "Step-by-Step only (Independent step 2)",
    "id": "R6",
@@ -21748,7 +21748,7 @@
     "careful": null,
     "quick": null,
     "thorough": {
-     "miss": 0.0115
+     "miss": 0.0151
     }
    },
    "precedent": [

@@ -286,14 +286,12 @@ def telemetry(out):
     con = sqlite3.connect(path)
     con.execute("PRAGMA page_size=4096")
     con.execute("PRAGMA journal_mode=OFF")
-    con.execute("CREATE TABLE unit (unit_serial TEXT PRIMARY KEY, aid_no INTEGER NOT NULL, installed TEXT, "
-                "depot TEXT)")
+    con.execute("CREATE TABLE unit (unit_serial TEXT PRIMARY KEY, aid_no INTEGER NOT NULL, installed TEXT)")
     con.execute("CREATE TABLE nightly (unit_serial TEXT NOT NULL, night_of TEXT NOT NULL, dusk_v REAL, dawn_v REAL, "
                 "status TEXT, fw TEXT, received_utc TEXT)")
     for i in range(len(W["mk"])):
         a = A[int(W["mk"][i])]
-        con.execute("INSERT INTO unit VALUES (?,?,?,?)", (a["unit"], a["no"], a["lantern_fitted"].isoformat(),
-                                                          a["depot"]))
+        con.execute("INSERT INTO unit VALUES (?,?,?)", (a["unit"], a["no"], a["lantern_fitted"].isoformat()))
     con.executemany("INSERT INTO nightly VALUES (?,?,?,?,?,?,?)", telemetry_rows())
     con.commit()
     con.execute("VACUUM")

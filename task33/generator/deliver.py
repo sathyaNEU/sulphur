@@ -347,10 +347,21 @@ def build(out=None):
     deck(F, dp)
     postprocess.normalize_pptx(dp, AUTHOR, AUTHOR, "2027-10-18T23:40:00Z", "2027-10-20T04:27:09Z",
                                "Lantern retrofit 2027-28", ORG)
+    postprocess.own_mtimes(out, {})
     return out
 
 
+def cut_zips():
+    """target.zip and the golden ZIP from the final build, each entry at its file's own save time."""
+    task = os.path.dirname(HERE)
+    postprocess.zip_folder(os.path.join(task, "target"), os.path.join(task, "target.zip"))
+    postprocess.zip_folder(os.path.join(task, "golden"), os.path.join(task, "task33_golden.zip"))
+
+
 if __name__ == "__main__":
+    if "--zips" in sys.argv:
+        cut_zips()
+        sys.exit(0)
     o = build()
     for n in sorted(os.listdir(o)):
         print(n, os.path.getsize(os.path.join(o, n)))

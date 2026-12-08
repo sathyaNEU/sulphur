@@ -1,16 +1,16 @@
 {
  "task": "task33",
- "status": "PAUSED",
+ "status": "BUILD",
  "domain": "physical-environmental-sciences",
  "subdomain": "reliability-life-data",
  "objective": "data-quality-monitoring",
- "stage": 2,
- "stage_name": "design",
+ "stage": 3,
+ "stage_name": "build",
  "updated": "2026-12-08",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
- "resume": "/build task33 from 3 on the bounded solar record (the telemetry database carries no depot column; crew names may reveal a depot), rebuilding the stage 3 files of 875fb4f; starts once task3 is READY (one build in motion at a time)",
+ "resume": "/build task33 from 4: stage 3 done on the bounded solar record; the leak reader and the determinism judge (determinism mode) next, with the step 1 within-district fork flagged below",
  "history": [
   {
    "date": "2026-12-07",
@@ -51,6 +51,14 @@
   {
    "date": "2026-12-08",
    "event": "unblocked: the author's ruling of 2026-12-08 makes the client's closed page reference only and ban.strategy a WARN, so S1 stays as designed; the card's differentiation line against task34 written (heart WARN, no BLOCK); core, note, prompt and card skeleton unchanged; queued for /build from stage 3 after task3"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "stage 3 opened (/build task33 from 3): core.py seed 12 CORE PASS level 4 re-checked; the generator, pack, goldens and blocks of 875fb4f rebuilt on the bounded solar record"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "stage 3 built on the bounded solar record: the generator of 875fb4f re-run on the current core.py (seed 12), the telemetry database's depot column removed (the reader takes each lantern's depot from its district's round crews; checks N7), Z5 asserts the solar record under 0.77 of the top of the atmosphere, golden mtimes at their own saves; the pack's figures equal core.py's on the world; gates.py --full PASS 14 gates, 0 FAIL, 2 WARN (leak REVIEW ruled in the note; heart WARN ban.strategy per the author's ruling); audit_containers PASS; target.zip adc3073b, task33_golden.zip 5240232b; flagged for stage 4: the report chance per passage estimated within districts (likelihood ratio 3.54 on 8 df, not refused by the battery's rule) lands step 1 on 6 of 9 districts in both sets (Inner Basin, East Passage, Kelp Bay out) with the call held at a margin of 0.180"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -99,5 +107,16 @@
   "1": "hard (S1, when): average hours dark an unmonitored outage beginning in 2027-28 (North Arm 586.0, band 541.0 to 631.2) and unmonitored dark hours Oct 2026 to Sep 2027 (North Arm 48,179, band 44,508 to 51,951); each set graded as at least 7 of 9 districts in band",
   "2": "hard (S2, what): monitored unavailable hours 2027-28 (East Passage 3,081, band 2,842 to 3,389; North Arm 540, band 277 to 869) and Oct 2026 to Sep 2027 (East Passage 2,324, band 2,110 to 2,493; North Arm 354, band 336 to 358)",
   "3": "demanding: expected unmonitored outages 2027-28 with the works programme (Outer Banks 20.2, band 19.1 to 21.1) and the outage rate per lit year (beacon 0.456, band 0.417 to 0.497; buoy 0.646, band 0.582 to 0.690)"
+ },
+ "effort": {
+  "exit": 0,
+  "date": "2026-12-08",
+  "pair_estimate": 30.0,
+  "prices": "one hard step lost 58 (each), both 30, reflex 30, rigorous and the four run routes 30, K5 44; 1541 variants agree, 1472 perturbations hold"
+ },
+ "leak": {
+  "verdict": "REVIEW",
+  "date": "2026-12-08",
+  "note": "no LEAK; 13 REVIEW lines ruled harmless in the note's Leak review"
  }
 }

@@ -210,6 +210,16 @@ def main():
         text_all, re.I))
     ok("N6 the register files no depot and no setting", not any(re.search(r"depot|setting|save", k, re.I)
                                                                 for k in reg[0].keys()))
+    lf = rows(F["lfaults"])
+    con = sqlite3.connect(os.path.join(TGT, F["telemetry"]))
+    tabs = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type IN ('table', 'view')")]
+    dbcols = [c[1] for tb in tabs for c in con.execute("PRAGMA table_info(%s)" % tb)]
+    dbtext = " ".join(str(v) for tb in tabs for row in con.execute("SELECT * FROM %s LIMIT 2000" % tb) for v in row)
+    con.close()
+    ok("N7 the telemetry database and its fault log name no depot, in a column or a value (positive control: "
+       "unit_serial found)", "unit_serial" in dbcols and not any(re.search(r"depot|ketch|swanwick", c, re.I)
+                                                                for c in dbcols + list(lf[0].keys()))
+       and not re.search(r"depot|ketch|swanwick", dbtext, re.I), ", ".join(tabs))
 
     # ------------------------------------------------------------------ the bar block
     R = FIG["routes"]
@@ -287,9 +297,10 @@ def main():
     ok("Z3 round sheets entered after the visit", all(r["entered_date"] >= r["visit_date"] for r in rr))
     G = np.array([float(r["global_exposure_kwh_m2"]) for r in sol])
     ok("Z4 solar exposure non-negative, every day present", (G >= 0).all() and len(G) == C.OFF + C.T)
-    warn("Z5 solar exposure inside the clear-sky ceiling at 42 S (about 8.5 kWh/m2 at midsummer)",
-         (G > 9.0).sum() == 0, "%d days over 9.0, maximum %.2f; the frozen core's insolation draws them" % (
-             int((G > 9.0).sum()), G.max()))
+    kt = G / C.h0(C.DOYALL[:len(G)])
+    ok("Z5 no day's exposure above 0.77 of the top of the atmosphere's at 42.1 S (a clearness index a real sky "
+       "keeps)", kt.max() <= C.KT_MAX + 0.005 and G.max() < 9.5, "clearness up to %.3f, exposure up to %.2f kWh/m2" % (
+           kt.max(), G.max()))
     vd, vn = W["Vd_obs"], W["Vn_obs"]
     ok("Z6 battery volts inside the chemistry (10.5 to 14.0 V)", vd.min() > 10.5 and vd.max() < 14.0
        and vn.min() > 10.5 and vn.max() < 14.0, "%.2f to %.2f" % (min(vd.min(), vn.min()), max(vd.max(), vn.max())))

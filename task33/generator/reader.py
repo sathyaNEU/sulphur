@@ -123,11 +123,15 @@ def read(target):
     # the rounds: every visit to an unmonitored light up to the record's end, then the plan's visits
     insp = np.zeros((NA, NN), bool)
     visits = {}
+    crews = {}
     for x in _rows(os.path.join(target, F["rounds"])):
         k = pos[int(x["aid_no"])]
         t = _night(x["visit_date"])
         insp[k, t] = True
         visits.setdefault(k, []).append(t)
+        crews.setdefault(int(W["ga"][k]), set()).add(x["crew"].split(" crew ")[0])
+    assert all(len(v) == 1 for v in crews.values()), "a district's rounds by more than one depot"
+    crew_depot = {g: next(iter(v)) for g, v in crews.items()}
     wb = load_workbook(os.path.join(target, F["plan"]), read_only=True)
     ws = wb["Visit schedule"]
     for row in ws.iter_rows(min_row=4, values_only=True):
@@ -151,10 +155,12 @@ def read(target):
 
     # the lanterns' nights: dusk and dawn volts, the firmware batch's swapped columns put back
     con = sqlite3.connect(os.path.join(target, F["telemetry"]))
-    unit = {u: (pos[int(a)], dep) for u, a, dep in con.execute("SELECT unit_serial, aid_no, depot FROM unit")}
+    unit = {u: (pos[int(a)],) for u, a in con.execute("SELECT unit_serial, aid_no FROM unit")}
+    # the database names no depot: each district's round crews come from one depot, so a lantern's depot is its
+    # district's crews'
     dep = np.empty(len(mk), dtype="<U1")
-    for u, (k, dname) in unit.items():
-        dep[mpos[k]] = DEPOT_CODE[dname]
+    for u, (k,) in unit.items():
+        dep[mpos[k]] = DEPOT_CODE[crew_depot[int(W["ga"][k])]]
     W["dep"] = dep
     Vd = np.full((len(mk), T), np.nan)
     Vn = np.full((len(mk), T), np.nan)

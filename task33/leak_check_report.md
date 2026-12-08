@@ -1,13 +1,13 @@
 # leak check, task33
 
-**Verdict: REVIEW.** 15 files read, 138 golden figures and 9 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 15 files read, 139 golden figures and 9 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: record, report, logged, missed, harbour, channel, result, battery-save, chance, entrance, passage, setting, category, fitted, different, reports, structure, traffic, independent, monitoring, graded, carried, standard, device, careful
+Stump terms swept: record, report, logged, channel, missed, harbour, result, battery-save, chance, entrance, passage, setting, category, fitted, different, reports, structure, traffic, independent, monitoring, graded, carried, standard, device, careful
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `aton_availability_standard.pdf`: 12 of 25 stump-paragraph terms appear (record, report, logged, harbour, channel, entrance); read whether the document names the move
+- **REVIEW** `aton_availability_standard.pdf`: 12 of 25 stump-paragraph terms appear (record, report, logged, channel, harbour, entrance); read whether the document names the move
 - **REVIEW** `halcyon_sl40_datasheet.pdf`: 5 of 25 stump-paragraph terms appear (report, battery-save, setting, reports, monitoring); read whether the document names the move
 
 ## 6 ranking artifacts (REVIEW 7)
