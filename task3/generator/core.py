@@ -1006,8 +1006,59 @@ def arrays(seed):
     p0 = p_natural(a, dep)
     Dw, sweep = inspection_rows(seed, p0, dep, with_sweep=True)
     D = Dw.copy(); D[:, 4], paper = recorded_hours(seed, Dw[:, 4], sweep)
+    plan, rhours = plan_changes(seed, growth, W["corr"], [W["routes"][k]["S"] for k in range(16)])
+    assert np.array_equal(plan_factor(plan), growth), "the plan's changes must reproduce the world's 2027 factor"
     return dict(W=W, growth=growth, fare=fare, cost=cost, line=line, dep=dep, p0=p0, D=D, Dw=Dw, sweep=sweep, paper=paper,
-                m1=m1, m2=m2, near=near, near2=near2, stops=stops)
+                m1=m1, m2=m2, near=near, near2=near2, stops=stops, plan=plan, route_hours=rhours)
+
+
+# ------------------------------------------------------------------------------------- the 2027 service plan (step 3)
+PLAN_TREND, PLAN_ELAST = 0.012, 0.40     # the plan's filed basis: underlying growth, and boardings per unit of service hours
+MONTHS = {"January": 12, "May": 8, "September": 4}   # a change takes effect on the first of its month and runs to December
+
+
+def plan_factor(ch, how="golden"):
+    """The 2027 boardings factor by corridor from the plan's timetable changes, on the plan's filed basis: (1 + 1.2 per
+    cent) x (1 + 0.40 x the corridor's weekday service hours change, each route's change weighted by its 2026 weekday
+    service hours and counted for the months of 2027 it runs), to three decimals. The wrong ways a run could take it:
+    full_year (every change for the whole year), unweighted (the two routes' changes averaged plainly), no_trend (the
+    underlying growth left out)."""
+    num, den, mean, cnt = np.zeros(R), np.zeros(R), np.zeros(R), np.zeros(R)
+    for x in ch:
+        m = 12 if how == "full_year" else MONTHS[x["month"]]
+        num[x["c"]] += x["hours"] * x["chg"] / 100.0 * m / 12.0; den[x["c"]] += x["hours"]
+        mean[x["c"]] += x["chg"] / 100.0 * m / 12.0; cnt[x["c"]] += 1
+    s = mean / np.maximum(cnt, 1) if how == "unweighted" else num / np.maximum(den, 1e-9)
+    return np.round((1.0 if how == "no_trend" else 1 + PLAN_TREND) * (1 + PLAN_ELAST * s), 3)
+
+
+def plan_changes(seed, growth, corr, stops):
+    """One weekday service change on each corridor route for 2027 (the month it takes effect and the change in weekday
+    service hours, per cent to 0.1) and each route's 2026 weekday service hours, drawn so that the plan's filed basis
+    gives the world's own 2027 factor on every corridor to three decimals. Its own stream (seed + 29): no other draw
+    moves."""
+    q = np.random.default_rng(seed + 29)
+    hours = np.round(np.array(stops, float) * q.uniform(4.5, 7.5, len(stops)), 1)
+    out = []
+    for c in range(R):
+        a, b = [k for k in range(len(corr)) if corr[k] == c]
+        need = (growth[c] / (1 + PLAN_TREND) - 1) / PLAN_ELAST
+        mon = [str(q.choice(["January", "May", "September"], p=[0.2, 0.45, 0.35])) for _ in (a, b)]
+        if MONTHS[mon[0]] < 12 and MONTHS[mon[1]] < 12 and abs(need) > 0.06:
+            mon[0] = "January"
+        ha, hb, ma, mb = hours[a], hours[b], MONTHS[mon[0]] / 12.0, MONTHS[mon[1]] / 12.0
+        da = round(100 * need * q.uniform(0.35, 0.65) * (ha + hb) / (ha * ma), 1)
+        db0 = round((need * (ha + hb) - ha * da / 100 * ma) / (hb * mb) * 100, 1)
+        pad = [dict(c=j, k=-1, month="January", chg=0.0, hours=1.0) for j in range(R) if j != c]
+        for step in range(400):                  # the second route's change nudged by 0.1 at a time, nearest first
+            db = round(db0 + 0.1 * ((step + 1) // 2) * (1 if step % 2 else -1), 1)
+            ch = [dict(c=c, k=a, month=mon[0], chg=float(da), hours=float(ha)), dict(c=c, k=b, month=mon[1], chg=float(db), hours=float(hb))]
+            if plan_factor(ch + pad)[c] == growth[c]:
+                break
+        else:
+            raise AssertionError("no plan change reproduces corridor %d's factor" % c)
+        out += ch
+    return out, hours
 
 
 def estimates(G):
@@ -1063,6 +1114,24 @@ def condition_pins(D):
                 by_corridor=[sh(a & (i == c)) / sh(b & (i == c)) for c in range(R)],
                 by_stop=[sh((u == 0) & (k == j) & win) / sh((u == 1) & (k == j) & win) for j in range(5)],
                 first_plain=float(h[u == 0].min()), early_uniformed=int(((u == 1) & (k == 0) & (h < 0.25)).sum()))
+
+
+def v6_price(spec, mem, vals):
+    """(call right, what a route earns on the v6 rubric) for a route given as its member figures and a value for every
+    graded figure: corelib's own pricing (instruction following 10, the recommendation 15, each step its share by the
+    criteria it lands inside the band stretched by half again or the 3 per cent floor)."""
+    lat = {corelib._key(k.split("+")): v for k, v in spec["lattice"].items()}
+    figs, _ = corelib._figures(spec, lat); shares = corelib._shares(corelib._steps(spec))
+    gcall = corelib._calls(spec, {m: spec["members"][m]["golden"] for m in spec["members"]})
+    right = corelib._calls(spec, mem) == gcall
+    return right, corelib._score_v6(figs, shares, right, lambda f: vals[f["id"]])
+
+
+def step_kept(spec, vals, step):
+    lat = {corelib._key(k.split("+")): v for k, v in spec["lattice"].items()}
+    figs, _ = corelib._figures(spec, lat)
+    own = [f for f in figs if f.get("step") == step]
+    return sum(1 for f in own if corelib._earned_v6(f, vals[f["id"]])), len(own)
 
 
 def core(seed, verbose=True):
@@ -1148,27 +1217,59 @@ def core(seed, verbose=True):
     e_run = {k: float(share(Brt[hb], ER[he])[m2]) for k, (hb, he) in comp_routes_e.items()}
     e_run["generous"] = float(share(Brt["to_max"], nfb(Brt["to_max"]))[m2])
     b_run = {k: float(Brt[h][m1].sum()) for k, h in comp_routes_b.items()}
-    figures = [
-        {"id": "C1 %s boardings 2026 (thousand)" % NAMES[m1], "block": "component", "golden": float(b1g), "family": b1_fam, "band": bc1,
-         "lattice": {"SB": float(Brt["raw"][m1].sum()), "SE": float(b1g), "SB+SE": float(Brt["raw"][m1].sum())}, "routes": b_run},
-        {"id": "C2 %s no-fare rate, no inspector about" % NAMES[m2], "block": "component", "golden": float(e2g), "family": e2_fam, "band": bc2,
-         "lattice": {"SB": float(share(Brt["raw"], eg)[m2]), "SE": float(share(Bg, ER["stratified"])[m2]),
-                     "SB+SE": float(share(Brt["raw"], ER["stratified"])[m2])}, "routes": e_run},
-    ] + [{"id": "lost fares 2027 %s" % nm, "block": "ask", "member": nm, "band": bands[c]} for c, nm in enumerate(NAMES)]
+    # ---- the three independent steps and the figures each owns (the spec of 2026-12-07). Every graded figure moves
+    # with its own step's stump only: boardings with the counters' miss (step 1), the no-fare rate with the recording
+    # conditions (step 2), the 2027 factor with neither (step 3, the plan's filed basis). Lost fares 2027 by corridor
+    # need all three and are the Combine: not graded, only the call is.
+    rshare = lambda Bx, rt: 100.0 * share(Bx, rt)          # per cent, the four time bands weighted by the boardings given
+    Braw = Brt["raw"]; nfb_max = nfb(Brt["to_max"])
+    S1F, S2F, S3F = "boardings 2026 %s (thousand)", "no-fare rate %s (per cent)", "2027 factor %s"
+    b_rt = {"rigorous": Brt["to_mean"], "generous": Brt["to_max"], "calibrated": Brt["xtype_bal"], "hedge": Braw, "cutoff": Brt["crowd_flat"]}
+    e_rt = {"rigorous": rshare(Brt["to_mean"], ER["standard_reg"]), "generous": rshare(Brt["to_max"], nfb_max),
+            "calibrated": rshare(Brt["xtype_bal"], ER["pooled_clean_ratio"]), "hedge": rshare(Braw, ER["stratified"]),
+            "cutoff": rshare(Brt["crowd_flat"], ER["cut_first_stop"])}
+    s1g = Bg.sum(1); s1fam = np.array([tb["B"].sum(1) for tb in BA[1:]])
+    s2g = rshare(Braw, eg)          # weighted by the boardings as the counters recorded them: no step-1 figure enters
+    s2fam = np.array([rshare(Braw, te["rate"]) for te in (EA + EB)[1:]] + [rshare(tb["B"], eg) for tb in BA[1:]])
+    s3g = plan_factor(G["plan"])
+    figures = []
+    for c, nm in enumerate(NAMES):
+        figures.append({"id": S1F % nm, "step": "S1", "golden": float(s1g[c]), "family": [float(x) for x in s1fam[:, c]],
+                        "band": band_of(s1g[c], s1fam[:, c]),
+                        "lattice": {"SB": float(Braw[c].sum()), "SE": float(s1g[c]), "SB+SE": float(Braw[c].sum())},
+                        "routes": {k: float(v[c].sum()) for k, v in b_rt.items()}})
+    for c, nm in enumerate(NAMES):
+        figures.append({"id": S2F % nm, "step": "S2", "golden": float(s2g[c]), "family": [float(x) for x in s2fam[:, c]],
+                        "band": band_of(s2g[c], s2fam[:, c]),
+                        "lattice": {"SB": float(s2g[c]), "SE": float(rshare(Braw, ER["stratified"])[c]),
+                                    "SB+SE": float(rshare(Braw, ER["stratified"])[c])},
+                        "routes": {k: float(v[c]) for k, v in e_rt.items()}})
+    for c, nm in enumerate(NAMES):
+        figures.append({"id": S3F % nm, "step": "S3", "golden": float(s3g[c]), "exact": True,
+                        "lattice": {k: float(s3g[c]) for k in ("SB", "SE", "SB+SE")},
+                        "routes": {k: float(s3g[c]) for k in ("rigorous", "generous", "calibrated", "hedge", "cutoff")}})
+    steps = {"S1": {"title": "Boardings each corridor carried in 2026, from door counters that miss passages at busy doors",
+                    "stumps": ["SB"], "share": 27.5},
+             "S2": {"title": "The share of riders without a valid fare when no inspector is about, from a check log its own teams lower",
+                    "stumps": ["SE"], "share": 27.5},
+             "S3": {"title": "The 2027 boardings factor by corridor, from the service plan's timetable changes on its filed basis",
+                    "stumps": [], "share": 20.0}}
     spec = {
-        "task": "task3", "call": "lines", "v4_hardened": True, "members": members,
+        "task": "task3", "call": "lines", "members": members, "steps": steps,
         "stumps": {
             "SB": {"axis": "what", "opens": NAMES[m1],
                    "said_out_loud": "the door counters miss passages when many people use a door at once, more on the way out than on the way in",
                    "steps_left": 4, "precedents": ["L48", "L26", "L56"],
                    "sides": {"over": M(loss(over_b, eg, G))},
-                   "one_fact_shortcut": {"members": M(loss(Brt[sb_one], eg, G)), "component": float(Brt[sb_one][m1].sum())}},
+                   "one_fact_shortcut": {"members": M(loss(Brt[sb_one], eg, G)),
+                                         "figures": {S1F % nm: float(Brt[sb_one][c].sum()) for c, nm in enumerate(NAMES)}}},
             "SE": {"axis": "when", "opens": NAMES[m2],
                    "said_out_loud": "fewer riders are recorded without a fare once a uniformed team is seen, at each later stop of the same "
                                     "vehicle and as a sweep goes on",
                    "steps_left": 4, "precedents": ["L56", "L57", "L58"],
                    "sides": {"over": M(loss(Bg, over_e, G))},
-                   "one_fact_shortcut": {"members": M(loss(Bg, ER[se_one], G)), "component": float(share(Bg, ER[se_one])[m2])}}},
+                   "one_fact_shortcut": {"members": M(loss(Bg, ER[se_one], G)),
+                                         "figures": {S2F % nm: float(rshare(Braw, ER[se_one])[c]) for c, nm in enumerate(NAMES)}}}},
         "lattice": {k: M(v) for k, v in lat.items()},
         "falsification": fals,
         "run_routes": {k: M(v) for k, v in run.items()},
@@ -1176,6 +1277,34 @@ def core(seed, verbose=True):
     }
     if verbose:
         pct = lambda a, b: np.round(100 * (a / b - 1), 1)
+        # ---- the three independent steps: each figure's golden and band, and where each route lands
+        print("  THE THREE INDEPENDENT STEPS (v6): each step's figures by corridor, golden [band], and each route's figure")
+        for lab, fmt, rt, gold in (("S1 boardings 2026, thousand", S1F, dict({"SB lost (recorded)": Braw.sum(1)}, **{k: v.sum(1) for k, v in b_rt.items()}), s1g),
+                                   ("S2 no-fare rate with no inspector about, per cent", S2F, dict({"SE lost (recorded, stratified)": rshare(Braw, ER["stratified"])}, **e_rt), s2g)):
+            fs = {f["id"]: f for f in figures}
+            print("     %s" % lab)
+            print("       %-34s %s" % ("golden", "  ".join("%s %.4g [%.4g to %.4g]" % (nm[:5], gold[c], fs[fmt % nm]["band"][0], fs[fmt % nm]["band"][1]) for c, nm in enumerate(NAMES))))
+            for k, v in rt.items():
+                inside = sum(1 for c, nm in enumerate(NAMES) if corelib._earned_v6(dict(golden=gold[c], band=fs[fmt % nm]["band"]), float(v[c])))
+                print("       %-34s %s  | %d of 8 inside" % (k, "  ".join("%s %+.1f%%" % (nm[:5], 100 * (v[c] / gold[c] - 1)) for c, nm in enumerate(NAMES)), inside))
+        print("     S3 2027 factor (the plan's filed basis): %s" % "  ".join("%s %.3f" % (nm[:5], s3g[c]) for c, nm in enumerate(NAMES)))
+        for how in ("full_year", "unweighted", "no_trend"):
+            v = plan_factor(G["plan"], how)
+            print("       %-34s %s  | %d of 8 equal" % (how, "  ".join("%s %.3f" % (nm[:5], v[c]) for c, nm in enumerate(NAMES)), int((v == s3g).sum())))
+        print("       the plan's changes: %s" % "; ".join("%s route %d %s %+.1f%% of %.1f h" % (NAMES[x["c"]], x["k"], x["month"], x["chg"], x["hours"]) for x in G["plan"]))
+        # ---- each step left out alone and in pairs, with the call and the v6 price
+        loss_g = lambda Bx, rt, gr: (Bx * rt).sum(1) * gr * G["fare"]
+        g_wrong = plan_factor(G["plan"], "full_year")
+        print("  STEPS LEFT OUT (step 1 left out: boardings as recorded; step 2: the recorded rate stratified by corridor and band; "
+              "step 3: every timetable change counted for the whole year), the call and the v6 price")
+        for lab, l1, l2, l3 in (("none (the golden)", 0, 0, 0), ("step 1", 1, 0, 0), ("step 2", 0, 1, 0), ("step 3", 0, 0, 1),
+                                ("steps 1 and 2", 1, 1, 0), ("steps 1 and 3", 1, 0, 1), ("steps 2 and 3", 0, 1, 1), ("all three", 1, 1, 1)):
+            Bx = Braw if l1 else Bg; rt = ER["stratified"] if l2 else eg; gr = g_wrong if l3 else G["growth"]
+            L = loss_g(Bx, rt, gr); vals = {}
+            for c, nm in enumerate(NAMES):
+                vals[S1F % nm] = float(Bx[c].sum()); vals[S2F % nm] = float(rshare(Braw, rt)[c]); vals[S3F % nm] = float(gr[c])
+            ok, sc = v6_price(spec, M(L), vals)
+            print("     %-20s funds %-5s %-5s earns %3.0f   lost fares %s" % (lab, funded(L, line), "right" if ok else "wrong", sc, np.round(L, 1).tolist()))
         gset = funded(golden, line)
         print("seed %d  checks %d in %d rows (%d rows in %d sweeps keyed from paper); roles: counters member %s, inspection member %s, near misses %s and %s" % (
             seed, int(D[:, 5].sum()), len(D), int(G["paper"].sum()) if "paper" in G else -1,
@@ -1326,14 +1455,12 @@ def core(seed, verbose=True):
             sb_one, NAMES[m1], 100 * (Brt[sb_one][m1].sum() / b1g - 1), se_one, NAMES[m2], 100 * (share(Bg, ER[se_one])[m2] / e2g - 1),
             funded(loss(Bg, ER[se_one], G), line)))
         print("  falsification, counters part (closing gap + type disagreement, per 100): %s" % "  ".join("%s %.2f" % kv for kv in sym.items()))
-        # ---- every route and setting on the bands (a figure is taken as earned inside its band stretched by half again
-        # about the golden, as corelib prices it), on the house rubric and on the v4 rubric
-        got = lambda x, g, bd: g - 1.5 * (g - bd[0]) <= x <= g + 1.5 * (bd[1] - g)
-        print("  BANDS (the battery's range and a quarter of its width each side; a corridor's band stops at its line): C1 %.0f to %.0f; C2 %.2f to %.2f; %s" % (
-            bc1[0], bc1[1], 100 * bc2[0], 100 * bc2[1], "; ".join("%s %.1f to %.1f" % (nm, bands[c][0], bands[c][1]) for c, nm in enumerate(NAMES))))
-        print("  EVERY ROUTE AND SETTING ON THE BANDS (house rubric: 9 kept, 18 the call, 10 a component, 53 over the eight asks; v4 rubric: 7, 14, 17, 45; a figure "
-              "is earned inside its band stretched by half again about the golden, as corelib prices it; `strict` counts the stated bands with no stretch):")
-        inb = lambda x, bd: bd[0] <= x <= bd[1]
+        # ---- every route and setting on the v6 rubric: each step's figures inside their bands (stretched by half again about
+        # the golden, never under the 3 per cent floor, as corelib prices them) and the call; step 3 is the plan's basis
+        print("  BANDS (the battery's range and a quarter of its width each side): %s" % "; ".join(
+            "%s %s" % (f["id"], "%.4g to %.4g" % tuple(f["band"]) if f.get("band") else "exact") for f in figures))
+        print("  EVERY ROUTE AND SETTING ON THE V6 RUBRIC (instruction following 10, the call 15, step 1 27.5, step 2 27.5, step 3 20; a "
+              "figure is earned inside its band stretched by half again about the golden, never under 3 per cent each side):")
         priced = [("SB lost (boardings as recorded, the golden rate)", Brt["raw"], eg), ("SE lost (the golden boardings, the recorded rate)", Bg, ER["stratified"]),
                   ("reflex (both lost)", Brt["raw"], ER["stratified"]), ("direct", Brt["raw"], ER["raw"]), ("rigorous", Brt["to_mean"], ER["standard_reg"]),
                   ("generous (larger side, the network factor weighted by boardings)", Brt["to_max"], nfb(Brt["to_max"])),
@@ -1349,15 +1476,13 @@ def core(seed, verbose=True):
                   ("one-fact SB (%s) with the golden rate" % sb_one, Brt[sb_one], eg), ("one-fact SE (%s) with the golden boardings" % se_one, Bg, ER[se_one]),
                   ("the golden with the first refused log curve (log above 3)", [x for x in G["BT"] if x["name"] == "log above 3"][0]["B"], eg)]
         for nm, Bx, rt in priced:
-            L = loss(Bx, rt, G); ok = funded(L, line) == gset
-            asks = [NAMES[c][0] for c in range(R) if got(L[c], golden[c], bands[c])]
-            k1 = got(Bx[m1].sum(), b1g, bc1); k2 = got(share(Bx, rt)[m2], e2g, bc2)
-            sa = [NAMES[c][0] for c in range(R) if inb(L[c], bands[c])]; s1 = inb(Bx[m1].sum(), bc1); s2 = inb(share(Bx, rt)[m2], bc2)
-            print("     %-68s call %-5s %-5s C1 %-3s C2 %-3s asks %-8s earns %3.0f house, %3.0f v4 | strict: C1 %-3s C2 %-3s asks %-8s %3.0f house, %3.0f v4" % (
-                nm, funded(L, line), "right" if ok else "wrong", "yes" if k1 else "no", "yes" if k2 else "no", "".join(asks) or "none",
-                9 + 18 * ok + 10 * k1 + 10 * k2 + 53 * len(asks) / 8.0, 7 + 14 * ok + 17 * k1 + 17 * k2 + 45 * len(asks) / 8.0,
-                "yes" if s1 else "no", "yes" if s2 else "no", "".join(sa) or "none",
-                9 + 18 * ok + 10 * s1 + 10 * s2 + 53 * len(sa) / 8.0, 7 + 14 * ok + 17 * s1 + 17 * s2 + 45 * len(sa) / 8.0))
+            L = loss(Bx, rt, G); vals = {}
+            for c_, n_ in enumerate(NAMES):
+                vals[S1F % n_] = float(Bx[c_].sum()); vals[S2F % n_] = float(rshare(Bx, rt)[c_]); vals[S3F % n_] = float(s3g[c_])
+            ok, sc = v6_price(spec, M(L), vals)
+            k1, k2 = step_kept(spec, vals, "S1")[0], step_kept(spec, vals, "S2")[0]
+            print("     %-68s call %-5s %-5s step 1 %d of 8, step 2 %d of 8, step 3 8 of 8; earns %3.0f" % (
+                nm, funded(L, line), "right" if ok else "wrong", k1, k2, sc))
         # ---- every rebuild's one-line definition and the sentence of its verdict
         print("  DEFINITIONS, counter rebuilds:")
         for t in G["BT"]:

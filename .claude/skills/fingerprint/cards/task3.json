@@ -12,8 +12,8 @@
   "shape": "09",
   "decision_type": "designation_set",
   "answer_unit": "set_of_items",
-  "answer": "The 2027 program pays for itself on four of the eight corridors: Ashby (CAD 525.0 thousand of fares lost against a line of 198.5), Brook (443.4 against 195.3), Garrow (254.8 against 204.8) and Holt (231.7 against 217.5). It does not on Dunmore (181.9 against 204.8), Calder (168.5 against 189.0), Elm (149.6) or Fenner (117.8). Holt carried 1,982 thousand boardings in 2026; 11.1 per cent of Garrow's riders travel without a valid fare when no inspector is about. The recorded figures fund Ashby and Brook only.",
-  "answer_source": "task3/generator/core.py on the world's arrays (seed 3301, CORE PASS level 4; 14 of the 17 seeds 3302 to 3318 also pass, the three that fail are named in the design note); the build re-derives it from target/ in verify.py",
+  "answer": "The 2027 program pays for itself on four of the eight corridors: Ashby, Brook, Garrow and Holt; not on Dunmore, Calder, Elm or Fenner. Step 1, boardings carried in 2026 (thousand): Ashby 1,815, Brook 1,483, Calder 1,101, Dunmore 1,604, Elm 1,262, Fenner 1,177, Garrow 1,305, Holt 1,982. Step 2, the share of riders without a valid fare when they see no inspector about (per cent): 16.43, 14.65, 8.37, 5.57, 6.29, 5.23, 11.09, 6.07. Step 3, the 2027 factor: 1.047, 1.048, 0.973, 0.993, 1.025, 1.033, 0.981, 1.004. Combine: lost fares 2027 (CAD thousand) Ashby 525.0, Brook 443.4, Garrow 254.8, Holt 231.7 against lines of 198.5, 195.3, 204.8, 217.5. The recorded figures fund Ashby and Brook only.",
+  "answer_source": "task3/generator/core.py on the world's arrays (seed 3301, CORE PASS level 4 under the v6 rows of corelib); the build re-derives it from target/ in verify.py",
   "gap": [
     "objective",
     "time"
@@ -46,7 +46,7 @@
     "runs out of service logged by the counters with zero passages and a not-in-service flag"
   ],
   "stakeholder_role": "Revenue protection lead at the Harrowmere Regional Transit Commission, setting where the 2027 fare inspection program runs",
-  "role_family": "finance_controller",
+  "role_family": "programme_officer",
   "scoring_unit": "per boarded entity",
   "spine": {
     "file": "the fare inspection check log, 2024 to 2026",
@@ -90,7 +90,7 @@
   "driver_concrete": "Each corridor's 2027 lost fare revenue is boardings times the no-fare rate times the average fare: boardings come from door counters whose miss is fitted against passages per door on the boarding and alighting balance of every trip (Holt 1,982 thousand against 1,620 recorded), and the no-fare rate is read from a joint fit of team dress, stop order and hours into the sweep at plain clothes, first stop and the start of a sweep (Garrow 11.1 per cent against 6.5 recorded).",
   "stump": "A competent solver funds Ashby and Brook only, on recorded or balanced counts and the recorded no-fare rate; correcting the rate alone still leaves Holt out, correcting the counts alone leaves Garrow and Holt out, and a flat network correction funds Calder.",
   "answer_shape": "flagged-set",
-  "weight": "hard-to-measure",
+  "weight": "modeling",
   "chain_signature": [
     "assembly-reconciliation",
     "missingness-measurement",
@@ -98,8 +98,8 @@
     "forecasting",
     "synthesis"
   ],
-  "results": "R1 the counter record and the check log conformed to corridors, bands and trips; R2 boardings carried in 2026 by corridor (Holt 1,982 thousand); R3 the share of riders without a valid fare when no inspector is about, by corridor (Garrow 11.1 per cent); R4 fare revenue lost in 2027 by corridor (eight figures); R5 the corridors where the program pays for itself: Ashby, Brook, Garrow, Holt",
-  "one_fact_test": "Telling a run that fewer riders are recorded without a fare once a uniformed team has been seen, at later stops and later in a sweep leaves the joint fit to do: Garrow's own cleanest cell files its rate 19.4 per cent under the fitted one and the network factor laid flat files it 4.2 per cent over while funding Calder, so it rescues none of the ten graded figures; telling it the counters miss passages in a crowd leaves the miss curve to fit on the trip balance (the larger side taken as right files Holt 11.9 per cent low) and rescues none.",
+  "results": "R1 the counter record, the check log and the plan's changes conformed to corridors, bands and trips; R2 (independent step 1, hard) boardings carried in 2026 by corridor (Holt 1,982 thousand); R3 (independent step 2, hard) the share of riders without a valid fare when no inspector is about, by corridor (Garrow 11.09 per cent); R4 (independent step 3, demanding) the 2027 boardings factor by corridor from the plan's timetable changes; R5 (Combine, not graded) fare revenue lost in 2027 by corridor; R6 the corridors where the program pays for itself: Ashby, Brook, Garrow, Holt",
+  "one_fact_test": "Telling a run that fewer riders are recorded without a fare once a uniformed team has been seen, at later stops and later in a sweep leaves the joint fit to do and step 1 untouched: each corridor's cleanest cell files the rates 13 to 21 per cent low and the network factor laid flat lands 2 of 8 rates and funds Calder, so it rescues 1 of 6 results at most; telling it the counters miss passages at busy doors leaves the two-sided curve per sensor type and the closure on the trip balance, and the larger side still files Holt 11.9 per cent short.",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "depth_level": 4,
@@ -113,7 +113,7 @@
     "task7": "task7's fifth architecture reads what security fetches at failure against an index rolled forward from an older inspection; here nothing ages between an inspection and a failure: a counter's miss is a curve in the load on a door, closed on a trip's balance, and a rate is lowered by the recorders' own presence under three conditions fitted together."
   },
   "lineage": [],
-  "notes": "Depth level 4 on corelib's lattice (two stumps on the axes what and when, opening Holt and Garrow). Two instruments, one stump each, the decision quantity their product. The slot's two earlier draws (an election forecast in political-science-public-policy and a population estimate) never reached a core or a card; their record is DESIGN_NOTE.md, Tried and rejected. Refiled on the guard's re-check of 2026-12-06 (a concurrent draw, task30 architecture 3, was registered 86 seconds earlier with the same weight and forcing event): the weight is the estimate of a quantity no record holds, and the call is forced by the Board's vote at a scheduled meeting, which section 3.3 of the shipped policy states once the build has reworded it (DESIGN_NOTE.md, Build brief, Addendum 11).",
+  "notes": "Refiled on re-registration (2026-12-08): the guard's recency bans (ban.weight against task31's hard-to-measure, task30's measurement; ban.role against task31's finance_controller) met the re-rooted card, so the weight is filed where the two hard steps' work sits, two fitted models (the counters' miss curve fitted on the trip balance; the joint fit of the recording conditions read where no row sits), and the role family as the inspection program's owner. Re-rooted on 2026-12-08 to the client's spec of 2026-12-07: three independent steps, two hard (step 1 the counters' miss closed on the trip balance, SB; step 2 the no-fare rate read with no inspector about from a joint fit of the recording conditions, SE) and one demanding (step 3, the 2027 factor from the plan's timetable changes on its filed basis); lost fares are the Combine and only the call is graded. CORE PASS level 4 on the v6 rows: two hard steps lost 30, the reflex and rigorous routes 30, the strongest run route 40. The world, seed 3301 and the call are unchanged from architecture 3 at READY. Depth level 4 on corelib's lattice (two stumps on the axes what and when, opening Holt and Garrow). Two instruments, one stump each, the decision quantity their product. The slot's two earlier draws (an election forecast in political-science-public-policy and a population estimate) never reached a core or a card; their record is DESIGN_NOTE.md, Tried and rejected. Refiled on the guard's re-check of 2026-12-06 (a concurrent draw, task30 architecture 3, was registered 86 seconds earlier with the same weight and forcing event): the weight is the estimate of a quantity no record holds, and the call is forced by the Board's vote at a scheduled meeting, which section 3.3 of the shipped policy states once the build has reworded it (DESIGN_NOTE.md, Build brief, Addendum 11).",
   "skeleton": {
     "decision_form": "set_over_threshold",
     "answer_pattern": "no_single_correction_clears",
@@ -150,10 +150,27 @@
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-06T18:53:42Z",
+  "registered": "2026-12-08T09:51:38Z",
   "shell": {
     "question form": "where",
     "second-sentence opener": "i",
     "deliverable set": "csv+xlsx"
+  },
+  "steps": {
+    "S1": {
+      "kind": "hard",
+      "stump": "SB",
+      "result": "boardings carried in 2026 by corridor"
+    },
+    "S2": {
+      "kind": "hard",
+      "stump": "SE",
+      "result": "the share of riders without a valid fare when they see no inspector about, by corridor"
+    },
+    "S3": {
+      "kind": "demanding",
+      "stump": null,
+      "result": "the 2027 boardings factor by corridor from the service plan's timetable changes on its filed basis"
+    }
   }
 }

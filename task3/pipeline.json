@@ -1,142 +1,77 @@
 {
  "task": "task3",
- "status": "READY",
+ "status": "DESIGN",
  "domain": "urban-regional-science",
  "subdomain": "municipal-service-demand-resource-allocation",
  "objective": "opportunity-sizing-decision",
- "stage": 5,
- "stage_name": "READY",
- "updated": "2026-12-07",
+ "stage": 2,
+ "stage_name": "DESIGN",
+ "updated": "2026-12-08",
  "doctrine": "throughout",
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "resume": "the author: rewrite prompt.txt in your own words, keeping \"see\" or \"seen\" in the phrase about the inspector (riders who travel without a valid fare when they see no inspector about); run `python3 .claude/skills/guide-to-prompt/references/voice-check.py task3 --rewrite` (and leak.py) on the rewrite; upload the prompt and target.zip; generate the two runs; then `/triage-runs task3`",
+ "resume": "/build task3 from 3",
  "call": "fund the 2027 fare inspection program on Ashby, Brook, Garrow and Holt; not on Dunmore, Calder, Elm or Fenner",
  "core": {
   "exit": 0,
   "last_line": "CORE PASS level 4  task3",
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "seed": 3301,
-  "rows": "corelib 33 PASS, 0 FAIL",
-  "md5": "08968ed3d0f3fdb1dd726646ec987cfa",
-  "output_md5": "e3a23a44d5820638dfc9d159c91e24ec",
-  "v4_hardened": true,
+  "rows": "corelib 34 PASS, 0 FAIL",
+  "md5": "c099e2f9a313948667c32e7bd838b416",
+  "output_md5": "c5dcfb679323a63ed03f6fdd4cce39ed",
+  "spec": "2026-12-07 (v6): three independent steps, two hard",
   "stumps": {
-   "SB": "door counters' miss by load on the door, closed on the trip balance; opens Holt; component Holt boardings 2026, 1,982 thousand (1,918 to 2,029)",
-   "SE": "the no-fare rate read with no inspector about, from a joint fit of dress, stop order and hours; opens Garrow; component Garrow rate 11.12 per cent (10.34 to 11.42)"
+   "SB": "door counters' miss by load on the door, closed on the trip balance; step 1 (hard); opens Holt",
+   "SE": "the no-fare rate read with no inspector about, from a joint fit of dress, stop order and hours; step 2 (hard); opens Garrow"
+  },
+  "steps": {
+   "S1": "hard, SB, share 27.5: boardings 2026 by corridor, thousand (Ashby 1815, Brook 1483, Calder 1101, Dunmore 1604, Elm 1262, Fenner 1177, Garrow 1305, Holt 1982); one-fact shortcut (the larger side) keeps 0 of 8, files ABG",
+   "S2": "hard, SE, share 27.5: no-fare rate with no inspector about by corridor, per cent, bands weighted by recorded boardings (Ashby 16.43, Brook 14.65, Calder 8.37, Dunmore 5.57, Elm 6.29, Fenner 5.23, Garrow 11.09, Holt 6.07); one-fact shortcut (the network factor weighted by boardings) keeps 3 of 8, files ABCG",
+   "S3": "demanding, no stump, share 20: the 2027 factor by corridor from the plan's timetable changes on its Planning basis, exact (1.047, 1.048, 0.973, 0.993, 1.025, 1.033, 0.981, 1.004)"
+  },
+  "v6": {
+   "S1 lost alone": 58,
+   "S2 lost alone": 58,
+   "S1 and S2 lost": 30,
+   "reflex": 30,
+   "rigorous": 30,
+   "generous": 40,
+   "calibrated": 40,
+   "cutoff": 33,
+   "hedge": 30,
+   "S3 lost alone": 82,
+   "generous, the largest corridor correction everywhere": 44,
+   "each stump fixed alone": 58
   },
   "battery": "1007 variants, one call: the cross of 36 admitted fits of the counter step (of 70 rebuilds tried) with 28 kept fits of the condition step (7 admitted and 21 banded, of 70; 42 refused), each rebuild sorted by a printed test; nearest approaches Holt 224.0 against 217.5 and Calder 185.2 against 189.0 (175.8 on the admitted rebuilds alone)",
-  "bands": {
-   "C1 Holt boardings 2026 (thousand)": [
-    1918,
-    2029
-   ],
-   "C2 Garrow no-fare rate (per cent)": [
-    10.34,
-    11.42
-   ],
-   "Ashby": [
-    504.6,
-    552.9
-   ],
-   "Brook": [
-    417.4,
-    461.0
-   ],
-   "Calder": [
-    156.2,
-    189.0
-   ],
-   "Dunmore": [
-    169.5,
-    189.5
-   ],
-   "Elm": [
-    133.9,
-    155.8
-   ],
-   "Fenner": [
-    109.7,
-    124.4
-   ],
-   "Garrow": [
-    223.8,
-    267.1
-   ],
-   "Holt": [
-    219.9,
-    244.5
-   ]
-  },
   "falsification": "closing gap plus type disagreement of the counter rows plus the condition profile of the check rows: the golden off the world's value by 0.78 per 100, every rival by 13 or more",
-  "arrays": "native to the pack: core.core() on the arrays reader.py reads back from target/ prints the same lines as on the world's arrays (0 differing lines)",
-  "rubric": {
-   "house": {
-    "SB lost alone": 39,
-    "SE lost alone": 19,
-    "reflex": 9,
-    "rigorous": 9,
-    "calibrated": 9,
-    "cutoff": 9,
-    "generous": 46,
-    "hedge": 9,
-    "the joint fit read at a uniformed team, first stop, hour zero": 19,
-    "the joint fit read at plain clothes, first stop, hour one": 32
-   },
-   "v4_ecf": {
-    "SB lost alone": 41,
-    "SE lost alone": 24,
-    "reflex": 7,
-    "rigorous": 7,
-    "calibrated": 7,
-    "cutoff": 7,
-    "generous": 46,
-    "hedge": 7,
-    "the joint fit read at a uniformed team, first stop, hour zero": 24,
-    "the joint fit read at plain clothes, first stop, hour one": 35
-   },
-   "stated bands, no stretch": {
-    "SB lost alone": [
-     19,
-     24
-    ],
-    "SE lost alone": [
-     19,
-     24
-    ],
-    "the joint fit read at plain clothes, first stop, hour one": [
-     26,
-     30
-    ]
-   }
-  },
-  "seed_sweep": "seed 3301 and 11 of the 16 seeds 3302 to 3317 pass every check under the third ruling's battery; 3303, 3304, 3311 and 3316 fail two checks each (the counters' stump worth 2.4, 2.8, 2.6 and 2.4 times the family's spread, under the floor of three, so one member open) and 3313 fails two (a variant of the cross moves the call and leaves a band); under the second battery the count was 12 of 16",
-  "admission": {
-   "counter step": "admitted when the closing gap is within 1.25 of the base fit's, no older sensor type sits more than 5.0 per 100 off type D in any band and no fitted curve is more than 1.0 per cent of true passages off zero at one passage per door; otherwise refused",
-   "condition step": "one likelihood-ratio test on the check rows at 5 per cent: refused when the rows reject it (terms given up, a cap, a lean, another link by the goodness-of-link test); admitted when the rows support what it adds (all of it and each freed effect given the rest, each over the whole classification it is freed on); unsupported, it is banded (kept in the battery and the bands) when it frees effects one way across the network and refused when it splits an effect inside a corridor by part of the day"
-  },
-  "readings": {
-   "golden": "plain clothes, first stop, hour zero: Garrow 11.12 per cent, funds Ashby, Brook, Garrow, Holt",
-   "uniformed team, first stop, hour zero": "Garrow 8.68 per cent, Garrow 198.9, Holt 180.9, funds Ashby and Brook",
-   "plain clothes, first stop, hour one": "Garrow 9.78 per cent, Garrow 224.1, Holt 203.8, funds Ashby, Brook and Garrow"
+  "nearest": "Holt 231.7 against a line of 217.5 (6.5 per cent over); Calder 168.5 against 189.0; battery nearest Holt 224.0 and Calder 185.2",
+  "seed_sweep": "seed 3301 and 8 of the 12 seeds 3302 to 3313 pass the re-rooted core; 3303, 3304 and 3311 fail on the counters' stump worth 2.4 to 2.8 times the family's spread and 3313 on a variant that moves the call (its generous route also earns 47 on v6), the same four as before the re-root; a report, not a stop",
+  "previous": {
+   "date": "2026-12-07",
+   "md5": "08968ed3d0f3fdb1dd726646ec987cfa",
+   "rows": "corelib 33 PASS, 0 FAIL",
+   "note": "the READY cut's core, before the re-root"
   }
  },
  "precut": {
-  "exit": 0,
-  "date": "2026-12-07",
-  "last_line": "PASS  task3: 117 checks, 0 FAIL, 2 WARN"
+  "exit": 1,
+  "date": "2026-12-08",
+  "last_line": "FAIL  task3: 123 checks, 1 FAIL, 2 WARN (the one FAIL is the effort row on the READY cut's generator/effort.json, which the build rewrites at stage 3 by Addendum 28; on a scratch copy with effort.json re-keyed to the three steps every effort.py row passes but the figures.json key the build also writes)"
  },
  "prompt": {
   "voice_check": 0,
-  "words": 108,
-  "chars": 586,
-  "md5": "dd3e43599937e500ef05182972ae069b"
+  "chars": 540,
+  "words": 100,
+  "md5": "fc07668207b743322337ff8c72bc967e",
+  "date": "2026-12-08"
  },
  "card": {
   "file": ".claude/skills/fingerprint/cards/task3.json",
-  "guard": "WARN, no BLOCK on 2026-12-06 after the ruling (check exit 0, heart WARN). The re-check had shown BLOCK ban.weight and BLOCK ban.forcing_event against task30 (v3), registered 18:52:16Z by a concurrent draw, 86 seconds before task3's 18:53:42Z; the card's weight was refiled from measurement to hard-to-measure and its forcing event from budget_or_appropriation to vote_or_meeting (the policy's section 3.3 follows in the build, Addendum 11)",
-  "registered": "2026-12-06"
+  "guard": "check WARN, heart WARN, no BLOCK on 2026-12-08 after re-registering (weight refiled from hard-to-measure to modeling and role from finance_controller to programme_officer against heart's recency bans on task31 and task30)",
+  "registered": "2026-12-08"
  },
  "history": [
   {
@@ -194,6 +129,10 @@
   {
    "date": "2026-12-07",
    "event": "stage 4 closed: the leak reader's three passes REVIEW, both lines harmless; the judge's three passes DETERMINISTIC, FIX_NOW in the blocks, pass 3's six fixes applied; gates.py task3 --full 0 FAIL, 4 WARN; READY"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "re-rooted to the spec of 2026-12-07 by the architect: world, seed 3301, SB, SE, the 1,007-variant battery and the call kept; three independent steps (S1 boardings 2026, hard, SB; S2 no-fare rate with no inspector about, hard, SE; S3 the 2027 factor from the plan's timetable changes, demanding), 24 graded figures, lost fares the ungraded Combine; v6: two hard steps lost 30, reflex 30, rigorous 30, run routes 30 to 40; CORE PASS level 4; prompt rewritten to ask each step's result; card re-registered (modeling, programme_officer); service_plan_2027.xlsx, figures.json, the goldens, submission.md, effort.json and the assertions to be re-cut at stage 3 (Build brief Addendum 23 to 32); FAIL  task3: 123 checks, 1 FAIL, 2 WARN (the one FAIL is the effort row on the READY cut's generator/effort.json, which the build rewrites at stage 3 by Addendum 28; on a scratch copy with effort.json re-keyed to the three steps every effort.py row passes but the figures.json key the build also writes)"
   }
  ],
  "build": {
