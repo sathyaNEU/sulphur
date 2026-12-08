@@ -1768,6 +1768,30 @@
    "move": "exact two-stage court or queue stock-flow conservation reconstructed from itemized statutory transition fee invoices paired with a baseline two-stage pending census, followed by hypoexponential PV evaluation",
    "source": "ag_task12/runs/run1.md and run2.md (platform runs pasted 2026-12-07; triage in ag_task12/runs/triage.md)",
    "quote": "Starting from the Dec-2021 census, A(t)=A(t-1)+writs-auction orders; B(t)=B(t-1)+orders-settlements. Across all 406 court-months, reconstructed A+B equals published month-end pending dockets exactly (maximum absolute check = 0)... I modeled T as hypoexponential"
+  },
+  {
+   "id": "R110",
+   "kind": "reflex",
+   "class": "modeling",
+   "move": "LOESS or nonlinear gateway-queue latency subtraction combined with Gauss-Hermite lognormal deconvolution and 12.0 s right-censored MLE when burst_load_rho, gateway pings, AUTO_SUPPRESS flags, and onboard ATP reference times ship together",
+   "source": "ag_task5/runs/arch1_run1.md (platform run 1 pasted 2026-12-08)",
+   "quote": "Primary model is LOESS fraction 0.2 over 520 pings plus 270/390/40 manual ATP implied latencies... Adjusted recorded seconds were deconvolved with a lognormal human-response model by Gauss-Hermite likelihood; Bendigo AUTO_SUPPRESS events were right-censored at 12.0 s"
+  },
+  {
+   "id": "R111",
+   "kind": "reflex",
+   "class": "modeling",
+   "move": "nonlinear Poisson MLE with desk intensities and a 3-desk amalgamation multiplier over shared night-console shift blocks when explicit pairing templates and per-desk train counts ship beside block overrun totals",
+   "source": "ag_task5/runs/arch1_run1.md (platform run 1 pasted 2026-12-08)",
+   "quote": "960 blocks (720 two-desk, 240 three-desk) joined to 2,160 desk-block train volumes. Fitted nonlinear Poisson with desk rates and a three-desk multiplier m3=1.182629: Ballarat 0.146741 overruns/train"
+  },
+  {
+   "id": "R112",
+   "kind": "reflex",
+   "class": "modeling",
+   "move": "four-cell logistic regression on backward shift-rotation direction and cross-desk swap indicators when explicit shift-type chains and planned 2027 backward/swap shares are supplied",
+   "source": "ag_task5/runs/arch1_run1.md (platform run 1 pasted 2026-12-08)",
+   "quote": "Forward cycle defined DAY_0600->AFTERNOON_1400->NIGHT_2200->DAY_0600; all other transitions backward/skip. Pooled logit: intercept -4.514756, backward +1.334324, swap +1.360253"
   }
  ]
 }
