@@ -18,6 +18,10 @@
   {
    "date": "2026-12-08",
    "event": "design: core proved in generator/core.py (CORE PASS level 4, seed 3535, nearest approach 15.50 against 13.31); card registered (guard WARN only, answered in notes); DESIGN_NOTE.md to precut.py exit 0 (101 checks, 0 FAIL, 2 WARN for stage-3 files); prompt.txt 712 characters, voice-check PASS; resume /build task35 from 3"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "send-back from the coordinator (step 3 not a step; four rivals): rivals coded in generator/core.py (step1_surge, month levels, the reverse-order baseline, exchange_mixture; S2_REFUSED renamed S2_SCREENED) and measured, left out of the battery until their tests and the margin are re-proved; core output unchanged (CORE PASS level 4); repair past the 60-minute box, handed back with the best option"
   }
  ],
  "analysis_type": "Anomaly Detection",
@@ -51,5 +55,10 @@
   "date": "2026-12-08",
   "warns": "domain.house (Batch 5 client domain accounting-audit-compliance, not in the guard's client_domains enum), repeat.deliverables, skeleton.house_shell; each answered in the card's notes"
  },
- "resume": "/build task35 from 3"
+ "resume": "stump-architect repair of task35's core before any build: a third independent step in place of the chain total (best option: faulty goods under the guarantee, a fitted failure-by-age hazard on each store's sales cohorts), the four judge rivals wired with their printed tests, the margin re-proved; then /build task35 from 3",
+ "must_fix": [
+  "step 3 (the chain's in-store web hand-backs and that per 100 pounds of web sales) is a filtered sum and a ratio every route earns, and shares the placed-back series with step 1's regressor: replace it with an independent step on its own record",
+  "rivals measured, not yet in the battery: S2 reverse-order baseline (within 1.3 of the golden on every member, admitted); S2 gap mixture (s131 -8.1 to -10.4, flat-floor ratio 1.03 to 1.04, no honest refusal); S1 calendar-month levels (s140 +10.2, s131 +11.7; year-on-year stability 14.1 per cent against the golden's 6.8); S1 surge difference (over the chain's hand-backs: sums to 0.442, refused; over the chain's excess: sums to 1.043, s117 -50.0, s140 +24.2, s153 -24.3, stability 13.6 per cent)",
+  "with the gap mixture or the month levels admitted the margin fails: twice the largest step spread 20.8 to 23.4 against the nearest approach 15.5 (s153); per member s131 and s140 fail too"
+ ]
 }

@@ -322,7 +322,7 @@ def dc_series(W, back=2, rule="shift"):
     return out[:len(W["cal"])]
 
 
-def step1_fit(W, s, years=(2025, 2026), intercept=False, own_lag=False, back=2, control=True):
+def step1_fit(W, s, years=(2025, 2026), intercept=False, own_lag=False, back=2, control=True, month=False):
     """OLS of the store's weekly no-receipt refunds on its own weekly sales and the chain's weekly in-store web
     returns; the coefficient on the chain series is the store's intake share."""
     y = weekly(W, refunds_daily(W, s))
@@ -336,8 +336,12 @@ def step1_fit(W, s, years=(2025, 2026), intercept=False, own_lag=False, back=2, 
         cols.append(own)
         if own_lag:
             cols.append(np.r_[own[0], own[:-1]])
-    if intercept:
+    if intercept and not month:
         cols.append(np.ones_like(z))
+    if month:               # a level for each calendar month beside the chain series (the months span a constant)
+        wk_month = np.array([W["cal"][7 * i + 3].month for i in range(len(y))])
+        for mo in range(1, 13):
+            cols.append((wk_month == mo).astype(float))
     X = np.column_stack(cols)[keep]
     b = np.linalg.lstsq(X, y[keep], rcond=None)[0]
     return float(b[0])
@@ -358,6 +362,35 @@ S1_VARIANTS = [
 
 def step1_all(W, kw):
     return {s: step1_fit(W, s, **kw) for s in W["stores"]}
+
+
+SURGE = ((2025, 12, 27), (2026, 1, 24))      # the post-Christmas hand-back weeks (a week's Thursday inside)
+CALM = ((2026, 1, 25), (2026, 3, 7))         # the six weeks after them, before the March web event
+
+
+def step1_surge(W, denom="chain"):
+    """A surge-difference share: the store's no-receipt refunds in the post-Christmas hand-back weeks less what its
+    own trade predicts (its refunds per pound of till sales in the calm weeks after), over the chain's hand-backs in
+    those weeks (denom "chain") or over the chain's own surge excess, its hand-backs less its calm-week rate on trade
+    (denom "excess")."""
+    cal = W["cal"]
+    n = len(cal) // 7
+    thu = [cal[7 * i + 3] for i in range(n)]
+    sw = np.array([dt.date(*SURGE[0]) <= d <= dt.date(*SURGE[1]) for d in thu])
+    cw = np.array([dt.date(*CALM[0]) <= d <= dt.date(*CALM[1]) for d in thu])
+    z = weekly(W, dc_series(W, 2))
+    own_all = {st: weekly(W, W["own"][st]) for st in W["stores"]}
+    tot_own = sum(own_all.values())
+    if denom == "chain":
+        d = z[sw].sum()
+    else:
+        d = z[sw].sum() - z[cw].sum() / tot_own[cw].sum() * tot_own[sw].sum()
+    out = {}
+    for st in W["stores"]:
+        y = weekly(W, refunds_daily(W, st))
+        r = y[cw].sum() / own_all[st][cw].sum()
+        out[st] = float((y[sw].sum() - r * own_all[st][sw].sum()) / d)
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -480,11 +513,13 @@ def exchange_netted(pt, window, floor, chance="model", direction="fwd", strata=T
             ph = float((v[k] * p[k]).sum() / v[k].sum())
             tot += (float((v[k] * m0[k]).sum()) - ph * float(v[k].sum())) / (1.0 - ph)
         return tot / 1000.0, float((v * p).sum() / v.sum())
-    places = {"d7": ("d-7", "d+7"), "m45": ("m-45", "m+45"), "other": ("other",)}[chance]
+    places = {"d7": ("d-7", "d+7"), "m45": ("m-45", "m+45"), "other": ("other",), "rev": ("own",)}[chance]
     num, den = np.zeros(len(v)), np.zeros(len(v))
     for pl in places:
         ok = pt[pl]["ok"]
-        num += _hit(pt, pl, direction, window, floor) * ok
+        # the reverse-order baseline: the sale-then-refund pairs at the refund's own till and moment
+        bdir = ("rev" if direction == "fwd" else "fwd") if chance == "rev" else direction
+        num += _hit(pt, pl, bdir, window, floor) * ok
         den += ok
     good = den > 0
     p_i = np.where(good, num / np.maximum(den, 1), 0.0)
@@ -504,6 +539,19 @@ def exchange_netted(pt, window, floor, chance="model", direction="fwd", strata=T
         pw += ph * Nh
         nw += Nh
     return tot / 1000.0, pw / nw
+
+
+def exchange_mixture(pt, window, floor, tail=(30.0, 45.0), direction="fwd"):
+    """A gap-mixture netting: every refund-to-sale pair at the till with a sale of at least floor x the refund's
+    value, weighted by the refund's value, read as a short exchange component over a flat chance floor; the floor
+    is the tail's value per minute (tail[0] to tail[1] minutes) and the exchange value is the excess inside the
+    window."""
+    gaps, vals = pt["own"][direction]
+    v = pt["val"][:, None]
+    q = vals >= floor * v - 1e-9
+    inside = float((v * (q & (gaps <= window))).sum())
+    tl = float((v * (q & (gaps > tail[0]) & (gaps <= tail[1]))).sum())
+    return (inside - tl / (tail[1] - tail[0]) * window) / 1000.0
 
 
 def exchange_raw_rev(pt, window, floor):
@@ -529,12 +577,24 @@ S2_VARIANTS = [
     ("other till, 30 min, 0.7 of value", dict(window=30.0, floor=0.7, chance="other")),
     ("other till, 25 min, 0.8, one pooled rate", dict(window=25.0, floor=0.8, chance="other", strata=False)),
 ]
-S2_REFUSED = [
+# further nettings put through the same printed admission test (each is admitted or refused there)
+S2_SCREENED = [
     ("a week either side, 25 min, 0.8 of value", dict(window=25.0, floor=0.8, chance="d7")),
     ("45 minutes either side, 25 min, 0.8 of value", dict(window=25.0, floor=0.8, chance="m45")),
     ("chance model, 10 min, 0.8 of value", dict(window=10.0, floor=0.8)),
     ("chance model, 25 min, full value or more", dict(window=25.0, floor=1.0)),
 ]
+# rivals measured for the repair and not yet in the battery: each needs its own printed test there (the reverse
+# baseline cannot take the reverse-order residue test, which it nets by construction; the gap mixture takes a
+# flat-floor check from the till's trade curve; S1's calendar-month levels and surge difference take a
+# year-on-year stability check beside the chain-sum test)
+S1_PENDING = [("2025-26, calendar-month levels beside the chain series", dict(years=(2025, 2026), month=True)),
+              ("2024-26, calendar-month levels beside the chain series", dict(years=(2024, 2025, 2026), month=True))]
+S2_REVERSE_BASE = [("reverse-order baseline, 20 min, 0.8 of value", dict(window=20.0, floor=0.8, chance="rev")),
+                   ("reverse-order baseline, 25 min, 0.8 of value", dict(window=25.0, floor=0.8, chance="rev"))]
+S2_MIXTURE = [("gap mixture, 20 min, 0.8, tail 30 to 45", dict(window=20.0, floor=0.8)),
+              ("gap mixture, 15 min, 0.8, tail 30 to 45", dict(window=15.0, floor=0.8)),
+              ("gap mixture, 25 min, 0.7, tail 30 to 45", dict(window=25.0, floor=0.7))]
 
 S3_VARIANTS = [("placed back 2 days", dict(back=2.0)), ("placed back 1 day", dict(back=1.0)),
                ("placed back 3 days", dict(back=3.0)), ("spread over 1 to 3 days", dict(rule="spread")),
@@ -587,11 +647,11 @@ def main():
     # step 2
     pts = {s: pair_table(W, s) for s in MEMBERS}
     x_fam = {lab: {s: exchange_netted(pts[s], **kw)[0] for s in MEMBERS} for lab, kw in S2_VARIANTS}
-    x_ref = {lab: {s: exchange_netted(pts[s], **kw)[0] for s in MEMBERS} for lab, kw in S2_REFUSED}
+    x_ref = {lab: {s: exchange_netted(pts[s], **kw)[0] for s in MEMBERS} for lab, kw in S2_SCREENED}
     x_gold = x_fam[S2_VARIANTS[0][0]]
     pbar = {s: exchange_netted(pts[s], 20.0, 0.8)[1] for s in MEMBERS}
     rev = {lab: {s: exchange_netted(pts[s], direction="rev", **kw)[0] for s in MEMBERS}
-           for lab, kw in S2_VARIANTS + S2_REFUSED}
+           for lab, kw in S2_VARIANTS + S2_SCREENED}
     x_route = {
         "golden": x_gold,
         "hurried": {s: exchange_raw(pts[s], 10.0, 0.0) for s in MEMBERS},            # raw pairing, 10 min, any value
