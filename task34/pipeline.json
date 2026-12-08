@@ -10,7 +10,7 @@
  "doctrine": "throughout",
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the lender's servicing, collections and recovery systems and the world's process",
  "call": "At 31 December 2026 top up First-home and Construction and land, release on Rural and lifestyle, and hold Variable owner-occupier, Investor and Eastlake legacy, each of the three inside the policy's 20 per cent tolerance of the allowance carried",
- "chain": "R1 the loan-month panel rebuilt from the tape and the ledger (reflex, Step-by-Step only); R2 the 2027 default rate of principal-and-interest loans by book (step 1, hard, S1: a first passage through each loan's instalments in advance with a resume rate by months stopped); R3 the 2027 default rate of interest-only loans by book (step 2, hard, S2: the conversion effect fitted jointly on step-up and months since conversion, each conversion followed through 2027); R4 loss given default by book (step 3, hard, S3: an expected shortfall under a spread that grows with each valuation's age); R5 the first-miss check that rules between step 1's routes; R6 the six calls against the carried allowances",
+ "chain": "R1 the loan-month panel rebuilt from the tape and the ledger (reflex, Step-by-Step only); R2 the 2027 default rate of principal-and-interest loans by book (step 1, hard, S1: a first passage through each loan's instalments in advance with a resume rate by months stopped); R3 the 2027 default rate of interest-only loans by book (step 2, hard, S2: the conversion effect fitted jointly on step-up and months since conversion, each conversion followed through 2027); R4 loss given default by book (step 3, an independent step on the basis the policy files in 6.4: an expected shortfall under a spread that grows with each valuation's age); R5 the first-miss check that rules between step 1's routes; R6 the six calls against the carried allowances",
  "architecture": 1,
  "loops": 0,
  "history": [
@@ -53,9 +53,13 @@
   {
    "date": "2026-12-08",
    "event": "stage 4 on the re-cut: the leak reader (isolated) found nothing (no method quoted, no ranking, helper file, answer figure or one thing; every question-5 sentence the golden's basis); judge pass 3 (determinism mode) NOT_DETERMINISTIC, SEND_BACK: the two-stage realised-loss estimator for loss given default (the chance of a shortfall times its severity on log indexed LVR, valuation age and region, the index held flat) fits the sales as well as the blocks' structural form and no shipped figure refutes it; it files Variable owner-occupier's loss given default at 1.493 to 1.661 (band 1.297 to 1.429), 110.8 to 124.3 per cent of carried with the valid principal-and-interest routes, four specifications across the 120 line; the same estimator puts Eastlake legacy at 2.8 to 3.2 and a hold. Routed to the stump-architect (/fix-determinism with a design judgment: voo's margin and step 3's hardness against the two-stage form); block items (the 738 conversions of 2025, the direct-default check's description, the bands) held for the re-cut."
+  },
+  {
+   "date": "2026-12-08",
+   "event": "send-back repair by the stump-architect (judge pass 3, the two-stage realised-loss estimator for loss given default): no carried amount, seed, population or data file changed. core.py runs the two-stage family as step 3's alternative forms in twelve specifications (logit or probit, log loan-to-value squared, valuation age at default or at the sale, region alone, the resolved cohorts or every settled sale, loan-to-value at default or at the sale, the interaction, the size linear or in logs, two without valuation age): the ten that carry valuation age read Eastlake legacy at 2.145 to 3.048 per cent (0.697 to 0.991 of carried, eight a release), Variable owner-occupier 0.876 to 1.163 and Investor 0.914 to 1.240 of carried over the admitted forms of steps 1 and 2, so with the judge's seven (Eastlake 2.816 to 3.231, Variable owner-occupier to 123.3 per cent) the family holds one call on none of the three held books (highest over lowest 1.51 on Eastlake against a hold's 1.5) and no placement of a carried amount closes it; the settled sales cannot rule between it and the filed form at Eastlake's valuation ages (169 regional sales on a valuation ten years old or more, 17 with a loss: 1.95 per cent realised against 2.71 and 1.24 to 1.62). Closed by a filed line: the allowance policy gains clause 6.4, the measurement basis (the expected shortfall of the sale price about each security's indexed valuation, realised loss rates not carried to the performing book), SF6. Step 3 is re-argued as an independent step and no longer a hard one (once named, the sale residuals by valuation age land it): level 4 on S1 and S2, shares 27.5, 27.5 and 20, one hard step lost alone 58, both 30, the reflex, rigorous and four run routes 30 with step 3 made. Step 3's battery gains the cure share on every closed case (3,420 rebuilds, 12 by 19 by 15, one call; Investor's lowest crossing 0.886). core.py exit 0 (CORE PASS level 4), precut.py exit 0 (task34: 122 checks, 0 FAIL, 0 WARN); the note's Stump core, Build brief (Pass 3), Alternative paths, Pinning list, Semantic fork table and Tried and rejected brought current. The box was overrun (about two hours against one): core.py and precut.py each take five and a half minutes a run."
   }
  ],
- "resume": "/build task34 from 4 (judge pass 3 SEND_BACK on Variable owner-occupier's margin against the two-stage loss-given-default estimator: the stump-architect repairs the core in core.py and the note's Stump core and Build brief; then the build re-cuts (make.py), fixes the pass 3 block items (the 2025 conversions counted as loans open at expiry, the bands), runs gates.py --full, and re-judges once). The heart BLOCK still waits for the author's override before /approve",
+ "resume": "/build task34 from 3 (the architect's pass 3 repair is in core.py and DESIGN_NOTE.md: execute the Build brief's Pass 3 paragraph: clause 6.4 in docs.py, results.py's fifteenth step 3 member and the two-stage family as refused rivals, checks.py SF6 and SF11, the blocks at level 4 with shares 27.5, 27.5 and 20, effort.json re-priced, the judge's held FIX_NOW items; then make.py, gates.py --full and one re-judge). No world, seed or carried amount changed. The heart BLOCK still waits for the author's override before /approve",
  "precut": {
   "exit": 0,
   "date": "2026-12-08",
@@ -64,10 +68,10 @@
  "core": {
   "exit": 0,
   "date": "2026-12-08",
-  "last_line": "CORE PASS level 5  task34",
+  "last_line": "CORE PASS level 4  task34",
   "seed": 3407
  },
- "level": 5,
+ "level": 4,
  "guard_heart": {
   "date": "2026-12-08",
   "verdict": "BLOCK",
