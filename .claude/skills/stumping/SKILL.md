@@ -1,6 +1,6 @@
 ---
 name: stumping
-description: Design where a task is hard, to the client's bar of 2026-11-09 (difficulty throughout the analysis, never one hidden or planted thing that flips the answer) and its guidelines of 11/20 (two or more decisive, independent steps, each with its own answer in a requested deliverable as a critical component) and at the next level the Sulfur run record demands: results priced lost only where a frontier run has been seen to lose (references/precedents.json, one hundred and one reflexes and one hundred and fifteen losses and waved-through assumptions from our runs and the client's pages), the deciding lesson drawn off the client's 45 closed strategies (read 2026-11-21, Part 1c and references/open-ground.md; closed lessons only as supporting steps, never stacked), built where the runs still lose (an assumption no closed card names, waved through and made false; a shallow path that passes a check of the wrong kind; and the open dimensions: conservation, changing structure, non-additive quantities, position on a network, hidden state, a recording algorithm whose inversion is not a gross-up, recording effects tangled with each other), with the core designed first as stumps of construction against the review's strongest run (Part 1d: an observation-process estimand, the rigorous standard route across the line, the runs' four recorded routes (generous, calibrated, hedge, cut-off) landing wrong on both sides of a line, no validation handle, a referee slice or a falsification check (a referee is a calibration set first), a forward window, a worth of three times the family's spread, written as `## Stump core` with `generator/core.py` and handed to the build as `## Build brief`), forced on both sides, and never a reskin of a client task, an approved build or our own lineage (fingerprint skeleton guard). Builds the results chain (four or more checkable results across three or more of the fourteen areas, each pinned with a band and the hurried analyst's failure), screens every hidden factor against the client's three conditions, prices the effort test with effort.py on the generator's own passes (the cited pair estimate), and writes the note's Frontier check. references/design-note-template.md is the note precut.py reads; references/sulfur-strategies.md indexes the client's per-domain strategies; references/sulfur-record.md holds what the Sulfur runs and reviews measured. Use when drawing, designing, hardening or re-rooting a build.
+description: Design where a task is hard, to the client's bar of 2026-11-09 (difficulty throughout the analysis, never one hidden or planted thing that flips the answer) and its spec of 2026-12-07 (one recommendation fed by three or more independent steps, two or more of them hard, each step owning its own graded figures, priced on the Holistic Audit v6 rubric and its Part D tests) and at the next level the Sulfur run record demands: results priced lost only where a frontier run has been seen to lose (references/precedents.json, one hundred and one reflexes and one hundred and fifteen losses and waved-through assumptions from our runs and the client's pages), the deciding lesson drawn off the client's 45 closed strategies (read 2026-11-21, Part 1c and references/open-ground.md; closed lessons only as supporting steps, never stacked), built where the runs still lose (an assumption no closed card names, waved through and made false; a shallow path that passes a check of the wrong kind; and the open dimensions: conservation, changing structure, non-additive quantities, position on a network, hidden state, a recording algorithm whose inversion is not a gross-up, recording effects tangled with each other), with the core designed first as stumps of construction against the review's strongest run (Part 1d: an observation-process estimand, the rigorous standard route across the line, the runs' four recorded routes (generous, calibrated, hedge, cut-off) landing wrong on both sides of a line, no validation handle, a referee slice or a falsification check (a referee is a calibration set first), a forward window, a worth of three times the family's spread, written as `## Stump core` with `generator/core.py` and handed to the build as `## Build brief`), forced on both sides, and never a reskin of a client task, an approved build or our own lineage (fingerprint skeleton guard). Builds the results chain (four or more checkable results across three or more of the fourteen areas, each pinned with a band and the hurried analyst's failure), screens every hidden factor against the client's three conditions, prices the effort test with effort.py on the generator's own passes (the cited pair estimate), and writes the note's Frontier check. references/design-note-template.md is the note precut.py reads; references/sulfur-strategies.md indexes the client's per-domain strategies; references/sulfur-record.md holds what the Sulfur runs and reviews measured. Use when drawing, designing, hardening or re-rooting a build.
 ---
 
 # Stumping
@@ -10,10 +10,11 @@ description: Design where a task is hard, to the client's bar of 2026-11-09 (dif
 > once caught, flips the whole answer." (`guidelines/client/deep-reasoning.md`)
 
 This skill decides where a task is hard. Work Part 7 first (the draw), then Parts 1 to 6. Read before designing:
-`guidelines/client/guidelines-2026-11-20.md` (the guidelines of 11/20: two or more decisive, independent steps, the
-critical components, the three tests, the `Valid Stump?` field) with the form's stump question beside it
-(`guidelines/client/stump-question-2026-11-21.md`: every stump has to be defended as fair, not a planted defect
-and not one sentence buried in the files, and as needing real rigour),
+`guidelines/client/guidelines-2026-12-07.md` (the page of 12/07: one recommendation fed by three or more independent
+steps, two or more hard, the pair test, the Step-by-Step labels, the Alternative Answers / Paths box, the rubric's
+shape, the `Valid Stump?` field, which asks per hard step the runs missed where it fails, why it's fair and why it
+takes reasoning) with the Holistic Audit v6 beside it (`guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`:
+its C0 step map, C1 rubric and Part D's shortcut, catch and construction tests are what a build is read against),
 `guidelines/client/learning-modules/overused-strategies-2026-11-21.md` (the 45 closed strategies) with
 `references/open-ground.md` (our record read against them, the four approved builds' anatomy and the open
 dimensions), `guidelines/client/depth-scale-2026-11-09-detail.md` (the client's level 4 and 5 tasks in full, the bar
@@ -21,8 +22,8 @@ to beat and never a skeleton to copy), `guidelines/client/examples/1.txt`, `16.t
 library's hardest, runs averaging 0.26 to 0.31: a difficulty profile, never a template, and by the client's own word "likely
 already overused stumps"), `references/precedents.json` (where the runs lose and what they do by reflex),
 `guidelines/client/project-lead-review-2026-11-09.md` (why tasks that passed every check here came back),
-`guidelines/client/deep-reasoning.md` (the standard, the fourteen areas, the effort test, the shallow hidden
-factor), the strategies for the assigned domain group in `guidelines/client/learning-modules/stumping-strategies.md`
+`guidelines/client/deep-reasoning-2026-12-07.md` (the standard of 12/07, with `deep-reasoning.md` for the fourteen
+areas, the effort test and the shallow hidden factor), the strategies for the assigned domain group in `guidelines/client/learning-modules/stumping-strategies.md`
 (indexed in `references/sulfur-strategies.md`), and `references/sulfur-record.md` (what the Sulfur runs and reviews
 measured). The note's shape is `references/design-note-template.md`; `precut.py` reads it and `effort.py` scores it.
 
@@ -32,12 +33,14 @@ never reads the prompt.
 
 ## Part 0. The goal, the opponent, and what changed
 
-**The goal.** The two runs average under 60 on the generated rubric and lose their points for analytical reasons,
-in several places; the reviewer reading the design finds no one thing that flips the answer. Build to 50 on paper.
-In the client's words of 11/20: "two or more decisive, independent steps that each need real reasoning", "missing
-one should not sink the others", and the run fails "by doing a reasonable analysis that does not go far enough, not
-by missing one hidden detail". A stump here is one of those decisive steps: it owns a figure the prompt asks for,
-that figure is its critical component, and a run that lost another step still earns it (Part 1d rule 6, Part 3.4).
+**The goal.** The two runs average below 50 on the platform's rubric (exactly 50 fails) and lose their points for
+analytical reasons, each run missing two or more hard steps and the call they feed; the reviewer reading the design
+finds no one thing that flips the answer. Build to 35 on paper. In the client's words of 12/07: one recommendation
+"fed by three or more independent steps", "at least two of them hard enough to stump the model runs on their own",
+"missing one step should not sink the others", and the run fails "by doing a reasonable analysis that does not go
+far enough, not by missing one hidden detail". A stump here is the judgment a hard step turns on: its step owns the
+figures the prompt asks for, those figures move with that step's stumps and no other's, and a run that lost another
+step still earns them (Part 1d rule 6, Part 3.4).
 
 **The opponent, as measured.** Mark's portal record (37 approvals, about 60 returns read in full) and the Sulfur
 runs agree on what a frontier run does unprompted: it reads every file and every document and executes any sentence
@@ -52,8 +55,8 @@ varying nearby choices. **Every result that prices the task lives in that second
 been seen to lose there: `references/precedents.json` holds one hundred and one reflexes the runs made unprompted and one hundred and fifteen places they lost or waved an assumption through, each with its run or client page (the client's three
 hardest examples are L56 to L67, N40, N41 and R94 to R97).
 
-**Thirty Sulfur rounds, measured.** No Sulfur round has yet come back under 60 with analytical losses spread across
-the results. In most rounds both runs landed every graded figure, and the paper pair estimates were 40 to 60 points
+**Thirty Sulfur rounds, measured.** No Sulfur round to 2026-11-11 came back under 60 (the bar then) with analytical
+losses spread across the results. In most rounds both runs landed every graded figure, and the paper pair estimates were 40 to 60 points
 high: task10 arch 6 at 38.4 on paper came back at about 97, task16 arch 1 at 46.5 at about 95, and the stage 4
 judges' own first passes priced task16 arch 2 (46.7 on paper) at about 70 and task13 arch 2 (16.2) at about 73. The
 levelled-up task10 arch 7 and task4 arch 10 went the same way (the author's report of 2026-11-11). So a careful
@@ -168,10 +171,10 @@ is one thing under another name. So:
   framing rows feed everything by nature and are not counted);
 - the cure is a second analytical input, never an input of its own. A later result given an input no stump touches
   is collected by the run that missed the call (task6 architecture 6 at 73 off the call, task11 at 54 with no call:
-  `supplemental-stumping` Part 0). So most graded figures sit downstream of two independent stumps or more, each
-  stump keeps one figure of its own, and a run that loses any one stump stays at 50 or under on the rubric
-  (`corelib.py`'s rubric table);
-- the `Carry-forward:` line says which stumps each graded figure falls with, and which one figure each stump owns.
+  `supplemental-stumping` Part 0). So the depth is three or more independent steps, two or more hard, each
+  owning the graded figures its own stumps move and nothing graded across steps, and any two hard steps lost land a
+  run at 45 or under on the v6 rubric (`corelib.py`'s v6 table);
+- the `Carry-forward:` line says which step each graded figure belongs to and which stumps move it.
 
 ### 1.5 The recommendation sits on top
 
@@ -298,10 +301,12 @@ date on (`precut.py`; a WARN for builds filed before it):
   why the client's closed page, all 45 cards, does not hold it (the card nearest it, and how the mechanism or the fix
   differs), and each closed lesson the chain keeps as a supporting step, with the `effort.json` route that applies it
   alone and the answer that route files (the golden call must stand);
-- `Decisive steps:` (cards registered from `precut.DECISIVE_FROM`, 2026-11-21) for each stump the answer it owns
-  (its critical component, a figure with its unit), the prompt's words that ask for it, the file and field where its
-  evidence sits (so a careful analyst reaches it with "no rule nobody wrote down and no source nothing points to"),
-  and the independence table in one line: the figure and the call with each step left out alone and in pairs.
+- on every build not yet submitted (the spec of 2026-12-07), the note's own `## Independent steps` section in place
+  of the old `Decisive steps:` line: one row per step (hard or demanding, its stumps, the figures it owns with their
+  units, its share of the 75), `Pair test:` (each step's figures with every other step's stumps lost, from core.py),
+  `Combine:` and `Points shape:`, with each hard step's evidence reachable ("no rule nobody wrote down and no source
+  nothing points to"); and `## Alternative paths` (`Valid routes:` with their figures, `Wrong approaches:` with the
+  figure, the call and what rules each out). A settled build keeps its `Decisive steps:` line.
 
 ## Part 1c. The closed strategies and the open ground
 
@@ -432,7 +437,7 @@ strategies:` line says, for every observation-process stump, what is estimated b
 
 **What the client's three hardest examples add** (`guidelines/client/examples/1.txt`, `16.txt` and `17.txt`; a profile of
 difficulty, never a chain, and two of the three decide on lessons the page holds closed):
-- **Each decisive step needs its own fitted model, and naming it is not solving it.** "Being told 'the newest
+- **Each hard step needs its own fitted model, and naming it is not solving it.** "Being told 'the newest
   cohorts return less' is not enough": the cohorts are compared at equal age, a lifetime share is fitted for cohorts
   with little history and every cohort carried forward on a lag profile. "Once named, it is still hard": a pressure
   measure is built, fitted with open cases censored, shown to beat the calendar, and the offer's terms argued to
@@ -451,8 +456,8 @@ difficulty, never a chain, and two of the three decide on lessons the page holds
   the figure and the call each time: "leave out any one correction and the cost is still 19.6 to 21.4 million, over
   budget; leave out any two and it drops to 16.1 to 17.6 million"; "with the decay found and the pooled hours kept,
   the call is Band 4 ... the call is Band 6". The lattice in `core.py` already holds those figures; the note's
-  `Decisive steps:` line and the Step-by-Step's closing paragraph carry them.
-- **The decisive steps' answers are asked for in the decision's words.** "Tell me how many in-scope housing and
+  `## Independent steps` (its `Pair test:` line) and the Step-by-Step's closing paragraph carry them.
+- **Each step's result is asked for in the decision's words.** "Tell me how many in-scope housing and
   insolvency referrals we'll get each year, and the hours a case of each kind will take from start to finish under
   the new agreement" asks for both steps' answers and names neither method.
 - **The shallower steps are named as shallower** (a cap stated in the schedule, open cases counted, the module's
@@ -499,15 +504,15 @@ difficulty, never a chain, and two of the three decide on lessons the page holds
    figure was the estimate, member by member, and the process behind each stump ran across every member. Our
    returns read "a large share of the deliverable is reachable without any judgment". So the core carries a second
    matrix beside the call's: the graded figures against the stumps, dense where the call's is sparse. `corelib.py`
-   prices every route of the lattice on the rubric and refuses a core where a run that loses any one stump still
-   earns over 50, where the reflex route or the rigorous standard route earns too much (30 and 50), or where a
-   stump has no figure of its own (`supplemental-stumping` Parts 0 and 1). **Each stump's own figure is its
-   critical component** (the client's page of 11/20: the block lists "the two or more decisive, challenging steps
-   and the correct answer to each", and "a model that gets one step wrong should still be able to earn the
-   others"): it falls when that stump is lost alone and is earned when any other is, the prompt asks for it as a
-   quantity of the decision, and a figure that falls with two stumps is an ask. `corelib.py` refuses a core whose
-   component falls with two stumps or with none, or a stump with no component of its own (`critical components
-   independent`).
+   prices every route of the lattice on the v6 rubric and refuses a core where any two hard steps lost still earn
+   over 45, the reflex route over 35, or the rigorous standard route or a run route over 45 (`supplemental-stumping`
+   Parts 0 and 1). **Each step owns its figures** (the client's page of 12/07: "a step's result does not depend on
+   another step's result: getting step A wrong never makes step B wrong", and "ask for the result of each step so
+   each can be graded on its own"): a step's figures fall when its own stumps are lost and are earned when any other
+   step's are, the prompt asks for them as quantities of the decision, and a figure that moves with two steps'
+   stumps is Combine work and is not graded. `corelib.py` refuses a core with fewer than three steps or two hard, a
+   figure that moves with another step's stump (`steps independent`), a hard step that keeps over half its points
+   with its own stumps lost, or a step with fewer than two criteria.
 7. **The runs' recorded routes are the opponent, and the misses fall on both sides of a line.** The careful column is
    not our hurried route: frontier runs fit every correction a shipped file lets them check, at full strength with the residual integrated, so a design whose misses all fall on one side of the line loses to them. So
    `core.py` implements four routes beside the lattice (`run_routes`), each filing a wrong call and each priced on the
@@ -572,9 +577,10 @@ One hidden or planted thing that, once caught, flips the answer, in any of its f
 (would the literal procedure give the answer with no judgment?), data semantics (would one sentence of clarification
 make it routine?), a planted defect or decoy (is the hard part finding something rather than analysing it?), a
 shallow hidden factor, a replay, a single-fact stump, an unpinned ambiguity, and, by name on the client's page of
-11/20, **only one decisive step**: "even when the deciding step is real analysis, if it is the only challenging part
-of the task, catching it gives the whole answer and missing it gives none" (its example: one insight that busy weeks
-cluster, after which the answer is a direct count). Several side by side are still banned.
+12/07, **only one hard step** (level 3, now sent back): "even when the deciding step is real analysis, if it is the
+only challenging part of the task, catching it gives the whole answer and missing it gives none" (its example: one
+insight that busy weeks cluster, after which the answer is a direct count). Tasks need three or more independent
+steps, at least two of them hard. Several side by side are still banned.
 
 ### 2.2 The hidden factor record
 
@@ -617,8 +623,8 @@ keep but thin; survey microdata losing points at three different steps, keep.
 changed in 2021", "that file is a sample", "five of the stores also had a price cut") and count the results it
 rescues from the careful pass. A third or fewer passes; more than half is a redesign. A legitimate method choice
 that is the hardest step does not fail the test (nothing was hidden), but it makes the task thinner: build the
-results around it. The page of 11/20: "if telling the solver one fact makes the rest routine, the stump is a planted
-thing."
+results around it. The page of 12/07: "If one sentence of hint would make the rest of the task routine, the task is one
+insight and goes back. A sentence that flips the decision while other hard steps still have to be done is fine."
 
 **The clean-data test.** "A solver that cleans the data perfectly and reads every instruction correctly should still
 be able to reach the wrong answer through a reasonable but insufficient analysis." So with every file complete,
@@ -703,12 +709,13 @@ or named-assumption id). Then:
 - **Necessary.** Each stump, dropped alone from the golden (everything else right), moves the call.
 - **Not sufficient.** Each stump, fixed alone on the reflex route, leaves the call wrong and rescues a third of the
   results or fewer. This is the one-fact test, run where the runs actually stand.
-- **The level.** Two such stumps is level 4; three, with the single drops on two or more distinct wrong answers, is
-  level 5. One is a one-trick build and is redesigned, whatever the chain around it looks like: it is the client's
-  "only one decisive step", sent back by name since 11/20.
-- **Independent, in the client's sense.** The stumps are the page's "two or more decisive, independent steps":
-  each needs its own estimate from its own records, no one sentence names two of them, and each owns a figure a run
-  earns whatever it did with the others (its critical component). The call may fall with any one of them (the
+- **The level.** The level follows the independent steps the stumps sit in: three steps with two hard is level 4;
+  four or more, or three all hard, is level 5 (the v6 audit's scores 4 and 5). One hard step is a one-trick build and
+  is redesigned, whatever the chain around it looks like: it is the client's "only one hard step", level 3, sent
+  back since 2026-12-07.
+- **Independent, in the client's sense.** Each stump sits in exactly one of the page's independent steps: each hard
+  step needs its own estimate from its own records, no one sentence names two of them, and each step owns figures a
+  run earns whatever it did with the other steps. The call may fall with any one of them (the
   factorial's necessity) or only with two (the corrections needed together); either way every single drop and
   every pair is in the lattice with its figure and its call.
 - **Run evidence overrides the design.** When a platform run makes a priced judgment unprompted, its line goes into
@@ -747,9 +754,10 @@ Three habits produced it, and each is now a rule.
 **1. Count open members, not stumps.** List every member of the call (each plan, rule, site, list item or package
 boundary). A member is **open** when the reflex route (Part 3.3) or the direct route (rule 2) files it wrong, and a stump
 is what brings it back. A member every route files right is **forced**: its points go to every run, however many
-stumps act elsewhere. Stumps that all act on one member, or that a run makes, open one member. **The level is read off
-open members**: two open members opened by different stumps is level 4, three is level 5. One is a one-trick build,
-whatever the factorial says. `precut.py` reads the note's `## Open members` table, and refuses a build in flight
+stumps act elsewhere. Stumps that all act on one member, or that a run makes, open one member. **Open members are
+the floor under the level**: two open members opened by different stumps is the least a level 4 core carries, three
+is level 5's, and the level itself is read off the independent steps (Part 3.3). One is a one-trick build, whatever
+the factorial says. `precut.py` reads the note's `## Open members` table, and refuses a build in flight
 registered from 2026-11-14 with fewer than two open members or with two opened by the same stump.
 
 **2. The direct route is a shortcut, and it is implemented.** For every member, write the route that reads the pack's
@@ -772,14 +780,14 @@ against the family, keep the shortcuts and the direct route across the line, and
 for different reasons.
 
 **And three cautions that came with it:**
-- **Ask for the step, not only the call.** Give each stump a graded intermediate result of its own: the share of stops
-  paying again, the stayers' extra hours, B's resolved false merges, the contact load of each grow-in span. It is
-  that stump's critical component (the page of 11/20): the prompt asks for it as a quantity the decision uses, in
-  the decision's words and never the method's ("the hours a case of each kind will take under the new agreement",
-  never "the hours corrected for the queue"), the block states its answer with its unit and band and no method
-  clause, and it sits in a requested deliverable. Results the reflex route earns (reproduced counts,
-  procedure-stated steps, assembly) are done and never stated as graded figures, so the reflex route earns 30 of the
-  rubric's 100 at most (`supplemental-stumping` Part 1 rule 4). Every one of the three reviews asked for this first.
+- **Ask for the step, not only the call.** Give each step graded results of its own: the share of stops paying again,
+  the stayers' extra hours, B's resolved false merges, the contact load of each grow-in span. They are that step's
+  result (the page of 12/07): the prompt asks for them as quantities the decision uses, in the decision's words and
+  never the method's ("the hours a case of each kind will take under the new agreement", never "the hours corrected
+  for the queue"), the step's section ends on them with their unit and band and no method clause, and they sit in a
+  requested deliverable. Results the reflex route earns (reproduced counts, procedure-stated steps, assembly) are
+  done and never stated as graded figures, so the reflex route earns 35 of the rubric's 100 at most
+  (`supplemental-stumping` Part 1 rule 4). Every one of the three reviews asked for this first.
 - **No clean signature.** A cause or response whose signature is a generator constant (a fixed load band, fixed hours
   and months, a smooth plan-graded fade) is modelled on sight. Give it noise, a rival explanation with an overlapping
   signature, and few or ambiguous reference cases, so the signature has to be estimated from the population.
@@ -928,8 +936,8 @@ hold, and a re-root redraws the shell with the world.
 A diagnosis comes from the platform's runs or the judge, never a solve in the main thread. `/triage-runs` maps each
 run's losses result by result:
 
-- **Losses spread across results, analytical classes, average under 60**: submit.
-- **Average 60 or more, losses analytical but few**: the chain is too easy where the runs earned it. Move the weight,
+- **Two or more hard steps lost per run, analytical classes, average under 50**: submit.
+- **Average 50 or more, losses analytical but few**: the chain is too easy where the runs earned it. Move the weight,
   add results that need their own work, or rebuild an earned result around a move beyond the runs' reflexes; never
   harden by planting, never add a rung above a solved step.
 - **A result lost to a surface class** (a missed plant, a shallow factor, a reading, a procedure): rebuild that
@@ -964,18 +972,18 @@ cutover as the answer; a validated decoy; a grouping alone; an estimator family 
       `skeleton.lesson_closed` or `lesson_closed_stack`, every `lesson_closed_near` answered), every closed lesson a
       supporting step with its own route leaving the call standing, and the Frontier check's `Closed strategies:`
       line written; no stump whose whole remedy is a card's "fix already used"
-- [ ] Two or more decisive, independent steps (the page of 11/20): each stump owns one figure, that figure is its
-      critical component (the answer, never the method), the prompt asks for it in the decision's words, it sits in
-      a requested deliverable, and it falls with that stump alone (`corelib.py`, `critical components
-      independent`); the Frontier check's `Decisive steps:` line written with each step left out alone and in pairs
+- [ ] Three or more independent steps, two or more hard (the page of 12/07): every stump in exactly one step, each
+      step owning two or more asked figures that move with its own stumps only (`corelib.py`, `steps independent`),
+      each step's result asked for in the decision's words and stated in its "Independent step N" section; the
+      note's `## Independent steps` (pair test, Combine, points shape) and `## Alternative paths` written
 - [ ] The three tests in writing: one fact (a third of the results or fewer), clean data (the reflex route on
       perfectly cleaned files still files the wrong call by a reasonable analysis), effort (each pass clearly
-      higher than the last); every decisive step reachable from the prompt, the data and the documents
+      higher than the last); every hard step reachable from the prompt, the data and the documents
 - [ ] The card's skeleton clear in `skeleton.py check` (no BLOCK: no severity 1 or 2 against anything on file, a
       client task or the slot's lineage, no severity 3 on a thin chain, a thin chain's deciding lesson not taught
       twice, no more than half the chain taught or closed, no house shell); the `## Frontier check` written (precedents
       for every careful-column loss, the shallow path's own checks, the assumption made false, forcing on both sides,
-      the noun swap); the cited pair estimate 50 or under
+      the noun swap); the cited pair estimate 45 or under
 - [ ] The core first (Part 1d): every open member opened by an observation-process judgment; the stump screen's
       twenty-two tests; `## Stump core` with every figure printed by `generator/core.py` (the hurried, direct and
       most rigorous standard routes across the line, the four run routes landing wrong on both sides of a line, the
@@ -983,13 +991,14 @@ cutover as the answer; a validated decoy; a grouping alone; an estimator family 
       brief` written for the build
 - [ ] The process behind the files written before any result; the weight named and rotated
 - [ ] Four or more results across three or more areas, each pinned, banded, graded, with a hurried failure the runs
-      make; no analytical result carrying more than half the others; the carry-forward line; the rubric table
-      (one stump lost 50 or under, the reflex route 30 or under, each stump with a figure of its own)
+      make; no analytical result carrying more than half the others; the carry-forward line; the v6 rubric table
+      (any two hard steps lost 45 or under, the reflex route 35 or under, each stump with figures of its own step)
 - [ ] Every hidden factor through the three conditions and the house rule; none refused
 - [ ] The stump factorial (Part 3.3) on paper before the generator and computed on the cut pack: the careful pass is
-      the reflex route, two or more stumps each necessary, none sufficient alone, level 4 at two and 5 at three
+      the reflex route, two or more stumps each necessary, none sufficient alone, level 4 at three steps with two hard, 5 at four or at
+      three all hard
 - [ ] The effort test measured by `effort.py`: quick a third or less, strictly increasing, thorough all, the
-      largest hint a third or less, the pair estimate 50 or under
+      largest hint a third or less, the pair estimate 45 or under
 - [ ] Data provenance: the process simulated or the public source, three or more genuine patterns, problems by
       process, breadth
 - [ ] Swap run on the sentence; fork table asserted; 22 axes closed; literal reader; prompt contract;

@@ -1,6 +1,6 @@
 ---
 name: supplemental-stumping
-description: Turn the results chain into asks and price the rubric so a run scores as low as the analysis allows (the Stumped gate reads the review's strongest run against 60; a run that loses any one stump stays at 50 or under and the reflex route in the twenties). Every figure the answer blocks state sits downstream of a stump, the weight is spread across the stumps so none carries it alone, each stump keeps one figure of its own and that figure is its critical component (the client's guidelines of 11/20: the decisive steps' answers, independent, each in a requested deliverable), the asks number one to four and each is multi-faceted, reflex work is done and never stated as a graded figure, and every band comes from the variant battery; corelib.py prices every route at design and effort.py on the cut pack. Mark's measured record of what models execute (anything written down, the hygiene battery, a device whose discovery is its remedy) still binds every ask. Use after stumping fixes the core and the results chain and before data is cut, and in /fix-rubric.
+description: Turn the results chain into asks and price the rubric on the client's v6 shape (the spec of 2026-12-07 and the Holistic Audit v6, C1) so a run scores as low as the analysis allows. One recommendation item of 15, the independent steps about 75 (each 20 to 30, never above 30), instruction following and small asks about 10, no item at 20 or more, nothing graded across steps and no follow-through credit; so a run that misses one step keeps 60 to 75, and the build is priced so any two hard steps lost (and the call) land at 45 or under, aimed at 35, and the reflex route at 35 or under. Every graded figure belongs to exactly one step and moves only with that step's stumps, each step's result is asked for in the decision's words, the asks number one to four and each is multi-faceted, reflex work is done and never stated as a graded figure, and every band comes from the variant battery with the audit's 3 per cent floor; corelib.py prices every route at design and effort.py on the cut pack. Mark's measured record of what models execute (anything written down, the hygiene battery, a device whose discovery is its remedy) still binds every ask. Use after stumping fixes the core and the steps and before data is cut, and in /fix-rubric.
 ---
 
 # The Ask Layer
@@ -13,56 +13,61 @@ run nothing. Mark's record says what models execute; it is kept as the list of t
 
 ## Part 0. The arithmetic: what a run earns
 
-**The split, measured.** The two generated rubrics on file (task6 architecture 6, 30 criteria; task11, 18 criteria)
-both came to 100 points the same way: the recommendation one criterion of 18; the critical components 18 to 23; the
-asks 50 to 55; instruction-following 9, one point per requested file, per described feature of a file or chart and
-per format rule. Each figure sentence of the Critical Components and the Supplementary Questions became one
-criterion (a sentence naming two members' figures became one criterion that needs both), and no criterion came from
-the Step-by-Step. `../stumping/corelib.py` prices on 18, 20, 53 and 9, the figures of one sentence as one criterion
-(each figure of the core carries its `sentence`); `effort.py` keeps 38, 55 and 7 so builds stay comparable with the
-ones already priced.
+**The split, the client's own** (`guidelines/client/guidelines-2026-12-07.md`, "How the rubric is built now", and
+the Holistic Audit v6's C1, `guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`). The rubric is built
+from the prompt, the Final Recommendation, the Supplementary Questions and the Step-by-Step to one shape: the final
+recommendation is one item of exactly 15, the call and what it rejects, never a figure; the independent steps share
+about 75, each step with everything that fails with it worth 20 to 30 and never more than 30 (a step that is not hard
+sits at the low end); instruction following (1 point each: file types, names, sheets, sections, format) and small
+supporting asks come to about 10 and are assumed passed by both runs; no item reaches 20; no zero, negative or
+method items. Bands: exact only for a count, an identity, a file name or an id; everything else banded, the band
+holding the auditor's value, the author's, every same-conclusion variant in the Alternative Answers / Paths box and
+the author's own stated range; a modelled figure's band at least 3 per cent of its value each side or the variants'
+spread, whichever is wider; narrowed only to exclude a wrong method computed in code; sets and orders pass on "at
+least N of M" or the robust part of the order. Grade once: a figure that is arithmetic on another graded figure gets
+no criterion (a presence check of 1 where the prompt asks for it twice); many entities from one step are merged into
+one or two criteria; a cascade inside a step is graded against the correct value and sits in that step's share;
+nothing is graded across steps; and there is no own-basis or follow-through credit. `../stumping/corelib.py` prices
+on 15, 75 split by step (an even split, a step that is not hard held to 20 and its spare spread over the hard steps up
+to 30, or each step's declared `share`) and 10, with the 3 per cent floor; `effort.py` does the same on the cut pack.
 
-**A run's score is what its route lands.** Every run earns the 9, so 9 is the floor. Above it a run earns the
-recommendation when its call is right, and each figure whose value sits inside the band the blocks state. A frontier
-run does all the reflex work right (`../stumping/references/precedents.json`), so **every figure with no stump on
-its path is a free criterion**, and so is a figure a stump moves by less than its band.
+**What a run keeps** (the client's table, guidelines section 2, on the 25 / 25 / 25 shape):
 
-**The review reads its strongest run, and that run loses fewer stumps than the platform's two.** Builds of ours that
-scored 28 to 49 on the platform came back from review at 71 to 83. So the ask layer is priced on two lines, computed
-at design by `generator/core.py` (corelib's rubric table, from the same lattice that proves the core) and again on
-the cut pack by `effort.py`:
+| What the run gets wrong | Points lost | Score | Under 50? |
+|---|---|---|---|
+| One step only | 25 | 0.75 | no |
+| One step and the call | 40 | 0.60 | no |
+| Two steps, the call still right | 50 | 0.50 | no (exactly 50 fails) |
+| Two steps and the call | 65 | 0.35 | yes |
+| All three and the call | 90 | 0.10 | yes |
 
-- **One stump lost: 50 or under, for every stump.** A run that makes every judgment but one still fails the bar
-  with ten points of room. The recommendation is 18, so each stump on its own takes about 32 of the 73 figure
-  points, which three stumps can only do when their figure sets overlap: most graded figures sit downstream of two
-  stumps or more.
-- **The reflex route: 30 or under, built for the twenties.** A run that loses every stump, or names the problem and
-  declines to estimate, keeps the 9 and a handful of points.
+So a run under the bar has missed two hard steps and the call they feed, and the ask layer's whole job is to make
+sure that losing two hard steps moves the call and costs both steps' full shares.
 
-Two more keep the client's standard ("more careful work keeps earning more"; no single sentence of help rescuing
-more than a third): a stump fixed alone on the reflex route earns something (it has a figure of its own), and adds a
-third of the rubric at most.
+**The review reads its strongest run.** Builds of ours that scored 28 to 49 on the platform came back from review at
+71 to 83. So the ask layer is priced on these lines, computed at design by `generator/core.py` (corelib's v6 table,
+from the same lattice that proves the core) and again on the cut pack by `effort.py`:
 
-**The critical components are the decisive steps, and they are independent** (the client's guidelines of 11/20,
-`guidelines/client/guidelines-2026-11-20.md` section 4). "List the two or more decisive, challenging steps and the
-correct answer to each. The rubric's heaviest criteria are built from them." "Give the answer, not the method."
-"Each step's answer must appear in one of the deliverables the prompt asks for." "A model that gets one step wrong
-should still be able to earn the others." So on the rubric the two heaviest blocks behave differently, by design:
+- **Any two hard steps lost: 45 or under, aimed at 35.** The call moves when two hard steps are lost (the
+  recommendation's 15 is what takes 50 to 35), and each lost step costs its whole share: a hard step that keeps
+  over half its points with its own stumps lost is a step whose figures sit off its stumps.
+- **The reflex route: 35 or under.** A run that loses every stump keeps the 10 of instruction following and the share
+  of any demanding step that is not hard, and nothing else.
+- **The rigorous standard route and every run route: 45 or under.**
+- A stump fixed alone on the reflex route earns something (its step has figures of its own) and adds a third of the
+  rubric at most ("more careful work keeps earning more"; no single sentence of help rescuing more than a third).
 
-| Block | Points | What a run that loses one stump of three keeps |
-|---|---|---|
-| Recommendation | 18 | nothing where the call needs every stump; all of it where the call needs the corrections together and one alone leaves it standing (both forms are accepted, and the lattice says which) |
-| Critical components | 20 | the other stumps' components, about two thirds: each component is one stump's own figure, so it falls with that stump and no other |
-| Asks | 53 | the few figures the lost stump leaves inside their bands: most ask figures sit downstream of two stumps or more |
-| Instruction-following | 9 | all of it |
+**Why the shape of 11/20 is retired.** That rubric (18 to the recommendation, about 20 to the critical components,
+about 53 to the asks, 9 to instruction following) was priced by putting most graded figures downstream of two stumps
+or more, so that one stump lost cost most of the asks. The v6 auditor forbids that construction: a criterion in one
+step graded against another step's result breaks independence and is rebuilt or merged, a step whose share passes 30
+after merging fails the task as one insight, and a rollup credited on a run's own wrong upstream figure is gone. So
+the figure matrix is now block-diagonal by step, and the depth comes from the number of hard steps a run has to
+make, never from overlap. The critical components are gone with the block; each step's result lives in its own
+"Independent step N" section and in the asks.
 
-`corelib.py` holds both properties at once: `critical components independent` (every component falls with exactly
-one stump, and every stump has one) and one stump lost at 50 or under. The second is carried by the asks and the
-call, never by tying the components together: a component that falls with two stumps is moved to the asks, and
-where one stump lost comes out over 50 the fix is an ask figure with more stumps on its path, or a silent ask
-figure cut.
-
-**Where the points went, on the record.**
+**Where the points went, on the record** (under the rubric of 11/20; the lesson, asks sited away from the stumps are
+free points, carries straight over to the steps).
 
 | Build | What the asks were | What the run kept |
 |---|---|---|
@@ -70,7 +75,6 @@ figure cut.
 | task11 | "deliberately separate from the call" (station loads, carbon fed), 55 points | both runs kept every gradable one; the run that declined the call still scored 54 |
 | task8 | four devices whose discovery is their remedy | both runs found all four |
 | task22 architecture 2, task13 architecture 5, task16 architecture 3, task1 architecture 5 | rebuilt totals, counts and bases stated in the blocks beside the estimates | 71 to 83 at review: "both rebuilt gas in close to your 1,844,373 Mcf", "the same 436 faults by year", "the link counts themselves are mechanical", "the same October 2026 base on every plan" |
-| task20 architecture 4, run 2 | three stumps, each with its own results | one stump lost: an estimated 51.7 on the effort weights |
 | the three approved sheets (`guidelines/client/approved-reviews-2026-11-14.md`) | the estimate, member by member (eight shares and four lifts; three netted rates; six bridge pieces) | 17, 22 and 35: the runs kept the joined counts and headline rates and nothing else; the run that named the selection and declined filed "all shares and lifts NA" |
 
 The client's own lines agree. The rubric page: "Supplementary questions and asks: each hard ask you wrote. A wrong
@@ -82,36 +86,49 @@ paper estimate without a run behind it came back 40 to 60 points high, because a
 reflex. The rubric table cannot see that: it says what a lost stump costs, never whether the stump is lost. The
 platform's two runs are the only measurement (`/triage-runs`).
 
-## Part 0b. Real Holistic Audit v4 rubric math (why scores stuck at 55-65 and how to hit 30s-40s)
+## Part 0b. What the v6 auditor does to a rubric, and the hardening that binds
 
-Holistic Audit v3/v4 revealed two massive gaps between the legacy house pricing (18/20/53/9) and real platform rubrics:
-1. **Error Carried Forward (ECF) on arithmetic rollups:** On `task27` (18 pts: `avoidable EUR`, `network total`, `EUR total`, `BHV`, `HAM`, `Q3`) and `task9 arch 5` (30 pts: shares, own share, tier figures), the platform rubric gave FULL credit for derived totals/shares/currency rollups computed cleanly from a run's own wrong upstream attribution. Legacy `corelib.py` assumed 0 ECF and predicted 37 when reality was 65!
-2. **One check per figure (no multi-figure sentence bundling):** v4 C1 rule 7 splits every entity and figure into its own independent criterion, with `recommend + decisive figures` at 45-55% and `IF` at 5-10%. On a disjoint 8-member scorecard where each stump moves only 2 members, solving 2 of 3 stumps leaves 75% of entities right plus IF + ECF + texture = 65+.
+The auditor builds its own rubric from its reproduction (C1) and tests the steps in code (Part D), so the house
+prices what it will build, not what the blocks hope for:
 
-**The v4-hardened rules enforced in `corelib.py` (`v4_hardened: True`) to land platform scores cleanly in the 30s-40s:**
-- **Zero un-stumped texture or cleaned-base figures** in Supplementary Questions or Critical Components (every single graded figure must miss its band on the reflex route: 0 silent figures).
-- **Drop pure arithmetic rollups or mark them `"ecf": True`** so `corelib.py` credits them as EARNED on partial-stump routes (`v4-ECF one stump lost <= 50`, `v4-ECF two stumps lost <= 35`, `v4-ECF reflex <= 25`).
-- **Build a coupled figure matrix (`>= 50%` of non-ECF ask figures downstream of 2+ independent stumps):** Instead of 1 disjoint stump per member, let 2-3 independent modeling judgments compose across every graded entity (for example, joint attribution x dose-response/partial-pooling x stratified projection or budget-constrained ranking under a cap), while each stump still keeps its own single-stump Critical Component.
+- **No silent figure in a hard step.** Every graded figure of a hard step misses its band on the reflex route;
+  corelib's `each hard step falls with its own stump` holds each hard step to half its points lost or more.
+- **No rollup as a criterion.** A total of graded parts, a share of a graded total or the same quantity in another
+  unit gets no criterion of its own, and a figure that needs two steps right is Combine work: never stated as an
+  asked figure, only the call it feeds is graded.
+- **Merged entities.** Twelve members' figures from one step become one or two criteria on "at least N of M", so a
+  step's share is carried by a few criteria; corelib needs two or more per step.
+- **The catch test.** Part D step 1 runs the obvious shortcut on every hard step (the naive method, the face-value
+  figure, the single obvious filter, the simplest row of the author's own sensitivity table). A shortcut that lands
+  the band and the call makes the step not hard; a fact that, once named, every method sizes the same way is a
+  catch. So every stump carries a coded `one_fact_shortcut` and corelib fails the stump when it lands both.
+- **One mechanism, one hard step.** A constructed factor that needs a hypothesis, a derived variable or a fitted
+  model to see "can be one hard step, never two", and two catches side by side are not two hard steps. The hard
+  steps rest on different mechanisms in different records.
+- **Construction tells.** A near-noiseless relationship (correlation 0.99 or more, an exactly flat ratio), exactly
+  round values, identical parameters across units, a clean on and off switch at an exact date or group, an empty
+  band in a continuous variable, forward units outside the historical range, invented places or organisations,
+  generator notes: `construction_tells.py` screens the pack for the coded ones.
 
 ## Part 1. The ask doctrine
 
-1. **Every stated figure is downstream of a stump.** A figure the prompt asks for and the blocks state is a
-   criterion; it earns its place only when the reflex route files it outside its band. An ask sited on quantities no
+1. **Every stated figure belongs to one step, and a hard step's figures sit downstream of its own stumps.** A figure
+   the prompt asks for and the blocks state is a criterion; in a hard step it earns its place only when the reflex
+   route files it outside its band, and in a demanding step that is not hard it is part of that step's 20. An ask sited on quantities no
    stump touches (a second family of files, an input of its own, a reconstruction) is collected by the run that
    missed the call, which is the run the review reads.
-2. **Spread across the stumps, never hung on one.** A core has two matrices, and they are shaped differently. The
-   **call matrix** (members against stumps, the cells that flip a member across its line) is sparse: each stump
-   flips a different member, which is the level (`../stumping/references/core-method.md`). The **figure matrix**
-   (graded figures against stumps) is dense: a real process runs across the data, so each stump moves most members'
-   figures outside their bands while flipping only the members near their lines. Every cell is one of three:
-   *flips* (the effect is larger than the member's margin to its line), *moves* (larger than the figure's band,
-   smaller than the margin), *silent* (inside the band: a free criterion on that route). The approved sheets are
-   this shape: the raw rates were wrong on all three conditions, the pilot transfer on every share of one arm, the
-   wrong counterfactual on all six bridge pieces. A figure downstream of exactly one stump is that judgment
-   restated: each stump gets one of its own (Part 0's ladder), which is its critical component, and the rest are
-   compound and sit in the asks. A chain where one stump
-   is the only analytical input of most figures is one thing under another name (`precut.py` counts it), so the
-   overlap is between independent stumps, never one stump read at many cells.
+2. **Block-diagonal by step, never coupled.** A core has two matrices. The **call matrix** (members against stumps,
+   the cells that flip a member across its line) is sparse: each stump flips a different member, which is the level
+   (`../stumping/references/core-method.md`). The **figure matrix** (graded figures against stumps) is block-diagonal
+   by step: a real process runs across the data, so each stump moves its own step's figures outside their bands
+   across every member it touches, and no figure of another step. Every cell is one of three: *flips* (the effect is
+   larger than the member's margin to its line), *moves* (larger than the figure's band, smaller than the margin),
+   *silent* (inside the band). In a hard step's own block every cell moves or flips; outside it every cell is
+   silent, which is the pair test in arithmetic (`corelib`'s `steps independent`). A figure that moves with two
+   steps' stumps is Combine work: it is not graded, and where the prompt needs it the call it supports is graded
+   instead, or the figure is given an input of its own inside one step. Each step owns two or more criteria (no item
+   reaches 20, and a step carries 20 to 30), and a step whose single stump is the only analytical input of all its
+   figures is still one step: the overlap that made depth under the old rubric is now a second hard step.
 3. **Ask for what the estimate is used for.** The client's level 5 tasks ask follow-ups only the corrected
    intermediate answers (b9efebd1: the expected charge-offs among the loans still open, the older vintages on the
    same footing, the plan by funding month; 279e74f2: "Corinne's mid-October plan needs the same figure"), and
@@ -121,42 +138,44 @@ Holistic Audit v3/v4 revealed two massive gaps between the legacy house pricing 
    priced on the golden's footing; each member's distance to its line or its break-even; the size of what the
    record does not hold. Never name the intermediate the correction produces: an ask that names it hands over the
    decomposition (`../stumping/references/sulfur-record.md`).
-   **Each stump's own figure is asked for too, in the decision's words.** A critical component has to be gradable
-   in a requested deliverable, so the prompt asks for the quantity that stump settles as something the decision
-   uses and every route would have to produce: "the hours a case of each kind will take from start to finish under
+   **Each step's result is asked for too, in the decision's words** (the page of 12/07: "Ask for the result of each
+   step so each can be graded on its own"). The prompt asks for the quantity each step settles as something the
+   decision uses and every route would have to produce: "the hours a case of each kind will take from start to finish under
    the new agreement", "how many in-scope referrals we'll get each year" (example 16 asks for both of its decisive
    steps' answers this way and names neither method). The test for the wording: a hurried analyst reads the
    sentence and answers it with the hurried figure, without learning that anything needs correcting. "The hours
    corrected for the queue", "the recording share by days to the deadline" and "the restated baseline" fail it; so
-   does a quantity that exists only on the golden's route. Where no neutral wording exists, the stump's own figure
-   is the member-level estimate that stump alone moves (a named member's figure, a named period's), asked for
-   inside the ask that covers every member.
+   does a quantity that exists only on the golden's route. Where no neutral wording exists, the step's result is
+   the member-level estimate its stumps alone move (a named member's figure, a named period's), asked for inside the
+   ask that covers every member.
 4. **Reflex work is done, never stated as a graded figure.** Counts, joined totals, rebuilt series, cleaned bases
    and reconciliations are needed by every route and reached by every frontier run. The prompt does not ask for
-   them, and the Supplementary Questions and the Critical Components do not state them; the Step-by-Step carries
-   them so the reviewer can reproduce the path. The prompt asks for the estimates, never for the table they are
+   them, and the Supplementary Questions do not state them; the Step-by-Step's numbered sub-steps carry them so the
+   reviewer can reproduce the path, and no step's result line is one of them. The prompt asks for the estimates, never for the table they are
    built from (a 504-row balance asked for by name is 504 cells a run rebuilds). An assembly result is asked only
    where the assembly is itself a judgment a run has been seen to lose, cited like any other stump.
 5. **Bands come from the battery and sit inside the stump.** Each stated figure carries the band its twelve or more
-   variants span, with room, and it is stated only where every stump claimed on it moves it outside that band
+   variants span, with room, and never narrower than the auditor's floor (3 per cent of a modelled figure's value
+   on each side), and it is stated only where every stump claimed on it moves it outside that band
    stretched by half again (a narrower miss is a near miss, which the review gives back). A band wide enough to
    hold the reflex route's figure grades nothing (task16 architecture 1: bands of 0.648 to 0.689 held every careful
    analysis). A figure whose honest band swallows the stump is cut from the blocks, never narrowed: a band that
    leaves a defensible variant outside is a fork (`determinism-check`).
 6. **A committed figure for every member.** The prompt asks for the figure on every member, so a run that names the
    problem and declines to estimate is wrong on every row and not only on the call.
-7. **Sentences are criteria.** One figure sentence is one criterion, all or nothing. Each sentence of the blocks is
-   the deliverable's own row or line, and no sentence holds only figures the reflex route lands. In `generator/core.py`
-   the figures a line states together share one `sentence` id, so `corelib.py` prices the line and never its
-   figures one by one, and a component's figure restated on an ask line is listed there as well. Each file's look
-   is described in one line: every described feature (a column list, a chart element, an ordering) is a point every
-   run earns.
+7. **Criteria follow the auditor's grade-once rule.** One criterion is one independently failable check: figures that
+   fail together are one criterion, many entities from one step are one or two criteria on "at least N of M", and a
+   figure that is arithmetic on another graded figure gets none. Each sentence of the blocks is the deliverable's
+   own row or line, and no sentence of a hard step holds only figures the reflex route lands. In
+   `generator/core.py` the figures a criterion grades together share one `sentence` id, so `corelib.py` prices the
+   criterion and never its figures one by one. Each file's look is described in one line: every described feature
+   (a column list, a chart element, an ordering) is a point of instruction following, 1 each and about 10 in all.
 8. **No ask is won or lost on a surface cause.** A run that loses an ask to a field reading, a filed rule, a planted
    row or a formatting choice is evidence of a surface stump, and the reviewer reads where each run lost its points.
    Mess sits on the paths as texture that every careful run cleans the same way (Part 4), so a hygiene slip moves no
    graded figure outside its band.
-9. **One to four asks, each hard and multi-faceted** (the guidelines of 11/20: "1 to 4 hard, multi-faceted
-   supplementary asks rather than a long list of easy ones"). An ask is one asking sentence of the prompt that
+9. **One to four asks, each hard and multi-faceted** (the page of 12/07: "1 to 4 hard, multi-faceted supplementary
+   asks rather than a long list of easy ones"). An ask is one asking sentence of the prompt that
    resolves to many gradable figures (a figure per member, per period, per option), every one separately gradable
    and determinate; five asks or more, or an ask that is one lookup, is a redraw of the ask layer. The
    Supplementary Questions block carries one numbered entry per ask and each entry's figure sentences are the
@@ -179,8 +198,8 @@ drafted:
 2. **Demand work after the notice, and price the full includer.** The responses at 72 did the full
    handling the paper cracker said nobody would. Model the response that notices every problem and handles it
    the standard way, and require that it still files figures outside their bands. On Sulfur that response is the
-   rigorous standard route, which corelib holds to 50 or under (Part 0), and it holds because each ask sits
-   downstream of a second stump the first one's handling does not reach (Part 1 rule 2). Mark's form of it was a
+   rigorous standard route, which corelib holds to 45 or under (Part 0), and it holds because two or more hard steps
+   each turn on a judgment the standard handling of the other does not reach (Part 1 rule 2). Mark's form of it was a
    second device from another family on the same ask (a deferred-salary reconciliation beside the catch-up
    halves; two per ask on another build). A device whose discovery and whose remedy are the same act is a work order (1.0
    below).
@@ -260,8 +279,8 @@ level, all else ties under every handling.
   stump is a returned task whatever the asks do, and the run the review reads has missed the call: what it collects
   is every ask sited away from the stumps (Part 0, task6 architecture 6 and task11). So the asks sit downstream of
   the stumps. Two halves of the old rule survive. With one stump, coupled asks are that one judgment read at other
-  cells, which is the banned one-thing design, so the coupling is to two or three independent stumps (Part 1 rule
-  2). And no ask hands over a construction: no "for the option you recommend" that a wrong pick can still answer on
+  cells, which is the banned one-thing design, so the depth is three or more independent steps, each with its own
+  asks (Part 1 rule 2), and since 2026-12-07 nothing is graded across them. And no ask hands over a construction: no "for the option you recommend" that a wrong pick can still answer on
   its own terms, no asking sentence that names the steps.
 - **"An ask's device may turn on data semantics or rule application"** (Mark 2.1): Sulfur reviewers read where each run
   first went wrong, so an ask lost on a reading or a rule marks the task as a surface stump. Every ask's difficulty is
@@ -381,14 +400,15 @@ device at a time, organ and records together; never delete an organ.
 
 ## Part 6. The returned-task revision
 
-**The losses were analytical but the average reached 60** (`/fix-rubric`, from `/triage-runs`' `FIX_ASKS`, proved by
+**The losses were analytical but the average reached 50** (`/fix-rubric`, from `/triage-runs`' `FIX_ASKS`, proved by
 `freeze.py check --mode rubric`): read which criteria the higher-scoring run earned and why. A figure with no stump on its path
 leaves the prompt and the blocks (its work stays in the Step-by-Step); a figure a lost stump moved by less than its
-band is replaced by a consequence that stump moves further (Part 1 rule 3); a critical component the run got right
-though it lost that component's stump is a reflex priced as a stump (a core repair), and one it got right because
-it made that judgment stays (the components are independent, Part 0). A result earned because its difficulty was a reflex (the textbook method,
-a plot, a holdout) is a core repair and goes to the architect. **The runs lost most of their points on one result**: the task is thin, so the fix adds
-results that need their own work rather than hardening that one. Never harden by planting.
+band is replaced by a consequence that stump moves further (Part 1 rule 3); a step's result the run got right
+though it lost that step's stumps is a reflex priced as a stump (a core repair), and one it got right because it
+made that judgment stays (the steps are independent, Part 0); a criterion the platform graded across steps or on
+the run's own upstream figure is a rubric edit. A result earned because its difficulty was a reflex (the textbook method,
+a plot, a holdout) is a core repair and goes to the architect. **The runs lost most of their points on one step**: the task is thin (one hard step, level 3), so the fix adds
+an independent step that needs its own work rather than hardening that one. Never harden by planting.
 
 **A stopping rule checks its fallback is shippable**: "cut the layer back to what the records force" is not a
 fallback where pinning the open quantities kills the results' judgments and the pair sits near the bar (Mark 182).
@@ -399,5 +419,5 @@ The design note's `## Results chain` and `## Effort test` are the ledger `datase
 `precut.py` reads (`../stumping/references/design-note-template.md`): per result, its asking sentence's block, its
 band, the hurried pass's value against the golden, and the mess on its path with the handling every careful run
 applies; then the three-pass table, `Measured by:` naming `effort.py` on `generator/effort.json`, `Largest single
-hint:` and `Pair estimate:` (50 or under). Builds cut under the retired design carry `## Ask sheet` with `Shallow
+hint:` and `Pair estimate:` (45 or under). Builds cut under the retired design carry `## Ask sheet` with `Shallow
 keep:`, `Pair ceiling:` and a cracker table, and `precut.py` reads them there.
