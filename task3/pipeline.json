@@ -11,7 +11,7 @@
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "resume": "/build task3 from 3: re-cut the plan (Timetable changes in trips each way or minutes on every trip, Planning basis to definitions) and add weekday_timetable_2026.csv per Addenda 34 and 35, fold in the judge's F2, F4 and F5 block fixes, then stage 4 (leak reader and determinism judge once)",
+ "resume": "/build task3 from 3: re-cut the check log and step 2 per Addendum 37 (plain-clothes pairs from 30 minutes, 234,007 rows; step 2's figures and bands, the Combine, SF1 rewritten and SF27 added with its assertions, the box's hours-form routes, log(1 + h) refused with its figure, step 3's tolerance stated), every stage 3 gate, then stage 4 (leak reader and determinism judge once)",
  "call": "fund the 2027 fare inspection program on Ashby, Brook, Calder and Garrow; not on Dunmore, Elm, Fenner or Holt",
  "core": {
   "exit": 0,
@@ -19,8 +19,8 @@
   "date": "2026-12-08",
   "seed": 3301,
   "rows": "corelib 34 PASS, 0 FAIL",
-  "md5": "7bd56c2dea2daba16fc1c620177ece93",
-  "output_md5": "4e8ce6b005c13fef76be77a439ec974e",
+  "md5": "4ae131a8b3b4f76a7f82c678a7c92124",
+  "output_md5": "21df1b64566f9ceb4dc8b896114b195a",
   "spec": "2026-12-07 (v6): three independent steps, two hard",
   "stumps": {
    "SB": "door counters' miss by load on the door, closed on the trip balance; step 1 (hard); opens Ashby",
@@ -28,7 +28,7 @@
   },
   "steps": {
    "S1": "hard, SB, share 27.5: boardings 2026 by corridor, thousand (Ashby 1585, Brook 1294, Calder 1093, Dunmore 1466, Elm 1175, Fenner 1798, Garrow 1250, Holt 1967), bands at the 3 per cent floor or wider; one-fact shortcut keeps 12 per cent of the step",
-   "S2": "hard, SE, share 27.5: no-fare rate with no inspector about by corridor, per cent, bands weighted by recorded boardings (Ashby 7.93, Brook 20.76, Calder 21.51, Dunmore 5.88, Elm 7.19, Fenner 3.15, Garrow 11.37, Holt 5.03); one-fact shortcut (the network factor weighted by boardings) keeps 12 per cent of the step, lands Garrow and drops Ashby at 204.1 against 204.8",
+   "S2": "hard, SE, share 27.5: no-fare rate with no inspector about by corridor, per cent, bands weighted by recorded boardings (Ashby 8.05, Brook 21.03, Calder 21.83, Dunmore 5.96, Elm 7.12, Fenner 3.24, Garrow 11.16, Holt 5.15; Addendum 37); the reading at plain clothes, first stop, hour 0 sits half an hour before the earliest plain-clothes check; one-fact shortcut (the network factor weighted by boardings) keeps 38 per cent of the step and funds Holt as well (219.5 against 217.5)",
    "S3": "demanding, no stump, share 20: the 2027 factor by corridor, an exact reconciliation of the 2026 weekday timetable (814 trips, running times by route, direction and band) with the plan's change rows in trips each way or minutes on every trip, no service hours filed (1.047, 1.048, 0.973, 0.993, 1.025, 1.033, 0.981, 1.004); shortcuts: the whole year 8 of 8 off, trips for hours 8 of 8, the plain average 3 of 8, the route-average running time 7 of 8"
   },
   "v6": {
@@ -37,30 +37,36 @@
    "S1 and S2 lost": 30,
    "reflex": 30,
    "rigorous": 30,
-   "generous": 37,
-   "calibrated": 37,
+   "generous": 44,
+   "calibrated": 30,
    "cutoff": 30,
    "hedge": 30,
    "S3 lost alone": 80,
    "S1 and S3 lost": 38,
    "S2 and S3 lost": 38,
    "all three lost": 10,
-   "generous, weighted by checks": 44,
+   "generous, weighted by checks": 47,
    "generous, each condition's ratio multiplied": 40,
-   "generous, the largest corridor correction everywhere (a setting, not a run route; an upper bound)": 54,
+   "generous, the largest corridor correction everywhere (a setting, not a run route; an upper bound)": 58,
+   "cutoff, the earliest plain-clothes checks": 33,
+   "the earliest plain-clothes checks on the golden boardings (step 2 lost, call right)": 72,
+   "one-fact SB": 61,
+   "one-fact SE": 68,
    "each stump fixed alone": 58
   },
-  "battery": "971 variants, one call: the cross of 36 admitted fits of the counter step (of 70 rebuilds tried) with 27 kept fits of the condition step (5 admitted and 22 banded, of 70; 43 refused), each rebuild sorted by a printed test; nearest approaches Ashby 215.2 against 204.8 (+5.1 per cent), Dunmore 182.7 against 195.3 (-6.5) and Holt 196.6 against 217.5 (-9.6)",
-  "falsification": "closing gap plus type disagreement of the counter rows plus the condition profile of the check rows: the golden off the world's value by 0.81 per 100, every rival by 12.8 or more",
-  "nearest": "Ashby 221.4 against a line of 204.8 (8.1 per cent over); Dunmore 175.4 against 195.3 (10.2 under); battery nearest Ashby 215.2, Dunmore 182.7",
-  "seed_sweep": "on the capacity world, 2 of the 4 seeds 3302 to 3305 pass (3303, 3305); 3302 fails on a variant that moves the call and on the counters' stump worth 1.4 times the family's spread, 3304 on a variant that moves the call; a report, not a stop",
+  "battery": "1,187 variants, one call: the cross of 36 admitted fits of the counter step (of 70 rebuilds tried) with 33 kept fits of the condition step (6 admitted and 27 banded, of 82, the hours-form family of 13 added; 49 refused), each rebuild sorted by a printed test; nearest approaches Ashby 216.7 against 204.8 (+5.8 per cent), Dunmore 180.5 against 195.3 (-7.6) and Holt 197.6 against 217.5 (-9.2)",
+  "falsification": "closing gap plus type disagreement of the counter rows plus the condition profile of the check rows: the golden off the world's value by 0.63 per 100, every rival by 14.0 or more",
+  "nearest": "Ashby 225.0 against a line of 204.8 (9.8 per cent over); Dunmore 177.7 against 195.3 (9.0 under); battery nearest Ashby 216.7, Dunmore 180.5",
+  "seed_sweep": "seeds 3302 to 3307 on this core, 4 of 6 pass (3303, 3304, 3305, 3307); 3302 fails as on the last two cores (the counters' stump opens Garrow there, worth 2.2 times its family's spread, so only one open member); 3306 fails the SE one-fact catch check (the network factor lands the call and 62 per cent of step 2 there); on the capacity world 2 of 3302 to 3305 passed; a report, not a stop",
   "previous": {
    "date": "2026-12-08",
-   "md5": "fd0becf8ea80b4ed19344ecf12e602ee",
+   "md5": "7bd56c2dea2daba16fc1c620177ece93",
    "rows": "corelib 34 PASS, 0 FAIL",
-   "note": "the capacity core (19576da) the stage 3 cut c0445a1 stands on, before step 3 was made a reconciliation"
+   "note": "the step 3 reconciliation core (Addendum 34) the stage 3 cut stands on, before step 2's reading was put on the data"
   },
-  "capacity": "mean peak load per trip, largest cell, true and recorded against capacity: 40 ft 2-door 60.4 and 56.9 of 75; 40 ft 3-door 59.7 and 56.7 of 72; 60 ft articulated 82.7 and 82.7 of 108 (committed world: 145 true, 114 recorded on a 75-place bus); capacities and planning loads not filed in the pack (Addendum 33)"
+  "capacity": "mean peak load per trip, largest cell, true and recorded against capacity: 40 ft 2-door 60.4 and 56.9 of 75; 40 ft 3-door 59.7 and 56.7 of 72; 60 ft articulated 82.7 and 82.7 of 108 (committed world: 145 true, 114 recorded on a 75-place bus); capacities and planning loads not filed in the pack (Addendum 33)",
+  "hours_family": "step 2's hours curve, read at hour 0: 8 forms of curve and dress banded (p 0.52 to 0.89; Ashby 7.97 to 8.10, every step 2 figure in band), 7 category, log and root forms refused by the likelihood ratio (scaled deviance up 264.4 to 637.4); dress by hours 0.0 off, p 0.85 (Addendum 37)",
+  "world_moved": "PC_JOIN 0.5 to 2.0 hours (was 1.0 to 2.5), PC_GAP 0.15 to 0.35 hours for a plain-clothes pair, Ashby placed at 1.095 of its line (was 1.085); check log 234,007 rows"
  },
  "precut": {
   "exit": 0,
@@ -156,6 +162,10 @@
   {
    "date": "2026-12-08",
    "event": "stage 3 re-cut on core.py 7bd56c2dea2daba16fc1c620177ece93 (Addenda 34 and 35): weekday_timetable_2026.csv added (814 weekday trips, core's n and rt exact), service_plan_2027.xlsx rebuilt (16 changes in trips each way or minutes on every trip; the Planning basis's five sentences only), step 3 an exact reconciliation (factors unchanged), the judge's F1 to F5 folded into the blocks, fork rows SF24 to SF26 added with their assertions; core on the pack CORE PASS level 4 (output md5 4e8ce6b005c13fef76be77a439ec974e, equal to core.py's own); checks.py 166 assertions, verify.py PASS, effort.py pair estimate 30.0; gates.py task3 --full 0 FAIL, 3 WARN (precut, leak REVIEW, heart); audit_containers exit 0; target.zip md5 7b34c723971631aa7d622def92b1a205, task3_golden.zip md5 630fd7d101b27999e959f8b594b5e3dd, submission.md md5 bb9735ad7ba0820f634f01de808c929b"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "core re-drawn by the architect on the judge's SEND_BACK of the re-cut (step 2's reading at hour 0 extrapolated across an hour with no plain-clothes row; a quadratic for each dress admitted at p 0.021 put Ashby at 202.6 against 204.8): plain-clothes pairs join from half an hour and board every 9 to 21 minutes, Ashby placed at 1.095 of its line; the hours-form family (13 rebuilds) added to REB_E, 8 banded inside step 2's bands and 7 refused by the printed likelihood ratio; step 2's figures moved (Ashby 8.05, Garrow 11.16), steps 1 and 3 and the call did not; 1,187 variants, Ashby 5.8 per cent over its line at the nearest; v6: two hard steps lost 30, reflex 30, rigorous 30, generous 44, calibrated 30, hedge 30, cutoff 30 (generous by checks 47); CORE PASS level 4 (core md5 4ae131a8b3b4f76a7f82c678a7c92124); precut exit 0 (123 checks, 0 FAIL, 2 WARN), heart WARN, voice-check PASS; Addendum 37 with the Build brief for the re-cut"
   }
  ],
  "build": {

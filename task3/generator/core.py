@@ -504,6 +504,8 @@ def counter_table(W):
 
 # --------------------------------------------------------------------------------------------- inspection world
 D0, S1, S0, LAM = 0.22, 0.17, 0.09, 0.13
+PC_JOIN = (0.5, 2.0)                   # hours into a sweep at which a plain-clothes pair joins it
+PC_GAP = (0.15, 0.35)                  # hours between a plain-clothes pair's boardings (a uniformed team's: 0.2 to 0.45)
 
 
 def deployment(seed, crowd):
@@ -524,7 +526,7 @@ def inspection_rows(seed, p0, dep, scale=9.0, with_sweep=False):
     """One row per team, vehicle and stop over three years of sweeps: corridor, band, uniformed, stop order, hours
     into the sweep, riders checked, riders with no valid fare (and the mean the world drew them from, kept out of
     every estimator). A sweep is opened by a uniformed team; on a share of sweeps a plain-clothes pair is sent out
-    to join it once it has been running for an hour or more."""
+    to join it once it has been running for half an hour to two hours."""
     r = np.random.default_rng(seed + 11)
     trunk = dep["trunk"]
     nsw = (r.uniform(70, 130, R) * (0.6 + 0.9 * trunk) * scale).astype(int)
@@ -536,8 +538,8 @@ def inspection_rows(seed, p0, dep, scale=9.0, with_sweep=False):
         cov = r.random(ns) < dep["covert"][i]
         for u in (1, 0):
             idx = np.arange(ns) if u else np.flatnonzero(cov)
-            t0 = np.zeros(len(idx)) if u else r.uniform(1.0, 2.5, len(idx))
-            gaps = r.uniform(0.2, 0.45, (len(idx), 36)); t = t0[:, None] + np.cumsum(gaps, 1) - gaps
+            t0 = np.zeros(len(idx)) if u else r.uniform(PC_JOIN[0], PC_JOIN[1], len(idx))
+            gaps = r.uniform(0.2, 0.45, (len(idx), 36)) if u else r.uniform(PC_GAP[0], PC_GAP[1], (len(idx), 36)); t = t0[:, None] + np.cumsum(gaps, 1) - gaps
             ok = t < dur[idx][:, None]
             sh = t[ok]; sw = np.repeat(idx, ok.sum(1)); bs = bstart[sw]
             sb = np.minimum(B - 1, bs + ((sh > 3.0) & (bs < 2)))
@@ -587,8 +589,24 @@ def design(D, v, terms):
         extra += [(k == 1).astype(float), (k == 2).astype(float), (k >= 3).astype(float), (k >= 3) * (k - 3.0)] if "kcat" in v else [k]
     if "uk" in terms:
         extra.append(u * k)
-    if "h" in terms:
+    if "h" in terms and ("Lg" in v or "Sq" in v):  # the hours effect on another scale
+        extra.append(np.log1p(hh) if "Lg" in v else np.sqrt(hh))
+    elif "h" in terms and ("Hcat" in v or "Dcat" in v):
+        # hours as categories: with minute 0 its own level (the reading's), or whole hours from 0 (Hcatw)
+        cuts = [(1.0, 2.0), (2.0, 3.0), (3.0, 4.0), (4.0, 99.0)]
+        extra += [((hh >= a) & (hh < z)).astype(float) for a, z in ([] if "Hcatw" in v else [(1e-9, 1.0)]) + cuts]
+        if "Dcat" in v:                           # the dress gap free in each whole hour after the second (the first hour plain clothes ride is the gap's own)
+            extra += [u * ((hh >= a) & (hh < z)) for a, z in cuts[1:]]
+    elif "h" in terms:
         extra.append(hh)
+        if "Dq" in v:                             # a curve in the hours for each dress: a quadratic, its slope and its bend free by dress
+            extra += [hh * hh, u * hh, u * hh * hh]
+        if "Dsp" in v:                            # a spline in the hours bending at 1, 2 and 4, its bends free by dress after the first hour
+            extra += [np.maximum(hh - z, 0.0) for z in (1.0, 2.0, 4.0)] + [u * np.maximum(hh - z, 0.0) for z in (1.0, 2.0, 4.0)]
+        if "Dcub" in v:                           # a cubic in the hours for each dress
+            extra += [hh * hh, hh ** 3, u * hh, u * hh * hh, u * hh ** 3]
+        if "Dpw" in v:                            # a line in the hours bending at 2 and 4, its slope and both bends free by dress
+            extra += [np.maximum(hh - 2.0, 0.0), np.maximum(hh - 4.0, 0.0), u * hh, u * np.maximum(hh - 2.0, 0.0), u * np.maximum(hh - 4.0, 0.0)]
         if "hq" in v:
             extra.append(hh * hh)
         if "hpw" in v:                           # the hours effect free to bend at 1, 2 and 4 hours
@@ -720,7 +738,8 @@ def e_routes(D):
     o["cut_plain"] = cut(pl)
     o["cut_clean_cell"] = cut(cleanest)          # the cleanest cell the log holds: plain clothes, first stop, under two hours
     o["pooled_clean_ratio"] = o["stratified"] * ratio(cleanest)
-    o["cut_early_first"] = cut(k0 & early)       # first stop in a sweep's first hour (uniformed teams only by then)
+    o["cut_early_first"] = cut(k0 & early)       # first stop in a sweep's first hour (uniformed teams and the pairs that join early)
+    o["cut_plain_earliest"] = cut(pl & k0 & (D[:, 4] < PC_JOIN[0] + 0.5))   # the earliest plain-clothes checks: first stop, their first half hour
     o["k_only"] = model(D, "base", terms=("k",))[0]
     o["uniform_only"] = model(D, "base", terms=("u",))[0]
     o["hours_only"] = model(D, "base", terms=("h",))[0]
@@ -745,6 +764,15 @@ REB_E = [("base", "base", _T),
          # a freer model across the network
          ("stop order by step", "kcat", _T), ("dress by hours", "uh", _T), ("stop order by step, dress by hours", "kcat_uh", _T),
          ("hours squared", "hq", _T), ("hours bending at 1, 2 and 4", "hpw", _T),
+         # the hours effect in another form, and free by dress (each read at hour 0)
+         ("hours squared and dress by hours", "hq_uh", _T), ("a quadratic in the hours for each dress", "Dq", _T),
+         ("hours bending at 1, 2 and 4, the bends free by dress", "Dsp", _T),
+         ("a cubic in the hours for each dress", "Dcub", _T), ("hours bending at 2 and 4, the slope and the bends free by dress", "Dpw", _T),
+         ("hour categories, the start of a sweep its own", "Hcat", _T), ("whole-hour categories", "Hcatw", _T),
+         ("hour categories, the start of a sweep its own, the dress gap free by hour", "Dcat", _T),
+         ("whole-hour categories, the dress gap free by hour", "Dcat_Hcatw", _T),
+         ("hours as log(1 + h)", "Lg", _T), ("hours as log(1 + h), dress by hours", "Lg_uh", _T),
+         ("hours as their square root", "Sq", _T),
          # an effect free by corridor or by time band
          ("dress effect by corridor", "free(d@corr)", _T), ("hours effect by corridor", "free(h@corr)", _T),
          ("stop order effect by corridor", "free(s@corr)", _T), ("dress and hours effects by corridor", "free(dh@corr)", _T),
@@ -805,6 +833,23 @@ def defn_e(v, terms):
         ch.append("hours squared added")
     if "hpw" in v:
         ch.append("the hours effect free to bend at 1, 2 and 4 hours")
+    if "Dq" in v:
+        ch.append("hours squared, uniformed x hours and uniformed x hours squared added (a quadratic in the hours for each dress)")
+    if "Dsp" in v:
+        ch.append("the hours effect free to bend at 1, 2 and 4 hours, each bend free by dress")
+    if "Dcub" in v:
+        ch.append("hours squared and cubed added, each hours term free by dress (a cubic in the hours for each dress)")
+    if "Dpw" in v:
+        ch.append("the hours effect free to bend at 2 and 4 hours, its slope and each bend free by dress")
+    if "Lg" in v:
+        ch.append("hours entered as log(1 + hours) in place of hours")
+    if "Sq" in v:
+        ch.append("hours entered as their square root in place of hours")
+    if "Hcat" in v or "Dcat" in v:
+        ch.append("hours as categories in place of the slope (%s1 to 2, 2 to 3, 3 to 4, 4 or more against %s)" % (
+            "" if "Hcatw" in v else "over 0 to 1, ", "under 1" if "Hcatw" in v else "the start of the sweep, hour 0"))
+    if "Dcat" in v:
+        ch.append("the uniformed gap free in each category from 2 hours on")
     where = {"corr": "by corridor (7 further terms for each)", "band": "by time band (3 for each)", "cell": "by corridor and time band (31 for each)",
              "peak": "by corridor and by peak (am, pm) or off-peak (midday, evening) (15 for each)",
              "pk": "by corridor in the peak bands (am, pm), the off-peak rows of every corridor kept together (8 for each)"}
@@ -957,6 +1002,9 @@ def cond_table(D):
                 k = max(1, -df); p = chi2_sf(d, k); t["tests"].append(("the rise on the %d term%s it gives up" % (k, "" if k == 1 else "s"), k, d, p))
                 t["verdict"] = "refused" if p < P_MIN else "admitted"
                 t["why"] = "the rows %s it: scaled deviance up %.1f on %d term%s, p %.2g" % ("reject" if p < P_MIN else "do not reject", d, k, "" if k == 1 else "s", p)
+                if df > 0:                        # more terms and a worse fit: the form itself misses the rows
+                    t["why"] = "the rows %s it: it fits worse than the base on %d more terms, scaled deviance up %.1f, p %.2g on 1 term" % (
+                        "reject" if p < P_MIN else "do not reject", df, d, p)
             else:
                 t["aic"] = (t["dev"] - base["dev"]) + 2 * df; vw = whole(v); fw = fit(vw, t["terms"]); own = ""
                 if vw != v:
@@ -1045,7 +1093,7 @@ def arrays(seed):
     rest = [c for c in rest if c != near]
     near2 = min(rest, key=lambda c: dep["trunk"][c])
     rest = [c for c in rest if c != near2]
-    target = np.zeros(R); target[m1] = 1.085; target[m2] = 1.22; target[near] = 0.90; target[near2] = 0.90
+    target = np.zeros(R); target[m1] = 1.095; target[m2] = 1.22; target[near] = 0.90; target[near2] = 0.90
     for c, t in zip(rest, [2.7, 2.3, 0.74, 0.56]):
         target[c] = t
     # the members are placed by how much fare evasion each corridor has, never by moving a line
@@ -1123,7 +1171,8 @@ def plan_changes(seed, growth, W):
     """One weekday service change on each corridor route for 2027: trips added or withdrawn in one time band, each way,
     or minutes added to (an extension) or taken off (a cut back) every trip; the month it takes effect. Drawn so that
     the plan's filed basis gives the world's own 2027 factor on every corridor to three decimals, with 0.0004 to spare
-    at the rounding, at least one change of the two after January and the two changes the same way. Its own streams
+    at the rounding, at least one change of the two after January and the two changes the same way (looser settings only where no change
+    meets these, never on seed 3301). Its own streams
     (seed + 29 and the timetable's seed + 31): no other draw moves."""
     corr = W["corr"]; n, rt = timetable_2026(seed, W)
     q = np.random.default_rng(seed + 29)
@@ -1132,29 +1181,35 @@ def plan_changes(seed, growth, W):
     for c in range(R):
         a, b = [k for k in range(16) if corr[k] == c]
         need = (growth[c] / (1 + PLAN_TREND) - 1) / PLAN_ELAST          # the year-average change the factor asks for
-        sg = 1 if need >= 0 else -1
-        def options(k):
+        sg0 = 1 if need >= 0 else -1
+        def options(k, dnmax=3, frac=0.2, signs=None):
             o = []
-            for mo in PLAN_MONTHS:
-                for bb in range(B):
-                    for dn in (1, 2, 3):
-                        if sg < 0 and min(n[k, 0, bb], n[k, 1, bb]) - dn < 1:
-                            continue
-                        o.append(dict(k=k, kind="trips", band=bb, dn=sg * dn, dmin=0, month=mo,
-                                      dh=sg * dn * (rt[k, 0, bb] + rt[k, 1, bb]) / 60.0 * MONTHS[mo] / 12.0))
-                for dm in range(2, max(3, int(0.2 * rt[k, :, 1].min()) + 1)):     # at most a fifth of the midday running time
-                    o.append(dict(k=k, kind="minutes", band=-1, dn=0, dmin=sg * dm, month=mo,
-                                  dh=sg * dm * n[k].sum() / 60.0 * MONTHS[mo] / 12.0))
+            for sg in (signs or (sg0,)):
+                for mo in PLAN_MONTHS:
+                    for bb in range(B):
+                        for dn in range(1, dnmax + 1):
+                            if sg < 0 and min(n[k, 0, bb], n[k, 1, bb]) - dn < 1:
+                                continue
+                            o.append(dict(k=k, kind="trips", band=bb, dn=sg * dn, dmin=0, month=mo,
+                                          dh=sg * dn * (rt[k, 0, bb] + rt[k, 1, bb]) / 60.0 * MONTHS[mo] / 12.0))
+                    for dm in range(2, max(3, int(frac * rt[k, :, 1].min()) + 1)):    # at most a fifth of the midday running time
+                        o.append(dict(k=k, kind="minutes", band=-1, dn=0, dmin=sg * dm, month=mo,
+                                      dh=sg * dm * n[k].sum() / 60.0 * MONTHS[mo] / 12.0))
             return [o[i] for i in q.permutation(len(o))]
-        oa, ob = options(a), options(b)
-        tgt = need * (hrs[a] + hrs[b]); best = None
-        for xa in oa:
-            for xb in ob:
-                if xa["month"] == "January" and xb["month"] == "January":
-                    continue
-                f = (1 + PLAN_TREND) * (1 + PLAN_ELAST * (xa["dh"] + xb["dh"]) / (hrs[a] + hrs[b]))
-                if abs(f - growth[c]) < 0.0001 and best is None:
-                    best = (xa, xb)
+        best = None
+        # the first setting finds every corridor on seed 3301; the looser ones are tried only where it finds none
+        for tol, later, dnmax, frac, signs in ((0.0001, True, 3, 0.2, None), (0.0004, True, 3, 0.2, None), (0.0004, False, 4, 0.3, None),
+                                               (0.0004, False, 4, 0.3, (1, -1))):
+            oa, ob = options(a, dnmax, frac, signs), options(b, dnmax, frac, signs)
+            for xa in oa:
+                for xb in ob:
+                    if later and xa["month"] == "January" and xb["month"] == "January":
+                        continue
+                    f = (1 + PLAN_TREND) * (1 + PLAN_ELAST * (xa["dh"] + xb["dh"]) / (hrs[a] + hrs[b]))
+                    if abs(f - growth[c]) < tol and round(f, 3) == growth[c] and best is None:
+                        best = (xa, xb)
+                if best:
+                    break
             if best:
                 break
         if best is None:
@@ -1265,6 +1320,7 @@ def core(seed, verbose=True):
            "cutoff": loss(Brt["crowd_flat"], ER["cut_first_stop"], G),
            "cutoff:plain clothes only": loss(Brt["crowd_flat"], ER["cut_plain"], G),
            "cutoff:clean cell": loss(Brt["crowd_flat"], ER["cut_clean_cell"], G),
+           "cutoff:the earliest plain-clothes checks": loss(Brt["crowd_flat"], ER["cut_plain_earliest"], G),
            "cutoff:larger side, first stop": loss(Brt["to_max"], ER["cut_first_stop"], G),
            "generous:one condition at a time, stop order": loss(Brt["to_max"], ER["k_only"], G),
            "generous:one condition at a time, team dress": loss(Brt["to_max"], ER["uniform_only"], G),
@@ -1277,7 +1333,7 @@ def core(seed, verbose=True):
     b1g = Bg[m1].sum()
     sb_one = min(("to_max", "crowd_flat", "vendor"), key=lambda h: abs(Brt[h][m1].sum() - b1g))
     e2g = share(Bg, eg)[m2]
-    se_one = min(("cut_clean_cell", "cut_plain", "cut_first_stop", "cut_early_first", "pooled_clean_ratio", "network_factor", "network_factor_b"),
+    se_one = min(("cut_clean_cell", "cut_plain", "cut_first_stop", "cut_early_first", "cut_plain_earliest", "pooled_clean_ratio", "network_factor", "network_factor_b"),
                  key=lambda h: abs(share(Bg, ER[h])[m2] - e2g))
     over_b = Bg * Bg / Brt["raw"]; over_e = eg * eg / ER["stratified"]
     # falsification: the counters' closing gap and type disagreement plus the check rows' condition profile
@@ -1287,7 +1343,7 @@ def core(seed, verbose=True):
     sym = {h: v["gap"] + v["dev"] for h, v in cs.items()}
     pg = {"truth": profile_gap(D, D[:, 7]), "golden": profile_gap(D, fit_g)}
     for h in ("stratified", "standard_reg", "marginal_ratios", "network_factor", "network_factor_b", "pooled_clean_ratio", "cut_first_stop",
-              "cut_plain", "cut_clean_cell", "cut_early_first"):
+              "cut_plain", "cut_clean_cell", "cut_early_first", "cut_plain_earliest"):
         pg[h] = profile_gap(D, const_fit(D, ER[h])) if h != "standard_reg" else profile_gap(D, model(D, "base", terms=())[1])
     for h, tm in (("k_only", ("k",)), ("uniform_only", ("u",)), ("hours_only", ("h",))):
         pg[h] = profile_gap(D, model(D, "base", terms=tm)[1])
@@ -1580,6 +1636,8 @@ def core(seed, verbose=True):
                   ("hedge", Brt["raw"], ER["stratified"]), ("cutoff", Brt["crowd_flat"], ER["cut_first_stop"]),
                   ("cutoff, first stop in the first hour", Brt["crowd_flat"], ER["cut_early_first"]), ("cutoff, plain clothes only", Brt["crowd_flat"], ER["cut_plain"]),
                   ("cutoff, clean cell", Brt["crowd_flat"], ER["cut_clean_cell"]), ("cutoff, larger side and first stop", Brt["to_max"], ER["cut_first_stop"]),
+                  ("cutoff, the earliest plain-clothes checks", Brt["crowd_flat"], ER["cut_plain_earliest"]),
+                  ("the earliest plain-clothes checks with the golden boardings", Bg, ER["cut_plain_earliest"]),
                   ("the golden fit read at a uniformed team, first stop, hour zero", Bg, ER["read_uniformed"]),
                   ("the golden fit read at plain clothes, first stop, hour one", Bg, ER["read_hour_one"]),
                   ("one-fact SB (%s) with the golden rate" % sb_one, Brt[sb_one], eg), ("one-fact SE (%s) with the golden boardings" % se_one, Bg, ER[se_one]),
