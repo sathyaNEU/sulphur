@@ -297,6 +297,23 @@ def _backup(M, Wf, Wp, SS, S1, S2, S3, P0, Pb, F0, cells2, G, ecl, carried, TOL,
         "performing_balance": float(SS["bal"].sum()),
         "by_book": {b: {"pi_loans": int(((SS["book"] == i) & (SS["typ"] != 2)).sum()),
                         "io_loans": int(((SS["book"] == i) & (SS["typ"] == 2)).sum())} for i, b in enumerate(BOOKS)}}
+    # payouts: each book's rate over 2023 to 2026, both repayment types (the rate every forecast uses), against the
+    # interest-only loans' 2022 months, when they were rolled into new terms
+    ts_ = np.arange(1, T + 1)
+    lf_ = W.LIFE[ts_]
+    act_ = lf_ >= 0
+    a_ = M.attrs(W, np.where(act_, lf_, 0))
+    ev2 = W.EV[ts_] == 2
+    in22 = (ts_ <= 12)[:, None]
+
+    def rate_(m):
+        return float(ev2[m].sum() / m.sum()) if m.sum() else None
+    B["payouts"] = {}
+    for i, b in enumerate(BOOKS):
+        bk = act_ & (a_["book"] == i)
+        io_, pi_ = bk & (a_["typ"] == 2), bk & (a_["typ"] != 2)
+        B["payouts"][b] = {"book_2023_26": rate_(bk & ~in22), "io_2022": rate_(io_ & in22),
+                           "io_2023_26": rate_(io_ & ~in22), "pi_2023_26": rate_(pi_ & ~in22)}
     B["fitted"] = {"stop_by_book": {b: P0["qb"][i] for i, b in enumerate(BOOKS)}, "grade": list(P0["gg"][1:]),
                    "over_payer": float(P0["pv"][1]), "behind": float(P0["am"]),
                    "resume": {str(x): float(P0["r"][x]) for x in range(1, M.DMAX + 1)},
@@ -407,6 +424,7 @@ def _backup(M, Wf, Wp, SS, S1, S2, S3, P0, Pb, F0, cells2, G, ecl, carried, TOL,
     tape_loans = np.unique(Wp.LIFE[Wp.LIFE >= 0])
     for yr, (a0, a1) in ((2022, (1, 12)), (2023, (13, 24)), (2024, (25, 36)), (2025, (37, 48)), (2026, (49, 60))):
         q = tape_loans[(L["typ"][tape_loans] == 2) & (L["ioend"][tape_loans] >= a0) & (L["ioend"][tape_loans] <= a1)]
+        q = q[Wp.LIFE[L["ioend"][q], q] >= 0]     # a conversion: the loan is still on the tape in its expiry month
         conv_hist.append({"year": yr, "loans": int(len(q)), "stepup_mean": float(L["dose"][q].mean()) if len(q) else None})
     q = SS["ioend"][conv27]
     conv_hist.append({"year": 2027, "loans": int(conv27.sum()), "stepup_mean": float(M.DOSE[T - M.T0])})
@@ -793,7 +811,7 @@ def figures(X):
     keep = ("counts", "fitted", "severity_fit", "stray_by_gap", "stray_by_gap_class", "conv_by_stepup", "conv_table",
             "refused_timing_only", "refused_one_resume", "refused_one_ratio", "refused_one_stray", "refused_one_spread",
             "pinned_no_gain", "state", "conversions_2027", "conversions_by_year", "resolved", "shortfall",
-            "hazard_io", "refused_one_hazard", "refused_no_payouts", "over_payers", "refused_every_over", "payout_by_state", "sale_clock",
+            "hazard_io", "refused_one_hazard", "refused_no_payouts", "over_payers", "refused_every_over", "payout_by_state", "payouts", "sale_clock",
             "refused_clock_mixed", "refused_day_count", "ratio_month", "refused_ratio_default", "refused_loglin")
     F["backup"] = clean({k: X[k] for k in keep}, 6)
     F["forcing"] = clean({"two_se_all_same": X["forcing"]["two_se_all_same"], "spread": X["forcing"]["spread"],
