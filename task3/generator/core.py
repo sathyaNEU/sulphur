@@ -1057,7 +1057,7 @@ def arrays(seed):
     p0 = p_natural(a, dep)
     Dw, sweep = inspection_rows(seed, p0, dep, with_sweep=True)
     D = Dw.copy(); D[:, 4], paper = recorded_hours(seed, Dw[:, 4], sweep)
-    plan, rhours = plan_changes(seed, growth, W["corr"], [W["routes"][k]["S"] for k in range(16)])
+    plan, rhours = plan_changes(seed, growth, W)
     assert np.array_equal(plan_factor(plan), growth), "the plan's changes must reproduce the world's 2027 factor"
     return dict(W=W, growth=growth, fare=fare, cost=cost, line=line, dep=dep, p0=p0, D=D, Dw=Dw, sweep=sweep, paper=paper,
                 m1=m1, m2=m2, near=near, near2=near2, stops=stops, plan=plan, route_hours=rhours)
@@ -1065,51 +1065,103 @@ def arrays(seed):
 
 # ------------------------------------------------------------------------------------- the 2027 service plan (step 3)
 PLAN_TREND, PLAN_ELAST = 0.012, 0.40     # the plan's filed basis: underlying growth, and boardings per unit of service hours
-MONTHS = {"January": 12, "May": 8, "September": 4}   # a change takes effect on the first of its month and runs to December
+EQ_DAYS = 296.0                          # weekday-equivalent days in a year: a year's trips over this are a weekday's trips
+BAND_RT = (1.18, 1.0, 1.24, 0.86)        # scheduled running time by time band against midday (am, mid, pm, eve)
+PLAN_MONTHS = ("January", "April", "May", "June", "September")
+MONTHS = {"January": 12, "April": 9, "May": 8, "June": 7, "September": 4}   # a change runs from the first of its month to December
+PLAN_HOW = ("golden", "trips_only", "full_year", "unweighted", "no_trend")
 
 
-def plan_factor(ch, how="golden"):
-    """The 2027 boardings factor by corridor from the plan's timetable changes, on the plan's filed basis: (1 + 1.2 per
-    cent) x (1 + 0.40 x the corridor's weekday service hours change, each route's change weighted by its 2026 weekday
-    service hours and counted for the months of 2027 it runs), to three decimals. The wrong ways a run could take it:
-    full_year (every change for the whole year), unweighted (the two routes' changes averaged plainly), no_trend (the
-    underlying growth left out)."""
-    num, den, mean, cnt = np.zeros(R), np.zeros(R), np.zeros(R), np.zeros(R)
-    for x in ch:
+def timetable_2026(seed, W):
+    """The 2026 weekday timetable the scheduling system holds: weekday trips by route, direction and time band (a year's
+    trips in the counter record over EQ_DAYS) and the band's scheduled running time in whole minutes, the same for
+    every trip of a route, direction and band. Its own stream (seed + 31): no other draw moves."""
+    q = np.random.default_rng(seed + 31)
+    n = np.zeros((16, 2, B), int); rt = np.zeros((16, 2, B), int)
+    for k in range(16):
+        S = W["routes"][k]["S"]; u = q.uniform(1.7, 2.5); dirf = q.uniform(0.95, 1.08, 2)
+        for d in (0, 1):
+            for b in range(B):
+                n[k, d, b] = max(1, int(round(W["plan_trips"][(k, d, b)][1] / EQ_DAYS)))
+                rt[k, d, b] = int(round(S * u * BAND_RT[b] * dirf[d]))
+    return n, rt
+
+
+def plan_factor(plan, how="golden"):
+    """The 2027 boardings factor by corridor, on the plan's filed basis: (1 + 1.2 per cent) x (1 + 0.40 x the change in
+    the corridor's weekday service hours), the change being the corridor's average weekday service hours over 2027 less
+    its weekday service hours in the 2026 timetable, as a share of the latter; weekday service hours are the scheduled
+    running time of every weekday trip on the corridor's two routes, both directions, from the 2026 timetable (trips by
+    route, direction and band, each band's running time) and the plan's change rows (trips added or withdrawn in a band,
+    each way, at the band's running time; minutes added to or taken off every trip); a change runs from the first of the
+    month it takes effect to December; three decimals. The wrong ways a run could take it: trips_only (the change in
+    weekday trips, running times ignored, so an extension or a cut back counts nothing), full_year (every change for the
+    whole year), unweighted (the two routes' changes averaged plainly), no_trend (the underlying growth left out)."""
+    n, rt, corr = plan["n"], plan["rt"], plan["corr"]
+    hrs = (n * rt).sum((1, 2)) / 60.0; trips = n.sum((1, 2)).astype(float)
+    dh = np.zeros(16); dt = np.zeros(16)
+    for x in plan["changes"]:
         m = 12 if how == "full_year" else MONTHS[x["month"]]
-        num[x["c"]] += x["hours"] * x["chg"] / 100.0 * m / 12.0; den[x["c"]] += x["hours"]
-        mean[x["c"]] += x["chg"] / 100.0 * m / 12.0; cnt[x["c"]] += 1
-    s = mean / np.maximum(cnt, 1) if how == "unweighted" else num / np.maximum(den, 1e-9)
+        k = x["k"]
+        if x["kind"] == "trips":
+            dh[k] += x["dn"] * (rt[k, 0, x["band"]] + rt[k, 1, x["band"]]) / 60.0 * m / 12.0; dt[k] += 2 * x["dn"] * m / 12.0
+        else:
+            dh[k] += x["dmin"] * n[k].sum() / 60.0 * m / 12.0
+    s = np.zeros(R)
+    for c in range(R):
+        ks = [k for k in range(16) if corr[k] == c]
+        if how == "trips_only":
+            s[c] = sum(dt[k] for k in ks) / sum(trips[k] for k in ks)
+        elif how == "unweighted":
+            s[c] = np.mean([dh[k] / hrs[k] for k in ks])
+        else:
+            s[c] = sum(dh[k] for k in ks) / sum(hrs[k] for k in ks)
     return np.round((1.0 if how == "no_trend" else 1 + PLAN_TREND) * (1 + PLAN_ELAST * s), 3)
 
 
-def plan_changes(seed, growth, corr, stops):
-    """One weekday service change on each corridor route for 2027 (the month it takes effect and the change in weekday
-    service hours, per cent to 0.1) and each route's 2026 weekday service hours, drawn so that the plan's filed basis
-    gives the world's own 2027 factor on every corridor to three decimals. Its own stream (seed + 29): no other draw
-    moves."""
+def plan_changes(seed, growth, W):
+    """One weekday service change on each corridor route for 2027: trips added or withdrawn in one time band, each way,
+    or minutes added to (an extension) or taken off (a cut back) every trip; the month it takes effect. Drawn so that
+    the plan's filed basis gives the world's own 2027 factor on every corridor to three decimals, with 0.0004 to spare
+    at the rounding, at least one change of the two after January and the two changes the same way. Its own streams
+    (seed + 29 and the timetable's seed + 31): no other draw moves."""
+    corr = W["corr"]; n, rt = timetable_2026(seed, W)
     q = np.random.default_rng(seed + 29)
-    hours = np.round(np.array(stops, float) * q.uniform(4.5, 7.5, len(stops)), 1)
+    hrs = (n * rt).sum((1, 2)) / 60.0
     out = []
     for c in range(R):
-        a, b = [k for k in range(len(corr)) if corr[k] == c]
-        need = (growth[c] / (1 + PLAN_TREND) - 1) / PLAN_ELAST
-        mon = [str(q.choice(["January", "May", "September"], p=[0.2, 0.45, 0.35])) for _ in (a, b)]
-        if MONTHS[mon[0]] < 12 and MONTHS[mon[1]] < 12 and abs(need) > 0.06:
-            mon[0] = "January"
-        ha, hb, ma, mb = hours[a], hours[b], MONTHS[mon[0]] / 12.0, MONTHS[mon[1]] / 12.0
-        da = round(100 * need * q.uniform(0.35, 0.65) * (ha + hb) / (ha * ma), 1)
-        db0 = round((need * (ha + hb) - ha * da / 100 * ma) / (hb * mb) * 100, 1)
-        pad = [dict(c=j, k=-1, month="January", chg=0.0, hours=1.0) for j in range(R) if j != c]
-        for step in range(400):                  # the second route's change nudged by 0.1 at a time, nearest first
-            db = round(db0 + 0.1 * ((step + 1) // 2) * (1 if step % 2 else -1), 1)
-            ch = [dict(c=c, k=a, month=mon[0], chg=float(da), hours=float(ha)), dict(c=c, k=b, month=mon[1], chg=float(db), hours=float(hb))]
-            if plan_factor(ch + pad)[c] == growth[c]:
+        a, b = [k for k in range(16) if corr[k] == c]
+        need = (growth[c] / (1 + PLAN_TREND) - 1) / PLAN_ELAST          # the year-average change the factor asks for
+        sg = 1 if need >= 0 else -1
+        def options(k):
+            o = []
+            for mo in PLAN_MONTHS:
+                for bb in range(B):
+                    for dn in (1, 2, 3):
+                        if sg < 0 and min(n[k, 0, bb], n[k, 1, bb]) - dn < 1:
+                            continue
+                        o.append(dict(k=k, kind="trips", band=bb, dn=sg * dn, dmin=0, month=mo,
+                                      dh=sg * dn * (rt[k, 0, bb] + rt[k, 1, bb]) / 60.0 * MONTHS[mo] / 12.0))
+                for dm in range(2, max(3, int(0.2 * rt[k, :, 1].min()) + 1)):     # at most a fifth of the midday running time
+                    o.append(dict(k=k, kind="minutes", band=-1, dn=0, dmin=sg * dm, month=mo,
+                                  dh=sg * dm * n[k].sum() / 60.0 * MONTHS[mo] / 12.0))
+            return [o[i] for i in q.permutation(len(o))]
+        oa, ob = options(a), options(b)
+        tgt = need * (hrs[a] + hrs[b]); best = None
+        for xa in oa:
+            for xb in ob:
+                if xa["month"] == "January" and xb["month"] == "January":
+                    continue
+                f = (1 + PLAN_TREND) * (1 + PLAN_ELAST * (xa["dh"] + xb["dh"]) / (hrs[a] + hrs[b]))
+                if abs(f - growth[c]) < 0.0001 and best is None:
+                    best = (xa, xb)
+            if best:
                 break
-        else:
+        if best is None:
             raise AssertionError("no plan change reproduces corridor %d's factor" % c)
-        out += ch
-    return out, hours
+        for x in best:
+            out.append({kk: (int(v) if isinstance(v, (np.integer,)) else v) for kk, v in x.items() if kk != "dh"})
+    return dict(n=n, rt=rt, corr=np.array(corr), changes=out), hrs
 
 
 def estimates(G):
@@ -1339,10 +1391,16 @@ def core(seed, verbose=True):
                 inside = sum(1 for c, nm in enumerate(NAMES) if corelib._earned_v6(dict(golden=gold[c], band=fs[fmt % nm]["band"]), float(v[c])))
                 print("       %-34s %s  | %d of 8 inside" % (k, "  ".join("%s %+.1f%%" % (nm[:5], 100 * (v[c] / gold[c] - 1)) for c, nm in enumerate(NAMES)), inside))
         print("     S3 2027 factor (the plan's filed basis): %s" % "  ".join("%s %.3f" % (nm[:5], s3g[c]) for c, nm in enumerate(NAMES)))
-        for how in ("full_year", "unweighted", "no_trend"):
+        for how in PLAN_HOW[1:]:
             v = plan_factor(G["plan"], how)
-            print("       %-34s %s  | %d of 8 equal" % (how, "  ".join("%s %.3f" % (nm[:5], v[c]) for c, nm in enumerate(NAMES)), int((v == s3g).sum())))
-        print("       the plan's changes: %s" % "; ".join("%s route %d %s %+.1f%% of %.1f h" % (NAMES[x["c"]], x["k"], x["month"], x["chg"], x["hours"]) for x in G["plan"]))
+            print("       %-34s %s  | %d of 8 equal; calls %s" % (how, "  ".join("%s %.3f" % (nm[:5], v[c]) for c, nm in enumerate(NAMES)),
+                                                              int((v == s3g).sum()), funded((Bg * eg).sum(1) * v * G["fare"], line)))
+        PL = G["plan"]; hrs = G["route_hours"]
+        print("       2026 weekday service hours by route: %s" % "  ".join("%d:%s %.2f" % (k, NAMES[PL["corr"][k]][:3], hrs[k]) for k in range(16)))
+        print("       the plan's changes: %s" % "; ".join(
+            "%s route %d %s %s" % (NAMES[PL["corr"][x["k"]]], x["k"], x["month"],
+                                   ("%+d trips each way in band %s" % (x["dn"], BANDS[x["band"]][0])) if x["kind"] == "trips" else ("%+d minutes on every trip" % x["dmin"]))
+            for x in PL["changes"]))
         # ---- each step left out alone and in pairs, with the call and the v6 price
         loss_g = lambda Bx, rt, gr: (Bx * rt).sum(1) * gr * G["fare"]
         g_wrong = plan_factor(G["plan"], "full_year")

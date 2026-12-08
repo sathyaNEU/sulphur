@@ -11,7 +11,7 @@
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "resume": "/build task3 from 4",
+ "resume": "/build task3 from 3: re-cut the plan (Timetable changes in trips each way or minutes on every trip, Planning basis to definitions) and add weekday_timetable_2026.csv per Addenda 34 and 35, fold in the judge's F2, F4 and F5 block fixes, then stage 4 (leak reader and determinism judge once)",
  "call": "fund the 2027 fare inspection program on Ashby, Brook, Calder and Garrow; not on Dunmore, Elm, Fenner or Holt",
  "core": {
   "exit": 0,
@@ -19,8 +19,8 @@
   "date": "2026-12-08",
   "seed": 3301,
   "rows": "corelib 34 PASS, 0 FAIL",
-  "md5": "fd0becf8ea80b4ed19344ecf12e602ee",
-  "output_md5": "20709e8db70a7b95cc5f99bebb1d6012",
+  "md5": "7bd56c2dea2daba16fc1c620177ece93",
+  "output_md5": "4e8ce6b005c13fef76be77a439ec974e",
   "spec": "2026-12-07 (v6): three independent steps, two hard",
   "stumps": {
    "SB": "door counters' miss by load on the door, closed on the trip balance; step 1 (hard); opens Ashby",
@@ -29,7 +29,7 @@
   "steps": {
    "S1": "hard, SB, share 27.5: boardings 2026 by corridor, thousand (Ashby 1585, Brook 1294, Calder 1093, Dunmore 1466, Elm 1175, Fenner 1798, Garrow 1250, Holt 1967), bands at the 3 per cent floor or wider; one-fact shortcut keeps 12 per cent of the step",
    "S2": "hard, SE, share 27.5: no-fare rate with no inspector about by corridor, per cent, bands weighted by recorded boardings (Ashby 7.93, Brook 20.76, Calder 21.51, Dunmore 5.88, Elm 7.19, Fenner 3.15, Garrow 11.37, Holt 5.03); one-fact shortcut (the network factor weighted by boardings) keeps 12 per cent of the step, lands Garrow and drops Ashby at 204.1 against 204.8",
-   "S3": "demanding, no stump, share 20: the 2027 factor by corridor from the plan's timetable changes on its Planning basis, exact (1.047, 1.048, 0.973, 0.993, 1.025, 1.033, 0.981, 1.004)"
+   "S3": "demanding, no stump, share 20: the 2027 factor by corridor, an exact reconciliation of the 2026 weekday timetable (814 trips, running times by route, direction and band) with the plan's change rows in trips each way or minutes on every trip, no service hours filed (1.047, 1.048, 0.973, 0.993, 1.025, 1.033, 0.981, 1.004); shortcuts: the whole year 8 of 8 off, trips for hours 8 of 8, the plain average 3 of 8, the route-average running time 7 of 8"
   },
   "v6": {
    "S1 lost alone": 58,
@@ -41,10 +41,10 @@
    "calibrated": 37,
    "cutoff": 30,
    "hedge": 30,
-   "S3 lost alone": 82,
-   "S1 and S3 lost": 40,
-   "S2 and S3 lost": 40,
-   "all three lost": 12,
+   "S3 lost alone": 80,
+   "S1 and S3 lost": 38,
+   "S2 and S3 lost": 38,
+   "all three lost": 10,
    "generous, weighted by checks": 44,
    "generous, each condition's ratio multiplied": 40,
    "generous, the largest corridor correction everywhere (a setting, not a run route; an upper bound)": 54,
@@ -56,16 +56,17 @@
   "seed_sweep": "on the capacity world, 2 of the 4 seeds 3302 to 3305 pass (3303, 3305); 3302 fails on a variant that moves the call and on the counters' stump worth 1.4 times the family's spread, 3304 on a variant that moves the call; a report, not a stop",
   "previous": {
    "date": "2026-12-08",
-   "md5": "c099e2f9a313948667c32e7bd838b416",
+   "md5": "fd0becf8ea80b4ed19344ecf12e602ee",
    "rows": "corelib 34 PASS, 0 FAIL",
-   "note": "the re-rooted core committed in 38e67e4, before the capacity re-draw"
+   "note": "the capacity core (19576da) the stage 3 cut c0445a1 stands on, before step 3 was made a reconciliation"
   },
   "capacity": "mean peak load per trip, largest cell, true and recorded against capacity: 40 ft 2-door 60.4 and 56.9 of 75; 40 ft 3-door 59.7 and 56.7 of 72; 60 ft articulated 82.7 and 82.7 of 108 (committed world: 145 true, 114 recorded on a 75-place bus); capacities and planning loads not filed in the pack (Addendum 33)"
  },
  "precut": {
-  "exit": 1,
+  "exit": 0,
   "date": "2026-12-08",
-  "last_line": "FAIL  task3: 123 checks, 1 FAIL, 2 WARN (the effort row on the READY cut's generator/effort.json, rewritten by the build at stage 3)"
+  "last_line": "PASS  task3: 123 checks, 0 FAIL, 2 WARN",
+  "failing_rows": []
  },
  "prompt": {
   "voice_check": 0,
@@ -147,6 +148,10 @@
   {
    "date": "2026-12-08",
    "event": "stage 3 green on the capacity world (Addendum 33): the whole pack re-cut (88,384 stop rows in 4,360 trip groups, 216,257 checks, 2,615,709 riders; largest true and recorded mean peak load 60.4 and 56.9 of 75, 82.7 and 82.7 of 108); core on the pack CORE PASS level 4, output md5 20709e8db70a7b95cc5f99bebb1d6012, the 24 graded figures and bands equal the note's; figures.json, effort.json (v6, three steps), goldens (CSV and workbook), submission.md in the blocks of 2026-12-07 (10,903 bytes) and metadata.json rewritten; checks.py 154 assertions (SF1's stop pins asserted as more at each stop, SF16's logit rows refused and filing the call, SF18's dress effect by corridor banded, as the new world measures them), verify.py PASS; effort.py pair estimate 30.0; gates.py task3 --full 0 FAIL, 3 WARN (precut, leak REVIEW, heart); audit_containers exit 0; target.zip md5 63b21c9d76e77b8e0aee41b5f5626ce5, task3_golden.zip md5 efe877e50c81944ae77377fc3b0cd684; next stage 4"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "step 3 re-drawn by the architect before READY (Addendum 34): the plan's filed service hours and per cent changes made step 3 a lookup and a stated formula the v6 audit does not count (line 347); the hours are now built from a new 2026 weekday timetable (814 trips, running times by route, direction and band) and the plan's change rows in trips each way or minutes on every trip, each from the first of its month; the eight factors, figures.json and the call unchanged; step 3 lost alone 80, with either hard step 38, all three 10; the service-response direction refused on the pair test (0.47 read on the counts against 0.40); CORE PASS level 4, 34 rows; the build re-cuts the plan and adds the timetable at stage 3; the judge's band findings ruled (Addendum 35): F1 step 1's bands stand, the load worded as passages in and out per door per trip, the side's own load refused by core's type test (6.9 per 100 against 3.0, limit 5.0); F3 no band moves, riders-checked weighting pinned by the prompt's share of its riders and RP-1 2.4, whole-hour categories pinned out by RP-1 2.3 with 2.2 (the sweep's first minute; minute 0 as its own category lands every corridor in band); F5 the box's factor defined as core's 1.707 with its sizing stated; F4 971 variants beside the golden of 972 pairs; PASS  task3: 123 checks, 0 FAIL, 2 WARN"
   }
  ],
  "build": {
