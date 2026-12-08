@@ -11,7 +11,7 @@
  "shape": "07",
  "decision_type": "go_hold_or_stop",
  "answer_unit": "currency",
- "answer": "At 31 December 2026 top up First home (2027 expected credit loss AUD 1.95 million against 1.25 million carried) and Construction and land (0.73 against 0.47), release on Rural and lifestyle (0.51 against 1.07), and hold Variable owner-occupier (0.61 against 0.64), Investor (4.05 against 4.20) and Eastlake legacy (0.39 against 0.38), each inside the policy's 20 per cent tolerance; read straight off the books' default and loss history, 2027 would top up Variable owner-occupier and release Investor and Eastlake legacy.",
+ "answer": "At 31 December 2026 top up First home (2027 expected credit loss AUD 2.626 million against 1.250 million carried) and Construction and land (0.781 against 0.470), release on Rural and lifestyle (1.983 against 3.200), and hold Variable owner-occupier (0.635 against 0.640), Investor (5.140 against 5.300) and Eastlake legacy (0.357 against 0.380), each inside the policy's 20 per cent tolerance; read straight off the books' default and loss history, 2027 would top up Variable owner-occupier and release Investor and Eastlake legacy.",
  "answer_source": "task34/submission.md, Final Recommendation; the figures from task34/generator/figures.json, recomputed on the cut pack",
  "gap": [
   "time",
@@ -50,7 +50,7 @@
  "scoring_unit": "other",
  "spine": {
   "file": "servicing_tape_2022_2026.csv",
-  "rows": 1650487,
+  "rows": 2302435,
   "entity": "one row is one home loan in one month of the servicing tape, with its balance, rate, scheduled instalment and status code",
   "grain": "loan x month",
   "source": "synthetic"
@@ -81,8 +81,8 @@
  "opening_move": "question-first",
  "question_form": "whether",
  "driver": "Each unit's forward loss is a rate times a severity, and three of its inputs sit in states the history never held for a full window: an event that counts only after a per-unit reserve is exhausted, so it is a first passage through that reserve at a return rate that falls with the time stopped; a shock that starts at each unit's own scheduled changeover and scales with the size of its step, so the window's rate follows the changeover schedule and not the stock; and a kinked payoff on a value whose spread around its last measurement widens with the measurement's age, sized from repeat measurements and not from the outcomes on file.",
- "driver_concrete": "A variable-rate borrower who stops paying is carried by the payments in advance built since the 2026 rate cuts, so default in 2027 is a first passage through each loan's own months in advance with a resume hazard by months stopped (Variable owner-occupier 1.48 per cent against 2.50 from the tape's arrears history); interest-only loans rolled in the 2021 to 2022 refinancing wave convert through 2027 at a step-up near 0.53, and the excess stop hazard is fitted jointly on step-up and months since conversion (Investor 4.90 per cent against 3.13); and a security's value strays from its indexed valuation by a variance that grows with the valuation's age, measured on repeat valuations, which prices the expected shortfall of the 2013 to 2016 Eastlake vintage at 3.15 per cent of balance against 2.12 from one pooled spread.",
- "stump": "A competent solver files a top-up on Variable owner-occupier (AUD 1.01 to 1.14 million against a 0.768 line) by reading default off cohorts by arrears status or months-in-advance band, a release on Investor (2.1 to 3.0 million against a 3.36 line) by carrying the interest-only book's own default history by conversion flag or step-up band, and a release on Eastlake (0.24 to 0.28 million against 0.304) by pricing severity from the loss record by loan-to-value and valuation age or from one pooled spread.",
+ "driver_concrete": "A variable-rate borrower who stops paying is carried by the payments in advance built since the 2026 rate cuts, so default in 2027 is a first passage through each loan's own months in advance with a resume hazard by months stopped (Variable owner-occupier 1.50 per cent against 2.49 from the tape's arrears history); interest-only loans rolled in the 2021 to 2022 refinancing wave convert through 2027 at a step-up near 0.53, and the excess stop hazard is fitted jointly on step-up and months since conversion (Investor 5.75 per cent against 2.59); and a security's value strays from its indexed valuation by a variance that grows with the valuation's age, measured on repeat valuations, which prices the expected shortfall of the 2013 to 2016 Eastlake vintage at 2.91 per cent of balance against 2.06 from one pooled spread.",
+ "stump": "A competent solver files a top-up on Variable owner-occupier (AUD 1.02 to 1.06 million against a 0.768 line) by reading default off cohorts by arrears status or months-in-advance band, a release on Investor (2.49 to 3.14 million against a 4.24 line) by carrying the interest-only book's own default history by conversion flag or step-up band, and a release on Eastlake (0.20 to 0.28 million against 0.304) by pricing severity from the loss record by loan-to-value and valuation age or from one pooled spread.",
  "answer_shape": "forecast-bands-drivers",
  "weight": "modeling",
  "chain_signature": [

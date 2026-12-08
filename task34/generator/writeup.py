@@ -102,7 +102,19 @@ def blocks(F):
     g = {x["months"]: x for x in B["refused_one_resume"]["groups"]}
     fm = F["first_miss_check"]
     op = B["over_payers"]
-    assert len(set(op["by_line"]["standing"])) == 1, op["by_line"]
+    bl = op["by_line"]
+    k_same = 0
+    while k_same < len(bl["dollars"]) and bl["standing"][k_same] == op["standing"]:
+        k_same += 1
+    assert k_same >= 3 and bl["dollars"][1] == 0.02, bl          # 1.5 cents, the rule's 2 cents and wider agree
+
+    def line_words(d):
+        return "%g cents" % (100 * d) if d < 1 else ("1 dollar" if d == 1 else "%g dollars" % d)
+    sweep = "every line from %s to %s gives the same count" % (line_words(bl["dollars"][0]),
+                                                               line_words(bl["dollars"][k_same - 1]))
+    if k_same < len(bl["dollars"]):
+        sweep += "; " + ", ".join("%s at %s" % (n0(n), line_words(d))
+                                  for d, n in zip(bl["dollars"][k_same:], bl["standing"][k_same:]))
     oc = {r["kind"]: r for r in op["after_cut"]}
     w("## Step-by-Step")
     w("")
@@ -127,14 +139,13 @@ def blocks(F):
       "months stopped (%s of %s resumed in the first month, %s of %s in the second). A standing over-payer is a "
       "standard variable loan whose repayment instruction, in some month on the tape, sat more than two cents above "
       "the instalment due and more than two cents from the highest instalment due the tape had shown for that loan "
-      "up to that month (every line from %g cents to %g dollars gives the same count): %s of today's %s "
+      "up to that month (%s): %s of today's %s "
       "standard variable loans, while %s hold an instruction above today's instalment, most only because the 2026 "
       "cuts left it where it was. Those stop at the base rate: from August to December 2026, %d stops in %s of their "
       "loan-months paying on time against %.1f expected at the base rate and %.1f under the over-payer multiplier, "
       "and %d stops by standing over-payers in %s against %.1f under it."
       % (fit["grade"][0], fit["grade"][2], fit["over_payer"], fit["behind"], n0(g["1"]["resumed"]),
-         n0(g["1"]["stopped"]), n0(g["2"]["resumed"]), n0(g["2"]["stopped"]), 100 * op["by_line"]["dollars"][0],
-         op["by_line"]["dollars"][-1], n0(op["standing"]),
+         n0(g["1"]["stopped"]), n0(g["2"]["resumed"]), n0(g["2"]["stopped"]), sweep, n0(op["standing"]),
          n0(op["variable_loans"]), n0(op["instruction_above"]), oc["cut_only"]["stops"],
          n0(oc["cut_only"]["loan_months"]), oc["cut_only"]["expected_base"], oc["cut_only"]["expected_multiplier"],
          oc["standing"]["stops"], n0(oc["standing"]["loan_months"]), oc["standing"]["expected_multiplier"]))
@@ -145,12 +156,12 @@ def blocks(F):
       "instruction are held at their levels at the reporting date for the twelve months\" (section 7.1): each direct "
       "debit stays where it stands, so a loan paying above its instalment keeps adding to its advance (every "
       "instruction reset to the instalment due, which the clause does not allow, puts Variable owner-occupier at "
-      "%.3f of the amount carried). %d replications, seed %d. Check: of the %d first stops (a stop month after a month without "
+      "%s per cent of the amount carried). %d replications, seed %d. Check: of the %d first stops (a stop month after a month without "
       "one) from January 2025 to October 2026 on standard variable loans holding one instalment or more in advance "
       "at the end of the month before, %d reached default "
       "(%d days past due) within five months, or by 31 December 2026 if sooner; the model fitted on months to "
       "December 2024 expects %.1f, the tape's roll rate %.1f." % (
-          pn["voo_ratio"], F["seeds"]["replications_step1"], F["seeds"]["simulation"], fm["n"], fm["observed"],
+          f1(D["refused_pct"]["reset_to_due_voo"]), F["seeds"]["replications_step1"], F["seeds"]["simulation"], fm["n"], fm["observed"],
           D["days_past_due"],
           fm["predicted"], F["first_miss_roll"]))
     w("5. Result: the 2027 default rate of principal-and-interest loans, per cent of performing balance: %s."
@@ -194,7 +205,7 @@ def blocks(F):
     hinv = [hz["rate"][f]["inv"] for f in ("B", "C", "D")]
     npo = [B["refused_no_payouts"]["rate"][f]["con"] for f in ("B", "C", "D")]
     w("5. Check: defaults fitted directly instead, a Poisson hazard on the %s interest-only loan-months of 2022 to 2026 "
-      "(%d defaults) with terms for book, grades 1 and 3 and months since conversion (0 to 5, 6 to 11, 12 to 23, 24 "
+      "(%s defaults) with terms for book, grades 1 and 3 and months since conversion (0 to 5, 6 to 11, 12 to 23, 24 "
       "to 59, 60 on), each loan then followed through 2027 with its book's payout rate, lands inside the ranges when "
       "the step-up's effect is held to the first two years after conversion, decays with months since conversion "
       "(over %.0f months, the best fit) or is fitted band by band (Investor %s to %s). One effect for every month "
@@ -203,7 +214,7 @@ def blocks(F):
       "defaults at step-ups to %.2f and %.1f above %.2f, against %d and %d recorded, and files Investor %s. A loan "
       "repaid in 2027 leaves the count "
       "(section 5.2, loans reaching default), so the payouts stay in; left out, Construction and land reads %s to %s."
-      % (n0(hz["loan_months"]), hz["defaults"], hz["tau"], f3(min(hinv)), f3(max(hinv)), h0["one_effect_expects"],
+      % (n0(hz["loan_months"]), n0(hz["defaults"]), hz["tau"], f3(min(hinv)), f3(max(hinv)), h0["one_effect_expects"],
          h0["stepup_to"], h1["one_effect_expects"], h1["stepup_from"], h0["defaults"], h1["defaults"],
          f3(B["refused_one_hazard"]["rate"]["inv"]), f3(min(npo)), f3(max(npo))))
     w("6. Result: the 2027 default rate of interest-only loans, per cent of performing balance: %s."
@@ -278,6 +289,10 @@ def blocks(F):
                               f1(bp["Variable owner-occupier"][0]), f1(bp["Variable owner-occupier"][1]),
                               f1(bp["Investor"][0]), f1(bp["Investor"][1]), f1(bp["Eastlake legacy"][0]),
                               f1(bp["Eastlake legacy"][1])))
+    lat_moved = {k: [b for b, a in zip(BOOKS, v["answer"]) if a.split(": ")[1] != act[b]] for k, v in F["lattice"].items()}
+    assert (lat_moved["S1"] == ["Variable owner-occupier"] and lat_moved["S2"] == ["Investor"]
+            and lat_moved["S3"] == ["Eastlake legacy"] and all(len(lat_moved[k]) == 2 for k in ("S1+S2", "S1+S3", "S2+S3"))
+            and act["Variable owner-occupier"] == act["Investor"] == act["Eastlake legacy"] == "hold"), lat_moved
     w("3. The three estimates are independent and each moves one book: the principal-and-interest rates read off the "
       "history alone top up Variable owner-occupier (%s per cent of carried), the interest-only rates alone release "
       "Investor (%s), the loss given default alone releases Eastlake legacy (%s). Any two together move two books, "
@@ -287,18 +302,25 @@ def blocks(F):
                                             zip(BOOKS, F["lattice"]["S1+S2+S3"]["answer"]))))
     def kept(b):
         i = BOOKS.index(b)
-        return all(v["answer"][i].split(": ")[1] == act[b]
-                   for v in list(F["lattice"].values()) + list(F["whole_routes"].values()))
+        return all(v["answer"][i].split(": ")[1] == act[b] for v in F["lattice"].values())
     keepers = [b for b in BOOKS if kept(b)]
     assert F["battery"]["same_call"] and keepers == ["First home", "Construction and land", "Rural and lifestyle"], keepers
+
+    def margin(b):
+        v = F["ratio_pct"][b]
+        if v < 80.0:
+            return "%s points below the release line" % f1(80.0 - v)
+        if v > 120.0:
+            return "%s points above the top-up line" % f1(v - 120.0)
+        return ("%s points above the release line" % f1(v - 80.0) if v - 80.0 <= 120.0 - v
+                else "%s points below the top-up line" % f1(120.0 - v))
+    near = sorted(BOOKS, key=lambda b: D["margin_pts"][b])[:3]
     w("4. No other conclusion survives: the cohort and roll rates fail the first-miss check, counting every "
       "instruction above today's instalment as a standing over-payer fails the stops after the cut, the "
       "interest-only history and one conversion effect fail the stops by step-up, and the loss table and one spread "
-      "fail the repeat valuations' stray by age. %s keep their action under every rebuild and every shortcut "
-      "route; the closest margins are Variable owner-occupier, %s points above the release line, Investor, %s points "
-      "above it, and Eastlake legacy, %s points below the top-up line."
-      % (listing(keepers), f1(D["margin_pts"]["Variable owner-occupier"]), f1(D["margin_pts"]["Investor"]),
-         f1(D["margin_pts"]["Eastlake legacy"])))
+      "fail the repeat valuations' stray by age. %s keep their action under every rebuild and under each "
+      "estimate's shortcut, alone or with the others; the closest margins are %s."
+      % (listing(keepers), listing(["%s %s" % (b, margin(b)) for b in near])))
     w("")
     # ------------------------------------------------------------------------------------------------ 4
     def two_widest(k, book):
