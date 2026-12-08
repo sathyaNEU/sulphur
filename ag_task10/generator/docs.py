@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
-"""Generate authentic LibreOffice-exported PDFs for ag_task10 v2 via officepdf.build (pure WHAT, zero coaching, zero em/en dashes)."""
+"""Generate 3 authentic LibreOffice-exported PDFs for ag_task10 v3 via officepdf.build.
+
+Strict rules:
+- Pure reinsurance accounting and renewal scope WHAT only; ZERO structural equations or estimation hints.
+- ZERO data dictionary / extract note / file-list descriptions (H9 compliant).
+- ZERO distractor self-labelling; ZERO em/en dashes; distinct France CET timestamps before 2026-12-31.
+"""
 import datetime as dt
 import os
 import sys
+from zoneinfo import ZoneInfo
 
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -14,19 +21,19 @@ sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes",
 
 import officepdf  # noqa: E402
 
-CET = dt.timezone(dt.timedelta(hours=1))
+CET = ZoneInfo("Europe/Paris")
 
 
 def _styles():
     ss = getSampleStyleSheet()
-    body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=8.7, leading=11.4, spaceAfter=3.6)
-    h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=11.8, leading=14.4, spaceAfter=2.8)
+    body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=8.8, leading=11.6, spaceAfter=4.0)
+    h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=11.8, leading=14.6, spaceAfter=3.2)
     h2 = ParagraphStyle(
-        "h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=9.6, leading=12.0,
-        spaceBefore=5.5, spaceAfter=2.0, keepWithNext=1,
+        "h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=9.6, leading=12.2,
+        spaceBefore=6.0, spaceAfter=2.2, keepWithNext=1,
     )
-    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.0, leading=10.0)
-    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.0, leading=10.0)
+    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.0, leading=10.2)
+    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.0, leading=10.2)
     return body, h1, h2, cell, hdr
 
 
@@ -45,157 +52,244 @@ def generate_docs(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     body, h1, h2, cell, hdr = _styles()
 
-    # 1. Governing Actuarial Valuation Standard VKF-2027-02 (pure Solvency-II accounting WHAT, zero estimation hints)
+    # 1. Governing Reinsurance Capital & Renewal Standard (pure accounting WHAT only!)
     story1 = [
-        Paragraph("VESTLAND KYSTGJENSIDIG FORSIKRING | ACTUARIAL STANDARD VKF-2027-02", h2),
-        Paragraph("2027 Solvency-II 1-in-200-Year Winter Storm-Surge Capital Margin and Adequacy Standard", h1),
+        Paragraph("MUTUELLE D'ASSURANCE INDUSTRIELLE DU RHONE | STANDARD MAIR-RE-2027", h2),
+        Paragraph("2027 Treaty Renewal Accounting Standard and Program Surplus Rule", h1),
         Paragraph(
-            "Issued: 2026-10-21 | Authority: Sindre Solberg, Chief Actuary | Bergen, Norway",
+            "Issued: 2026-12-16 | Authority: Alphonse Perret, Reinsurance Placement Director | Lyon, France",
             body,
         ),
-        Spacer(1, 2.5),
-        Paragraph("1. Scope and Solvency-II Catastrophe Capital Balance", h2),
-        Paragraph(
-            "1.1 Ahead of the 2027 Solvency-II Own Risk and Solvency Assessment (ORSA) filing to Finanstilsynet, "
-            "Actuarial Risk evaluates projected 2027 1-in-200-year net retained winter storm-surge capital margins "
-            "(stated in NOK millions, NOK M) across all active 2027 coastal underwriting zones and active property "
-            "policies in force as of 2026-10-31. Superseded 2026 draft zone register rows, expired reinsurance treaty "
-            "layers, and prior historical policy snapshots are excluded from the active 2027 valuation base.",
-            body,
-        ),
-        Paragraph(
-            "1.2 Under the statutory 2027 simultaneous 1-in-200-year regional winter cyclone scenario specified in the "
-            "active zone capital register (zone design surge heights H_200 and winter North Atlantic Oscillation index "
-            "NAO_200 = 2.40), each underwriting zone z's projected net retained catastrophe capital margin (NOK M) is "
-            "defined by:",
-            body,
-        ),
-        Paragraph(
-            "<b>Net Capital Margin (z) = Allocated Solvency Capital (z) - Gross 1-in-200 Storm-Surge Loss (z) + "
-            "Allocated Coastal-Surge Aggregate Treaty Recovery (z)</b>",
-            body,
-        ),
-        Paragraph(
-            "<b>(a) Gross 1-in-200 Storm-Surge Loss (NOK M):</b> Equals projected 1-in-200 inundated floor area in "
-            "zone z (expressed in thousand square meters, ksqm) multiplied by zone z's projected 1-in-200 contractor "
-            "unit repair cost (expressed in NOK thousands per square meter, NOK k/sqm). Structural inundation damage "
-            "fractions by coastal elevation stratum follow the Norsk Naturskadepool stage-damage schedule "
-            "min(cap_b, slope_b * max(0, H - threshold_b)) published in the active underwriting register.",
-            body,
-        ),
-        Paragraph(
-            "<b>(b) Shared Multi-Peril Aggregate Catastrophe Treaty Recovery (NOK M):</b> Under active 2027 treaty "
-            "VKF-AGG-2027 (Limit L = 175.0 NOK M excess of Attachment A = 155.0 NOK M over the 1 September to "
-            "31 August underwriting year), the aggregate layer covers combined autumn and early-winter inland peril "
-            "losses (landslides, debris flows, and inland windstorms) plus winter coastal storm-surge losses. The "
-            "incremental aggregate treaty recovery pool available for the 1-in-200 winter coastal storm surge equals "
-            "min(L, max(0, E_inland + Total_Gross_Surge - A)) - min(L, max(0, E_inland - A)), where E_inland denotes "
-            "expected pre-winter autumn and early-winter inland peril losses under the 1-in-200 winter synoptic regime. "
-            "The remaining coastal-surge treaty recovery pool is allocated across the seven zones pro rata by each "
-            "zone's share of total seven-zone gross 1-in-200 coastal storm-surge loss.",
-            body,
-        ),
-        Spacer(1, 2.0),
-        KeepTogether([
-            Paragraph("1.3 2027 Pre-Winter Solvency Adequacy Hurdles", h2),
-            _grid([
-                ["Adequacy Tier", "Projected 2027 Net Capital Margin", "Solvency Governance Action"],
-                ["Adequate", "35.0 NOK M or higher", "Capital buffer satisfies internal ORSA solvency target"],
-                ["Watchlist", "0.0 NOK M to under 35.0 NOK M", "Monitor quarterly accumulation and facultative cessions"],
-                ["Capital Injection", "Below 0.0 NOK M", "Mandate pre-winter mutual capital allocation before season open"],
-            ], [38, 56, 82], cell, hdr),
-        ]),
         Spacer(1, 3.0),
-        Paragraph("2. Portfolio Aggregates and Board Filing Deliverables", h2),
+        Paragraph("1. Renewal Scope and Branch Net Program Surplus Accounting", h2),
         Paragraph(
-            "2.1 Portfolio mean margin equals the unweighted arithmetic mean of projected 2027 net capital margins "
-            "across all seven active underwriting zones. Total solvency capital shortfall equals the sum across all "
-            "active zones of max(0, -Net Capital Margin), stated in NOK M.",
+            "1.1 Ahead of the 1 January 2027 reinsurance placement slip before the Conseil d'Administration, "
+            "Mutuelle d'Assurance Industrielle du Rhone (MAIR) evaluates all seven active commercial-industrial "
+            "underwriting branches (LYON-CHIM, MARS-PORT, NANT-NAVA, TOUL-AERO, LILL-TEXT, STRAS-MACH, and "
+            "GREN-ELEC) for treaty year 2027 (1 January 2027 through 31 December 2027). Only binding 2027 "
+            "reinsurance program quotes (quote_status = FIRM_2027) and underwriting, claims, insured schedule, "
+            "corporate group, captive, and equipment-telemetry risk records enter the renewal valuation; earlier "
+            "indicative pricing drafts (INDICATIVE_2026) and general corporate administration records lie outside "
+            "underwriting valuation scope.",
             body,
         ),
         Paragraph(
-            "2.2 The board presentation deck and linked Excel reconciliation workbook shall order all seven active "
-            "underwriting zones in descending projected net capital margin order. The workbook shall carry the "
-            "executive summary, zone capital model, coastal exposure schedule, repair-cost schedule, aggregate treaty "
-            "schedule, and cross-specification sensitivity diagnostics with live linked formulas.",
+            "1.2 All renewal figures are expressed in millions of euros (EUR M) on an expected annual treaty-year "
+            "2027 basis. For each underwriting branch b, projected 2027 Gross Program Benefit equals the sum of "
+            "three mutually exclusive benefit streams across separate policy perils, and Net Program Surplus "
+            "deducts the branch's binding 2027 net program cost:",
+            body,
+        ),
+        Paragraph(
+            "<b>Gross Program Benefit 2027 (b) = Catastrophe Occurrence XoL Recovery 2027 (b) + "
+            "Inuring Group Captive Credit 2027 (b) + Mandatory IoT Endorsement Savings 2027 (b)</b>",
+            body,
+        ),
+        Paragraph(
+            "<b>Net Program Surplus 2027 (b) = Gross Program Benefit 2027 (b) - Firm Net Program Cost 2027 (b)</b>",
+            body,
+        ),
+        Paragraph(
+            "<b>(a) Catastrophe Occurrence XoL Recovery 2027:</b> Expected annual 2027 reinsurance recovery (EUR M) "
+            "for branch b under the proposed per-occurrence property catastrophe excess-of-loss layer of EUR 3.50M "
+            "excess of EUR 1.20M per 72-hour industrial-corridor occurrence (with unlimited free reinstatements), "
+            "evaluated across each branch's 2027 insured site schedule.",
+            body,
+        ),
+        Paragraph(
+            "<b>(b) Inuring Group Captive Credit 2027:</b> Expected annual 2027 inuring aggregate captive stop-loss "
+            "credit (EUR M) accruing to branch b on working-layer general liability and operational claims "
+            "(claim_layer = WORKING_GL, capped at 250 kEUR per claim). Each corporate holding group's aggregate "
+            "stop-loss recovery attaches to the holding group's combined annual working-layer losses across all "
+            "affiliated subsidiaries under its effective 2027 corporate ownership structure. Each underwriting "
+            "branch's allocated credit from holding group g equals the holding group's expected 2027 aggregate "
+            "captive stop-loss recovery multiplied by that branch's share of holding group g's expected 2027 "
+            "working-layer losses.",
+            body,
+        ),
+        Paragraph(
+            "<b>(c) Mandatory IoT Endorsement Savings 2027:</b> Expected annual 2027 incremental ceded "
+            "machinery-breakdown loss reduction (EUR M, stated as a positive benefit) for branch b resulting "
+            "solely from moving each branch from its actual 2026 baseline IoT sensor compliance share to its "
+            "2027 mandatory renewal compliance target across its 2027 insured machinery sum insured.",
+            body,
+        ),
+        Paragraph(
+            "1.3 Underwriting records extracted across MAIR's policy administration migration retain legacy Q1-2024 "
+            "branch identifiers (MR-B1 through MR-B7) mapped one-to-one to current branch codes. Each unique "
+            "primary transaction identifier is counted once in valuation totals.",
+            body,
+        ),
+        Paragraph("2. Renewal Decision Threshold and Board Filing Requirements", h2),
+        Paragraph(
+            "2.1 Under governance standard MAIR-RE-2027, an underwriting branch is designated to <b>Switch to "
+            "Proposed Program</b> if its projected 2027 Net Program Surplus is <b>0.00 EUR M or higher</b> "
+            "(inclusive break-even threshold). Branches with projected 2027 Net Program Surplus strictly below "
+            "0.00 EUR M <b>Retain Existing Treaty</b>.",
+            body,
+        ),
+        _grid([
+            ["2027 Renewal Decision", "Projected 2027 Net Program Surplus", "Placement Execution Action"],
+            ["Switch to Proposed Program", "At or above 0.00 EUR M (inclusive)", "Bind proposed 2027 XoL, captive, and endorsement slip"],
+            ["Retain Existing Treaty", "Strictly below 0.00 EUR M", "Roll expiring 2026 treaty terms for treaty year 2027"],
+        ], [56, 56, 64], cell, hdr),
+        Spacer(1, 3.0),
+        Paragraph(
+            "2.2 Placement execution requires a branch renewal CSV register listing each branch's 2027 renewal "
+            "decision alongside expected catastrophe occurrence XoL recovery, inuring group captive credit, "
+            "mandatory IoT endorsement savings, gross program benefit, binding 2027 net program cost, and net "
+            "program surplus in EUR M. The accompanying board renewal Excel workbook must reconcile every branch "
+            "figure dynamically via live formulas alongside historical experience exhibits and renewal assumptions.",
+            body,
+        ),
+        Spacer(1, 4.0),
+        Paragraph(
+            "Approved by the Reinsurance Placement Committee, Lyon, 16 December 2026. Signed: Alphonse Perret "
+            "(Reinsurance Placement Director) and Valentine Morvan (Chief Financial Officer).",
             body,
         ),
     ]
     officepdf.build(
-        os.path.join(out_dir, "VKF_ORSA_Catastrophe_Standard_2027.pdf"),
+        os.path.join(out_dir, "MAIR_Reinsurance_Capital_Standard_2027.pdf"),
         story1,
-        title="Vestland Kystgjensidig 2027 Solvency-II ORSA Catastrophe Standard VKF-2027-02",
-        author="Sindre Solberg",
-        subject="2027 Solvency-II 1-in-200-Year Winter Storm-Surge Capital Margin and Adequacy Standard",
-        created=dt.datetime(2026, 10, 18, 9, 15, 0, tzinfo=CET),
-        modified=dt.datetime(2026, 10, 21, 14, 10, 0, tzinfo=CET),
-        header="Vestland Kystgjensidig Forsikring | Standard VKF-2027-02",
-        footer="Actuarial Risk & Reinsurance | Bergen, Norway | 2026-10-21",
+        title="MAIR-RE-2027 Treaty Renewal Accounting Standard and Program Surplus Rule",
+        author="Alphonse Perret",
+        subject="2027 Reinsurance Renewal Standard",
+        created=dt.datetime(2026, 12, 16, 9, 40, 0, tzinfo=CET),
+        modified=dt.datetime(2026, 12, 16, 14, 18, 0, tzinfo=CET),
+        header="Mutuelle d'Assurance Industrielle du Rhone | Standard MAIR-RE-2027",
+        footer="MAIR Lyon | Reinsurance Placement Committee | 2026-12-16",
         producer="LibreOffice 24.2",
     )
 
-    # 2. Systems Cutover Note IT-2024-03 (pure IT crosswalk & operational systems note, zero distractor curation)
+    # 2. Underwriting Operations Charter (pure operational background, zero method hints!)
     story2 = [
-        Paragraph("VESTLAND KYSTGJENSIDIG FORSIKRING | SYSTEMS NOTE IT-2024-03", h2),
-        Paragraph("2024 Policy Administration, Claims Archive, and Meteorological Identifier Cutover", h1),
+        Paragraph("MUTUELLE D'ASSURANCE INDUSTRIELLE DU RHONE | OPERATIONS CHARTER MAIR-OPS-2026", h2),
+        Paragraph("Commercial-Industrial Underwriting Branches, Corporate Groupings, and Equipment Programs", h1),
         Paragraph(
-            "Originally Issued: 2024-02-01 | Updated: 2026-10-25 | Authority: Mads Lindholm, Actuarial Systems Lead",
+            "Issued: 2026-12-14 | Authority: Laetitia Teixeira, Head of Industrial Underwriting | Lyon, France",
             body,
         ),
-        Spacer(1, 2.5),
-        Paragraph("1. Legacy Underwriting Zone Code and Date Format Migration", h2),
-        Paragraph(
-            "1.1 Effective 1 January 2024, Vestland Kystgjensidig migrated its policy administration register, "
-            "historical coastal storm-surge claims archive, inland peril claims archive, and tide-gauge extracts from "
-            "legacy numeric zone codes (VK-Z1 through VK-Z7) to canonical geographic zone codes. Historical entries "
-            "dated prior to 1 January 2024 retain European DD-MM-YYYY date formatting, while records dated from "
-            "1 January 2024 onward use ISO YYYY-MM-DD formatting.",
-            body,
-        ),
-        Spacer(1, 2.0),
-        KeepTogether([
-            Paragraph("1.2 Underwriting Zone and Tide-Gauge Directory (Alphabetical)", h2),
-            _grid([
-                ["Legacy Code", "Canonical Zone", "Underwriting Zone Name", "Tide Gauge", "Coastal Region"],
-                ["VK-Z1", "BERGEN-S", "Bergen South & Sotra", "NO-BGO", "Vestland South"],
-                ["VK-Z2", "HARD-FJORD", "Hardanger Inner Fjord", "NO-HRD", "Hardanger"],
-                ["VK-Z3", "HAUG-NES", "Haugalandet Headland", "NO-HUG", "Rogaland North"],
-                ["VK-Z4", "NORD-FJORD", "Nordfjord Outer Basin", "NO-NFD", "Vestland North"],
-                ["VK-Z5", "ROMS-BUKT", "Romsdalsfjord Bay", "NO-RMS", "More og Romsdal"],
-                ["VK-Z6", "SOGN-YTRE", "Ytre Sogn Outer Coast", "NO-SGN", "Sogn"],
-                ["VK-Z7", "SUNN-KYST", "Sunnhordland Archipelago", "NO-SUN", "Sunnhordland"],
-            ], [24, 28, 52, 24, 48], cell, hdr),
-        ]),
         Spacer(1, 3.0),
-        Paragraph("2. Archival Extracts in the October 2026 Underwriting Package", h2),
+        Paragraph("1. Regional Underwriting Branch Footprint", h2),
         Paragraph(
-            "2.1 The policy administration export holds annual October snapshots from 2023 through 2026 alongside "
-            "active 2026-10-31 policies. Historical coastal storm-surge claims from 2014 through 2025 are closed and "
-            "settled in full, recorded alongside Met Norway tide-gauge surge readings and Kartverket municipal "
-            "building elevation summaries.",
+            "Mutuelle d'Assurance Industrielle du Rhone (MAIR) underwrites commercial property catastrophe, "
+            "working-layer industrial general liability, and machinery breakdown coverage for member industrial "
+            "enterprises across seven specialized French underwriting branches administered from Lyon. Following "
+            "the April 2024 policy-administration cutover, legacy regional branch codes MR-B1 through MR-B7 were "
+            "standardized to mnemonic underwriting branch identifiers reflecting each branch's primary industrial "
+            "basin.",
             body,
         ),
+        _grid([
+            ["Branch Code", "Legacy Code", "Primary Industrial Basin", "Core Member Sector"],
+            ["LYON-CHIM", "MR-B1", "Lyon / Rhone Valley", "Specialty chemicals and refining"],
+            ["MARS-PORT", "MR-B2", "Marseille / Fos-sur-Mer", "Petrochemical terminals and port logistics"],
+            ["NANT-NAVA", "MR-B3", "Nantes / Saint-Nazaire", "Shipbuilding and marine fabrication"],
+            ["TOUL-AERO", "MR-B4", "Toulouse / Occitanie", "Aerospace structures and propulsion"],
+            ["LILL-TEXT", "MR-B5", "Lille / Hauts-de-France", "Technical textiles and industrial warehousing"],
+            ["STRAS-MACH", "MR-B6", "Strasbourg / Grand Est", "Heavy mechanical engineering and turbines"],
+            ["GREN-ELEC", "MR-B7", "Grenoble / Isere", "Microelectronics and precision equipment"],
+        ], [30, 24, 52, 70], cell, hdr),
+        Spacer(1, 3.0),
+        Paragraph("2. Industrial Corridor Scheduling and 2027 Portfolio Movements", h2),
         Paragraph(
-            "2.2 Underwriting-year meteorological series cover 2008/09 through 2025/26 (September through August) "
-            "alongside settled autumn and early-winter inland peril claims. Routine mutual administration extracts "
-            "covering branch premises, prior-year member rebates, and Bergen headquarters electric fleet mileage are "
-            "exported from corporate finance systems.",
+            "Member industrial facilities are mapped to designated industrial corridor zones for catastrophe "
+            "accumulation control. Effective 1 January 2027, member renewals include newly underwritten chemical "
+            "and petrochemical sites inside established Lyon and Marseille-Fos industrial parks alongside the "
+            "non-renewal of two legacy industrial park schedules in Lille replaced by standalone regional sites.",
+            body,
+        ),
+        Paragraph("3. Corporate Holding Groups and Inuring Captive Agreements", h2),
+        Paragraph(
+            "Many member industrial subsidiaries belong to multi-region French corporate holding groups that "
+            "maintain dedicated group captive insurers. Under MAIR's inuring captive stop-loss agreements, "
+            "working-layer operational and liability claims up to 250 kEUR per occurrence accumulate across all "
+            "subsidiaries under common corporate holding ownership. Corporate M&A transactions closing on 1 "
+            "January 2027 integrate several Nantes marine subsidiaries into pan-French industrial groups while "
+            "divesting select Strasbourg mechanical subsidiaries into independent mid-cap ownership.",
+            body,
+        ),
+        Paragraph("4. Industrial IoT Telemetry Endorsement History", h2),
+        Paragraph(
+            "From 2021 through 2024, MAIR offered randomized regional installation-subsidy vouchers encouraging "
+            "voluntary adoption of continuous vibration and thermal monitoring sensors on insured machinery. "
+            "During 2025, select inspection districts participated in a high-compliance prerequisite trial tying "
+            "sensor installation to expedited breakdown sub-limits. Under the proposed 2027 reinsurance renewal, "
+            "the IoT sensor endorsement transitions to mandatory compliance across all seven underwriting branches "
+            "effective 1 January 2027.",
+            body,
+        ),
+        Spacer(1, 3.0),
+        Paragraph(
+            "Prepared by Underwriting Operations (Isabelle Barre, Actuarial Data Steward; Lucas Voisin, Treaty "
+            "Administration) and approved by Laetitia Teixeira on 14 December 2026.",
             body,
         ),
     ]
     officepdf.build(
-        os.path.join(out_dir, "Actuarial_Data_Cutover_Note_2024.pdf"),
+        os.path.join(out_dir, "MAIR_Underwriting_Operations_Charter_2026.pdf"),
         story2,
-        title="Vestland Kystgjensidig 2024 Policy and Claims Identifier Cutover Note IT-2024-03",
-        author="Mads Lindholm",
-        subject="Legacy Zone Code Crosswalk, Claims Archive, and Meteorological Feeds",
-        created=dt.datetime(2026, 10, 20, 10, 0, 0, tzinfo=CET),
-        modified=dt.datetime(2026, 10, 25, 11, 45, 0, tzinfo=CET),
-        header="Vestland Kystgjensidig Forsikring | Systems Note IT-2024-03",
-        footer="Actuarial Systems & Data Administration | Updated 2026-10-25",
+        title="MAIR-OPS-2026 Commercial-Industrial Underwriting Operations Charter",
+        author="Laetitia Teixeira",
+        subject="Underwriting Operations Charter 2026",
+        created=dt.datetime(2026, 12, 14, 10, 15, 0, tzinfo=CET),
+        modified=dt.datetime(2026, 12, 14, 16, 22, 0, tzinfo=CET),
+        header="Mutuelle d'Assurance Industrielle du Rhone | Operations Charter MAIR-OPS-2026",
+        footer="MAIR Lyon | Industrial Underwriting Operations | 2026-12-14",
         producer="LibreOffice 24.2",
     )
-    print("Generated 2 ag_task10 v2 PDFs via officepdf.build.")
+
+    # 3. Unlabelled Corporate Distractor PDF (French ESG Employee Commuting Survey 2026)
+    story3 = [
+        Paragraph("MUTUELLE D'ASSURANCE INDUSTRIELLE DU RHONE | CORPORATE SUSTAINABILITY OFFICE", h2),
+        Paragraph("2026 Annual Employee Mobility and Commuting Emissions Survey (Lyon & Regional Agencies)", h1),
+        Paragraph(
+            "Issued: 2026-12-18 | Prepared by: Guy Michaud, Workplace Services & ESG Coordinator | Lyon, France",
+            body,
+        ),
+        Spacer(1, 3.0),
+        Paragraph("1. Survey Participation and Commute Mode Mix", h2),
+        Paragraph(
+            "In October 2026, MAIR Workplace Services surveyed 412 permanent employees across the Lyon Part-Dieu "
+            "headquarters and six regional agency offices regarding daily commuting distance, public transit "
+            "subscriptions (TCL, RTM, TAN, Tisseo, Ilevia, CTS, TAG), bicycle mileage reimbursement under the "
+            "Forfait Mobilites Durables, and remote-work days per week. Response rate reached 86.4% (356 completed "
+            "questionnaires).",
+            body,
+        ),
+        Spacer(1, 2.0),
+        _grid([
+            ["Primary Commute Mode", "2025 Share", "2026 Share", "Avg One-Way (km)", "Est. Scope 3 (tCO2e)"],
+            ["Urban Rail / Metro / Tram", "44.2%", "48.6%", "11.4", "18.2"],
+            ["Regional TER Rail", "18.5%", "19.8%", "34.8", "14.6"],
+            ["Bicycle / E-Bike / Walk", "13.1%", "14.9%", "5.2", "0.4"],
+            ["Private Vehicle (Solo)", "20.4%", "13.6%", "22.5", "61.8"],
+            ["Carpool / Hybrid Shuttle", "3.8%", "3.1%", "26.0", "5.9"],
+        ], [56, 26, 26, 34, 34], cell, hdr),
+        Spacer(1, 3.0),
+        Paragraph(
+            "Total estimated employee commuting emissions fell 14.2% year-over-year to 100.9 tCO2e in 2026, driven "
+            "by expanded employer reimbursement (75% of public transit passes) and secure bicycle parking added at "
+            "Part-Dieu in May 2026. Workplace Services recommends maintaining the EUR 600 annual sustainable mobility "
+            "stipend in the 2027 corporate overhead budget.",
+            body,
+        ),
+    ]
+    officepdf.build(
+        os.path.join(out_dir, "MAIR_ESG_Commuting_Survey_2026.pdf"),
+        story3,
+        title="2026 MAIR Employee Mobility and Commuting Emissions Survey",
+        author="Guy Michaud",
+        subject="Corporate ESG Commuting Survey 2026",
+        created=dt.datetime(2026, 12, 18, 9, 10, 0, tzinfo=CET),
+        modified=dt.datetime(2026, 12, 18, 15, 5, 0, tzinfo=CET),
+        header="Mutuelle d'Assurance Industrielle du Rhone | Workplace Services & ESG",
+        footer="MAIR Corporate Sustainability | Lyon, France | 2026-12-18",
+        producer="LibreOffice 24.2",
+    )
+
+    print("Generated 3 ag_task10 v3 PDFs via officepdf.build.")
 
 
 if __name__ == "__main__":

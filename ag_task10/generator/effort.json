@@ -1,142 +1,212 @@
 {
+  "rubric": "v6",
   "weights": {
-    "recommendation": 18,
-    "components": 20,
-    "asks": 53,
-    "instruction": 9
+    "recommendation": 15,
+    "steps": 75,
+    "instruction": 10
+  },
+  "steps": {
+    "Step1": {
+      "title": "Projected 2027 72-hour industrial-corridor occurrence XoL recovery via cluster support modeling",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step2": {
+      "title": "Projected 2027 inuring parent-group captive stop-loss credit via sister pooling, 2027 M&A, and group volatility",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step3": {
+      "title": "Projected 2027 mandatory IoT endorsement machinery-breakdown savings via randomized-voucher IV LATE and incremental compliance",
+      "hard": true,
+      "share": 25.0
+    }
   },
   "results": [
     {
       "id": "R1",
-      "name": "Conformed 2008-2026 Six-Table Coastal Catastrophe Archive",
+      "name": "Conformed 2019-2026 MAIR reinsurance archive (deduplicated claims & pilot feeds, legacy MR-B1..MR-B7 mapped, indicative quotes & distractors dropped)",
       "graded_as": "Step-by-Step",
-      "figure": "r1_pol_active_total",
+      "figure": "r1_wcl_clean_rows",
       "depends": [],
-      "golden": 5810,
+      "golden": 63409,
       "exact": true,
       "passes": {
-        "quick": 4860,
-        "careful": 5810,
-        "thorough": 5810
+        "quick": 63604,
+        "careful": 63409,
+        "thorough": 63409
       }
     },
     {
       "id": "R2",
-      "name": "Ytre Sogn Blind Elevation-Band Deconvolved 1-in-200 Inundated Area (C1)",
-      "graded_as": "Component 1",
-      "figure": "r2_c1_sogn_dmg_ksqm",
+      "name": "Projected 2027 72-hour industrial-corridor occurrence XoL recovery (EUR M) via cluster support modeling (Step 1)",
+      "graded_as": "Step 1 (Ask 1)",
+      "step": "Step1",
+      "figure": "r2_step1_xol_eur_m",
       "depends": [
         "R1"
       ],
       "precedent": [
-        "L02",
-        "L09",
-        "L58"
+        "L35",
+        "N01",
+        "L39"
       ],
-      "golden": 18.56,
-      "band": [
-        18.53,
-        18.67
-      ],
-      "partly": [
-        17.03,
-        20.17
-      ],
+      "golden": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "LILL-TEXT": 0.09
+      },
+      "bands": {
+        "LYON-CHIM": [
+          9.65,
+          11.15
+        ],
+        "MARS-PORT": [
+          7.8,
+          9.35
+        ],
+        "LILL-TEXT": [
+          0.03,
+          0.24
+        ]
+      },
       "passes": {
-        "quick": 10.16,
-        "careful": 9.17,
-        "thorough": 18.56
+        "quick": {
+          "LYON-CHIM": 0.04,
+          "MARS-PORT": 0.02,
+          "LILL-TEXT": 4.82
+        },
+        "careful": {
+          "LYON-CHIM": 0.18,
+          "MARS-PORT": 0.08,
+          "LILL-TEXT": 8.49
+        },
+        "thorough": {
+          "LYON-CHIM": 9.95,
+          "MARS-PORT": 8.29,
+          "LILL-TEXT": 0.09
+        }
       }
     },
     {
       "id": "R3",
-      "name": "Bergen South Simultaneous Regional Contractor Unit Repair Cost (C2)",
-      "graded_as": "Component 2",
-      "figure": "r3_c2_bergen_unit_cost_k",
+      "name": "Projected 2027 inuring parent-group captive stop-loss credit (EUR M) via sister pooling, 2027 M&A, and group volatility (Step 2)",
+      "graded_as": "Step 2 (Ask 2)",
+      "step": "Step2",
+      "figure": "r3_step2_captive_eur_m",
       "depends": [
         "R1"
       ],
       "precedent": [
-        "N03",
-        "L21",
-        "L57"
+        "L08",
+        "L16",
+        "N09"
       ],
-      "golden": 8.69,
-      "band": [
-        8.67,
-        8.72
-      ],
-      "partly": [
-        8.32,
-        9.07
-      ],
+      "golden": {
+        "NANT-NAVA": 4.28,
+        "STRAS-MACH": 1.34
+      },
+      "bands": {
+        "NANT-NAVA": [
+          3.86,
+          5.23
+        ],
+        "STRAS-MACH": [
+          1.18,
+          1.5
+        ]
+      },
       "passes": {
-        "quick": 5.97,
-        "careful": 5.97,
-        "thorough": 8.69
+        "quick": {
+          "NANT-NAVA": 2.25,
+          "STRAS-MACH": 1.52
+        },
+        "careful": {
+          "NANT-NAVA": 0.69,
+          "STRAS-MACH": 0.19
+        },
+        "thorough": {
+          "NANT-NAVA": 4.28,
+          "STRAS-MACH": 1.34
+        }
       }
     },
     {
       "id": "R4",
-      "name": "Positive-NAO Regime Remaining Coastal-Surge Aggregate Treaty Pool (C3)",
-      "graded_as": "Component 3",
-      "figure": "r4_c3_remaining_treaty_m",
+      "name": "Projected 2027 mandatory IoT endorsement machinery-breakdown savings (EUR M) via IV LATE and incremental compliance (Step 3)",
+      "graded_as": "Step 3 (Ask 3)",
+      "step": "Step3",
+      "figure": "r4_step3_iot_eur_m",
       "depends": [
         "R1"
       ],
       "precedent": [
-        "L34",
-        "L39",
-        "L48"
+        "L23",
+        "N19",
+        "L40"
       ],
-      "golden": 65.53,
-      "band": [
-        59.91,
-        72.65
-      ],
-      "partly": [
-        51.91,
-        80.65
-      ],
+      "golden": {
+        "TOUL-AERO": 7.26,
+        "GREN-ELEC": 2.06
+      },
+      "bands": {
+        "TOUL-AERO": [
+          6.13,
+          7.58
+        ],
+        "GREN-ELEC": [
+          1.74,
+          2.29
+        ]
+      },
       "passes": {
-        "quick": 175.0,
-        "careful": 175.0,
-        "thorough": 65.53
+        "quick": {
+          "TOUL-AERO": 1.03,
+          "GREN-ELEC": 0.29
+        },
+        "careful": {
+          "TOUL-AERO": 2.15,
+          "GREN-ELEC": 0.61
+        },
+        "thorough": {
+          "TOUL-AERO": 7.26,
+          "GREN-ELEC": 2.06
+        }
       }
     },
     {
       "id": "R5",
-      "name": "Indirect Stratified Storm, Cyclone-Cost, and High-NAO Falsification (F1-F3)",
+      "name": "Native-unit 2024-2026 held-out falsification composite error ratio (F1 cluster-density XoL, F2 parent-group captive, F3 2025 high-compliance trial)",
       "graded_as": "Step-by-Step",
-      "figure": "r5_falsification_sum",
+      "figure": "r5_fal_composite",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
       "precedent": [
-        "L28"
+        "L46"
       ],
-      "golden": 4.09,
+      "golden": 1.0,
       "band": [
         0.0,
-        8.0
+        1.8
       ],
       "partly": [
-        0.0,
-        18.0
+        1.8,
+        2.5
       ],
       "passes": {
-        "quick": 226.95,
-        "careful": 126.09,
-        "thorough": 4.09
+        "quick": 4.1,
+        "careful": 3.53,
+        "thorough": 1.0
       }
     },
     {
       "id": "R6",
-      "name": "Seven-Zone Projected 2027 Net Catastrophe Capital Margins",
-      "graded_as": "Ask 1",
-      "figure": "r6_zone_margins",
+      "name": "Seven-branch 2027 Switch to Proposed Program versus Retain Existing Treaty renewal slate against the 0.00 EUR M threshold",
+      "graded_as": "Recommendation",
+      "figure": "r6_renewal_call",
       "depends": [
         "R2",
         "R3",
@@ -144,194 +214,64 @@
         "R5"
       ],
       "precedent": [
-        "L11",
-        "L32",
-        "L63"
+        "L60"
       ],
-      "golden": {
-        "BERGEN-S": -20.35,
-        "HARD-FJORD": -10.19,
-        "HAUG-NES": 61.15,
-        "NORD-FJORD": 29.09,
-        "ROMS-BUKT": 108.31,
-        "SOGN-YTRE": -31.12,
-        "SUNN-KYST": 6.58
-      },
-      "bands": {
-        "BERGEN-S": [
-          -21.87,
-          -17.72
-        ],
-        "HARD-FJORD": [
-          -12.52,
-          -7.55
-        ],
-        "HAUG-NES": [
-          60.24,
-          61.74
-        ],
-        "NORD-FJORD": [
-          28.32,
-          30.07
-        ],
-        "ROMS-BUKT": [
-          107.62,
-          109.0
-        ],
-        "SOGN-YTRE": [
-          -33.72,
-          -29.13
-        ],
-        "SUNN-KYST": [
-          5.14,
-          7.97
-        ]
-      },
-      "passes": {
-        "quick": {
-          "BERGEN-S": 88.31,
-          "HARD-FJORD": 78.53,
-          "HAUG-NES": 108.39,
-          "NORD-FJORD": 81.06,
-          "ROMS-BUKT": 151.79,
-          "SOGN-YTRE": 67.15,
-          "SUNN-KYST": 68.44
-        },
-        "careful": {
-          "BERGEN-S": 44.47,
-          "HARD-FJORD": 57.45,
-          "HAUG-NES": 67.44,
-          "NORD-FJORD": 45.96,
-          "ROMS-BUKT": 101.55,
-          "SOGN-YTRE": 67.27,
-          "SUNN-KYST": 53.12
-        },
-        "thorough": {
-          "BERGEN-S": -20.35,
-          "HARD-FJORD": -10.19,
-          "HAUG-NES": 61.15,
-          "NORD-FJORD": 29.09,
-          "ROMS-BUKT": 108.31,
-          "SOGN-YTRE": -31.12,
-          "SUNN-KYST": 6.58
-        }
-      }
-    },
-    {
-      "id": "R7",
-      "name": "Portfolio Unweighted Mean Margin and Total Solvency Capital Shortfall",
-      "graded_as": "Ask 2",
-      "figure": "r7_portfolio_subtotals",
-      "depends": [
-        "R2",
-        "R3",
-        "R4",
-        "R6"
-      ],
-      "precedent": [
-        "L11",
-        "L32",
-        "L63"
-      ],
-      "golden": {
-        "portfolio_mean_margin_m": 20.5,
-        "total_shortfall_m": 61.66
-      },
-      "bands": {
-        "portfolio_mean_margin_m": [
-          19.29,
-          21.74
-        ],
-        "total_shortfall_m": [
-          55.16,
-          67.56
-        ]
-      },
-      "passes": {
-        "quick": {
-          "portfolio_mean_margin_m": 91.95,
-          "total_shortfall_m": 0.0
-        },
-        "careful": {
-          "portfolio_mean_margin_m": 62.47,
-          "total_shortfall_m": 0.0
-        },
-        "thorough": {
-          "portfolio_mean_margin_m": 20.5,
-          "total_shortfall_m": 61.66
-        }
-      }
-    },
-    {
-      "id": "R8",
-      "name": "2027 Pre-Winter Solvency Adequacy Tier Allocation Slate",
-      "graded_as": "Recommendation",
-      "figure": "r8_adequacy_call",
-      "depends": [
-        "R6",
-        "R7"
-      ],
-      "precedent": [
-        "L11",
-        "L32",
-        "L63"
-      ],
-      "ordered": true,
       "golden": [
-        "BERGEN-S: Capital Injection",
-        "HARD-FJORD: Capital Injection",
-        "HAUG-NES: Adequate",
-        "NORD-FJORD: Watchlist",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Capital Injection",
-        "SUNN-KYST: Watchlist"
+        "GREN-ELEC: Retain Existing Treaty",
+        "LILL-TEXT: Retain Existing Treaty",
+        "LYON-CHIM: Switch to Proposed Program",
+        "MARS-PORT: Switch to Proposed Program",
+        "NANT-NAVA: Switch to Proposed Program",
+        "STRAS-MACH: Retain Existing Treaty",
+        "TOUL-AERO: Switch to Proposed Program"
       ],
+      "exact": true,
       "passes": {
         "quick": [
-          "BERGEN-S: Adequate",
-          "HARD-FJORD: Adequate",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Adequate",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Adequate",
-          "SUNN-KYST: Adequate"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Switch to Proposed Program",
+          "LYON-CHIM: Retain Existing Treaty",
+          "MARS-PORT: Retain Existing Treaty",
+          "NANT-NAVA: Retain Existing Treaty",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Retain Existing Treaty"
         ],
         "careful": [
-          "BERGEN-S: Adequate",
-          "HARD-FJORD: Adequate",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Adequate",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Adequate",
-          "SUNN-KYST: Adequate"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Switch to Proposed Program",
+          "LYON-CHIM: Retain Existing Treaty",
+          "MARS-PORT: Retain Existing Treaty",
+          "NANT-NAVA: Retain Existing Treaty",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Retain Existing Treaty"
         ],
         "thorough": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Mutual coastal policy exposures diverge sharply from all-insurer municipal cadastre footprints and must be deconvolved per zone across historical multi-height storms.",
+      "sentence": "72-hour industrial-corridor catastrophe events hit co-located insured sites simultaneously so per-occurrence XoL recoveries scale nonlinearly with 2027 cluster site concentration rather than linearly with branch TIV",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Post-catastrophe contractor unit repair costs surge nonlinearly with simultaneous seven-zone regional damaged floor area rather than single-zone damage.",
+      "sentence": "Inuring captive stop-loss treaties attach above expected annual loss at the multi-branch parent holding group after 2027 M&A consolidations under correlated parent-group annual volatility",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Positive-NAO winter atmospheric regimes elevate pre-winter autumn inland windstorm and landslide losses that erode the shared annual aggregate catastrophe treaty before winter surge hits.",
+      "sentence": "Mandatory 2027 IoT endorsement machinery-breakdown savings require randomized-voucher IV LATE applied strictly to each branch's incremental compliance jump above its 2026 baseline",
       "rescues": [
         "R4"
       ]
@@ -341,669 +281,790 @@
     {
       "name": "golden",
       "answer": [
-        "BERGEN-S: Capital Injection",
-        "HARD-FJORD: Capital Injection",
-        "HAUG-NES: Adequate",
-        "NORD-FJORD: Watchlist",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Capital Injection",
-        "SUNN-KYST: Watchlist"
+        "GREN-ELEC: Retain Existing Treaty",
+        "LILL-TEXT: Retain Existing Treaty",
+        "LYON-CHIM: Switch to Proposed Program",
+        "MARS-PORT: Switch to Proposed Program",
+        "NANT-NAVA: Switch to Proposed Program",
+        "STRAS-MACH: Retain Existing Treaty",
+        "TOUL-AERO: Switch to Proposed Program"
       ],
       "golden": true
     },
     {
-      "name": "S1 lost alone",
+      "name": "direct",
       "answer": [
-        "BERGEN-S: Capital Injection",
-        "HARD-FJORD: Capital Injection",
-        "HAUG-NES: Watchlist",
-        "NORD-FJORD: Watchlist",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Watchlist",
-        "SUNN-KYST: Watchlist"
+        "GREN-ELEC: Retain Existing Treaty",
+        "LILL-TEXT: Switch to Proposed Program",
+        "LYON-CHIM: Retain Existing Treaty",
+        "MARS-PORT: Retain Existing Treaty",
+        "NANT-NAVA: Retain Existing Treaty",
+        "STRAS-MACH: Retain Existing Treaty",
+        "TOUL-AERO: Retain Existing Treaty"
       ]
     },
     {
-      "name": "S2 lost alone",
+      "name": "rigorous",
       "answer": [
-        "BERGEN-S: Watchlist",
-        "HARD-FJORD: Watchlist",
-        "HAUG-NES: Adequate",
-        "NORD-FJORD: Adequate",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Watchlist",
-        "SUNN-KYST: Watchlist"
+        "GREN-ELEC: Retain Existing Treaty",
+        "LILL-TEXT: Switch to Proposed Program",
+        "LYON-CHIM: Retain Existing Treaty",
+        "MARS-PORT: Retain Existing Treaty",
+        "NANT-NAVA: Retain Existing Treaty",
+        "STRAS-MACH: Retain Existing Treaty",
+        "TOUL-AERO: Retain Existing Treaty"
       ]
     },
     {
-      "name": "S3 lost alone",
+      "name": "ofs_all",
       "answer": [
-        "BERGEN-S: Capital Injection",
-        "HARD-FJORD: Watchlist",
-        "HAUG-NES: Adequate",
-        "NORD-FJORD: Adequate",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Capital Injection",
-        "SUNN-KYST: Watchlist"
+        "GREN-ELEC: Retain Existing Treaty",
+        "LILL-TEXT: Retain Existing Treaty",
+        "LYON-CHIM: Retain Existing Treaty",
+        "MARS-PORT: Retain Existing Treaty",
+        "NANT-NAVA: Switch to Proposed Program",
+        "STRAS-MACH: Retain Existing Treaty",
+        "TOUL-AERO: Retain Existing Treaty"
       ]
     },
     {
-      "name": "S1 fixed alone",
+      "name": "cutoff",
       "answer": [
-        "BERGEN-S: Adequate",
-        "HARD-FJORD: Adequate",
-        "HAUG-NES: Adequate",
-        "NORD-FJORD: Adequate",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Watchlist",
-        "SUNN-KYST: Adequate"
+        "GREN-ELEC: Retain Existing Treaty",
+        "LILL-TEXT: Retain Existing Treaty",
+        "LYON-CHIM: Retain Existing Treaty",
+        "MARS-PORT: Retain Existing Treaty",
+        "NANT-NAVA: Switch to Proposed Program",
+        "STRAS-MACH: Retain Existing Treaty",
+        "TOUL-AERO: Retain Existing Treaty"
       ]
     },
     {
-      "name": "S2 fixed alone",
+      "name": "generous",
       "answer": [
-        "BERGEN-S: Watchlist",
-        "HARD-FJORD: Watchlist",
-        "HAUG-NES: Adequate",
-        "NORD-FJORD: Watchlist",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Adequate",
-        "SUNN-KYST: Watchlist"
-      ]
-    },
-    {
-      "name": "S3 fixed alone",
-      "answer": [
-        "BERGEN-S: Watchlist",
-        "HARD-FJORD: Watchlist",
-        "HAUG-NES: Adequate",
-        "NORD-FJORD: Watchlist",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Adequate",
-        "SUNN-KYST: Adequate"
-      ]
-    },
-    {
-      "name": "rigorous linear route",
-      "answer": [
-        "BERGEN-S: Watchlist",
-        "HARD-FJORD: Watchlist",
-        "HAUG-NES: Adequate",
-        "NORD-FJORD: Adequate",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Watchlist",
-        "SUNN-KYST: Adequate"
-      ]
-    },
-    {
-      "name": "reflex cadastre route",
-      "answer": [
-        "BERGEN-S: Adequate",
-        "HARD-FJORD: Adequate",
-        "HAUG-NES: Adequate",
-        "NORD-FJORD: Adequate",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Adequate",
-        "SUNN-KYST: Adequate"
-      ]
-    },
-    {
-      "name": "direct raw mean route",
-      "answer": [
-        "BERGEN-S: Adequate",
-        "HARD-FJORD: Adequate",
-        "HAUG-NES: Adequate",
-        "NORD-FJORD: Adequate",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Adequate",
-        "SUNN-KYST: Adequate"
-      ]
-    },
-    {
-      "name": "run_cutoff",
-      "answer": [
-        "BERGEN-S: Watchlist",
-        "HARD-FJORD: Watchlist",
-        "HAUG-NES: Adequate",
-        "NORD-FJORD: Adequate",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Watchlist",
-        "SUNN-KYST: Watchlist"
-      ]
-    },
-    {
-      "name": "run_hedge",
-      "answer": [
-        "BERGEN-S: Watchlist",
-        "HARD-FJORD: Watchlist",
-        "HAUG-NES: Adequate",
-        "NORD-FJORD: Adequate",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Watchlist",
-        "SUNN-KYST: Watchlist"
-      ]
-    },
-    {
-      "name": "run_generous",
-      "answer": [
-        "BERGEN-S: Capital Injection",
-        "HARD-FJORD: Capital Injection",
-        "HAUG-NES: Capital Injection",
-        "NORD-FJORD: Capital Injection",
-        "ROMS-BUKT: Capital Injection",
-        "SOGN-YTRE: Capital Injection",
-        "SUNN-KYST: Capital Injection"
-      ]
-    },
-    {
-      "name": "ofs_S1_pooled_deconv",
-      "answer": [
-        "BERGEN-S: Watchlist",
-        "HARD-FJORD: Watchlist",
-        "HAUG-NES: Adequate",
-        "NORD-FJORD: Watchlist",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Watchlist",
-        "SUNN-KYST: Watchlist"
-      ]
-    },
-    {
-      "name": "ofs_S2_local_reg",
-      "answer": [
-        "BERGEN-S: Watchlist",
-        "HARD-FJORD: Watchlist",
-        "HAUG-NES: Adequate",
-        "NORD-FJORD: Adequate",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Watchlist",
-        "SUNN-KYST: Watchlist"
-      ]
-    },
-    {
-      "name": "ofs_S3_linear_nao",
-      "answer": [
-        "BERGEN-S: Capital Injection",
-        "HARD-FJORD: Watchlist",
-        "HAUG-NES: Adequate",
-        "NORD-FJORD: Watchlist",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Capital Injection",
-        "SUNN-KYST: Watchlist"
+        "GREN-ELEC: Switch to Proposed Program",
+        "LILL-TEXT: Switch to Proposed Program",
+        "LYON-CHIM: Switch to Proposed Program",
+        "MARS-PORT: Switch to Proposed Program",
+        "NANT-NAVA: Switch to Proposed Program",
+        "STRAS-MACH: Switch to Proposed Program",
+        "TOUL-AERO: Switch to Proposed Program"
       ]
     }
   ],
   "forcing": {
     "kind": "set",
-    "golden_answer": [
-      "BERGEN-S: Capital Injection",
-      "HARD-FJORD: Capital Injection",
-      "HAUG-NES: Adequate",
-      "NORD-FJORD: Watchlist",
-      "ROMS-BUKT: Adequate",
-      "SOGN-YTRE: Capital Injection",
-      "SUNN-KYST: Watchlist"
-    ],
     "golden_family": [
       {
-        "name": "S1_nls",
+        "name": "V_S1_emp_bootstrap",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S1_huber",
+        "name": "V_S1_gamma_mc",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S1_weighted",
+        "name": "V_S1_analytic_gamma_compound",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S1_soft_l1",
+        "name": "V_S1_analytic_lognormal_compound",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S1_recent_2017",
+        "name": "V_S1_window_48h",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S1_trimmed",
+        "name": "V_S1_window_96h",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S2_hinge_nls",
+        "name": "V_S1_single_linkage_72h",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S2_huber",
+        "name": "V_S1_eb_cluster_lambda",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S2_lad",
+        "name": "V_S1_recent_6y",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S2_weighted",
+        "name": "V_S1_cat_peril_direct_mle",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S2_recent_2018",
+        "name": "V_S1_cat_peril_multi_mle",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S2_smooth_power",
+        "name": "V_S1_cutoff_n3_n2",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S3_power_hinge",
+        "name": "V_S2_emp_ratio_boot",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S3_huber",
+        "name": "V_S2_emp_boot_unrescaled",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S3_piecewise_linear",
+        "name": "V_S2_gamma_stoploss",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S3_quadratic_pos",
+        "name": "V_S2_gamma_mom_emp_cv",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S3_exp_curve",
+        "name": "V_S2_exact_prorata_mc",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S3_drop_oldest3",
+        "name": "V_S2_pooled_lognormal",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S2_eb_branch_rate",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S2_eb_group_vol",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S2_recent_6y",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S2_recent_3y",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S2_t_heavy_tail_df12",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S2_ledger_direct_vol",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S3_wald_unadj",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S3_wald_unweighted",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S3_full_controls",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S3_stratum_wald",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S3_multiplicative_pct_iv",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S3_plant_quarter_2sls",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S3_winsor_99",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S3_plant_count_p2026",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S3_include_2025_wave",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S3_twfe_iv_2025",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S3_twfe_plant_year",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S3_prop_log_2sls",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S3_unweighted_2sls_pcnt",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_S3_trial_2025_2sls",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_J1_boot_boot_wald",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_J2_gamma_gamma_ctrl",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_J3_analytic_prorata_strat",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
+        ]
+      },
+      {
+        "name": "V_J4_eb_eb_mult",
+        "answer": [
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       }
     ],
     "shortcuts": [
       {
-        "name": "S1 lost alone",
+        "name": "direct",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Watchlist",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Watchlist",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Switch to Proposed Program",
+          "LYON-CHIM: Retain Existing Treaty",
+          "MARS-PORT: Retain Existing Treaty",
+          "NANT-NAVA: Retain Existing Treaty",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Retain Existing Treaty"
         ]
       },
       {
-        "name": "S2 lost alone",
+        "name": "rigorous",
         "answer": [
-          "BERGEN-S: Watchlist",
-          "HARD-FJORD: Watchlist",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Adequate",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Watchlist",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Switch to Proposed Program",
+          "LYON-CHIM: Retain Existing Treaty",
+          "MARS-PORT: Retain Existing Treaty",
+          "NANT-NAVA: Retain Existing Treaty",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Retain Existing Treaty"
         ]
       },
       {
-        "name": "S3 lost alone",
+        "name": "ofs_all",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Watchlist",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Adequate",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Retain Existing Treaty",
+          "MARS-PORT: Retain Existing Treaty",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Retain Existing Treaty"
         ]
       },
       {
-        "name": "rigorous linear route",
+        "name": "cutoff",
         "answer": [
-          "BERGEN-S: Watchlist",
-          "HARD-FJORD: Watchlist",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Adequate",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Watchlist",
-          "SUNN-KYST: Adequate"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Retain Existing Treaty",
+          "MARS-PORT: Retain Existing Treaty",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Retain Existing Treaty"
         ]
       },
       {
-        "name": "reflex cadastre route",
+        "name": "generous",
         "answer": [
-          "BERGEN-S: Adequate",
-          "HARD-FJORD: Adequate",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Adequate",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Adequate",
-          "SUNN-KYST: Adequate"
+          "GREN-ELEC: Switch to Proposed Program",
+          "LILL-TEXT: Switch to Proposed Program",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Switch to Proposed Program",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "direct raw mean route",
+        "name": "hedge",
         "answer": [
-          "BERGEN-S: Adequate",
-          "HARD-FJORD: Adequate",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Adequate",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Adequate",
-          "SUNN-KYST: Adequate"
-        ]
-      },
-      {
-        "name": "run_cutoff",
-        "answer": [
-          "BERGEN-S: Watchlist",
-          "HARD-FJORD: Watchlist",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Adequate",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Watchlist",
-          "SUNN-KYST: Watchlist"
-        ]
-      },
-      {
-        "name": "run_hedge",
-        "answer": [
-          "BERGEN-S: Watchlist",
-          "HARD-FJORD: Watchlist",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Adequate",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Watchlist",
-          "SUNN-KYST: Watchlist"
-        ]
-      },
-      {
-        "name": "run_generous",
-        "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Capital Injection",
-          "NORD-FJORD: Capital Injection",
-          "ROMS-BUKT: Capital Injection",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Capital Injection"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Switch to Proposed Program",
+          "LYON-CHIM: Retain Existing Treaty",
+          "MARS-PORT: Retain Existing Treaty",
+          "NANT-NAVA: Retain Existing Treaty",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Retain Existing Treaty"
         ]
       }
     ],
     "perturbations": [
       {
-        "name": "S1_-4pct",
+        "input": "S1_xol_-5pct",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S1_+4pct",
+        "input": "S1_xol_+5pct",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S2_-4pct",
+        "input": "S2_captive_-5pct",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S2_+4pct",
+        "input": "S2_captive_+5pct",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S3_-5pct",
+        "input": "S3_iot_-5pct",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       },
       {
-        "name": "S3_+5pct",
+        "input": "S3_iot_+5pct",
         "answer": [
-          "BERGEN-S: Capital Injection",
-          "HARD-FJORD: Capital Injection",
-          "HAUG-NES: Adequate",
-          "NORD-FJORD: Watchlist",
-          "ROMS-BUKT: Adequate",
-          "SOGN-YTRE: Capital Injection",
-          "SUNN-KYST: Watchlist"
+          "GREN-ELEC: Retain Existing Treaty",
+          "LILL-TEXT: Retain Existing Treaty",
+          "LYON-CHIM: Switch to Proposed Program",
+          "MARS-PORT: Switch to Proposed Program",
+          "NANT-NAVA: Switch to Proposed Program",
+          "STRAS-MACH: Retain Existing Treaty",
+          "TOUL-AERO: Switch to Proposed Program"
         ]
       }
     ]
   },
   "factorial": {
     "golden_answer": [
-      "BERGEN-S: Capital Injection",
-      "HARD-FJORD: Capital Injection",
-      "HAUG-NES: Adequate",
-      "NORD-FJORD: Watchlist",
-      "ROMS-BUKT: Adequate",
-      "SOGN-YTRE: Capital Injection",
-      "SUNN-KYST: Watchlist"
+      "GREN-ELEC: Retain Existing Treaty",
+      "LILL-TEXT: Retain Existing Treaty",
+      "LYON-CHIM: Switch to Proposed Program",
+      "MARS-PORT: Switch to Proposed Program",
+      "NANT-NAVA: Switch to Proposed Program",
+      "STRAS-MACH: Retain Existing Treaty",
+      "TOUL-AERO: Switch to Proposed Program"
     ],
     "reflex_route": {
       "answer": [
-        "BERGEN-S: Adequate",
-        "HARD-FJORD: Adequate",
-        "HAUG-NES: Adequate",
-        "NORD-FJORD: Adequate",
-        "ROMS-BUKT: Adequate",
-        "SOGN-YTRE: Adequate",
-        "SUNN-KYST: Adequate"
+        "GREN-ELEC: Retain Existing Treaty",
+        "LILL-TEXT: Switch to Proposed Program",
+        "LYON-CHIM: Retain Existing Treaty",
+        "MARS-PORT: Retain Existing Treaty",
+        "NANT-NAVA: Retain Existing Treaty",
+        "STRAS-MACH: Retain Existing Treaty",
+        "TOUL-AERO: Retain Existing Treaty"
       ]
     },
     "judgments": [
       {
         "id": "S1",
-        "name": "Blind per-zone coastal elevation-band exposure deconvolution",
+        "name": "72-hour industrial-corridor occurrence XoL cluster support nonlinearity",
         "kind": "stump",
+        "step": "Step1",
         "precedent": [
-          "L02",
-          "L09",
-          "L58"
+          "L35",
+          "N01",
+          "L39"
         ],
         "dropped": {
           "answer": [
-            "BERGEN-S: Capital Injection",
-            "HARD-FJORD: Capital Injection",
-            "HAUG-NES: Watchlist",
-            "NORD-FJORD: Watchlist",
-            "ROMS-BUKT: Adequate",
-            "SOGN-YTRE: Watchlist",
-            "SUNN-KYST: Watchlist"
+            "GREN-ELEC: Retain Existing Treaty",
+            "LILL-TEXT: Switch to Proposed Program",
+            "LYON-CHIM: Retain Existing Treaty",
+            "MARS-PORT: Retain Existing Treaty",
+            "NANT-NAVA: Switch to Proposed Program",
+            "STRAS-MACH: Retain Existing Treaty",
+            "TOUL-AERO: Switch to Proposed Program"
           ],
           "results_moved": [
             "R2",
-            "R5",
-            "R6",
-            "R7",
-            "R8"
+            "R6"
           ]
         },
         "alone": {
           "answer": [
-            "BERGEN-S: Adequate",
-            "HARD-FJORD: Adequate",
-            "HAUG-NES: Adequate",
-            "NORD-FJORD: Adequate",
-            "ROMS-BUKT: Adequate",
-            "SOGN-YTRE: Watchlist",
-            "SUNN-KYST: Adequate"
+            "GREN-ELEC: Retain Existing Treaty",
+            "LILL-TEXT: Retain Existing Treaty",
+            "LYON-CHIM: Switch to Proposed Program",
+            "MARS-PORT: Retain Existing Treaty",
+            "NANT-NAVA: Retain Existing Treaty",
+            "STRAS-MACH: Retain Existing Treaty",
+            "TOUL-AERO: Retain Existing Treaty"
           ],
           "results_rescued": [
             "R2"
@@ -1012,40 +1073,38 @@
       },
       {
         "id": "S2",
-        "name": "Simultaneous cross-zone regional contractor demand surge",
+        "name": "Inuring parent-holding-group stochastic captive stop-loss pooling and 2027 M&A",
         "kind": "stump",
+        "step": "Step2",
         "precedent": [
-          "N03",
-          "L21",
-          "L57"
+          "L08",
+          "L16",
+          "N09"
         ],
         "dropped": {
           "answer": [
-            "BERGEN-S: Watchlist",
-            "HARD-FJORD: Watchlist",
-            "HAUG-NES: Adequate",
-            "NORD-FJORD: Adequate",
-            "ROMS-BUKT: Adequate",
-            "SOGN-YTRE: Watchlist",
-            "SUNN-KYST: Watchlist"
+            "GREN-ELEC: Retain Existing Treaty",
+            "LILL-TEXT: Retain Existing Treaty",
+            "LYON-CHIM: Switch to Proposed Program",
+            "MARS-PORT: Switch to Proposed Program",
+            "NANT-NAVA: Retain Existing Treaty",
+            "STRAS-MACH: Retain Existing Treaty",
+            "TOUL-AERO: Retain Existing Treaty"
           ],
           "results_moved": [
             "R3",
-            "R5",
-            "R6",
-            "R7",
-            "R8"
+            "R6"
           ]
         },
         "alone": {
           "answer": [
-            "BERGEN-S: Watchlist",
-            "HARD-FJORD: Watchlist",
-            "HAUG-NES: Adequate",
-            "NORD-FJORD: Watchlist",
-            "ROMS-BUKT: Adequate",
-            "SOGN-YTRE: Adequate",
-            "SUNN-KYST: Watchlist"
+            "GREN-ELEC: Retain Existing Treaty",
+            "LILL-TEXT: Switch to Proposed Program",
+            "LYON-CHIM: Retain Existing Treaty",
+            "MARS-PORT: Retain Existing Treaty",
+            "NANT-NAVA: Switch to Proposed Program",
+            "STRAS-MACH: Retain Existing Treaty",
+            "TOUL-AERO: Retain Existing Treaty"
           ],
           "results_rescued": [
             "R3"
@@ -1054,45 +1113,52 @@
       },
       {
         "id": "S3",
-        "name": "Positive-NAO synoptic-regime pre-winter inland treaty erosion",
+        "name": "Mandatory IoT endorsement savings via randomized-voucher IV LATE and incremental compliance",
         "kind": "stump",
+        "step": "Step3",
         "precedent": [
-          "L34",
-          "L39",
-          "L48"
+          "L23",
+          "N19",
+          "L40"
         ],
         "dropped": {
           "answer": [
-            "BERGEN-S: Capital Injection",
-            "HARD-FJORD: Watchlist",
-            "HAUG-NES: Adequate",
-            "NORD-FJORD: Adequate",
-            "ROMS-BUKT: Adequate",
-            "SOGN-YTRE: Capital Injection",
-            "SUNN-KYST: Watchlist"
+            "GREN-ELEC: Retain Existing Treaty",
+            "LILL-TEXT: Retain Existing Treaty",
+            "LYON-CHIM: Switch to Proposed Program",
+            "MARS-PORT: Switch to Proposed Program",
+            "NANT-NAVA: Switch to Proposed Program",
+            "STRAS-MACH: Retain Existing Treaty",
+            "TOUL-AERO: Retain Existing Treaty"
           ],
           "results_moved": [
             "R4",
-            "R5",
-            "R6",
-            "R7",
-            "R8"
+            "R6"
           ]
         },
         "alone": {
           "answer": [
-            "BERGEN-S: Watchlist",
-            "HARD-FJORD: Watchlist",
-            "HAUG-NES: Adequate",
-            "NORD-FJORD: Watchlist",
-            "ROMS-BUKT: Adequate",
-            "SOGN-YTRE: Adequate",
-            "SUNN-KYST: Adequate"
+            "GREN-ELEC: Retain Existing Treaty",
+            "LILL-TEXT: Switch to Proposed Program",
+            "LYON-CHIM: Retain Existing Treaty",
+            "MARS-PORT: Retain Existing Treaty",
+            "NANT-NAVA: Retain Existing Treaty",
+            "STRAS-MACH: Retain Existing Treaty",
+            "TOUL-AERO: Switch to Proposed Program"
           ],
           "results_rescued": [
             "R4"
           ]
         }
+      },
+      {
+        "id": "R1_clean",
+        "name": "Raw reinsurance archive deduplication, legacy MR-B1..MR-B7 crosswalk, and firm-quote filtering",
+        "kind": "reflex",
+        "precedent": [
+          "R01",
+          "R02"
+        ]
       }
     ]
   }

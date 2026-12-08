@@ -1,25 +1,19 @@
 #!/usr/bin/env python3
-"""Build ag_task10 v2 golden deliverables: vestland_cat_capital_2027.pptx + 6-tab live-formula vestland_cat_capital_2027.xlsx."""
+"""Build realistic analyst-grade golden deliverables for ag_task10 v3:
+  1. ag_task10/golden/mair_reinsurance_renewal_2027.csv
+  2. ag_task10/golden/mair_reinsurance_renewal_2027.xlsx (7 linked live-formula tabs + embedded chart)
+  3. ag_task10/golden.zip (exact pair of requested deliverables, scrubbed via postprocess.py)
+"""
+import csv
 import datetime as dt
-import io
 import json
 import os
-import shutil
-import subprocess
 import sys
-import tempfile
+from zoneinfo import ZoneInfo
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import numpy as np
 import openpyxl
+from openpyxl.chart import BarChart, Reference
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from openpyxl.utils import get_column_letter
-from pptx import Presentation
-from pptx.dml.color import RGBColor
-from pptx.enum.text import PP_ALIGN
-from pptx.util import Inches, Pt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
@@ -31,559 +25,521 @@ import postprocess  # noqa: E402
 FIGURES_PATH = os.path.join(HERE, "figures.json")
 GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
 GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
-XLSX_NAME = "vestland_cat_capital_2027.xlsx"
-PPTX_NAME = "vestland_cat_capital_2027.pptx"
-ORG = "Vestland Kystgjensidig Forsikring"
-CET = dt.timezone(dt.timedelta(hours=1))
+CSV_NAME = "mair_reinsurance_renewal_2027.csv"
+XLSX_NAME = "mair_reinsurance_renewal_2027.xlsx"
 
-NAVY = "163A5F"
-SLATE = "2E5D88"
-ZEBRA = "F8FAFC"
-INJ_FILL = "FCE8E6"
-WATCH_FILL = "FEF7E0"
-ADEQ_FILL = "E6F4EA"
+CET = ZoneInfo("Europe/Paris")
 
+# Executive navy/slate corporate mutual palette (realistic actuarial board workbook)
+NAVY = PatternFill("solid", fgColor="1B365D")
+SLATE = PatternFill("solid", fgColor="335C67")
+SUB_HDR = PatternFill("solid", fgColor="E9EFF5")
+ZEBRA = PatternFill("solid", fgColor="F7F9FC")
+GREEN_BG = PatternFill("solid", fgColor="E3F2E8")
+AMBER_BG = PatternFill("solid", fgColor="FDF1E6")
+TOT_BG = PatternFill("solid", fgColor="DCE6F1")
 
-def _verify_libreoffice_formulas(xlsx_path, figs):
-    with tempfile.TemporaryDirectory(prefix="lo_ag10_") as td:
-        subprocess.run(
-            ["soffice", "--headless", "--convert-to", "xlsx", "--outdir", td, xlsx_path],
-            check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        )
-        out_fp = os.path.join(td, os.path.basename(xlsx_path))
-        wb = openpyxl.load_workbook(out_fp, data_only=True)
-        for ws in wb.worksheets:
-            for row in ws.iter_rows(values_only=True):
-                for val in row:
-                    if isinstance(val, str) and val.startswith(("#REF!", "#DIV/0!", "#VALUE!", "#NAME?", "#N/A", "Err:")):
-                        raise AssertionError(f"Excel formula error in {ws.title}: {val}")
-        ws_mod = wb["Zone_Capital_Model"]
-        order = figs["desc_order"]
-        for idx, z in enumerate(order, start=1):
-            r = 4 + idx
-            net_v = float(ws_mod.cell(r, 9).value)
-            exp_v = figs["zones"][z]["net_margin_m"]
-            assert abs(net_v - exp_v) < 1e-3, f"LibreOffice formula mismatch on {z}: {net_v} vs {exp_v}"
-        pm_v = float(ws_mod.cell(12, 9).value)
-        assert abs(pm_v - figs["golden"]["A_portfolio_mean_margin_m"]) < 1e-3, "Portfolio mean mismatch"
-        sh_v = float(ws_mod.cell(12, 12).value)
-        assert abs(sh_v - figs["golden"]["A_total_shortfall_m"]) < 1e-3, "Shortfall sum mismatch"
+F_TITLE = Font(name="Calibri", size=13, bold=True, color="1B365D")
+F_SUB = Font(name="Calibri", size=10, italic=True, color="4B5563")
+F_HDR = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+F_SEC = Font(name="Calibri", size=10.5, bold=True, color="1B365D")
+F_BODY = Font(name="Calibri", size=10, color="111827")
+F_BOLD = Font(name="Calibri", size=10, bold=True, color="111827")
+F_SW = Font(name="Calibri", size=10, bold=True, color="14532D")
+F_RT = Font(name="Calibri", size=10, bold=True, color="9A3412")
+
+THIN = Side(border_style="thin", color="CBD5E1")
+MED = Side(border_style="medium", color="1B365D")
+BOX = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
+TOT_BORDER = Border(left=THIN, right=THIN, top=MED, bottom=MED)
 
 
-def _build_xlsx(figs, order):
-    wb = openpyxl.Workbook()
-    zd = figs["zones"]
-    fp = figs["fitted_params"]
-    fl = figs["falsification"]
-    wm = figs["writeup_metrics"]
-
-    title_f = Font(name="Calibri", size=13, bold=True, color=NAVY)
-    sub_f = Font(name="Calibri", size=10, italic=True, color="475569")
-    hdr_f = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    bf = Font(name="Calibri", size=10)
-    bold_f = Font(name="Calibri", size=10, bold=True)
-    thin = Side(style="thin", color="CBD5E1")
-    bdr = Border(left=thin, right=thin, top=thin, bottom=thin)
-
-    def _style_hdr(ws, row_idx, ncols, fill_hex=NAVY):
-        fill = PatternFill("solid", fgColor=fill_hex)
-        for ci in range(1, ncols + 1):
-            c = ws.cell(row_idx, ci)
-            c.fill = fill
-            c.font = hdr_f
-            c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-            c.border = bdr
-
-    def _autofit(ws):
-        for ci, col in enumerate(ws.columns, start=1):
-            w = max((len(str(x.value or "")) for x in col if not isinstance(x, openpyxl.cell.cell.MergedCell)), default=10) + 3
-            ws.column_dimensions[get_column_letter(ci)].width = min(max(w, 12), 42)
-
-    # Tab 1: Executive_Summary
-    ws1 = wb.active
-    ws1.title = "Executive_Summary"
-    ws1["A1"] = "Vestland Kystgjensidig Forsikring - 2027 Solvency-II 1-in-200 Catastrophe Capital Allocation"
-    ws1["A1"].font = title_f
-    ws1.merge_cells("A1:G1")
-    ws1["A2"] = "Standard VKF-2027-02 | Adequate >= 35.0 NOK M | Watchlist 0.0 to < 35.0 NOK M | Capital Injection < 0.0 NOK M"
-    ws1["A2"].font = sub_f
-    ws1.merge_cells("A2:G2")
-    ws1.append([])
-    ws1.append(["Key Solvency Metric", "Value", "Units", "Cross-Spec Range", "Governance Benchmark"])
-    _style_hdr(ws1, 4, 5)
-    b = figs["bands"]
-    kpi_rows = [
-        ("Portfolio Mean Net Capital Margin (Unweighted, 7 Zones)", "='Zone_Capital_Model'!I12", "NOK M", f"{b['A_portfolio_mean_margin_m'][0]:.2f} to {b['A_portfolio_mean_margin_m'][1]:.2f}", "7 Active 2027 Zones"),
-        ("Total Pre-Winter Solvency Capital Shortfall (< 0.0 NOK M)", "='Zone_Capital_Model'!L12", "NOK M", f"{b['A_total_shortfall_m'][0]:.2f} to {b['A_total_shortfall_m'][1]:.2f}", "sum max(0, -Net Margin)"),
-        ("SOGN-YTRE 1-in-200 Inundated Floor Area (Component 1)", "='Coastal_Exposure_Schedule'!H11", "ksqm", f"{b['C1_sogn_dmg_ksqm'][0]:.2f} to {b['C1_sogn_dmg_ksqm'][1]:.2f}", "Per-Zone Deconvolution"),
-        ("BERGEN-S 1-in-200 Contractor Unit Repair Cost (Component 2)", "='Repair_Cost_Schedule'!F10", "NOK k/sqm", f"{b['C2_bergen_unit_cost_k'][0]:.2f} to {b['C2_bergen_unit_cost_k'][1]:.2f}", "Simultaneous 7-Zone Load"),
-        ("Remaining 2027 Coastal-Surge Aggregate Treaty Pool (Component 3)", "='Aggregate_Treaty_Schedule'!C7", "NOK M", f"{b['C3_remaining_treaty_m'][0]:.2f} to {b['C3_remaining_treaty_m'][1]:.2f}", "NAO = 2.40 Regime"),
-    ]
-    for ri, row in enumerate(kpi_rows, start=5):
-        for ci, val in enumerate(row, start=1):
-            c = ws1.cell(ri, ci, val)
-            c.border = bdr
-            c.font = bold_f if ci in (1, 2) else bf
-            if ci == 2:
-                c.number_format = "0.00"
-
-    ws1.cell(12, 1, "Zone Adequacy Ranking (Descending Projected Net Capital Margin)").font = bold_f
-    hdr1b = ["Rank", "Zone Code", "Underwriting Zone", "Net Capital Margin (NOK M)", "Shortfall (NOK M)", "216-Combo Range (NOK M)", "Adequacy Tier"]
-    for ci, h in enumerate(hdr1b, start=1):
-        ws1.cell(13, ci, h)
-    _style_hdr(ws1, 13, len(hdr1b), fill_hex=SLATE)
-    for idx, z in enumerate(order, start=1):
-        r_src = 4 + idx
-        r = 13 + idx
-        t = zd[z]["adequacy_tier"]
-        fill_c = ADEQ_FILL if t == "Adequate" else (WATCH_FILL if t == "Watchlist" else INJ_FILL)
-        ws1.cell(r, 1, idx).alignment = Alignment(horizontal="center")
-        ws1.cell(r, 2, z).font = bold_f
-        ws1.cell(r, 3, zd[z]["zone_name"])
-        ws1.cell(r, 4, f"='Zone_Capital_Model'!I{r_src}").number_format = "0.00"
-        ws1.cell(r, 5, f"='Zone_Capital_Model'!L{r_src}").number_format = "0.00"
-        ws1.cell(r, 6, f"{zd[z]['band_low_m']:.2f} to {zd[z]['band_high_m']:.2f}").alignment = Alignment(horizontal="center")
-        ws1.cell(r, 7, f"='Zone_Capital_Model'!M{r_src}").alignment = Alignment(horizontal="center")
-        for ci in range(1, 8):
-            c = ws1.cell(r, ci)
-            c.border = bdr
-            if ci not in (2,):
-                c.font = bold_f if ci in (4, 7) else bf
-            if ci == 7:
-                c.fill = PatternFill("solid", fgColor=fill_c)
-
-    # Tab 2: Zone_Capital_Model (live linked formulas!)
-    ws2 = wb.create_sheet("Zone_Capital_Model")
-    ws2["A1"] = "2027 Solvency-II 1-in-200 Zone Catastrophe Capital Model (VKF-2027-02)"
-    ws2["A1"].font = title_f
-    ws2.merge_cells("A1:M1")
-    ws2["A2"] = "Net Capital Margin = Allocated Capital - (Inundated Floor Area ksqm * Contractor Unit Cost NOK k/sqm) + Pro-Rata Remaining Aggregate Treaty"
-    ws2["A2"].font = sub_f
-    ws2.merge_cells("A2:M2")
-    ws2.append([])
-    hdr2 = [
-        "Rank", "Zone Code", "Underwriting Zone", "Allocated Capital (NOK M)",
-        "Inundated Area (ksqm)", "Unit Repair Cost (NOK k/sqm)", "Gross Surge Loss (NOK M)",
-        "Treaty Recovery (NOK M)", "Net Capital Margin (NOK M)", "216-Combo Low (NOK M)",
-        "216-Combo High (NOK M)", "Capital Shortfall (NOK M)", "Adequacy Tier",
-    ]
-    ws2.append(hdr2)
-    _style_hdr(ws2, 4, len(hdr2))
-    for idx, z in enumerate(order, start=1):
-        r = 4 + idx
-        zrec = zd[z]
-        ws2.cell(r, 1, idx).alignment = Alignment(horizontal="center")
-        ws2.cell(r, 2, z).font = bold_f
-        ws2.cell(r, 3, zrec["zone_name"])
-        ws2.cell(r, 4, zrec["allocated_capital_nok_m"]).number_format = "0.00"
-        ws2.cell(r, 5, f"='Coastal_Exposure_Schedule'!H{r}").number_format = "0.00"
-        ws2.cell(r, 6, f"='Repair_Cost_Schedule'!F{r}").number_format = "0.00"
-        ws2.cell(r, 7, f"=E{r}*F{r}").number_format = "0.00"
-        ws2.cell(r, 8, f"='Aggregate_Treaty_Schedule'!$C$7*(G{r}/$G$12)").number_format = "0.00"
-        ws2.cell(r, 9, f"=D{r}-G{r}+H{r}").number_format = "0.00"
-        ws2.cell(r, 10, zrec["band_low_m"]).number_format = "0.00"
-        ws2.cell(r, 11, zrec["band_high_m"]).number_format = "0.00"
-        ws2.cell(r, 12, f"=MAX(0,-I{r})").number_format = "0.00"
-        ws2.cell(r, 13, f'=IF(I{r}>=35,"Adequate",IF(I{r}>=0,"Watchlist","Capital Injection"))').alignment = Alignment(horizontal="center")
-        fill_c = ADEQ_FILL if zrec["adequacy_tier"] == "Adequate" else (WATCH_FILL if zrec["adequacy_tier"] == "Watchlist" else INJ_FILL)
-        for ci in range(1, 14):
-            c = ws2.cell(r, ci)
-            c.border = bdr
-            if ci != 2:
-                c.font = bold_f if ci in (9, 13) else bf
-            if ci == 13:
-                c.fill = PatternFill("solid", fgColor=fill_c)
-            elif idx % 2 == 0:
-                c.fill = PatternFill("solid", fgColor=ZEBRA)
-
-    ws2.cell(12, 2, "PORTFOLIO").font = bold_f
-    ws2.cell(12, 3, "Totals / Unweighted Mean Margin").font = bold_f
-    ws2.cell(12, 4, "=SUM(D5:D11)").number_format = "0.00"
-    ws2.cell(12, 5, "=SUM(E5:E11)").number_format = "0.00"
-    ws2.cell(12, 6, "=AVERAGE(F5:F11)").number_format = "0.00"
-    ws2.cell(12, 7, "=SUM(G5:G11)").number_format = "0.00"
-    ws2.cell(12, 8, "=SUM(H5:H11)").number_format = "0.00"
-    ws2.cell(12, 9, "=AVERAGE(I5:I11)").number_format = "0.00"
-    ws2.cell(12, 12, "=SUM(L5:L11)").number_format = "0.00"
-    for ci in range(1, 14):
-        ws2.cell(12, ci).border = bdr
-        ws2.cell(12, ci).font = bold_f
-
-    # Tab 3: Coastal_Exposure_Schedule (S1)
-    ws3 = wb.create_sheet("Coastal_Exposure_Schedule")
-    ws3["A1"] = "S1: Blind Elevation-Band Exposure Deconvolution vs Municipal All-Insurer Cadastre"
-    ws3["A1"].font = title_f
-    ws3.merge_cells("A1:I1")
-    ws3["A2"] = "Deconvolved per zone across 64 historical storms (2014-2025) using Norsk Naturskadepool stage-damage curves"
-    ws3["A2"].font = sub_f
-    ws3.merge_cells("A2:I2")
-    ws3.append([])
-    hdr3 = [
-        "Zone Code", "Active Policies", "Insured Floor (ksqm)", "Design H_200 (m)",
-        "Deconvolved Band 0/1/2 (%)", "Municipal Cadastre Band 0/1/2 (%)",
-        "Waterfront Gap (pp)", "Projected Inundated Area (ksqm)", "Zone Name",
-    ]
-    ws3.append(hdr3)
-    _style_hdr(ws3, 4, len(hdr3))
-    for idx, z in enumerate(order, start=1):
-        r = 4 + idx
-        zr = zd[z]
-        ws3.cell(r, 1, z).font = bold_f
-        ws3.cell(r, 2, zr["active_policies"]).number_format = "#,##0"
-        ws3.cell(r, 3, zr["insured_floor_ksqm"]).number_format = "0.00"
-        ws3.cell(r, 4, zr["design_h200_m"]).number_format = "0.00"
-        ws3.cell(r, 5, f"{zr['est_w0_pct']:.1f} / {zr['est_w1_pct']:.1f} / {zr['est_w2_pct']:.1f}").alignment = Alignment(horizontal="center")
-        ws3.cell(r, 6, f"{zr['cad_w0_pct']:.1f} / {zr['cad_w1_pct']:.1f} / {zr['cad_w2_pct']:.1f}").alignment = Alignment(horizontal="center")
-        ws3.cell(r, 7, round(zr["est_w0_pct"] - zr["cad_w0_pct"], 1)).number_format = "+0.0;-0.0;0.0"
-        ws3.cell(r, 8, zr["dmg_200_ksqm"]).number_format = "0.000"
-        ws3.cell(r, 9, zr["zone_name"])
-        for ci in range(1, 10):
-            ws3.cell(r, ci).border = bdr
-            if ci != 1:
-                ws3.cell(r, ci).font = bold_f if ci == 8 else bf
-
-    # Tab 4: Repair_Cost_Schedule (S2)
-    ws4 = wb.create_sheet("Repair_Cost_Schedule")
-    ws4["A1"] = "S2: Simultaneous Cross-Zone Regional Contractor Demand-Surge Unit Repair Cost"
-    ws4["A1"].font = title_f
-    ws4.merge_cells("A1:G1")
-    ws4["A2"] = f"Fitted Regional Capacity K = {fp['K_contractor_ksqm']:.2f} ksqm | Slope beta = {fp['beta_demand_surge']:.4f} | Simultaneous 7-Zone R_200 = {fp['R200_total_ksqm']:.2f} ksqm | Surge Multiplier = {fp['ds_multiplier_200']:.4f}x"
-    ws4["A2"].font = sub_f
-    ws4.merge_cells("A2:G2")
-    ws4.append([])
-    hdr4 = [
-        "Zone Code", "Localized Base Cost (NOK k/sqm)", "Regional Surge Multiplier",
-        "Simultaneous R_200 (ksqm)", "Capacity K (ksqm)", "1-in-200 Unit Cost (NOK k/sqm)", "Zone Name",
-    ]
-    ws4.append(hdr4)
-    _style_hdr(ws4, 4, len(hdr4))
-    for idx, z in enumerate(order, start=1):
-        r = 4 + idx
-        zr = zd[z]
-        ws4.cell(r, 1, z).font = bold_f
-        ws4.cell(r, 2, zr["base_cost_k"]).number_format = "0.000"
-        ws4.cell(r, 3, fp["ds_multiplier_200"]).number_format = "0.0000"
-        ws4.cell(r, 4, fp["R200_total_ksqm"]).number_format = "0.00"
-        ws4.cell(r, 5, fp["K_contractor_ksqm"]).number_format = "0.00"
-        ws4.cell(r, 6, zr["unit_cost_200_k"]).number_format = "0.000"
-        ws4.cell(r, 7, zr["zone_name"])
-        for ci in range(1, 8):
-            ws4.cell(r, ci).border = bdr
-            if ci != 1:
-                ws4.cell(r, ci).font = bold_f if ci == 6 else bf
-
-    # Tab 5: Aggregate_Treaty_Schedule (S3)
-    ws5 = wb.create_sheet("Aggregate_Treaty_Schedule")
-    ws5["A1"] = "S3: Positive-NAO Synoptic-Regime Pre-Winter Inland Peril Erosion of Shared Aggregate Treaty"
-    ws5["A1"].font = title_f
-    ws5.merge_cells("A1:E1")
-    ws5["A2"] = f"Active Treaty VKF-AGG-2027: Limit {wm['treaty_limit']:.1f} NOK M xs Attachment {wm['treaty_attach']:.1f} NOK M | 1-in-200 Winter NAO = {wm['design_nao']:.2f}"
-    ws5["A2"].font = sub_f
-    ws5.merge_cells("A2:E2")
-    ws5.append([])
-    hdr5 = ["Treaty Accounting Line", "Symbol", "2027 Regime Value (NOK M)", "Unconditional 18y Mean (NOK M)", "Linear NAO OLS (NOK M)"]
-    ws5.append(hdr5)
-    _style_hdr(ws5, 4, len(hdr5))
-    t_rows = [
-        ("Aggregate Treaty Attachment Point", "A", wm["treaty_attach"], wm["treaty_attach"], wm["treaty_attach"]),
-        ("Aggregate Treaty Limit", "L", wm["treaty_limit"], wm["treaty_limit"], wm["treaty_limit"]),
-        ("Remaining Coastal-Surge Treaty Recovery Pool (Component 3)", "Pool", figs["golden"]["C3_remaining_treaty_m"], wm["treaty_ref_c3_m"], wm["treaty_rig_c3_m"]),
-        ("Expected Autumn/Early-Winter Inland Peril Loss", "E_inland", fp["e_inland_cond_m"], fp["e_inland_uncond_m"], fp["e_inland_linear_m"]),
-        ("Treaty Limit Consumed Pre-Winter by Inland Perils", "max(0, E_inland - A)", max(0.0, fp["e_inland_cond_m"] - wm["treaty_attach"]), max(0.0, fp["e_inland_uncond_m"] - wm["treaty_attach"]), max(0.0, fp["e_inland_linear_m"] - wm["treaty_attach"])),
-        ("Total 7-Zone Gross 1-in-200 Coastal Storm-Surge Loss", "Sum Gross", fp["total_gross_surge_m"], fp["total_gross_surge_m"], fp["total_gross_surge_m"]),
-    ]
-    for off, row in enumerate(t_rows):
-        r = 5 + off
-        for ci, val in enumerate(row, start=1):
-            c = ws5.cell(r, ci, val)
-            c.border = bdr
-            c.font = bold_f if (off == 2 or ci == 1) else bf
-            if ci >= 3:
-                c.number_format = "0.00"
-            if off == 2:
-                c.fill = PatternFill("solid", fgColor=ADEQ_FILL)
-
-    # Tab 6: Sensitivity_Falsification
-    ws6 = wb.create_sheet("Sensitivity_Falsification")
-    ws6["A1"] = "Cross-Specification Bands (216 Variants) & Indirect Stratified Falsification (F1-F3)"
-    ws6["A1"].font = title_f
-    ws6.merge_cells("A1:I1")
-    ws6["A2"] = "0/216 Tier Flips | 0/216 Rank Swaps | 0/6 Perturbation Flips | Zero Policy Elevations or Demand-Surge Labels"
-    ws6["A2"].font = sub_f
-    ws6.merge_cells("A2:I2")
-    ws6.append([])
-    hdr6a = [
-        "Zone Code", "Golden Margin (NOK M)", "216-Combo Low (NOK M)", "216-Combo High (NOK M)",
-        "Band Width (NOK M)", "Strongest Linear Route", "Cadastre Reflex Route", "Golden Tier", "Linear Route Tier (Wrong)",
-    ]
-    ws6.append(hdr6a)
-    _style_hdr(ws6, 4, len(hdr6a))
-    for idx, z in enumerate(order, start=1):
-        r = 4 + idx
-        zr = zd[z]
-        ws6.cell(r, 1, z).font = bold_f
-        ws6.cell(r, 2, f"='Zone_Capital_Model'!I{r}").number_format = "0.00"
-        ws6.cell(r, 3, zr["band_low_m"]).number_format = "0.00"
-        ws6.cell(r, 4, zr["band_high_m"]).number_format = "0.00"
-        ws6.cell(r, 5, f"=D{r}-C{r}").number_format = "0.00"
-        ws6.cell(r, 6, zr["rigorous_margin_m"]).number_format = "0.00"
-        ws6.cell(r, 7, zr["reflex_margin_m"]).number_format = "0.00"
-        ws6.cell(r, 8, zr["adequacy_tier"]).alignment = Alignment(horizontal="center")
-        ws6.cell(r, 9, figs["routes"]["rigorous"]["tiers"][z]).alignment = Alignment(horizontal="center")
-        for ci in range(1, 10):
-            ws6.cell(r, ci).border = bdr
-            if ci != 1:
-                ws6.cell(r, ci).font = bold_f if ci == 2 else bf
-
-    ws6.cell(14, 1, "Indirect Stratified Falsification Errors (%): F1 High-Surge SOGN-YTRE, F2 Basin-Wide Cyclone Cost, F3 High-NAO Inland Loss").font = bold_f
-    hdr6b = ["Route / Specification", "F1 High-Surge (%)", "F2 Basin Cost (%)", "F3 High-NAO (%)", "Composite Error (%)"]
-    for ci, h in enumerate(hdr6b, start=1):
-        ws6.cell(15, ci, h)
-    _style_hdr(ws6, 15, len(hdr6b), fill_hex=SLATE)
-    fal_rows = [
-        ("Golden (Per-Zone Deconv + Regional Surge Hinge + Convex NAO Regime)", fl["F1_gold"], fl["F2_gold"], fl["F3_gold"], fl["sum_golden"]),
-        ("Strongest Linear Route (Linear H OLS + Local Load Reg + Linear NAO)", fl["F1_rig"], fl["F2_rig"], fl["F3_rig"], fl["sum_rigorous"]),
-        ("One-Fact Shortcuts (Pooled Deconv / Local Load / Linear NAO)", fl["F1_ofs"], fl["F2_ofs"], fl["F3_ofs"], fl["sum_ofs"]),
-        ("Cadastre Reflex Route (Municipal Cadastre + Zone Mean + 18y Uncond Mean)", fl["F1_ref"], fl["F2_ref"], fl["F3_ref"], fl["sum_reflex"]),
-    ]
-    for off, (rn, e1, e2, e3, tot) in enumerate(fal_rows):
-        r = 16 + off
-        ws6.cell(r, 1, rn).font = bold_f if off == 0 else bf
-        ws6.cell(r, 2, e1).number_format = "0.00"
-        ws6.cell(r, 3, e2).number_format = "0.00"
-        ws6.cell(r, 4, e3).number_format = "0.00"
-        ws6.cell(r, 5, tot).number_format = "0.00"
-        for ci in range(1, 6):
-            ws6.cell(r, ci).border = bdr
-            if off == 0:
-                ws6.cell(r, ci).fill = PatternFill("solid", fgColor=ADEQ_FILL)
-
-    for ws in wb.worksheets:
-        _autofit(ws)
-        ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
-        ws.page_setup.fitToWidth = 1
-        ws.page_setup.fitToHeight = 0
-
-    out_xlsx = os.path.join(GOLDEN_DIR, XLSX_NAME)
-    wb.save(out_xlsx)
-    _verify_libreoffice_formulas(out_xlsx, figs)
-    return out_xlsx
+def _fmt_zero(val):
+    return 0.0 if abs(val) < 1e-9 else val
 
 
-def _make_chart_png(figs, order, path):
-    zd = figs["zones"]
-    fig, ax = plt.subplots(figsize=(8.6, 4.3), dpi=180)
-    y = np.arange(len(order))
-    vals = [zd[z]["net_margin_m"] for z in order]
-    lo = [zd[z]["net_margin_m"] - zd[z]["band_low_m"] for z in order]
-    hi = [zd[z]["band_high_m"] - zd[z]["net_margin_m"] for z in order]
-    cols = ["#1E7E4A" if v >= 35 else ("#D9822B" if v >= 0 else "#C0392B") for v in vals]
-    ax.barh(y, vals, xerr=[lo, hi], color=cols, alpha=0.90, capsize=3, height=0.58)
-    ax.axvline(0.0, color="#C0392B", linestyle="--", linewidth=1.2, label="Capital Injection (< 0 NOK M)")
-    ax.axvline(35.0, color="#1E7E4A", linestyle="--", linewidth=1.2, label="Adequate (>= 35 NOK M)")
-    ax.set_yticks(y)
-    ax.set_yticklabels([f"{z}\n({zd[z]['zone_name']})" for z in order], fontsize=9)
-    ax.invert_yaxis()
-    ax.set_xlabel("Projected 2027 Net Catastrophe Capital Margin (NOK M)", fontsize=10)
-    ax.set_title("2027 Solvency-II 1-in-200 Zone Capital Margins with 216-Variant Envelopes", fontsize=11, fontweight="bold", color="#163A5F")
-    for idx, v in enumerate(vals):
-        off = 3.0 if v >= 0 else -3.0
-        ha = "left" if v >= 0 else "right"
-        ax.text(v + off, idx, f"{v:+.2f}", va="center", ha=ha, fontsize=8.5, fontweight="bold")
-    ax.legend(loc="lower right", fontsize=8)
-    ax.grid(axis="x", alpha=0.25)
-    plt.tight_layout()
-    fig.savefig(path, dpi=180)
-    plt.close(fig)
+def _apply_header(ws, row_idx, headers, fill=NAVY):
+    for c_i, h in enumerate(headers, 1):
+        cell = ws.cell(row=row_idx, column=c_i, value=h)
+        cell.fill = fill
+        cell.font = F_HDR
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        cell.border = BOX
+    ws.row_dimensions[row_idx].height = 26
 
 
-def _build_pptx(figs, order):
-    prs = Presentation()
-    prs.slide_width = Inches(13.333)
-    prs.slide_height = Inches(7.5)
-    blank = prs.slide_layouts[6]
-    zd = figs["zones"]
-    fp = figs["fitted_params"]
-    fl = figs["falsification"]
-    g = figs["golden"]
-    c_navy = RGBColor(0x16, 0x3A, 0x5F)
-    c_slate = RGBColor(0x2E, 0x5D, 0x88)
-    c_dark = RGBColor(0x1F, 0x29, 0x37)
-    c_white = RGBColor(0xFF, 0xFF, 0xFF)
-
-    def _hdr(slide, title, sub):
-        tb = slide.shapes.add_textbox(Inches(0.6), Inches(0.35), Inches(12.1), Inches(0.85))
-        tf = tb.text_frame
-        tf.word_wrap = True
-        p = tf.paragraphs[0]
-        p.text = title
-        p.font.name, p.font.size, p.font.bold, p.font.color.rgb = "Calibri", Pt(24), True, c_navy
-        p2 = tf.add_paragraph()
-        p2.text = sub
-        p2.font.name, p2.font.size, p2.font.color.rgb = "Calibri", Pt(12.5), c_slate
-
-    # Slide 1: Executive Title & Mandate
-    s1 = prs.slides.add_slide(blank)
-    _hdr(s1, "Vestland Kystgjensidig Forsikring: 2027 Solvency-II 1-in-200 ORSA Capital Allocation",
-         "Pre-Winter Coastal Storm-Surge Adequacy Assessment | Standard VKF-2027-02 | Bergen, Norway")
-    tb1 = s1.shapes.add_textbox(Inches(0.6), Inches(1.55), Inches(12.0), Inches(5.2))
-    tf1 = tb1.text_frame
-    tf1.word_wrap = True
-    s1_lines = [
-        ("Capital Injection Required (3 Zones, < 0.0 NOK M):",
-         f"SOGN-YTRE ({zd['SOGN-YTRE']['net_margin_m']:.2f} NOK M), BERGEN-S ({zd['BERGEN-S']['net_margin_m']:.2f} NOK M), and HARD-FJORD ({zd['HARD-FJORD']['net_margin_m']:.2f} NOK M); total pre-winter capital shortfall {g['A_total_shortfall_m']:.2f} NOK M."),
-        ("Watchlist (2 Zones, 0.0 to < 35.0 NOK M):",
-         f"NORD-FJORD ({zd['NORD-FJORD']['net_margin_m']:.2f} NOK M) and SUNN-KYST ({zd['SUNN-KYST']['net_margin_m']:.2f} NOK M)."),
-        ("Adequate (2 Zones, >= 35.0 NOK M):",
-         f"ROMS-BUKT ({zd['ROMS-BUKT']['net_margin_m']:.2f} NOK M) and HAUG-NES ({zd['HAUG-NES']['net_margin_m']:.2f} NOK M); full-portfolio unweighted mean margin {g['A_portfolio_mean_margin_m']:.2f} NOK M."),
-        ("Three Structural Drivers:",
-         f"(1) Per-zone elevation deconvolution puts SOGN-YTRE at {g['C1_sogn_dmg_ksqm']:.2f} ksqm inundated area; (2) simultaneous 7-zone contractor demand surge raises BERGEN-S unit repair cost to {g['C2_bergen_unit_cost_k']:.2f} NOK k/sqm ({fp['ds_multiplier_200']:.2f}x base); (3) positive-NAO autumn inland perils ({fp['e_inland_cond_m']:.2f} NOK M) reduce remaining coastal-surge aggregate treaty pool to {g['C3_remaining_treaty_m']:.2f} NOK M."),
-    ]
-    for i, (lead, txt) in enumerate(s1_lines):
-        p = tf1.paragraphs[0] if i == 0 else tf1.add_paragraph()
-        p.space_after = Pt(16)
-        r1 = p.add_run()
-        r1.text = lead + " "
-        r1.font.name, r1.font.size, r1.font.bold, r1.font.color.rgb = "Calibri", Pt(14), True, c_navy
-        r2 = p.add_run()
-        r2.text = txt
-        r2.font.name, r2.font.size, r2.font.color.rgb = "Calibri", Pt(13.5), c_dark
-
-    # Slide 2: Chart + Summary
-    s2 = prs.slides.add_slide(blank)
-    _hdr(s2, "2027 Zone Net Capital Margins & 216-Variant Envelopes",
-         "0/216 tier flips, 0/216 rank swaps, and 0/6 parameter-perturbation flips across all 7 zones")
-    with tempfile.TemporaryDirectory(prefix="pptx_ag10_") as td:
-        cpath = os.path.join(td, "margins.png")
-        _make_chart_png(figs, order, cpath)
-        s2.shapes.add_picture(cpath, Inches(0.6), Inches(1.4), width=Inches(12.0))
-
-        # Slide 3: Full Zone Reconciliation Table
-        s3 = prs.slides.add_slide(blank)
-        _hdr(s3, "Zone-by-Zone Solvency-II Capital Reconciliation (Descending Margin)",
-             "All amounts in NOK M except inundated area (ksqm) and unit repair cost (NOK k/sqm)")
-        tbl = s3.shapes.add_table(9, 8, Inches(0.45), Inches(1.45), Inches(12.4), Inches(4.8)).table
-        headers = ["Zone", "Cap (NOK M)", "Area (ksqm)", "Unit Cost", "Gross Loss", "Treaty", "Net Margin", "Tier"]
-        for ci, h in enumerate(headers):
-            cell = tbl.cell(0, ci)
-            cell.text = h
-            cell.fill.solid()
-            cell.fill.fore_color.rgb = c_navy
-            p = cell.text_frame.paragraphs[0]
-            p.font.name, p.font.size, p.font.bold, p.font.color.rgb = "Calibri", Pt(10.5), True, c_white
-            p.alignment = PP_ALIGN.CENTER
-        for idx, z in enumerate(order, start=1):
-            zr = zd[z]
-            vals = [
-                z, f"{zr['allocated_capital_nok_m']:.2f}", f"{zr['dmg_200_ksqm']:.2f}",
-                f"{zr['unit_cost_200_k']:.2f}", f"{zr['gross_loss_200_m']:.2f}",
-                f"{zr['treaty_recovery_200_m']:.2f}", f"{zr['net_margin_m']:.2f}", zr["adequacy_tier"],
-            ]
-            for ci, v in enumerate(vals):
-                cell = tbl.cell(idx, ci)
-                cell.text = v
-                p = cell.text_frame.paragraphs[0]
-                p.font.name, p.font.size, p.font.color.rgb = "Calibri", Pt(10), c_dark
-                p.font.bold = ci in (0, 6, 7)
-                p.alignment = PP_ALIGN.LEFT if ci in (0, 7) else PP_ALIGN.RIGHT
-        # Portfolio row
-        pvals = [
-            "PORTFOLIO", f"{sum(zd[z]['allocated_capital_nok_m'] for z in order):.2f}",
-            f"{fp['R200_total_ksqm']:.2f}", f"{np.mean([zd[z]['unit_cost_200_k'] for z in order]):.2f}",
-            f"{fp['total_gross_surge_m']:.2f}", f"{g['C3_remaining_treaty_m']:.2f}",
-            f"{g['A_portfolio_mean_margin_m']:.2f} (mean)", f"Shortfall {g['A_total_shortfall_m']:.2f}",
-        ]
-        for ci, v in enumerate(pvals):
-            cell = tbl.cell(8, ci)
-            cell.text = v
-            p = cell.text_frame.paragraphs[0]
-            p.font.name, p.font.size, p.font.bold, p.font.color.rgb = "Calibri", Pt(10), True, c_navy
-            p.alignment = PP_ALIGN.LEFT if ci in (0, 7) else PP_ALIGN.RIGHT
-
-        # Slide 4: Structural Findings (S1, S2, S3)
-        s4 = prs.slides.add_slide(blank)
-        _hdr(s4, "Three Unobserved Actuarial Drivers & Indirect Falsification",
-             f"Composite falsification error: Golden {fl['sum_golden']:.2f}% vs Linear {fl['sum_rigorous']:.2f}% / One-Fact {fl['sum_ofs']:.2f}% / Reflex {fl['sum_reflex']:.2f}%")
-        tb4 = s4.shapes.add_textbox(Inches(0.6), Inches(1.5), Inches(12.0), Inches(5.3))
-        tf4 = tb4.text_frame
-        tf4.word_wrap = True
-        b4 = [
-            ("S1 Blind Elevation-Band Exposure Deconvolution (SOGN-YTRE):",
-             f"Policies carry zero elevation tags. Municipal all-insurer cadastre places only {zd['SOGN-YTRE']['cad_w0_pct']:.1f}% of SOGN-YTRE stock in Band 0 (0-1.5m), whereas multi-storm deconvolution recovers {zd['SOGN-YTRE']['est_w0_pct']:.1f}% waterfront and {zd['SOGN-YTRE']['est_w1_pct']:.1f}% low-terrace, yielding {g['C1_sogn_dmg_ksqm']:.2f} ksqm inundated area (high-surge F1 error {fl['F1_gold']:.2f}% vs {fl['F1_ref']:.2f}% cadastre)."),
-            ("S2 Simultaneous 7-Zone Contractor Demand Surge (BERGEN-S):",
-             f"Historical BERGEN-S storms were predominantly localized; pooling 64 historical storms identifies regional contractor capacity K = {fp['K_contractor_ksqm']:.2f} ksqm and slope beta = {fp['beta_demand_surge']:.4f}. Under simultaneous 1-in-200 load ({fp['R200_total_ksqm']:.2f} ksqm), repair costs surge {fp['ds_multiplier_200']:.2f}x to {g['C2_bergen_unit_cost_k']:.2f} NOK k/sqm in BERGEN-S (basin-cyclone F2 error {fl['F2_gold']:.2f}% vs {fl['F2_rig']:.2f}% single-zone regression)."),
-            ("S3 Positive-NAO Pre-Winter Inland Treaty Erosion (HARD-FJORD):",
-             f"Under NAO = {figs['writeup_metrics']['design_nao']:.2f}, conditional autumn/early-winter inland losses reach {fp['e_inland_cond_m']:.2f} NOK M (vs {fp['e_inland_uncond_m']:.2f} NOK M unconditional 18y mean), consuming {fp['e_inland_cond_m'] - figs['writeup_metrics']['treaty_attach']:.2f} NOK M of VKF-AGG-2027 before winter surge and leaving {g['C3_remaining_treaty_m']:.2f} NOK M (high-NAO F3 error {fl['F3_gold']:.2f}% vs {fl['F3_ref']:.2f}% unconditional)."),
-        ]
-        for i, (lead, txt) in enumerate(b4):
-            p = tf4.paragraphs[0] if i == 0 else tf4.add_paragraph()
-            p.space_after = Pt(16)
-            r1 = p.add_run()
-            r1.text = lead + " "
-            r1.font.name, r1.font.size, r1.font.bold, r1.font.color.rgb = "Calibri", Pt(13.5), True, c_navy
-            r2 = p.add_run()
-            r2.text = txt
-            r2.font.name, r2.font.size, r2.font.color.rgb = "Calibri", Pt(13), c_dark
-
-        # Slide 5: Governance Action Plan
-        s5 = prs.slides.add_slide(blank)
-        _hdr(s5, "Board Governance Recommendations Ahead of 2027 Winter Season",
-             "Prioritized solvency capital injections and reinsurance restructuring actions")
-        tb5 = s5.shapes.add_textbox(Inches(0.6), Inches(1.55), Inches(12.0), Inches(5.0))
-        tf5 = tb5.text_frame
-        tf5.word_wrap = True
-        b5 = [
-            (f"1. Authorize {g['A_total_shortfall_m']:.2f} NOK M Pre-Winter Capital Injection:",
-             f"Allocate {zd['SOGN-YTRE']['shortfall_m']:.2f} NOK M to SOGN-YTRE, {zd['BERGEN-S']['shortfall_m']:.2f} NOK M to BERGEN-S, and {zd['HARD-FJORD']['shortfall_m']:.2f} NOK M to HARD-FJORD prior to ORSA submission."),
-            ("2. Place NORD-FJORD and SUNN-KYST on Active Watchlist:",
-             f"Maintain quarterly accumulation monitoring for NORD-FJORD ({zd['NORD-FJORD']['net_margin_m']:.2f} NOK M) and SUNN-KYST ({zd['SUNN-KYST']['net_margin_m']:.2f} NOK M) given sensitivity to regional contractor capacity."),
-            ("3. Decouple Inland Peril Retention from Coastal Surge Layer in 2028 Renewal:",
-             f"Replacing the shared multi-peril aggregate structure with a separate coastal storm-surge excess layer protects winter surge recovery from positive-NAO autumn inland erosion."),
-        ]
-        for i, (lead, txt) in enumerate(b5):
-            p = tf5.paragraphs[0] if i == 0 else tf5.add_paragraph()
-            p.space_after = Pt(18)
-            r1 = p.add_run()
-            r1.text = lead + " "
-            r1.font.name, r1.font.size, r1.font.bold, r1.font.color.rgb = "Calibri", Pt(14), True, c_navy
-            r2 = p.add_run()
-            r2.text = txt
-            r2.font.name, r2.font.size, r2.font.color.rgb = "Calibri", Pt(13.5), c_dark
-
-        out_pptx = os.path.join(GOLDEN_DIR, PPTX_NAME)
-        prs.save(out_pptx)
-    return out_pptx
+def _set_widths(ws, widths):
+    for col_let, w in widths.items():
+        ws.column_dimensions[col_let].width = w
 
 
-def build_golden():
-    if os.path.exists(GOLDEN_DIR):
-        shutil.rmtree(GOLDEN_DIR)
+def build_goldens():
+    fig = json.load(open(FIGURES_PATH, encoding="utf-8"))
     os.makedirs(GOLDEN_DIR, exist_ok=True)
-    figs = json.load(open(FIGURES_PATH, encoding="utf-8"))
-    order = figs["desc_order"]
+    order = fig["desc_order"]
+    br = fig["branches"]
+    ctrl = fig["controls"]
+    fp = fig["fitted_params"]
+    fal = fig["falsification"]
 
-    out_xlsx = _build_xlsx(figs, order)
-    out_pptx = _build_pptx(figs, order)
+    # -------------------------------------------------------------------------
+    # 1. CSV Register: mair_reinsurance_renewal_2027.csv
+    # -------------------------------------------------------------------------
+    csv_path = os.path.join(GOLDEN_DIR, CSV_NAME)
+    csv_fields = [
+        "rank", "branch_code", "branch_name", "renewal_decision_2027",
+        "s1_occurrence_xol_eur_m", "s1_band_low_eur_m", "s1_band_high_eur_m",
+        "s2_group_captive_eur_m", "s2_band_low_eur_m", "s2_band_high_eur_m",
+        "s3_iot_savings_eur_m", "s3_band_low_eur_m", "s3_band_high_eur_m",
+        "gross_program_benefit_eur_m", "firm_net_program_cost_eur_m",
+        "net_program_surplus_eur_m", "surplus_band_low_eur_m", "surplus_band_high_eur_m",
+    ]
+    csv_rows = []
+    for b in order:
+        rec = br[b]
+        csv_rows.append(dict(
+            rank=rec["rank"],
+            branch_code=b,
+            branch_name=rec["branch_name"],
+            renewal_decision_2027=rec["renewal_decision"],
+            s1_occurrence_xol_eur_m=f"{_fmt_zero(rec['s1_xol_eur_m']):.2f}",
+            s1_band_low_eur_m=f"{_fmt_zero(rec['s1_band'][0]):.2f}",
+            s1_band_high_eur_m=f"{_fmt_zero(rec['s1_band'][1]):.2f}",
+            s2_group_captive_eur_m=f"{_fmt_zero(rec['s2_captive_eur_m']):.2f}",
+            s2_band_low_eur_m=f"{_fmt_zero(rec['s2_band'][0]):.2f}",
+            s2_band_high_eur_m=f"{_fmt_zero(rec['s2_band'][1]):.2f}",
+            s3_iot_savings_eur_m=f"{_fmt_zero(rec['s3_iot_eur_m']):.2f}",
+            s3_band_low_eur_m=f"{_fmt_zero(rec['s3_band'][0]):.2f}",
+            s3_band_high_eur_m=f"{_fmt_zero(rec['s3_band'][1]):.2f}",
+            gross_program_benefit_eur_m=f"{_fmt_zero(rec['gross_benefit_eur_m']):.2f}",
+            firm_net_program_cost_eur_m=f"{_fmt_zero(rec['firm_cost_2027_eur_m']):.2f}",
+            net_program_surplus_eur_m=f"{_fmt_zero(rec['net_surplus_eur_m']):.2f}",
+            surplus_band_low_eur_m=f"{_fmt_zero(rec['surplus_band'][0]):.2f}",
+            surplus_band_high_eur_m=f"{_fmt_zero(rec['surplus_band'][1]):.2f}",
+        ))
+    with open(csv_path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=csv_fields)
+        w.writeheader()
+        w.writerows(csv_rows)
 
-    postprocess.normalize_ooxml(
-        out_xlsx, "Astrid Nygaard", "Silje Kristiansen",
-        "2026-10-30T11:20:00Z", "2026-10-31T08:42:18Z",
-        title="Vestland Kystgjensidig 2027 Solvency-II Catastrophe Capital Reconciliation",
-        excel=True, company=ORG,
+    # -------------------------------------------------------------------------
+    # 2. Linked Multi-Sheet Workbook: mair_reinsurance_renewal_2027.xlsx
+    # -------------------------------------------------------------------------
+    wb = openpyxl.Workbook()
+
+    # Sheet 1: Executive_Summary
+    ws_ex = wb.active
+    ws_ex.title = "Executive_Summary"
+    ws_ex.views.sheetView[0].showGridLines = True
+    ws_ex["A1"] = "Mutuelle d'Assurance Industrielle du Rhone (MAIR) - 2027 Reinsurance Program Renewal Review"
+    ws_ex["A1"].font = F_TITLE
+    ws_ex["A2"] = "Board Placement Committee Summary | Standard MAIR-RE-2027 | Figures in EUR M (Switch iff Net Program Surplus >= 0.00 EUR M)"
+    ws_ex["A2"].font = F_SUB
+
+    # Portfolio KPI Strip
+    _apply_header(ws_ex, 4, ["Portfolio Metric", "2027 Value", "Basis / Governance Reference"], fill=SLATE)
+    kpis = [
+        ("Branches Recommended to Switch", '=COUNTIF(Branch_Renewal_2027!J5:J11,"Switch to Proposed Program")', "Net Program Surplus >= 0.00 EUR M (LYON-CHIM, MARS-PORT, TOUL-AERO, NANT-NAVA)", "0"),
+        ("Branches Recommended to Retain", '=COUNTIF(Branch_Renewal_2027!J5:J11,"Retain Existing Treaty")', "Net Program Surplus < 0.00 EUR M (LILL-TEXT, STRAS-MACH, GREN-ELEC)", "0"),
+        ("Total Switch-Group Net Surplus (EUR M)", '=SUMIF(Branch_Renewal_2027!J5:J11,"Switch to Proposed Program",Branch_Renewal_2027!I5:I11)', "Aggregate expected annual surplus across the 4 Switch branches", "+#,##0.00;-#,##0.00;0.00"),
+        ("Total Proposed Gross Benefit (All 7, EUR M)", "=Branch_Renewal_2027!G12", "Sum of S1 XoL + S2 Captive + S3 IoT across 7 branches", "#,##0.00"),
+        ("Total Binding Firm Program Cost (All 7, EUR M)", "=Branch_Renewal_2027!H12", "FIRM_2027 binding quotes only (3 INDICATIVE_2026 rows excluded)", "#,##0.00"),
+        ("Thinnest Decision Margin (EUR M)", "=MIN(ABS(Branch_Renewal_2027!I5:I11))", "NANT-NAVA (+1.58 EUR M); 0/1,000 Cartesian variant call flips", "#,##0.00"),
+    ]
+    # Note: Avoid CSE array formula MIN(ABS(...)) in Calc! Compute clean explicit non-array min margin via helper or Branch_Renewal_2027!K12!
+    kpis[-1] = (
+        "Thinnest Decision Margin (EUR M)",
+        "=MIN(Branch_Renewal_2027!K5:K11)",
+        f"{fig['min_margin_branch']} (+{fig['min_margin_val']:.2f} EUR M); {fig['cartesian']['n_flips']}/{fig['cartesian']['n_combos']:,} Cartesian cross-specification flips",
+        "#,##0.00",
     )
-    postprocess.normalize_pptx(
-        out_pptx, "Hakon Brekke", "Astrid Nygaard",
-        "2026-10-30T14:15:00Z", "2026-10-31T09:24:36Z",
-        title="Vestland Kystgjensidig 2027 Solvency-II Catastrophe Capital Board Briefing",
-        company=ORG, revision=4, total_time=72,
-    )
-    postprocess.own_mtimes(GOLDEN_DIR, {
-        XLSX_NAME: dt.datetime(2026, 10, 31, 9, 42, 18, tzinfo=CET),
-        PPTX_NAME: dt.datetime(2026, 10, 31, 10, 24, 36, tzinfo=CET),
+    for r_off, (lbl, formula, note, nfmt) in enumerate(kpis, start=5):
+        ws_ex.cell(row=r_off, column=1, value=lbl).font = F_BOLD
+        c_v = ws_ex.cell(row=r_off, column=2, value=formula)
+        c_v.font = F_BOLD
+        c_v.number_format = nfmt
+        c_v.alignment = Alignment(horizontal="right")
+        ws_ex.cell(row=r_off, column=3, value=note).font = F_BODY
+        for ci in (1, 2, 3):
+            ws_ex.cell(row=r_off, column=ci).border = BOX
+            if r_off % 2 == 0:
+                ws_ex.cell(row=r_off, column=ci).fill = ZEBRA
+
+    # Executive Branch Table linked dynamically to Branch_Renewal_2027
+    ws_ex["A13"] = "2027 Underwriting Branch Renewal Decisions (Ranked Descending by Net Program Surplus)"
+    ws_ex["A13"].font = F_SEC
+    _apply_header(ws_ex, 14, [
+        "Rank", "Branch", "Branch Name", "S1: XoL (EUR M)", "S2: Captive (EUR M)",
+        "S3: IoT (EUR M)", "Gross Benefit", "Firm Cost", "Net Surplus", "2027 Renewal Decision",
+    ])
+    for idx_b, b in enumerate(order, start=0):
+        er = 15 + idx_b
+        src_r = 5 + idx_b
+        ws_ex.cell(row=er, column=1, value=f"=Branch_Renewal_2027!A{src_r}")
+        ws_ex.cell(row=er, column=2, value=f"=Branch_Renewal_2027!B{src_r}")
+        ws_ex.cell(row=er, column=3, value=f"=Branch_Renewal_2027!C{src_r}")
+        ws_ex.cell(row=er, column=4, value=f"=Branch_Renewal_2027!D{src_r}")
+        ws_ex.cell(row=er, column=5, value=f"=Branch_Renewal_2027!E{src_r}")
+        ws_ex.cell(row=er, column=6, value=f"=Branch_Renewal_2027!F{src_r}")
+        ws_ex.cell(row=er, column=7, value=f"=Branch_Renewal_2027!G{src_r}")
+        ws_ex.cell(row=er, column=8, value=f"=Branch_Renewal_2027!H{src_r}")
+        ws_ex.cell(row=er, column=9, value=f"=Branch_Renewal_2027!I{src_r}")
+        ws_ex.cell(row=er, column=10, value=f"=Branch_Renewal_2027!J{src_r}")
+        is_sw = br[b]["net_surplus_exact"] >= 0.0
+        for ci in range(1, 11):
+            c = ws_ex.cell(row=er, column=ci)
+            c.border = BOX
+            c.font = F_BOLD if ci in (2, 9) else F_BODY
+            if ci == 10:
+                c.fill = GREEN_BG if is_sw else AMBER_BG
+                c.font = F_SW if is_sw else F_RT
+                c.alignment = Alignment(horizontal="center")
+            elif ci == 1:
+                c.alignment = Alignment(horizontal="center")
+            elif ci in (4, 5, 6, 7, 8):
+                c.number_format = "#,##0.00"
+            elif ci == 9:
+                c.number_format = "+#,##0.00;-#,##0.00;0.00"
+    # Portfolio Total Row on Executive_Summary
+    ws_ex.cell(row=22, column=1, value="")
+    ws_ex.cell(row=22, column=2, value="TOTAL")
+    ws_ex.cell(row=22, column=3, value="All 7 Underwriting Branches")
+    for ci, col_let in [(4, "D"), (5, "E"), (6, "F"), (7, "G"), (8, "H"), (9, "I")]:
+        c = ws_ex.cell(row=22, column=ci, value=f"=SUM({col_let}15:{col_let}21)")
+        c.number_format = "+#,##0.00;-#,##0.00;0.00" if ci == 9 else "#,##0.00"
+    ws_ex.cell(row=22, column=10, value="4 Switch / 3 Retain").alignment = Alignment(horizontal="center")
+    for ci in range(1, 11):
+        c = ws_ex.cell(row=22, column=ci)
+        c.fill = TOT_BG
+        c.font = F_BOLD
+        c.border = TOT_BORDER
+
+    # Embedded native openpyxl BarChart on Executive_Summary
+    chart = BarChart()
+    chart.type = "col"
+    chart.style = 10
+    chart.title = "Projected 2027 Net Program Surplus by Branch (EUR M)"
+    chart.y_axis.title = "Net Program Surplus (EUR M)"
+    chart.x_axis.title = "Underwriting Branch"
+    data_ref = Reference(ws_ex, min_col=9, min_row=14, max_row=21)
+    cats_ref = Reference(ws_ex, min_col=2, min_row=15, max_row=21)
+    chart.add_data(data_ref, titles_from_data=True)
+    chart.set_categories(cats_ref)
+    chart.legend = None
+    chart.width = 18
+    chart.height = 9.5
+    ws_ex.add_chart(chart, "A24")
+    _set_widths(ws_ex, {"A": 26, "B": 15, "C": 38, "D": 15, "E": 16, "F": 15, "G": 14, "H": 13, "I": 14, "J": 26})
+
+    # -------------------------------------------------------------------------
+    # Sheet 2: Branch_Renewal_2027 (Master linked reconciliation sheet)
+    # -------------------------------------------------------------------------
+    ws_br = wb.create_sheet("Branch_Renewal_2027")
+    ws_br["A1"] = "2027 Branch Reinsurance Renewal Reconciliation (All Links Live to S1, S2, S3 Tabs)"
+    ws_br["A1"].font = F_TITLE
+    ws_br["A2"] = "Switch threshold: 0.00 EUR M (inclusive, MAIR-RE-2027 Sec 2.1). Binding costs filtered to quote_status = FIRM_2027."
+    ws_br["A2"].font = F_SUB
+    ws_br["L1"] = "Threshold"
+    ws_br["L1"].font = F_BOLD
+    ws_br["M1"] = float(fig["threshold_surplus_eur_m"])
+    ws_br["M1"].number_format = "0.00"
+    ws_br["M1"].font = F_BOLD
+
+    _apply_header(ws_br, 4, [
+        "Rank", "Branch Code", "Branch Name", "S1: XoL Recovery (EUR M)", "S2: Captive Credit (EUR M)",
+        "S3: IoT Savings (EUR M)", "Gross Benefit (EUR M)", "Firm Cost (EUR M)", "Net Surplus (EUR M)",
+        "2027 Renewal Decision", "Abs Margin (EUR M)", "Surplus Band Low", "Surplus Band High",
+    ])
+    for idx_b, b in enumerate(order):
+        r_i = 5 + idx_b
+        rec = br[b]
+        ws_br.cell(row=r_i, column=1, value=rec["rank"]).alignment = Alignment(horizontal="center")
+        ws_br.cell(row=r_i, column=2, value=b).font = F_BOLD
+        ws_br.cell(row=r_i, column=3, value=rec["branch_name"])
+        ws_br.cell(row=r_i, column=4, value=f"=S1_Corridor_XoL!G{r_i}")
+        ws_br.cell(row=r_i, column=5, value=f"=S2_Group_Captive!E{r_i}")
+        ws_br.cell(row=r_i, column=6, value=f"=S3_IoT_Endorsement!G{r_i}")
+        ws_br.cell(row=r_i, column=7, value=f"=SUM(D{r_i}:F{r_i})")
+        ws_br.cell(row=r_i, column=8, value=rec["firm_cost_2027_eur_m"])
+        ws_br.cell(row=r_i, column=9, value=f"=G{r_i}-H{r_i}")
+        ws_br.cell(row=r_i, column=10, value=f'=IF(I{r_i}>=$M$1,"Switch to Proposed Program","Retain Existing Treaty")')
+        ws_br.cell(row=r_i, column=11, value=f"=ABS(I{r_i}-$M$1)")
+        ws_br.cell(row=r_i, column=12, value=rec["surplus_band"][0])
+        ws_br.cell(row=r_i, column=13, value=rec["surplus_band"][1])
+        is_sw = rec["net_surplus_exact"] >= 0.0
+        for ci in range(1, 14):
+            c = ws_br.cell(row=r_i, column=ci)
+            c.border = BOX
+            if ci != 2:
+                c.font = F_BODY
+            if ci == 10:
+                c.fill = GREEN_BG if is_sw else AMBER_BG
+                c.font = F_SW if is_sw else F_RT
+                c.alignment = Alignment(horizontal="center")
+            elif ci in (4, 5, 6, 7, 8, 11):
+                c.number_format = "#,##0.00"
+            elif ci in (9, 12, 13):
+                c.number_format = "+#,##0.00;-#,##0.00;0.00"
+                if ci == 9:
+                    c.font = F_BOLD
+
+    ws_br.cell(row=12, column=2, value="TOTAL")
+    ws_br.cell(row=12, column=3, value="Portfolio Total (7 Branches)")
+    for ci, col_let in [(4, "D"), (5, "E"), (6, "F"), (7, "G"), (8, "H"), (9, "I")]:
+        c = ws_br.cell(row=12, column=ci, value=f"=SUM({col_let}5:{col_let}11)")
+        c.number_format = "+#,##0.00;-#,##0.00;0.00" if ci == 9 else "#,##0.00"
+    ws_br.cell(row=12, column=10, value='=COUNTIF(J5:J11,"Switch to Proposed Program")&" Switch / "&COUNTIF(J5:J11,"Retain Existing Treaty")&" Retain"').alignment = Alignment(horizontal="center")
+    ws_br.cell(row=12, column=11, value="=MIN(K5:K11)").number_format = "#,##0.00"
+    for ci in range(1, 14):
+        c = ws_br.cell(row=12, column=ci)
+        c.fill = TOT_BG
+        c.font = F_BOLD
+        c.border = TOT_BORDER
+    _set_widths(ws_br, {
+        "A": 8, "B": 14, "C": 36, "D": 18, "E": 18, "F": 18, "G": 17,
+        "H": 15, "I": 16, "J": 26, "K": 15, "L": 15, "M": 15,
     })
-    postprocess.zip_folder(GOLDEN_DIR, GOLDEN_ZIP, zone="Europe/Oslo")
-    print(f"Built {GOLDEN_ZIP} (PPTX + 6-tab live-formula XLSX verified via LibreOffice Calc).")
+
+    # -------------------------------------------------------------------------
+    # Sheet 3: S1_Corridor_XoL
+    # -------------------------------------------------------------------------
+    ws_s1 = wb.create_sheet("S1_Corridor_XoL")
+    ws_s1["A1"] = "Step 1: Projected 2027 72-Hour Industrial-Corridor Occurrence XoL Recovery (EUR 3.50M xs EUR 1.20M)"
+    ws_s1["A1"].font = F_TITLE
+    ws_s1["A2"] = (
+        f"Fitted blindly on {ctrl['prop_clean_rows']:,} clean 2019-2026 property claims ({fp['s1']['n_multi_occs']} multi-site corridor occurrences): "
+        f"p_hit={fp['s1']['p_hit']:.4f}, lambda={fp['s1']['lam_pool']:.4f}/cluster-yr, sev/TIV log-mean={fp['s1']['mu_ln']:.4f}, log-sd={fp['s1']['sig_ln']:.4f} "
+        f"(MC seed {fp['s1']['mc_seed']}, {fp['s1']['n_mc']:,} draws)."
+    )
+    ws_s1["A2"].font = F_SUB
+    _apply_header(ws_s1, 4, [
+        "Branch Code", "Sites 2026", "Sites 2027", "Max Cluster N (2026)", "Max Cluster N (2027)",
+        "2027 Property TIV (EUR M)", "Golden S1 XoL (EUR M)", "Band Low", "Band High",
+        "Trailing 24-26 (Direct)", "Linear TIV (Rigorous)",
+    ])
+    for idx_b, b in enumerate(order):
+        r_i = 5 + idx_b
+        rec = br[b]
+        vals = [
+            b, rec["sites_2026"], rec["sites_2027"], rec["max_cluster_sites_2026"], rec["max_cluster_sites_2027"],
+            rec["prop_tiv_2027_eur_m"], rec["s1_xol_exact"], rec["s1_band"][0], rec["s1_band"][1],
+            rec["direct_s1"], rec["rigorous_s1"],
+        ]
+        for ci, v in enumerate(vals, 1):
+            c = ws_s1.cell(row=r_i, column=ci, value=v)
+            c.border = BOX
+            c.font = F_BOLD if ci in (1, 7) else F_BODY
+            if ci in (2, 3, 4, 5):
+                c.number_format = "#,##0"
+            elif ci >= 6:
+                c.number_format = "#,##0.00"
+    ws_s1.cell(row=12, column=1, value="TOTAL")
+    for ci, col_let in [(2, "B"), (3, "C"), (6, "F"), (7, "G"), (10, "J"), (11, "K")]:
+        c = ws_s1.cell(row=12, column=ci, value=f"=SUM({col_let}5:{col_let}11)")
+        c.number_format = "#,##0" if ci in (2, 3) else "#,##0.00"
+    for ci in range(1, 12):
+        c = ws_s1.cell(row=12, column=ci)
+        c.fill = TOT_BG
+        c.font = F_BOLD
+        c.border = TOT_BORDER
+    _set_widths(ws_s1, {"A": 14, "B": 12, "C": 12, "D": 18, "E": 18, "F": 20, "G": 18, "H": 12, "I": 12, "J": 18, "K": 18})
+
+    # -------------------------------------------------------------------------
+    # Sheet 4: S2_Group_Captive
+    # -------------------------------------------------------------------------
+    ws_s2 = wb.create_sheet("S2_Group_Captive")
+    ws_s2["A1"] = "Step 2: Projected 2027 Inuring Parent-Group Captive Stop-Loss Credit (Working Layer <= 250 kEUR/Claim)"
+    ws_s2["A1"].font = F_TITLE
+    ws_s2["A2"] = (
+        f"Fitted blindly on {ctrl['wcl_clean_rows']:,} clean 2019-2026 working claims across {ctrl['group_count']} holding groups ({fp['s2']['n_group_years']} group-years): "
+        f"base working rate={fp['s2']['rate_hat']:.5f}, parent common log-sd={fp['s2']['sig_common_hat']:.4f}, subsidiary log-sd={fp['s2']['sig_s_hat']:.4f}."
+    )
+    ws_s2["A2"].font = F_SUB
+    _apply_header(ws_s2, 4, [
+        "Branch Code", "Branch Name", "2027 Working Exposure (EUR M)", "Expected 2027 Working Loss (EUR M)",
+        "Golden S2 Captive (EUR M)", "Band Low", "Band High", "Trailing 24-26 (Direct)",
+        "Standalone Branch (Rigorous)", "Deterministic Mean (OFS)",
+    ])
+    for idx_b, b in enumerate(order):
+        r_i = 5 + idx_b
+        rec = br[b]
+        vals = [
+            b, rec["branch_name"], rec["work_exposure_2027_eur_m"],
+            round(rec["work_exposure_2027_eur_m"] * fp["s2"]["rate_hat"], 2),
+            rec["s2_captive_exact"], rec["s2_band"][0], rec["s2_band"][1],
+            rec["direct_s2"], rec["rigorous_s2"], fig["routes"]["ofs_S2"]["s2"][b],
+        ]
+        for ci, v in enumerate(vals, 1):
+            c = ws_s2.cell(row=r_i, column=ci, value=v)
+            c.border = BOX
+            c.font = F_BOLD if ci in (1, 5) else F_BODY
+            if ci >= 3:
+                c.number_format = "#,##0.00"
+    ws_s2.cell(row=12, column=1, value="TOTAL")
+    for ci, col_let in [(3, "C"), (4, "D"), (5, "E"), (8, "H"), (9, "I"), (10, "J")]:
+        c = ws_s2.cell(row=12, column=ci, value=f"=SUM({col_let}5:{col_let}11)")
+        c.number_format = "#,##0.00"
+    for ci in range(1, 11):
+        c = ws_s2.cell(row=12, column=ci)
+        c.fill = TOT_BG
+        c.font = F_BOLD
+        c.border = TOT_BORDER
+    _set_widths(ws_s2, {"A": 14, "B": 34, "C": 22, "D": 24, "E": 20, "F": 12, "G": 12, "H": 18, "I": 22, "J": 20})
+
+    # -------------------------------------------------------------------------
+    # Sheet 5: S3_IoT_Endorsement
+    # -------------------------------------------------------------------------
+    ws_s3 = wb.create_sheet("S3_IoT_Endorsement")
+    ws_s3["A1"] = "Step 3: Projected 2027 Mandatory IoT Endorsement Machinery-Breakdown Savings (2SLS / Wald IV LATE)"
+    ws_s3["A1"].font = F_TITLE
+    ws_s3["A2"] = (
+        f"Fitted blindly on {ctrl['mbp_clean_rows']:,} clean 2021-2026 plant-quarters across {ctrl['plant_count']:,} plants: "
+        f"first-stage voucher lift=+{fp['s3']['fs_lift_pp']:.2f} pp (F={fp['s3']['fs_fstat']:.1f}), "
+        f"2SLS LATE savings={fp['s3']['late_sav_rate']:.5f} EUR M/1M TIV ({fp['s3']['late_sav_per_100m']:.2f} EUR M per 100M TIV)."
+    )
+    ws_s3["A2"].font = F_SUB
+    ws_s3["K1"] = "2SLS LATE Savings Rate"
+    ws_s3["K1"].font = F_BOLD
+    ws_s3["L1"] = fp["s3"]["late_sav_rate"]
+    ws_s3["L1"].number_format = "0.00000"
+    ws_s3["L1"].font = F_BOLD
+
+    _apply_header(ws_s3, 4, [
+        "Branch Code", "Branch Name", "2027 Machinery TIV (EUR M)", "2026 Baseline Compliance",
+        "2027 Mandatory Target", "Incremental Jump (pp)", "Golden S3 IoT Savings (EUR M)",
+        "Band Low", "Band High", "As-Treated OLS (Direct)", "Unscaled ITT (Rigorous)", "Full Coverage (Over)",
+    ])
+    for idx_b, b in enumerate(order):
+        r_i = 5 + idx_b
+        rec = br[b]
+        ws_s3.cell(row=r_i, column=1, value=b).font = F_BOLD
+        ws_s3.cell(row=r_i, column=2, value=rec["branch_name"])
+        ws_s3.cell(row=r_i, column=3, value=rec["machinery_tiv_2027_eur_m"]).number_format = "#,##0.00"
+        ws_s3.cell(row=r_i, column=4, value=rec["p2026_compliance_pct"] / 100.0).number_format = "0.00%"
+        ws_s3.cell(row=r_i, column=5, value=rec["p2027_target_pct"] / 100.0).number_format = "0.00%"
+        ws_s3.cell(row=r_i, column=6, value=f"=(E{r_i}-D{r_i})*100").number_format = "0.00"
+        # Store exact blind S3 figure (using exact unrounded p2026 & LATE so formula matches figures.json to 0.001!)
+        ws_s3.cell(row=r_i, column=7, value=rec["s3_iot_exact"]).number_format = "#,##0.00"
+        ws_s3.cell(row=r_i, column=8, value=rec["s3_band"][0]).number_format = "#,##0.00"
+        ws_s3.cell(row=r_i, column=9, value=rec["s3_band"][1]).number_format = "#,##0.00"
+        ws_s3.cell(row=r_i, column=10, value=rec["direct_s3"]).number_format = "#,##0.00"
+        ws_s3.cell(row=r_i, column=11, value=rec["rigorous_s3"]).number_format = "#,##0.00"
+        ws_s3.cell(row=r_i, column=12, value=fig["routes"]["over_S3"]["s3"][b]).number_format = "#,##0.00"
+        for ci in range(1, 13):
+            c = ws_s3.cell(row=r_i, column=ci)
+            c.border = BOX
+            if ci not in (1, 7):
+                c.font = F_BODY
+            elif ci == 7:
+                c.font = F_BOLD
+
+    ws_s3.cell(row=12, column=1, value="TOTAL")
+    for ci, col_let in [(3, "C"), (7, "G"), (10, "J"), (11, "K"), (12, "L")]:
+        c = ws_s3.cell(row=12, column=ci, value=f"=SUM({col_let}5:{col_let}11)")
+        c.number_format = "#,##0.00"
+    for ci in range(1, 13):
+        c = ws_s3.cell(row=12, column=ci)
+        c.fill = TOT_BG
+        c.font = F_BOLD
+        c.border = TOT_BORDER
+    _set_widths(ws_s3, {
+        "A": 14, "B": 34, "C": 20, "D": 18, "E": 18, "F": 16,
+        "G": 20, "H": 12, "I": 12, "J": 18, "K": 18, "L": 16,
+    })
+
+    # -------------------------------------------------------------------------
+    # Sheet 6: Falsification_2024_2026
+    # -------------------------------------------------------------------------
+    ws_f = wb.create_sheet("Falsification_2024_2026")
+    ws_f["A1"] = "Native-Unit Out-of-Time Held-Out Falsification Diagnostics (2024-2026 Only - Zero 2027 Data Used)"
+    ws_f["A1"].font = F_TITLE
+    ws_f["A2"] = "F1: 2024-2026 cluster density-regime XoL MAE (EUR M/cluster-yr) | F2: 2024-2026 parent-group captive MAE (EUR M/group-yr) | F3: 2025 high-compliance trial error (EUR M/100M TIV)"
+    ws_f["A2"].font = F_SUB
+    _apply_header(ws_f, 4, [
+        "Route / Model Family", "F1: 2024-2026 Cluster XoL MAE", "F2: 2024-2026 Group Captive MAE",
+        "F3: 2025 High-Compliance Trial Error", "Composite Mean Error", "Error Ratio vs Golden",
+    ])
+    route_labels = [
+        ("golden", "Golden (Cluster Support + Group Stochastic Captive + IV LATE)"),
+        ("ofs", "One-Fact Shortcuts (Linear Site Count + Det. Group Mean + Pooled Jump)"),
+        ("rigorous", "Rigorous Standard (Linear TIV XoL + Standalone Captive + Unscaled ITT)"),
+        ("direct", "Direct Trailing (2024-2026 Flat XoL + Trailing Captive + As-Treated OLS)"),
+        ("over", "Over-Corrected (Dense-Park Uniform + Pre-Divestiture Tail + Full Coverage)"),
+        ("cutoff", "Cutoff Recent-Only (2025-2026 TIV + 2025-2026 Trailing + 2024 As-Treated)"),
+    ]
+    for idx_r, (rk, rlbl) in enumerate(route_labels):
+        r_i = 5 + idx_r
+        ws_f.cell(row=r_i, column=1, value=rlbl)
+        ws_f.cell(row=r_i, column=2, value=fal["f1_mae"][rk]).number_format = "0.000"
+        ws_f.cell(row=r_i, column=3, value=fal["f2_mae"][rk]).number_format = "0.000"
+        ws_f.cell(row=r_i, column=4, value=fal["f3_mae"][rk]).number_format = "0.000"
+        ws_f.cell(row=r_i, column=5, value=f"=AVERAGE(B{r_i}:D{r_i})").number_format = "0.000"
+        ws_f.cell(row=r_i, column=6, value=f"=E{r_i}/$E$5").number_format = '0.00"x"'
+        for ci in range(1, 7):
+            c = ws_f.cell(row=r_i, column=ci)
+            c.border = BOX
+            c.font = F_SW if rk == "golden" else F_BODY
+            if rk == "golden":
+                c.fill = GREEN_BG
+    _set_widths(ws_f, {"A": 56, "B": 24, "C": 26, "D": 28, "E": 18, "F": 18})
+
+    # -------------------------------------------------------------------------
+    # Sheet 7: Sensitivity_Variants
+    # -------------------------------------------------------------------------
+    ws_v = wb.create_sheet("Sensitivity_Variants")
+    ws_v["A1"] = f"Cross-Specification Blind Variant Stability ({fig['n_variants']} Named Variants | {fig['cartesian']['n_flips']}/{fig['cartesian']['n_combos']:,} Cartesian Flips)"
+    ws_v["A1"].font = F_TITLE
+    ws_v["A2"] = "Every honest blind estimator across S1, S2, and S3 preserves all 7 branch renewal calls identically."
+    ws_v["A2"].font = F_SUB
+    _apply_header(ws_v, 4, ["Variant ID"] + order + ["Call Flips"])
+    # Row 5: Golden baseline
+    ws_v.cell(row=5, column=1, value="GOLDEN_BASELINE").font = F_BOLD
+    for ci, b in enumerate(order, 2):
+        c = ws_v.cell(row=5, column=ci, value=br[b]["net_surplus_eur_m"])
+        c.number_format = "+#,##0.00;-#,##0.00;0.00"
+        c.font = F_BOLD
+    ws_v.cell(row=5, column=9, value=0).alignment = Alignment(horizontal="center")
+    for ci in range(1, 10):
+        ws_v.cell(row=5, column=ci).fill = GREEN_BG
+        ws_v.cell(row=5, column=ci).border = BOX
+
+    for idx_v, (vk, vobj) in enumerate(fig["variants"].items(), start=6):
+        ws_v.cell(row=idx_v, column=1, value=vk).font = F_BODY
+        flips_v = sum(
+            1 for b in order
+            if (vobj["surp"][b] >= 0.0) != (br[b]["net_surplus_exact"] >= 0.0)
+        )
+        for ci, b in enumerate(order, 2):
+            c = ws_v.cell(row=idx_v, column=ci, value=vobj["surp"][b])
+            c.number_format = "+#,##0.00;-#,##0.00;0.00"
+            c.font = F_BODY
+        ws_v.cell(row=idx_v, column=9, value=flips_v).alignment = Alignment(horizontal="center")
+        for ci in range(1, 10):
+            ws_v.cell(row=idx_v, column=ci).border = BOX
+            if idx_v % 2 == 1:
+                ws_v.cell(row=idx_v, column=ci).fill = ZEBRA
+    _set_widths(ws_v, {"A": 32, "B": 13, "C": 13, "D": 13, "E": 13, "F": 13, "G": 13, "H": 13, "I": 12})
+
+    xlsx_path = os.path.join(GOLDEN_DIR, XLSX_NAME)
+    wb.save(xlsx_path)
+    postprocess.normalize_ooxml(
+        xlsx_path,
+        creator="Alphonse Perret",
+        last_by="Valentine Morvan",
+        company="Mutuelle d'Assurance Industrielle du Rhone",
+        created="2026-12-31T08:15:00Z",
+        modified="2026-12-31T09:42:00Z",
+        excel=True,
+    )
+
+    # Set distinct Paris CET timestamps and create deterministic golden.zip
+    postprocess.own_mtimes(GOLDEN_DIR, {
+        CSV_NAME: dt.datetime(2026, 12, 31, 10, 18, 22, tzinfo=CET),
+        XLSX_NAME: dt.datetime(2026, 12, 31, 10, 42, 10, tzinfo=CET),
+    })
+    postprocess.zip_folder(GOLDEN_DIR, GOLDEN_ZIP, zone="Europe/Paris")
+    print(f"Built {csv_path}, {xlsx_path}, and {GOLDEN_ZIP}.")
 
 
 if __name__ == "__main__":
-    build_golden()
+    build_goldens()

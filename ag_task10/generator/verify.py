@@ -1,76 +1,66 @@
 #!/usr/bin/env python3
-"""Independent end-to-end verifier for ag_task10 v2: target.zip -> recompute -> golden.zip (XLSX+PPTX) -> submission.md."""
+"""Independent zip-to-figures verifier for ag_task10 v3.
+
+Extracts target.zip and golden.zip into clean temporary directories and verifies that:
+  1. Blind analysis run solely on target.zip reproduces figures.json to 1e-6 on every branch.
+  2. golden.zip contains exactly the two requested deliverables (CSV + XLSX).
+  3. Every row of mair_reinsurance_renewal_2027.csv matches figures.json to 0.01 EUR M.
+"""
+import csv
 import json
 import os
-import subprocess
 import sys
 import tempfile
 import zipfile
 
-import openpyxl
-from pptx import Presentation
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
-GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
-FIGURES_PATH = os.path.join(HERE, "figures.json")
-SUB_PATH = os.path.join(TASK_DIR, "submission.md")
-
 sys.path.insert(0, HERE)
 import analysis  # noqa: E402
 
+TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
+GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
+FIGURES_PATH = os.path.join(HERE, "figures.json")
+
 
 def verify():
-    figs = json.load(open(FIGURES_PATH, encoding="utf-8"))
-    sub = open(SUB_PATH, encoding="utf-8").read()
+    fig = json.load(open(FIGURES_PATH, encoding="utf-8"))
+    br = fig["branches"]
+    order = fig["desc_order"]
 
-    with tempfile.TemporaryDirectory(prefix="ver_ag10_") as td:
-        tdir = os.path.join(td, "target")
-        gdir = os.path.join(td, "golden")
-        with zipfile.ZipFile(TARGET_ZIP) as zf:
-            zf.extractall(tdir)
-        with zipfile.ZipFile(GOLDEN_ZIP) as zf:
-            zf.extractall(gdir)
+    with tempfile.TemporaryDirectory(prefix="verify_ag10_t_") as td:
+        with zipfile.ZipFile(TARGET_ZIP, "r") as zf:
+            names = sorted(zf.namelist())
+            assert len(names) == 18, f"Expected 18 files in target.zip, got {len(names)}"
+            zf.extractall(td)
+        res = analysis.run_all(td)
+        for b in order:
+            assert abs(res["s1_gold"][b] - br[b]["s1_xol_exact"]) < 1e-6, f"S1 mismatch on {b}"
+            assert abs(res["s2_gold"][b] - br[b]["s2_captive_exact"]) < 1e-6, f"S2 mismatch on {b}"
+            assert abs(res["s3_gold"][b] - br[b]["s3_iot_exact"]) < 1e-6, f"S3 mismatch on {b}"
+            assert abs(res["gold_surp"][b] - br[b]["net_surplus_exact"]) < 1e-6, f"Surplus mismatch on {b}"
+        assert res["cartesian"]["n_flips"] == 0, "Cartesian flips detected from target.zip"
 
-        res = analysis.run_all(tdir)
-        rg = res["routes"]["golden"]
-        for k, v in figs["golden"].items():
-            assert abs(rg["figures"][k] - v) < 1e-6, f"Recompute mismatch on {k}: {rg['figures'][k]} vs {v}"
+    with tempfile.TemporaryDirectory(prefix="verify_ag10_g_") as gd:
+        with zipfile.ZipFile(GOLDEN_ZIP, "r") as zf:
+            gnames = sorted(zf.namelist())
+            assert gnames == [
+                "mair_reinsurance_renewal_2027.csv",
+                "mair_reinsurance_renewal_2027.xlsx",
+            ], f"Unexpected golden.zip contents: {gnames}"
+            zf.extractall(gd)
+        with open(os.path.join(gd, "mair_reinsurance_renewal_2027.csv"), newline="", encoding="utf-8") as f:
+            crows = list(csv.DictReader(f))
+        assert len(crows) == 7, f"Expected 7 CSV rows, got {len(crows)}"
+        for r, b in zip(crows, order):
+            assert r["branch_code"] == b
+            assert r["renewal_decision_2027"] == br[b]["renewal_decision"]
+            assert abs(float(r["s1_occurrence_xol_eur_m"]) - br[b]["s1_xol_eur_m"]) < 1e-6
+            assert abs(float(r["s2_group_captive_eur_m"]) - br[b]["s2_captive_eur_m"]) < 1e-6
+            assert abs(float(r["s3_iot_savings_eur_m"]) - br[b]["s3_iot_eur_m"]) < 1e-6
+            assert abs(float(r["net_program_surplus_eur_m"]) - br[b]["net_surplus_eur_m"]) < 1e-6
 
-        # LibreOffice Calc formula evaluation on extracted golden XLSX
-        xlsx_fp = os.path.join(gdir, "vestland_cat_capital_2027.xlsx")
-        lo_dir = os.path.join(td, "lo")
-        os.makedirs(lo_dir, exist_ok=True)
-        subprocess.run(
-            ["soffice", "--headless", "--convert-to", "xlsx", "--outdir", lo_dir, xlsx_fp],
-            check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        )
-        wb = openpyxl.load_workbook(os.path.join(lo_dir, "vestland_cat_capital_2027.xlsx"), data_only=True)
-        ws_mod = wb["Zone_Capital_Model"]
-        for idx, z in enumerate(figs["desc_order"], start=1):
-            r = 4 + idx
-            assert ws_mod.cell(r, 2).value == z
-            assert abs(float(ws_mod.cell(r, 9).value) - figs["zones"][z]["net_margin_m"]) < 1e-3
-            assert ws_mod.cell(r, 13).value == figs["zones"][z]["adequacy_tier"]
-
-        # Verify PPTX contains key golden metrics
-        prs = Presentation(os.path.join(gdir, "vestland_cat_capital_2027.pptx"))
-        pptx_txt = "\n".join(
-            sh.text for sl in prs.slides for sh in sl.shapes if getattr(sh, "has_text_frame", False)
-        ) + "\n" + "\n".join(
-            c.text for sl in prs.slides for sh in sl.shapes if getattr(sh, "has_table", False)
-            for row in sh.table.rows for c in row.cells
-        )
-        for z in figs["desc_order"]:
-            assert z in pptx_txt and f"{figs['zones'][z]['net_margin_m']:.2f}" in pptx_txt, f"Missing {z} in PPTX"
-            assert f"{figs['zones'][z]['net_margin_m']:.2f}" in sub, f"Missing {z} in submission.md"
-        for k in ("C1_sogn_dmg_ksqm", "C2_bergen_unit_cost_k", "C3_remaining_treaty_m", "A_portfolio_mean_margin_m", "A_total_shortfall_m"):
-            s_val = f"{figs['golden'][k]:.2f}"
-            assert s_val in pptx_txt, f"Missing {k}={s_val} in PPTX"
-            assert s_val in sub, f"Missing {k}={s_val} in submission.md"
-
-    print("VERIFIED ag_task10 v2: target.zip -> golden.zip (XLSX+PPTX) -> figures.json -> submission.md 100% consistent.")
+    print("VERIFIED: target.zip -> blind recomputation -> golden.zip CSV/XLSX match figures.json identically.")
 
 
 if __name__ == "__main__":

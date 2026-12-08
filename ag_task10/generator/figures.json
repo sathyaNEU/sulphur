@@ -1,1454 +1,2895 @@
 {
   "task": "ag_task10",
-  "architecture": "v2",
-  "r1_pol_active_total": 5810,
-  "r2_c1_sogn_dmg_ksqm": 18.56,
-  "r3_c2_bergen_unit_cost_k": 8.69,
-  "r4_c3_remaining_treaty_m": 65.53,
-  "r5_falsification_sum": 4.09,
-  "r6_zone_margins": {
-    "BERGEN-S": -20.35,
-    "HARD-FJORD": -10.19,
-    "HAUG-NES": 61.15,
-    "NORD-FJORD": 29.09,
-    "ROMS-BUKT": 108.31,
-    "SOGN-YTRE": -31.12,
-    "SUNN-KYST": 6.58
+  "architecture": "v3",
+  "organization": "Mutuelle d'Assurance Industrielle du Rhone",
+  "as_of": "2026-12-31",
+  "threshold_surplus_eur_m": 0.0,
+  "xol_terms": {
+    "attach_eur_m": 1.2,
+    "limit_eur_m": 3.5,
+    "hours_clause": 72
   },
-  "r7_portfolio_subtotals": {
-    "portfolio_mean_margin_m": 20.5,
-    "total_shortfall_m": 61.66
+  "formula_constants": {
+    "working_claim_cap_keur": 250,
+    "f3_tiv_scale_eur_m": 100,
+    "n_branches": 7,
+    "n_switch": 4,
+    "n_retain": 3,
+    "window_48h": 48,
+    "window_96h": 96,
+    "eb_cluster_prior": 8,
+    "eb_group_vol_prior": 16,
+    "buhlmann_k": 60,
+    "t_df": 12,
+    "winsor_pct": 99,
+    "mc_seed_s1": 3124,
+    "mc_seed_s2": 4124,
+    "mc_seed_f1": 6198,
+    "mc_draws_s1": 25000,
+    "mc_draws_s2": 30000,
+    "mc_draws_f1": 12000,
+    "perturbation_pct": 5,
+    "band_floor_pct": 3,
+    "min_event_gap_days": 14,
+    "f2_exposure_split_eur_m": 380,
+    "f3_ofs_generic_jump_pct": 32
   },
-  "r8_adequacy_call": [
-    "BERGEN-S: Capital Injection",
-    "HARD-FJORD: Capital Injection",
-    "HAUG-NES: Adequate",
-    "NORD-FJORD: Watchlist",
-    "ROMS-BUKT: Adequate",
-    "SOGN-YTRE: Capital Injection",
-    "SUNN-KYST: Watchlist"
+  "s1_window_max_diff": 0.12,
+  "r1_wcl_clean_rows": 63409,
+  "r2_step1_xol_eur_m": {
+    "LYON-CHIM": 9.95,
+    "MARS-PORT": 8.29,
+    "LILL-TEXT": 0.09
+  },
+  "r3_step2_captive_eur_m": {
+    "NANT-NAVA": 4.28,
+    "STRAS-MACH": 1.34
+  },
+  "r4_step3_iot_eur_m": {
+    "TOUL-AERO": 7.26,
+    "GREN-ELEC": 2.06
+  },
+  "r5_fal_composite": 1.0,
+  "r6_renewal_call": [
+    "GREN-ELEC: Retain Existing Treaty",
+    "LILL-TEXT: Retain Existing Treaty",
+    "LYON-CHIM: Switch to Proposed Program",
+    "MARS-PORT: Switch to Proposed Program",
+    "NANT-NAVA: Switch to Proposed Program",
+    "STRAS-MACH: Retain Existing Treaty",
+    "TOUL-AERO: Switch to Proposed Program"
   ],
   "desc_order": [
-    "ROMS-BUKT",
-    "HAUG-NES",
-    "NORD-FJORD",
-    "SUNN-KYST",
-    "HARD-FJORD",
-    "BERGEN-S",
-    "SOGN-YTRE"
+    "LYON-CHIM",
+    "MARS-PORT",
+    "TOUL-AERO",
+    "NANT-NAVA",
+    "LILL-TEXT",
+    "STRAS-MACH",
+    "GREN-ELEC"
   ],
-  "conformance": {
-    "pol_total_rows": 23240,
-    "pol_active_total": 5810,
-    "pol_legacy_rows": 5810,
-    "claim_total_rows": 40252,
-    "claim_legacy_rows": 32948,
-    "gauge_rows": 448,
-    "gauge_legacy_rows": 371,
-    "cad_rows": 84,
-    "nao_rows": 216,
-    "inland_rows": 5022,
-    "inland_legacy_rows": 4370,
-    "n_storms": 64,
-    "n_uys": 18,
-    "draft_zones_excluded": 4,
-    "expired_treaties_excluded": 1,
-    "active_zones": 7
+  "switch_branches": [
+    "LYON-CHIM",
+    "MARS-PORT",
+    "TOUL-AERO",
+    "NANT-NAVA"
+  ],
+  "retain_branches": [
+    "LILL-TEXT",
+    "STRAS-MACH",
+    "GREN-ELEC"
+  ],
+  "min_margin_branch": "NANT-NAVA",
+  "min_margin_val": 1.58,
+  "portfolio_totals": {
+    "s1_total_eur_m": 20.51,
+    "s2_total_eur_m": 23.96,
+    "s3_total_eur_m": 16.98,
+    "gross_benefit_total_eur_m": 61.45,
+    "firm_cost_total_eur_m": 56.7,
+    "net_surplus_total_eur_m": 4.75,
+    "switch_group_net_surplus_eur_m": 14.0,
+    "retain_group_net_surplus_eur_m": -9.25
+  },
+  "controls": {
+    "prop_raw_rows": 5093,
+    "prop_dups_dropped": 68,
+    "prop_clean_rows": 5025,
+    "wcl_raw_rows": 63604,
+    "wcl_dups_dropped": 195,
+    "wcl_clean_rows": 63409,
+    "mbp_raw_rows": 34725,
+    "mbp_dups_dropped": 165,
+    "mbp_clean_rows": 34560,
+    "indicative_quotes_dropped": 3,
+    "firm_quotes_retained": 7,
+    "group_count": 34,
+    "subsidiary_count": 168,
+    "plant_count": 1440,
+    "cluster_count": 89,
+    "hist_cluster_count": 76,
+    "min_cat_peril_gap_days": 14.54,
+    "sites_2027_count": 226,
+    "total_firm_cost_2027": 56.7
   },
   "fitted_params": {
-    "K_contractor_ksqm": 22.9,
-    "beta_demand_surge": 0.2365,
-    "ds_multiplier_200": 1.6119,
-    "R200_total_ksqm": 82.15,
-    "total_gross_surge_m": 643.56,
-    "e_inland_cond_m": 264.47,
-    "e_inland_uncond_m": 117.34,
-    "e_inland_linear_m": 211.46,
-    "inland_consumed_m": 109.47,
-    "base_cost_by_zone": {
-      "BERGEN-S": 5.39,
-      "HARD-FJORD": 4.942,
-      "HAUG-NES": 4.643,
-      "NORD-FJORD": 4.484,
-      "ROMS-BUKT": 4.466,
-      "SOGN-YTRE": 4.843,
-      "SUNN-KYST": 4.707
+    "s1": {
+      "p_hit": 0.6375,
+      "p_hit_cont": 0.6386,
+      "mle_grid_step": 0.0025,
+      "p_hit_pct": 63.75,
+      "lam_pool": 3.4283,
+      "lam_cont": 3.4238,
+      "mu_ln": -1.9351,
+      "sig_ln": 0.5908,
+      "sr_mean": 0.1714,
+      "sr_sd": 0.1067,
+      "n_multi_occs": 1111,
+      "n_all_occs": 2659,
+      "mc_seed": 3124,
+      "n_mc": 25000
+    },
+    "s2": {
+      "rate_hat": 0.03035,
+      "rate_hat_pct": 3.035,
+      "sig_g_hat": 0.5378,
+      "emp_cv": 0.6127,
+      "sig_common_hat": 0.5272,
+      "sig_s_hat": 0.226,
+      "mean_hhi": 0.2204,
+      "n_group_years": 224,
+      "mc_seed": 4124,
+      "n_mc": 30000
+    },
+    "s3": {
+      "late_sav_rate": 0.02906,
+      "late_sav_per_100m": 2.91,
+      "fs_lift_pp": 29.26,
+      "fs_fstat": 553.2,
+      "itt_sav_rate": 0.00858,
+      "itt_sav_per_100m": 0.86,
+      "direct_ols_rate": 0.00413,
+      "direct_ols_per_100m": 0.41,
+      "mean_incremental_jump_pp": 44.64,
+      "p2026_pct": {
+        "LYON-CHIM": 51.41,
+        "MARS-PORT": 61.03,
+        "NANT-NAVA": 55.7,
+        "TOUL-AERO": 19.37,
+        "LILL-TEXT": 44.7,
+        "STRAS-MACH": 55.83,
+        "GREN-ELEC": 71.83
+      }
+    },
+    "rivals": {
+      "s1_catdir_p_hit": 0.6588,
+      "s1_catdir_lam": 3.5599,
+      "s2_emp_cv": 0.6127,
+      "s3_twfe_iv_rate": 0.02454,
+      "s3_twfe_rate": 0.02534,
+      "s3_prop_log_pct": 46.46
     }
   },
-  "writeup_metrics": {
-    "hurdle_inj": 0.0,
-    "hurdle_adq": 35.0,
-    "treaty_attach": 155.0,
-    "treaty_limit": 175.0,
-    "design_nao": 2.4,
-    "n_zones": 7,
-    "n_variants": 18,
-    "n_cart_combos": 216,
-    "n_cart_flips": 0,
-    "n_cart_rank_swaps": 0,
-    "n_perturbations": 6,
-    "n_pert_flips": 0,
-    "snapshot_year": 2026,
-    "f1_surge_cut_m": 2.3,
-    "f2_basin_cut_ksqm": 55,
-    "f3_nao_cut": 1.7,
-    "band_edges": [
-      0,
-      1.5,
-      3.0,
-      5.0
-    ],
-    "sogn_rig_c1_ksqm": 18.84778663821787,
-    "sogn_ref_c1_ksqm": 9.166500000000001,
-    "sogn_ofs_c1_ksqm": 12.472003077148292,
-    "bergen_rig_c2_k": 6.244344826841216,
-    "bergen_ref_c2_k": 5.971706312111449,
-    "bergen_ofs_c2_k": 6.244344826841216,
-    "treaty_rig_c3_m": 118.53930911965716,
-    "treaty_ref_c3_m": 175.0,
-    "treaty_ofs_c3_m": 118.53930911965716
-  },
-  "zones": {
-    "BERGEN-S": {
-      "zone_name": "Bergen South & Sotra",
-      "gauge_code": "NO-BGO",
-      "active_policies": 840,
-      "insured_floor_ksqm": 24.0,
-      "active_sum_insured_nok_m": 696.297,
-      "allocated_capital_nok_m": 86.0,
-      "design_h200_m": 3.35,
-      "est_w0_pct": 33.88,
-      "est_w1_pct": 39.36,
-      "est_w2_pct": 26.76,
-      "cad_w0_pct": 24.0,
-      "cad_w1_pct": 34.0,
-      "cad_w2_pct": 42.0,
-      "dmg_200_ksqm": 13.627631024844382,
-      "unit_cost_200_k": 8.688431722387804,
-      "base_cost_k": 5.390023327683034,
-      "gross_loss_200_m": 118.40274169725414,
-      "treaty_recovery_200_m": 12.055446676946943,
-      "net_margin_m": -20.3472950203072,
-      "band_low_m": -21.867109050567507,
-      "band_high_m": -17.72169056504493,
-      "shortfall_m": 20.3472950203072,
-      "min_margin_m": 20.3472950203072,
-      "adequacy_tier": "Capital Injection",
-      "rigorous_margin_m": 28.70353764871166,
-      "reflex_margin_m": 44.46950085223687
+  "branches": {
+    "LYON-CHIM": {
+      "rank": 1,
+      "branch_name": "Lyon Chemical & Refining Corridor",
+      "sites_2026": 42,
+      "sites_2027": 42,
+      "prop_tiv_2026_eur_m": 63.27,
+      "prop_tiv_2027_eur_m": 60.6,
+      "max_cluster_sites_2026": 3,
+      "max_cluster_sites_2027": 17,
+      "s1_xol_eur_m": 9.95,
+      "s1_xol_exact": 9.952988665402204,
+      "s1_band": [
+        9.65,
+        11.15
+      ],
+      "work_exposure_2027_eur_m": 1471.22,
+      "s2_captive_eur_m": 4.13,
+      "s2_captive_exact": 4.128241730508804,
+      "s2_band": [
+        3.67,
+        4.77
+      ],
+      "machinery_tiv_2027_eur_m": 132.0,
+      "p2026_compliance_pct": 51.41,
+      "p2027_target_pct": 94.0,
+      "incremental_jump_pp": 42.59,
+      "s3_iot_eur_m": 1.63,
+      "s3_iot_exact": 1.633480627254707,
+      "s3_band": [
+        1.37,
+        1.87
+      ],
+      "gross_benefit_eur_m": 15.71,
+      "gross_benefit_exact": 15.714711023165714,
+      "firm_cost_2027_eur_m": 9.8,
+      "net_surplus_eur_m": 5.91,
+      "net_surplus_exact": 5.914711023165713,
+      "surplus_band": [
+        5.45,
+        7.08
+      ],
+      "renewal_decision": "Switch to Proposed Program",
+      "direct_s1": 0.04,
+      "rigorous_s1": 0.18,
+      "direct_s2": 3.98,
+      "rigorous_s2": 0.08,
+      "direct_s3": 0.23,
+      "rigorous_s3": 0.48,
+      "direct_surplus": -5.54,
+      "rigorous_surplus": -9.05
     },
-    "HARD-FJORD": {
-      "zone_name": "Hardanger Inner Fjord",
-      "gauge_code": "NO-HRD",
-      "active_policies": 1050,
-      "insured_floor_ksqm": 30.0,
-      "active_sum_insured_nok_m": 870.054,
-      "allocated_capital_nok_m": 122.0,
-      "design_h200_m": 3.45,
-      "est_w0_pct": 41.69,
-      "est_w1_pct": 33.19,
-      "est_w2_pct": 25.12,
-      "cad_w0_pct": 36.0,
-      "cad_w1_pct": 35.0,
-      "cad_w2_pct": 29.0,
-      "dmg_200_ksqm": 18.47482335723054,
-      "unit_cost_200_k": 7.96620416766043,
-      "base_cost_k": 4.941976603917542,
-      "gross_loss_200_m": 147.1742148251602,
-      "treaty_recovery_200_m": 14.984880194606163,
-      "net_margin_m": -10.189334630554029,
-      "band_low_m": -12.519466646382641,
-      "band_high_m": -7.551561289980246,
-      "shortfall_m": 10.189334630554029,
-      "min_margin_m": 10.189334630554029,
-      "adequacy_tier": "Capital Injection",
-      "rigorous_margin_m": 31.96100390076564,
-      "reflex_margin_m": 57.45377210086456
+    "MARS-PORT": {
+      "rank": 2,
+      "branch_name": "Marseille-Fos Petrochemical & Port",
+      "sites_2026": 40,
+      "sites_2027": 40,
+      "prop_tiv_2026_eur_m": 54.83,
+      "prop_tiv_2027_eur_m": 54.84,
+      "max_cluster_sites_2026": 3,
+      "max_cluster_sites_2027": 16,
+      "s1_xol_eur_m": 8.29,
+      "s1_xol_exact": 8.293343279478549,
+      "s1_band": [
+        7.8,
+        9.35
+      ],
+      "work_exposure_2027_eur_m": 1412.73,
+      "s2_captive_eur_m": 4.06,
+      "s2_captive_exact": 4.05890840985967,
+      "s2_band": [
+        3.6,
+        4.7
+      ],
+      "machinery_tiv_2027_eur_m": 126.0,
+      "p2026_compliance_pct": 61.03,
+      "p2027_target_pct": 94.0,
+      "incremental_jump_pp": 32.97,
+      "s3_iot_eur_m": 1.21,
+      "s3_iot_exact": 1.2073329341978563,
+      "s3_band": [
+        1.01,
+        1.44
+      ],
+      "gross_benefit_eur_m": 13.56,
+      "gross_benefit_exact": 13.559584623536075,
+      "firm_cost_2027_eur_m": 9.25,
+      "net_surplus_eur_m": 4.31,
+      "net_surplus_exact": 4.309584623536075,
+      "surplus_band": [
+        3.75,
+        5.34
+      ],
+      "renewal_decision": "Switch to Proposed Program",
+      "direct_s1": 0.02,
+      "rigorous_s1": 0.08,
+      "direct_s2": 1.07,
+      "rigorous_s2": 0.09,
+      "direct_s3": 0.17,
+      "rigorous_s3": 0.36,
+      "direct_surplus": -7.98,
+      "rigorous_surplus": -8.73
     },
-    "HAUG-NES": {
-      "zone_name": "Haugalandet Headland",
-      "gauge_code": "NO-HUG",
-      "active_policies": 770,
-      "insured_floor_ksqm": 22.0,
-      "active_sum_insured_nok_m": 637.307,
-      "allocated_capital_nok_m": 106.0,
-      "design_h200_m": 3.2,
-      "est_w0_pct": 14.41,
-      "est_w1_pct": 24.58,
-      "est_w2_pct": 61.01,
-      "cad_w0_pct": 34.0,
-      "cad_w1_pct": 36.0,
-      "cad_w2_pct": 30.0,
-      "dmg_200_ksqm": 6.673290343948461,
-      "unit_cost_200_k": 7.48346684200529,
-      "base_cost_k": 4.642501908188514,
-      "gross_loss_200_m": 49.93934701601239,
-      "treaty_recovery_200_m": 5.084689141510383,
-      "net_margin_m": 61.14534212549799,
-      "band_low_m": 60.2362115575491,
-      "band_high_m": 61.74223149453213,
-      "shortfall_m": 0.0,
-      "min_margin_m": 26.14534212549799,
-      "adequacy_tier": "Adequate",
-      "rigorous_margin_m": 77.8326538589343,
-      "reflex_margin_m": 67.4380669205685
+    "TOUL-AERO": {
+      "rank": 3,
+      "branch_name": "Toulouse Aerospace & Propulsion",
+      "sites_2026": 29,
+      "sites_2027": 26,
+      "prop_tiv_2026_eur_m": 41.09,
+      "prop_tiv_2027_eur_m": 37.15,
+      "max_cluster_sites_2026": 13,
+      "max_cluster_sites_2027": 7,
+      "s1_xol_eur_m": 0.61,
+      "s1_xol_exact": 0.6067353851039609,
+      "s1_band": [
+        0.53,
+        0.71
+      ],
+      "work_exposure_2027_eur_m": 1292.1,
+      "s2_captive_eur_m": 3.47,
+      "s2_captive_exact": 3.4676201389578765,
+      "s2_band": [
+        3.08,
+        4.0
+      ],
+      "machinery_tiv_2027_eur_m": 335.0,
+      "p2026_compliance_pct": 19.37,
+      "p2027_target_pct": 94.0,
+      "incremental_jump_pp": 74.63,
+      "s3_iot_eur_m": 7.26,
+      "s3_iot_exact": 7.264453191938947,
+      "s3_band": [
+        6.13,
+        7.58
+      ],
+      "gross_benefit_eur_m": 11.34,
+      "gross_benefit_exact": 11.338808716000784,
+      "firm_cost_2027_eur_m": 9.15,
+      "net_surplus_eur_m": 2.19,
+      "net_surplus_exact": 2.188808716000784,
+      "surplus_band": [
+        1.05,
+        2.71
+      ],
+      "renewal_decision": "Switch to Proposed Program",
+      "direct_s1": 3.54,
+      "rigorous_s1": 3.27,
+      "direct_s2": 4.06,
+      "rigorous_s2": 0.13,
+      "direct_s3": 1.03,
+      "rigorous_s3": 2.15,
+      "direct_surplus": -0.52,
+      "rigorous_surplus": -3.61
     },
-    "NORD-FJORD": {
-      "zone_name": "Nordfjord Outer Basin",
-      "gauge_code": "NO-NFD",
-      "active_policies": 700,
-      "insured_floor_ksqm": 20.0,
-      "active_sum_insured_nok_m": 581.059,
-      "allocated_capital_nok_m": 81.0,
-      "design_h200_m": 3.25,
-      "est_w0_pct": 20.09,
-      "est_w1_pct": 32.03,
-      "est_w2_pct": 47.88,
-      "cad_w0_pct": 34.0,
-      "cad_w1_pct": 36.0,
-      "cad_w2_pct": 30.0,
-      "dmg_200_ksqm": 7.9966001976478,
-      "unit_cost_200_k": 7.2274137732217305,
-      "base_cost_k": 4.48365482761447,
-      "gross_loss_200_m": 57.794738407427324,
-      "treaty_recovery_200_m": 5.884503830665904,
-      "net_margin_m": 29.08976542323858,
-      "band_low_m": 28.323334494642282,
-      "band_high_m": 30.069872664715263,
-      "shortfall_m": 0.0,
-      "min_margin_m": 5.910234576761422,
-      "adequacy_tier": "Watchlist",
-      "rigorous_margin_m": 48.36109884367343,
-      "reflex_margin_m": 45.964985034945116
+    "NANT-NAVA": {
+      "rank": 4,
+      "branch_name": "Nantes-Saint-Nazaire Naval & Marine",
+      "sites_2026": 29,
+      "sites_2027": 26,
+      "prop_tiv_2026_eur_m": 34.59,
+      "prop_tiv_2027_eur_m": 31.76,
+      "max_cluster_sites_2026": 13,
+      "max_cluster_sites_2027": 7,
+      "s1_xol_eur_m": 0.42,
+      "s1_xol_exact": 0.4150712776331251,
+      "s1_band": [
+        0.37,
+        0.49
+      ],
+      "work_exposure_2027_eur_m": 1005.83,
+      "s2_captive_eur_m": 4.28,
+      "s2_captive_exact": 4.282682026849687,
+      "s2_band": [
+        3.86,
+        5.23
+      ],
+      "machinery_tiv_2027_eur_m": 138.0,
+      "p2026_compliance_pct": 55.7,
+      "p2027_target_pct": 94.0,
+      "incremental_jump_pp": 38.3,
+      "s3_iot_eur_m": 1.54,
+      "s3_iot_exact": 1.5360653776549058,
+      "s3_band": [
+        1.29,
+        1.72
+      ],
+      "gross_benefit_eur_m": 6.23,
+      "gross_benefit_exact": 6.233818682137718,
+      "firm_cost_2027_eur_m": 4.65,
+      "net_surplus_eur_m": 1.58,
+      "net_surplus_exact": 1.5838186821377178,
+      "surplus_band": [
+        1.16,
+        2.52
+      ],
+      "renewal_decision": "Switch to Proposed Program",
+      "direct_s1": 1.67,
+      "rigorous_s1": 1.78,
+      "direct_s2": 2.25,
+      "rigorous_s2": 0.69,
+      "direct_s3": 0.22,
+      "rigorous_s3": 0.45,
+      "direct_surplus": -0.51,
+      "rigorous_surplus": -1.72
     },
-    "ROMS-BUKT": {
-      "zone_name": "Romsdalsfjord Bay",
-      "gauge_code": "NO-RMS",
-      "active_policies": 840,
-      "insured_floor_ksqm": 24.0,
-      "active_sum_insured_nok_m": 694.745,
-      "allocated_capital_nok_m": 146.0,
-      "design_h200_m": 3.15,
-      "est_w0_pct": 9.46,
-      "est_w1_pct": 23.48,
-      "est_w2_pct": 67.06,
-      "cad_w0_pct": 44.0,
-      "cad_w1_pct": 36.0,
-      "cad_w2_pct": 20.0,
-      "dmg_200_ksqm": 5.82806590286542,
-      "unit_cost_200_k": 7.199490640102628,
-      "base_cost_k": 4.466332214776742,
-      "gross_loss_200_m": 41.959105917580864,
-      "treaty_recovery_200_m": 4.272162593119208,
-      "net_margin_m": 108.31305667553833,
-      "band_low_m": 107.62497154066578,
-      "band_high_m": 108.99635364709457,
-      "shortfall_m": 0.0,
-      "min_margin_m": 73.31305667553833,
-      "adequacy_tier": "Adequate",
-      "rigorous_margin_m": 123.42331194397141,
-      "reflex_margin_m": 101.54895196444188
+    "LILL-TEXT": {
+      "rank": 5,
+      "branch_name": "Lille Nord Industrial & Logistics",
+      "sites_2026": 40,
+      "sites_2027": 40,
+      "prop_tiv_2026_eur_m": 54.33,
+      "prop_tiv_2027_eur_m": 54.15,
+      "max_cluster_sites_2026": 16,
+      "max_cluster_sites_2027": 2,
+      "s1_xol_eur_m": 0.09,
+      "s1_xol_exact": 0.09211982367470285,
+      "s1_band": [
+        0.03,
+        0.24
+      ],
+      "work_exposure_2027_eur_m": 1353.15,
+      "s2_captive_eur_m": 3.4,
+      "s2_captive_exact": 3.4044123872936685,
+      "s2_band": [
+        3.01,
+        3.92
+      ],
+      "machinery_tiv_2027_eur_m": 128.0,
+      "p2026_compliance_pct": 44.7,
+      "p2027_target_pct": 94.0,
+      "incremental_jump_pp": 49.3,
+      "s3_iot_eur_m": 1.83,
+      "s3_iot_exact": 1.8336608345558636,
+      "s3_band": [
+        1.54,
+        1.92
+      ],
+      "gross_benefit_eur_m": 5.33,
+      "gross_benefit_exact": 5.330193045524235,
+      "firm_cost_2027_eur_m": 7.15,
+      "net_surplus_eur_m": -1.82,
+      "net_surplus_exact": -1.8198069544757658,
+      "surplus_band": [
+        -2.21,
+        -1.32
+      ],
+      "renewal_decision": "Retain Existing Treaty",
+      "direct_s1": 4.82,
+      "rigorous_s1": 8.49,
+      "direct_s2": 2.29,
+      "rigorous_s2": 0.08,
+      "direct_s3": 0.26,
+      "rigorous_s3": 0.54,
+      "direct_surplus": 0.22,
+      "rigorous_surplus": 1.96
     },
-    "SOGN-YTRE": {
-      "zone_name": "Ytre Sogn Outer Coast",
-      "gauge_code": "NO-SGN",
-      "active_policies": 875,
-      "insured_floor_ksqm": 25.0,
-      "active_sum_insured_nok_m": 722.025,
-      "allocated_capital_nok_m": 99.0,
-      "design_h200_m": 3.5,
-      "est_w0_pct": 52.14,
-      "est_w1_pct": 41.64,
-      "est_w2_pct": 6.22,
-      "cad_w0_pct": 12.0,
-      "cad_w1_pct": 22.0,
-      "cad_w2_pct": 66.0,
-      "dmg_200_ksqm": 18.55808888963946,
-      "unit_cost_200_k": 7.806526691913592,
-      "base_cost_k": 4.842917838575198,
-      "gross_loss_200_m": 144.8742162678755,
-      "treaty_recovery_200_m": 14.75070056694773,
-      "net_margin_m": -31.123515700927783,
-      "band_low_m": -33.723018082690054,
-      "band_high_m": -29.126609409092545,
-      "shortfall_m": 31.123515700927783,
-      "min_margin_m": 31.123515700927783,
-      "adequacy_tier": "Capital Injection",
-      "rigorous_margin_m": 17.301239847645164,
-      "reflex_margin_m": 67.26788835763946
+    "STRAS-MACH": {
+      "rank": 6,
+      "branch_name": "Strasbourg Rhine Heavy Machinery",
+      "sites_2026": 29,
+      "sites_2027": 26,
+      "prop_tiv_2026_eur_m": 40.12,
+      "prop_tiv_2027_eur_m": 35.46,
+      "max_cluster_sites_2026": 13,
+      "max_cluster_sites_2027": 7,
+      "s1_xol_eur_m": 0.55,
+      "s1_xol_exact": 0.5479355077024332,
+      "s1_band": [
+        0.49,
+        0.64
+      ],
+      "work_exposure_2027_eur_m": 1114.69,
+      "s2_captive_eur_m": 1.34,
+      "s2_captive_exact": 1.3381534722767707,
+      "s2_band": [
+        1.18,
+        1.5
+      ],
+      "machinery_tiv_2027_eur_m": 130.0,
+      "p2026_compliance_pct": 55.83,
+      "p2027_target_pct": 94.0,
+      "incremental_jump_pp": 38.17,
+      "s3_iot_eur_m": 1.44,
+      "s3_iot_exact": 1.4419186515057443,
+      "s3_band": [
+        1.21,
+        1.52
+      ],
+      "gross_benefit_eur_m": 3.33,
+      "gross_benefit_exact": 3.3280076314849483,
+      "firm_cost_2027_eur_m": 6.95,
+      "net_surplus_eur_m": -3.62,
+      "net_surplus_exact": -3.621992368515052,
+      "surplus_band": [
+        -3.85,
+        -3.47
+      ],
+      "renewal_decision": "Retain Existing Treaty",
+      "direct_s1": 1.94,
+      "rigorous_s1": 2.17,
+      "direct_s2": 1.52,
+      "rigorous_s2": 0.19,
+      "direct_s3": 0.21,
+      "rigorous_s3": 0.43,
+      "direct_surplus": -3.29,
+      "rigorous_surplus": -4.16
     },
-    "SUNN-KYST": {
-      "zone_name": "Sunnhordland Archipelago",
-      "gauge_code": "NO-SUN",
-      "active_policies": 735,
-      "insured_floor_ksqm": 21.0,
-      "active_sum_insured_nok_m": 609.555,
-      "allocated_capital_nok_m": 81.5,
-      "design_h200_m": 3.3,
-      "est_w0_pct": 31.99,
-      "est_w1_pct": 35.93,
-      "est_w2_pct": 32.07,
-      "cad_w0_pct": 20.0,
-      "cad_w1_pct": 30.0,
-      "cad_w2_pct": 50.0,
-      "dmg_200_ksqm": 10.993133402170239,
-      "unit_cost_200_k": 7.5878682521998915,
-      "base_cost_k": 4.707269182004099,
-      "gross_loss_200_m": 83.41444793452574,
-      "treaty_recovery_200_m": 8.493033309421776,
-      "net_margin_m": 6.578585374896036,
-      "band_low_m": 5.137404458967304,
-      "band_high_m": 7.96883093026217,
-      "shortfall_m": 0.0,
-      "min_margin_m": 6.578585374896036,
-      "adequacy_tier": "Watchlist",
-      "rigorous_margin_m": 36.14155308980302,
-      "reflex_margin_m": 53.11833826685664
+    "GREN-ELEC": {
+      "rank": 7,
+      "branch_name": "Grenoble Microelectronics & Precision",
+      "sites_2026": 29,
+      "sites_2027": 26,
+      "prop_tiv_2026_eur_m": 41.54,
+      "prop_tiv_2027_eur_m": 35.65,
+      "max_cluster_sites_2026": 13,
+      "max_cluster_sites_2027": 7,
+      "s1_xol_eur_m": 0.6,
+      "s1_xol_exact": 0.6045702603866477,
+      "s1_band": [
+        0.54,
+        0.71
+      ],
+      "work_exposure_2027_eur_m": 1277.63,
+      "s2_captive_eur_m": 3.28,
+      "s2_captive_exact": 3.2755170164776803,
+      "s2_band": [
+        2.91,
+        3.76
+      ],
+      "machinery_tiv_2027_eur_m": 319.99,
+      "p2026_compliance_pct": 71.83,
+      "p2027_target_pct": 94.0,
+      "incremental_jump_pp": 22.17,
+      "s3_iot_eur_m": 2.06,
+      "s3_iot_exact": 2.061818184529554,
+      "s3_band": [
+        1.74,
+        2.29
+      ],
+      "gross_benefit_eur_m": 5.94,
+      "gross_benefit_exact": 5.9419054613938815,
+      "firm_cost_2027_eur_m": 9.75,
+      "net_surplus_eur_m": -3.81,
+      "net_surplus_exact": -3.8080945386061185,
+      "surplus_band": [
+        -4.18,
+        -3.34
+      ],
+      "renewal_decision": "Retain Existing Treaty",
+      "direct_s1": 5.63,
+      "rigorous_s1": 3.25,
+      "direct_s2": 2.92,
+      "rigorous_s2": 0.09,
+      "direct_s3": 0.29,
+      "rigorous_s3": 0.61,
+      "direct_surplus": -0.91,
+      "rigorous_surplus": -5.79
     }
   },
-  "golden": {
-    "C1_sogn_dmg_ksqm": 18.55808888963946,
-    "C2_bergen_unit_cost_k": 8.688431722387804,
-    "C3_remaining_treaty_m": 65.5254163132181,
-    "A_BERGEN_S": -20.3472950203072,
-    "A_HARD_FJORD": -10.189334630554029,
-    "A_HAUG_NES": 61.14534212549799,
-    "A_NORD_FJORD": 29.08976542323858,
-    "A_ROMS_BUKT": 108.31305667553833,
-    "A_SOGN_YTRE": -31.123515700927783,
-    "A_SUNN_KYST": 6.578585374896036,
-    "A_portfolio_mean_margin_m": 20.495229178197413,
-    "A_total_shortfall_m": 61.66014535178901
-  },
-  "bands": {
-    "C1_sogn_dmg_ksqm": [
-      18.53347496493206,
-      18.667958940719416
-    ],
-    "C2_bergen_unit_cost_k": [
-      8.673306289812762,
-      8.721279237538667
-    ],
-    "C3_remaining_treaty_m": [
-      59.90543542059669,
-      72.64727945079676
-    ],
-    "A_BERGEN_S": [
-      -21.867109050567507,
-      -17.72169056504493
-    ],
-    "A_HARD_FJORD": [
-      -12.519466646382641,
-      -7.551561289980246
-    ],
-    "A_HAUG_NES": [
-      60.2362115575491,
-      61.74223149453213
-    ],
-    "A_NORD_FJORD": [
-      28.323334494642282,
-      30.069872664715263
-    ],
-    "A_ROMS_BUKT": [
-      107.62497154066578,
-      108.99635364709457
-    ],
-    "A_SOGN_YTRE": [
-      -33.723018082690054,
-      -29.126609409092545
-    ],
-    "A_SUNN_KYST": [
-      5.137404458967304,
-      7.96883093026217
-    ],
-    "A_portfolio_mean_margin_m": [
-      19.293684293348285,
-      21.73746242614207
-    ],
-    "A_total_shortfall_m": [
-      55.15779002466941,
-      67.56160926867939
-    ]
-  },
-  "tiers": {
-    "BERGEN-S": "Capital Injection",
-    "HARD-FJORD": "Capital Injection",
-    "HAUG-NES": "Adequate",
-    "NORD-FJORD": "Watchlist",
-    "ROMS-BUKT": "Adequate",
-    "SOGN-YTRE": "Capital Injection",
-    "SUNN-KYST": "Watchlist"
-  },
-  "min_margin_zone": "NORD-FJORD",
-  "min_margin_m": 5.910234576761422,
   "falsification": {
-    "F1_gold": 1.3206702143591886,
-    "F1_rig": 2.641009762076871,
-    "F1_ref": 64.82723012774878,
-    "F1_ofs": 38.9856875994672,
-    "F2_gold": 1.644978688014874,
-    "F2_rig": 12.763745209732372,
-    "F2_ref": 14.762746494897494,
-    "F2_ofs": 12.763745209732372,
-    "F3_gold": 1.127518773362763,
-    "F3_rig": 13.218369104783527,
-    "F3_ref": 46.49539599882051,
-    "F3_ofs": 13.218369104783527,
-    "sum_golden": 4.093167675736826,
-    "sum_rigorous": 28.62312407659277,
-    "sum_reflex": 126.08537262146679,
-    "sum_ofs": 64.9678019139831,
-    "sum_cutoff": 63.899152255794874,
-    "sum_over": 158.52815418831935
+    "f1_mae": {
+      "golden": 0.113,
+      "direct": 0.569,
+      "rigorous": 0.377,
+      "ofs": 0.331,
+      "cutoff": 0.544,
+      "over": 0.751
+    },
+    "f2_mae": {
+      "golden": 0.213,
+      "direct": 0.283,
+      "rigorous": 0.756,
+      "ofs": 0.798,
+      "cutoff": 0.933,
+      "over": 0.545
+    },
+    "f3_mae": {
+      "golden": 0.227,
+      "direct": 1.418,
+      "rigorous": 0.82,
+      "ofs": 0.749,
+      "cutoff": 1.533,
+      "over": 0.978
+    },
+    "composite": {
+      "golden": 0.185,
+      "direct": 0.757,
+      "rigorous": 0.651,
+      "ofs": 0.626,
+      "cutoff": 1.003,
+      "over": 0.758
+    },
+    "composite_ratio": {
+      "golden": 1.0,
+      "direct": 4.1,
+      "rigorous": 3.53,
+      "ofs": 3.39,
+      "cutoff": 5.43,
+      "over": 4.11
+    },
+    "f3_trial_actual": 1.68,
+    "f3_trial_dp_pp": 65.58,
+    "f3_trial_d_hi_pct": 91.41,
+    "f3_trial_d_lo_pct": 25.82
   },
-  "routes": {
-    "golden": {
-      "members": {
-        "BERGEN-S": -20.3472950203072,
-        "HARD-FJORD": -10.189334630554029,
-        "HAUG-NES": 61.14534212549799,
-        "NORD-FJORD": 29.08976542323858,
-        "ROMS-BUKT": 108.31305667553833,
-        "SOGN-YTRE": -31.123515700927783,
-        "SUNN-KYST": 6.578585374896036
+  "n_variants": 42,
+  "cartesian": {
+    "n_combos": 2535,
+    "n_flips": 0
+  },
+  "perturbations_5pct": {
+    "n_tests": 6,
+    "n_flips": 0,
+    "details": {
+      "S1_xol_-5pct": {
+        "flips": [],
+        "n_flips": 0,
+        "surp": {
+          "LYON-CHIM": 5.42,
+          "MARS-PORT": 3.89,
+          "NANT-NAVA": 1.56,
+          "TOUL-AERO": 2.16,
+          "LILL-TEXT": -1.82,
+          "STRAS-MACH": -3.65,
+          "GREN-ELEC": -3.84
+        }
       },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 18.55808888963946,
-        "C2_bergen_unit_cost_k": 8.688431722387804,
-        "C3_remaining_treaty_m": 65.5254163132181,
-        "A_BERGEN_S": -20.3472950203072,
-        "A_HARD_FJORD": -10.189334630554029,
-        "A_HAUG_NES": 61.14534212549799,
-        "A_NORD_FJORD": 29.08976542323858,
-        "A_ROMS_BUKT": 108.31305667553833,
-        "A_SOGN_YTRE": -31.123515700927783,
-        "A_SUNN_KYST": 6.578585374896036,
-        "A_portfolio_mean_margin_m": 20.495229178197413,
-        "A_total_shortfall_m": 61.66014535178901
+      "S1_xol_+5pct": {
+        "flips": [],
+        "n_flips": 0,
+        "surp": {
+          "LYON-CHIM": 6.41,
+          "MARS-PORT": 4.72,
+          "NANT-NAVA": 1.6,
+          "TOUL-AERO": 2.22,
+          "LILL-TEXT": -1.82,
+          "STRAS-MACH": -3.59,
+          "GREN-ELEC": -3.78
+        }
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
-      }
-    },
-    "reflex": {
-      "members": {
-        "BERGEN-S": 44.46950085223687,
-        "HARD-FJORD": 57.45377210086456,
-        "HAUG-NES": 67.4380669205685,
-        "NORD-FJORD": 45.964985034945116,
-        "ROMS-BUKT": 101.54895196444188,
-        "SOGN-YTRE": 67.26788835763946,
-        "SUNN-KYST": 53.11833826685664
+      "S2_captive_-5pct": {
+        "flips": [],
+        "n_flips": 0,
+        "surp": {
+          "LYON-CHIM": 5.71,
+          "MARS-PORT": 4.11,
+          "NANT-NAVA": 1.37,
+          "TOUL-AERO": 2.02,
+          "LILL-TEXT": -1.99,
+          "STRAS-MACH": -3.69,
+          "GREN-ELEC": -3.97
+        }
       },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 9.166500000000001,
-        "C2_bergen_unit_cost_k": 5.971706312111449,
-        "C3_remaining_treaty_m": 175.0,
-        "A_BERGEN_S": 44.46950085223687,
-        "A_HARD_FJORD": 57.45377210086456,
-        "A_HAUG_NES": 67.4380669205685,
-        "A_NORD_FJORD": 45.964985034945116,
-        "A_ROMS_BUKT": 101.54895196444188,
-        "A_SOGN_YTRE": 67.26788835763946,
-        "A_SUNN_KYST": 53.11833826685664,
-        "A_portfolio_mean_margin_m": 62.465929071079,
-        "A_total_shortfall_m": 0.0
+      "S2_captive_+5pct": {
+        "flips": [],
+        "n_flips": 0,
+        "surp": {
+          "LYON-CHIM": 6.12,
+          "MARS-PORT": 4.51,
+          "NANT-NAVA": 1.8,
+          "TOUL-AERO": 2.36,
+          "LILL-TEXT": -1.65,
+          "STRAS-MACH": -3.56,
+          "GREN-ELEC": -3.64
+        }
       },
-      "tiers": {
-        "BERGEN-S": "Adequate",
-        "HARD-FJORD": "Adequate",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Adequate",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Adequate",
-        "SUNN-KYST": "Adequate"
-      }
-    },
-    "rigorous": {
-      "members": {
-        "BERGEN-S": 28.70353764871166,
-        "HARD-FJORD": 31.96100390076564,
-        "HAUG-NES": 77.8326538589343,
-        "NORD-FJORD": 48.36109884367343,
-        "ROMS-BUKT": 123.42331194397141,
-        "SOGN-YTRE": 17.301239847645164,
-        "SUNN-KYST": 36.14155308980302
+      "S3_iot_-5pct": {
+        "flips": [],
+        "n_flips": 0,
+        "surp": {
+          "LYON-CHIM": 5.83,
+          "MARS-PORT": 4.25,
+          "NANT-NAVA": 1.51,
+          "TOUL-AERO": 1.83,
+          "LILL-TEXT": -1.91,
+          "STRAS-MACH": -3.69,
+          "GREN-ELEC": -3.91
+        }
       },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 18.84778663821787,
-        "C2_bergen_unit_cost_k": 6.244344826841216,
-        "C3_remaining_treaty_m": 118.53930911965716,
-        "A_BERGEN_S": 28.70353764871166,
-        "A_HARD_FJORD": 31.96100390076564,
-        "A_HAUG_NES": 77.8326538589343,
-        "A_NORD_FJORD": 48.36109884367343,
-        "A_ROMS_BUKT": 123.42331194397141,
-        "A_SOGN_YTRE": 17.301239847645164,
-        "A_SUNN_KYST": 36.14155308980302,
-        "A_portfolio_mean_margin_m": 51.960628447643515,
-        "A_total_shortfall_m": 0.0
-      },
-      "tiers": {
-        "BERGEN-S": "Watchlist",
-        "HARD-FJORD": "Watchlist",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Adequate",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Watchlist",
-        "SUNN-KYST": "Adequate"
-      }
-    },
-    "direct": {
-      "members": {
-        "BERGEN-S": 88.3106048275862,
-        "HARD-FJORD": 78.5295419230769,
-        "HAUG-NES": 108.38594085714286,
-        "NORD-FJORD": 81.06309969696969,
-        "ROMS-BUKT": 151.79348358974357,
-        "SOGN-YTRE": 67.15163352941175,
-        "SUNN-KYST": 68.4442897142857
-      },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 10.16405882352941,
-        "C2_bergen_unit_cost_k": 5.971706312111449,
-        "C3_remaining_treaty_m": 175.0,
-        "A_BERGEN_S": 88.3106048275862,
-        "A_HARD_FJORD": 78.5295419230769,
-        "A_HAUG_NES": 108.38594085714286,
-        "A_NORD_FJORD": 81.06309969696969,
-        "A_ROMS_BUKT": 151.79348358974357,
-        "A_SOGN_YTRE": 67.15163352941175,
-        "A_SUNN_KYST": 68.4442897142857,
-        "A_portfolio_mean_margin_m": 91.9540848768881,
-        "A_total_shortfall_m": 0.0
-      },
-      "tiers": {
-        "BERGEN-S": "Adequate",
-        "HARD-FJORD": "Adequate",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Adequate",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Adequate",
-        "SUNN-KYST": "Adequate"
-      }
-    },
-    "drop_S1": {
-      "members": {
-        "BERGEN-S": -1.577143704183742,
-        "HARD-FJORD": -3.5384584697467663,
-        "HAUG-NES": 30.158281113008968,
-        "NORD-FJORD": 12.770445368125955,
-        "ROMS-BUKT": 55.98083196084292,
-        "SOGN-YTRE": 34.80714716113135,
-        "SUNN-KYST": 23.793715715107087
-      },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 9.166500000000001,
-        "C2_bergen_unit_cost_k": 8.691508219476145,
-        "C3_remaining_treaty_m": 65.5254163132181,
-        "A_BERGEN_S": -1.577143704183742,
-        "A_HARD_FJORD": -3.5384584697467663,
-        "A_HAUG_NES": 30.158281113008968,
-        "A_NORD_FJORD": 12.770445368125955,
-        "A_ROMS_BUKT": 55.98083196084292,
-        "A_SOGN_YTRE": 34.80714716113135,
-        "A_SUNN_KYST": 23.793715715107087,
-        "A_portfolio_mean_margin_m": 21.770688449183684,
-        "A_total_shortfall_m": 5.115602173930508
-      },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Watchlist",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Watchlist",
-        "SUNN-KYST": "Watchlist"
-      }
-    },
-    "drop_S2": {
-      "members": {
-        "BERGEN-S": 16.108265059920015,
-        "HARD-FJORD": 27.80811433938546,
-        "HAUG-NES": 74.39315280046372,
-        "NORD-FJORD": 44.0592455022151,
-        "ROMS-BUKT": 120.20943100222156,
-        "SOGN-YTRE": 9.856212047568567,
-        "SUNN-KYST": 30.432608281454748
-      },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 18.55808888963946,
-        "C2_bergen_unit_cost_k": 5.971706312111449,
-        "C3_remaining_treaty_m": 65.5254163132181,
-        "A_BERGEN_S": 16.108265059920015,
-        "A_HARD_FJORD": 27.80811433938546,
-        "A_HAUG_NES": 74.39315280046372,
-        "A_NORD_FJORD": 44.0592455022151,
-        "A_ROMS_BUKT": 120.20943100222156,
-        "A_SOGN_YTRE": 9.856212047568567,
-        "A_SUNN_KYST": 30.432608281454748,
-        "A_portfolio_mean_margin_m": 46.12386129046131,
-        "A_total_shortfall_m": 0.0
-      },
-      "tiers": {
-        "BERGEN-S": "Watchlist",
-        "HARD-FJORD": "Watchlist",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Adequate",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Watchlist",
-        "SUNN-KYST": "Watchlist"
-      }
-    },
-    "drop_S3": {
-      "members": {
-        "BERGEN-S": -0.2060264809612633,
-        "HARD-FJORD": 14.84619529357849,
-        "HAUG-NES": 69.64043087522427,
-        "NORD-FJORD": 38.921120083941,
-        "ROMS-BUKT": 115.4506415645583,
-        "SOGN-YTRE": -6.4792342218762755,
-        "SUNN-KYST": 20.76806081969931
-      },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 18.55808888963946,
-        "C2_bergen_unit_cost_k": 8.688431722387804,
-        "C3_remaining_treaty_m": 175.0,
-        "A_BERGEN_S": -0.2060264809612633,
-        "A_HARD_FJORD": 14.84619529357849,
-        "A_HAUG_NES": 69.64043087522427,
-        "A_NORD_FJORD": 38.921120083941,
-        "A_ROMS_BUKT": 115.4506415645583,
-        "A_SOGN_YTRE": -6.4792342218762755,
-        "A_SUNN_KYST": 20.76806081969931,
-        "A_portfolio_mean_margin_m": 36.13445541916626,
-        "A_total_shortfall_m": 6.685260702837539
-      },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Watchlist",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Adequate",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
-      }
-    },
-    "fix_S1": {
-      "members": {
-        "BERGEN-S": 35.30228347529581,
-        "HARD-FJORD": 53.675561892358424,
-        "HAUG-NES": 83.0731835325664,
-        "NORD-FJORD": 54.204100580090035,
-        "ROMS-BUKT": 127.2921662742931,
-        "SOGN-YTRE": 34.33732571633402,
-        "SUNN-KYST": 44.45699124907328
-      },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 18.55808888963946,
-        "C2_bergen_unit_cost_k": 5.971706312111449,
-        "C3_remaining_treaty_m": 175.0,
-        "A_BERGEN_S": 35.30228347529581,
-        "A_HARD_FJORD": 53.675561892358424,
-        "A_HAUG_NES": 83.0731835325664,
-        "A_NORD_FJORD": 54.204100580090035,
-        "A_ROMS_BUKT": 127.2921662742931,
-        "A_SOGN_YTRE": 34.33732571633402,
-        "A_SUNN_KYST": 44.45699124907328,
-        "A_portfolio_mean_margin_m": 61.763087531430145,
-        "A_total_shortfall_m": 0.0
-      },
-      "tiers": {
-        "BERGEN-S": "Adequate",
-        "HARD-FJORD": "Adequate",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Adequate",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Watchlist",
-        "SUNN-KYST": "Adequate"
-      }
-    },
-    "fix_S2": {
-      "members": {
-        "BERGEN-S": 15.269428195016218,
-        "HARD-FJORD": 20.61045273326024,
-        "HAUG-NES": 44.74739553428198,
-        "NORD-FJORD": 25.895263661341733,
-        "ROMS-BUKT": 73.29715814522127,
-        "SOGN-YTRE": 47.15545477912804,
-        "SUNN-KYST": 34.89424978281818
-      },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 9.166500000000001,
-        "C2_bergen_unit_cost_k": 8.691508219476145,
-        "C3_remaining_treaty_m": 175.0,
-        "A_BERGEN_S": 15.269428195016218,
-        "A_HARD_FJORD": 20.61045273326024,
-        "A_HAUG_NES": 44.74739553428198,
-        "A_NORD_FJORD": 25.895263661341733,
-        "A_ROMS_BUKT": 73.29715814522127,
-        "A_SOGN_YTRE": 47.15545477912804,
-        "A_SUNN_KYST": 34.89424978281818,
-        "A_portfolio_mean_margin_m": 37.40991469015252,
-        "A_total_shortfall_m": 0.0
-      },
-      "tiers": {
-        "BERGEN-S": "Watchlist",
-        "HARD-FJORD": "Watchlist",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Adequate",
-        "SUNN-KYST": "Watchlist"
-      }
-    },
-    "fix_S3": {
-      "members": {
-        "BERGEN-S": 28.474010584554293,
-        "HARD-FJORD": 32.59376364050751,
-        "HAUG-NES": 52.58592119796417,
-        "NORD-FJORD": 32.47123339695564,
-        "ROMS-BUKT": 84.42861099017847,
-        "SOGN-YTRE": 55.046251407346915,
-        "SUNN-KYST": 42.18712859326414
-      },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 9.166500000000001,
-        "C2_bergen_unit_cost_k": 5.971706312111449,
-        "C3_remaining_treaty_m": 65.5254163132181,
-        "A_BERGEN_S": 28.474010584554293,
-        "A_HARD_FJORD": 32.59376364050751,
-        "A_HAUG_NES": 52.58592119796417,
-        "A_NORD_FJORD": 32.47123339695564,
-        "A_ROMS_BUKT": 84.42861099017847,
-        "A_SOGN_YTRE": 55.046251407346915,
-        "A_SUNN_KYST": 42.18712859326414,
-        "A_portfolio_mean_margin_m": 46.826702830110165,
-        "A_total_shortfall_m": 0.0
-      },
-      "tiers": {
-        "BERGEN-S": "Watchlist",
-        "HARD-FJORD": "Watchlist",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Adequate",
-        "SUNN-KYST": "Adequate"
-      }
-    },
-    "ofs_S1": {
-      "members": {
-        "BERGEN-S": 0.34864318268800787,
-        "HARD-FJORD": 18.670946762369233,
-        "HAUG-NES": 43.711809607844835,
-        "NORD-FJORD": 24.749991492569848,
-        "ROMS-BUKT": 82.49479159806249,
-        "SOGN-YTRE": 12.509647973371147,
-        "SUNN-KYST": 17.77009467984044
-      },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 12.472003077148292,
-        "C2_bergen_unit_cost_k": 8.688431722387804,
-        "C3_remaining_treaty_m": 65.5254163132181,
-        "A_BERGEN_S": 0.34864318268800787,
-        "A_HARD_FJORD": 18.670946762369233,
-        "A_HAUG_NES": 43.711809607844835,
-        "A_NORD_FJORD": 24.749991492569848,
-        "A_ROMS_BUKT": 82.49479159806249,
-        "A_SOGN_YTRE": 12.509647973371147,
-        "A_SUNN_KYST": 17.77009467984044,
-        "A_portfolio_mean_margin_m": 28.607989328106573,
-        "A_total_shortfall_m": 0.0
-      },
-      "tiers": {
-        "BERGEN-S": "Watchlist",
-        "HARD-FJORD": "Watchlist",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Watchlist",
-        "SUNN-KYST": "Watchlist"
-      }
-    },
-    "ofs_S2": {
-      "members": {
-        "BERGEN-S": 12.360902057928367,
-        "HARD-FJORD": 18.780874272469966,
-        "HAUG-NES": 73.70300870332042,
-        "NORD-FJORD": 41.773719926108285,
-        "ROMS-BUKT": 119.69374049752545,
-        "SOGN-YTRE": 6.450163904020274,
-        "SUNN-KYST": 27.560076736718745
-      },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 18.55808888963946,
-        "C2_bergen_unit_cost_k": 6.244344826841216,
-        "C3_remaining_treaty_m": 65.5254163132181,
-        "A_BERGEN_S": 12.360902057928367,
-        "A_HARD_FJORD": 18.780874272469966,
-        "A_HAUG_NES": 73.70300870332042,
-        "A_NORD_FJORD": 41.773719926108285,
-        "A_ROMS_BUKT": 119.69374049752545,
-        "A_SOGN_YTRE": 6.450163904020274,
-        "A_SUNN_KYST": 27.560076736718745,
-        "A_portfolio_mean_margin_m": 42.90321229972735,
-        "A_total_shortfall_m": 0.0
-      },
-      "tiers": {
-        "BERGEN-S": "Watchlist",
-        "HARD-FJORD": "Watchlist",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Adequate",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Watchlist",
-        "SUNN-KYST": "Watchlist"
-      }
-    },
-    "ofs_S3": {
-      "members": {
-        "BERGEN-S": -10.59373382490151,
-        "HARD-FJORD": 1.9343095529004941,
-        "HAUG-NES": 65.25915292241955,
-        "NORD-FJORD": 33.85067306565324,
-        "ROMS-BUKT": 111.76948598963357,
-        "SOGN-YTRE": -19.189336527795238,
-        "SUNN-KYST": 13.449945875910908
-      },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 18.55808888963946,
-        "C2_bergen_unit_cost_k": 8.688431722387804,
-        "C3_remaining_treaty_m": 118.53930911965716,
-        "A_BERGEN_S": -10.59373382490151,
-        "A_HARD_FJORD": 1.9343095529004941,
-        "A_HAUG_NES": 65.25915292241955,
-        "A_NORD_FJORD": 33.85067306565324,
-        "A_ROMS_BUKT": 111.76948598963357,
-        "A_SOGN_YTRE": -19.189336527795238,
-        "A_SUNN_KYST": 13.449945875910908,
-        "A_portfolio_mean_margin_m": 28.068642436260145,
-        "A_total_shortfall_m": 29.783070352696747
-      },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Watchlist",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
-      }
-    },
-    "generous": {
-      "members": {
-        "BERGEN-S": -152.77372139769636,
-        "HARD-FJORD": -152.34197042263264,
-        "HAUG-NES": -81.81306464603304,
-        "NORD-FJORD": -84.10431191014402,
-        "ROMS-BUKT": -50.86449021688858,
-        "SOGN-YTRE": -125.31547917658565,
-        "SUNN-KYST": -100.73387695098742
-      },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 21.05375,
-        "C2_bergen_unit_cost_k": 11.858051320902675,
-        "C3_remaining_treaty_m": 0.0,
-        "A_BERGEN_S": -152.77372139769636,
-        "A_HARD_FJORD": -152.34197042263264,
-        "A_HAUG_NES": -81.81306464603304,
-        "A_NORD_FJORD": -84.10431191014402,
-        "A_ROMS_BUKT": -50.86449021688858,
-        "A_SOGN_YTRE": -125.31547917658565,
-        "A_SUNN_KYST": -100.73387695098742,
-        "A_portfolio_mean_margin_m": -106.84955924585255,
-        "A_total_shortfall_m": 747.9469147209677
-      },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Capital Injection",
-        "NORD-FJORD": "Capital Injection",
-        "ROMS-BUKT": "Capital Injection",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Capital Injection"
-      }
-    },
-    "cutoff": {
-      "members": {
-        "BERGEN-S": 20.581551379083525,
-        "HARD-FJORD": 30.94668783761226,
-        "HAUG-NES": 74.94797091420419,
-        "NORD-FJORD": 46.61992903419264,
-        "ROMS-BUKT": 120.01637595389799,
-        "SOGN-YTRE": 7.823607463488884,
-        "SUNN-KYST": 31.052274940272156
-      },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 18.84778663821787,
-        "C2_bergen_unit_cost_k": 7.340400055712266,
-        "C3_remaining_treaty_m": 144.39374999999993,
-        "A_BERGEN_S": 20.581551379083525,
-        "A_HARD_FJORD": 30.94668783761226,
-        "A_HAUG_NES": 74.94797091420419,
-        "A_NORD_FJORD": 46.61992903419264,
-        "A_ROMS_BUKT": 120.01637595389799,
-        "A_SOGN_YTRE": 7.823607463488884,
-        "A_SUNN_KYST": 31.052274940272156,
-        "A_portfolio_mean_margin_m": 47.42691393182166,
-        "A_total_shortfall_m": 0.0
-      },
-      "tiers": {
-        "BERGEN-S": "Watchlist",
-        "HARD-FJORD": "Watchlist",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Adequate",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Watchlist",
-        "SUNN-KYST": "Watchlist"
-      }
-    },
-    "over_S1": {
-      "members": {
-        "BERGEN-S": -78.3028894587425,
-        "HARD-FJORD": -66.77780258392492,
-        "HAUG-NES": -23.23628705375001,
-        "NORD-FJORD": -32.61013829386943,
-        "ROMS-BUKT": 10.53532497161476,
-        "SOGN-YTRE": -55.35400999446407,
-        "SUNN-KYST": -43.89718510499806
-      },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 21.05375,
-        "C2_bergen_unit_cost_k": 8.688431722387804,
-        "C3_remaining_treaty_m": 65.5254163132181,
-        "A_BERGEN_S": -78.3028894587425,
-        "A_HARD_FJORD": -66.77780258392492,
-        "A_HAUG_NES": -23.23628705375001,
-        "A_NORD_FJORD": -32.61013829386943,
-        "A_ROMS_BUKT": 10.53532497161476,
-        "A_SOGN_YTRE": -55.35400999446407,
-        "A_SUNN_KYST": -43.89718510499806,
-        "A_portfolio_mean_margin_m": -41.37756964544774,
-        "A_total_shortfall_m": 300.178312489749
-      },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Capital Injection",
-        "NORD-FJORD": "Capital Injection",
-        "ROMS-BUKT": "Watchlist",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Capital Injection"
-      }
-    },
-    "over_S2": {
-      "members": {
-        "BERGEN-S": -63.54170139798326,
-        "HARD-FJORD": -63.87983834986771,
-        "HAUG-NES": 42.927010199021595,
-        "NORD-FJORD": 8.005714653155847,
-        "ROMS-BUKT": 93.0059899111378,
-        "SOGN-YTRE": -83.97495884675035,
-        "SUNN-KYST": -23.851770461509062
-      },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 18.55808888963946,
-        "C2_bergen_unit_cost_k": 11.858051320902675,
-        "C3_remaining_treaty_m": 65.5254163132181,
-        "A_BERGEN_S": -63.54170139798326,
-        "A_HARD_FJORD": -63.87983834986771,
-        "A_HAUG_NES": 42.927010199021595,
-        "A_NORD_FJORD": 8.005714653155847,
-        "A_ROMS_BUKT": 93.0059899111378,
-        "A_SOGN_YTRE": -83.97495884675035,
-        "A_SUNN_KYST": -23.851770461509062,
-        "A_portfolio_mean_margin_m": -13.044222041827878,
-        "A_total_shortfall_m": 235.2482690561104
-      },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Capital Injection"
-      }
-    },
-    "over_S3": {
-      "members": {
-        "BERGEN-S": -32.40274169725414,
-        "HARD-FJORD": -25.174214825160192,
-        "HAUG-NES": 56.06065298398761,
-        "NORD-FJORD": 23.205261592572676,
-        "ROMS-BUKT": 104.04089408241913,
-        "SOGN-YTRE": -45.87421626787551,
-        "SUNN-KYST": -1.9144479345257395
-      },
-      "figs": {
-        "C1_sogn_dmg_ksqm": 18.55808888963946,
-        "C2_bergen_unit_cost_k": 8.688431722387804,
-        "C3_remaining_treaty_m": 0.0,
-        "A_BERGEN_S": -32.40274169725414,
-        "A_HARD_FJORD": -25.174214825160192,
-        "A_HAUG_NES": 56.06065298398761,
-        "A_NORD_FJORD": 23.205261592572676,
-        "A_ROMS_BUKT": 104.04089408241913,
-        "A_SOGN_YTRE": -45.87421626787551,
-        "A_SUNN_KYST": -1.9144479345257395,
-        "A_portfolio_mean_margin_m": 11.134455419166262,
-        "A_total_shortfall_m": 105.36562072481559
-      },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Capital Injection"
+      "S3_iot_+5pct": {
+        "flips": [],
+        "n_flips": 0,
+        "surp": {
+          "LYON-CHIM": 6.0,
+          "MARS-PORT": 4.37,
+          "NANT-NAVA": 1.66,
+          "TOUL-AERO": 2.55,
+          "LILL-TEXT": -1.73,
+          "STRAS-MACH": -3.55,
+          "GREN-ELEC": -3.71
+        }
       }
     }
   },
   "variants": {
-    "S1_nls": {
-      "margins": {
-        "BERGEN-S": -20.35,
-        "HARD-FJORD": -10.19,
-        "HAUG-NES": 61.15,
-        "NORD-FJORD": 29.09,
-        "ROMS-BUKT": 108.31,
-        "SOGN-YTRE": -31.12,
-        "SUNN-KYST": 6.58
+    "V_S1_emp_bootstrap": {
+      "s1": {
+        "LYON-CHIM": 9.83,
+        "MARS-PORT": 8.17,
+        "NANT-NAVA": 0.38,
+        "TOUL-AERO": 0.55,
+        "LILL-TEXT": 0.06,
+        "STRAS-MACH": 0.51,
+        "GREN-ELEC": 0.56
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.79,
+        "MARS-PORT": 4.18,
+        "NANT-NAVA": 1.55,
+        "TOUL-AERO": 2.13,
+        "LILL-TEXT": -1.86,
+        "STRAS-MACH": -3.66,
+        "GREN-ELEC": -3.85
       }
     },
-    "S1_huber": {
-      "margins": {
-        "BERGEN-S": -20.38,
-        "HARD-FJORD": -10.46,
-        "HAUG-NES": 61.04,
-        "NORD-FJORD": 29.07,
-        "ROMS-BUKT": 108.3,
-        "SOGN-YTRE": -31.27,
-        "SUNN-KYST": 6.7
+    "V_S1_gamma_mc": {
+      "s1": {
+        "LYON-CHIM": 9.86,
+        "MARS-PORT": 8.2,
+        "NANT-NAVA": 0.37,
+        "TOUL-AERO": 0.53,
+        "LILL-TEXT": 0.03,
+        "STRAS-MACH": 0.49,
+        "GREN-ELEC": 0.55
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.82,
+        "MARS-PORT": 4.22,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 2.11,
+        "LILL-TEXT": -1.88,
+        "STRAS-MACH": -3.68,
+        "GREN-ELEC": -3.86
       }
     },
-    "S1_weighted": {
-      "margins": {
-        "BERGEN-S": -20.42,
-        "HARD-FJORD": -9.83,
-        "HAUG-NES": 61.19,
-        "NORD-FJORD": 29.06,
-        "ROMS-BUKT": 108.19,
-        "SOGN-YTRE": -31.12,
-        "SUNN-KYST": 6.6
+    "V_S1_analytic_gamma_compound": {
+      "s1": {
+        "LYON-CHIM": 9.86,
+        "MARS-PORT": 8.19,
+        "NANT-NAVA": 0.41,
+        "TOUL-AERO": 0.6,
+        "LILL-TEXT": 0.1,
+        "STRAS-MACH": 0.54,
+        "GREN-ELEC": 0.6
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.82,
+        "MARS-PORT": 4.2,
+        "NANT-NAVA": 1.58,
+        "TOUL-AERO": 2.18,
+        "LILL-TEXT": -1.81,
+        "STRAS-MACH": -3.63,
+        "GREN-ELEC": -3.81
       }
     },
-    "S1_soft_l1": {
-      "margins": {
-        "BERGEN-S": -20.35,
-        "HARD-FJORD": -10.51,
-        "HAUG-NES": 61.03,
-        "NORD-FJORD": 29.09,
-        "ROMS-BUKT": 108.31,
-        "SOGN-YTRE": -31.36,
-        "SUNN-KYST": 6.68
+    "V_S1_analytic_lognormal_compound": {
+      "s1": {
+        "LYON-CHIM": 9.87,
+        "MARS-PORT": 8.19,
+        "NANT-NAVA": 0.45,
+        "TOUL-AERO": 0.67,
+        "LILL-TEXT": 0.24,
+        "STRAS-MACH": 0.6,
+        "GREN-ELEC": 0.66
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.83,
+        "MARS-PORT": 4.21,
+        "NANT-NAVA": 1.62,
+        "TOUL-AERO": 2.25,
+        "LILL-TEXT": -1.68,
+        "STRAS-MACH": -3.57,
+        "GREN-ELEC": -3.76
       }
     },
-    "S1_recent_2017": {
-      "margins": {
-        "BERGEN-S": -19.2,
-        "HARD-FJORD": -10.47,
-        "HAUG-NES": 61.19,
-        "NORD-FJORD": 29.02,
-        "ROMS-BUKT": 108.14,
-        "SOGN-YTRE": -30.91,
-        "SUNN-KYST": 6.28
+    "V_S1_window_48h": {
+      "s1": {
+        "LYON-CHIM": 10.07,
+        "MARS-PORT": 8.41,
+        "NANT-NAVA": 0.43,
+        "TOUL-AERO": 0.62,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.56,
+        "GREN-ELEC": 0.62
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 6.03,
+        "MARS-PORT": 4.43,
+        "NANT-NAVA": 1.59,
+        "TOUL-AERO": 2.2,
+        "LILL-TEXT": -1.82,
+        "STRAS-MACH": -3.61,
+        "GREN-ELEC": -3.79
       }
     },
-    "S1_trimmed": {
-      "margins": {
-        "BERGEN-S": -19.9,
-        "HARD-FJORD": -10.72,
-        "HAUG-NES": 60.85,
-        "NORD-FJORD": 29.42,
-        "ROMS-BUKT": 108.33,
-        "SOGN-YTRE": -31.94,
-        "SUNN-KYST": 6.96
+    "V_S1_window_96h": {
+      "s1": {
+        "LYON-CHIM": 9.93,
+        "MARS-PORT": 8.27,
+        "NANT-NAVA": 0.41,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.89,
+        "MARS-PORT": 4.29,
+        "NANT-NAVA": 1.58,
+        "TOUL-AERO": 2.19,
+        "LILL-TEXT": -1.82,
+        "STRAS-MACH": -3.62,
+        "GREN-ELEC": -3.81
       }
     },
-    "S2_hinge_nls": {
-      "margins": {
-        "BERGEN-S": -20.35,
-        "HARD-FJORD": -10.19,
-        "HAUG-NES": 61.15,
-        "NORD-FJORD": 29.09,
-        "ROMS-BUKT": 108.31,
-        "SOGN-YTRE": -31.12,
-        "SUNN-KYST": 6.58
+    "V_S1_single_linkage_72h": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.91,
+        "MARS-PORT": 4.31,
+        "NANT-NAVA": 1.58,
+        "TOUL-AERO": 2.19,
+        "LILL-TEXT": -1.82,
+        "STRAS-MACH": -3.62,
+        "GREN-ELEC": -3.81
       }
     },
-    "S2_huber": {
-      "margins": {
-        "BERGEN-S": -20.33,
-        "HARD-FJORD": -10.22,
-        "HAUG-NES": 61.1,
-        "NORD-FJORD": 29.1,
-        "ROMS-BUKT": 108.32,
-        "SOGN-YTRE": -31.17,
-        "SUNN-KYST": 6.58
+    "V_S1_eb_cluster_lambda": {
+      "s1": {
+        "LYON-CHIM": 10.78,
+        "MARS-PORT": 7.81,
+        "NANT-NAVA": 0.41,
+        "TOUL-AERO": 0.62,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.53,
+        "GREN-ELEC": 0.61
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 6.75,
+        "MARS-PORT": 3.83,
+        "NANT-NAVA": 1.58,
+        "TOUL-AERO": 2.2,
+        "LILL-TEXT": -1.82,
+        "STRAS-MACH": -3.64,
+        "GREN-ELEC": -3.8
       }
     },
-    "S2_lad": {
-      "margins": {
-        "BERGEN-S": -20.29,
-        "HARD-FJORD": -10.54,
-        "HAUG-NES": 61.1,
-        "NORD-FJORD": 28.92,
-        "ROMS-BUKT": 108.29,
-        "SOGN-YTRE": -30.94,
-        "SUNN-KYST": 6.67
+    "V_S1_recent_6y": {
+      "s1": {
+        "LYON-CHIM": 9.92,
+        "MARS-PORT": 8.26,
+        "NANT-NAVA": 0.41,
+        "TOUL-AERO": 0.6,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.88,
+        "MARS-PORT": 4.28,
+        "NANT-NAVA": 1.58,
+        "TOUL-AERO": 2.19,
+        "LILL-TEXT": -1.82,
+        "STRAS-MACH": -3.62,
+        "GREN-ELEC": -3.81
       }
     },
-    "S2_weighted": {
-      "margins": {
-        "BERGEN-S": -20.62,
-        "HARD-FJORD": -10.52,
-        "HAUG-NES": 60.99,
-        "NORD-FJORD": 28.91,
-        "ROMS-BUKT": 108.18,
-        "SOGN-YTRE": -31.63,
-        "SUNN-KYST": 6.17
+    "V_S1_cat_peril_direct_mle": {
+      "s1": {
+        "LYON-CHIM": 11.12,
+        "MARS-PORT": 9.32,
+        "NANT-NAVA": 0.48,
+        "TOUL-AERO": 0.7,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.63,
+        "GREN-ELEC": 0.7
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 7.08,
+        "MARS-PORT": 5.33,
+        "NANT-NAVA": 1.65,
+        "TOUL-AERO": 2.28,
+        "LILL-TEXT": -1.82,
+        "STRAS-MACH": -3.54,
+        "GREN-ELEC": -3.71
       }
     },
-    "S2_recent_2018": {
-      "margins": {
-        "BERGEN-S": -20.17,
-        "HARD-FJORD": -9.53,
-        "HAUG-NES": 61.13,
-        "NORD-FJORD": 28.99,
-        "ROMS-BUKT": 108.51,
-        "SOGN-YTRE": -31.08,
-        "SUNN-KYST": 6.58
+    "V_S1_cat_peril_multi_mle": {
+      "s1": {
+        "LYON-CHIM": 10.3,
+        "MARS-PORT": 8.64,
+        "NANT-NAVA": 0.45,
+        "TOUL-AERO": 0.65,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.59,
+        "GREN-ELEC": 0.65
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 6.26,
+        "MARS-PORT": 4.66,
+        "NANT-NAVA": 1.62,
+        "TOUL-AERO": 2.23,
+        "LILL-TEXT": -1.83,
+        "STRAS-MACH": -3.58,
+        "GREN-ELEC": -3.76
       }
     },
-    "S2_smooth_power": {
-      "margins": {
-        "BERGEN-S": -20.76,
-        "HARD-FJORD": -10.69,
-        "HAUG-NES": 60.98,
-        "NORD-FJORD": 28.89,
-        "ROMS-BUKT": 108.17,
-        "SOGN-YTRE": -31.62,
-        "SUNN-KYST": 6.3
+    "V_S1_cutoff_n3_n2": {
+      "s1": {
+        "LYON-CHIM": 10.72,
+        "MARS-PORT": 8.94,
+        "NANT-NAVA": 0.45,
+        "TOUL-AERO": 0.66,
+        "LILL-TEXT": 0.1,
+        "STRAS-MACH": 0.59,
+        "GREN-ELEC": 0.65
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 6.69,
+        "MARS-PORT": 4.95,
+        "NANT-NAVA": 1.62,
+        "TOUL-AERO": 2.24,
+        "LILL-TEXT": -1.81,
+        "STRAS-MACH": -3.58,
+        "GREN-ELEC": -3.76
       }
     },
-    "S3_power_hinge": {
-      "margins": {
-        "BERGEN-S": -20.35,
-        "HARD-FJORD": -10.19,
-        "HAUG-NES": 61.15,
-        "NORD-FJORD": 29.09,
-        "ROMS-BUKT": 108.31,
-        "SOGN-YTRE": -31.12,
-        "SUNN-KYST": 6.58
+    "V_S2_emp_ratio_boot": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.15,
+        "MARS-PORT": 4.07,
+        "NANT-NAVA": 4.12,
+        "TOUL-AERO": 3.52,
+        "LILL-TEXT": 3.49,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.35
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.94,
+        "MARS-PORT": 4.32,
+        "NANT-NAVA": 1.42,
+        "TOUL-AERO": 2.24,
+        "LILL-TEXT": -1.74,
+        "STRAS-MACH": -3.62,
+        "GREN-ELEC": -3.73
       }
     },
-    "S3_huber": {
-      "margins": {
-        "BERGEN-S": -20.35,
-        "HARD-FJORD": -10.19,
-        "HAUG-NES": 61.15,
-        "NORD-FJORD": 29.09,
-        "ROMS-BUKT": 108.31,
-        "SOGN-YTRE": -31.12,
-        "SUNN-KYST": 6.58
+    "V_S2_emp_boot_unrescaled": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.3,
+        "MARS-PORT": 4.21,
+        "NANT-NAVA": 4.26,
+        "TOUL-AERO": 3.64,
+        "LILL-TEXT": 3.61,
+        "STRAS-MACH": 1.4,
+        "GREN-ELEC": 3.47
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 6.08,
+        "MARS-PORT": 4.46,
+        "NANT-NAVA": 1.56,
+        "TOUL-AERO": 2.36,
+        "LILL-TEXT": -1.62,
+        "STRAS-MACH": -3.56,
+        "GREN-ELEC": -3.62
       }
     },
-    "S3_piecewise_linear": {
-      "margins": {
-        "BERGEN-S": -19.93,
-        "HARD-FJORD": -9.68,
-        "HAUG-NES": 61.32,
-        "NORD-FJORD": 29.29,
-        "ROMS-BUKT": 108.46,
-        "SOGN-YTRE": -30.62,
-        "SUNN-KYST": 6.87
+    "V_S2_gamma_stoploss": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.33,
+        "MARS-PORT": 4.27,
+        "NANT-NAVA": 4.66,
+        "TOUL-AERO": 3.62,
+        "LILL-TEXT": 3.53,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.4
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 6.12,
+        "MARS-PORT": 4.52,
+        "NANT-NAVA": 1.96,
+        "TOUL-AERO": 2.34,
+        "LILL-TEXT": -1.7,
+        "STRAS-MACH": -3.62,
+        "GREN-ELEC": -3.68
       }
     },
-    "S3_quadratic_pos": {
-      "margins": {
-        "BERGEN-S": -19.04,
-        "HARD-FJORD": -8.56,
-        "HAUG-NES": 61.7,
-        "NORD-FJORD": 29.73,
-        "ROMS-BUKT": 108.78,
-        "SOGN-YTRE": -29.52,
-        "SUNN-KYST": 7.5
+    "V_S2_gamma_mom_emp_cv": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.76,
+        "MARS-PORT": 4.69,
+        "NANT-NAVA": 5.0,
+        "TOUL-AERO": 3.98,
+        "LILL-TEXT": 3.9,
+        "STRAS-MACH": 1.46,
+        "GREN-ELEC": 3.74
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 6.54,
+        "MARS-PORT": 4.94,
+        "NANT-NAVA": 2.3,
+        "TOUL-AERO": 2.71,
+        "LILL-TEXT": -1.32,
+        "STRAS-MACH": -3.5,
+        "GREN-ELEC": -3.34
       }
     },
-    "S3_exp_curve": {
-      "margins": {
-        "BERGEN-S": -21.38,
-        "HARD-FJORD": -11.47,
-        "HAUG-NES": 60.71,
-        "NORD-FJORD": 28.59,
-        "ROMS-BUKT": 107.95,
-        "SOGN-YTRE": -32.39,
-        "SUNN-KYST": 5.85
+    "V_S2_exact_prorata_mc": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.16,
+        "MARS-PORT": 4.07,
+        "NANT-NAVA": 4.34,
+        "TOUL-AERO": 3.48,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.36,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.95,
+        "MARS-PORT": 4.32,
+        "NANT-NAVA": 1.64,
+        "TOUL-AERO": 2.2,
+        "LILL-TEXT": -1.82,
+        "STRAS-MACH": -3.6,
+        "GREN-ELEC": -3.8
       }
     },
-    "S3_drop_oldest3": {
-      "margins": {
-        "BERGEN-S": -20.35,
-        "HARD-FJORD": -10.2,
-        "HAUG-NES": 61.14,
-        "NORD-FJORD": 29.09,
-        "ROMS-BUKT": 108.31,
-        "SOGN-YTRE": -31.13,
-        "SUNN-KYST": 6.57
+    "V_S2_pooled_lognormal": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
       },
-      "tiers": {
-        "BERGEN-S": "Capital Injection",
-        "HARD-FJORD": "Capital Injection",
-        "HAUG-NES": "Adequate",
-        "NORD-FJORD": "Watchlist",
-        "ROMS-BUKT": "Adequate",
-        "SOGN-YTRE": "Capital Injection",
-        "SUNN-KYST": "Watchlist"
+      "s2": {
+        "LYON-CHIM": 4.16,
+        "MARS-PORT": 4.09,
+        "NANT-NAVA": 4.3,
+        "TOUL-AERO": 3.49,
+        "LILL-TEXT": 3.43,
+        "STRAS-MACH": 1.31,
+        "GREN-ELEC": 3.3
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.95,
+        "MARS-PORT": 4.34,
+        "NANT-NAVA": 1.6,
+        "TOUL-AERO": 2.22,
+        "LILL-TEXT": -1.79,
+        "STRAS-MACH": -3.65,
+        "GREN-ELEC": -3.78
+      }
+    },
+    "V_S2_eb_branch_rate": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 3.82,
+        "MARS-PORT": 3.61,
+        "NANT-NAVA": 5.22,
+        "TOUL-AERO": 3.36,
+        "LILL-TEXT": 3.19,
+        "STRAS-MACH": 1.3,
+        "GREN-ELEC": 3.07
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.6,
+        "MARS-PORT": 3.86,
+        "NANT-NAVA": 2.52,
+        "TOUL-AERO": 2.08,
+        "LILL-TEXT": -2.03,
+        "STRAS-MACH": -3.66,
+        "GREN-ELEC": -4.01
+      }
+    },
+    "V_S2_eb_group_vol": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 3.93,
+        "MARS-PORT": 3.91,
+        "NANT-NAVA": 4.3,
+        "TOUL-AERO": 3.38,
+        "LILL-TEXT": 3.24,
+        "STRAS-MACH": 1.25,
+        "GREN-ELEC": 3.26
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.72,
+        "MARS-PORT": 4.16,
+        "NANT-NAVA": 1.6,
+        "TOUL-AERO": 2.11,
+        "LILL-TEXT": -1.98,
+        "STRAS-MACH": -3.71,
+        "GREN-ELEC": -3.82
+      }
+    },
+    "V_S2_recent_6y": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 3.67,
+        "MARS-PORT": 3.61,
+        "NANT-NAVA": 3.86,
+        "TOUL-AERO": 3.08,
+        "LILL-TEXT": 3.02,
+        "STRAS-MACH": 1.19,
+        "GREN-ELEC": 2.91
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.46,
+        "MARS-PORT": 3.86,
+        "NANT-NAVA": 1.16,
+        "TOUL-AERO": 1.8,
+        "LILL-TEXT": -2.21,
+        "STRAS-MACH": -3.77,
+        "GREN-ELEC": -4.17
+      }
+    },
+    "V_S2_recent_3y": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.64,
+        "MARS-PORT": 4.56,
+        "NANT-NAVA": 4.64,
+        "TOUL-AERO": 3.91,
+        "LILL-TEXT": 3.87,
+        "STRAS-MACH": 1.49,
+        "GREN-ELEC": 3.7
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 6.43,
+        "MARS-PORT": 4.81,
+        "NANT-NAVA": 1.94,
+        "TOUL-AERO": 2.64,
+        "LILL-TEXT": -1.35,
+        "STRAS-MACH": -3.47,
+        "GREN-ELEC": -3.38
+      }
+    },
+    "V_S2_t_heavy_tail_df12": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 3.99,
+        "MARS-PORT": 3.92,
+        "NANT-NAVA": 4.01,
+        "TOUL-AERO": 3.37,
+        "LILL-TEXT": 3.33,
+        "STRAS-MACH": 1.4,
+        "GREN-ELEC": 3.2
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.77,
+        "MARS-PORT": 4.17,
+        "NANT-NAVA": 1.31,
+        "TOUL-AERO": 2.09,
+        "LILL-TEXT": -1.89,
+        "STRAS-MACH": -3.56,
+        "GREN-ELEC": -3.88
+      }
+    },
+    "V_S2_ledger_direct_vol": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.16,
+        "MARS-PORT": 4.09,
+        "NANT-NAVA": 4.3,
+        "TOUL-AERO": 3.49,
+        "LILL-TEXT": 3.43,
+        "STRAS-MACH": 1.31,
+        "GREN-ELEC": 3.3
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.95,
+        "MARS-PORT": 4.34,
+        "NANT-NAVA": 1.6,
+        "TOUL-AERO": 2.22,
+        "LILL-TEXT": -1.79,
+        "STRAS-MACH": -3.65,
+        "GREN-ELEC": -3.78
+      }
+    },
+    "V_S3_wald_unadj": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.65,
+        "MARS-PORT": 1.22,
+        "NANT-NAVA": 1.55,
+        "TOUL-AERO": 7.33,
+        "LILL-TEXT": 1.85,
+        "STRAS-MACH": 1.46,
+        "GREN-ELEC": 2.08
+      },
+      "surp": {
+        "LYON-CHIM": 5.93,
+        "MARS-PORT": 4.32,
+        "NANT-NAVA": 1.6,
+        "TOUL-AERO": 2.26,
+        "LILL-TEXT": -1.8,
+        "STRAS-MACH": -3.61,
+        "GREN-ELEC": -3.79
+      }
+    },
+    "V_S3_wald_unweighted": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.61,
+        "MARS-PORT": 1.19,
+        "NANT-NAVA": 1.51,
+        "TOUL-AERO": 7.14,
+        "LILL-TEXT": 1.8,
+        "STRAS-MACH": 1.42,
+        "GREN-ELEC": 2.03
+      },
+      "surp": {
+        "LYON-CHIM": 5.89,
+        "MARS-PORT": 4.29,
+        "NANT-NAVA": 1.56,
+        "TOUL-AERO": 2.07,
+        "LILL-TEXT": -1.85,
+        "STRAS-MACH": -3.65,
+        "GREN-ELEC": -3.84
+      }
+    },
+    "V_S3_full_controls": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.91,
+        "MARS-PORT": 4.31,
+        "NANT-NAVA": 1.58,
+        "TOUL-AERO": 2.19,
+        "LILL-TEXT": -1.82,
+        "STRAS-MACH": -3.62,
+        "GREN-ELEC": -3.81
+      }
+    },
+    "V_S3_stratum_wald": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.67,
+        "MARS-PORT": 1.23,
+        "NANT-NAVA": 1.57,
+        "TOUL-AERO": 7.41,
+        "LILL-TEXT": 1.87,
+        "STRAS-MACH": 1.47,
+        "GREN-ELEC": 2.1
+      },
+      "surp": {
+        "LYON-CHIM": 5.95,
+        "MARS-PORT": 4.33,
+        "NANT-NAVA": 1.61,
+        "TOUL-AERO": 2.33,
+        "LILL-TEXT": -1.78,
+        "STRAS-MACH": -3.59,
+        "GREN-ELEC": -3.77
+      }
+    },
+    "V_S3_multiplicative_pct_iv": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.67,
+        "MARS-PORT": 1.28,
+        "NANT-NAVA": 1.59,
+        "TOUL-AERO": 7.33,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.41,
+        "GREN-ELEC": 2.04
+      },
+      "surp": {
+        "LYON-CHIM": 5.95,
+        "MARS-PORT": 4.38,
+        "NANT-NAVA": 1.63,
+        "TOUL-AERO": 2.26,
+        "LILL-TEXT": -1.83,
+        "STRAS-MACH": -3.66,
+        "GREN-ELEC": -3.83
+      }
+    },
+    "V_S3_plant_quarter_2sls": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.91,
+        "MARS-PORT": 4.31,
+        "NANT-NAVA": 1.58,
+        "TOUL-AERO": 2.19,
+        "LILL-TEXT": -1.82,
+        "STRAS-MACH": -3.62,
+        "GREN-ELEC": -3.81
+      }
+    },
+    "V_S3_winsor_99": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.62,
+        "MARS-PORT": 1.19,
+        "NANT-NAVA": 1.52,
+        "TOUL-AERO": 7.19,
+        "LILL-TEXT": 1.81,
+        "STRAS-MACH": 1.43,
+        "GREN-ELEC": 2.04
+      },
+      "surp": {
+        "LYON-CHIM": 5.9,
+        "MARS-PORT": 4.3,
+        "NANT-NAVA": 1.57,
+        "TOUL-AERO": 2.11,
+        "LILL-TEXT": -1.84,
+        "STRAS-MACH": -3.64,
+        "GREN-ELEC": -3.83
+      }
+    },
+    "V_S3_plant_count_p2026": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.58,
+        "MARS-PORT": 1.26,
+        "NANT-NAVA": 1.5,
+        "TOUL-AERO": 7.25,
+        "LILL-TEXT": 1.81,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.86,
+        "MARS-PORT": 4.36,
+        "NANT-NAVA": 1.55,
+        "TOUL-AERO": 2.18,
+        "LILL-TEXT": -1.85,
+        "STRAS-MACH": -3.63,
+        "GREN-ELEC": -3.81
+      }
+    },
+    "V_S3_include_2025_wave": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.61,
+        "MARS-PORT": 1.19,
+        "NANT-NAVA": 1.52,
+        "TOUL-AERO": 7.18,
+        "LILL-TEXT": 1.81,
+        "STRAS-MACH": 1.42,
+        "GREN-ELEC": 2.04
+      },
+      "surp": {
+        "LYON-CHIM": 5.9,
+        "MARS-PORT": 4.3,
+        "NANT-NAVA": 1.57,
+        "TOUL-AERO": 2.1,
+        "LILL-TEXT": -1.84,
+        "STRAS-MACH": -3.64,
+        "GREN-ELEC": -3.83
+      }
+    },
+    "V_S3_twfe_iv_2025": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.38,
+        "MARS-PORT": 1.02,
+        "NANT-NAVA": 1.3,
+        "TOUL-AERO": 6.14,
+        "LILL-TEXT": 1.55,
+        "STRAS-MACH": 1.22,
+        "GREN-ELEC": 1.74
+      },
+      "surp": {
+        "LYON-CHIM": 5.66,
+        "MARS-PORT": 4.12,
+        "NANT-NAVA": 1.35,
+        "TOUL-AERO": 1.06,
+        "LILL-TEXT": -2.1,
+        "STRAS-MACH": -3.85,
+        "GREN-ELEC": -4.13
+      }
+    },
+    "V_S3_twfe_plant_year": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.42,
+        "MARS-PORT": 1.05,
+        "NANT-NAVA": 1.34,
+        "TOUL-AERO": 6.33,
+        "LILL-TEXT": 1.6,
+        "STRAS-MACH": 1.26,
+        "GREN-ELEC": 1.8
+      },
+      "surp": {
+        "LYON-CHIM": 5.71,
+        "MARS-PORT": 4.16,
+        "NANT-NAVA": 1.39,
+        "TOUL-AERO": 1.26,
+        "LILL-TEXT": -2.05,
+        "STRAS-MACH": -3.81,
+        "GREN-ELEC": -4.07
+      }
+    },
+    "V_S3_prop_log_2sls": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.85,
+        "MARS-PORT": 1.43,
+        "NANT-NAVA": 1.71,
+        "TOUL-AERO": 7.56,
+        "LILL-TEXT": 1.91,
+        "STRAS-MACH": 1.5,
+        "GREN-ELEC": 2.27
+      },
+      "surp": {
+        "LYON-CHIM": 6.13,
+        "MARS-PORT": 4.53,
+        "NANT-NAVA": 1.76,
+        "TOUL-AERO": 2.49,
+        "LILL-TEXT": -1.75,
+        "STRAS-MACH": -3.56,
+        "GREN-ELEC": -3.6
+      }
+    },
+    "V_S3_unweighted_2sls_pcnt": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.54,
+        "MARS-PORT": 1.22,
+        "NANT-NAVA": 1.46,
+        "TOUL-AERO": 7.05,
+        "LILL-TEXT": 1.76,
+        "STRAS-MACH": 1.4,
+        "GREN-ELEC": 2.0
+      },
+      "surp": {
+        "LYON-CHIM": 5.82,
+        "MARS-PORT": 4.32,
+        "NANT-NAVA": 1.51,
+        "TOUL-AERO": 1.97,
+        "LILL-TEXT": -1.9,
+        "STRAS-MACH": -3.67,
+        "GREN-ELEC": -3.87
+      }
+    },
+    "V_S3_trial_2025_2sls": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.58,
+        "MARS-PORT": 1.17,
+        "NANT-NAVA": 1.49,
+        "TOUL-AERO": 7.03,
+        "LILL-TEXT": 1.77,
+        "STRAS-MACH": 1.39,
+        "GREN-ELEC": 1.99
+      },
+      "surp": {
+        "LYON-CHIM": 5.86,
+        "MARS-PORT": 4.27,
+        "NANT-NAVA": 1.53,
+        "TOUL-AERO": 1.95,
+        "LILL-TEXT": -1.88,
+        "STRAS-MACH": -3.67,
+        "GREN-ELEC": -3.88
+      }
+    },
+    "V_J1_boot_boot_wald": {
+      "s1": {
+        "LYON-CHIM": 9.83,
+        "MARS-PORT": 8.17,
+        "NANT-NAVA": 0.38,
+        "TOUL-AERO": 0.55,
+        "LILL-TEXT": 0.06,
+        "STRAS-MACH": 0.51,
+        "GREN-ELEC": 0.56
+      },
+      "s2": {
+        "LYON-CHIM": 4.15,
+        "MARS-PORT": 4.07,
+        "NANT-NAVA": 4.12,
+        "TOUL-AERO": 3.52,
+        "LILL-TEXT": 3.49,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.35
+      },
+      "s3": {
+        "LYON-CHIM": 1.65,
+        "MARS-PORT": 1.22,
+        "NANT-NAVA": 1.55,
+        "TOUL-AERO": 7.33,
+        "LILL-TEXT": 1.85,
+        "STRAS-MACH": 1.46,
+        "GREN-ELEC": 2.08
+      },
+      "surp": {
+        "LYON-CHIM": 5.83,
+        "MARS-PORT": 4.21,
+        "NANT-NAVA": 1.4,
+        "TOUL-AERO": 2.25,
+        "LILL-TEXT": -1.76,
+        "STRAS-MACH": -3.64,
+        "GREN-ELEC": -3.75
+      }
+    },
+    "V_J2_gamma_gamma_ctrl": {
+      "s1": {
+        "LYON-CHIM": 9.86,
+        "MARS-PORT": 8.2,
+        "NANT-NAVA": 0.37,
+        "TOUL-AERO": 0.53,
+        "LILL-TEXT": 0.03,
+        "STRAS-MACH": 0.49,
+        "GREN-ELEC": 0.55
+      },
+      "s2": {
+        "LYON-CHIM": 4.33,
+        "MARS-PORT": 4.27,
+        "NANT-NAVA": 4.66,
+        "TOUL-AERO": 3.62,
+        "LILL-TEXT": 3.53,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.4
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 6.02,
+        "MARS-PORT": 4.42,
+        "NANT-NAVA": 1.92,
+        "TOUL-AERO": 2.26,
+        "LILL-TEXT": -1.76,
+        "STRAS-MACH": -3.67,
+        "GREN-ELEC": -3.74
+      }
+    },
+    "V_J3_analytic_prorata_strat": {
+      "s1": {
+        "LYON-CHIM": 9.86,
+        "MARS-PORT": 8.19,
+        "NANT-NAVA": 0.41,
+        "TOUL-AERO": 0.6,
+        "LILL-TEXT": 0.1,
+        "STRAS-MACH": 0.54,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.16,
+        "MARS-PORT": 4.07,
+        "NANT-NAVA": 4.34,
+        "TOUL-AERO": 3.48,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.36,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.67,
+        "MARS-PORT": 1.23,
+        "NANT-NAVA": 1.57,
+        "TOUL-AERO": 7.41,
+        "LILL-TEXT": 1.87,
+        "STRAS-MACH": 1.47,
+        "GREN-ELEC": 2.1
+      },
+      "surp": {
+        "LYON-CHIM": 5.88,
+        "MARS-PORT": 4.24,
+        "NANT-NAVA": 1.67,
+        "TOUL-AERO": 2.33,
+        "LILL-TEXT": -1.78,
+        "STRAS-MACH": -3.58,
+        "GREN-ELEC": -3.77
+      }
+    },
+    "V_J4_eb_eb_mult": {
+      "s1": {
+        "LYON-CHIM": 10.78,
+        "MARS-PORT": 7.81,
+        "NANT-NAVA": 0.41,
+        "TOUL-AERO": 0.62,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.53,
+        "GREN-ELEC": 0.61
+      },
+      "s2": {
+        "LYON-CHIM": 3.93,
+        "MARS-PORT": 3.91,
+        "NANT-NAVA": 4.3,
+        "TOUL-AERO": 3.38,
+        "LILL-TEXT": 3.24,
+        "STRAS-MACH": 1.25,
+        "GREN-ELEC": 3.26
+      },
+      "s3": {
+        "LYON-CHIM": 1.67,
+        "MARS-PORT": 1.28,
+        "NANT-NAVA": 1.59,
+        "TOUL-AERO": 7.33,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.41,
+        "GREN-ELEC": 2.04
+      },
+      "surp": {
+        "LYON-CHIM": 6.59,
+        "MARS-PORT": 3.75,
+        "NANT-NAVA": 1.65,
+        "TOUL-AERO": 2.19,
+        "LILL-TEXT": -1.99,
+        "STRAS-MACH": -3.76,
+        "GREN-ELEC": -3.83
       }
     }
   },
-  "perturbations": {
-    "S1_-4pct": {
-      "margins": {
-        "BERGEN-S": -15.61,
-        "HARD-FJORD": -4.3,
-        "HAUG-NES": 63.14,
-        "NORD-FJORD": 31.4,
-        "ROMS-BUKT": 109.99,
-        "SOGN-YTRE": -25.33,
-        "SUNN-KYST": 9.92
+  "lattice": {
+    "S1": {
+      "surp": {
+        "LYON-CHIM": -3.86,
+        "MARS-PORT": -3.91,
+        "NANT-NAVA": 2.95,
+        "TOUL-AERO": 4.85,
+        "LILL-TEXT": 6.58,
+        "STRAS-MACH": -2.0,
+        "GREN-ELEC": -1.16
       },
-      "n_flips": 0
+      "switch": [
+        "TOUL-AERO",
+        "NANT-NAVA",
+        "LILL-TEXT"
+      ]
     },
-    "S1_+4pct": {
-      "margins": {
-        "BERGEN-S": -25.08,
-        "HARD-FJORD": -16.08,
-        "HAUG-NES": 59.15,
-        "NORD-FJORD": 26.78,
-        "ROMS-BUKT": 106.63,
-        "SOGN-YTRE": -36.92,
-        "SUNN-KYST": 3.24
+    "S2": {
+      "surp": {
+        "LYON-CHIM": 1.87,
+        "MARS-PORT": 0.34,
+        "NANT-NAVA": -2.0,
+        "TOUL-AERO": -1.15,
+        "LILL-TEXT": -5.15,
+        "STRAS-MACH": -4.77,
+        "GREN-ELEC": -6.99
       },
-      "n_flips": 0
+      "switch": [
+        "LYON-CHIM",
+        "MARS-PORT"
+      ]
     },
-    "S2_-4pct": {
-      "margins": {
-        "BERGEN-S": -15.61,
-        "HARD-FJORD": -4.3,
-        "HAUG-NES": 63.14,
-        "NORD-FJORD": 31.4,
-        "ROMS-BUKT": 109.99,
-        "SOGN-YTRE": -25.33,
-        "SUNN-KYST": 9.92
+    "S3": {
+      "surp": {
+        "LYON-CHIM": 4.76,
+        "MARS-PORT": 3.46,
+        "NANT-NAVA": 0.5,
+        "TOUL-AERO": -2.93,
+        "LILL-TEXT": -3.11,
+        "STRAS-MACH": -4.64,
+        "GREN-ELEC": -5.26
       },
-      "n_flips": 0
+      "switch": [
+        "LYON-CHIM",
+        "MARS-PORT",
+        "NANT-NAVA"
+      ]
     },
-    "S2_+4pct": {
-      "margins": {
-        "BERGEN-S": -25.08,
-        "HARD-FJORD": -16.08,
-        "HAUG-NES": 59.15,
-        "NORD-FJORD": 26.78,
-        "ROMS-BUKT": 106.63,
-        "SOGN-YTRE": -36.92,
-        "SUNN-KYST": 3.24
+    "S1+S2": {
+      "surp": {
+        "LYON-CHIM": -7.9,
+        "MARS-PORT": -7.88,
+        "NANT-NAVA": -0.64,
+        "TOUL-AERO": 1.51,
+        "LILL-TEXT": 3.25,
+        "STRAS-MACH": -3.15,
+        "GREN-ELEC": -4.34
       },
-      "n_flips": 0
+      "switch": [
+        "TOUL-AERO",
+        "LILL-TEXT"
+      ]
     },
-    "S3_-5pct": {
-      "margins": {
-        "BERGEN-S": -17.91,
-        "HARD-FJORD": -7.17,
-        "HAUG-NES": 62.17,
-        "NORD-FJORD": 30.28,
-        "ROMS-BUKT": 109.18,
-        "SOGN-YTRE": -28.15,
-        "SUNN-KYST": 8.29
+    "S1+S3": {
+      "surp": {
+        "LYON-CHIM": -5.01,
+        "MARS-PORT": -4.76,
+        "NANT-NAVA": 1.86,
+        "TOUL-AERO": -0.27,
+        "LILL-TEXT": 5.29,
+        "STRAS-MACH": -3.01,
+        "GREN-ELEC": -2.61
       },
-      "n_flips": 0
+      "switch": [
+        "NANT-NAVA",
+        "LILL-TEXT"
+      ]
     },
-    "S3_+5pct": {
-      "margins": {
-        "BERGEN-S": -22.78,
-        "HARD-FJORD": -13.21,
-        "HAUG-NES": 60.12,
-        "NORD-FJORD": 27.9,
-        "ROMS-BUKT": 107.45,
-        "SOGN-YTRE": -34.1,
-        "SUNN-KYST": 4.86
+    "S2+S3": {
+      "surp": {
+        "LYON-CHIM": 0.72,
+        "MARS-PORT": -0.51,
+        "NANT-NAVA": -3.09,
+        "TOUL-AERO": -6.27,
+        "LILL-TEXT": -6.44,
+        "STRAS-MACH": -5.79,
+        "GREN-ELEC": -8.44
       },
-      "n_flips": 0
+      "switch": [
+        "LYON-CHIM"
+      ]
+    },
+    "S1+S2+S3": {
+      "surp": {
+        "LYON-CHIM": -9.05,
+        "MARS-PORT": -8.73,
+        "NANT-NAVA": -1.72,
+        "TOUL-AERO": -3.61,
+        "LILL-TEXT": 1.96,
+        "STRAS-MACH": -4.16,
+        "GREN-ELEC": -5.79
+      },
+      "switch": [
+        "LILL-TEXT"
+      ]
     }
-  }
+  },
+  "routes": {
+    "direct": {
+      "s1": {
+        "LYON-CHIM": 0.04,
+        "MARS-PORT": 0.02,
+        "NANT-NAVA": 1.67,
+        "TOUL-AERO": 3.54,
+        "LILL-TEXT": 4.82,
+        "STRAS-MACH": 1.94,
+        "GREN-ELEC": 5.63
+      },
+      "s2": {
+        "LYON-CHIM": 3.98,
+        "MARS-PORT": 1.07,
+        "NANT-NAVA": 2.25,
+        "TOUL-AERO": 4.06,
+        "LILL-TEXT": 2.29,
+        "STRAS-MACH": 1.52,
+        "GREN-ELEC": 2.92
+      },
+      "s3": {
+        "LYON-CHIM": 0.23,
+        "MARS-PORT": 0.17,
+        "NANT-NAVA": 0.22,
+        "TOUL-AERO": 1.03,
+        "LILL-TEXT": 0.26,
+        "STRAS-MACH": 0.21,
+        "GREN-ELEC": 0.29
+      },
+      "surp": {
+        "LYON-CHIM": -5.54,
+        "MARS-PORT": -7.98,
+        "NANT-NAVA": -0.51,
+        "TOUL-AERO": -0.52,
+        "LILL-TEXT": 0.22,
+        "STRAS-MACH": -3.29,
+        "GREN-ELEC": -0.91
+      }
+    },
+    "rigorous": {
+      "s1": {
+        "LYON-CHIM": 0.18,
+        "MARS-PORT": 0.08,
+        "NANT-NAVA": 1.78,
+        "TOUL-AERO": 3.27,
+        "LILL-TEXT": 8.49,
+        "STRAS-MACH": 2.17,
+        "GREN-ELEC": 3.25
+      },
+      "s2": {
+        "LYON-CHIM": 0.08,
+        "MARS-PORT": 0.09,
+        "NANT-NAVA": 0.69,
+        "TOUL-AERO": 0.13,
+        "LILL-TEXT": 0.08,
+        "STRAS-MACH": 0.19,
+        "GREN-ELEC": 0.09
+      },
+      "s3": {
+        "LYON-CHIM": 0.48,
+        "MARS-PORT": 0.36,
+        "NANT-NAVA": 0.45,
+        "TOUL-AERO": 2.15,
+        "LILL-TEXT": 0.54,
+        "STRAS-MACH": 0.43,
+        "GREN-ELEC": 0.61
+      },
+      "surp": {
+        "LYON-CHIM": -9.05,
+        "MARS-PORT": -8.73,
+        "NANT-NAVA": -1.72,
+        "TOUL-AERO": -3.61,
+        "LILL-TEXT": 1.96,
+        "STRAS-MACH": -4.16,
+        "GREN-ELEC": -5.79
+      }
+    },
+    "cutoff": {
+      "s1": {
+        "LYON-CHIM": 0.06,
+        "MARS-PORT": 0.04,
+        "NANT-NAVA": 1.97,
+        "TOUL-AERO": 3.21,
+        "LILL-TEXT": 3.59,
+        "STRAS-MACH": 1.66,
+        "GREN-ELEC": 4.18
+      },
+      "s2": {
+        "LYON-CHIM": 2.95,
+        "MARS-PORT": 1.12,
+        "NANT-NAVA": 3.35,
+        "TOUL-AERO": 0.26,
+        "LILL-TEXT": 2.89,
+        "STRAS-MACH": 0.24,
+        "GREN-ELEC": 1.76
+      },
+      "s3": {
+        "LYON-CHIM": 0.13,
+        "MARS-PORT": 0.09,
+        "NANT-NAVA": 0.12,
+        "TOUL-AERO": 0.56,
+        "LILL-TEXT": 0.14,
+        "STRAS-MACH": 0.11,
+        "GREN-ELEC": 0.16
+      },
+      "surp": {
+        "LYON-CHIM": -6.67,
+        "MARS-PORT": -8.0,
+        "NANT-NAVA": 0.79,
+        "TOUL-AERO": -5.12,
+        "LILL-TEXT": -0.53,
+        "STRAS-MACH": -4.94,
+        "GREN-ELEC": -3.64
+      }
+    },
+    "generous": {
+      "s1": {
+        "LYON-CHIM": 9.51,
+        "MARS-PORT": 8.6,
+        "NANT-NAVA": 4.98,
+        "TOUL-AERO": 5.83,
+        "LILL-TEXT": 8.49,
+        "STRAS-MACH": 5.56,
+        "GREN-ELEC": 5.59
+      },
+      "s2": {
+        "LYON-CHIM": 5.67,
+        "MARS-PORT": 5.36,
+        "NANT-NAVA": 0.84,
+        "TOUL-AERO": 5.13,
+        "LILL-TEXT": 5.15,
+        "STRAS-MACH": 5.72,
+        "GREN-ELEC": 4.97
+      },
+      "s3": {
+        "LYON-CHIM": 3.61,
+        "MARS-PORT": 3.44,
+        "NANT-NAVA": 3.77,
+        "TOUL-AERO": 9.15,
+        "LILL-TEXT": 3.5,
+        "STRAS-MACH": 3.55,
+        "GREN-ELEC": 8.74
+      },
+      "surp": {
+        "LYON-CHIM": 8.98,
+        "MARS-PORT": 8.16,
+        "NANT-NAVA": 4.94,
+        "TOUL-AERO": 10.96,
+        "LILL-TEXT": 9.99,
+        "STRAS-MACH": 7.89,
+        "GREN-ELEC": 9.55
+      }
+    },
+    "hedge": {
+      "s1": {
+        "LYON-CHIM": 2.14,
+        "MARS-PORT": 1.72,
+        "NANT-NAVA": 1.51,
+        "TOUL-AERO": 2.73,
+        "LILL-TEXT": 6.81,
+        "STRAS-MACH": 1.85,
+        "GREN-ELEC": 2.72
+      },
+      "s2": {
+        "LYON-CHIM": 0.89,
+        "MARS-PORT": 0.88,
+        "NANT-NAVA": 1.41,
+        "TOUL-AERO": 0.8,
+        "LILL-TEXT": 0.74,
+        "STRAS-MACH": 0.42,
+        "GREN-ELEC": 0.73
+      },
+      "s3": {
+        "LYON-CHIM": 0.71,
+        "MARS-PORT": 0.53,
+        "NANT-NAVA": 0.67,
+        "TOUL-AERO": 3.17,
+        "LILL-TEXT": 0.8,
+        "STRAS-MACH": 0.63,
+        "GREN-ELEC": 0.9
+      },
+      "surp": {
+        "LYON-CHIM": -6.06,
+        "MARS-PORT": -6.12,
+        "NANT-NAVA": -1.06,
+        "TOUL-AERO": -2.45,
+        "LILL-TEXT": 1.21,
+        "STRAS-MACH": -4.06,
+        "GREN-ELEC": -5.4
+      }
+    },
+    "ofs_S1": {
+      "s1": {
+        "LYON-CHIM": 2.74,
+        "MARS-PORT": 2.79,
+        "NANT-NAVA": 3.15,
+        "TOUL-AERO": 3.15,
+        "LILL-TEXT": 2.79,
+        "STRAS-MACH": 3.15,
+        "GREN-ELEC": 3.15
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": -1.3,
+        "MARS-PORT": -1.19,
+        "NANT-NAVA": 4.31,
+        "TOUL-AERO": 4.73,
+        "LILL-TEXT": 0.88,
+        "STRAS-MACH": -1.02,
+        "GREN-ELEC": -1.27
+      }
+    },
+    "ofs_S2": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 0.0,
+        "MARS-PORT": 0.0,
+        "NANT-NAVA": 0.0,
+        "TOUL-AERO": 0.0,
+        "LILL-TEXT": 0.0,
+        "STRAS-MACH": 0.0,
+        "GREN-ELEC": 0.0
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 1.79,
+        "MARS-PORT": 0.25,
+        "NANT-NAVA": -2.7,
+        "TOUL-AERO": -1.28,
+        "LILL-TEXT": -5.22,
+        "STRAS-MACH": -4.96,
+        "GREN-ELEC": -7.08
+      }
+    },
+    "ofs_S3": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.71,
+        "MARS-PORT": 1.63,
+        "NANT-NAVA": 1.79,
+        "TOUL-AERO": 4.35,
+        "LILL-TEXT": 1.66,
+        "STRAS-MACH": 1.69,
+        "GREN-ELEC": 4.15
+      },
+      "surp": {
+        "LYON-CHIM": 5.99,
+        "MARS-PORT": 4.74,
+        "NANT-NAVA": 1.84,
+        "TOUL-AERO": -0.73,
+        "LILL-TEXT": -1.99,
+        "STRAS-MACH": -3.38,
+        "GREN-ELEC": -1.72
+      }
+    },
+    "over_S1": {
+      "s1": {
+        "LYON-CHIM": 9.51,
+        "MARS-PORT": 8.6,
+        "NANT-NAVA": 4.98,
+        "TOUL-AERO": 5.83,
+        "LILL-TEXT": 8.49,
+        "STRAS-MACH": 5.56,
+        "GREN-ELEC": 5.59
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 5.47,
+        "MARS-PORT": 4.62,
+        "NANT-NAVA": 6.15,
+        "TOUL-AERO": 7.41,
+        "LILL-TEXT": 6.58,
+        "STRAS-MACH": 1.39,
+        "GREN-ELEC": 1.18
+      }
+    },
+    "over_S2": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 5.67,
+        "MARS-PORT": 5.36,
+        "NANT-NAVA": 0.84,
+        "TOUL-AERO": 5.13,
+        "LILL-TEXT": 5.15,
+        "STRAS-MACH": 5.72,
+        "GREN-ELEC": 4.97
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": 7.46,
+        "MARS-PORT": 5.61,
+        "NANT-NAVA": -1.86,
+        "TOUL-AERO": 3.85,
+        "LILL-TEXT": -0.08,
+        "STRAS-MACH": 0.76,
+        "GREN-ELEC": -2.11
+      }
+    },
+    "over_S3": {
+      "s1": {
+        "LYON-CHIM": 9.95,
+        "MARS-PORT": 8.29,
+        "NANT-NAVA": 0.42,
+        "TOUL-AERO": 0.61,
+        "LILL-TEXT": 0.09,
+        "STRAS-MACH": 0.55,
+        "GREN-ELEC": 0.6
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 3.61,
+        "MARS-PORT": 3.44,
+        "NANT-NAVA": 3.77,
+        "TOUL-AERO": 9.15,
+        "LILL-TEXT": 3.5,
+        "STRAS-MACH": 3.55,
+        "GREN-ELEC": 8.74
+      },
+      "surp": {
+        "LYON-CHIM": 7.89,
+        "MARS-PORT": 6.54,
+        "NANT-NAVA": 3.82,
+        "TOUL-AERO": 4.07,
+        "LILL-TEXT": -0.16,
+        "STRAS-MACH": -1.51,
+        "GREN-ELEC": 2.87
+      }
+    },
+    "single_claim_S1": {
+      "s1": {
+        "LYON-CHIM": 0.04,
+        "MARS-PORT": 0.02,
+        "NANT-NAVA": 0.0,
+        "TOUL-AERO": 0.0,
+        "LILL-TEXT": 0.01,
+        "STRAS-MACH": 0.06,
+        "GREN-ELEC": 0.0
+      },
+      "s2": {
+        "LYON-CHIM": 4.13,
+        "MARS-PORT": 4.06,
+        "NANT-NAVA": 4.28,
+        "TOUL-AERO": 3.47,
+        "LILL-TEXT": 3.4,
+        "STRAS-MACH": 1.34,
+        "GREN-ELEC": 3.28
+      },
+      "s3": {
+        "LYON-CHIM": 1.63,
+        "MARS-PORT": 1.21,
+        "NANT-NAVA": 1.54,
+        "TOUL-AERO": 7.26,
+        "LILL-TEXT": 1.83,
+        "STRAS-MACH": 1.44,
+        "GREN-ELEC": 2.06
+      },
+      "surp": {
+        "LYON-CHIM": -4.0,
+        "MARS-PORT": -3.96,
+        "NANT-NAVA": 1.17,
+        "TOUL-AERO": 1.58,
+        "LILL-TEXT": -1.91,
+        "STRAS-MACH": -4.11,
+        "GREN-ELEC": -4.41
+      }
+    }
+  },
+  "graded_items": [
+    {
+      "id": "S1_LYON_xol",
+      "step": "Step1",
+      "golden": 9.95,
+      "band": [
+        9.65,
+        11.15
+      ]
+    },
+    {
+      "id": "S1_MARS_xol",
+      "step": "Step1",
+      "golden": 8.29,
+      "band": [
+        7.8,
+        9.35
+      ]
+    },
+    {
+      "id": "S1_LILL_xol",
+      "step": "Step1",
+      "golden": 0.09,
+      "band": [
+        0.03,
+        0.24
+      ]
+    },
+    {
+      "id": "S2_NANT_captive",
+      "step": "Step2",
+      "golden": 4.28,
+      "band": [
+        3.86,
+        5.23
+      ]
+    },
+    {
+      "id": "S2_STRAS_captive",
+      "step": "Step2",
+      "golden": 1.34,
+      "band": [
+        1.18,
+        1.5
+      ]
+    },
+    {
+      "id": "S3_TOUL_iot",
+      "step": "Step3",
+      "golden": 7.26,
+      "band": [
+        6.13,
+        7.58
+      ]
+    },
+    {
+      "id": "S3_GREN_iot",
+      "step": "Step3",
+      "golden": 2.06,
+      "band": [
+        1.74,
+        2.29
+      ]
+    }
+  ]
 }

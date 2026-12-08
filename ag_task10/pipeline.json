@@ -1,99 +1,49 @@
 {
   "task": "ag_task10",
   "domain": "actuarial-science-insurance",
-  "subdomain": "catastrophe-exposure-accumulation",
+  "subdomain": "reinsurance-capital",
   "analysis_type": "opportunity-sizing-decision",
-  "stage": "RUNS",
-  "status": "RUNS",
-  "architecture": "v2_unobserved_process",
+  "stage": "READY",
+  "status": "READY",
+  "architecture": "v3_raw_operations",
+  "spec": "2026-12-07",
   "core_pass": true,
-  "v4_hardened": true,
-  "seed": 1047,
+  "seed": 1097,
   "deliverables": [
-    "vestland_cat_capital_2027.pptx",
-    "vestland_cat_capital_2027.xlsx"
+    "mair_reinsurance_renewal_2027.csv",
+    "mair_reinsurance_renewal_2027.xlsx"
   ],
   "card": ".claude/skills/fingerprint/cards/ag_task10.json",
   "core": "ag_task10/generator/core.py",
-  "runs": {
-    "files": [
-      "runs/run1.md",
-      "runs/run2.md"
-    ],
-    "recorded": "2026-12-07",
-    "scores_owed": true,
-    "history": [
-      {
-        "date": "2026-12-08",
-        "files": [
-          "runs/run1.md",
-          "runs/run2.md"
-        ],
-        "triage": "runs/triage.md",
-        "platform_scores": "owed",
-        "estimated_v6_scores": {
-          "run1": 0.57,
-          "run2": 0.57,
-          "average": 0.57
-        },
-        "counterfactual_average": 1.0,
-        "spread": "run1 0 deep (5 surface on Step 1); run2 0 deep (5 surface on Step 1); hard steps missed: 1 of 3 (both made Steps 2 and 3 unprompted)",
-        "classes": {
-          "run1": "missed_shallow_hidden_factor (v6: missed_one_fact)",
-          "run2": "missed_shallow_hidden_factor (v6: missed_one_fact)"
-        },
-        "verdict": "REDESIGN",
-        "route": "/build ag_task10 from 2"
-      }
-    ]
-  },
-  "holistic": [
-    {
-      "date": "2026-12-08",
-      "mode": "holistic",
-      "report": "runs/holistic_check_v6.md",
-      "verdict": "failed",
-      "score": 1,
-      "correctness": "passed",
-      "determinism": "pinned",
-      "run_scores": {
-        "run1": 0.57,
-        "run2": 0.57,
-        "mean": 0.57
-      },
-      "steps": {
-        "independent": 3,
-        "hard": 1,
-        "heaviest_share": 28,
-        "largest_item": 19
-      },
-      "first_break_labels": {
-        "run1": "missed_one_fact",
-        "run2": "missed_one_fact"
-      },
-      "failed_checks": [
-        "too easy",
-        "too few hard independent steps",
-        "one insight"
-      ],
-      "must_fix": [
-        "(blocking) Rebuild or replace Steps 2 and 3 so at least two independent steps genuinely stump strong models and bring the two-run rubric average below 0.50",
-        "(blocking) Remove synthetic construction tells (r >= 0.99 across all 3 steps, exact 180/420 claim plateaus, exact 35.0 policies/ksqm, zero-variance within-zone cadastre shares, empty 0.00-0.97 m surge gap)",
-        "(required) State exact Step 3 positive-NAO quadratic hinge equation and knot parameterization",
-        "(required) Add the two additional call-flipping Step 2 approaches raised by the runs to Alternative Answers / Paths"
-      ]
-    }
-  ],
-  "v2_stage4_pass2": {
-    "gates": "13/13 PASS (0 FAIL, 3 WARN)",
-    "core": "34/34 CORE PASS level 5 (v4-ECF single-drop 40/40/40, two-drop 28/28/28, reflex 17)",
-    "leak_reader": "CLEAR (v2 isolated leak-reader, all 6 mechanical REVIEW items harmless)",
-    "determinism_judge": "DETERMINISTIC / APPROVE (Pass 2: 0/62 mismatches, 0 unpinned forks across 33 forks and 10 perturbations, giveaway PASS; Step 2 prose fix applied verbatim and re-gated 13/13 PASS)",
-    "prompt_polish": "Tightened prompt.txt to cut Signal 4 (redundant 3rd summary sentence), Signal 7 (split deck and workbook into separate sentences without 5-item inventory), and AI scan C ('stand adequate'); re-gated 13/13 PASS (0 FAIL, 3 WARN) with target.zip, golden.zip, and submission.md unchanged",
+  "v3_stage4": {
+    "date": "2026-12-08",
+    "core": "35/35 CORE PASS level 5 (v6 rubric: single step lost 60/60/60, two lost 35/35/35, reflex/rigorous/hedge 10, generous 18, cutoff 22, all 3 coded one-fact shortcuts 0% and miss call)",
+    "gates": "14/14 PASS (0 FAIL, 3 WARN; 0 construction tells, 0 LEAK, 338/338 figures, containers 0 FAIL 0 WARN, Calc audit & independent zip verify PASS, 2 byte-identical rebuilds)",
+    "blind_stability": "42 named blind variants, 0/2,535 Cartesian call flips, 0/6 +/-5% perturbation flips, min boundary margin NANT-NAVA +1.58 EUR M",
+    "leak_reader": "Harmless REVIEW / zero leaks (isolated leak-reader read all 18 files and prompt.txt; 0 answer leaks, 0 Gate G rankings, 0 method prescriptions, all 5 mechanical leak.py REVIEW items confirmed harmless)",
+    "determinism_judge": "DETERMINISTIC / FIX_NOW resolved (Holistic Audit v6 determinism mode: 51/51 deciding figures reproduced from inputs/, 0 call flips across all 32 defensible forks and joint worst-case corners, giveaway_check clean; answer-side FIX_NOW bands, Alternatives box rivals, and 4 Step-by-Step prose precisions applied with prompt.txt and target.zip bit-for-bit unchanged and re-gated 14/14 PASS)",
+    "holistic_check": "CHECK PASS (ag_task10, determinism mode, 18 files in target.zip)",
     "manifest_md5": {
-      "prompt.txt": "f02241353543c98c40bbaa8fac331da6",
-      "target.zip": "01e8655cc34e019a14c198a094dba0a0",
-      "submission.md": "e8d11d206364498e0008ddbcb7301599"
+      "prompt.txt": "29528feaf4df52cd5a11235c74c0ed5b",
+      "target.zip": "d60021053eed36603a6de152ce3c461b",
+      "golden.zip": "3474ee2b7b1e110dbfd4993b4b8da22b",
+      "submission.md": "dba242000f3354472c12416becacfba8"
     }
+  },
+  "v2_archived": {
+    "subdomain": "catastrophe-exposure-accumulation",
+    "architecture": "v2_unobserved_process",
+    "seed": 1047,
+    "deliverables": [
+      "vestland_cat_capital_2027.pptx",
+      "vestland_cat_capital_2027.xlsx"
+    ],
+    "archived_runs": [
+      "runs/arch2_run1.md",
+      "runs/arch2_run2.md",
+      "runs/arch2_triage.md",
+      "runs/arch2_holistic_check_v6.md"
+    ],
+    "outcome": "REDESIGN (v2 platform runs scored 0.57 / 0.57, missing only 1 of 3 hard steps; archived and replaced by v3 MAIR reinsurance capital renewal on 2026-12-08)"
   }
 }

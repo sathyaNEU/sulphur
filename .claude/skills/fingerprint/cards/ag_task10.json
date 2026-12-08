@@ -1,149 +1,308 @@
 {
   "task": "ag_task10",
   "project": "sulfur",
-  "architecture": "v2",
-  "drawn": "2026-12-06",
-  "slot_note": "v4-hardened Level 5 unobserved-process actuarial catastrophe Solvency-II ORSA capital allocation (blind elevation-band exposure deconvolution from multi-storm surge heights, cross-zone simultaneous regional contractor demand-surge deconvolution, and positive-NAO synoptic-regime pre-winter inland peril erosion of the shared multi-peril aggregate catastrophe treaty)",
+  "architecture": "v3",
+  "drawn": "2026-12-08",
   "domain": "actuarial-science-insurance",
   "client_domain": "actuarial-science-insurance",
-  "subdomain": "catastrophe-exposure-accumulation",
-  "niche": "projected 2027 Solvency-II 1-in-200-year net retained winter storm-surge capital margin (NOK millions) and pre-winter solvency allocation across seven western Norwegian coastal mutual underwriting zones where no policy carries an elevation attribute, no claim carries a demand-surge tag, and no table pre-computes synoptic-regime inland treaty erosion",
+  "subdomain": "reinsurance-capital",
+  "niche": "2027 commercial-industrial treaty renewal switch-versus-retain valuation across seven French mutual underwriting branches combining 72-hour industrial-corridor occurrence XoL recovery, inuring parent-group captive stop-loss pooling, and mandatory IoT machinery-breakdown endorsement savings",
   "objective": "opportunity-sizing-decision",
-  "shape": "07",
-  "decision_type": "allocation_to_total",
+  "shape": "13",
+  "decision_type": "renew_replace_lapse",
   "answer_unit": "currency",
-  "answer": "Adequate (>=35 NOK M): 1. ROMS-BUKT 108.11, 2. HAUG-NES 60.90; Watchlist (0 to <35 NOK M): 3. NORD-FJORD 28.81, 4. SUNN-KYST 6.17; Capital Injection (<0 NOK M): 5. HARD-FJORD -10.87, 6. BERGEN-S -20.90, 7. SOGN-YTRE -36.41 NOK M (portfolio mean 19.40 NOK M, total shortfall 68.18 NOK M)",
-  "answer_source": "ag_task10/generator/figures.json",
   "gap": [
-    "time",
-    "objective"
+    "objective",
+    "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G8",
-    "G16",
-    "G12"
+    "G5",
+    "G14",
+    "G7"
   ],
-  "gate_g": "binding_constraint",
-  "calibration_form": "none",
-  "stump_strategy": "decomposition_attribution",
+  "gate_g": "decomposition_attribution",
+  "calibration_form": "existing_book_actuals",
+  "stump_strategy": "causal_design",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "published_series",
+  "context_artifact": "filed_model",
   "stump_class": "analytical",
-  "analyst_test": "With zero policy-level elevation bands, zero claim-level contractor surge flags, and zero pre-computed aggregate treaty tables shipped, a solver must deconvolve each zone's hidden coastal elevation-band exposure shares from multi-storm damaged-area totals across varying surge heights, deconvolve simultaneous cross-zone regional contractor demand-surge multipliers from claim unit repair costs per square meter, and condition autumn/early-winter inland peril erosion of the shared annual multi-peril aggregate catastrophe treaty on the 1-in-200 winter positive-NAO synoptic regime.",
-  "domain_test": "Every decisive calculation is Solvency-II catastrophe reinsurance actuarial science in NOK millions: hidden coastal elevation-band exposure deconvolution against municipal all-insurer cadastre footprints, non-additive simultaneous multi-zone post-catastrophe contractor repair-cost demand surge per square meter, and synoptic-regime conditional inland-peril attachment and limit erosion of a shared annual multi-peril aggregate excess-of-loss catastrophe treaty.",
-  "layer2_family": "allocation_constraints",
-  "layer2_pattern": "own:elevation_deconvolution_crosszone_demand_surge_nao_treaty_erosion",
+  "analyst_test": "After cleaning all operational logs and reading the reinsurance standard literally, a careful analyst scales historical 72-hour property layer recoveries proportionally by branch TIV, prices each branch own-subsidiary captive credit in isolation, and scores the IoT machinery-breakdown endorsement using voluntary pilot as-treated or intent-to-treat differences, misclassifying all seven branches against their firm 2027 renewal quotes.",
+  "domain_test": "Every decisive figure is commercial-industrial reinsurance pricing in EUR millions: 72-hour industrial-corridor catastrophe occurrence support across insured site schedules, inuring parent-holding-group aggregate captive stop-loss pooling across sister subsidiaries after 2027 M&A consolidations, and instrumental-variable local average treatment savings on ceded machinery-breakdown claims from a mandatory IoT sensor endorsement.",
+  "stump": "Linear TIV scaling of 72-hour occurrence recoveries, own-branch standalone captive stop-loss valuation, and as-treated or intent-to-treat pilot machinery-breakdown averages misclassify all seven branches on the 2027 switch-versus-retain renewal call.",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:corridor_cluster_xol_support_parent_group_captive_pooling_iv_iot_endorsement",
   "layer1": [
     "re_keyed_identifiers",
-    "mixed_date_formats",
+    "duplicate_rows",
     "superseded_versions"
   ],
-  "stakeholder_role": "Chief Actuary & Reinsurance Treaty Director",
-  "role_family": "portfolio_manager",
-  "scoring_unit": "other",
+  "stakeholder_role": "Reinsurance Placement Director",
+  "role_family": "procurement_lead",
+  "scoring_unit": "per covered member",
   "spine": {
-    "file": "historical_storm_claims_2014_2025.csv",
-    "rows": 32000,
-    "entity": "settled coastal storm-surge property claim record",
-    "grain": "claim_id",
+    "file": "subsidiary_working_losses_2019_2026.csv",
+    "rows": 63604,
+    "entity": "working-layer subsidiary operational claim record",
+    "grain": "working_claim_id",
     "source": "synthetic"
   },
-  "forum": "regulator_or_inspector",
-  "forcing_event": "statutory_or_regulatory_filing",
-  "org_family": "financial_institution",
+  "forum": "trustees_or_governors",
+  "forcing_event": "purchase_order_or_contract",
+  "org_family": "other",
   "world": {
-    "geography": "Norway (Vestland & More og Romsdal fjord coast, fictional Vestland Kystgjensidig Forsikring)",
-    "currency": "NOK",
-    "org_type": "regional coastal mutual property insurer and catastrophe cedent",
+    "geography": "France (Lyon, Marseille, Nantes, Toulouse, Lille, Strasbourg, Grenoble; fictional Mutuelle d Assurance Industrielle du Rhone)",
+    "currency": "EUR",
+    "org_type": "ACPR-regulated French commercial-industrial property-casualty mutual insurance carrier (societe d assurance mutuelle) and treaty cedent",
     "invented_names": [
-      "Vestland Kystgjensidig Forsikring",
-      "HARD-FJORD",
-      "SOGN-YTRE",
-      "BERGEN-S",
-      "SUNN-KYST",
-      "NORD-FJORD",
-      "ROMS-BUKT",
-      "HAUG-NES"
+      "Mutuelle d Assurance Industrielle du Rhone",
+      "LYON-CHIM",
+      "MARS-PORT",
+      "NANT-NAVA",
+      "TOUL-AERO",
+      "LILL-TEXT",
+      "STRAS-MACH",
+      "GREN-ELEC"
     ],
     "people": [
-      "Sindre Solberg",
-      "Ingrid Haugen",
-      "Mads Lindholm",
-      "Astrid Nygaard",
-      "Hakon Brekke",
-      "Silje Kristiansen"
+      "Alphonse Perret",
+      "Laetitia Teixeira",
+      "Valentine Morvan",
+      "Isabelle Barre",
+      "Lucas Voisin",
+      "Guy Michaud"
     ]
   },
   "deliverables": [
-    "vestland_cat_capital_2027.pptx",
-    "vestland_cat_capital_2027.xlsx"
+    "mair_reinsurance_renewal_2027.csv",
+    "mair_reinsurance_renewal_2027.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "what",
-  "driver": "Municipal all-insurer cadastre footprints, single-zone historical storm regressions, and unconditional 18-year autumn peril averages misstate 2027 Solvency-II 1-in-200-year net retained catastrophe capital margins across seven western Norwegian coastal underwriting zones: mutual policy exposure concentrates unobservably in low-elevation waterfront bands revealed only by multi-storm surge-height deconvolution, simultaneous seven-zone cyclones drive nonlinear regional contractor repair-cost demand surge hidden in localized single-zone storms, and positive-NAO winter regimes sharply elevate pre-winter inland landslide and windstorm losses that erode the shared annual multi-peril aggregate catastrophe treaty before winter surge hits.",
-  "driver_concrete": "Each Vestland Kystgjensidig underwriting zone's projected 2027 1-in-200-year net catastrophe capital margin (NOK millions) equals Allocated_Capital - Gross_Damaged_Sqm(S1) * Regional_Unit_Repair_Cost(S2) + Pro_Rata_Remaining_Aggregate_Treaty_Recovery(S3), requiring (1) blind elevation-band exposure deconvolution across 60 historical storms with zero elevation column on policies, (2) cross-zone simultaneous contractor demand-surge deconvolution on claim repair costs per square meter, and (3) positive-NAO synoptic-regime conditional inland-peril treaty limit erosion over 18 underwriting years.",
-  "stump": "Hurried and standard linear routes weight exposures by municipal all-insurer cadastre footprints or fit single-zone linear surge regressions, price repair costs from single-zone localized historical storms without simultaneous cross-zone contractor load, and credit the shared multi-peril aggregate catastrophe treaty using unconditional 18-year average autumn inland losses, misclassifying Sogn Ytre, Bergen South, and Hardanger Inner Fjord above Capital Injection.",
-  "answer_shape": "allocation-sensitivity",
-  "weight": "allocation",
+  "question_form": "whether",
+  "driver": "Branch-level TIV-scaled property catastrophe estimates, standalone-branch captive credits, and naive voluntary-pilot machinery averages misprice seven commercial-industrial reinsurance renewals because 72-hour occurrence XoL recoveries surge nonlinearly with site clustering inside industrial corridors, inuring captive stop-loss credits depend on correlated parent-holding-group losses pooled across sister subsidiaries in other branches after 2027 M&A consolidations, and mandatory IoT machinery-breakdown savings require instrumental-variable LATE scaling of each branch incremental compliance jump.",
+  "answer_shape": "scenarios-flip",
+  "weight": "synthesis",
   "chain_signature": [
     "assembly-reconciliation",
-    "decomposition-attribution",
     "modeling",
+    "causal-reasoning",
     "validation",
     "synthesis"
   ],
-  "results": "R1 multi-table claims/policies/cadastre/synoptic/inland/register conformance; R2 SOGN-YTRE blind elevation-deconvolved 1-in-200 damaged area / base surge loss (C1); R3 BERGEN-S simultaneous regional contractor demand-surge unit repair cost multiplier (C2); R4 HARD-FJORD positive-NAO regime conditional aggregate treaty recovery (C3); R5 indirect stratified falsification F1-F3; R6 seven-zone 2027 net catastrophe capital margins; R7 portfolio mean margin and total solvency capital shortfall; R8 2027 Solvency-II adequacy allocation slate.",
-  "one_fact_test": "Using municipal cadastre footprints with nonlinear depth curves (S1), adding local storm severity without other-zone simultaneous load (S2), or using full historical inland mean without conditioning on the positive-NAO winter storm regime (S3) each still misses both the call and its critical component.",
-  "strategy_label": "UNTESTED",
-  "mechanism_source": "design_note",
   "differentiation": {
-    "task9": "Coastal Solvency-II catastrophe reinsurance capital allocation via blind elevation-band exposure deconvolution, simultaneous cross-zone contractor demand surge, and synoptic-regime inland peril treaty erosion rather than multi-manager hedge-fund pod factor returns.",
-    "layered_receiving_body": "Hidden insurer elevation-band exposure mix across three coastal elevation strata deconvolved from aggregate storm damaged areas across varying surge heights against misleading all-insurer municipal cadastre footprints.",
-    "non_additive_aggregation": "Post-catastrophe contractor demand surge driven by simultaneous cross-zone regional damaged area across all seven coastal zones rather than any single zone's local surge.",
-    "rival_process_by_state_dependence": "Positive-NAO winter atmospheric state drives severe autumn/early-winter inland windstorm and landslide losses that erode the shared annual multi-peril aggregate catastrophe treaty before winter coastal surge arrives."
+    "ag_task10": "Replaces v2 Norwegian coastal elevation/surge/NAO ORSA model (cracked on Steps 2-3 as R105/R106) with Lyon MAIR commercial-industrial reinsurance renewal combining corridor-cluster XoL support, parent-group captive stop-loss pooling, and IV LATE mandatory IoT machinery-breakdown savings.",
+    "task9": "Prices seven commercial-industrial reinsurance branch renewals via 72-hour corridor-cluster XoL occurrence support, parent-group stochastic captive stop-loss pooling, and IV LATE mandatory IoT endorsement savings rather than inward-investment regional GVA multipliers."
   },
-  "lineage": [],
-  "notes": "ag_task10 v2 unobserved-process hardening (Level 5 v4_hardened)",
   "skeleton": {
-    "decision_form": "allocation_under_budget",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "decision_form": "go_hold_stop_on_figure",
+    "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "layered_receiving_body",
-      "non_additive_aggregation",
-      "rival_process_by_state_dependence"
+      "support_effect",
+      "inherited_attribute_from_other_unit",
+      "instrument_noncompliance"
     ],
-    "mechanisms": [
-      "blind_elevation_band_exposure_deconvolution",
-      "simultaneous_crosszone_contractor_demand_surge",
-      "nao_synoptic_regime_inland_treaty_erosion"
-    ],
-    "detection": [
-      "second_source_at_other_grain",
-      "units_move_together",
-      "residual_by_subgroup"
+    "deciding_lessons": [
+      "support_effect",
+      "inherited_attribute_from_other_unit",
+      "instrument_noncompliance"
     ],
     "moves": [
-      "source_rates_fitted_to_pool_totals",
-      "simulate_with_fitted_inputs",
-      "variant_sweep_holds_call"
+      "variance_components",
+      "rebuild_membership_from_operations_log",
+      "instrument_on_assignment"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
-      "second_grain_source",
       "reference_register",
-      "exogenous_long_record",
+      "schedule_or_plan",
+      "quotes_or_costs",
+      "test_or_trial_register",
+      "crosswalk_or_migration_map",
       "unused_distractor"
+    ],
+    "detection": [
+      "units_move_together",
+      "natural_experiment_in_record",
+      "back_test_on_held_out_period"
+    ],
+    "mechanisms": [
+      "corridor_cluster_72h_occurrence_xol_layer_support_nonlinearity",
+      "parent_holding_group_stochastic_captive_stop_loss_pooling_and_ma_restructure",
+      "randomized_subsidy_iv_wald_late_incremental_iot_endorsement_savings"
     ]
   },
+  "answer": "Switch to Proposed Program (>= 0.00 EUR M): LYON-CHIM (+5.91), MARS-PORT (+4.31), TOUL-AERO (+2.19), NANT-NAVA (+1.58); Retain Existing Treaty (< 0.00 EUR M): LILL-TEXT (-1.82), STRAS-MACH (-3.62), GREN-ELEC (-3.81) EUR M",
+  "answer_source": "ag_task10/generator/figures.json",
+  "results": "R1 multi-table claims/schedules/hierarchy/pilot/quotes conformance; R2 2027 72-hour industrial-corridor occurrence XoL recovery (Step 1); R3 2027 inuring parent-group captive stop-loss credit (Step 2); R4 2027 mandatory IoT machinery-breakdown ceded savings (Step 3); R5 2024-2026 held-out falsification F1-F3; R6 seven-branch 2027 switch-versus-retain treaty renewal call.",
+  "one_fact_test": "Linear site-count branch regression (ofs_S1), deterministic parent-group mean plug-in ignoring stochastic parent variance (ofs_S2), and pooled compliance IV ignoring branch-specific incremental jumps (ofs_S3) each keep 0% of their step and miss the call.",
+  "lineage": [
+    {
+      "task": "ag_task10",
+      "project": "sulfur",
+      "architecture": "v2",
+      "drawn": "2026-12-06",
+      "slot_note": "v4-hardened Level 5 unobserved-process actuarial catastrophe Solvency-II ORSA capital allocation (blind elevation-band exposure deconvolution from multi-storm surge heights, cross-zone simultaneous regional contractor demand-surge deconvolution, and positive-NAO synoptic-regime pre-winter inland peril erosion of the shared multi-peril aggregate catastrophe treaty)",
+      "domain": "actuarial-science-insurance",
+      "client_domain": "actuarial-science-insurance",
+      "subdomain": "catastrophe-exposure-accumulation",
+      "niche": "projected 2027 Solvency-II 1-in-200-year net retained winter storm-surge capital margin (NOK millions) and pre-winter solvency allocation across seven western Norwegian coastal mutual underwriting zones where no policy carries an elevation attribute, no claim carries a demand-surge tag, and no table pre-computes synoptic-regime inland treaty erosion",
+      "objective": "opportunity-sizing-decision",
+      "shape": "07",
+      "decision_type": "allocation_to_total",
+      "answer_unit": "currency",
+      "answer": "Adequate (>=35 NOK M): 1. ROMS-BUKT 108.11, 2. HAUG-NES 60.90; Watchlist (0 to <35 NOK M): 3. NORD-FJORD 28.81, 4. SUNN-KYST 6.17; Capital Injection (<0 NOK M): 5. HARD-FJORD -10.87, 6. BERGEN-S -20.90, 7. SOGN-YTRE -36.41 NOK M (portfolio mean 19.40 NOK M, total shortfall 68.18 NOK M)",
+      "answer_source": "ag_task10/generator/figures.json",
+      "gap": [
+        "time",
+        "objective"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G8",
+        "G16",
+        "G12"
+      ],
+      "gate_g": "binding_constraint",
+      "calibration_form": "none",
+      "stump_strategy": "decomposition_attribution",
+      "decisive_rule_filed": false,
+      "official_decoy": false,
+      "validated_decoy": false,
+      "context_artifact": "published_series",
+      "stump_class": "analytical",
+      "analyst_test": "With zero policy-level elevation bands, zero claim-level contractor surge flags, and zero pre-computed aggregate treaty tables shipped, a solver must deconvolve each zone's hidden coastal elevation-band exposure shares from multi-storm damaged-area totals across varying surge heights, deconvolve simultaneous cross-zone regional contractor demand-surge multipliers from claim unit repair costs per square meter, and condition autumn/early-winter inland peril erosion of the shared annual multi-peril aggregate catastrophe treaty on the 1-in-200 winter positive-NAO synoptic regime.",
+      "domain_test": "Every decisive calculation is Solvency-II catastrophe reinsurance actuarial science in NOK millions: hidden coastal elevation-band exposure deconvolution against municipal all-insurer cadastre footprints, non-additive simultaneous multi-zone post-catastrophe contractor repair-cost demand surge per square meter, and synoptic-regime conditional inland-peril attachment and limit erosion of a shared annual multi-peril aggregate excess-of-loss catastrophe treaty.",
+      "layer2_family": "allocation_constraints",
+      "layer2_pattern": "own:elevation_deconvolution_crosszone_demand_surge_nao_treaty_erosion",
+      "layer1": [
+        "re_keyed_identifiers",
+        "mixed_date_formats",
+        "superseded_versions"
+      ],
+      "stakeholder_role": "Chief Actuary & Reinsurance Treaty Director",
+      "role_family": "portfolio_manager",
+      "scoring_unit": "other",
+      "spine": {
+        "file": "historical_storm_claims_2014_2025.csv",
+        "rows": 32000,
+        "entity": "settled coastal storm-surge property claim record",
+        "grain": "claim_id",
+        "source": "synthetic"
+      },
+      "forum": "regulator_or_inspector",
+      "forcing_event": "statutory_or_regulatory_filing",
+      "org_family": "financial_institution",
+      "world": {
+        "geography": "Norway (Vestland & More og Romsdal fjord coast, fictional Vestland Kystgjensidig Forsikring)",
+        "currency": "NOK",
+        "org_type": "regional coastal mutual property insurer and catastrophe cedent",
+        "invented_names": [
+          "Vestland Kystgjensidig Forsikring",
+          "HARD-FJORD",
+          "SOGN-YTRE",
+          "BERGEN-S",
+          "SUNN-KYST",
+          "NORD-FJORD",
+          "ROMS-BUKT",
+          "HAUG-NES"
+        ],
+        "people": [
+          "Sindre Solberg",
+          "Ingrid Haugen",
+          "Mads Lindholm",
+          "Astrid Nygaard",
+          "Hakon Brekke",
+          "Silje Kristiansen"
+        ]
+      },
+      "deliverables": [
+        "vestland_cat_capital_2027.pptx",
+        "vestland_cat_capital_2027.xlsx"
+      ],
+      "opening_move": "question-first",
+      "question_form": "what",
+      "driver": "Municipal all-insurer cadastre footprints, single-zone historical storm regressions, and unconditional 18-year autumn peril averages misstate 2027 Solvency-II 1-in-200-year net retained catastrophe capital margins across seven western Norwegian coastal underwriting zones: mutual policy exposure concentrates unobservably in low-elevation waterfront bands revealed only by multi-storm surge-height deconvolution, simultaneous seven-zone cyclones drive nonlinear regional contractor repair-cost demand surge hidden in localized single-zone storms, and positive-NAO winter regimes sharply elevate pre-winter inland landslide and windstorm losses that erode the shared annual multi-peril aggregate catastrophe treaty before winter surge hits.",
+      "driver_concrete": "Each Vestland Kystgjensidig underwriting zone's projected 2027 1-in-200-year net catastrophe capital margin (NOK millions) equals Allocated_Capital - Gross_Damaged_Sqm(S1) * Regional_Unit_Repair_Cost(S2) + Pro_Rata_Remaining_Aggregate_Treaty_Recovery(S3), requiring (1) blind elevation-band exposure deconvolution across 60 historical storms with zero elevation column on policies, (2) cross-zone simultaneous contractor demand-surge deconvolution on claim repair costs per square meter, and (3) positive-NAO synoptic-regime conditional inland-peril treaty limit erosion over 18 underwriting years.",
+      "stump": "Hurried and standard linear routes weight exposures by municipal all-insurer cadastre footprints or fit single-zone linear surge regressions, price repair costs from single-zone localized historical storms without simultaneous cross-zone contractor load, and credit the shared multi-peril aggregate catastrophe treaty using unconditional 18-year average autumn inland losses, misclassifying Sogn Ytre, Bergen South, and Hardanger Inner Fjord above Capital Injection.",
+      "answer_shape": "allocation-sensitivity",
+      "weight": "allocation",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "decomposition-attribution",
+        "modeling",
+        "validation",
+        "synthesis"
+      ],
+      "results": "R1 multi-table claims/policies/cadastre/synoptic/inland/register conformance; R2 SOGN-YTRE blind elevation-deconvolved 1-in-200 damaged area / base surge loss (C1); R3 BERGEN-S simultaneous regional contractor demand-surge unit repair cost multiplier (C2); R4 HARD-FJORD positive-NAO regime conditional aggregate treaty recovery (C3); R5 indirect stratified falsification F1-F3; R6 seven-zone 2027 net catastrophe capital margins; R7 portfolio mean margin and total solvency capital shortfall; R8 2027 Solvency-II adequacy allocation slate.",
+      "one_fact_test": "Using municipal cadastre footprints with nonlinear depth curves (S1), adding local storm severity without other-zone simultaneous load (S2), or using full historical inland mean without conditioning on the positive-NAO winter storm regime (S3) each still misses both the call and its critical component.",
+      "strategy_label": "UNTESTED",
+      "mechanism_source": "design_note",
+      "differentiation": {
+        "task9": "Coastal Solvency-II catastrophe reinsurance capital allocation via blind elevation-band exposure deconvolution, simultaneous cross-zone contractor demand surge, and synoptic-regime inland peril treaty erosion rather than multi-manager hedge-fund pod factor returns.",
+        "layered_receiving_body": "Hidden insurer elevation-band exposure mix across three coastal elevation strata deconvolved from aggregate storm damaged areas across varying surge heights against misleading all-insurer municipal cadastre footprints.",
+        "non_additive_aggregation": "Post-catastrophe contractor demand surge driven by simultaneous cross-zone regional damaged area across all seven coastal zones rather than any single zone's local surge.",
+        "rival_process_by_state_dependence": "Positive-NAO winter atmospheric state drives severe autumn/early-winter inland windstorm and landslide losses that erode the shared annual multi-peril aggregate catastrophe treaty before winter coastal surge arrives."
+      },
+      "notes": "ag_task10 v2 unobserved-process hardening (Level 5 v4_hardened)",
+      "skeleton": {
+        "decision_form": "allocation_under_budget",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "layered_receiving_body",
+          "non_additive_aggregation",
+          "rival_process_by_state_dependence"
+        ],
+        "mechanisms": [
+          "blind_elevation_band_exposure_deconvolution",
+          "simultaneous_crosszone_contractor_demand_surge",
+          "nao_synoptic_regime_inland_treaty_erosion"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "units_move_together",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "source_rates_fitted_to_pool_totals",
+          "simulate_with_fitted_inputs",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "exogenous_long_record",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "what",
+        "second-sentence opener": "compile",
+        "deliverable set": "pptx+xlsx"
+      },
+      "architecture_spent": true,
+      "retired_reason": "v2 platform runs averaged 0.57 (cracked Steps 2 and 3 as R105/R106; left 1 hard step); replaced with v3 Lyon MAIR reinsurance renewal program."
+    }
+  ],
+  "lineage_shells": [
+    {
+      "question form": "what",
+      "second-sentence opener": "compile",
+      "deliverable set": "pptx+xlsx"
+    }
+  ],
   "shell": {
-    "question form": "what",
-    "second-sentence opener": "compile",
-    "deliverable set": "pptx+xlsx"
-  }
+    "question form": "whether",
+    "second-sentence opener": "summarize",
+    "deliverable set": "csv+xlsx"
+  },
+  "registered": "2026-12-08T13:39:11Z"
 }

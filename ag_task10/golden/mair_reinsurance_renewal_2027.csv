@@ -1,0 +1,8 @@
+rank,branch_code,branch_name,renewal_decision_2027,s1_occurrence_xol_eur_m,s1_band_low_eur_m,s1_band_high_eur_m,s2_group_captive_eur_m,s2_band_low_eur_m,s2_band_high_eur_m,s3_iot_savings_eur_m,s3_band_low_eur_m,s3_band_high_eur_m,gross_program_benefit_eur_m,firm_net_program_cost_eur_m,net_program_surplus_eur_m,surplus_band_low_eur_m,surplus_band_high_eur_m
+1,LYON-CHIM,Lyon Chemical & Refining Corridor,Switch to Proposed Program,9.95,9.65,11.15,4.13,3.67,4.77,1.63,1.37,1.87,15.71,9.80,5.91,5.45,7.08
+2,MARS-PORT,Marseille-Fos Petrochemical & Port,Switch to Proposed Program,8.29,7.80,9.35,4.06,3.60,4.70,1.21,1.01,1.44,13.56,9.25,4.31,3.75,5.34
+3,TOUL-AERO,Toulouse Aerospace & Propulsion,Switch to Proposed Program,0.61,0.53,0.71,3.47,3.08,4.00,7.26,6.13,7.58,11.34,9.15,2.19,1.05,2.71
+4,NANT-NAVA,Nantes-Saint-Nazaire Naval & Marine,Switch to Proposed Program,0.42,0.37,0.49,4.28,3.86,5.23,1.54,1.29,1.72,6.23,4.65,1.58,1.16,2.52
+5,LILL-TEXT,Lille Nord Industrial & Logistics,Retain Existing Treaty,0.09,0.03,0.24,3.40,3.01,3.92,1.83,1.54,1.92,5.33,7.15,-1.82,-2.21,-1.32
+6,STRAS-MACH,Strasbourg Rhine Heavy Machinery,Retain Existing Treaty,0.55,0.49,0.64,1.34,1.18,1.50,1.44,1.21,1.52,3.33,6.95,-3.62,-3.85,-3.47
+7,GREN-ELEC,Grenoble Microelectronics & Precision,Retain Existing Treaty,0.60,0.54,0.71,3.28,2.91,3.76,2.06,1.74,2.29,5.94,9.75,-3.81,-4.18,-3.34

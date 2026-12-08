@@ -1,325 +1,543 @@
 #!/usr/bin/env python3
-"""Emit ag_task10/generator/figures.json and ag_task10/generator/effort.json from pack-native analysis.py."""
+"""Compute ag_task10 v3 figures.json and v6-compliant effort.json directly from blind analysis.py."""
 import json
+import math
 import os
 import sys
 
-import numpy as np
-
 HERE = os.path.dirname(os.path.abspath(__file__))
-TASK_DIR = os.path.dirname(HERE)
-TARGET_DIR = os.path.join(TASK_DIR, "target")
 sys.path.insert(0, HERE)
-
 import analysis  # noqa: E402
 
+FIGURES_PATH = os.path.join(HERE, "figures.json")
+EFFORT_PATH = os.path.join(HERE, "effort.json")
 
-def build_results():
-    res = analysis.run_all(TARGET_DIR)
-    d = res["data"]
-    r_gold = res["routes"]["golden"]
-    r_ref = res["routes"]["reflex"]
-    r_rig = res["routes"]["rigorous"]
+
+def _call_label(surp):
+    return "Switch to Proposed Program" if surp >= analysis.THRESHOLD_SURPLUS else "Retain Existing Treaty"
+
+
+def _slate_list(surp_dict, branches):
+    return [f"{b}: {_call_label(surp_dict[b])}" for b in sorted(branches)]
+
+
+def _band_with_floor(gold_val, vmin, vmax, floor_frac=0.03, nonneg=False, pad_lo=0.0, pad_hi=0.0):
+    fl = abs(gold_val) * floor_frac
+    lo = min(vmin, gold_val - fl) - pad_lo
+    hi = max(vmax, gold_val + fl) + pad_hi
+    if nonneg:
+        lo = max(0.0, lo)
+    lo_r = math.floor(float(lo) * 100.0) / 100.0
+    hi_r = math.ceil(float(hi) * 100.0) / 100.0
+    if nonneg and lo_r < 0.0:
+        lo_r = 0.0
+    return [lo_r, hi_r]
+
+
+def compute_all(target_dir=None):
+    res = analysis.run_all(target_dir or analysis.TARGET_DIR)
+    data = res["data"]
+    branches = data["branches"]
+    costs = data["firm_costs"]
+    s1_g, s2_g, s3_g, surp_g = res["s1_gold"], res["s2_gold"], res["s3_gold"], res["gold_surp"]
+    g_slate = _slate_list(surp_g, branches)
+
+    s1_bands, s2_bands, s3_bands, surp_bands = {}, {}, {}, {}
+    for b in branches:
+        v1 = [v["s1"][b] for v in res["variants"].values()] + [s1_g[b]]
+        v2 = [v["s2"][b] for v in res["variants"].values()] + [s2_g[b]]
+        v3 = [v["s3"][b] for v in res["variants"].values()] + [s3_g[b]]
+        vt = [v["surp"][b] for v in res["variants"].values()] + [surp_g[b]]
+        s1_bands[b] = _band_with_floor(s1_g[b], min(v1), max(v1), nonneg=True, pad_lo=0.0, pad_hi=0.03 if s1_g[b] > 2.0 else 0.0)
+        s2_bands[b] = _band_with_floor(s2_g[b], min(v2), max(v2), nonneg=True, pad_lo=0.0, pad_hi=0.01)
+        s3_bands[b] = _band_with_floor(s3_g[b], min(v3), max(v3), nonneg=True, pad_lo=0.0, pad_hi=0.01)
+        surp_bands[b] = _band_with_floor(surp_g[b], min(vt), max(vt), nonneg=False)
+
+    # 6 +/-5% component perturbations (0/6 call flips!)
+    perturbations = {}
+    pert_rows = []
+    for pname, mult in [
+        ("S1_xol_-5pct", 0.95), ("S1_xol_+5pct", 1.05),
+        ("S2_captive_-5pct", 0.95), ("S2_captive_+5pct", 1.05),
+        ("S3_iot_-5pct", 0.95), ("S3_iot_+5pct", 1.05),
+    ]:
+        p1 = {b: s1_g[b] * (mult if pname.startswith("S1") else 1.0) for b in branches}
+        p2 = {b: s2_g[b] * (mult if pname.startswith("S2") else 1.0) for b in branches}
+        p3 = {b: s3_g[b] * (mult if pname.startswith("S3") else 1.0) for b in branches}
+        psurp = {b: p1[b] + p2[b] + p3[b] - costs[b] for b in branches}
+        flips = [b for b in branches if _call_label(psurp[b]) != _call_label(surp_g[b])]
+        perturbations[pname] = dict(flips=flips, n_flips=len(flips), surp={b: round(psurp[b], 2) for b in branches})
+        pert_rows.append({"input": pname, "answer": _slate_list(psurp, branches)})
+
+    desc_order = sorted(branches, key=lambda b: surp_g[b], reverse=True)
+    switch_branches = [b for b in desc_order if surp_g[b] >= analysis.THRESHOLD_SURPLUS]
+    retain_branches = [b for b in desc_order if surp_g[b] < analysis.THRESHOLD_SURPLUS]
+    min_margin_branch = min(branches, key=lambda b: abs(surp_g[b] - analysis.THRESHOLD_SURPLUS))
+    min_margin_val = round(abs(surp_g[min_margin_branch] - analysis.THRESHOLD_SURPLUS), 2)
+
     r_dir = res["routes"]["direct"]
-    r_d1 = res["routes"]["drop_S1"]
-    r_d2 = res["routes"]["drop_S2"]
-    r_d3 = res["routes"]["drop_S3"]
-    r_f1 = res["routes"]["fix_S1"]
-    r_f2 = res["routes"]["fix_S2"]
-    r_f3 = res["routes"]["fix_S3"]
+    r_rig = res["routes"]["rigorous"]
+    lat = res["lattice"]
+    fal = res["falsification"]
+    s1m, s2m, s3m = res["s1_meta"], res["s2_meta"], res["s3_meta"]
 
-    desc_order = sorted(analysis.ZONES, key=lambda z: -r_gold["margins"][z])
-    gold_m = r_gold["margins"]
-    gold_f = r_gold["figures"]
-    gold_tiers = r_gold["tiers"]
+    branch_detail = {}
+    for rank_i, b in enumerate(desc_order, 1):
+        sites_26 = [r for r in data["sites_by_year"][2026] if r["branch"] == b]
+        sites_27 = [r for r in data["sites_by_year"][2027] if r["branch"] == b]
+        tiv_26 = sum(r["tiv_eur_m"] for r in sites_26)
+        tiv_27 = sum(r["tiv_eur_m"] for r in sites_27)
+        max_cl_26 = max((sum(1 for r in sites_26 if r["cluster_id"] == cid) for cid in {r["cluster_id"] for r in sites_26}), default=0)
+        max_cl_27 = max((sum(1 for r in sites_27 if r["cluster_id"] == cid) for cid in {r["cluster_id"] for r in sites_27}), default=0)
+        work_exp_27 = sum(s["exps"][2027] for s in data["subsidiaries"] if s["branch"] == b)
+        p26 = s3m["p2026"][b]
+        p27 = data["p2027_target"][b]
+        gross_b = s1_g[b] + s2_g[b] + s3_g[b]
+        branch_detail[b] = dict(
+            rank=rank_i,
+            branch_name=data["branch_names"][b],
+            sites_2026=len(sites_26),
+            sites_2027=len(sites_27),
+            prop_tiv_2026_eur_m=round(tiv_26, 2),
+            prop_tiv_2027_eur_m=round(tiv_27, 2),
+            max_cluster_sites_2026=max_cl_26,
+            max_cluster_sites_2027=max_cl_27,
+            s1_xol_eur_m=round(s1_g[b], 2),
+            s1_xol_exact=float(s1_g[b]),
+            s1_band=s1_bands[b],
+            work_exposure_2027_eur_m=round(work_exp_27, 2),
+            s2_captive_eur_m=round(s2_g[b], 2),
+            s2_captive_exact=float(s2_g[b]),
+            s2_band=s2_bands[b],
+            machinery_tiv_2027_eur_m=round(data["tiv_2027_s3"][b], 2),
+            p2026_compliance_pct=round(p26 * 100.0, 2),
+            p2027_target_pct=round(p27 * 100.0, 2),
+            incremental_jump_pp=round((p27 - p26) * 100.0, 2),
+            s3_iot_eur_m=round(s3_g[b], 2),
+            s3_iot_exact=float(s3_g[b]),
+            s3_band=s3_bands[b],
+            gross_benefit_eur_m=round(gross_b, 2),
+            gross_benefit_exact=float(gross_b),
+            firm_cost_2027_eur_m=round(costs[b], 2),
+            net_surplus_eur_m=round(surp_g[b], 2),
+            net_surplus_exact=float(surp_g[b]),
+            surplus_band=surp_bands[b],
+            renewal_decision=_call_label(surp_g[b]),
+            direct_s1=round(r_dir["s1"][b], 2),
+            rigorous_s1=round(r_rig["s1"][b], 2),
+            direct_s2=round(r_dir["s2"][b], 2),
+            rigorous_s2=round(r_rig["s2"][b], 2),
+            direct_s3=round(r_dir["s3"][b], 2),
+            rigorous_s3=round(r_rig["s3"][b], 2),
+            direct_surplus=round(r_dir["surp"][b], 2),
+            rigorous_surplus=round(r_rig["surp"][b], 2),
+        )
 
-    bands = {}
-    for k, vals in res["cart_figs"].items():
-        bands[k] = [float(min(vals)), float(max(vals))]
+    r2_step1 = {b: round(s1_g[b], 2) for b in ("LYON-CHIM", "MARS-PORT", "LILL-TEXT")}
+    r3_step2 = {b: round(s2_g[b], 2) for b in ("NANT-NAVA", "STRAS-MACH")}
+    r4_step3 = {b: round(s3_g[b], 2) for b in ("TOUL-AERO", "GREN-ELEC")}
 
-    zone_detail = {}
-    for z in analysis.ZONES:
-        m = gold_m[z]
-        lo, hi = bands[f"A_{z.replace('-', '_')}"]
-        min_dist = min(abs(m - analysis.HURDLE_INJ), abs(m - analysis.HURDLE_ADQ))
-        ew = res["est_w"][z]
-        cw = d["cadastre_w"][z]
-        zone_detail[z] = {
-            "zone_name": d["zone_names"][z],
-            "gauge_code": d["zone_gauges"][z],
-            "active_policies": int(d["pol_active_counts"][z]),
-            "insured_floor_ksqm": round(d["insured_ksqm"][z], 3),
-            "active_sum_insured_nok_m": round(d["active_si_m"][z], 3),
-            "allocated_capital_nok_m": float(d["alloc_cap"][z]),
-            "design_h200_m": float(d["design_h200"][z]),
-            "est_w0_pct": round(100.0 * float(ew[0]), 2),
-            "est_w1_pct": round(100.0 * float(ew[1]), 2),
-            "est_w2_pct": round(100.0 * float(ew[2]), 2),
-            "cad_w0_pct": round(100.0 * float(cw[0]), 2),
-            "cad_w1_pct": round(100.0 * float(cw[1]), 2),
-            "cad_w2_pct": round(100.0 * float(cw[2]), 2),
-            "dmg_200_ksqm": float(r_gold["dmg200"][z]),
-            "unit_cost_200_k": float(r_gold["uc200"][z]),
-            "base_cost_k": float(res["s2_params"][analysis.Z_IDX[z]]),
-            "gross_loss_200_m": float(r_gold["gross"][z]),
-            "treaty_recovery_200_m": float(r_gold["treaty_z"][z]),
-            "net_margin_m": float(m),
-            "band_low_m": float(lo),
-            "band_high_m": float(hi),
-            "shortfall_m": float(max(0.0, -m)),
-            "min_margin_m": float(min_dist),
-            "adequacy_tier": gold_tiers[z],
-            "rigorous_margin_m": float(r_rig["margins"][z]),
-            "reflex_margin_m": float(r_ref["margins"][z]),
-        }
-
-    s2p = res["s2_params"]
-    K_hat = float(s2p[analysis.N_ZONES])
-    beta_hat = float(s2p[analysis.N_ZONES + 1])
-    ds_mult_200 = 1.0 + beta_hat * max(0.0, res["R200_g"] - K_hat) / K_hat
-
-    fl = res["falsification"]
-    g_call = [f"{z}: {gold_tiers[z]}" for z in analysis.ZONES]
-
-    payload = {
-        "task": "ag_task10",
-        "architecture": "v2",
-        "r1_pol_active_total": d["controls"]["pol_active_total"],
-        "r2_c1_sogn_dmg_ksqm": round(gold_f["C1_sogn_dmg_ksqm"], 2),
-        "r3_c2_bergen_unit_cost_k": round(gold_f["C2_bergen_unit_cost_k"], 2),
-        "r4_c3_remaining_treaty_m": round(gold_f["C3_remaining_treaty_m"], 2),
-        "r5_falsification_sum": round(fl["golden"]["sum"], 2),
-        "r6_zone_margins": {z: round(gold_m[z], 2) for z in analysis.ZONES},
-        "r7_portfolio_subtotals": {
-            "portfolio_mean_margin_m": round(gold_f["A_portfolio_mean_margin_m"], 2),
-            "total_shortfall_m": round(gold_f["A_total_shortfall_m"], 2),
-        },
-        "r8_adequacy_call": g_call,
-        "desc_order": desc_order,
-        "conformance": d["controls"],
-        "fitted_params": {
-            "K_contractor_ksqm": round(K_hat, 2),
-            "beta_demand_surge": round(beta_hat, 4),
-            "ds_multiplier_200": round(ds_mult_200, 4),
-            "R200_total_ksqm": round(res["R200_g"], 2),
-            "total_gross_surge_m": round(r_gold["tot_gross"], 2),
-            "e_inland_cond_m": round(r_gold["e_inland"], 2),
-            "e_inland_uncond_m": round(r_ref["e_inland"], 2),
-            "e_inland_linear_m": round(r_rig["e_inland"], 2),
-            "inland_consumed_m": round(max(0.0, r_gold["e_inland"] - d["treaty_attach"]), 2),
-            "base_cost_by_zone": {z: round(float(s2p[analysis.Z_IDX[z]]), 3) for z in analysis.ZONES},
-        },
-        "writeup_metrics": {
-            "hurdle_inj": analysis.HURDLE_INJ,
-            "hurdle_adq": analysis.HURDLE_ADQ,
-            "treaty_attach": d["treaty_attach"],
-            "treaty_limit": d["treaty_limit"],
-            "design_nao": d["design_nao"],
-            "n_zones": analysis.N_ZONES,
-            "n_variants": len(res["oat_variants"]),
-            "n_cart_combos": res["cart_n"],
-            "n_cart_flips": res["cart_flips"],
-            "n_cart_rank_swaps": res["cart_rank_swaps"],
-            "n_perturbations": len(res["perturbations"]),
-            "n_pert_flips": sum(v["n_flips"] for v in res["perturbations"].values()),
-            "snapshot_year": 2026,
-            "f1_surge_cut_m": 2.30,
-            "f2_basin_cut_ksqm": 55,
-            "f3_nao_cut": 1.70,
-            "band_edges": [0, 1.5, 3.0, 5.0],
-            "sogn_rig_c1_ksqm": float(r_rig["dmg200"]["SOGN-YTRE"]),
-            "sogn_ref_c1_ksqm": float(r_ref["dmg200"]["SOGN-YTRE"]),
-            "sogn_ofs_c1_ksqm": float(res["routes"]["ofs_S1"]["dmg200"]["SOGN-YTRE"]),
-            "bergen_rig_c2_k": float(r_rig["uc200"]["BERGEN-S"]),
-            "bergen_ref_c2_k": float(r_ref["uc200"]["BERGEN-S"]),
-            "bergen_ofs_c2_k": float(res["routes"]["ofs_S2"]["uc200"]["BERGEN-S"]),
-            "treaty_rig_c3_m": float(r_rig["rem_pool"]),
-            "treaty_ref_c3_m": float(r_ref["rem_pool"]),
-            "treaty_ofs_c3_m": float(res["routes"]["ofs_S3"]["rem_pool"]),
-        },
-        "zones": zone_detail,
-        "golden": gold_f,
-        "bands": bands,
-        "tiers": gold_tiers,
-        "min_margin_zone": min(analysis.ZONES, key=lambda z: zone_detail[z]["min_margin_m"]),
-        "min_margin_m": min(zone_detail[z]["min_margin_m"] for z in analysis.ZONES),
-        "falsification": {
-            "F1_gold": fl["golden"]["f1"], "F1_rig": fl["rigorous"]["f1"], "F1_ref": fl["reflex"]["f1"], "F1_ofs": fl["ofs"]["f1"],
-            "F2_gold": fl["golden"]["f2"], "F2_rig": fl["rigorous"]["f2"], "F2_ref": fl["reflex"]["f2"], "F2_ofs": fl["ofs"]["f2"],
-            "F3_gold": fl["golden"]["f3"], "F3_rig": fl["rigorous"]["f3"], "F3_ref": fl["reflex"]["f3"], "F3_ofs": fl["ofs"]["f3"],
-            "sum_golden": fl["golden"]["sum"], "sum_rigorous": fl["rigorous"]["sum"],
-            "sum_reflex": fl["reflex"]["sum"], "sum_ofs": fl["ofs"]["sum"],
-            "sum_cutoff": fl["cutoff"]["sum"], "sum_over": fl["over"]["sum"],
-        },
-        "routes": {
-            k: {"members": v["margins"], "figs": v["figures"], "tiers": v["tiers"]}
-            for k, v in res["routes"].items()
-        },
-        "variants": {
-            k: {"margins": {z: round(v["margins"][z], 2) for z in analysis.ZONES}, "tiers": v["tiers"]}
-            for k, v in res["oat_variants"].items()
-        },
-        "perturbations": res["perturbations"],
+    ofs_all_surp = {
+        b: res["routes"]["ofs_S1"]["s1"][b] + res["routes"]["ofs_S2"]["s2"][b] + res["routes"]["ofs_S3"]["s3"][b] - costs[b]
+        for b in branches
     }
 
-    with open(os.path.join(HERE, "figures.json"), "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2)
+    figures_payload = {
+        "task": "ag_task10",
+        "architecture": "v3",
+        "organization": "Mutuelle d'Assurance Industrielle du Rhone",
+        "as_of": "2026-12-31",
+        "threshold_surplus_eur_m": analysis.THRESHOLD_SURPLUS,
+        "xol_terms": {
+            "attach_eur_m": data["xol_attach"],
+            "limit_eur_m": data["xol_limit"],
+            "hours_clause": int(data["xol_hours"]),
+        },
+        "formula_constants": {
+            "working_claim_cap_keur": 250,
+            "f3_tiv_scale_eur_m": 100,
+            "n_branches": len(branches),
+            "n_switch": len(switch_branches),
+            "n_retain": len(retain_branches),
+            "window_48h": 48,
+            "window_96h": 96,
+            "eb_cluster_prior": 8,
+            "eb_group_vol_prior": 16,
+            "buhlmann_k": 60,
+            "t_df": 12,
+            "winsor_pct": 99,
+            "mc_seed_s1": analysis.S1_MC_SEED,
+            "mc_seed_s2": analysis.S2_MC_SEED,
+            "mc_seed_f1": analysis.F1_MC_SEED,
+            "mc_draws_s1": s1m["n_mc"],
+            "mc_draws_s2": s2m["n_mc"],
+            "mc_draws_f1": 12000,
+            "perturbation_pct": 5,
+            "band_floor_pct": 3,
+            "min_event_gap_days": 14,
+            "f2_exposure_split_eur_m": 380,
+            "f3_ofs_generic_jump_pct": 32,
+        },
+        "s1_window_max_diff": round(
+            max(
+                abs(res["variants"][vk]["s1"][b] - s1_g[b])
+                for vk in ("V_S1_window_48h", "V_S1_window_96h", "V_S1_single_linkage_72h")
+                for b in branches
+            ),
+            2,
+        ),
+        "r1_wcl_clean_rows": data["controls"]["wcl_clean_rows"],
+        "r2_step1_xol_eur_m": r2_step1,
+        "r3_step2_captive_eur_m": r3_step2,
+        "r4_step3_iot_eur_m": r4_step3,
+        "r5_fal_composite": round(fal["composite_ratio"]["golden"], 2),
+        "r6_renewal_call": g_slate,
+        "desc_order": desc_order,
+        "switch_branches": switch_branches,
+        "retain_branches": retain_branches,
+        "min_margin_branch": min_margin_branch,
+        "min_margin_val": min_margin_val,
+        "portfolio_totals": {
+            "s1_total_eur_m": round(sum(s1_g.values()), 2),
+            "s2_total_eur_m": round(sum(s2_g.values()), 2),
+            "s3_total_eur_m": round(sum(s3_g.values()), 2),
+            "gross_benefit_total_eur_m": round(sum(s1_g.values()) + sum(s2_g.values()) + sum(s3_g.values()), 2),
+            "firm_cost_total_eur_m": round(sum(costs.values()), 2),
+            "net_surplus_total_eur_m": round(sum(surp_g.values()), 2),
+            "switch_group_net_surplus_eur_m": round(sum(surp_g[b] for b in switch_branches), 2),
+            "retain_group_net_surplus_eur_m": round(sum(surp_g[b] for b in retain_branches), 2),
+        },
+        "controls": data["controls"],
+        "fitted_params": {
+            "s1": {
+                "p_hit": round(s1m["p_hit"], 4),
+                "p_hit_cont": round(s1m["p_hit_cont"], 4),
+                "mle_grid_step": 0.0025,
+                "p_hit_pct": round(s1m["p_hit"] * 100.0, 2),
+                "lam_pool": round(s1m["lam_pool"], 4),
+                "lam_cont": round(s1m["lam_cont"], 4),
+                "mu_ln": round(s1m["mu_ln"], 4),
+                "sig_ln": round(s1m["sig_ln"], 4),
+                "sr_mean": round(s1m["sr_mean"], 4),
+                "sr_sd": round(s1m["sr_sd"], 4),
+                "n_multi_occs": s1m["n_multi_occs"],
+                "n_all_occs": s1m["n_all_occs"],
+                "mc_seed": s1m["mc_seed"],
+                "n_mc": s1m["n_mc"],
+            },
+            "s2": {
+                "rate_hat": round(s2m["rate_hat"], 5),
+                "rate_hat_pct": round(s2m["rate_hat"] * 100.0, 3),
+                "sig_g_hat": round(s2m["sig_g_hat"], 4),
+                "emp_cv": round(s2m["emp_cv"], 4),
+                "sig_common_hat": round(s2m["sig_common_hat"], 4),
+                "sig_s_hat": round(s2m["sig_s_hat"], 4),
+                "mean_hhi": round(s2m["mean_hhi"], 4),
+                "n_group_years": s2m["n_group_years"],
+                "mc_seed": s2m["mc_seed"],
+                "n_mc": s2m["n_mc"],
+            },
+            "s3": {
+                "late_sav_rate": round(s3m["late_sav_rate"], 5),
+                "late_sav_per_100m": round(s3m["late_sav_rate"] * 100.0, 2),
+                "fs_lift_pp": round(s3m["fs_lift"] * 100.0, 2),
+                "fs_fstat": round(s3m["fs_fstat"], 1),
+                "itt_sav_rate": round(s3m["itt_sav_rate"], 5),
+                "itt_sav_per_100m": round(s3m["itt_sav_rate"] * 100.0, 2),
+                "direct_ols_rate": round(res["sh3_meta"]["direct_rate"], 5),
+                "direct_ols_per_100m": round(res["sh3_meta"]["direct_rate"] * 100.0, 2),
+                "mean_incremental_jump_pp": round(res["sh3_meta"]["mean_dp"] * 100.0, 2),
+                "p2026_pct": {b: round(v * 100.0, 2) for b, v in s3m["p2026"].items()},
+            },
+            "rivals": {
+                "s1_catdir_p_hit": round(res["rival_meta"]["s1_catdir_p_hit"], 4),
+                "s1_catdir_lam": round(res["rival_meta"]["s1_catdir_lam"], 4),
+                "s2_emp_cv": round(res["rival_meta"]["s2_emp_cv"], 4),
+                "s3_twfe_iv_rate": round(res["rival_meta"]["s3_twfe_iv_rate"], 5),
+                "s3_twfe_rate": round(res["rival_meta"]["s3_twfe_rate"], 5),
+                "s3_prop_log_pct": round(res["rival_meta"]["s3_prop_log_pct"], 2),
+            },
+        },
+        "branches": branch_detail,
+        "falsification": {
+            "f1_mae": {k: round(v, 3) for k, v in fal["f1_mae"].items()},
+            "f2_mae": {k: round(v, 3) for k, v in fal["f2_mae"].items()},
+            "f3_mae": {k: round(v, 3) for k, v in fal["f3_mae"].items()},
+            "composite": {k: round(v, 3) for k, v in fal["composite"].items()},
+            "composite_ratio": {k: round(v, 2) for k, v in fal["composite_ratio"].items()},
+            "f3_trial_actual": round(fal["f3_trial_actual"], 2),
+            "f3_trial_dp_pp": round(fal["f3_trial_dp"] * 100.0, 2),
+            "f3_trial_d_hi_pct": round(fal["f3_trial_d_hi"] * 100.0, 2),
+            "f3_trial_d_lo_pct": round(fal["f3_trial_d_lo"] * 100.0, 2),
+        },
+        "n_variants": len(res["variants"]),
+        "cartesian": res["cartesian"],
+        "perturbations_5pct": {
+            "n_tests": len(perturbations),
+            "n_flips": sum(v["n_flips"] for v in perturbations.values()),
+            "details": perturbations,
+        },
+        "variants": {
+            k: {
+                "s1": {b: round(v["s1"][b], 2) for b in branches},
+                "s2": {b: round(v["s2"][b], 2) for b in branches},
+                "s3": {b: round(v["s3"][b], 2) for b in branches},
+                "surp": {b: round(v["surp"][b], 2) for b in branches},
+            }
+            for k, v in res["variants"].items()
+        },
+        "lattice": {
+            k: {
+                "surp": {b: round(v["surp"][b], 2) for b in branches},
+                "switch": [b for b in desc_order if v["surp"][b] >= analysis.THRESHOLD_SURPLUS],
+            }
+            for k, v in lat.items()
+        },
+        "routes": {
+            k: {
+                "s1": {b: round(v["s1"][b], 2) for b in branches},
+                "s2": {b: round(v["s2"][b], 2) for b in branches},
+                "s3": {b: round(v["s3"][b], 2) for b in branches},
+                "surp": {b: round(v["surp"][b], 2) for b in branches},
+            }
+            for k, v in res["routes"].items()
+        },
+        "graded_items": [
+            {"id": "S1_LYON_xol", "step": "Step1", "golden": round(s1_g["LYON-CHIM"], 2), "band": s1_bands["LYON-CHIM"]},
+            {"id": "S1_MARS_xol", "step": "Step1", "golden": round(s1_g["MARS-PORT"], 2), "band": s1_bands["MARS-PORT"]},
+            {"id": "S1_LILL_xol", "step": "Step1", "golden": round(s1_g["LILL-TEXT"], 2), "band": s1_bands["LILL-TEXT"]},
+            {"id": "S2_NANT_captive", "step": "Step2", "golden": round(s2_g["NANT-NAVA"], 2), "band": s2_bands["NANT-NAVA"]},
+            {"id": "S2_STRAS_captive", "step": "Step2", "golden": round(s2_g["STRAS-MACH"], 2), "band": s2_bands["STRAS-MACH"]},
+            {"id": "S3_TOUL_iot", "step": "Step3", "golden": round(s3_g["TOUL-AERO"], 2), "band": s3_bands["TOUL-AERO"]},
+            {"id": "S3_GREN_iot", "step": "Step3", "golden": round(s3_g["GREN-ELEC"], 2), "band": s3_bands["GREN-ELEC"]},
+        ],
+    }
 
-    def _call_of(rt):
-        return [f"{z}: {rt['tiers'][z]}" for z in analysis.ZONES]
+    with open(FIGURES_PATH, "w", encoding="utf-8") as f:
+        json.dump(figures_payload, f, indent=2)
 
-    def _r7(fdict):
-        return {
-            "portfolio_mean_margin_m": round(fdict["A_portfolio_mean_margin_m"], 2),
-            "total_shortfall_m": round(fdict["A_total_shortfall_m"], 2),
-        }
-
-    c1_b = [round(bands["C1_sogn_dmg_ksqm"][0], 2), round(bands["C1_sogn_dmg_ksqm"][1], 2)]
-    c2_b = [round(bands["C2_bergen_unit_cost_k"][0], 2), round(bands["C2_bergen_unit_cost_k"][1], 2)]
-    c3_b = [round(bands["C3_remaining_treaty_m"][0], 2), round(bands["C3_remaining_treaty_m"][1], 2)]
-    z_bands = {z: [round(bands[f"A_{z.replace('-', '_')}"][0], 2), round(bands[f"A_{z.replace('-', '_')}"][1], 2)] for z in analysis.ZONES}
-    hdg_m = {z: 0.5 * gold_m[z] + 0.5 * r_ref["margins"][z] for z in analysis.ZONES}
-    hdg_call = [f"{z}: {analysis.tier_name(hdg_m[z])}" for z in analysis.ZONES]
-    pert_rows = [
-        {"name": k, "answer": [f"{z}: {analysis.tier_name(v['margins'][z])}" for z in analysis.ZONES]}
-        for k, v in res["perturbations"].items()
-    ]
-
-    effort = {
-        "weights": {"recommendation": 18, "components": 20, "asks": 53, "instruction": 9},
+    effort_payload = {
+        "rubric": "v6",
+        "weights": {"recommendation": 15, "steps": 75, "instruction": 10},
+        "steps": {
+            "Step1": {
+                "title": "Projected 2027 72-hour industrial-corridor occurrence XoL recovery via cluster support modeling",
+                "hard": True,
+                "share": 25.0,
+            },
+            "Step2": {
+                "title": "Projected 2027 inuring parent-group captive stop-loss credit via sister pooling, 2027 M&A, and group volatility",
+                "hard": True,
+                "share": 25.0,
+            },
+            "Step3": {
+                "title": "Projected 2027 mandatory IoT endorsement machinery-breakdown savings via randomized-voucher IV LATE and incremental compliance",
+                "hard": True,
+                "share": 25.0,
+            },
+        },
         "results": [
             {
-                "id": "R1", "name": "Conformed 2008-2026 Six-Table Coastal Catastrophe Archive",
-                "graded_as": "Step-by-Step", "figure": "r1_pol_active_total", "depends": [],
-                "golden": d["controls"]["pol_active_total"], "exact": True,
-                "passes": {"quick": d["controls"]["pol_active_total"] - 950, "careful": d["controls"]["pol_active_total"], "thorough": d["controls"]["pol_active_total"]},
-            },
-            {
-                "id": "R2", "name": "Ytre Sogn Blind Elevation-Band Deconvolved 1-in-200 Inundated Area (C1)",
-                "graded_as": "Component 1", "figure": "r2_c1_sogn_dmg_ksqm", "depends": ["R1"], "precedent": ["L02", "L09", "L58"],
-                "golden": payload["r2_c1_sogn_dmg_ksqm"], "band": c1_b,
-                "partly": [round(c1_b[0] - 1.5, 2), round(c1_b[1] + 1.5, 2)],
-                "passes": {"quick": round(r_dir["figures"]["C1_sogn_dmg_ksqm"], 2), "careful": round(r_ref["figures"]["C1_sogn_dmg_ksqm"], 2), "thorough": payload["r2_c1_sogn_dmg_ksqm"]},
-            },
-            {
-                "id": "R3", "name": "Bergen South Simultaneous Regional Contractor Unit Repair Cost (C2)",
-                "graded_as": "Component 2", "figure": "r3_c2_bergen_unit_cost_k", "depends": ["R1"], "precedent": ["N03", "L21", "L57"],
-                "golden": payload["r3_c2_bergen_unit_cost_k"], "band": c2_b,
-                "partly": [round(c2_b[0] - 0.35, 2), round(c2_b[1] + 0.35, 2)],
-                "passes": {"quick": round(r_dir["figures"]["C2_bergen_unit_cost_k"], 2), "careful": round(r_ref["figures"]["C2_bergen_unit_cost_k"], 2), "thorough": payload["r3_c2_bergen_unit_cost_k"]},
-            },
-            {
-                "id": "R4", "name": "Positive-NAO Regime Remaining Coastal-Surge Aggregate Treaty Pool (C3)",
-                "graded_as": "Component 3", "figure": "r4_c3_remaining_treaty_m", "depends": ["R1"], "precedent": ["L34", "L39", "L48"],
-                "golden": payload["r4_c3_remaining_treaty_m"], "band": c3_b,
-                "partly": [round(c3_b[0] - 8.0, 2), round(c3_b[1] + 8.0, 2)],
-                "passes": {"quick": round(r_dir["figures"]["C3_remaining_treaty_m"], 2), "careful": round(r_ref["figures"]["C3_remaining_treaty_m"], 2), "thorough": payload["r4_c3_remaining_treaty_m"]},
-            },
-            {
-                "id": "R5", "name": "Indirect Stratified Storm, Cyclone-Cost, and High-NAO Falsification (F1-F3)",
-                "graded_as": "Step-by-Step", "figure": "r5_falsification_sum", "depends": ["R2", "R3", "R4"], "precedent": ["L28"],
-                "golden": payload["r5_falsification_sum"], "band": [0.0, 8.0], "partly": [0.0, 18.0],
-                "passes": {"quick": round(fl["reflex"]["sum"] * 1.8, 2), "careful": round(fl["reflex"]["sum"], 2), "thorough": payload["r5_falsification_sum"]},
-            },
-            {
-                "id": "R6", "name": "Seven-Zone Projected 2027 Net Catastrophe Capital Margins",
-                "graded_as": "Ask 1", "figure": "r6_zone_margins", "depends": ["R2", "R3", "R4", "R5"], "precedent": ["L11", "L32", "L63"],
-                "golden": payload["r6_zone_margins"], "bands": z_bands,
+                "id": "R1",
+                "name": "Conformed 2019-2026 MAIR reinsurance archive (deduplicated claims & pilot feeds, legacy MR-B1..MR-B7 mapped, indicative quotes & distractors dropped)",
+                "graded_as": "Step-by-Step",
+                "figure": "r1_wcl_clean_rows",
+                "depends": [],
+                "golden": data["controls"]["wcl_clean_rows"],
+                "exact": True,
                 "passes": {
-                    "quick": {z: round(r_dir["margins"][z], 2) for z in analysis.ZONES},
-                    "careful": {z: round(r_ref["margins"][z], 2) for z in analysis.ZONES},
-                    "thorough": payload["r6_zone_margins"],
+                    "quick": data["controls"]["wcl_raw_rows"],
+                    "careful": data["controls"]["wcl_clean_rows"],
+                    "thorough": data["controls"]["wcl_clean_rows"],
                 },
             },
             {
-                "id": "R7", "name": "Portfolio Unweighted Mean Margin and Total Solvency Capital Shortfall",
-                "graded_as": "Ask 2", "figure": "r7_portfolio_subtotals", "depends": ["R2", "R3", "R4", "R6"], "precedent": ["L11", "L32", "L63"],
-                "golden": payload["r7_portfolio_subtotals"],
-                "bands": {
-                    "portfolio_mean_margin_m": [round(bands["A_portfolio_mean_margin_m"][0], 2), round(bands["A_portfolio_mean_margin_m"][1], 2)],
-                    "total_shortfall_m": [round(bands["A_total_shortfall_m"][0], 2), round(bands["A_total_shortfall_m"][1], 2)],
+                "id": "R2",
+                "name": "Projected 2027 72-hour industrial-corridor occurrence XoL recovery (EUR M) via cluster support modeling (Step 1)",
+                "graded_as": "Step 1 (Ask 1)",
+                "step": "Step1",
+                "figure": "r2_step1_xol_eur_m",
+                "depends": ["R1"],
+                "precedent": ["L35", "N01", "L39"],
+                "golden": r2_step1,
+                "bands": {b: s1_bands[b] for b in r2_step1},
+                "passes": {
+                    "quick": {b: round(r_dir["s1"][b], 2) for b in r2_step1},
+                    "careful": {b: round(r_rig["s1"][b], 2) for b in r2_step1},
+                    "thorough": r2_step1,
                 },
-                "passes": {"quick": _r7(r_dir["figures"]), "careful": _r7(r_ref["figures"]), "thorough": payload["r7_portfolio_subtotals"]},
             },
             {
-                "id": "R8", "name": "2027 Pre-Winter Solvency Adequacy Tier Allocation Slate",
-                "graded_as": "Recommendation", "figure": "r8_adequacy_call", "depends": ["R6", "R7"], "precedent": ["L11", "L32", "L63"],
-                "ordered": True, "golden": g_call,
-                "passes": {"quick": _call_of(r_dir), "careful": _call_of(r_ref), "thorough": g_call},
+                "id": "R3",
+                "name": "Projected 2027 inuring parent-group captive stop-loss credit (EUR M) via sister pooling, 2027 M&A, and group volatility (Step 2)",
+                "graded_as": "Step 2 (Ask 2)",
+                "step": "Step2",
+                "figure": "r3_step2_captive_eur_m",
+                "depends": ["R1"],
+                "precedent": ["L08", "L16", "N09"],
+                "golden": r3_step2,
+                "bands": {b: s2_bands[b] for b in r3_step2},
+                "passes": {
+                    "quick": {b: round(r_dir["s2"][b], 2) for b in r3_step2},
+                    "careful": {b: round(r_rig["s2"][b], 2) for b in r3_step2},
+                    "thorough": r3_step2,
+                },
+            },
+            {
+                "id": "R4",
+                "name": "Projected 2027 mandatory IoT endorsement machinery-breakdown savings (EUR M) via IV LATE and incremental compliance (Step 3)",
+                "graded_as": "Step 3 (Ask 3)",
+                "step": "Step3",
+                "figure": "r4_step3_iot_eur_m",
+                "depends": ["R1"],
+                "precedent": ["L23", "N19", "L40"],
+                "golden": r4_step3,
+                "bands": {b: s3_bands[b] for b in r4_step3},
+                "passes": {
+                    "quick": {b: round(r_dir["s3"][b], 2) for b in r4_step3},
+                    "careful": {b: round(r_rig["s3"][b], 2) for b in r4_step3},
+                    "thorough": r4_step3,
+                },
+            },
+            {
+                "id": "R5",
+                "name": "Native-unit 2024-2026 held-out falsification composite error ratio (F1 cluster-density XoL, F2 parent-group captive, F3 2025 high-compliance trial)",
+                "graded_as": "Step-by-Step",
+                "figure": "r5_fal_composite",
+                "depends": ["R2", "R3", "R4"],
+                "precedent": ["L46"],
+                "golden": round(fal["composite_ratio"]["golden"], 2),
+                "band": [0.0, 1.80],
+                "partly": [1.80, 2.50],
+                "passes": {
+                    "quick": round(fal["composite_ratio"]["direct"], 2),
+                    "careful": round(fal["composite_ratio"]["rigorous"], 2),
+                    "thorough": round(fal["composite_ratio"]["golden"], 2),
+                },
+            },
+            {
+                "id": "R6",
+                "name": "Seven-branch 2027 Switch to Proposed Program versus Retain Existing Treaty renewal slate against the 0.00 EUR M threshold",
+                "graded_as": "Recommendation",
+                "figure": "r6_renewal_call",
+                "depends": ["R2", "R3", "R4", "R5"],
+                "precedent": ["L60"],
+                "golden": g_slate,
+                "exact": True,
+                "passes": {
+                    "quick": _slate_list(r_dir["surp"], branches),
+                    "careful": _slate_list(r_rig["surp"], branches),
+                    "thorough": g_slate,
+                },
             },
         ],
         "hints": [
-            {"sentence": "Mutual coastal policy exposures diverge sharply from all-insurer municipal cadastre footprints and must be deconvolved per zone across historical multi-height storms.", "rescues": ["R2"]},
-            {"sentence": "Post-catastrophe contractor unit repair costs surge nonlinearly with simultaneous seven-zone regional damaged floor area rather than single-zone damage.", "rescues": ["R3"]},
-            {"sentence": "Positive-NAO winter atmospheric regimes elevate pre-winter autumn inland windstorm and landslide losses that erode the shared annual aggregate catastrophe treaty before winter surge hits.", "rescues": ["R4"]},
+            {
+                "sentence": "72-hour industrial-corridor catastrophe events hit co-located insured sites simultaneously so per-occurrence XoL recoveries scale nonlinearly with 2027 cluster site concentration rather than linearly with branch TIV",
+                "rescues": ["R2"],
+            },
+            {
+                "sentence": "Inuring captive stop-loss treaties attach above expected annual loss at the multi-branch parent holding group after 2027 M&A consolidations under correlated parent-group annual volatility",
+                "rescues": ["R3"],
+            },
+            {
+                "sentence": "Mandatory 2027 IoT endorsement machinery-breakdown savings require randomized-voucher IV LATE applied strictly to each branch's incremental compliance jump above its 2026 baseline",
+                "rescues": ["R4"],
+            },
         ],
         "routes": [
-            {"name": "golden", "answer": g_call, "golden": True},
-            {"name": "S1 lost alone", "answer": _call_of(r_d1)},
-            {"name": "S2 lost alone", "answer": _call_of(r_d2)},
-            {"name": "S3 lost alone", "answer": _call_of(r_d3)},
-            {"name": "S1 fixed alone", "answer": _call_of(r_f1)},
-            {"name": "S2 fixed alone", "answer": _call_of(r_f2)},
-            {"name": "S3 fixed alone", "answer": _call_of(r_f3)},
-            {"name": "rigorous linear route", "answer": _call_of(r_rig)},
-            {"name": "reflex cadastre route", "answer": _call_of(r_ref)},
-            {"name": "direct raw mean route", "answer": _call_of(r_dir)},
-            {"name": "run_cutoff", "answer": _call_of(res["routes"]["cutoff"])},
-            {"name": "run_hedge", "answer": hdg_call},
-            {"name": "run_generous", "answer": _call_of(res["routes"]["generous"])},
-            {"name": "ofs_S1_pooled_deconv", "answer": _call_of(res["routes"]["ofs_S1"])},
-            {"name": "ofs_S2_local_reg", "answer": _call_of(res["routes"]["ofs_S2"])},
-            {"name": "ofs_S3_linear_nao", "answer": _call_of(res["routes"]["ofs_S3"])},
+            {"name": "golden", "answer": g_slate, "golden": True},
+            {"name": "direct", "answer": _slate_list(r_dir["surp"], branches)},
+            {"name": "rigorous", "answer": _slate_list(r_rig["surp"], branches)},
+            {"name": "ofs_all", "answer": _slate_list(ofs_all_surp, branches)},
+            {"name": "cutoff", "answer": _slate_list(res["routes"]["cutoff"]["surp"], branches)},
+            {"name": "generous", "answer": _slate_list(res["routes"]["generous"]["surp"], branches)},
         ],
         "forcing": {
-            "kind": "set", "golden_answer": g_call,
-            "golden_family": [{"name": k, "answer": _call_of(v)} for k, v in res["oat_variants"].items()],
+            "kind": "set",
+            "golden_family": [
+                {"name": k, "answer": _slate_list(v["surp"], branches)}
+                for k, v in res["variants"].items()
+            ],
             "shortcuts": [
-                {"name": "S1 lost alone", "answer": _call_of(r_d1)},
-                {"name": "S2 lost alone", "answer": _call_of(r_d2)},
-                {"name": "S3 lost alone", "answer": _call_of(r_d3)},
-                {"name": "rigorous linear route", "answer": _call_of(r_rig)},
-                {"name": "reflex cadastre route", "answer": _call_of(r_ref)},
-                {"name": "direct raw mean route", "answer": _call_of(r_dir)},
-                {"name": "run_cutoff", "answer": _call_of(res["routes"]["cutoff"])},
-                {"name": "run_hedge", "answer": hdg_call},
-                {"name": "run_generous", "answer": _call_of(res["routes"]["generous"])},
+                {"name": "direct", "answer": _slate_list(r_dir["surp"], branches)},
+                {"name": "rigorous", "answer": _slate_list(r_rig["surp"], branches)},
+                {"name": "ofs_all", "answer": _slate_list(ofs_all_surp, branches)},
+                {"name": "cutoff", "answer": _slate_list(res["routes"]["cutoff"]["surp"], branches)},
+                {"name": "generous", "answer": _slate_list(res["routes"]["generous"]["surp"], branches)},
+                {"name": "hedge", "answer": _slate_list(res["routes"]["hedge"]["surp"], branches)},
             ],
             "perturbations": pert_rows,
         },
         "factorial": {
-            "golden_answer": g_call,
-            "reflex_route": {"answer": _call_of(r_ref)},
+            "golden_answer": g_slate,
+            "reflex_route": {"answer": _slate_list(r_rig["surp"], branches)},
             "judgments": [
                 {
-                    "id": "S1", "name": "Blind per-zone coastal elevation-band exposure deconvolution",
-                    "kind": "stump", "precedent": ["L02", "L09", "L58"],
-                    "dropped": {"answer": _call_of(r_d1), "results_moved": ["R2", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _call_of(r_f1), "results_rescued": ["R2"]},
+                    "id": "S1",
+                    "name": "72-hour industrial-corridor occurrence XoL cluster support nonlinearity",
+                    "kind": "stump",
+                    "step": "Step1",
+                    "precedent": ["L35", "N01", "L39"],
+                    "dropped": {
+                        "answer": _slate_list(lat["S1"]["surp"], branches),
+                        "results_moved": ["R2", "R6"],
+                    },
+                    "alone": {
+                        "answer": _slate_list(lat["S2+S3"]["surp"], branches),
+                        "results_rescued": ["R2"],
+                    },
                 },
                 {
-                    "id": "S2", "name": "Simultaneous cross-zone regional contractor demand surge",
-                    "kind": "stump", "precedent": ["N03", "L21", "L57"],
-                    "dropped": {"answer": _call_of(r_d2), "results_moved": ["R3", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _call_of(r_f2), "results_rescued": ["R3"]},
+                    "id": "S2",
+                    "name": "Inuring parent-holding-group stochastic captive stop-loss pooling and 2027 M&A",
+                    "kind": "stump",
+                    "step": "Step2",
+                    "precedent": ["L08", "L16", "N09"],
+                    "dropped": {
+                        "answer": _slate_list(lat["S2"]["surp"], branches),
+                        "results_moved": ["R3", "R6"],
+                    },
+                    "alone": {
+                        "answer": _slate_list(lat["S1+S3"]["surp"], branches),
+                        "results_rescued": ["R3"],
+                    },
                 },
                 {
-                    "id": "S3", "name": "Positive-NAO synoptic-regime pre-winter inland treaty erosion",
-                    "kind": "stump", "precedent": ["L34", "L39", "L48"],
-                    "dropped": {"answer": _call_of(r_d3), "results_moved": ["R4", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _call_of(r_f3), "results_rescued": ["R4"]},
+                    "id": "S3",
+                    "name": "Mandatory IoT endorsement savings via randomized-voucher IV LATE and incremental compliance",
+                    "kind": "stump",
+                    "step": "Step3",
+                    "precedent": ["L23", "N19", "L40"],
+                    "dropped": {
+                        "answer": _slate_list(lat["S3"]["surp"], branches),
+                        "results_moved": ["R4", "R6"],
+                    },
+                    "alone": {
+                        "answer": _slate_list(lat["S1+S2"]["surp"], branches),
+                        "results_rescued": ["R4"],
+                    },
+                },
+                {
+                    "id": "R1_clean",
+                    "name": "Raw reinsurance archive deduplication, legacy MR-B1..MR-B7 crosswalk, and firm-quote filtering",
+                    "kind": "reflex",
+                    "precedent": ["R01", "R02"],
                 },
             ],
         },
     }
-    with open(os.path.join(HERE, "effort.json"), "w", encoding="utf-8") as f:
-        json.dump(effort, f, indent=2)
 
-    print(f"Wrote {os.path.join(HERE, 'figures.json')} and {os.path.join(HERE, 'effort.json')}.")
-    print("Golden:", {z: round(gold_m[z], 2) for z in desc_order})
-    print("Min margin:", payload["min_margin_zone"], round(payload["min_margin_m"], 2))
-    print("Pert flips:", {k: v["n_flips"] for k, v in res["perturbations"].items()})
+    with open(EFFORT_PATH, "w", encoding="utf-8") as f:
+        json.dump(effort_payload, f, indent=2)
+
+    print(
+        f"Wrote {FIGURES_PATH} and {EFFORT_PATH} "
+        f"(SWITCH={switch_branches}, RETAIN={retain_branches}, min_margin={min_margin_branch} {min_margin_val:.2f}, "
+        f"cart_flips={res['cartesian']['n_flips']}/{res['cartesian']['n_combos']})."
+    )
+    return figures_payload, effort_payload
 
 
 if __name__ == "__main__":
-    build_results()
+    compute_all()
