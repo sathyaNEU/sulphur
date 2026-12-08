@@ -571,7 +571,7 @@ def forks(Wp, PP):
     hi = {b: F["battery"]["ratio_hi"][NAME[b]] for b in BOOKS}
     same = all(call_of(x[b]) == call_of(x[b], 1 / 1.2, 1 / 0.8) for x in (g, lo, hi) for b in BOOKS)
     check("SF1 the tolerance read as the carried amount within 20 per cent of the estimate files the same call on the "
-          "golden and on both ends of the 294 rebuilds", same)
+          "golden and on both ends of the %d crossed rebuilds" % F["battery"]["n"], same)
     check("SF2 the twelve-month measure on loans performing at the reporting date: the panel holds performing loans "
           "only and no loan settled after it", F["r1_panel"]["performing_loans"] == F["backup"]["counts"][
               "performing_loans"] and "Lending settled after the reporting date is outside this measure" in pdf_text(
@@ -797,9 +797,14 @@ def bar(usable):
     check("R7 one resume rate whatever the months stopped is refused by the resume share falling from %.3f after one "
           "month to %.3f after seven or more (%.1f standard errors)" % (r1, r7, (r1 - r7) / se), (r1 - r7) / se > 2)
     cb = B["conv_by_stepup"]
-    rate = [r["stops"] / r["expected_quiet"] for r in cb]
-    check("R7 the conversion effect without the step-up is refused: stops after conversion over the quiet expectation "
-          "rise with the step-up (%s)" % ", ".join("%.1f" % x for x in rate), rate[0] < rate[1] < rate[2])
+    rate = [o / e for o, e in zip(cb["stops"], cb["expected_paying"])]
+    fa_, fl_, fo_ = cb["forms"]["as_filed"], cb["forms"]["loglin"], cb["forms"]["one_effect"]
+    check("R7 one conversion effect whatever the step-up is refused: first-year stops over the paying rate's "
+          "expectation rise with the step-up (%s); the fit as filed misses by %.1f standard errors at most, one effect "
+          "by %.1f, the log-linear form by %.1f" % (", ".join("%.1f" % x for x in rate), fa_["worst_se"],
+                                                   fo_["worst_se"], fl_["worst_se"]),
+          all(x < y for x, y in zip(rate, rate[1:])) and fa_["worst_se"] <= 3.0 and fo_["worst_se"] > 3.0
+          and fl_["worst_se"] > 3.0)
     sv = B["severity_fit"]
     sr, s2 = sv["sale_ratio"], sv["sale_ratio_2se"]
     check("R7 one sale ratio for every class is refused: regional sales clear at %.3f against %.3f and %.3f "
@@ -885,9 +890,11 @@ def bar(usable):
     alt = [lab for lab in fam3 if lab.startswith(("the spread read from the sales themselves",
                                                    "the stray read at the balance date's age"))]
     off = [(lab, NAME[b]) for lab in alt for b in BOOKS if not in_band("sev", b, fam3[lab][NAME[b]])]
+    tables = [lab for lab in alt if "a table by" in lab]
     check("R7 SF17 SF19 the stray read at today's age with the sale noise refitted at default, and the spread read from "
-          "the sales themselves (a line by class, one intercept, a table by class), sit inside every loss-given-default "
-          "band (%d rebuilds), so each files the golden call" % len(alt), len(alt) == 4 and not off, off)
+          "the sales themselves (a line by class, one intercept, tables by class at %d cuts of the years since "
+          "valuation), sit inside every loss-given-default band (%d rebuilds), so each files the golden call" % (
+              len(tables), len(alt)), len(alt) == 3 + len(tables) and len(tables) >= 1 and not off, off)
     inside = []
     for k, pre in ((1, "pd_pi"), (2, "pd_io"), (3, "sev")):
         for rn, vals in F["step%d_routes" % k].items():

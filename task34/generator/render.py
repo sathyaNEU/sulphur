@@ -5,10 +5,8 @@ and a broker commission extract nobody on the allowance question needs. Every fi
 it exactly (to the cent, the day or two decimals of an instalment); every field it does not hold (identifiers, days of
 the month, posting splits, names) is drawn from its own random stream, so no core array moves.
 
-The world is run once under a line tracer that reads, at the moment each month's exits are taken, which loans leave
-and why; nothing in the run is changed by it (checks.py rebuilds the world without the tracer and compares)."""
+Each loan's exit (its month, and default or payout) is read from the arrays core.build_world keeps for it."""
 import datetime as dt
-import inspect
 import os
 import sqlite3
 import sys
@@ -149,50 +147,17 @@ def money(x):
     return np.round(np.asarray(x, float), 2)
 
 
-# ------------------------------------------------------------------------------------- the world, with its exits
-def world_with_exits():
-    """core.build_world() run under a line tracer on its own frame: at the line where each month's exits are taken,
-    the loans leaving and why are copied; nothing is written back"""
-    code = core.build_world.__code__
-    src, start = inspect.getsourcelines(core.build_world)
-    target = [start + i for i, line in enumerate(src) if line.strip() == "gone = np.where(dflt | close)[0]"]
-    assert len(target) == 1, "the exit line of core.build_world has moved"
-    target = target[0]
-    exits = []
-
-    def local(frame, event, arg):
-        if event == "line" and frame.f_lineno == target:
-            f = frame.f_locals
-            life, dflt, close = f["life"], f["dflt"], f["close"]
-            exits.append((int(f["t"]), life[dflt].copy(), life[close].copy()))
-        return local
-
-    def glob(frame, event, arg):
-        if event == "call" and frame.f_code is code:
-            return local
-        return None
-    old = sys.gettrace()
-    sys.settrace(glob)
-    try:
-        W = core.build_world()
-    finally:
-        sys.settrace(old)
-    return W, exits
-
-
 class Pack(object):
     """the world and every rendered key, date and draw the files share"""
 
     def __init__(self):
-        W, exits = world_with_exits()
+        W = core.build_world()
         self.W = W
         L = W.L
         self.nl = nl = len(L["book"])
-        self.exit_t = np.full(nl, 999, int)
-        self.exit_kind = np.zeros(nl, int)
-        for t, dl, cl in exits:
-            self.exit_t[dl], self.exit_kind[dl] = t, 1
-            self.exit_t[cl], self.exit_kind[cl] = t, 2
+        self.exit_t = np.asarray(W.exit_t, int)              # 999 while on the book
+        self.exit_kind = np.asarray(W.exit_kind, int)        # 1 default, 2 paid out, 0 while on the book
+        assert len(self.exit_t) == nl and len(self.exit_kind) == nl
         alive = W.life[W.life >= 0]
         assert ((self.exit_t < 999).sum() + len(alive)) == nl and (self.exit_t[alive] == 999).all()
         self.L = L

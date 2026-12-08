@@ -311,12 +311,13 @@ def io_rates(wb, F):
                        "used. Range: the rebuilds on sheet Rebuilds and routes and half a per cent of the rate past them, "
                        "never narrower than 3 per cent each side.", 8, 30)
     r = _section(ws, 11, "Stops in the first twelve months after conversion, by step-up in the instalment")
-    _hdr(ws, r, ["Step-up at conversion", "Loan-months", "Stops", "Expected at the paying rate", "Stops over expected"])
-    for c in B["conv_by_stepup"]:
+    cb = B["conv_by_stepup"]
+    _hdr(ws, r, ["Step-up at conversion", "Stops", "Expected at the paying rate", "Expected under the fitted effect",
+                 "Expected under one effect whatever the step-up"])
+    for i, lab in enumerate(cb["bands"]):
         r += 1
-        lab = "%.2f to %.2f" % (c["from"], c["to"]) if c["to"] < 1 else "%.2f and over" % c["from"]
-        _row(ws, r, [lab, c["loan_months"], c["stops"], c["expected_quiet"], c["stops"] / c["expected_quiet"]],
-             [None, INT, INT, "0.0", "0.0"])
+        _row(ws, r, [lab, cb["stops"][i], cb["expected_paying"][i], cb["forms"]["as_filed"]["expected"][i],
+                     cb["forms"]["one_effect"]["expected"][i]], [None, INT, "0.0", "0.0", "0.0"])
     r += 2
     r = _section(ws, r, "Conversion effect, fitted jointly on step-up and months since conversion")
     _hdr(ws, r, ["Parameter", "Value", "Two standard errors"])
@@ -504,8 +505,9 @@ def routes(wb, F):
         ("Conversions followed month by month with one effect whatever the step-up",
          "Investor %.3f per cent, %.1f%% of carried: release" % (B["refused_timing_only"]["rate"]["inv"],
                                                                  100 * B["refused_timing_only"]["inv_ratio"]),
-         "Stops in the first year after conversion: %d against %.1f expected under a 0.25 step-up, %d against %.1f "
-         "at 0.50 and over" % (cs[0]["stops"], cs[0]["expected_quiet"], cs[2]["stops"], cs[2]["expected_quiet"])),
+         "Stops in the first year after conversion by step-up (%s): %s against %s expected under one effect" % (
+             ", ".join(cs["bands"]), ", ".join(map(str, cs["stops"])),
+             ", ".join("%.1f" % e for e in cs["forms"]["one_effect"]["expected"]))),
         ("One sale spread for every valuation age",
          "Eastlake legacy %.3f per cent, %.1f%% of carried: release" % (
              B["refused_one_spread"]["sev"]["est"], 100 * B["refused_one_spread"]["est_ratio"]),

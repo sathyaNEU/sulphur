@@ -158,12 +158,19 @@ def blocks(F):
       "to today's mix, files Investor at %s per cent: the years it learns from converted fewer loans at a third of "
       "today's step-up, so the 2027 wave is seen and left as a sensitivity."
       % f3(F["step2_routes"]["hurried"]["Investor"]))
+    fa, fl, fo = cs["forms"]["as_filed"], cs["forms"]["loglin"], cs["forms"]["one_effect"]
+    assert not fa["refused"] and fo["refused"] and fl["refused"], (fa, fl, fo)
     w("3. Fitted the chance of stopping after conversion jointly on step-up and months since conversion: %.1f per "
-      "unit of step-up (two standard errors %.1f), decaying over %.1f months. One effect whatever the step-up, "
-      "refitted in this stop model, fails the first-year stops after conversion, %d against %.1f expected under a %.2f step-up, %d against %.1f at %.2f "
-      "and over; it files Investor %s."
-      % (fit["conv_A"], D["conv_A_2se"], fit["conv_tau"], cs[0]["stops"], cs[0]["expected_quiet"], cs[0]["to"],
-         cs[2]["stops"], cs[2]["expected_quiet"], cs[2]["from"], f3(B["refused_timing_only"]["rate"]["inv"])))
+      "unit of step-up (two standard errors %.1f), decaying over %.1f months. Checked on the first twelve months "
+      "after each conversion (interest-only loans paying on time and not behind at the end of the month before, "
+      "January 2022 to December 2026, the step-up at the rate in force at the end of the conversion month): by "
+      "step-up %s, the stops run %s against %s expected under this fit, %.1f standard errors at most. One effect "
+      "whatever the step-up, refitted in this stop model, expects %s there (%.1f standard errors off) and files "
+      "Investor %s; a rate ratio log-linear in the step-up expects %s (%.1f off) and files Investor %s."
+      % (fit["conv_A"], D["conv_A_2se"], fit["conv_tau"], ", ".join(cs["bands"]), ", ".join(map(str, cs["stops"])),
+         ", ".join("%.1f" % e for e in fa["expected"]), fa["worst_se"], ", ".join("%.1f" % e for e in fo["expected"]),
+         fo["worst_se"], f3(B["refused_timing_only"]["rate"]["inv"]), ", ".join("%.1f" % e for e in fl["expected"]),
+         fl["worst_se"], f3(B["refused_loglin"]["rate"]["inv"])))
     w("4. Followed each performing interest-only loan month by month through 2027, its conversion at its expiry date "
       "with the instalment over %d years at the rate held at its balance-date level, with the stop, resume and payout "
       "rates fitted on the same tape; %d replications on seed %d." % (25, F["seeds"]["replications_step2"],
@@ -177,8 +184,10 @@ def blocks(F):
       "to 59, 60 on), each loan then followed through 2027 with its book's payout rate, lands inside the ranges when "
       "the step-up's effect is held to the first two years after conversion, decays with months since conversion "
       "(over %.0f months, the best fit) or is fitted band by band (Investor %s to %s). One effect for every month "
-      "since conversion is refused: in months 24 to 59 after conversion it expects %.1f defaults at step-ups to %.2f "
-      "and %.1f above %.2f, against %d and %d recorded, and files Investor %s. A loan repaid in 2027 leaves the count "
+      "since conversion is refused: in months 24 to 59 after the conversion month (a default being a month the tape "
+      "shows in default, the step-up at the rate in force at the end of the conversion month) it expects %.1f "
+      "defaults at step-ups to %.2f and %.1f above %.2f, against %d and %d recorded, and files Investor %s. A loan "
+      "repaid in 2027 leaves the count "
       "(section 5.2, loans reaching default), so the payouts stay in; left out, Construction and land reads %s to %s."
       % (n0(hz["loan_months"]), hz["defaults"], hz["tau"], f3(min(hinv)), f3(max(hinv)), h0["one_effect_expects"],
          h0["stepup_to"], h1["one_effect_expects"], h1["stepup_from"], h0["defaults"], h1["defaults"],
@@ -297,26 +306,26 @@ def blocks(F):
     w("1. Each estimate read off its own history (cohort default rates by grade and arrears status, the "
       "interest-only line by conversion state, the loss record by region and loan-to-value band): Variable "
       "owner-occupier %s, Investor %s and Eastlake legacy %s per cent, filing %s. Ruled out by three data checks: the "
-      "roll rate expects %.1f of the %d stops in advance to reach %d days past due within five months, %d did; %d stops against %.1f "
-      "expected at step-ups of %.2f and over; repeat valuations stray %.4f under three years apart, %.4f at eleven "
-      "and over." % (
+      "roll rate expects %.1f of the %d first stops in advance to reach %d days past due within five months, %d "
+      "did; %d first-year stops after conversions at step-ups of %s against %.1f at the paying rate; repeat "
+      "valuations stray %.4f under three years apart, %.4f at eleven and over." % (
           f3(F["step1_routes"]["hurried"]["Variable owner-occupier"]), f3(F["step2_routes"]["hurried"]["Investor"]),
           f3(F["step3_routes"]["hurried"]["Eastlake legacy"]), moves(F["lattice"]["S1+S2+S3"]["answer"], act),
-          F["first_miss_roll"], fm["n"], D["days_past_due"], fm["observed"], cs[2]["stops"], cs[2]["expected_quiet"],
-          cs[2]["from"], sg["0-3"]["mean_sq"], sg["11+"]["mean_sq"]))
+          F["first_miss_roll"], fm["n"], D["days_past_due"], fm["observed"], cs["stops"][-1], cs["bands"][-1],
+          cs["expected_paying"][-1], sg["0-3"]["mean_sq"], sg["11+"]["mean_sq"]))
     ev_ = B["refused_every_over"]
     w("2. Each model one notch short. Every standard variable loan with an instruction above today's instalment "
       "counted as a standing over-payer: Variable owner-occupier %s per cent, %s per cent of carried, a top up; ruled "
       "out by the %d stops after the cut on loans above only because of it, against %.1f expected at the base rate "
       "and %.1f under the multiplier. The stop model of step 2, sub-steps 3 and 4, refitted with one conversion "
-      "effect whatever the step-up: Investor %s per cent, %s per cent of carried, a release; ruled out by %d stops "
-      "against %.1f expected under a %.2f step-up and %d against %.1f at %.2f and over. One sale spread for every "
+      "effect whatever the step-up: Investor %s per cent, %s per cent of carried, a release; ruled out by the "
+      "first-year stops by step-up (%s), %s against %s expected under it. One sale spread for every "
       "valuation age: Eastlake legacy %s per cent, %s per cent of carried, a release; ruled out by the stray table "
       "above." % (
           f3(ev_["rate"]["voo"]), f1(D["refused_pct"]["every_over_voo"]), oc["cut_only"]["stops"],
           oc["cut_only"]["expected_base"], oc["cut_only"]["expected_multiplier"],
-          f3(B["refused_timing_only"]["rate"]["inv"]), f1(D["refused_pct"]["timing_only_inv"]), cs[0]["stops"],
-          cs[0]["expected_quiet"], cs[0]["to"], cs[2]["stops"], cs[2]["expected_quiet"], cs[2]["from"],
+          f3(B["refused_timing_only"]["rate"]["inv"]), f1(D["refused_pct"]["timing_only_inv"]), ", ".join(cs["bands"]),
+          ", ".join(map(str, cs["stops"])), ", ".join("%.1f" % e for e in cs["forms"]["one_effect"]["expected"]),
           f3(B["refused_one_spread"]["sev"]["est"]), f1(D["refused_pct"]["one_spread_est"])))
     w("")
     return "\n".join(L)

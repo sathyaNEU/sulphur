@@ -32,10 +32,19 @@ LAB1 = ["as filed", "one resume rate from the fourth month stopped", "a resume r
         "repayment state, together",
         "one resume rate from the fourth month stopped, no split by repayment habit, payout rates fitted apart by "
         "repayment state and every rate fitted on the last 36 months, together",
-        "every rate fitted on the last 36 months with redraws left out", "another simulation seed (3409)"]
+        "every rate fitted on the last 36 months with redraws left out",
+        "the habit split and one instalment or more held in advance fitted together", "another simulation seed (3409)"]
+TABLE_MONTHS = "months since conversion 0-3, 4-7, 8-13, 14-23 and 24-47"
+
+
+def table_label(edges, ms):
+    return ("a table of step-up band (edges %s) by %s, each cell the excess of its stops over the quiet rate, a cell "
+            "under %d stops pooled with the months after it" % (", ".join("%.2f" % e for e in edges), TABLE_MONTHS, ms))
+
+
 LAB2 = ["as filed", "the conversion effect in bands of months since conversion",
         "fitted on the first 36 months after conversion", "every rate fitted on 2023 to 2026",
-        "a table of step-up band by months since conversion",
+        "every rate fitted from July 2022", None,            # the table at the filed edges, labelled in run()
         "defaults fitted directly, the step-up's effect decaying with months since conversion",
         "defaults fitted directly, the step-up's effect by band of months since conversion",
         "defaults fitted directly, the step-up's effect over the first two years after conversion",
@@ -124,7 +133,7 @@ def run(target, log=None):
     Pc2["redp"] = 0.0
     hz1 = [P0, fit(Wf, d_groups=[tuple(range(4, M.DMAX + 1))]),
            fit(Wf, d_groups=[(4,), (5,), (6,), tuple(range(7, M.DMAX + 1))]), fit(Wf, vf_split=False),
-           fit(Wf, base_from=25), Pnr, Pcs, Pc3, Pc4, Pc2]
+           fit(Wf, base_from=25), Pnr, Pcs, Pc3, Pc4, Pc2, fit(Wf, adv_term=True)]
     fam1 = [by_book(S1, project(S1, x, R=R1), PI) for x in hz1] + [by_book(S1, project(S1, P0, R=R1, seed=SEED + 2), PI)]
     r1 = M.pd_routes(Wp, SS, PI, 1)
     r1["over"] = by_book(S1, project(S1, P0, R=200, safe_from=1.0), PI)
@@ -134,20 +143,44 @@ def run(target, log=None):
     Pt = dict(P0)
     Pt["gk2"], cells2 = M.table_effect(Wf, P0)
     Pt["gk2_edges"] = M.TABLE_EDGES
-    hz2 = [P0, Pb, fit(Wf, kmax=36), fit(Wf, base_from=13), Pt]
+    tabs, tab_cells = [], {}
+    for edges in M.TABLE_BANDINGS:                       # the table at bandings drawn around the 2027 step-up,
+        for ms in (30, 15):                              # thin cells pooled at 30 stops or at 15
+            Px = dict(P0)
+            Px["gk2"], cx = M.table_effect(Wf, P0, edges=edges, min_stops=ms)
+            Px["gk2_edges"] = edges
+            tabs.append(Px)
+            tab_cells[(edges, ms)] = cx
+    Pio = fit(Wf, io_only=True)
+    hz2 = [P0, Pb, fit(Wf, kmax=36), fit(Wf, base_from=13), fit(Wf, base_from=7), Pt] + tabs + [Pio]
     hzd = _hazard_io(M, Wf, S2, P0)
     fam2 = ([by_book(S2, project(S2, x, R=R2), IO) for x in hz2] + [hzd["forms"][f] for f in ("C", "D", "B")]
             + [by_book(S2, project(S2, P0, R=R2, seed=SEED + 2), IO)])
+    lab2 = list(LAB2)
+    lab2[5] = table_label(M.TABLE_EDGES, 30)
+    lab2[6:6] = [table_label(e, ms) for e in M.TABLE_BANDINGS for ms in (30, 15)] + [
+        "base, resume and payout rates fitted on interest-only loans alone, with a level for converted loans"]
+    assert len(lab2) == len(fam2)
     r2 = M.pd_routes(Wp, SS, IO, 2)
     r2["over"] = by_book(S2, project(S2, P0, R=200, over_io=True), IO)
-    timing_only = by_book(S2, project(S2, fit(Wf, dose_term=False), R=300), IO)
+    Pone, Plog = fit(Wf, dose_term=False), fit(Wf, conv_form="loglin")
+    timing_only = by_book(S2, project(S2, Pone, R=300), IO)
+    loglin = by_book(S2, project(S2, Plog, R=R2), IO)
+    Pq = dict(P0)
+    Pq["gk"] = np.zeros_like(P0["gk"])                   # no conversion effect: the paying rate alone
+    conv = {nm: M.conv_check(Wf, x) for nm, x in (("as_filed", P0), ("loglin", Plog), ("one_effect", Pone),
+                                                    ("paying_rate", Pq))}
     log("step 2: %.0f s" % (time.time() - t0))
     # step 3 ---------------------------------------------------------------------------------------------------
     F0 = M.fit_severity(Wp)
     fs3 = [F0, M.fit_severity(Wp, disp="table"), M.fit_severity(Wp, ts="lognormal"), M.fit_severity(Wp, sale_noise="class"),
            M.fit_severity(Wp, cure_by="book"), M.fit_severity(Wp, ratio_by="book"), M.fit_severity(Wp, costs="share"),
            M.fit_severity(Wp, clock="default"), M.fit_severity(Wp, disp="sales_line"),
-           M.fit_severity(Wp, disp="sales_common"), M.fit_severity(Wp, disp="sales_table")]
+           M.fit_severity(Wp, disp="sales_common"), M.fit_severity(Wp, disp="sales_table")] + [
+               M.fit_severity(Wp, disp="sales_table", edges=e) for e in M.SALES_BANDINGS]
+    lab3 = LAB3 + ["the spread read from the sales themselves, a table by class with years since valuation cut at %s"
+                   % ", ".join("%g" % x for x in e[1:-1]) for e in M.SALES_BANDINGS]
+    assert len(lab3) == len(fs3)
     fam3 = [M.sev_by_book(S3, M.severity(S3, F)) for F in fs3]
     tb = M.sev_tables(Wp, S3)
     rig3 = M.sev_by_book(S3, M.severity(S3, F0, "pooled"))
@@ -185,8 +218,9 @@ def run(target, log=None):
     X["info"] = {k: v for k, v in info.items() if isinstance(v, (int, float, np.integer))}
     X["bal_pi"], X["bal_io"] = bal_pi, bal_io
     X["golden"] = {"step1": G[1], "step2": G[2], "step3": G[3]}
-    X["families"] = {"step1": {"labels": LAB1, "values": fam1}, "step2": {"labels": LAB2, "values": fam2},
-                     "step3": {"labels": LAB3, "values": fam3}}
+    assert len(LAB1) == len(fam1)
+    X["families"] = {"step1": {"labels": LAB1, "values": fam1}, "step2": {"labels": lab2, "values": fam2},
+                     "step3": {"labels": lab3, "values": fam3}}
     X["routes"] = {"step%d" % k: {nm: RT[k][nm] for nm in ("hurried", "direct", "rigorous", "shortcut", "over",
                                                            "calibrated", "cutoff", "half", "hedge")} for k in (1, 2, 3)}
     X["backtest"] = {"step1": r1["back_all"], "step2": r2["back_all"]}
@@ -225,6 +259,19 @@ def run(target, log=None):
 
     # what the records hold, the fits, and the checks that refuse other rebuilds --------------------------------
     X.update(_backup(M, Wf, Wp, SS, S1, S2, S3, P0, Pb, F0, cells2, G, ecl, carried, TOL, timing_only, gcall))
+    rows0 = conv["as_filed"][0]
+    assert all([r[:2] for r in rows] == [r[:2] for r in rows0] for rows, _ in conv.values())
+    X["conv_by_stepup"] = {"bands": [r[0] for r in rows0], "stops": [r[1] for r in rows0],
+                           "expected_paying": [r[2] for r in conv["paying_rate"][0]],
+                           "forms": {nm: {"expected": [r[2] for r in conv[nm][0]], "worst_se": conv[nm][1],
+                                          "refused": conv[nm][1] > 3.0} for nm in ("as_filed", "loglin", "one_effect")}}
+    X["conv_table"] = [{"edges": list(e), "pool_under": ms, "band_2027": int(np.digitize([M.DOSE[T - M.T0]], e)[0]),
+                        "cells": [{"band": c[0], "from": c[1], "to": c[2], "stops": c[3], "expected": c[4]} for c in cx]}
+                       for (e, ms), cx in tab_cells.items()]
+    m_ = ecl(G[1], loglin, G[3])
+    X["refused_loglin"] = {"rate": loglin, "A": Plog["A"], "tau": Plog["tau"],
+                           "ratio": {b: m_[b] / carried[b] for b in BOOKS}, "call": call_of(m_, carried, TOL),
+                           "same_call": call_of(m_, carried, TOL) == gcall}
     X.update(_rivals(M, Wf, Wp, S1, S3, P0, F0, G, ecl, carried, TOL, gcall, hzd, cp, cl_late, cl_info))
     X["forcing"] = _forcing(M, S1, S2, S3, P0, F0, G, ecl, carried, TOL, gcall)
     X["elapsed"] = time.time() - t0
@@ -285,20 +332,8 @@ def _backup(M, Wf, Wp, SS, S1, S2, S3, P0, Pb, F0, cells2, G, ecl, carried, TOL,
                                 "mean_sq": float((x[(gap >= a) & (gap < b) & (pcl == c)] ** 2).mean())
                                 if ((gap >= a) & (gap < b) & (pcl == c)).sum() else None}
                                for c in range(3) for a, b in bins]
-    # stops after conversion by step-up, first twelve months (the check that refuses one effect whatever the step-up)
-    ts = np.arange(1, T + 1)
-    lfm = W.LIFE[ts]
-    act = lfm >= 0
-    a = M.attrs(W, np.where(act, lfm, 0))
-    k = ts[:, None] - a["ioend"]
-    base = P0["qb"][a["book"]] * P0["gg"][a["grade"]]
-    cv = act & ~W.PRE_S[ts] & (W.PRE_B[ts] >= 0) & (a["typ"] == 2) & (k >= 0) & (k < 12)
-    B["conv_by_stepup"] = []
-    for lo, hi in ((0.0, 0.25), (0.25, 0.5), (0.5, 9.0)):
-        m = cv & (a["dose"] >= lo) & (a["dose"] < hi)
-        B["conv_by_stepup"].append({"from": lo, "to": min(hi, 1.0), "loan_months": int(m.sum()),
-                                    "stops": int(W.NSW[ts][m].sum()), "expected_quiet": float(base[m].sum())})
-    B["conv_table"] = [{"band": c[0], "from": c[1], "to": c[2], "stops": c[3], "expected": c[4]} for c in cells2]
+    ts = np.arange(1, T + 1)                            # every month on the tape after the first
+    act = W.LIFE[ts] >= 0
     # timing only: the conversions followed month by month with one effect whatever the step-up
     tm = ecl(G[1], G[2], G[3])
     io_only = ecl(G[1], timing_only, G[3])
@@ -759,7 +794,7 @@ def figures(X):
             "refused_timing_only", "refused_one_resume", "refused_one_ratio", "refused_one_stray", "refused_one_spread",
             "pinned_no_gain", "state", "conversions_2027", "conversions_by_year", "resolved", "shortfall",
             "hazard_io", "refused_one_hazard", "refused_no_payouts", "over_payers", "refused_every_over", "payout_by_state", "sale_clock",
-            "refused_clock_mixed", "refused_day_count", "ratio_month", "refused_ratio_default")
+            "refused_clock_mixed", "refused_day_count", "ratio_month", "refused_ratio_default", "refused_loglin")
     F["backup"] = clean({k: X[k] for k in keep}, 6)
     F["forcing"] = clean({"two_se_all_same": X["forcing"]["two_se_all_same"], "spread": X["forcing"]["spread"],
                           "rows": [{"input": r["input"], "step": r["step"], "letters": letters(r["call"]),
