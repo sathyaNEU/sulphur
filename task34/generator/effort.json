@@ -359,6 +359,50 @@
      "Rural and lifestyle: release",
      "Eastlake legacy: hold"
     ],
+    "name": "step 1: payout rates by book fitted apart for loans paying on time and for loans stopped or behind"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 1: one resume rate from the fourth month stopped, no split by repayment habit and payout rates fitted apart by repayment state, together"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 1: one resume rate from the fourth month stopped, no split by repayment habit, payout rates fitted apart by repayment state and every rate fitted on the last 36 months, together"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 1: every rate fitted on the last 36 months with redraws left out"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
     "name": "step 1: another simulation seed (3409)"
    },
    {
@@ -415,6 +459,39 @@
      "Eastlake legacy: hold"
     ],
     "name": "step 2: a table of step-up band by months since conversion"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 2: defaults fitted directly, the step-up's effect decaying with months since conversion"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 2: defaults fitted directly, the step-up's effect by band of months since conversion"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 2: defaults fitted directly, the step-up's effect over the first two years after conversion"
    },
    {
     "answer": [
@@ -513,7 +590,51 @@
      "Rural and lifestyle: release",
      "Eastlake legacy: hold"
     ],
-    "name": "all 294 crossings of the three families"
+    "name": "step 3: the stray read at the balance date's age, the sale noise refitted at each sale's age at default"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 3: the spread read from the sales themselves, a line on years since valuation for each class"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 3: the spread read from the sales themselves, one intercept and a slope for each class"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 3: the spread read from the sales themselves, a table by years since valuation and class"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "all 1089 crossings of the three families"
    }
   ],
   "kind": "set",
@@ -899,27 +1020,27 @@
    "bands": {
     "Construction and land": [
      1.677,
-     1.782
+     1.84
     ],
     "Eastlake legacy": [
      1.792,
-     1.958
+     1.974
     ],
     "First home": [
      2.324,
-     2.468
+     2.493
     ],
     "Investor": [
      1.597,
      1.697
     ],
     "Rural and lifestyle": [
-     1.485,
-     1.58
+     1.475,
+     1.62
     ],
     "Variable owner-occupier": [
      1.426,
-     1.515
+     1.558
     ]
    },
    "depends": [
@@ -975,20 +1096,20 @@
   {
    "bands": {
     "Construction and land": [
-     2.125,
-     2.262
+     1.964,
+     2.273
     ],
     "First home": [
-     4.435,
-     4.869
+     4.248,
+     4.892
     ],
     "Investor": [
-     4.694,
-     5.338
+     4.505,
+     5.362
     ],
     "Rural and lifestyle": [
-     4.136,
-     4.568
+     3.969,
+     4.59
     ]
    },
    "depends": [
@@ -1036,27 +1157,27 @@
    "bands": {
     "Construction and land": [
      2.496,
-     2.812
+     2.837
     ],
     "Eastlake legacy": [
-     2.923,
-     3.298
+     2.765,
+     3.314
     ],
     "First home": [
      3.385,
-     3.595
+     3.603
     ],
     "Investor": [
-     2.187,
-     2.352
+     2.176,
+     2.406
     ],
     "Rural and lifestyle": [
-     2.706,
-     3.048
+     2.691,
+     3.062
     ],
     "Variable owner-occupier": [
      1.274,
-     1.375
+     1.414
     ]
    },
    "depends": [

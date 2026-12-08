@@ -502,7 +502,10 @@ def project(S, P, R=100, seed=SEED + 1, months=H, over_io=False, safe_from=None,
             nd = alive & (b <= -3.0 + 1e-9)
             df |= nd
             alive &= ~nd
-            alive &= ~(alive & (u[3] < P["close"][S["book"]]))
+            qc = P["close"][S["book"]]
+            if "close_st" in P:                            # payouts at their own rate while stopped or behind
+                qc = np.where(st | (b < 0), P["close_st"][S["book"]], qc)
+            alive &= ~(alive & (u[3] < qc))
         tot += df.sum(0)
     p = tot / R
     if safe_from is not None:                              # months in advance read as cover for the whole year
@@ -650,7 +653,7 @@ def case_table(W):
 
 
 def fit_severity(W, disp="line", ts="empirical", sale_noise="pooled", raw_pairs=False, cure_by="all", ratio_by="class",
-                 costs="line"):
+                 costs="line", clock="sale"):
     """the parts of a loss: how far a value strays from its indexed valuation, the sale ratio, time, costs, cures"""
     p = W.pairs
     lf = p[:, 0].astype(int)
@@ -690,7 +693,35 @@ def fit_severity(W, disp="line", ts="empirical", sale_noise="pooled", raw_pairs=
     lnh = np.array([y[C["pcl"][sold] == c].mean() for c in range(3)])
     lnh_book = np.array([y[C["book"][sold] == i].mean() for i in range(6)]) if ratio_by == "book" else None
     res = y - (lnh_book[C["book"][sold]] if ratio_by == "book" else lnh[C["pcl"][sold]])
-    extra = res ** 2 - strayvar(C["pcl"][sold], gs[sold])
+    if disp.startswith("sales"):                        # the spread read from the sales themselves by valuation age
+        gsl, pcs = gs[sold], C["pcl"][sold]
+        if disp == "sales_table":
+            stab = np.full((3, len(edges) - 1), np.nan)
+            smid = np.full((3, len(edges) - 1), np.nan)
+            for cc in range(3):
+                for j in range(len(edges) - 1):
+                    m = (pcs == cc) & (gsl >= edges[j]) & (gsl < edges[j + 1])
+                    if m.sum() >= 25:
+                        stab[cc, j], smid[cc, j] = (res[m] ** 2).mean(), gsl[m].mean()
+
+            def strayvar(c, g):
+                out = np.zeros(len(g))
+                for cc in range(3):
+                    ok = ~np.isnan(stab[cc])
+                    out = np.where(c == cc, np.interp(g, smid[cc][ok], stab[cc][ok]), out)
+                return out
+        else:                                           # a line on years since valuation, its intercept by class or one
+            Xs = np.column_stack(([np.ones(len(res))] if disp == "sales_common" else [(pcs == cc).astype(float)
+                                                                                      for cc in range(3)])
+                                 + [gsl * (pcs == cc) for cc in range(3)])
+            bs = np.linalg.lstsq(Xs, res ** 2, rcond=None)[0]
+            s_a = np.full(3, bs[0]) if disp == "sales_common" else bs[:3]
+            s_b = np.maximum(bs[-3:], 1e-6)
+
+            def strayvar(c, g):
+                return s_a[c] + s_b[c] * g
+    gn = gs if clock == "sale" else (C["tdef"] - C["tval"]) / 12.0    # the age the stray is read at: the sale, or the default
+    extra = res ** 2 - strayvar(C["pcl"][sold], gn[sold])
     if sale_noise == "pooled":
         sigs = np.full(3, max(extra.mean(), 1e-6))
     else:
@@ -714,7 +745,7 @@ def fit_severity(W, disp="line", ts="empirical", sale_noise="pooled", raw_pairs=
           "sigs": float(extra.std() / math.sqrt(len(extra))), "cure": float(math.sqrt(cure[0] * (1 - cure[0]) / full.sum()))}
     return {"strayvar": strayvar, "lnh": lnh, "sigs": sigs, "pooled_sd": pooled_sd, "pmf": pmf, "cost_fix": cb[1],
             "cost_pct": cb[0], "cure": cure, "sig0sq": sig0sq, "ssq": ssq, "se": se, "lnh_book": lnh_book, "y": y,
-            "ycl": C["pcl"][sold]}
+            "ycl": C["pcl"][sold], "clock": clock}
 
 
 def true_severity_parts():
@@ -749,8 +780,8 @@ def severity(S, F, mode="stray"):
             continue
         debt = S["bal"] * (1.0 + crate * m) + F["cost_fix"]
         mu = np.log(S["vidx"]) + (F["lnh_book"][S["book"]] if F.get("lnh_book") is not None else F["lnh"][S["pcl"]])
-        if mode == "stray":
-            v = F["strayvar"](S["pcl"], S["age"] + m / 12.0) + F["sigs"][S["pcl"]]
+        if mode == "stray":                                # the stray to the sale, or held at the balance date's age
+            v = F["strayvar"](S["pcl"], S["age"] + (m / 12.0 if F.get("clock", "sale") == "sale" else 0.0)) + F["sigs"][S["pcl"]]
         elif mode == "pooled":
             v = F["pooled_sd"][S["pcl"]] ** 2
         elif mode == "double":                            # the age term laid on top of the whole observed sale spread

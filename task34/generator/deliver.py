@@ -4,6 +4,7 @@ default rates, the interest-only default rates and the loss given default, the s
 routes, and the notes) and the CSV of allowance schedule lines for the provisioning ledger."""
 import csv
 import io
+import math
 import os
 import sys
 
@@ -93,6 +94,28 @@ def _row(ws, row, values, fmts=None, font=BODY, fill=None):
             c.alignment = Alignment(horizontal="left", indent=1)
         if fmts and j - 1 < len(fmts) and fmts[j - 1]:
             c.number_format = fmts[j - 1]
+
+
+def _fit_rows(ws, first, last, cols=3):
+    """a table cell whose text runs past its column wraps, and its row takes the lines it needs (Arial 9 sets about
+    1.3 characters a unit of column width); every cell of a taller row sits at the top"""
+    for r in range(first, last + 1):
+        need = 1
+        for j in range(1, cols + 1):
+            c = ws.cell(row=r, column=j)
+            if not isinstance(c.value, str) or c.border.left.style is None or c.font.color is not None and c.font == HEAD:
+                continue
+            w = ws.column_dimensions[get_column_letter(j)].width or 8.43
+            need = max(need, math.ceil(len(c.value) / max(w * 1.3 - 2.0, 1.0)))
+        if need > 1:
+            for j in range(1, ws.max_column + 1):
+                c = ws.cell(row=r, column=j)
+                if c.value is None:
+                    continue
+                a = c.alignment
+                c.alignment = Alignment(wrap_text=isinstance(c.value, str), vertical="top", horizontal=a.horizontal,
+                                        indent=a.indent)
+            ws.row_dimensions[r].height = max(ws.row_dimensions[r].height or 0.0, 11.5 * need + 3.0)
 
 
 def _section(ws, row, text):
@@ -202,8 +225,8 @@ def pi_rates(wb, F):
         _row(ws, i, [b, cnt[k]["pi_loans"], F["balance_pi_m"][b], F["pd_pi"][b], F["pd_pi_band"][b][0],
                      F["pd_pi_band"][b][1], F["step1_routes"]["hurried"][b]],
              [None, INT, MIL1, PCT3, PCT3, PCT3, PCT3], BOLD)
-    _merge_note(ws, 11, "Range: the spread of the rebuilds on sheet Rebuilds and routes, never narrower than 3 per "
-                        "cent of the rate each side. Last column: the book's twelve-month default rates by credit "
+    _merge_note(ws, 11, "Range: the spread of the rebuilds on sheet Rebuilds and routes and half a per cent of the "
+                        "rate past it, never narrower than 3 per cent of the rate each side. Last column: the book's twelve-month default rates by credit "
                         "grade and arrears status on the December 2021 to December 2025 loans, carried to today's "
                         "mix; shown for comparison, not used.", 7, 36)
     r = _section(ws, 13, "Fitted on the servicing tape and the payment exceptions ledger, December 2021 to December 2026")
@@ -285,8 +308,8 @@ def io_rates(wb, F):
              [None, INT, MIL1, INT, PCT3, PCT3, PCT3, PCT3], BOLD)
     _merge_note(ws, 9, "Last column: the interest-only line's twelve-month default rates on the December 2021 to "
                        "December 2025 loans by conversion state, carried to today's mix; shown for comparison, not "
-                       "used. Range: the rebuilds on sheet Rebuilds and routes, never narrower than 3 per cent each "
-                       "side.", 8, 30)
+                       "used. Range: the rebuilds on sheet Rebuilds and routes and half a per cent of the rate past them, "
+                       "never narrower than 3 per cent each side.", 8, 30)
     r = _section(ws, 11, "Stops in the first twelve months after conversion, by step-up in the instalment")
     _hdr(ws, r, ["Step-up at conversion", "Loan-months", "Stops", "Expected at the paying rate", "Stops over expected"])
     for c in B["conv_by_stepup"]:
@@ -349,7 +372,9 @@ def lgd(wb, F):
                      F["sev_band"][b][1], F["step3_routes"]["hurried"][b]],
              [None, MIL1, "0.0", "0.0", PCT3, PCT3, PCT3, PCT3], BOLD)
     _merge_note(ws, 11, "Last column: realised loss on resolved defaults by region and indexed loan-to-value band, "
-                        "applied to today's loans; shown for comparison, not used.", 8, 24)
+                        "applied to today's loans; shown for comparison, not used. Range: the rebuilds on sheet "
+                        "Rebuilds and routes and half a per cent of the figure past them, never narrower than 3 per "
+                        "cent each side.", 8, 24)
     r = _section(ws, 13, "Repeat valuations: squared stray of the later value from the indexed earlier one")
     _hdr(ws, r, ["Years apart", "Pairs", "Mean squared log stray"] + ["%s (mean squared)" % c for c in CLASSES], 40)
     byc = {(x["class"], x["years"]): x for x in B["stray_by_gap_class"]}
@@ -433,8 +458,8 @@ def routes(wb, F):
             r += 1
             _row(ws, r, [fam["label"].capitalize()] + [fam["values"][b] for b in books], [None] + [PCT3] * len(books))
         r += 2
-    r = _section(ws, r, "All %d crossings of the three sets of rebuilds file the same six actions: %s"
-                 % (F["battery"]["n"], "; ".join(F["answer"])))
+    r = _section(ws, r, "All %s crossings of the three sets of rebuilds file the same six actions: %s"
+                 % ("{:,}".format(F["battery"]["n"]), "; ".join(F["answer"])))
     r += 1
     r = _section(ws, r, "Shortcuts, each with the other two estimates as reviewed")
     _hdr(ws, r, ["Shortcut", "Figure", "Actions filed (book order)"] + [], 28)
@@ -461,7 +486,21 @@ def routes(wb, F):
     st = {x["years"]: x for x in B["stray_by_gap"]}
     cs = B["conv_by_stepup"]
     sv = B["severity_fit"]
+    oc = {x["kind"]: x for x in B["over_payers"]["after_cut"]}
+    ev_, h1 = B["refused_every_over"], B["refused_one_hazard"]
+    hc = B["hazard_io"]["check"]
     refused = [
+        ("Every standard variable loan with an instruction above today's instalment counted as a standing over-payer",
+         "Variable owner-occupier %.3f per cent, %.1f%% of carried: top up" % (
+             ev_["rate"]["voo"], F["derived"]["refused_pct"]["every_over_voo"]),
+         "Stops August to December 2026 on loans above only because the 2026 cuts left the instruction where it was: "
+         "%d against %.1f expected at the base rate and %.1f under the over-payer multiplier" % (
+             oc["cut_only"]["stops"], oc["cut_only"]["expected_base"], oc["cut_only"]["expected_multiplier"])),
+        ("Defaults fitted directly with one step-up effect for every month since conversion",
+         "Investor %.3f per cent, %.1f%% of carried: hold (same actions)" % (h1["rate"]["inv"], 100 * h1["ratio"]["inv"]),
+         "Defaults 24 to 59 months after conversion: %d against %.1f expected at step-ups to %.2f, %d against %.1f "
+         "above %.2f" % (hc[0]["defaults"], hc[0]["one_effect_expects"], hc[0]["stepup_to"], hc[1]["defaults"],
+                         hc[1]["one_effect_expects"], hc[1]["stepup_from"])),
         ("Conversions followed month by month with one effect whatever the step-up",
          "Investor %.3f per cent, %.1f%% of carried: release" % (B["refused_timing_only"]["rate"]["inv"],
                                                                  100 * B["refused_timing_only"]["inv_ratio"]),
@@ -500,9 +539,12 @@ def routes(wb, F):
              "S3": "Loss given default"}
     for key in ("S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3", "S1+S2+S3"):
         r += 1
-        lab = " and ".join(names[s] for s in key.split("+"))
+        parts = [names[s] for s in key.split("+")]
+        lab = "All three estimates" if len(parts) == 3 else parts[0] + "".join(" and " + x[0].lower() + x[1:]
+                                                                                for x in parts[1:])
         _row(ws, r, [lab] + [a.split(": ")[1] for a in lt[key]["answer"]])
     _widths(ws, [58, 30, 62, 16, 16, 16, 18])
+    _fit_rows(ws, 4, ws.max_row)
     ws.sheet_view.showGridLines = False
 
 

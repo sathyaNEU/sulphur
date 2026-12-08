@@ -1,7 +1,7 @@
 """The generator's assertions on the cut pack (dataset-generation sections 7.1 and 11; determinism-check section 4):
 the input gates; the pack read back against the world it was cut from (every stop, resume, redraw, exit, valuation
 and recovery outcome); the process and realism checks on each file; every row of the design note's semantic fork
-table under its own id (SF1 to SF14); the bar block (R1 to R7, with R2's golden rerun once per Layer 1 item
+table under its own id (SF1 to SF19); the bar block (R1 to R7, with R2's golden rerun once per Layer 1 item
 mishandled); the graded figures in their bands, the call's margins and the factorial; the pack's figures inside the
 bands core.py printed on the world; the golden files against figures.json. Reads target/, golden/, figures.json,
 effort.json, metadata.json, submission.md and DESIGN_NOTE.md. Exit 1 on any FAIL.
@@ -464,8 +464,9 @@ def documents(usable):
         (pol, "SF8", "stays in the interest-only line for its whole life"),
         (pol, "SF10", "counts as a default under this policy even where its arrears are later cleared"),
         (pol, "SF6", "The sale proceeds are the price the security fetches at the mortgagee sale"),
-        (pol, "SF6", "with dwelling prices held at their levels at the reporting date up to the sale"),
+        (pol, "SF6", "with the dwelling price indices held at their levels at the reporting date up to the sale"),
         (pol, "SF13", "dwelling price index for its region (metropolitan or regional)"),
+        (pol, "SF15", "held by loans reaching default in the twelve months after the reporting date"),
         (ter, "SF12", "Payments in advance are held up to 24 instalments"),
         (ter, "default interest", "Default interest is charged at 8 per cent a year"),
         (ter, "the interest-only term", "The interest-only period runs for five years from settlement"),
@@ -802,6 +803,77 @@ def bar(usable):
           "the roll rate %.1f, the cut-off %.1f" % (fm["golden"], fm["n"], fm["truth"], fm["roll"], fm["cutoff"]),
           abs(fm["golden"] - fm["truth"]) < 2 * np.sqrt(fm["truth"]) and abs(fm["roll"] - fm["truth"]) > 4 * np.sqrt(
               fm["truth"]) and abs(fm["cutoff"] - fm["truth"]) > 4 * np.sqrt(fm["truth"]))
+    # the rivals the determinism judge raised, each with its figure and the check or clause that rules on it
+    op = B["over_payers"]
+    cut = {r["kind"]: r for r in op["after_cut"]}
+    c_, s_ = cut["cut_only"], cut["standing"]
+    ev = B["refused_every_over"]
+    mv = [NAME[b] for b in BOOKS if ev["call"][b] != F["call"][NAME[b]]]
+    check("R7 SF16 the over-payer multiplier on every instruction above the instalment (%d of %d standard variable loans, "
+          "against %d standing over-payers) moves %s and is refused by the stops after the July 2026 cut: %d among "
+          "borrowers over-paying only because of it against %.1f at the base rate and %.1f under the multiplier, %d "
+          "among standing over-payers against %.1f under it" % (
+              op["instruction_above"], op["variable_loans"], op["standing"], ", ".join(mv), c_["stops"],
+              c_["expected_base"], c_["expected_multiplier"], s_["stops"], s_["expected_multiplier"]),
+          mv == ["Variable owner-occupier"] and not ev["same_call"]
+          and abs(c_["stops"] - c_["expected_base"]) < 2 * np.sqrt(c_["expected_base"])
+          and c_["expected_multiplier"] - c_["stops"] > 4 * np.sqrt(c_["expected_multiplier"])
+          and abs(s_["stops"] - s_["expected_multiplier"]) < 2 * np.sqrt(s_["expected_multiplier"]))
+    hz = B["hazard_io"]
+    lo_, hi_ = hz["check"][0], hz["check"][1]
+    n_ = lo_["defaults"] + hi_["defaults"]
+    p_ = lo_["one_effect_expects"] / (lo_["one_effect_expects"] + hi_["one_effect_expects"])
+    z_ = (lo_["defaults"] - n_ * p_) / np.sqrt(n_ * p_ * (1 - p_))
+    ra = B["refused_one_hazard"]["rate"]
+    out_a = [b for b in ("fhb", "inv", "rur") if not in_band("pd_io", b, ra[b])]
+    fade = [b for f in ("B", "C", "D") for b in IO_BOOKS if not in_band("pd_io", b, hz["rate"][f][b])]
+    check("R7 one default-hazard effect for every month since conversion is refused: in months 24 to 59 after it %d "
+          "defaults at step-ups to %.2f against %.1f expected and %d at %.2f and over against %.1f (%.1f standard "
+          "errors); it files %s outside their bands, while the three forms that let the effect fade sit inside" % (
+              lo_["defaults"], lo_["stepup_to"], lo_["one_effect_expects"], hi_["defaults"], hi_["stepup_from"],
+              hi_["one_effect_expects"], z_, ", ".join(NAME[b] for b in out_a)),
+          z_ > 2.5 and len(out_a) == 3 and not fade, fade)
+    npo = B["refused_no_payouts"]["rate"]
+    check("R7 SF15 the default hazards followed with the payouts left out are refused by CR-POL-14 5.2 (loans reaching "
+          "default, filed above): Construction and land %s, outside its band under every form" % ", ".join(
+              "%.3f" % npo[f]["con"] for f in ("A", "B", "C", "D")),
+          all(not in_band("pd_io", "con", npo[f]["con"]) for f in ("A", "B", "C", "D")))
+    sc = B["sale_clock"]
+    mx = B["refused_clock_mixed"]["sev"]
+    out_m = [NAME[b] for b in BOOKS if not in_band("sev", b, mx[b])]
+    check("R7 SF17 the stray read at the balance date's age with the sale noise fitted at the sale is refused: it expects a "
+          "mean squared sale residual of %.4f against %.4f observed, which the stray read at the sale reproduces, and "
+          "files %d of six losses given default outside their bands" % (sc["mean_sq_mixed"], sc["mean_sq_observed"],
+                                                                         len(out_m)),
+          abs(sc["mean_sq_at_sale"] - sc["mean_sq_observed"]) < 1e-6 and sc["mean_sq_mixed"] < 0.95 * sc[
+              "mean_sq_observed"] and len(out_m) >= 3, out_m)
+    rm = B["ratio_month"]
+    rd = B["refused_ratio_default"]["sev"]
+    out_r = [NAME[b] for b in BOOKS if not in_band("sev", b, rd[b])]
+    check("R7 SF18 the sale ratio read against the valuation indexed to the default month is refused by CR-POL-14 6.3 "
+          "(indices held at their reporting-date levels up to the sale, filed above): its ratios run %.1f to %.1f per "
+          "cent above the sale month's, the index's mean move over a workout, and it files %d of six losses given "
+          "default outside their bands" % (100 * min(d / a - 1 for d, a in zip(rm["ratio_default"], rm["ratio_sale"])),
+                                           100 * max(d / a - 1 for d, a in zip(rm["ratio_default"], rm["ratio_sale"])),
+                                           len(out_r)),
+          all(d > a for d, a in zip(rm["ratio_default"], rm["ratio_sale"])) and len(out_r) >= 3, out_r)
+    fam3 = {f["label"]: f["values"] for f in F["step3_family"]}
+    alt = [lab for lab in fam3 if lab.startswith(("the spread read from the sales themselves",
+                                                   "the stray read at the balance date's age"))]
+    off = [(lab, NAME[b]) for lab in alt for b in BOOKS if not in_band("sev", b, fam3[lab][NAME[b]])]
+    check("R7 SF17 SF19 the stray read at today's age with the sale noise refitted at default, and the spread read from "
+          "the sales themselves (a line by class, one intercept, a table by class), sit inside every loss-given-default "
+          "band (%d rebuilds), so each files the golden call" % len(alt), len(alt) == 4 and not off, off)
+    inside = []
+    for k, pre in ((1, "pd_pi"), (2, "pd_io"), (3, "sev")):
+        for rn, vals in F["step%d_routes" % k].items():
+            inside += [(k, rn, b) for b in PRE[pre] if in_band(pre, b, vals[NAME[b]])]
+    deciding = [x for x in inside if (x[0], x[2]) in {(1, "voo"), (2, "inv"), (3, "est")}]
+    check("R7 no wrong route earns the figure its step decides (Variable owner-occupier's principal-and-interest rate, "
+          "Investor's interest-only rate, Eastlake legacy's loss given default), and the widened bands take in no route "
+          "figure: %d route figures inside a band, the 20 on file, none on a deciding figure" % len(inside),
+          not deciding and len(inside) <= 20,
+          deciding or inside)
 
 
 # ------------------------------------------------------------------------------- bands, margins and the factorial

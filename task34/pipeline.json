@@ -4,8 +4,8 @@
  "domain": "banking-credit-financial-risk",
  "subdomain": "expected-credit-loss-provisioning",
  "objective": "forecasting",
- "stage": 3,
- "stage_name": "build",
+ "stage": 4,
+ "stage_name": "check",
  "updated": "2026-12-08",
  "doctrine": "throughout",
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the lender's servicing, collections and recovery systems and the world's process",
@@ -33,9 +33,13 @@
   {
    "date": "2026-12-08",
    "event": "stage 4: the leak reader (isolated, Sonnet medium) quoted no method and found no ranking, helper file, answer figure or one thing that makes the task routine; its literal reading of the policy's 6.2 with 6.3 ('The security is taken at its latest valuation, indexed to the reporting date') put the sale price at the indexed valuation, a fork on step 3, fixed in generator/docs.py (6.3 now says the sale proceeds are the price the security fetches at the mortgagee sale, prices held at their levels at the reporting date up to the sale, a valuation indexed on its region's series), asserted through three extractors in checks.py; the golden workbook's note and one step 3 sentence reworded to match; rebuilt byte-identical, every graded figure and the call unchanged; checks 155, verify and every pack gate PASS but the heart (owed to the author). The determinism judge (determinism mode) returned DETERMINISTIC, FIX_NOW on the answer blocks: define a standing over-payer, state step 3's conventions, give the populations of three check counts, bands its own rebuilds leave (step 1 on Construction and Rural, step 2's default-hazard rival on every interest-only line, step 3 on Eastlake and Rural), and the specification behind the box's one-effect Investor figure"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "stage 4, the judge's FIX_NOW in one pass, in the generator: the blocks define a standing over-payer (an instruction above the instalment due other than at the highest rate's instalment since settlement) with the stops after the 2026 cut that refute counting every instruction above it (120 against 118.7 at the base rate and 199.0 under the multiplier); state step 3's conventions (the stray read at the sale month's age, one pooled sale noise of 0.0069 fitted at each sale's age, the valuer's error variance 0.0043 as half the common intercept of the slopes' least-squares fit, the sale ratio over the valuation indexed to the sale month); give the populations of the first-miss check (148 stops on loans one instalment or more in advance, 2025 to October 2026), the 803 loans whose interest-only period ended in 2025 and the 3,948 cases defaulted by June 2024 (1,945 sold); and specify the box's one-effect route (step 2's stop model refitted, Investor 3.682). The policy's 6.3 reworded to the dwelling price indices held at their reporting-date levels up to the sale (a document change). The families widened on the cut pack to 11, 9 and 11 rebuilds (step 1: payout rates by repayment state and two combinations; step 2: three default hazards fitted directly; step 3: the reporting-date clock with its own sale noise and three spreads read from the sales), 1,089 crossings, all h t t h r h; every band the family's range plus half a per cent of the figure, never under 3 per cent. checks.py asserts each refusal under its fork id (SF15 payouts by 5.2, SF16 the over-payer row, SF17 the mixed clock, SF18 the default-month ratio, form A by months 24 to 59) and SF19 (the sales-read spreads inside every band), the route guard at 20 route figures inside a band and none on a deciding figure, and R3 (the hurried pass's nearest lost figure, Investor's loss given default, 1.01 per cent outside). The golden's routes sheet carries the two data-refused rivals and wraps its long rows. Rebuilt byte-identical, every graded figure but the bands and the call unchanged; gates.py --full: 12 PASS, precut and leak WARN (answered), heart BLOCK (the author's override, as recorded at stage 3)"
   }
  ],
- "resume": "/build task34 at 4: the judge's FIX_NOW list (determinism_check_report.md, fixes 1 to 5) in the generator in one pass; the interest-only default-hazard rival and the band changes are weighed against the core's pricing (a band that takes in a hurried figure goes back to the architect); then the reader once more (the policy changed) and the judge once more; the heart BLOCK waits for the author's ruling before /approve",
+ "resume": "/build task34 at 4: the reader once more (policy 6.3 reworded; scratch leak-task34-r2) and the judge's second pass in determinism mode (determinism_check_report_pass2.md), spawned together; fix their findings in one pass; then stage 5 (gates on the final cut, audit_containers, READY); the heart BLOCK waits for the author's override before /approve",
  "precut": {
   "exit": 0,
   "date": "2026-12-08",

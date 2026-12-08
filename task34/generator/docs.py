@@ -109,10 +109,10 @@ def policy(out):
         _p("6.2 The loss on a default is nil where the default is reinstated. Otherwise it is the balance, plus "
            "default interest at the rate in the product terms from default to the sale, plus the recovery costs "
            "charged to the case, less the sale proceeds, where the result is positive.", body),
-        _p("6.3 The sale proceeds are the price the security fetches at the mortgagee sale, with dwelling prices "
-           "held at their levels at the reporting date up to the sale. Where a valuation is used, the security's "
-           "latest valuation is indexed to the reporting date on the dwelling price index for its region "
-           "(metropolitan or regional).", body),
+        _p("6.3 The sale proceeds are the price the security fetches at the mortgagee sale, with the dwelling price "
+           "indices held at their levels at the reporting date up to the sale. Where a valuation is used, the "
+           "security's latest valuation is indexed to the reporting date on the dwelling price index for its "
+           "region (metropolitan or regional).", body),
         _p("7. Forward-looking information", h2),
         _p("7.1 No economic forecast has been approved for 2027. The twelve-month measure is therefore taken at "
            "reporting-date settings: the standard variable rate, the dwelling price indices and each customer's "

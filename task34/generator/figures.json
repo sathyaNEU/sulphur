@@ -759,6 +759,152 @@
     "voo": 0.00316
    }
   },
+  "hazard_io": {
+   "check": [
+    {
+     "defaults": 22,
+     "loan_months": 8822,
+     "months": "24-59",
+     "one_effect_expects": 12.363962,
+     "per_1000": 2.493766,
+     "stepup_from": 0.0,
+     "stepup_to": 0.2
+    },
+    {
+     "defaults": 65,
+     "loan_months": 22939,
+     "months": "24-59",
+     "one_effect_expects": 78.213803,
+     "per_1000": 2.833602,
+     "stepup_from": 0.45,
+     "stepup_to": 1.0
+    },
+    {
+     "defaults": 79,
+     "loan_months": 14104,
+     "months": "0-11",
+     "one_effect_expects": 91.915726,
+     "per_1000": 5.601248,
+     "stepup_from": 0.0,
+     "stepup_to": 0.2
+    },
+    {
+     "defaults": 76,
+     "loan_months": 4119,
+     "months": "0-11",
+     "one_effect_expects": 61.848532,
+     "per_1000": 18.45108,
+     "stepup_from": 0.45,
+     "stepup_to": 1.0
+    }
+   ],
+   "defaults": 959,
+   "effect": {
+    "A": [
+     1.548886
+    ],
+    "B": [
+     1.863258
+    ],
+    "C": [
+     2.69132
+    ],
+    "D": [
+     2.331232,
+     2.374457,
+     1.100834,
+     0.527078
+    ]
+   },
+   "loan_months": 418832,
+   "loglik": {
+    "A": -6477.736058,
+    "B": -6474.227411,
+    "C": -6468.210692,
+    "D": -6469.123974
+   },
+   "rate": {
+    "A": {
+     "con": 1.97608,
+     "fhb": 3.906595,
+     "inv": 4.261024,
+     "rur": 3.686623
+    },
+    "B": {
+     "con": 1.976526,
+     "fhb": 4.311336,
+     "inv": 4.529538,
+     "rur": 3.990756
+    },
+    "C": {
+     "con": 1.981525,
+     "fhb": 4.271781,
+     "inv": 4.680073,
+     "rur": 4.032487
+    },
+    "D": {
+     "con": 1.975839,
+     "fhb": 4.310369,
+     "inv": 4.650032,
+     "rur": 4.020956
+    }
+   },
+   "tau": 28.0
+  },
+  "over_payers": {
+   "after_cut": [
+    {
+     "expected_base": 30.325336,
+     "expected_multiplier": 50.854346,
+     "kind": "standing",
+     "loan_months": 9890,
+     "per_100": 0.49545,
+     "stops": 49
+    },
+    {
+     "expected_base": 118.689933,
+     "expected_multiplier": 199.038152,
+     "kind": "cut_only",
+     "loan_months": 38683,
+     "per_100": 0.310214,
+     "stops": 120
+    },
+    {
+     "expected_base": 10.680721,
+     "expected_multiplier": 17.911131,
+     "kind": "at_instalment",
+     "loan_months": 3438,
+     "per_100": 0.290867,
+     "stops": 10
+    }
+   ],
+   "instruction_above": 9633,
+   "multiplier": 1.676959,
+   "standing": 2006,
+   "variable_loans": 10492
+  },
+  "payout_by_state": {
+   "late_months": 9892,
+   "late_payouts": 65,
+   "paying": {
+    "con": 0.036754,
+    "est": 0.006888,
+    "fhb": 0.007155,
+    "inv": 0.007106,
+    "rur": 0.006773,
+    "voo": 0.00692
+   },
+   "paying_months": 1203479,
+   "paying_payouts": 11820,
+   "stopped_or_behind": {
+    "con": 0.024482,
+    "est": 0.004717,
+    "fhb": 0.003119,
+    "inv": 0.004968,
+    "rur": 0.002437,
+    "voo": 0.005468
+   }
+  },
   "pinned_no_gain": {
    "call": {
     "con": "top up",
@@ -778,6 +924,143 @@
     "voo": 1.828932
    },
    "voo_ratio": 1.192497
+  },
+  "ratio_month": {
+   "index_move_mean": 0.011668,
+   "ratio_default": [
+    0.872332,
+    0.865723,
+    0.795014
+   ],
+   "ratio_sale": [
+    0.862225,
+    0.855598,
+    0.7862
+   ]
+  },
+  "refused_clock_mixed": {
+   "call": {
+    "con": "top up",
+    "est": "hold",
+    "fhb": "top up",
+    "inv": "hold",
+    "rur": "release",
+    "voo": "hold"
+   },
+   "ratio": {
+    "con": 1.413417,
+    "est": 0.965145,
+    "fhb": 1.4848,
+    "inv": 0.89202,
+    "rur": 0.436093,
+    "voo": 0.86921
+   },
+   "same_call": true,
+   "sev": {
+    "con": 2.345001,
+    "est": 2.961043,
+    "fhb": 3.325962,
+    "inv": 2.107092,
+    "rur": 2.603395,
+    "voo": 1.1918
+   }
+  },
+  "refused_every_over": {
+   "call": {
+    "con": "top up",
+    "est": "hold",
+    "fhb": "top up",
+    "inv": "hold",
+    "rur": "release",
+    "voo": "top up"
+   },
+   "rate": {
+    "con": 1.93405,
+    "est": 1.847705,
+    "fhb": 2.541597,
+    "inv": 1.741098,
+    "rur": 1.752401,
+    "voo": 1.846832
+   },
+   "ratio": {
+    "con": 1.706134,
+    "est": 1.025878,
+    "fhb": 1.637925,
+    "inv": 0.968355,
+    "rur": 0.528507,
+    "voo": 1.204168
+   },
+   "same_call": false
+  },
+  "refused_no_payouts": {
+   "call": {
+    "con": "top up",
+    "est": "hold",
+    "fhb": "top up",
+    "inv": "hold",
+    "rur": "release",
+    "voo": "hold"
+   },
+   "rate": {
+    "A": {
+     "con": 2.419064,
+     "fhb": 4.067577,
+     "inv": 4.448943,
+     "rur": 3.834896
+    },
+    "B": {
+     "con": 2.420364,
+     "fhb": 4.489555,
+     "inv": 4.729274,
+     "rur": 4.151401
+    },
+    "C": {
+     "con": 2.428048,
+     "fhb": 4.448326,
+     "inv": 4.885657,
+     "rur": 4.194965
+    },
+    "D": {
+     "con": 2.420506,
+     "fhb": 4.48881,
+     "inv": 4.855381,
+     "rur": 4.183181
+    }
+   },
+   "ratio": {
+    "con": 1.577706,
+    "est": 1.025878,
+    "fhb": 1.551409,
+    "inv": 0.972786,
+    "rur": 0.475986,
+    "voo": 0.958571
+   },
+   "same_call": true
+  },
+  "refused_one_hazard": {
+   "call": {
+    "con": "top up",
+    "est": "hold",
+    "fhb": "top up",
+    "inv": "hold",
+    "rur": "release",
+    "voo": "hold"
+   },
+   "rate": {
+    "con": 1.97608,
+    "fhb": 3.906595,
+    "inv": 4.261024,
+    "rur": 3.686623
+   },
+   "ratio": {
+    "con": 1.527518,
+    "est": 1.025878,
+    "fhb": 1.522363,
+    "inv": 0.857427,
+    "rur": 0.460643,
+    "voo": 0.958571
+   },
+   "same_call": true
   },
   "refused_one_ratio": {
    "call": {
@@ -887,6 +1170,33 @@
     "voo": 1.506768
    }
   },
+  "refused_ratio_default": {
+   "call": {
+    "con": "top up",
+    "est": "hold",
+    "fhb": "top up",
+    "inv": "hold",
+    "rur": "release",
+    "voo": "hold"
+   },
+   "ratio": {
+    "con": 1.428852,
+    "est": 0.983838,
+    "fhb": 1.457825,
+    "inv": 0.89599,
+    "rur": 0.453587,
+    "voo": 0.885033
+   },
+   "same_call": true,
+   "sev": {
+    "con": 2.37061,
+    "est": 3.018395,
+    "fhb": 3.265538,
+    "inv": 2.116471,
+    "rur": 2.707826,
+    "voo": 1.213495
+   }
+  },
   "refused_timing_only": {
    "golden_inv_ecl": 4.05022,
    "inv_call": "release",
@@ -905,6 +1215,15 @@
    "regional_old_valuation_sales": 46,
    "sales": 1945,
    "with_loss": 556
+  },
+  "sale_clock": {
+   "mean_sq_at_sale": 0.054367,
+   "mean_sq_mixed": 0.047901,
+   "mean_sq_observed": 0.054367,
+   "months_to_sale_mean": 10.742133,
+   "noise_var_default": 0.013371,
+   "noise_var_sale": 0.006906,
+   "sales": 2447
   },
   "severity_fit": {
    "cost_fix": 9098.32032,
@@ -1151,21 +1470,21 @@
  },
  "balance_total_m": 12746.4,
  "battery": {
-  "n": 294,
+  "n": 1089,
   "ratio_hi": {
-   "Construction and land": 1.735,
-   "Eastlake legacy": 1.139,
-   "First home": 1.634,
-   "Investor": 1.092,
-   "Rural and lifestyle": 0.532,
-   "Variable owner-occupier": 1.031
+   "Construction and land": 1.795,
+   "Eastlake legacy": 1.142,
+   "First home": 1.665,
+   "Investor": 1.112,
+   "Rural and lifestyle": 0.54,
+   "Variable owner-occupier": 1.082
   },
   "ratio_lo": {
-   "Construction and land": 1.526,
-   "Eastlake legacy": 0.953,
-   "First home": 1.527,
-   "Investor": 0.909,
-   "Rural and lifestyle": 0.444,
+   "Construction and land": 1.5,
+   "Eastlake legacy": 0.906,
+   "First home": 1.516,
+   "Investor": 0.87,
+   "Rural and lifestyle": 0.435,
    "Variable owner-occupier": 0.932
   },
   "same_call": true
@@ -1246,28 +1565,28 @@
   "advance_share_pct": 83.2,
   "battery_pct": {
    "Construction and land": [
-    152.6,
-    173.5
+    150.0,
+    179.5
    ],
    "Eastlake legacy": [
-    95.3,
-    113.9
+    90.6,
+    114.2
    ],
    "First home": [
-    152.7,
-    163.4
+    151.6,
+    166.5
    ],
    "Investor": [
-    90.9,
-    109.2
+    87.0,
+    111.2
    ],
    "Rural and lifestyle": [
-    44.4,
-    53.2
+    43.5,
+    54.0
    ],
    "Variable owner-occupier": [
     93.2,
-    103.1
+    108.2
    ]
   },
   "conv_A_2se": 2.88,
@@ -1342,12 +1661,14 @@
   },
   "pi_loans": 17603,
   "refused_pct": {
+   "every_over_voo": 120.4,
    "one_ratio_est": 77.9,
    "one_resume_voo": 92.7,
    "one_spread_est": 69.0,
    "one_stray_est": 76.5,
    "timing_only_inv": 75.0
   },
+  "valuer_error_var": 0.0043,
   "whole_routes_pct": {
    "calibrated": {
     "Construction and land": 187.0,
@@ -2232,20 +2553,20 @@
  },
  "pd_io_band": {
   "Construction and land": [
-   2.125,
-   2.262
+   1.964,
+   2.273
   ],
   "First home": [
-   4.435,
-   4.869
+   4.248,
+   4.892
   ],
   "Investor": [
-   4.694,
-   5.338
+   4.505,
+   5.362
   ],
   "Rural and lifestyle": [
-   4.136,
-   4.568
+   3.969,
+   4.59
   ]
  },
  "pd_io_sentence": {
@@ -2265,27 +2586,27 @@
  "pd_pi_band": {
   "Construction and land": [
    1.677,
-   1.782
+   1.84
   ],
   "Eastlake legacy": [
    1.792,
-   1.958
+   1.974
   ],
   "First home": [
    2.324,
-   2.468
+   2.493
   ],
   "Investor": [
    1.597,
    1.697
   ],
   "Rural and lifestyle": [
-   1.485,
-   1.58
+   1.475,
+   1.62
   ],
   "Variable owner-occupier": [
    1.426,
-   1.515
+   1.558
   ]
  },
  "pd_pi_sentence": {
@@ -2345,27 +2666,27 @@
  "sev_band": {
   "Construction and land": [
    2.496,
-   2.812
+   2.837
   ],
   "Eastlake legacy": [
-   2.923,
-   3.298
+   2.765,
+   3.314
   ],
   "First home": [
    3.385,
-   3.595
+   3.603
   ],
   "Investor": [
-   2.187,
-   2.352
+   2.176,
+   2.406
   ],
   "Rural and lifestyle": [
-   2.706,
-   3.048
+   2.691,
+   3.062
   ],
   "Variable owner-occupier": [
    1.274,
-   1.375
+   1.414
   ]
  },
  "sev_sentence": {
@@ -2441,6 +2762,50 @@
     "Investor": 1.638,
     "Rural and lifestyle": 1.517,
     "Variable owner-occupier": 1.445
+   }
+  },
+  {
+   "label": "payout rates by book fitted apart for loans paying on time and for loans stopped or behind",
+   "values": {
+    "Construction and land": 1.784,
+    "Eastlake legacy": 1.855,
+    "First home": 2.416,
+    "Investor": 1.655,
+    "Rural and lifestyle": 1.551,
+    "Variable owner-occupier": 1.475
+   }
+  },
+  {
+   "label": "one resume rate from the fourth month stopped, no split by repayment habit and payout rates fitted apart by repayment state, together",
+   "values": {
+    "Construction and land": 1.831,
+    "Eastlake legacy": 1.855,
+    "First home": 2.468,
+    "Investor": 1.662,
+    "Rural and lifestyle": 1.612,
+    "Variable owner-occupier": 1.537
+   }
+  },
+  {
+   "label": "one resume rate from the fourth month stopped, no split by repayment habit, payout rates fitted apart by repayment state and every rate fitted on the last 36 months, together",
+   "values": {
+    "Construction and land": 1.808,
+    "Eastlake legacy": 1.964,
+    "First home": 2.481,
+    "Investor": 1.685,
+    "Rural and lifestyle": 1.568,
+    "Variable owner-occupier": 1.55
+   }
+  },
+  {
+   "label": "every rate fitted on the last 36 months with redraws left out",
+   "values": {
+    "Construction and land": 1.714,
+    "Eastlake legacy": 1.957,
+    "First home": 2.407,
+    "Investor": 1.663,
+    "Rural and lifestyle": 1.483,
+    "Variable owner-occupier": 1.468
    }
   },
   {
@@ -2573,6 +2938,33 @@
     "First home": 4.869,
     "Investor": 5.337,
     "Rural and lifestyle": 4.568
+   }
+  },
+  {
+   "label": "defaults fitted directly, the step-up's effect decaying with months since conversion",
+   "values": {
+    "Construction and land": 1.982,
+    "First home": 4.272,
+    "Investor": 4.68,
+    "Rural and lifestyle": 4.032
+   }
+  },
+  {
+   "label": "defaults fitted directly, the step-up's effect by band of months since conversion",
+   "values": {
+    "Construction and land": 1.976,
+    "First home": 4.31,
+    "Investor": 4.65,
+    "Rural and lifestyle": 4.021
+   }
+  },
+  {
+   "label": "defaults fitted directly, the step-up's effect over the first two years after conversion",
+   "values": {
+    "Construction and land": 1.977,
+    "First home": 4.311,
+    "Investor": 4.53,
+    "Rural and lifestyle": 3.991
    }
   },
   {
@@ -2717,6 +3109,50 @@
     "Investor": 2.282,
     "Rural and lifestyle": 2.723,
     "Variable owner-occupier": 1.336
+   }
+  },
+  {
+   "label": "the stray read at the balance date's age, the sale noise refitted at each sale's age at default",
+   "values": {
+    "Construction and land": 2.618,
+    "Eastlake legacy": 3.065,
+    "First home": 3.524,
+    "Investor": 2.306,
+    "Rural and lifestyle": 2.746,
+    "Variable owner-occupier": 1.334
+   }
+  },
+  {
+   "label": "the spread read from the sales themselves, a line on years since valuation for each class",
+   "values": {
+    "Construction and land": 2.778,
+    "Eastlake legacy": 2.833,
+    "First home": 3.581,
+    "Investor": 2.394,
+    "Rural and lifestyle": 2.749,
+    "Variable owner-occupier": 1.396
+   }
+  },
+  {
+   "label": "the spread read from the sales themselves, one intercept and a slope for each class",
+   "values": {
+    "Construction and land": 2.824,
+    "Eastlake legacy": 2.826,
+    "First home": 3.575,
+    "Investor": 2.378,
+    "Rural and lifestyle": 2.772,
+    "Variable owner-occupier": 1.407
+   }
+  },
+  {
+   "label": "the spread read from the sales themselves, a table by years since valuation and class",
+   "values": {
+    "Construction and land": 2.799,
+    "Eastlake legacy": 2.781,
+    "First home": 3.585,
+    "Investor": 2.394,
+    "Rural and lifestyle": 2.828,
+    "Variable owner-occupier": 1.401
    }
   }
  ],

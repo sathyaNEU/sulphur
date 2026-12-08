@@ -20,19 +20,33 @@ NAME = {"voo": "Variable owner-occupier", "fhb": "First home", "con": "Construct
 CODE = dict(zip(BOOKS, reader.BOOK_CODE))
 IO_BOOKS = ["fhb", "con", "inv", "rur"]
 CALLS = ("release", "hold", "top up")
+MARGIN = 0.005                          # the band reaches half a per cent of the figure past the outermost rebuild
 R1, R2 = 400, 600                       # replications: step 1, step 2 (the seed is the estimators' own, 3407 + 1)
 SID = {1: "S1", 2: "S2", 3: "S3"}
 KEYS = [(1,), (2,), (3,), (1, 2), (1, 3), (2, 3), (1, 2, 3)]
 PRE = {1: "pd_pi", 2: "pd_io", 3: "sev"}
 LAB1 = ["as filed", "one resume rate from the fourth month stopped", "a resume rate for each month to the sixth",
         "no split by repayment habit", "every rate fitted on the last 36 months", "redraws left out",
-        "another simulation seed (3409)"]
+        "payout rates by book fitted apart for loans paying on time and for loans stopped or behind",
+        "one resume rate from the fourth month stopped, no split by repayment habit and payout rates fitted apart by "
+        "repayment state, together",
+        "one resume rate from the fourth month stopped, no split by repayment habit, payout rates fitted apart by "
+        "repayment state and every rate fitted on the last 36 months, together",
+        "every rate fitted on the last 36 months with redraws left out", "another simulation seed (3409)"]
 LAB2 = ["as filed", "the conversion effect in bands of months since conversion",
         "fitted on the first 36 months after conversion", "every rate fitted on 2023 to 2026",
-        "a table of step-up band by months since conversion", "another simulation seed (3409)"]
+        "a table of step-up band by months since conversion",
+        "defaults fitted directly, the step-up's effect decaying with months since conversion",
+        "defaults fitted directly, the step-up's effect by band of months since conversion",
+        "defaults fitted directly, the step-up's effect over the first two years after conversion",
+        "another simulation seed (3409)"]
 LAB3 = ["as filed", "the spread read from a table by years since valuation", "a fitted (lognormal) time to sale",
         "sale noise by property class", "the cure share by book", "the sale ratio by book",
-        "sale costs as a share of the price"]
+        "sale costs as a share of the price",
+        "the stray read at the balance date's age, the sale noise refitted at each sale's age at default",
+        "the spread read from the sales themselves, a line on years since valuation for each class",
+        "the spread read from the sales themselves, one intercept and a slope for each class",
+        "the spread read from the sales themselves, a table by years since valuation and class"]
 
 
 def call_of(m, carried, tol):
@@ -99,9 +113,18 @@ def run(target, log=None):
     P0 = fit(Wf)
     Pnr = dict(P0)
     Pnr["redp"] = 0.0
+    cp, cl_late, cl_info = _close_by_state(M, Wf)
+    Pcs = dict(P0)
+    Pcs["close"], Pcs["close_st"] = cp, cl_late
+    Pc3 = fit(Wf, d_groups=[tuple(range(4, M.DMAX + 1))], vf_split=False)      # three choices taken together
+    Pc3["close"], Pc3["close_st"] = cp, cl_late
+    Pc4 = fit(Wf, d_groups=[tuple(range(4, M.DMAX + 1))], vf_split=False, base_from=25)
+    Pc4["close"], Pc4["close_st"] = cp, cl_late
+    Pc2 = fit(Wf, base_from=25)
+    Pc2["redp"] = 0.0
     hz1 = [P0, fit(Wf, d_groups=[tuple(range(4, M.DMAX + 1))]),
            fit(Wf, d_groups=[(4,), (5,), (6,), tuple(range(7, M.DMAX + 1))]), fit(Wf, vf_split=False),
-           fit(Wf, base_from=25), Pnr]
+           fit(Wf, base_from=25), Pnr, Pcs, Pc3, Pc4, Pc2]
     fam1 = [by_book(S1, project(S1, x, R=R1), PI) for x in hz1] + [by_book(S1, project(S1, P0, R=R1, seed=SEED + 2), PI)]
     r1 = M.pd_routes(Wp, SS, PI, 1)
     r1["over"] = by_book(S1, project(S1, P0, R=200, safe_from=1.0), PI)
@@ -112,7 +135,9 @@ def run(target, log=None):
     Pt["gk2"], cells2 = M.table_effect(Wf, P0)
     Pt["gk2_edges"] = M.TABLE_EDGES
     hz2 = [P0, Pb, fit(Wf, kmax=36), fit(Wf, base_from=13), Pt]
-    fam2 = [by_book(S2, project(S2, x, R=R2), IO) for x in hz2] + [by_book(S2, project(S2, P0, R=R2, seed=SEED + 2), IO)]
+    hzd = _hazard_io(M, Wf, S2, P0)
+    fam2 = ([by_book(S2, project(S2, x, R=R2), IO) for x in hz2] + [hzd["forms"][f] for f in ("C", "D", "B")]
+            + [by_book(S2, project(S2, P0, R=R2, seed=SEED + 2), IO)])
     r2 = M.pd_routes(Wp, SS, IO, 2)
     r2["over"] = by_book(S2, project(S2, P0, R=200, over_io=True), IO)
     timing_only = by_book(S2, project(S2, fit(Wf, dose_term=False), R=300), IO)
@@ -120,7 +145,9 @@ def run(target, log=None):
     # step 3 ---------------------------------------------------------------------------------------------------
     F0 = M.fit_severity(Wp)
     fs3 = [F0, M.fit_severity(Wp, disp="table"), M.fit_severity(Wp, ts="lognormal"), M.fit_severity(Wp, sale_noise="class"),
-           M.fit_severity(Wp, cure_by="book"), M.fit_severity(Wp, ratio_by="book"), M.fit_severity(Wp, costs="share")]
+           M.fit_severity(Wp, cure_by="book"), M.fit_severity(Wp, ratio_by="book"), M.fit_severity(Wp, costs="share"),
+           M.fit_severity(Wp, clock="default"), M.fit_severity(Wp, disp="sales_line"),
+           M.fit_severity(Wp, disp="sales_common"), M.fit_severity(Wp, disp="sales_table")]
     fam3 = [M.sev_by_book(S3, M.severity(S3, F)) for F in fs3]
     tb = M.sev_tables(Wp, S3)
     rig3 = M.sev_by_book(S3, M.severity(S3, F0, "pooled"))
@@ -178,7 +205,8 @@ def run(target, log=None):
                           for s, d in stump_m.items()}
     X["falsify"] = fal
 
-    # the graded figures, each with its band: the battery's range, never under 3 per cent of the figure each side
+    # the graded figures, each with its band: the battery's range and half a per cent of the figure beyond it (another
+    # implementation's binning and rounding), never under 3 per cent of the figure each side
     figs = {}
     sent = {1: (("voo", "fhb", "con"), ("inv", "rur", "est")), 2: (("fhb", "con"), ("inv", "rur")),
             3: (("voo", "fhb", "con"), ("inv", "rur", "est"))}
@@ -187,7 +215,7 @@ def run(target, log=None):
             for b in bks:
                 g = G[k][b]
                 vals = [f[b] for f in fams[k]]
-                lo, hi = min(min(vals), g * 0.97), max(max(vals), g * 1.03)
+                lo, hi = min(min(vals) - MARGIN * g, g * 0.97), max(max(vals) + MARGIN * g, g * 1.03)
                 figs["%s_%s" % (PRE[k], b)] = {"step": "step%d" % k, "sentence": "s%d%s" % (k, "ab"[si]), "book": b,
                                                 "golden": g, "band": [lo, hi], "family": vals,
                                                 "routes": {nm: RT[k][nm][b] for nm in ("hurried", "direct", "rigorous",
@@ -197,6 +225,7 @@ def run(target, log=None):
 
     # what the records hold, the fits, and the checks that refuse other rebuilds --------------------------------
     X.update(_backup(M, Wf, Wp, SS, S1, S2, S3, P0, Pb, F0, cells2, G, ecl, carried, TOL, timing_only, gcall))
+    X.update(_rivals(M, Wf, Wp, S1, S3, P0, F0, G, ecl, carried, TOL, gcall, hzd, cp, cl_late, cl_info))
     X["forcing"] = _forcing(M, S1, S2, S3, P0, F0, G, ecl, carried, TOL, gcall)
     X["elapsed"] = time.time() - t0
     log("done: %.0f s" % X["elapsed"])
@@ -432,6 +461,178 @@ CONSTANTS = [3, 5, 8, 12, 20, 24, 25, 30, 36, 80, 120, 2006, 2017, 2019, 2021, 2
              3408, 3409, 400, 600, 294, 0.8, 1.2]
 
 
+def _close_by_state(M, Wf):
+    """the monthly payout rate by book over the golden's window (January 2023 on), apart for loans paying on time and
+    for loans stopped or behind"""
+    ts = np.arange(13, M.T + 1)
+    lf = Wf.LIFE[ts]
+    act = lf >= 0
+    a = M.attrs(Wf, np.where(act, lf, 0))
+    paying = act & ~Wf.PRE_S[ts] & (Wf.PRE_B[ts] >= 0)
+    late = act & ~paying
+    out = Wf.EV[ts] == 2
+    rate = lambda m: np.array([out[m & (a["book"] == i)].sum() / max((m & (a["book"] == i)).sum(), 1) for i in range(6)])
+    return rate(paying), rate(late), {"late_months": int(late.sum()), "late_payouts": int(out[late].sum()),
+                                      "paying_months": int(paying.sum()), "paying_payouts": int(out[paying].sum())}
+
+
+HZ_BANDS = ((0, 5), (6, 11), (12, 23), (24, 59))
+HZ_IO_BOOKS = (1, 2, 3, 4)
+
+
+def _hazard_io(M, Wf, S2, P0):
+    """the 2027 default rate of interest-only loans from a default hazard fitted directly on the tape's interest-only
+    loan-months: Poisson, by book, grade and band of months since conversion (0 to 5, 6 to 11, 12 to 23, 24 to 59, 60 on,
+    against the months before), the step-up's effect in one of four forms; each loan followed through 2027 with its
+    payout rate as fitted, the step-up of a 2027 conversion at the rate held at its balance-date level. And the check
+    that refuses one effect for every month since conversion: defaults by step-up in months 24 to 59 after it."""
+    T = M.T
+    ts = np.arange(1, T + 1)
+    lf = Wf.LIFE[ts]
+    act = lf >= 0
+    a = M.attrs(Wf, np.where(act, lf, 0))
+    io = act & (a["typ"] == 2)
+    k = (ts[:, None] - a["ioend"])[io]
+    dose, book, grade = a["dose"][io], a["book"][io], a["grade"][io]
+    ev = (Wf.EV[ts] == 1)[io].astype(float)
+
+    def X_of(form, bk, gr, kk, ds, tau=12.0):
+        cols = [(bk == i).astype(float) for i in HZ_IO_BOOKS] + [(gr == g).astype(float) for g in (1, 3)]
+        cols += [((kk >= lo) & (kk <= hi)).astype(float) for lo, hi in HZ_BANDS] + [(kk >= 60).astype(float)]
+        post = kk >= 0
+        if form == "A":
+            cols.append(ds * post)
+        elif form == "B":
+            cols.append(ds * ((kk >= 0) & (kk < 24)))
+        elif form == "C":
+            cols.append(ds * np.where(post, np.exp(-np.clip(kk, 0, None) / tau), 0.0))
+        else:
+            cols += [ds * ((kk >= lo) & (kk <= hi)) for lo, hi in HZ_BANDS]
+        return np.column_stack(cols)
+
+    def fit(X):
+        b = np.zeros(X.shape[1])
+        b[:len(HZ_IO_BOOKS)] = math.log(ev.mean())
+        for _ in range(60):
+            mu = np.exp(np.clip(X @ b, -30.0, 5.0))
+            step = np.linalg.solve(X.T @ (X * mu[:, None]) + 1e-9 * np.eye(len(b)), X.T @ (ev - mu))
+            b += step
+            if np.abs(step).max() < 1e-10:
+                break
+        mu = np.exp(X @ b)
+        return b, float((ev * np.log(mu) - mu).sum())
+    d27 = np.where(S2["ioend"] > T, M.DOSE[T - M.T0], S2["dose"])
+
+    def follow(form, b, tau=12.0, payouts=True):
+        alive, p = np.ones(len(S2["bal"])), np.zeros(len(S2["bal"]))
+        q = P0["close"][S2["book"]] if payouts else 0.0           # a loan repaid first cannot reach default (5.2)
+        for m in range(1, M.H + 1):
+            h = np.exp(X_of(form, S2["book"], S2["grade"], (T + m) - S2["ioend"], d27, tau) @ b)
+            p += alive * h
+            alive *= 1.0 - h - q
+        return M.by_book(S2, p, M.IO)
+    out = {"forms": {}, "loglik": {}, "effect": {}, "no_payouts": {}}
+    for form in ("A", "B", "D"):
+        b, ll = fit(X_of(form, book, grade, k, dose))
+        out["forms"][form], out["loglik"][form] = follow(form, b), ll
+        out["no_payouts"][form] = follow(form, b, payouts=False)
+        out["effect"][form] = [float(x) for x in b[len(HZ_IO_BOOKS) + 2 + len(HZ_BANDS) + 1:]]
+        if form == "A":
+            bA = b
+    best = None
+    for tau in np.arange(3.0, 61.0, 1.0):
+        b, ll = fit(X_of("C", book, grade, k, dose, tau))
+        if best is None or ll > best[0]:
+            best = (ll, float(tau), b)
+    out["forms"]["C"], out["loglik"]["C"], out["tau"] = follow("C", best[2], best[1]), best[0], best[1]
+    out["no_payouts"]["C"] = follow("C", best[2], best[1], payouts=False)
+    out["effect"]["C"] = [float(best[2][-1])]
+    muA = np.exp(X_of("A", book, grade, k, dose) @ bA)
+    out["check"] = []
+    for lo, hi, dlo, dhi in ((24, 59, 0.0, 0.20), (24, 59, 0.45, 9.0), (0, 11, 0.0, 0.20), (0, 11, 0.45, 9.0)):
+        m = (k >= lo) & (k <= hi) & (dose > dlo) & (dose <= dhi)
+        out["check"].append({"months": "%d-%d" % (lo, hi), "stepup_from": dlo, "stepup_to": min(dhi, 1.0),
+                             "loan_months": int(m.sum()), "defaults": int(ev[m].sum()),
+                             "per_1000": float(1000.0 * ev[m].sum() / m.sum()), "one_effect_expects": float(muA[m].sum())})
+    out["loan_months"], out["defaults"] = int(io.sum()), int(ev.sum())
+    return out
+
+
+def _rivals(M, Wf, Wp, S1, S3, P0, F0, G, ecl, carried, TOL, gcall, hzd, cp, cl_late, cl_info):
+    """the rebuilds the judge's reading raised, each with the figure it files and the check or line that rules on it"""
+    T = M.T
+    B = {}
+    # step 2: the direct default hazards (three in the family above), and one effect for every month refused
+    B["hazard_io"] = {"tau": hzd["tau"], "loan_months": hzd["loan_months"], "defaults": hzd["defaults"],
+                      "effect": hzd["effect"], "loglik": hzd["loglik"], "check": hzd["check"],
+                      "rate": {f: hzd["forms"][f] for f in ("A", "B", "C", "D")}}
+    m = ecl(G[1], hzd["forms"]["A"], G[3])
+    B["refused_one_hazard"] = {"rate": hzd["forms"]["A"], "ratio": {b: m[b] / carried[b] for b in BOOKS},
+                               "call": call_of(m, carried, TOL), "same_call": call_of(m, carried, TOL) == gcall}
+    m = ecl(G[1], hzd["no_payouts"]["C"], G[3])
+    B["refused_no_payouts"] = {"rate": {f: hzd["no_payouts"][f] for f in ("A", "B", "C", "D")},
+                               "ratio": {b: m[b] / carried[b] for b in BOOKS},
+                               "call": call_of(m, carried, TOL), "same_call": call_of(m, carried, TOL) == gcall}
+    # step 1: who over-pays at the balance date, and the stops after the July 2026 cut by kind of over-payer
+    var = S1["typ"] == 0
+    above = Wp.GAIN[T][S1["slot"]] > 1e-4
+    B["over_payers"] = {"variable_loans": int(var.sum()), "instruction_above": int((var & above).sum()),
+                        "standing": int((var & S1["vf"]).sum()), "multiplier": float(P0["pv"][1])}
+    ts = np.arange(56, T + 1)                            # August to December 2026: the first instalments after the cut
+    lf = Wf.LIFE[ts]
+    act = lf >= 0
+    a = M.attrs(Wf, np.where(act, lf, 0))
+    quiet = act & ~Wf.PRE_S[ts] & (Wf.PRE_B[ts] >= 0) & (a["typ"] == 0)
+    gn = Wf.GAIN[ts] > 1e-4
+    base = P0["qb"][a["book"]] * P0["gg"][a["grade"]]
+    rows = []
+    for nm, mm in (("standing", quiet & a["vf"]), ("cut_only", quiet & ~a["vf"] & gn), ("at_instalment", quiet & ~a["vf"] & ~gn)):
+        rows.append({"kind": nm, "loan_months": int(mm.sum()), "stops": int(Wf.NSW[ts][mm].sum()),
+                     "per_100": float(100.0 * Wf.NSW[ts][mm].sum() / mm.sum()), "expected_base": float(base[mm].sum()),
+                     "expected_multiplier": float(base[mm].sum() * P0["pv"][1])})
+    B["over_payers"]["after_cut"] = rows
+    S1b = dict(S1)
+    S1b["vf"] = np.where(var, above | S1["vf"], S1["vf"])
+    every = M.by_book(S1b, M.project(S1b, P0, R=R1), M.PI)
+    m = ecl(every, G[2], G[3])
+    B["refused_every_over"] = {"rate": every, "ratio": {b: m[b] / carried[b] for b in BOOKS},
+                               "call": call_of(m, carried, TOL), "same_call": call_of(m, carried, TOL) == gcall}
+    B["payout_by_state"] = {"paying": {b: float(cp[i]) for i, b in enumerate(BOOKS)},
+                            "stopped_or_behind": {b: float(cl_late[i]) for i, b in enumerate(BOOKS)}, **cl_info}
+    # step 3: the clock the stray is read on, and the month the sale ratio's valuation is indexed to
+    C = M.case_table(Wp)
+    sold = ~C["cured"] & (C["tres"] <= T)
+    res = F0["y"] - F0["lnh"][C["pcl"][sold]]
+    gs = ((C["tres"] - C["tval"]) / 12.0)[sold]
+    gd = ((C["tdef"] - C["tval"]) / 12.0)[sold]
+    pc = C["pcl"][sold]
+    Fd = M.fit_severity(Wp, clock="default")
+    B["sale_clock"] = {"sales": int(sold.sum()), "noise_var_sale": float(F0["sigs"][0]), "noise_var_default": float(Fd["sigs"][0]),
+                       "mean_sq_observed": float((res ** 2).mean()),
+                       "mean_sq_at_sale": float((F0["strayvar"](pc, gs) + F0["sigs"][pc]).mean()),
+                       "mean_sq_mixed": float((F0["strayvar"](pc, gd) + F0["sigs"][pc]).mean()),
+                       "months_to_sale_mean": float(((C["tres"] - C["tdef"])[sold]).mean())}
+    Fm = dict(F0)
+    Fm["clock"] = "default"
+    mixed = M.sev_by_book(S3, M.severity(S3, Fm))
+    m = ecl(G[1], G[2], mixed)
+    B["refused_clock_mixed"] = {"sev": mixed, "ratio": {b: m[b] / carried[b] for b in BOOKS},
+                                "call": call_of(m, carried, TOL), "same_call": call_of(m, carried, TOL) == gcall}
+    yd = np.log(C["price"][sold]) - (np.log(C["vrec"][sold]) + M.lix(C["reg"][sold], C["tdef"][sold])
+                                     - M.lix(C["reg"][sold], C["tval"][sold]))
+    lnh_d = np.array([yd[pc == c].mean() for c in range(3)])
+    mv = M.lix(C["reg"][sold], C["tres"][sold]) - M.lix(C["reg"][sold], C["tdef"][sold])
+    B["ratio_month"] = {"ratio_sale": list(np.exp(F0["lnh"])), "ratio_default": list(np.exp(lnh_d)),
+                        "index_move_mean": float(np.exp(mv.mean()) - 1.0)}
+    Fr = dict(F0)
+    Fr["lnh"] = lnh_d
+    rd = M.sev_by_book(S3, M.severity(S3, Fr))
+    m = ecl(G[1], G[2], rd)
+    B["refused_ratio_default"] = {"sev": rd, "ratio": {b: m[b] / carried[b] for b in BOOKS},
+                                  "call": call_of(m, carried, TOL), "same_call": call_of(m, carried, TOL) == gcall}
+    return B
+
+
 def down3(x):
     return math.floor(float(x) * 1000 + 1e-9) / 1000.0
 
@@ -523,7 +724,9 @@ def figures(X):
     # the backup: what the records hold, the fits, the refused rebuilds with their checks
     keep = ("counts", "fitted", "severity_fit", "stray_by_gap", "stray_by_gap_class", "conv_by_stepup", "conv_table",
             "refused_timing_only", "refused_one_resume", "refused_one_ratio", "refused_one_stray", "refused_one_spread",
-            "pinned_no_gain", "state", "conversions_2027", "conversions_by_year", "resolved", "shortfall")
+            "pinned_no_gain", "state", "conversions_2027", "conversions_by_year", "resolved", "shortfall",
+            "hazard_io", "refused_one_hazard", "refused_no_payouts", "over_payers", "refused_every_over", "payout_by_state", "sale_clock",
+            "refused_clock_mixed", "ratio_month", "refused_ratio_default")
     F["backup"] = clean({k: X[k] for k in keep}, 6)
     F["forcing"] = clean({"two_se_all_same": X["forcing"]["two_se_all_same"], "spread": X["forcing"]["spread"],
                           "rows": [{"input": r["input"], "step": r["step"], "letters": letters(r["call"]),
@@ -557,7 +760,9 @@ def derive(F):
                          "one_spread_est": round(100 * B["refused_one_spread"]["est_ratio"], 1),
                          "one_ratio_est": round(100 * B["refused_one_ratio"]["est_ratio"], 1),
                          "one_stray_est": round(100 * B["refused_one_stray"]["est_ratio"], 1),
-                         "one_resume_voo": round(100 * B["refused_one_resume"]["voo_ratio"], 1)},
+                         "one_resume_voo": round(100 * B["refused_one_resume"]["voo_ratio"], 1),
+                         "every_over_voo": round(100 * B["refused_every_over"]["ratio"]["voo"], 1)},
+         "valuer_error_var": round(B["severity_fit"]["valuer_error"] ** 2, 4),
          "days_past_due": 90}
     return clean(D, 6)
 
