@@ -4,7 +4,7 @@
                                   no-fare rate and lost fare revenue as it defines them, and the funding rule
   counting_standard.pdf           Service Planning: what a boarding is, the time bands, the fleet's sensors and the
                                   supplier's acceptance test certificate
-  service_plan_2027.xlsx          Service Planning: the 2027 boardings factor by corridor and the timetable changes
+  service_plan_2027.xlsx          Service Planning: the 2027 timetable changes on the corridor routes and the plan's basis
   cost_schedule_2027.xlsx         Finance: the program's 2027 cost by corridor and the average fare per paid boarding
 
 Each document says what a thing is, never how a figure is estimated. Both PDFs are exported by a word processor
@@ -223,43 +223,56 @@ def _table(ws, r0, header, rows, widths, fmt=None):
         ws.column_dimensions[chr(65 + j)].width = wdt
 
 
+PLAN_BASIS = [
+    "Planned 2027 boardings on a corridor = 2026 boardings x (1 + 1.2 per cent underlying growth) x (1 + 0.40 x the "
+    "corridor's change in weekday service hours).",
+    "A corridor's change is the change on each of its routes, weighted by the route's 2026 weekday service hours and "
+    "counted for the months of 2027 it runs; a change runs from the first day of the month it takes effect to the end "
+    "of December.",
+    "The factor is planned 2027 boardings over 2026 boardings, stated to three decimals.",
+]
+EFFECTIVE = {"January": "1 January 2027", "May": "1 May 2027", "September": "1 September 2027"}
+
+
 def plan(out, w):
+    """The 2027 Annual Service Plan as Service Planning files it: the timetable change on each corridor route (core.py's
+    G["plan"]) and the planning basis the plan's boardings rest on. No factor, boardings level, months-in-effect or
+    weight column: the plan states its basis and its changes."""
     G = w["G"]
     wb = Workbook()
     ws = wb.active
-    ws.title = "2027 factors"
-    ws["A1"] = "2027 Annual Service Plan: boardings factor by corridor"
+    ws.title = "Timetable changes"
+    ws["A1"] = "2027 Annual Service Plan: timetable changes on the corridor routes"
     ws["A1"].font = TITLE
-    ws["A2"] = "Adopted by the Board of Commissioners on 19 November 2026. Factor = planned 2027 boardings over 2026 boardings."
+    ws["A2"] = "Adopted by the Board of Commissioners on 19 November 2026."
     ws["A2"].font = BODY
-    rows = []
-    for c, nm in enumerate(WD.NAMES):
-        rts = sorted(R_["new"] for R_ in w["routes"] if R_["c"] == c)
-        rows.append([nm, "%d, %d" % tuple(rts), float(G["growth"][c])])
-    _table(ws, 4, ["Corridor", "Routes (2027)", "2027 boardings factor"], rows, [14, 14, 20], [None, None, "0.000"])
-    ws.freeze_panes = "A5"
-    ws2 = wb.create_sheet("Timetable changes")
-    ws2["A1"] = "2027 timetable changes on the corridor routes"
-    ws2["A1"].font = TITLE
     q = np.random.default_rng(104_000 + WD.SEED)
+    more = ["Peak headway 10 to 8 minutes", "Evening service to every 15 minutes", "Midday headway 15 to 12 minutes",
+            "Weekday trips added, 06:00 to 19:00", "Peak trips extended to the terminal", "Midday headway 20 to 15 minutes"]
+    cut = ["Late evening trips reduced", "Midday headway 12 to 15 minutes", "Short turns removed",
+           "Peak headway 8 to 10 minutes", "Weekday trips after 21:00 withdrawn"]
+    by_k = {R_["k"]: R_ for R_ in w["routes"]}
     ch = []
-    eff = ["4 January 2027", "2 May 2027", "5 September 2027"]
-    for R_ in sorted(w["routes"], key=lambda R_: R_["new"]):
-        g = float(G["growth"][R_["c"]])
-        if g > 1.03:
-            what = str(q.choice(["Peak headway 10 to 8 minutes", "Evening service to every 15 minutes",
-                                 "Midday headway 15 to 12 minutes", "Sunday service extended to 23:30"]))
-            hrs = q.uniform(2.5, 7.5)
-        elif g > 1.0:
-            what = str(q.choice(["Weekday trips retimed", "Two added school trips", "Saturday headway 20 to 15 minutes"]))
-            hrs = q.uniform(0.2, 2.5)
-        else:
-            what = str(q.choice(["Late evening trips reduced", "Midday headway 12 to 15 minutes", "Short turns removed"]))
-            hrs = -q.uniform(1.0, 4.5)
-        ch.append([R_["new"], R_["corridor"], what, str(q.choice(eff)), round(float(hrs), 1)])
-    _table(ws2, 3, ["Route", "Corridor", "Change", "Effective", "Weekday service hours, change (%)"], ch,
-           [8, 12, 38, 18, 18], [None, None, None, None, "0.0"])
-    ws2.freeze_panes = "A4"
+    for x in sorted(G["plan"], key=lambda x: by_k[x["k"]]["new"]):
+        R_ = by_k[x["k"]]
+        assert x["c"] == R_["c"] and x["chg"] != 0.0
+        pool = more if x["chg"] > 0 else cut
+        what = str(q.choice(pool))
+        if any(r_[1] == R_["corridor"] and r_[2] == what for r_ in ch):      # the corridor's other route has that change
+            what = pool[(pool.index(what) + 1) % len(pool)]
+        ch.append([R_["new"], R_["corridor"], what, EFFECTIVE[x["month"]], float(x["chg"]), float(x["hours"])])
+    _table(ws, 4, ["Route", "Corridor", "Change", "Takes effect", "Weekday service hours, change (%)",
+                   "Weekday service hours, 2026"], ch, [8, 12, 38, 18, 18, 16], [None, None, None, None, "0.0", "0.0"])
+    ws.freeze_panes = "A5"
+    ws2 = wb.create_sheet("Planning basis")
+    ws2["A1"] = "Planning basis"
+    ws2["A1"].font = TITLE
+    for i, t in enumerate(PLAN_BASIS):
+        c = ws2.cell(row=3 + i, column=1, value=t)
+        c.font = BODY
+        c.alignment = Alignment(wrap_text=True, vertical="top")
+        ws2.row_dimensions[3 + i].height = 30
+    ws2.column_dimensions["A"].width = 110
     path = os.path.join(out, FILES["plan"])
     wb.save(path)
 

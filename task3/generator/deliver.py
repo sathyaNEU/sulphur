@@ -1,8 +1,8 @@
 """The golden deliverables the prompt asks for: the corridor CSV (one row per corridor: boardings carried in 2026, the
-share of riders without a valid fare when no inspector is about, the fare revenue lost in 2027, the line and whether
-it clears) and the program workbook (the call on the first sheet, then each stage by corridor and time band, the
-fits behind them and every rival reading against the records' own checks). Every graded number comes from
-figures.json, the working from results.run on the cut pack."""
+share of riders without a valid fare when no inspector is about, the 2027 boardings factor, the fare revenue lost in
+2027, the line and whether the corridor is funded) and the program workbook (the call on the first sheet, then one
+sheet per step, the lost revenue against the line with a chart, every other reading against the records' own checks
+and the rebuilds). Every graded number comes from figures.json, the working from results.run on the cut pack."""
 import csv
 import datetime as dt
 import io
@@ -42,8 +42,8 @@ SUB = PatternFill("solid", fgColor="F2F2F2")
 THIN = Side(style="thin", color="BFBFBF")
 BOX = Border(top=THIN, bottom=THIN, left=THIN, right=THIN)
 K0, K1, K2, P2 = "#,##0", "#,##0.0", "0.00", "0.00"
-CSV_HEAD = ["corridor", "routes", "boardings_2026_thousand", "no_fare_share_no_inspector_pct",
-            "lost_fare_revenue_2027_cad_thousand", "line_cad_thousand", "clears_line"]
+CSV_HEAD = ["corridor", "routes", "boardings_2026_thousand", "no_fare_share_no_inspector_pct", "boardings_factor_2027",
+            "lost_fare_revenue_2027_cad_thousand", "line_cad_thousand", "funded"]
 
 
 # ----------------------------------------------------------------------------------------------------- the CSV
@@ -52,7 +52,7 @@ def csv_rows(F):
     for n in NAMES:
         c = F["corridors"][n]
         out.append([n, c["routes"].replace(" and ", "; "), "%d" % c["boardings_2026"], "%.2f" % c["no_fare_pct"],
-                    "%.1f" % c["lost_2027"], "%.1f" % c["line"], c["clears"]])
+                    "%.3f" % c["factor_2027"], "%.1f" % c["lost_2027"], "%.1f" % c["line"], c["clears"]])
     return out
 
 
@@ -111,73 +111,47 @@ def sheet_call(wb, F, X):
     ws = wb.active
     ws.title = "Call"
     call, rej = F["call"], F["rejected"]
-    _title(ws, "The program pays for itself on %s and %s in 2027" % (", ".join(call[:-1]), call[-1]),
-           "Fare revenue lost in 2027 to riders without a valid fare, by corridor, against the program's line under "
-           "RP-1 section 3 (60 per cent of lost revenue must cover the corridor's cost in the 2027 cost schedule). "
-           "Revenue Protection, January 2027.", "K")
-    c = F["corridors"]
-    ws["A4"] = ("Fund %s and %s. Do not fund %s or %s. Read off the counter " % (
-                    ", ".join(call[:-1]), call[-1], ", ".join(rej[:-1]), rej[-1]) +
-                "record and the check log as they stand, only Ashby (%.1f) and Brook (%.1f) clear their lines; Garrow "
-                "(%.1f against %.1f) and Holt (%.1f against %.1f) clear them once the boardings the counters do not "
-                "record and the riders who travel without a fare while no inspector is about are counted." % (
-                    F["steps"]["reflex"]["Ashby"], F["steps"]["reflex"]["Brook"], c["Garrow"]["lost_2027"],
-                    c["Garrow"]["line"], c["Holt"]["lost_2027"], c["Holt"]["line"]))
+    _title(ws, "Fund the 2027 program on %s and %s" % (", ".join(call[:-1]), call[-1]),
+           "The program is funded on a corridor where 60 per cent of the fare revenue lost there in 2027 covers the "
+           "corridor's cost in the 2027 cost schedule (RP-1 section 3). Revenue Protection, January 2027.", "J")
+    rec = F["recorded_call"]
+    ws["A4"] = ("Fund %s and %s. Do not fund %s or %s. Read off the counter record and the check log as they stand, "
+                "only %s clear their lines; %s clear them once the boardings the counters do not record and the riders "
+                "who travel without a fare while no inspector is about are counted." % (
+                    ", ".join(call[:-1]), call[-1], ", ".join(rej[:-1]), rej[-1], " and ".join(rec),
+                    " and ".join(n for n in call if n not in rec)))
     ws["A4"].font = BOLD
     ws["A4"].alignment = Alignment(wrap_text=True, vertical="top")
-    ws.merge_cells("A4:K4")
-    ws.row_dimensions[4].height = 58
+    ws.merge_cells("A4:J4")
+    ws.row_dimensions[4].height = 46
     _hdr(ws, 6, ["Corridor", "Routes", "Boardings 2026 (thousand)", "Share without a valid fare, no inspector "
-                 "about (%)", "Lost fare revenue 2027 (CAD thousand)", "Band low", "Band high", "Recoverable at 60% "
-                 "(CAD thousand)", "Program cost 2027 (CAD thousand)", "Line: cost over 0.60 (CAD thousand)",
-                 "Clears the line"], [12, 10, 13, 15, 14, 10, 10, 14, 13, 14, 10])
-    order = sorted(NAMES, key=lambda n: -c[n]["lost_2027"])
-    for i, n in enumerate(order, 7):
-        d = F["corridors"][n]
-        b = F["lost_2027_bands"][n]
-        _row(ws, i, [n, d["routes"], d["boardings_2026"], d["no_fare_pct"], d["lost_2027"], b[0], b[1],
-                     d["recoverable_2027"], d["cost"], d["line"], d["clears"]],
-             [None, None, K0, P2, K1, K1, K1, K1, K1, K1, None], BOLD if n in call else BODY,
+                 "about (%)", "2027 boardings factor", "Lost fare revenue 2027 (CAD thousand)", "Program cost 2027 "
+                 "(CAD thousand)", "Line: cost over 0.60 (CAD thousand)", "Over or under the line (%)", "Funded"],
+         [12, 10, 13, 15, 11, 14, 13, 14, 12, 9])
+    c = F["corridors"]
+    for i, n in enumerate(NAMES, 7):
+        d = c[n]
+        _row(ws, i, [n, d["routes"], d["boardings_2026"], d["no_fare_pct"], d["factor_2027"], d["lost_2027"], d["cost"],
+                     d["line"], d["over_line_pct"], d["clears"]],
+             [None, None, K0, P2, "0.000", K1, K1, K1, "+0.0;-0.0;0.0", None], BOLD if n in call else BODY,
              PICK if n in call else None)
-    last = 6 + len(order)
-    _row(ws, last + 1, ["Funded corridors", None, None, None, round(sum(c[n]["lost_2027"] for n in call), 1), None,
-                        None, round(sum(c[n]["recoverable_2027"] for n in call), 1),
-                        round(sum(c[n]["cost"] for n in call), 1), None, None],
-         [None, None, None, None, K1, None, None, K1, K1, None, None], BOLD, SUB)
-    _note(ws, "A%d" % (last + 3),
-          "Boardings: passages in through any door in revenue service (PCS-2 section 1), restored for the passages the "
-          "door counters did not record. Share: riders checked without a valid fare when no inspection is under way on "
-          "the vehicle and none has been seen on the corridor that day (RP-1 section 2.3), 2024 to 2026 checks, "
-          "weighted across time bands by 2026 boardings. Lost revenue: 2026 boardings by band on the 2027 service "
-          "plan's factor, times the share, times Finance's 2026 average fare per paid boarding (RP-1 section 2.4). "
-          "Bands: the spread of the %d pairs of rebuilds of both estimates that pass their tests (sheet 5) with a "
-          "quarter of that spread added each side; no pair changes the set." % F["steps"]["variants"], "K%d" % (last + 3), 66)
-    ch = BarChart()
-    ch.type = "col"
-    ch.grouping = "clustered"
-    ch.title = "Lost fare revenue 2027 against each corridor's line"
-    ch.y_axis.title = "CAD thousand"
-    ch.y_axis.numFmt = "#,##0"
-    ch.y_axis.majorGridlines = None
-    ch.height, ch.width = 8.0, 20.0
-    ch.add_data(Reference(ws, min_col=5, min_row=6, max_row=last), titles_from_data=True)
-    ch.add_data(Reference(ws, min_col=10, min_row=6, max_row=last), titles_from_data=True)
-    ch.set_categories(Reference(ws, min_col=1, min_row=7, max_row=last))
-    ch.series[0].graphicalProperties.solidFill = "1F4E5F"
-    ch.series[0].graphicalProperties.line.solidFill = "1F4E5F"
-    ch.series[1].graphicalProperties.solidFill = "C9A66B"
-    ch.series[1].graphicalProperties.line.solidFill = "C9A66B"
-    ch.legend.position = "b"
-    ws.add_chart(ch, "A%d" % (last + 5))
-    for i in range(7, last + 1):
-        ws.cell(row=i, column=11).alignment = Alignment(horizontal="center")
+        ws.cell(row=i, column=10).alignment = Alignment(horizontal="center")
+    last = 6 + R
+    _note(ws, "A%d" % (last + 2),
+          "Boardings (sheet 1): passages in through any door in revenue service (PCS-2 section 1), restored for the "
+          "passages the door counters did not record. Share (sheet 2): riders checked without a valid fare when no "
+          "inspection is under way on the vehicle and none has been seen on the corridor that day (RP-1 section 2.3), "
+          "checks of 2024 to 2026, the four time bands weighted by the boardings the counters recorded. Factor (sheet "
+          "3): the 2027 Annual Service Plan's planning basis applied to its timetable changes. Lost revenue (sheet 4): "
+          "band by band, 2026 boardings times the share, times the factor and Finance's 2026 average fare per paid "
+          "boarding (RP-1 section 2.4).", "J%d" % (last + 2), 66)
     ws.freeze_panes = "B7"
 
 
 def sheet_boardings(wb, F, X):
     ws = wb.create_sheet("1 Boardings 2026")
-    h = F["corridors"]["Holt"]
-    _title(ws, "Holt carried {:,} thousand boardings in 2026; its counters recorded {:,} thousand".format(
+    h = F["corridors"]["Ashby"]
+    _title(ws, "Ashby carried {:,} thousand boardings in 2026; its counters recorded {:,} thousand".format(
         int(h["boardings_2026"]), int(h["recorded_boardings_2026"])),
            "Boardings by corridor and time band, calendar 2026, thousand. Recorded: passages in from the counter "
            "record, trips in revenue service, the first upload of each month's summaries, routes mapped through the "
@@ -185,7 +159,7 @@ def sheet_boardings(wb, F, X):
            "the passages per door of its trip group, then each trip group closed so passages in equal passages out.",
            "H")
     _hdr(ws, 4, ["Corridor", "Time band", "Recorded passages in (thousand)", "Boardings, restored (thousand)",
-                 "Not recorded (%)"], [12, 17, 15, 15, 12])
+                 "Not recorded (%)", "Band low (thousand)", "Band high (thousand)"], [12, 17, 15, 15, 12, 12, 12])
     row = 5
     for n in NAMES:
         for b in BANDS:
@@ -194,8 +168,9 @@ def sheet_boardings(wb, F, X):
                            round(100 * (1 - d["recorded_boardings"] / d["boardings_2026"]), 1)], [None, None, K1, K1, "0.0"])
             row += 1
         c = F["corridors"][n]
-        _row(ws, row, [n, "Year", c["recorded_boardings_2026"], c["boardings_2026"], c["miss_pct"]],
-             [None, None, K0, K0, "0.0"], BOLD, SUB)
+        bb = F["boardings_2026_bands"][n]
+        _row(ws, row, [n, "Year", c["recorded_boardings_2026"], c["boardings_2026"], c["miss_pct"], bb[0], bb[1]],
+             [None, None, K0, K0, "0.0", K0, K0], BOLD, SUB)
         row += 1
     # the fitted miss by sensor type and side
     cv = F["steps"]["curve"]
@@ -229,16 +204,17 @@ def sheet_boardings(wb, F, X):
 
 def sheet_rate(wb, F, X):
     ws = wb.create_sheet("2 No-fare share")
-    g = F["corridors"]["Garrow"]
+    g = F["corridors"]["Garrow"]  # the corridor whose share the record understates most against its line
     _title(ws, "%.2f per cent of Garrow's riders travel without a valid fare when no inspector is about; %.2f per "
            "cent are recorded" % (g["no_fare_pct"], g["recorded_no_fare_pct"]),
            "Share of riders checked without a valid fare, by corridor and time band, checks of 2024 to 2026. "
            "Recorded: all checks as keyed. No inspector about (RP-1 section 2.3): the fitted share at a plain-clothes "
-           "check at the stop where the officers board, at the start of a sweep.", "H")
+           "check at the stop where the officers board, at the start of a sweep. A corridor's year share weights its "
+           "four time bands by the passages in its counters recorded in 2026.", "H")
     D = X["G"]["D"]
     n, f = core.cells(D, np.ones(len(D), bool))
     _hdr(ws, 4, ["Corridor", "Time band", "Riders checked", "Without a valid fare", "Recorded share (%)",
-                 "Share, no inspector about (%)"], [12, 17, 12, 12, 13, 14])
+                 "Share, no inspector about (%)", "Band low (%)", "Band high (%)"], [12, 17, 12, 12, 13, 14, 10, 10])
     row = 5
     for c, nm in enumerate(NAMES):
         for b, bl in enumerate(BANDS):
@@ -247,8 +223,9 @@ def sheet_rate(wb, F, X):
                  [None, None, K0, K0, P2, P2])
             row += 1
         cc = F["corridors"][nm]
+        bb = F["no_fare_pct_bands"][nm]
         _row(ws, row, [nm, "Year, by boardings", int(n[c].sum()), int(f[c].sum()), cc["recorded_no_fare_pct"],
-                       cc["no_fare_pct"]], [None, None, K0, K0, P2, P2], BOLD, SUB)
+                       cc["no_fare_pct"], bb[0], bb[1]], [None, None, K0, K0, P2, P2, P2, P2], BOLD, SUB)
         row += 1
     Xd, nc = core.design(D, "base", ("u", "k", "uk", "h"))
     beta = core.glm(Xd, D[:, 6], D[:, 5], "log")
@@ -277,12 +254,46 @@ def sheet_rate(wb, F, X):
     ws.freeze_panes = "C5"
 
 
+def sheet_factor(wb, F, X):
+    ws = wb.create_sheet("3 2027 factor")
+    fx = F["factor_2027"]
+    hi, lo = max(NAMES, key=lambda n: fx[n]), min(NAMES, key=lambda n: fx[n])
+    _title(ws, "The 2027 timetable changes lift boardings most on %s (%.3f) and cut them most on %s (%.3f)" % (
+        hi, fx[hi], lo, fx[lo]),
+           "2027 Annual Service Plan, planning basis: planned 2027 boardings = 2026 boardings x (1 + 1.2 per cent "
+           "underlying growth) x (1 + 0.40 x the corridor's change in weekday service hours); each route's change "
+           "weighted by its 2026 weekday service hours and counted for the months of 2027 it runs (from the first of "
+           "the month it takes effect to December).", "I")
+    _hdr(ws, 4, ["Route", "Corridor", "Takes effect", "Months of 2027 it runs", "Weekday service hours, change (%)",
+                 "Weekday service hours, 2026", "Weight in the corridor", "Contribution to the corridor's change (%)"],
+         [9, 12, 16, 11, 13, 13, 11, 14])
+    row = 5
+    for x in F["plan"]:
+        _row(ws, row, [x["route"], x["corridor"], x["takes_effect"], x["months"], x["change_pct"], x["hours_2026"],
+                       x["weight"], x["part_pct"]], [None, None, None, "0", "+0.0;-0.0;0.0", "0.0", "0.000", "+0.00;-0.00;0.00"])
+        row += 1
+    row += 1
+    _hdr(ws, row, ["Corridor", "", "Change in weekday service hours, 2027 (%)", "2027 boardings factor"])
+    row += 1
+    for n in NAMES:
+        _row(ws, row, [n, None, F["service_change_pct"][n], F["factor_2027"][n]], [None, None, "+0.00;-0.00;0.00", "0.000"],
+             BOLD)
+        row += 1
+    _note(ws, "A%d" % (row + 1),
+          "The factor is stated to three decimals, as the plan states its factors. Counting every change for the whole "
+          "year would put %s at %.3f; averaging a corridor's two routes plainly moves %d of the eight factors." % (
+              hi, F["factor_readings"]["full_year"][hi],
+              sum(1 for n in NAMES if F["factor_readings"]["unweighted"][n] != F["factor_2027"][n])), "H%d" % (row + 1), 30)
+    ws.freeze_panes = "C5"
+
+
 def sheet_lost(wb, F, X):
-    ws = wb.create_sheet("3 Lost revenue 2027")
-    _title(ws, "From 2026 boardings to fare revenue lost in 2027, by corridor and time band",
-           "2027 boardings: 2026 boardings times the 2027 service plan's boardings factor. Unpaid boardings: 2027 "
-           "boardings times the share without a valid fare, no inspector about. Lost revenue: unpaid boardings times "
-           "Finance's 2026 average fare per paid boarding (cost schedule).", "J")
+    ws = wb.create_sheet("4 Lost revenue 2027")
+    call = F["call"]
+    _title(ws, "Fare revenue lost in 2027 clears the line on %s and %s" % (", ".join(call[:-1]), call[-1]),
+           "2027 boardings: 2026 boardings (sheet 1) times the 2027 factor (sheet 3). Unpaid boardings: 2027 boardings "
+           "times the share without a valid fare, no inspector about (sheet 2). Lost revenue: unpaid boardings times "
+           "Finance's 2026 average fare per paid boarding (cost schedule), summed over the four time bands.", "J")
     _hdr(ws, 4, ["Corridor", "Time band", "Boardings 2026 (thousand)", "2027 factor", "Boardings 2027 (thousand)",
                  "Share, no inspector about (%)", "Unpaid boardings 2027 (thousand)", "Average fare (CAD)",
                  "Lost revenue 2027 (CAD thousand)"], [12, 11, 13, 9, 13, 13, 13, 10, 14])
@@ -291,16 +302,43 @@ def sheet_lost(wb, F, X):
         c = F["corridors"][nm]
         for bl in BANDS:
             d = F["bands"][nm][bl]
-            _row(ws, row, [nm, bl, d["boardings_2026"], c["growth"], d["boardings_2027"], d["no_fare_pct"],
+            _row(ws, row, [nm, bl, d["boardings_2026"], c["factor_2027"], d["boardings_2027"], d["no_fare_pct"],
                            d["unpaid_2027"], c["fare"], d["lost_2027"]], [None, None, K1, "0.000", K1, P2, K2, "0.00", K1])
             row += 1
-        _row(ws, row, [nm, "Year", c["boardings_2026"], c["growth"], c["boardings_2027"], c["no_fare_pct"], None,
-                       c["fare"], c["lost_2027"]], [None, None, K0, "0.000", K0, P2, None, "0.00", K1], BOLD, SUB)
+        _row(ws, row, [nm, "Year", c["boardings_2026"], c["factor_2027"], c["boardings_2027"], None, None,
+                       c["fare"], c["lost_2027"]], [None, None, K0, "0.000", K0, None, None, "0.00", K1], BOLD, SUB)
         row += 1
     _note(ws, "A%d" % (row + 1),
           "Band rows are rounded for display; each corridor's year row is computed from unrounded figures, so the "
           "band rows may not add to it in the last digit. The share and the fare are held at their measured values "
           "for 2027 (RP-1 section 2.4).", "I%d" % (row + 1), 30)
+    row += 3
+    top = row
+    _hdr(ws, row, ["Corridor", "Lost revenue 2027 (CAD thousand)", "Line: cost over 0.60 (CAD thousand)",
+                   "Recoverable at 60% (CAD thousand)", "Program cost 2027 (CAD thousand)", "Funded"])
+    for nm in NAMES:
+        row += 1
+        c = F["corridors"][nm]
+        _row(ws, row, [nm, c["lost_2027"], c["line"], c["recoverable_2027"], c["cost"], c["clears"]],
+             [None, K1, K1, K1, K1, None], BOLD if nm in call else BODY, PICK if nm in call else None)
+        ws.cell(row=row, column=6).alignment = Alignment(horizontal="center")
+    ch = BarChart()
+    ch.type = "col"
+    ch.grouping = "clustered"
+    ch.title = "Lost fare revenue 2027 against each corridor's line"
+    ch.y_axis.title = "CAD thousand"
+    ch.y_axis.numFmt = "#,##0"
+    ch.y_axis.majorGridlines = None
+    ch.height, ch.width = 8.0, 20.0
+    ch.add_data(Reference(ws, min_col=2, min_row=top, max_row=row), titles_from_data=True)
+    ch.add_data(Reference(ws, min_col=3, min_row=top, max_row=row), titles_from_data=True)
+    ch.set_categories(Reference(ws, min_col=1, min_row=top + 1, max_row=row))
+    ch.series[0].graphicalProperties.solidFill = "1F4E5F"
+    ch.series[0].graphicalProperties.line.solidFill = "1F4E5F"
+    ch.series[1].graphicalProperties.solidFill = "C9A66B"
+    ch.series[1].graphicalProperties.line.solidFill = "C9A66B"
+    ch.legend.position = "b"
+    ws.add_chart(ch, "H%d" % top)
     ws.freeze_panes = "C5"
 
 
@@ -330,7 +368,7 @@ PROFILE_LABEL = [("golden", "This workbook's joint fit"), ("recorded", "The shar
 
 
 def sheet_rivals(wb, F, X):
-    ws = wb.create_sheet("4 Other readings")
+    ws = wb.create_sheet("5 Other readings")
     _title(ws, "Every other reading of the two records funds a different set: the shortcuts fail the records' own "
            "checks, and the joint fit read at another condition is not the rate the policy defines",
            "Lost fare revenue 2027 by corridor (CAD thousand) under each reading, the corridors it would fund, and "
@@ -377,11 +415,11 @@ def sheet_rivals(wb, F, X):
     ws.merge_cells("A%d:B%d" % (row, row))
     row += 2
     _row(ws, row, ["Rebuilds of this workbook's estimates: lowest", None] + [S["family_min"][n] for n in NAMES] +
-         ["Ashby, Brook, Garrow, Holt", None, None, None], [None, None] + [K1] * 8 + [None] * 4)
+         [", ".join(F["call"]), None, None, None], [None, None] + [K1] * 8 + [None] * 4)
     ws.merge_cells("A%d:B%d" % (row, row))
     row += 1
     _row(ws, row, ["Rebuilds of this workbook's estimates: highest", None] + [S["family_max"][n] for n in NAMES] +
-         ["Ashby, Brook, Garrow, Holt", None, None, None], [None, None] + [K1] * 8 + [None] * 4)
+         [", ".join(F["call"]), None, None, None], [None, None] + [K1] * 8 + [None] * 4)
     ws.merge_cells("A%d:B%d" % (row, row))
     row += 2
     _hdr(ws, row, ["The counter record's checks, by way of restoring the counts", "", "Closing gap", "Type disagreement",
@@ -422,7 +460,7 @@ def sheet_rivals(wb, F, X):
 
 
 def sheet_rebuilds(wb, F, X):
-    ws = wb.create_sheet("5 Rebuilds")
+    ws = wb.create_sheet("6 Rebuilds")
     S = F["steps"]
     cb, eb = S["counter_rebuilds"], S["condition_rebuilds"]
     _title(ws, "%d rebuilds of the counter fit and %d of the share fit: %d and %d admitted, %d more banded, %s pairs "
@@ -437,25 +475,25 @@ def sheet_rebuilds(wb, F, X):
            "of the day. Each row carries its definition, its test and why." % (
                cb["gap_max"], cb["dev_max"], cb["quiet_max"], round(100 * eb["p_min"]), eb["scale"]), "J")
     _hdr(ws, 4, ["Counter rebuild", "Definition", "Closing gap", "Ratio to the base fit's", "Type disagreement",
-                 "Off zero at one passage per door (%)", "Holt boardings 2026 (thousand)", "Verdict", "Why"],
+                 "Off zero at one passage per door (%)", "Ashby boardings 2026 (thousand)", "Verdict", "Why"],
          [34, 70, 10, 11, 11, 13, 13, 10, 40])
     row = 5
     for x in cb["rows"]:
         _row(ws, row, [x["name"], x["defn"], x["closing_gap"], x["gap_ratio"], x["type_disagreement"],
-                       x["missed_at_one_pct"], x["holt_boardings"], x["verdict"], x["why"] or None],
+                       x["missed_at_one_pct"], x["m1_boardings"], x["verdict"], x["why"] or None],
              [None, None, "0.00", "0.00", "0.0", "0.00", K0, None, None], BOLD if x["name"] == "base" else BODY)
         for col in (2, 9):
             ws.cell(row=row, column=col).alignment = Alignment(wrap_text=True, vertical="top")
         row += 1
     row += 1
     _hdr(ws, row, ["Share rebuild", "Definition", "Terms against the base", "Scaled deviance against the base",
-                   "Deciding p", "AIC against the base", "Garrow share (%)", "Calder lost 2027 (CAD thousand)",
+                   "Deciding p", "AIC against the base", "Garrow share (%)", "Corridors funded",
                    "Verdict", "Why"])
     row += 1
     for x in eb["rows"]:
-        _row(ws, row, [x["name"], x["defn"], x["terms"], x["scaled_deviance"], x["p"], x["aic"], x["garrow_pct"],
-                       x["calder"], x["verdict"], x["why"]],
-             [None, None, "+0;-0;0", "+0.0;-0.0;0.0", '[<0.0001]"under 0.0001";0.0000', "+0.0;-0.0;0.0", P2, K1, None, None],
+        _row(ws, row, [x["name"], x["defn"], x["terms"], x["scaled_deviance"], x["p"], x["aic"],
+                       x["rate_m2_recorded_weights"], ", ".join(x["files"]), x["verdict"], x["why"]],
+             [None, None, "+0;-0;0", "+0.0;-0.0;0.0", '[<0.0001]"under 0.0001";0.0000', "+0.0;-0.0;0.0", P2, None, None, None],
              BOLD if x["name"] == "base" else BODY)
         for col in (2, 10):
             ws.cell(row=row, column=col).alignment = Alignment(wrap_text=True, vertical="top")
@@ -469,6 +507,7 @@ def workbook(F, X, path):
     sheet_call(wb, F, X)
     sheet_boardings(wb, F, X)
     sheet_rate(wb, F, X)
+    sheet_factor(wb, F, X)
     sheet_lost(wb, F, X)
     sheet_rivals(wb, F, X)
     sheet_rebuilds(wb, F, X)

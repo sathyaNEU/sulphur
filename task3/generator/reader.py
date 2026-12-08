@@ -1,6 +1,6 @@
 """Read target/ back into core.py's arrays, from the shipped files alone: the counter record as core.py's cells and
 the check log as core.py's D (columns corridor, band, uniformed, stop order, hours into the sweep, riders checked,
-riders with no valid fare), plus the filed constants (plan factor, average fare, stops, cost).
+riders with no valid fare), plus the filed constants (the plan's changes and its factor, average fare, stops, cost).
 
 The conforming is the reflex every route performs: out-of-service runs set aside, a re-posted upload dropped (the
 first load is the record), route numbers mapped through the route register, May's split rows summed, the sensor type
@@ -103,6 +103,36 @@ def _sheet(path, name):
     return [r_ for r_ in ws.iter_rows(values_only=True)]
 
 
+PLAN_TREND, PLAN_ELAST = 0.012, 0.40      # the plan's Planning basis sheet: 1.2 per cent underlying growth, 0.40
+MONTHS_RUN = {"January": 12, "May": 8, "September": 4}   # a change runs from the first of its month to December
+
+
+def plan_changes(target):
+    """The plan's timetable changes, one per corridor route: route, corridor index, the month it takes effect, the
+    change in weekday service hours (per cent) and the route's 2026 weekday service hours."""
+    out = []
+    on = False
+    for r_ in _sheet(os.path.join(target, "service_plan_2027.xlsx"), "Timetable changes"):
+        if r_ and r_[0] == "Route":
+            on = True
+            continue
+        if on and r_ and r_[0] is not None:
+            day, month, year = str(r_[3]).split()
+            assert day == "1" and year == "2027", r_
+            out.append(dict(route=int(r_[0]), c=NAMES.index(r_[1]), month=month, chg=float(r_[4]), hours=float(r_[5])))
+    return out
+
+
+def plan_factor(plan, how="golden"):
+    """The 2027 boardings factor by corridor on the plan's Planning basis, to three decimals."""
+    num, den = np.zeros(8), np.zeros(8)
+    for x in plan:
+        m = 12 if how == "full_year" else MONTHS_RUN[x["month"]]
+        num[x["c"]] += x["hours"] * x["chg"] / 100.0 * m / 12.0
+        den[x["c"]] += x["hours"]
+    return np.round((1 + PLAN_TREND) * (1 + PLAN_ELAST * num / den), 3)
+
+
 def filed(target):
     """The plan's factor, finance's average fare, the stops covered and the corridor cost, by corridor (NAMES order),
     and the recoverable share from the policy's funding rule."""
@@ -116,17 +146,17 @@ def filed(target):
             if on and r_ and r_[0] in NAMES:
                 out[r_[0]] = r_
         return out
-    pl = table(_sheet(os.path.join(target, "service_plan_2027.xlsx"), "2027 factors"))
+    plan = plan_changes(target)
     co = table(_sheet(os.path.join(target, "cost_schedule_2027.xlsx"), "Program cost 2027"))
     fa = table(_sheet(os.path.join(target, "cost_schedule_2027.xlsx"), "Average fare 2026"))
-    growth = np.array([float(pl[n][2]) for n in NAMES])
+    growth = plan_factor(plan)
     fare = np.array([float(fa[n][1]) for n in NAMES])
     stops = np.array([int(co[n][2]) for n in NAMES])
     team = np.array([float(co[n][1]) for n in NAMES])
     per_stop = np.array([float(co[n][3]) for n in NAMES])
     cost = team + per_stop * stops
     assert np.allclose(cost, [float(co[n][5]) for n in NAMES], atol=0.051)
-    return dict(growth=growth, fare=fare, stops=stops, cost=cost, rho=0.60)
+    return dict(growth=growth, fare=fare, stops=stops, cost=cost, rho=0.60, plan=plan)
 
 
 def read_all(target):

@@ -80,7 +80,7 @@ def fleet(G):
         mu = r.uniform(0.6, 1.5)
         r.lognormal(0, 0.04, S)
         Rt = W["routes"][k]
-        assert S == Rt["S"] and abs(mu - Rt["mu"]) < 1e-15 and np.allclose(tmix, Rt["tmix"], atol=0, rtol=0), k
+        assert S == Rt["S"] and abs(mu - Rt["mu"]) < 1e-15 and np.allclose(tmix, Rt["tmix_drawn"], atol=0, rtol=0), k
     vtype = r.choice(4, 160, p=[0.25, 0.3, 0.3, 0.15])
     q = np.random.default_rng(92_000 + SEED)
     series = {0: (1100, 1240, (2011, 2013)), 1: (2300, 2480, (2015, 2017)), 2: (3400, 3590, (2018, 2021)),
@@ -263,6 +263,7 @@ def check_record():
     first = np.r_[0, np.flatnonzero(np.diff(ride)) + 1]
     K = np.diff(np.r_[first, len(ride)])
     rc = D[first, 0].astype(int)
+    rb = D[first, 1].astype(int)
     r_route = np.empty(nride, int)
     r_veh = np.empty(nride, int)
     r_dir = np.empty(nride, int)
@@ -272,7 +273,7 @@ def check_record():
         mu = np.array([core_mu(w, R_["k"]) for R_ in two])
         R_ = two[int(q.choice(2, p=mu / mu.sum()))]
         r_route[j] = R_["k"]
-        t = int(q.choice(4, p=w["W"]["routes"][R_["k"]]["tmix"]))
+        t = int(q.choice(4, p=w["W"]["routes"][R_["k"]]["tmix_band"][int(rb[j])]))   # the types the route runs in that band
         r_veh[j] = int(q.choice(pools[t]))
         r_dir[j] = int(q.integers(0, 2))
         r_j0[j] = int(q.integers(0, R_["S"] - int(K[j]) + 1))

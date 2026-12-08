@@ -68,10 +68,31 @@ def workbook_table(name, sheet, cols):
     return out
 
 
-plan = workbook_table("service_plan_2027.xlsx", "2027 factors", [2])
+def plan_factors():
+    """The 2027 factor by corridor from the plan's timetable changes, on the rule its Planning basis sheet states."""
+    wb = openpyxl.load_workbook(os.path.join(T, "service_plan_2027.xlsx"), data_only=True)
+    basis_ = " ".join(str(v) for r_ in wb["Planning basis"].iter_rows(values_only=True) for v in r_ if v is not None)
+    trend = float(re.search(r"\(1 \+ ([\d.]+) per cent underlying growth\)", basis_).group(1)) / 100
+    elast = float(re.search(r"\(1 \+ ([\d.]+) x the corridor's change", basis_).group(1))
+    num_, den_, rows_, on_ = np.zeros(len(CORR)), np.zeros(len(CORR)), [], False
+    for r_ in wb["Timetable changes"].iter_rows(values_only=True):
+        if r_ and r_[0] == "Route":
+            on_ = True
+            continue
+        if on_ and r_ and r_[0] is not None:
+            day, mon, yr = str(r_[3]).split()
+            months = 13 - ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+                           "October", "November", "December"].index(mon) - 1
+            i_ = CORR.index(r_[1])
+            num_[i_] += float(r_[5]) * float(r_[4]) / 100 * months / 12
+            den_[i_] += float(r_[5])
+            rows_.append((int(r_[0]), r_[1], day, yr, months))
+    return np.round((1 + trend) * (1 + elast * num_ / den_), 3), rows_
+
+
+growth, plan_rows = plan_factors()
 costs = workbook_table("cost_schedule_2027.xlsx", "Program cost 2027", [5])
 fares = workbook_table("cost_schedule_2027.xlsx", "Average fare 2026", [1])
-growth = np.array([plan[c][0] for c in CORR])
 fare = np.array([fares[c][0] for c in CORR])
 cost = np.array([costs[c][0] for c in CORR])
 line = cost / policy_share()
@@ -198,45 +219,49 @@ def fund(v):
 
 
 golden = lost(Bg, rate)
-holt, garrow = CORR.index("Holt"), CORR.index("Garrow")
-print("verify: %d counter stop rows kept, %d checks; Holt %.1f thousand, Garrow %.3f per cent" % (
-    len(st), len(c), Bg[holt].sum(), 100 * share(Bg, rate)[garrow]))
+m1, m2 = CORR.index("Ashby"), CORR.index("Garrow")
+s2 = 100 * share(Braw, rate)          # step 2: the time bands weighted by the passages in the counters recorded
+print("verify: %d counter stop rows kept, %d checks; Ashby %.1f thousand, Garrow %.3f per cent" % (
+    len(st), len(c), Bg[m1].sum(), s2[m2]))
 # ------------------------------------------------------------------------------------------------ against figures.json
-say(round(Bg[holt].sum()) == F["holt_boardings_2026"], "C1 Holt boardings 2026: %.1f against %s" % (
-    Bg[holt].sum(), F["holt_boardings_2026"]))
-say(round(100 * share(Bg, rate)[garrow], 2) == F["garrow_no_fare_pct"], "C2 Garrow share: %.3f against %s" % (
-    100 * share(Bg, rate)[garrow], F["garrow_no_fare_pct"]))
+say(len(plan_rows) == 16 and all(d_ == "1" and y_ == "2027" for _, _, d_, y_, _ in plan_rows),
+    "the plan: 16 route changes, each taking effect on the first of a month of 2027")
 for i, cn in enumerate(CORR):
-    say(round(golden[i], 1) == F["lost_2027"][cn], "lost 2027 %s: %.2f against %s" % (cn, golden[i], F["lost_2027"][cn]))
-    b = F["lost_2027_bands"][cn]
-    say(b[0] <= golden[i] <= b[1], "lost 2027 %s inside its stated band %s" % (cn, b))
-    cc = F["corridors"][cn]
-    say(round(Bg[i].sum()) == cc["boardings_2026"] and round(100 * share(Bg, rate)[i], 2) == cc["no_fare_pct"] and
-        round(line[i], 1) == cc["line"], "%s boardings, share and line agree" % cn)
+    b1, b2 = F["boardings_2026_bands"][cn], F["no_fare_pct_bands"][cn]
+    say(round(Bg[i].sum()) == F["boardings_2026"][cn] and b1[0] <= Bg[i].sum() <= b1[1],
+        "step 1 %s: %.1f against %s, inside %s" % (cn, Bg[i].sum(), F["boardings_2026"][cn], b1))
+    say(round(s2[i], 2) == F["no_fare_pct"][cn] and b2[0] <= s2[i] <= b2[1],
+        "step 2 %s: %.3f against %s, inside %s" % (cn, s2[i], F["no_fare_pct"][cn], b2))
+    say(growth[i] == F["factor_2027"][cn], "step 3 %s: %.3f against %s" % (cn, growth[i], F["factor_2027"][cn]))
+    say(b1[0] <= 0.97 * Bg[i].sum() + 0.5 and b1[1] >= 1.03 * Bg[i].sum() - 0.5 and
+        b2[0] <= 0.97 * s2[i] + 0.005 and b2[1] >= 1.03 * s2[i] - 0.005, "%s bands at least 3 per cent each side" % cn)
+    say(round(golden[i], 1) == F["lost_2027"][cn] and round(line[i], 1) == F["line"][cn],
+        "Combine %s: lost %.2f against %s, line %.1f" % (cn, golden[i], F["lost_2027"][cn], line[i]))
 say(fund(golden) == F["call"], "the call: %s" % ", ".join(fund(golden)))
 S = F["steps"]
-pairs = [("Holt recorded", Braw[holt].sum(), S["holt_recorded"], 0), ("Holt to the mean", Bmean[holt].sum(),
-                                                                        S["holt_to_mean"], 0),
-         ("Holt larger side", Bmax[holt].sum(), S["holt_larger_side"], 0),
-         ("Garrow recorded share", 100 * share(Bg, strat)[garrow], S["garrow_recorded_pct"], 2),
+pairs = [("Ashby recorded", Braw[m1].sum(), S["m1_recorded"], 0), ("Ashby to the mean", Bmean[m1].sum(), S["m1_to_mean"], 0),
+         ("Ashby larger side", Bmax[m1].sum(), S["m1_larger_side"], 0),
+         ("Garrow recorded share", 100 * share(Braw, strat)[m2], S["m2_recorded_pct"], 2),
          ("network recorded share", 100 * y.sum() / n.sum(), S["recorded_rate_network_pct"], 2)]
 for nm, v, want, dp in pairs:
     say(round(v, dp) == want, "%s: %.3f against %s" % (nm, v, want))
+say(all(round(Braw[i].sum()) == S["s1_recorded"][cn] for i, cn in enumerate(CORR)) and
+    all(round(100 * share(Braw, strat)[i], 2) == S["s2_recorded"][cn] for i, cn in enumerate(CORR)),
+    "each step's recorded figures by corridor agree")
 for nm, v in (("reflex", lost(Braw, strat)), ("sb_lost", lost(Braw, rate)), ("se_lost", lost(Bg, strat)),
               ("rigorous", lost(Bmean, rate_obs))):
     say(all(round(v[i], 1) == S[nm][cn] for i, cn in enumerate(CORR)), "%s route by corridor agrees" % nm)
 direct = lost(Braw, np.repeat((np.bincount(ci, y, NC) / np.bincount(ci, n, NC))[:, None], NB, 1))
 say(all(round(direct[i], 1) == S["direct"][cn] for i, cn in enumerate(CORR)), "direct route by corridor agrees")
-say(fund(lost(Braw, strat)) == ["Ashby", "Brook"], "the records read as they stand fund Ashby and Brook only")
+say(fund(lost(Braw, strat)) == F["recorded_call"] == ["Brook", "Calder"], "the records read as they stand fund Brook and "
+    "Calder only")
 # ------------------------------------------------------------------------------------------------ the records' own checks
 # read at the conditions observed, the joint fit returns the recorded counts in every corridor and band
 fitted = n * np.exp(np.hstack([L, cond]) @ beta)
 fc = np.zeros((NC, NB))
 np.add.at(fc, (ci, cb), fitted)
 say(np.allclose(fc, yy, rtol=1e-6), "the joint fit's counts equal the recorded counts in every corridor and band")
-say(round(100 * share(Bg, strat)[garrow], 2) == S["garrow_recorded_pct"] and int(nn.min()) == S["smallest_cell_riders"],
-    "Garrow's recorded share %.2f; the smallest corridor and band holds %d riders checked" % (
-        100 * share(Bg, strat)[garrow], nn.min()))
+say(int(nn.min()) == S["smallest_cell_riders"], "the smallest corridor and band holds %d riders checked" % nn.min())
 below = 1 - share(Bg, strat) / share(Bg, rate)
 above = share(Bg, rate) / share(Bg, strat) - 1
 say([round(100 * below.min(), 1), round(100 * below.max(), 1)] == S["recorded_below_fitted_pct"] and
@@ -245,22 +270,20 @@ say([round(100 * below.min(), 1), round(100 * below.max(), 1)] == S["recorded_be
         100 * below.min(), 100 * below.max(), 100 * above.min(), 100 * above.max()))
 nfac = (Bg * rate).sum() / (Bg * strat).sum()
 nfl = lost(Bg, strat * nfac)
-say(round(nfac, 3) == S["network_factor"] and round(100 * share(Bg, strat * nfac)[garrow], 2) == S["garrow_network_factor_pct"]
-    and all(round(nfl[i], 1) == S["network_factor_lost"][cn] for i, cn in enumerate(CORR)),
-    "the network factor %.3f: Garrow %.2f, Calder %.1f, Holt %.1f" % (nfac, 100 * share(Bg, strat * nfac)[garrow],
-                                                                     nfl[CORR.index("Calder")], nfl[holt]))
+say(round(nfac, 3) == S["network_factor"] and round(100 * share(Braw, strat * nfac)[m2], 2) == S["m2_network_factor_pct"]
+    and all(round(nfl[i], 1) == S["network_factor_lost"][cn] for i, cn in enumerate(CORR)) and
+    fund(nfl) == S["network_factor_files"],
+    "the network factor %.3f: Garrow %.2f, Ashby %.1f against %.1f, funds %s" % (
+        nfac, 100 * share(Braw, strat * nfac)[m2], nfl[m1], line[m1], ", ".join(fund(nfl))))
 # the same fit read at the two other recording conditions (a uniformed team at the first stop at hour zero; plain
 # clothes at the first stop one hour in), and what the check rows show at the boarding stop one to two hours in
 for key, bump in (("read_uniformed", beta[NC * NB]), ("read_hour_one", beta[NC * NB + 3])):
     rr_ = rate * np.exp(bump)
     lr = lost(Bg, rr_)
     want = S["readings"][key]
-    say(round(100 * share(Bg, rr_)[garrow], 2) == want["garrow_pct"] and fund(lr) == want["files"] and
+    say(round(100 * share(Braw, rr_)[m2], 2) == want["m2_pct"] and fund(lr) == want["files"] != F["call"] and
         all(round(lr[i], 1) == want["lost"][cn] for i, cn in enumerate(CORR)),
-        "the fit read at %s: Garrow %.2f, funds %s" % (want["label"], 100 * share(Bg, rr_)[garrow], ", ".join(fund(lr))))
-say(fund(lost(Bg, rate * np.exp(beta[NC * NB]))) == ["Ashby", "Brook"] and
-    fund(lost(Bg, rate * np.exp(beta[NC * NB + 3]))) == ["Ashby", "Brook", "Garrow"],
-    "read uniformed the fit funds Ashby and Brook only; read at hour one, Ashby, Brook and Garrow")
+        "the fit read at %s: Garrow %.2f, funds %s" % (want["label"], 100 * share(Braw, rr_)[m2], ", ".join(fund(lr))))
 win = (h >= 1.0) & (h < 2.0)
 pa, pb = (u == 0) & (k == 0) & win, (u == 1) & (k == 0) & win
 shr = lambda m: y[m].sum() / n[m].sum()
@@ -277,8 +300,8 @@ say(round(h[u == 0].min(), 2) == pn["first_plain_h"] and int(((u == 1) & (k == 0
         h[u == 0].min(), ((u == 1) & (k == 0) & (h < 0.25)).sum()))
 # annex A's single-file tolerance laid flat on the recorded passages
 vend = lost(Braw * 1.01, rate)
-say(round(Braw[holt].sum() * 1.01) == S["holt_vendor"] and all(round(vend[i], 1) == S["vendor_lost"][cn] for i, cn in enumerate(CORR)),
-    "annex A's 1 per cent laid flat: Holt %.0f thousand" % (Braw[holt].sum() * 1.01))
+say(round(Braw[m1].sum() * 1.01) == S["m1_vendor"] and all(round(vend[i], 1) == S["vendor_lost"][cn] for i, cn in enumerate(CORR)),
+    "annex A's 1 per cent laid flat: Ashby %.0f thousand" % (Braw[m1].sum() * 1.01))
 # the condition profile: recorded against fitted no-fare riders over dress x stop order x hours, per 100 recorded
 pkey = (u.astype(int) * 4 + np.minimum(k, 3).astype(int)) * 4 + np.digitize(h, [1.0, 2.0, 4.0])
 
@@ -338,36 +361,32 @@ rows = {r_["corridor"]: r_ for r_ in csv.DictReader(open(os.path.join(GD, "corri
                                                          encoding="utf-8"))}
 for i, cn in enumerate(CORR):
     r_ = rows[cn]
-    say(int(r_["boardings_2026_thousand"]) == round(Bg[i].sum()) and
-        r_["no_fare_share_no_inspector_pct"] == "%.2f" % (100 * share(Bg, rate)[i]) and
+    say(int(r_["boardings_2026_thousand"]) == round(Bg[i].sum()) and r_["no_fare_share_no_inspector_pct"] == "%.2f" % s2[i]
+        and r_["boardings_factor_2027"] == "%.3f" % growth[i] and
         r_["lost_fare_revenue_2027_cad_thousand"] == "%.1f" % golden[i] and r_["line_cad_thousand"] == "%.1f" % line[i]
-        and r_["clears_line"] == ("yes" if golden[i] >= line[i] else "no"), "golden CSV %s re-derived" % cn)
+        and r_["funded"] == ("yes" if golden[i] >= line[i] else "no"), "golden CSV %s re-derived" % cn)
 ws = openpyxl.load_workbook(os.path.join(GD, "inspection_program_2027.xlsx"), data_only=True)["Call"]
 got = {row[0]: row for row in ws.iter_rows(values_only=True) if row and row[0] in CORR}
 for i, cn in enumerate(CORR):
-    say(got[cn][4] == round(golden[i], 1) and got[cn][2] == round(Bg[i].sum()) and abs(got[cn][9] - line[i]) < 0.05,
-        "workbook first sheet %s re-derived" % cn)
-say("**%s thousand boardings**" % "{:,}".format(int(round(Bg[holt].sum()))) in SUB, "submission component 1 re-derived")
-say("**%.2f per cent**" % (100 * share(Bg, rate)[garrow]) in SUB, "submission component 2 re-derived")
+    say(got[cn][2] == round(Bg[i].sum()) and got[cn][3] == round(s2[i], 2) and got[cn][4] == growth[i] and
+        got[cn][5] == round(golden[i], 1) and abs(got[cn][7] - line[i]) < 0.05, "workbook first sheet %s re-derived" % cn)
+for i, cn in enumerate(CORR):
+    say("%s: %s (band" % (cn, "{:,}".format(int(round(Bg[i].sum())))) in SUB and "%s: %.2f (band" % (cn, s2[i]) in SUB and
+        "%s: %.3f." % (cn, growth[i]) in SUB, "submission states %s's three step figures as re-derived" % cn)
 fr = re.search(r"## Final Recommendation\n\n(.+?)\n", SUB).group(1)
-say(fr.startswith("Fund the fare inspection program in 2027 on %s and %s" % (", ".join(fund(golden)[:-1]),
-                                                                          fund(golden)[-1])), "the recommendation names "
-    "the set re-derived")
-# ------------------------------------------------------------------------------------------------ the third ruling
-PJ = json.load(open(os.path.join(TASK, "pipeline.json"), encoding="utf-8"))["core"]["bands"]
-say(F["holt_boardings_2026_band"] == PJ["C1 Holt boardings 2026 (thousand)"] and
-    F["garrow_no_fare_pct_band"] == PJ["C2 Garrow no-fare rate (per cent)"] and
-    all(F["lost_2027_bands"][cn] == PJ[cn] for cn in CORR), "the ten bands are pipeline.json's core bands")
-say(S["variants"] == 1007, "the battery is 1,007 pairs beside the golden")
+fs_ = fund(golden)
+say(fr.startswith("Fund next year's fare inspection program on %s and %s, and not on" % (", ".join(fs_[:-1]), fs_[-1])),
+    "the recommendation names the set re-derived")
+say(S["variants"] == 971, "the battery is 971 pairs beside the golden")
 eb_, cb_ = S["condition_rebuilds"], S["counter_rebuilds"]
-say((eb_["admitted"], eb_["banded"], eb_["refused"]) == (7, 21, 42) and (cb_["admitted"], cb_["refused"]) == (36, 34),
-    "share rebuilds 7 admitted, 21 banded, 42 refused; counter rebuilds 36 admitted, 34 refused")
+say((eb_["admitted"], eb_["banded"], eb_["refused"]) == (5, 22, 43) and (cb_["admitted"], cb_["refused"]) == (36, 34),
+    "share rebuilds 5 admitted, 22 banded, 43 refused; counter rebuilds 36 admitted, 34 refused")
 shipped = SUB + " " + open(os.path.join(GD, "corridor_lost_fares_2027.csv"), encoding="utf-8").read() + " " + " ".join(
     str(v) for ws_ in openpyxl.load_workbook(os.path.join(GD, "inspection_program_2027.xlsx"), data_only=True)
     for row in ws_.iter_rows(values_only=True) for v in row if v is not None)
 say(not re.search(r"(?<![\d.])2 ?(per ?cent|%)|two per cent", shipped, re.I), "no 2 per cent in submission.md or the goldens")
 prm = open(os.path.join(TASK, "prompt.txt"), encoding="utf-8").read()
-say("when they see no inspector about" in prm and SUB.count("when they see no inspector about") >= 3,
+say("when they see no inspector about" in prm and SUB.count("when they see no inspector about") >= 2,
     "the prompt's phrase, mirrored where the blocks name the rate")
 if BAD:
     print("verify: %d disagreement(s)" % len(BAD))

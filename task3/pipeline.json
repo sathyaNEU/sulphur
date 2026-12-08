@@ -1,17 +1,17 @@
 {
  "task": "task3",
- "status": "DESIGN",
+ "status": "BUILD",
  "domain": "urban-regional-science",
  "subdomain": "municipal-service-demand-resource-allocation",
  "objective": "opportunity-sizing-decision",
- "stage": 2,
- "stage_name": "DESIGN",
+ "stage": 3,
+ "stage_name": "build",
  "updated": "2026-12-08",
  "doctrine": "throughout",
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "resume": "/build task3 from 3",
+ "resume": "/build task3 from 4",
  "call": "fund the 2027 fare inspection program on Ashby, Brook, Calder and Garrow; not on Dunmore, Elm, Fenner or Holt",
  "core": {
   "exit": 0,
@@ -143,6 +143,10 @@
   {
    "date": "2026-12-08",
    "event": "capacity re-draw by the architect: the service plan sets each cell's trips under a planning load (55 on a 40 ft bus, 80 on a 60 ft articulated), the heaviest four routes run the articulated buses, riders over capacity are left behind (capacities 75, 72 and 108 places, not filed); the largest true and recorded mean peak loads 60.4 and 56.9 of 75 and 82.7 and 82.7 of 108; the corridor names moved with the stream: SB opens Ashby, SE Garrow, the call Ashby, Brook, Calder and Garrow; v6: two hard steps lost 30, reflex 30, rigorous 30, run routes 37, 37, 30, 30; CORE PASS level 4, 34 rows; the whole pack re-cut at stage 3 (Build brief Addendum 33); FAIL  task3: 123 checks, 1 FAIL, 2 WARN"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "stage 3 green on the capacity world (Addendum 33): the whole pack re-cut (88,384 stop rows in 4,360 trip groups, 216,257 checks, 2,615,709 riders; largest true and recorded mean peak load 60.4 and 56.9 of 75, 82.7 and 82.7 of 108); core on the pack CORE PASS level 4, output md5 20709e8db70a7b95cc5f99bebb1d6012, the 24 graded figures and bands equal the note's; figures.json, effort.json (v6, three steps), goldens (CSV and workbook), submission.md in the blocks of 2026-12-07 (10,903 bytes) and metadata.json rewritten; checks.py 154 assertions (SF1's stop pins asserted as more at each stop, SF16's logit rows refused and filing the call, SF18's dress effect by corridor banded, as the new world measures them), verify.py PASS; effort.py pair estimate 30.0; gates.py task3 --full 0 FAIL, 3 WARN (precut, leak REVIEW, heart); audit_containers exit 0; target.zip md5 63b21c9d76e77b8e0aee41b5f5626ce5, task3_golden.zip md5 efe877e50c81944ae77377fc3b0cd684; next stage 4"
   }
  ],
  "build": {

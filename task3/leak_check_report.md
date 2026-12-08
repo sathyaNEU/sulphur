@@ -1,14 +1,14 @@
 # leak check, task3
 
-**Verdict: REVIEW.** 14 files read, 28 golden figures and 0 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 14 files read, 53 golden figures and 0 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: factor, garrow, condition, recorded, calder, sensor, golden, passages, conditions, counter, closing, vehicle, checks, component, counters, uniformed, balance, cleanest, larger, missed, record, profile, service, reflex, weighted
+Stump terms swept: condition, recorded, garrow, missed, revenue, reflex, result, calder, graded, conditions, golden, vehicle, strongest, misses, counters, sensor, record, counter, standard, dunmore, routes, generous, uniformed, stumps, effort
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `counting_standard.pdf`: 8 of 25 stump-paragraph terms appear (condition, recorded, sensor, passages, conditions, vehicle); read whether the document names the move
-- **REVIEW** `revenue_protection_policy.pdf`: 9 of 25 stump-paragraph terms appear (factor, garrow, recorded, calder, vehicle, checks); read whether the document names the move
+- **REVIEW** `counting_standard.pdf`: 10 of 25 stump-paragraph terms appear (condition, recorded, revenue, result, conditions, vehicle); read whether the document names the move
+- **REVIEW** `revenue_protection_policy.pdf`: 10 of 25 stump-paragraph terms appear (recorded, garrow, revenue, calder, vehicle, record); read whether the document names the move
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
