@@ -1,11 +1,11 @@
 {
  "task": "task34",
- "status": "BUILD",
+ "status": "DRAWING",
  "domain": "banking-credit-financial-risk",
  "subdomain": "expected-credit-loss-provisioning",
  "objective": "forecasting",
- "stage": 4,
- "stage_name": "check",
+ "stage": 1,
+ "stage_name": "draw",
  "updated": "2026-12-08",
  "doctrine": "throughout",
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the lender's servicing, collections and recovery systems and the world's process",
@@ -37,21 +37,25 @@
   {
    "date": "2026-12-08",
    "event": "stage 4, the judge's FIX_NOW in one pass, in the generator: the blocks define a standing over-payer (an instruction above the instalment due other than at the highest rate's instalment since settlement) with the stops after the 2026 cut that refute counting every instruction above it (120 against 118.7 at the base rate and 199.0 under the multiplier); state step 3's conventions (the stray read at the sale month's age, one pooled sale noise of 0.0069 fitted at each sale's age, the valuer's error variance 0.0043 as half the common intercept of the slopes' least-squares fit, the sale ratio over the valuation indexed to the sale month); give the populations of the first-miss check (148 stops on loans one instalment or more in advance, 2025 to October 2026), the 803 loans whose interest-only period ended in 2025 and the 3,948 cases defaulted by June 2024 (1,945 sold); and specify the box's one-effect route (step 2's stop model refitted, Investor 3.682). The policy's 6.3 reworded to the dwelling price indices held at their reporting-date levels up to the sale (a document change). The families widened on the cut pack to 11, 9 and 11 rebuilds (step 1: payout rates by repayment state and two combinations; step 2: three default hazards fitted directly; step 3: the reporting-date clock with its own sale noise and three spreads read from the sales), 1,089 crossings, all h t t h r h; every band the family's range plus half a per cent of the figure, never under 3 per cent. checks.py asserts each refusal under its fork id (SF15 payouts by 5.2, SF16 the over-payer row, SF17 the mixed clock, SF18 the default-month ratio, form A by months 24 to 59) and SF19 (the sales-read spreads inside every band), the route guard at 20 route figures inside a band and none on a deciding figure, and R3 (the hurried pass's nearest lost figure, Investor's loss given default, 1.01 per cent outside). The golden's routes sheet carries the two data-refused rivals and wraps its long rows. Rebuilt byte-identical, every graded figure but the bands and the call unchanged; gates.py --full: 12 PASS, precut and leak WARN (answered), heart BLOCK (the author's override, as recorded at stage 3)"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "send-back repair by the stump-architect (the judge's second pass, NOT_DETERMINISTIC on Investor's call): the published rate path re-timed (4.25 to December 2022, rises January to October 2023 in half and quarter points, the 2026 cuts as before) so the tape's 2022 conversions meet 2027's step-up of 0.530 (895 conversions within 0.01 of it); the interest-only book simulated again on its own streams (seed plus 30) and every other loan kept on the first cut's draw; Investor's carried allowance AUD 5.300 million; step 2's battery at sixteen forms reads Investor's interest-only rate 5.763 to 6.082 (5.840 filed) and all 1,792 rebuilds file the six calls. core.py exits 1 on two rows of step 3 once its battery takes the sales-read forms the cut pack already runs and three other cuts of the sales table: S3 on Eastlake worth 2.5 times the family's spread (3 is the floor), and step 3 lost with step 1 or step 2 earns 48 (45 is the gate). Not handed to the build: the one-hour box was overrun several times over and the candidate is handed back with its figures (DESIGN_NOTE.md, Repair candidate)"
   }
  ],
- "resume": "/build task34 at 4: the reader once more (policy 6.3 reworded; scratch leak-task34-r2) and the judge's second pass in determinism mode (determinism_check_report_pass2.md), spawned together; fix their findings in one pass; then stage 5 (gates on the final cut, audit_containers, READY); the heart BLOCK waits for the author's override before /approve",
+ "resume": "architect, after the author's word on step 3 (DESIGN_NOTE.md, Repair candidate, Ways out): either re-draw step 3's evidence (regional sales thick at Eastlake's valuation ages, the hurried figure lost on more books) or rule on step 3's family; then the note's remaining sections rewritten on the repaired world, core.py and precut.py to exit 0, status DESIGN, and /build task34 from 3 (the pack is cut again: the new rate path and interest-only book, Investor's carried AUD 5.300 million, render.py reading W.exit_t and W.exit_kind in place of its frame tracer). The heart BLOCK still waits for the author's override before /approve",
  "precut": {
-  "exit": 0,
+  "exit": 1,
   "date": "2026-12-08",
-  "last_line": "PASS  task34: 123 checks, 0 FAIL, 3 WARN"
+  "last_line": "FAIL  task34: 122 checks, 1 FAIL, 0 WARN"
  },
  "core": {
-  "exit": 0,
+  "exit": 1,
   "date": "2026-12-08",
-  "last_line": "CORE PASS level 5  task34",
+  "last_line": "CORE FAIL  task34: 2 failing checks",
   "seed": 3407
  },
- "level": 5,
+ "level": null,
  "guard_heart": {
   "date": "2026-12-08",
   "verdict": "BLOCK",

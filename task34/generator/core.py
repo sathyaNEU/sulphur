@@ -55,14 +55,24 @@ def rfun(d):
     return 0.10 + 0.08 * np.exp(-0.35 * (np.minimum(d, DMAX) - 1))
 
 
+RATE_LOW, RATE_HIGH = 4.25, 7.75
+# the published standard variable rate moves in half and quarter points: four half-point rises from January 2023,
+# then six quarter points, 7.75 from October 2023
+HIKE_FROM, HIKE_STEPS = 12, (0.50, 0.50, 0.50, 0.50, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25)
+CUT_PATH = {55: 6.75, 56: 6.0, 57: 5.25, 58: 4.75}       # July to October 2026; 4.25 from November 2026
+
+
 def rate_at(t):
-    if t <= 0:
-        return 3.25
-    if t <= 12:
-        return 3.25 + 4.5 * t / 12.0
+    """the standard variable rate: 4.25 per cent to December 2022, raised from January to October 2023 to 7.75, cut
+    from July 2026 and back at 4.25 from November 2026. Conversions before 2023 and those of 2027 meet the same
+    step-up."""
+    if t <= HIKE_FROM:
+        return RATE_LOW
+    if t <= HIKE_FROM + len(HIKE_STEPS):
+        return RATE_LOW + sum(HIKE_STEPS[:t - HIKE_FROM])
     if t <= 54:
-        return 7.75
-    return {55: 6.75, 56: 6.0, 57: 5.25, 58: 4.75}.get(t, 4.25)
+        return RATE_HIGH
+    return CUT_PATH.get(t, RATE_LOW)
 
 
 RATE = np.array([rate_at(t) for t in range(T0, T + H + 1)])     # index t - T0
@@ -88,6 +98,23 @@ DOSE = np.array([pmt(RATE[t - T0]) / (RATE[t - T0] / 1200.0) - 1.0 for t in rang
 
 def dose_at(t):
     return DOSE[np.clip(t, T0, T + H) - T0]
+
+
+def _first_cut_rate(t):
+    """the rate path of the first cut (3.25 to December 2021, 7.75 by December 2022). It prices nothing: the main
+    stream is run with its interest-only lives on it so that every other life keeps the first cut's draw, and those
+    interest-only lives are then set aside for the interest-only book simulated on its own stream (build_world)"""
+    if t <= 0:
+        return 3.25
+    if t <= 12:
+        return 3.25 + 4.5 * t / 12.0
+    if t <= 54:
+        return 7.75
+    return CUT_PATH.get(t, RATE_LOW)
+
+
+PLACEHOLDER_DOSE = np.array([pmt(_first_cut_rate(t)) / (_first_cut_rate(t) / 1200.0) - 1.0 for t in range(T0, T + H + 1)])
+IO_SEED = 30                                 # the interest-only book's own streams: SEED + 30, + 31, + 32
 
 
 # property side (step 3)
@@ -150,9 +177,9 @@ def bal_of(L0, typ, o, ioend, t):
     return L0 * (1.0 - np.minimum(AMORT * np.maximum(m, 0), 0.60))
 
 
-def build_world():
-    rng = np.random.default_rng(SEED)
-    slot_book = np.concatenate([np.full(NB[b], i, np.int8) for i, b in enumerate(BOOKS)])
+def _run(seed, slot_book, type_p, dose_table, seed_redraw, seed_cost):
+    """one population's months on its own streams: every slot holds a loan, replaced when it leaves"""
+    rng = np.random.default_rng(seed)
     n = len(slot_book)
     cap = n * 4
     Lf = {k: np.zeros(cap, dt) for k, dt in (("book", np.int8), ("typ", np.int8), ("grade", np.int8), ("vf", bool),
@@ -165,7 +192,7 @@ def build_world():
         ids = np.arange(cnt[0], cnt[0] + m)
         cnt[0] += m
         bk = slot_book[slots]
-        typ = pick(rng, TYPE_P, bk)
+        typ = pick(rng, type_p, bk)
         vf = (typ == 0) & (rng.random(m) < VF_SHARE)
         if initial:
             age = np.zeros(m)
@@ -190,7 +217,7 @@ def build_world():
         Lf["keep"][ids] = (typ == 0) & (rng.random(m) < KEEP_SHARE)
         Lf["o"][ids] = o
         Lf["ioend"][ids] = np.where(typ == 2, o + IO_TERM, -9999)
-        Lf["dose"][ids] = np.where(typ == 2, dose_at(o + IO_TERM), 0.0)
+        Lf["dose"][ids] = np.where(typ == 2, dose_table[np.clip(o + IO_TERM, T0, T + H) - T0], 0.0)
         Lf["pcl"][ids] = pcl
         Lf["L0"][ids] = lvr0 * v0
         Lf["tval"][ids] = o
@@ -221,7 +248,8 @@ def build_world():
     W.ELG = np.zeros((T + 1, n), bool)
     cases, pairs = [], []
     qbook = np.array([Q0[x] for x in BOOKS])
-    rk, rc = np.random.default_rng(SEED + 22), np.random.default_rng(SEED + 21)
+    rk, rc = np.random.default_rng(seed_redraw), np.random.default_rng(seed_cost)
+    exit_t, exit_kind = np.full(cap, 999, np.int32), np.zeros(cap, np.int8)
     for t in range(T0 + 1, T + 1):
         act = life >= 0
         lf = np.where(act, life, 0)
@@ -288,6 +316,8 @@ def build_world():
             W.NSW[t], W.RSW[t], W.RED[t] = ns, rs, red
             W.PRE_S[t], W.PRE_D[t], W.PRE_B[t] = pre_s, pre_d, pre_b
             W.GAIN[t], W.ELG[t] = gain, elg
+        exit_t[life[dflt]], exit_kind[life[dflt]] = t, 1
+        exit_t[life[close]], exit_kind[life[close]] = t, 2
         gone = np.where(dflt | close)[0]
         if len(gone):
             est = slot_book[gone] == 5
@@ -298,9 +328,60 @@ def build_world():
             stopped[gone], d[gone], b[gone] = False, 0, 0.0
     W.L = {k: v[:cnt[0]].copy() for k, v in Lf.items()}
     W.life, W.stopped, W.d, W.b = life.copy(), stopped.copy(), d.copy(), b.copy()
-    W.cases = np.array(cases, dtype=float)
-    W.pairs = np.array(pairs, dtype=float)
+    W.cases = np.array(cases, dtype=float).reshape(-1, 9)
+    W.pairs = np.array(pairs, dtype=float).reshape(-1, 5)
     W.slot_book = slot_book
+    W.exit_t, W.exit_kind = exit_t[:cnt[0]].copy(), exit_kind[:cnt[0]].copy()
+    return W
+
+
+TYPE_IO = {b: [0.0, 0.0, 1.0] for b in BOOKS}
+
+
+def build_world():
+    """the lender, in two populations that share nothing but the calendar. The principal-and-interest lives are the
+    main stream's (seed SEED, as first cut: its interest-only lives are placeholders, set aside here). The
+    interest-only book is simulated on its own streams under the rate path as published, one slot for each
+    interest-only loan the main stream opened with, each replaced by a new interest-only loan when it leaves. A change
+    to the interest-only process therefore moves no other loan's history. W.exit_t and W.exit_kind give each loan's
+    month and kind of exit (1 default, 2 paid out; 999 and 0 while on the book)."""
+    main_slots = np.concatenate([np.full(NB[b], i, np.int8) for i, b in enumerate(BOOKS)])
+    A = _run(SEED, main_slots, TYPE_P, PLACEHOLDER_DOSE, SEED + 22, SEED + 21)
+    first = A.L["typ"][:len(main_slots)] == 2
+    io_slots = np.concatenate([np.full(int((first & (main_slots == i)).sum()), i, np.int8) for i in range(len(BOOKS))])
+    B = _run(SEED + IO_SEED, io_slots, TYPE_IO, DOSE, SEED + IO_SEED + 2, SEED + IO_SEED + 1)
+    keep = A.L["typ"] != 2
+    newid = np.where(keep, np.cumsum(keep) - 1, -1).astype(np.int32)
+    nk = int(keep.sum())
+
+    def remap(x):
+        return np.where(x >= 0, newid[np.where(x >= 0, x, 0)], -1).astype(np.int32)
+    lifeA = remap(A.LIFE)
+    out = (A.LIFE >= 0) & (lifeA < 0)                      # slot-months of the placeholder lives
+    W = NS()
+    W.n = A.n + B.n
+    W.LIFE = np.concatenate([lifeA, np.where(B.LIFE >= 0, B.LIFE + nk, -1).astype(np.int32)], axis=1)
+    for k in ("STP", "D", "B", "EV", "NSW", "RSW", "RED", "PRE_S", "PRE_D", "PRE_B", "GAIN", "ELG"):
+        a = getattr(A, k).copy()
+        a[out] = 0
+        setattr(W, k, np.concatenate([a, getattr(B, k)], axis=1))
+    W.L = {k: np.concatenate([A.L[k][keep], B.L[k]]) for k in A.L}
+    ca, pa = A.cases[keep[A.cases[:, 0].astype(int)]].copy(), A.pairs[keep[A.pairs[:, 0].astype(int)]].copy()
+    ca[:, 0], pa[:, 0] = newid[ca[:, 0].astype(int)], newid[pa[:, 0].astype(int)]
+    cb, pb = B.cases.copy(), B.pairs.copy()
+    cb[:, 0] += nk
+    pb[:, 0] += nk
+    W.cases = np.concatenate([ca, cb])[np.argsort(np.concatenate([ca[:, 1], cb[:, 1]]), kind="stable")]
+    W.pairs = np.concatenate([pa, pb])[np.argsort(np.concatenate([pa[:, 3], pb[:, 3]]), kind="stable")]
+    lifeT = remap(A.life)
+    gone = (A.life >= 0) & (lifeT < 0)
+    W.life = np.concatenate([lifeT, np.where(B.life >= 0, B.life + nk, -1).astype(np.int32)])
+    W.stopped = np.concatenate([A.stopped & ~gone, B.stopped])
+    W.d = np.concatenate([np.where(gone, 0, A.d), B.d]).astype(np.int16)
+    W.b = np.concatenate([np.where(gone, 0.0, A.b), B.b])
+    W.slot_book = np.concatenate([main_slots, io_slots])
+    W.exit_t = np.concatenate([A.exit_t[keep], B.exit_t])
+    W.exit_kind = np.concatenate([A.exit_kind[keep], B.exit_kind])
     return W
 
 
@@ -312,7 +393,8 @@ def attrs(W, lf):
     return {k: L[k][lf] for k in ("book", "typ", "grade", "vf", "vol", "keep", "o", "ioend", "dose", "L0")}
 
 
-def fit_hazards(W, t_to=T, vf_split=True, d_groups=None, base_from=1, conv_form="decay", kmax=48, dose_term=True):
+def fit_hazards(W, t_to=T, vf_split=True, d_groups=None, base_from=1, conv_form="decay", kmax=48, dose_term=True,
+                adv_term=False, io_only=False):
     """stop, resume, redraw and closure hazards and the conversion effect, from loan-months 1..t_to"""
     ts = np.arange(base_from, t_to + 1)
     lf = W.LIFE[ts]
@@ -324,17 +406,22 @@ def fit_hazards(W, t_to=T, vf_split=True, d_groups=None, base_from=1, conv_form=
     paying = act & ~pre_s
     quiet = paying & (pre_b >= 0) & ((a["typ"] != 2) | (k < 0))
     vfk = a["vf"].astype(int) if vf_split else np.zeros_like(a["book"])
-    qb, gg, pv = np.full(6, 0.002), np.ones(4), np.ones(2)
-    for _ in range(40):                                   # main-effects Poisson fit: book x grade x habit
-        e = gg[a["grade"]] * pv[vfk]
+    adv = ((pre_b >= 1.0) & (a["typ"] == 0)).astype(int) if adv_term else np.zeros_like(a["book"])   # one instalment or more held
+    qb, gg, pv, pa = np.full(6, 0.002), np.ones(4), np.ones(2), np.ones(2)
+    for _ in range(40):                                   # main-effects Poisson fit: book x grade x habit (x advance held)
+        e = gg[a["grade"]] * pv[vfk] * pa[adv]
         qb = np.array([ns[quiet & (a["book"] == i)].sum() / max(e[quiet & (a["book"] == i)].sum(), 1e-9) for i in range(6)])
-        e = qb[a["book"]] * pv[vfk]
+        e = qb[a["book"]] * pv[vfk] * pa[adv]
         gg = np.array([1.0] + [ns[quiet & (a["grade"] == g)].sum() / max(e[quiet & (a["grade"] == g)].sum(), 1e-9) for g in (1, 2, 3)])
         gg = gg / gg[2]
-        e = qb[a["book"]] * gg[a["grade"]]
+        e = qb[a["book"]] * gg[a["grade"]] * pa[adv]
         pv = np.array([ns[quiet & (vfk == v)].sum() / max(e[quiet & (vfk == v)].sum(), 1e-9) if (quiet & (vfk == v)).any() else 1.0 for v in (0, 1)])
         pv = pv / pv[0]
-    base = qb[a["book"]] * gg[a["grade"]] * pv[vfk]
+        if adv_term:
+            e = qb[a["book"]] * gg[a["grade"]] * pv[vfk]
+            pa = np.array([ns[quiet & (adv == v)].sum() / max(e[quiet & (adv == v)].sum(), 1e-9) for v in (0, 1)])
+            pa = pa / pa[0]
+    base = qb[a["book"]] * gg[a["grade"]] * pv[vfk] * pa[adv]
     behind = paying & (pre_b < 0) & ((a["typ"] != 2) | (k < 0))
     am = ns[behind].sum() / base[behind].sum()
     r = np.zeros(DMAX + 1)
@@ -381,21 +468,86 @@ def fit_hazards(W, t_to=T, vf_split=True, d_groups=None, base_from=1, conv_form=
             if float((obs * np.log(mu2) - mu2).sum()) >= best[0] - 1.92:
                 inside.append((float(t2), float(A2)))
         conv_se["tau_lo"], conv_se["tau_hi"] = inside[0], inside[-1]
+    elif conv_form == "loglin":                           # rate ratio = exp(b * step-up * exp(-months / tau)), the Poisson default
+        best = None
+        for tau in np.arange(4.0, 60.5, 1.0):
+            x = ds * np.exp(-kk / tau)
+            bcoef = 1.0
+            for _ in range(30):
+                mu = ex * np.exp(bcoef * x)
+                bcoef += float(((obs - mu) * x).sum() / max((mu * x * x).sum(), 1e-12))
+            mu = ex * np.exp(bcoef * x)
+            ll = float((obs * np.log(mu) - mu).sum())
+            if best is None or ll > best[0]:
+                best = (ll, bcoef, tau)
+        A, tau = best[1], best[2]
+        gk = A * np.exp(-np.arange(GK_LEN) / tau)
     else:                                                 # excess = a level per band of months since conversion, times step-up
         A, tau = None, None
         for lo, hi in ((0, 4), (4, 8), (8, 14), (14, 24), (24, kmax)):
             m = (kk >= lo) & (kk < hi)
             gk[lo:hi] = max((obs[m].sum() - ex[m].sum()) / (ex[m] * ds[m]).sum(), 0.0)
+    io = None
+    if io_only:                                           # base stop rates, a level for converted loans and resume rates,
+        iom = paying & (pre_b >= 0) & (a["typ"] == 2)     # all fitted on interest-only loan-months alone
+        post = iom & (k >= 0)
+        kq = np.clip(k, 0, GK_LEN - 1)
+        dsa = a["dose"] if dose_term else np.ones_like(a["dose"])
+        qbi, ggi, lev = qb.copy(), gg.copy(), 1.0
+        iob = [i for i in range(6) if (iom & (a["book"] == i)).sum() > 0]
+        for _ in range(6):
+            cm = np.where(k >= 0, lev * (1.0 + dsa * gk[kq]), 1.0)
+            for __ in range(30):
+                e = ggi[a["grade"]] * cm
+                for i in iob:
+                    qbi[i] = ns[iom & (a["book"] == i)].sum() / max(e[iom & (a["book"] == i)].sum(), 1e-9)
+                e = qbi[a["book"]] * cm
+                ggi = np.array([1.0] + [ns[iom & (a["grade"] == g)].sum() / max(e[iom & (a["grade"] == g)].sum(), 1e-9) for g in (1, 2, 3)])
+                ggi = ggi / ggi[2]
+            e = qbi[a["book"]] * ggi[a["grade"]] * np.where(k >= 0, 1.0 + dsa * gk[kq], 1.0)
+            lev = float(ns[post].sum() / e[post].sum())
+            exi = (qbi[a["book"]] * ggi[a["grade"]] * lev)[cv]
+            best = None
+            for tau2 in np.arange(4.0, 24.5, 0.5):
+                w = exi * ds * np.exp(-kk / tau2)
+                A2 = max((obs.sum() - exi.sum()) / w.sum(), 0.0)
+                mu = exi + A2 * w
+                ll = float((obs * np.log(mu) - mu).sum())
+                if best is None or ll > best[0]:
+                    best = (ll, A2, tau2)
+            gk = best[1] * np.exp(-np.arange(GK_LEN) / best[2])
+            A, tau = best[1], best[2]
+        ri = r.copy()
+        sti = st & (a["typ"] == 2)
+        for x in (1, 2, 3):
+            if (sti & (dd == x)).sum() >= 40:
+                ri[x] = rs[sti & (dd == x)].sum() / (sti & (dd == x)).sum()
+        prev = ri[3]
+        for g in (d_groups or [(4, 5, 6), (7, 8, 9, 10, 11, 12)]):
+            m = sti & np.isin(dd, g)
+            prev = rs[m].sum() / m.sum() if m.sum() >= 40 else prev
+            ri[list(g)] = prev
+        io = {"qb": qbi, "gg": ggi, "lev": lev, "r": ri}
     grp = [(1,), (2,), (3,)] + [tuple(g) for g in (d_groups or [(4, 5, 6), (7, 8, 9, 10, 11, 12)])]
     cnt = {"qb": np.array([ns[quiet & (a["book"] == i)].sum() for i in range(6)], float), "am": float(ns[behind].sum()),
            "pv": float(ns[quiet & (vfk == 1)].sum()), "r": [(g, int((st & np.isin(dd, g)).sum())) for g in grp]}
-    return {"qb": qb, "gg": gg, "pv": pv, "am": am, "r": r, "redp": redp, "redkeep": redkeep, "close": close,
-            "gk": gk, "A": A, "tau": tau, "vf_split": vf_split, "dose_term": dose_term, "cnt": cnt,
-            "conv_se": conv_se if conv_form == "decay" else None}
+    out = {"qb": qb, "gg": gg, "pv": pv, "am": am, "r": r, "redp": redp, "redkeep": redkeep, "close": close,
+           "gk": gk, "A": A, "tau": tau, "vf_split": vf_split, "dose_term": dose_term, "cnt": cnt,
+           "conv_se": conv_se if conv_form == "decay" else None}
+    if adv_term:
+        out["pa"] = pa
+    if conv_form == "loglin":
+        out["conv_log"] = True
+    if io is not None:
+        out["io"] = io
+    return out
 
 
 GK_LEN = 720
 TABLE_EDGES = (0.25, 0.50)
+TABLE_BANDINGS = ((0.40, 0.60), (0.45, 0.60), (0.15, 0.30, 0.45, 0.60), (0.20, 0.45))
+# the spread read from the sales as a table: other cuts of the years since valuation (the filed table cuts at 2, 4, 7, 10, 13)
+SALES_BANDINGS = ((0, 5, 10, 30.0), (0, 4, 8, 12, 30.0), (0, 3, 6, 9, 12, 30.0))
 
 
 def table_effect(W, P, edges=TABLE_EDGES, kmax=48, min_stops=30):
@@ -457,6 +609,11 @@ def project(S, P, R=100, seed=SEED + 1, months=H, over_io=False, safe_from=None,
     vfk = S["vf"].astype(int) if P["vf_split"] else np.zeros(n, int)
     q = P["qb"][S["book"]] * P["gg"][S["grade"]] * P["pv"][vfk]
     is0 = S["typ"] == 0
+    is2 = S["typ"] == 2
+    pio = P.get("io")
+    if pio is not None:                                    # interest-only loans on their own base and resume rates
+        q = np.where(is2, pio["qb"][S["book"]] * pio["gg"][S["grade"]], q)
+    pa1 = float(P["pa"][1]) if "pa" in P else 1.0
     gain_keep = np.where(S["keep"], keep_gain(S["o"], T), 0.0)      # rates are held at the balance date's level
     gain = np.where(is0, S["vol"] + gain_keep, 0.0)
     if no_gain:                                            # every repayment instruction reset to the instalment due
@@ -487,11 +644,19 @@ def project(S, P, R=100, seed=SEED + 1, months=H, over_io=False, safe_from=None,
                 mult = np.where((S["typ"] == 2) & (k >= 0), 1.0 + gk2[band, np.clip(k, 0, GK_LEN - 1)], 1.0)
             else:
                 g = P["gk"][np.clip(k, 0, GK_LEN - 1)]
-                mult = np.where((S["typ"] == 2) & (k >= 0), 1.0 + dose * g, 1.0)
+                mult = np.where((S["typ"] == 2) & (k >= 0), np.exp(dose * g) if P.get("conv_log") else 1.0 + dose * g, 1.0)
+            if pio is not None:
+                mult = np.where(is2 & (k >= 0), mult * pio["lev"], mult)
             if over_io:
                 mult = np.where(ioend == -1, 1.0 + dose * P["gk"][0], mult)
-            ns = ~st & (u[0] < q * np.where(b < 0, P["am"], 1.0) * mult)
-            rs = st & (u[1] < r[np.minimum(d, DMAX)])
+            qq = q * np.where(b < 0, P["am"], 1.0) * mult
+            if pa1 != 1.0:                                 # the advance term follows each loan's own instalments in advance
+                qq = qq * np.where(is0 & (b >= 1.0), pa1, 1.0)
+            ns = ~st & (u[0] < qq)
+            rr = r[np.minimum(d, DMAX)]
+            if pio is not None:
+                rr = np.where(is2, pio["r"][np.minimum(d, DMAX)], rr)
+            rs = st & (u[1] < rr)
             st2 = (st & ~rs) | ns
             d = np.where(st2, np.where(st & ~rs, d + 1, 1), 0).astype(np.int16)
             b = np.where(st2, b - 1.0, np.where(b < 0, np.minimum(b + CATCH, 0.0), b + gain))
@@ -653,7 +818,7 @@ def case_table(W):
 
 
 def fit_severity(W, disp="line", ts="empirical", sale_noise="pooled", raw_pairs=False, cure_by="all", ratio_by="class",
-                 costs="line", clock="sale"):
+                 costs="line", clock="sale", edges=(0, 2, 4, 7, 10, 13, 30.0), min_cell=25):
     """the parts of a loss: how far a value strays from its indexed valuation, the sale ratio, time, costs, cures"""
     p = W.pairs
     lf = p[:, 0].astype(int)
@@ -668,7 +833,7 @@ def fit_severity(W, disp="line", ts="empirical", sale_noise="pooled", raw_pairs=
     beta_se = np.sqrt(np.diag(xtx @ (X.T * e2) @ X @ xtx))    # squared strays are far from normal: the sandwich form
     sig0sq = max(beta[0] / 2.0, 1e-6)
     ssq = np.maximum(beta[1:], 1e-6)
-    edges = np.array([0, 2, 4, 7, 10, 13, 30.0])
+    edges = np.array(edges, float)
     tab = np.zeros((3, len(edges) - 1))
     mid = np.zeros((3, len(edges) - 1))
     for c in range(3):
@@ -701,7 +866,7 @@ def fit_severity(W, disp="line", ts="empirical", sale_noise="pooled", raw_pairs=
             for cc in range(3):
                 for j in range(len(edges) - 1):
                     m = (pcs == cc) & (gsl >= edges[j]) & (gsl < edges[j + 1])
-                    if m.sum() >= 25:
+                    if m.sum() >= min_cell:
                         stab[cc, j], smid[cc, j] = (res[m] ** 2).mean(), gsl[m].mean()
 
             def strayvar(c, g):
@@ -837,7 +1002,7 @@ def sev_by_book(S, s):
 # ---------------------------------------------------------------------------------------------------------------
 TOL = 0.20                                    # the policy's tolerance: true up or release beyond 20 per cent
 # the allowance carried on the general ledger at 31 December 2026 before the review, AUD million (frozen)
-BOOKED = {"voo": 0.640, "fhb": 1.250, "con": 0.470, "inv": 4.200, "rur": 1.070, "est": 0.380}
+BOOKED = {"voo": 0.640, "fhb": 1.250, "con": 0.470, "inv": 5.300, "rur": 1.070, "est": 0.380}
 
 
 FAL_FIT, FAL_FROM, FAL_TO, FAL_HOLD, FAL_WIN = 36, 37, 58, 1.0, 5
@@ -915,13 +1080,14 @@ def main():
     P0 = fit_hazards(W)
     Pnr = dict(P0)
     Pnr["redp"] = 0.0
+    Padv = fit_hazards(W, adv_term=True)
     fam1 = [by_book(S1, project(S1, x, R=R1), PI) for x in (
         P0, fit_hazards(W, d_groups=[tuple(range(4, DMAX + 1))]),
         fit_hazards(W, d_groups=[(4,), (5,), (6,), tuple(range(7, DMAX + 1))]), fit_hazards(W, vf_split=False),
-        fit_hazards(W, base_from=25), Pnr)] + [by_book(S1, project(S1, P0, R=R1, seed=SEED + 2), PI)]
+        fit_hazards(W, base_from=25), Pnr, Padv)] + [by_book(S1, project(S1, P0, R=R1, seed=SEED + 2), PI)]
     lab1 = ["as filed", "one resume rate from the fourth month", "a resume rate for each month to the sixth",
             "no split by payment habit", "every rate fitted on the last 36 months", "redraws left out",
-            "another simulation seed"]
+            "the habit split and one instalment or more held in advance fitted together", "another simulation seed"]
     r1 = pd_routes(W, SS, PI, 1)
     r1["over"] = by_book(S1, project(S1, P0, R=200, safe_from=1.0), PI)
     # step 2
@@ -929,22 +1095,46 @@ def main():
     Pt = dict(P0)
     Pt["gk2"], cells2 = table_effect(W, P0)
     Pt["gk2_edges"] = TABLE_EDGES
-    fam2 = [by_book(S2, project(S2, x, R=R2), IO) for x in (
-        P0, Pb, fit_hazards(W, kmax=36), fit_hazards(W, base_from=13), Pt)] + [by_book(S2, project(S2, P0, R=R2, seed=SEED + 2), IO)]
-    lab2 = ["as filed", "the conversion effect in bands of months", "fitted on the first 36 months after conversion",
-            "every rate fitted on 2023 to 2026", "a table of step-up band by months since conversion",
-            "another simulation seed"]
+    tabs, tab_cells = [], {}
+    for edges in TABLE_BANDINGS:                          # the table at bandings drawn around the 2027 step-up,
+        for ms in (30, 15):                               # thin cells pooled at 30 stops or at 15
+            Px = dict(P0)
+            Px["gk2"], cx = table_effect(W, P0, edges=edges, min_stops=ms)
+            Px["gk2_edges"] = edges
+            tabs.append(Px)
+            tab_cells[(edges, ms)] = [c for c in cx if c[0] == int(np.digitize([DOSE[T - T0]], edges)[0])]
+    Pio = fit_hazards(W, io_only=True)
+    Plog = fit_hazards(W, conv_form="loglin")
+    hz2 = [P0, Pb, fit_hazards(W, kmax=36), fit_hazards(W, base_from=13), fit_hazards(W, base_from=7), Pt] + tabs + [Pio]
+    fam2 = [by_book(S2, project(S2, x, R=R2), IO) for x in hz2] + [by_book(S2, project(S2, P0, R=R2, seed=SEED + 2), IO)]
+    lab2 = (["as filed", "the conversion effect in bands of months", "fitted on the first 36 months after conversion",
+             "every rate fitted on 2023 to 2026", "every rate fitted from July 2022",
+             "a table of step-up band by months since conversion, edges 0.25, 0.50"]
+            + ["the table at edges %s, cells pooled under %d stops" % (", ".join("%.2f" % e for e in edges), ms)
+               for edges in TABLE_BANDINGS for ms in (30, 15)]
+            + ["base and resume rates fitted on interest-only loans alone, a level for converted loans",
+               "another simulation seed"])
     r2 = pd_routes(W, SS, IO, 2)
     r2["over"] = by_book(S2, project(S2, P0, R=200, over_io=True), IO)
-    timing_only = by_book(S2, project(S2, fit_hazards(W, dose_term=False), R=300), IO)   # refused: see report()
+    Pone = fit_hazards(W, dose_term=False)
+    timing_only = by_book(S2, project(S2, Pone, R=300), IO)   # refused: see report()
+    loglin = by_book(S2, project(S2, Plog, R=R2), IO)          # refused: see report()
     # step 3
     F0 = fit_severity(W)
     fam3 = [sev_by_book(S3, severity(S3, F)) for F in (
         F0, fit_severity(W, disp="table"), fit_severity(W, ts="lognormal"), fit_severity(W, sale_noise="class"),
-        fit_severity(W, cure_by="book"), fit_severity(W, ratio_by="book"), fit_severity(W, costs="share"))]
+        fit_severity(W, cure_by="book"), fit_severity(W, ratio_by="book"), fit_severity(W, costs="share"),
+        fit_severity(W, clock="default"), fit_severity(W, disp="sales_line"), fit_severity(W, disp="sales_common"),
+        fit_severity(W, disp="sales_table"))] + [sev_by_book(S3, severity(S3, fit_severity(W, disp="sales_table", edges=e)))
+                                                 for e in SALES_BANDINGS]
     lab3 = ["as filed", "the spread read from a table by years since valuation", "a fitted time to sale",
             "sale noise by property class", "the cure share by book", "the sale ratio by book",
-            "sale costs as a share of the price"]
+            "sale costs as a share of the price", "the stray read at the reporting date's age, sale noise refitted at default",
+            "the spread read from the sales, a line by class", "the spread read from the sales, one intercept",
+            "the spread read from the sales, a table by class"] + [
+                "the sales table at valuation ages cut at %s years" % ", ".join("%g" % x for x in e[1:-1]) for e in SALES_BANDINGS]
+    # refused: the sales table with its thin cells dropped, every older valuation read at the oldest cell kept
+    sales_dropped = sev_by_book(S3, severity(S3, fit_severity(W, disp="sales_table", min_cell=50)))
     tb = sev_tables(W, S3)
     rig3 = sev_by_book(S3, severity(S3, F0, "pooled"))
     kcal = sev_calibration(W, F0)
@@ -999,7 +1189,8 @@ def main():
     said = {1: "A missed repayment is met from payments in advance before it counts as arrears, so a loan shown as "
                "current may have stopped paying, and one that stops in 2027 defaults only after its months in advance are gone.",
             2: "Interest-only loans default mostly in the months after they convert to principal and interest, by the "
-               "size of the repayment step-up, and far more of them convert in 2027, at a larger step-up, than in any year on the tape.",
+               "size of the repayment step-up, and far more of them convert in 2027 than in any year on the tape, at the step-up "
+               "of the tape's 2022 conversions and about three times that of the years since.",
             3: "A property's value strays further from its indexed valuation the older the valuation is, and a loss "
                "arises only when it strays below the debt, so loss severity depends on each security's valuation date."}
     axis = {1: "when", 2: "who", 3: "unit"}
@@ -1174,9 +1365,142 @@ def report(W, v):
     print("REFUSED one stray per year for every property class (%.4f): squared stray per year by class %s, two standard "
           "errors %s; severity %s; est %.3f of the allowance carried (%s)" % (
               be[1], np.round(F0["ssq"], 4), np.round(2 * F0["se"]["ssq"], 4), f(one), m["est"] / BOOKED["est"], cls(m)["est"]))
+    # the spread read from the sales: what its cells hold at Eastlake's valuation ages, and the table cut short
+    sold = ~C["cured"] & (C["tres"] <= T)
+    gsale = (C["tres"] - C["tval"]) / 12.0
+    rg = sold & (C["reg"] == 1)
+    est_i = S3["book"] == BOOKS.index("est")
+    mts = float((np.arange(len(F0["pmf"])) * F0["pmf"]).sum()) / 12.0
+    est_age, est_bal = S3["age"][est_i] + mts, S3["bal"][est_i]
+    m = ecl(G[1], G[2], v["sales_dropped"])
+    print("SALES   regional mortgagee sales by years since valuation: under 7: %d; 7 to 10: %d; 10 to 13: %d; 13 and over: %d; "
+          "Eastlake's balance with a valuation 10 years old or more at the expected sale %.3f, 13 or more %.3f; regional "
+          "repeat valuations 10 years apart or more: %d" % (
+              int((rg & (gsale < 7)).sum()), int((rg & (gsale >= 7) & (gsale < 10)).sum()),
+              int((rg & (gsale >= 10) & (gsale < 13)).sum()), int((rg & (gsale >= 13)).sum()),
+              float(est_bal[est_age >= 10].sum() / est_bal.sum()), float(est_bal[est_age >= 13].sum() / est_bal.sum()),
+              int(((W.L["pcl"][W.pairs[:, 0].astype(int)] == 2) & ((W.pairs[:, 3] - W.pairs[:, 1]) >= 120)).sum())))
+    print("REFUSED the sales table with cells under 50 sales dropped, every older valuation read at the oldest cell kept "
+          "(one spread beyond a cut-off, against the repeat valuations' stray still growing at 11 years and over): "
+          "severity %s; est %.3f of the allowance carried (%s)" % (f(v["sales_dropped"]), m["est"] / BOOKED["est"], cls(m)["est"]))
+    # S3's worth on Eastlake against the spread of each group of step 3's forms (steps 1 and 2 over their whole families)
+    worth = abs(v["lattice"]["S3"]["est"] - v["golden"]["est"])
+    n7 = 7
+    groups = (("the seven forms on the repeat valuations' spread", list(range(n7))),
+              ("with the reporting-date clock and the two sales-read lines", list(range(n7 + 3))),
+              ("with the sales-read tables (every form)", list(range(len(v["fam3"])))))
+    parts = []
+    for nm, idx in groups:
+        sp = max(abs(mm["est"] - v["golden"]["est"]) for (a, bb, c), mm in zip(v["combos"], v["famM"]) if c in idx)
+        parts.append("%s: spread %.4f, worth %.1f times" % (nm, sp, worth / sp))
+    print("S3WORTH Eastlake's expected credit loss moves %.4f when step 3 is made the hurried way; %s" % (worth, "; ".join(parts)))
     print("TABLE   the conversion effect as a table (step-up band, months from, months to, stops, stops at the quiet rate): "
           + "; ".join("%d %d-%d %d/%.1f" % c for c in v["cells2"]))
+    # step 2's forms: the table's cells at the 2027 step-up under each banding, and each form's own first-year check
+    print("STEPUP  the 2027 conversions meet a step-up of %.3f; conversions on the tape by step-up: under 0.25 %d, 0.25 to "
+          "0.45 %d, 0.45 and over %d (of them within 0.01 of the 2027 step-up: %d)" % (
+              DOSE[T - T0], *conv_counts(W)))
+    for (edges, ms), cx in v["tab_cells"].items():
+        print("TABLE   edges %s, cells pooled under %d stops; the 2027 step-up's band (months from-to stops/at the quiet "
+              "rate): %s" % (", ".join("%.2f" % e for e in edges), ms, "; ".join("%d-%d %d/%.1f" % c[1:] for c in cx)))
+    refused = {}
+    for nm, P in (("as filed (rate ratio linear in the step-up)", v["P0"]), ("log-linear in the step-up", v["Plog"]),
+                  ("one effect whatever the step-up", v["Pone"])):
+        rows, worst = conv_check(W, P)
+        refused[nm] = worst > 3.0
+        print("CHECK2  %-45s first-year stops by step-up, observed/expected: %s; largest miss %.1f standard errors (%s)" % (
+            nm, "; ".join("%s %d/%.1f" % r for r in rows), worst, "refused" if worst > 3.0 else "admitted"))
+    lg = {b: (v["bal_pi"][b] * v["G"][1][b] + v["bal_io"][b] * v["loglin"].get(b, 0.0)) * v["G"][3][b] / 1e10 for b in BOOKS}
+    print("REFUSED the rate ratio log-linear in the step-up (b %.2f, decay %.1f months): interest-only default rate %s; "
+          "Investor %.3f of the allowance carried (%s); every call the same: %s" % (
+              v["Plog"]["A"], v["Plog"]["tau"], f(v["loglin"]), lg["inv"] / BOOKED["inv"], cls(lg)["inv"],
+              cls(lg) == cls(v["golden"])))
+    pio = v["Pio"]["io"]
+    print("FITTED  on interest-only loan-months alone: stop hazard by book %s (all loans %s); converted-loan level %.3f; "
+          "conversion effect A %.1f, tau %.1f; resume 1..4 %s" % (
+              np.round(pio["qb"][1:5], 5), np.round(P0["qb"][1:5], 5), pio["lev"], v["Pio"]["A"], v["Pio"]["tau"],
+              np.round(pio["r"][1:5], 3)))
+    print("FITTED  habit and advance together: standing over-payers x%.2f, one instalment or more held x%.2f" % (
+        v["Padv"]["pv"][1], v["Padv"]["pa"][1]))
+    margin_rows(v)
     forcing_rows(W, v)
+
+
+def conv_counts(W):
+    L = W.L
+    m = (L["typ"] == 2) & (L["ioend"] >= 1) & (L["ioend"] <= T)
+    seen = np.zeros(len(L["typ"]), bool)
+    for t in range(1, T + 1):
+        lf = W.LIFE[t]
+        lf = lf[lf >= 0]
+        seen[lf[L["ioend"][lf] == t]] = True
+    d = L["dose"][m & seen]
+    return int((d < 0.25).sum()), int(((d >= 0.25) & (d < 0.45)).sum()), int((d >= 0.45).sum()), int((np.abs(d - DOSE[T - T0]) < 0.01).sum())
+
+
+def conv_check(W, P):
+    """stops in the first twelve months after conversion by step-up, against what a fitted form expects there"""
+    ts = np.arange(1, T + 1)
+    lf = W.LIFE[ts]
+    act = lf >= 0
+    a = attrs(W, np.where(act, lf, 0))
+    k = ts[:, None] - a["ioend"]
+    base = P["qb"][a["book"]] * P["gg"][a["grade"]]
+    cv = act & ~W.PRE_S[ts] & (W.PRE_B[ts] >= 0) & (a["typ"] == 2) & (k >= 0) & (k < 12)
+    ds = a["dose"] if P.get("dose_term", True) else np.ones_like(a["dose"])
+    g = P["gk"][np.clip(k, 0, GK_LEN - 1)]
+    mult = np.exp(ds * g) if P.get("conv_log") else 1.0 + ds * g
+    rows, worst = [], 0.0
+    for lo, hi, nm in ((0.0, 0.25, "under 0.25"), (0.25, 0.45, "0.25 to 0.45"), (0.45, 9.0, "0.45 and over")):
+        m = cv & (a["dose"] >= lo) & (a["dose"] < hi)
+        o, e = int(W.NSW[ts][m].sum()), float((base * mult)[m].sum())
+        rows.append((nm, o, e))
+        worst = max(worst, abs(o - e) / math.sqrt(max(e, 1e-9)))
+    return rows, worst
+
+
+def margin_rows(v):
+    """each call's room against twice the spread of each step's admitted forms (the other steps as filed), and each
+    graded figure's band (the family's range and half a per cent of the figure, never under 3 per cent) against the
+    hurried figure"""
+    G, ecl, fams = v["G"], v["ecl"], v["fams"]
+    ok = []
+    for b in BOOKS:
+        g = v["golden"][b] / BOOKED[b]
+        lo, hi = 1 - TOL, 1 + TOL
+        up_room = (hi - g) if g <= hi else float("inf")
+        dn_room = (g - lo) if g >= lo else float("inf")
+        if g > hi:
+            dn_room = g - hi
+        if g < lo:
+            up_room = lo - g
+        parts = []
+        for k in (1, 2, 3):
+            rr = []
+            for x in fams[k]:
+                use = {1: G[1], 2: G[2], 3: G[3]}
+                use[k] = x
+                rr.append(ecl(use[1], use[2], use[3])[b] / BOOKED[b])
+            up, dn = max(rr) - g, g - min(rr)
+            good = (up_room >= 2 * up - 1e-12) and (dn_room >= 2 * dn - 1e-12)
+            ok.append(good)
+            parts.append("step %d -%.3f/+%.3f%s" % (k, dn, up, "" if good else " SHORT"))
+        allr = [m[b] / BOOKED[b] for m in v["famM"]]
+        print("MARGIN  %s golden %.3f of carried; room down %.3f, up %.3f; spread of each step's forms %s; every crossing "
+              "%.3f to %.3f" % (b, g, dn_room, up_room, "; ".join(parts), min(allr), max(allr)))
+    print("MARGIN  every call's room is twice the spread of each step's admitted forms or more: %s" % all(ok))
+    out_n = tot = 0
+    for fg in v["figures"]:
+        gv, fam = fg["golden"], fg["family"]
+        lo = min(min(fam) - 0.005 * gv, gv * 0.97)
+        hi = max(max(fam) + 0.005 * gv, gv * 1.03)
+        h = fg["lattice"]["S%s" % fg["step"][-1]]
+        outside = (lo - h) / gv * 100 if h < lo else ((h - hi) / gv * 100 if h > hi else -min(h - lo, hi - h) / gv * 100)
+        tot += 1
+        out_n += outside >= 1.0
+        print("BAND    %-10s golden %.3f band %.3f to %.3f (%.1f%% / +%.1f%%); hurried %.3f, %s by %.1f per cent of the figure" % (
+            fg["id"], gv, lo, hi, (lo / gv - 1) * 100, (hi / gv - 1) * 100, h, "outside" if outside > 0 else "INSIDE", abs(outside)))
+    print("BAND    hurried figures outside their band by 1 per cent or more: %d of %d" % (out_n, tot))
 
 
 def forcing_rows(W, v):
