@@ -66,6 +66,13 @@ figure.
   figures. The first core that clears level 4 with its margin designed in is handed over; level 5 is a bonus.
 - The call's nearest approach stays beyond twice the spread of every fitted step's defensible forms; a figure read at
   a condition no row observes runs its alternative forms in the battery before hand-over (task3's step 2).
+- The battery holds a reviewer's rivals from the first run: group effects and calendar effects beside the golden's
+  fit, another link for a yes/no outcome, pooled against per-unit coefficients and an unseen unit's default, the fit
+  window, flexible forms near the edge, each fitted constant at either end, a short-window difference beside a fitted
+  share, a mixture or deconvolution beside a placebo netting (task33, task35).
+- A step with no stump is still a v6 step: an exact reconciliation across records, a second-stage estimate that needs
+  the right method, or a sensitivity check that must hold, on its own record. A filtered sum, a ratio of totals, or a
+  series a hard step also fits on is not a step, and the audit fails the task on it (task35's chain total).
 - Never a template (`skeleton.py check` run, not assumed); no stump whose remedy is a join, union, filter or re-key;
   never one hard step; no catch, no construction tell (`construction_tells.py`), no constant only core.py knows.
 - You write only `DESIGN_NOTE.md`, `generator/core.py`, `prompt.txt`, `pipeline.json` and the card; you commit nothing
