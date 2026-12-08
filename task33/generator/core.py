@@ -10,8 +10,15 @@ cent of rated intensity until the dusk volts recover past a restore setting. Eac
 register holds it. The record shows dusk and dawn volts. This file builds that world on arrays, runs the golden and
 every rival on what the files will hold, prints the K rows, and hands the spec to corelib.
 
-Two stumps, level 4: S1 when an unmonitored light went dark (opens North Arm), S2 what LIT means on a lantern in
-battery-save (opens East Passage). `python3 core.py` prints the core; `python3 core.py --sweep` runs seeds 11 to 18.
+The spec of 2026-12-07: one call (the two districts furthest short of target take the retrofit) fed by three
+independent steps, level 4. R1, hard (S1, when an unmonitored light went dark; opens North Arm): the hours an
+unmonitored outage beginning in 2027-28 leaves the light dark, and the hours the unmonitored lights were dark in the
+year just ended, by district. R2, hard (S2, what LIT means on a lantern in battery-save; opens East Passage): the
+hours the monitored lanterns are unavailable in 2027-28 and were in the year just ended, by district. R3, demanding,
+no stump: the outages the unmonitored lights will have in 2027-28 with the works plan, by district, and the outage
+rate per lit year of a beacon and of a buoy. The district figure (percentage points over target) combines the three
+and is not graded; only the call is. `python3 core.py` prints the core; `python3 core.py --sweep` reports seeds 11
+to 18 (a report: it fails only when no call holds on most seeds).
 
 Arithmetic on the world's own arrays: nothing here reads a prompt.
 """
@@ -113,6 +120,8 @@ DIM = 0.4                     # battery-save intensity (datasheet)
 V0, VS, VLVD = 11.75, 1.05, 11.80     # rest volts at empty, volts per unit charge, low-voltage disconnect (datasheet)
 SIG_V = 0.012
 FADE = (0.045, 0.052)        # capacity lost a year, per lantern
+WORKS = ("Outer Banks", 18, "2027-12-01")   # the 2027-28 works plan: piled beacons replace the first 18 of
+                                            # Outer Banks' buoys from that date (works_plan_2027-28)
 
 
 def insolation(rng, doy):
@@ -184,9 +193,9 @@ def world(seed):
     G = Gall[OFF:]
     yrs = np.arange(NN) / 365.25
     rs = [np.random.default_rng([seed, 1, g]) for g in range(ND)]
-    ga, mon, buoy, q, ratio, lamt, pdet, insp, wmean = [], [], [], [], [], [], [], [], []
+    ga, mon, buoy, q, ratio, lamt, pdet, insp, wmean, conv = [], [], [], [], [], [], [], [], [], []
     mu_g = np.zeros((ND, NN)); mu_p = np.zeros((ND, NN)); Ng = np.zeros((ND, NN), int); Np = np.zeros((ND, NN), int)
-    ev, seg = [], []
+    ev, seg, dend = [], [], []
     lan = {k: [] for k in ("dep", "C0", "fade", "age0", "L", "Y", "thd", "thr", "ratio")}
     k0 = 0
     for g, d in enumerate(D):
@@ -208,6 +217,12 @@ def world(seed):
                 ins[k, min(NN - 1, t + int(r.integers(0, 2)))] = True
         lam = np.where(bu, LAM[1], LAM[0]) / 365.25
         lt = lam[:, None] * (1 + AMP * WIN[None, :])
+        cv = np.zeros(n, bool)
+        if d[0] == WORKS[0]:
+            cv[np.where(bu & ~mn)[0][:WORKS[1]]] = True
+            tc = T + int((np.datetime64(WORKS[2]) - FWD0).astype(int))
+            lt[cv, tc:] = LAM[0] / 365.25 * (1 + AMP * WIN[None, tc:])
+        conv += list(cv)
         pd_ = 1 - (1 - RG) ** ngen * (1 - RP) ** npil
         for k in range(n):
             kk = 0; t = 0; dark = False; s = None; K = k0 + k
@@ -231,6 +246,8 @@ def world(seed):
                 t += 1
             if kk < T and not mn[k]:
                 seg.append((K, kk, T, 3))
+            if dark and not mn[k]:
+                dend.append((K, s))
         # the district's solar lanterns
         rm = rat[mn]; dimmer = rm < 1.5; m = nm
         Cnom = np.where(dimmer, 120.0, r.choice([100.0, 120.0, 140.0], m))
@@ -247,8 +264,9 @@ def world(seed):
         lamt.append(lt); insp.append(ins); wmean += [d[12]] * n
         k0 += n
     ga = np.array(ga); mon = np.array(mon); buoy = np.array(buoy); q = np.array(q)
+    W["conv"] = np.array(conv); W["tconv"] = int((np.datetime64(WORKS[2]) - FWD0).astype(int))
     W.update(ga=ga, mon=mon, buoy=buoy, q=q, NA=len(ga), mu_g=mu_g, mu_p=mu_p, Ng=Ng, Np=Np, insp=np.vstack(insp),
-             ev=np.array(ev), seg=np.array(seg), wmean=np.array(wmean, float), lamt=np.vstack(lamt))
+             ev=np.array(ev), seg=np.array(seg), dend=np.array(dend, int).reshape(-1, 2), wmean=np.array(wmean, float), lamt=np.vstack(lamt))
     mk = np.where(mon)[0]; M = len(mk)
     P = {k: np.concatenate(v) for k, v in lan.items()}
     age = P["age0"][:, None] + np.arange(NN)[None, :] / 365.25
@@ -393,12 +411,14 @@ def s1_phase_fit(W, shift, x0):
     try:
         x, v = s1_fit(W, "golden", x0=list(x0))
         f = s1_forward(W, x)
+        c = s1_count(W, x)
+        wb = s1_window(W, x)
     finally:
         WIN = old
         W.pop("_seg", None)
         if cache is not None:
             W["_seg"] = cache
-    return x, v, f
+    return x, v, f, c, wb
 
 
 def fwd_dark(p, insp, lam, wait, pfix):
@@ -425,6 +445,27 @@ def pfix_of(W, t_from=0):
     return (ev[fi, 4] == ev[fi, 2]).mean()
 
 
+def lam_fwd(W, x, model="golden", plan=True):
+    """each light's outage rate on every night from the forward year's start, by its structure (a converted buoy
+    fails at the beacon rate from the works plan's date) with the winter excess."""
+    lb, lc, amp = x[0], x[1], x[2]
+    if model == "no_season":
+        amp = 0.0
+    J = NN - T
+    fac = np.ones(W["NA"])
+    if model == "catfac":
+        fac = np.where(np.array([D[g][1] > 2 for g in range(ND)])[W["ga"]], math.exp(x[5]), 1.0)
+    bu = np.repeat(W["buoy"][:, None], J, 1)
+    if plan:
+        bu[W["conv"], W["tconv"]:] = False
+    return np.where(bu, math.exp(lb), math.exp(lc)) * fac[:, None] * (1 + amp * WIN[None, T:])
+
+
+def s1_count(W, x, model="golden", plan=True):
+    """expected outages beginning in the forward year, per unmonitored light."""
+    return np.where(W["mon"], 0.0, lam_fwd(W, x, model, plan)[:, :FW].sum(1))
+
+
 def s1_forward(W, x, model="golden", months=12, wait_from=0, pfix_from=0):
     ga = W["ga"]; J = NN - T
     lb, lc, amp, ag, ap = x[:5]
@@ -440,10 +481,7 @@ def s1_forward(W, x, model="golden", months=12, wait_from=0, pfix_from=0):
     else:
         lf = np.repeat(lnq[:, T - int(round(months * 30.44)):].mean(1, keepdims=True), J, 1)
     p = 1 - np.exp(lf[ga])
-    lam0 = np.where(W["buoy"], math.exp(lb), math.exp(lc))
-    if model == "catfac":
-        lam0 = lam0 * np.where(np.array([D[g][1] > 2 for g in range(ND)])[ga], math.exp(x[5]), 1.0)
-    lam = lam0[:, None] * (1 + amp * WIN[None, T:])
+    lam = lam_fwd(W, x, model)
     tot = fwd_dark(p, W["insp"][:, T:], lam, waits(W, wait_from)[ga], pfix_of(W, pfix_from))
     return np.where(W["mon"], 0.0, tot)
 
@@ -455,7 +493,7 @@ def s1_forward_recmean(W, x):
     rg = 0.5 * (1 + math.tanh(ag / 2)); rp = 0.5 * (1 + math.tanh(ap / 2))
     lnq = np.log1p(-rg) * W["Ng"][:, :T] + np.log1p(-rp) * W["Np"][:, :T]
     p = 1 - np.exp(np.repeat(lnq.mean(1, keepdims=True), J, 1)[ga])
-    lam = np.where(W["buoy"], math.exp(lb), math.exp(lc))[:, None] * (1 + amp * WIN[None, T:])
+    lam = lam_fwd(W, x)
     tot = fwd_dark(p, W["insp"][:, T:], lam, waits(W)[ga], pfix_of(W))
     return np.where(W["mon"], 0.0, tot)
 
@@ -464,7 +502,7 @@ def s1_perdist_forward(W, x):
     ga = W["ga"]; J = NN - T
     pd = 1 / (1 + np.exp(-np.asarray(x[5:])))
     p = np.repeat(pd[ga][:, None], J, 1)
-    lam = np.where(W["buoy"], math.exp(x[0]), math.exp(x[1]))[:, None] * (1 + x[2] * WIN[None, T:])
+    lam = lam_fwd(W, x)
     tot = fwd_dark(p, W["insp"][:, T:], lam, waits(W)[ga], pfix_of(W))
     return np.where(W["mon"], 0.0, tot)
 
@@ -534,6 +572,168 @@ def s1_prevalence(W, LKG, years=3):
         dbar = finds / max(visits, 1) / max(rate, 1e-9)
         out[sel] = face[sel] + rate * dbar * DEN
     return out
+
+
+T0 = T - 365                                # the year just ended, 2026-10-01 to 2027-09-30
+
+
+def lastgood_end(W):
+    """each unmonitored light's last known good night before the record's end: its last inspection found lit or its
+    last repair; T when a logged outage is still being repaired at the end (no unlogged spell can follow)."""
+    ev = W["ev"]
+    out = np.zeros(W["NA"], int)
+    for k in range(W["NA"]):
+        ins = np.where(W["insp"][k, :T])[0]
+        out[k] = ins[-1] if len(ins) else 0
+    for k, s, d, kind, r in ev[ev[:, 3] < 2]:
+        if r <= T and r > out[k]:
+            out[k] = r
+        if d < T <= r:
+            out[k] = T
+    return out
+
+
+def _post_start(lam, lnq, l, d, kind):
+    """weights over the night an outage logged on night d began, from its last known good night l: lit through the
+    nights before, dark from that night, never reported before d (and reported on d when kind is 1)."""
+    ss = np.arange(l, d + (1 if kind == 1 else 0))
+    la = np.clip(lam[ss], 1e-12, 0.5)
+    surv = np.concatenate([[0.0], np.cumsum(np.log1p(-la))[:-1]])
+    cq = np.concatenate([[0.0], np.cumsum(lnq[l:d + 1])])
+    lw = surv + np.log(la) + (cq[d - l] - cq[ss - l])
+    w = np.exp(lw - lw.max())
+    return ss, w / w.sum()
+
+
+def window_hours(W, lamk, lnqk, LKG=None):
+    """expected hours each unmonitored light was dark in the year just ended: every logged outage's spell placed by
+    its posterior start, and the chance a light was dark and still unseen at the record's end. lamk(k) and lnqk(k)
+    give the light's nightly outage rate and log chance of no report over the record."""
+    ev = W["ev"]; um = ev[:, 3] < 2
+    LKG = lkg_of(W) if LKG is None else LKG
+    tot = np.zeros(W["NA"])
+    for j in np.where(um & (ev[:, 4] > T0))[0]:
+        k, _, d, kind, r = ev[j]
+        if d < T0:
+            tot[k] += CUMH[min(r, T)] - CUMH[T0]
+            continue
+        ss, w = _post_start(lamk(k), lnqk(k), LKG[j], d, kind)
+        a = np.maximum(ss, T0)
+        tot[k] += (w * (CUMH[min(r, T)] - CUMH[a])).sum()
+    le = lastgood_end(W)
+    for k in np.where(~W["mon"] & (le < T))[0]:
+        l = le[k]; ss = np.arange(l, T)
+        la = np.clip(lamk(k)[ss], 1e-12, 0.5)
+        cs = np.concatenate([[0.0], np.cumsum(np.log1p(-la))])
+        cq = np.concatenate([[0.0], np.cumsum(lnqk(k)[l:T])])
+        lw = cs[ss - l] + np.log(la) + (cq[T - l] - cq[ss - l]); lit = cs[T - l]
+        m = max(lw.max(), lit); w = np.exp(lw - m)
+        tot[k] += (w * (CUMH[T] - CUMH[np.maximum(ss, T0)])).sum() / (w.sum() + math.exp(lit - m))
+    return np.where(W["mon"], 0.0, tot)
+
+
+def s1_window(W, x, model="golden", LKG=None):
+    """window_hours under a fit of the spells' model."""
+    lb, lc, amp, ag, ap = x[:5]
+    if model == "no_season":
+        amp = 0.0
+    rg = 0.5 * (1 + math.tanh(ag / 2)); rp = rg if model == "pooled_r" else 0.5 * (1 + math.tanh(ap / 2))
+    fac = np.ones(W["NA"])
+    if model == "catfac":
+        fac = np.where(np.array([D[g][1] > 2 for g in range(ND)])[W["ga"]], math.exp(x[5]), 1.0)
+    if model == "perdist":
+        pd = 1 / (1 + np.exp(-np.asarray(x[5:], float)))
+        lnq = np.repeat(np.log1p(-pd)[:, None], T, 1)
+    else:
+        lnq = math.log1p(-rg) * W["Ng"][:, :T] + math.log1p(-rp) * W["Np"][:, :T]
+    base = np.where(W["buoy"], math.exp(lb), math.exp(lc)) * fac
+    season = 1 + amp * WIN[:T]
+    return window_hours(W, lambda k: base[k] * season, lambda k: lnq[W["ga"][k]], LKG)
+
+
+def s1_window_oracle(W):
+    """the same expectation at the world's own rates and report chances (each light's sighting share)."""
+    q = W["q"]; ga = W["ga"]
+    return window_hours(W, lambda k: W["lamt"][k, :T],
+                        lambda k: W["Ng"][ga[k], :T] * math.log1p(-q[k] * RG) + W["Np"][ga[k], :T] * math.log1p(-q[k] * RP))
+
+
+def s1_window_realized(W):
+    """the hours each unmonitored light was in fact dark in the year just ended (the world's own spells)."""
+    ev = W["ev"]; tot = np.zeros(W["NA"])
+    for k, s, d, kind, r in ev[ev[:, 3] < 2]:
+        a, b = max(s, T0), min(r, T)
+        if b > a:
+            tot[k] += CUMH[b] - CUMH[a]
+    for k, s in W["dend"]:
+        tot[k] += CUMH[T] - CUMH[max(s, T0)]
+    return tot
+
+
+def s1_window_conv(W, LKG, mode, f=0.5):
+    """the logged outages in the year just ended, each dated by a convention (as s1_convention), no unseen spell."""
+    ev = W["ev"]; um = ev[:, 3] < 2
+    d = ev[:, 2]; r = ev[:, 4]; kind = ev[:, 3]
+    st = {"face": d, "lkg": LKG, "mid": LKG + (d - LKG) // 2, "mixed": np.where(kind == 0, LKG + (d - LKG) // 2, d),
+          "finds": np.where(kind == 0, LKG, d)}.get(mode)
+    if st is None:
+        st = (d - np.round(f * (d - LKG))).astype(int)
+    tot = np.zeros(W["NA"])
+    for j in np.where(um)[0]:
+        a, b = max(st[j], T0), min(r[j], T)
+        if b > a:
+            tot[ev[j, 0]] += CUMH[b] - CUMH[a]
+    return tot
+
+
+def s1_mdt_conv(W, LKG, mode, f=0.5):
+    """hours of darkness per logged outage over the record, each dated by a convention."""
+    ev = W["ev"]; um = ev[:, 3] < 2; ga = W["ga"]
+    d = ev[:, 2]; r = ev[:, 4]; kind = ev[:, 3]
+    st = {"face": d, "lkg": LKG, "mid": LKG + (d - LKG) // 2, "mixed": np.where(kind == 0, LKG + (d - LKG) // 2, d),
+          "finds": np.where(kind == 0, LKG, d)}.get(mode)
+    if st is None:
+        st = (d - np.round(f * (d - LKG))).astype(int)
+    h = hours(st, r)
+    return np.array([h[um & (ga[ev[:, 0]] == g)].mean() for g in range(ND)])
+
+
+def s1_prev_parts(W, years=3):
+    """the prevalence route's nights dark per outage before its report or find (dark share at the rounds over the
+    outage rate) and its outage rate per light-night, by district."""
+    ev = W["ev"]; ga = W["ga"]; t0 = T - int(365.25 * years)
+    dbar = np.zeros(ND); rate = np.zeros(ND)
+    for g in range(ND):
+        sel = (ga == g) & ~W["mon"]
+        mm = (ev[:, 3] < 2) & (ga[ev[:, 0]] == g) & (ev[:, 2] >= t0)
+        visits = W["insp"][sel, t0:T].sum(); finds = (mm & (ev[:, 3] == 0)).sum()
+        rate[g] = mm.sum() / (sel.sum() * (T - t0))
+        dbar[g] = finds / max(visits, 1) / max(rate[g], 1e-9)
+    return dbar, rate
+
+
+def simple_rates(W, t_from=0, lit_only=True, season=True):
+    """outages per light-night by structure counted straight from the fault log over the record (a rival to the
+    spells' joint fit): the logged outages over the lit light-nights (or all light-nights), with or without the winter
+    excess fitted as a cosine."""
+    ev = W["ev"]; um = (ev[:, 3] < 2) & (ev[:, 2] >= t_from); ga = W["ga"]
+    un = ~W["mon"]
+    expo = np.zeros(W["NA"])
+    expo[un] = T - t_from
+    if lit_only:
+        for k, s, d, kind, r in ev[um]:
+            expo[k] -= max(0, min(r, T) - max(d, t_from))
+    out = []
+    for b in (True, False):
+        m = un & (W["buoy"] == b)
+        n = (um & (W["buoy"][ev[:, 0]] == b)).sum()
+        out.append(n / expo[m].sum())
+    lb, lc = math.log(out[0]), math.log(out[1])
+    amp = 0.0
+    if season:
+        wd = WIN[ev[um, 2]]
+        amp = float(np.clip(wd.mean() / max((WIN[t_from:T] ** 2).mean(), 1e-9), -0.9, 0.9))
+    return np.array([lb, lc, amp, 0.0, 0.0])
 
 
 # ------------------------------------------------------------------ the monitored lights' own logged outages
@@ -778,6 +978,35 @@ def s2_cutoff(W, c):
     return (W["Vn_obs"] < c).astype(float) @ HD[:T] / YEARS * (FW / 365.25)
 
 
+def s2_window(W, P, thd, thr):
+    """battery-save hours per lantern in the year just ended, the pair replayed on the recorded dusk volts at the
+    fitted capacity (the golden's reading of the record)."""
+    Vd = W["Vd_obs"]; M = Vd.shape[0]; H = HD[:T]
+    rf = VS * (W["L"] + A_AIS)[:, None] / (12 * P["Crec"])
+    st = np.zeros(M, int); tot = np.zeros(M)
+    for t in range(T):
+        v = Vd[:, t]
+        st = np.where(v >= thr, 0, np.where(v < thd, 1, st))
+        fh = np.where(st == 0, np.minimum(H[t], np.maximum(0.0, v - thd) / rf[:, t]), 0.0)
+        dh = H[t] - fh
+        if t >= T0:
+            tot += np.maximum(dh - W["off"][:, t], 0.0)
+        st = np.where(dh > 1e-9, 1, st)
+    return tot
+
+
+def mon_window_fixed(W):
+    """the year just ended's logged hours on the monitored lights: lamp and controller faults and low-voltage
+    disconnects (both in the telemetry), per aid."""
+    ev = W["ev"]; out = np.zeros(W["NA"])
+    for k, s, d, kind, r in ev[ev[:, 3] == 2]:
+        a, b = max(s, T0), min(r, T)
+        if b > a:
+            out[k] += CUMH[b] - CUMH[a]
+    out[W["mk"]] += W["off"][:, T0:T].sum(1)
+    return out
+
+
 def s1_perdist_fit(W, x):
     """K5: a constant nightly report chance per district, no traffic link (the outage rate held at the golden's),
     fitted district by district."""
@@ -888,6 +1117,24 @@ def yield_se(W, i, Ct, vmax=12.72):
     return math.sqrt((r @ r) / (m.sum() - 1) / (g[m] ** 2).sum())
 
 
+def pair_ends(W, P):
+    """each low lantern's battery-save pair at the two ends of its 90 per cent interval on the overnight drops: of the
+    pairs the drops admit (2.71 on the likelihood ratio), the one that gives the most battery-save and the one that
+    gives the least (as s2_spread)."""
+    dhi, rhi, dlo, rlo = P["thd"].copy(), P["thr"].copy(), P["thd"].copy(), P["thr"].copy()
+    gd, gr = np.meshgrid(np.round(np.arange(RANGE[0][0], RANGE[0][1] + 1e-6, 0.01), 2),
+                         np.round(np.arange(RANGE[1][0], RANGE[1][1] + 1e-6, 0.01), 2), indexing="ij")
+    okm = gr >= gd + HYST - 1e-9; dd = gd[okm]; rr = gr[okm]
+    lev = dd + 2.3 * rr
+    for i in np.where(P["low"])[0]:
+        _, _, smin, sse = s2_thresholds(W, i, P["Crec"][i], 0.01)
+        nlow = int((W["Vd_obs"][i] < 12.75).sum())
+        adm = nlow * np.log(sse / smin) <= 2.71
+        jh = np.where(adm)[0][np.argmax(lev[adm])]; jl = np.where(adm)[0][np.argmin(lev[adm])]
+        dhi[i], rhi[i], dlo[i], rlo[i] = dd[jh], rr[jh], dd[jl], rr[jl]
+    return (dhi, rhi), (dlo, rlo)
+
+
 def core(seed=SEED, quick=False):
     t0 = time.time()
     W = world(seed)
@@ -930,10 +1177,10 @@ def core(seed=SEED, quick=False):
     lr = 2 * (fits["golden"][1] - fits["catfac"][1]); adm1.append(("outage rate with a Category 3 factor (freer)", lr, chi2_sf(lr, 1), chi2_sf(lr, 1) > 0.05 or True))
     lr = 2 * (fits["pooled_r"][1] - fits["golden"][1]); adm1.append(("one report chance for pilots and other traffic (pooled)", lr, chi2_sf(lr, 1), chi2_sf(lr, 1) > 0.05))
     lr = 2 * (fits["no_season"][1] - fits["golden"][1]); adm1.append(("no winter excess (pooled)", lr, chi2_sf(lr, 1), chi2_sf(lr, 1) > 0.05))
-    phase = {}
+    phase, phase_c, phase_w = {}, {}, {}
     for sh in (-15, 15):
-        xs, vs, fs = s1_phase_fit(W, sh, xg)
-        lr = 2 * (vs - fits["golden"][1]); phase[sh] = fs
+        xs, vs, fs, cs, ws = s1_phase_fit(W, sh, xg)
+        lr = 2 * (vs - fits["golden"][1]); phase[sh] = fs; phase_c[sh] = cs; phase_w[sh] = ws
         adm1.append(("winter excess peaking 15 nights %s" % ("earlier" if sh < 0 else "later"), lr, chi2_sf(lr, 1), chi2_sf(lr, 1) > 0.05))
     for lab, key, tf, tt in (("fit on 2021-10 to 2027-09 only", "late", t21, T), ("fit on 2019-10 to 2025-09 only", "early", 0, t25)):
         Ssub = segments(W, tf, tt)
@@ -963,15 +1210,16 @@ def core(seed=SEED, quick=False):
     adm1.append(("repaired-on-the-spot share from the last 3 years", zf, None, zf < 1.96))
     o["adm1"] = adm1
     ok = {r[0]: r[3] for r in adm1}
-    fitset = [("golden", xg)]
+    fitset = [("golden", xg)]; fitnames = ["the golden's joint fit"]
     if ok["outage rate with a Category 3 factor (freer)"]:
-        fitset.append(("catfac", fits["catfac"][0]))
+        fitset.append(("catfac", fits["catfac"][0])); fitnames.append("a Category 3 factor on the outage rate")
     if ok["fit on 2021-10 to 2027-09 only"]:
-        fitset.append(("golden", fits["late"][0]))
+        fitset.append(("golden", fits["late"][0])); fitnames.append("the joint fit on 2021-10 to 2027-09 only")
     if ok["fit on 2019-10 to 2025-09 only"]:
-        fitset.append(("golden", fits["early"][0]))
+        fitset.append(("golden", fits["early"][0])); fitnames.append("the joint fit on 2019-10 to 2025-09 only")
     if ok["each fitted rate at either end of its 90 per cent interval"]:
         fitset += [("golden", xk) for k, sgn, xk, lr in prof]
+        fitnames += ["input %d at the %s end of its interval" % (k, "low" if sgn < 0 else "high") for k, sgn, xk, lr in prof]
     # each district's own forecast at either end of its 90 per cent interval: the fitted inputs moved together along
     # the direction that moves that district's unmonitored hours most (delta method on the fit's covariance)
     base = s1_forward(W, xg)
@@ -991,6 +1239,8 @@ def core(seed=SEED, quick=False):
             fends.append(xg + sgn * 1.645 * dvec)
     o["fend_lr"] = max(2 * (s1_nll(xk, S_all) - fits["golden"][1]) for xk in fends)
     fitset += [("golden", xk) for xk in fends]
+    fitnames += ["a district's forecast at an end of its interval"] * len(fends)
+    o["fitnames"] = fitnames
     months_ok = [12] + [m for m in (24, 36, 96) if ok["traffic from the last %d months" % m]] + ([6] if ok["traffic from the last 6 months"] else [])
     waits_ok = [0] + ([t3] if ok["repair waits from the last 3 years"] else [])
     pfix_ok = [0] + ([t3] if ok["repaired-on-the-spot share from the last 3 years"] else [])
@@ -1001,9 +1251,10 @@ def core(seed=SEED, quick=False):
             for wf in waits_ok:
                 for pf in pfix_ok:
                     s1fam.append(s1_forward(W, x, model, mth, wf, pf)); s1lab.append((j, model, mth, wf > 0, pf > 0))
+    nph = 0
     for sh, fs in phase.items():
         if ok["winter excess peaking 15 nights %s" % ("earlier" if sh < 0 else "later")]:
-            s1fam.append(fs); s1lab.append((len(fitset), "phase %+d" % sh, 12, False, False))
+            s1fam.append(fs); s1lab.append((len(fitset) + nph, "phase %+d" % sh, 12, False, False)); nph += 1
     o["s1fam"], o["s1lab"] = s1fam, s1lab
     o["s1fam_n"] = (len(fitset), months_ok, len(waits_ok), len(pfix_ok), len(s1fam))
     # ---------------------------------------------------------------- S2
@@ -1063,6 +1314,7 @@ def core(seed=SEED, quick=False):
     steps = [0.01] + ([0.02] if ok2["battery-save pair on a 0.02 V grid"] else [])
     ends = [0, -1, 1]
     s2fam, s2lab = [], []
+    cfgP = {}
     for cut in cuts:
         for form in forms:
             base = cfg[(cut, form)]
@@ -1080,100 +1332,199 @@ def core(seed=SEED, quick=False):
                             for i in np.where(base["low"])[0]:
                                 d, r, _, _ = s2_thresholds(W, i, base["Crec"][i], step)
                                 Pq["thd"][i], Pq["thr"][i] = d, r
+                    cfgP[(cut, form, vmax, step)] = Pq
                     hq = s2_seasons(W, Pq).mean(0)
                     for e in ends:
                         s2fam.append(np.maximum(hq + e * shift2, 0.0)); s2lab.append((cut, form, vmax, step, e))
     o["s2fam"], o["s2lab"] = s2fam, s2lab
     o["s2fam_n"] = (len(cuts), len(forms), len(vmaxs), len(steps), len(ends), len(s2fam))
-    nl = P["low"]
-    npair = (float(np.median(P["thd"][nl])), float(np.median(P["thr"][nl])))
-    o["fal"] = {name: drop_ratio_slice(W, P, d, r) for name, (d, r) in (
-        ("golden", (P["thd"], P["thr"])), ("the maker's setting", (np.full(M, FACT[0]), np.full(M, FACT[1]))),
-        ("no battery-save", (np.full(M, 0.0), np.full(M, 0.0))), ("one pair for every lantern at the fleet's median fitted pair", (np.full(M, npair[0]), np.full(M, npair[1]))),
-        ("the top of the range", (np.full(M, RANGE[0][1]), np.full(M, RANGE[1][1]))))}
-    # ---------------------------------------------------------------- figures on every route
-    F = {}
-    F["truth"] = short(W, s1t, s2t, mo_t)
-    F["golden"] = short(W, s1g, s2g, mo)
-    F["S1"] = short(W, conv["face"], s2g, mo)
-    F["S2"] = short(W, s1g, s2zero, mo)
-    F["S1+S2"] = short(W, conv["face"], s2zero, mo)
-    F["direct"] = F["S1+S2"]
-    F["rigorous"] = short(W, conv["mixed"], s2fac, mo)
-    F["generous"] = short(W, conv["lkg"], s2top, mo)
+    # ---------------------------------------------------------------- the three steps' figures on every route
+    # R1: hours of darkness per unmonitored outage beginning in 2027-28 (by district), and the hours the unmonitored
+    # lights were dark in the year just ended. R2: the monitored lights' unavailable hours in 2027-28 and in the year
+    # just ended. R3: the outages the unmonitored lights will have in 2027-28 (by district), and the outage rate of a
+    # beacon and of a buoy per lit year. The district figures (percentage points over target) are the Combine.
+    dsum = lambda v, sel: np.array([v[(ga == g) & sel].sum() for g in range(ND)])
+    um_ = ~mon
+    T0w = CUMH[T] - CUMH[T0]
+    # R3 and R1 on the golden's fit and on every admitted refit (the count and the year just ended do not depend on
+    # the traffic window, the repair waits or the spot-repair share)
+    cnt_fit = [dsum(s1_count(W, x, model), um_) for model, x in fitset]
+    win_fit = [dsum(s1_window(W, x, model, LKG), um_) for model, x in fitset]
+    for sh in phase:
+        if ok["winter excess peaking 15 nights %s" % ("earlier" if sh < 0 else "later")]:
+            cnt_fit.append(dsum(phase_c[sh], um_)); win_fit.append(dsum(phase_w[sh], um_))
+    o["cnt_fit"], o["win_fit"] = cnt_fit, win_fit
+    rates_fit = []
+    for model, x in fitset:
+        rates_fit.append(np.array([math.exp(x[1]), math.exp(x[0])]) * 365.25)
+    # the fault log counted straight (outages over lit or all light-nights, the whole record or the last three years)
+    simple = {}
+    for lab, tf, lit in (("simple, lit nights, whole record", 0, True), ("simple, all nights, whole record", 0, False),
+                         ("simple, lit nights, last 3 years", t3, True), ("simple, all nights, last 3 years", t3, False)):
+        xs_ = simple_rates(W, tf, lit)
+        simple[lab] = xs_
+        cnt_fit.append(dsum(s1_count(W, xs_), um_)); rates_fit.append(np.array([math.exp(xs_[1]), math.exp(xs_[0])]) * 365.25)
+    o["simple"] = simple
+    # what a run files for R3 by reading the fault log's own counts: last year's logged outages, and the record's
+    # logged outages a year
+    evu = W["ev"][W["ev"][:, 3] < 2]
+    o["r3_wrong"] = {"last year's logged outages": np.array([((ga[evu[:, 0]] == g) & (evu[:, 2] >= T0)).sum() for g in range(ND)], float),
+                     "the record's logged outages a year": np.array([(ga[evu[:, 0]] == g).sum() for g in range(ND)], float) / YEARS * (FW / 365.25)}
+    # the count on the nights a light is lit (an outage cannot begin on a light already dark): each light's
+    # expected outages less its expected dark share of the year's hours of darkness
+    cnt_fit.append(dsum(s1_count(W, xg) * (1 - s1g / DEN), um_))
+    cnt_g = cnt_fit[0]; cnt_t = dsum(W["lamt"][:, T:T + FW].sum(1), um_)
+    o["cnt_noplan"] = dsum(s1_count(W, xg, plan=False), um_)
+    mdt_fam = np.array([dsum(v, um_) / cnt_fit[lab[0]] for v, lab in zip(s1fam, s1lab)])
+    R = {}
+
+    def put(key, mdt, win, mon_f, mon_w, cnt=None, rates=None):
+        R[key] = {"mdt": np.asarray(mdt, float), "win": np.asarray(win, float), "mon": np.asarray(mon_f, float),
+                  "monw": np.asarray(mon_w, float), "cnt": cnt_g if cnt is None else cnt,
+                  "rates": rates_fit[0] if rates is None else rates}
+    monfix = mon_window_fixed(W)
+    monh = lambda v2, m=mo: dsum(m + per_aid(W, v2), mon)
+    monw = lambda v2: dsum(monfix + per_aid(W, v2), mon)
+    cvw = {m: dsum(s1_window_conv(W, LKG, m), um_) for m in ("face", "lkg", "mid", "mixed", "finds")}
+    cvm = {m: s1_mdt_conv(W, LKG, m) for m in ("face", "lkg", "mid", "mixed", "finds")}
+    prevp = {y: s1_prev_parts(W, y) for y in (2, 3, 4, 8)}
+    nun = np.array([((ga == g) & um_).sum() for g in range(ND)])
+    prev_m = {y: cvm["face"] + prevp[y][0] * DEN / FW for y in prevp}
+    prev_w = {y: cvw["face"] + prevp[y][1] * prevp[y][0] * nun * T0w for y in prevp}
+    mdt_g = dsum(s1g, um_) / cnt_g
+    win_g = win_fit[0]
+    win_t = dsum(s1_window_oracle(W), um_)
+    o["win_realized"] = dsum(s1_window_realized(W), um_)
+    s2w_g = s2_window(W, P, P["thd"], P["thr"])
+    M = len(W["mk"])
+    pw = lambda d_, r_: monw(s2_window(W, P, np.full(M, d_), np.full(M, r_)))
+    mon_g, monw_g = monh(s2g), monw(s2w_g)
+    zero_f, zero_w = monh(s2zero), dsum(monfix, mon)
+    put("truth", dsum(s1t, um_) / cnt_t, win_t, monh(s2t, mo_t), dsum(monfix + per_aid(W, W["dim"][:, T0:T].sum(1)), mon),
+        cnt_t, np.array(LAM))
+    put("golden", mdt_g, win_g, mon_g, monw_g)
+    put("S1", cvm["face"], cvw["face"], mon_g, monw_g)
+    put("S2", mdt_g, win_g, zero_f, zero_w)
+    put("S1+S2", cvm["face"], cvw["face"], zero_f, zero_w)
+    put("rigorous", cvm["mixed"], cvw["mixed"], monh(s2fac), pw(*FACT))
+    put("generous", cvm["lkg"], cvw["lkg"], monh(s2top), pw(RANGE[0][1], RANGE[1][1]))
     pd_, pr_ = s2_pooled_pair(W, P)
     o["pooled_pair"] = (pd_, pr_)
     s2pool = s2_seasons(W, P, np.full(M, pd_), np.full(M, pr_)).mean(0)
-    F["calibrated"] = short(W, prev[3], s2pool, mo)
-    F["hedge"] = short(W, conv["face"], s2zero, mo)
-    F["cutoff"] = short(W, conv["finds"], s2cut[12.10], mo)
-    F["one_fact_S1"] = short(W, conv["mid"], s2g, mo)
-    F["one_fact_S2"] = short(W, s1g, s2fac, mo)
-    F["over_S1"] = short(W, conv["lkg"], s2g, mo)
-    F["over_S2"] = short(W, s1g, s2top, mo)
-    F["halfway"] = short(W, conv["mid"], s2fac, mo)
-    F["k5"] = short(W, s1pd, s2rec, mo)
-    fam = {}
+    put("calibrated", prev_m[3], prev_w[3], monh(s2pool), pw(pd_, pr_))
+    put("hedge", cvm["face"], cvw["face"], zero_f, zero_w)
+    cutw = lambda c: dsum(monfix + per_aid(W, (W["Vn_obs"][:, T0:T] < c).astype(float) @ HD[T0:T]), mon)
+    put("cutoff", cvm["finds"], cvw["finds"], monh(s2cut[12.10]), cutw(12.10))
+    put("one_fact_S1", cvm["mid"], cvw["mid"], mon_g, monw_g)
+    put("one_fact_S2", mdt_g, win_g, monh(s2fac), pw(*FACT))
+    put("over_S1", cvm["lkg"], cvw["lkg"], mon_g, monw_g)
+    put("over_S2", mdt_g, win_g, monh(s2top), pw(RANGE[0][1], RANGE[1][1]))
+    xpd_c = dsum(s1_count(W, xpd), um_)
+    put("k5", dsum(s1pd, um_) / xpd_c, dsum(s1_window(W, xpd, "perdist", LKG), um_), monh(s2rec), monw_g)
+    s1rm = s1_forward_recmean(W, xg)
+    hw = {"S1 won, S2 at the maker's setting": (mdt_g, win_g, monh(s2fac), pw(*FACT)),
+          "S1 won, S2 as one fitted pair for the fleet": (mdt_g, win_g, monh(s2pool), pw(pd_, pr_)),
+          "S2 won, S1 dated half way": (cvm["mid"], cvw["mid"], mon_g, monw_g),
+          "S2 won, S1 by prevalence over incidence": (prev_m[3], prev_w[3], mon_g, monw_g),
+          "S2 won, S1 as a constant report chance per district": (R["k5"]["mdt"], R["k5"]["win"], mon_g, monw_g),
+          "S2 won, S1 on the record's mean traffic": (dsum(s1rm, um_) / cnt_g, win_g, mon_g, monw_g),
+          "S1 won, S2 pair right and the record's level carried forward": (mdt_g, win_g, monh(s2rec), monw_g)}
+    for k, v in hw.items():
+        put("hw:" + k, *v)
+    o["hw_keys"] = list(hw)
+    # the run routes' further settings (every share, strength, cut or single pair a run could choose), each with the
+    # route's own handling of the other stump
+    famr = {}
     for y in (2, 4, 8):
-        fam["calibrated:prevalence over the last %d years" % y] = short(W, prev[y], s2pool, mo)
+        famr["calibrated:prevalence over the last %d years" % y] = (prev_m[y], prev_w[y], monh(s2pool), pw(pd_, pr_))
     for h in np.round(np.arange(0.1, 0.91, 0.1), 1):
-        fam["hedge:%d per cent of the full correction" % round(100 * h)] = short(W, conv["face"] + h * (conv["lkg"] - conv["face"]), s2zero + h * (s2top - s2zero), mo)
+        famr["hedge:%d per cent of the full correction" % round(100 * h)] = (
+            cvm["face"] + h * (cvm["lkg"] - cvm["face"]), cvw["face"] + h * (cvw["lkg"] - cvw["face"]),
+            zero_f + h * (monh(s2top) - zero_f), zero_w + h * (pw(RANGE[0][1], RANGE[1][1]) - zero_w))
     for c, v in s2cut.items():
-        fam["cutoff:dawn volts under %.2f" % c] = short(W, conv["finds"], v, mo)
-    for f, v in prorata.items():
-        fam["generous:S1 a share %.2f of the interval" % f] = short(W, v, s2g, mo)
+        famr["cutoff:dawn volts under %.2f" % c] = (cvm["finds"], cvw["finds"], monh(v), cutw(c))
+    for f in np.round(np.arange(0.05, 0.951, 0.05), 2):
+        famr["generous:S1 a share %.2f of the interval" % f] = (s1_mdt_conv(W, LKG, "prorata", f),
+                                                               dsum(s1_window_conv(W, LKG, "prorata", f), um_),
+                                                               monh(s2top), pw(RANGE[0][1], RANGE[1][1]))
     o["upair"] = {}
     for dd in np.round(np.arange(RANGE[0][0], RANGE[0][1] + 1e-6, 0.10), 2):
         for rr in np.round(np.arange(RANGE[1][0], RANGE[1][1] + 1e-6, 0.10), 2):
             if rr >= dd + HYST - 1e-9:
                 v = s2_seasons(W, P, np.full(M, dd), np.full(M, rr)).mean(0)
                 o["upair"][(dd, rr)] = v
-                fam["cutoff:one pair for every lantern, %.2f and %.2f V" % (dd, rr)] = short(W, s1g, v, mo)
-    fam["hedge:K5 constant report chance and the record's level"] = F["k5"]
-    s1rm = s1_forward_recmean(W, xg)
-    o["hw_parts"] = {"S1 won, S2 at the maker's setting": (s1g, s2fac), "S1 won, S2 as one fitted pair for the fleet": (s1g, s2pool),
-                     "S2 won, S1 dated half way": (conv["mid"], s2g), "S2 won, S1 by prevalence over incidence": (prev[3], s2g),
-                     "S2 won, S1 as a constant report chance per district": (s1pd, s2g),
-                     "S2 won, S1 on the record's mean traffic": (s1rm, s2g)}
-    for k, (a, b) in o["hw_parts"].items():
-        F["hw:" + k] = short(W, a, b, mo)
-    o["partial_routes"] = {"S2 pair right, the record's level carried forward": short(W, s1g, s2rec, mo),
-                           "S1 by prevalence, S2 right": short(W, prev[3], s2g, mo)}
-    o["fam_routes"] = fam
+                famr["cutoff:one pair for every lantern, %.2f and %.2f V" % (dd, rr)] = (cvm["finds"], cvw["finds"], monh(v), pw(dd, rr))
+    famr["hedge:K5 constant report chance and the record's level"] = (R["k5"]["mdt"], R["k5"]["win"], R["k5"]["mon"], R["k5"]["monw"])
+    for k, v in famr.items():
+        put(k, *v)
+    o["famr_keys"] = list(famr)
+    # K4's single strengths: one stump's free setting with the other stump golden
+    k4 = {}
+    for f in np.round(np.arange(0.05, 0.951, 0.05), 2):
+        k4["S1 placed a share %.2f of the interval back" % f] = (famr["generous:S1 a share %.2f of the interval" % f][0], mon_g)
+    for h in np.round(np.arange(0.1, 0.91, 0.1), 1):
+        k4["both corrections at %d per cent" % round(100 * h)] = (famr["hedge:%d per cent of the full correction" % round(100 * h)][0],
+                                                                famr["hedge:%d per cent of the full correction" % round(100 * h)][2])
+    for (dd, rr), v in o["upair"].items():
+        k4["one pair for every lantern, %.2f and %.2f V" % (dd, rr)] = (mdt_g, monh(v))
+    o["k4"] = k4
+    # the variant batteries of the step figures
+    S2cfg = []
+    for cut in cuts:
+        for form in forms:
+            for vmax in vmaxs:
+                for step in steps:
+                    S2cfg.append(cfgP[(cut, form, vmax, step)])
+    monw_fam = []
+    for Pq in S2cfg:
+        hi_, lo_ = pair_ends(W, Pq)
+        for d_, r_ in ((Pq["thd"], Pq["thr"]), hi_, lo_):
+            monw_fam.append(monw(s2_window(W, Pq, d_, r_)))
+    o["fam_lab"] = {"cnt": o["fitnames"] + ["phase %+d" % sh for sh in phase if ok["winter excess peaking 15 nights %s" % ("earlier" if sh < 0 else "later")]] + list(simple) + ["the count on the nights a light is lit"],
+                    "rates": o["fitnames"] + list(simple), "win": list(o["fitnames"]),
+                    "mdt": ["%s, traffic %d months%s%s" % (o["fitnames"][lab[0]] if lab[0] < len(o["fitnames"]) else lab[1], lab[2],
+                                                           ", waits from 3 years" if lab[3] else "", ", spot share from 3 years" if lab[4] else "") for lab in s1lab],
+                    "mon": ["cut %s, %s, yield ceiling %.2f, step %.2f, %s" % (l[0], l[1], l[2], l[3], {0: "fitted", -1: "low end", 1: "high end"}[l[4]]) for l in s2lab],
+                    "monw": ["cut %s, %s, yield ceiling %.2f, step %.2f, %s" % (c[0], c[1], c[2], c[3], e) for c in [(cut, form, vmax, step) for cut in cuts for form in forms for vmax in vmaxs for step in steps] for e in ("fitted pair", "pair at the high end", "pair at the low end")]}
+    o["fam"] = {"mdt": mdt_fam, "win": np.array(win_fit), "mon": np.array([monh(v) for v in s2fam]),
+                "monw": np.array(monw_fam), "cnt": np.array(cnt_fit), "rates": np.array(rates_fit)}
+    o["R"] = R
+    aids = np.array([(ga == g).sum() for g in range(ND)])
+    o["aids"] = aids
+    o["combine"] = lambda r: 100 * (r["cnt"] * r["mdt"] + r["mon"]) / (aids * DEN) - TARGET
+    F = {k: o["combine"](v) for k, v in R.items()}
+    F["truth"] = short(W, s1t, s2t, mo_t)
     o["F"] = F
     o["parts"] = {"s1g": s1g, "s1t": s1t, "s2g": s2g, "s2t": s2t, "mo": mo, "mo_t": mo_t, "s2fac": s2fac, "s2top": s2top, "P": P}
-    o["famF"] = np.array([short(W, a, b, mo) for a in s1fam for b in s2fam])
+    o["famF"] = np.array([short(W, a, b, mo) for a in s1fam for b in s2fam] +
+                         [100 * (c * mdt_g + mon_g) / (aids * DEN) - TARGET for c in cnt_fit[len(fitset):]])
+    o["fal"] = {name: drop_ratio_slice(W, P, d, r) for name, (d, r) in (
+        ("golden", (P["thd"], P["thr"])), ("the maker's setting", (np.full(M, FACT[0]), np.full(M, FACT[1]))),
+        ("no battery-save", (np.full(M, 0.0), np.full(M, 0.0))),
+        ("one pair for every lantern at the fleet's median fitted pair", (np.full(M, float(np.median(P["thd"][P["low"]]))), np.full(M, float(np.median(P["thr"][P["low"]]))))),
+        ("the top of the range", (np.full(M, RANGE[0][1]), np.full(M, RANGE[1][1]))))}
+    # the two old components, kept for the K rows: North Arm's unmonitored dark hours and East Passage's monitored
+    # unavailable hours in 2027-28
     na = NAMES.index("North Arm"); ep = NAMES.index("East Passage")
-    un_na = (ga == na) & ~mon; mon_ep = (ga == ep) & mon
-    def c1(v):
-        return v[un_na].sum()
-    def c2(v2, m=mo):
-        return m[mon_ep].sum() + per_aid(W, v2)[mon_ep].sum()
-    C1 = {"golden": c1(s1g), "truth": c1(s1t), "S1": c1(conv["face"]), "S2": c1(s1g), "S1+S2": c1(conv["face"]),
-          "rigorous": c1(conv["mixed"]), "generous": c1(conv["lkg"]), "calibrated": c1(prev[3]), "hedge": c1(conv["face"]),
-          "cutoff": c1(conv["finds"]), "one_fact": c1(conv["mid"]), "over": c1(conv["lkg"]), "k5": c1(s1pd),
-          "family": [c1(a) for a in s1fam for b in s2fam]}
-    C2 = {"golden": c2(s2g), "truth": c2(s2t, mo_t), "S1": c2(s2g), "S2": c2(s2zero), "S1+S2": c2(s2zero),
-          "rigorous": c2(s2fac), "generous": c2(s2top), "calibrated": c2(s2pool), "hedge": c2(s2zero), "cutoff": c2(s2cut[12.10]),
-          "one_fact": c2(s2fac), "over": c2(s2top), "k5": c2(s2rec), "family": [c2(b) for a in s1fam for b in s2fam]}
-    C1["rule"] = {"the report or the find": c1(conv["face"]), "half way": c1(conv["mid"]), "the last known good": c1(conv["lkg"]),
-                  "finds half way, reports as logged": c1(conv["mixed"])}
-    C2["rule"] = {"the maker's setting": c2(s2fac), "the top of the range": c2(s2top), "dawn volts under 12.00": c2(s2cut[12.0]),
-                  "dawn volts under 12.10": c2(s2cut[12.1]), "dawn volts under 12.30": c2(s2cut[12.3])}
-    C2["rec"] = c2(s2rec)
+    c1 = lambda r: r["cnt"][na] * r["mdt"][na]
+    c2 = lambda r: r["mon"][ep]
+    C1 = {k: c1(v) for k, v in R.items()}; C2 = {k: c2(v) for k, v in R.items()}
+    C1["truth"] = dsum(s1t, um_)[na]; C2["truth"] = monh(s2t, mo_t)[ep]
+    C1["family"] = [float(dsum(a, um_)[na]) for a in s1fam]
+    C2["family"] = [float(monh(b)[ep]) for b in s2fam]
+    C1["rule"] = {"the report or the find": C1["S1"], "half way": C1["one_fact_S1"], "the last known good": C1["over_S1"],
+                  "finds half way, reports as logged": C1["rigorous"], "finds from the last known good, reports as logged": C1["cutoff"]}
     mid = (round(sum(RANGE[0]) / 2, 2), round(sum(RANGE[1]) / 2, 2))
-    s2mid = s2_seasons(W, P, np.full(M, mid[0]), np.full(M, mid[1])).mean(0)
-    C1["rule"]["finds from the last known good, reports as logged"] = c1(conv["finds"])
-    C2["rule"]["the middle of the range"] = c2(s2mid)
-    o["start_c1"] = [c1(s1_forward(W, x)) for x, v in starts]
+    C2["rule"] = {"the maker's setting": C2["one_fact_S2"], "the top of the range": C2["over_S2"],
+                  "dawn volts under 12.00": monh(s2cut[12.0])[ep], "dawn volts under 12.10": monh(s2cut[12.1])[ep],
+                  "dawn volts under 12.30": monh(s2cut[12.3])[ep],
+                  "the middle of the range": monh(s2_seasons(W, P, np.full(M, mid[0]), np.full(M, mid[1])).mean(0))[ep]}
+    C1["hedge_fam"] = {h: c1(R["hedge:%d per cent of the full correction" % round(100 * h)]) for h in np.round(np.arange(0.1, 0.91, 0.1), 1)}
+    C2["hedge_fam"] = {h: c2(R["hedge:%d per cent of the full correction" % round(100 * h)]) for h in np.round(np.arange(0.1, 0.91, 0.1), 1)}
+    o["C1"], o["C2"] = C1, C2
+    o["start_c1"] = [float(dsum(s1_forward(W, x), um_)[na]) for x, v in starts]
     xr, vr = s1_fit(W, "golden", x0=list(xg))
     o["restart_gap"] = abs(vr - fits["golden"][1])
-    C1["hedge_fam"] = {h: c1(conv["face"] + h * (conv["lkg"] - conv["face"])) for h in np.round(np.arange(0.1, 0.91, 0.1), 1)}
-    C2["hedge_fam"] = {h: c2(s2zero + h * (s2top - s2zero)) for h in np.round(np.arange(0.1, 0.91, 0.1), 1)}
-    C1["prorata"] = {f: c1(v) for f, v in prorata.items()}
-    C1["hw"] = {k: c1(a) for k, (a, b) in o["hw_parts"].items()}
-    C2["hw"] = {k: c2(b) for k, (a, b) in o["hw_parts"].items()}
-    o["C1"], o["C2"] = C1, C2
     o["K1"] = k1_controls(W, P)
     o["xpd"] = xpd
     o["secs"] = time.time() - t0
@@ -1203,106 +1554,188 @@ def k1_controls(W, P):
 
 
 # ================================================================== the spec, the K rows, the sweep
+# The three independent steps and their graded figures. Each per-district figure is one rubric item, "at least
+# GRADE_N of the nine districts inside their bands" (the audit's C1 rule 1 merges dependent figures into one item),
+# carried to corelib as the number of districts a route lands; the two outage rates are one item of two figures.
+GRADE_N = 7
+FIGS = (("R1", "mdt", "R1 hours dark per unmonitored outage beginning in 2027-28"),
+        ("R1", "win", "R1 hours the unmonitored lights were dark, October 2026 to September 2027"),
+        ("R2", "mon", "R2 hours the monitored lanterns are unavailable in 2027-28"),
+        ("R2", "monw", "R2 hours the monitored lanterns were unavailable, October 2026 to September 2027"),
+        ("R3", "cnt", "R3 outages on unmonitored lights in 2027-28"))
+RATES = ("R3 outages per lit year, fixed beacon", "R3 outages per lit year, floating buoy")
+STEPS = {"R1": {"title": "how long an unmonitored outage leaves the light dark (when it went dark)", "stumps": ["S1"]},
+         "R2": {"title": "the hours a monitored lantern is unavailable (what LIT means in battery-save)", "stumps": ["S2"]},
+         "R3": {"title": "how often the unmonitored lights fail, beacon and buoy, with the works plan", "stumps": []}}
+
+
+def ranges(o):
+    """each per-district figure's band (the family's range and a quarter of its width each side) and the range a
+    grader earns (the band stretched 1.5 about the golden, never under 3 per cent of the value each side)."""
+    out = {}
+    for step, key, fid in FIGS:
+        g = o["R"]["golden"][key]; f = o["fam"][key]
+        lo = np.minimum(f.min(0), g); hi = np.maximum(f.max(0), g); w = hi - lo
+        ua, ub = lo - corelib.BAND_ROOM * w, hi + corelib.BAND_ROOM * w
+        a = np.minimum(g - corelib.NEAR_MISS * (g - ua), g - corelib.BAND_FLOOR * np.abs(g))
+        b = np.maximum(g + corelib.NEAR_MISS * (ub - g), g + corelib.BAND_FLOOR * np.abs(g))
+        out[key] = (ua, ub, a, b)
+    return out
+
+
+def landed(o, r, rg=None):
+    """the figures a route files, as the rubric reads them: per step figure the districts inside their earned range,
+    and the two outage rates."""
+    rg = rg or ranges(o)
+    v = {fid: float(((r[key] >= rg[key][2]) & (r[key] <= rg[key][3])).sum()) for step, key, fid in FIGS}
+    v[RATES[0]], v[RATES[1]] = float(r["rates"][0]), float(r["rates"][1])
+    return v
+
+
 def build_spec(o):
-    F = o["F"]; C1, C2 = o["C1"], o["C2"]
+    F, R = o["F"], o["R"]
+    rg = ranges(o)
     mp = lambda v: {n: float(v[j]) for j, n in enumerate(NAMES)}
+    lv = {k: landed(o, R[k], rg) for k in R}
     members = {n: {"truth": float(F["truth"][j]), "golden": float(F["golden"][j]),
                    "family": [float(x) for x in o["famF"][:, j]],
-                   "routes": {"direct": float(F["direct"][j]), "rigorous": float(F["rigorous"][j])}}
+                   "routes": {"direct": float(F["S1+S2"][j]), "rigorous": float(F["rigorous"][j])}}
                for j, n in enumerate(NAMES)}
+    own = lambda k, step: {fid: lv[k][fid] for st, key, fid in FIGS if st == step}
     stumps = {
         "S1": {"axis": "when", "opens": "North Arm",
                "said_out_loud": "an unmonitored light's outage is logged from the report or the inspection that found "
                                 "it, not from the night it went dark",
                "steps_left": 4, "precedents": ["N20", "N11", "L04", "L43"], "sides": {"over": mp(F["over_S1"])},
-               "one_fact_shortcut": {"members": mp(F["one_fact_S1"]), "component": float(C1["one_fact"])}},
+               "one_fact_shortcut": {"members": mp(F["one_fact_S1"]), "figures": own("one_fact_S1", "R1")}},
         "S2": {"axis": "what", "opens": "East Passage",
                "said_out_loud": "a monitored lantern logs LIT while it runs in battery-save at 40 per cent of its "
                                 "rated intensity",
                "steps_left": 4, "precedents": ["N46", "L04", "L56", "L63", "L57"], "sides": {"over": mp(F["over_S2"])},
-               "one_fact_shortcut": {"members": mp(F["one_fact_S2"]), "component": float(C2["one_fact"])}}}
+               "one_fact_shortcut": {"members": mp(F["one_fact_S2"]), "figures": own("one_fact_S2", "R2")}}}
     fo = o["fal"]
     fal = {"check": "the overnight drop over the full-intensity drop on nights whose dusk volts sit between 12.30 "
                     "and 12.44 V since a dawn under 12.20 V, the spread of its mean across the two depots",
            "observes_target": False, "truth": float(fo["golden"][0]), "golden": float(fo["golden"][1]),
            "rivals": {k: float(v[1]) for k, v in fo.items() if k != "golden"}}
     rr = {k: mp(F[k]) for k in ("generous", "calibrated", "hedge", "cutoff")}
-    rr.update({k: mp(v) for k, v in o["fam_routes"].items()})
+    rr.update({k: mp(F[k]) for k in o["famr_keys"]})
+    routes = ("rigorous", "generous", "calibrated", "hedge", "cutoff", "k5")
+    figures = []
+    for step, key, fid in FIGS:
+        figures.append({"id": fid, "step": step, "sentence": fid, "golden": float(GRADE_N + 2),
+                        "family": [float(GRADE_N + 2)] * len(o["fam"][key]),
+                        "band": [GRADE_N + 1.0 / 3.0, float(GRADE_N + 2)],
+                        "lattice": {k: lv[k][fid] for k in ("S1", "S2", "S1+S2")},
+                        "routes": {k: lv[k][fid] for k in routes}})
+    for i, fid in enumerate(RATES):
+        figures.append({"id": fid, "step": "R3", "sentence": "R3 outages per lit year", "golden": float(R["golden"]["rates"][i]),
+                        "family": [float(x) for x in o["fam"]["rates"][:, i]],
+                        "lattice": {k: lv[k][fid] for k in ("S1", "S2", "S1+S2")},
+                        "routes": {k: lv[k][fid] for k in routes}})
+    return {"task": "task33", "call": "top_k", "k": 2, "rubric": "v6", "steps": STEPS, "members": members,
+            "stumps": stumps, "lattice": {k: mp(F[k]) for k in ("S1", "S2", "S1+S2")}, "falsification": fal,
+            "run_routes": rr, "figures": figures}
 
-    def comp(C, fid):
-        return {"id": fid, "block": "component", "weight": 1.0, "golden": float(C["golden"]),
-                "family": [float(x) for x in C["family"]],
-                "lattice": {k: float(C[k]) for k in ("S1", "S2", "S1+S2")},
-                "routes": {k: float(C[k]) for k in ("rigorous", "generous", "calibrated", "hedge", "cutoff", "k5")}}
-    figures = [comp(C1, "C1 North Arm unmonitored dark hours"), comp(C2, "C2 East Passage monitored unavailable hours")]
-    figures += [{"id": n, "block": "ask", "member": n, "weight": 1.0, "ecf": False} for n in NAMES]
-    return {"task": "task33", "call": "top_k", "k": 2, "v4_hardened": True, "members": members, "stumps": stumps,
-            "lattice": {k: mp(F[k]) for k in ("S1", "S2", "S1+S2")}, "falsification": fal, "run_routes": rr,
-            "figures": figures}
 
-
-def _earn_range(golden, family):
-    lo, hi = min(list(family) + [golden]), max(list(family) + [golden]); w = hi - lo
-    return golden - 1.5 * (golden - (lo - 0.25 * w)), golden + 1.5 * (hi + 0.25 * w - golden)
-
-
-def price(spec, mmap, c1, c2):
-    """a route's score on the house rubric and on the v4-ECF rubric: its member figures from mmap, the two
-    components from c1 and c2."""
+def price(spec, o, key, per_entity=False, r=None):
+    """(v6 score, the call right) for a route of o["R"] (or a route r given whole): the rubric's items as corelib
+    grades them, or each district its own item (per_entity, the sensitivity)."""
+    F, R = o["F"], o["R"]
     lat = {corelib._key(k.split("+")): v for k, v in spec["lattice"].items()}
     figs, _ = corelib._figures(spec, lat)
+    steps = corelib._steps(spec); shares = corelib._shares(steps)
     gc = corelib._calls(spec, {m: spec["members"][m]["golden"] for m in spec["members"]})
-    right = corelib._calls(spec, mmap) == gc
-    val = lambda f: mmap[f["member"]] if f["member"] is not None else (c1 if f["id"].startswith("C1") else c2)
-    return corelib._score(figs, right, val), corelib._score_v4(figs, right, val, apply_ecf=True), right
+    r = R[key] if r is None else r
+    pp = F[key] if key is not None else 100 * (r["cnt"] * r["mdt"] + r["mon"]) / (o["aids"] * DEN) - TARGET
+    right = corelib._calls(spec, {n: float(pp[j]) for j, n in enumerate(NAMES)}) == gc
+    vals = landed(o, r)
+    if not per_entity:
+        return corelib._score_v6(figs, shares, right, lambda f: vals[f["id"]]), right
+    rg = ranges(o); e = corelib.V6_BLOCKS["instruction"] + (corelib.V6_BLOCKS["recommendation"] if right else 0.0)
+    for k, share in shares.items():
+        items = [vals[fid] / ND for st, key_, fid in FIGS if st == k] * ND
+        if k == "R3":
+            rf = [f for f in figs if f["id"] in RATES]
+            items.append(float(all(corelib._earned_v6(f, vals[f["id"]]) for f in rf)))
+        e += share * sum(items) / len(items)
+    return e, right
 
 
 def k_rows(o, spec):
-    F = o["F"]; C1, C2 = o["C1"], o["C2"]; rows = []
-    e1 = _earn_range(C1["golden"], C1["family"]); e2 = _earn_range(C2["golden"], C2["family"])
+    F, R = o["F"], o["R"]; C1, C2 = o["C1"], o["C2"]; rows = []
+    def er(C):
+        fam = list(C["family"]); g = C["golden"]
+        lo, hi = min(fam + [g]), max(fam + [g]); w = hi - lo
+        return g - 1.5 * (g - (lo - 0.25 * w)), g + 1.5 * (hi + 0.25 * w - g)
+    e1, e2 = er(C1), er(C2)
     inn = lambda x, e: e[0] <= x <= e[1]
-    gc = tuple(sorted(np.argsort(-F["golden"])[:2]))
     call = lambda v: tuple(sorted(np.argsort(-v)[:2]))
+    gc = call(F["golden"])
     k1 = o["K1"]
-    rows.append(("K1 control groups read neither component", not inn(k1["S1"], e1) and not inn(k1["S2"], e2),
+    rows.append(("K1 control groups read neither stump's quantity", not inn(k1["S1"], e1) and not inn(k1["S2"], e2),
                  "North Arm's monitored lights against its unmonitored (the same outages, seen the night they fail) read "
-                 "C1 as %.0f h (earned %.0f to %.0f); East Passage's lanterns that never ran low against those that did "
-                 "(the same telemetry) read C2 as %.0f h (earned %.0f to %.0f)" % (k1["S1"], e1[0], e1[1], k1["S2"], e2[0], e2[1])))
-    ok2 = C1["S1"] < e1[0] and C1["over"] > e1[1] and C2["S2"] < e2[0] and C2["over"] > e2[1]
+                 "its unmonitored dark hours in 2027-28 as %.0f h (earned %.0f to %.0f); East Passage's lanterns that "
+                 "never ran low against those that did read its monitored unavailable hours as %.0f h (earned %.0f to "
+                 "%.0f)" % (k1["S1"], e1[0], e1[1], k1["S2"], e2[0], e2[1])))
+    lv = {k: landed(o, R[k]) for k in ("S1", "over_S1", "S2", "over_S2")}
+    rg = ranges(o)
+    side = lambda k, key: int(np.sign(np.median(R[k][key] - R["golden"][key])))
+    r1 = [fid for st, key, fid in FIGS if st == "R1"]; r2 = [fid for st, key, fid in FIGS if st == "R2"]
+    ok2 = (C1["S1"] < e1[0] and C1["over_S1"] > e1[1] and C2["S2"] < e2[0] and C2["over_S2"] > e2[1] and
+           all(lv[k][f] < GRADE_N for k in ("S1", "over_S1") for f in r1) and
+           all(lv[k][f] < GRADE_N for k in ("S2", "over_S2") for f in r2) and
+           side("S1", "mdt") < 0 < side("over_S1", "mdt") and side("S2", "mon") < 0 < side("over_S2", "mon"))
     rows.append(("K2 each stump misses on both sides", ok2,
-                 "C1 %.0f lost (from the report or find), %.0f over (from the last known good), earned %.0f to %.0f; "
-                 "C2 %.0f lost (LIT as lit), %.0f over (the top of the range), earned %.0f to %.0f" % (
-                     C1["S1"], C1["over"], e1[0], e1[1], C2["S2"], C2["over"], e2[0], e2[1])))
+                 "S1 lost lands R1 on %d and %d districts, below; over-corrected (from the last known good) on %d and %d, "
+                 "above; North Arm %.0f and %.0f h against %.0f to %.0f. S2 lost lands R2 on %d and %d, below; at the "
+                 "top of the range on %d and %d, above; East Passage %.0f and %.0f h against %.0f to %.0f" % (
+                     lv["S1"][r1[0]], lv["S1"][r1[1]], lv["over_S1"][r1[0]], lv["over_S1"][r1[1]], C1["S1"], C1["over_S1"],
+                     e1[0], e1[1], lv["S2"][r2[0]], lv["S2"][r2[1]], lv["over_S2"][r2[0]], lv["over_S2"][r2[1]],
+                     C2["S2"], C2["over_S2"], e2[0], e2[1])))
     land1 = [k for k, v in C1["rule"].items() if inn(v, e1)]; land2 = [k for k, v in C2["rule"].items() if inn(v, e2)]
     both = [h for h in C1["hedge_fam"] if inn(C1["hedge_fam"][h], e1) and inn(C2["hedge_fam"][h], e2)]
-    rows.append(("K3 rules of thumb miss each component", not land1 and not land2 and not both,
-                 "C1 at %s; C2 at %s; %s" % (
+    rows.append(("K3 rules of thumb miss each stump's quantity", not land1 and not land2 and not both,
+                 "North Arm at %s; East Passage at %s; %s" % (
                      ", ".join("%s %.0f" % kv for kv in C1["rule"].items()), ", ".join("%s %.0f" % kv for kv in C2["rule"].items()),
                      ("lands: " + ", ".join(land1 + land2)) if (land1 or land2) else "every setting misses") +
-                 ("; a hedge earns both components at %s" % both if both else "; no hedge strength earns both components")))
-    fams = {"S1 placed a share f of the interval back": [k for k in o["fam_routes"] if "share" in k and "interval" in k],
-            "both corrections at a fraction h": [k for k in o["fam_routes"] if k.startswith("hedge:") and "per cent" in k],
-            "one pair for every lantern": [k for k in o["fam_routes"] if "one pair for every lantern" in k]}
-    hits = {lab: [k for k in ks if call(o["fam_routes"][k]) == gc] for lab, ks in fams.items()}
+                 ("; a hedge lands both at %s" % both if both else "; no hedge strength lands both")))
+    aids, cnt_g = o["aids"], R["golden"]["cnt"]
+    pp = lambda mdt, mon: 100 * (cnt_g * mdt + mon) / (aids * DEN) - TARGET
+    fams = {"S1 placed a share f of the interval back, S2 right": [k for k in o["k4"] if k.startswith("S1 placed")],
+            "both corrections at a fraction h": [k for k in o["k4"] if k.startswith("both corrections")],
+            "one pair for every lantern, S1 right": [k for k in o["k4"] if k.startswith("one pair")]}
+    hits = {lab: [k for k in ks if call(pp(*o["k4"][k])) == gc] for lab, ks in fams.items()}
     rows.append(("K4 no single strength files the call", not any(hits.values()),
-                 "; ".join("%s: %d settings, %d file the call" % (lab, len(fams[lab]), len(hits[lab])) for lab in fams)))
-    h5, v5, r5 = price(spec, {n: float(F["k5"][j]) for j, n in enumerate(NAMES)}, C1["k5"], C2["k5"])
-    rows.append(("K5 the best simple estimator", not r5 and h5 <= 50 and v5 <= 50,
+                 "; ".join("%s: %d settings, %d file the call%s" % (lab, len(fams[lab]), len(hits[lab]),
+                                                                  (" (" + ", ".join(hits[lab][:3]) + ")") if hits[lab] else "")
+                           for lab in fams)))
+    s5, r5 = price(spec, o, "k5")
+    rows.append(("K5 the best simple estimator", not r5 and s5 <= corelib.TWO_LOST_MAX,
                  "a constant report chance per district and the record's battery-save level carried forward files %s "
-                 "and earns %.0f (house) and %.0f (v4)" % (", ".join(NAMES[j] for j in call(F["k5"])), h5, v5)))
-    out = []
-    for f in spec["figures"]:
-        if f.get("member"):
-            m = spec["members"][f["member"]]; g, fam, t = m["golden"], m["family"], m["truth"]
-        else:
-            g, fam = f["golden"], f["family"]; t = C1["truth"] if f["id"].startswith("C1") else C2["truth"]
-        lo, hi = min(fam + [g]), max(fam + [g]); w = hi - lo
-        if not (lo - 0.25 * w <= t <= hi + 0.25 * w):
-            out.append(f["id"])
-    rows.append(("K6 every truth inside its band", not out,
-                 ("all %d graded figures" % len(spec["figures"])) + (("; outside: " + ", ".join(out)) if out else "") +
-                 "; the S1 fit from two starts lands C1 %s; a restart from the optimum moves the fit's log-likelihood by %.2g" % (
-                     " and ".join("%.0f" % x for x in o["start_c1"]), o["restart_gap"])))
+                 "and earns %.0f on the v6 rubric" % (", ".join(NAMES[j] for j in call(F["k5"])), s5)))
+    info, bad, tl = [], [], landed(o, R["truth"])
+    for step, key, fid in FIGS:
+        ua, ub = rg[key][0], rg[key][1]; t = R["truth"][key]
+        miss = [NAMES[j] for j in range(ND) if not (ua[j] <= t[j] <= ub[j])]
+        if ND - len(miss) < GRADE_N:
+            bad.append("%s: %d of %d districts inside" % (fid, ND - len(miss), ND))
+        elif miss:
+            info.append("%s %s: %s outside its band, %d of %d inside" % (step, key, ", ".join(miss), ND - len(miss), ND))
+    lat = {corelib._key(k.split("+")): v for k, v in spec["lattice"].items()}
+    figs, _ = corelib._figures(spec, lat)
+    for f in figs:
+        if f["id"] in RATES and not (f["band"][0] <= tl[f["id"]] <= f["band"][1]):
+            bad.append("%s %.3f outside %.3f to %.3f" % (f["id"], tl[f["id"]], f["band"][0], f["band"][1]))
+    out = bad + info
+    rows.append(("K6 every truth inside its band", not bad,
+                 "the world's own figures earn every item (seven or more of nine districts inside each band, the rates "
+                 "inside theirs); %s; the S1 fit from two starts lands North Arm's dark hours "
+                 "%s; a restart from the optimum moves the fit's log-likelihood by %.2g; the year just ended is graded on "
+                 "the posterior at the world's own rates (the hours realized: %s)" % (
+                     "; ".join(out) or "every district inside its band",
+                     " and ".join("%.0f" % x for x in o["start_c1"]), o["restart_gap"],
+                     " ".join("%.0f" % x for x in o["win_realized"]))))
     rows.append(("K7 members", 6 <= len(NAMES) <= 10, "%d districts" % len(NAMES)))
     rows.append(("K8 S1 identified by", True,
                  "the inspections that found a light dark or lit, against the traffic logged each night it could have "
@@ -1313,15 +1746,11 @@ def k_rows(o, spec):
                  "restore, given the capacity fitted on its full nights; both depots log LIT either way, so no "
                  "comparison of logged hours sees the setting"))
     hw = []
-    for k in o["hw_parts"]:
-        h, v, r = price(spec, {n: float(F["hw:" + k][j]) for j, n in enumerate(NAMES)}, C1["hw"][k], C2["hw"][k])
-        hw.append((k, h, v, r))
-    for lab, mm, c1, c2 in (("each stump's one-step fix (half way, the maker's setting)", F["halfway"], C1["one_fact"], C2["one_fact"]),
-                            ("both corrections at half strength", o["fam_routes"]["hedge:50 per cent of the full correction"], C1["hedge_fam"][0.5], C2["hedge_fam"][0.5])):
-        h, v, r = price(spec, {n: float(mm[j]) for j, n in enumerate(NAMES)}, c1, c2)
-        hw.append((lab, h, v, r))
-    rows.append(("K halfway routes priced", all(h <= 50 and v <= 50 for _, h, v, _ in hw),
-                 "; ".join("%s: %s call, %.0f house, %.0f v4" % (lab, "right" if r else "wrong", h, v) for lab, h, v, r in hw)))
+    for k in ["hw:" + x for x in o["hw_keys"]] + ["one_fact_S1", "one_fact_S2", "hedge:50 per cent of the full correction"]:
+        s, r = price(spec, o, k)
+        hw.append((k.replace("hw:", ""), s, r))
+    rows.append(("K halfway routes miss the call", not any(r for _, _, r in hw),
+                 "; ".join("%s: %s call, %.0f" % (lab, "right" if r else "wrong", s) for lab, s, r in hw)))
     return rows
 
 
@@ -1333,88 +1762,128 @@ def _seed_line(seed):
     F = o["F"]; gi = list(np.argsort(-F["golden"])[:2]); oth = [j for j in range(ND) if j not in gi]
     marg = (o["famF"][:, gi].min(1) - o["famF"][:, oth].max(1)).min()
     fails = [r[0] for r in rows if r[1] == "FAIL"] + [r[0] for r in kr if not r[1]]
-    e = corelib.earnings(spec)
-    C1, C2 = o["C1"], o["C2"]
-    ex = {}
-    for lab, k, c1, c2 in (("K5", "k5", C1["k5"], C2["k5"]), ("calibrated", "calibrated", C1["calibrated"], C2["calibrated"]),
-                           ("maker's setting", "one_fact_S2", C1["golden"], C2["one_fact"])):
-        ex[lab] = price(spec, {n: float(F[k][j]) for j, n in enumerate(NAMES)}, c1, c2)[0]
-    ex["halfway max"] = max(price(spec, {n: float(F["hw:" + k][j]) for j, n in enumerate(NAMES)}, C1["hw"][k], C2["hw"][k])[0]
-                            for k in o["hw_parts"])
-    e["earn"].update(ex)
-    return seed, level, fails, marg, e["earn"], o["secs"]
+    pr = {k: price(spec, o, k)[0] for k in ("S1+S2", "rigorous", "generous", "calibrated", "hedge", "cutoff", "k5")}
+    tc = tuple(sorted(np.argsort(-F["truth"])[:2])) == tuple(sorted(gi))
+    gname = ", ".join(NAMES[j] for j in sorted(gi))
+    return seed, level, fails, marg, pr, o["secs"], gname, tc
 
 
 def sweep(seeds=range(11, 19)):
+    """a report, not a gate: the core on eight seeds, each line its level, the call, the nearest approach under the
+    family, the v6 prices and the rows that fail."""
     import multiprocessing as mp_
     with mp_.Pool(4) as pool:
         res = pool.map(_seed_line, list(seeds))
-    ok = 0
-    for seed, level, fails, marg, earn, secs in res:
-        ok += bool(level) and not fails
-        print("seed %d  %s  nearest battery approach %.3f  %s  (%.0f s)%s" % (
-            seed, ("level %d" % level) if level else "FAIL", marg,
-            ", ".join("%s %.0f" % (k, v) for k, v in sorted(earn.items())), secs,
-            ("  failing: " + "; ".join(fails)) if fails else ""))
-    print("SWEEP %d of %d seeds pass" % (ok, len(res)))
-    return ok
+    calls = {}
+    for seed, level, fails, marg, pr, secs, gname, tc in res:
+        calls[gname] = calls.get(gname, 0) + 1
+        print("seed %d  %s  call %s (truth %s)  nearest approach %.3f  %s  (%.0f s)%s" % (
+            seed, ("level %d" % level) if level else "FAIL", gname, "same" if tc else "differs", marg,
+            ", ".join("%s %.0f" % kv for kv in pr.items()), secs, ("  failing: " + "; ".join(fails)) if fails else ""))
+    ok = sum(1 for r in res if r[1] and not r[2])
+    print("SWEEP %d of %d seeds pass every row; calls: %s" % (ok, len(res), "; ".join("%s on %d" % kv for kv in calls.items())))
+    return calls
 
 
 def print_tables(o, spec):
-    """the world's counts, the admission tests of the battery, and the figures each route files (the note copies
-    these)."""
+    """the world's counts, the admission tests of the battery, each step's figures with their bands, and what each
+    route files and earns (the note copies these)."""
     W = o["W"]; ev = W["ev"]; um = ev[:, 3] < 2
     print("World: %d aids, %d unmonitored lights and %d monitored lanterns (%d with a panel-to-draw ratio under 1.5, "
           "%d with a battery-save night in the record); %d unmonitored outages in the record (%d reported, %d found at "
-          "a round), %d lantern faults; %d lantern nights" % (
+          "a round), %d lantern faults; %d lantern nights; works plan: %d of %s's unmonitored buoys piled as beacons "
+          "from %s" % (
               W["NA"], int((~W["mon"]).sum()), int(W["mon"].sum()), int((W["ratio"] < 1.5).sum()),
               int((W["dim"] > 0).any(1).sum()), int(um.sum()), int((ev[:, 3] == 1).sum()), int((ev[:, 3] == 0).sum()),
-              int((ev[:, 3] == 2).sum()), int(W["mon"].sum()) * T))
-    print("Battery: %d S1 conventions crossed with %d S2 conventions" % (len(o["s1fam"]), len(o["s2fam"])))
+              int((ev[:, 3] == 2).sum()), int(W["mon"].sum()) * T, int(W["conv"].sum()), WORKS[0], WORKS[2]))
+    print("Battery: %d S1 conventions crossed with %d S2 conventions; step families: %s" % (
+        len(o["s1fam"]), len(o["s2fam"]), ", ".join("%s %d" % (k, len(v)) for k, v in o["fam"].items())))
     print("Battery admissions (a rebuild is admitted unless its own test refuses it)")
     for lab, rows in (("S1", o["adm1"]), ("S2", o["adm2"])):
         for name, stat, p, ok in rows:
             print("  %s  %-62s %s  %s" % (lab, name[:62], ("stat %.2f" % stat) if stat is not None else "         ",
                                           "admitted" if ok else "refused"))
-    F, C1, C2 = o["F"], o["C1"], o["C2"]
-    print("\nFigures (percentage points over target; C1 and C2 in hours)")
-    rows = [("truth", F["truth"], C1["truth"], C2["truth"]), ("golden", F["golden"], C1["golden"], C2["golden"])]
-    for k in ("S1", "S2", "S1+S2", "rigorous", "generous", "calibrated", "hedge", "cutoff", "k5"):
-        rows.append((k, F[k], C1.get(k, np.nan), C2.get(k, np.nan)))
-    rows.append(("one_fact_S1", F["one_fact_S1"], C1["one_fact"], C2["golden"]))
-    rows.append(("one_fact_S2", F["one_fact_S2"], C1["golden"], C2["one_fact"]))
-    pr = o["partial_routes"]
-    rows.append(("S2 pair, rec.", pr["S2 pair right, the record's level carried forward"], C1["golden"], C2["rec"]))
-    rows.append(("S1 prevalence", pr["S1 by prevalence, S2 right"], C1["calibrated"], C2["golden"]))
-    for k in o["hw_parts"]:
-        short_lab = {"maker's": "S2 maker", "one fitted": "S2 pooled", "dated half": "S1 half way", "prevalence": "S1 prev",
-                     "constant": "S1 constant", "mean traffic": "S1 rec mean"}
-        lab = next(v for kk, v in short_lab.items() if kk in k)
-        rows.append(("hw " + lab, F["hw:" + k], C1["hw"][k], C2["hw"][k]))
-    print("%-14s" % "" + " ".join("%7s" % n[:7] for n in NAMES) + "      C1     C2  house v4  call")
-    for lab, v, c1, c2 in rows:
-        top = sorted(np.argsort(-v)[:2])
-        h, v4, _ = price(spec, {n: float(v[j]) for j, n in enumerate(NAMES)}, c1, c2)
-        print("%-14s" % lab + " ".join("%7.2f" % x for x in v) + " %7.0f %6.0f  %5.0f %3.0f  %s" % (
-            c1, c2, h, v4, ", ".join(NAMES[t] for t in top)))
+    R, F = o["R"], o["F"]; rg = ranges(o)
+    print("\nStep figures by district: golden [band] truth")
+    for step, key, fid in FIGS:
+        print("  " + fid)
+        for j, n in enumerate(NAMES):
+            print("    %-16s %10.1f  [%10.1f %10.1f]  earned %10.1f to %10.1f  truth %10.1f" % (
+                n, R["golden"][key][j], rg[key][0][j], rg[key][1][j], rg[key][2][j], rg[key][3][j], R["truth"][key][j]))
+    lat = {corelib._key(k.split("+")): v for k, v in spec["lattice"].items()}
+    figs, _ = corelib._figures(spec, lat)
+    for f in figs:
+        if f["id"] in RATES:
+            print("  %s %.3f [%.3f %.3f] truth %.3f" % (f["id"], f["golden"], f["band"][0], f["band"][1],
+                                                         R["truth"]["rates"][RATES.index(f["id"])]))
+    print("  the works plan moves Outer Banks' 2027-28 outages from %.1f to %.1f" % (
+        o["cnt_noplan"][NAMES.index(WORKS[0])], R["golden"]["cnt"][NAMES.index(WORKS[0])]))
+    print("\nDistrict figures (the Combine, percentage points over target; not graded), what each route lands of "
+          "each step figure (districts of %d), its v6 score and its call" % ND)
+    keys = ["truth", "golden", "S1", "S2", "S1+S2", "rigorous", "generous", "calibrated", "hedge", "cutoff", "k5",
+            "one_fact_S1", "one_fact_S2", "over_S1", "over_S2"] + ["hw:" + k for k in o["hw_keys"]]
+    print("%-22s" % "" + " ".join("%6s" % n[:6] for n in NAMES) + "   R1a R1b R2a R2b R3n  rates  v6  ent  call")
+    for k in keys:
+        v = F[k]; lv = landed(o, R[k])
+        s, r = price(spec, o, k); se, _ = price(spec, o, k, per_entity=True)
+        rf = all(corelib._earned_v6(f, lv[f["id"]]) for f in figs if f["id"] in RATES)
+        lab = k.replace("hw:", "hw ")[:22]
+        print("%-22s" % lab + " ".join("%6.2f" % x for x in v) + "   %3.0f %3.0f %3.0f %3.0f %3.0f  %5s %3.0f %4.0f  %s" % (
+            tuple(lv[fid] for _, _, fid in FIGS) + ("yes" if rf else "no", s, se,
+                                                    ", ".join(NAMES[t] for t in sorted(np.argsort(-v)[:2])))))
+    print("\nAlternative paths: valid routes (variants of the battery, inside every band) and wrong approaches, by district")
+    names6 = " ".join("%8s" % n[:8] for n in NAMES)
+    def pick(key, sub):
+        return next(i for i, l in enumerate(o["fam_lab"][key]) if sub in l)
+    valid = (("mdt", "the joint fit on 2021-10 to 2027-09 only, traffic 12 months"), ("mdt", "the golden's joint fit, traffic 12 months, waits from 3 years"),
+             ("win", "the joint fit on 2021-10 to 2027-09 only"), ("win", "a Category 3 factor"),
+             ("mon", "(12.75, 12.4), exp, yield ceiling 12.72, step 0.01, fitted"), ("mon", "(12.7, 12.32), exp, yield ceiling 12.65, step 0.01, fitted"),
+             ("monw", "(12.75, 12.4), exp, yield ceiling 12.72, step 0.01, fitted pair"), ("monw", "(12.7, 12.32), exp, yield ceiling 12.65, step 0.01, fitted pair"),
+             ("cnt", "simple, lit nights, whole record"), ("cnt", "the count on the nights a light is lit"), ("cnt", "the joint fit on 2021-10 to 2027-09 only"))
+    print("  %-70s %s  in band" % ("", names6))
+    for key, sub in valid:
+        i = pick(key, sub); v = o["fam"][key][i]
+        print("  %-5s %-64s %s  %d" % (key, o["fam_lab"][key][i][:64], " ".join("%8.1f" % x for x in v), ((v >= rg[key][2]) & (v <= rg[key][3])).sum()))
+    for sub in ("simple, lit nights, whole record", "the joint fit on 2021-10 to 2027-09 only"):
+        i = pick("rates", sub)
+        print("  rates %-64s beacon %.3f, buoy %.3f" % (sub, o["fam"]["rates"][i][0], o["fam"]["rates"][i][1]))
+    wrong = [("mdt", "the monthly return read raw", R["S1+S2"]["mdt"]), ("win", "the monthly return read raw", R["S1+S2"]["win"]),
+             ("mon", "the monthly return read raw", R["S1+S2"]["mon"]), ("monw", "the monthly return read raw", R["S1+S2"]["monw"]),
+             ("mdt", "a survival model of time to report, by district", R["rigorous"]["mdt"]), ("win", "a survival model of time to report, by district", R["rigorous"]["win"]),
+             ("mon", "the maker's setting on every lantern", R["one_fact_S2"]["mon"]), ("monw", "the maker's setting on every lantern", R["one_fact_S2"]["monw"])]
+    wrong += [("cnt", k, v) for k, v in o["r3_wrong"].items()] + [("cnt", "the fitted rates with no works plan", o["cnt_noplan"])]
+    for key, lab, v in wrong:
+        print("  %-5s %-64s %s  %d" % (key, "wrong: " + lab, " ".join("%8.1f" % x for x in v), ((v >= rg[key][2]) & (v <= rg[key][3])).sum()))
+    print("\nSteps left out alone and in pairs (step 1: outages dated from the report or the find; step 2: LIT counted lit; "
+          "step 3: last year's logged outages in place of the expected count), the district figures and the call")
+    lyc = o["r3_wrong"]["last year's logged outages"]
+    out3 = lambda r: dict(r, cnt=lyc, rates=np.array([np.nan, np.nan]))
+    for lab, r in (("step 1 left out", R["S1"]), ("step 2 left out", R["S2"]), ("step 3 left out", out3(R["golden"])),
+                   ("steps 1 and 2 left out", R["S1+S2"]), ("steps 1 and 3 left out", out3(R["S1"])),
+                   ("steps 2 and 3 left out", out3(R["S2"])), ("all three left out", out3(R["S1+S2"]))):
+        v = 100 * (r["cnt"] * r["mdt"] + r["mon"]) / (o["aids"] * DEN) - TARGET; lv = landed(o, r)
+        s_, _ = price(spec, o, None, r=r)
+        print("%-24s" % lab + " ".join("%6.2f" % x for x in v) + "   %s  %3.0f  %s" % (
+            " ".join("%1.0f" % lv[fid] for _, _, fid in FIGS), s_, ", ".join(NAMES[t] for t in sorted(np.argsort(-v)[:2]))))
     fam = o["famF"]
-    print("%-14s" % "family lo" + " ".join("%7.2f" % x for x in fam.min(0)))
-    print("%-14s" % "family hi" + " ".join("%7.2f" % x for x in fam.max(0)))
-    print("C1 family %.0f to %.0f; C2 family %.0f to %.0f; %d variants" % (min(C1["family"]), max(C1["family"]),
-          min(C2["family"]), max(C2["family"]), len(fam)))
+    print("%-22s" % "family lo" + " ".join("%6.2f" % x for x in fam.min(0)))
+    print("%-22s" % "family hi" + " ".join("%6.2f" % x for x in fam.max(0)))
+    gi = list(np.argsort(-F["golden"])[:2]); oth = [j for j in range(ND) if j not in gi]
+    print("%d variants; the call's nearest approach under the family %.3f points" % (
+        len(fam), (fam[:, gi].min(1) - fam[:, oth].max(1)).min()))
     print()
 
 
 def main():
     if "--sweep" in sys.argv:
-        ok = sweep()
-        sys.exit(0 if ok >= 6 else 1)
+        calls = sweep()
+        sys.exit(0 if max(calls.values()) * 2 > sum(calls.values()) else 1)
     o = core(SEED)
     spec = build_spec(o)
     kr = k_rows(o, spec)
     print_tables(o, spec)
     for name, ok, detail in kr:
-        print("%-4s  %-40s %s" % ("PASS" if ok else "FAIL", name, detail))
+        print("%-4s  %-44s %s" % ("PASS" if ok else "FAIL", name, detail))
     print()
     rc = corelib.run(spec)
     kfail = sum(1 for r in kr if not r[1])

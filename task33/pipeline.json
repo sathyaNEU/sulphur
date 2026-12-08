@@ -27,40 +27,55 @@
   {
    "date": "2026-12-08",
    "event": "architecture 2: re-rooted to the Corran Harbour Authority's lantern retrofit (Data Quality, Monitoring & Alerting in reliability-life-data); architecture 1 (strut workshops) spent at design; core proved (generator/core.py, seed 12, CORE PASS level 4, every K row), card re-registered (WARN, no BLOCK), design note rewritten to precut exit 0, prompt to voice-check PASS; handed to /build from stage 3"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "architecture 2 brought to the client's spec of 2026-12-07 on the same world: one recommendation fed by three independent steps (step 1 hard, the hours an unmonitored outage leaves its light dark and the year just ended's dark hours; step 2 hard, the monitored lanterns' unavailable hours in 2027-28 and the year just ended; step 3 demanding, the expected outages with the works programme and the outage rates per lit year), every graded figure in one step, the district Combine ungraded, the prompt asking per district; core proved under corelib v6 (seed 12, CORE PASS level 4, every K row), card re-registered (WARN, no BLOCK), design note rewritten to precut exit 0, prompt to voice-check PASS; handed to /build from stage 3"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
  "level": 4,
- "call": "East Passage (1.37 percentage points over its Category 2 target, band 1.11 to 1.66) and North Arm (3.71 over its Category 3 target, band 3.06 to 4.39) take the 2027-28 lantern retrofit; C1 North Arm's unmonitored dark hours 52,326 (band 47,310 to 57,460); C2 East Passage's monitored unavailable hours 2,927 (band 2,623 to 3,293)",
+ "call": "East Passage (1.36 percentage points over its Category 2 target) and North Arm (3.71 over its Category 3 target) take the 2027-28 lantern retrofit, rejecting Harbour Entrance and Main Channel, which the logged return ranks first; the Combine is not graded, only the call",
  "core": {
   "file": "generator/core.py",
   "seed": 12,
   "exit": 0,
   "last_line": "CORE PASS level 4  task33",
   "date": "2026-12-08",
-  "seconds": 68,
-  "sweep": "seeds 11 to 18: every corelib and K row on 3 of 8 (11, 12, 16); every row but K halfway on 6 of 8 (11 to 14, 16, 17); seed 15 fails K6 (Marina Approach) and seed 18 K3 and K5"
+  "seconds": 80,
+  "rubric": "v6",
+  "prices": "golden 100; S1 lost 58; S2 lost 58; reflex (S1 and S2 lost) 30; rigorous 30; generous, calibrated, hedge and cut-off 30 each; K5 44; each stump fixed alone 58; halfway routes 58, two halfway routes 71",
+  "sweep": "seeds 11 to 18 (report): level 4 and East Passage with North Arm on all 8 (the truth's call the same); every row on 2 of 8 (12, 15); K halfway fails on 11, 13, 14, 16, 17, 18, K6 on 13, 14, 16, K3 and K5 on 18; nearest approach 0.073 (seed 15) to 0.428 (seed 18)"
  },
  "precut": {
   "exit": 0,
   "date": "2026-12-08",
-  "last_line": "PASS  task33: 119 checks, 0 FAIL, 5 WARN"
+  "last_line": "PASS  task33: 125 checks, 0 FAIL, 4 WARN"
  },
  "guard": {
   "check": "WARN, no BLOCK (overuse.weight, overuse.forum, repeat.deliverables, repeat.question_form, skeleton.house_lesson), each answered in the note's Draw",
+  "register": "filed .claude/skills/fingerprint/cards/task33.json",
   "date": "2026-12-08"
  },
  "voice_check": {
   "exit": 0,
-  "date": "2026-12-08"
+  "date": "2026-12-08",
+  "words": 124,
+  "characters": 717
  },
  "thin": [
-  "the K halfway row passes on 3 of 8 seeds (11, 12, 16): on 13, 14, 15, 17 and 18 an S1 halfway route (prevalence over incidence, or a constant report chance per district, with S2 won) lands a sixth district figure and earns 54 to 60; without that row every row holds on 6 of 8",
-  "on seed 12 every halfway route earns 48 on the house rubric and 49 on v4 (each lands C2 or C1 plus five of nine district figures): 2 points under 50, against a quantum of 5.9 points per ask",
-  "S1 won with S2's pairs right but the record's battery-save level carried forward (no replay over 62 seasons) earns 43 on seed 12 (Main Channel with North Arm) and 54 to 100 on the other seven seeds; the replay is a supporting step next to a closed card, so its omission alone may keep the call",
-  "the call's nearest approach under the admitted family is 0.218 points on seed 12 (East Passage 1.37 against Main Channel 1.05 on the golden), 0.073 on seed 15",
-  "K5's best simple estimator earns 27 on seed 12 and 44 on seed 11, 60 on seed 18",
-  "the prompt names North Arm and East Passage for the two component figures, so the components stay independent; a reader learns which districts carry a component, not that they are the call",
-  "level 4: two stumps on two axes (when, what); no third stump"
- ]
+  "level 4, not 5: two hard steps (S1 when, S2 what) and a demanding third; no third stump survived the screen",
+  "step 3 is earned by the reflex route (about 20 points): it is demanding, not hard, so a run that loses both hard steps keeps it and lands 30",
+  "graded per district one criterion each (not as 'at least 7 of 9'), the calibrated route would earn 45 and the rigorous 44, at the gate",
+  "the halfway route 'S1 won, S2's pair right but the record's battery-save level carried forward' lands the call on 6 of 8 seeds (K halfway fails on 11, 13, 14, 16, 17, 18); it has both stumps' core right and misses only the 62-season replay",
+  "K6: a truth falls outside its band on seeds 13, 14 and 16 (seed 13 the beacon rate, seed 14 step 2's year just ended in 6 of 9 districts); on seed 12 Inner Basin's step 1 hours are outside (8 of 9 inside)",
+  "step 2's year-just-ended bands are narrow (the 3 per cent floor sets several; North Arm's is a point at 339.3)",
+  "the call's nearest approach under the admitted family is 0.218 points on seed 12 (East Passage 1.36 against Main Channel 1.05), 0.073 on seed 15",
+  "the maker's pair (the S2 one-fact shortcut) lands 5 of 9 districts on step 2's 2027-28 hours and 2 of 9 on the year just ended; it misses the set and the call"
+ ],
+ "steps": {
+  "1": "hard (S1, when): average hours dark an unmonitored outage beginning in 2027-28 (North Arm 586.0, band 541.0 to 631.2) and unmonitored dark hours Oct 2026 to Sep 2027 (North Arm 48,179, band 44,508 to 51,951); each set graded as at least 7 of 9 districts in band",
+  "2": "hard (S2, what): monitored unavailable hours 2027-28 (East Passage 2,927, band 2,623 to 3,293) and Oct 2026 to Sep 2027 (East Passage 2,348, band 2,149 to 2,754)",
+  "3": "demanding: expected unmonitored outages 2027-28 with the works programme (Outer Banks 20.2, band 19.1 to 21.1) and the outage rate per lit year (beacon 0.456, band 0.417 to 0.497; buoy 0.646, band 0.582 to 0.690)"
+ }
 }

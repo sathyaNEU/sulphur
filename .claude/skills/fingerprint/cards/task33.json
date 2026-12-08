@@ -3,7 +3,7 @@
   "project": "sulfur",
   "architecture": "v2",
   "drawn": "2026-12-08",
-  "slot_note": "re-root of task33 (architecture 1, strut workshops, spent at design); Data Quality, Monitoring & Alerting in reliability-life-data; core proved in generator/core.py (CORE PASS level 4 on seed 12; every row on seeds 11, 12 and 16, every row but the K halfway row on 6 of 8 seeds)",
+  "slot_note": "re-root of task33 (architecture 1, strut workshops, spent at design); Data Quality, Monitoring & Alerting in reliability-life-data; architecture 2 brought to the spec of 2026-12-07 on 2026-12-08: one call fed by three independent steps (two hard, one demanding); core proved in generator/core.py (CORE PASS level 4 on seed 12; corelib level 4 and the same call on all 8 sweep seeds)",
   "domain": "physical-environmental-sciences",
   "subdomain": "reliability-life-data",
   "niche": "availability of a harbour authority's aids to navigation against IALA categories, where unmonitored lights stay dark until a mariner reports them or an inspection finds them and solar lanterns report LIT while dimmed in battery-save",
@@ -11,7 +11,7 @@
   "shape": "01",
   "decision_type": "ranked_slate_under_cap",
   "answer_unit": "set_of_items",
-  "answer": "East Passage (1.37 percentage points over its Category 2 target, band 1.11 to 1.66) and North Arm (3.71 over its Category 3 target, band 3.06 to 4.39) get the 2027-28 lantern retrofit; it rejects Harbour Entrance and Main Channel, which the logged record ranks first (0.25 and 0.38 over), Main Channel with North Arm, which the record's LIT status files, and Harbour Entrance with North Arm, which the maker's battery-save setting on every lantern files.",
+  "answer": "East Passage and North Arm get the 2027-28 lantern retrofit (1.37 and 3.71 percentage points over their category targets, the Combine of three independent steps); it rejects Harbour Entrance and Main Channel, which the logged record ranks first (0.25 and 0.38 over), Main Channel with North Arm, which the record's LIT status files, and Harbour Entrance with North Arm, which the maker's battery-save setting on every lantern files.",
   "answer_source": "generator/core.py, seed 12, the golden row of the core table",
   "gap": [
     "time",
@@ -81,7 +81,7 @@
   "question_form": "where",
   "driver": "The decisive quantities are two durations no record holds: how long each unwatched unit stays failed before a passer-by reports it or a visit finds it, recovered by fitting the failure rate and a per-passer report chance jointly to the spells between known-good points against the logged passing traffic and carried to next year's lower traffic, and how long each watched unit runs degraded while its status reads normal, recovered from its overnight voltage drops as an unrecorded save-and-restore setting per depot and replayed with fitted capacity and charging over a long weather record.",
   "driver_concrete": "North Arm's unmonitored dark hours come from a joint likelihood of the outage rate by type with a winter excess and a report chance per general and pilot passage over the spells between known-good points, projected on last season's AIS traffic after the ferry's withdrawal and the 2027-28 inspection plan; East Passage's battery-save hours come from each lantern's battery-save and restore pair fitted on its overnight drops at its fitted capacity, replayed with capacity fade and panel yield over the 62 climate seasons the standard names.",
-  "stump": "A competent solver names Harbour Entrance and Main Channel (outages from the report or the find, LIT as lit; or a constant report chance per district with the record's battery-save level), Main Channel and North Arm (outages right, LIT as lit), Harbour Entrance and North Arm (the maker's battery-save setting, or one fitted pair, on every lantern), or Harbour Entrance and Inner Basin (the dark share at inspection visits with one pair for the fleet).",
+  "stump": "A competent solver names Harbour Entrance and Main Channel (outages from the report or the find, LIT as lit; or a constant report chance per district with the record's battery-save level), Main Channel and North Arm (outages right, LIT as lit), Harbour Entrance and North Arm (the maker's battery-save setting, or one fitted pair, on every lantern), or Harbour Entrance and Inner Basin (the dark share at inspection visits with one pair for the fleet), and files step 1's or step 2's figures outside their bands on three or more districts each.",
   "answer_shape": "ranked-list-cap",
   "weight": "modeling",
   "chain_signature": [
@@ -91,10 +91,11 @@
     "missingness-measurement",
     "modeling",
     "validation",
+    "forecasting",
     "synthesis"
   ],
-  "results": "R1 the spells between known-good points of each unmonitored light (fault, inspection and repair logs on one key); R2 the outage rate and the report chance per passage fitted jointly on the traffic; R3 North Arm's unmonitored dark hours in 2027-28 (52,326, band 47,310 to 57,460) and every district's on last season's traffic and the 2027-28 inspection plan; R4 each low lantern's battery-save and restore pair from its overnight drops at its fitted capacity; R5 East Passage's monitored lanterns' unavailable hours in 2027-28 (2,927, band 2,623 to 3,293) and every district's, replayed over 62 climate seasons; R6 the overnight drop ratio by depot on the falsification slice (golden off 0.0115, rivals off 0.167 to 0.168); R7 the nine districts against their targets, ranked, the top two (East Passage, North Arm)",
-  "one_fact_test": "The most useful sentence is that the Swanwick depot's lanterns switch to battery-save at a higher voltage than the maker's; it rescues C2 and the S2 part of every district (2 of 7 results) once a run fits each lantern's pair, and leaves the call wrong while the outages are dated from the report (S1 lost alone files Harbour Entrance and Main Channel and earns 31); the coded one-step fix for each stump misses the call and its component (half way reads C1 at 75,332 against 47,310 to 57,460; the maker's setting reads C2 at 1,381 against 2,623 to 3,293).",
+  "results": "R1 the spells between known-good points of each unmonitored light (fault, inspection and repair logs on one key); R2 the report chance per general and per pilot passage, fitted with the outage rate on the spells against the nightly traffic; R3 independent step 1: the average hours an unmonitored outage beginning in 2027-28 leaves its light dark (North Arm 586, band 541 to 631) and the hours the unmonitored lights were dark from October 2026 to September 2027 (North Arm 48,179, band 44,508 to 51,951), by district; R4 each low lantern's battery-save and restore pair from its overnight drops at its fitted capacity; R5 independent step 2: the monitored lanterns' unavailable hours in 2027-28 (East Passage 2,927, band 2,623 to 3,293) and in the year just ended (East Passage 2,348, band 2,149 to 2,754), by district; R6 the overnight drop ratio by depot on the falsification slice (golden off 0.0115, rivals off 0.167 to 0.168); R7 independent step 3: the outage rate per lit year of a beacon (0.456) and a buoy (0.646) and the expected outages on unmonitored lights in 2027-28 with the works plan, by district (Outer Banks 20.2 against 23.3 without it); R8 the call (East Passage, North Arm)",
+  "one_fact_test": "The most useful sentence is that the Swanwick depot's lanterns switch to battery-save at a higher voltage than the maker's; it rescues R4 and R5 (independent step 2, 2 of 8 results) once a run fits each lantern's pair, and leaves the call and step 1 wrong while the outages are dated from the report (S1 lost alone files Harbour Entrance and Main Channel and earns 58 on the v6 rubric); the coded one-step fix for each stump misses the call and its step (half way lands step 1's figures on 0 and 1 of nine districts; the maker's setting lands step 2's on 5 and 2).",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "differentiation": {},
@@ -146,7 +147,7 @@
       "deliverable set": "csv+pptx+xlsx"
     }
   ],
-  "notes": "Level 4 (two stumps on two axes: when an unmonitored light went dark, what LIT means on a lantern in battery-save). Decision form ranked_list_under_cap, off set_over_threshold and banded_call_on_figure; a workbook with slides, no CSV.",
+  "notes": "Level 4 on the spec of 2026-12-07: one call fed by three independent steps, two hard (S1, when an unmonitored light went dark; S2, what LIT means on a lantern in battery-save) and one demanding (the outage rate by structure carried to 2027-28 with the works plan); each step owns two graded figures asked per district, and the district figure that combines them is not graded. Decision form ranked_list_under_cap, off set_over_threshold and banded_call_on_figure; a workbook with slides, no CSV.",
   "skeleton": {
     "decision_form": "ranked_list_under_cap",
     "answer_pattern": "naive_set_swaps_members",
@@ -184,10 +185,10 @@
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-08T06:36:44Z",
+  "registered": "2026-12-08T07:56:26Z",
   "shell": {
     "question form": "where",
-    "second-sentence opener": "our",
+    "second-sentence opener": "it",
     "deliverable set": "pptx+xlsx"
   }
 }
