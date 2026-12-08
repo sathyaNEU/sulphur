@@ -30,7 +30,7 @@ The contract a build in design or repair meets (DRAWING, DESIGN, BUILD, PAUSED, 
   ## Template check        `Chain signature:`, `Question form:`, `Nearest build:`; refused when another build on
                            file has the same chain of areas in the same order and the same answer shape
   ## Semantic fork table, ## Closure table (22 axes), ## Literal reader, ## Prompt contract, ## Tried and rejected
-  ## Frontier check        the next-level contract (stumping Part 1b and 1c), required in full for a build whose card was
+  ## Frontier check        the next-level contract (stumping §3, the open dimensions), required in full for a build whose card was
                            registered from skeleton.RULE_FROM on: `Precedents:` (each result the careful pass loses,
                            with the precedents.json ids behind it), `Shallow path checks:` (the checks the hurried
                            route passes and the check of another kind that refutes it), `Assumption made false:`
@@ -41,8 +41,8 @@ The contract a build in design or repair meets (DRAWING, DESIGN, BUILD, PAUSED, 
                            answer it owns, which is its critical component, the prompt's words that ask for it, where
                            its evidence sits in the pack, and the figure and the call with each step left out alone
                            and in pairs); from RUNS_FROM on, `Run routes:`, `Validation handles:` and `Forward
-                           window:` (stumping Part 1d, stump-screen tests 16, 18 and 20); and the card's skeleton
-                           screen (fingerprint Part 1b) clear
+                           window:` (stumping §4, stump-screen tests 16, 18 and 20); and the card's skeleton
+                           screen (the fingerprint skill, The skeleton) clear
 
   ## Pinning list          every constant the golden's estimator uses that the world also holds (a base temperature, a
                            threshold, an exponent, a share, a draw per unit, a time constant), one row each: Constant |
@@ -51,7 +51,7 @@ The contract a build in design or repair meets (DRAWING, DESIGN, BUILD, PAUSED, 
                            every modelled transport were run and that they file one answer). Refused on an in-flight
                            build when missing (determinism-check §1, task7 architecture 12's 58 F that no file held)
 
-  ## Stump factorial       the one-trick guard (stumping Part 3.3), on paper before the generator: `Reflex route:` (every
+  ## Stump factorial       the one-trick guard (stumping §5), on paper before the generator: `Reflex route:` (every
                            move a run makes unprompted or the files spell out set right, every stump hurried, and the
                            answer it files), and a table, one row per judgment the call can turn on, with columns
                            Judgment | Kind (stump or reflex) | Hurried choice | Evidence (precedents.json ids) |
@@ -135,7 +135,7 @@ STEP_SHARE_MIN, STEP_SHARE_MAX = 20.0, 30.0
 # figure is not the record's own mean, with the figure). FAIL for a card registered from RUNS_FROM on, WARN before.
 RUNS_FROM = "2026-11-21T21:45:00Z"
 RUNS_LABELS = (
-    ("Run routes", "stumping Part 1d: the generous, calibrated, hedge and cut-off routes the runs take, each in "
+    ("Run routes", "stumping §4: the generous, calibrated, hedge and cut-off routes the runs take, each in "
      "core.py's run_routes with the call it files"),
     ("Validation handles", "stump-screen test 18: every shipped file that lets a run score a stump's own quantity or "
      "the target, and why none does"),
@@ -146,9 +146,9 @@ RUNS_LABELS = (
 SCREEN_FROM = "2026-11-13T00:45:00Z"
 # From OPEN_FROM (the review round of 2026-11-13: task1 v5, task16 v3 and task13 v5 sent back as not difficult enough at
 # rewards 83, 78 and 75, each with one member of its call a run could get wrong): the design note carries
-# `## Open members`, two or more members opened by different stumps, and a `Direct route:` line (SKILL.md Part 3.4)
+# `## Open members`, two or more members opened by different stumps, and a `Direct route:` line (stumping §4)
 OPEN_FROM = "2026-11-14T00:00:00Z"
-# From CORE_FROM (the approved review sheets read 2026-11-14, SKILL.md Part 1d): the note carries `## Stump core` (the
+# From CORE_FROM (the approved review sheets read 2026-11-14, stumping §4): the note carries `## Stump core` (the
 # architect's nine labelled lines, every figure printed by generator/core.py, which ends on corelib.run) and `## Build brief` (the six-line
 # hand-over the build executes), and generator/core.py exists beside the note. FAIL for a build in flight whose card
 # was registered from CORE_FROM on, a WARN before it.
@@ -650,13 +650,13 @@ def check_retired(task_dir, note_text, secs, dupes):
     ml = labelled(ask, "Shallow keep") or labelled(ask, "Mirror leakage")
     mnum = re.search(r"\d+(?:\.\d+)?", ml or "")
     if not mnum:
-        row("shallow keep", False, "no `Shallow keep:` figure (supplemental-stumping Part 7)", warn=True)
+        row("shallow keep", False, "no `Shallow keep:` figure (supplemental-stumping §4)", warn=True)
     else:
         v = float(mnum.group(0))
         row("shallow keep", v < MIRROR_CEILING, "%.1f per cent of ask weight kept by the default path (under %.0f; the asks must ride the deep step)" % (v, MIRROR_CEILING))
     # The ceiling and the leakage have to come from code run on the cut pack, not from prose.
     # Two builds in one wave shipped a sheet whose figure was the complement or the mirror of the
-    # truth (supplemental-stumping Part 7), and this gate reads the sheet, so the sheet has to name
+    # truth (supplemental-stumping §4), and this gate reads the sheet, so the sheet has to name
     # the script that produced the numbers.
     mb = labelled(ask, "Measured by")
     script = (mb or "").strip()
@@ -681,7 +681,7 @@ def check_retired(task_dir, note_text, secs, dupes):
         verdict = [(r[0], r[-1].strip().lower().strip("`*")) for t in cr for r in t[1:] if r]
         hits = [a for a, v in verdict if v not in ("miss", "misses", "yes", "outside")]
         # Sulfur: the landed run may keep the coupled asks, but some must carry their own judgment or the pair
-        # cannot reach the target (supplemental-stumping Part 0: Lc near 0.65).
+        # cannot reach the target (supplemental-stumping §1: Lc near 0.65).
         row("the landed run loses some asks", bool(verdict) and len(hits) < len(verdict),
             "%d of %d ask rows missed by the landed run" % (len(verdict) - len(hits), len(verdict)) if verdict and len(hits) < len(verdict)
             else ("the landed run keeps every ask: give asks their own second judgment" if verdict else "(no rows)"))
@@ -711,7 +711,7 @@ def factorial_rows(task_dir, secs):
 
     sf = section(secs, "Stump factorial")
     row("section Stump factorial", sf is not None, "present" if sf is not None else
-        "## Stump factorial missing (stumping Part 3.3: each stump necessary alone, none sufficient alone, on paper "
+        "## Stump factorial missing (stumping §5: each stump necessary alone, none sufficient alone, on paper "
         "before the generator)")
     if sf is None:
         return rows
@@ -798,7 +798,7 @@ def pinning_rows(task_dir, secs):
 def open_members_rows(task_dir, secs):
     """A call is only as hard as the members a run can get wrong: two or more open members (the reflex route or the
     direct route files them wrong and a stump brings them back), each opened by a different stump, and the direct route
-    written (SKILL.md Part 3.4). FAIL on a build in flight registered from OPEN_FROM, WARN otherwise."""
+    written (stumping §4). FAIL on a build in flight registered from OPEN_FROM, WARN otherwise."""
     try:
         st = json.load(open(os.path.join(task_dir, "pipeline.json"))).get("status") or "DESIGN"
     except Exception:
@@ -814,7 +814,7 @@ def open_members_rows(task_dir, secs):
         rows.append((check, "PASS" if ok else ("FAIL" if strict else "WARN"), detail))
     om = section(secs, "Open members")
     row("section Open members", om is not None, "present" if om is not None else
-        "## Open members missing (SKILL.md Part 3.4: count the members a run can get wrong, not the stumps)")
+        "## Open members missing (stumping §4: count the members a run can get wrong, not the stumps)")
     if om is None:
         return rows
     t = find_table(om, "member", "opened") or []
@@ -1478,7 +1478,7 @@ def screen_rows(task_dir, secs):
 
 
 def core_rows(task_dir, secs):
-    """The core (SKILL.md Part 1d): `## Stump core`, `## Build brief` and generator/core.py."""
+    """The core (stumping §4): `## Stump core`, `## Build brief` and generator/core.py."""
     try:
         reg = json.load(open(os.path.join(CARDS, os.path.basename(task_dir) + ".json"))).get("registered") or ""
     except Exception:
@@ -1495,10 +1495,10 @@ def core_rows(task_dir, secs):
         rows.append(("section %s" % name, "PASS" if ok else bad,
                      ("all %d labels" % len(labels)) if ok else
                      ((("## %s missing" % name) if body is None else ("missing labels: " + ", ".join(missing)))
-                      + " (stumping SKILL.md Part 1d)" + tail)))
+                      + " (stumping §4)" + tail)))
     core = os.path.join(task_dir, "generator", "core.py")
     if not os.path.isfile(core):
-        rows.append(("generator/core.py", bad, "the architect's proof of the core is missing (SKILL.md Part 1d)" + tail))
+        rows.append(("generator/core.py", bad, "the architect's proof of the core is missing (stumping §4)" + tail))
         return rows
     # core.py ends on corelib.run(spec), which prints `CORE PASS level N` and exits 0 only on a core of level 4 or 5
     try:
@@ -1524,7 +1524,7 @@ def frontier_rows(task_dir, secs):
 
     fc = section(secs, "Frontier check")
     row("section Frontier check", fc is not None, "## Frontier check present" if fc is not None else
-        "## Frontier check missing (stumping Part 1b)%s" % ("" if nl else ", registered before the next-level rule"))
+        "## Frontier check missing (stumping §3)%s" % ("" if nl else ", registered before the next-level rule"))
     for label in FRONTIER_LABELS:
         v = labelled(fc or "", label)
         row("frontier check: %s" % label, bool(v) and len(v) >= 20, (v or "missing")[:110])
@@ -1535,7 +1535,7 @@ def frontier_rows(task_dir, secs):
         rows.extend(v6_rows(task_dir, secs))
     else:
         rows.append(("frontier check: %s" % DECISIVE_LABEL, "PASS" if ok else ("FAIL" if dl else "WARN"),
-                     (v or "missing (stumping Part 1d: each stump's own figure as its critical component, the "
+                     (v or "missing (stumping §4: each stump's own figure as its critical component, the "
                       "prompt's words that ask for it, where its evidence sits, each step left out alone and in "
                       "pairs)%s" % ("" if dl else ", registered before the guidelines of 11/20"))[:150]))
     rl = runs_level(task_dir)

@@ -26,7 +26,7 @@ certification, and the verified pairs in a third file.
 **House caution.** This is the one shape whose difficulty is conformance end to end, so on a build
 tagged ETL it collides with the standing house ban on conformance in the top two rungs of the main
 ladder. Use it when the ladder's decisive move is the **adjudication between candidate rules**,
-not the conformance itself, and check `supplemental-stumping` Part 2 before the ask layer draws
+not the conformance itself, and check `supplemental-stumping` §3 before the ask layer draws
 its devices from the same family.
 
 ---
@@ -34,7 +34,7 @@ its devices from the same family.
 ## Four worked prompts
 
 
-> **Before you draft, read [`../../SKILL.md` §3 (the ten rules)](../../SKILL.md).** They predate the `prompt.txt` rule (one paragraph, under 1,000 characters, no persona): take the
+> **Before you draft, read [`../../SKILL.md` §3 (the prompt contract)](../../SKILL.md).** They predate the `prompt.txt` rule (one paragraph, under 1,000 characters, no persona): take the
 > structure of the answer from them, never the voice or the length. The four prompts below are
 > the client's. Across the eighteen shape files these examples open on the rule, the constraint,
 > the deliverable, the question, the symptom, the number and the person, so **none of them is the

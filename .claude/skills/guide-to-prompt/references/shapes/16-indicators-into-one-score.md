@@ -28,7 +28,7 @@ that a single mis-scaled indicator flips the selection.
 ## Four worked prompts
 
 
-> **Before you draft, read [`../../SKILL.md` §3 (the ten rules)](../../SKILL.md).** They predate the `prompt.txt` rule (one paragraph, under 1,000 characters, no persona): take the
+> **Before you draft, read [`../../SKILL.md` §3 (the prompt contract)](../../SKILL.md).** They predate the `prompt.txt` rule (one paragraph, under 1,000 characters, no persona): take the
 > structure of the answer from them, never the voice or the length. The four prompts below are
 > the client's. Across the eighteen shape files these examples open on the rule, the constraint,
 > the deliverable, the question, the symptom, the number and the person, so **none of them is the

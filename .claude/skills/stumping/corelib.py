@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""corelib.py: the checker every task's generator/core.py ends on (stumping SKILL.md Part 1d,
+"""corelib.py: the checker every task's generator/core.py ends on (stumping §4,
 references/core-method.md). The architect writes the world and the estimators; this file decides whether what they
 print is a core, and at which level. It is arithmetic on the spec: nothing here reads a prompt or solves a task.
 
@@ -630,7 +630,7 @@ def check(spec):
                       "the route that calibrates the whole chain on it and carries it to the members)")
     row("run routes listed", not absent,
         "the four routes the runs take are implemented: %s" % ", ".join(sorted(maps)) if not absent else
-        "missing or not a figure for every member: %s (stumping Part 1d)%s" % ("; ".join(absent), "; registered before the rule of %s" % RUNS_FROM[:10] if soft else ""),
+        "missing or not a figure for every member: %s (stumping §4)%s" % ("; ".join(absent), "; registered before the rule of %s" % RUNS_FROM[:10] if soft else ""),
         warn=soft)
     fam, badfam = _run_family(spec)
     allmaps = dict(maps, **fam)
@@ -658,7 +658,7 @@ def check(spec):
         if not (isinstance(over, dict) and all(m in over and _num(over[m]) for m in names)):
             row("stump %s two-sided" % st_id, False,
                 "no over-corrected side: give sides.over, the golden with this stump alone pushed past its fitted "
-                "value to the far end a run might set, a figure per member (stumping Part 1d rule 7)%s" % (
+                "value to the far end a run might set, a figure per member (stumping §4, the routes)%s" % (
                     "; registered before the rule of %s" % RUNS_FROM[:10] if soft else ""), warn=soft)
             continue
         oc = _calls(spec, {m: float(over[m]) for m in names})

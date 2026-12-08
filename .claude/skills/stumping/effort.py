@@ -86,7 +86,7 @@ The rubric lines (the review reads its strongest run, which loses fewer stumps t
 factorial: a run that loses one stump and nothing else keeps the thorough score less the results that stump moves
 (and the recommendation where the call moves), and that has to be 50 or under for every stump; the careful but
 hurried pass, which is the reflex route, earns 30 or under. FAIL for a build in flight whose card was registered
-from precut.CORE_FROM on, WARN otherwise (supplemental-stumping Part 0, corelib.py). A result graded only in the
+from precut.CORE_FROM on, WARN otherwise (supplemental-stumping §1, corelib.py). A result graded only in the
 Step-by-Step (its `graded_as` names that block and no ask, component or recommendation) carries no rubric weight,
 as in corelib.py, because the generated rubrics on file took no criterion from the Step-by-Step (supplemental-
 stumping, The split, measured); it still counts in the results each pass earns, and the reflex route's price with
@@ -452,7 +452,7 @@ def factorial_rows(task_dir, E, table, n, P):
     if not F:
         row("stump factorial recorded", False, "no `factorial` block: list every judgment the call can turn on (stump or "
             "reflex), the reflex route's answer, and for each stump the answer with it dropped alone from the golden and "
-            "with it fixed alone on the reflex route (stumping Part 3.3)")
+            "with it fixed alone on the reflex route (stumping §5)")
         return rows, None
     gold = F.get("golden_answer")
     rr = (F.get("reflex_route") or {}).get("answer")
@@ -603,7 +603,7 @@ def rubric_rows(task_dir, E, table, score, scale):
     if kept:
         row("one stump lost, the run stays under the bar", max(kept)[0] <= ONE_LOST_MAX + 1e-9,
             "a run that loses only %s (%.0f or under each: more of the graded figures have to sit downstream of "
-            "each stump, supplemental-stumping Part 1)" % (
+            "each stump, supplemental-stumping §1)" % (
                 ", ".join("%s keeps %.0f" % (i, k) for k, i in sorted(kept, key=lambda x: str(x[1]))), ONE_LOST_MAX))
     row("the reflex route on the rubric", score["careful"] <= REFLEX_MAX + 1e-9,
         "the careful but hurried pass earns %.1f (%.0f or under; the design aims at the twenties)"

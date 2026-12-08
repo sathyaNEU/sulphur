@@ -168,7 +168,7 @@ def card_is_spent(c):
     """True when this card's own architecture is spent, so no reviewer will ever read the build.
 
     A spent architecture's card stays on file, because its driver, stump and lineage still have to be
-    screened against (`fingerprint` Part 1: a card records identity, never outcome). What it must not do is
+    screened against (the fingerprint skill, The card: a card records identity, never outcome). What it must not do is
     hold the axis bans, which exist so a reviewer does not read two similar builds side by side. A build
     that was re-rooted or paused with its architecture dead is read by nobody, and in a lane whose
     objective the taxonomy serves with few task types its axes fence off ground no live build occupies."""
@@ -271,7 +271,7 @@ def first(lst):
 
 def decisive_mech(c):
     """The pattern that carried the decisive rung, or the decisive generator when no A to E pattern
-    did. This is the thing stumping Part 6 bans reusing."""
+    did. This is the thing the guard bans reusing."""
     pats = [x for x in (c.get("pattern") or []) if x]
     if pats and pats[0] != "none":
         return pats[0]
@@ -437,7 +437,7 @@ def validate_card(c, vocab, strict=False):
     for f in ("decisive_rule_filed", "official_decoy", "validated_decoy"):
         if c.get(f) is None:
             if strict:
-                errs.append("%s is empty: true or false, see fingerprint SKILL.md Part 1" % f)
+                errs.append("%s is empty: true or false, see the fingerprint skill, The card" % f)
         elif not isinstance(c.get(f), bool):
             errs.append("%s must be true or false, got %r" % (f, c.get(f)))
     if strict and not ((c.get("world") or {}).get("people")):
@@ -498,7 +498,7 @@ def validate_card(c, vocab, strict=False):
 # ------------------------------------------------------------------ the check
 
 def check(cand, cards, vocab, status=None):
-    """Every rule names the axis to redraw. BLOCK rules come from stumping Part 6's standing bans
+    """Every rule names the axis to redraw. BLOCK rules come from the guard's standing bans
     and similarity test, clone-check's hard tells, and the spec's legality gates. WARN rules are
     overuse across the batch a reviewer reads in one sitting."""
     status = status or {}
@@ -572,7 +572,7 @@ def check(cand, cards, vocab, status=None):
         elif sc != "analytical":
             add("BLOCK", "three_rules.class", "the decisive step is %s, which is banned as the decisive stump" % sc, [],
                 "rebuild the stump so a strong analyst who cleaned the data and read every rule correctly still "
-                "gets it wrong by doing the analysis the easy way (stumping Part 1, the three rules)")
+                "gets it wrong by doing the analysis the easy way (stumping §1)")
         for f, what in (("analyst_test", "the easy route a strong analyst takes after cleaning the data and reading "
                          "every rule correctly, and the wrong answer it gives"),
                         ("domain_test", "the field's own analysis that decides the answer, and why swapping the "
@@ -671,7 +671,7 @@ def check(cand, cards, vocab, status=None):
         add("BLOCK", "legal.gate_g", "statistical_rigor is supporting only and never the sole defence",
             fix="pair it under one of the seven FINE-numbers mechanisms and name that one")
 
-    # stumping Part 6 standing bans, against the builds a reviewer reads alongside this one.
+    # the guard standing bans, against the builds a reviewer reads alongside this one.
     hit = [c for c in recent if (c.get("domain"), c.get("objective")) == (cand.get("domain"), cand.get("objective"))]
     if hit:
         add("BLOCK", "ban.pairing", "domain plus objective pairing repeats a recent build", tasks(hit),
@@ -728,7 +728,7 @@ def check(cand, cards, vocab, status=None):
     hit = [c for c in recent if st and st != "other" and c.get("stump_strategy") == st]
     if hit:
         add("WARN", "ban.strategy", "stump strategy %s repeats a recent build" % st, tasks(hit),
-            "prefer the stump this dataset's own analytic structure produces, see stumping Part 1")
+            "prefer the stump this dataset's own analytic structure produces, see stumping §1")
     n_st = sum(1 for c in window if st and st != "other" and c.get("stump_strategy") == st)
     if n_st >= STRATEGY_WARN:
         add("WARN", "overuse.strategy", "stump strategy %s used in %d of the last %d builds" % (st, n_st, len(window)),
@@ -768,7 +768,7 @@ def check(cand, cards, vocab, status=None):
         add("WARN", "template.flagged", "the client names this architecture as templated: the design note says "
             "in one line why this dataset, and not the habit, calls for a withheld rule")
 
-    # Two structural signatures. The first is stumping Part 6's similarity test: gap, pattern and decision
+    # Two structural signatures. The first is the guard's similarity test: gap, pattern and decision
     # type all repeating is the same puzzle in new clothes. The second is clone-check's Template
     # tier, "the gap, the pattern and the decisive rung line up": the same gap and pattern defeating
     # the solver through the same Gate G mechanism is the same driver even when the decision is cut
@@ -811,7 +811,7 @@ def check(cand, cards, vocab, status=None):
     struct_test("test.same_driver", "decisive gap, decisive pattern and Gate G mechanism",
                 lambda c: (first(c.get("gap")), decisive_mech(c), c.get("gate_g") or None))
 
-    # The shell (stumping Part 6). A reviewer reads the prompt's role sequence and the deliverable set beside the
+    # The shell (the guard). A reviewer reads the prompt's role sequence and the deliverable set beside the
     # driver, and the portal holds every accepted task with no window: the same shell on the same structural
     # driver as an approved or delivered build is the Duplicate finding on record, and no differentiation line
     # clears it. The shell alone repeating is a WARN the build answers at the role level, never the verb.
@@ -907,7 +907,7 @@ def check(cand, cards, vocab, status=None):
         if n_of >= max(6, int(0.12 * len(others))):
             add("WARN", "overuse.org_family", "%s is the organisation in %d builds already" % (of, n_of))
 
-    # Overuse across the batch, and the softer stumping Part 6 axes.
+    # Overuse across the batch, and the softer the guard axes.
     def count(field, value, cs):
         return sum(1 for c in cs if value and c.get(field) == value)
 
@@ -969,7 +969,7 @@ def check(cand, cards, vocab, status=None):
         s = tfn.sim(cand.get("niche") or "", c.get("niche") or "")
         if s >= NICHE_SIM:
             add("WARN", "repeat.niche", "niche reads close (similarity %.2f): %r" % (s, c.get("niche")), [label(c)])
-    # The client's own duplicate test (fingerprint Part 1b): skeleton against every card, every lineage entry and
+    # The client's own duplicate test (the fingerprint skill, The skeleton): skeleton against every card, every lineage entry and
     # every task the client has shown us, with no window and no differentiation.
     try:
         for f in skeleton.findings(cand, cards):
@@ -1188,7 +1188,7 @@ def cmd_suggest(args):
         sts = [k for k in vocab["stump_strategies"] if k not in ("other", TEMPLATE_STRATEGY, "withheld_rule_corpus_fit")]
         st = pick(sts, weights("stump_strategy", sts))
         if st not in ("withheld_rule_corpus_fit", "forecast_method_backtest"):
-            cf = "none"   # an organ ships only where the strategy needs one (stumping Part 7)
+            cf = "none"   # an organ ships only where the strategy needs one (stumping §4)
         draw = {"domain": d, "subdomain": sub, "objective": o, "shape": sh, "gap": gp, "pattern": pt,
                 "gate_g": gg, "calibration_form": cf, "context_artifact": ca, "role_family": rf,
                 "decision_type": dt, "stump_strategy": st}
@@ -1361,7 +1361,7 @@ def cmd_validate(args):
         if sk:
             errs += skeleton.validate(sk, sv)
         elif not skeleton.grandfathered(c):
-            errs.append("no skeleton (fingerprint Part 1b)")
+            errs.append("no skeleton (the fingerprint skill, The skeleton)")
         else:
             warns.append("no skeleton (registered before the skeleton rule)")
         if errs:
