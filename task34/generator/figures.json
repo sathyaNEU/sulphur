@@ -175,6 +175,40 @@
   ]
  },
  "backup": {
+  "advance_holders": {
+   "cohort_ahead_hi": 3165,
+   "cohort_ahead_lo": 3046,
+   "cohort_not_standing": 0,
+   "cohorts": [
+    {
+     "ahead": 3070,
+     "ahead_not_standing": 0,
+     "month": 0
+    },
+    {
+     "ahead": 3165,
+     "ahead_not_standing": 0,
+     "month": 12
+    },
+    {
+     "ahead": 3086,
+     "ahead_not_standing": 0,
+     "month": 24
+    },
+    {
+     "ahead": 3046,
+     "ahead_not_standing": 0,
+     "month": 36
+    },
+    {
+     "ahead": 3078,
+     "ahead_not_standing": 0,
+     "month": 48
+    }
+   ],
+   "today_ahead": 14661,
+   "today_not_standing": 11609
+  },
   "conv_by_stepup": {
    "bands": [
     "under 0.25",
@@ -1567,6 +1601,84 @@
    },
    "tau": 39.0
   },
+  "io_instruction": {
+   "at_due": 496812,
+   "below_due": 0,
+   "conversions": 2305,
+   "conversions_at_due": 2305,
+   "cuts": 39470,
+   "cuts_at_due": 39470,
+   "loan_months": 496812,
+   "rises": 81708,
+   "rises_at_due": 81708
+  },
+  "mean_centred": {
+   "arith_ratio": [
+    0.881765,
+    0.872658,
+    0.846905
+   ],
+   "call": {
+    "con": "top up",
+    "est": "hold",
+    "fhb": "top up",
+    "inv": "hold",
+    "rur": "release",
+    "voo": "hold"
+   },
+   "fall_needed": [
+    0.002949,
+    0.003056,
+    0.006406
+   ],
+   "geo_ratio": [
+    0.862025,
+    0.852278,
+    0.80451
+   ],
+   "needs": [
+    -0.002949,
+    -0.003056,
+    -0.006406
+   ],
+   "ratio": {
+    "con": 1.555041,
+    "est": 1.03009,
+    "fhb": 2.052219,
+    "inv": 0.947703,
+    "rur": 0.578956,
+    "voo": 0.960843
+   },
+   "sales": [
+    930,
+    1020,
+    1249
+   ],
+   "same_call": true,
+   "se": [
+    0.001874,
+    0.001958,
+    0.001991
+   ],
+   "sev": {
+    "con": 2.444387,
+    "est": 3.182314,
+    "fhb": 3.566902,
+    "inv": 2.262067,
+    "rur": 2.306559,
+    "voo": 1.29408
+   },
+   "slope": [
+    0.004929,
+    0.002265,
+    0.003352
+   ],
+   "z": [
+    4.203578,
+    2.717384,
+    4.901581
+   ]
+  },
   "over_payers": {
    "after_cut": [
     {
@@ -2286,7 +2398,50 @@
     "pairs": 603,
     "years": "11+"
    }
-  ]
+  ],
+  "table_cuts": {
+   "age_cuts": [
+    3.0,
+    7.0,
+    10.0
+   ],
+   "closed_cases": 6773,
+   "lvr_cuts": [
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9
+   ],
+   "min_cases": 30,
+   "min_sales": 25,
+   "resolved_cases": 5104,
+   "sales_cuts": [
+    [
+     2.0,
+     4.0,
+     7.0,
+     10.0,
+     13.0
+    ],
+    [
+     5.0,
+     10.0
+    ],
+    [
+     4.0,
+     8.0,
+     12.0
+    ],
+    [
+     3.0,
+     6.0,
+     9.0,
+     12.0
+    ]
+   ]
+  }
  },
  "balance_io_m": {
   "Construction and land": 205.9,
@@ -2304,13 +2459,13 @@
  },
  "balance_total_m": 16088.7,
  "battery": {
-  "n": 3420,
+  "n": 3648,
   "ratio_hi": {
    "Construction and land": 1.898,
    "Eastlake legacy": 1.042,
    "First home": 2.225,
    "Investor": 1.058,
-   "Rural and lifestyle": 0.665,
+   "Rural and lifestyle": 0.679,
    "Variable owner-occupier": 1.092
   },
   "ratio_lo": {
@@ -2416,7 +2571,7 @@
    ],
    "Rural and lifestyle": [
     58.9,
-    66.5
+    67.9
    ],
    "Variable owner-occupier": [
     93.8,
@@ -2495,6 +2650,7 @@
   },
   "pi_loans": 26911,
   "refused_pct": {
+   "advance_band_voo": 159.8,
    "every_over_voo": 122.7,
    "one_ratio_est": 81.1,
    "one_resume_voo": 94.6,
@@ -4506,7 +4662,7 @@
   ],
   "Rural and lifestyle": [
    2.364,
-   2.553
+   2.607
   ],
   "Variable owner-occupier": [
    1.289,
@@ -5122,6 +5278,17 @@
     "Investor": 2.243,
     "Rural and lifestyle": 2.393,
     "Variable owner-occupier": 1.296
+   }
+  },
+  {
+   "label": "each 2027 default dated at the middle of the year, the stray read six months older at every sale",
+   "values": {
+    "Construction and land": 2.727,
+    "Eastlake legacy": 3.001,
+    "First home": 3.739,
+    "Investor": 2.402,
+    "Rural and lifestyle": 2.594,
+    "Variable owner-occupier": 1.4
    }
   }
  ],

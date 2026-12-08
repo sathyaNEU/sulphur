@@ -207,6 +207,24 @@ def read_tape(target, R):
     return tp, info
 
 
+def io_instruction(tp, R):
+    """the debit an interest-only loan pays: its repayment instruction against its instalment due in every month the
+    tape shows it, through the rate's rises and cuts and the month its interest-only period ends"""
+    x = tp.loc[R.typ[tp["j"].values] == 2, ["j", "t", "instalment_due", "repayment_instruction"]].sort_values(["j", "t"])
+    jj, tt = x["j"].values, x["t"].values
+    inst, instr = x["instalment_due"].values, x["repayment_instruction"].values
+    at_due = np.abs(instr - inst) <= 0.005
+    nxt = (jj[1:] == jj[:-1]) & (tt[1:] == tt[:-1] + 1)
+    step = inst[1:] - inst[:-1]
+    rise, cut = nxt & (step > 0.5), nxt & (step < -0.5)
+    conv = rise & (tt[1:] == R.ioend[jj[1:]])
+    return {"io_loan_months": int(len(x)), "io_at_due": int(at_due.sum()),
+            "io_below_due": int((instr < inst - 0.005).sum()), "io_rises": int(rise.sum()),
+            "io_rises_at_due": int((rise & at_due[1:]).sum()), "io_conversions": int(conv.sum()),
+            "io_conversions_at_due": int((conv & at_due[1:]).sum()), "io_cuts": int(cut.sum()),
+            "io_cuts_at_due": int((cut & at_due[1:]).sum())}
+
+
 def read_ledger(target, R):
     lg = pd.read_csv(os.path.join(target, FILES["ledger"]), dtype={"account_no": str, "related_txn_id": str,
                                                                     "txn_code": str}, keep_default_na=False)
@@ -338,6 +356,7 @@ def build(target):
     P.DOSE = np.array([pmt(r) / (r / 1200.0) - 1.0 for r in P.RATE])
     P.LIX = read_index(target)
     tp, info = read_tape(target, R)
+    info.update(io_instruction(tp, R))
     S, D, i2 = read_ledger(target, R)
     info.update(i2)
     tval, vrec, pairs, i3 = read_valuations(target, R)

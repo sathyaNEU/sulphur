@@ -330,7 +330,28 @@ def process(usable):
           "the standing count at the rule's two cents" % (counts, ", ".join("%g" % d for d in bl["dollars"])),
           counts == bl["standing"] and counts[1] == F["backup"]["over_payers"]["standing"] and bl["dollars"][1] == 0.02,
           counts)
-    del tp, k, k60, v
+    # an interest-only loan's direct debit through its rises, conversions and cuts, read off the tape (SF24)
+    u = k.assign(inst=tp["instalment_due"].astype(float).values, instr=tp["repayment_instruction"].astype(float).values)
+    u = u[R.typ[u["j"].values] == 2].sort_values(["j", "t", "s"]).groupby(["j", "t"]).tail(1).sort_values(["j", "t"])
+    uj, ut, ui = u["j"].values, u["t"].values, u["inst"].values
+    nxt = (uj[1:] == uj[:-1]) & (ut[1:] == ut[:-1] + 1)
+    due = np.abs(u["instr"].values - ui) <= 0.005
+    rise, cut = nxt & (np.diff(ui) > 0.5), nxt & (np.diff(ui) < -0.5)
+    conv = rise & (ut[1:] == R.ioend[uj[1:]])
+    got = {"loan_months": len(u), "at_due": int(due.sum()), "rises": int(rise.sum()), "conversions": int(conv.sum()),
+           "cuts": int(cut.sum()), "at_due_after": int((due[1:] & (rise | cut)).sum())}
+    io_ = F["backup"]["io_instruction"]
+    check("SF24 an interest-only loan's direct debit is its instalment due in every month the tape shows it, read off "
+          "the tape: %d loan-months, %d rises (%d of them conversions) and %d cuts, the debit at the new instalment "
+          "after every one; the reader's counts and step 2's sentence agree" % (
+              got["loan_months"], got["rises"], got["conversions"], got["cuts"]),
+          got["at_due"] == got["loan_months"] == io_["loan_months"] == io_["at_due"] and io_["below_due"] == 0
+          and got["rises"] == io_["rises"] == io_["rises_at_due"] and got["cuts"] == io_["cuts"] == io_["cuts_at_due"]
+          and got["conversions"] == io_["conversions"] == io_["conversions_at_due"] > 0
+          and got["at_due_after"] == got["rises"] + got["cuts"]
+          and "the direct debit moving to the new instalment" in SUB.split("### Independent step 2")[1].split("###")[0],
+          got)
+    del tp, k, k60, v, u
 
     lg = pd.read_csv(os.path.join(TARGET, reader.FILES["ledger"]), dtype=str, keep_default_na=False)
     code = lg["txn_code"].values
@@ -658,8 +679,52 @@ def forks(Wp, PP):
     check("SF11 same call: the share reinstated on every case closed by the balance date (%.3f, against %.3f on the "
           "cases defaulted by June 2024) is step 3's fifteenth rebuild, every figure inside its band, crossed in the "
           "battery" % (F["off_basis"]["cure_closed"], F["off_basis"]["cure_resolved"]),
-          cc is not None and all(in_band("sev", b, cc[NAME[b]]) for b in BOOKS) and len(F["step3_family"]) == 15
+          cc is not None and all(in_band("sev", b, cc[NAME[b]]) for b in BOOKS) and len(F["step3_family"]) == 16
           and F["battery"]["same_call"])
+    md = {x["label"]: x["values"] for x in F["step3_family"]}.get(results.LAB3_MID)
+    s3 = SUB.split("### Independent step 3")[1].split("###")[0]
+    check("SF22 the sale clock as the blocks state it: each 2027 default dated at the balance date, the stray read at "
+          "today's age plus the months to the sale; dated at the middle of 2027 instead (every valuation half a year "
+          "older) is step 3's sixteenth rebuild, every figure inside its band (Rural and lifestyle %.3f, Variable "
+          "owner-occupier %.3f), crossed in the battery" % (md[NAME["rur"]], md[NAME["voo"]]),
+          md is not None and F["step3_family"][-1]["label"] == results.LAB3_MID
+          and all(in_band("sev", b, md[NAME[b]]) for b in BOOKS) and F["battery"]["same_call"]
+          and "a default dated at the balance date" in s3 and "today's age plus the months to the sale" in s3
+          and "dated at the middle of the year instead" in s3)
+    mc = F["backup"]["mean_centred"]
+    mc_out = [b for b in BOOKS if not in_band("sev", b, mc["sev"][b])]
+    check("SF23 a lognormal whose mean, not its median, is the class's arithmetic sale ratio at every valuation age "
+          "needs the log sale ratio to fall half the stray a year (%s); on the sales it rises in every class (%s a "
+          "year, %s standard errors off), and that form files %s outside their bands with the same call, as step 3 "
+          "states" % (", ".join("%.4f" % x for x in mc["fall_needed"]), ", ".join("%.4f" % x for x in mc["slope"]),
+                      ", ".join("%.1f" % x for x in mc["z"]), ", ".join("%s %.3f" % (b, mc["sev"][b]) for b in mc_out)),
+          all(x > 0 for x in mc["slope"]) and all(z > 2 for z in mc["z"]) and mc["same_call"] and mc_out
+          and all(("%.4f" % x) in s3 for x in mc["slope"] + mc["fall_needed"]))
+    ah = F["backup"]["advance_holders"]
+    box = SUB.split("## Alternative Answers")[1]
+    check("SF25 the cohort route with a band for instalments held in advance tops up Variable owner-occupier (%.1f per "
+          "cent of carried) and the record refuses it: in the December 2021 to 2025 cohorts every principal-and-interest "
+          "loan holding an advance was a standing over-payer (%d to %d a year, none other), while %d of today's %d are "
+          "not; stated in the box" % (F["derived"]["refused_pct"]["advance_band_voo"], ah["cohort_ahead_lo"],
+                                      ah["cohort_ahead_hi"], ah["today_not_standing"], ah["today_ahead"]),
+          ah["cohort_not_standing"] == 0 and 0 < ah["today_not_standing"] < ah["today_ahead"]
+          and F["derived"]["refused_pct"]["advance_band_voo"] > 120.0
+          and F["stump_routes"]["S1"]["shortcut"]["answer"][0] == "Variable owner-occupier: top up"
+          and "a band for instalments held in advance" in box)
+    tc = F["backup"]["table_cuts"]
+    lst = lambda xs: writeup.listing(["%g" % x for x in xs])
+    check("SF26 the refused realised-loss routes and the sales tables recompute from the cuts the blocks name "
+          "(loan-to-value at default cut at %s, valuation age at default at %s years, %d cases a cell; the sales "
+          "tables at %s, %d sales a cell); results.py rebuilds the loss tables from these cuts and holds them to "
+          "core.py's" % (lst(tc["lvr_cuts"]), lst(tc["age_cuts"]), tc["min_cases"],
+                         "; ".join(lst(e) for e in tc["sales_cuts"]), tc["min_sales"]),
+          tc["lvr_cuts"] == [float(x) for x in core.LVR_EDGES[1:-1]]
+          and tc["age_cuts"] == [float(x) for x in core.AGE_EDGES[1:-1]]
+          and "cut at %s, a band of fewer than %d cases" % (lst(tc["lvr_cuts"]), tc["min_cases"]) in s3
+          and "also cut at %s years (a cell of fewer than %d cases" % (lst(tc["age_cuts"]), tc["min_cases"]) in box
+          and all(("at %s" % lst(e)) in s3 for e in tc["sales_cuts"])
+          and "each cell of %d sales or more" % tc["min_sales"] in s3
+          and "the %s cases closed by 31 December 2026" % "{:,}".format(tc["closed_cases"]) in box)
     check("SF12 instalments in advance read as the system's count (asserted above) and capped at 24 in the rule",
           reader.CAP == 24.0)
     ix = pd.read_csv(os.path.join(TARGET, reader.FILES["index"]))
@@ -856,7 +921,7 @@ def bar(usable):
         len(F["step%d_family" % k]) for k in (1, 2, 3)), not offs, offs[:4])
     check("R7 all %d crossed rebuilds file the golden call (%d by %d by %d)" % (
         F["battery"]["n"], len(F["step1_family"]), len(F["step2_family"]), len(F["step3_family"])),
-          F["battery"]["same_call"] and F["battery"]["n"] == 3420 == len(F["step1_family"]) * len(F["step2_family"])
+          F["battery"]["same_call"] and F["battery"]["n"] == 3648 == len(F["step1_family"]) * len(F["step2_family"])
           * len(F["step3_family"]))
     est_ = NAME["est"]
     check("R7 Eastlake legacy's loss-given-default band excludes one sale spread per class (%.3f) and the loss record "

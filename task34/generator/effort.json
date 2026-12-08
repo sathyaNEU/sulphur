@@ -767,7 +767,18 @@
      "Rural and lifestyle: release",
      "Eastlake legacy: hold"
     ],
-    "name": "all 3420 crossings of the three families"
+    "name": "step 3: each 2027 default dated at the middle of the year, the stray read six months older at every sale"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "all 3648 crossings of the three families"
    }
   ],
   "kind": "set",
@@ -1306,7 +1317,7 @@
     ],
     "Rural and lifestyle": [
      2.364,
-     2.553
+     2.607
     ],
     "Variable owner-occupier": [
      1.289,
