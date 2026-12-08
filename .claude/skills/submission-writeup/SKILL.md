@@ -73,6 +73,24 @@ justification block, a golden listing, key assumptions, an AI disclaimer, a chat
 TODOs. `steps_block_check.py taskNN` (gates.py's `steps` gate) checks the order, the labels, the result lines and
 the box.
 
+### House prose and layout rules (approved style + 2026-12-07 spec)
+
+Approved tasks (`task26/submission.md`, `task9/submission.md`, `task20/submission.md`) set the scannable house rhythm,
+adapted to the 2026-12-07 headers and v6 rubric rules:
+
+- **Zero markdown tables anywhere in `submission.md`.** Use `### <file.ext>`, a one-line description of what the file
+  holds, and numbered asks (`1.`, `2.`) with concise one-line `a.`, `b.`, `c.` entries per member or metric.
+- **No figures, bullet lists, or multi-paragraph essays in `## Final Recommendation`.** Keep it to one or two plain
+  sentences: the call and the alternative it rejects, in words only.
+- **No giant wall-of-text blocks in `## Step-by-Step`.** Each `Independent step N` uses 3 to 5 short numbered sub-steps
+  (1 to 2 crisp sentences, roughly 20 to 55 words each) stating the file, method, and figure, ending on `Result: ...`.
+  Never pack five file cleanings, four parameters, and three refutations into one 600-character run-on paragraph.
+- **Plain scannable lines in `## Alternative Answers / Paths`.** Number each valid route and each tempting wrong
+  approach on a single crisp line (route, figure, call, and refuting fact); never build a table or bold-prefix essay.
+- **No pre-run stump placeholders and no `## Critical Components`.** Write `## How is each model stumped?` only after
+  both platform responses are saved under `runs/`, and never include `## Critical Components`.
+
+
 **0. Tags.** The Sulfur major domain and subdomain in the client's exact wording (`guidelines/client/domains.txt`,
 or the Batch 5 domain's name as the Tasking Hub gives it), the task type, and the objective. No scenario recap.
 
