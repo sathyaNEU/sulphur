@@ -1744,6 +1744,30 @@
    "move": "a convex positive-NAO piecewise-hinge or cubic curve fitted across annual climate-index vs pre-winter inland loss records to project aggregate catastrophe treaty erosion",
    "source": "ag_task10/runs/run1.md and run2.md (platform runs pasted 2026-12-07; triage in ag_task10/runs/triage.md)",
    "quote": "I fitted positive-hinge piecewise OLS loss = b0 + b1*max(0,NAO) + b2*max(0,NAO-1.25)... At design NAO200 = 2.40, E_inland = 263.350 NOK M... incremental coastal-surge pool = 66.650 NOK M"
+  },
+  {
+   "id": "R107",
+   "kind": "reflex",
+   "class": "modeling",
+   "move": "a 5-parameter nonlinear least-squares waterfall deconvolution over multi-loan settlement bundle totals when the governing standard states senior-deed priority and deficiency structure",
+   "source": "ag_task12/runs/run1.md and run2.md (platform runs pasted 2026-12-07; triage in ag_task12/runs/triage.md)",
+   "quote": "I modeled per loan: gross proceeds = rho_class * appraised parcel value; collateral = min(max(proceeds - senior prior external faces, 0), EAD); deficiency = EAD - collateral; realization = collateral + u * deficiency... I minimized unweighted bundle-level squared residuals in kEUR with SciPy least_squares"
+  },
+  {
+   "id": "R108",
+   "kind": "reflex",
+   "class": "modeling",
+   "move": "a 4-sector nonlinear least-squares super-priority first-cut garnishment deconvolution over employer batch totals when statutory priority is stated in the standard",
+   "source": "ag_task12/runs/run2.md (platform run 2 pasted 2026-12-07; triage in ag_task12/runs/triage.md)",
+   "quote": "Model: max(0, sector surplus rate * net wage - super-priority monthly order) * Savo claim / (Savo + other ordinary claims). Nonlinear fit gave manufacturing 0.24065, public services 0.30003, retail/hospitality 0.15925, timber/forestry 0.18984"
+  },
+  {
+   "id": "R109",
+   "kind": "reflex",
+   "class": "modeling",
+   "move": "exact two-stage court or queue stock-flow conservation reconstructed from itemized statutory transition fee invoices paired with a baseline two-stage pending census, followed by hypoexponential PV evaluation",
+   "source": "ag_task12/runs/run1.md and run2.md (platform runs pasted 2026-12-07; triage in ag_task12/runs/triage.md)",
+   "quote": "Starting from the Dec-2021 census, A(t)=A(t-1)+writs-auction orders; B(t)=B(t-1)+orders-settlements. Across all 406 court-months, reconstructed A+B equals published month-end pending dockets exactly (maximum absolute check = 0)... I modeled T as hypoexponential"
   }
  ]
 }
