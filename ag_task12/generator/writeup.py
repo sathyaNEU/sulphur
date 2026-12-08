@@ -51,6 +51,31 @@ def write_submission():
     v_s3_hl4 = vs["S3_ewma_hl4"]["vals"]
     v_s3_pb = vs["S3_post_break_2025_2026"]["vals"]
 
+    stump_section = ""
+    r1_path = os.path.join(TASK_DIR, "runs", "run1.md")
+    r2_path = os.path.join(TASK_DIR, "runs", "run2.md")
+    if os.path.exists(r1_path) and os.path.exists(r2_path):
+        r1_txt = open(r1_path, encoding="utf-8").read()
+        r2_txt = open(r2_path, encoding="utf-8").read()
+        q1_surp = "Statutory surplus = max(net wage/3 − super-priority, 0); every docket row had wage/3 > super-priority (minimum active surplus EUR 30.676667/mo), so the max did not bind at row level."
+        q1_brk = "From Jul 2026 Joensuu breaks sharply"
+        q2_mod = "Model: max(0, sector surplus rate × net wage − super-priority monthly order) × Savo claim / (Savo + other ordinary claims)."
+        assert q1_surp in r1_txt and q1_brk in r1_txt, "Run 1 quote mismatch in ag_task12 writeup.py"
+        assert q2_mod in r2_txt, "Run 2 quote mismatch in ag_task12 writeup.py"
+        stump_section = f"""
+## How is each model stumped?
+
+**Independent step 2: 24-month discounted payroll-garnishment recovery rate by regional pool** (honest triage note: only Response 1 missed Independent step 2, without flipping JOEN-KARJ out of External Sale, while Response 2 made all three designed steps and both responses landed the exact 7/7 recommendation; this build is Level 3 and routed to REDESIGN rather than submission).
+
+**Where it fails.** Response 2 made Independent step 2 cleanly, fitting the four-sector nonlinear employer-batch waterfall ("{q2_mod}") to recover 0.24 / 0.30 / 0.16 / 0.19 and filing JOEN-KARJ at 3.605214% versus golden {_f(g['C2_joen_garn_pv_pct'])}% (band {_bnd('C2_joen_garn_pv_pct')}). Response 1 missed Independent step 2, filing JOEN-KARJ at 5.633618% (+55.4% high) and overstating every other pool by +6.0% to +13.7% (KUOP-SAVO 13.708939% vs {_f(pd['KUOP-SAVO']['garn_pv_24m_pct'])}%). Instead of fitting sector garnishable wage shares inside the nonlinear super-priority threshold, Response 1 wrote "{q1_surp}", misdiagnosed nonlinear zero-clipping as an exogenous July 2026 capture collapse ("{q1_brk}"), and applied an outside employer capture factor that implicitly discounted super-priority deductions. Even isolated on golden collateral and court inputs, Response 1's Step 2 error still leaves JOEN-KARJ below 32.0% External Sale.
+
+**Why it's fair.** Section 1.2(c) of `SKO_Recovery_Valuation_Standard_2027.pdf` states the statutory first-cut super-priority waterfall and the {wm['annuity_24m']:.4f}-month annuity factor verbatim, and super-priority orders appear across all {ctl['d6_active_pools']} pools in `employer_garnishment_batches_2024_2026.csv` ({ctl['garn_batch_rows']:,} batches) joined to `ulosotto_creditor_docket_2024_2026.csv` ({ctl['docket_rows']:,} rows). Response 2 recovered the exact four-sector nonlinear fit unprompted across both full history and Jul-Oct 2026, confirming the step is reachable from the shipped files alone.
+
+**Why it takes reasoning.** No file gives worker-level remittances or sector garnishable wage shares; fixing gross surplus at net wage/3 with an outside capture multiplier passes pre-July employer batches yet breaks out-of-sample when active JOEN-KARJ super-priority saturation reaches {pd['JOEN-KARJ']['etuoik_active_pct']:.2f}% (leaving Response 1 +55.4% high at 5.63% versus {_f(g['C2_joen_garn_pv_pct'])}%), whereas fitting `gamma_sector` inside `max(0, gamma_sector * W - super_priority)` closes F2 bias to {fl['F2_gold_bias_pct']:.2f}% versus {fl['F2_rig_bias_pct']:.2f}% for unclipped OLS.
+
+Independence summary: both Response 1 and Response 2 made Independent step 1 unprompted (KUOP-SAVO 15.805% and 15.810% versus golden {_f(g['C1_kuop_coll_realization_pct'])}%) and solved Independent step 3's two-stage stock-flow conservation and hypoexponential PV formula unprompted (closing all {ctl['court_mo_rows']} court-months to 0 error and exact 3,169 / 1,103 Tampere stocks; their 21.18% and 21.96% figures vs {_f(g['C3_tamp_court_pv_pct'])}% came solely from a `dayfirst=True` date-parsing bug plus an unpinned `Q_end` denominator), landing 7/7 exact workout channels on both runs and routing the task to REDESIGN.
+"""
+
     txt = f"""# ag_task12: Savo-Karjala Osuusluotto 2027 Distressed-Credit Recovery Valuation & Workout Allocation
 
 ## Tags
@@ -61,7 +86,7 @@ def write_submission():
 ## Final Recommendation
 
 **Retain KOUV-KYMI and VAAS-POHJ in Internal Legal workout, assign PORI-SATA and JYVA-KESK to Hybrid Agency servicing, and sell TAMP-PIRK, JOEN-KARJ, and KUOP-SAVO via External Sale for 2027 under Credit Risk Valuation Standard SKO-2027-03.** This rejects both the pooled historical-rate reading and the linear net-equity / unclipped-garnishment / single-stage-court standard reading, which place zero pools in External Sale by overstating subordinated collateral realization in Kuopio, ignoring statutory super-priority wage garnishments in Joensuu, and missing the Stage-A docket choke in Tampere.
-
+{stump_section}
 ## Supplementary Questions
 
 ### savokarjala_recovery_model_2027.xlsx
