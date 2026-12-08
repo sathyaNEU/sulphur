@@ -188,6 +188,14 @@ def main():
     ok("V23 SF24: the low lanterns' fitting nights include FAULT and LVD nights, which the LIT-only fit drops",
        len(lowu) == FIG["step 2 fit"]["lanterns whose dawn volts went under 12.30"] and len(drop) > 0,
        "%d low lanterns, %d such nights" % (len(lowu), len(drop)))
+    un = RP["unseen lanterns"]
+    units = set(nt["unit_serial"])
+    S2 = FIG["steps"]["mon"]
+    ok("V24 SF27: the lanterns never under 12.30 V counted from the telemetry; their depot-median 2027-28 hours inside "
+       "every band", len(units - lowu) == un["count"] and un["pair in the golden"] == [11.85, 12.15]
+       and all(S2[n]["band"][0] <= un["2027-28"][n] <= S2[n]["band"][1] for n in S2),
+       "%d of %d lanterns; East Passage %.1f in %s" % (len(units - lowu), len(units), un["2027-28"]["East Passage"],
+                                                      S2["East Passage"]["band"]))
 
     # ---------------------------------------------------------------- the golden workbook
     gw = load_workbook(os.path.join(GOLD, "aton_availability_2027-28_by_district.xlsx"), data_only=True)

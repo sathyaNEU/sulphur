@@ -1,4 +1,4 @@
-"""The build's assertions on the cut pack: the input gates, every row of the semantic fork table (SF1 to SF26), the
+"""The build's assertions on the cut pack: the input gates, every row of the semantic fork table (SF1 to SF27), the
 pins in their homes, the never-filed list with a positive control, the bar block, the factors' footprint outside the
 deciding districts, the distractors, the goldens against figures.json, and the realism sweep. Reads target/, golden/,
 figures.json and effort.json as results.py wrote them; runs no estimator again except where named.
@@ -225,6 +225,19 @@ def main():
        "just ended down only", flat(docs.LITERAL["status"]) in dsh and all(nl[n] <= yj[n] + 0.5 for n in NAMES)
        and nl["Kelp Bay"] < yj["Kelp Bay"] - 100,
        "Kelp Bay %s against %s" % (nl["Kelp Bay"], yj["Kelp Bay"]))
+    un = RP["unseen lanterns"]
+    dm, dmw = un["2027-28"], un["year just ended"]
+    ok("SF27 the lanterns never under 12.30 V: the maker's pair in the golden; their depot's median fitted pair "
+       "admitted, inside every 2027-28 band, the year just ended unmoved, same call",
+       un["pair in the golden"] == list(C.FACT) and un["count"] + un["low"] == FIG["monitored lanterns"]
+       and un["low"] == FIG["step 2 fit"]["lanterns whose dawn volts went under 12.30"]
+       and adm["lanterns never under 12.30 V at their depot's median fitted pair"]
+       and all(S_["band"][0] <= dm[n] <= S_["band"][1] for n, S_ in FIG["steps"]["mon"].items())
+       and all(abs(dmw[n] - FIG["steps"]["monw"][n]["raw"]) < 0.5 for n in NAMES)
+       and un["combine"]["call"] == FIG["call"],
+       "%d lanterns; East Passage %s (band %s), Main Channel %s (band %s); margin %.3f" % (
+           un["count"], dm["East Passage"], FIG["steps"]["mon"]["East Passage"]["band"], dm["Main Channel"],
+           FIG["steps"]["mon"]["Main Channel"]["band"], un["combine"]["margin"]))
 
     # ------------------------------------------------------------------ pins in their homes
     ok("P1 the datasheet files the factory pair and the adjustable range", docs.LITERAL["factory"] in dsh

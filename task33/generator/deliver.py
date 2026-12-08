@@ -120,8 +120,11 @@ def workbook(F, path):
                  "plus its monitored lanterns' unavailable hours, over its aids' %s hours of darkness each, less its "
                  "target." % format(F["darkness hours 2027-28"], ",.1f"))
     ws["A15"].font = NOTE
-    ws["A16"] = ("Across %s rebuilds of the three estimates the two leaders never change; the nearest the third district "
-                 "comes is %.3f points." % (format(F["variants"], ","), F["nearest approach"]))
+    bt = F["battery"]
+    ws["A16"] = ("Across %s rebuilds (each of the %d step 1 readings the record's tests admit with each of the %d step 2 "
+                 "readings, and %d outage counts) the two leaders never change; the nearest the third district comes "
+                 "is %.3f points." % (format(F["variants"], ","), bt["step 1 readings"], bt["step 2 readings"],
+                                      bt["step 3 counts"], F["nearest approach"]))
     ws["A16"].font = NOTE
     ch = BarChart()
     ch.type = "bar"
@@ -197,8 +200,15 @@ def workbook(F, path):
     rows += [("One report chance for pilot and general passages alike (East Passage and Main Channel level)",
               "North Arm, then East Passage and Main Channel level", po["combine"]),
              ("General report chance fitted within each district (admitted)", fe["call"], fe["combine"])]
+    un = F["repair"]["unseen lanterns"]
+    st = F["repair"]["stacked: district chances with one yield per watt"]
+    pw = F["repair"]["one yield per watt"]
+    rows += [("Lanterns never under %.2f V at their depot's median fitted pair, not the maker's (admitted)" %
+              F["conventions"]["low lantern dawn"], un["combine"]["call"], un["combine"]["values"]),
+             ("General chance within each district with one yield per watt for the fleet (yield refused, F %.2f)" %
+              pw["F"], st["call"], st["combine"])]
     for i, (lab, call, v) in enumerate(rows, 5):
-        f3 = "0.000" if lab.startswith(("One report chance", "General report chance")) else "0.00"
+        f3 = "0.000" if lab.startswith(("One report chance", "General", "Lanterns never")) else "0.00"
         _row(ws, i, [lab, call] + [v[n] for n in D], [None, None] + [f3] * len(D))
     r0 = 6 + len(rows)
     _hdr(ws, r0, ["Test on the record", "Statistic", "Admitted"])

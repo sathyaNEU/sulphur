@@ -29,6 +29,16 @@
   "visits found unlit": 325,
   "visits with a defect already open": 58
  },
+ "battery": {
+  "nearest at": {
+   "step 1": "the chance per passage with a district factor (fitted within each district), traffic 12 months",
+   "step 2": "yield as the median ratio of charge to exposure, low end",
+   "third": "Main Channel"
+  },
+  "step 1 readings": 132,
+  "step 2 readings": 24,
+  "step 3 counts": 5
+ },
  "call": "East Passage and North Arm",
  "combine": {
   "East Passage": 1.43,
@@ -44,7 +54,7 @@
  "combine family": {
   "East Passage": [
    1.24,
-   1.62
+   1.75
   ],
   "Harbour Entrance": [
    0.81,
@@ -60,7 +70,7 @@
   ],
   "Main Channel": [
    0.98,
-   1.28
+   1.37
   ],
   "Marina Approach": [
    -0.53,
@@ -72,11 +82,11 @@
   ],
   "Outer Banks": [
    -0.43,
-   -0.18
+   -0.13
   ],
   "Southern Reach": [
    0.22,
-   0.57
+   0.62
   ]
  },
  "conventions": {
@@ -109,12 +119,18 @@
   "pair fit dusk": 12.75,
   "pair grid": 0.01,
   "piled buoys": 18,
+  "recent years tested": 3,
   "rest volts empty": 11.75,
   "rest volts full": 12.8,
   "restore margin": 0.1,
   "restore range": [
    11.9,
    12.8
+  ],
+  "share test limit": 1.96,
+  "six-month window nights": [
+   183,
+   182
   ],
   "traffic windows months": [
    6,
@@ -123,6 +139,7 @@
    96
   ],
   "volts per unit charge": 1.05,
+  "window test limit": 2.77,
   "works in service": "1 December 2027",
   "yield ceiling": [
    12.72,
@@ -309,6 +326,38 @@
    "Outer Banks": 5148.1,
    "Southern Reach": 4814.3
   },
+  "LIT-only pair lanterns": [
+   {
+    "LIT-only pair": [
+     12.22,
+     12.53
+    ],
+    "aid": 2442,
+    "district": "East Passage",
+    "golden pair": [
+     12.2,
+     12.62
+    ],
+    "unit": "SL40-504737",
+    "year just ended, LIT-only": 152.5,
+    "year just ended, golden": 233.3
+   },
+   {
+    "LIT-only pair": [
+     12.2,
+     12.56
+    ],
+    "aid": 9438,
+    "district": "Southern Reach",
+    "golden pair": [
+     12.2,
+     12.58
+    ],
+    "unit": "SL40-247234",
+    "year just ended, LIT-only": 651.6,
+    "year just ended, golden": 665.7
+   }
+  ],
   "LIT-only pairs changed": {
    "12.70": 2,
    "12.75": 2
@@ -422,10 +471,31 @@
    },
    "third": "Main Channel"
   },
+  "stacked: district chances with one yield per watt": {
+   "call": "East Passage and North Arm",
+   "combine": {
+    "East Passage": 1.209,
+    "Harbour Entrance": 1.036,
+    "Inner Basin": 1.01,
+    "Kelp Bay": -0.52,
+    "Main Channel": 1.179,
+    "Marina Approach": -0.365,
+    "North Arm": 3.791,
+    "Outer Banks": -0.503,
+    "Southern Reach": 0.224
+   },
+   "margin": 0.029,
+   "third": "Main Channel"
+  },
   "step 2 rival calls": {
    "LIT-only pair 12.70, 2027-28": {
     "call": "East Passage and North Arm",
     "margin": 0.307,
+    "third": "Main Channel"
+   },
+   "depot median for the unseen, 2027-28": {
+    "call": "East Passage and North Arm",
+    "margin": 0.363,
     "third": "Main Channel"
    },
    "log capacity, 2027-28": {
@@ -471,6 +541,28 @@
     "North Arm": 354.4,
     "Outer Banks": 5442.8,
     "Southern Reach": 5076.9
+   },
+   "depot median for the unseen, 2027-28": {
+    "East Passage": 3384.1,
+    "Harbour Entrance": 1213.7,
+    "Inner Basin": 3912.7,
+    "Kelp Bay": 4238.2,
+    "Main Channel": 1632.7,
+    "Marina Approach": 4924.5,
+    "North Arm": 539.6,
+    "Outer Banks": 6094.8,
+    "Southern Reach": 5737.3
+   },
+   "depot median for the unseen, year just ended": {
+    "East Passage": 2324.2,
+    "Harbour Entrance": 1058.1,
+    "Inner Basin": 3312.3,
+    "Kelp Bay": 4311.1,
+    "Main Channel": 1156.9,
+    "Marina Approach": 4191.4,
+    "North Arm": 354.4,
+    "Outer Banks": 5442.8,
+    "Southern Reach": 5091.0
    },
    "log capacity, 2027-28": {
     "East Passage": 2913.4,
@@ -526,6 +618,66 @@
     "North Arm": 614.7,
     "Outer Banks": 6155.1,
     "Southern Reach": 5759.4
+   }
+  },
+  "unseen lanterns": {
+   "2027-28": {
+    "East Passage": 3384.1,
+    "Harbour Entrance": 1213.7,
+    "Inner Basin": 3912.7,
+    "Kelp Bay": 4238.2,
+    "Main Channel": 1632.7,
+    "Marina Approach": 4924.5,
+    "North Arm": 539.6,
+    "Outer Banks": 6094.8,
+    "Southern Reach": 5737.3
+   },
+   "combine": {
+    "call": "East Passage and North Arm",
+    "margin": 0.363,
+    "third": "Main Channel",
+    "values": {
+     "East Passage": 1.584,
+     "Harbour Entrance": 0.932,
+     "Inner Basin": 0.702,
+     "Kelp Bay": -0.054,
+     "Main Channel": 1.221,
+     "Marina Approach": -0.397,
+     "North Arm": 3.705,
+     "Outer Banks": -0.235,
+     "Southern Reach": 0.451
+    }
+   },
+   "count": 183,
+   "depot median pairs": {
+    "N": [
+     11.85,
+     12.14
+    ],
+    "S": [
+     12.2,
+     12.57
+    ]
+   },
+   "inside": {
+    "mon": 9,
+    "monw": 9
+   },
+   "low": 67,
+   "pair in the golden": [
+    11.85,
+    12.15
+   ],
+   "year just ended": {
+    "East Passage": 2324.2,
+    "Harbour Entrance": 1058.1,
+    "Inner Basin": 3312.3,
+    "Kelp Bay": 4311.1,
+    "Main Channel": 1156.9,
+    "Marina Approach": 4191.4,
+    "North Arm": 354.4,
+    "Outer Banks": 5442.8,
+    "Southern Reach": 5091.0
    }
   },
   "year just ended inside": {
@@ -1568,12 +1720,12 @@
   "mon": {
    "East Passage": {
     "band": [
-     2813,
-     3384
+     2741,
+     3743
     ],
     "earned": [
-     2683.8047431245964,
-     3538.9259751332165
+     2576.1680493433532,
+     4077.10944403943
     ],
     "golden": 3073,
     "raw": 3073.2502724447777
@@ -1604,24 +1756,24 @@
    },
    "Kelp Bay": {
     "band": [
-     3996,
+     3995,
      4552
     ],
     "earned": [
-     3874.953074496434,
-     4707.862981604705
+     3874.5141911140145,
+     4707.950758281189
     ],
     "golden": 4238,
     "raw": 4238.482657870847
    },
    "Main Channel": {
     "band": [
-     1241,
-     1692
+     1200,
+     1897
     ],
     "earned": [
-     1133.5688246250052,
-     1809.1336432466462
+     1071.9500135571077,
+     2117.227698586133
     ],
     "golden": 1456,
     "raw": 1456.1364364838073
@@ -1632,8 +1784,8 @@
      5292
     ],
     "earned": [
-     4518.292029833825,
-     5474.584416403728
+     4517.852897900673,
+     5474.672242790359
     ],
     "golden": 4925,
     "raw": 4924.693632013605
@@ -1652,24 +1804,24 @@
    },
    "Outer Banks": {
     "band": [
-     5490,
-     6236
+     5453,
+     6421
     ],
     "earned": [
-     5340.5283757846355,
-     6457.5612324529775
+     5285.058851754687,
+     6734.908852602721
     ],
     "golden": 5790,
     "raw": 5790.445978652981
    },
    "Southern Reach": {
     "band": [
-     5099,
-     5811
+     5045,
+     6083
     ],
     "earned": [
-     4946.025119547987,
-     6012.0972099367345
+     4864.364569219305,
+     6420.399961580142
     ],
     "golden": 5407,
     "raw": 5407.118321214887
@@ -2041,6 +2193,7 @@
    "climate seasons other than the station's full record": null,
    "each district's battery-save hours at either end of its 90 per cent interval": 2.71,
    "full nights cut at 12.75 and 12.40 V": 0.66,
+   "lanterns never under 12.30 V at their depot's median fitted pair": null,
    "one yield per watt of panel rating for the fleet": 3.55,
    "the record's own level of battery-save hours carried forward": 13.85,
    "yield as the median ratio of the day's charge to its exposure": 0.21,
@@ -2059,6 +2212,7 @@
    "fit on 2019-10 to 2025-09 only": true,
    "fit on 2021-10 to 2027-09 only": true,
    "full nights cut at 12.75 and 12.40 V": true,
+   "lanterns never under 12.30 V at their depot's median fitted pair": true,
    "no winter excess (pooled)": false,
    "one report chance for pilots and other traffic (pooled)": false,
    "one yield per watt of panel rating for the fleet": false,
@@ -2250,7 +2404,7 @@
    }
   }
  },
- "variants": 2777,
+ "variants": 3173,
  "wrong counts": {
   "last year's logged outages": {
    "East Passage": 3.0,

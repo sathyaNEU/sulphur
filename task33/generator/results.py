@@ -125,6 +125,12 @@ def figures(o, spec, counts, target=TARGET):
     oth = [j for j in range(C.ND) if j not in gi]
     fig["variants"] = int(len(fam))
     fig["nearest approach"] = rnd((fam[:, gi].min(1) - fam[:, oth].max(1)).min(), 3)
+    s1n, s2n = len(o["s1fam"]), len(o["s2fam"])
+    gap = fam[:, gi].min(1) - fam[:, oth].max(1); k_ = int(np.argmin(gap))
+    assert k_ < s1n * s2n
+    fig["battery"] = {"step 1 readings": s1n, "step 2 readings": s2n, "step 3 counts": int(len(fam) - s1n * s2n),
+                      "nearest at": {"step 1": o["fam_lab"]["mdt"][k_ // s2n], "step 2": o["fam_lab"]["mon"][k_ % s2n],
+                                     "third": NAMES[oth[int(np.argmax(fam[k_, oth]))]]}}
     fig["targets"] = {n: float(C.TARGET[j]) for j, n in enumerate(NAMES)}
     fig["aids"] = {n: int(o["aids"][j]) for j, n in enumerate(NAMES)}
     fig["darkness hours 2027-28"] = rnd(C.DEN, 1)
@@ -219,6 +225,8 @@ def figures(o, spec, counts, target=TARGET):
                           "check slice dusk": [12.30, 12.44], "check slice dawn": 12.20, "check slice reset": 12.62,
                           "full nights strict": [12.75, 12.40], "yield ceiling": [12.72, 12.65],
                           "low lantern dawn": C.RANGE[0][1], "cut-off dawn": 12.10, "traffic windows months": [6, 24, 36, 96], "climate first season": 1965,
+                          "window test limit": 2.77, "share test limit": 1.96, "six-month window nights": [183, 182],
+                          "recent years tested": 3,
                           "works in service": "1 December 2027", "piled buoys": C.WORKS[1],
                           "volts per unit charge": C.VS, "controller and AIS draw": C.A_AIS, "rest volts empty": C.V0,
                           "rest volts full": round(C.V0 + C.VS, 2), "disconnect volts": C.VLVD, "pair fit dusk": 12.75,
@@ -333,6 +341,49 @@ def repair(o, W, P, target):
     out["year just ended with FAULT-night save hours"] = mp(fsave)
     out["year just ended without LVD-night save hours"] = mp(nolvd)
     out["year just ended inside"] = {"FAULT-night save hours": lv("monw", fsave), "no LVD-night save hours": lv("monw", nolvd)}
+    out.update(repair2(o, W, P, reg, rg, lv, mp, third))
+    return out
+
+
+def repair2(o, W, P, reg, rg, lv, mp, third):
+    """the figures the judge's pass 2 adds: the lanterns the record never took under 12.30 V (the maker's pair in the
+    golden, their depot's median fitted pair in the rival, SF27), the lantern whose pair the LIT-only fit moves in
+    East Passage, and the stacked case of step 1's within-district chances with one yield per watt for the fleet."""
+    R, rx, low, dep = o["R"], o["rx"], P["low"], W["dep"]
+    ga, mk = W["ga"], W["mk"]
+    out = {}
+    unseen = ~low
+    assert int(unseen.sum()) == int(rx["depot median for the unseen"])
+    assert np.all(P["thd"][unseen] == C.FACT[0]) and np.all(P["thr"][unseen] == C.FACT[1])
+    dm = o["rx_fig"]["depot median for the unseen, 2027-28"]
+    dmw = o["rx_fig"]["depot median for the unseen, year just ended"]
+    out["unseen lanterns"] = {
+        "count": int(unseen.sum()), "low": int(low.sum()), "pair in the golden": list(C.FACT),
+        "depot median pairs": {d_: [rnd(np.median(P["thd"][low & (dep == d_)]), 2), rnd(np.median(P["thr"][low & (dep == d_)]), 2)]
+                               for d_ in sorted(set(dep))},
+        "2027-28": mp(dm), "year just ended": mp(dmw), "inside": {"mon": lv("mon", dm), "monw": lv("monw", dmw)},
+        "combine": dict(third(o["rx_F"]["depot median for the unseen, 2027-28"]),
+                        values=mp(o["rx_F"]["depot median for the unseen, 2027-28"], 3))}
+    # the LIT-only pair (dusk under 12.70 V, FAULT and LVD nights out) on each low lantern, against the golden's
+    fn = C.fault_nights(W); lvdn = W["off"] > 0
+    thd, thr = P["thd"].copy(), P["thr"].copy()
+    for i in np.where(low)[0]:
+        d_, r_, sse_ = C._thr_sse(W, i, P["Crec"][i], 12.70, ~fn[i] & ~lvdn[i])
+        j = int(np.argmin(sse_)); thd[i], thr[i] = d_[j], r_[j]
+    moved = np.where((np.abs(thd - P["thd"]) > 1e-9) | (np.abs(thr - P["thr"]) > 1e-9))[0]
+    assert len(moved) == rx["lit pairs changed 12.70"]
+    wg = C.s2_window(W, P, P["thd"], P["thr"]); wl = C.s2_window(W, P, thd, thr)
+    rows = []
+    for i in moved:
+        r_ = reg[int(mk[i])]
+        rows.append({"aid": int(r_["aid_no"]), "unit": r_["unit_serial"], "district": C.NAMES[int(ga[mk[i]])],
+                     "golden pair": [rnd(P["thd"][i], 2), rnd(P["thr"][i], 2)], "LIT-only pair": [rnd(thd[i], 2), rnd(thr[i], 2)],
+                     "year just ended, golden": rnd(wg[i], 1), "year just ended, LIT-only": rnd(wl[i], 1)})
+    out["LIT-only pair lanterns"] = rows
+    # the stacked case: step 1's within-district chances (valid route 2) with one yield per watt for the fleet
+    fe = o["fe"]
+    st = o["combine"](dict(R["golden"], mdt=fe["mdt"], cnt=fe["cnt"], mon=o["rx_fig"]["one yield per watt, 2027-28"]))
+    out["stacked: district chances with one yield per watt"] = dict(third(st), combine=mp(st, 3))
     return out
 
 

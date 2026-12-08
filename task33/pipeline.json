@@ -1,16 +1,16 @@
 {
  "task": "task33",
- "status": "BUILD",
+ "status": "READY",
  "domain": "physical-environmental-sciences",
  "subdomain": "reliability-life-data",
  "objective": "data-quality-monitoring",
- "stage": 3,
- "stage_name": "build",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-08",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
- "resume": "/build task33 from 4: re-judge (determinism, pass 2) after the repair of pass 1",
+ "resume": "upload: the author rewrites prompt.txt for voice (voice-check.py task33 --rewrite, then leak.py), uploads target.zip and takes the platform's two runs; then /triage-runs task33",
  "history": [
   {
    "date": "2026-12-07",
@@ -67,6 +67,14 @@
   {
    "date": "2026-12-08",
    "event": "stage 3 rebuilt on the core repaired after the judge's pass 1, the pack unchanged (target.zip adc3073b): results.py re-derives every figure and band from core.py (no battery-save hours on FAULT nights, the save hours before a disconnect kept, the 2027-28 save and disconnect hours counted once; step 1's bands widened for the district factor); Step-by-step 2 restates the capacity, yield, crossing, LVD and FAULT, charge-cap, climate and count-once conventions and the slice rule (0.3636 observed, 0.3335 fitted, 0 maker's, 3,036 nights); the box carries six valid routes (the district factor, the LIT-only pair and the median-ratio yield among them) and two wrong approaches (the pooled report chance, the maker's pair), the outcome-selected yield and the log-drop capacity in step 2's sub-steps; fork rows SF20 to SF26 split out of SF1, SF10, SF12, SF13 and SF15 and asserted in checks.py and verify.py; metadata.json's organisation line drops the fleet count (836 collided with a band edge, leak.py LEAK); gates.py --full 0 FAIL, 2 WARN (leak REVIEW and heart, as before), precut exit 0, two byte-identical builds, audit_containers PASS; freeze.py determinism FAIL on the moved ask block and 19 valid-route keys --allow cannot name (commas in the key), every move the repair's"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "judge pass 2 (DETERMINISTIC, FIX_NOW) applied in one generator pass on the core with the depot-median rival, the pack unchanged (target.zip adc3073b): results.py re-derived figures.json and effort.json (2027-28 bands widened: East Passage 2,741 to 3,743, Main Channel 1,200 to 1,897, Outer Banks 5,453 to 6,421, Southern Reach 5,045 to 6,083, Kelp Bay 3,995 to 4,552; no golden moved) and adds the unseen lanterns (183 at the maker's pair; depot median East Passage 3,384, Main Channel 1,633, all nine inside, margin 0.363), the LIT-only lantern (aid 2442, East Passage 2,324 against 2,243) and the stacked case (within-district chances with one yield per watt: East Passage 1.209, Main Channel 1.179, margin 0.029 in the generator, the judge's tie not reproduced; the fleet yield refused, F 3.55 on 218 and 54,849 df); submission.md: step 1 names the window, wait and spot-share tests, step 2 states the maker's pair for the unseen lanterns and the aid 2442 sentence, step 3 says which lit nights the rates use and that the plain count lands inside, the Combine states the battery (132 by 24 plus 5) and discloses the stack; valid route 6 is now the depot median (the median-ratio yield's figure moved into step 2's sub-step 3); the workbook's note and two rebuild rows follow; SF27 in the note, checks.py and verify.py (V24); the Stump core printout refreshed; gates.py --full 0 FAIL, 2 WARN (leak REVIEW and heart, as before), precut exit 0, two byte-identical builds, audit_containers PASS, figures_check 0 absent; freeze.py determinism with the passes' keys allowed lists only the results chain hash (R5's band text, moved by both repairs); task33_golden.zip eca77060"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "READY: the leak reader clean (no LEAK); the determinism judge pass 1 DETERMINISTIC with SOLUTION_WRONG (FIX_NOW), repaired in the core (within-district report chance banded, an hour counted once, the LIT-only pair and median-ratio yield banded, per-watt and outcome-selected yields refused) and the blocks; pass 2 DETERMINISTIC, FIX_NOW (the depot-median pair for the 183 unseen lanterns banded, four wordings), applied with no golden moved. gates.py --full 14 gates 0 FAIL 2 WARN (leak REVIEW, heart), audit_containers PASS, two builds byte-identical; freeze.py lists only the results chain's R5 row (its refreshed figures and band). target.zip adc3073beedd2d115589c1a31670e553, task33_golden.zip eca7706076cb49726abad0702ec9740b. Known thin margin: nearest approach 0.140 over 3,173 rebuilds; refused readings stacked come closer (district chances with one yield per watt, 0.029; the pooled report chance ties)"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -84,7 +92,7 @@
   "sweep": "seeds 11 to 18 (report): level 4 and East Passage with North Arm on all 8 (the truth's call the same); every row on 2 of 8 (12, 17); K halfway fails on 11, 13, 14, 16, 18, K6 on 13, 15, 16, K3 and K5 on 18; nearest approach 0.061 (seed 15) to 0.330 (seed 14)",
   "nearest_approach": 0.14,
   "solar": "top-of-atmosphere irradiation at 42.1 S times a clearness index bounded at 0.77 (logistic, cloud persistence 0.62)",
-  "repair": "pass 1 of the determinism judge (2026-12-08): 2,777 admitted variants (S1 132, S2 21); the call holds under every one; the sweep not re-run"
+  "repair": "passes 1 and 2 of the determinism judge (2026-12-08): 3,173 admitted variants (S1 132, S2 24, 5 counts; pass 2 added the 183 lanterns never under 12.30 V at their depot's median fitted pair); the call holds under every one, nearest approach 0.140; the sweep not re-run"
  },
  "precut": {
   "exit": 0,
@@ -114,7 +122,7 @@
  ],
  "steps": {
   "1": "hard (S1, when): average hours dark an unmonitored outage beginning in 2027-28 (North Arm 586.0, band 541.0 to 631.2) and unmonitored dark hours Oct 2026 to Sep 2027 (North Arm 48,179, band 44,508 to 51,951); each set graded as at least 7 of 9 districts in band",
-  "2": "hard (S2, what): monitored unavailable hours 2027-28 (East Passage 3,073, band 2,814 to 3,384; North Arm 540, band 277 to 867) and Oct 2026 to Sep 2027 (East Passage 2,324, band 2,110 to 2,493; North Arm 354, band 336 to 358); an hour of darkness counted once",
+  "2": "hard (S2, what): monitored unavailable hours 2027-28 (East Passage 3,073, band 2,741 to 3,743; Main Channel 1,456, band 1,200 to 1,897; North Arm 540, band 276 to 868) and Oct 2026 to Sep 2027 (East Passage 2,324, band 2,109 to 2,493; North Arm 354, band 335 to 365); an hour of darkness counted once; the 183 lanterns never under 12.30 V at the maker's pair",
   "3": "demanding: expected unmonitored outages 2027-28 with the works programme (Outer Banks 20.2, band 19.1 to 21.1) and the outage rate per lit year (beacon 0.456, band 0.417 to 0.497; buoy 0.646, band 0.582 to 0.690)"
  },
  "effort": {
