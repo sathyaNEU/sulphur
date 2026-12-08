@@ -14,10 +14,12 @@
     "tasman_control_fatigue_summary_2027.csv",
     "tasman_control_fatigue_reconciliation_2027.xlsx"
   ],
-  "updated": "2026-12-05",
+  "updated": "2026-12-07",
+  "spec_version": "2026-12-07-v6",
   "gates": {
-    "full_suite": "PASS (13 gates, 0 FAIL, 3 WARN)",
-    "corelib": "CORE PASS level 5",
+    "full_suite": "PASS (14 gates, 0 FAIL, 3 WARN)",
+    "corelib": "CORE PASS level 5 (Holistic Audit v6: 3 hard steps 25/25/25, two-lost 35, reflex 10, cutoff 18)",
+    "steps_block_check": "PASS (3 independent steps + Combine + Alternative Answers / Paths; Critical Components removed)",
     "figures_check": "PASS (0 absent)",
     "audit_containers": "PASS (0 FAIL, 0 WARN)",
     "rebuild": "PASS (byte-identical)",
@@ -28,7 +30,7 @@
       "pass": 1,
       "verdict": "CLEAR",
       "report": "ag_task5/leak_check_report.md",
-      "prompt_md5": "a65882fb90571136384eb00f283b2572",
+      "prompt_md5": "b5ba85d89bb1a40fc9e01e92c56de8f3",
       "target_zip_md5": "6f95ba6ea1d0d7fe07df805384716c7c",
       "unchanged_in_pass2": true
     },
@@ -38,7 +40,7 @@
       "verdict": "DETERMINISTIC",
       "disposition": "APPROVE",
       "report": "ag_task5/determinism_judge_report.md",
-      "submission_md5": "41bd301d19f848e5bf670a31c7b4de61",
+      "submission_md5": "85fc8fd563b046cdb76419087f9c7a5c",
       "figures_checked": 82,
       "mismatches": 0,
       "forks_tested": 55,
@@ -47,8 +49,9 @@
       "pass1_fixes_verified": [
         "Aligned Step 3 BALL-COR lambda prose to exact /10 Poisson MLE (0.540)",
         "Added cooperative Shapley night attribution, desk-specific additive GLMs, and Ridge L2 interaction logit to 26-variant battery",
-        "Zero changes to prompt.txt or target.zip"
-      ]
+        "Zero changes to target.zip or golden.zip"
+      ],
+      "batch5_2026_12_07_upgrade": "Tightened prompt.txt to single-question 0-signal natural wording and upgraded core.py, effort.json, DESIGN_NOTE.md, and submission.md to the 2026-12-07 Batch 5 / Holistic Audit v6 spec (14/14 gates PASS, target.zip and golden.zip unchanged)"
     }
   }
 }

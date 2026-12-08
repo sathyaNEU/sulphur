@@ -894,8 +894,15 @@ def assemble(c1, c2, c3):
 
     figs = {
         "C1_bendigo_single_desk_rate": float(c1["BEND-LIN"]),
+        "C1_mel_east_single_desk_rate": float(c1["MEL-EAST"]),
+        "C1_mel_west_single_desk_rate": float(c1["MEL-WEST"]),
+        "C1_geelong_single_desk_rate": float(c1["GEEL-COR"]),
         "C2_ballarat_night_amalg_rate": float(c2["BALL-COR"]),
+        "C2_mel_west_night_amalg_rate": float(c2["MEL-WEST"]),
+        "C2_bendigo_night_amalg_rate": float(c2["BEND-LIN"]),
         "C3_gippsland_rotation_rate": float(c3["GIPP-REG"]),
+        "C3_bendigo_rotation_rate": float(c3["BEND-LIN"]),
+        "C3_ballarat_rotation_rate": float(c3["BALL-COR"]),
         "A_network_overrun_rate": net_rate,
         "A_total_annual_overruns": tot_overruns_2027,
         "A_split_cohort_mean": split_mean,
@@ -1086,6 +1093,12 @@ def build_spec():
             "one_fact_shortcut": {
                 "members": ofs1_v,
                 "component": ofs1_f["C1_bendigo_single_desk_rate"],
+                "figures": {
+                    "C1_bendigo_single_desk_rate": ofs1_f["C1_bendigo_single_desk_rate"],
+                    "C1_mel_east_single_desk_rate": ofs1_f["C1_mel_east_single_desk_rate"],
+                    "C1_mel_west_single_desk_rate": ofs1_f["C1_mel_west_single_desk_rate"],
+                    "C1_geelong_single_desk_rate": ofs1_f["C1_geelong_single_desk_rate"],
+                },
             },
         },
         "S2": {
@@ -1102,6 +1115,11 @@ def build_spec():
             "one_fact_shortcut": {
                 "members": ofs2_v,
                 "component": ofs2_f["C2_ballarat_night_amalg_rate"],
+                "figures": {
+                    "C2_ballarat_night_amalg_rate": ofs2_f["C2_ballarat_night_amalg_rate"],
+                    "C2_mel_west_night_amalg_rate": ofs2_f["C2_mel_west_night_amalg_rate"],
+                    "C2_bendigo_night_amalg_rate": ofs2_f["C2_bendigo_night_amalg_rate"],
+                },
             },
         },
         "S3": {
@@ -1118,6 +1136,11 @@ def build_spec():
             "one_fact_shortcut": {
                 "members": ofs3_v,
                 "component": ofs3_f["C3_gippsland_rotation_rate"],
+                "figures": {
+                    "C3_gippsland_rotation_rate": ofs3_f["C3_gippsland_rotation_rate"],
+                    "C3_bendigo_rotation_rate": ofs3_f["C3_bendigo_rotation_rate"],
+                    "C3_ballarat_rotation_rate": ofs3_f["C3_ballarat_rotation_rate"],
+                },
             },
         },
     }
@@ -1137,9 +1160,9 @@ def build_spec():
         "cutoff:std_ovr": rr_cut2_v,
     }
 
-    def _nm(fid, block, sentence=None, ecf=None):
-        d_rec = {
-            "id": fid, "block": block, "sentence": sentence or fid,
+    def _nm(fid, step, sentence=None):
+        return {
+            "id": fid, "step": step, "sentence": sentence or fid,
             "golden": gold_figs[fid],
             "family": [v["figs"][fid] for v in v_list],
             "lattice": {lk: lattice_figs[lk][fid] for lk in lattice_figs},
@@ -1153,28 +1176,46 @@ def build_spec():
                 "cutoff:std_ovr": rr_cut2_f[fid],
             },
         }
-        if ecf is not None:
-            d_rec["ecf"] = ecf
-        return d_rec
+
+    steps_spec = {
+        "Step1": {
+            "title": "Steady single-desk SCADA burst-queue deconvolution and right-censored 12.0 s tail MLE",
+            "stumps": ["S1"],
+            "share": 25.0,
+        },
+        "Step2": {
+            "title": "Varying-pairing amalgamated night-console joint cognitive-load inversion",
+            "stumps": ["S2"],
+            "share": 25.0,
+        },
+        "Step3": {
+            "title": "Asymmetric backward circadian rotation and cross-desk swap handover hazard",
+            "stumps": ["S3"],
+            "share": 25.0,
+        },
+    }
 
     figures_spec = [
-        _nm("C1_bendigo_single_desk_rate", "component"),
-        _nm("C2_ballarat_night_amalg_rate", "component"),
-        _nm("C3_gippsland_rotation_rate", "component"),
+        _nm("C1_bendigo_single_desk_rate", "Step1"),
+        _nm("C1_mel_east_single_desk_rate", "Step1"),
+        _nm("C1_mel_west_single_desk_rate", "Step1"),
+        _nm("C1_geelong_single_desk_rate", "Step1"),
+        _nm("C2_ballarat_night_amalg_rate", "Step2"),
+        _nm("C2_mel_west_night_amalg_rate", "Step2"),
+        _nm("C2_bendigo_night_amalg_rate", "Step2"),
+        _nm("C3_gippsland_rotation_rate", "Step3"),
+        _nm("C3_bendigo_rotation_rate", "Step3"),
+        _nm("C3_ballarat_rotation_rate", "Step3"),
     ]
-    for d in DESKS:
-        figures_spec.append({"id": f"A_{d.replace('-', '_')}", "block": "ask", "member": d, "ecf": False})
-    figures_spec.append(_nm("A_split_cohort_mean", "ask", "Ask2_split_mean", ecf=False))
-    figures_spec.append(_nm("A_split_cohort_overruns", "ask", "Ask2_split_overruns", ecf=False))
-    figures_spec.append(_nm("A_total_annual_overruns", "ask", "Ask2_total_overruns", ecf=False))
-    figures_spec.append(_nm("A_network_overrun_rate", "ask", "Ask2_net_rate", ecf=True))
 
     spec = {
         "task": "ag_task5",
+        "rubric": "v6",
         "v4_hardened": True,
         "call": "lines",
         "members": members_spec,
         "stumps": stumps_spec,
+        "steps": steps_spec,
         "lattice": lattice_vals,
         "falsification": {
             "check": (

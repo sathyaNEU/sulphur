@@ -212,11 +212,28 @@ def run(target_dir):
         }
 
     E = {
+        "rubric": "v6",
+        "steps": {
+            "Step1": {
+                "title": "Steady single-desk SCADA burst-queue deconvolution and right-censored 12.0 s tail MLE",
+                "hard": True,
+                "share": 25.0,
+            },
+            "Step2": {
+                "title": "Varying-pairing amalgamated night-console joint cognitive-load inversion",
+                "hard": True,
+                "share": 25.0,
+            },
+            "Step3": {
+                "title": "Asymmetric backward circadian rotation and cross-desk swap handover hazard",
+                "hard": True,
+                "share": 25.0,
+            },
+        },
         "weights": {
-            "recommendation": 18,
-            "components": 20,
-            "asks": 53,
-            "instruction": 9,
+            "recommendation": 15,
+            "steps": 75,
+            "instruction": 10,
         },
         "results": [
             {
@@ -235,8 +252,9 @@ def run(target_dir):
             },
             {
                 "id": "R2",
+                "step": "Step1",
                 "name": "Bendigo Line Steady Single-Desk Human Overrun Rate (C1)",
-                "graded_as": "Component 1",
+                "graded_as": "Step 1",
                 "figure": "c1_bendigo_single_desk_rate",
                 "depends": ["R1"],
                 "precedent": ["L22", "N03", "N13"],
@@ -251,8 +269,9 @@ def run(target_dir):
             },
             {
                 "id": "R3",
+                "step": "Step2",
                 "name": "Ballarat Corridor Amalgamated Night-Console Overrun Rate (C2)",
-                "graded_as": "Component 2",
+                "graded_as": "Step 2",
                 "figure": "c2_ballarat_night_amalg_rate",
                 "depends": ["R1"],
                 "precedent": ["L46", "N18", "N03"],
@@ -267,8 +286,9 @@ def run(target_dir):
             },
             {
                 "id": "R4",
+                "step": "Step3",
                 "name": "Gippsland Regional Post-Handover & Circadian-Rotation Overrun Rate (C3)",
-                "graded_as": "Component 3",
+                "graded_as": "Step 3",
                 "figure": "c3_gippsland_rotation_rate",
                 "depends": ["R1"],
                 "precedent": ["L09", "N32", "L44"],
@@ -400,6 +420,7 @@ def run(target_dir):
             "judgments": [
                 {
                     "id": "S1",
+                    "step": "Step1",
                     "name": "Convex SCADA gateway burst-queue deconvolution and right-censored 12.0 s tail MLE",
                     "kind": "stump",
                     "precedent": ["L22", "N03", "N13"],
@@ -408,6 +429,7 @@ def run(target_dir):
                 },
                 {
                     "id": "S2",
+                    "step": "Step2",
                     "name": "Varying-pairing amalgamated night-console joint cognitive-load intensity inversion",
                     "kind": "stump",
                     "precedent": ["L46", "N18", "N03"],
@@ -416,6 +438,7 @@ def run(target_dir):
                 },
                 {
                     "id": "S3",
+                    "step": "Step3",
                     "name": "Asymmetric backward circadian rotation and cross-desk swap handover hazard",
                     "kind": "stump",
                     "precedent": ["L09", "N32", "L44"],

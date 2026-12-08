@@ -75,53 +75,39 @@ No hidden factor: every mechanism (SCADA gateway queueing and relay behaviour, m
 
 Measured by: .claude/skills/stumping/effort.py on generator/effort.json
 Largest single hint: GW-REG-WEST auto-suppresses at 12.0 s while GW-METRO-1 queues during bursts; rescues 1 of 8 results (R2 / C1 alone).
-Pair estimate: 22.2 (careful but hurried reflex route earns 11/100 on corelib's v4-ECF rubric with 0 silent figures; losing any single stump alone earns 46/46/42 v4-ECF).
+Pair estimate: 10.0 (careful but hurried reflex route earns 10.0/100 on the 2026-12-07 Holistic Audit v6 rubric: 10 instruction following and 0 across all three hard steps, well under the bar of 50; losing any two hard steps earns 35/100 and losing one hard step earns 60/100).
 
 ## Stump core
 
-All figures below come directly from `python3 ag_task5/generator/core.py` (Seed 5057, `v4_hardened=True`, `CORE PASS level 5`).
+All figures below come directly from `python3 ag_task5/generator/core.py` (Seed 5057, `rubric="v6"`, `CORE PASS level 5`).
 
 | Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
 |---|---|---|---|---|---|---|---|
 | ALBU-FRT | 11/18 | 4.585 | 0.23 | 6.78 | 5.778 | 6.78 | forced |
-| BALL-COR | 11/18 | 23.51 | 1.13 | 13.79 | 11.82 | 13.79 | S2 |
-| BEND-LIN | 11/18 | 24.84 | 1.99 | 6.496 | 4.738 | 6.496 | S1 |
+| BALL-COR | 11/18 | 23.51 | 2.24 | 13.79 | 11.82 | 13.79 | S2 |
+| BEND-LIN | 11/18 | 24.84 | 0.874 | 6.496 | 4.738 | 6.496 | S1 |
 | GEEL-COR | 11/18 | 13.56 | 0.403 | 21.66 | 39.56 | 21.66 | forced |
-| GIPP-REG | 11/18 | 21.27 | 0.369 | 12.31 | 11.66 | 12.31 | S3 |
+| GIPP-REG | 11/18 | 21.27 | 1.21 | 12.31 | 11.66 | 12.31 | S3 |
 | MEL-EAST | 11/18 | 15.06 | 0.379 | 41.83 | 87.29 | 41.83 | forced |
 | MEL-WEST | 11/18 | 12.06 | 1.04 | 37.91 | 80.75 | 37.91 | forced |
 
-| Figure | Block | ECF | Golden | Band | S1 lost | S2 lost | S3 lost | Reflex route |
-|---|---|---|---|---|---|---|---|---|
-| C1_bendigo_single_desk_rate | components | no | 17.09 | 14.53 to 17.96 | moves | - | - | lost |
-| C2_ballarat_night_amalg_rate | components | no | 15.01 | 13.60 to 15.29 | - | moves | - | lost |
-| C3_gippsland_rotation_rate | components | no | 16.55 | 16.51 to 16.76 | - | - | moves | lost |
-| A_MEL_EAST | asks | no | 15.06 | 14.49 to 15.63 | flips | - | moves | lost |
-| A_MEL_WEST | asks | no | 12.06 | 11.79 to 13.35 | flips | moves | moves | lost |
-| A_GEEL_COR | asks | no | 13.56 | 12.99 to 14.16 | flips | moves | moves | lost |
-| A_BEND_LIN | asks | no | 24.84 | 22.27 to 25.70 | flips | moves | - | lost |
-| A_BALL_COR | asks | no | 23.51 | 22.08 to 23.87 | - | flips | moves | lost |
-| A_GIPP_REG | asks | no | 21.27 | 20.77 to 21.57 | - | moves | flips | lost |
-| A_ALBU_FRT | asks | no | 4.585 | 4.384 to 4.902 | - | moves | - | lost |
-| A_split_cohort_mean | asks | no | 23.20 | 22.33 to 23.50 | moves | - | moves | lost |
-| A_split_cohort_overruns | asks | no | 515.4 | 495.6 to 522.1 | moves | - | moves | lost |
-| A_total_annual_overruns | asks | no | 938.1 | 916.0 to 950.7 | moves | moves | moves | lost |
-| A_network_overrun_rate | asks | yes | 16.01 | 15.63 to 16.22 | moves | moves | moves | lost |
-
-| Route | Call | House rubric | v4-ECF rubric |
-|---|---|---|---|
-| golden | right | 100 | 100 |
-| S1 lost alone | wrong | 37 | 46 |
-| S2 lost alone | wrong | 37 | 46 |
-| S3 lost alone | wrong | 32 | 42 |
-| S1 fixed alone | wrong | 30 | 35 |
-| S2 fixed alone | wrong | 20 | 27 |
-| S3 fixed alone | wrong | 16 | 22 |
-| reflex route (every stump lost) | wrong | 9 | 11 |
-| rigorous standard route | wrong | 9 | 11 |
-| cutoff run route | wrong | 9 | 11 |
-| generous run route | wrong | 9 | 11 |
-| hedge run route | wrong | 9 | 11 |
+| Route | Call | v6 rubric |
+|---|---|---|
+| golden | right | 100 |
+| Step1 lost alone | wrong | 60 |
+| Step2 lost alone | wrong | 60 |
+| Step3 lost alone | wrong | 60 |
+| Step1 and Step2 lost | wrong | 35 |
+| Step1 and Step3 lost | wrong | 35 |
+| Step2 and Step3 lost | wrong | 35 |
+| S1 fixed alone | wrong | 35 |
+| S2 fixed alone | wrong | 35 |
+| S3 fixed alone | wrong | 35 |
+| reflex route (every stump lost) | wrong | 10 |
+| rigorous standard route | wrong | 10 |
+| cutoff run route | wrong | 18 |
+| generous run route | wrong | 10 |
+| hedge run route | wrong | 10 |
 
 `CORE PASS level 5  ag_task5`
 
@@ -130,10 +116,27 @@ Instruments: `scada_alarm_acknowledgements_2026.csv` logs raw gateway-timestampe
 Referee: None (no shipped file observes 2027 overruns); forcing rests on three native-unit 2026 falsification checks (`observes_target: False`): F1 onboard locomotive ATP human latency RMSE (0.983 s vs 2.76-10.24 s), F2 3-desk and `BALL-COR` night-amalgamation template RMSE (0.075 vs 1.26-1.92 overruns/block), and F3 4-cell rotation-by-swap handover RMSE (0.055 vs 6.70-10.74 pp); composite golden 1.00x vs rigorous 46.9x, direct 50.3x, cutoff 50.3x, over_all 76.7x.
 Strongest standard route: Flat mean gateway ping subtraction + equal `1/|S_t|` night console splitting + 2026 shift-length regression files `BEND-LIN 6.50`, `BALL-COR 13.79`, `GIPP-REG 12.31`, `MEL-EAST 41.83`, `MEL-WEST 37.91`, `GEEL-COR 21.66` (misclassifying 6 of 7 desks and failing F1-F3 by 46.9x).
 Said out loud: (S1) SCADA timestamps mix convex metro gateway queueing with a 12.0 s auto-suppress relay cap on `GW-REG-WEST`, leaving 4 steps (join dated week-28 topology reroutes from D3, fit gateway burst-queueing curve on D4, fit right-censored human response tail on `12.0 - tau(rho)` verified against D5 ATP, evaluate > 15.0 s rate); (S2) Night alarms pool across amalgamated desks under super-additive joint load, leaving 4 steps (reconstruct varying 2- and 3-desk pairings from D3/D2, assemble night train volumes from D5/D6, fit nonlinear joint-load Poisson/NB intensity model, project 2027 52-week pairings); (S3) Handover overruns respond asymmetrically to backward rotations, swap cover, and their synergy, leaving 4 steps (chain longitudinal operator shift transitions in D2, link handover alarms in D1, fit 4-cell interaction hazard, weight over 2027 D6 roster mix).
-Worth: S1 worth 17.1 overruns/1k hrs on `BEND-LIN` (8.6x family spread 1.99; band 22.27-25.70); S2 worth 6.76 on `BALL-COR` (6.0x family spread 1.13; band 22.08-23.87); S3 worth 10.3 on `GIPP-REG` (28.0x family spread 0.369; band 20.77-21.57).
+Worth: S1 worth 17.1 overruns/1k hrs on `BEND-LIN` (19.6x family spread 0.874); S2 worth 6.76 on `BALL-COR` (3.0x family spread 2.24); S3 worth 10.3 on `GIPP-REG` (8.5x family spread 1.21).
 Regimes: S1 opens `BEND-LIN` upward (`>= 18.0`) while pulling `MEL-EAST`, `MEL-WEST`, `GEEL-COR` downward into `11.0-18.0`; S2 opens `BALL-COR` upward (`>= 18.0`); S3 opens `GIPP-REG` upward (`>= 18.0`); over-corrections flip `MEL-EAST`/`MEL-WEST`/`GEEL-COR`/`ALBU-FRT` upward past their ceilings.
-Sharp: S1 flat mean-ping subtraction matches average off-peak latency yet fails onboard ATP ground truth (F1 2.76 vs 0.98 s), owns `C1_bendigo_single_desk_rate`; S2 equal splitting matches aggregate network night counts yet fails 3-desk and `BALL-COR` templates (F2 1.26 vs 0.075), owns `C2_ballarat_night_amalg_rate`; S3 shift-length regression matches 2026 unconditional means yet fails 4-cell rotation-by-swap rates (F3 6.70 vs 0.055 pp), owns `C3_gippsland_rotation_rate`.
-Earns: Single stump lost alone earns 37/37/32 house and 46/46/42 v4-ECF (all <= 50); two stumps lost earns 30/20/16 house and 35/27/22 v4-ECF (all <= 35); reflex, rigorous, cutoff, generous, and hedge all earn 9 house and 11 v4-ECF (0 silent figures).
+Sharp: S1 flat mean-ping subtraction matches average off-peak latency yet fails onboard ATP ground truth (F1 2.76 vs 0.98 s), owns Step 1 steady single-desk rates (`BEND-LIN 17.09`, `MEL-EAST 10.76`, `MEL-WEST 9.26`, `GEEL-COR 7.92`); S2 equal splitting matches aggregate network night counts yet fails 3-desk and `BALL-COR` templates (F2 1.26 vs 0.075), owns Step 2 night-amalgamation rates (`BALL-COR 15.01`, `MEL-WEST 0.14`, `BEND-LIN 1.61`); S3 shift-length regression matches 2026 unconditional means yet fails 4-cell rotation-by-swap rates (F3 6.70 vs 0.055 pp), owns Step 3 handover rotation rates (`GIPP-REG 16.55`, `BEND-LIN 6.14`, `BALL-COR 5.46`).
+Earns: Under Holistic Audit v6: one hard step lost earns 60/60/60; any two hard steps lost earns 35/35/35 (<= 45, bar 50); reflex, rigorous, generous, and hedge earn 10; cutoff earns 18; fixing one stump alone on reflex earns 35 (+25); coded one-fact shortcuts keep 0% of their step and miss the call.
+
+## Independent steps
+
+| Step | Kind | Stumps | Own result | Share |
+|---|---|---|---|---|
+| Independent step 1: Steady single-desk SCADA burst-queue deconvolution and right-censored 12.0 s tail MLE | hard | S1 | Per-desk steady single-desk 2027 overrun rates (`C1`, overruns/1,000 hrs): `BEND-LIN 17.09` (band 16.27 to 17.61), `MEL-EAST 10.76`, `MEL-WEST 9.26`, `GEEL-COR 7.92` | 25.0 |
+| Independent step 2: Varying-pairing amalgamated night-console joint cognitive-load inversion | hard | S2 | Per-desk amalgamated night-console 2027 overrun rates (`C2`, overruns/1,000 hrs): `BALL-COR 15.01` (band 13.02 to 15.40), `MEL-WEST 0.14`, `BEND-LIN 1.61` | 25.0 |
+| Independent step 3: Asymmetric backward circadian rotation and cross-desk swap handover hazard | hard | S3 | Per-desk post-handover circadian-rotation 2027 overrun rates (`C3`, overruns/1,000 hrs): `GIPP-REG 16.55` (band 16.08 to 18.02), `BEND-LIN 6.14`, `BALL-COR 5.46` | 25.0 |
+
+Pair test: Verified arithmetically in `core.py`: zero figures in Step 1 move when S2 or S3 is lost alone, zero figures in Step 2 move when S1 or S3 is lost alone, and zero figures in Step 3 move when S1 or S2 is lost alone. Dropping Step 1+Step 2 flips BEND-LIN, BALL-COR, MEL-EAST, MEL-WEST, GEEL-COR (earns 35); dropping Step 1+Step 3 flips BEND-LIN, GIPP-REG, MEL-EAST, MEL-WEST, GEEL-COR (earns 35); dropping Step 2+Step 3 flips BALL-COR and GIPP-REG (earns 35).
+Combine: Sums the three mutually exclusive physical operating windows (`C1 + C2 + C3`) per desk and classifies all 7 desks against the VRSN-14 thresholds (11.0 and 18.0 overruns/1,000 hrs) to produce the 15-point Final Recommendation call (`Split`: BEND-LIN, BALL-COR, GIPP-REG; `Stagger`: MEL-EAST, GEEL-COR, MEL-WEST; `Routine`: ALBU-FRT); Combine totals are reported in the deliverables and not double-graded across steps.
+Points shape: Step 1 = 25.0, Step 2 = 25.0, Step 3 = 25.0 (total 75.0; largest single item 8.3 < 20), Final Recommendation = 15.0, instruction following = 10.0; one hard step lost earns 60, two lost earns 35, reflex route earns 10.
+
+## Alternative paths
+
+Valid routes: Six representative blind cross-specification variants from the 26-variant battery reach the identical seven-desk classification inside the bands: `V06_s1_loglog_tail` (log-logistic right-censored tail, BEND-LIN `C1 = 17.56`, network rate `16.06`), `V08_s1_atp_blend` (ATP-anchored empirical Bayes blend, BEND-LIN `C1 = 17.07`, network rate `16.01`), `V09_s2_negbin` (Negative-Binomial night MLE, BALL-COR `C2 = 14.95`, network rate `16.00`), `V14_s2_shapley` (cooperative Shapley night attribution, BALL-COR `C2 = 13.02`, network rate `15.72`), `V17_s3_cloglog` (complementary log-log handover GLM, GIPP-REG `C3 = 16.58`, network rate `16.02`), and `V24_joint_b` (power-law queue + Shapley night + additive logit, network rate `15.76`, Split mean `22.71`).
+Wrong approaches: (1) Standard flat-ping subtraction + equal `1 / k` night split + shift-length OLS (`rigorous` route) produces network rate `21.81 / 1,000 hrs` and misclassifies 6 of 7 desks (MEL-EAST `41.83`, MEL-WEST `37.91`, GEEL-COR `21.66` falsely into Split; BEND-LIN `6.50`, BALL-COR `13.79`, GIPP-REG `12.31` below `18.0`), ruled out by 2026 native-unit data checks (`F1 = 2.761 s`, `F2 = 1.261`, `F3 = 6.697 pp`, composite `46.87x` worse); (2) Direct face-value SCADA + home-desk night + static 2026 handovers (`direct` route) produces network rate `38.86 / 1,000 hrs` and misclassifies 6 of 7 desks (`MEL-EAST 87.29`, `BEND-LIN 4.74`), ruled out by onboard ATP and 2026 data checks (`F1 = 4.249 s`, `F2 = 1.918`, `F3 = 6.701 pp`, composite `50.32x` worse).
 
 ## Stump factorial
 
@@ -255,7 +258,7 @@ A reader following Victorian rail safety definitions literally computes each des
 
 ## Prompt contract
 
-Any voice rewrite must preserve: (1) the core question asking which Victorian train-control desks breach 18.0 per 1,000 active dispatch hours for Console Split and Roster Redesign, which sit in 11.0-18.0 for Targeted Roster Stagger, and which remain under 11.0 for Routine Monitoring under the 2027 timetable, and (2) the summary CSV and reconciliation workbook reporting each desk's true human alarm overrun rate past 15 s, sensitivity range, annual overruns, Bendigo single-desk steady overruns, Ballarat night-amalgamation burden, Gippsland shift-handover overruns, and Split cohort and network totals. Never add rounding rules, attached filenames, data-gap explanations, method names, warning words, or a requester title.
+Any voice rewrite must preserve: (1) one single opening question asking how Tasman Rail should classify its Victorian train-control desks across Console Split, Targeted Roster Stagger, and Routine Monitoring under the 2027 timetable on human alarm overruns past 15 seconds per 1,000 active dispatch hours, and (2) separate purpose-tied sentences asking for a CSV for operations planning with each desk's 2027 overrun summary and assigned tier, and a linked Excel workbook breaking out each corridor by operating window alongside the Split group and full-network totals (exact 11.0/18.0 thresholds, CSV column schema, Bendigo/Ballarat/Gippsland window breakouts, and sensitivity ranges remain pinned in `tasman_rail_2027_roster_brief.pdf` Sections 1.2, 2.3, 3.1, and 3.2). Never stack three "which..." clauses, never enumerate regional sub-labels or a 3-factor inventory triplet in `prompt.txt`, and never add rounding rules, attached filenames, data-gap explanations, method names, warning words, or a requester title.
 
 ## Build brief
 

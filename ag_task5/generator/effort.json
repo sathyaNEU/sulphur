@@ -50,7 +50,8 @@
      "L22",
      "N03",
      "N13"
-    ]
+    ],
+    "step": "Step1"
    },
    {
     "alone": {
@@ -92,7 +93,8 @@
      "L46",
      "N18",
      "N03"
-    ]
+    ],
+    "step": "Step2"
    },
    {
     "alone": {
@@ -134,7 +136,8 @@
      "L09",
      "N32",
      "L44"
-    ]
+    ],
+    "step": "Step3"
    },
    {
     "id": "R1",
@@ -713,7 +716,7 @@
    ],
    "figure": "c1_bendigo_single_desk_rate",
    "golden": 17.09,
-   "graded_as": "Component 1",
+   "graded_as": "Step 1",
    "id": "R2",
    "name": "Bendigo Line Steady Single-Desk Human Overrun Rate (C1)",
    "partly": [
@@ -729,7 +732,8 @@
     "L22",
     "N03",
     "N13"
-   ]
+   ],
+   "step": "Step1"
   },
   {
    "band": [
@@ -741,7 +745,7 @@
    ],
    "figure": "c2_ballarat_night_amalg_rate",
    "golden": 15.01,
-   "graded_as": "Component 2",
+   "graded_as": "Step 2",
    "id": "R3",
    "name": "Ballarat Corridor Amalgamated Night-Console Overrun Rate (C2)",
    "partly": [
@@ -757,7 +761,8 @@
     "L46",
     "N18",
     "N03"
-   ]
+   ],
+   "step": "Step2"
   },
   {
    "band": [
@@ -769,7 +774,7 @@
    ],
    "figure": "c3_gippsland_rotation_rate",
    "golden": 16.55,
-   "graded_as": "Component 3",
+   "graded_as": "Step 3",
    "id": "R4",
    "name": "Gippsland Regional Post-Handover & Circadian-Rotation Overrun Rate (C3)",
    "partly": [
@@ -785,7 +790,8 @@
     "L09",
     "N32",
     "L44"
-   ]
+   ],
+   "step": "Step3"
   },
   {
    "band": [
@@ -1175,10 +1181,27 @@
    "name": "run_cutoff"
   }
  ],
+ "rubric": "v6",
+ "steps": {
+  "Step1": {
+   "hard": true,
+   "share": 25.0,
+   "title": "Steady single-desk SCADA burst-queue deconvolution and right-censored 12.0 s tail MLE"
+  },
+  "Step2": {
+   "hard": true,
+   "share": 25.0,
+   "title": "Varying-pairing amalgamated night-console joint cognitive-load inversion"
+  },
+  "Step3": {
+   "hard": true,
+   "share": 25.0,
+   "title": "Asymmetric backward circadian rotation and cross-desk swap handover hazard"
+  }
+ },
  "weights": {
-  "asks": 53,
-  "components": 20,
-  "instruction": 9,
-  "recommendation": 18
+  "instruction": 10,
+  "recommendation": 15,
+  "steps": 75
  }
 }
