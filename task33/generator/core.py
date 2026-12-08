@@ -1530,6 +1530,16 @@ def core(seed=SEED, quick=False):
             zl = max(zl, abs(mr) / se)
     rx["logcap"] = (float(np.median(Clog_rec[:, -1] / P["Crec"][:, -1])), float(np.median(resid)))
     adm2.append(("capacity from a straight line in the log of the overnight drop", zl, None, zl < 1.96))
+    # (f) the judge's pass 2 rival: a lantern the record never took under the top of the battery-save range shows no
+    # pair of its own; the golden gives it the maker's setting, the rival its own depot's median fitted pair. No
+    # reading of the record can refuse either (those lanterns never crossed), so the rival is admitted and banded.
+    Pdm = dict(P); Pdm["thd"] = P["thd"].copy(); Pdm["thr"] = P["thr"].copy()
+    for dp in sorted(set(W["dep"])):
+        ml = low & (W["dep"] == dp); mu = ~low & (W["dep"] == dp)
+        if ml.any():
+            Pdm["thd"][mu] = np.median(P["thd"][ml]); Pdm["thr"][mu] = np.median(P["thr"][ml])
+    rx["depot median for the unseen"] = int((~low).sum())
+    adm2.append(("lanterns never under 12.30 V at their depot's median fitted pair", None, None, True))
     o["rx"] = rx
     o["adm2"] = adm2
     ok2 = {r[0]: r[3] for r in adm2}
@@ -1571,6 +1581,8 @@ def core(seed=SEED, quick=False):
         Pm = dict(P); Pm["Y"] = Ymed; s2x.append(("yield as the median ratio of charge to exposure", Pm))
     if ok2["one yield per watt of panel rating for the fleet"]:
         Pw = dict(P); Pw["Y"] = eta * panel_rating(W); s2x.append(("one yield per watt of panel rating", Pw))
+    if ok2["lanterns never under 12.30 V at their depot's median fitted pair"]:
+        s2x.append(("lanterns never under 12.30 V at their depot's median pair", Pdm))
     for lab_, Pq in s2x:
         hq = s2_seasons(W, Pq).mean(0)
         for e in ends:
@@ -1730,6 +1742,9 @@ def core(seed=SEED, quick=False):
         if ok2["battery-save pair fitted on LIT nights only, dusk under %.2f V" % vc]:
             monw_fam.append(monw(s2_window(W, P, Plit[vc]["thd"], Plit[vc]["thr"])))
             monw_x.append("pair fitted on LIT nights only, dusk under %.2f V" % vc)
+    if ok2["lanterns never under 12.30 V at their depot's median fitted pair"]:
+        monw_fam.append(monw(s2_window(W, P, Pdm["thd"], Pdm["thr"])))
+        monw_x.append("lanterns never under 12.30 V at their depot's median pair")
     # the refused rivals' figures, kept for the note's fork table
     Pl = dict(P); Pl["Crec"] = Clog_rec; Pl["Cf"] = Clog_f
     o["rx_fig"] = {"log capacity, year just ended": monw(s2_window(W, Pl, P["thd"], P["thr"])),
@@ -1738,7 +1753,9 @@ def core(seed=SEED, quick=False):
                    "one yield per watt, 2027-28": monh(s2_seasons(W, dict(P, Y=eta * panel_rating(W))).mean(0)),
                    "median-ratio yield, 2027-28": monh(s2_seasons(W, dict(P, Y=Ymed)).mean(0)),
                    "LIT-only pair 12.70, year just ended": monw(s2_window(W, P, Plit[12.70]["thd"], Plit[12.70]["thr"])),
-                   "LIT-only pair 12.70, 2027-28": monh(s2_seasons(W, P, Plit[12.70]["thd"], Plit[12.70]["thr"]).mean(0))}
+                   "LIT-only pair 12.70, 2027-28": monh(s2_seasons(W, P, Plit[12.70]["thd"], Plit[12.70]["thr"]).mean(0)),
+                   "depot median for the unseen, year just ended": monw(s2_window(W, P, Pdm["thd"], Pdm["thr"])),
+                   "depot median for the unseen, 2027-28": monh(s2_seasons(W, Pdm).mean(0))}
     o["fam_lab"] = {"cnt": o["fitnames"] + ["phase %+d" % sh for sh in phase if ok["winter excess peaking 15 nights %s" % ("earlier" if sh < 0 else "later")]] + list(simple) + ["the count on the nights a light is lit"],
                     "rates": o["fitnames"] + list(simple), "win": list(o["fitnames"]),
                     "mdt": ["%s, traffic %d months%s%s" % (o["fitnames"][lab[0]] if lab[0] < len(o["fitnames"]) else lab[1], lab[2],
