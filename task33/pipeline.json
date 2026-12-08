@@ -10,7 +10,7 @@
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
- "resume": "the author's ruling on the S1 strategy ban (guard.py heart BLOCK, informative_censoring against ag_task12 v3): keep S1 with the override recorded, then /build task33 from 3 on the bounded solar record (the telemetry database carries no depot column); or re-root step 1 around a new instrument or population (/draw task33)",
+ "resume": "/build task33 from 3 on the bounded solar record (the telemetry database carries no depot column; crew names may reveal a depot), rebuilding the stage 3 files of 875fb4f; starts once task3 is READY (one build in motion at a time)",
  "history": [
   {
    "date": "2026-12-07",
@@ -47,6 +47,10 @@
   {
    "date": "2026-12-08",
    "event": "paused for the author's ruling on the S1 strategy ban; the design agent found no replacement for step 1 inside Corran (every step on the unmonitored lights' dark spells dates from the report or the find); the bounded solar record is in the core (CORE PASS level 4, precut exit 0); the build thread's stage 3 files (875fb4f) stand on the earlier solar record and are rebuilt on resume"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "unblocked: the author's ruling of 2026-12-08 makes the client's closed page reference only and ban.strategy a WARN, so S1 stays as designed; the card's differentiation line against task34 written (heart WARN, no BLOCK); core, note, prompt and card skeleton unchanged; queued for /build from stage 3 after task3"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -71,8 +75,8 @@
   "last_line": "PASS  task33: 125 checks, 0 FAIL, 2 WARN"
  },
  "guard": {
-  "check": "card unchanged, not re-registered",
-  "heart": "BLOCK ban.strategy informative_censoring against ag_task12 v3 (S1), awaiting the author's ruling",
+  "check": "card unchanged but for its differentiation line against task34, not re-registered",
+  "heart": "WARN: test.same_driver_older cleared by the card's differentiation line against task34; ban.strategy (informative_censoring against ag_task12 v3) a WARN since the author's ruling of 2026-12-08",
   "date": "2026-12-08"
  },
  "voice_check": {
@@ -89,8 +93,7 @@
   "graded per district one criterion each (not as 'at least 7 of 9'), the calibrated route would earn 47 and the rigorous 42, close to the 45 gate",
   "step 2's year-just-ended bands are narrow (North Arm 335.5 to 358.2; Main Channel 1,136.5 to 1,211.8), and the truth lands 7 of 9 there on seed 12 (Main Channel and Inner Basin outside)",
   "the call's nearest approach under the admitted family is 0.239 points on seed 12 (East Passage 1.44 against Main Channel 1.12)",
-  "the maker's pair (the S2 one-fact shortcut) lands 5 of 9 districts on step 2's 2027-28 hours and 1 of 9 on the year just ended; it misses the set and the call",
-  "the S1 strategy ban (guard.py heart BLOCK against ag_task12 v3) is open with the author"
+  "the maker's pair (the S2 one-fact shortcut) lands 5 of 9 districts on step 2's 2027-28 hours and 1 of 9 on the year just ended; it misses the set and the call"
  ],
  "steps": {
   "1": "hard (S1, when): average hours dark an unmonitored outage beginning in 2027-28 (North Arm 586.0, band 541.0 to 631.2) and unmonitored dark hours Oct 2026 to Sep 2027 (North Arm 48,179, band 44,508 to 51,951); each set graded as at least 7 of 9 districts in band",

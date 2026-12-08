@@ -98,7 +98,9 @@
   "one_fact_test": "The most useful sentence is that the Swanwick depot's lanterns switch to battery-save at a higher voltage than the maker's; it rescues R4 and R5 (independent step 2, 2 of 8 results) once a run fits each lantern's pair, and leaves the call and step 1 wrong while the outages are dated from the report (S1 lost alone files Harbour Entrance and Main Channel and earns 58 on the v6 rubric); the coded one-step fix for each stump misses the call and its step (half way lands step 1's figures on 0 and 1 of nine districts; the maker's setting lands step 2's on 5 and 2).",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
-  "differentiation": {},
+  "differentiation": {
+    "task34": "task34 forecasts a regional bank's home-loan books' expected credit loss at a balance date (a go, hold or stop on a provision figure) from loan-month servicing records, conversion schedules and valuations, its lessons stopped units returning, turnover against stock, support and a path functional; here a harbour authority ranks lantern-retrofit districts under a cap from outage records a monitoring system and passers-by produce, its lessons a device setting replayed on the logs (how long a watched light runs degraded) and a detection rate that changes the outcome (how long an unwatched light stays dark before a report), with no loan, rate, severity or balance-date allowance anywhere in it; the shared time gap and forecasting Gate G are generic"
+  },
   "lineage": [
     {
       "architecture": "v1",
