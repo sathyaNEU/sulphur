@@ -1,0 +1,1703 @@
+{
+ "core_prices": {
+  "S1": 58,
+  "S1+S2": 30,
+  "S2": 58,
+  "calibrated": 30,
+  "cutoff": 30,
+  "generous": 30,
+  "golden": 100,
+  "hedge": 30,
+  "rigorous": 30
+ },
+ "factorial": {
+  "golden_answer": [
+   "s117",
+   "s122",
+   "s131"
+  ],
+  "judgments": [
+   {
+    "alone": {
+     "answer": [
+      "s122"
+     ],
+     "results_rescued": [
+      "R2"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "s104",
+      "s117",
+      "s131"
+     ],
+     "results_moved": [
+      "R2"
+     ]
+    },
+    "id": "S1",
+    "kind": "stump",
+    "name": "each store's web hand-backs as its fitted share of the chain's weekly series, not its till sales share",
+    "precedent": [
+     "L85",
+     "L24"
+    ],
+    "step": "step1"
+   },
+   {
+    "alone": {
+     "answer": [
+      "s104",
+      "s117",
+      "s131"
+     ],
+     "results_rescued": [
+      "R3"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "s122"
+     ],
+     "results_moved": [
+      "R3"
+     ]
+    },
+    "id": "S2",
+    "kind": "stump",
+    "name": "exchange refunds as refund-then-sale pairs netted of the pairs a busy till makes anyway",
+    "precedent": [
+     "N07",
+     "L57"
+    ],
+    "step": "step2"
+   },
+   {
+    "id": "J3",
+    "kind": "reflex",
+    "name": "with-receipt, voided and training lines out of the refund log; re-scanned returns once",
+    "precedent": [
+     "R01"
+    ],
+    "step": "step1"
+   }
+  ],
+  "reflex_route": {
+   "answer": [
+    "s117"
+   ]
+  }
+ },
+ "forcing": {
+  "golden_answer": [
+   "s117",
+   "s122",
+   "s131"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 15 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 30 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 25 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 25 min, 0.6 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 20 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | other till, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | other till, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | other till, 30 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | a week either side, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | 45 minutes either side, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | reverse-order baseline, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | reverse-order baseline, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | gap mixture, 20 min, 0.8, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | gap mixture, 15 min, 0.8, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | gap mixture, 25 min, 0.7, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 15 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 30 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 25 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 25 min, 0.6 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 20 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | other till, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | other till, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | other till, 30 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | a week either side, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | 45 minutes either side, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | reverse-order baseline, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | reverse-order baseline, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | gap mixture, 20 min, 0.8, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | gap mixture, 15 min, 0.8, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | gap mixture, 25 min, 0.7, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 15 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 30 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 25 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 25 min, 0.6 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 20 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | other till, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | other till, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | other till, 30 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | a week either side, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | 45 minutes either side, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | reverse-order baseline, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | reverse-order baseline, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | gap mixture, 20 min, 0.8, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | gap mixture, 15 min, 0.8, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | gap mixture, 25 min, 0.7, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 15 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 30 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 25 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 25 min, 0.6 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 20 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | other till, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | other till, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | other till, 30 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | a week either side, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | 45 minutes either side, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | reverse-order baseline, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | reverse-order baseline, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | gap mixture, 20 min, 0.8, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | gap mixture, 15 min, 0.8, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | gap mixture, 25 min, 0.7, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 15 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 30 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 25 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 25 min, 0.6 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 20 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | other till, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | other till, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | other till, 30 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | a week either side, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | 45 minutes either side, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | reverse-order baseline, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | reverse-order baseline, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | gap mixture, 20 min, 0.8, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | gap mixture, 15 min, 0.8, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | gap mixture, 25 min, 0.7, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 15 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 30 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 25 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 25 min, 0.6 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 20 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | other till, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | other till, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | other till, 30 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | a week either side, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | 45 minutes either side, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | reverse-order baseline, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | reverse-order baseline, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | gap mixture, 20 min, 0.8, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | gap mixture, 15 min, 0.8, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | gap mixture, 25 min, 0.7, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 15 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 30 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 25 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 25 min, 0.6 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 20 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | other till, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | other till, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | other till, 30 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | a week either side, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | 45 minutes either side, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | reverse-order baseline, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | reverse-order baseline, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | gap mixture, 20 min, 0.8, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | gap mixture, 15 min, 0.8, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | gap mixture, 25 min, 0.7, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 15 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 30 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 25 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 25 min, 0.6 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 20 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | other till, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | other till, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | other till, 30 min, 0.7 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | a week either side, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | 45 minutes either side, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | reverse-order baseline, 20 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | reverse-order baseline, 25 min, 0.8 of value"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | gap mixture, 20 min, 0.8, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | gap mixture, 15 min, 0.8, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | gap mixture, 25 min, 0.7, tail 30 to 45"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "chain total | placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "chain total | placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "chain total | placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "chain total | spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "chain total | calendar arrivals"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "input": "step 3 taken less applied"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "input": "chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "input": "chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "input": "chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "input": "chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "input": "chain total calendar arrivals"
+   }
+  ],
+  "shortcuts": [
+   {
+    "answer": [
+     "s117"
+    ],
+    "name": "reflex"
+   },
+   {
+    "answer": [
+     "s104",
+     "s117",
+     "s131"
+    ],
+    "name": "S1 lost"
+   },
+   {
+    "answer": [
+     "s122"
+    ],
+    "name": "S2 lost"
+   },
+   {
+    "answer": [
+     "s104",
+     "s117",
+     "s122",
+     "s131",
+     "s140",
+     "s153"
+    ],
+    "name": "strict exchange"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131",
+     "s153"
+    ],
+    "name": "strict exchange, fitted shares"
+   },
+   {
+    "answer": [
+     "s122",
+     "s131",
+     "s140"
+    ],
+    "name": "surge excess"
+   },
+   {
+    "answer": [],
+    "name": "generous"
+   },
+   {
+    "answer": [],
+    "name": "calibrated"
+   },
+   {
+    "answer": [],
+    "name": "hedge"
+   },
+   {
+    "answer": [
+     "s104",
+     "s117"
+    ],
+    "name": "rigorous"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R3"
+   ],
+   "sentence": "a busy refund till rings unrelated sales minutes after any refund"
+  },
+  {
+   "rescues": [
+    "R2"
+   ],
+   "sentence": "web orders handed back in a store follow the web channel's clock, not the store's own till sales"
+  }
+ ],
+ "results": [
+  {
+   "depends": [],
+   "figure": "effort R1",
+   "golden": {
+    "s104": 153.48,
+    "s117": 269.78,
+    "s122": 134.19,
+    "s131": 217.24,
+    "s140": 109.83,
+    "s153": 133.57
+   },
+   "graded_as": "Step-by-Step only",
+   "id": "R1",
+   "independent": "",
+   "name": "each listed store's 2026 no-receipt refunds",
+   "passes": {
+    "careful": {
+     "s104": 153.48,
+     "s117": 269.78,
+     "s122": 134.19,
+     "s131": 217.24,
+     "s140": 109.83,
+     "s153": 133.57
+    },
+    "quick": null,
+    "thorough": {
+     "s104": 153.48,
+     "s117": 269.78,
+     "s122": 134.19,
+     "s131": 217.24,
+     "s140": 109.83,
+     "s153": 133.57
+    }
+   }
+  },
+  {
+   "bands": {
+    "s104": [
+     4.767,
+     5.062
+    ],
+    "s122": [
+     1.514,
+     1.992
+    ],
+    "s131": [
+     4.07,
+     4.593
+    ]
+   },
+   "depends": [],
+   "figure": "effort R2",
+   "golden": {
+    "s104": 4.914,
+    "s122": 1.741,
+    "s131": 4.46
+   },
+   "graded_as": "Step 1 result",
+   "id": "R2",
+   "independent": "",
+   "name": "each store's share of the chain's 2026 web hand-backs",
+   "passes": {
+    "careful": {
+     "s104": 2.809,
+     "s122": 3.401,
+     "s131": 5.625
+    },
+    "quick": {
+     "s104": 2.809,
+     "s122": 3.401,
+     "s131": 5.625
+    },
+    "thorough": {
+     "s104": 4.914,
+     "s122": 1.741,
+     "s131": 4.46
+    }
+   },
+   "precedent": [
+    "L85",
+    "L24"
+   ],
+   "step": "step1"
+  },
+  {
+   "bands": {
+    "s117": [
+     29.0,
+     39.42
+    ],
+    "s131": [
+     31.44,
+     49.95
+    ],
+    "s153": [
+     56.6,
+     60.7
+    ]
+   },
+   "depends": [],
+   "figure": "effort R3",
+   "golden": {
+    "s117": 36.58,
+    "s131": 37.69,
+    "s153": 58.93
+   },
+   "graded_as": "Step 2 result",
+   "id": "R3",
+   "independent": "",
+   "name": "the exchange refunds at s117, s131 and s153",
+   "passes": {
+    "careful": {
+     "s117": 66.49,
+     "s131": 66.53,
+     "s153": 66.82
+    },
+    "quick": {
+     "s117": 103.33,
+     "s131": 96.4,
+     "s153": 79.17
+    },
+    "thorough": {
+     "s117": 36.58,
+     "s131": 37.69,
+     "s153": 58.93
+    }
+   },
+   "precedent": [
+    "N07",
+    "L57"
+   ],
+   "step": "step2"
+  },
+  {
+   "bands": {
+    "s117": [
+     16.65,
+     17.68
+    ],
+    "s140": [
+     7.35,
+     7.81
+    ]
+   },
+   "depends": [],
+   "figure": "effort R4",
+   "golden": {
+    "s117": 17.16,
+    "s140": 7.58
+   },
+   "graded_as": "Step 3 result",
+   "id": "R4",
+   "independent": "",
+   "name": "deposits paid back on cancelled special orders at s117 and s140",
+   "passes": {
+    "careful": {
+     "s117": 29.9,
+     "s140": -0.62
+    },
+    "quick": {
+     "s117": 29.9,
+     "s140": -0.62
+    },
+    "thorough": {
+     "s117": 17.16,
+     "s140": 7.58
+    }
+   },
+   "precedent": [
+    "L11",
+    "L63"
+   ],
+   "step": "step3"
+  },
+  {
+   "bands": {
+    "reverse-order exchange value at s131": [
+     -2.0,
+     2.0
+    ]
+   },
+   "depends": [
+    "R3"
+   ],
+   "figure": "effort R5",
+   "golden": {
+    "reverse-order exchange value at s131": -1.25
+   },
+   "graded_as": "Step-by-Step only",
+   "id": "R5",
+   "independent": "",
+   "name": "reverse-order pairs at s131 hold no exchange value",
+   "passes": {
+    "careful": {
+     "reverse-order exchange value at s131": 39.91
+    },
+    "quick": null,
+    "thorough": {
+     "reverse-order exchange value at s131": -1.25
+    }
+   },
+   "precedent": [
+    "L28"
+   ]
+  },
+  {
+   "depends": [
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "figure": "effort R6",
+   "golden": [
+    "s117",
+    "s122",
+    "s131"
+   ],
+   "graded_as": "Recommendation",
+   "id": "R6",
+   "independent": "",
+   "name": "the review set",
+   "passes": {
+    "careful": [
+     "s117"
+    ],
+    "quick": [
+     "s104",
+     "s117",
+     "s140"
+    ],
+    "thorough": [
+     "s117",
+     "s122",
+     "s131"
+    ]
+   },
+   "precedent": [
+    "L26",
+    "L09"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "s117",
+    "s122",
+    "s131"
+   ],
+   "golden": true,
+   "name": "the golden"
+  },
+  {
+   "answer": [
+    "s117"
+   ],
+   "name": "reflex"
+  },
+  {
+   "answer": [
+    "s104",
+    "s117",
+    "s131"
+   ],
+   "name": "S1 lost"
+  },
+  {
+   "answer": [
+    "s122"
+   ],
+   "name": "S2 lost"
+  },
+  {
+   "answer": [
+    "s104",
+    "s117",
+    "s122",
+    "s131",
+    "s140",
+    "s153"
+   ],
+   "name": "strict exchange"
+  },
+  {
+   "answer": [
+    "s117",
+    "s122",
+    "s131",
+    "s153"
+   ],
+   "name": "strict exchange, fitted shares"
+  },
+  {
+   "answer": [
+    "s122",
+    "s131",
+    "s140"
+   ],
+   "name": "surge excess"
+  },
+  {
+   "answer": [],
+   "name": "generous"
+  },
+  {
+   "answer": [],
+   "name": "calibrated"
+  },
+  {
+   "answer": [],
+   "name": "hedge"
+  },
+  {
+   "answer": [
+    "s104",
+    "s117"
+   ],
+   "name": "rigorous"
+  }
+ ],
+ "rubric": "v6",
+ "steps": {
+  "step1": {
+   "hard": true,
+   "share": 27.5,
+   "title": "each listed store's share of the chain's 2026 web hand-backs"
+  },
+  "step2": {
+   "hard": true,
+   "share": 27.5,
+   "title": "the exchange refunds each listed store paid in 2026"
+  },
+  "step3": {
+   "hard": false,
+   "share": 20.0,
+   "title": "the deposits each studio store paid back on cancelled special orders in 2026"
+  }
+ }
+}

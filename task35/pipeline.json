@@ -1,11 +1,11 @@
 {
  "task": "task35",
- "status": "DESIGN",
+ "status": "BUILD",
  "domain": "accounting-audit-forensic",
  "subdomain": "forensic-investigation",
  "objective": "anomaly-detection",
- "stage": 2,
- "stage_name": "design",
+ "stage": 3,
+ "stage_name": "build",
  "updated": "2026-12-08",
  "doctrine": "throughout",
  "architecture": 1,
@@ -26,6 +26,10 @@
   {
    "date": "2026-12-08",
    "event": "repair: step 3 replaced by the special-order deposit roll-forward (graded at s117 and s140; the chain's hand-back total kept as a small ask); the four judge rivals wired with printed tests (reverse-order baseline and gap mixture admitted, calendar-month levels and both surge differences refused by the chain-sum or year-on-year tests); members moved on their own streams (s122 and s131 fictitious rates up, s153 to clean); margin re-proved 19.85 against 18.37; CORE PASS level 4; note, prompt (785 characters, voice-check PASS), card (re-registered, WARN only) current; precut exit 0"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "build: generator around core.py (world, pack, docs, reader, results, deliver, writeup, metadata, checks, verify, build); 13-file pack, goldens, submission.md, figures.json and effort.json; core.py CORE PASS level 4 on the cut pack; gates.py --full green (heart WARN on the card's answered notes; leak CLEAN); target.zip 690fdf850d58bfb5a13947353f187062, task35_golden.zip 8fddfd9041da26d34e0051f2327f6a91"
   }
  ],
  "analysis_type": "Anomaly Detection",
@@ -62,5 +66,22 @@
   "date": "2026-12-08",
   "warns": "domain.house (Batch 5 client domain accounting-audit-compliance, not in the guard's client_domains enum), repeat.deliverables, skeleton.house_shell; each answered in the card's notes; re-registered after the step-3 repair"
  },
- "resume": "/build task35 from 3"
+ "resume": "/build task35 from 4: leak reader and determinism judge",
+ "effort": {
+  "date": "2026-12-08",
+  "pair_estimate": 10.0,
+  "scores": "quick 10.0, careful but hurried 10.0, thorough 100.0",
+  "exit": 0
+ },
+ "leak": {
+  "date": "2026-12-08",
+  "verdict": "CLEAN",
+  "mechanical": "leak.py exit 0",
+  "reader": "pending (stage 4)"
+ },
+ "duplicate_check": {
+  "date": "2026-12-08",
+  "surface": "PASS (one promoted pair, task19, back-fitted labels: gap, pattern and decision type on the cards)",
+  "heart": "WARN (domain.house, repeat.deliverables, skeleton.house_shell, answered in the card's notes)"
+ }
 }

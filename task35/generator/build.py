@@ -1,0 +1,58 @@
+"""Build target/: Pellbrook's system exports written around core.py's world (pack.py), the policy exported by a word
+processor and the two workbooks (docs.py), every workbook through postprocess, and each file stamped with its own
+export or save time.
+
+    python3 task35/generator/build.py                 -> writes task35/target/
+    python3 task35/generator/build.py --out <folder>  -> writes into <folder> (gates.py's rebuild check)
+"""
+import datetime as dt
+import os
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+WRITERS = os.path.join(os.path.dirname(os.path.dirname(HERE)), ".claude", "skills", "reduce-house-fixes", "scripts",
+                       "writers")
+sys.path.insert(0, WRITERS)
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+sys.dont_write_bytecode = True
+import postprocess  # noqa: E402
+import docs  # noqa: E402
+import pack  # noqa: E402
+import world as WD  # noqa: E402
+
+UTC = dt.timezone.utc
+F = WD.FILES
+# the exports' own times (a CSV carries no stamp of its own): pulled in the first week of January 2027
+EXPORTED = {
+    F["refunds"]: dt.datetime(2027, 1, 4, 7, 12, 41, tzinfo=UTC),
+    F["journal"]: dt.datetime(2027, 1, 4, 7, 48, 3, tzinfo=UTC),
+    F["trading"]: dt.datetime(2027, 1, 5, 6, 31, 17, tzinfo=UTC),
+    F["dc"]: dt.datetime(2027, 1, 5, 9, 4, 56, tzinfo=UTC),
+    F["web"]: dt.datetime(2027, 1, 5, 9, 22, 8, tzinfo=UTC),
+    F["ledger"]: dt.datetime(2027, 1, 6, 15, 57, 30, tzinfo=UTC),
+    F["stores"]: dt.datetime(2027, 1, 4, 8, 2, 14, tzinfo=UTC),
+    F["calendar"]: dt.datetime(2026, 11, 30, 10, 45, 39, tzinfo=UTC),
+    F["giftcards"]: dt.datetime(2027, 1, 6, 12, 18, 2, tzinfo=UTC),
+    F["stock"]: dt.datetime(2026, 10, 2, 13, 26, 51, tzinfo=UTC),
+}
+
+
+def build(target):
+    if os.path.isdir(target):
+        shutil.rmtree(target)
+    os.makedirs(target)
+    pack.write_all(target)
+    docs.write_all(target)
+    for name, creator, last, created, modified in docs.OFFICE:
+        postprocess.normalize_ooxml(os.path.join(target, name), creator, last, created, modified, excel=True,
+                                    company=WD.ORG)
+    postprocess.own_mtimes(target, EXPORTED)
+
+
+if __name__ == "__main__":
+    out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else os.path.join(os.path.dirname(HERE), "target")
+    build(out)
+    for name in sorted(os.listdir(out)):
+        print("%11d  %s" % (os.path.getsize(os.path.join(out, name)), name))
