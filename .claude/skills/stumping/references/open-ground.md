@@ -1,13 +1,16 @@
-# The open ground: what the client has closed, where the runs still lose, and where to build next
+# The open ground: what the runs already know, where they still lose, and where to build next
 
 The client's Overused stumping strategies page (`guidelines/client/learning-modules/overused-strategies-2026-11-21.md`)
-closes 45 lessons in six families, each already deciding two or more accepted tasks. This file reads our own run
-record, the four approved builds and the client's three hardest examples against it and names the ground that is
-still open. `../SKILL.md` Part 1c holds the rule; this file holds the evidence behind it. `python3
-.claude/skills/fingerprint/skeleton.py closed` prints the page as the guard holds it and every card on file against
-it; `skeleton.py open` prints the lessons no accepted task teaches.
+lists 45 lessons in six families, each already deciding two or more accepted tasks. Since the author's ruling of
+2026-12-08 it is reference, not a gate (`../SKILL.md` Part 1c): any of its lessons may carry a hard step or the call,
+and a build the client returns for a repeated lesson is handled when it comes back. Read it for what the runs now
+know: a step whose whole remedy is one of the page's fixes, once named, is a catch; the same move is a hard step where
+its estimator is a fitted model this world needs. The client's 17 examples, move by move, are the first menu
+(`client-examples-2026-12-08.md`); this file adds our own run record, the four approved builds and the dimensions few
+tasks reach. `python3 .claude/skills/fingerprint/skeleton.py closed` prints the page as the guard holds it;
+`skeleton.py open` prints the lessons no accepted task teaches.
 
-## 1. What the page closes, and the rules that come with it
+## 1. What the page lists (reference: the fixes the runs know)
 
 The six families and their 45 cards, as lesson keys in `fingerprint/skeleton_vocab.json` `closed_lessons` (61 keys;
 the eleven cards the read of 2026-11-21 added are marked new, and each key carries its closing date):
@@ -21,8 +24,7 @@ the eleven cards the read of 2026-11-21 added are marked new, and each key carri
 | How it was measured or recorded (10) | the instrument changed (measurement_basis_break); the survey changed (survey_design_change); fieldwork seasons (fieldwork_season_mix); billed where, not lived where (recorded_at_billing_location); dependent capture (dependent_capture_channels); a co-occurring change (concurrent_change_in_comparison); hindsight (hindsight_in_evaluation); new: the source reads high or low, calibrate on checked cases (source_bias_calibrated_on_checked_cases, record_check_reporter_error, anchored_second_reading); new: some groups are recorded far less completely (recording_completeness_by_group, optional_record_unlogged_changes, linkage_missing_not_at_random); new: old figures on an old basis (old_basis_restated_to_target) |
 | Model and method choice (5, all new) | the projection holds fixed something the change will move (projection_holds_moving_intermediate); a straight line or an average misprices the margin (curved_response_at_the_margin, marginal_not_average, scaling_diminishing_returns); credit only what would not have happened anyway (incremental_over_without_baseline); extrapolating past the range the data has seen (extrapolation_beyond_observed_range); scored on the same data used to choose it (scored_on_selection_data) |
 
-`closed_near` keys 39 more lessons that sit next to a card. A call that turns on one of them is a WARN, and the note
-says how the mechanism or the fix differs from the card:
+`closed_near` keys 39 more lessons that sit next to a card (reference only, like the page):
 
 | Card | Lessons next to it |
 |---|---|
@@ -197,14 +199,12 @@ choice, closed on the completeness card; task6's design weights, near the occurr
 as of its date, near the completeness card): they were accepted before the cards, and a new draw on them is refused
 or answers a WARN.
 
-## 4. The client's three hardest examples: the difficulty to match, never the chain
+## 4. Three of the client's examples: the difficulty to match, never the chain (all 17 in `client-examples-2026-12-08.md`)
 
 `guidelines/client/examples/1.txt` (a retailer's falling margin per order, runs averaging 0.26), `16.txt` (a
 counselling program's committed-hours band, 0.285) and `17.txt` (a relief scheme costed from a survey, 0.31) are the
-three the author shared as the library's hardest with the phase 2 guidelines. The announcement that shipped them says
-"Do NOT just copy them, they are likely already overused stumps", and two of the three decide on closed cards
-(repeated exposure with a held-fixed projection; young cohorts with a held-fixed projection). Their skeletons are on
-file as `example:1`, `example:16` and `example:17` and the guard refuses a reskin. What they show about the kind of
+three the author shared first with the phase 2 guidelines ("Do NOT just copy them"). Their skeletons are on file
+as `example:1`, `example:16` and `example:17` with the other fourteen, and the guard refuses a reskin. What they show about the kind of
 task wanted:
 
 1. **Two or more hard steps, each needing its own fitted model, on different records** (inside the three or more
@@ -296,20 +296,17 @@ different results).
 
 ## 6. How the next draw uses this
 
-1. Run `skeleton.py closed` and `skeleton.py open` before the chain is written, and `skeleton.py lessons --min 1`
-   for what is already taught.
-2. Choose two or more hard steps, inside three or more independent steps, from the open ground (Part 2's open losses,
-   Part 5's dimensions), each with its own records and its own estimator, none of them a closed card's fix (Part 1's
-   table of fixes), and at most one of them next to a card. They are independent in the client's sense: no sentence
-   names two, and each owns a figure the prompt asks for in the decision's words.
-3. Keep any closed lesson as a supporting step whose omission alone leaves the golden call standing: `effort.json`
-   routes carry that route and its answer, and `checks.py` asserts it.
-4. Write the Frontier check's `Closed strategies:` line (the deciding lessons and why none is on the page, the
-   nearest card for each and how the mechanism or the fix differs, every closed lesson the chain carries and the
-   route showing it alone does not flip the call) and its `Decisive steps:` line (each step's own figure, the
-   prompt's words that ask for it, where its evidence sits, and the figure and the call with each step left out
-   alone and in pairs).
+1. Read `client-examples-2026-12-08.md` (the menu of moves) and run `skeleton.py lessons --min 1` for what is
+   already taught; `skeleton.py open` for what no accepted task teaches.
+2. Choose two or more hard steps, inside three or more independent steps, from the menu or the open ground (Part 2's
+   open losses, Part 5's dimensions), each with its own records and its own estimator that is still work once the
+   step is named, from two or more families. They are independent in the client's sense: no sentence names two, and
+   each owns a figure the prompt asks for in the decision's words.
+3. A step whose move is on the client's page is fine (reference only); put it where this world's process produces
+   it, with this world's estimator, and mix it with moves from other families (the client's "one task per lesson").
+4. Write the note's `## Independent steps` (each step's own figures, the prompt's words that ask for it, where its
+   evidence sits, and the figure and the call with each step left out alone and in pairs).
 5. Borrow the approved anatomy (Part 3: a quantity no record holds, instruments with different blind spots, a target
    no instrument covers, an estimator to construct, a referee slice, a check that breaks on some members) and the
-   hardest examples' profile (Part 4: each step its own fitted model, the proof in the pack, the steps' answers
-   asked for as quantities), never an approved chain and never an example's.
+   examples' profile (Part 4: each step its own fitted model, the proof in the pack, the steps' answers asked for as
+   quantities), never an approved chain and never an example's.

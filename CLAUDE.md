@@ -36,11 +36,14 @@ The client's own text is in `guidelines/client/`, and the Batch 5 set of 2026-12
 earlier task sent back), `deep-reasoning-2026-12-07.md` (the new Deep reasoning page),
 `quality-checks/holistic-audit-v6-2026-12-07.md` (the in-task check, Holistic audit v6) and
 `quality-checks/input-files-2026-12-07.md` (the Input files check). Beside them stand the project lead's review of
-2026-11-09 verbatim in `project-lead-review-2026-11-09.md`, the closed strategies, 45 as read on 2026-11-21, in
-`learning-modules/overused-strategies-2026-11-21.md`, `learning-modules/stumping-strategies.md` (2026-11-09), and
-`latest_update.txt`, `overview.txt`, the learning modules, the examples (17; `1.txt`, `16.txt` and `17.txt` are the
-hardest three, as shared on 2026-11-21) and the earlier pages and quality checks, each superseded one marked at its
-head. Read the page of 12/07, the review and the closed page before every draw.
+2026-11-09 verbatim in `project-lead-review-2026-11-09.md`, the handbook export of 2026-12-08
+(`examples-and-prompts-2026-12-08.md`: the 17 end-to-end examples as the client now shows them, and every
+example-prompt card by domain group), the closed strategies page (45 as read on 2026-11-21, reference only since the
+author's ruling of 2026-12-08) in `learning-modules/overused-strategies-2026-11-21.md`,
+`learning-modules/stumping-strategies.md` (2026-11-09), and `latest_update.txt`, `overview.txt`, the learning modules,
+the earlier example set (`examples/`, superseded by the handbook export) and the earlier pages and quality checks, each
+superseded one marked at its head. Read the page of 12/07, the review and the stump library
+(`stumping/references/client-examples-2026-12-08.md`) before every draw.
 
 **Why the bar moved.** The project lead reviewed about 500 tasks and returned the pattern this harness used to
 build: "most tasks hinge on one thing. Usually it's a hidden factor built into the data: a subgroup, an event that
@@ -135,8 +138,10 @@ level 3 and goes back. What that fixes in every build:
   part or a step label, or puts it anywhere else (`run-triage` drafts it; `/triage-runs` step 5 writes it;
   `submission-writeup`; `build-pipeline` stage 6).
 
-**What the client's hardest examples show** (`guidelines/client/examples/1.txt`, `16.txt` and `17.txt`, runs averaging
-0.26 to 0.31; a difficulty profile and never a template, and by the announcement "likely already overused stumps"): each hard step needs its own fitted model or estimator; the runs saw the signal and kept it as a sensitivity check,
+**What the client's examples show** (the 17 end-to-end examples of the handbook export of 2026-12-08, runs averaging
+about 0.03 to 0.55, read move by move in `stumping/references/client-examples-2026-12-08.md`, their records of the runs
+in `precedents.json` as L56 to L67, L72 to L113 and N49 to N51; a difficulty profile and never a template): each hard
+step needs its own fitted model or estimator; the runs saw the signal and kept it as a sensitivity check,
 cut at a threshold instead of fitting, picked one arm instead of fitting both, or computed the counter-evidence and
 set it aside; one effect stayed hidden behind a tangled neighbour until both were fitted together; today's level was
 taken as normal where the option changes what produced it; a stream was extrapolated from its own history where its
@@ -205,31 +210,23 @@ answer):
    with its own checkable figures; two catches side by side are not two hard steps, and a constructed factor is one
    hard step at most.
 
-**The closed strategies** (`guidelines/client/learning-modules/overused-strategies-2026-11-21.md`): 45 analytical
-lessons that already decide two or more accepted tasks are closed, in six families. The 34 of the first read
-(2026-11-12): regression to the mean, survivorship, outcomes hidden by the intervention, self-selection, occurrence
-sampling, shrinkage, clustered intervals, overdispersion, attenuation, placebo baselines, censoring, competing risks,
-late entry, the settled level, reporting lag, repeated exposure, limits as bounds, young cohorts, payback, used-up
-easy cases, transport to a new mix, spillover, displacement, assignment odds, composition, closure diversion,
-fixed-count rescaling, instrument change, survey change, fieldwork seasons, billing location, dependent capture, a
-co-occurring change, hindsight. The 11 added by the read of 2026-11-21: adverse selection into an option, the
-treatment changing who is left to measure, the outcome running on a different clock, a source that reads high or
-low calibrated on checked cases, groups recorded less completely than others (gross up by completeness), old
-figures restated to the target basis, a projection that holds fixed what the change will move, a straight line or
-an average mispricing the margin, credit only for what would not have happened anyway, extrapolation past the
-observed range, and scoring on the data used to choose. **None may be the step that flips a new build's answer**,
-whatever the domain, data or detection ("same mechanism and the same kind of fix counts as the same lesson"); each
-may be a supporting step whose omission alone leaves the call standing; two of them stacked with nothing new is a
-repeat. `skeleton.py closed` lists them as the guard holds them, the guard blocks a card that turns on one or stacks
-them (a card registered before a lesson closed meets it as WARN, a return risk at review), and the note's Frontier
-check carries a `Closed strategies:` line (`stumping` Part 1c; the open ground is
-`stumping/references/open-ground.md`).
+**The closed strategies are reference, not a gate** (the author's ruling of 2026-12-08). The client's page
+(`guidelines/client/learning-modules/overused-strategies-2026-11-21.md`) lists 45 lessons that already decide two or
+more accepted tasks (regression to the mean, survivorship, censoring, the settled level, transport to a new mix,
+instrument and survey change, a completeness gross-up, a projection that holds fixed what the change will move, and the
+rest). Any of them may now carry a hard step or the call, and so may every move in the client's 17 examples; a build
+the client returns for a repeated lesson is handled when it comes back. Two rules stay: the client's own "one task
+per lesson" (the same mechanism and the same kind of fix as a task already in the set is a repeat, so put the move
+where this dataset's process produces it and mix it with moves from other families), and no reskin (a structure
+cannot come back). `skeleton.py closed` still lists the page and the cards on it; `skeleton.CLOSED_ENFORCED` is
+False, so the guard neither blocks nor warns on it and precut asks for no `Closed strategies:` line. The house's own
+strategy-rotation rule (`ban.strategy`, the same stump strategy in the last three draws) is a WARN, never a BLOCK.
 
 **The depth scale** (`guidelines/client/depth-scale-2026-11-09.md`, the client's reading of 17 real submitted tasks,
 and the page of 12/07): levels 1 and 2 are sent back, level 3 (one real method step) now goes back too, and levels 4
 and 5 need three or more independent steps with two or more hard (the v6 audit scores 4 for three independent steps
-and 5 for four or more, or three all hard). Every build names its level in the note and aims at 5. Learn from the
-examples, never template them. Each level 4 and 5 task's prompt, inputs, reference solution and review notes are in
+and 5 for four or more, or three all hard). Every build names its level in the note; level 4 built fast beats level 5 drawn slowly, and a
+third hard step is a bonus. Learn from the examples, never template them. Each level 4 and 5 task's prompt, inputs, reference solution and review notes are in
 `guidelines/client/depth-scale-2026-11-09-detail.md`: the bar to beat, never a skeleton to copy.
 
 **Thinner, not banned.** A legitimate method choice that carries most of the score, with nothing planted, is a
@@ -292,13 +289,11 @@ keeps the approved builds' rounds only):
 - **The runs lose in six places** (`stumping` Part 1b): the split they see and then drop before the decision; the
   assumption they name and wave through, made false by the world's process and testable from another file; units
   selected by the outcome's own history; a response they assume instead of measuring, and the marginal unit; the
-  system's net against the unit's own; a shallow path that passes its own checks. The first, third and fifth were
-  closed as deciding lessons by the client's page of 2026-11-12 and the fourth by its read of 2026-11-21 (a straight
-  line or an average mispricing the margin), which also narrows the second (proportional scaling, a form carried
-  past its range and a projection that holds an intermediate fixed are now cards) and the sixth (a check run on the
-  data used to choose is a card). So the deciding lesson comes from an assumption no card names, from a check of
-  another kind, and from the open dimensions (conservation, changing structure, non-additive quantities, position on
-  a network, hidden state, a recording algorithm whose inversion is not a gross-up; `stumping` Part 1c).
+  system's net against the unit's own; a shallow path that passes its own checks. All six are open again (the
+  closed page is reference since 2026-12-08), and the client's 17 examples add the menu of moves in
+  `stumping/references/client-examples-2026-12-08.md`; the open dimensions (conservation, changing structure,
+  non-additive quantities, position on a network, hidden state, a recording algorithm whose inversion is not a
+  gross-up; `stumping` Part 1c) stay the freshest ground.
 - **Seven approvals on file decide on the observation process, and our send-backs for difficulty decided on
   mechanisms of the world** (`stumping` Part 1d): our four below and the three approved sheets of 2026-11-14 all turn
   on how the record came to hold what it holds, while task1 v5, task13 v5, task22 v2 and task25's first cut turned on
@@ -308,21 +303,16 @@ keeps the approved builds' rounds only):
   nothing); the most rigorous standard design the pack affords lands across the line; a referee slice the target
   does not reach rules between estimators, which is what forces the call while the method stays open; each stump is
   worth three times the honest family's spread; the estimated quantities carry the rubric's weight. The three sheets
-  are on file as skeletons (`review:*`) and are never reskinned. The read of 2026-11-21 closes the commonest
-  observation-process corrections as deciding lessons (a completeness gross-up from an independent source, a bias
-  calibrated on checked cases, a basis restated, the treatment changing who is recorded), so an observation-process
-  stump is open only where its estimator is more than one of those: several recording effects tangled with each
-  other and with who the units are, a recording algorithm to invert, a state the record never held, sources assigned
-  part by part with no checked sample that hands over the factor.
+  are on file as skeletons (`review:*`) and are never reskinned. An observation-process stump is strongest where
+  its estimator is more than one correction: several recording effects tangled with each other and with who the units
+  are, a recording algorithm to invert, a state the record never held, sources assigned part by part with no checked
+  sample that hands over the factor (the client's examples 1, 8, 12, 14, 16 and 17 are this kind).
 - **The four approved builds** (task6 v7; task457, shipped as task14 architecture 1; task2 v6; task14 v3) share an
   anatomy, never a skeleton: the answer is a quantity the primary record does not hold; several partial instruments
   see it, each with its own blind spot, and the work is assigning each part of the estimand to the one that sees it
   (the runs took the closest-looking or most complete one); the target reaches units or periods no instrument covers;
   every factor across the data, the shortcuts on different wrong answers, the margin held against every variant;
   task457 was approved once its prompt opened on why the answer has to be an estimate. No chain of theirs is copied.
-  Two of the four decide on lessons the page has since closed (task2 v6's transport; task14 v3's rises a register
-  sees only by choice, which the read of 2026-11-21 lists among its accepted examples): approved before the cards,
-  refused as a draw today.
 - **A landed scaffold is never re-pointed** (task4 architectures 6 to 10, task10 architectures 4 to 7, all landed): a
   re-root changes the deciding lessons and the decision form, and the skeleton guard checks the slot's lineage.
 - **The field's whole textbook chain is one reflex when the pack ships its ingredients** (task22 arch 1, task7 arch 12):
@@ -403,8 +393,8 @@ the model's own initiative; the commands above license the ones they name.
            kit's) and analysis type (one of the nine); status.py new for the number
                                                                               pipeline.json DRAWING, doctrine throughout
 1 DRAW     guard.py recent, coverage and mechanisms; the strategy atlas; the weight and answer shape not leaned on
-           recently; the stump screen on paper (five or more candidate traps through its twenty-two tests, the three
-           strongest that open different members kept, stumping/references/stump-screen.md) and the core proved
+           recently; the stump library (stumping/references/client-examples-2026-12-08.md); the stump screen on
+           paper (three candidates through its tests, stumping/references/stump-screen.md) and the core proved
            in generator/core.py (stumping Part 1d); the card (answer_shape, weight,
            chain_signature) through guard.py check, then register             COMMIT "DRAWN (taskNN)"
 2 DESIGN   the Stump core and the Build brief, the independent steps and the alternative paths, the
@@ -440,7 +430,16 @@ gate in one pass and prints one summary; run it instead of the scripts one by on
 
 **Speed comes from killing weak ideas on paper** (`build-pipeline`, Speed): the stump screen before the card, the
 core proved in `generator/core.py` before the generator is written, one review pass by the reader and the judge
-together, and no gate or agent re-run that a fix did not touch.
+together, and no gate or agent re-run that a fix did not touch. The draw starts from the decision and its two to four
+layers, each owned by a different file, and takes its hard steps from the menu of moves in
+`stumping/references/client-examples-2026-12-08.md` (put where this dataset's own process produces them, never the
+example's chain); three candidates are screened, not more, and the first core that clears level 4 with its margin
+designed in is the one built (level 5 is a bonus, never a reason to keep drawing). The margin is designed, not
+discovered at the judge: the call's nearest approach stays beyond twice the spread of the defensible forms of every
+fitted step, and a figure read at a condition no row observes (an extrapolation) is run across its alternative forms
+in core.py before hand-over. Time boxes: the draw and design two hours, the build one and a half, the reader and the
+judge together under one; a design that misses its box hands back its best candidate with figures rather than
+iterating.
 
 **The fingerprint guard is mandatory and free.** The card is registered the moment the draw is fixed. The approved
 Sulfur builds in `stumping/references/shipped-ledger.md` (task457, task2, task14, task20, task9 and task26, one row

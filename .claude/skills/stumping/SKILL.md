@@ -1,6 +1,6 @@
 ---
 name: stumping
-description: Design where a task is hard, to the client's bar of 2026-11-09 (difficulty throughout the analysis, never one hidden or planted thing that flips the answer) and its spec of 2026-12-07 (one recommendation fed by three or more independent steps, two or more of them hard, each step owning its own graded figures, priced on the Holistic Audit v6 rubric and its Part D tests) and at the next level the Sulfur run record demands: results priced lost only where a frontier run has been seen to lose (references/precedents.json, one hundred and one reflexes and one hundred and fifteen losses and waved-through assumptions from our runs and the client's pages), the deciding lesson drawn off the client's 45 closed strategies (read 2026-11-21, Part 1c and references/open-ground.md; closed lessons only as supporting steps, never stacked), built where the runs still lose (an assumption no closed card names, waved through and made false; a shallow path that passes a check of the wrong kind; and the open dimensions: conservation, changing structure, non-additive quantities, position on a network, hidden state, a recording algorithm whose inversion is not a gross-up, recording effects tangled with each other), with the core designed first as stumps of construction against the review's strongest run (Part 1d: an observation-process estimand, the rigorous standard route across the line, the runs' four recorded routes (generous, calibrated, hedge, cut-off) landing wrong on both sides of a line, no validation handle, a referee slice or a falsification check (a referee is a calibration set first), a forward window, a worth of three times the family's spread, written as `## Stump core` with `generator/core.py` and handed to the build as `## Build brief`), forced on both sides, and never a reskin of a client task, an approved build or our own lineage (fingerprint skeleton guard). Builds the results chain (four or more checkable results across three or more of the fourteen areas, each pinned with a band and the hurried analyst's failure), screens every hidden factor against the client's three conditions, prices the effort test with effort.py on the generator's own passes (the cited pair estimate), and writes the note's Frontier check. references/design-note-template.md is the note precut.py reads; references/sulfur-strategies.md indexes the client's per-domain strategies; references/sulfur-record.md holds what the Sulfur runs and reviews measured. Use when drawing, designing, hardening or re-rooting a build.
+description: Design where a task is hard, to the client's bar of 2026-11-09 (difficulty throughout the analysis, never one hidden or planted thing that flips the answer) and its spec of 2026-12-07 (one recommendation fed by three or more independent steps, two or more of them hard, each step owning its own graded figures, priced on the Holistic Audit v6 rubric and its Part D tests) and at the next level the Sulfur run record demands: results priced lost only where a frontier run has been seen to lose (references/precedents.json, one hundred and nine reflexes and one hundred and sixty losses and waved-through assumptions from our runs and the client's pages, the 17 handbook examples among them), the hard steps drawn from the client's 17 end-to-end examples read as a library of moves (Part 1c and references/client-examples-2026-12-08.md; the closed strategies page is reference only since the author's ruling of 2026-12-08), placed where the runs still lose (an assumption waved through and made false; a shallow path that passes a check of the wrong kind; and the open dimensions: conservation, changing structure, non-additive quantities, position on a network, hidden state, a recording algorithm whose inversion is not a gross-up, recording effects tangled with each other), with the core designed first as stumps of construction against the review's strongest run (Part 1d: an observation-process estimand, the rigorous standard route across the line, the runs' four recorded routes (generous, calibrated, hedge, cut-off) landing wrong on both sides of a line, no validation handle, a referee slice or a falsification check (a referee is a calibration set first), a forward window, a worth of three times the family's spread, written as `## Stump core` with `generator/core.py` and handed to the build as `## Build brief`), forced on both sides, and never a reskin of a client task, an approved build or our own lineage (fingerprint skeleton guard). Builds the results chain (four or more checkable results across three or more of the fourteen areas, each pinned with a band and the hurried analyst's failure), screens every hidden factor against the client's three conditions, prices the effort test with effort.py on the generator's own passes (the cited pair estimate), and writes the note's Frontier check. references/design-note-template.md is the note precut.py reads; references/sulfur-strategies.md indexes the client's per-domain strategies; references/sulfur-record.md holds what the Sulfur runs and reviews measured. Use when drawing, designing, hardening or re-rooting a build.
 ---
 
 # Stumping
@@ -16,12 +16,13 @@ shape, the `Valid Stump?` field, which asks per hard step the runs missed where 
 takes reasoning) with the Holistic Audit v6 beside it
 (`guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`: its C0 step map, C1 rubric and Part D's shortcut,
 catch and construction tests are what a build is read against),
-`guidelines/client/learning-modules/overused-strategies-2026-11-21.md` (the 45 closed strategies) with
-`references/open-ground.md` (our record read against them, the four approved builds' anatomy and the open dimensions),
+`references/client-examples-2026-12-08.md` (the client's 17 end-to-end examples of the handbook export of 2026-12-08,
+read move by move: the menu every draw takes its hard steps from) with `references/open-ground.md` (the four approved
+builds' anatomy and the open dimensions),
 `guidelines/client/depth-scale-2026-11-09-detail.md` (the client's level 4 and 5 tasks in full, the bar to beat and
-never a skeleton to copy), `guidelines/client/examples/1.txt`, `16.txt` and `17.txt` (the three shared as the
-library's hardest, runs averaging 0.26 to 0.31: a difficulty profile, never a template, and by the client's own word
-"likely already overused stumps"), `references/precedents.json` (where the runs lose and what they do by reflex),
+never a skeleton to copy), `guidelines/client/examples-and-prompts-2026-12-08.md` (the 17 examples in full, runs
+averaging about 0.03 to 0.55, and the example prompts by domain group: a difficulty profile, never a template),
+`references/precedents.json` (where the runs lose and what they do by reflex),
 `guidelines/client/project-lead-review-2026-11-09.md` (why tasks that passed every check here came back),
 `guidelines/client/deep-reasoning-2026-12-07.md` (the standard of 12/07, with `deep-reasoning.md` for the fourteen
 areas, the effort test and the shallow hidden factor), the strategies for the assigned domain group in
@@ -104,10 +105,7 @@ is an anatomy, not a template (`references/open-ground.md` Part 3):
 
 Copy the anatomy, never a chain: task14's register, panel, migration and nowcast, task2's volunteers, compelled
 staff, movers and ramp, task6's sampled spans, retention and dated causes and task457's self-reports read to the
-filing day are each one skeleton on file, and the guard refuses a reskin of any of them. task2's deciding lesson
-(transport) was closed by the client's page of 2026-11-12 and task14's (rises a register sees only by choice, an
-accepted example on the completeness card) by its read of 2026-11-21, so a draw like either today is refused (Part
-1c).
+filing day are each one skeleton on file, and the guard refuses a reskin of any of them.
 
 **What changed on 2026-11-09.** The project lead returned the pattern this harness built for fourteen builds: one
 deep step, hidden in a constructed world, with a ladder of rungs below it and asks coupled to it. Those builds passed
@@ -191,39 +189,32 @@ The client's ten level 4 and 5 tasks (`guidelines/client/depth-scale-2026-11-09-
 inputs, reference solution and review notes), its seventeen examples and our thirty rounds put the runs' losses in six
 recurring places. Each is a kind of judgment to build from this world's own process, never a skeleton to copy: every
 one of those tasks is in `fingerprint/corpus/client_skeletons.json`, and the guard refuses a draw that reskins one
-(`fingerprint` Part 1b). Ids in brackets are `references/precedents.json`. **Places 1, 3 and 5 were closed as
-deciding lessons by the client's page of 2026-11-12** (the transport card; the regression, survivorship and
-intervention cards; the neighbours card) **and place 4 by its read of 2026-11-21** (the margin card), which also
-narrows places 2 and 6. The closed places stay as supporting steps only, and the deciding lesson comes from place 2
-where no card names the assumption, from place 6 where the check is of the wrong kind and not a reuse of the
-choosing data, or from the open dimensions of Part 1c.
+(`fingerprint` Part 1b). Ids in brackets are `references/precedents.json`. All six are open again (the closed page
+is reference since the author's ruling of 2026-12-08, Part 1c): any of them may carry a hard step or the call, put
+where this dataset's own process produces it, with this world's own estimator, and mixed with moves from other
+families so no one sentence names two hard steps.
 
-1. **The split carried through to the decision** (closed as a deciding lesson; L09 to L12, L24, L25). The client's
+1. **The split carried through to the decision** (L09 to L12, L24, L25). The client's
    words on example 7: "runs that saw that big systems respond more still made the call on the pooled figure, so the
    loss sits in carrying heterogeneity through to the decision, not in spotting a fact." The runs see the subgroup
    difference and decide on the pooled figure, or carry the split into one step and drop it in the next (the buyer
    split kept for trial and dropped for volume; the competing-risk curve right and the vintages pooled; one crime
    trend for a robbery surge and an assault fall). Price the later step the split has to reach, where the target's mix
    differs from the estimation sample's; the split on its own is a reflex.
-2. **The assumption the run names and waves through** (N01 to N19, L04, L06, L07, L13, L35; open while the assumption
-   is not a closed card's, and the cards now hold proportional scaling and a single slope, a form carried past its
-   range, an intermediate held fixed while the option moves it, old figures used on their old basis and a source taken
-   at face value). Every frontier run writes an "Assumptions and judgment calls" list: the contract scales in
+2. **The assumption the run names and waves through** (N01 to N19, N49 to N51, L04, L06, L07, L13, L35). Every frontier run writes an "Assumptions and judgment calls" list: the contract scales in
    proportion, history stays informative, the works finish on schedule, the network rate applies to the picks, the
    response is smooth. In our worlds those were true (task10 arch 6's triage: "each thing the runs named as an
    untested assumption ... was true in the world"), so naming them cost nothing. Make one false through the world's
    own process, testable from a second file at another grain, and large enough to force the call; the run that names
    it and moves on loses the result.
-3. **The units in hand were selected** (closed as a deciding lesson where the selection is a peak, survival or an
-   intervention; L13, L14; the client's a5a5efb1, 17adb5ca, 4e9c0a39, example 6). Claims picked because they still
+3. **The units in hand were selected** (L13, L14; the client's a5a5efb1, 17adb5ca, 4e9c0a39, example 6). Claims picked because they still
    pay, the riskiest shops on the list, segments picked on their peak year, an option opened on the busy days: the run
    prices them at population rates or reads their own history. The correction needs a comparison built from the wider
    record by the same selection rule.
-4. **The response measured, and the marginal unit** (closed as a deciding lesson by the read of 2026-11-21, "a
-   straight line or an average misprices the margin"; L15, L17; 279e74f2, 35842bf8). A response with its own shape (a
+4. **The response measured, and the marginal unit** (L15, L17; 279e74f2, 35842bf8). A response with its own shape (a
    step at an hour, a threshold a queue crosses) decides where added capacity pays; the run assumes a smooth response
    and spends the capacity where the problem looks largest.
-5. **The system's net, not the unit's own** (closed as a deciding lesson; L16; 8ec45b05). An action's gain at one unit
+5. **The system's net, not the unit's own** (L16; 8ec45b05). An action's gain at one unit
    is partly undone at the units it touches (a wake recovered downwind, incidents displaced next door, a launch's take
    from its own lines); the run prices the unit alone.
 6. **The shallow path passes its own checks** (L26 to L31; every strong client example carries the section; a check
@@ -277,12 +268,9 @@ an assumption (N32). What the approved designs did with it:
 - the prompt asks for a committed figure, so deferring is a wrong answer, never a defensible one;
 - the call holds across every defensible variant while the figures carry wide bands, the golden's own ranges hold
   every well-fitting rival, and every figure in the memo comes out of a shipped script or workbook.
-Against the closed page: L39 is the settled-level and transport cards (a supporting step only); L40
-(`bounded_outcome_headroom`, near transport) and L41 (`validation_cannot_see_condition`, next to the card for a
-score on the choosing data) are one judgment among several; L42 (`second_channel_past_plateau`) sits next to the
-range card, L43 (`calibrated_proxy_for_lost_attribute`) next to the card for a source calibrated on checked cases
-and L44 (`level_and_mix_from_two_sources`) next to the completeness card. Each is a WARN as the deciding lesson: the
-note says how its mechanism or its fix differs, and where it cannot, the lesson is a supporting step.
+L39 to L44 (`bounded_outcome_headroom`, `validation_cannot_see_condition`, `second_channel_past_plateau`,
+`calibrated_proxy_for_lost_attribute`, `level_and_mix_from_two_sources`) are each one judgment among several: a hard
+step where its estimator is a fitted model, never alone.
 
 **Measured dead in Sulfur** (each landed by both runs, or returned at review, at least twice; `sulfur-record.md`):
 - one more correction re-pointed inside a scaffold the runs already landed (task4 architectures 6 to 10, task10
@@ -307,10 +295,9 @@ date on (`precut.py`; a WARN for builds filed before it):
 - `Noun swap:` the nearest task on file or in the client's library (`skeleton.py check taskNN`), its nouns swapped
   into this one, and the elements that carry across unchanged; any skeleton BLOCK is a redraw, and a severity 3 the
   guard only warns on is answered here in one line;
-- `Closed strategies:` (cards registered from `skeleton.CLOSED_FROM`, 2026-11-12) the lesson the call turns on and
-  why the client's closed page, all 45 cards, does not hold it (the card nearest it, and how the mechanism or the fix
-  differs), and each closed lesson the chain keeps as a supporting step, with the `effort.json` route that applies it
-  alone and the answer that route files (the golden call must stand);
+- `Closed strategies:` not required since the author's ruling of 2026-12-08 (`skeleton.CLOSED_ENFORCED` False,
+  `precut.py` passes it as not required); a note may still name, for a step whose move is on the client's page, what
+  this world's estimator does beyond the page's fix (the one-task-per-lesson rule of Part 1c);
 - on every build not yet submitted (the spec of 2026-12-07), the note's own `## Independent steps` section in place
   of the old `Decisive steps:` line: one row per step (hard or demanding, its stumps, the figures it owns with their
   units, its share of the 75), `Pair test:` (each step's figures with every other step's stumps lost, from core.py),
@@ -318,96 +305,74 @@ date on (`precut.py`; a WARN for builds filed before it):
   nothing points to"); and `## Alternative paths` (`Valid routes:` with their figures, `Wrong approaches:` with the
   figure, the call and what rules each out). A settled build keeps its `Decisive steps:` line.
 
-## Part 1c. The closed strategies and the open ground
+## Part 1c. The stump library, the closed page as reference, and the open ground
 
-The client's Overused stumping strategies page (`guidelines/client/learning-modules/overused-strategies-2026-11-21.md`)
-closes 45 lessons in six families, each already deciding two or more accepted tasks: "if your task's answer only
-flips because of one of these, it will be returned as a repeated lesson, even in a new domain and with new data."
-The guard holds them as lesson keys (`fingerprint/skeleton_vocab.json` `closed_lessons`, with the lessons next to a
-card in `closed_near`), and `skeleton.py closed` prints them with every card on file read against them. The page was
-read twice (34 cards on 2026-11-12, 11 more on 2026-11-21) and each key carries its closing date. The rules,
-mechanical in `skeleton.py` and `precut.py`:
+**The library first** (`references/client-examples-2026-12-08.md`, from the client's handbook export of 2026-12-08 in
+`guidelines/client/examples-and-prompts-2026-12-08.md`). The client's 17 end-to-end examples read move by move: each
+one's decision, its hard steps, where its runs broke and the move that transfers, and a domain-free menu of moves in
+five families (measurement and recording; histories and populations rebuilt; effects identified and carried;
+dynamics, feedback and omitted terms; forecasting and uncertainty). The draw takes its two or three hard steps from
+that menu, put where this dataset's own process produces them, from different families so no sentence names two of
+them, each needing its own fitted or rebuilt estimate on its own records. Learn the move, never the task: no
+example's chain, question template, answer shape or file roles (the skeleton guard holds all 17 in
+`fingerprint/corpus/client_skeletons.json`). Where the examples' runs lost is filed in `references/precedents.json`
+(L56 to L67, L72 to L113, N49 to N51), so a step built on one of those moves is priced lost on a citation.
 
-- **The lesson the call turns on is never closed** (`skeleton.lesson_closed`, BLOCK). Same mechanism and the same
-  kind of fix is the same lesson: a new domain, new data or a new way of detecting it does not make it new. A deciding
-  lesson next to a closed card (`closed_near`) is a WARN answered in the note's `Closed strategies:` line.
-- **Closed lessons are supporting steps only**, each one's omission alone leaving the golden call standing (an
-  `effort.json` route per closed lesson, asserted in `checks.py`).
-- **No stack**: a chain whose lessons are all closed is refused (`skeleton.lesson_closed_stack`), and a closed lesson
-  counts as taught, so a chain more than half closed or taught is refused (`skeleton.lesson_taught`).
-- **A card registered before a lesson closed meets that lesson as WARN.** The WARN is a return risk at review, never
-  a pass: the announcement of 2026-11-21 says tasks already submitted are reviewed against the same rules.
+**The closed page is reference, not a gate** (the author's ruling of 2026-12-08). The client's Overused stumping
+strategies page (`guidelines/client/learning-modules/overused-strategies-2026-11-21.md`, 45 lessons in six families,
+each already deciding two or more accepted tasks) is read for what the runs already know, never as a ban: any of its
+lessons, and any move in the 17 examples, may carry a hard step or the call. `skeleton.CLOSED_ENFORCED` is False, so
+`skeleton.lesson_closed`, `lesson_closed_stack`, `lesson_closed_near`, `lesson_closed_support` and
+`lesson_closed_half` do not fire, a closed lesson does not count as taught, and `precut.py` asks for no `Closed
+strategies:` line; `skeleton.py closed` still prints the page with every card on file read against it. A build the
+client returns for a repeated lesson is handled when it comes back (a re-root of the step that repeats). What stays:
+- **One task per lesson** (the client's own rule): the same mechanism with the same kind of fix as a task already in
+  the set is a repeat, so the move goes where this dataset's process produces it, with this world's own estimator,
+  mixed with moves from other families; a lesson the dataset already teaches twice still refuses
+  (`skeleton.lesson_taught`).
+- **No reskin**: a structure cannot come back (`skeleton.py check`, never cleared by differentiation).
 - **Never accepted however rare**, from the same page: one planted factor, a stated rule applied, a field read
-  correctly, a hindsight replay. And two tasks may not analyse the same records: a public release already used on
-  file is used again only on different records.
+  correctly, a hindsight replay; and two tasks may not analyse the same records.
+- **A known fix is a catch until its estimator is real work.** The page names the fixes the runs now know (a gross-up
+  by a recording share, one factor from both-observed cases, a restated basis, a knock-on carried forward, a without-it
+  baseline, a held-out score). A step whose whole remedy is one of those, once named, is a catch the audit's Part D
+  does not count as hard; the same move is hard where, once named, it still needs a fitted model (tangled effects, a
+  shape, a cohort replay, a state the record never held, a joint fit across two biased arms), which is how every one
+  of the 17 examples uses it.
 
-**The eleven cards of 2026-11-21 and what each takes off the table** (the fix the page calls "already used" is the
-thing a new deciding step may not be):
-
-| Card | The fix already used | What it closes here |
-|---|---|---|
-| Who takes the option depends on the offer | model take-up, price on the takers' own risk | any option priced on the average while the takers self-select |
-| The treatment changes who is left to measure | everyone as assigned, or trimming bounds | `treatment_changes_who_is_observed`; a label the outcome selects is next to it |
-| The outcome runs on a different clock | test which clock the outcome follows, compare on it | `exposure_basis_decoupled` (starts against hours, landings against flight hours); an origin at the announcement or at the last renewal is next to it |
-| The source reads high or low | measure the bias on cases with a checked value, correct every reading, by group | `record_check_reporter_error`, `anchored_second_reading`: any stump whose remedy is one factor from a both-observed sample |
-| Some groups are recorded far less completely | each group's completeness from an independent source, grossed up | `optional_record_unlogged_changes`, `linkage_missing_not_at_random`: any stump whose remedy is a gross-up by a recording share |
-| Old figures are on an old basis | restate every period to the target basis | trending, re-rating, one price date, replacement cost |
-| The projection holds fixed something the change will move | carry the knock-on period by period | a queue, a level, a load or follow-on events that respond to the option; a filed change to the forward window is next to it |
-| A straight line or an average misprices the margin | fit the shape, value each change at its own point | `marginal_not_average`, `scaling_diminishing_returns`; a fixed part plus a per-unit part, a stock sized by lots, a convex function of a path and a measured step response are next to it |
-| Credit only what would not have happened anyway | build the without-it baseline, credit the excess | incrementality of a tool, a push or a rule |
-| Extrapolating past the range the data has seen | learn the shape from units or periods that reached it | `extrapolation_beyond_observed_range` |
-| Scored on the same data used to choose it | score on data the choosing never touched | selection or tuning leakage |
-
-**What is still open** (`references/open-ground.md`, with the evidence):
-- **Kinds of loss the page does not touch**: the assumption a run names and waves through, when it is not a card's
-  (N09 today's structure for all history, N10 gaps at the observed rate, N11 a passed test certifying the unit, N13
-  the latest rate as the end state, N14 a second record set aside on a failed link); a published formula whose
-  generating process the data contradict (L22); a shallow path whose checks are of the wrong kind on honest data
-  (L37, the common-error benchmark); a signal the run measures and keeps as a sensitivity check where it has to be
-  fitted and carried into the total (L01 to L07, and all four runs on the client's hardest survey example).
-- **Estimators that are more than one closed fix.** Several recording effects tangled with each other and with who
-  the units are, separated in one model with a signal the recording cannot move as the proof
-  (`recording_effects_separated_jointly`, taught once); a pull fitted across two randomised arms because neither is
-  unbiased (`starting_point_anchoring`, taught once); a recording algorithm whose inversion is estimation and not a
-  gross-up (`record_algorithm_inversion`, next to the completeness card: the note says what is estimated beyond a
-  share); a delivery or supply process the outcome itself sets (`endogenous_supply_instrument`); what a reader was
-  served against what its source held (`served_state_outlives_source_failure`); an experiment that reaches one of
-  several readers (`experiment_reaches_one_reader`); standards with no common item linked over a network of shared
-  raters (`local_standards_linked_by_shared_raters`).
-- **Dimensions the page's six families never reach**: conservation and balance
-  (`conservation_residual_attribution`, `stock_flow_accounting`, `unmetered_component`); structure that changes
-  (`time_varying_membership`, `term_ended_by_another_units_event`, `terms_reset_at_maturity`); aggregation algebra
-  (`non_additive_aggregation`); position on a network (`position_on_network_effect`); hidden state
-  (`latent_structure_estimation`, `stopped_units_return`, `rival_process_by_state_dependence`); support and units
-  of account (`support_effect`). `skeleton.py open` prints the keys no accepted task teaches.
-- **Next to a card, so a WARN to answer**: a nonlinear functional of a path and a fixed-plus-variable relation (the
-  margin card), a filed change to the forward window and a queue replay (the projection card), a record read as of
-  its date and two sources for level and mix (the completeness card), a calibrated proxy (the calibration card), a
-  second channel past a plateau (the range card), a back-test that cannot see the condition (the card for a score on
-  the choosing data). Each may decide only where the note shows the mechanism or the fix is not the card's.
+**The open ground** (`references/open-ground.md`, with the evidence), still the freshest:
+- **Kinds of loss**: the assumption a run names and waves through, made false by the world's process (N09 today's
+  structure for all history, N10 gaps at the observed rate, N11 a passed test certifying the unit, N13 the latest
+  rate as the end state, N14 a second record set aside on a failed link); a published formula whose generating
+  process the data contradict (L22); a shallow path whose checks are of the wrong kind on honest data (L37); a signal
+  the run measures and keeps as a sensitivity check where it has to be fitted and carried into the total (L01 to L07,
+  L56 to L67).
+- **Estimators that are more than one fix.** Several recording effects tangled with each other and with who the
+  units are, separated in one model (`recording_effects_separated_jointly`); a pull fitted across two randomised arms
+  because neither is unbiased (`starting_point_anchoring`); a recording algorithm whose inversion is estimation
+  (`record_algorithm_inversion`); a supply process the outcome itself sets (`endogenous_supply_instrument`); what a
+  reader was served against what its source held (`served_state_outlives_source_failure`); an experiment that
+  reaches one of several readers (`experiment_reaches_one_reader`); standards linked over a network of shared raters
+  (`local_standards_linked_by_shared_raters`).
+- **Dimensions few tasks reach**: conservation and balance (`conservation_residual_attribution`,
+  `stock_flow_accounting`, `unmetered_component`); structure that changes (`time_varying_membership`,
+  `term_ended_by_another_units_event`, `terms_reset_at_maturity`); aggregation algebra (`non_additive_aggregation`);
+  position on a network (`position_on_network_effect`); hidden state (`latent_structure_estimation`,
+  `stopped_units_return`, `rival_process_by_state_dependence`); support and units of account (`support_effect`).
+  `skeleton.py open` prints the keys no accepted task teaches.
 - **The approved anatomy** (Part 0): a quantity no record holds, instruments with different blind spots assigned part
-  by part, a target no instrument covers. It is a way of placing new lessons, never a chain to copy, and its
-  commonest corrections are now cards (Part 1d).
+  by part, a target no instrument covers. A way of placing moves, never a chain to copy.
 
-**The stump screen, at the draw** (`references/stump-screen.md`): three to five candidate traps written on paper and
-each put through twenty-two tests (off the closed page, not a reflex, nothing filed, the clean-data test, two records
-at two grains, an assumption the run names and waves through with its precedent and its condition, a plausible
-shallower story, across the data, worth three times the variant battery's spread, the run's alternative ruled out by
-named data, the golden able to measure it, no easier second route, its own member, said out loud, the strongest route
-landing wrong, a referee or a falsification check and never a calibration set, one sentence not covering the members,
-no validation handle, the runs' four routes landing wrong on both sides of a line, and a forward window) before the
-card is registered and before any code; the three strongest independent ones are kept and the table goes in the note's
-`## Stump screen` (`precut.py` from 2026-11-13). The platform's runs are the only measure of difficulty: no judge,
-reader or in-house pass solves the task, so the idea has to hold on paper first.
-
-**Our own live builds against the page** (`skeleton.py closed`): of the builds READY in slots 1 to 10, task8 v20 turns
-on a lesson the read of 2026-11-21 closed (a second reading anchored on the first, measured on scripts also marked
-cold: the calibration card), task1 v6 and task4 v14 turn on lessons next to a card (the completeness card and the
-margin card), and task5 v5 and task9 v4 read open by key (task5's three stumps are recording shares measured against
-an independent count, which a reviewer may read as the completeness card whatever the key says). Among the older
-builds task12, task15, task19 and task21 turn on a closed lesson and task12 and task15 are stacks. Each was registered
-before its card and meets the rule as a WARN; each is a return risk at review, and a re-root moves its deciding lesson
-to the open ground.
+**The stump screen, at the draw** (`references/stump-screen.md`): three candidate stumps written on paper and each
+put through its tests (a move the runs lose and not a fix they know, not a reflex, nothing filed, the clean-data test,
+two records at two grains, an assumption the run names and waves through with its precedent and its condition, a
+plausible shallower story, across the data, worth three times the variant battery's spread, the run's alternative
+ruled out by named data, the golden able to measure it, no easier second route, its own member, said out loud, the
+strongest route landing wrong, a referee or a falsification check and never a calibration set, one sentence not
+covering the members, no validation handle, the runs' four routes landing wrong on both sides of a line, and a
+forward window) before the card is registered and before any code; the two or three strongest independent ones are
+kept and the table goes in the note's `## Stump screen` (`precut.py`). The platform's runs are the only measure of
+difficulty: no judge, reader or in-house pass solves the task, so the idea has to hold on paper first.
 
 ## Part 1d. The core: the review's own run, and stumps of construction
 
@@ -435,20 +400,20 @@ observation-process judgment.** A mechanism of the world carries supporting resu
 the record cannot show it and a referee pins it (a stock no record holds, a balance's residual, an algorithm's
 output to invert: Part 1c's hidden-state rows, never its physics-on-a-shipped-network rows).
 
-**The commonest observation-process corrections are now closed** (the read of 2026-11-21, Part 1c): a group's
-recording completeness from an independent source and a gross-up; a source's bias measured on checked cases and
-divided out; old figures restated to the target basis; everyone followed as assigned where the treatment changes
-who is recorded. An observation-process stump whose whole remedy is one of those is a repeated lesson, however new
-the record. What stays open is an observation process whose **estimator is more than the card's fix**: the share or
+**The commonest observation-process corrections are known to the runs** (Part 1c): a group's recording
+completeness from an independent source and a gross-up; a source's bias measured on checked cases and divided out;
+old figures restated to the target basis; everyone followed as assigned where the treatment changes who is recorded.
+An observation-process stump whose whole remedy is one of those, once named, is a catch, however new the record. A
+hard one has an **estimator that is more than that fix**: the share or
 the bias has no checked sample and no independent count that hands it over, so it is identified from structure
 (cross-reports that pin shares only up to a level, a balance that must close, a randomised arm that is biased like
 the other); two or more recording effects are tangled with each other and with who the units are, so each appears
 only in a joint fit; the record is an algorithm's output and the inversion needs the unit's own state; the sources
-are assigned part by part and the overlap that would calibrate one of them is itself selected. The note's `Closed
-strategies:` line says, for every observation-process stump, what is estimated beyond the nearest card's fix.
+are assigned part by part and the overlap that would calibrate one of them is itself selected. The note's stump
+screen says, for every observation-process stump, what is estimated beyond the known fix.
 
-**What the client's three hardest examples add** (`guidelines/client/examples/1.txt`, `16.txt` and `17.txt`; a profile of
-difficulty, never a chain, and two of the three decide on lessons the page holds closed):
+**What the client's examples add** (all 17 in `references/client-examples-2026-12-08.md`; the three below,
+examples 1, 16 and 17, quoted as the clearest; a profile of difficulty, never a chain):
 - **Each hard step needs its own fitted model, and naming it is not solving it.** "Being told 'the newest
   cohorts return less' is not enough": the cohorts are compared at equal age, a lifetime share is fitted for cohorts
   with little history and every cohort carried forward on a lag profile. "Once named, it is still hard": a pressure
@@ -913,13 +878,13 @@ type), `answer_shape`, `weight` and `chain_signature` (the areas of the results 
 chain and answer shape repeated anywhere on file, the weight of either of the last two builds and the answer shape
 of the last one, then `register`. Personas from `guard.py names`.
 
-**The closed page first.** `python3 .claude/skills/fingerprint/skeleton.py closed` lists the client's 45 closed
-strategies and every card on file against them, and `skeleton.py open` the lessons no accepted task teaches: the
-lesson the call will turn on is chosen off the closed list, from the open ground (Part 1c,
-`references/open-ground.md` Parts 2 and 4), before anything else is drawn. For every candidate stump, write the fix
-in one clause and read it against the page's "the fix already used" lines: a fix that is one of them (a gross-up by a
-share from an independent source, a factor from checked cases, a restated basis, a fitted curve valued at the
-margin, a without-it baseline, a held-out score) is a supporting step, whatever the record looks like.
+**The library first.** Read `references/client-examples-2026-12-08.md` and write the decision as a threshold with
+its estimate as two to four layers (a product or a sum), each layer owned by a different file; take the hard steps
+from the menu of moves where this world's process produces them, from two or more families (Part 1c). For every
+candidate, write the fix in one clause: a fix that is complete once named (a gross-up, one factor, a restated basis,
+a filter or a join) is a demanding step at most; a fix that still needs a fitted or rebuilt estimate once named is a
+hard step. Three candidates are screened, and the first core that clears level 4 with its margin designed in is the
+one built (`build-pipeline`, Speed).
 
 **The skeleton before the chain.** `python3 .claude/skills/fingerprint/skeleton.py lessons --min 2` lists every
 lesson already taught twice (by the client's accepted and level 3 tasks and our approved builds,
@@ -984,10 +949,10 @@ cutover as the answer; a validated decoy; a grouping alone; an estimator family 
 
 - [ ] Card registered with analysis type, answer shape, weight and chain signature; `guard.py mechanisms` and `slots`
       read; the abstraction sentence written and not writable against a build on file
-- [ ] The deciding lesson off the client's closed page, all 45 cards (`skeleton.py closed`; no
-      `skeleton.lesson_closed` or `lesson_closed_stack`, every `lesson_closed_near` answered), every closed lesson a
-      supporting step with its own route leaving the call standing, and the Frontier check's `Closed strategies:`
-      line written; no stump whose whole remedy is a card's "fix already used"
+- [ ] The hard steps drawn from the stump library (`references/client-examples-2026-12-08.md`) or the open ground,
+      put where this dataset's process produces them, from two or more families, each needing a fitted or rebuilt
+      estimate after it is named (Part D's test: no stump whose discovery is its remedy); no example's chain, question
+      template or answer shape; the closed page read as reference only
 - [ ] Three or more independent steps, two or more hard (the page of 12/07): every stump in exactly one step, each
       step owning two or more asked figures that move with its own stumps only (`corelib.py`, `steps independent`),
       each step's result asked for in the decision's words and stated in its "Independent step N" section; the
@@ -997,7 +962,7 @@ cutover as the answer; a validated decoy; a grouping alone; an estimator family 
       higher than the last); every hard step reachable from the prompt, the data and the documents
 - [ ] The card's skeleton clear in `skeleton.py check` (no BLOCK: no severity 1 or 2 against anything on file, a
       client task or the slot's lineage, no severity 3 on a thin chain, a thin chain's deciding lesson not taught
-      twice, no more than half the chain taught or closed, no house shell); the `## Frontier check` written (precedents
+      twice, no more than half the chain taught, no house shell); the `## Frontier check` written (precedents
       for every careful-column loss, the shallow path's own checks, the assumption made false, forcing on both sides,
       the noun swap); the cited pair estimate 45 or under
 - [ ] The core first (Part 1d): every open member opened by an observation-process judgment; the stump screen's

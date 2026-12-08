@@ -10,7 +10,9 @@ effort: xhigh
 
 Do the stump architect's work for `$ARGUMENTS` in this thread. Read `.claude/agents/stump-architect.md` and follow it
 as written: it is the whole contract, and `stumping` Part 1d is the rule behind it. The only difference from the
-spawned agent is that you are the main thread, so you also commit.
+spawned agent is that you are the main thread, so you also commit. Start from the stump library
+(`stumping/references/client-examples-2026-12-08.md`), screen three candidates, take the first core that clears level
+4 with its margin designed in, and keep to the two-hour box (`build-pipeline`, Speed).
 
 - `taskNN <domain> <analysis type>` or `new ...`: stages 0 to 2 for a new build.
 - `taskNN from 1`: a re-root. Read the build's `## Tried and rejected`, its `runs/` and every review pasted there

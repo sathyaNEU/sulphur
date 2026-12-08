@@ -23,15 +23,16 @@ People: <from guard.py names>
 
 ## Stump screen
 
-Written at the draw, before the card is registered and before any code (`references/stump-screen.md`). Three to five
-candidate traps, each through the twenty-two tests (1 off the closed page, 2 not a reflex, 3 nothing filed, 4 clean
+Written at the draw, before the card is registered and before any code (`references/stump-screen.md`). Three
+candidate traps from the stump library (`references/client-examples-2026-12-08.md`) or the open ground, each through
+the twenty-two tests (1 a move the runs lose and not a fix they know, 2 not a reflex, 3 nothing filed, 4 clean
 data, 5 two records, 6 the waved-through assumption with its precedent and its condition, 7 a plausible shallower
 story, 8 across the data, 9 worth three times the family's spread, 10 the run's alternative ruled out by named data,
 11 the golden can measure it, 12 no easier second route, 13 its own member, 14 said out loud, 15 the strongest route
 lands wrong, 16 a referee or a falsification check, never a calibration set, 17 one sentence does not cover the
 members, 18 no validation handle, 19 the runs' four routes land wrong on both sides of a line, 20 a forward window, 21 no construction tell, 22 the
 coded one-fact shortcut fails);
-the three strongest independent ones kept.
+the two or three strongest independent ones kept.
 
 | Candidate trap | The assumption a run waves through (precedent) | The second record that refutes it | Tests failed | Kept |
 |---|---|---|---|---|
@@ -204,10 +205,9 @@ Forcing: <the line; the golden family's spread and its nearest distance to the l
 Noun swap: <the nearest task on file or in the client's library by skeleton.py check, its nouns swapped into this
   one, and the elements that carry across unchanged (decision form, lessons, detection, moves, file roles, answer
   pattern); severity none>
-Closed strategies: <the lesson the call turns on, the client's closed card nearest it (skeleton.py closed, all 45)
-  and how its mechanism or fix differs; for every stump, what is estimated beyond the nearest card's "fix already
-  used"; each closed lesson the chain keeps as a supporting step, the effort.json route that applies it alone and
-  the answer that route files, the golden call standing>
+Closed strategies: <optional since the author's ruling of 2026-12-08 (skeleton.CLOSED_ENFORCED False; precut.py
+  passes it as not required): where a step's move is on the client's closed page, what this world's estimator does
+  beyond the page's fix>
 Run routes: <the four routes frontier runs take, each implemented in core.py's run_routes: generous (every
   correction the pack suggests at full strength, the uncertainty integrated), calibrated (end to end on any slice
   that observes the target or a stump's quantity, or "none" and why), hedge (every signal noticed and kept as a
@@ -296,10 +296,10 @@ Free: <what the build decides on its own: nouns beyond the people, Layer 1 textu
 - The same chain of areas in the same order with the same answer shape as a build on file.
 - For a card registered from `skeleton.RULE_FROM` on (a WARN before it): a missing `## Frontier check` label, a
   precedent id that is unknown or a reflex, or a skeleton BLOCK (severity 1 to 3 against a build on file, a client
-  task or the slot's own lineage; the deciding lesson already taught twice; more than half the chain's lessons taught
-  or closed; a decision form on four live builds). From `skeleton.CLOSED_FROM` on: a missing `Closed strategies:`
-  line, a deciding lesson on the client's closed page, or a chain of closed lessons only (a lesson closed by a later
-  read of the page binds every card registered after that read). From `precut.RUNS_FROM` on: a missing `Run routes:`,
+  task or the slot's own lineage; the deciding lesson already taught twice; more than half the chain's lessons taught;
+  a decision form on four live builds). While `skeleton.CLOSED_ENFORCED` is True (False since the author's ruling of
+  2026-12-08): a missing `Closed strategies:` line, a deciding lesson on the client's closed page, or a chain of
+  closed lessons only. From `precut.RUNS_FROM` on: a missing `Run routes:`,
   `Validation handles:` or `Forward window:` line, and in `corelib` a run route missing or filing the golden's call,
   misses on one side of the line only, or a referee shipped with no calibrated route priced. A settled build filed
   under the guidelines of 11/20 keeps its `Decisive steps:` line and the legacy rubric rows as WARNs.

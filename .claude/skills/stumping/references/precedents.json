@@ -1,5 +1,5 @@
 {
- "_about": "Where frontier runs have actually lost (kind loss), named an assumption and waved it through (kind named_assumption), or made a move unprompted (kind reflex). effort.py reads it: every result the careful but hurried pass grades Missed or Partly cites at least one loss or named_assumption id whose class matches the kind of move the result prices; an uncited cell is graded Right, because a paper estimate with no run behind it came back 40 to 60 points high in every Sulfur round (38.4 measured about 97, 46.5 about 95, 16.2 about 73, 46.7 about 70). A reflex is priced Right in the careful column whatever the design says. Sources are the Sulfur run record (stumping/references/sulfur-record.md and each task's runs/), the client's depth scale with its task detail (guidelines/client/depth-scale-2026-11-09-detail.md), the example library (guidelines/client/examples/, with examples 1, 16 and 17 as the pages read on 2026-11-21 as L56 to L67, N40, N41 and R94 to R97) and the client's review pages of approved tasks outside our dataset (L39 to L44, N32, R57 to R60; those tasks are not filed, so each entry carries the reviewer's record in general terms). A new id is added only from a run or a client page, never from a design. A named assumption or loss cited for a stump transfers only with its condition: every one on file was waved through or lost because no shipped file let the run score it, so a citation for a stump whose pack ships a file that scores the stump's own quantity prices nothing (stump-screen test 18).",
+ "_about": "Where frontier runs have actually lost (kind loss), named an assumption and waved it through (kind named_assumption), or made a move unprompted (kind reflex). effort.py reads it: every result the careful but hurried pass grades Missed or Partly cites at least one loss or named_assumption id whose class matches the kind of move the result prices; an uncited cell is graded Right, because a paper estimate with no run behind it came back 40 to 60 points high in every Sulfur round (38.4 measured about 97, 46.5 about 95, 16.2 about 73, 46.7 about 70). A reflex is priced Right in the careful column whatever the design says. Sources are the Sulfur run record (stumping/references/sulfur-record.md and each task's runs/), the client's depth scale with its task detail (guidelines/client/depth-scale-2026-11-09-detail.md), the example library (guidelines/client/examples/, with examples 1, 16 and 17 as the pages read on 2026-11-21 as L56 to L67, N40, N41 and R94 to R97) the client's handbook export of 2026-12-08 (guidelines/client/examples-and-prompts-2026-12-08.md, its 17 end-to-end examples' records of the runs, read as L72 to L113 and N49 to N51), and the client's review pages of approved tasks outside our dataset (L39 to L44, N32, R57 to R60; those tasks are not filed, so each entry carries the reviewer's record in general terms). A new id is added only from a run or a client page, never from a design. A named assumption or loss cited for a stump transfers only with its condition: every one on file was waved through or lost because no shipped file let the run score it, so a citation for a stump whose pack ships a file that scores the stump's own quantity prices nothing (stump-screen test 18).",
  "precedents": [
   {
    "id": "L01",
@@ -1792,6 +1792,366 @@
    "move": "four-cell logistic regression on backward shift-rotation direction and cross-desk swap indicators when explicit shift-type chains and planned 2027 backward/swap shares are supplied",
    "source": "ag_task5/runs/arch1_run1.md (platform run 1 pasted 2026-12-08)",
    "quote": "Forward cycle defined DAY_0600->AFTERNOON_1400->NIGHT_2200->DAY_0600; all other transitions backward/skip. Pooled logit: intercept -4.514756, backward +1.334324, swap +1.360253"
+  },
+  {
+   "id": "L72",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "a friction change valued only by its direct, same-session loss at the observed conversion rate, with no fitted later effect on the same users",
+   "source": "the client's handbook export of 2026-12-08, example 4 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a product option comparison, behavioural modelling); the quote is the page's record of the runs",
+   "quote": "valued the feed as launches saved before render at the rendered-launch order rate, one assuming \"no separate browsing effect\""
+  },
+  {
+   "id": "L73",
+   "kind": "loss",
+   "class": "dismissed own evidence",
+   "move": "measured the effect that decides whether an old experiment transports, then set it aside as sparse and applied the experiment as it stood",
+   "source": "the client's handbook export of 2026-12-08, example 4 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a product option comparison, behavioural modelling); the quote is the page's record of the runs",
+   "quote": "counted raw first-launch exits, 52 of 130 against 83 of 421, then set them aside as \"sparse\" and not a causal interaction"
+  },
+  {
+   "id": "L74",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "an effect size borrowed from an unrelated incident in the record instead of fitted on the panel the decision runs on",
+   "source": "the client's handbook export of 2026-12-08, example 4 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a product option comparison, behavioural modelling); the quote is the page's record of the runs",
+   "quote": "took its return effect from last December's Cebu and Mandaue CDN fault"
+  },
+  {
+   "id": "L75",
+   "kind": "loss",
+   "class": "dismissed own evidence",
+   "move": "computed the effect weighted to the unit the decision counts, above the flip point, then wrote the decision on the pooled figure",
+   "source": "the client's handbook export of 2026-12-08, example 5 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a panel elasticity carried to the decision's unit); the quote is the page's record of the runs",
+   "quote": "computed the instrumented, rider-weighted elasticity at 0.49, already above the 0.42 flip point ... It then wrote the memo on the unweighted figure"
+  },
+  {
+   "id": "L76",
+   "kind": "loss",
+   "class": "unfinished chain",
+   "move": "a same-period effect where the response builds over months, pooled across very different units, with a straight-line term for a shock that builds by event time",
+   "source": "the client's handbook export of 2026-12-08, example 5 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a panel elasticity carried to the decision's unit); the quote is the page's record of the runs",
+   "quote": "a same-month elasticity of 0.29, pooled across agencies, and a straight-line ride-hailing term"
+  },
+  {
+   "id": "L77",
+   "kind": "loss",
+   "class": "self-confirming check",
+   "move": "a sensitivity grid that moves only the one pooled number, so it never reaches the flip point the heterogeneity implies",
+   "source": "the client's handbook export of 2026-12-08, example 5 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a panel elasticity carried to the decision's unit); the quote is the page's record of the runs",
+   "quote": "built a sensitivity grid that moved only that single pooled number, so it never reached the 0.42 where the call flips"
+  },
+  {
+   "id": "L78",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "a raw site-to-site ratio taken at face value when the sites differ in who they serve; the comparison has to be made within the patients' own area",
+   "source": "the client's handbook export of 2026-12-08, example 6 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a pilot transferred to new sites); the quote is the page's record of the runs",
+   "quote": "Every run took the HIV program's site comparison at face value"
+  },
+  {
+   "id": "L79",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "adjusted the transfer for the covariates at hand but not the one that carries the confound",
+   "source": "the client's handbook export of 2026-12-08, example 6 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a pilot transferred to new sites); the quote is the page's record of the runs",
+   "quote": "adjusted the HIV ratios for acuity, age, sex, substance use and housing ... but not home area, and still reported 94.2 patients"
+  },
+  {
+   "id": "L80",
+   "kind": "loss",
+   "class": "self-confirming check",
+   "move": "stress tests that move the anchor a little instead of replacing it, so no scenario reaches the corrected value",
+   "source": "the client's handbook export of 2026-12-08, example 6 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a pilot transferred to new sites); the quote is the page's record of the runs",
+   "quote": "The runs tested their uptake rather than replacing it ... No scenario got near a within-area ratio"
+  },
+  {
+   "id": "L81",
+   "kind": "loss",
+   "class": "unfinished chain",
+   "move": "the right structure for a depleting pool, with the yield still fitted on the pilot's already-screened frequent users",
+   "source": "the client's handbook export of 2026-12-08, example 6 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a pilot transferred to new sites); the quote is the page's record of the runs",
+   "quote": "The two runs that modeled home area and prior ED visits with a depleting pool landed at 1.05% ... and 1.01% ... against the golden's 0.66%"
+  },
+  {
+   "id": "L82",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "the volunteers' level carried to a compelled population with no within-person effect, so selection is read as place",
+   "source": "the client's handbook export of 2026-12-08, example 7 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a forecast for a workforce never observed); the quote is the page's record of the runs",
+   "quote": "carried the smaller hospitals' grade and specialty levels to the university hospitals with no place effect"
+  },
+  {
+   "id": "L83",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "a rollout ramp measured per new user from their own start, where the decision needs it per unit in post from the compulsory date",
+   "source": "the client's handbook export of 2026-12-08, example 7 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a forecast for a workforce never observed); the quote is the page's record of the runs",
+   "quote": "ramped new users at about 50 and 80 per cent of a settled month in their first two months, as if every compelled clinician started on the compulsory date"
+  },
+  {
+   "id": "L84",
+   "kind": "loss",
+   "class": "dismissed own evidence",
+   "move": "its own sensitivity showed the call move, flagged as material, and the base case kept",
+   "source": "the client's handbook export of 2026-12-08, example 7 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a forecast for a workforce never observed); the quote is the page's record of the runs",
+   "quote": "showed that full throughput from day one would take the fourth quarter to 12.10 per cent and the ceiling to 14 ... but kept no place effect"
+  },
+  {
+   "id": "L85",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "one pooled seasonal factor applied to every region where the regions' own leading series diverge",
+   "source": "the client's handbook export of 2026-12-08, example 8 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a multiplied risk built layer by layer); the quote is the page's record of the runs",
+   "quote": "forecast one statewide factor (1.638 and 1.66) and applied it to every district"
+  },
+  {
+   "id": "N49",
+   "kind": "named_assumption",
+   "class": "dismissed own evidence",
+   "move": "the survey's final variable used as given, its recall error named as an assumption and left in",
+   "source": "the client's handbook export of 2026-12-08, example 8 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a multiplied risk built layer by layer); the quote is the page's record of the runs",
+   "quote": "listed \"non-card recall accuracy\" as a structural assumption; another ran a card-based adjustment but kept it out of the central estimate"
+  },
+  {
+   "id": "L86",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "a measurement correction made with the obvious rate, which depends on local prevalence, instead of the error rate that transfers",
+   "source": "the client's handbook export of 2026-12-08, example 8 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a multiplied risk built layer by layer); the quote is the page's record of the runs",
+   "quote": "with the share of recalled vaccinations the card contradicted (10%) ... The rate that transfers is the false-yes rate among people with no dose on the card"
+  },
+  {
+   "id": "L87",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "the central case taken as the expected case where the value sits beyond a one-sided threshold",
+   "source": "the client's handbook export of 2026-12-08, example 9 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a contract valued as an option on the tail); the quote is the page's record of the runs",
+   "quote": "All 4 runs ended at or below this figure, so their weather and outage modelling never brought in the forecast's own misses"
+  },
+  {
+   "id": "N50",
+   "kind": "named_assumption",
+   "class": "dismissed own evidence",
+   "move": "measured the forecast's own misses and used them only as a scenario of what would have to be true",
+   "source": "the client's handbook export of 2026-12-08, example 9 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a contract valued as an option on the tail); the quote is the page's record of the runs",
+   "quote": "\"A one-standard-deviation upside surprise at horizon four is large but not the expected case\""
+  },
+  {
+   "id": "L88",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "the correlation measured on day-to-day noise where the one that matters is between multi-year forecast misses",
+   "source": "the client's handbook export of 2026-12-08, example 9 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a contract valued as an option on the tail); the quote is the page's record of the runs",
+   "quote": "found price and load residuals \"essentially uncorrelated (about 0.03)\", but that was day-to-day noise"
+  },
+  {
+   "id": "L89",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "a slope averaged over recent periods while it is still rising with a driver that keeps growing",
+   "source": "the client's handbook export of 2026-12-08, example 9 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a contract valued as an option on the tail); the quote is the page's record of the runs",
+   "quote": "Holding load per degree day at the last three winters' 2.02 MW gives 3,546 MWh and 133,978 dollars, under the fees"
+  },
+  {
+   "id": "L90",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "each transaction scored on its own with every counterparty's behaviour held fixed, which is the one thing the policy change does not do",
+   "source": "the client's handbook export of 2026-12-08, example 10 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a policy evaluation with behavioural feedbacks); the quote is the page's record of the runs",
+   "quote": "put the direct cost of the lost quote at +1.47 to +1.51 cents before any offset, and all 4 said no"
+  },
+  {
+   "id": "L91",
+   "kind": "loss",
+   "class": "stopped at the first story",
+   "move": "found one feedback at the right size and stopped, so the remaining gap the other feedbacks close stayed open",
+   "source": "the client's handbook export of 2026-12-08, example 10 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a policy evaluation with behavioural feedbacks); the quote is the page's record of the runs",
+   "quote": "measured a leak to later tickets ... and concluded the leak \"is not enough to pay for losing a dealer in the auction\""
+  },
+  {
+   "id": "L92",
+   "kind": "loss",
+   "class": "self-confirming check",
+   "move": "tested the reaction on the wrong conditioning variable and found nothing",
+   "source": "the client's handbook export of 2026-12-08, example 10 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a policy evaluation with behavioural feedbacks); the quote is the page's record of the runs",
+   "quote": "checked whether dealers quote differently on longer lists and found nothing (+0.04 cents)"
+  },
+  {
+   "id": "L93",
+   "kind": "loss",
+   "class": "self-confirming check",
+   "move": "trusted a validation run on the book whose flows cancel the omitted cost, so the clean calibration says nothing about the new book",
+   "source": "the client's handbook export of 2026-12-08, example 11 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a cost model carried to a new book); the quote is the page's record of the runs",
+   "quote": "The desk's checks by participation decile and volatility quintile pass. They cannot see a cost that the core book's balanced flows cancel"
+  },
+  {
+   "id": "L94",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "a convenient gradient fitted as a stand-in for omitted terms that have to be constructed and fitted jointly",
+   "source": "the client's handbook export of 2026-12-08, example 11 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a cost model carried to a new book); the quote is the page's record of the runs",
+   "quote": "Three runs found eta rising with dollar volume and charged the sleeve about 0.46"
+  },
+  {
+   "id": "N51",
+   "kind": "named_assumption",
+   "class": "dismissed own evidence",
+   "move": "tried the right terms on the wrong data and dropped them",
+   "source": "the client's handbook export of 2026-12-08, example 11 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a cost model carried to a new book); the quote is the page's record of the runs",
+   "quote": "\"Industry terms did not improve out-of-time fit and are not used\""
+  },
+  {
+   "id": "L95",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "an official population series that drifts between censuses projected forward as it stands",
+   "source": "the client's handbook export of 2026-12-08, example 12 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a capacity forecast from two reconstructed factors); the quote is the page's record of the runs",
+   "quote": "projected the December returns forward by matched intercensal phase, 39,239 residents"
+  },
+  {
+   "id": "L96",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "a census aged forward by deaths without checking its coverage against cohorts that have died out",
+   "source": "the client's handbook export of 2026-12-08, example 12 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a capacity forecast from two reconstructed factors); the quote is the page's record of the runs",
+   "quote": "aged the 2021 census forward without that correction (30,790 and 30,614 residents)"
+  },
+  {
+   "id": "L97",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "a share of time read from a count of files or forms whose frequency depends on the state being measured",
+   "source": "the client's handbook export of 2026-12-08, example 12 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a capacity forecast from two reconstructed factors); the quote is the page's record of the runs",
+   "quote": "No run modeled visit frequency or time in class"
+  },
+  {
+   "id": "L98",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "a closure read as a one-off step at its first months' plateau while its load keeps building for years",
+   "source": "the client's handbook export of 2026-12-08, example 13 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a capacity forecast after a closure); the quote is the page's record of the runs",
+   "quote": "\"Ridgeway and Morland are one-off level changes\""
+  },
+  {
+   "id": "L99",
+   "kind": "loss",
+   "class": "stopped at the first story",
+   "move": "counted only the direct transfers and missed the stream that kept arriving",
+   "source": "the client's handbook export of 2026-12-08, example 13 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a capacity forecast after a closure); the quote is the page's record of the runs",
+   "quote": "\"Ridgeway: 37 placements, not 264\""
+  },
+  {
+   "id": "L100",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "an all-years seasonal pattern that averages a recent regime with a decade of the old one",
+   "source": "the client's handbook export of 2026-12-08, example 13 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a capacity forecast after a closure); the quote is the page's record of the runs",
+   "quote": "An all-years seasonal pattern puts the February rise at about 21 beds instead of 70 to 75"
+  },
+  {
+   "id": "L101",
+   "kind": "loss",
+   "class": "dismissed own evidence",
+   "move": "off-schedule samples set aside as unrepresentative instead of tested in a model that holds weather and production",
+   "source": "the client's handbook export of 2026-12-08, example 14 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a source apportionment with hidden dynamics); the quote is the page's record of the runs",
+   "quote": "noted that \"make-ups are off-calendar and can be unrepresentative ...\" and set them aside rather than testing them"
+  },
+  {
+   "id": "L102",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "a level left when the source is off read as fixed background instead of a stock the source refills",
+   "source": "the client's handbook export of 2026-12-08, example 14 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a source apportionment with hidden dynamics); the quote is the page's record of the runs",
+   "quote": "Two read the outage-day level as legacy dust that throughput does not touch (\"Only the former scales\")"
+  },
+  {
+   "id": "L103",
+   "kind": "loss",
+   "class": "unfinished chain",
+   "move": "fitted the stock's decay after a change and held it independent of the driver, so a higher throughput never refills it",
+   "source": "the client's handbook export of 2026-12-08, example 14 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a source apportionment with hidden dynamics); the quote is the page's record of the runs",
+   "quote": "fitted a dust term that \"re-equilibrates\" after the baghouse ... then held it independent of production"
+  },
+  {
+   "id": "L104",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "the claimants' deficits paid as the cost, carrying items the arrangement excludes, in every year whether or not it stands out from the comparison group",
+   "source": "the client's handbook export of 2026-12-08, example 15 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a difference-in-differences costing); the quote is the page's record of the runs",
+   "quote": "set capped provisions that paid all four claim-years (NOK 796 and 809 million)"
+  },
+  {
+   "id": "L105",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "an annual excess prorated to the days after a go-live, when the annual data show the cost came before it",
+   "source": "the client's handbook export of 2026-12-08, example 15 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a difference-in-differences costing); the quote is the page's record of the runs",
+   "quote": "cut or capped Nord-Trondelag 2024 (to NOK 18.6, 36.2 and 98.7 million)"
+  },
+  {
+   "id": "L106",
+   "kind": "loss",
+   "class": "dismissed own evidence",
+   "move": "paid a positive point estimate that untreated units exceed in the same year",
+   "source": "the client's handbook export of 2026-12-08, example 15 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a difference-in-differences costing); the quote is the page's record of the runs",
+   "quote": "Five of the 8 runs paid some 2025 amount"
+  },
+  {
+   "id": "L107",
+   "kind": "loss",
+   "class": "narrow look at broad data",
+   "move": "priced one cost channel and left out the larger one the accounts carry",
+   "source": "the client's handbook export of 2026-12-08, example 15 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a difference-in-differences costing); the quote is the page's record of the runs",
+   "quote": "Pricing labour without lost activity income understates Mo/re og Romsdal"
+  },
+  {
+   "id": "L108",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "a published rate taken as comparable across a reporting-standard change the publisher's notes record",
+   "source": "the client's handbook export of 2026-12-08, example 16 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a threshold decision on administrative counts); the quote is the page's record of the runs",
+   "quote": "Six runs read \"comparable basis\" as standardising offence mix and continuing jurisdictions only"
+  },
+  {
+   "id": "L109",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "counting noise taken as the whole uncertainty where the adjacent-period record shows the large units move about twice as far",
+   "source": "the client's handbook export of 2026-12-08, example 16 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a threshold decision on administrative counts); the quote is the page's record of the runs",
+   "quote": "On the comparable basis this gives 3,729 and funds five teams"
+  },
+  {
+   "id": "L110",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "a ranking carried by one window where the decision asks for a fall that holds in two",
+   "source": "the client's handbook export of 2026-12-08, example 16 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a threshold decision on administrative counts); the quote is the page's record of the runs",
+   "quote": "Ranking on 2025 alone favours Richmond or Mission, and the largest raw loss favours Surrey"
+  },
+  {
+   "id": "L111",
+   "kind": "loss",
+   "class": "dismissed own evidence",
+   "move": "named observer turnover as a caveat and compared each route with itself, so who counted changed under the comparison",
+   "source": "the client's handbook export of 2026-12-08, example 17 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a monitoring-survey trend); the quote is the page's record of the runs",
+   "quote": "listed \"observer turnover (16 of 30 shared routes changed observer sets)\" among its caveats and adjusted nothing"
+  },
+  {
+   "id": "L112",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "a reference crosswalk followed literally through its synonym links to the wrong entity",
+   "source": "the client's handbook export of 2026-12-08, example 17 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a monitoring-survey trend); the quote is the page's record of the runs",
+   "quote": "Following ITIS links from Vermivora pinus gives Pine Warbler"
+  },
+  {
+   "id": "L113",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "a test run on a different window and family than the prompt asks for",
+   "source": "the client's handbook export of 2026-12-08, example 17 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a monitoring-survey trend); the quote is the page's record of the runs",
+   "quote": "Three runs named declines only on 2010-2025 trends, over families of 28 to 160 tests"
   }
  ]
 }

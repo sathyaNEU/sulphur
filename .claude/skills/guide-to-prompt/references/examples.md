@@ -44,5 +44,7 @@ and the hours a case of each kind will take from start to finish under the new a
 households, the amounts owed and the cost by region, with "show how you got from the data to each figure") and name
 no method. The runs lost one move short of fitting: a signal kept as a sensitivity check, a cut-off in place of a
 model, two tangled effects read one at a time, a stream extrapolated from itself, today's level taken as normal.
-The client's announcement of 2026-11-21 says of the library "Do NOT just copy them, they are likely already overused
-stumps": two of the three decide on lessons its closed page holds (`../../stumping/references/open-ground.md` Part 4).
+The client's announcement of 2026-11-21 says of the library "Do NOT just copy them": learn the move, never the task.
+All 17 examples and the example prompts by domain group are in
+`guidelines/client/examples-and-prompts-2026-12-08.md`, read move by move in
+`../../stumping/references/client-examples-2026-12-08.md`.

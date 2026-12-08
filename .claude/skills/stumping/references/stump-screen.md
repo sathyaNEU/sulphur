@@ -1,7 +1,7 @@
 # The stump screen: on paper, before any code
 
 Most of a returned build's cost was spent building an idea that a careful run's reflexes, a filed sentence or the
-client's closed page had already given away. This screen kills those ideas in fifteen minutes, before the card is
+client's examples had already shown the runs make. This screen kills those ideas in fifteen minutes, before the card is
 registered and before a line of the generator exists. The platform's two runs are the only measure of difficulty;
 nothing in-house solves the task, so the idea has to be right before it is built.
 
@@ -9,7 +9,8 @@ nothing in-house solves the task, so the idea has to be right before it is built
 
 0. Put the world through test 0 below before any trap is written. A world that fails it dies in one line,
    whatever its traps would have been.
-1. Write three to five candidate traps for the draw, one line each: the part of the decision's quantity that no record
+1. Write three candidate traps for the draw, one line each, taken from the stump library's menu of moves
+   (`client-examples-2026-12-08.md`) where this world's process produces them: the part of the decision's quantity that no record
    holds and the observation process that hides it, the parameter a run must set to reach the figure and the default
    it reaches for (a pooled value, today's level, a literature constant, the same as another group, independence, a
    pro-rata split, the face value), the second record that refutes the default without scoring the parameter, and what
@@ -19,17 +20,17 @@ nothing in-house solves the task, so the idea has to be right before it is built
    never as a trap (`../SKILL.md` Part 1d).
 2. Put each candidate through the twenty-two tests below. One NO drops it; do not repair a candidate by writing a sentence
    into a document. **Test 1 comes first and is read by the fix**: write the step left once the trap is named, in one
-   clause, read it against each card's "the fix already used", and dry-run the lessons through `guard.py check` before
-   anything else is written; lessons are counted by mechanism and fix, never by the vocabulary key they are filed
-   under. **A paper NO is final on two grounds only**: the fix is a closed card's, or one sentence of help rescues two
+   clause, and dry-run the lessons through `guard.py check` before anything else is written. **A paper NO is final on
+   two grounds only**: the fix is complete work once named (a catch), or one sentence of help rescues two
    candidates. Every other doubt is a route and is measured: a run's first move, the hint's rule applied on the
    finest cells the files allow, and a calibration on any slice that observes the target are each coded in
    `generator/core.py` and priced on both rubrics, and the candidate dies only where that route files the golden's
    call or earns over the bar. Seven paper screens stacked on one another passed none of thirty candidate forms in
    one batch; the two forms then coded and measured (task30 and task31, architecture 3 each) both reached CORE PASS.
-3. Keep the three strongest that are independent of one another (no one sentence of help rescues two of them) and
-   write the table into the design note's `## Stump screen` section: each candidate, its twenty-two answers, kept or
-   dropped and why.
+3. Keep the two or three strongest that are independent of one another (no one sentence of help rescues two of them)
+   and write the table into the design note's `## Stump screen` section: each candidate, its answers, kept or dropped
+   and why. The first set that clears level 4 with its margin designed in is the one built (`build-pipeline`, Speed);
+   do not screen a fourth candidate to look for level 5.
 4. Only then register the card, prototype the numbers in a scratch script and write the generator.
 
 ## Test 0: the world, before any trap is written
@@ -59,24 +60,22 @@ and every trap dies at test 15 or 18 however good it is.
 
 ## The twenty-two tests (every kept trap answers YES to all twenty-two)
 
-1. **Off the closed page.** Not one of the client's 45 closed strategies
-   (`guidelines/client/learning-modules/overused-strategies-2026-11-21.md`; same mechanism and the same kind of fix is
-   the same lesson, whatever the domain). Write the candidate's fix in one clause and read it against each card's "the
-   fix already used": a gross-up by a share from an independent source, a factor from checked cases, a basis restated,
-   a curve fitted and valued at the margin, a knock-on carried period by period, a without-it baseline, a shape
-   learned from units that reached the range and a held-out score are all cards (`open-ground.md` Part 1). A closed
-   lesson can only support: its omission alone leaves the golden call standing. Every candidate is read first against
-   the calibrated-source card by its fix ("measure the bias on cases where both the source and a checked value exist,
-   and correct every reading with it (by group where the bias varies)"; same mechanism and the same kind of fix): a
-   bias or recording effect sized on cases where the source and a checked value both exist is that card, by group or
-   not, however the factor is then applied; a single recording effect fitted on one named field or one-join covariate
-   (a time since sampling, a logged condition) is test 18's strongest route where a shipped file checks it, and is
-   priced on test 19's run routes where nothing does; two or more recording effects that bias each other's estimate
-   when each is fitted alone, with no checked sample, separated by one joint fit and proved on a signal the recording
-   conditions cannot move, are open (`open-ground.md`, recording effects tangled together; the client's example 17,
-   L56 to L58), and so is a recording stump whose estimator is a conservation residual, a recording algorithm inverted
-   or a state the record never held. Where each effect can be fitted alone on its own logged condition, the runs land
-   every member, so such a world lives only where nothing shipped checks either correction.
+1. **A move the runs lose, not a fix they know.** Take the candidate from the stump library
+   (`client-examples-2026-12-08.md`, the client's 17 examples move by move) or the open ground (`open-ground.md`),
+   placed where this world's own process produces it. The client's closed strategies page
+   (`guidelines/client/learning-modules/overused-strategies-2026-11-21.md`) is reference only since the author's
+   ruling of 2026-12-08: any of its lessons may carry the step. Write the step left once the trap is named, in one
+   clause. If that clause is complete work once named (a gross-up by one share, one factor from both-observed cases, a
+   restated basis, a filter, a join, a re-key), the candidate is a catch and at most a demanding step; it is hard where,
+   once named, it still needs a fitted or rebuilt estimate: two or more recording effects that bias each other's
+   estimate when each is fitted alone, separated by one joint fit and proved on a signal the recording conditions
+   cannot move (the client's example 17, L56 to L58); a shape or a rate fitted where the runs cut at a threshold; a
+   cohort or population replayed where the runs extrapolate the stream; a state the record never held; a conservation
+   residual; a recording algorithm inverted. A single recording effect fitted on one named field or one-join covariate
+   is test 18's strongest route where a shipped file checks it, and is priced on test 19's run routes where nothing
+   does; where each effect can be fitted alone on its own logged condition, the runs land every member, so such a
+   world lives only where nothing shipped checks either correction. Dry-run the lessons through `guard.py check`
+   (one task per lesson and no reskin still hold).
 2. **Not a reflex.** No move a careful run makes unprompted settles it (`precedents.json` reflexes: completing
    reporting lags, de-duplicating, a constant-unit panel, re-weighting to the target's mix, the field's textbook
    estimator, hold-outs, back-tests, bootstraps). If that battery executed perfectly lands inside the band, it is not
@@ -187,11 +186,11 @@ and every trap dies at test 15 or 18 however good it is.
    to estimate (L53, examples 16 and 17). So the parameter is identified only through a covariate the run must build
    from another file (days to each interview's own deadline, the queue a case opened under, each customer's use count
    across two systems) or through an internal consistency check, and test 16's falsification check is how the golden
-   shows it; a file that measures the parameter for some units is the closed calibration card (test 1). A stump is
+   shows it; a file that measures the parameter for some units hands it over (a catch, test 1). A stump is
    live only when (a) a run that fits every free parameter on the pack as shipped cannot recover it without a
    covariate built from a second file or a joint fit with a tangled neighbour, (b) its default passes the back-test a
    run does on the history, because the world's process is weaker there, and (c) the process that moves the forward
-   window is not a closed card's fix. No collocated pair ships for any stump's parameter (two heights or two sensors
+   window needs a fitted estimate once named, not one known fix. No collocated pair ships for any stump's parameter (two heights or two sensors
    at one site, a total beside a tally). **The strongest run's route is priced at full strength on the shipped fields
    wherever a shipped file lets a run check the correction** (a validation handle, a calibration slice, a target or an
    account observed at the members: test 0) **and on every mechanism of the world the rows carry**: every field the
@@ -218,9 +217,9 @@ and every trap dies at test 15 or 18 however good it is.
    extrapolates to full sight, because the full record is the smooth limit of the record at successive depths. So a
    live recording stump turns on an unfiled parameter of the recording, identified by a joint fit or by a covariate
    built from another file, and no near-complete subsample hands that parameter over. **An unfiled parameter is still
-   a closed card when its fix is the card's**: a bias sized on cases where the source and a checked value both exist,
-   by group or not, is the calibrated-source card (test 1), and a shield's solar gain, a gauge's undercatch or a
-   sensor's offset sized that way is that card whatever else the record carries; a quantity read off as the residual
+   a catch when its fix is complete once named**: a bias sized on cases where the source and a checked value both
+   exist, by group or not, hands the factor over (test 1), and a shield's solar gain, a gauge's undercatch or a
+   sensor's offset sized that way is a catch whatever else the record carries; a quantity read off as the residual
    of a conservation account (what a register cannot otherwise explain, task4's lost containers) is another kind of
    fix, and conservation stays open ground; and a frame with the history on one sensor basis and the decision on
    another hands every run the recognition in the prompt, so two such parameters are never independent.
@@ -293,7 +292,8 @@ screen, whatever its domain or nouns.
 
 ## Where to look first
 
-`open-ground.md` §4 lists the dimensions the client's closed page never reaches. One prompt each:
+`client-examples-2026-12-08.md` holds the client's own menu of moves (five families, each with the example that
+carries it); `open-ground.md` §4 lists the dimensions few tasks reach. One prompt each:
 
 - **Hidden state**: what stock sits between what is measured and what is booked (deposits, backlogs, queues,
   inventories, charge levels)?

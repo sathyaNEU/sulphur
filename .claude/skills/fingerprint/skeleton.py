@@ -22,11 +22,12 @@ back:
                   already in the dataset; and a lesson two accepted tasks already turn on is not taught a third time
 
 The client's Overused stumping strategies page (guidelines/client/learning-modules/overused-strategies-2026-11-21.md)
-closes 45 lessons that already decide two or more accepted tasks (skeleton_vocab.json `closed_lessons`): none may be
-the lesson a new card's call turns on (lessons[0]), a chain whose lessons are all closed is a stack of repeats, and a
-closed lesson counts as taught for the half-taught rule. Same mechanism and the same kind of fix is the same lesson,
-whatever the domain, the data or the detection. The page was read twice: 34 cards on CLOSED_FROM and 11 more on the
-`closed_from` their entries carry, and a card registered before a lesson's closing date meets that lesson as WARN.
+lists 45 lessons that already decide two or more accepted tasks (skeleton_vocab.json `closed_lessons`). The author
+lifted it as a gate on 2026-12-08 (CLOSED_ENFORCED = False): no draw is refused or warned for turning on a listed
+lesson, and a build the client returns for a repeated lesson is handled when it comes back. `skeleton.py closed`
+still lists the page and the cards that sit on it, for reference. Setting CLOSED_ENFORCED = True restores the rules:
+the call may not turn on a listed lesson, a chain of listed lessons is a stack of repeats, and a listed lesson counts
+as taught for the half-taught rule.
 
 A card carries `skeleton` (skeleton_vocab.json keys; `mechanisms` are the build's own physics as free slugs, so a near
 copy that keeps the mechanism is told from a templated build that re-points it). Lineage entries carry theirs, so a
@@ -52,6 +53,7 @@ RULE_FROM = "2026-11-11T15:58:00Z"
 CLOSED_FROM = "2026-11-12T14:25:00Z"   # the client's closed strategies page, first read into the guard (34 cards);
                                         # a card closed on a later read carries its own `closed_from` in the vocabulary
 CLOSED_PAGE = "guidelines/client/learning-modules/overused-strategies-2026-11-21.md"
+CLOSED_ENFORCED = False   # the author's ruling of 2026-12-08: the closed page is reference, not a gate
 LIST_KEYS = ("lessons", "mechanisms", "detection", "moves", "file_roles")
 VOCAB_OF = {"decision_form": "decision_forms", "answer_pattern": "answer_patterns", "lessons": "lessons",
             "detection": "detections", "moves": "moves", "file_roles": "file_roles"}
@@ -218,10 +220,12 @@ def closed_maps(vocab=None):
     return c, n
 
 
-def findings(cand, cards, vocab=None, closed=True):
+def findings(cand, cards, vocab=None, closed=None):
     """Guard findings for a candidate card: [{level, rule, msg, against, fix}]. Never cleared by differentiation.
-    closed=False leaves the client's closed strategies out (the selftest's calibration on tasks the client accepted
-    before it closed them)."""
+    closed=None follows CLOSED_ENFORCED; closed=False leaves the client's closed strategies out (the selftest's
+    calibration on tasks the client accepted before it closed them), closed=True applies them."""
+    if closed is None:
+        closed = CLOSED_ENFORCED
     vocab = vocab or load_vocab()
     out = []
     gf = grandfathered(cand)
@@ -650,6 +654,11 @@ def cmd_selftest():
     ok &= good
     print("  %s  %-58s %s" % ("PASS" if good else "FAIL", "a plain forecast with untaught lessons (%s)" % ", ".join(fresh),
           "no BLOCK" if not blocks else "; ".join(f["rule"] for f in blocks)))
+    if not CLOSED_ENFORCED:
+        print("the client's closed strategies (%s): reference only, not a gate (CLOSED_ENFORCED False, the author's "
+              "ruling of 2026-12-08)" % CLOSED_PAGE)
+        print("SELFTEST %s" % ("PASS" if ok else "FAIL"))
+        return 0 if ok else 1
     # The client's closed strategies (2026-11-12): a call that turns on a closed lesson is refused, a stack of closed
     # lessons is refused, a closed lesson as one supporting step beside a new deciding lesson is not; and an approved
     # build whose deciding lesson the page has since closed would be refused as a new draw today.

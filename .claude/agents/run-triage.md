@@ -110,15 +110,11 @@ If a run file or the scores are missing, stop and say which.
    points table of 12/07: about 0.35); a run that missed one keeps 0.60 to 0.75 by construction. One hard step missed
    by both runs and every other step made is "only one hard step" (level 3) by the runs' own evidence, whatever the
    average: say so in the Spread line as `hard steps missed: 1`.
-5b. **The closed page.** For the result the runs' scores turn on (the call and the largest lost weight), name the
-   correction that separates the runs' figure from the golden and read it against the client's closed strategies
-   (`guidelines/client/learning-modules/overused-strategies-2026-11-21.md`, 45 cards; `python3
-   .claude/skills/fingerprint/skeleton.py closed <task>` gives the card's own reading). Read it by the fix: a
-   correction that is a card's "the fix already used" (a gross-up by a recording share from an independent source,
-   a bias calibrated on checked cases, a basis restated, a curve fitted and valued at the margin, a without-it
-   baseline) is that card whatever the build's own label says. If most of both runs' lost weight sits on closed
-   lessons, write `closed_risk: <the card>` in the Spread line: the reviewer returns that as a repeated lesson even
-   under 50, so it routes as `SURFACE_RISK` with the card named and the deciding judgment rebuilt off the page.
+5b. **The closed page, as a note.** For the result the runs' scores turn on, name the correction that separates the
+   runs' figure from the golden. Where it is a fix on the client's closed strategies page
+   (`guidelines/client/learning-modules/overused-strategies-2026-11-21.md`, reference only since the author's ruling of
+   2026-12-08), write `closed_note: <the card>` in the Spread line for the author. It never routes the build: a build
+   the client returns for a repeated lesson is handled when it comes back.
 6. **The counterfactual average.** Give each run back every point it lost to a surface, formatting or
    wrong-criterion cause, and recompute both scores and the average. This is the number a reviewer reasons about:
    runs that lost on a formatting slip fail the bar even under 50.
@@ -175,7 +171,7 @@ reflex; if fewer than two stumps then stay necessary and insufficient, the route
 **Precedence.** `FIX_DETERMINISM` first (any `defensible_alternative`); then `SURFACE_RISK` when any of these hold:
 a run's first wrong step is a surface class; any result is lost as `missed_planted_defect` or
 `missed_shallow_hidden_factor` (a design defect, not a slip, whatever else the run lost); the counterfactual average
-reaches 50; most of both runs' lost weight sits on lessons the client's closed page holds (`closed_risk`). Otherwise
+reaches 50. Otherwise
 the score routes below, and a minor surface loss among deep ones is noted, not routed.
 
 - `SUBMIT`: the average is under 50, the counterfactual average is under 50, **the higher-scoring run is itself under
@@ -208,7 +204,7 @@ Write `<task>/runs/triage.md` (or `triage_pass<n>.md` when one exists; never ove
 # Run triage, <task>, <ISO date>
 **Verdict:** <SUBMIT | FIX_DETERMINISM | SURFACE_RISK | FIX_ASKS | REDESIGN | RUBRIC_EDIT>
 **Scores:** run 1 <x>, run 2 <y>, average <z>, strongest run <max>; counterfactual <x'>, <y'>, average <z'>
-**Spread:** run 1 lost <k1> results to <c1> deep classes, run 2 <k2> to <c2>; <spread | concentrated on R<n>>; hard steps missed: run 1 <n>, run 2 <n> of <m> (catches: <k>); shape: neither earned <w>, both earned <w>, same criteria failed <yes | no>; closed_risk <none | the card>
+**Spread:** run 1 lost <k1> results to <c1> deep classes, run 2 <k2> to <c2>; <spread | concentrated on R<n>>; hard steps missed: run 1 <n>, run 2 <n> of <m> (catches: <k>); shape: neither earned <w>, both earned <w>, same criteria failed <yes | no>; closed_note <none | the card>
 
 ## Loss map
 <one line per result: id, weight, run 1 earned/partly/lost (class), run 2 earned/partly/lost (class)>

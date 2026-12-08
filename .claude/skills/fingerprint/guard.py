@@ -71,8 +71,8 @@ BLOCK_SIM = 0.30
 # The client rejects templated tasks and names one architecture in particular: the rule that decides
 # the answer is left unstated while a plausible official rule is filed as the decoy. A build carrying
 # it is blocked when any of the last RECENT builds carried it, and when it already appears
-# TEMPLATE_CAP times in the last WINDOW. Any one stump strategy is blocked against the last RECENT
-# builds and warned at STRATEGY_WARN uses in the last WINDOW.
+# TEMPLATE_CAP times in the last WINDOW. Any other stump strategy is warned against the last RECENT
+# builds and at STRATEGY_WARN uses in the last WINDOW (never blocked, the author's ruling of 2026-12-08).
 TEMPLATE_STRATEGY = "withheld_rule_official_decoy"
 TEMPLATE_CAP = 2
 STRATEGY_WARN = 3
@@ -722,11 +722,13 @@ def check(cand, cards, vocab, status=None):
 
     # Strategy-level bans. Every axis above can rotate while one stumping strategy carries build
     # after build, which is the templating the client rejects, so the strategy is banned on its own.
+    # A WARN since the author's ruling of 2026-12-08 (no stump strategy is banned; a build the client returns for a
+    # repeated lesson is handled when it comes back): the repeat is shown, never refused.
     st = cand.get("stump_strategy")
     hit = [c for c in recent if st and st != "other" and c.get("stump_strategy") == st]
     if hit:
-        add("BLOCK", "ban.strategy", "stump strategy %s repeats a recent build" % st, tasks(hit),
-            "pick the stump this dataset's own analytic structure produces, see stumping Part 1")
+        add("WARN", "ban.strategy", "stump strategy %s repeats a recent build" % st, tasks(hit),
+            "prefer the stump this dataset's own analytic structure produces, see stumping Part 1")
     n_st = sum(1 for c in window if st and st != "other" and c.get("stump_strategy") == st)
     if n_st >= STRATEGY_WARN:
         add("WARN", "overuse.strategy", "stump strategy %s used in %d of the last %d builds" % (st, n_st, len(window)),

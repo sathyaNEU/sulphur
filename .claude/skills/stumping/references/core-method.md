@@ -69,9 +69,10 @@ conditional means). For every factor of the identity ask:
 | against | What will a rigorous run compare or calibrate it against, and is that comparison exchangeable here? | the units, periods or sample the pack offers taken as the control |
 | unit | At what unit or support is it recorded, against the unit the decision is made on? | the record's grain taken as the decision's |
 
-Each honest "the record does not hold that" is a candidate. Write five or more. Then run
-`python3 .claude/skills/fingerprint/skeleton.py closed` and `skeleton.py open`: a candidate whose mechanism and fix
-are a closed card's is a supporting step at most, and the open list shows which lessons no accepted task teaches.
+Each honest "the record does not hold that" is a candidate; the stump library (`client-examples-2026-12-08.md`)
+shows which of them the client's runs lost and how. Keep three. A candidate whose fix is complete once named (a
+gross-up, one factor, a restated basis) is a demanding step at most; one that still needs a fitted or rebuilt
+estimate once named is hard. The closed page is reference only (the author's ruling of 2026-12-08).
 Keep candidates on different axes: two judgments on different axes cannot be rescued by one sentence, which is the
 one-fact test passed by construction.
 

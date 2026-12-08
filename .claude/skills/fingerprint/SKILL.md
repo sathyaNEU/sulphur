@@ -77,7 +77,7 @@ So every card carries `skeleton`, in `skeleton_vocab.json` keys:
 |---|---|
 | `decision_form` | what is chosen and how (rank and name one; the k largest over a screen with a runner-up; act only if an interval clears a line; a set over a filed line; a count to a standard ...) |
 | `answer_pattern` | the result's shape (the winner climbs from far down; k of n pass with budget slack; the point says act and the interval says no ...); generic patterns identify nothing |
-| `lessons` | the deciding lessons, **the one the call turns on first** (141 keys, 61 of them closed by the client's page as read on 2026-11-21 and 40 next to a closed card, at the grain the client's pages use: "a naive interval that treats correlated units as independent", "the noise of the planned design, not the raw spread") |
+| `lessons` | the deciding lessons, **the one the call turns on first** (141 keys, at the grain the client's pages use; the 61 the client's closed page holds are reference only since 2026-12-08: "a naive interval that treats correlated units as independent", "the noise of the planned design, not the raw spread") |
 | `mechanisms` | the build's own physics as free slugs, so a near copy that keeps the mechanism is told from a templated build that re-points it |
 | `detection` | how the solver notices each |
 | `moves` | the resolving moves |
@@ -108,27 +108,23 @@ and no differentiation:
   accepted, a third reads as a re-set.
 - **The house shell:** a specific decision form with a specific answer pattern already on two live builds BLOCKs (the
   client's "a third task with the ... shell reads as a house template"); a form on four live builds WARNs.
-- **The client's closed strategies** (`guidelines/client/learning-modules/overused-strategies-2026-11-21.md`, held as
-  `closed_lessons` in `skeleton_vocab.json`, with 40 neighbours in `closed_near`): 45 cards in six families, 61
-  lesson keys, each already deciding two or more accepted tasks. A card whose deciding lesson is closed BLOCKs (`skeleton.lesson_closed`: "same mechanism
-  and the same kind of fix counts as the same lesson", so a new domain, new data or a new detection never clears it); a
-  chain of closed lessons only BLOCKs (`skeleton.lesson_closed_stack`); a closed lesson counts as taught for the
-  half-taught rule; a closed lesson as a supporting step WARNs (`skeleton.lesson_closed_support`: its route alone must
-  leave the call standing); a deciding lesson next to a closed card WARNs (`skeleton.lesson_closed_near`, answered in
-  the note's `Closed strategies:` line). **Each closed key carries its own closing date**: the 34 cards of the first
-  read close on `skeleton.CLOSED_FROM` (2026-11-12) and the 11 of the second on their `closed_from` (2026-11-21). A
-  card registered before a lesson's closing date meets that lesson's rules as WARN (the client reviews tasks already
-  submitted against the same page, so the WARN is a return risk and a re-root moves the deciding lesson); every
-  later card and every unfiled draft meets them in full. When the page is read again, the new cards are added to
-  `closed_lessons` with that read's `closed_from`, their neighbours to `closed_near`, and the selftest's dated
-  probes are re-run.
+- **The client's closed strategies are reference, not a gate** (the author's ruling of 2026-12-08). The page
+  (`guidelines/client/learning-modules/overused-strategies-2026-11-21.md`, 45 cards in six families) stays held as
+  `closed_lessons` in `skeleton_vocab.json` (61 lesson keys, each with its closing date, and 40 neighbours in
+  `closed_near`), and `skeleton.py closed` prints it with every card read against it. `skeleton.CLOSED_ENFORCED` is
+  False, so `skeleton.lesson_closed`, `lesson_closed_stack`, `lesson_closed_near`, `lesson_closed_support` and
+  `lesson_closed_half` do not fire and a closed lesson does not count as taught; any of its lessons may carry a hard
+  step or the call. A build the client returns for a repeated lesson is handled when it comes back. Switching the
+  rules back on is one line (`CLOSED_ENFORCED = True`), and the selftest's closed probes run again with it. The
+  client's own "one task per lesson" still holds through `skeleton.lesson_taught` (a lesson our corpus and the
+  client's accepted tasks already teach twice) and the reskin rules above.
 - A card registered before `skeleton.RULE_FROM` meets every skeleton rule as WARN, so no build already past design
   flips; every later card and every unfiled draft meets it in full, and a card with no skeleton BLOCKs.
 
 ```
 python3 .claude/skills/fingerprint/skeleton.py check <taskNN or scratch card>   # the element-by-element read
 python3 .claude/skills/fingerprint/skeleton.py lessons --min 2                  # lessons already taught twice
-python3 .claude/skills/fingerprint/skeleton.py closed [taskNN]                  # the client's closed page, cards against it
+python3 .claude/skills/fingerprint/skeleton.py closed [taskNN]                  # the client's closed page, cards against it (reference)
 python3 .claude/skills/fingerprint/skeleton.py open                             # lessons no accepted task teaches, off every card
 python3 .claude/skills/fingerprint/skeleton.py matrix                           # every pair on file at 1 to 3
 python3 .claude/skills/fingerprint/skeleton.py selftest                         # the calibration below
@@ -138,10 +134,9 @@ python3 .claude/skills/fingerprint/skeleton.py selftest                         
 reading; task4 architecture 7 against architecture 6 is flagged (one term added to the same chain); the two builds
 the client approved (task6 v7, task457 shipped as task14 architecture 1, task2 v6 and task14 v3) stay apart pairwise
 and each passes as a new draw on the pair and lesson rules (the closed rule left out, since the page was drawn from
-accepted tasks), while the closed probes hold: a call on a closed lesson and a stack of them are refused, one closed
-supporting step beside a new deciding lesson is not, a card on a lesson of the later read is refused as a draft
-or when filed after that read and warned when filed between the two reads, and task2 v6 and task14 v3, whose
-deciding lessons the page has since closed, would be refused as draws today; every accepted client task at level 4 or 5 and every example passes as a new draw against the rest, except the
+accepted tasks; with `CLOSED_ENFORCED` False the closed probes are skipped and the selftest says the page is
+reference only, and with it True they hold: a call on a closed lesson and a stack of them refused, one closed
+supporting step beside a new deciding lesson not); every accepted client task at level 4 or 5 and every example passes as a new draw against the rest, except the
 overlaps the client's corpus itself holds (example 14 is the recipe app's interval-unit lesson in its k-of-n shell;
 three or four accepted tasks already turn on interference, the interval unit and the split carried to the decision,
 so a new draw on one of them is the third copy); and a plain forecast with untaught lessons passes. Change a rule
@@ -263,7 +258,8 @@ BLOCK if any rule blocks, else WARN, else PASS; exit 1 on BLOCK.
 | Rule | Level | Against |
 |---|---|---|
 | `legal.domain`, `legal.objective`, `legal.gate_g` | BLOCK | the taxonomy; surface-read rejection or `statistical_rigor` alone |
-| `ban.pairing`, `ban.subdomain`, `ban.pattern`, `ban.calibration`, `ban.role`, `ban.artifact`, `ban.spine`, `ban.strategy` | BLOCK | last three builds |
+| `ban.pairing`, `ban.subdomain`, `ban.pattern`, `ban.calibration`, `ban.role`, `ban.artifact`, `ban.spine` | BLOCK | last three builds |
+| `ban.strategy` | WARN (the author's ruling of 2026-12-08) | the same stump strategy in the last three builds: vary where the hardness sits, never redraw a sound core for it |
 | `ban.source` | BLOCK, else WARN | the same real source dataset in the last three, else anywhere |
 | `ban.shape` | BLOCK | last two |
 | `ban.forum`, `ban.forcing_event`, `ban.org_family` | BLOCK | last three; `overuse.*` WARN when spent across the corpus |
@@ -287,8 +283,8 @@ BLOCK if any rule blocks, else WARN, else PASS; exit 1 on BLOCK.
 | `skeleton.own_lineage` | BLOCK at 1 and 2, WARN at 3 | the slot's own earlier architectures: a landed scaffold re-pointed |
 | `skeleton.lesson_taught`, `skeleton.lesson_once` | BLOCK, else WARN | the deciding lesson taught twice on a thin chain, or more than half the chain taught; once is a WARN |
 | `skeleton.house_shell` | BLOCK at four live builds, WARN at three | the decision form's use across live builds |
-| `skeleton.lesson_closed`, `skeleton.lesson_closed_stack` | BLOCK (WARN for a card registered before the lesson's own closing date) | the deciding lesson is on the client's closed page, or every lesson is |
-| `skeleton.lesson_closed_near`, `skeleton.lesson_closed_support`, `skeleton.lesson_closed_half` | WARN | the deciding lesson next to a closed card; closed lessons as supporting steps; a card filed before the page that the closed count would refuse |
+| `skeleton.lesson_closed`, `skeleton.lesson_closed_stack` | off since 2026-12-08 (`CLOSED_ENFORCED` False); BLOCK when switched on | the deciding lesson is on the client's closed page, or every lesson is |
+| `skeleton.lesson_closed_near`, `skeleton.lesson_closed_support`, `skeleton.lesson_closed_half` | off since 2026-12-08; WARN when switched on | the deciding lesson next to a closed card; closed lessons as supporting steps; a card filed before the page that the closed count would refuse |
 | `skeleton.missing`, `skeleton.vocab` | BLOCK | no skeleton, or a key not in `skeleton_vocab.json` (WARN for a card registered before `skeleton.RULE_FROM`) |
 | `shell.lineage` | BLOCK | a re-root keeps a dead architecture's shell (an earlier build kept one across four worlds) |
 | `tell.names` | BLOCK | a shared multi-word invented name |
@@ -311,16 +307,10 @@ BLOCK if any rule blocks, else WARN, else PASS; exit 1 on BLOCK.
 - **Drawn, never typed:** personas (one first name stood in 23 builds), furniture (committees and boards
   decided 49 prompts, regulators none), and pack file names in the organisation's idiom.
 
-**Look up a strategy's ban window before spending design time on the direction.** `ban.strategy` is an
-axis ban, so differentiation does not clear it and no argument will: a direction is either available or
-it is not, and that is a fact to read off `coverage` and `recent` in the same breath as `mechanisms`,
-before the design exists. An earlier build drew a sound architecture on `maturity_censoring` and could not
-register it, because the immediately preceding build in the corpus carried the same label. Two costs
-follow from checking late. The design waits for a window to lapse rather than being drawn into a free
-cell, and the builder is put in front of a choice between relabelling the mechanism to pass the guard,
-which is a lie in the card, and waiting. Neither is taken: the direction is redrawn at once, and when the
-seed's world offers no honest unbanned direction the build moves to another client domain and dataset
-(`CLAUDE.md`, A stuck build is unblocked, never parked); the better outcome is never to face it.
+**The strategy window is a WARN** (the author's ruling of 2026-12-08). `ban.strategy` reads the same stump strategy
+on one of the last three live draws; it warns, so a sound core is never redrawn or relabelled for it, and the note
+says in one line how this build's hardness sits differently. The other axis bans above still BLOCK: read them off
+`guard.py check` on the registered card, not off a remembered verdict.
 
 ## Part 4. How this goes wrong
 
@@ -354,7 +344,7 @@ seed's world offers no honest unbanned direction the build moves to another clie
   doubt and the cell you assume. A whole candidate was screened to a measured refusal on an illegal cell this way; its
   arithmetic stands but the ground it cleared was never there.
 - **An axis ban read as aged out without measuring it, and an unstamped card is not in the window.** A
-  strategy was briefed as legal because a build carrying it had shipped, and it measured `BLOCK ban.strategy`
+  strategy was briefed as legal because a build carrying it had shipped, and it measured `BLOCK ban.strategy` (a BLOCK then, a WARN since 2026-12-08)
   against a card registered the same day. Two things make that reading wrong. The window is the last three
   LIVE cards in draw order, so a ship does not retire a ban, and a card with **no `registered` stamp at all
   is not in the window by filing time**, so the shipped build that seemed to license the strategy was not

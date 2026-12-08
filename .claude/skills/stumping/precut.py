@@ -37,15 +37,14 @@ The contract a build in design or repair meets (DRAWING, DESIGN, BUILD, PAUSED, 
                            (the assumption a run lists and waves through, false here, and the file that tests it),
                            `Forcing:` (the golden family, the shortcuts and the perturbations against the line),
                            `Noun swap:` (the nearest task on file or in the client's library, nouns swapped, and the
-                           elements that carry across); from skeleton.CLOSED_FROM on, `Closed strategies:` (the
-                           deciding lesson and why the client's closed page does not hold it, each closed lesson kept
-                           as a supporting step and the route showing it alone leaves the call standing); from
-                           DECISIVE_FROM on, `Decisive steps:` (the client's page of 11/20: for each stump the
+                           elements that carry across); `Closed strategies:` only while skeleton.CLOSED_ENFORCED
+                           holds (off since the author's ruling of 2026-12-08: the client's closed page is reference,
+                           not a gate); from DECISIVE_FROM on, `Decisive steps:` (the client's page of 11/20: for each stump the
                            answer it owns, which is its critical component, the prompt's words that ask for it, where
                            its evidence sits in the pack, and the figure and the call with each step left out alone
                            and in pairs); from RUNS_FROM on, `Run routes:`, `Validation handles:` and `Forward
                            window:` (stumping Part 1d, stump-screen tests 16, 18 and 20); and the card's skeleton
-                           screen (fingerprint Part 1b, the closed rule included) clear
+                           screen (fingerprint Part 1b) clear
 
   ## Pinning list          every constant the golden's estimator uses that the world also holds (a base temperature, a
                            threshold, an exponent, a share, a draw per unit, a time constant), one row each: Constant |
@@ -116,10 +115,8 @@ DEEP_LABELS = ("Task type", "Domain test", "Swap", "Where the weight sits", "Lay
                "Pinned", "Run forecast", "Strategy label", "Lesson")
 TEMPLATE_LABELS = ("Chain signature", "Question form", "Nearest build")
 FRONTIER_LABELS = ("Precedents", "Shallow path checks", "Assumption made false", "Forcing", "Noun swap")
-# From skeleton.CLOSED_FROM (the client's closed strategies page, first read 2026-11-12; 45 cards as read
-# 2026-11-21, each key with its own closing date in skeleton_vocab.json): the deciding lesson and why it is not on
-# the page, and every closed lesson the chain keeps as a supporting step with the route showing it alone does not flip
-# the call.
+# While skeleton.CLOSED_ENFORCED holds (off since the author's ruling of 2026-12-08): the deciding lesson and why the
+# client's closed strategies page does not hold it, and every closed lesson the chain keeps as a supporting step.
 CLOSED_LABEL = "Closed strategies"
 # From DECISIVE_FROM (the client's guidelines of 11/20, guidelines/client/guidelines-2026-11-20.md, read 2026-11-21):
 # two or more decisive, independent steps, each with its own answer in a deliverable the prompt asks for. The note's
@@ -1371,6 +1368,13 @@ def next_level(task_dir):
     return not reg or reg >= SK.RULE_FROM
 
 
+def closed_enforced():
+    """skeleton.CLOSED_ENFORCED: False since the author's ruling of 2026-12-08 (the closed page is reference only)."""
+    sys.path.insert(0, FINGERPRINT)
+    import skeleton as SK
+    return bool(getattr(SK, "CLOSED_ENFORCED", True))
+
+
 def closed_level(task_dir):
     """True when the card was registered from skeleton.CLOSED_FROM on, or no card is registered yet."""
     sys.path.insert(0, FINGERPRINT)
@@ -1550,9 +1554,14 @@ def frontier_rows(task_dir, secs):
         row("frontier check: %s" % label, bool(v) and len(v) >= 20, (v or "missing")[:110])
     v = labelled(fc or "", CLOSED_LABEL)
     ok = bool(v) and len(v) >= 20
-    rows.append(("frontier check: %s" % CLOSED_LABEL, "PASS" if ok else ("FAIL" if cl else "WARN"),
-                 (v or "missing (stumping Part 1c: the deciding lesson off the client's closed list, closed lessons "
-                  "only as supporting steps)%s" % ("" if cl else ", registered before the closed strategies"))[:110]))
+    if not closed_enforced():
+        rows.append(("frontier check: %s" % CLOSED_LABEL, "PASS",
+                     (v or "not required: the client's closed page is reference, not a gate (the author's ruling of "
+                      "2026-12-08)")[:110]))
+    else:
+        rows.append(("frontier check: %s" % CLOSED_LABEL, "PASS" if ok else ("FAIL" if cl else "WARN"),
+                     (v or "missing (stumping Part 1c: the deciding lesson off the client's closed list, closed lessons "
+                      "only as supporting steps)%s" % ("" if cl else ", registered before the closed strategies"))[:110]))
     dl = decisive_level(task_dir) and not v6_binds(task_dir)
     v = labelled(fc or "", DECISIVE_LABEL)
     ok = bool(v) and len(v) >= 20
