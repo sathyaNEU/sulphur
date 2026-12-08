@@ -1,26 +1,23 @@
 # leak check, ag_task5
 
-**Verdict: REVIEW.** 13 files read, 114 golden figures and 55 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 13 files read, 70 golden figures and 18 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
 Stump terms swept: ball-cor, missed, bend-lin, gipp-reg, gateway, amalgamated, mel-east, mel-west, physical, handover, shortcut, rotation, network, geel-cor, queueing, latency, onboard, circadian, amalgamation, steady, variant, independent, reflex, falsification, right-censored
 
-## 3 answer figures in the pack (REVIEW 4)
-- **REVIEW** `tasman_rail_2027_roster_brief.pdf`: golden figure 11.0 appears: ...edesign 2027 shift lines Targeted Roster Stagger 11.0 to under 18.0 Stagger peak relief handovers and m...
+## 3 answer figures in the pack (REVIEW 2)
 - **REVIEW** `tasman_rail_2027_roster_brief.pdf`: golden figure 15.0 appears: ...must be acknowledged by a human signaller within 15.0 seconds. For the 2027 timetable roster review, ea...
-- **REVIEW** `tasman_rail_2027_roster_brief.pdf`: golden figure 18.0 appears: ...perational Action Console Split & Roster Redesign 18.0 or more Split desk console workload and redesign...
-- **REVIEW** `tasman_rail_2027_roster_brief.pdf`: carries 10 of 11 distinctive words of the committed call: 'Full-Network Hours-Weighted Human Overrun Rate of 16.01 overruns per 1,000 active dispatch hours'
+- **REVIEW** `tasman_rail_2027_roster_brief.pdf`: carries 18 of 19 distinctive words of the committed call: 'Assign BEND-LIN, BALL-COR, and GIPP-REG to Console Split & Roster Redesign, MEL-EAST, GEEL-COR, and MEL-WEST to Targeted'
 
 ## 4 design-note vocabulary (REVIEW 2)
 - **REVIEW** `scada_architecture_ops_note.pdf`: 6 of 25 stump-paragraph terms appear (gateway, amalgamated, handover, onboard, amalgamation, independent); read whether the document names the move
 - **REVIEW** `tasman_rail_2027_roster_brief.pdf`: 13 of 25 stump-paragraph terms appear (ball-cor, bend-lin, gipp-reg, gateway, amalgamated, mel-west); read whether the document names the move
 
-## 6 ranking artifacts (REVIEW 2, INFO 2)
-- **REVIEW** `tasman_rail_2027_roster_brief.pdf`: names 9 of 55 answer-set candidates beside numbers; confirm it does not rank them on the decision question
-- **REVIEW** `timetable_2027_roster_plan.xlsx`: names 13 of 55 answer-set candidates beside numbers; confirm it does not rank them on the decision question
-- **INFO** `desk_code_crosswalk.csv`: names 13 of 55 answer-set candidates; confirm it does not rank them on the decision question
-- **INFO** `scada_architecture_ops_note.pdf`: names 3 of 55 answer-set candidates; confirm it does not rank them on the decision question
+## 6 ranking artifacts (REVIEW 2, INFO 1)
+- **REVIEW** `tasman_rail_2027_roster_brief.pdf`: names 4 of 18 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **REVIEW** `timetable_2027_roster_plan.xlsx`: names 13 of 18 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **INFO** `desk_code_crosswalk.csv`: names 13 of 18 answer-set candidates; confirm it does not rank them on the decision question
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)

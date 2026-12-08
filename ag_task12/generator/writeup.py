@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate ag_task12 v2 submission.md directly from figures.json (zero em/en dashes, 100% exact figures)."""
+"""Generate ag_task12 v2 submission.md strictly from figures.json (2026-12-07 v6 blocks, approved house style, zero tables, zero em/en dashes)."""
 import json
 import os
 
@@ -21,6 +21,7 @@ def write_submission():
     order = figs["desc_order"]
     lat = figs["lattice"]
     rts = figs["routes"]
+    vs = figs["variants"]
 
     def _f(v):
         return f"{v:.2f}"
@@ -28,268 +29,102 @@ def write_submission():
     def _bnd(fid):
         return f"{b[fid][0]:.2f}% to {b[fid][1]:.2f}%"
 
-    lines = [
-        "# ag_task12: Savo-Karjala Osuusluotto 2027 Distressed-Credit Recovery Valuation & Workout Allocation",
-        "",
-        "## Final Recommendation",
-        "",
-        (
-            "Do not retain all seven regional distressed-credit pools for internal legal or hybrid agency workout. "
-            "Under Credit Risk Valuation Standard SKO-2027-03 (Internal Legal >= 52.0%, Hybrid Agency 32.0% to "
-            "< 52.0%, External Sale < 32.0%), retain exactly two pools in **Internal Legal**: **KOUV-KYMI** "
-            f"(Kouvola Kymenlaakso Pool, **{_f(g['A_KOUV_KYMI'])}%**, band {_bnd('A_KOUV_KYMI')}) and **VAAS-POHJ** "
-            f"(Vaasa Ostrobothnia Pool, **{_f(g['A_VAAS_POHJ'])}%**, band {_bnd('A_VAAS_POHJ')}). Assign two pools to "
-            f"**Hybrid Agency** servicing: **PORI-SATA** (Pori Satakunta Pool, **{_f(g['A_PORI_SATA'])}%**, band "
-            f"{_bnd('A_PORI_SATA')}) and **JYVA-KESK** (Jyvaskyla Central Finland Pool, **{_f(g['A_JYVA_KESK'])}%**, "
-            f"band {_bnd('A_JYVA_KESK')}). Package three impaired pools for immediate 2027 **External Sale**: "
-            f"**TAMP-PIRK** (Tampere Pirkanmaa Pool, **{_f(g['A_TAMP_PIRK'])}%**, band {_bnd('A_TAMP_PIRK')}), "
-            f"**JOEN-KARJ** (Joensuu North Karelia Pool, **{_f(g['A_JOEN_KARJ'])}%**, band {_bnd('A_JOEN_KARJ')}), "
-            f"and **KUOP-SAVO** (Kuopio North Savo Pool, **{_f(g['A_KUOP_SAVO'])}%**, band {_bnd('A_KUOP_SAVO')}). "
-            f"Book a full-portfolio unweighted mean 24-month net discounted cash recovery rate of "
-            f"**{_f(g['A_portfolio_mean_recovery_pct'])}%** (band {_bnd('A_portfolio_mean_recovery_pct')}) and a "
-            f"total recovery shortfall below the 52.0% internal-legal hurdle of **{_f(g['A_total_shortfall_pp'])} pp** "
-            f"(band {b['A_total_shortfall_pp'][0]:.2f} to {b['A_total_shortfall_pp'][1]:.2f} pp)."
-        ),
-        "",
-        (
-            "This allocation rejects the pooled historical-rate reflex route (which assigns zero pools to External "
-            f"Sale, pricing pools from {_f(min(rts['reflex']['members'].values()))}% to "
-            f"{_f(max(rts['reflex']['members'].values()))}%) and rejects the strongest linear analytical route "
-            "combining linear net-equity bundle OLS (`alpha * max(0, V - P_prior)`), competing-creditor employer-batch "
-            "OLS without statutory super-priority first-cut clipping, and recent single-stage district-court settlement "
-            f"velocity (which assigns zero pools to External Sale, pricing them from "
-            f"{_f(min(rts['rigorous']['members'].values()))}% to {_f(max(rts['rigorous']['members'].values()))}%). "
-            f"Across all {wm['n_variants']} single-axis variants, all {wm['n_cart_combos']} Cartesian combinations "
-            f"({wm['n_cart_flips']}/{wm['n_cart_combos']} tier flips, {wm['n_cart_rank_swaps']}/{wm['n_cart_combos']} "
-            f"rank swaps), and all {wm['n_perturbations']} parameter perturbations ({wm['n_pert_flips']}/"
-            f"{wm['n_perturbations']} flips), every pool holds its exact workout channel and descending recovery rank."
-        ),
-        "",
-        "## How is each model stumped?",
-        "",
-        "(Pre-platform design expectation; to be updated from saved platform runs after `/triage-runs`.)",
-        "",
-        (
-            "Zero loan-level liquidation proceeds, zero worker-level garnishment payouts, and zero individual court "
-            "stage durations exist in the archive. Three independent unobserved-process deconvolutions across eight "
-            "interlinked Finnish credit, land-registry, enforcement, and court-fee tables defeat both pooled and "
-            "strongest linear routes:"
-        ),
-        "",
-        (
-            f"1. **Nonlinear parcel-level mortgage-deed waterfall deconvolution inside multi-loan settlement bundles "
-            f"(S1, opens KUOP-SAVO):** Historical workout cash is observed only as lump sums across 4,200 multi-loan "
-            "bundles. Even after joining `kiinteistorekisteri_mortgage_deeds_2021_2026.csv`, fitting linear OLS on "
-            "net equity `max(0, V - P_prior)` applies the auction discount after subtracting prior bearer deeds rather "
-            "than inside `max(0, alpha * V - P_prior)`. Dropping S1 to linear net-equity OLS lifts `KUOP-SAVO` "
-            f"collateral realization from {_f(g['C1_kuop_coll_realization_pct'])}% to {_f(wm['kuop_rig_c1_pct'])}% "
-            f"and lifts `KUOP-SAVO` net recovery from {_f(g['A_KUOP_SAVO'])}% (External Sale) to "
-            f"{_f(lat['S1']['members']['KUOP-SAVO'])}% (Hybrid Agency), blowing up high-encumbrance bundle bias (F1) "
-            f"from {fl['F1_gold_bias_pp']:.2f} pp to {fl['F1_rig_bias_pp']:.2f} pp."
-        ),
-        "",
-        (
-            f"2. **Nonlinear super-priority first-cut garnishment deconvolution inside pooled employer batches "
-            f"(S2, opens JOEN-KARJ):** Payroll garnishments are remitted only as monthly employer lump sums across "
-            "5 to 12 workers. Historical `JOEN-KARJ` batches predate a sharp late-2026 surge in statutory super-priority "
-            f"maintenance and tax orders (`super_priority_monthly_eur > 0` on `{pd['JOEN-KARJ']['etuoik_active_pct']:.2f}%` of active `JOEN-KARJ` borrowers). Regressing employer batches on ordinary shares "
-            "without super-priority first-cut clipping lifts `JOEN-KARJ` garnishment PV from "
-            f"{_f(g['C2_joen_garn_pv_pct'])}% to {_f(wm['joen_rig_c2_pct'])}% and lifts `JOEN-KARJ` net recovery from "
-            f"{_f(g['A_JOEN_KARJ'])}% (External Sale) to {_f(lat['S2']['members']['JOEN-KARJ'])}% (Hybrid Agency), "
-            f"blowing up heavy super-priority employer-batch bias (F2) from {fl['F2_gold_bias_pct']:.2f}% to "
-            f"{fl['F2_rig_bias_pct']:.2f}%."
-        ),
-        "",
-        (
-            f"3. **Two-stage district-court queue stock-flow conservation from statutory `AUCTION_ORDER` fees (S3, "
-            f"opens TAMP-PIRK):** Pirkanmaa District Court (`CAR-TMP`) still settles "
-            f"{pd['TAMP-PIRK']['mean_bout_2026']:.1f} final auctions/month in 2026 by draining its pre-2023 Stage-B "
-            "buffer (`qb_oct2026 = "
-            f"{pd['TAMP-PIRK']['qb_oct2026']}` down from `{pd['TAMP-PIRK']['qb_init']}`), making even recent 2026 "
-            "single-stage velocity look healthy. Closing exact monthly stock-flow conservation with `AUCTION_ORDER` "
-            "transition fees exposes that Stage A choked to "
-            f"`{pd['TAMP-PIRK']['mean_a2b_2026']:.1f}` transitions/month against `qa_oct2026 = "
-            f"{pd['TAMP-PIRK']['qa_oct2026']}` (`mu_A = {pd['TAMP-PIRK']['mu_a']:.4f}/mo`). Dropping S3 to recent "
-            f"single-stage EWMA lifts `TAMP-PIRK` 24m judicial PV from {_f(g['C3_tamp_court_pv_pct'])}% to "
-            f"{_f(wm['tamp_rig_c3_pct'])}% and lifts `TAMP-PIRK` net recovery from {_f(g['A_TAMP_PIRK'])}% (External "
-            f"Sale) to {_f(lat['S3']['members']['TAMP-PIRK'])}% (Hybrid Agency), failing F3 Stage A->B throughput "
-            f"consistency ({fl['F3_gold_err_pct']:.2f}% vs {fl['F3_rig_err_pct']:.2f}%)."
-        ),
-        "",
-        "## Supplementary Questions",
-        "",
-        "### 1. Projected 2027 24-Month Net Discounted Cash Recovery Schedule and Workout Channel by Pool",
-        "",
-        "| Rank | Pool Code | Regional Credit Pool | Gross Coll. Realization (%) | Judicial PV 24m (%) | Disc. Coll. (%) | Garnishment PV 24m (%) | Net Recovery (%) | 216-Combo Band (%) | Shortfall < 52% (pp) | Workout Channel |",
-        "|---:|---|---|---:|---:|---:|---:|---:|---|---:|---|",
-    ]
-
-    for idx, pcode in enumerate(order, start=1):
+    letters = "abcdefg"
+    pool_lines = []
+    for ch, pcode in zip(letters, order):
         r = pd[pcode]
         fid = f"A_{pcode.replace('-', '_')}"
-        lines.append(
-            f"| {idx} | {pcode} | {r['pool_name']} | {_f(r['coll_realization_pct'])} | "
-            f"{_f(r['court_pv_24m_pct'])} | {_f(r['discounted_coll_pct'])} | "
-            f"{_f(r['garn_pv_24m_pct'])} | **{_f(r['net_recovery_pct'])}** | "
-            f"{b[fid][0]:.2f} to {b[fid][1]:.2f} | {_f(r['shortfall_below_52_pp'])} | **{r['workout_channel']}** |"
+        pool_lines.append(
+            f"   {ch}. {pcode} ({r['pool_name']}): "
+            f"{_f(r['coll_realization_pct'])}% gross collateral realization, "
+            f"{_f(r['court_pv_24m_pct'])}% 24m judicial PV factor, "
+            f"{_f(r['garn_pv_24m_pct'])}% 24m garnishment PV, "
+            f"{_f(r['net_recovery_pct'])}% net recovery (band {b[fid][0]:.2f}% to {b[fid][1]:.2f}%), "
+            f"{_f(r['shortfall_below_52_pp'])} pp shortfall, {r['workout_channel']}."
         )
+    pool_block = "\n".join(pool_lines)
 
-    lines += [
-        "",
-        "### 2. Full-Portfolio Mean Recovery and Total Shortfall Below 52.0% Hurdle",
-        "",
-        "| Portfolio Metric | Golden Value | 216-Combo Cross-Spec Band | Definition |",
-        "|---|---:|---|---|",
-        f"| Full-Portfolio Mean 24m Net Recovery | **{_f(g['A_portfolio_mean_recovery_pct'])}%** | {_bnd('A_portfolio_mean_recovery_pct')} | Unweighted arithmetic mean across all 7 active regional pools |",
-        f"| Total Portfolio Shortfall (< 52.0% Hurdle) | **{_f(g['A_total_shortfall_pp'])} pp** | {b['A_total_shortfall_pp'][0]:.2f} to {b['A_total_shortfall_pp'][1]:.2f} pp | Sum of max(0, 52.0 - Net Recovery) across all 7 active pools |",
-        "",
-        "## Critical Components",
-        "",
-        (
-            f"1. **Kuopio North Savo Gross Collateral Realization Rate (`KUOP-SAVO`, C1):** "
-            f"**{_f(g['C1_kuop_coll_realization_pct'])}%** (216-combo band {_bnd('C1_kuop_coll_realization_pct')}), "
-            "reported in `savokarjala_recovery_review_2027.csv` and `savokarjala_recovery_model_2027.xlsx` "
-            "(`Executive_Summary`, `Pool_Recovery_Model`, `Collateral_Settlement_Schedule`)."
-        ),
-        (
-            f"2. **Joensuu North Karelia 24-Month Discounted Payroll-Garnishment Recovery Rate (`JOEN-KARJ`, C2):** "
-            f"**{_f(g['C2_joen_garn_pv_pct'])}%** (216-combo band {_bnd('C2_joen_garn_pv_pct')}), "
-            "reported in `savokarjala_recovery_review_2027.csv` and `savokarjala_recovery_model_2027.xlsx` "
-            "(`Executive_Summary`, `Pool_Recovery_Model`, `Payroll_Garnishment_Schedule`)."
-        ),
-        (
-            f"3. **Tampere Pirkanmaa 24-Month Judicial PV Realization Factor (`TAMP-PIRK`, C3):** "
-            f"**{_f(g['C3_tamp_court_pv_pct'])}%** (216-combo band {_bnd('C3_tamp_court_pv_pct')}), "
-            "reported in `savokarjala_recovery_review_2027.csv` and `savokarjala_recovery_model_2027.xlsx` "
-            "(`Executive_Summary`, `Pool_Recovery_Model`, `Court_Queue_Schedule`)."
-        ),
-        "",
-        "## Step-by-Step Solution",
-        "",
-        "### Step 1: Eight-Table Conformance, Legacy Identifier Crosswalk, and Version Hygiene (R1)",
-        "",
-        (
-            f"Conform all eleven operational and governance files as of 2026-10-31 while excluding the three non-credit "
-            "cooperative files (`branch_atm_cash_servicing_2026.csv`, `member_shareholder_meetings_2026.csv`, and "
-            "`headquarters_it_licenses_2026.json`). Filter `regional_credit_pool_master.xlsx` (`Credit_Pool_Register`) "
-            f"to `register_status = ACTIVE`, retaining {ctl['d6_active_pools']} active 2027 pools and excluding "
-            f"{ctl['d6_draft_rows_excluded']} superseded `DRAFT_2026` rows. Resolve legacy pre-2024 pool codes "
-            "(`SK-P1` to `SK-P7`) and court codes (`KO-01` to `KO-07`) via `Pool_Court_Crosswalk` and parse mixed "
-            f"`DD-MM-YYYY` / `YYYY-MM-DD` dates uniformly. This conforms {ctl['ledger_rows']:,} delinquent ledger rows "
-            f"({ctl['ledger_active_accounts']:,} active distressed accounts as of 2026-10-31, {ctl['ledger_legacy_rows']:,} "
-            f"legacy-coded rows), {ctl['deed_rows']:,} Land Registry mortgage deeds, {ctl['bundle_rows']:,} closed "
-            f"multi-loan settlement bundles spanning {ctl['manifest_rows']:,} loan-bundle records, "
-            f"{ctl['garn_batch_rows']:,} employer monthly payroll-garnishment batches, {ctl['docket_rows']:,} "
-            f"quarterly debtor creditor-docket rows, {ctl['court_mo_rows']} monthly district-court docket summaries, "
-            f"and {ctl['fee_rows']:,} statutory court fee invoice records."
-        ),
-        "",
-        "### Step 2: Nonlinear Parcel-Deed Waterfall Deconvolution Across Multi-Loan Bundles (R2, S1 -> C1)",
-        "",
-        (
-            "Group `kiinteistorekisteri_mortgage_deeds_2021_2026.csv` by `parcel_id` to sum `deed_face_eur_k` of all "
-            "prior-ranking bearer mortgage deeds (`deed_rank < savo_deed_rank`) on every closed bundle loan and every "
-            "active 2026 loan. Because `settlement_bundle_ledger_2022_2026.csv` reports only one lump-sum cash payout "
-            "per multi-loan bundle of 4 to 8 loans, fit the statutory parcel-level waterfall inside a bundle-level "
-            "nonlinear least squares deconvolution: `Payout_j = min(EAD_j, max(0, alpha_class * V_parcel - P_prior_j)) "
-            "+ u * max(0, EAD_j - max(0, alpha_class * V_parcel - P_prior_j))`, minimizing bundle cash recovery-rate "
-            "errors `((pred_cash - obs_cash) / bundle_gross_ead_eur_k)` across all 4,200 bundles (confirmed across "
-            "unweighted NLS, Huber, L1/LAD, 36-month recent, and 5%-trimmed specifications). The deconvolved realization parameters are `RESIDENTIAL_APT = "
-            f"{fp['alpha_by_class']['RESIDENTIAL_APT']:.4f}`, `COMMERCIAL_RETAIL = "
-            f"{fp['alpha_by_class']['COMMERCIAL_RETAIL']:.4f}`, `LIGHT_INDUSTRIAL = "
-            f"{fp['alpha_by_class']['LIGHT_INDUSTRIAL']:.4f}`, `TIMBERLAND = {fp['alpha_by_class']['TIMBERLAND']:.4f}`, "
-            f"and unsecured deficiency rate `u = {fp['unsec_rate']:.4f}`. Applied to active 2026 loans in `KUOP-SAVO` "
-            f"({pd['KUOP-SAVO']['prior_encumbered_ead_pct']:.2f}% EAD behind prior bearer deeds averaging "
-            f"{pd['KUOP-SAVO']['mean_prior_to_appraised_pct']:.2f}% of appraised parcel value), this yields C1 = "
-            f"**{_f(g['C1_kuop_coll_realization_pct'])}%** (band {_bnd('C1_kuop_coll_realization_pct')}), versus "
-            f"`{_f(wm['kuop_rig_c1_pct'])}%` under linear net-equity OLS (`alpha * max(0, V - P_prior)`), "
-            f"`{_f(wm['kuop_ref_c1_pct'])}%` under pooled historical bundle averages, and `{_f(wm['kuop_ofs_c1_pct'])}%` "
-            "when deconvolving asset-class alphas without prior bearer deeds."
-        ),
-        "",
-        "### Step 3: Nonlinear Employer-Batch Super-Priority Garnishment Deconvolution (R3, S2 -> C2)",
-        "",
-        (
-            "Link `employer_garnishment_batches_2024_2026.csv` (19,040 monthly employer lump sums) to the quarterly "
-            "debtor panel inside `ulosotto_creditor_docket_2024_2026.csv` (`record_scope = GARNISHMENT_PANEL`) by "
-            "`employer_ytunnus` and calendar quarter. Fit sector-specific monthly garnishable wage shares `gamma_sector` "
-            "by nonlinear least squares over employer-quarter sums of the Finnish Enforcement Code statutory waterfall "
-            "`m_i = max(0, gamma_sector * W_i - super_priority_monthly_eur_i) * [Savo_i / (Savo_i + OtherOrd_i)]` (confirmed across "
-            "EAD-weighted NLS, Huber, soft-L1, 2025-2026 recent, and full-quarters excluding partial 2026-Q4 variants), yielding "
-            f"`MANUFACTURING = {fp['gamma_by_sector']['MANUFACTURING']:.4f}`, `TIMBER_FORESTRY = "
-            f"{fp['gamma_by_sector']['TIMBER_FORESTRY']:.4f}`, `RETAIL_HOSPITALITY = "
-            f"{fp['gamma_by_sector']['RETAIL_HOSPITALITY']:.4f}`, and `PUBLIC_SERVICES = "
-            f"{fp['gamma_by_sector']['PUBLIC_SERVICES']:.4f}`. Projecting active 2026-10-31 borrowers (`record_scope = "
-            f"ACTIVE_BOOK`) at the pinned 24-month continuous annuity factor `{wm['annuity_24m']:.4f}` months "
-            f"(`r = {wm['monthly_discount_r']:.3f}/mo`), `JOEN-KARJ` ({pd['JOEN-KARJ']['etuoik_active_pct']:.2f}% of "
-            f"active accounts carrying statutory super-priority orders) produces C2 = **{_f(g['C2_joen_garn_pv_pct'])}%** "
-            f"(band {_bnd('C2_joen_garn_pv_pct')}), versus `{_f(wm['joen_rig_c2_pct'])}%` when omitting super-priority "
-            f"first-cut clipping, `{_f(wm['joen_ofs_c2_pct'])}%` when treating super-priority orders pro rata, and "
-            f"`{_f(wm['joen_ref_c2_pct'])}%` under pooled historical bank garnishment rates."
-        ),
-        "",
-        "### Step 4: Two-Stage District-Court Queue Stock-Flow Conservation & 24m PV Factor (R4, S3 -> C3)",
-        "",
-        (
-            "Aggregate `court_statutory_fee_ledger_2022_2026.tsv` by canonical district court and calendar month across "
-            "all 58 months (`2022-01` to `2026-10`). Verify `WRIT_INTAKE` (`270 EUR`) counts equal `new_writs_filed` "
-            "every court-month, and extract `AUCTION_ORDER` (`540 EUR`) counts as the exact monthly Stage A -> Stage B "
-            "transition flow. Starting from the 2021-12-31 Ministry of Justice baseline split `(Q_A_init, Q_B_init)` in "
-            "`District_Court_Census_2021`, propagate exact monthly conservation `Q_A(t) = Q_A(t-1) + Writs(t) - "
-            "AuctionOrders(t)` and `Q_B(t) = Q_B(t-1) + AuctionOrders(t) - Settlements(t)`, verifying `Q_A(t) + Q_B(t) "
-            "== month_end_total_pending_dockets(t)` to zero error on all 406 court-months. Estimate current stage "
-            "clearing rates `(mu_A, mu_B)` by 6-month half-life EWMA (confirmed across 4m half-life, 6m/12m ratio, and "
-            "post-break 2024-2026 / 2025-2026 stationary window estimators) and evaluate the SKO-2027-03 Section 1.2(b) two-stage 24-month PV integral. On `TAMP-PIRK` "
-            f"(`CAR-TMP`), Stage A expanded from `{pd['TAMP-PIRK']['qa_init']}` to `{pd['TAMP-PIRK']['qa_oct2026']}` "
-            f"cases (`{pd['TAMP-PIRK']['mean_a2b_2026']:.1f}` transitions/mo, `mu_A = {pd['TAMP-PIRK']['mu_a']:.4f}/mo`) "
-            f"while Stage B drained from `{pd['TAMP-PIRK']['qb_init']}` to `{pd['TAMP-PIRK']['qb_oct2026']}` "
-            f"(`{pd['TAMP-PIRK']['mean_bout_2026']:.1f}` settlements/mo, `mu_B = {pd['TAMP-PIRK']['mu_b']:.4f}/mo`), "
-            f"yielding C3 = **{_f(g['C3_tamp_court_pv_pct'])}%** (band {_bnd('C3_tamp_court_pv_pct')}), versus "
-            f"`{_f(wm['tamp_rig_c3_pct'])}%` under recent single-stage EWMA, `{_f(wm['tamp_ofs_c3_pct'])}%` under "
-            f"recent 12-month single-stage velocity, and `{_f(wm['tamp_ref_c3_pct'])}%` under 5-year pooled velocity."
-        ),
-        "",
-        "### Step 5: Indirect Stratified & Conservation Falsification Diagnostics (R5: F1, F2, F3)",
-        "",
-        (
-            "Because zero loan-level sale prices, worker-level garnishments, or case durations ship, every rival is "
-            "falsified indirectly on observable group aggregates: **F1** (mean absolute bias on heavily encumbered "
-            f"closed bundles with `prior_deeds / appraised >= 35%`) is **{fl['F1_gold_bias_pp']:.2f} pp** (RMSE "
-            f"`{fl['F1_gold_rmse_pp']:.2f} pp`) for nonlinear waterfall deconvolution vs `{fl['F1_rig_bias_pp']:.2f} pp` "
-            f"(linear net-equity OLS), `{fl['F1_ofs_bias_pp']:.2f} pp` (no-prior deconvolution), and "
-            f"`{fl['F1_ref_bias_pp']:.2f} pp` (pool bundle average); **F2** (relative bias on heavy super-priority employer "
-            f"batches with `>= 60%` super-priority worker share) is **{fl['F2_gold_bias_pct']:.2f}%** vs "
-            f"`{fl['F2_rig_bias_pct']:.2f}%` (omitting super-priority OLS), `{fl['F2_ofs_bias_pct']:.2f}%` (pro-rata super-priority), "
-            f"and `{fl['F2_ref_bias_pct']:.2f}%` (pool historical rate); **F3** (2026 `CAR-TMP` Stage A -> B "
-            f"throughput discrepancy against observed `AUCTION_ORDER` fee volume) is **{fl['F3_gold_err_pct']:.2f}%** "
-            f"vs `{fl['F3_rig_err_pct']:.2f}%` (recent 1-stage EWMA), `{fl['F3_ofs_err_pct']:.2f}%` (12m 1-stage), "
-            f"and `{fl['F3_ref_err_pct']:.2f}%` (5-year pooled 1-stage). Total indirect falsification error is "
-            f"**{fl['sum_golden']:.2f}** for golden versus **{fl['sum_rigorous']:.2f}** (strongest linear), "
-            f"**{fl['sum_ofs']:.2f}** (one-fact shortcuts), **{fl['sum_reflex']:.2f}** (pooled reflex), "
-            f"**{fl['sum_cutoff']:.2f}** (cutoff), and **{fl['sum_direct']:.2f}** (direct face)."
-        ),
-        "",
-        "### Step 6: Net Recovery Assembly, Robustness Verification, and Exclusion of Rival Conclusions (R6-R8)",
-        "",
-        (
-            "Combining `Net_Recovery_Pct(p) = Coll_Realization(p) * Court_PV_24m(p) + Garn_PV_24m(p)` orders all seven "
-            f"pools strictly from **KOUV-KYMI ({_f(g['A_KOUV_KYMI'])}%)** and **VAAS-POHJ ({_f(g['A_VAAS_POHJ'])}%)** "
-            f"[Internal Legal], through **PORI-SATA ({_f(g['A_PORI_SATA'])}%)** and **JYVA-KESK "
-            f"({_f(g['A_JYVA_KESK'])}%)** [Hybrid Agency], down to **TAMP-PIRK ({_f(g['A_TAMP_PIRK'])}%)**, "
-            f"**JOEN-KARJ ({_f(g['A_JOEN_KARJ'])}%)**, and **KUOP-SAVO ({_f(g['A_KUOP_SAVO'])}%)** [External Sale]. "
-            f"The tightest hurdle margin is `{figs['min_margin_pp']:.2f} pp` (`{figs['min_margin_pool']}`). Across "
-            f"all {wm['n_variants']} single-axis variants, all {wm['n_cart_combos']} Cartesian combinations "
-            f"(`0/216` tier flips, `0/216` rank swaps), and all {wm['n_perturbations']} parameter perturbations "
-            "(`0/6` flips), no rival workout-channel designation or pool ranking survives both Standard SKO-2027-03 "
-            "and the F1-F3 indirect falsification checks."
-        ),
-        "",
-    ]
+    v_s1_hub = vs["S1_huber"]["vals"]
+    v_s1_lad = vs["S1_lad_l1"]["vals"]
+    v_s2_hub = vs["S2_huber"]["vals"]
+    v_s2_rec = vs["S2_recent_2025_2026"]["vals"]
+    v_s3_hl4 = vs["S3_ewma_hl4"]["vals"]
+    v_s3_pb = vs["S3_post_break_2025_2026"]["vals"]
 
-    txt = "\n".join(lines)
+    txt = f"""# ag_task12: Savo-Karjala Osuusluotto 2027 Distressed-Credit Recovery Valuation & Workout Allocation
+
+## Tags
+
+**Domain:** Finance and Economics, Quantitative Finance & Risk (credit risk and distressed-debt recovery).
+**Analytical objective:** Opportunity Sizing & Decision Support.
+
+## Final Recommendation
+
+**Retain KOUV-KYMI and VAAS-POHJ in Internal Legal workout, assign PORI-SATA and JYVA-KESK to Hybrid Agency servicing, and sell TAMP-PIRK, JOEN-KARJ, and KUOP-SAVO via External Sale for 2027 under Credit Risk Valuation Standard SKO-2027-03.** This rejects both the pooled historical-rate reading and the linear net-equity / unclipped-garnishment / single-stage-court standard reading, which place zero pools in External Sale by overstating subordinated collateral realization in Kuopio, ignoring statutory super-priority wage garnishments in Joensuu, and missing the Stage-A docket choke in Tampere.
+
+## Supplementary Questions
+
+### savokarjala_recovery_model_2027.xlsx
+
+Opening sheet `Executive_Summary` states the seven-pool workout channel call and portfolio recovery metrics with live formulas linked to `Pool_Recovery_Model`, `Collateral_Settlement_Schedule`, `Payroll_Garnishment_Schedule`, `Court_Enforcement_Schedule`, and `Sensitivity_Falsification`.
+
+1. Projected 2027 full-portfolio 24-month net discounted cash recovery metrics (216-combination band in parentheses):
+   a. Full-portfolio unweighted mean 24-month net recovery rate: {_f(g['A_portfolio_mean_recovery_pct'])}% ({_bnd('A_portfolio_mean_recovery_pct')}).
+   b. Total portfolio shortfall below the 52.0% internal-legal hurdle: {_f(g['A_total_shortfall_pp'])} pp ({b['A_total_shortfall_pp'][0]:.2f} to {b['A_total_shortfall_pp'][1]:.2f} pp).
+
+### savokarjala_recovery_review_2027.csv
+
+Seven rows, one per active regional credit pool sorted descending by projected 24-month net recovery rate, holding gross collateral realization, 24-month judicial PV factor, 24-month garnishment PV, net recovery rate with 216-combination band, shortfall below 52.0%, and workout channel.
+
+2. Pool-level 2027 recovery components (primary-step bands KUOP-SAVO collateral {_bnd('C1_kuop_coll_realization_pct')}, JOEN-KARJ garnishment {_bnd('C2_joen_garn_pv_pct')}, TAMP-PIRK judicial PV {_bnd('C3_tamp_court_pv_pct')}), net recovery rate, shortfall, and workout channel:
+{pool_block}
+
+## Step-by-Step
+
+Independent step 1: Gross collateral realization rate by regional pool
+
+1. Filter `regional_credit_pool_master.xlsx` (`Credit_Pool_Register`) to {ctl['d6_active_pools']} active 2027 pools (dropping {ctl['d6_draft_rows_excluded']} `DRAFT_2026` rows), exclude the three non-credit distractors (`branch_atm_cash_servicing_2026.csv`, `member_shareholder_meetings_2026.csv`, `headquarters_it_licenses_2026.json`), resolve legacy `SK-P1`..`SK-P7` codes via `Pool_Court_Crosswalk`, and sum prior bearer mortgage deeds (`deed_rank < savo_deed_rank`) per parcel in `kiinteistorekisteri_mortgage_deeds_2021_2026.csv` ({ctl['deed_rows']:,} deeds) across {ctl['ledger_active_accounts']:,} active accounts.
+2. Because `settlement_bundle_ledger_2022_2026.csv` ({ctl['bundle_rows']:,} bundles, {ctl['manifest_rows']:,} loans) reports only bundle lump sums, fit the statutory parcel-level waterfall `min(EAD, max(0, alpha_class * V - P_prior)) + u * max(0, EAD - max(0, alpha_class * V - P_prior))` by nonlinear least squares, recovering `RESIDENTIAL_APT = {fp['alpha_by_class']['RESIDENTIAL_APT']:.4f}`, `COMMERCIAL_RETAIL = {fp['alpha_by_class']['COMMERCIAL_RETAIL']:.4f}`, `LIGHT_INDUSTRIAL = {fp['alpha_by_class']['LIGHT_INDUSTRIAL']:.4f}`, `TIMBERLAND = {fp['alpha_by_class']['TIMBERLAND']:.4f}`, and unsecured rate `u = {fp['unsec_rate']:.4f}`.
+3. Reject pooled historical bundle averages (KUOP-SAVO `{_f(wm['kuop_ref_c1_pct'])}%`, F1 bias `{fl['F1_ref_bias_pp']:.2f} pp`) and linear net-equity OLS `alpha * max(0, V - P_prior)` (`{_f(wm['kuop_rig_c1_pct'])}%`, F1 bias `{fl['F1_rig_bias_pp']:.2f} pp`); nonlinear waterfall deconvolution matches heavily encumbered bundles to F1 bias `{fl['F1_gold_bias_pp']:.2f} pp` (RMSE `{fl['F1_gold_rmse_pp']:.2f} pp`).
+4. Result: Gross collateral realization rates are **KUOP-SAVO {_f(g['C1_kuop_coll_realization_pct'])}%** (band {_bnd('C1_kuop_coll_realization_pct')}), KOUV-KYMI {_f(pd['KOUV-KYMI']['coll_realization_pct'])}%, TAMP-PIRK {_f(pd['TAMP-PIRK']['coll_realization_pct'])}%, VAAS-POHJ {_f(pd['VAAS-POHJ']['coll_realization_pct'])}%, PORI-SATA {_f(pd['PORI-SATA']['coll_realization_pct'])}%, JYVA-KESK {_f(pd['JYVA-KESK']['coll_realization_pct'])}%, and JOEN-KARJ {_f(pd['JOEN-KARJ']['coll_realization_pct'])}%.
+
+Independent step 2: 24-month discounted payroll-garnishment recovery rate by regional pool
+
+1. Join `employer_garnishment_batches_2024_2026.csv` ({ctl['garn_batch_rows']:,} monthly employer lump sums) to the quarterly debtor panel in `ulosotto_creditor_docket_2024_2026.csv` ({ctl['docket_rows']:,} rows, `record_scope = GARNISHMENT_PANEL`) by `employer_ytunnus` and quarter.
+2. Fit sector monthly garnishable wage shares `gamma_sector` by nonlinear least squares over employer-quarter sums of the Finnish Enforcement Code waterfall `max(0, gamma_sector * W - super_priority) * [Savo / (Savo + OtherOrd)]`, recovering `MANUFACTURING = {fp['gamma_by_sector']['MANUFACTURING']:.4f}`, `TIMBER_FORESTRY = {fp['gamma_by_sector']['TIMBER_FORESTRY']:.4f}`, `RETAIL_HOSPITALITY = {fp['gamma_by_sector']['RETAIL_HOSPITALITY']:.4f}`, and `PUBLIC_SERVICES = {fp['gamma_by_sector']['PUBLIC_SERVICES']:.4f}`.
+3. Reject pooled bank garnishment rates (JOEN-KARJ `{_f(wm['joen_ref_c2_pct'])}%`, F2 bias `{fl['F2_ref_bias_pct']:.2f}%`), pro-rata super-priority (`{_f(wm['joen_ofs_c2_pct'])}%`, F2 bias `{fl['F2_ofs_bias_pct']:.2f}%`), and unclipped OLS (`{_f(wm['joen_rig_c2_pct'])}%`, F2 bias `{fl['F2_rig_bias_pct']:.2f}%`); the statutory first-cut model matches heavy super-priority batches to F2 bias `{fl['F2_gold_bias_pct']:.2f}%` and discounts `ACTIVE_BOOK` borrowers ({pd['JOEN-KARJ']['etuoik_active_pct']:.2f}% super-priority in JOEN-KARJ) at continuous annuity factor `{wm['annuity_24m']:.4f}` months (`r = {wm['monthly_discount_r']:.3f}/mo`).
+4. Result: 24-month discounted payroll-garnishment recovery rates are **JOEN-KARJ {_f(g['C2_joen_garn_pv_pct'])}%** (band {_bnd('C2_joen_garn_pv_pct')}), KUOP-SAVO {_f(pd['KUOP-SAVO']['garn_pv_24m_pct'])}%, KOUV-KYMI {_f(pd['KOUV-KYMI']['garn_pv_24m_pct'])}%, JYVA-KESK {_f(pd['JYVA-KESK']['garn_pv_24m_pct'])}%, VAAS-POHJ {_f(pd['VAAS-POHJ']['garn_pv_24m_pct'])}%, PORI-SATA {_f(pd['PORI-SATA']['garn_pv_24m_pct'])}%, and TAMP-PIRK {_f(pd['TAMP-PIRK']['garn_pv_24m_pct'])}%.
+
+Independent step 3: 24-month judicial PV realization factor by district court
+
+1. Aggregate `court_statutory_fee_ledger_2022_2026.tsv` ({ctl['fee_rows']:,} invoices) by canonical court (`Pool_Court_Crosswalk`) and month across all 58 months (`2022-01` to `2026-10`), extracting `WRIT_INTAKE` (`270 EUR`) and `AUCTION_ORDER` (`540 EUR`) transition counts alongside the {ctl['court_mo_rows']} monthly docket rows.
+2. Propagate exact monthly stock-flow conservation from the 2021-12-31 baseline split in `District_Court_Census_2021` (`Q_A(t) + Q_B(t) == month_end_total_pending_dockets(t)` to zero error on all {ctl['court_mo_rows']} court-months), exposing that Pirkanmaa District Court (`CAR-TMP`) grew Stage A from {pd['TAMP-PIRK']['qa_init']} to {pd['TAMP-PIRK']['qa_oct2026']} cases (`mu_A = {pd['TAMP-PIRK']['mu_a']:.4f}/mo`) while draining Stage B from {pd['TAMP-PIRK']['qb_init']} to {pd['TAMP-PIRK']['qb_oct2026']} (`mu_B = {pd['TAMP-PIRK']['mu_b']:.4f}/mo`).
+3. Estimate current clearing rates by 6-month half-life EWMA and evaluate the SKO-2027-03 Section 1.2(b) two-stage 24-month PV integral, rejecting 5-year pooled single-stage velocity (TAMP-PIRK `{_f(wm['tamp_ref_c3_pct'])}%`, F3 `{fl['F3_ref_err_pct']:.2f}%`) and recent single-stage EWMA (`{_f(wm['tamp_rig_c3_pct'])}%`, F3 `{fl['F3_rig_err_pct']:.2f}%` vs golden `{fl['F3_gold_err_pct']:.2f}%`).
+4. Result: 24-month judicial PV realization factors are **TAMP-PIRK {_f(g['C3_tamp_court_pv_pct'])}%** (band {_bnd('C3_tamp_court_pv_pct')}), KOUV-KYMI {_f(pd['KOUV-KYMI']['court_pv_24m_pct'])}%, VAAS-POHJ {_f(pd['VAAS-POHJ']['court_pv_24m_pct'])}%, KUOP-SAVO {_f(pd['KUOP-SAVO']['court_pv_24m_pct'])}%, JOEN-KARJ {_f(pd['JOEN-KARJ']['court_pv_24m_pct'])}%, PORI-SATA {_f(pd['PORI-SATA']['court_pv_24m_pct'])}%, and JYVA-KESK {_f(pd['JYVA-KESK']['court_pv_24m_pct'])}%.
+
+Combine
+
+1. Combine `Net_Recovery_Pct(p) = Coll_Realization(p) * Court_PV_24m(p) + Garn_PV_24m(p)` from Independent steps 1, 2, and 3 to place KOUV-KYMI ({_f(g['A_KOUV_KYMI'])}%) and VAAS-POHJ ({_f(g['A_VAAS_POHJ'])}%) in Internal Legal (`>= 52.0%`), PORI-SATA ({_f(g['A_PORI_SATA'])}%) and JYVA-KESK ({_f(g['A_JYVA_KESK'])}%) in Hybrid Agency (`32.0%` to `< 52.0%`), and TAMP-PIRK ({_f(g['A_TAMP_PIRK'])}%), JOEN-KARJ ({_f(g['A_JOEN_KARJ'])}%), and KUOP-SAVO ({_f(g['A_KUOP_SAVO'])}%) in External Sale (`< 32.0%`), for portfolio mean {_f(g['A_portfolio_mean_recovery_pct'])}% and total shortfall {_f(g['A_total_shortfall_pp'])} pp.
+2. Each step independently flips its own impaired pool: dropping Independent step 1 alone lifts KUOP-SAVO to {_f(lat['S1']['members']['KUOP-SAVO'])}% (Hybrid Agency); dropping Independent step 2 alone lifts JOEN-KARJ to {_f(lat['S2']['members']['JOEN-KARJ'])}% (Hybrid Agency); dropping Independent step 3 alone lifts TAMP-PIRK to {_f(lat['S3']['members']['TAMP-PIRK'])}% (Hybrid Agency).
+3. The tightest hurdle clearance is {figs['min_margin_pp']:.2f} pp ({figs['min_margin_pool']}), all {wm['n_variants']} single-axis variants, all {wm['n_cart_combos']} Cartesian combinations (`0/{wm['n_cart_combos']}` tier flips, `0/{wm['n_cart_combos']}` rank swaps), and all {wm['n_perturbations']} parameter perturbations preserve the exact channel call and rank order, with total indirect falsification error {fl['sum_golden']:.2f} versus {fl['sum_rigorous']:.2f} (rigorous) and {fl['sum_reflex']:.2f} (reflex).
+
+## Alternative Answers / Paths
+
+Valid routes that reach the same answer:
+1. Huber-loss parcel-deed waterfall deconvolution (`S1_huber`): KUOP-SAVO {_f(v_s1_hub['KUOP-SAVO'])}%, JOEN-KARJ {_f(v_s1_hub['JOEN-KARJ'])}%, TAMP-PIRK {_f(v_s1_hub['TAMP-PIRK'])}%, same seven-pool call.
+2. L1/LAD parcel-deed waterfall deconvolution (`S1_lad_l1`): KUOP-SAVO {_f(v_s1_lad['KUOP-SAVO'])}%, JOEN-KARJ {_f(v_s1_lad['JOEN-KARJ'])}%, TAMP-PIRK {_f(v_s1_lad['TAMP-PIRK'])}%, same seven-pool call.
+3. Huber-loss employer-batch garnishment deconvolution (`S2_huber`): KUOP-SAVO {_f(v_s2_hub['KUOP-SAVO'])}%, JOEN-KARJ {_f(v_s2_hub['JOEN-KARJ'])}%, TAMP-PIRK {_f(v_s2_hub['TAMP-PIRK'])}%, same seven-pool call.
+4. Recent 2025-2026 employer-batch garnishment fit (`S2_recent_2025_2026`): KUOP-SAVO {_f(v_s2_rec['KUOP-SAVO'])}%, JOEN-KARJ {_f(v_s2_rec['JOEN-KARJ'])}%, TAMP-PIRK {_f(v_s2_rec['TAMP-PIRK'])}%, same seven-pool call.
+5. Four-month half-life EWMA two-stage court clearing (`S3_ewma_hl4`): KUOP-SAVO {_f(v_s3_hl4['KUOP-SAVO'])}%, JOEN-KARJ {_f(v_s3_hl4['JOEN-KARJ'])}%, TAMP-PIRK {_f(v_s3_hl4['TAMP-PIRK'])}%, same seven-pool call.
+6. Post-break 2025-2026 stationary two-stage court clearing (`S3_post_break_2025_2026`): KUOP-SAVO {_f(v_s3_pb['KUOP-SAVO'])}%, JOEN-KARJ {_f(v_s3_pb['JOEN-KARJ'])}%, TAMP-PIRK {_f(v_s3_pb['TAMP-PIRK'])}%, same seven-pool call.
+
+Tempting wrong approaches:
+1. Linear net-equity bundle OLS, unclipped employer-batch OLS, and recent single-stage court EWMA (`rigorous` route): assigns zero pools to External Sale (pools {_f(min(rts['rigorous']['members'].values()))}% to {_f(max(rts['rigorous']['members'].values()))}%); ruled out by the three indirect falsification checks (F1 `{fl['F1_rig_bias_pp']:.2f} pp` vs `{fl['F1_gold_bias_pp']:.2f} pp`, F2 `{fl['F2_rig_bias_pct']:.2f}%` vs `{fl['F2_gold_bias_pct']:.2f}%`, F3 `{fl['F3_rig_err_pct']:.2f}%` vs `{fl['F3_gold_err_pct']:.2f}%`, sum `{fl['sum_rigorous']:.2f}` vs `{fl['sum_golden']:.2f}`).
+2. Pooled historical bundle realization, pooled historical garnishment rates, and 5-year pooled single-stage court velocity (`reflex` route): assigns zero pools to External Sale (pools {_f(min(rts['reflex']['members'].values()))}% to {_f(max(rts['reflex']['members'].values()))}%); ruled out by the three indirect falsification checks (F1 `{fl['F1_ref_bias_pp']:.2f} pp`, F2 `{fl['F2_ref_bias_pct']:.2f}%`, F3 `{fl['F3_ref_err_pct']:.2f}%`, sum `{fl['sum_reflex']:.2f}`).
+"""
     assert "\u2014" not in txt and "\u2013" not in txt, "Em/en dash detected in submission.md!"
     with open(SUB_PATH, "w", encoding="utf-8") as f:
-        f.write(txt)
+        f.write(txt.strip() + "\n")
     print(f"Wrote {SUB_PATH} ({len(txt):,} chars).")
 
 
