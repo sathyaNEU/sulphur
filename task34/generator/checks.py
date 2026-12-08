@@ -394,11 +394,11 @@ def process(usable):
     check("recoveries: no case or posting dated after 31 December 2026 (H16)", last <= "2026-12-31", last)
     res = cs["resolution"].fillna("")
     openc = cs[res == ""]
-    check("recoveries: 5,488 cases since January 2019, 2,447 mortgagee sales settled and 319 open at the balance date",
-          (len(cs), int((res == "Mortgagee sale").sum()), len(openc)) == (F["backup"]["counts"]["cases"],
-                                                                          F["backup"]["counts"]["sales_settled"],
-                                                                          F["backup"]["counts"]["open_cases"])
-          == (5488, 2447, 319))
+    rc = (len(cs), int((res == "Mortgagee sale").sum()), len(openc))
+    check("recoveries: %s cases since January 2019, %s mortgagee sales settled and %s open at the balance date, as "
+          "the Build brief files them" % tuple("{:,}".format(x) for x in rc),
+          rc == (F["backup"]["counts"]["cases"], F["backup"]["counts"]["sales_settled"],
+                 F["backup"]["counts"]["open_cases"]) == (7266, 3199, 493), rc)
     od = pd.to_datetime(openc["default_date"])
     check("recoveries: every open case defaulted inside the 30 months before the balance date, and every older case is "
           "closed (SF11)", bool((od > pd.Timestamp("2024-06-30")).all()), str(od.min().date()))
@@ -446,7 +446,9 @@ def process(usable):
     check("index: the two series are not one series shifted or scaled (R4)", abs(np.corrcoef(dl[:, 0], dl[:, 1])[0, 1])
           < 0.98 and not np.allclose(dl[1:, 0], dl[:-1, 1], atol=1e-4))
     car = reader.read_carried(TARGET)
-    check("carried: the schedule's six amounts", all(abs(car[b] * 1e6 - CARRIED[b]) < 0.5 for b in BOOKS),
+    check("carried: the schedule's six amounts, the Build brief's as core.py files them (AUD %s million)"
+          % ", ".join("%.3f" % core.BOOKED[b] for b in BOOKS),
+          all(abs(car[b] * 1e6 - CARRIED[b]) < 0.5 and abs(car[b] - core.BOOKED[b]) < 5e-7 for b in BOOKS),
           {b: car[b] for b in BOOKS})
     wb = openpyxl.load_workbook(os.path.join(TARGET, reader.FILES["carried"]), data_only=True)
     nums = sorted({round(float(c.value), 2) for ws in wb.worksheets for row in ws.iter_rows() for c in row
@@ -593,13 +595,23 @@ def forks(Wp, PP):
           "the band, and the whole direct route tops Eastlake up" % d3,
           not in_band("sev", "est", d3) and F["whole_routes"]["direct"]["letters"].split()[5] == "t")
     pn = F["backup"]["pinned_no_gain"]
-    check("SF7 every repayment instruction reset to the instalment due files the same six calls (Variable "
-          "owner-occupier at %.3f of carried)" % pn["voo_ratio"],
-          pn["others_same"] and letters([pn["call"][b] for b in BOOKS]) == GOLD_LETTERS and pn["voo_ratio"] < 1.2)
-    check("SF8 the interest-only line holds loans written interest-only, converted or not: 386 converted in the last "
-          "quarter stay on it", F["backup"]["state"]["io_converted_oct_dec_2026"] > 0
+    q71 = "repayment instruction are held at their levels at the reporting date for the twelve months"
+    check("SF7 the 2027 scenario is the policy's 7.1, quoted in the blocks: every repayment instruction held where it "
+          "stands; reset to the instalment due instead (no reading of the clause) Variable owner-occupier reads %.3f "
+          "of carried and every other book's call is the golden's" % pn["voo_ratio"],
+          pn["others_same"] and q71 in SUB and q71 in pdf_text("ecl_allowance_policy_home_lending.pdf"))
+    check("SF8 the interest-only line holds loans written interest-only, converted or not: %d converted in the last "
+          "quarter stay on it" % F["backup"]["state"]["io_converted_oct_dec_2026"],
+          F["backup"]["state"]["io_converted_oct_dec_2026"] > 0
           and sum(F["backup"]["counts"]["by_book"][b]["io_loans"] for b in BOOKS) == F["backup"]["state"]["io_loans"])
     R = reader.read_register(TARGET)
+    metro, regional = np.isin(R.book, [0, 1, 2, 3]), np.isin(R.book, [4, 5])
+    check("blocks: step 3's two sentences group the books by security as the register holds it (every First-home, "
+          "Variable owner-occupier, Construction and land and Investor security metropolitan, every Rural and "
+          "lifestyle and Eastlake legacy security regional)",
+          (R.pcl[metro] != 2).all() and (R.pcl[regional] == 2).all()
+          and "a. The four books secured on metropolitan property:" in SUB
+          and "b. The two books secured on regional property:" in SUB)
     check("SF9 one book code per loan on the register (the tape agrees on every row, asserted above), Eastlake's "
           "former identifiers mapping each to one register loan", R.n == F["backup"]["counts"]["register_loans"]
           and set(np.unique(R.book).tolist()) == set(range(6)) and len(R.former) == int((R.book == 5).sum()))

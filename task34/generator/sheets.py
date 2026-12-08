@@ -14,7 +14,7 @@ FILES = {"carried": "allowance_carried_2026-12-31.xlsx", "labour": "regional_lab
 BOOKS = [("OOV", "Variable owner-occupier", "1482-110"), ("FHB", "First home", "1482-120"),
          ("CNL", "Construction and land", "1482-130"), ("INV", "Investor", "1482-140"),
          ("RLS", "Rural and lifestyle", "1482-150"), ("EBL", "Eastlake legacy", "1482-160")]
-CARRIED = [640000.0, 1250000.0, 470000.0, 4200000.0, 1070000.0, 380000.0]   # the Build brief's carried allowances
+CARRIED = [round(core.BOOKED[b] * 1e6, 2) for b in core.BOOKS]   # the Build brief's carried allowances, as core.py files them
 HEAD = Font(name="Calibri", bold=True, size=10)
 BODY = Font(name="Calibri", size=10)
 TITLE = Font(name="Calibri", bold=True, size=12)

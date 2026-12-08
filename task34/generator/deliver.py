@@ -490,41 +490,55 @@ def routes(wb, F):
     oc = {x["kind"]: x for x in B["over_payers"]["after_cut"]}
     ev_, h1 = B["refused_every_over"], B["refused_one_hazard"]
     hc = B["hazard_io"]["check"]
+    gold = {c: F["call"][KEY[c]] for c in KEY}
+
+    def said(x, book):
+        """the action a refused rebuild files on the book named, from its own recorded call, and whether the six
+        actions are the review's"""
+        c = x["call"]
+        return "%s%s" % (c[book], " (same actions)" if all(c[k] == gold[k] for k in KEY) else "")
     refused = [
         ("Every standard variable loan with an instruction above today's instalment counted as a standing over-payer",
-         "Variable owner-occupier %.3f per cent, %.1f%% of carried: top up" % (
-             ev_["rate"]["voo"], F["derived"]["refused_pct"]["every_over_voo"]),
+         "Variable owner-occupier %.3f per cent, %.1f%% of carried: %s" % (
+             ev_["rate"]["voo"], F["derived"]["refused_pct"]["every_over_voo"], said(ev_, "voo")),
          "Stops August to December 2026 on loans above only because the 2026 cuts left the instruction where it was: "
          "%d against %.1f expected at the base rate and %.1f under the over-payer multiplier" % (
              oc["cut_only"]["stops"], oc["cut_only"]["expected_base"], oc["cut_only"]["expected_multiplier"])),
         ("Defaults fitted directly with one step-up effect for every month since conversion",
-         "Investor %.3f per cent, %.1f%% of carried: hold (same actions)" % (h1["rate"]["inv"], 100 * h1["ratio"]["inv"]),
+         "Investor %.3f per cent, %.1f%% of carried: %s" % (h1["rate"]["inv"], 100 * h1["ratio"]["inv"],
+                                                             said(h1, "inv")),
          "Defaults 24 to 59 months after conversion: %d against %.1f expected at step-ups to %.2f, %d against %.1f "
          "above %.2f" % (hc[0]["defaults"], hc[0]["one_effect_expects"], hc[0]["stepup_to"], hc[1]["defaults"],
                          hc[1]["one_effect_expects"], hc[1]["stepup_from"])),
         ("Conversions followed month by month with one effect whatever the step-up",
-         "Investor %.3f per cent, %.1f%% of carried: release" % (B["refused_timing_only"]["rate"]["inv"],
-                                                                 100 * B["refused_timing_only"]["inv_ratio"]),
+         "Investor %.3f per cent, %.1f%% of carried: %s" % (
+             B["refused_timing_only"]["rate"]["inv"], 100 * B["refused_timing_only"]["inv_ratio"],
+             ("release", "hold", "top up")[(B["refused_timing_only"]["inv_ratio"] >= 0.8)
+                                           + (B["refused_timing_only"]["inv_ratio"] > 1.2)]),
          "Stops in the first year after conversion by step-up (%s): %s against %s expected under one effect" % (
              ", ".join(cs["bands"]), ", ".join(map(str, cs["stops"])),
              ", ".join("%.1f" % e for e in cs["forms"]["one_effect"]["expected"]))),
         ("One sale spread for every valuation age",
-         "Eastlake legacy %.3f per cent, %.1f%% of carried: release" % (
-             B["refused_one_spread"]["sev"]["est"], 100 * B["refused_one_spread"]["est_ratio"]),
+         "Eastlake legacy %.3f per cent, %.1f%% of carried: %s" % (
+             B["refused_one_spread"]["sev"]["est"], 100 * B["refused_one_spread"]["est_ratio"],
+             said(B["refused_one_spread"], "est")),
          "Mean squared stray of repeat valuations %.4f under three years apart against %.4f at eleven and over" % (
              st["0-3"]["mean_sq"], st["11+"]["mean_sq"])),
         ("One sale ratio for every property class",
-         "Eastlake legacy %.3f per cent, %.1f%% of carried: release" % (
-             B["refused_one_ratio"]["sev"]["est"], 100 * B["refused_one_ratio"]["est_ratio"]),
+         "Eastlake legacy %.3f per cent, %.1f%% of carried: %s" % (
+             B["refused_one_ratio"]["sev"]["est"], 100 * B["refused_one_ratio"]["est_ratio"],
+             said(B["refused_one_ratio"], "est")),
          "Sale ratio %.3f and %.3f metropolitan against %.3f regional, two standard errors %.3f, %.3f and %.3f" % (
              *sv["sale_ratio"], *sv["sale_ratio_2se"])),
         ("One stray per year for every property class",
-         "Eastlake legacy %.3f per cent, %.1f%% of carried: release" % (
-             B["refused_one_stray"]["sev"]["est"], 100 * B["refused_one_stray"]["est_ratio"]),
+         "Eastlake legacy %.3f per cent, %.1f%% of carried: %s" % (
+             B["refused_one_stray"]["sev"]["est"], 100 * B["refused_one_stray"]["est_ratio"],
+             said(B["refused_one_stray"], "est")),
          "Stray variance per year %.4f and %.4f metropolitan against %.4f regional" % tuple(sv["stray_var_per_year"])),
         ("One resume rate whatever the months stopped",
-         "Variable owner-occupier %.3f per cent, %.1f%% of carried: hold (same actions)" % (
-             B["refused_one_resume"]["rate"]["voo"], 100 * B["refused_one_resume"]["voo_ratio"]),
+         "Variable owner-occupier %.3f per cent, %.1f%% of carried: %s" % (
+             B["refused_one_resume"]["rate"]["voo"], 100 * B["refused_one_resume"]["voo_ratio"],
+             said(B["refused_one_resume"], "voo")),
          "Resumed %s of %s in the first month stopped, %s of %s in the second, %s of %s in months four to six" % (
              *["{:,}".format(x) for x in (g["1"]["resumed"], g["1"]["stopped"], g["2"]["resumed"], g["2"]["stopped"],
                                           g["4 to 6"]["resumed"], g["4 to 6"]["stopped"])],))]
