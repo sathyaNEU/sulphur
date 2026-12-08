@@ -202,8 +202,9 @@ def findings(cand, cards, vocab=None):
     sk = cand.get("skeleton")
     if not isinstance(sk, dict) or not sk:
         add("BLOCK", "skeleton.missing", "the card carries no skeleton, so the client's own duplicate test cannot run",
-            fix="fill `skeleton` from the design note (fingerprint Part 1b: decision_form, answer_pattern, lessons with "
-                "the one the call turns on first, mechanisms, detection, moves, file_roles; keys in skeleton_vocab.json)")
+            fix="fill `skeleton` from the design note (the fingerprint skill, The skeleton: decision_form, "
+                "answer_pattern, lessons with the one the call turns on first, mechanisms, detection, moves, "
+                "file_roles; keys in skeleton_vocab.json)")
         return out
     for e in validate(sk, vocab):
         add("BLOCK", "skeleton.vocab", e, fix="use skeleton_vocab.json keys; add a key only when none is honest")
@@ -231,7 +232,7 @@ def findings(cand, cards, vocab=None):
                 "severity %d against this slot's own %s: %s; re-pointing one part of a scaffold the runs already "
                 "landed is the templated pattern (task4 architectures 6 to 10, task10 architectures 4 to 7)"
                 % (r["severity"], e["id"], r["why"]), [e["id"]],
-                "a re-root changes the deciding lessons and the decision form, not one correction (stumping Part 8)")
+                "a re-root changes the deciding lessons and the decision form, not one correction (stumping §9)")
         elif r["severity"] == 3:
             add("WARN", "skeleton.own_lineage", "severity 3 against this slot's own %s: %s" % (e["id"], r["why"]), [e["id"]])
     lessons = list(sk.get("lessons") or [])
@@ -456,30 +457,37 @@ def cmd_selftest():
             for lb, _, sb in appr[i + 1:]:
                 expect("%s vs %s, both approved" % (la, lb), sa, sb, 0)
                 expect("%s vs %s" % (lb, la), sb, sa, 0)
+    # The client's own corpus holds genuine overlaps: each of these, drawn new today, would assemble its chain from
+    # lessons the dataset already teaches twice (skeleton.lesson_taught), so the guard is right to refuse a third copy;
+    # none is a templated or near-copy skeleton. Handbook 2 (Try First): the mix read as behaviour (handbook 6, task2
+    # v6) and the unit rebuilt across systems (handbook 17, task14 v3). Handbook 4 (home feed): a knock-on carried
+    # through a moving intermediate (handbook 3, 10 and 14) and transport to an unmeasured population (handbook 6 and
+    # 7, task2 v6). Handbook 6 (hepatitis C): the mix (handbook 2, task2 v6) and transport (handbook 4 and 7, task2 v6).
+    # Handbook 17 (birds): the unit rebuilt across systems (handbook 2, task14 v3) and the interval at the shared unit
+    # (three tasks of the templated-task pages). Handbook 7 is our approved task2 v6 itself, so each meets the other as
+    # a carrier of transport and self-selection, beside handbook 4 and 6 (transport), the recipe app (self-selection)
+    # and, for task2 v6's mix lesson, handbook 2 and 6.
+    expected = {"handbook:2": {"skeleton.lesson_taught"}, "handbook:4": {"skeleton.lesson_taught"},
+                "handbook:6": {"skeleton.lesson_taught"}, "handbook:7": {"skeleton.lesson_taught"},
+                "handbook:17": {"skeleton.lesson_taught"}, "task2 v6": {"skeleton.lesson_taught"}}
     allc = load_cards()
     for label, task, sk in appr:
         if not sk:
             continue
         probe = {"task": "probe_selftest", "architecture": 1, "skeleton": sk}
         blocks = [f for f in findings(probe, [c for c in allc if c.get("task") != task]) if f["level"] == "BLOCK"]
-        good = not blocks
+        good = {f["rule"] for f in blocks} == expected.get(label.split(" (")[0], set())
         ok &= good
-        print("  %s  %-58s %s" % ("PASS" if good else "FAIL", label + " as a new draw meets no skeleton BLOCK",
+        note = " as a new draw (an overlap the client's corpus holds)" if blocks else " as a new draw meets no skeleton BLOCK"
+        print("  %s  %-58s %s" % ("PASS" if good else "FAIL", label + note,
               "; ".join(f["rule"] + ": " + f["msg"][:90] for f in blocks) if blocks else "no BLOCK"))
-    # Every accepted client task at depth 4 or 5 and every example passes as a new draw against the corpus minus
-    # itself, with every rule on: the guard must never refuse what the client accepts.
+    # Every handbook example passes as a new draw against the corpus minus itself, with every rule on, but for the
+    # overlaps in `expected`: the guard must never refuse what the client accepts.
     global load_library
     base_lib = load_library()
-    # The client's own corpus already holds a few genuine overlaps, so a new draw on them would be the third copy and
-    # the guard is right to refuse it: example 14 is the recipe app's interval-unit lesson in its k-of-n shell
-    # (severity 2), and three or four accepted tasks already turn on interference, the interval unit and the split
-    # carried to the decision. Every other accepted task clears as a new draw.
-    expected = {"example:14": {"skeleton.templated", "skeleton.lesson_taught"},
-                "example:4": {"skeleton.lesson_taught"}, "example:7": {"skeleton.lesson_taught"}}
-    print("the client's accepted level 4 and 5 tasks and examples, each as a new draw against the rest:")
+    print("the client's 17 handbook examples, each as a new draw against the rest:")
     for e in base_lib:
-        src = e.get("source", "")
-        if not (e["id"].startswith("example:") or (e["id"].startswith("depth:") and ("level 4" in src or "level 5" in src))):
+        if not e["id"].startswith("handbook:"):
             continue
         rest = [x for x in base_lib if x["id"] != e["id"]]
         load_library = (lambda rest=rest: rest)
@@ -494,7 +502,7 @@ def cmd_selftest():
         if not good or rules:
             print("  %s  %-58s %s" % ("PASS" if good else "FAIL", e["id"] + (" (an overlap the client's corpus holds)" if rules else ""),
                   "; ".join(sorted(rules)) or "no BLOCK"))
-    print("  %s  every other accepted client task clears as a new draw" % ("PASS" if ok else "FAIL"))
+    print("  %s  every other handbook example clears as a new draw" % ("PASS" if ok else "FAIL"))
     # A plain forecast with lessons no task on file uses passes: the guard never refuses a form for being common.
     vocab = load_vocab()
     teach = library_entries() + entries_from_cards(allc)

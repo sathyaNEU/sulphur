@@ -42,9 +42,9 @@ its dataset already teaches the lesson. Every card carries `skeleton` in `skelet
 `file_roles`. Lineage entries carry theirs, so a re-root meets its own dead architectures.
 
 `skeleton.py` runs inside `guard.py check` (so in `register`, `heart` and `/approve`) against every card, lineage entry
-and task the client has shown us (`corpus/client_skeletons.json`: the templating page's pairs, the depth-scale tasks,
-the 17 handbook examples, the approved review sheets as `review:*`), with no window and **never cleared by
-differentiation**:
+and task the client has shown us (`corpus/client_skeletons.json`: the handbook's 17 examples as `handbook:*`, the
+templated-task send-back pairs as `html:*`, the approved review sheet as `review:*`), with no window and **never
+cleared by differentiation**:
 - **Near copy** (severity 1, BLOCK): every deciding lesson, its resolving move, the mechanism, half the specific file
   roles and a specific decision form or answer pattern carry across.
 - **Templated** (severity 2, BLOCK): every deciding lesson and a resolving move carry into the same specific form or
@@ -63,8 +63,10 @@ differentiation**:
 The commands, all `python3 .claude/skills/fingerprint/skeleton.py ...`: `check <taskNN or scratch card>` (the
 element-by-element read), `lessons --min 2` (lessons already taught twice), `open` (lessons no accepted task teaches),
 `matrix` (every pair on file at 1 to 3) and `selftest`, which holds the rules to the client's readings of its five
-pairs (1, 2, 2, 3 and 3) and passes every approved build as a new draw; change a rule only with it passing. Write the
-skeleton from the design note, never to pass: when two keys fit, take the one a reviewer holding both would use.
+pairs (1, 2, 2, 3 and 3) and passes every approved build as a new draw (task2 v6, which the client published as
+handbook example 7, meets its own lessons there and is recorded as an overlap); change a rule only with it passing.
+Write the skeleton from the design note, never to pass: when two keys fit, take the one a reviewer holding both
+would use.
 
 ## The procedure
 
