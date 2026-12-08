@@ -1,3 +1,10 @@
+# Deep reasoning (the client's page of 2026-11-09)
+
+**Superseded 2026-12-07** by `deep-reasoning-2026-12-07.md` (one main recommendation fed by three or more independent
+steps, the pair test, the points split, level 3 sent back). Kept for the record; the client's text follows the rule.
+
+---
+
 Deep reasoning
 Difficulty throughout the analysis, not at one point, and how to tell a deep task from a surface one
 

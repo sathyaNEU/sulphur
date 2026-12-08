@@ -1,5 +1,10 @@
 # The platform's Holistic Audit v4, read 2026-11-22
 
+**Superseded 2026-12-07** by `holistic-audit-v6-2026-12-07.md` (the platform's in-task check from Batch 5: bar 0.50 with
+no borderline band, three or more independent steps, no cross-step or follow-through credit). Kept for the record
+and for `determinism-check/references/holistic-calibration.md`; no skill runs it.
+
+
 Kept verbatim as the author pasted it on 2026-11-22: the holistic check the platform runs on a task once its two
 model responses are back, and that a fellow may run with any checking agent that can run code on the files. It sits
 beside `quality.txt` (the reviewer-side checks) and governs where it is newer than a skill. The house runs it through

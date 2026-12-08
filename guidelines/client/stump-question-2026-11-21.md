@@ -1,5 +1,10 @@
 # The stump question on the submission form, read 2026-11-21
 
+**Restructured 2026-12-07** (Superseded 2026-12-07 as the block's shape): `guidelines-2026-12-07.md` section 8 asks the
+"Valid Stump?" field three things for each hard step the runs missed (where it fails, why it's fair, why it takes
+reasoning). The house block keeps this question's heading and takes both responses by name, step by step.
+
+
 Kept verbatim as the author pasted it on 2026-11-21, when the first two responses of the phase 2 round came back:
 the submission now carries this question. It sits beside `guidelines-2026-11-20.md`, whose section 6 ("Filling in
 'Valid Stump?'": where it fails, why it's fair, why it takes reasoning) it asks model by model, and it governs where

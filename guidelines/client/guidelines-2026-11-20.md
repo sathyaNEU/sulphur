@@ -1,5 +1,9 @@
 # Project Sulfur guidelines (11/20), read 2026-11-21
 
+**Superseded 2026-12-07** by `guidelines-2026-12-07.md` (bar 50%, three or more independent steps, Critical Components
+removed, the Alternative Answers / Paths box). Kept for the record.
+
+
 Kept verbatim as the client's own page ("Project Sulfur guidelines (11/20)"), pasted by the author on 2026-11-21 with
 the phase 2 announcement (`phase-2-announcement-2026-11-21.md`). It governs where it is newer than a skill. What it
 adds to the bar of 2026-11-09 (`deep-reasoning.md`, re-read the same day and unchanged): "only one decisive step" as

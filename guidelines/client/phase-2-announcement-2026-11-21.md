@@ -1,5 +1,9 @@
 # Phase 2 announcement (Project Sulfur channel), read 2026-11-21
 
+**Superseded 2026-12-07** on the bar: the Batch 5 announcement (`batch-5-announcement-2026-12-07.md`) sets the
+average below 50% and three or more independent steps. Kept for the record.
+
+
 Kept verbatim as posted to the project channel by Handshake's project staff at 2:28 AM and pasted by the author on
 2026-11-21. It sits beside `guidelines-2026-11-20.md` (the page it links as the overall guidelines) and governs
 where it is newer than a skill. The links it carries are the client's handbook pages: the guidelines (filed as

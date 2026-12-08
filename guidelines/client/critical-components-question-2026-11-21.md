@@ -1,5 +1,9 @@
 # The Critical Components question on the submission form, read 2026-11-21
 
+**Superseded 2026-12-07**: the Critical Components block is removed from the form (`guidelines-2026-12-07.md` section
+1). Each independent step's result is stated in the Step-by-Step block instead. Kept for the record.
+
+
 Kept verbatim as the author pasted it on 2026-11-21. It is the prompt of the form's Critical Components field, and it
 asks what section 4 of `guidelines-2026-11-20.md` sets out (list two or more; the answer, not the method; each answer
 gradable; independent). The `## Critical Components` block of `submission.md` is what is pasted there.
