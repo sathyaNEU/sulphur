@@ -217,6 +217,37 @@ FACTOR_TRIPLET = re.compile(
     re.I,
 )
 
+# 5. The AI-writing scan's signal 4 (excessively wordy) and signal 6 (stacked questions), portal of 2026-12-08 on
+#    task6: one sentence of about a hundred words carrying every report ask, and three asks set as noun clauses.
+#    FAIL in both modes, like the templating signals: the portal reads the rewrite the same way.
+ASK_VERB = re.compile(r"\b(?:name|give|list|show|tell|say|put|flag|rank|add|include|estimate|state|mark)\b", re.I)
+EMBEDDED_Q = re.compile(r"(?<!^)\b(?:how many|how much|how long|how far|whether|which|what share|when)\b", re.I)
+RUN_ON_WORDS, LONG_WORDS = 45, 35
+
+
+def ai_scan_signals(text):
+    """(rule, level, detail) rows for the scan's two signals: a run-on sentence and asks stacked in one sentence."""
+    rows = []
+    sents = sentences(text)
+    lengths = [(len(re.findall(r"[A-Za-z0-9']+", s)), s) for s in sents]
+    worst = max(lengths, default=(0, ""))
+    level = "FAIL" if worst[0] > RUN_ON_WORDS else ("WARN" if worst[0] > LONG_WORDS else "PASS")
+    rows.append(("no run-on sentence", level,
+                 "a sentence of %d words (%r...): split the asks into two or three short sentences, one thing each"
+                 % (worst[0], worst[1][:60]) if level != "PASS" else "longest sentence %d words" % worst[0]))
+    stacked = []
+    for s in sents:
+        if "?" in s and s is sents[0]:
+            continue
+        n = len(ASK_VERB.findall(s)) + len(EMBEDDED_Q.findall(s))
+        if n >= 3:
+            stacked.append("%d asks in %r..." % (n, s[:50]))
+    rows.append(("no stacked asks", "FAIL" if stacked else "PASS",
+                 "; ".join(stacked) + ": one or two asks a sentence, each said plainly" if stacked else
+                 "no sentence carries three or more asks"))
+    return rows
+
+
 # The rules a rewrite turns into WARNs: voice and shape, which the author owns.
 VOICE_RULES = {"one paragraph", "question first", "under 1,000 characters", "no persona or title", "no sequencing",
                "no LLM tells", "no roll call", "no rounding instruction", "shell quota",
@@ -616,6 +647,7 @@ def _gate(text, task=None, legacy=False):
                  ("%d of seven: " % len(sig) + "; ".join(sig) + " (the portal marks two as borderline and three as "
                   "templated: one question, each file named in the sentence that gives its reason, no closing list)")
                  if sig else "none of the client's seven templating signals"))
+    rows.extend(ai_scan_signals(text))
 
     files = deliverables(text)
     if not files:
