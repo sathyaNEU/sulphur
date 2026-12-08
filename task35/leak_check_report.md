@@ -1,10 +1,10 @@
 # leak check, task35
 
-**Verdict: CLEAN.** 13 files read, 27 golden figures and 0 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: CLEAN.** 13 files read, 30 golden figures and 0 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: minutes, missed, hand-backs, chance, shares, exchanges, points, journal, reverse-order, pairing, forward, standard, unique, applied, minute, weekly, till-sales, reviews, golden, matches, ledger, carries, routes, matching, window
+Stump terms swept: minutes, chance, missed, hand-backs, shares, pairing, exchanges, points, journal, reverse-order, forward, graded, standard, unique, applied, minute, weekly, till-sales, reviews, golden, matches, ledger, carries, routes, netting
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)

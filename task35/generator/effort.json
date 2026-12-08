@@ -1104,46 +1104,6 @@
      "s122",
      "s131"
     ],
-    "name": "2025-26, no constant | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, no constant | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, no constant | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, no constant | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, no constant | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2025-26, no constant | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -1217,6 +1177,86 @@
      "s131"
     ],
     "name": "2025-26, no constant | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, no constant | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -2224,46 +2264,6 @@
      "s122",
      "s131"
     ],
-    "name": "2025-26, constant | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, constant | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, constant | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, constant | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, constant | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2025-26, constant | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -2337,6 +2337,86 @@
      "s131"
     ],
     "name": "2025-26, constant | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, constant | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -3344,46 +3424,6 @@
      "s122",
      "s131"
     ],
-    "name": "2025-26, own sales and last week's | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, own sales and last week's | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, own sales and last week's | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, own sales and last week's | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, own sales and last week's | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2025-26, own sales and last week's | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -3457,6 +3497,86 @@
      "s131"
     ],
     "name": "2025-26, own sales and last week's | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, own sales and last week's | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -4464,46 +4584,6 @@
      "s122",
      "s131"
     ],
-    "name": "2024-26, no constant | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2024-26, no constant | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2024-26, no constant | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2024-26, no constant | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2024-26, no constant | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2024-26, no constant | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -4577,6 +4657,86 @@
      "s131"
     ],
     "name": "2024-26, no constant | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, no constant | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -5584,46 +5744,6 @@
      "s122",
      "s131"
     ],
-    "name": "2024-26, constant | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2024-26, constant | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2024-26, constant | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2024-26, constant | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2024-26, constant | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2024-26, constant | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -5697,6 +5817,86 @@
      "s131"
     ],
     "name": "2024-26, constant | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, constant | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -6704,46 +6904,6 @@
      "s122",
      "s131"
     ],
-    "name": "2026 only, no constant | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2026 only, no constant | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2026 only, no constant | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2026 only, no constant | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2026 only, no constant | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2026 only, no constant | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -6817,6 +6977,86 @@
      "s131"
     ],
     "name": "2026 only, no constant | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2026 only, no constant | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -7824,46 +8064,6 @@
      "s122",
      "s131"
     ],
-    "name": "2025-26, arrivals placed back 1 day | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, arrivals placed back 1 day | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, arrivals placed back 1 day | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, arrivals placed back 1 day | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, arrivals placed back 1 day | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2025-26, arrivals placed back 1 day | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -7937,6 +8137,86 @@
      "s131"
     ],
     "name": "2025-26, arrivals placed back 1 day | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 1 day | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -8944,46 +9224,6 @@
      "s122",
      "s131"
     ],
-    "name": "2025-26, arrivals placed back 3 days | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, arrivals placed back 3 days | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, arrivals placed back 3 days | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, arrivals placed back 3 days | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, arrivals placed back 3 days | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2025-26, arrivals placed back 3 days | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -9057,6 +9297,86 @@
      "s131"
     ],
     "name": "2025-26, arrivals placed back 3 days | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 3 days | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -10064,46 +10384,6 @@
      "s122",
      "s131"
     ],
-    "name": "2025 only, no constant | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025 only, no constant | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025 only, no constant | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025 only, no constant | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025 only, no constant | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2025 only, no constant | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -10177,6 +10457,86 @@
      "s131"
     ],
     "name": "2025 only, no constant | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025 only, no constant | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025 only, no constant | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025 only, no constant | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025 only, no constant | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025 only, no constant | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025 only, no constant | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025 only, no constant | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025 only, no constant | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025 only, no constant | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025 only, no constant | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -11184,46 +11544,6 @@
      "s122",
      "s131"
     ],
-    "name": "2025-26, arrivals placed back 0 days | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, arrivals placed back 0 days | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, arrivals placed back 0 days | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, arrivals placed back 0 days | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, arrivals placed back 0 days | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2025-26, arrivals placed back 0 days | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -11297,6 +11617,86 @@
      "s131"
     ],
     "name": "2025-26, arrivals placed back 0 days | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 0 days | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 0 days | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 0 days | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 0 days | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 0 days | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 0 days | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 0 days | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 0 days | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 0 days | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, arrivals placed back 0 days | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -12304,46 +12704,6 @@
      "s122",
      "s131"
     ],
-    "name": "2025-26, Christmas and hand-back weeks left out | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, Christmas and hand-back weeks left out | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, Christmas and hand-back weeks left out | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, Christmas and hand-back weeks left out | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, Christmas and hand-back weeks left out | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2025-26, Christmas and hand-back weeks left out | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -12417,6 +12777,86 @@
      "s131"
     ],
     "name": "2025-26, Christmas and hand-back weeks left out | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Christmas and hand-back weeks left out | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Christmas and hand-back weeks left out | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Christmas and hand-back weeks left out | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Christmas and hand-back weeks left out | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Christmas and hand-back weeks left out | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Christmas and hand-back weeks left out | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Christmas and hand-back weeks left out | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Christmas and hand-back weeks left out | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Christmas and hand-back weeks left out | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Christmas and hand-back weeks left out | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -13424,46 +13864,6 @@
      "s122",
      "s131"
     ],
-    "name": "2025-26, Huber weights | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, Huber weights | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, Huber weights | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, Huber weights | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, Huber weights | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2025-26, Huber weights | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -13537,6 +13937,86 @@
      "s131"
     ],
     "name": "2025-26, Huber weights | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Huber weights | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Huber weights | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Huber weights | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Huber weights | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Huber weights | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Huber weights | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Huber weights | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Huber weights | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Huber weights | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, Huber weights | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -14544,46 +15024,6 @@
      "s122",
      "s131"
     ],
-    "name": "2025-26, lines rather than value | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, lines rather than value | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, lines rather than value | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, lines rather than value | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, lines rather than value | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2025-26, lines rather than value | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -14657,6 +15097,86 @@
      "s131"
     ],
     "name": "2025-26, lines rather than value | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, lines rather than value | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, lines rather than value | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, lines rather than value | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, lines rather than value | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, lines rather than value | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, lines rather than value | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, lines rather than value | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, lines rather than value | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, lines rather than value | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, lines rather than value | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -15664,46 +16184,6 @@
      "s122",
      "s131"
     ],
-    "name": "2025-26, daily, arrivals placed back 1 day | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, daily, arrivals placed back 1 day | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, daily, arrivals placed back 1 day | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, daily, arrivals placed back 1 day | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, daily, arrivals placed back 1 day | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2025-26, daily, arrivals placed back 1 day | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -15777,6 +16257,86 @@
      "s131"
     ],
     "name": "2025-26, daily, arrivals placed back 1 day | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 1 day | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 1 day | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 1 day | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 1 day | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 1 day | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 1 day | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 1 day | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 1 day | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 1 day | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 1 day | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -16784,46 +17344,6 @@
      "s122",
      "s131"
     ],
-    "name": "2025-26, daily, arrivals placed back 2 days | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, daily, arrivals placed back 2 days | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, daily, arrivals placed back 2 days | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, daily, arrivals placed back 2 days | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, daily, arrivals placed back 2 days | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2025-26, daily, arrivals placed back 2 days | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -16897,6 +17417,86 @@
      "s131"
     ],
     "name": "2025-26, daily, arrivals placed back 2 days | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 2 days | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 2 days | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 2 days | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 2 days | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 2 days | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 2 days | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 2 days | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 2 days | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 2 days | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 2 days | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -17904,46 +18504,6 @@
      "s122",
      "s131"
     ],
-    "name": "2025-26, daily, arrivals placed back 3 days | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, daily, arrivals placed back 3 days | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, daily, arrivals placed back 3 days | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, daily, arrivals placed back 3 days | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, daily, arrivals placed back 3 days | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2025-26, daily, arrivals placed back 3 days | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -18017,6 +18577,86 @@
      "s131"
     ],
     "name": "2025-26, daily, arrivals placed back 3 days | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 3 days | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 3 days | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 3 days | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 3 days | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 3 days | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 3 days | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 3 days | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 3 days | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 3 days | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, daily, arrivals placed back 3 days | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -19024,46 +19664,6 @@
      "s122",
      "s131"
     ],
-    "name": "2025-26, calendar-month levels beside the chain series | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, calendar-month levels beside the chain series | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, calendar-month levels beside the chain series | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, calendar-month levels beside the chain series | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2025-26, calendar-month levels beside the chain series | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2025-26, calendar-month levels beside the chain series | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -19137,6 +19737,86 @@
      "s131"
     ],
     "name": "2025-26, calendar-month levels beside the chain series | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, calendar-month levels beside the chain series | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, calendar-month levels beside the chain series | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, calendar-month levels beside the chain series | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, calendar-month levels beside the chain series | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, calendar-month levels beside the chain series | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, calendar-month levels beside the chain series | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, calendar-month levels beside the chain series | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, calendar-month levels beside the chain series | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, calendar-month levels beside the chain series | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2025-26, calendar-month levels beside the chain series | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    },
    {
     "answer": [
@@ -20144,46 +20824,6 @@
      "s122",
      "s131"
     ],
-    "name": "2024-26, calendar-month levels beside the chain series | chance model, 25 min, any value | chain total placed back 2 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2024-26, calendar-month levels beside the chain series | chance model, 25 min, any value | chain total placed back 1 day"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2024-26, calendar-month levels beside the chain series | chance model, 25 min, any value | chain total placed back 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2024-26, calendar-month levels beside the chain series | chance model, 25 min, any value | chain total spread over 1 to 3 days"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
-    "name": "2024-26, calendar-month levels beside the chain series | chance model, 25 min, any value | chain total as booked in (placed back 0 days)"
-   },
-   {
-    "answer": [
-     "s117",
-     "s122",
-     "s131"
-    ],
     "name": "2024-26, calendar-month levels beside the chain series | chance model, 20 min, 0.8, cell chance a plain mean | chain total placed back 2 days"
    },
    {
@@ -20257,6 +20897,86 @@
      "s131"
     ],
     "name": "2024-26, calendar-month levels beside the chain series | chance model, 20 min, 0.8, twenty cells of chance | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, calendar-month levels beside the chain series | chance model, 30 min, 0.6 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, calendar-month levels beside the chain series | chance model, 30 min, 0.6 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, calendar-month levels beside the chain series | chance model, 30 min, 0.6 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, calendar-month levels beside the chain series | chance model, 30 min, 0.6 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, calendar-month levels beside the chain series | chance model, 30 min, 0.6 of value | chain total as booked in (placed back 0 days)"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, calendar-month levels beside the chain series | chance model, 40 min, 0.7 of value | chain total placed back 2 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, calendar-month levels beside the chain series | chance model, 40 min, 0.7 of value | chain total placed back 1 day"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, calendar-month levels beside the chain series | chance model, 40 min, 0.7 of value | chain total placed back 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, calendar-month levels beside the chain series | chance model, 40 min, 0.7 of value | chain total spread over 1 to 3 days"
+   },
+   {
+    "answer": [
+     "s117",
+     "s122",
+     "s131"
+    ],
+    "name": "2024-26, calendar-month levels beside the chain series | chance model, 40 min, 0.7 of value | chain total as booked in (placed back 0 days)"
    }
   ],
   "kind": "set",
@@ -20474,7 +21194,7 @@
    "bands": {
     "s104": [
      4.707,
-     5.08
+     5.1
     ],
     "s122": [
      1.253,
@@ -20525,9 +21245,9 @@
      28.55,
      39.79
     ],
-    "s131": [
-     31.35,
-     49.77
+    "s122": [
+     26.8,
+     32.54
     ],
     "s153": [
      56.44,
@@ -20538,27 +21258,27 @@
    "figure": "effort R3",
    "golden": {
     "s117": 36.13,
-    "s131": 37.59,
+    "s122": 30.34,
     "s153": 58.94
    },
    "graded_as": "Step 2 result",
    "id": "R3",
    "independent": "",
-   "name": "the exchange refunds at s117, s131 and s153",
+   "name": "the exchange refunds at s117, s122 and s153",
    "passes": {
     "careful": {
      "s117": 66.71,
-     "s131": 66.49,
+     "s122": 42.15,
      "s153": 66.78
     },
     "quick": {
      "s117": 102.18,
-     "s131": 96.57,
+     "s122": 55.5,
      "s153": 79.26
     },
     "thorough": {
      "s117": 36.13,
-     "s131": 37.59,
+     "s122": 30.34,
      "s153": 58.94
     }
    },

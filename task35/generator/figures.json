@@ -23,7 +23,7 @@
    "s153": 10.0
   },
   "lo": {
-   "s104": -11.1,
+   "s104": -8.4,
    "s117": 76.8,
    "s122": 51.2,
    "s131": 51.5,
@@ -42,8 +42,8 @@
   "nearest overall": 18.74,
   "nearest reading": 11.3,
   "nearest store": "s140",
-  "nettings": 28,
-  "readings": 2520,
+  "nettings": 29,
+  "readings": 2610,
   "share forms": 18
  },
  "bridge": {
@@ -140,6 +140,13 @@
    7.2,
    8.2
   ],
+  "refund value cell edges, pounds": [
+   15.0,
+   25.0,
+   35.0,
+   50.0,
+   75.0
+  ],
   "stores": 36,
   "strict value pct": 5,
   "tail minutes": [
@@ -180,7 +187,7 @@
  },
  "effort R3": {
   "s117": 36.13,
-  "s131": 37.59,
+  "s122": 30.34,
   "s153": 58.94
  },
  "effort R4": {
@@ -226,7 +233,7 @@
    "admitted lo": 4.77,
    "band": [
     4.707,
-    5.08
+    5.1
    ],
    "golden": 4.917,
    "hurried": 2.81
@@ -261,15 +268,15 @@
    "golden": 36.13,
    "hurried": 102.2
   },
-  "x_s131": {
-   "admitted hi": 46.7,
-   "admitted lo": 34.42,
+  "x_s122": {
+   "admitted hi": 31.58,
+   "admitted lo": 27.76,
    "band": [
-    31.35,
-    49.77
+    26.8,
+    32.54
    ],
-   "golden": 37.59,
-   "hurried": 96.6
+   "golden": 30.34,
+   "hurried": 55.5
   },
   "x_s153": {
    "admitted hi": 62.01,
@@ -290,7 +297,7 @@
   },
   "x without deposit refunds": {
    "s117": 36.15,
-   "s131": 37.59,
+   "s122": 30.34,
    "s153": 58.94
   }
  },
@@ -670,6 +677,22 @@
    0.986,
    1.061
   ],
+  "christmas weeks": [
+   "2024-01-01",
+   "2024-01-08",
+   "2024-01-15",
+   "2024-12-23",
+   "2024-12-30",
+   "2025-01-06",
+   "2025-01-13",
+   "2025-01-20",
+   "2025-12-22",
+   "2025-12-29",
+   "2026-01-05",
+   "2026-01-12",
+   "2026-01-19",
+   "2026-12-21"
+  ],
   "exception ratio pct": {
    "s104": 1.54,
    "s117": 1.93,
@@ -682,6 +705,38 @@
    -0.6,
    -0.42
   ],
+  "full fit held out in the surge weeks": {
+   "s104": {
+    "points": 1.78,
+    "share pct": 4.768,
+    "t": 1.3
+   },
+   "s117": {
+    "points": -0.52,
+    "share pct": 5.466,
+    "t": -0.5
+   },
+   "s122": {
+    "points": -1.51,
+    "share pct": 1.628,
+    "t": -1.5
+   },
+   "s131": {
+    "points": -1.82,
+    "share pct": 4.479,
+    "t": -1.9
+   },
+   "s140": {
+    "points": -2.03,
+    "share pct": 2.884,
+    "t": -2.9
+   },
+   "s153": {
+    "points": 0.4,
+    "share pct": 2.796,
+    "t": 0.5
+   }
+  },
   "golden shares pct": {
    "s104": 4.917,
    "s117": 5.374,
@@ -738,6 +793,11 @@
     "reason": "in the weeks it did not fit on, s140's refunds less its share still load +1.70 share points of the chain series (t 9.1)",
     "sum": 0.982
    }
+  },
+  "surge as a 2026 share": {
+   "s140 left": 5.4,
+   "s140 pct": 2.36,
+   "weeks pct of 2026 hand-backs": 20.3
   },
   "surge chain 2024-25 sum": 0.44,
   "surge chain 2025-26 sum": 0.416,
@@ -803,6 +863,23 @@
    "s153": 3.85
   },
   "surge excess 2025-26 sum": 0.982,
+  "surge pooled left": {
+   "s104": 7.6,
+   "s117": 63.4,
+   "s122": 51.2,
+   "s131": 53.2,
+   "s140": 24.4,
+   "s153": -9.8
+  },
+  "surge pooled pct": {
+   "s104": 4.538,
+   "s117": 6.107,
+   "s122": 2.099,
+   "s131": 5.043,
+   "s140": 1.605,
+   "s153": 3.372
+  },
+  "surge pooled sum": 0.99,
   "surge weeks left out pct": {
    "s104": 4.775,
    "s117": 5.502,
@@ -916,13 +993,13 @@
     "s140": 37.81,
     "s153": 59.6
    },
-   "chance model, 25 min, any value": {
-    "s104": 38.52,
-    "s117": 35.18,
-    "s122": 31.62,
-    "s131": 38.57,
-    "s140": 37.69,
-    "s153": 60.78
+   "chance model, 30 min, 0.6 of value": {
+    "s104": 31.93,
+    "s117": 32.79,
+    "s122": 27.76,
+    "s131": 34.98,
+    "s140": 36.61,
+    "s153": 60.68
    },
    "chance model, 30 min, 0.8 of value": {
     "s104": 32.81,
@@ -931,6 +1008,14 @@
     "s131": 37.48,
     "s140": 37.49,
     "s153": 59.95
+   },
+   "chance model, 40 min, 0.7 of value": {
+    "s104": 33.37,
+    "s117": 33.37,
+    "s122": 29.67,
+    "s131": 34.86,
+    "s140": 36.53,
+    "s153": 61.02
    },
    "chance model, 40 min, 0.8 of value": {
     "s104": 33.09,
@@ -1059,6 +1144,7 @@
    "raw10v": 39.4,
    "raw15v7": 60.5
   },
+  "golden chance": 0.27,
   "golden completeness": [
    {
     "forward": 8920,
@@ -1089,6 +1175,7 @@
    "s140": 0.194,
    "s153": 0.297
   },
+  "largest kept chance": 0.48,
   "raw 10 minutes 0.8": {
    "s104": 46.3,
    "s117": 66.7,
@@ -1107,6 +1194,8 @@
   },
   "refused": {
    "chance model, 10 min, 0.8 of value": {
+    "chance": 0.15,
+    "chance 0.9 or more pct": 0.0,
     "completeness": [
      {
       "forward": 9821,
@@ -1122,11 +1211,37 @@
      }
     ],
     "pooled": null,
+    "s104": 29.08,
     "s117": 34.25,
+    "s122": 27.77,
     "s131": 35.01,
-    "s153": 55.66
+    "s140": 35.17,
+    "s153": 55.66,
+    "swamped": false
+   },
+   "chance model, 25 min, any value": {
+    "chance": 0.55,
+    "chance 0.9 or more pct": 1.4,
+    "completeness": [
+     {
+      "forward": 13503,
+      "reverse": 13539,
+      "se": -0.2,
+      "stretch": "the 10 minutes past the window"
+     }
+    ],
+    "pooled": null,
+    "s104": 38.52,
+    "s117": 35.18,
+    "s122": 31.62,
+    "s131": 38.57,
+    "s140": 37.69,
+    "s153": 60.78,
+    "swamped": true
    },
    "chance model, 25 min, full value or more": {
+    "chance": 0.29,
+    "chance 0.9 or more pct": 0.1,
     "completeness": [
      {
       "forward": 8095,
@@ -1142,11 +1257,83 @@
      }
     ],
     "pooled": null,
+    "s104": 28.94,
     "s117": 31.46,
+    "s122": 26.19,
     "s131": 35.06,
-    "s153": 53.03
+    "s140": 33.71,
+    "s153": 53.03,
+    "swamped": false
+   },
+   "chance model, 30 min, any value": {
+    "chance": 0.61,
+    "chance 0.9 or more pct": 3.4,
+    "completeness": [
+     {
+      "forward": 13439,
+      "reverse": 13474,
+      "se": -0.2,
+      "stretch": "the 10 minutes past the window"
+     }
+    ],
+    "pooled": null,
+    "s104": 41.25,
+    "s117": 35.92,
+    "s122": 29.92,
+    "s131": 38.15,
+    "s140": 38.09,
+    "s153": 61.51,
+    "swamped": true
+   },
+   "chance model, 40 min, 0.6 of value": {
+    "chance": 0.51,
+    "chance 0.9 or more pct": 3.3,
+    "completeness": [
+     {
+      "forward": 5880,
+      "reverse": 5818,
+      "se": 0.6,
+      "stretch": "the 10 minutes past the window"
+     },
+     {
+      "forward": 5623,
+      "reverse": 5664,
+      "se": -0.4,
+      "stretch": "the fifth of value under the floor"
+     }
+    ],
+    "pooled": null,
+    "s104": 32.96,
+    "s117": 34.87,
+    "s122": 27.64,
+    "s131": 32.36,
+    "s140": 35.77,
+    "s153": 61.27,
+    "swamped": true
+   },
+   "chance model, 40 min, any value": {
+    "chance": 0.7,
+    "chance 0.9 or more pct": 12.3,
+    "completeness": [
+     {
+      "forward": 7844,
+      "reverse": 7812,
+      "se": 0.3,
+      "stretch": "the 10 minutes past the window"
+     }
+    ],
+    "pooled": null,
+    "s104": 41.94,
+    "s117": 46.23,
+    "s122": 35.52,
+    "s131": 34.61,
+    "s140": 37.89,
+    "s153": 57.43,
+    "swamped": true
    },
    "other till, 25 min, 0.8, one pooled rate": {
+    "chance": 0.32,
+    "chance 0.9 or more pct": 0.2,
     "completeness": [
      {
       "forward": 8917,
@@ -1167,11 +1354,96 @@
      "hi": 0.51,
      "lo": 0.1
     },
+    "s104": 27.97,
     "s117": 30.57,
+    "s122": 27.21,
     "s131": 33.11,
-    "s153": 55.09
+    "s140": 35.59,
+    "s153": 55.09,
+    "swamped": false
+   },
+   "other till, 40 min, any value": {
+    "chance": 0.7,
+    "chance 0.9 or more pct": 12.3,
+    "completeness": [
+     {
+      "forward": 7844,
+      "reverse": 7812,
+      "se": 0.3,
+      "stretch": "the 10 minutes past the window"
+     }
+    ],
+    "pooled": null,
+    "s104": 38.18,
+    "s117": 41.34,
+    "s122": 27.55,
+    "s131": 28.71,
+    "s140": 34.26,
+    "s153": 62.82,
+    "swamped": true
+   },
+   "reverse-order baseline, 30 min, any value": {
+    "chance": 0.61,
+    "chance 0.9 or more pct": 3.4,
+    "completeness": [
+     {
+      "forward": 13439,
+      "reverse": 13474,
+      "se": -0.2,
+      "stretch": "the 10 minutes past the window"
+     }
+    ],
+    "pooled": null,
+    "s104": 36.9,
+    "s117": 25.11,
+    "s122": 27.82,
+    "s131": 42.07,
+    "s140": 34.87,
+    "s153": 63.25,
+    "swamped": true
+   },
+   "reverse-order baseline, 30 min, any value, value cells only": {
+    "chance": 0.61,
+    "chance 0.9 or more pct": 3.4,
+    "completeness": [
+     {
+      "forward": 13439,
+      "reverse": 13474,
+      "se": -0.2,
+      "stretch": "the 10 minutes past the window"
+     }
+    ],
+    "pooled": null,
+    "s104": 37.93,
+    "s117": 29.59,
+    "s122": 27.87,
+    "s131": 45.47,
+    "s140": 35.67,
+    "s153": 64.0,
+    "swamped": true
+   },
+   "reverse-order baseline, 40 min, any value": {
+    "chance": 0.7,
+    "chance 0.9 or more pct": 12.3,
+    "completeness": [
+     {
+      "forward": 7844,
+      "reverse": 7812,
+      "se": 0.3,
+      "stretch": "the 10 minutes past the window"
+     }
+    ],
+    "pooled": null,
+    "s104": 38.72,
+    "s117": 21.79,
+    "s122": 25.72,
+    "s131": 35.98,
+    "s140": 33.31,
+    "s153": 60.93,
+    "swamped": true
    }
   },
+  "reverse 10 minutes s131, same-second sales counted": 71.3,
   "strict 3 minutes 5 pct": {
    "s104": 7.9,
    "s117": 9.1,

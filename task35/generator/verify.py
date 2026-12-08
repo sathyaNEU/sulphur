@@ -138,7 +138,7 @@ def main():
             ph = float((vs[kk] * ps[kk]).sum() / vs[kk].sum())
             tot += (float((vs[kk] * ms[kk]).sum()) - ph * float(vs[kk].sum())) / (1.0 - ph)
         xval[s] = tot / 1000.0
-    for s in ("s117", "s131", "s153"):
+    for s in ("s117", "s122", "s153"):
         ok("V5 exchange refunds %s" % s, abs(xval[s] - FIG["graded"]["x_" + s]["golden"]) < 0.006,
            "%.3f" % xval[s])
     # ---------------------------------------------------------------- step 3: the open book

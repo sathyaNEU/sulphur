@@ -64,7 +64,7 @@ def main():
     for c, s in zip("abc", ("s104", "s122", "s131")):
         w("   %s. %s %s per cent (%s)." % (c, s, n(G["q_" + s]["golden"], 3), bnd("q_" + s, 3)))
     w("2. Value of the exchange refunds paid in 2026, thousands of pounds:")
-    for c, s in zip("abc", ("s117", "s131", "s153")):
+    for c, s in zip("abc", ("s117", "s122", "s153")):
         w("   %s. %s %s (%s)." % (c, s, n(G["x_" + s]["golden"]), bnd("x_" + s)))
     w("3. Deposits paid back on cancelled special orders in 2026, thousands of pounds:")
     for c, s in zip("ab", ("s117", "s140")):
@@ -101,25 +101,22 @@ def main():
       "moves s122 to %s per cent). The coefficient on the chain's series is the store's share; the %d shares sum to "
       "%s of the chain." % (F["conventions"]["stores"], n(S1["with the week of 21 December"]["s122"], 3),
                             F["conventions"]["stores"], n(S1["golden sum"], 3)))
-    w("4. Other fits: %d forms, this one among them, give the same picture: with a constant, with last week's sales, 2024 to 2026 with "
-      "and without a constant, 2026 alone, 2025 alone, arrivals placed back 0, 1 or 3 days, the Christmas and "
-      "hand-back weeks left out, Huber weights, lines rather than value, a daily fit with arrivals placed back 1, 2 "
-      "or 3 days, and calendar-month levels on 2025-26 and on 2024-26. They give s104 %s, s122 %s, s131 %s per cent, "
-      "and their shares sum to %s of the chain. Each form below fails on a figure from the files. Without the "
-      "own-sales term the shares sum to %s, half as much again as the chain handed back. The post-Christmas surge "
-      "difference over the chain's hand-backs sums to %s on the 2025-26 winter and %s on 2024-25. The surge difference "
-      "over the chain's own surge excess fails in the weeks it did not fit on: %s's refunds less its 2025-26 share "
-      "still load %s share points of the chain series (t %s), and %s's less its 2024-25 share %s (t %s). The fit with "
-      "the surge weeks left out agrees with the full fit within %s points at every store. First differences leave "
-      "residuals with lag-one autocorrelation of %s to %s, which is what white level errors give once differenced; "
-      "the levels fit's own residuals sit at %s to %s." % (
+    w("4. Other fits: %d forms, this one among them, give the same picture: with a constant, with last week's sales, "
+      "2024 to 2026 with and without a constant, 2026 alone, 2025 alone, arrivals placed back 0, 1 or 3 days, the "
+      "Christmas and hand-back weeks left out (weeks whose Thursday falls 20 December to 24 January), Huber weights, "
+      "lines rather than value, a daily fit with arrivals placed back 1, 2 or 3 days, and calendar-month levels on "
+      "2025-26 and on 2024-26. They give s104 %s, s122 %s, s131 %s per cent, and their shares sum to %s of the chain. "
+      "Each form below fails on a figure from the files. Without the own-sales term the shares sum to %s, half as "
+      "much again as the chain handed back. The post-Christmas surge difference over the chain's hand-backs sums to "
+      "%s on the 2025-26 winter and %s on 2024-25. The surge difference over the chain's own surge excess is taken "
+      "up under the wrong approaches below. At the six listed stores, first differences leave residuals with lag-one "
+      "autocorrelation of %s to %s, which is what white level errors give once differenced; the levels fit's own "
+      "residuals there sit at %s to %s." % (
           len(a1), rng([v["s104"] for v in a1.values()], 3), rng([v["s122"] for v in a1.values()], 3),
           rng([v["s131"] for v in a1.values()], 3), rng(S1["admitted sums"], 3),
           n(S1["no own-sales control sum"], 3), n(S1["surge chain 2025-26 sum"], 3),
-          n(S1["surge chain 2024-25 sum"], 3), lo1["store"], "%+.2f" % lo1["points"], n(lo1["t"], 1), lo2["store"],
-          "%+.2f" % lo2["points"], n(lo2["t"], 1), n(S1["surge weeks left out, largest gap points"], 2),
-          n(S1["first differences lag-one"][0]), n(S1["first differences lag-one"][1]), n(S1["levels lag-one"][0]),
-          n(S1["levels lag-one"][1])))
+          n(S1["surge chain 2024-25 sum"], 3), n(S1["first differences lag-one"][0]),
+          n(S1["first differences lag-one"][1]), n(S1["levels lag-one"][0]), n(S1["levels lag-one"][1])))
     w("5. Result: share of the chain's 2026 web hand-backs, s104 %s per cent (%s), s122 %s per cent (%s), s131 %s per "
       "cent (%s)." % (n(G["q_s104"]["golden"], 3), bnd("q_s104", 3), n(G["q_s122"]["golden"], 3), bnd("q_s122", 3),
                       n(G["q_s131"]["golden"], 3), bnd("q_s131", 3)))
@@ -131,16 +128,22 @@ def main():
     rff = rf2["chance model, 25 min, full value or more"]["completeness"][1]
     pl = rf2["other till, 25 min, 0.8, one pooled rate"]["pooled"]
     pm = ad2["chance model, 20 min, 0.8, cell chance a plain mean"]
+    sw = {k: v for k, v in rf2.items() if v["swamped"]}
+    c40 = rf2["chance model, 40 min, any value"]
+    rv30 = rf2["reverse-order baseline, 30 min, any value"]
+    rv30v = rf2["reverse-order baseline, 30 min, any value, value cells only"]
     stt = S2["strict stretches"]
+    XG = ("s117", "s122", "s153")
     w("**Independent step 2: the value of the exchange refunds each listed store paid in 2026**")
     w("1. From `refund_till_journal_2026.csv`, the %s SALE lines at the six stores' refund tills; from the refund "
       "log, their %s no-receipt refund lines of 2026 (receipt, void and training lines out)." % (
           n(A["journal sales"], 0), n(A["no-receipt lines 2026 at the six"], 0)))
-    w("2. The quick read counts every refund followed by a sale at the same till within 10 minutes: s117 %s, s131 "
-      "%s, s153 %s. Run backwards, the same rule finds %s thousand pounds of sale-then-refund pairs at s131 (%s with "
-      "a sale of 0.8 of the refund), which no exchange makes: a busy refund till rings unrelated sales minutes after "
-      "any refund." % (n(G["x_s117"]["hurried"], 1), n(G["x_s131"]["hurried"], 1), n(G["x_s153"]["hurried"], 1),
-                       n(fal["raw10"], 1), n(fal["raw10v"], 1)))
+    w("2. The quick read counts every refund followed by a sale at the same till within 10 minutes: s117 %s, s122 "
+      "%s, s153 %s. Run backwards, the same rule finds %s thousand pounds of sale-then-refund pairs at s131 (a sale in "
+      "the same second counted; %s with a sale of 0.8 of the refund), which no exchange makes: a busy refund till "
+      "rings unrelated sales minutes after any refund." % (
+          n(G["x_s117"]["hurried"], 1), n(G["x_s122"]["hurried"], 1), n(G["x_s153"]["hurried"], 1),
+          n(S2["reverse 10 minutes s131, same-second sales counted"], 1), n(fal["raw10v"], 1)))
     w("3. Counted refund-then-sale pairs at one till within 20 minutes with a sale of at least 0.8 of the refund "
       "(LP-07 5.1: one visit, one till). Each refund's chance of such a sale anyway is 1 - (1 - f)^k. Here k is the "
       "number of SALE lines at that till that whole day worth at least 0.8 of the refund, and f is the share of the "
@@ -148,34 +151,44 @@ def main():
       "Sundays apart, whose time of day falls in the 20 minutes after the refund's. The refunds go into ten cells "
       "by chance (0 to 0.1 up to 0.9 to 1). A cell's chance is the refund-value-weighted mean of its refunds' "
       "chances, and its exchange value is its matched refund value less the cell's chance times its refund value, "
-      "over 1 less the cell's chance. The cells are then summed. Taking the cell chance as a plain mean instead gives "
-      "s117 %s, s131 %s, s153 %s." % (n(pm["s117"]), n(pm["s131"]), n(pm["s153"])))
+      "over 1 less the cell's chance. The cells are then summed. Over the six stores the value-weighted chance is %s. "
+      "Taking the cell chance as a plain mean instead gives s117 %s, s122 %s, s153 %s." % (
+          n(S2["golden chance"]), n(pm["s117"]), n(pm["s122"]), n(pm["s153"])))
     w("4. Checks: run backwards, the netting finds %s at s131, where zero is right. A chance pair is as likely "
       "before a refund as after it, so the journal shows what a window leaves out. The 10 minutes past 20 hold %s "
       "forward against %s reverse pairs (%s standard errors), and the fifth of value under 0.8 holds %s against %s "
-      "(%s). %d nettings give s117 %s, s131 %s, s153 %s: the chance model at 15 to 40 minutes and 0.6 of value up to "
-      "any value, with the cell chance as a plain mean or in twenty cells; the other refund till at the same moment; "
-      "the same clock time a week either side; 45 minutes either side; the reverse-order pairs as the baseline at "
-      "15 to 30 minutes; and the gap mixture at 15 to 25 minutes. Four forms fail on the journal. A 10-minute window "
-      "leaves out %s forward against %s reverse pairs in the next 10 minutes (%s standard errors), all of it from 10 "
-      "to 15 minutes (%s against %s). Full value or more leaves out %s against %s between 0.8 and full value (%s). "
-      "One pooled other-till rate fails because the other till's chance of a qualifying sale runs from %s to %s "
-      "across refund values (chi-square of equal chance %s on %d degrees of freedom). A strict match, 3 minutes and "
-      "within 5 per cent, finds s131 %s and s153 %s. LP-07 5.2 lets the replacement cost more or less, and the "
-      "journal holds %s forward against %s reverse pairs within 5 per cent from 3 to 20 minutes, and %s against %s "
-      "at 1.05 to 2 times the refund within 20 minutes." % (
+      "(%s). In all, %d nettings give s117 %s, s122 %s, s153 %s (the forms are listed under Alternative Answers). Other forms "
+      "fail on the journal. A 10-minute window leaves out %s forward against %s reverse pairs in the next 10 minutes "
+      "(%s standard errors), all of it from 10 to 15 minutes (%s against %s). Full value or more leaves out %s "
+      "against %s refund-to-sale pairs, counted over the 2026 refund lines at the six stores with a sale at the same "
+      "till within 25 minutes after the refund (forward) or before it (reverse) at 0.8 to under 1.0 of the refund's "
+      "value (%s standard errors). One pooled other-till rate fails because the other refund till's chance of a sale "
+      "of 0.8 of the refund within 25 minutes, pooled over the six stores, runs from %s to %s across six refund-value "
+      "cells (under 15, 15 to 25, 25 to 35, 35 to 50, 50 to 75, and 75 pounds and over), a chi-square of equal chance "
+      "of %s on %d degrees of freedom. %s forms are left out because chance alone would pair most of the refund "
+      "value there (a value-weighted chance of one half or more over the six stores, against %s at most among the "
+      "forms kept): the chance model at 25, 30 and 40 minutes with any value and at 40 minutes at 0.6 of value, the "
+      "other till at 40 minutes with any value, and the reverse-order baseline with any value at 30 minutes (in both "
+      "cell schemes) and 40 minutes. At 40 minutes and any value the "
+      "chance is %s with %s per cent of refund value at a chance of 0.9 or more, and the netting puts s117 at %s. A "
+      "strict match, 3 minutes and within 5 per cent, finds s122 %s and s153 %s. LP-07 5.2 lets the replacement cost "
+      "more or less, and the journal holds %s forward against %s reverse pairs within 5 per cent from 3 to 20 "
+      "minutes, and %s against %s at 1.05 to 2 times the refund within 20 minutes." % (
           n(fal["golden"]), n(gc[0]["forward"], 0), n(gc[0]["reverse"], 0), n(gc[0]["se"], 1),
           n(gc[1]["forward"], 0), n(gc[1]["reverse"], 0), n(gc[1]["se"], 1), len(ad2),
-          rng([v["s117"] for v in ad2.values()]), rng([v["s131"] for v in ad2.values()]),
+          rng([v["s117"] for v in ad2.values()]), rng([v["s122"] for v in ad2.values()]),
           rng([v["s153"] for v in ad2.values()]), n(rfn["forward"], 0), n(rfn["reverse"], 0), n(rfn["se"], 1),
           n(ten["10 to 15 minutes"][0], 0), n(ten["10 to 15 minutes"][1], 0), n(rff["forward"], 0),
-          n(rff["reverse"], 0), n(rff["se"], 1), n(pl["lo"]), n(pl["hi"]), n(pl["chi"], 0), pl["df"],
-          n(S2["strict 3 minutes 5 pct"]["s131"], 1), n(S2["strict 3 minutes 5 pct"]["s153"], 1),
+          n(rff["reverse"], 0), n(rff["se"], 1), n(pl["lo"]), n(pl["hi"]), n(pl["chi"], 0), pl["df"], ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][len(sw)],
+          n(S2["largest kept chance"]), n(c40["chance"]), n(c40["chance 0.9 or more pct"], 1), n(c40["s117"]),
+          n(S2["strict 3 minutes 5 pct"]["s122"], 1), n(S2["strict 3 minutes 5 pct"]["s153"], 1),
           n(stt["3 to 20 minutes within 5 per cent"][0], 0), n(stt["3 to 20 minutes within 5 per cent"][1], 0),
           n(stt["within 20 minutes, 1.05 to 2 of value"][0], 0), n(stt["within 20 minutes, 1.05 to 2 of value"][1], 0)))
-    w("5. Result: exchange refunds paid in 2026, s117 %s thousand pounds (%s), s131 %s (%s), s153 %s (%s). No step "
-      "draws at random." % (n(G["x_s117"]["golden"]), bnd("x_s117"), n(G["x_s131"]["golden"]), bnd("x_s131"),
-                             n(G["x_s153"]["golden"]), bnd("x_s153")))
+    w("5. Result: exchange refunds paid in 2026, s117 %s thousand pounds (%s), s122 %s (%s), s153 %s (%s); at the "
+      "other listed stores s104 %s, s131 %s, s140 %s. No step draws at random." % (
+          n(G["x_s117"]["golden"]), bnd("x_s117"), n(G["x_s122"]["golden"]), bnd("x_s122"),
+          n(G["x_s153"]["golden"]), bnd("x_s153"), n(B["s104"]["exchange refunds"]),
+          n(B["s131"]["exchange refunds"]), n(B["s140"]["exchange refunds"])))
     w("")
     # ---------------------------------------------------------------- step 3
     w("**Independent step 3: the deposits each listed studio store paid back on cancelled special orders in 2026**")
@@ -218,6 +231,9 @@ def main():
     # ---------------------------------------------------------------- alternatives
     cmv = [v for k, v in ad2.items() if k.startswith("chance model")]
     otv = [v for k, v in ad2.items() if k.startswith("other till") or "either side" in k]
+    c40 = rf2["chance model, 40 min, any value"]
+    rv30 = rf2["reverse-order baseline, 30 min, any value"]
+    rv30v = rf2["reverse-order baseline, 30 min, any value, value cells only"]
     rb = [v for k, v in ad2.items() if k.startswith("reverse-order")]
     gmv = [v for k, v in ad2.items() if k.startswith("gap mixture")]
     VM = F["value match"]
@@ -227,15 +243,26 @@ def main():
     w("1. Any of the %d share fits in step 1, sub-step 4: s122 %s per cent, s104 %s, s131 %s; same review set." % (
         len(a1), rng([v["s122"] for v in a1.values()], 3), rng([v["s104"] for v in a1.values()], 3),
         rng([v["s131"] for v in a1.values()], 3)))
-    w("2. The chance model at other windows and value floors, with a plain-mean cell chance or twenty cells: s131 "
-      "%s, s153 %s, s117 %s." % (rng([v["s131"] for v in cmv]), rng([v["s153"] for v in cmv]),
-                                 rng([v["s117"] for v in cmv])))
+    w("2. The chance model at 15 to 40 minutes at 0.8 of value, at 25 minutes at 0.6 or 0.7 of value, at 30 minutes "
+      "at 0.6, at 20 minutes at 0.7 or any value, and at 40 minutes at 0.7, with the cell chance as a plain mean "
+      "or in twenty cells: s117 %s, s122 %s, s153 %s. Forms where chance alone would pair most of the refund value "
+      "are left out, for example 40 minutes and any value (chance %s, s117 %s)." % (
+          rng([v["s117"] for v in cmv]), rng([v["s122"] for v in cmv]), rng([v["s153"] for v in cmv]),
+          n(c40["chance"]), n(c40["s117"])))
     w("3. The other refund till at the same moment, the same clock time a week either side, or 45 minutes either "
-      "side as the chance: s131 %s, s117 %s." % (rng([v["s131"] for v in otv]), rng([v["s117"] for v in otv])))
-    w("4. The reverse-order pairs as the baseline at 15 to 30 minutes, 0.6 of value up to any value: s131 %s, "
-      "s117 %s." % (rng([v["s131"] for v in rb]), rng([v["s117"] for v in rb])))
-    w("5. The gap mixture (a short exchange component over a flat floor read from the 30 to 45 minute tail): s131 "
-      "%s, s153 %s; s131 stays far over the line." % (rng([v["s131"] for v in gmv]), rng([v["s153"] for v in gmv])))
+      "side as the chance, netted within cells of refund value (under 15, 15 to 25, 25 to 35, 35 to 50, 50 to 75, and "
+      "75 pounds and over) by three parts of the trading day (opening to 11:00, 11:00 to 15:00, 15:00 to close): "
+      "s117 %s, s122 %s, s153 %s. Pooled into one cell, the other till gives s153 %s, which the value gradient in "
+      "step 2, sub-step 4 rules out." % (rng([v["s117"] for v in otv]), rng([v["s122"] for v in otv]),
+                                         rng([v["s153"] for v in otv]), n(rf2["other till, 25 min, 0.8, one pooled rate"]["s153"])))
+    w("4. The reverse-order pairs as the baseline, in the same value and day-part cells, at 15 to 30 minutes and 0.6 "
+      "to 0.8 of value, and at 20 minutes with any value: s117 %s, s122 %s, s153 %s. At 30 minutes and any value the chance is %s and the "
+      "baseline puts s153 at %s (%s in value cells only), so that form is left out." % (
+          rng([v["s117"] for v in rb]), rng([v["s122"] for v in rb]), rng([v["s153"] for v in rb]),
+          n(rv30["chance"]), n(rv30["s153"]), n(rv30v["s153"])))
+    w("5. The gap mixture (a short exchange component over a flat floor read from the 30 to 45 minute tail): s117 "
+      "%s, s122 %s, s153 %s." % (rng([v["s117"] for v in gmv]), rng([v["s122"] for v in gmv]),
+                                 rng([v["s153"] for v in gmv])))
     w("6. The chain total placed back one or three days, spread over both, or taken as booked: %s thousand pounds. "
       "The deposits are forced: the open-book identity on the ledger has one answer." % rng(
           list(F["chain total readings"].values()), 1))
@@ -246,6 +273,7 @@ def main():
                                                 "August", "September", "October", "November", "December"][
         int(x[5:7]) - 1], int(x[:4]))
     w("Tempting wrong approaches:")
+    SA, HO = S1["surge as a 2026 share"], S1["full fit held out in the surge weeks"]["s140"]
     w("1. Shares from the post-Christmas surge over the chain's own surge excess. Surge weeks run from %s to %s and "
       "calm weeks from %s to %s. A store's surge excess is its no-receipt refunds in the surge weeks less its "
       "calm-week refunds per pound of till sales times its surge-week till sales. The chain's is its hand-backs in "
@@ -253,18 +281,23 @@ def main():
       "all stores' till sales (%s per cent) times those till sales in the surge weeks (%s), which gives %s. The "
       "share is the store's excess over the chain's. It files s117 %s and s140 %s per cent, puts s140 at %s and "
       "reviews s117, s122, s131 and s140. On the 2024-25 winter (%s to %s against %s to %s) s131 takes %s per cent "
-      "and is left at %s, so only s117 and s122 are reviewed. A data check on the files rules it out: in the weeks each "
-      "form did not fit on, %s's refunds less the 2025-26 share still load %s share points of the chain series (t %s), and %s's less "
-      "the 2024-25 share %s (t %s). The weekly fit with the surge weeks left out agrees with the full fit within %s "
-      "points (s140 %s against %s)." % (
+      "and is left at %s, so only s117 and s122 are reviewed. What rules it out is the question first: it asks for "
+      "each store's share of the 2026 hand-backs. The 2024-25 window lies wholly outside 2026, and the 2025-26 "
+      "window is ten weeks holding %s per cent of 2026's hand-backs; even with s140 at %s per cent in those weeks and "
+      "the weekly fit's %s for the rest of 2026, its 2026 share is %s and it is left at %s. The held-out weeks agree: "
+      "%s's refunds less the 2025-26 share still load %s share points of the chain series outside its weeks (t %s), "
+      "and %s's less the 2024-25 share %s (t %s). The same check is not clean for the weekly fit either (fitted "
+      "outside both surge windows, its s140 residual loads %s points inside them, t %s), which is why the 2026 "
+      "estimand decides. Pooling the two winters gives s140 %s per cent and leaves it at %s, the same call." % (
           dd(s26["surge weeks"][0]), dd(s26["surge weeks"][1]), dd(s26["calm weeks"][0]), dd(s26["calm weeks"][1]),
           n(s26["chain surge hand-backs"], 1), n(s26["chain calm rate pct"], 3), n(s26["chain surge sales"], 1),
           n(s26["chain excess"], 1), n(se26["s117"]), n(se26["s140"]), n(r["surge excess 2025-26"]["s140"], 1),
           dd(s25["surge weeks"][0]), dd(s25["surge weeks"][1]), dd(s25["calm weeks"][0]), dd(s25["calm weeks"][1]),
-          n(se25["s131"]), n(r["surge excess 2024-25"]["s131"], 1), lo1["store"], "%+.2f" % lo1["points"],
-          n(lo1["t"], 1), lo2["store"], "%+.2f" % lo2["points"], n(lo2["t"], 1),
-          n(S1["surge weeks left out, largest gap points"], 2), n(S1["surge weeks left out pct"]["s140"], 3),
-          n(S1["golden shares pct"]["s140"], 3)))
+          n(se25["s131"]), n(r["surge excess 2024-25"]["s131"], 1), n(SA["weeks pct of 2026 hand-backs"], 1),
+          n(se26["s140"]), n(S1["golden shares pct"]["s140"], 3), n(SA["s140 pct"]), n(SA["s140 left"], 1),
+          lo1["store"], "%+.2f" % lo1["points"], n(lo1["t"], 1), lo2["store"], "%+.2f" % lo2["points"],
+          n(lo2["t"], 1), "%+.2f" % HO["points"], n(HO["t"], 1), n(S1["surge pooled pct"]["s140"], 3),
+          n(S1["surge pooled left"]["s140"], 1)))
     vm_args = ((VM["median candidates"], n(VM["exactly one pct"]), VM["deposits"]["s117"]["more"],
                 VM["deposits"]["s117"]["orders"], n(vq["s104"], 3), n(vq["s122"], 3)) +
                tuple(n(r["value match, equal split"][s], 1) for s in M) + (n(vu["s122"], 3), n(vu["s140"], 3)) +

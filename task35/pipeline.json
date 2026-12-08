@@ -38,6 +38,10 @@
   {
    "date": "2026-12-08",
    "event": "re-cut on the repair-3 core: pack (texture values on the price points too; the reader spreads weekly till sales over trading days so the daily share forms read the pack), goldens, figures.json and effort.json from core.py's own objects on the cut pack (2,520 stacked readings, 18 x 28 x 5, every one the golden set; nearest approach 18.74 at s140), checks.py 73 assertions, verify.py; judge pass 1 folded into the blocks (new bands, the chance model stated, every refused form with its refuting figure, wrong approaches surge-excess and value matching); CORE PASS level 4 on the cut pack; gates.py --full 0 FAIL, 1 WARN (heart); leak CLEAN; target.zip a4b5ef455b9893f9fa31fdd39101f01a, task35_golden.zip 4912b47b340812a759fea422e7a3ee72"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "final cut: core 5ab1f12 carried through (step 2 graded at s117, s122 and s153; nettings refused at a value-weighted chance of one half or more, eight forms; raw pairing gate PASS, none lands two; R5 stays at s131), judge pass 2 fixes 2 to 6 in the blocks (cells named, 3,287 against 2,096 defined, q_s104 band to 5.10, s131 reverse 71.3, Christmas weeks named, surge refutation led by the estimand with the full fit's held-out loading and the pooled winters), docs.py and world.py of 36826a0 rebuilt; 2,610 readings all filing the golden set, nearest 18.74 at s140; checks.py 77 assertions; precut 0; gates.py --full 0 FAIL, 1 WARN (heart); target.zip 3b00f9b1f63bbabc644bc2e17913a475, task35_golden.zip ef446753eb181e84f729eb93cceec691"
   }
  ],
  "analysis_type": "Anomaly Detection",
@@ -76,7 +80,7 @@
   "date": "2026-12-08",
   "warns": "domain.house (Batch 5 client domain accounting-audit-compliance, not in the guard's client_domains enum), repeat.deliverables, skeleton.house_shell; each answered in the card's notes; re-registered after the step-3 repair"
  },
- "resume": "/build task35 from 4: judge pass 2 on the repair-3 re-cut",
+ "resume": "judge pass 3 on the final cut, then READY",
  "effort": {
   "date": "2026-12-08",
   "pair_estimate": 10.0,

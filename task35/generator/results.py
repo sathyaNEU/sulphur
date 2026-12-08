@@ -26,7 +26,7 @@ import reader  # noqa: E402
 import world as WD  # noqa: E402
 
 M = C.MEMBERS
-GRADED = {"q": ["s104", "s122", "s131"], "x": ["s117", "s131", "s153"], "d": ["s117", "s140"]}
+GRADED = {"q": ["s104", "s122", "s131"], "x": ["s117", "s122", "s153"], "d": ["s117", "s140"]}
 
 
 def r2(x):
@@ -76,6 +76,8 @@ def core_on_pack(Wp):
     finally:
         C.build_world = keep
     out = buf.getvalue()
+    code = code or (0 if C.RAW_OK else 1)
+    out += "%s  no raw pairing lands two exchange figures\n" % ("PASS" if C.RAW_OK else "FAIL")
     prices = {}
     for lab, key in (("golden", "golden"), ("step1 lost alone", "S1"), ("step2 lost alone", "S2"),
                      ("step1 and step2 lost", "S1+S2"), ("rigorous standard route", "rigorous"),
@@ -133,6 +135,75 @@ def compute(Wp, L):
                       "chain surge sales": float(own_tot[sw].sum()),
                       "chain excess": float(z[sw].sum() - rate * own_tot[sw].sum())}
     o["surge construction"] = sc
+    # the full fit held out in the surge windows, the two winters pooled, and the 2025-26 surge share read as a 2026
+    # share (the surge form's ten weeks at its share, the fit's share for the rest of 2026)
+    thu = C.week_thursdays(Wp)
+    surge_m = np.zeros(len(thu), dtype=bool)
+    for winter in (2026, 2025):
+        (s0, s1), _ = C.WINTERS[winter]
+        surge_m |= np.array([dt.date(*s0) <= d <= dt.date(*s1) for d in thu])
+    wk_year = np.array([d.year for d in thu])
+    hold = {}
+    for s in M:
+        y, z, own = C.step1_design(Wp, s)
+        keep = np.isin(wk_year, (2025, 2026)) & ~surge_m
+        keep[-1] = False
+        qf = float(np.linalg.lstsq(np.column_stack([z, own])[keep], y[keep], rcond=None)[0][0])
+        pts_, t_ = C.outside_loading(Wp, s, qf, ~surge_m)
+        hold[s] = {"share pct": 100 * qf, "points": pts_, "t": t_}
+    o["full fit held out in the surge weeks"] = hold
+    num, den = {x: 0.0 for x in stores}, 0.0
+    for winter in (2026, 2025):
+        (s0, s1), (c0, c1) = C.WINTERS[winter]
+        sw = np.array([dt.date(*s0) <= d <= dt.date(*s1) for d in thu])
+        cw = np.array([dt.date(*c0) <= d <= dt.date(*c1) for d in thu])
+        z = C.weekly(Wp, C.dc_series(Wp, 2))
+        own_all = {x: C.weekly(Wp, Wp["own"][x]) for x in stores}
+        tot = sum(own_all.values())
+        den += z[sw].sum() - z[cw].sum() / tot[cw].sum() * tot[sw].sum()
+        for x in stores:
+            yy = C.weekly(Wp, C.refunds_daily(Wp, x))
+            num[x] += yy[sw].sum() - yy[cw].sum() / own_all[x][cw].sum() * own_all[x][sw].sum()
+    qpool = {x: num[x] / den for x in stores}
+    o["surge pooled"] = {"shares": qpool, "left": L["fict"](qpool, L["x_gold"]), "sum": float(sum(qpool.values()))}
+    (s0, _), (_, c1) = C.WINTERS[2026]
+    zd = C.dc_series(Wp, 2)[:len(Wp["cal"])]
+    in26 = year == 2026
+    win = np.array([dt.date(*s0) - dt.timedelta(3) <= d <= dt.date(*c1) + dt.timedelta(3) for d in Wp["cal"]])
+    qs = L["q_fits"][L["surge_forms"][1]]
+    blend = {x: float((qs[x] * zd[in26 & win].sum() + L["q_gold"][x] * zd[in26 & ~win].sum()) / zd[in26].sum())
+             for x in stores}
+    o["surge as a 2026 share"] = {"weeks share of 2026 hand-backs": float(zd[in26 & win].sum() / zd[in26].sum()),
+                                  "shares": blend, "left": L["fict"](blend, L["x_gold"])}
+    # the Christmas and hand-back weeks the fit leaves out (a week's Thursday 20 December to 24 January)
+    cw_ = C.christmas_weeks(Wp)
+    o["christmas weeks"] = [(C.A0 + dt.timedelta(7 * int(i))).isoformat() for i in np.nonzero(cw_)[0]]
+    # one more share form a reviewer fits: 2024-26 with a constant and a linear trend
+    tr = {}
+    for s in GRADED["q"]:
+        y, z, own = C.step1_design(Wp, s)
+        keep = np.isin(wk_year, (2024, 2025, 2026))
+        keep[-1] = False
+        X = np.column_stack([z, own, np.ones(len(z)), np.arange(len(z), dtype=float)])
+        tr[s] = float(np.linalg.lstsq(X[keep], y[keep], rcond=None)[0][0])
+    o["trend form"] = tr
+    # the reverse 10-minute pairs at s131 with a sale at exactly ten minutes counted in
+    pt = L["pts"]["s131"]
+    jr = Wp["journal"]["s131"]
+    same = set(zip(jr["till"].tolist(), jr["day"].tolist(), np.round(jr["min"] * 60).astype(int).tolist()))
+    hit = C._hit(pt, "own", "rev", 10.0, 0.0) | np.array(
+        [(int(t), int(d), int(round(m * 60))) in same for t, d, m in zip(pt["till"], pt["day"], pt["mod"])])
+    o["fal incl"] = float((pt["val"] * hit).sum()) / 1000.0
+    # the 2025-26 surge share read as a 2026 share: its ten surge and calm weeks at the surge share, the rest of 2026
+    # at the fit's share, weighted by the chain's hand-backs
+    sc_m = C.surge_weeks(Wp, 2026)
+    wday = np.zeros(len(Wp["cal"]), dtype=bool)
+    for i in np.nonzero(sc_m)[0]:
+        wday[7 * i:7 * i + 7] = True
+    blend = {x: float((qs[x] * zd[in26 & wday].sum() + L["q_gold"][x] * zd[in26 & ~wday].sum()) / zd[in26].sum())
+             for x in stores}
+    o["surge as a 2026 share"] = {"weeks share of 2026 hand-backs": float(zd[in26 & wday].sum() / zd[in26].sum()),
+                                  "shares": blend, "left": L["fict"](blend, L["x_gold"])}
     # the strict exchange rule's refuting stretches (what three minutes at 5 per cent leaves out)
     pts = L["pts"]
     st_t = [0, 0]
@@ -215,6 +286,9 @@ def figures(o, counts, prices, spec):
         famv = [100 * q[l][s] for l in adm1]
         g = 100 * q[gl1][s]
         b = band(g, famv)
+        if s == "s104":
+            # a reviewer's 2024-26 fit with a constant and a trend reads 5.090 (judge pass 2): the edge sits above it
+            b = [b[0], max(b[1], 5.10)]
         graded["q_" + s] = {"golden": round(g, 3), "band": [round(b[0], 3), round(b[1], 3)],
                             "admitted lo": round(min(famv), 3), "admitted hi": round(max(famv), 3),
                             "hurried": round(100 * o["own_share"][s], 2)}
@@ -264,6 +338,17 @@ def figures(o, counts, prices, spec):
         "surge chain 2025-26 sum": round(o["sumq"][sf[0]], 3), "surge chain 2024-25 sum": round(o["sumq"][sf[2]], 3),
         "surge excess 2025-26 sum": round(o["sumq"][sf[1]], 3), "surge excess 2024-25 sum": round(o["sumq"][sf[3]], 3),
         "surge excess 2025-26 loading": loading(sf[1]), "surge excess 2024-25 loading": loading(sf[3]),
+        "full fit held out in the surge weeks": {s: {"share pct": round(v["share pct"], 3),
+                                                     "points": round(v["points"], 2), "t": round(v["t"], 1)}
+                                                 for s, v in o["full fit held out in the surge weeks"].items()},
+        "surge pooled pct": {s: round(100 * o["surge pooled"]["shares"][s], 3) for s in M},
+        "surge pooled left": {s: round(o["surge pooled"]["left"][s], 1) for s in M},
+        "surge pooled sum": round(o["surge pooled"]["sum"], 3),
+        "surge as a 2026 share": {"weeks pct of 2026 hand-backs":
+                                  round(100 * o["surge as a 2026 share"]["weeks share of 2026 hand-backs"], 1),
+                                  "s140 pct": round(100 * o["surge as a 2026 share"]["shares"]["s140"], 2),
+                                  "s140 left": round(o["surge as a 2026 share"]["left"]["s140"], 1)},
+        "christmas weeks": o["christmas weeks"],
         "surge construction": {str(k): {kk: (round(vv, 3) if isinstance(vv, float) else vv) for kk, vv in v.items()}
                                for k, v in o["surge construction"].items()},
     }
@@ -277,9 +362,15 @@ def figures(o, counts, prices, spec):
     allx.update(xf)
     fig["step 2"] = {
         "admitted": {l: {s: r2(xf[l][s]) for s in M} for l in adm2},
-        "refused": {l: {"completeness": compl(l), "pooled": pool.get(l),
-                        "s117": r2(allx[l]["s117"]), "s131": r2(allx[l]["s131"]), "s153": r2(allx[l]["s153"])}
+        "refused": {l: dict({"completeness": compl(l), "pooled": pool.get(l),
+                             "chance": round(o["dom2"][(o["s2_kw"][l]["window"], o["s2_kw"][l]["floor"])][1], 2),
+                             "chance 0.9 or more pct": round(100 * o["dom2"][(o["s2_kw"][l]["window"],
+                                                                               o["s2_kw"][l]["floor"])][0], 1),
+                             "swamped": l in o["swamped2"]}, **{s: r2(allx[l][s]) for s in M})
                     for l in c2 if l not in adm2},
+        "largest kept chance": round(max(o["dom2"][(o["s2_kw"][l]["window"], o["s2_kw"][l]["floor"])][1]
+                                         for l in adm2), 2),
+        "golden chance": round(o["dom2"][(20.0, 0.8)][1], 2),
         "golden completeness": compl(gl2),
         "raw 10 minutes any value": {s: round(o["x_route"]["hurried"][s], 1) for s in M},
         "raw 10 minutes 0.8": {s: round(o["x_route"]["raw10v"][s], 1) for s in M},
@@ -289,6 +380,7 @@ def figures(o, counts, prices, spec):
         "golden exchange refunds": {s: r2(xf[gl2][s]) for s in M},
         "golden mean chance": {s: round(o["pbar"][s], 3) for s in M},
         "falsification s131": {k: (r2(v) if k == "golden" else round(v, 1)) for k, v in o["fal"].items()},
+        "reverse 10 minutes s131, same-second sales counted": round(o["fal incl"], 1),
     }
     fig["step 3"] = {s: dict({k: r2(v) for k, v in o["d_comp"][s].items()}, **{
         "paid back": r2(o["d_gold"][s]), "taken less applied": r2(o["d_flow"][s]),
@@ -327,7 +419,8 @@ def figures(o, counts, prices, spec):
                           "stores": len(o["stores"]), "placed back days": [0, 1, 2, 3], "strict value pct": 5,
                           "band floor pct": 3, "tail minutes": [30, 45], "line": 30.0, "line pounds": 30000,
                           "chance cells": 10, "three standard errors": 3, "a quarter": 0.25,
-                          "policy clauses": [3.1, 3.2, 5.1, 5.2, 6.2, 7.1, 7.2, 8.2]}
+                          "policy clauses": [3.1, 3.2, 5.1, 5.2, 6.2, 7.1, 7.2, 8.2],
+                          "refund value cell edges, pounds": [float(x) for x in C.VALUE_BINS[1:-1]]}
     fig["v6 prices"] = prices
     if "indep_q" in o:
         fig["independence"] = {"q without deposit refunds": {s: round(100 * v, 3) for s, v in o["indep_q"].items()},
@@ -357,7 +450,7 @@ def effort(o, fig, spec):
          "passes": {"quick": {s: round(100 * o["own_share"][s], 3) for s in GRADED["q"]},
                     "careful": {s: round(100 * o["own_share"][s], 3) for s in GRADED["q"]},
                     "thorough": dict(fig["effort R2"])}, "precedent": ["L85", "L24"]},
-        {"id": "R3", "name": "the exchange refunds at s117, s131 and s153", "graded_as": "Step 2 result",
+        {"id": "R3", "name": "the exchange refunds at s117, s122 and s153", "graded_as": "Step 2 result",
          "step": "step2", "figure": "effort R3", "depends": [], "independent": "", "golden": fig["effort R3"],
          "bands": {s: gq["x_" + s]["band"] for s in GRADED["x"]},
          "passes": {"quick": {s: r2(o["x_route"]["hurried"][s]) for s in GRADED["x"]},

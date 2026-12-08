@@ -1,5 +1,5 @@
 """The build's assertions on the cut pack: the input gates, the pack read back to core.py's world, every row of the
-semantic fork table (SF1 to SF10), the pins in their homes, the never-filed list with a positive control, the bar block
+semantic fork table (SF1 to SF11), the pins in their homes, the never-filed list with a positive control, the bar block
 (R1 to R7), the admission tests the brief names, the distractors, the goldens against figures.json, and the realism
 sweep. Reads target/, golden/, figures.json and effort.json as results.py wrote them.
 
@@ -136,6 +136,11 @@ def main():
     otext = xlsx_text(os.path.join(TGT, F["open"]))
     ok("SF10 open deposits at 31 December, by the file's field definition",
        docs.LITERAL["open"] in otext and "2026-12-31" in otext)
+    s2f = FIG["step 2"]
+    ok("SF11 a netting where chance pairs most refund value is refused; the golden's chance under one half, same call",
+       s2f["golden chance"] < 0.5 and s2f["largest kept chance"] < 0.5 and
+       all(v["chance"] >= 0.5 for v in s2f["refused"].values() if v.get("swamped")),
+       "golden %.2f, kept at most %.2f" % (s2f["golden chance"], s2f["largest kept chance"]))
     # ------------------------------------------------------------------ pins and the never-filed list
     ok("PIN1 the review line in the policy (30,000 pounds)", "more than 30,000 pounds" in pol)
     ok("PIN2 the three permitted kinds in the policy (3.2)", docs.LITERAL["nr"] in pol)
@@ -204,7 +209,7 @@ def main():
     adm_ok = all(inside(v[s], G["q_" + s]["band"]) for v in FIG["step 1"]["admitted"].values()
                  for s in ("s104", "s122", "s131"))
     adm_ok &= all(inside(v[s], G["x_" + s]["band"]) for v in FIG["step 2"]["admitted"].values()
-                  for s in ("s117", "s131", "s153"))
+                  for s in ("s117", "s122", "s153"))
     ok("R7 rivals: every admitted rebuild inside its band", adm_ok)
     ref1 = FIG["step 1"]["refused"]
 
@@ -217,7 +222,8 @@ def main():
        "; ".join("%s: %s" % (k[:30], v["reason"][:40]) for k, v in ref1.items()))
     ref2 = FIG["step 2"]["refused"]
     ok("R7 rivals: every ruled-out netting carries a refuting figure from the journal",
-       all(any(c["se"] >= 3.0 for c in v["completeness"]) or (v["pooled"] and v["pooled"]["chi"] > 100)
+       all(any(c["se"] >= 3.0 for c in v["completeness"]) or (v["pooled"] and v["pooled"]["chi"] > 100) or
+           (v["swamped"] and v["chance"] >= 0.5)
            for v in ref2.values()) and all(c["se"] < 3.0 for c in FIG["step 2"]["golden completeness"]))
     # ------------------------------------------------------------------ the brief's named rivals
     S1f = FIG["step 1"]
@@ -242,10 +248,10 @@ def main():
     pm = "chance model, 20 min, 0.8, cell chance a plain mean"
     ok("B6 the reverse-order baseline (8 forms) and the plain-mean cell chance kept",
        len(rb) == 8 and pm in FIG["step 2"]["admitted"] and
-       all(inside(FIG["step 2"]["admitted"][pm][s], G["x_" + s]["band"]) for s in ("s117", "s131", "s153")))
+       all(inside(FIG["step 2"]["admitted"][pm][s], G["x_" + s]["band"]) for s in ("s117", "s122", "s153")))
     bat = FIG["battery"]
-    ok("B7 the stacked readings: 18 share forms x 28 nettings x 5 chain totals = 2,520, every one the golden set",
-       (bat["share forms"], bat["nettings"], bat["chain totals"], bat["readings"]) == (18, 28, 5, 2520) and
+    ok("B7 the stacked readings: 18 share forms x 29 nettings x 5 chain totals = 2,610, every one the golden set",
+       (bat["share forms"], bat["nettings"], bat["chain totals"], bat["readings"]) == (18, 29, 5, 2610) and
        bat["every reading files the call"])
     core_out = open(os.path.join(os.path.dirname(TASK), ".cache", "task35_core_on_pack.txt")).read()
     mm = re.search(r"nearest approach ([\d.]+) \((s\d+)\)", core_out)
@@ -259,6 +265,16 @@ def main():
        FIG["route calls"]["value match, unique matches"] != FIG["review"],
        "median %d, exactly one %.2f%%" % (VM["median candidates"], VM["exactly one pct"]))
     stt = FIG["step 2"]["strict stretches"]
+    sw = {k: v for k, v in ref2.items() if v["swamped"]}
+    ok("B13 nettings where chance pairs most refunds are refused, every kept one under one half",
+       len(sw) == 8 and all(v["chance"] >= 0.5 for v in sw.values()) and FIG["step 2"]["largest kept chance"] < 0.5,
+       "refused %d at %.2f to %.2f; kept at most %.2f" % (len(sw), min(v["chance"] for v in sw.values()),
+                                                          max(v["chance"] for v in sw.values()),
+                                                          FIG["step 2"]["largest kept chance"]))
+    ok("B14 no raw pairing lands two graded exchange figures (core.py's grid on the cut pack)",
+       "PASS  no raw pairing lands two exchange figures" in core_out and "none lands two" in core_out)
+    ok("B15 the s104 band clears a reviewer's 2024-26 fit with a constant and a trend (5.090)",
+       G["q_s104"]["band"][1] >= 5.10)
     ok("B12 the strict match is refuted by LP-07 5.2 and the journal",
        "need not be the same item" in pol and all(f > r + 3 * np.sqrt(f + r) for f, r in stt.values()),
        str(stt))
@@ -266,7 +282,7 @@ def main():
        all(abs(FIG["independence"]["q without deposit refunds"][s] - G["q_" + s]["golden"]) < 0.0015
            for s in ("s104", "s122", "s131")) and
        all(abs(FIG["independence"]["x without deposit refunds"][s] - G["x_" + s]["golden"]) < 0.1
-           for s in ("s117", "s131", "s153")))
+           for s in ("s117", "s122", "s153")))
     ok("B10 falsification: the golden netting run backwards finds about zero at s131",
        abs(FIG["step 2"]["falsification s131"]["golden"]) < 2.5, "%.2f" % FIG["step 2"]["falsification s131"]["golden"])
     # ------------------------------------------------------------------ goldens
