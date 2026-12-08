@@ -92,6 +92,25 @@ as in corelib.py, because the generated rubrics on file took no criterion from t
 stumping, The split, measured); it still counts in the results each pass earns, and the reflex route's price with
 those results priced as asks is printed beside the gate as a WARN.
 
+The spec of 2026-12-07 (guidelines/client/guidelines-2026-12-07.md and the Holistic Audit v6's rubric) binds every
+build not yet submitted, and effort.json then carries the steps:
+
+  {"rubric": "v6",
+   "steps": {"R1": {"title": "...", "hard": true, "share": 25}, ...},   three or more, two or more hard; a share
+                                                                        defaults as corelib.py splits the 75
+   "results": [{"id": "R1a", ..., "step": "R1"}, ...],                  every graded result in one step (the
+                                                                        recommendation and small asks excepted)
+   "factorial": {..., "judgments": [{"id": "J1", "kind": "stump", "step": "R1", ...}]}}
+
+Each pass is then priced on the v6 rubric: the recommendation 15, instruction following and small asks 10 (earned by
+every pass), and each step's share by the results of that step it earns. The rows: three or more steps, two or more
+hard; every stump in one step; a stump dropped alone moves results of its own step only (the pair test on the cut
+pack, since nothing is graded across steps) and at least half its step's points; a run that loses any two hard steps
+earns TWO_LOST_MAX or under; the careful but hurried pass (the reflex route) earns REFLEX_MAX_V6 or under; the pair
+estimate with uncited losses graded Right is PAIR_TARGET_V6 or under. A run that loses one step keeps 0.60 to 0.75
+by the client's construction, so that row reports and never gates. A SUBMITTED, APPROVED or RETIRED build, or an
+effort.json with "rubric": "legacy", meets the rows above (the rubric of 11/20) instead.
+
 Exit status: 0 the effort test holds, 1 a FAIL, 2 no effort.json.
 """
 import json
@@ -105,8 +124,13 @@ PASSES = ("quick", "careful", "thorough")
 SCORE = {"right": 1.0, "partly": 0.5, "missed": 0.0}
 DEFAULT_WEIGHTS = {"recommendation": 14.0, "components": 24.0, "asks": 55.0, "instruction": 7.0,
                    "steps": 0.0}   # the generated rubrics take no criterion from the Step-by-Step
-PAIR_TARGET, BAR = 50.0, 60.0
-ONE_LOST_MAX, REFLEX_MAX = 50.0, 30.0   # the core contract's rubric lines (corelib.py, supplemental-stumping Part 0)
+PAIR_TARGET, BAR = 50.0, 60.0          # the rubric of 11/20 (settled builds)
+ONE_LOST_MAX, REFLEX_MAX = 50.0, 30.0   # the core contract's rubric lines of 11/20 (settled builds)
+# the spec of 2026-12-07: the bar is under 50, a run must miss two steps (corelib.py's v6 rows)
+BAR_V6, PAIR_TARGET_V6 = 50.0, 45.0
+V6_WEIGHTS = {"recommendation": 15.0, "steps": 75.0, "instruction": 10.0}
+TWO_LOST_MAX, REFLEX_MAX_V6 = 45.0, 35.0
+SETTLED = ("SUBMITTED", "APPROVED", "RETIRED")
 PRECEDENTS = os.path.join(HERE, "references", "precedents.json")
 FINGERPRINT = os.path.join(REPO, ".claude", "skills", "fingerprint")
 sys.path.insert(0, FINGERPRINT)
@@ -241,9 +265,73 @@ def block_of(graded_as):
     return "asks"
 
 
+def v6_mode(task_dir, E):
+    """True for the spec of 2026-12-07: every build not yet submitted, unless effort.json says "rubric": "legacy"."""
+    r = str(E.get("rubric") or "").strip().lower()
+    if r in ("v6", "legacy"):
+        return r == "v6"
+    try:
+        st = str(json.load(open(os.path.join(task_dir, "pipeline.json"))).get("status") or "").upper()
+    except Exception:
+        st = ""
+    return st not in SETTLED
+
+
+def v6_steps(E):
+    """({step id: {"hard": bool, "share": float}}) with corelib's default split of the 75 the steps share."""
+    sys.path.insert(0, HERE)
+    import corelib
+    declared = E.get("steps") or {}
+    ids = set(declared) | {str(r["step"]) for r in E.get("results") or [] if r.get("step")}
+    hard_from_factorial = {str(j.get("step")) for j in (E.get("factorial") or {}).get("judgments") or []
+                           if j.get("kind") == "stump" and j.get("step")}
+    steps = {}
+    for k in sorted(ids):
+        d = declared.get(k) or {}
+        hard = bool(d["hard"]) if "hard" in d else (k in hard_from_factorial)
+        steps[k] = {"title": d.get("title") or k, "stumps": ["x"] if hard else [], "hard": hard,
+                    "share": float(d["share"]) if isinstance(d.get("share"), (int, float)) else None}
+    shares = corelib._shares(steps)
+    return {k: {"hard": steps[k]["hard"], "share": shares[k]} for k in steps}
+
+
+def measure_v6(task_dir, E):
+    """measure() on the v6 rubric: the recommendation 15, instruction following 10, each step its share."""
+    res = E["results"]
+    steps = v6_steps(E)
+    count = {}
+    for r in res:
+        k = str(r.get("step") or "")
+        if k:
+            count[k] = count.get(k, 0) + 1
+    recs = [r for r in res if block_of(r.get("graded_as")) == "recommendation" and not r.get("step")]
+    table, score, done = [], {p: V6_WEIGHTS["instruction"] for p in PASSES}, {p: 0.0 for p in PASSES}
+    for r in res:
+        k = str(r.get("step") or "")
+        if k in steps:
+            w, b = steps[k]["share"] / count[k], "step %s" % k
+        elif r in recs:
+            w, b = V6_WEIGHTS["recommendation"] / len(recs), r.get("graded_as", "Recommendation")
+        else:
+            w, b = 0.0, (r.get("graded_as") or "") + " (no step)"
+        line = {"id": r["id"], "name": r.get("name", ""), "block": b, "weight": w, "step": k or None}
+        for p in PASSES:
+            g, v, why = grade(r["passes"].get(p), r)
+            line[p] = (g, v, why)
+            score[p] += w * SCORE[g]
+            done[p] += SCORE[g]
+        table.append(line)
+    return table, score, done, steps
+
+
 def measure(task_dir):
     ej = os.path.join(task_dir, "generator", "effort.json")
     E = json.load(open(ej))
+    if v6_mode(task_dir, E):
+        table, score, done, _ = measure_v6(task_dir, E)
+        res = E["results"]
+        scale = 1.0
+        return (table, score, done) + _measure_tail(task_dir, E, res, table) + (scale,)
     W = dict(DEFAULT_WEIGHTS)
     W.update(E.get("weights") or {})
     res = E["results"]
@@ -274,6 +362,11 @@ def measure(task_dir):
         miss_c = sum(W[b] for b in ("recommendation", "components") if b not in counts)
         score["careful_steps_as_asks"] = (100.0 / (100.0 - miss_c) if miss_c else 1.0) * (W["instruction"] + sum(
             t.get("weight_as_ask", t["weight"]) * SCORE[t["careful"][0]] for t in table))
+    return (table, score, done) + _measure_tail(task_dir, E, res, table) + (scale,)
+
+
+def _measure_tail(task_dir, E, res, table):
+    """(rescued, n, problems, hand): the golden tied to figures.json, hand grades checked against the chain, hints."""
     # The golden is the answer blocks' figure, and a hand grade respects the chain.
     problems = []
     fj = os.path.join(task_dir, "generator", "figures.json")
@@ -311,7 +404,7 @@ def measure(task_dir):
             if line and line["careful"][0] != "right":
                 n += 1
         rescued.append((n, h.get("sentence", "")))
-    return table, score, done, rescued, len(res), problems, hand, scale
+    return rescued, len(res), problems, hand
 
 
 def note_table(task_dir):
@@ -394,6 +487,44 @@ def factorial_rows(task_dir, E, table, n, P):
         "fixing one stump rescues the call or more than a third: " + names(suff))
     wrong = {_key((j.get("dropped") or {}).get("answer")) for j in nec}
     level = 5 if (len(nec) >= 3 and len(wrong) >= 2 and not suff) else 4 if (len(nec) >= 2 and not suff) else 3
+    v6 = v6_mode(task_dir, E)
+    if v6:
+        def row(check, ok, detail, warn=False):     # the spec of 2026-12-07 binds every unsettled build
+            rows.append((check, "PASS" if ok else ("WARN" if warn else "FAIL"), detail))
+        steps = v6_steps(E)
+        hard = sorted(k for k in steps if steps[k]["hard"])
+        row("three or more independent steps, two or more hard", len(steps) >= 3 and len(hard) >= 2,
+            "%d steps (%s), %d hard" % (len(steps), ", ".join(sorted(steps)) or "none: give each result its `step`",
+                                        len(hard)))
+        of = {t_["id"]: t_.get("step") for t_ in table}
+        w = {t_["id"]: t_["weight"] for t_ in table}
+        homeless = [j.get("id") for j in stumps if str(j.get("step") or "") not in steps]
+        row("every stump in one step", not homeless,
+            "each stump names its step" if not homeless else "no `step` on stump(s): %s" % ", ".join(map(str, homeless)))
+        cross, thin = [], []
+        for j in stumps:
+            k = str(j.get("step") or "")
+            moved = set((j.get("dropped") or {}).get("results_moved") or [])
+            out = sorted(r for r in moved if of.get(r) and of.get(r) != k)
+            if out:
+                cross.append("%s (%s) moves %s" % (j.get("id"), k, ", ".join("%s (%s)" % (r, of[r]) for r in out)))
+            own = sum(w[r] for r in w if of.get(r) == k)
+            lost = sum(w[r] for r in moved if of.get(r) == k)
+            if k in steps and own > 0 and lost < 0.5 * own - 1e-9:
+                thin.append("%s moves %.0f%% of %s's points" % (j.get("id"), 100.0 * lost / own, k))
+        row("each stump moves its own step's results only (the pair test on the cut pack)", not cross,
+            "no stump moves another step's result" if not cross else "; ".join(cross) +
+            "; nothing is graded across steps: merge the steps or move the figure into Combine (not graded)")
+        row("each stump takes half its step's points or more", not thin,
+            "each hard step falls with its own stump" if not thin else "; ".join(thin))
+        if len(steps) >= 3 and len(hard) >= 2 and len(nec) >= 2 and not suff:
+            level = 5 if (len(steps) >= 4 or len(hard) >= 3) else 4
+        else:
+            level = 3
+        row("depth level from the steps", level >= 4,
+            "level %d: %d independent steps, %d hard, %d necessary stumps (level 4 is three steps with two hard; "
+            "level 5 four or more, or three all hard; level 3 goes back)" % (level, len(steps), len(hard), len(nec)))
+        return rows, level
     row("depth level from the factorial", level >= 4,
         "level %d: %d necessary stumps, %d distinct wrong answers when one is dropped%s" % (
             level, len(nec), len(wrong), "" if level == 5 else " (level 5 needs three, on two or more wrong answers)"),
@@ -427,6 +558,39 @@ def rubric_rows(task_dir, E, table, score, scale):
     gold = F.get("golden_answer")
     w = {t["id"]: t["weight"] * scale for t in table}
     rec = {t["id"] for t in table if (t["block"] or "").lower().startswith("recommendation")}
+    if v6_mode(task_dir, E):
+        def row6(check, ok, detail, gate=True):
+            rows.append((check, "PASS" if ok or not gate else "FAIL", detail))
+
+        by_step = {}
+        for j in F.get("judgments") or []:
+            if j.get("kind") == "stump" and j.get("step"):
+                by_step.setdefault(str(j["step"]), []).append(j)
+
+        def lost(steps_lost):
+            """What a run keeps with every stump of these steps lost: the union of the results each single drop
+            moves, and the recommendation when any single drop moves the call (the factorial records single drops)."""
+            moved, call = set(), False
+            for k in steps_lost:
+                for j in by_step[k]:
+                    d = j.get("dropped") or {}
+                    moved |= set(d.get("results_moved") or [])
+                    call = call or _key(d.get("answer")) != _key(gold)
+            return score["thorough"] - sum(w.get(r, 0.0) for r in moved | (rec if call else set()))
+
+        one = [(lost([k]), k) for k in sorted(by_step)]
+        two = [(lost([a, b]), "%s+%s" % (a, b)) for a, b in __import__("itertools").combinations(sorted(by_step), 2)]
+        if one:
+            row6("one hard step lost (the client's 0.60 to 0.75)", True,
+                 ", ".join("%s keeps %.0f" % (i, k) for k, i in sorted(one, key=lambda x: str(x[1]))) +
+                 " (a run that misses one step never clears the bar by the client's construction)", gate=False)
+        row6("two hard steps lost, the run lands under the bar", bool(two) and max(two)[0] <= TWO_LOST_MAX + 1e-9,
+             (", ".join("%s keeps %.0f" % (i, k) for k, i in sorted(two, key=lambda x: str(x[1]))) +
+              " (%.0f or under each; the bar is under %.0f)" % (TWO_LOST_MAX, BAR_V6)) if two else
+             "fewer than two stumps in different steps")
+        row6("the reflex route on the v6 rubric", score["careful"] <= REFLEX_MAX_V6 + 1e-9,
+             "the careful but hurried pass earns %.1f (%.0f or under)" % (score["careful"], REFLEX_MAX_V6))
+        return rows
     kept = []
     for j in F.get("judgments") or []:
         if j.get("kind") != "stump":
@@ -499,9 +663,12 @@ def main(argv):
         warn=done["quick"] <= n / 2.0)
     row("more care earns more", done["quick"] < done["careful"] < done["thorough"],
         "%g < %g < %g results" % (done["quick"], done["careful"], done["thorough"]))
-    row("pair estimate (the careful but hurried pass)", score["careful"] <= PAIR_TARGET,
-        "%.1f (target %.0f, bar %.0f): build to 50 on paper, the platform is the measurement"
-        % (score["careful"], PAIR_TARGET, BAR))
+    E0 = json.load(open(os.path.join(task_dir, "generator", "effort.json")))
+    v6 = v6_mode(task_dir, E0)
+    target, bar = (PAIR_TARGET_V6, BAR_V6) if v6 else (PAIR_TARGET, BAR)
+    row("pair estimate (the careful but hurried pass)", score["careful"] <= target,
+        "%.1f (target %.0f, bar %.0f, exactly %.0f fails): build to %.0f on paper, the platform is the measurement"
+        % (score["careful"], target, bar, bar, target))
     if rescued:
         k, sentence = max(rescued)
         row("largest single hint rescues a third or less", k <= n / 3.0,
@@ -549,7 +716,7 @@ def main(argv):
     if reflexed:
         row("no reflex priced as a loss", False, "a reflex id on a lost cell, the runs make that move unprompted: %s"
             % ", ".join(reflexed), warn=not nl)
-    row("pair estimate with uncited losses graded Right", cited <= PAIR_TARGET,
+    row("pair estimate with uncited losses graded Right", cited <= target,
         "%.1f (measured %.1f; %d uncited cell%s regraded Right)" % (cited, score["careful"], len(uncited),
                                                                    "" if len(uncited) == 1 else "s"), warn=not nl)
     frows, level = factorial_rows(task_dir, E, table, n, P)

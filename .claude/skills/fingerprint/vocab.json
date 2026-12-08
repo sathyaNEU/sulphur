@@ -1370,6 +1370,45 @@
    }
   }
  },
+ "client_domains_batch5": {
+  "_about": "The six Business Operations and Finance domains the client added on 2026-12-07 (Batch 5, guidelines/client/batch-5-announcement-2026-12-07.md), names only: their task types, what makes each deep and their domain fit are on the client's domains page, which is not filed yet. They move into client_domains with their task types once it is; until then the guard does not read this key, and a draw in one names the nearest house domain as `domain` and the client domain in the note's Task type line. Starter kits (one per task, each used once) sit beside these domains on the Tasking Hub.",
+  "supply-chain-logistics": {
+   "name": "Supply Chain & Logistics",
+   "group": "Business Operations and Finance",
+   "nearest_house_domain": "supply-chain-logistics",
+   "task_types": "pending"
+  },
+  "accounting-audit-compliance": {
+   "name": "Accounting, Audit & Compliance",
+   "group": "Business Operations and Finance",
+   "nearest_house_domain": "accounting-audit-forensic",
+   "task_types": "pending"
+  },
+  "property-real-estate-management": {
+   "name": "Property & Real Estate Management",
+   "group": "Business Operations and Finance",
+   "nearest_house_domain": "business-operations-analytics",
+   "task_types": "pending"
+  },
+  "purchasing-procurement": {
+   "name": "Purchasing & Procurement",
+   "group": "Business Operations and Finance",
+   "nearest_house_domain": "supply-chain-logistics",
+   "task_types": "pending"
+  },
+  "project-administrative-operations": {
+   "name": "Project & Administrative Operations",
+   "group": "Business Operations and Finance",
+   "nearest_house_domain": "business-operations-analytics",
+   "task_types": "pending"
+  },
+  "retail-store-operations": {
+   "name": "Retail Store Operations",
+   "group": "Business Operations and Finance",
+   "nearest_house_domain": "business-operations-analytics",
+   "task_types": "pending"
+  }
+ },
  "house_domains": {
   "product-analytics": {
    "name": "Product Analytics",

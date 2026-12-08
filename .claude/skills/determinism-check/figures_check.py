@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""figures_check.py: every number in submission.md's four graded blocks is a figure the generator wrote.
+"""figures_check.py: every number in submission.md's graded blocks is a figure the generator wrote.
 
     python3 .claude/skills/determinism-check/figures_check.py taskNN [--figures <path>] [--quiet]
 
 The generator (or the independent verifier) writes <task>/generator/figures.json: either a list of the
 owed figures, or an object whose values are the owed figures (nested objects and lists are walked).
 Each value may be a number or a string carrying the figure as the write-up states it ("13,160,000",
-"32.4", "AUD 13,160,000", "1,214 loans"). This script extracts every number from blocks 1 to 4 of
-submission.md (Final Recommendation, Supplementary Questions, Critical Components, Step-by-Step)
-and fails when one is absent from figures.json: a figure the generator never computed is a figure that
+"32.4", "AUD 13,160,000", "1,214 loans"). This script extracts every number from the answer blocks of
+submission.md (Final Recommendation, Supplementary Questions, Step-by-Step and the Alternative Answers / Paths box
+of the spec of 2026-12-07, whose routes' figures the generator writes too; Critical Components on a build filed
+before it) and fails when one is absent from figures.json: a figure the generator never computed is a figure that
 was typed, and 12 of the 16 write-up findings in the judge record were typed figures or steps that do
 not recompute as written.
 
@@ -47,12 +48,14 @@ def resolve(arg):
 
 # The four Sulfur answer blocks by name (the platform's fields), and Mark's numbered headings for older builds.
 GRADED = re.compile(r"^##\s+(?:\d+\.\s*)?(final recommendation|supplementary questions?|critical components?|"
-                    r"step[- ]by[- ]step(?: solution)?|deliverable answers)\b", re.I)
+                    r"step[- ]by[- ]step(?: solution)?|deliverable answers|alternative answers?|alternative paths?)\b",
+                    re.I)
 
 
 def blocks_1_to_4(text):
-    """The text under the graded H2 headings (Final Recommendation, Supplementary Questions, Critical Components,
-    Step-by-Step, or Mark's numbered 1 to 4); Tags and any other H2 excluded."""
+    """The text under the graded H2 headings (Final Recommendation, Supplementary Questions, Step-by-Step,
+    Alternative Answers / Paths, Critical Components on an older build, or Mark's numbered 1 to 4); How is each model
+    stumped? (written from the runs), Tags and any other H2 excluded."""
     out, keep = [], False
     for line in text.splitlines():
         if line.startswith("## "):
@@ -153,7 +156,7 @@ def main(argv):
         for raw, v, dp, line in figs:
             ok = matches(v, dp, values)
             print("%-4s  %-16s %s" % ("PASS" if ok else "FAIL", raw, line[:110]))
-    print("%s  %s: %d figures in blocks 1 to 4, %d absent from %s" % (
+    print("%s  %s: %d figures in the graded blocks, %d absent from %s" % (
         "PASS" if not missing else "FAIL", os.path.basename(task_dir), len(figs), len(missing), os.path.relpath(fig_path, task_dir)))
     return 1 if missing else 0
 

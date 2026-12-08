@@ -59,50 +59,52 @@ The spec:
             of a filter, the slice a calibration is run on, the share a hedge keeps) is implemented against each
             stump's own mechanism and priced over its whole family: every setting a run could choose is a further
             key "<route>:<label>" ({member: x}), and every one of them files a wrong call.
+  steps     {step id: {"title": text, "stumps": [stump ids], "share": points (optional)}}   the client's spec of
+            2026-12-07 (guidelines/client/guidelines-2026-12-07.md): one main recommendation fed by three or more
+            independent steps, at least two of them hard. A step with one or more stumps is a hard step; a step with
+            none is a demanding, fully specified step every run is expected to make. Every stump sits in exactly one
+            step. A step's share defaults to an even split of the 75 points the steps share, a non-hard step held to
+            20 and what it gives up spread over the hard steps, each capped at 30.
   figures   every figure the answer blocks will state (the recommendation is the call itself and is not listed).
             Each figure sentence of the blocks is one rubric criterion, all or nothing: figures stated in one
             sentence share a "sentence" id and are earned together, and a figure with none is its own sentence:
-            {"id": "F3", "block": "component" | "ask", "weight": 1.0 (relative inside its block),
-             "sentence": id (optional),
+            {"id": "F3", "step": step id ("other" for a small supporting ask in the ten-point instruction bucket),
+             "weight": 1.0 (relative inside its step), "sentence": id (optional),
              "member": name}                     the member's own figure: golden, family, lattice and routes are
                                                  read from the member, or
-            {"id": ..., "block": ..., "golden": x, "family": [x, ...] (twelve or more), "band": [lo, hi] (optional:
+            {"id": ..., "step": ..., "golden": x, "family": [x, ...] (twelve or more), "band": [lo, hi] (optional:
              the family's range with a quarter of its width as room on each side; "exact": true for a count or a
              set, which carries neither),
              "lattice": {"S1": x, "S1+S2": x, ...},   the figure on the same keys as the members' lattice
              "routes": {"rigorous": x}}               the figure on the most rigorous standard route
+            A settled build's figures carry "block" ("component" or "ask") instead (the legacy rows below).
 
-The rubric (supplemental-stumping Part 0). The generated rubrics on file split 18 to the recommendation, about 20 to
-the critical components, about 53 to the asks and 9 to instruction-following, which every run earns. A route earns
-a figure when its value sits inside the figure's band stretched by NEAR_MISS about the golden (a narrower miss is a
-near miss, which the review gives back), and a criterion when it earns every figure of its sentence (the generated
-rubrics made one criterion of a sentence naming several figures, and it needs them all). corelib prices every route
-of the lattice on that rubric and refuses a core
-where a run that loses any one stump still clears ONE_LOST_MAX, where the reflex route clears REFLEX_MAX, or where
-fixing one stump alone on the reflex route earns nothing or more than a third.
+The v6 rubric (the Holistic Audit v6, guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md, C1): the
+final recommendation is one item at 15, instruction following and small supporting asks about 10 (every run earns
+them), and the independent steps share 75, each step with everything that fails with it 20 to 30 and never above 30,
+no single item at 20 or more. Nothing is graded across steps and there is no follow-through credit, so every graded
+figure belongs to exactly one step and moves only with that step's stumps; a figure that needs two steps right is a
+Combine figure and is not graded (only the call is). A route earns a criterion when every figure of its sentence sits
+inside the figure's band stretched by NEAR_MISS about the golden, and never narrower than the audit's floor of 3% of
+the value on each side (C1 rule 4). corelib prices every lattice key, the rigorous standard route and the runs'
+routes on that rubric. The client's own arithmetic (one step lost 0.60 to 0.75, two steps lost and the call 0.35)
+sets the rows: three or more steps, two or more hard; the pair test in arithmetic (a figure of one step earned on
+every other step's stump lost alone); each hard step losing at least half its points with its own stump; the points
+shape; two hard steps lost earning TWO_LOST_MAX or under; the reflex route REFLEX_MAX_V6 or under; one stump fixed
+alone on the reflex route earning more, a third at most; the rigorous route and every run route TWO_LOST_MAX or
+under; and every stump's coded one-fact shortcut (the obvious fix once its mechanism is named, "one_fact_shortcut":
+{"members": {member: x}, "figures": {figure id: x}}) missing its step's band or the call (the audit's Part D step
+1: a shortcut that lands both makes the step a catch, not a hard step). Level 5 is four or more steps, or three all
+hard; level 4 is three steps with two hard (the audit's scores 5 and 4).
 
-The pricing grades a figure against the golden's band only. The platform's Holistic Audit grades a figure computed
-from an earlier one on the response's own earlier figure (error carried forward, holistic-audit-v4 C1 rule 5) and
-caps every criterion at 20, so under the audit a run that misses only one step keeps about 0.60 whatever the asks
-(task9, 2026-11-22: corelib priced one stump lost at 26, the audit measured 72). Where the author has ruled on that,
-spec["waivers"] ({row name: the ruling, with its date}, read by core.py from pipeline.json `rulings`) turns the two
-rubric rows ("one stump lost, the run stays under the bar", "the reflex route on the rubric") from FAIL to WARN with
-the ruling printed. No other row can be waived.
-
-The v4-ECF rows price the same lattice on the audit's own rubric shape (one check per figure, V4_BLOCKS by block)
-with worst-case error carried forward: a figure's "ecf": true (or "rollup") marks a rollup the rubric credits on a
-run's own earlier figure, and an ask figure with no such key whose id names a total, a sum, a currency, a share, a
-quarter or a corridor is read that way. A stump may carry "one_fact_shortcut" ({"members": {member: x, ...},
-"component": x}, or the member map alone): the one-step fix once its mechanism is named, computed in code; the stump
-fails as a catch when that shortcut lands the call and its component. These rows bind a card registered from
-V4_HARDENED_FROM or a spec with "v4_hardened": true, and are a WARN before; they are not waivable.
-
-The critical components are the decisive steps (the client's guidelines of 11/20, guidelines/client/
-guidelines-2026-11-20.md: "list the two or more decisive, challenging steps and the correct answer to each", "a model
-that gets one step wrong should still be able to earn the others"). So every component figure is one stump's own:
-it is lost when that stump is lost alone and earned when any other stump is lost alone, and every stump has one. A
-figure that falls with two stumps is an ask. A core whose card was registered before INDEPENDENT_FROM meets this as
-WARN.
+The rows bind every build not yet submitted (the client returns every earlier task and approves only tasks in this
+spec), every unfiled draw and a spec with "rubric": "v6". A SUBMITTED, APPROVED or RETIRED build, or a spec with
+"rubric": "legacy", meets the legacy rows instead (the rubric of 11/20: 18 to the recommendation, about 20 to the
+critical components, about 53 to the asks, 9 to instruction following, a run that loses one stump at ONE_LOST_MAX or
+under, the reflex route at REFLEX_MAX or under, each critical component falling with one stump alone, and the v4-ECF
+rows for a card registered from V4_HARDENED_FROM), with a WARN that it must be re-rooted before any re-ship.
+spec["waivers"] ({row name: the ruling, with its date}) turns the two legacy rubric rows from FAIL to WARN; no v6 row
+can be waived.
 """
 import itertools
 import json
@@ -133,6 +135,15 @@ INDEPENDENT_FROM = "2026-11-21T08:00:00Z"   # the client's guidelines of 11/20: 
 RUN_ROUTES = ("generous", "calibrated", "hedge", "cutoff")
 RUNS_FROM = "2026-11-21T21:45:00Z"   # the gates' opponent is the runs' recorded routes
 V4_HARDENED_FROM = "2026-11-23T21:00:00Z"   # task27/task9/task1 returns: v4-ECF split rubric, coupled matrix, coded one-fact catch check
+# The client's spec of 2026-12-07 (Batch 5) and its Holistic Audit v6 rubric
+V6_FROM = "2026-12-07T00:00:00Z"
+V6_BLOCKS = {"recommendation": 15.0, "steps": 75.0, "instruction": 10.0}
+MIN_STEPS, MIN_HARD = 3, 2
+STEP_MIN, STEP_MAX, ITEM_MAX = 20.0, 30.0, 20.0   # a step's share 20 to 30, never above 30; no item at 20 or more
+TWO_LOST_MAX = 45.0     # two hard steps lost: the run lands under the bar of 50 with room (three steps: 35)
+REFLEX_MAX_V6 = 35.0    # every stump lost: instruction following and any demanding non-hard step stay earned
+BAND_FLOOR = 0.03       # the audit's floor: a modelled figure's band is at least 3% of its value on each side
+SETTLED = ("SUBMITTED", "APPROVED", "RETIRED")
 
 
 def _key(ids):
@@ -222,8 +233,9 @@ def _figures(spec, lat):
             lo, hi = min(family + [golden]), max(family + [golden])
             band = [lo - BAND_ROOM * (hi - lo), hi + BAND_ROOM * (hi - lo)]
         block = blocks.get(str(f.get("block") or "").lower())
-        if block is None:
-            problems.append("%s has no block (component or ask)" % fid)
+        step = str(f["step"]) if f.get("step") is not None else None
+        if block is None and step is None:
+            problems.append("%s has no step (or, on a settled build, no block)" % fid)
         exact = bool(f.get("exact")) or not _num(golden)
         if "ecf" in f or "rollup" in f:
             is_ecf = bool(f.get("ecf") or f.get("rollup"))
@@ -241,7 +253,7 @@ def _figures(spec, lat):
         out.append({"id": fid, "block": block, "weight": float(f.get("weight", 1.0)), "golden": golden,
                     "band": None if exact else band, "family": family, "values": values, "routes": routes,
                     "member": m, "exact": exact, "sentence": str(f.get("sentence") or fid),
-                    "ecf": is_ecf})
+                    "ecf": is_ecf, "step": step})
     return out, problems
 
 
@@ -297,7 +309,105 @@ def _score_v4(figs, call_right, value_of, apply_ecf=True):
     return e
 
 
-def _route_score(spec, figs, route, gcall):
+def _status(spec):
+    """The build's pipeline.json status ("" for an unfiled draw or a selftest), found the way _registered finds the
+    card."""
+    m = re.match(r"\s*((?:[a-z]+_)?task\d+)\b", str(spec.get("task") or ""))
+    if not m and not spec.get("task"):
+        main = getattr(sys.modules.get("__main__"), "__file__", "") or ""
+        m = re.search(r"((?:[a-z]+_)?task\d+)[\\/]generator[\\/][^\\/]+$", os.path.abspath(main)) if main else None
+    if not m:
+        return ""
+    try:
+        pj = os.path.join(HERE, "..", "..", "..", m.group(1), "pipeline.json")
+        return str(json.load(open(pj)).get("status") or "").upper()
+    except Exception:
+        return ""
+
+
+def _mode(spec):
+    """"v6" (the spec of 2026-12-07) for every build not yet submitted, an unfiled draw and a spec that asks for it;
+    "legacy" for a SUBMITTED, APPROVED or RETIRED build or a spec that asks for it."""
+    r = str(spec.get("rubric") or "").strip().lower()
+    if r in ("v6", "legacy"):
+        return r
+    return "legacy" if _status(spec) in SETTLED else "v6"
+
+
+def _steps(spec):
+    """{step id: {"title", "stumps": [ids], "hard": bool, "share": float or None}} from spec["steps"]."""
+    out = {}
+    for k, v in (spec.get("steps") or {}).items():
+        v = v or {}
+        st = [str(s) for s in (v.get("stumps") or [])]
+        out[str(k)] = {"title": str(v.get("title") or k), "stumps": st, "hard": bool(st),
+                       "share": float(v["share"]) if _num(v.get("share")) else None}
+    return out
+
+
+def _shares(steps):
+    """Each step's points out of the 75 the steps share (the audit's C1 rule 2): a declared share is kept; otherwise
+    the rest is split evenly, a non-hard step is held to 20 and what it gives up goes to the hard steps, each capped
+    at 30."""
+    ids = sorted(steps)
+    out = {k: steps[k]["share"] for k in ids if steps[k]["share"] is not None}
+    rest = [k for k in ids if k not in out]
+    if rest:
+        even = (V6_BLOCKS["steps"] - sum(out.values())) / len(rest)
+        out.update({k: even for k in rest})
+        spare = 0.0
+        for k in rest:
+            if not steps[k]["hard"] and out[k] > STEP_MIN:
+                spare += out[k] - STEP_MIN
+                out[k] = STEP_MIN
+        hard = [k for k in rest if steps[k]["hard"]]
+        while spare > 1e-9:
+            room = [k for k in hard if out[k] < STEP_MAX - 1e-9]
+            if not room:
+                break
+            add = spare / len(room)
+            for k in room:
+                take = min(add, STEP_MAX - out[k])
+                out[k] += take
+                spare -= take
+    return out
+
+
+def _earned_v6(f, x):
+    """_earned under the audit's floor: a modelled figure's band is never narrower than 3% of its value each side."""
+    g, band = f["golden"], f["band"]
+    if x is None:
+        return False
+    if not _num(g) or not _num(x) or band is None:
+        return _same(x, g)
+    lo = min(g - NEAR_MISS * (g - band[0]), g - BAND_FLOOR * abs(g))
+    hi = max(g + NEAR_MISS * (band[1] - g), g + BAND_FLOOR * abs(g))
+    return lo <= x <= hi
+
+
+def _step_criteria(figs, step):
+    return _criteria([f for f in figs if f.get("step") == step])
+
+
+def _step_kept(figs, step, value_of):
+    """The share of a step's criteria weight a route earns (0 to 1)."""
+    crit = _step_criteria(figs, step)
+    tot = sum(max(f["weight"] for f in c) for c in crit)
+    if tot <= 0:
+        return 0.0
+    return sum(max(f["weight"] for f in c) for c in crit if all(_earned_v6(f, value_of(f)) for f in c)) / tot
+
+
+def _score_v6(figs, shares, call_right, value_of):
+    """What a route earns on the v6 rubric: instruction following and small asks (10, every run earns them), the
+    recommendation (15) when the call is right, and each step's share by the criteria it lands."""
+    e = V6_BLOCKS["instruction"] + (V6_BLOCKS["recommendation"] if call_right else 0.0)
+    for k, share in shares.items():
+        e += share * _step_kept(figs, k, value_of)
+    return e
+
+
+def _route_score(spec, figs, route, gcall, scorer=None):
     """(score, the figure with no value on the route) for a named route such as the rigorous standard one. A member
     with no value on the route is taken as right there (a forced member)."""
     members = spec["members"]
@@ -310,7 +420,7 @@ def _route_score(spec, figs, route, gcall):
             return None, f["id"]
         vals[f["id"]] = x
     mfig = {m: (members[m].get("routes") or {}).get(route, members[m]["golden"]) for m in members}
-    return _score(figs, _calls(spec, mfig) == gcall, lambda f: vals[f["id"]]), None
+    return (scorer or _score)(figs, _calls(spec, mfig) == gcall, lambda f: vals[f["id"]]), None
 
 
 def _run_maps(spec):
@@ -345,7 +455,7 @@ def _run_family(spec):
     return fam, bad
 
 
-def _run_route_score(spec, figs, name, mp, gcall):
+def _run_route_score(spec, figs, name, mp, gcall, scorer=None):
     """(score, the figure with no value on the route) for one of the runs' recorded routes: a member's figure from the
     route's map, every other figure from its "routes"."""
     vals = {}
@@ -354,7 +464,7 @@ def _run_route_score(spec, figs, name, mp, gcall):
         if x is None:
             return None, f["id"]
         vals[f["id"]] = x
-    return _score(figs, _calls(spec, mp) == gcall, lambda f: vals[f["id"]]), None
+    return (scorer or _score)(figs, _calls(spec, mp) == gcall, lambda f: vals[f["id"]]), None
 
 
 def earnings(spec):
@@ -411,8 +521,19 @@ def check(spec):
         "%d variants, the call holds under every one" % n_var if (not short and fam_ok) else
         ("fewer than %d variants on %s" % (FAMILY_MIN, ", ".join(short)) if short else "a variant moves the call"))
 
-    # 3. the lattice is complete
+    # 3. the lattice is complete (v6 adds each hard step's own stumps and every pair of hard steps)
+    mode = _mode(spec)
+    steps = _steps(spec) if mode == "v6" else {}
+    hard_ids = sorted(k for k in steps if steps[k]["hard"])
     need = {_key([s]) for s in sids} | {_key(sids)} | {_key([t for t in sids if t != s]) for s in sids}
+    for k in hard_ids:
+        own = [s for s in steps[k]["stumps"] if s in stumps]
+        if own:
+            need.add(_key(own))
+    for a, b in itertools.combinations(hard_ids, 2):
+        both = [s for s in steps[a]["stumps"] + steps[b]["stumps"] if s in stumps]
+        if both:
+            need.add(_key(both))
     lat = {_key(k.split("+")): v for k, v in lattice.items()}
     missing = sorted(need - set(lat))
     if not row("lattice complete", not missing, "every stump alone, all together, all but one" if not missing
@@ -552,6 +673,19 @@ def check(spec):
         "axes: %s" % ", ".join(sorted(a for a in axes if a)), warn=True)
 
     # 10. the rubric: what each route earns on the figures the answer blocks will state
+    if mode == "v6":
+        _v6_rows(spec, row, lat, lcall, gcall, sids, steps, hard_ids, need, maps)
+        n_hard = [k for k in hard_ids if all(s in necessary for s in steps[k]["stumps"])]
+        members_opened = [m for m in opened if m in open_members]
+        row("open members opened by different stumps", len(members_opened) >= 2,
+            "%d: %s" % (len(members_opened), "; ".join("%s by %s" % (m, "+".join(opened[m])) for m in members_opened)))
+        level = 0
+        if not any(r[1] == "FAIL" for r in rows) and len(steps) >= MIN_STEPS and len(n_hard) >= MIN_HARD:
+            level = 5 if (len(steps) >= 4 or len(n_hard) >= 3) else 4
+        return rows, level
+    row("the spec of 2026-12-07", False, "a %s build filed under the rubric of 11/20 (critical components, a run "
+        "that loses one stump at %.0f or under): re-root it to three or more independent steps before any re-ship"
+        % (_status(spec) or "settled", ONE_LOST_MAX), warn=True)
     figs, fprob = _figures(spec, lat)
     comps = [f for f in figs if f["block"] == "components"]
     asks = [f for f in figs if f["block"] == "asks"]
@@ -692,6 +826,158 @@ def check(spec):
     return rows, (level if not any(r[1] == "FAIL" for r in rows) else 0)
 
 
+def _v6_rows(spec, row, lat, lcall, gcall, sids, steps, hard_ids, need, maps):
+    """The rows of the spec of 2026-12-07 (the Holistic Audit v6 rubric, C0 and C1, and Part D step 1)."""
+    stumps, members = spec.get("stumps") or {}, spec.get("members") or {}
+    names = sorted(members)
+    in_step = {}
+    for k in steps:
+        for s in steps[k]["stumps"]:
+            in_step.setdefault(s, []).append(k)
+    unplaced = [s for s in sids if len(in_step.get(s, [])) != 1]
+    ghosts = sorted({s for k in steps for s in steps[k]["stumps"] if s not in stumps})
+    ok = len(steps) >= MIN_STEPS and len(hard_ids) >= MIN_HARD and not unplaced and not ghosts
+    row("three or more independent steps, two or more hard", ok,
+        ("%d steps, %d hard (%s)" % (len(steps), len(hard_ids), "; ".join(
+            "%s %s: %s" % (k, "hard" if steps[k]["hard"] else "demanding", "+".join(steps[k]["stumps"]) or "no stump")
+            for k in sorted(steps)))) if ok else "; ".join(
+            (["%d steps (three or more: spec['steps'])" % len(steps)] if len(steps) < MIN_STEPS else []) +
+            (["%d hard steps (two or more)" % len(hard_ids)] if len(hard_ids) < MIN_HARD else []) +
+            (["a stump in no step or in two: " + ", ".join(unplaced)] if unplaced else []) +
+            (["a step names no stump on file: " + ", ".join(ghosts)] if ghosts else [])))
+    figs, fprob = _figures(spec, lat)
+    nostep = [f["id"] for f in figs if f.get("step") not in steps and f.get("step") != "other"]
+    thin = [k for k in sorted(steps) if len(_step_criteria(figs, k)) < 2]
+    if not row("graded figures by step", bool(figs) and not fprob and not nostep and not thin,
+               ("every figure in one step; criteria per step: " + ", ".join(
+                   "%s %d" % (k, len(_step_criteria(figs, k))) for k in sorted(steps))) if figs and not (
+                   fprob or nostep or thin) else "; ".join(
+                   (["no graded figures"] if not figs else []) + fprob +
+                   (["in no step: " + ", ".join(nostep)] if nostep else []) +
+                   (["fewer than two criteria (each step needs two or more asked outputs, since no item may reach 20 "
+                     "and a step carries 20 to 30): " + ", ".join(thin)] if thin else []))):
+        return
+    gaps = [f["id"] for f in figs if any(f["values"].get(k) is None for k in need)]
+    loose = []
+    for f in figs:
+        if f["exact"]:
+            continue
+        if len(f["family"]) < FAMILY_MIN:
+            loose.append("%s has %d variants" % (f["id"], len(f["family"])))
+        elif any(not (f["band"][0] <= v <= f["band"][1]) for v in f["family"] + [f["golden"]]):
+            loose.append("%s's band leaves a variant outside (a fork)" % f["id"])
+    row("every graded figure banded by the battery", not gaps and not loose,
+        "each figure's band holds its twelve or more variants" if not gaps and not loose else
+        "; ".join((["no lattice value on " + ", ".join(gaps)] if gaps else []) + loose))
+    if gaps:
+        return
+    shares = _shares(steps)
+
+    def score(k):
+        return _score_v6(figs, shares, lcall[k] == gcall, lambda f, k=k: f["values"][k])
+
+    # the pair test in arithmetic: a figure of one step is earned on every other step's stump lost alone
+    cross = []
+    for f in figs:
+        k = f.get("step")
+        if k not in steps:
+            continue
+        for s in sids:
+            if s in steps[k]["stumps"] or _earned_v6(f, f["values"][_key([s])]):
+                continue
+            cross.append("%s (%s) moves with %s (%s)" % (f["id"], k, s, (in_step.get(s) or ["no step"])[0]))
+    row("steps independent (the pair test in arithmetic)", not cross,
+        "no figure moves with another step's stump" if not cross else
+        "; ".join(cross[:6]) + ("; and %d more" % (len(cross) - 6) if len(cross) > 6 else "") +
+        "; nothing is graded across steps, so such a figure merges the steps or is a Combine figure (not graded)")
+    weak = []
+    for k in hard_ids:
+        own = _key([s for s in steps[k]["stumps"] if s in stumps])
+        kept = _step_kept(figs, k, lambda f, own=own: f["values"][own])
+        if kept > 0.5 + 1e-9:
+            weak.append("%s keeps %.0f%% of its points with its own stumps lost" % (k, 100.0 * kept))
+    row("each hard step falls with its own stump", not weak,
+        "each hard step loses half its points or more when its stumps are lost" if not weak else "; ".join(weak))
+    crit_w = []
+    for k in sorted(steps):
+        crit = _step_criteria(figs, k)
+        tot = sum(max(f["weight"] for f in c) for c in crit) or 1.0
+        crit_w += [shares[k] * max(f["weight"] for f in c) / tot for c in crit]
+    over = [k for k in sorted(steps) if shares[k] > STEP_MAX + 1e-9]
+    under = [k for k in sorted(steps) if shares[k] < STEP_MIN - 1e-9]
+    total = sum(shares.values())
+    big = max(crit_w or [0.0])
+    row("points shape", not over and big < ITEM_MAX - 1e-9 and abs(total - V6_BLOCKS["steps"]) <= 5.0 + 1e-9,
+        "shares %s (20 to 30, never above 30; total %.1f, about 75); largest item %.1f (under 20)%s" % (
+            ", ".join("%s %.1f" % (k, shares[k]) for k in sorted(steps)), total, big,
+            ("; under 20: %s (four or more steps split 75 thinner, so two lost steps buy less)" % ", ".join(under))
+            if under else ""))
+    one = {k: score(_key([s for s in steps[k]["stumps"] if s in stumps])) for k in hard_ids}
+    row("one hard step lost (the client's 0.60 to 0.75)", True,
+        "; ".join("%s lost alone earns %.0f" % (k, one[k]) for k in hard_ids) +
+        " (by the client's construction one missed step never clears the bar; the run must miss two)")
+    two = {}
+    for a, b in itertools.combinations(hard_ids, 2):
+        two["%s+%s" % (a, b)] = score(_key([s for s in steps[a]["stumps"] + steps[b]["stumps"] if s in stumps]))
+    row("two hard steps lost, the run lands under the bar", bool(two) and max(two.values()) <= TWO_LOST_MAX + 1e-9,
+        ("; ".join("%s lost earns %.0f" % kv for kv in sorted(two.items())) +
+         " (%.0f or under; the bar is under 50 and the review reads the strongest run)" % TWO_LOST_MAX)
+        if two else "fewer than two hard steps")
+    base = score(_key(sids))
+    row("the reflex route on the v6 rubric", base <= REFLEX_MAX_V6 + 1e-9,
+        "every stump lost earns %.0f (%.0f or under; %.0f of it is instruction following)" % (
+            base, REFLEX_MAX_V6, V6_BLOCKS["instruction"]))
+    fixed = {s: score(_key([u for u in sids if u != s])) for s in sids}
+    flat = [s for s in sids if fixed[s] <= base + 1e-9]
+    rich = [s for s in sids if fixed[s] - base > HINT_MAX + 1e-9]
+    row("one stump fixed alone earns more, a third at most", not flat and not rich,
+        "; ".join("%s fixed alone earns %.0f" % (s, fixed[s]) for s in sids) +
+        (("; no figure of its own: " + ", ".join(flat)) if flat else "") +
+        (("; one sentence rescues over a third: " + ", ".join(rich)) if rich else ""))
+    scorer = lambda fs, cr, vo: _score_v6(fs, shares, cr, vo)
+    rs, lacking = _route_score(spec, figs, "rigorous", gcall, scorer)
+    row("the rigorous standard route on the v6 rubric", rs is not None and rs <= TWO_LOST_MAX + 1e-9,
+        ("it earns %.0f (%.0f or under: the most rigorous standard design misses two hard steps)" % (rs, TWO_LOST_MAX))
+        if rs is not None else "%s has no value on the rigorous route, so the strongest run is unpriced" % lacking)
+    for name in sorted(maps):
+        sc, lacking = _run_route_score(spec, figs, name, maps[name], gcall, scorer)
+        row("the %s route on the v6 rubric" % name, sc is not None and sc <= TWO_LOST_MAX + 1e-9,
+            ("it earns %.0f (%.0f or under; the review reads the strongest run)" % (sc, TWO_LOST_MAX))
+            if sc is not None else "%s has no value on the %s route, so the run's route is unpriced" % (lacking, name))
+    for s in sids:
+        k = (in_step.get(s) or [None])[0]
+        ofs = stumps[s].get("one_fact_shortcut")
+        label = "stump %s coded one-fact catch check" % s
+        if not isinstance(ofs, dict):
+            row(label, False, "no one_fact_shortcut: give the obvious fix once %s's mechanism is named, as "
+                "{\"members\": {member: x}, \"figures\": {figure id: x}} (the audit runs it on every hard step)" % s)
+            continue
+        mem = ofs.get("members") if isinstance(ofs.get("members"), dict) else {
+            m: ofs[m] for m in names if m in ofs}
+        if not all(m in mem and _num(mem[m]) for m in names):
+            row(label, False, "one_fact_shortcut on %s gives no figure for every member" % s)
+            continue
+        mem = {m: float(mem[m]) for m in names}
+        vals = dict(ofs.get("figures") or {})
+        own_figs = [f for f in figs if f.get("step") == k]
+        plain = [f for f in own_figs if f["member"] is None]
+        if "component" in ofs and plain and plain[0]["id"] not in vals:
+            vals[plain[0]["id"]] = ofs["component"]
+        missing = [f["id"] for f in plain if f["id"] not in vals]
+        if missing:
+            row(label, False, "one_fact_shortcut on %s gives no value for %s (every figure of step %s)" % (
+                s, ", ".join(missing), k))
+            continue
+        kept = _step_kept(figs, k, lambda f: mem[f["member"]] if f["member"] is not None else vals[f["id"]])
+        call_landed = _calls(spec, mem) == gcall
+        step_landed = kept > 0.5 + 1e-9
+        row(label, not (call_landed and step_landed),
+            "the one-step fix once named %s the call and keeps %.0f%% of step %s (%s)" % (
+                "LANDS" if call_landed else "misses", 100.0 * kept, k,
+                "a catch, not a hard step: the audit's Part D step 1" if (call_landed and step_landed) else
+                "the step stays hard once named"))
+
+
 def table(spec):
     members, stumps = spec["members"], spec["stumps"]
     lat = {_key(k.split("+")): v for k, v in spec["lattice"].items()}
@@ -716,8 +1002,71 @@ def table(spec):
     return "\n".join(out)
 
 
+def rubric_table_v6(spec):
+    """The figure exposure by step (which stump moves which graded figure) and what each route earns on the v6
+    rubric."""
+    stumps, members = spec["stumps"], spec["members"]
+    sids = sorted(stumps)
+    lat = {_key(k.split("+")): v for k, v in spec["lattice"].items()}
+    names = sorted(members)
+    golden = {m: members[m]["golden"] for m in names}
+    gcall = _calls(spec, golden)
+    figs, _ = _figures(spec, lat)
+    steps = _steps(spec)
+    if not figs or not steps:
+        return ""
+    shares = _shares(steps)
+    out = ["| Figure | Step | Golden | Band (3%% floor) | %s | Reflex route |" % " | ".join("%s lost" % s for s in sids),
+           "|---|---|---|---|%s---|" % ("---|" * len(sids))]
+
+    def cell(f, k):
+        x = f["values"].get(k)
+        if x is None:
+            return "?"
+        if f["member"] is not None and _member_call(spec, f["member"], x, lat[k]) != _member_call(
+                spec, f["member"], f["golden"], golden):
+            return "flips"
+        return "-" if _earned_v6(f, x) else "moves"
+
+    for f in sorted(figs, key=lambda f: (str(f.get("step")), f["id"])):
+        band = ("%.4g to %.4g" % tuple(f["band"])) if f["band"] else "exact"
+        gold = ("%.4g" % f["golden"]) if _num(f["golden"]) else str(f["golden"])
+        out.append("| %s | %s | %s | %s | %s | %s |" % (
+            f["id"], f.get("step") or "?", gold, band, " | ".join(cell(f, _key([s])) for s in sids),
+            {"-": "earned"}.get(cell(f, _key(sids)), "lost")))
+    out += ["", "| Step | Stumps | Share |", "|---|---|---|"]
+    out += ["| %s | %s | %.1f |" % (k, "+".join(steps[k]["stumps"]) or "none (demanding)", shares[k])
+            for k in sorted(steps)]
+    hard = sorted(k for k in steps if steps[k]["hard"])
+    keys = [(_key(steps[k]["stumps"]), "%s lost alone" % k) for k in hard]
+    keys += [(_key(steps[a]["stumps"] + steps[b]["stumps"]), "%s and %s lost" % (a, b))
+             for a, b in itertools.combinations(hard, 2)]
+    keys += [(_key([t for t in sids if t != s]), "%s fixed alone" % s) for s in sids if len(sids) > 2]
+    keys += [(_key(sids), "reflex route (every stump lost)")]
+    out += ["", "| Route | Call | v6 rubric |", "|---|---|---|", "| golden | right | 100 |"]
+    for k, label in keys:
+        if k in lat and all(f["values"].get(k) is not None for f in figs):
+            right = _calls(spec, lat[k]) == gcall
+            out.append("| %s | %s | %.0f |" % (label, "right" if right else "wrong",
+                                              _score_v6(figs, shares, right, lambda f, k=k: f["values"][k])))
+    scorer = lambda fs, cr, vo: _score_v6(fs, shares, cr, vo)
+    rs, _ = _route_score(spec, figs, "rigorous", gcall, scorer)
+    if rs is not None:
+        mfig = {m: (members[m].get("routes") or {}).get("rigorous", golden[m]) for m in names}
+        out.append("| rigorous standard route | %s | %.0f |" % ("right" if _calls(spec, mfig) == gcall else "wrong", rs))
+    maps, _ = _run_maps(spec)
+    for name in sorted(maps):
+        sc, _ = _run_route_score(spec, figs, name, maps[name], gcall, scorer)
+        if sc is not None:
+            out.append("| %s run route | %s | %.0f |" % (
+                name, "right" if _calls(spec, maps[name]) == gcall else "wrong", sc))
+    return "\n".join(out)
+
+
 def rubric_table(spec):
     """The figure exposure (which stump moves which graded figure) and what each route earns on the rubric."""
+    if _mode(spec) == "v6":
+        return rubric_table_v6(spec)
     stumps, members = spec["stumps"], spec["members"]
     sids = sorted(stumps)
     lat = {_key(k.split("+")): v for k, v in spec["lattice"].items()}
@@ -834,10 +1183,29 @@ def _demo(eff=None):
     for i, fid in enumerate(("C1", "C2", "C3", "X")):
         f = next(f for f in figures if f["id"] == fid)
         f["routes"].update({name: off[name][i] for name in off})
-    return {"task": "selftest", "members": members, "stumps": stumps, "lattice": lattice, "figures": figures,
+    return {"task": "selftest", "rubric": "legacy", "members": members, "stumps": stumps, "lattice": lattice,
+            "figures": figures,
             "referee": {"slice": "a labelled sample the target does not reach", "covers_target": False,
                         "truth": 0.60, "golden": 0.61, "rivals": {"direct": 0.25, "rigorous": 0.52}},
             "run_routes": run_routes}
+
+
+def _demo_v6():
+    """A three-step core in the spec of 2026-12-07: each hard step has its own stump, opens its own member and owns
+    two criteria (its member's figure and a figure of its own); nothing moves with another step's stump."""
+    s = _demo({"S1": {"a": -4.0}, "S2": {"b": 4.0}, "S3": {"c": -4.5}})
+    s["rubric"] = "v6"
+    s["steps"] = {"R1": {"title": "who is counted", "stumps": ["S1"]}, "R2": {"title": "what a unit costs",
+                  "stumps": ["S2"]}, "R3": {"title": "when it lands", "stumps": ["S3"]}}
+    home = {"C1": "R1", "C2": "R2", "C3": "R3", "a": "R1", "b": "R2", "c": "R3"}
+    s["figures"] = [f for f in s["figures"] if f["id"] in home]
+    for f in s["figures"]:
+        f.pop("block", None)
+        f["step"] = home[f["id"]]
+    hurried = {"S1": ("C1", 0.25), "S2": ("C2", 0.55), "S3": ("C3", 55.0)}
+    for sid, (fid, x) in hurried.items():
+        s["stumps"][sid]["one_fact_shortcut"] = {"members": dict(s["lattice"][sid]), "figures": {fid: x}}
+    return s
 
 
 def selftest():
@@ -1004,6 +1372,61 @@ def selftest():
     c3 = fig(s4, "C3")
     c3["lattice"] = {k: (55.0 if "S1" in k.split("+") else 40.0) for k in c3["lattice"]}
     expect("a coded shortcut on a stump with no component of its own", s4, 0, "critical components independent")
+    # the spec of 2026-12-07: three or more independent steps on the v6 rubric
+    v6 = _demo_v6()
+    expect("v6: three hard steps, each with its own figures", v6, 5)
+    s = copy.deepcopy(v6)                       # two hard steps and one demanding step
+    del s["stumps"]["S3"]
+    s["steps"]["R3"]["stumps"] = []
+    s["lattice"] = {k: v for k, v in s["lattice"].items() if "S3" not in k}
+    for k in s["lattice"]:
+        s["lattice"][k]["c"] = s["members"]["c"]["golden"]
+    for f in s["figures"]:
+        if "lattice" in f:
+            f["lattice"] = {k: (f["golden"] if f["id"] == "C3" else v) for k, v in f["lattice"].items() if "S3" not in k}
+    expect("v6: two hard steps and a demanding one", s, 4)
+    s2 = copy.deepcopy(s)                       # only two steps
+    del s2["steps"]["R3"]
+    s2["figures"] = [f for f in s2["figures"] if f.get("step") != "R3"]
+    expect("v6: two steps only", s2, 0, "three or more independent steps")
+    s = copy.deepcopy(v6)                       # a figure of one step moves with another step's stump
+    c2 = fig(s, "C2")
+    c2["lattice"] = {k: (0.55 if ("S1" in k.split("+") or "S2" in k.split("+")) else 0.30) for k in c2["lattice"]}
+    expect("v6: a figure that moves with another step's stump", s, 0, "steps independent")
+    s = copy.deepcopy(v6)                       # a step with a single criterion
+    s["figures"] = [f for f in s["figures"] if f["id"] != "C3"]
+    s["stumps"]["S3"]["one_fact_shortcut"]["figures"] = {}
+    expect("v6: a step with one criterion", s, 0, "graded figures by step")
+    s = copy.deepcopy(v6)                       # a step over the 30 cap
+    s["steps"]["R1"]["share"] = 35.0
+    expect("v6: a step over the 30 cap", s, 0, "points shape")
+    s = copy.deepcopy(v6)                       # a hard step that keeps most of its points with its stump lost
+    keys = list(fig(s, "C1")["lattice"])
+    s["figures"].append({"id": "E1", "step": "R1", "weight": 3.0, "golden": 412, "exact": True,
+                         "lattice": {k: 412 for k in keys}, "routes": {n: 412 for n in ("rigorous", "generous",
+                                                                                         "calibrated", "hedge", "cutoff")}})
+    s["stumps"]["S1"]["one_fact_shortcut"]["figures"]["E1"] = 412
+    expect("v6: a hard step that keeps 60% with its stump lost", s, 0, "each hard step falls")
+    s = copy.deepcopy(v6)                       # four steps, two of them lost still earn 47.5
+    keys = list(fig(s, "C1")["lattice"])
+    s["steps"]["R4"] = {"title": "a reconciliation", "stumps": []}
+    s["figures"] += [{"id": "d", "step": "R4", "member": "d"},
+                     {"id": "E4", "step": "R4", "golden": 318, "exact": True, "lattice": {k: 318 for k in keys},
+                      "routes": {n: 318 for n in ("rigorous", "generous", "calibrated", "hedge", "cutoff")}}]
+    expect("v6: four steps where two lost still earn 47.5", s, 0, "two hard steps lost")
+    s = copy.deepcopy(v6)                       # a one-step fix once named lands the call and the step
+    s["stumps"]["S2"]["one_fact_shortcut"] = {"members": {m: s["members"][m]["golden"] for m in s["members"]},
+                                              "figures": {"C2": 0.30}}
+    expect("v6: a stump whose fix once named lands it (a catch)", s, 0, "coded one-fact catch check")
+    s = copy.deepcopy(v6)                       # no coded shortcut
+    del s["stumps"]["S1"]["one_fact_shortcut"]
+    expect("v6: a stump with no coded shortcut", s, 0, "coded one-fact catch check")
+    s = copy.deepcopy(v6)                       # the rigorous route lands two steps
+    for fid in ("C1", "C2"):
+        fig(s, fid)["routes"]["rigorous"] = fig(s, fid)["golden"]
+    s["members"]["a"]["routes"]["rigorous"] = 12.0
+    s["members"]["b"]["routes"]["rigorous"] = 8.0
+    expect("v6: a rigorous route that lands two steps", s, 0, "rigorous standard route on the v6 rubric")
     print("SELFTEST %s" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 

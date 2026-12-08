@@ -9,8 +9,10 @@
 
 What is frozen, by mode:
 
-  both modes   the main side: every number in submission.md's Final Recommendation and Critical
-               Components blocks, every figures.json value that equals one of them, the stump
+  both modes   the main side: every number in submission.md's Final Recommendation, every number on the
+               `Result` line of each Independent step in the Step-by-Step (the spec of 2026-12-07; the
+               Critical Components block on a build filed before it), every figures.json value that equals
+               one of them, the stump
                sentence (pipeline.json `stump`, the card's `stump` and `driver`) and the design note's
                ladder and default-path sections (retired builds), the results chain and hidden factor record.
   determinism  also the ask side: every number in the Supplementary Questions block, file by file, and every
@@ -54,6 +56,8 @@ def read(path):
 
 
 MARKER = re.compile(r"(?m)^[ \t]*(?:[0-9]{1,2}[.)]|[-*+])[ \t]+")
+# the line that ends each Independent step in the Step-by-Step (the spec of 2026-12-07): "Result: ...", "**Result**"
+RESULT_LINE = re.compile(r"^[ \t]*(?:[-*+][ \t]+)?(?:\*\*|_)?Result\b", re.I)
 
 
 def numbers(text):
@@ -72,7 +76,7 @@ def numbers(text):
 
 def blocks(sub):
     """submission.md split into its graded blocks; Deliverable Answers kept per file."""
-    out, cur, buf, files, curfile = {}, None, [], {}, None
+    out, cur, buf, files, curfile, results = {}, None, [], {}, None, []
     for line in sub.splitlines():
         if line.startswith("## "):
             if cur:
@@ -90,9 +94,12 @@ def blocks(sub):
         buf.append(line)
         if cur == "answers" and curfile:
             files[curfile].append(line)
+        if cur == "steps" and RESULT_LINE.match(line):
+            results.append(line)
     if cur:
         out[cur] = "\n".join(buf)
     out["answers_by_file"] = {k: "\n".join(v) for k, v in files.items()}
+    out["results"] = "\n".join(results)
     return out
 
 
@@ -138,7 +145,7 @@ def take(t, d):
     b = blocks(sub)
     figs_path = os.path.join(d, "generator", "figures.json")
     figs = flatten(json.load(open(figs_path))) if os.path.exists(figs_path) else {}
-    main_nums = set(numbers(b.get("rec", "")) + numbers(b.get("cc", "")))
+    main_nums = set(numbers(b.get("rec", "")) + numbers(b.get("cc", "")) + numbers(b.get("results", "")))
     main_keys = sorted(k for k, v in figs.items() if norm(v) in main_nums)
     prompt = read(os.path.join(d, "prompt.txt")) or read(os.path.join(d, "prompt.md"))
     pipe = {}
@@ -155,6 +162,7 @@ def take(t, d):
         "task": t,
         "rec": numbers(b.get("rec", "")),
         "cc": numbers(b.get("cc", "")),
+        "results": numbers(b.get("results", "")),
         "answers": {k: numbers(v) for k, v in b.get("answers_by_file", {}).items()},
         "figures": figs,
         "main_keys": main_keys,
@@ -174,7 +182,8 @@ def snapshot(t, d):
     snap = take(t, d)
     json.dump(snap, open(os.path.join(d, ".freeze.json"), "w"), indent=1)
     print("snapshot %s: %d main-call figures (%d figures.json keys), %d ask files, call sentence frozen"
-          % (t, len(set(snap["rec"]) | set(snap["cc"])), len(snap["main_keys"]), len(snap["answers"])))
+          % (t, len(set(snap["rec"]) | set(snap["cc"]) | set(snap["results"])), len(snap["main_keys"]),
+             len(snap["answers"])))
     return 0
 
 
@@ -192,6 +201,7 @@ def check(t, d, mode, allow):
 
     frozen("Final Recommendation numbers", old["rec"], new["rec"])
     frozen("Critical Components numbers", old["cc"], new["cc"])
+    frozen("Independent step results", old.get("results", []), new.get("results", []))
     for k in old["main_keys"]:
         if k in allow:
             continue

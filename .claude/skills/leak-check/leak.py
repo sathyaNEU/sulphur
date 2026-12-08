@@ -664,9 +664,11 @@ def sweep_prompt(prompt_text, rep, task_name="", legacy=False):
             rep.add("11 prompt gate", "REVIEW", name, "%s: %s" % (rule, detail))
 
 
-# The client's own input-file check (guidelines/client/quality-checks/quality.txt, steps 1 to 7), the parts the
-# sweeps above do not already run: the count and categories, junk, build residue, stray working copies,
-# document metadata and authoring tells in contents.
+# The client's own Input files check (guidelines/client/quality-checks/input-files-2026-12-07.md, the same system
+# prompt as quality.txt, steps 1 to 7), the parts the sweeps above do not already run: the count and categories,
+# junk, build residue, stray working copies, document metadata and authoring tells in contents. Its Producer
+# "LibreOffice export from a script" cannot be told from a person's Writer export by metadata alone; officepdf.py
+# writes what Writer writes, and the stamps and per-file times are audit_containers.py's.
 Q_CATEGORY = {
     "spreadsheet": {".csv", ".tsv", ".xlsx", ".xls", ".ods", ".parquet", ".arff"},
     "structured": {".json", ".jsonl", ".xml", ".yaml", ".yml", ".geojson"},

@@ -27,6 +27,16 @@ Economics is the system's operations, costs and claims. Economics is macro, labo
 corporate finance, markets trading or lending. A platform selling into a sector is Product Analytics with that
 sector's data as its market.
 
+**The six Business Operations and Finance domains (Batch 5, 2026-12-07).** The client added Supply Chain &
+Logistics; Accounting, Audit & Compliance; Property & Real Estate Management; Purchasing & Procurement; Project &
+Administrative Operations; and Retail Store Operations, 27 domains in all
+(`guidelines/client/batch-5-announcement-2026-12-07.md`). Their names are in `fingerprint/vocab.json`
+(`client_domains_batch5`); their task types, what makes each deep and their domain fit come from the client's
+domains page, which is not filed yet, so they are not in `client_domains` and the guard does not read them. Until
+the page is filed, a draw in one takes the nearest house domain as the card's `domain` (listed beside each name)
+and names the client domain on the design note's Task type line. The Tasking Hub's starter kits (one kit per task,
+each used once) sit beside these domains; a build started from a kit records the kit in `metadata.json`.
+
 **House domains.** The nine domains of the earlier spec stay valid on filed cards; a new draw in one names the client
 domain it sits in (the guard warns otherwise). `product-analytics` and `marketing-consumer-research` map to
 themselves; `economics` to `economics-econometrics`; `policy-education` to `political-science-public-policy`,

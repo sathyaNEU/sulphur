@@ -89,7 +89,8 @@ figure each stump owns>
 
 Measured by: .claude/skills/stumping/effort.py on generator/effort.json
 Largest single hint: <the sentence>; rescues N of M results
-Pair estimate: <the careful but hurried pass's rubric score, 50 or under>
+Pair estimate: <the careful but hurried pass's score on the v6 rubric, 45 or under (the bar is under 50, exactly 50
+  fails)>
 
 ## Stump core
 
@@ -112,9 +113,39 @@ Regimes: <which members the main correction's assumption is checked on, cannot b
 Sharp: <per stump, the five answers of core-method.md section 4: the check its wrong route passes, the commitment its
   right route needs, the other record that holds the evidence, how the correction differs across members, its own
   graded figure>
-Earns: <from core.py's rubric table: what a run that loses each stump alone still earns (50 or under each), the reflex
-  route (30 or under), the rigorous standard route, each stump fixed alone; and the figures the reflex route still
-  lands, each cut from the asks or kept with its reason>
+Earns: <from core.py's v6 rubric table: what a run that loses each hard step alone still earns (the client's 0.60 to
+  0.75), any two hard steps lost (45 or under, aimed at 35), the reflex route (35 or under), the rigorous standard
+  route and every run route (45 or under), each stump fixed alone; and the figures the reflex route still lands, each
+  cut from the asks or kept with its reason>
+
+## Independent steps
+
+The client's spec of 2026-12-07 (`guidelines/client/guidelines-2026-12-07.md`): one main recommendation fed by three
+or more independent steps, two or more of them hard. Each step produces its own result and needs only its own inputs;
+a step that needs another step's result is part of that step. core.py's spec carries the same steps (`spec["steps"]`)
+and every graded figure names its step.
+
+| Step | Kind | Stumps | Own result | Share |
+|---|---|---|---|---|
+| Independent step 1: <what it settles> | hard | S1 | <the figures it hands the recommendation, with units> | 27.5 |
+| Independent step 2: <...> | hard | S2 | <...> | 27.5 |
+| Independent step 3: <...> | demanding | none | <...> | 20 |
+
+Pair test: <from core.py: each step's own figures with every other step's stumps lost, all unmoved; and the pairs of
+  steps left out together with the figure and the call each time>
+Combine: <how the step results feed the call, in one or two sentences; a Combine figure needs two steps right and is
+  never graded, only the call is>
+Points shape: <from core.py's v6 table: each share (20 to 30, never above 30, about 75 in all), the largest single
+  item (under 20), one hard step lost, two lost, the reflex route>
+
+## Alternative paths
+
+The draft of the answer blocks' Alternative Answers / Paths box, from core.py's family and shortcuts.
+
+Valid routes: <up to six reasonable methods, each with the figure it files inside the band (or one line on why the
+  method is forced)>
+Wrong approaches: <one or two tempting wrong approaches, each with the figure it files, the call it files, and the
+  file or check that rules it out>
 
 ## Stump factorial
 
@@ -177,10 +208,6 @@ Closed strategies: <the lesson the call turns on, the client's closed card neare
   and how its mechanism or fix differs; for every stump, what is estimated beyond the nearest card's "fix already
   used"; each closed lesson the chain keeps as a supporting step, the effort.json route that applies it alone and
   the answer that route files, the golden call standing>
-Decisive steps: <for each stump: the answer it owns (its critical component, a figure with its unit, never its
-  method), the prompt's words that ask for it and the deliverable it sits in, the file and field where its evidence
-  sits, and what is left to do once it is named; then the independence table in one line: the figure and the call
-  with each step left out alone and in pairs (corelib's lattice)>
 Run routes: <the four routes frontier runs take, each implemented in core.py's run_routes: generous (every
   correction the pack suggests at full strength, the uncertainty integrated), calibrated (end to end on any slice
   that observes the target or a stump's quantity, or "none" and why), hedge (every signal noticed and kept as a
@@ -256,7 +283,15 @@ Free: <what the build decides on its own: nouns beyond the people, Layer 1 textu
   fixed by one routine step.
 - An effort test where the quick pass earns more than half of the results, where more care does not earn strictly
   more, where the thorough pass misses a result, where one sentence rescues more than half, or where the pair
-  estimate is over 50. Once `generator/effort.json` exists the table must agree with `effort.py`.
+  estimate is over 45. Once `generator/effort.json` exists the table must agree with `effort.py`.
+- On every build not yet submitted (the spec of 2026-12-07, whatever the card's date): a missing `## Independent
+  steps` (fewer than three steps, fewer than two hard, a hard step with no stump, a step with no result of its own, a
+  share over 30, shares far from 75, or a missing `Pair test:`, `Combine:` or `Points shape:` line) or a missing
+  `## Alternative paths` (`Valid routes:` and `Wrong approaches:`, each with figures); in `corelib`, steps missing
+  from core.py's spec, a stump in no step or two, a figure in no step, a step with fewer than two criteria, a figure
+  that moves with another step's stump, a hard step keeping over half its points with its stump lost, any two hard
+  steps lost earning over 45, the reflex route over 35, the rigorous route or a run route over 45, or a stump whose
+  one-step fix once named lands its step and the call.
 - Generated data that does not say how it behaves like the real thing, or names fewer than three genuine patterns.
 - The same chain of areas in the same order with the same answer shape as a build on file.
 - For a card registered from `skeleton.RULE_FROM` on (a WARN before it): a missing `## Frontier check` label, a
@@ -264,15 +299,15 @@ Free: <what the build decides on its own: nouns beyond the people, Layer 1 textu
   task or the slot's own lineage; the deciding lesson already taught twice; more than half the chain's lessons taught
   or closed; a decision form on four live builds). From `skeleton.CLOSED_FROM` on: a missing `Closed strategies:`
   line, a deciding lesson on the client's closed page, or a chain of closed lessons only (a lesson closed by a later
-  read of the page binds every card registered after that read). From `precut.DECISIVE_FROM` on: a missing
-  `Decisive steps:` line, and in `corelib` a critical component that falls with two stumps or with none, or a stump
-  with no component of its own. From `precut.RUNS_FROM` on: a missing `Run routes:`, `Validation handles:` or
-  `Forward window:` line, and in `corelib` a run route missing, filing the golden's call or earning over 50, misses on
-  one side of the line only, or a referee shipped with no calibrated route priced.
+  read of the page binds every card registered after that read). From `precut.RUNS_FROM` on: a missing `Run routes:`,
+  `Validation handles:` or `Forward window:` line, and in `corelib` a run route missing or filing the golden's call,
+  misses on one side of the line only, or a referee shipped with no calibrated route priced. A settled build filed
+  under the guidelines of 11/20 keeps its `Decisive steps:` line and the legacy rubric rows as WARNs.
 - For a card registered from `precut.CORE_FROM` on (a WARN before it): a missing `## Stump core` or one of its nine
   labels, a missing `## Build brief` or one of its six labels, or a `generator/core.py` that is missing or does not
   exit 0 on `corelib`'s `CORE PASS level 4` or `5`.
-- In `effort.py`: for a card under the core rule, a run that loses one stump keeping over 50 or the careful pass
-  earning over 30 on the cut pack; a careful-column loss with no precedent (graded Right), a cited pair estimate over 50, a forcing
-  block missing, a golden-family variant across the line, a shortcut on the golden's side, or a perturbation that
-  moves the call.
+- In `effort.py` (every result carries its `step`, every stump its `step`): fewer than three steps or two hard, a
+  stump that moves another step's result or less than half its own step's points, any two hard steps lost keeping
+  over 45, the careful pass earning over 35 on the cut pack; a careful-column loss with no precedent (graded Right),
+  a cited pair estimate over 45, a forcing block missing, a golden-family variant across the line, a shortcut on the
+  golden's side, or a perturbation that moves the call.

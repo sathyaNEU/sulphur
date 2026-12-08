@@ -4,16 +4,23 @@
     python3 .claude/skills/submission-writeup/stump_block_check.py taskNN
     python3 .claude/skills/submission-writeup/stump_block_check.py --all
 
-The submission form asks "How is each model stumped?" and the answer is mandatory. Once both responses are saved
-(runs/run1.md and runs/run2.md, or response1.md and response2.md), submission.md carries `## How is each model stumped?` as the very next block after
-`## Final Recommendation`, before the scores are in and whatever the route. It fails when:
+The submission form asks "How is each model stumped?" (the "Valid Stump?" field) and the answer is mandatory. The
+client's guidelines of 12/07 (section 8) ask three things for each hard step the runs missed: where it fails (which
+step the run got wrong and what it did instead), why it's fair (where the evidence sits and why a careful analyst
+would find it) and why it takes reasoning (the analysis needed, and why it stays hard once you know where to look).
+Once both responses are saved (runs/run1.md and runs/run2.md, or response1.md and response2.md), submission.md
+carries `## How is each model stumped?` as the very next block after `## Final Recommendation`, before the scores are
+in and whatever the route. It fails when:
 - one response is on file without the other;
 - both are on file and the block is missing, repeated, or anywhere but directly after the Final Recommendation;
 - the block does not take both responses by name (Response 1, Response 2) or runs under 250 words;
+- the block names no hard step by its Step-by-Step label (Independent step N), or lacks any of the three parts
+  ("Where it fails", "Why it's fair", "Why it takes reasoning");
 - a quoted phrase in it is in neither saved response, the prompt nor the generator's own text (a block left over
   from an earlier pair, or a quote typed from memory).
 It binds from the moment the pair is saved: /triage-runs saves both responses and sets pipeline.json `status`
-`RUNS` in the same step, scores or no scores, and from RUNS on (SUBMITTED included) every failure above is a FAIL.
+`RUNS` in the same step, scores or no scores, and from RUNS on every failure above is a FAIL, except that a
+SUBMITTED build whose block predates the per-step form (2026-12-07) meets the step and part checks as WARN.
 Responses on file at an earlier status (DRAWING to READY) are a WARN: either they are the current pack's pair and
 the status and the block are owed now, or they are an earlier cut's pair, archived under another name or recorded
 in `runs.void`. A pair recorded void passes. An APPROVED or RETURNED build without the block is a WARN (it went in
@@ -32,6 +39,10 @@ HEAD = "How is each model stumped?"
 QUOTE = re.compile(r"\"([^\"\n]{12,}?)\"|“([^”\n]{12,}?)”")
 PAIRS = [("run1.md", "run2.md"), ("response1.md", "response2.md"), ("response_1.md", "response_2.md")]
 BOUND = ("RUNS", "SUBMITTED")
+STEP = re.compile(r"\bIndependent step\s+\d+\b", re.I)
+PARTS = [("Where it fails", re.compile(r"where it fails", re.I)),
+         ("Why it's fair", re.compile(r"why it(?:'|’)?s fair|why it is fair", re.I)),
+         ("Why it takes reasoning", re.compile(r"why it takes (?:deep )?reasoning", re.I))]
 AFTER = ("APPROVED", "RETURNED")
 
 
@@ -75,6 +86,10 @@ def check(d):
                         "and write the block now; if an earlier cut's, archive them or record runs.void"
                         % (status or "unknown"))
     level, msg = content(d, runs, have)
+    if level == "SHAPE":
+        level = "WARN" if status in ("SUBMITTED",) + AFTER else "FAIL"
+        if level == "WARN":
+            msg += " (status %s, filed before the per-step form of 2026-12-07)" % status
     if level == "FAIL" and status in AFTER:
         return "WARN", "%s (status %s, filed before the block was required)" % (msg, status)
     return level, msg
@@ -105,6 +120,14 @@ def content(d, runs, have):
         return "FAIL", "the block does not take %s by name" % " and ".join(missing_names)
     if words < 250:
         return "FAIL", "the block runs %d words; each response, the fairness and the rigour take a paragraph" % words
+    shape = []
+    if not STEP.search(block):
+        shape.append("names no hard step by its Step-by-Step label (Independent step N)")
+    lack = [name for name, rx in PARTS if not rx.search(block)]
+    if lack:
+        shape.append("lacks %s (the form asks three things for each hard step the runs missed)" % ", ".join(lack))
+    if shape:
+        return "SHAPE", "the block " + "; ".join(shape)
     hay = [norm(open(p, encoding="utf-8").read()) for p in runs]
     extra = [os.path.join(d, "prompt.txt")] + sorted(glob.glob(os.path.join(d, "generator", "*.py")))
     hay += [norm(open(p, encoding="utf-8", errors="ignore").read()) for p in extra if os.path.exists(p)]
@@ -118,8 +141,9 @@ def content(d, runs, have):
     if stale:
         return "FAIL", "%d quoted phrase(s) in the block are in neither response, the prompt nor the generator: %s" % (
             len(stale), "; ".join(repr(s) for s in stale[:3]))
-    return "PASS", "the block follows the Final Recommendation, %d words, both responses by name, every quote found" % (
-        words)
+    return "PASS", ("the block follows the Final Recommendation, %d words, both responses by name, %d hard step(s) "
+                    "named with the three parts, every quote found" % (words, len(set(
+                        m.group(0).lower() for m in STEP.finditer(block)))))
 
 
 def main(argv):

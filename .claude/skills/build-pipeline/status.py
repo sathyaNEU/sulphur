@@ -14,7 +14,7 @@ Status (pipeline.json `status`, exact strings), in order:
   BUILD      pack, goldens and the answer blocks are being built (gate: the free gates, then the stage 4 threads)
   READY      every gate green; prompt and target.zip handed to the author for the platform
   RUNS       on the platform: the two runs are generating or graded, triage pending (/triage-runs)
-  SUBMITTED  both runs triaged as analytical losses, average under 60, submitted for review
+  SUBMITTED  both runs triaged as analytical losses, average under 50 (exactly 50 fails), submitted for review
   APPROVED   the reviewer approved it
   RETURNED   the reviewer sent it back (the note says why)
   PAUSED     the session ended mid-stage; `resume` names the next action
@@ -75,7 +75,7 @@ def runs_line(p):
         avg = (float(a) + float(b)) / 2
     verdict = ""
     if avg is not None:
-        verdict = " PASS" if avg < 60 else " FAIL"
+        verdict = " PASS" if avg < 50 else " FAIL"     # the bar of 2026-12-07: under 50, exactly 50 fails
     return "runs %s / %s avg %s%s" % (a, b, "-" if avg is None else ("%.1f" % avg), verdict)
 
 

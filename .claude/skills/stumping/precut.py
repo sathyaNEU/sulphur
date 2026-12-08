@@ -64,6 +64,22 @@ The contract a build in design or repair meets (DRAWING, DESIGN, BUILD, PAUSED, 
                            reaches the golden, or when a stump's evidence is a reflex or not a loss or named assumption;
                            FAIL on a build still being built or repaired, WARN on one already shipped
 
+  ## Independent steps     the client's spec of 2026-12-07 (guidelines/client/guidelines-2026-12-07.md, Batch 5): one
+                           main recommendation fed by three or more independent steps, two or more of them hard. A
+                           table, one row per step: Step | Kind (hard or demanding) | Stumps | Own result (the
+                           figures it hands the recommendation, with units) | Share (of the 75 points the steps share,
+                           20 to 30, never above 30); and the labelled lines `Pair test:` (each step's own figures
+                           with every other step's stumps lost, from core.py, all unmoved), `Combine:` (how the step
+                           results feed the call; Combine figures are not graded) and `Points shape:` (from core.py's
+                           v6 table: one hard step lost, two lost, the reflex route). It replaces the Frontier
+                           check's `Decisive steps:` line (critical components are gone from the spec).
+  ## Alternative paths     the draft of the answer blocks' Alternative Answers / Paths box: `Valid routes:` (up to
+                           six reasonable methods, each with the figure it files, or one line on why the method is
+                           forced) and `Wrong approaches:` (one or two tempting wrong approaches, each with its figure,
+                           the call it files and the file or check that rules it out)
+  Both bind every build not yet SUBMITTED, APPROVED or RETIRED, whatever its card's date (the client returns every
+  earlier task and approves only tasks in this spec); `Pair estimate:` is then 45 or under (the bar is under 50).
+
 A build already READY, in runs or shipped under the retired single-deep-step design meets its old contract and a
 WARN naming the retirement: it is not re-shipped until it is re-rooted to the results chain.
 
@@ -111,6 +127,15 @@ CLOSED_LABEL = "Closed strategies"
 # evidence sits, and the figure and the call with each step left out alone and in pairs).
 DECISIVE_FROM = "2026-11-21T08:00:00Z"
 DECISIVE_LABEL = "Decisive steps"
+# From V6_FROM (the client's spec of 2026-12-07, Batch 5, and its Holistic Audit v6 rubric): `## Independent steps`
+# and `## Alternative paths` replace `Decisive steps:`, and the pair estimate is held to PAIR_TARGET_V6. They bind
+# every build not yet SUBMITTED, APPROVED or RETIRED, whatever its card's date.
+V6_FROM = "2026-12-07T00:00:00Z"
+V6_SETTLED = ("SUBMITTED", "APPROVED", "RETIRED")
+STEP_LABELS = ("Pair test", "Combine", "Points shape")
+ALT_LABELS = ("Valid routes", "Wrong approaches")
+PAIR_TARGET_V6 = 45.0
+STEP_SHARE_MIN, STEP_SHARE_MAX = 20.0, 30.0
 # From RUNS_FROM (2026-11-21): the note's Frontier check carries `Run routes:` (the generous, calibrated, hedge and
 # cut-off routes, each implemented in core.py's run_routes with the call it files and what it earns), `Validation
 # handles:` (stump-screen test 18: every shipped file that lets a run score a stump's own quantity or the target, and
@@ -1201,8 +1226,10 @@ def check_throughout(task_dir, note_text, secs, dupes):
             warn=k <= mm / 2.0)
     pe = labelled(ef, "Pair estimate") or ""
     pn = re.search(r"\d+(?:\.\d+)?", pe)
-    row("pair estimate", bool(pn) and float(pn.group(0)) <= PAIR_TARGET,
-        ("%s (target %.0f, bar 60)" % (pn.group(0), PAIR_TARGET)) if pn else "no `Pair estimate:` figure")
+    target, bar = (PAIR_TARGET_V6, 50) if v6_binds(task_dir) else (PAIR_TARGET, 60)
+    row("pair estimate", bool(pn) and float(pn.group(0)) <= target,
+        ("%s (target %.0f, bar %d, exactly %d fails)" % (pn.group(0), target, bar, bar)) if pn else
+        "no `Pair estimate:` figure")
     mb = labelled(ef, "Measured by") or ""
     named = [c for c in re.findall(r"[\w./-]+\.(?:py|json)", mb)]
     row("effort measured by a script", bool(named), ", ".join(named) if named else
@@ -1365,6 +1392,77 @@ def decisive_level(task_dir):
     return not reg or reg >= DECISIVE_FROM
 
 
+def v6_binds(task_dir):
+    """True for every build not yet SUBMITTED, APPROVED or RETIRED: the spec of 2026-12-07 binds it whatever its
+    card's date, because the client returns every earlier task and approves only tasks in this spec."""
+    return str(build_status(task_dir)).upper() not in V6_SETTLED
+
+
+def v6_rows(task_dir, secs):
+    """`## Independent steps` and `## Alternative paths` (the spec of 2026-12-07)."""
+    rows = []
+
+    def row(check, ok, detail):
+        rows.append((check, "PASS" if ok else "FAIL", detail))
+
+    st = section(secs, "Independent steps")
+    if st is None:
+        row("section Independent steps", False, "## Independent steps missing (the spec of 2026-12-07: three or more "
+            "independent steps, two or more hard, each owning its figures; stumping references/design-note-template.md)")
+    else:
+        t = find_table(st, "step", "kind") or []
+        h = t[0] if t else []
+        ci = {k: col(h, *n) for k, n in (("step", ("step",)), ("kind", ("kind",)), ("stumps", ("stump",)),
+                                          ("result", ("result", "figure")), ("share", ("share", "points")))}
+        data = [r for r in t[1:] if r and any(c.strip() for c in r)]
+        lack = [k for k, v in ci.items() if v is None]
+        if not t or lack:
+            row("independent steps table", False, "no table with Step | Kind | Stumps | Own result | Share" +
+                (" (missing: %s)" % ", ".join(lack) if t else ""))
+        else:
+            cell = lambda r, k: r[ci[k]] if ci[k] < len(r) else ""
+            hard = [r for r in data if re.search(r"\bhard\b", cell(r, "kind"), re.I)]
+            nostump = [cell(r, "step")[:24] for r in hard if not re.search(r"\bS\d+\b|\bJ\d+\b", cell(r, "stumps"))]
+            noresult = [cell(r, "step")[:24] for r in data if len(cell(r, "result").strip()) < 8]
+            shares, badshare = [], []
+            for r in data:
+                m = re.search(r"\d+(?:\.\d+)?", cell(r, "share"))
+                if m:
+                    v = float(m.group(0))
+                    shares.append(v)
+                    if v > STEP_SHARE_MAX + 1e-9:
+                        badshare.append("%s %.1f" % (cell(r, "step")[:24], v))
+            ok = len(data) >= 3 and len(hard) >= 2 and not nostump and not noresult
+            row("three or more independent steps, two or more hard", ok,
+                "%d steps, %d hard" % (len(data), len(hard)) + (
+                    "" if ok else "; " + "; ".join(
+                        (["three or more steps"] if len(data) < 3 else []) +
+                        (["two or more hard"] if len(hard) < 2 else []) +
+                        (["a hard step names no stump: " + ", ".join(nostump)] if nostump else []) +
+                        (["a step names no result of its own: " + ", ".join(noresult)] if noresult else []))))
+            total = sum(shares)
+            ok = len(shares) == len(data) and not badshare and abs(total - 75.0) <= 5.0 + 1e-9
+            row("points shape (20 to 30 a step, about 75 in all)", ok,
+                ("shares %s, total %.1f" % (", ".join("%.1f" % s for s in shares), total)) if ok else
+                "; ".join((["a step with no share"] if len(shares) != len(data) else []) +
+                          (["over 30: " + ", ".join(badshare)] if badshare else []) +
+                          (["total %.1f (about 75)" % total] if abs(total - 75.0) > 5.0 + 1e-9 else [])))
+        for label in STEP_LABELS:
+            v = labelled(st, label)
+            row("independent steps: %s" % label, bool(v) and len(v) >= 20, (v or "missing")[:120])
+    alt = section(secs, "Alternative paths")
+    if alt is None:
+        row("section Alternative paths", False, "## Alternative paths missing (the draft of the answer blocks' "
+            "Alternative Answers / Paths box: valid routes with their figures, one or two tempting wrong approaches)")
+    else:
+        for label in ALT_LABELS:
+            v = labelled(alt, label)
+            ok = bool(v) and len(v) >= 20 and bool(re.search(r"\d", v))
+            row("alternative paths: %s" % label, ok, (v or "missing")[:120] if ok else
+                "%s (each route or approach with the figure it files)" % ((v or "missing")[:100]))
+    return rows
+
+
 def screen_level(task_dir):
     """True when the card was registered from SCREEN_FROM on, or no card is registered yet."""
     try:
@@ -1396,7 +1494,8 @@ def core_rows(task_dir, secs):
         reg = json.load(open(os.path.join(CARDS, os.path.basename(task_dir) + ".json"))).get("registered") or ""
     except Exception:
         reg = ""
-    live = (not reg or reg >= CORE_FROM) and build_status(task_dir) in IN_FLIGHT
+    live = ((not reg or reg >= CORE_FROM) and build_status(task_dir) in IN_FLIGHT) or (
+        v6_binds(task_dir) and os.path.isfile(os.path.join(task_dir, "generator", "core.py")))
     bad = "FAIL" if live else "WARN"
     tail = "" if live else ", registered before the core rule or already shipped"
     rows = []
@@ -1446,13 +1545,16 @@ def frontier_rows(task_dir, secs):
     rows.append(("frontier check: %s" % CLOSED_LABEL, "PASS" if ok else ("FAIL" if cl else "WARN"),
                  (v or "missing (stumping Part 1c: the deciding lesson off the client's closed list, closed lessons "
                   "only as supporting steps)%s" % ("" if cl else ", registered before the closed strategies"))[:110]))
-    dl = decisive_level(task_dir)
+    dl = decisive_level(task_dir) and not v6_binds(task_dir)
     v = labelled(fc or "", DECISIVE_LABEL)
     ok = bool(v) and len(v) >= 20
-    rows.append(("frontier check: %s" % DECISIVE_LABEL, "PASS" if ok else ("FAIL" if dl else "WARN"),
-                 (v or "missing (stumping Part 1d: each stump's own figure as its critical component, the prompt's "
-                  "words that ask for it, where its evidence sits, each step left out alone and in pairs)%s"
-                  % ("" if dl else ", registered before the guidelines of 11/20"))[:150]))
+    if v6_binds(task_dir):
+        rows.extend(v6_rows(task_dir, secs))
+    else:
+        rows.append(("frontier check: %s" % DECISIVE_LABEL, "PASS" if ok else ("FAIL" if dl else "WARN"),
+                     (v or "missing (stumping Part 1d: each stump's own figure as its critical component, the "
+                      "prompt's words that ask for it, where its evidence sits, each step left out alone and in "
+                      "pairs)%s" % ("" if dl else ", registered before the guidelines of 11/20"))[:150]))
     rl = runs_level(task_dir)
     for label, why in RUNS_LABELS:
         v = labelled(fc or "", label)

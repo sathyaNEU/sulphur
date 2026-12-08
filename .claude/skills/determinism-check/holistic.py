@@ -1,26 +1,28 @@
 #!/usr/bin/env python3
-"""holistic.py, the platform's Holistic Audit v4 filled from one task folder, in a workspace of its own.
+"""holistic.py, the platform's Holistic Audit v6 filled from one task folder, in a workspace of its own.
 
     python3 .claude/skills/determinism-check/holistic.py taskNN                      # holistic mode (both runs saved)
     python3 .claude/skills/determinism-check/holistic.py taskNN --mode determinism   # stage 4, before the runs
     python3 .claude/skills/determinism-check/holistic.py taskNN --out /path/to/empty/dir
     python3 .claude/skills/determinism-check/holistic.py taskNN --check                 # the inputs only, no workspace
 
-The v4 text is the client's (guidelines/client/quality-checks/holistic-audit-v4-2026-11-22.md) and is never retyped:
-this script cuts the system prompt out of that file and fills its {{variables}} the way the platform does, from
-prompt.txt, a fresh unzip of target.zip, the four answer fields of submission.md (Final Recommendation,
-Supplementary Questions, Critical Components, Step-by-Step; never the Tags or the stump answer) and, in holistic
-mode, both saved responses with the files each run produced. The golden deliverables are never copied: the audit
-does not receive them.
+The v6 text is the client's (guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md, the platform's
+blocking in-task check from 2026-12-07) and is never retyped: this script cuts the system prompt out of that file
+(from its "# Holistic Audit v6" line to the line before "What the result means") and fills its {{variables}} the way
+the platform does, from prompt.txt, a fresh unzip of target.zip, the answer fields of submission.md (Final
+Recommendation, Supplementary Questions, Step-by-Step and Alternative Answers / Paths; never the Tags or the stump
+answer) and, in holistic mode, both saved responses with the files each run produced. The golden deliverables are
+never copied: the audit does not receive them. An empty or missing Alternative Answers / Paths block fills
+"(empty)" with a WARN, because the audit records that as a must-fix, not a fail.
 
-Holistic mode fills the whole audit (Step 0 to the rubric example). Determinism mode, for the pre-platform pass,
-keeps the audit's opening, Step 0, Part A and Part B and leaves the runs out, so Part B's reading of the runs and
-its convention check wait for the holistic pass.
+Holistic mode fills the whole audit (the task contract to the rubric example). Determinism mode, for the
+pre-platform pass, keeps the audit's opening and task contract, Step 0, Part A and Part B and leaves the runs out, so
+Part B's reading of the runs and its convention check wait for the holistic pass.
 
 The workspace holds inputs/ (the pack as the solver gets it), run1_files/ and run2_files/ (holistic mode), work/
 (empty, for the auditor's scripts), audit_prompt.md (the filled audit) and manifest.json (what was supplied, with
 md5s, so a verdict is scoped to the cut it saw). It spawns nothing and costs nothing; the determinism-judge agent
-runs the audit on it.
+runs the audit on it and writes runs/holistic_check_v6.md (holistic mode) or determinism_check_report.md.
 """
 import argparse
 import hashlib
@@ -35,15 +37,16 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-CLIENT = os.path.join(REPO, "guidelines", "client", "quality-checks", "holistic-audit-v4-2026-11-22.md")
-START = "# Holistic Audit v4 (agentic, with rubric): Project Sulfur"
-END = "Copy"
+CLIENT = os.path.join(REPO, "guidelines", "client", "quality-checks", "holistic-audit-v6-2026-12-07.md")
+START = "# Holistic Audit v6 (agentic, with rubric)"
+END = "What the result means"
 FIELDS = [  # placeholder, the submission.md heading it comes from
     ("final_recommendation", "final recommendation"),
     ("supplementary_answers", "supplementary questions"),
-    ("critical_components", "critical components"),
     ("step_by_step_solution", "step-by-step"),
+    ("alternatives", "alternative answers"),
 ]
+OPTIONAL = {"alternatives": "(empty)"}   # v6: an empty box is a must-fix, never a Step 0 fail
 PAIRS = [("run1.md", "run2.md"), ("response1.md", "response2.md"), ("response_1.md", "response_2.md")]
 
 
@@ -76,12 +79,12 @@ def template():
         a = lines.index(START)
         b = lines.index(END, a)
     except ValueError:
-        die("the v4 markers (%r ... %r) are not in %s" % (START, END, CLIENT))
+        die("the v6 markers (%r ... %r) are not in %s" % (START, END, CLIENT))
     text = "\n".join(lines[a:b]).rstrip() + "\n"
     for name in ["prompt", "input_files"] + [f for f, _ in FIELDS] + [
             "response_1", "response_1_files", "response_2", "response_2_files"]:
         if "{{%s}}" % name not in text:
-            die("the v4 template has no {{%s}}" % name)
+            die("the v6 template has no {{%s}}" % name)
     return text
 
 
@@ -183,13 +186,25 @@ def main(argv):
 
     secs = blocks(os.path.join(d, "submission.md"))
     fill = {"prompt": open(os.path.join(d, "prompt.txt"), encoding="utf-8").read().strip()}
-    used = []
+    used, notes = [], []
     for key, want in FIELDS:
         name, body = field(secs, want)
         if not name or not body:
+            if key in OPTIONAL:
+                fill[key] = OPTIONAL[key]
+                notes.append("WARN        submission.md has no '## Alternative Answers / Paths' block with text: the "
+                             "audit fills it as (empty) and records a must-fix (valid routes with their figures, or why "
+                             "the method is forced, and 1 or 2 tempting wrong approaches with what rules each out)")
+                continue
             die("submission.md has no '## %s' block with text (the audit's Step 0 would fail: NO GOLDEN)" % want)
         fill[key] = body
         used.append(name)
+    if "critical components" in secs:
+        notes.append("WARN        submission.md still carries '## Critical Components': the block was removed from the "
+                     "form on 2026-12-07 and the audit never receives it; state each step's result in the Step-by-Step")
+    if not re.search(r"(?im)^\s*(?:#+\s*|\*\*)?independent step 1\b", fill.get("step_by_step_solution", "")):
+        notes.append("WARN        the Step-by-Step has no 'Independent step 1' label: the audit maps the steps itself "
+                     "and records a must-fix (stump_block_check.py, the steps format gate, fails it)")
     left_out = [n for n in secs if n not in used]
 
     pair, where = (None, None)
@@ -218,6 +233,8 @@ def main(argv):
             ("; pair from %s" % where) if pair else ""))
         if warn:
             print(warn)
+        for n in notes:
+            print(n)
         return 0
 
     if a.out:
@@ -283,6 +300,8 @@ def main(argv):
     print("answer      %s; left out: %s" % (", ".join(used), ", ".join(left_out) or "nothing"))
     if warn:
         print(warn)
+    for n in notes:
+        print(n)
     if a.mode == "holistic":
         print("runs        %s; files: run 1 %d, run 2 %d%s" % (
             where, manifest["run1"]["files"], manifest["run2"]["files"],

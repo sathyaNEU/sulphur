@@ -62,6 +62,9 @@ def gates(d, full):
         ("figures", [PY, os.path.join(SK, "determinism-check", "figures_check.py"), t]),
         # the form's stump question, mandatory directly after the Final Recommendation once both runs are on file
         ("stump", [PY, os.path.join(SK, "submission-writeup", "stump_block_check.py"), t]),
+        # the answer blocks in the form of 2026-12-07: Independent step 1..N each ending in its result, no Critical
+        # Components, the Alternative Answers / Paths box (the client's format check on the Step-by-Step)
+        ("steps", [PY, os.path.join(SK, "submission-writeup", "steps_block_check.py"), t]),
         ("containers", [PY, os.path.join(SK, "reduce-house-fixes", "scripts", "audit_containers.py"), t]),
         ("heart", [PY, os.path.join(SK, "fingerprint", "guard.py"), "heart", t]),
         ("surface", [PY, os.path.join(SK, "fingerprint", "guard.py"), "surface", t]),
