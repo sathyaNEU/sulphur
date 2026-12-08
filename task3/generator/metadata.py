@@ -26,9 +26,11 @@ def write(path):
         F["faults"]: "IT service desk, tickets raised on the inspection handhelds, 2024 to 2026",
         F["feedback"]: "customer relations, cases received by route and category, 2024 to 2026",
         F["map"]: "service planning's network diagram after the spring 2026 service change",
+        F["timetable"]: ("scheduling system export, the 2026 weekday timetable of the sixteen corridor routes, one row "
+                         "per weekday trip with its departure, arrival and vehicle block"),
         D["policy"]: "RP-1 Revenue Protection Policy, section 3 amended 24 September 2026",
         D["standard"]: "PCS-2 Passenger Counting Standard, issue 4, with the sensor supplier's acceptance certificate",
-        D["plan"]: "the 2027 Annual Service Plan's timetable changes and planning basis",
+        D["plan"]: "the 2027 Annual Service Plan's weekday timetable changes on the corridor routes and its planning basis",
         D["cost"]: "Finance's 2027 program cost schedule with the 2026 average fare per paid boarding by corridor",
     }
     pulled = {}

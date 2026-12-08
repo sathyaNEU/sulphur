@@ -260,30 +260,35 @@ def sheet_factor(wb, F, X):
     hi, lo = max(NAMES, key=lambda n: fx[n]), min(NAMES, key=lambda n: fx[n])
     _title(ws, "The 2027 timetable changes lift boardings most on %s (%.3f) and cut them most on %s (%.3f)" % (
         hi, fx[hi], lo, fx[lo]),
-           "2027 Annual Service Plan, planning basis: planned 2027 boardings = 2026 boardings x (1 + 1.2 per cent "
-           "underlying growth) x (1 + 0.40 x the corridor's change in weekday service hours); each route's change "
-           "weighted by its 2026 weekday service hours and counted for the months of 2027 it runs (from the first of "
-           "the month it takes effect to December).", "I")
-    _hdr(ws, 4, ["Route", "Corridor", "Takes effect", "Months of 2027 it runs", "Weekday service hours, change (%)",
-                 "Weekday service hours, 2026", "Weight in the corridor", "Contribution to the corridor's change (%)"],
-         [9, 12, 16, 11, 13, 13, 11, 14])
+           "Weekday service hours: the scheduled running time, first stop to last, of every weekday trip in the 2026 "
+           "weekday timetable (%d trips). A trip added or withdrawn carries its band's running time on its route and "
+           "direction; minutes on every trip apply to every weekday trip of the route. Each change counts for the "
+           "twelfths of 2027 from the month it takes effect. Factor = (1 + 1.2 per cent) x (1 + 0.40 x the corridor's "
+           "change in weekday service hours), as the plan's Planning basis sheet states it." % F["timetable_trips"], "I")
+    _hdr(ws, 4, ["Route", "Corridor", "Weekday trips, 2026", "Weekday service hours, 2026", "Change", "Takes effect",
+                 "Months of 2027 it runs", "Weekday service hours while it runs", "Change over 2027, average (hours)"],
+         [9, 12, 11, 13, 30, 16, 11, 13, 14])
     row = 5
     for x in F["plan"]:
-        _row(ws, row, [x["route"], x["corridor"], x["takes_effect"], x["months"], x["change_pct"], x["hours_2026"],
-                       x["weight"], x["part_pct"]], [None, None, None, "0", "+0.0;-0.0;0.0", "0.0", "0.000", "+0.00;-0.00;0.00"])
+        _row(ws, row, [x["route"], x["corridor"], x["trips_2026"], x["hours_2026"], x["change"], x["takes_effect"],
+                       x["months"], x["change_hours"], x["year_change_hours"]],
+             [None, None, "0", "0.00", None, None, "0", "+0.00;-0.00;0.00", "+0.00;-0.00;0.00"])
         row += 1
     row += 1
-    _hdr(ws, row, ["Corridor", "", "Change in weekday service hours, 2027 (%)", "2027 boardings factor"])
+    _hdr(ws, row, ["Corridor", "Routes", "Weekday service hours, 2026", "Change over 2027, average (hours)",
+                   "Change in weekday service hours (%)", "2027 boardings factor"])
     row += 1
     for n in NAMES:
-        _row(ws, row, [n, None, F["service_change_pct"][n], F["factor_2027"][n]], [None, None, "+0.00;-0.00;0.00", "0.000"],
-             BOLD)
+        ch = F["corridor_hours"][n]
+        _row(ws, row, [n, " and ".join(str(v) for v in ch["routes"]), ch["hours_2026"], ch["year_change_hours"],
+                       ch["change_pct"], F["factor_2027"][n]], [None, None, "0.00", "+0.00;-0.00;0.00",
+                                                                 "+0.00;-0.00;0.00", "0.000"], BOLD)
         row += 1
     _note(ws, "A%d" % (row + 1),
           "The factor is stated to three decimals, as the plan states its factors. Counting every change for the whole "
-          "year would put %s at %.3f; averaging a corridor's two routes plainly moves %d of the eight factors." % (
-              hi, F["factor_readings"]["full_year"][hi],
-              sum(1 for n in NAMES if F["factor_readings"]["unweighted"][n] != F["factor_2027"][n])), "H%d" % (row + 1), 30)
+          "year would put %s at %.3f; counting weekday trips in place of service hours would put %s at %.3f; weighting "
+          "the months by their weekdays gives the same eight factors." % (
+              hi, F["factor_readings"]["full_year"][hi], lo, F["factor_readings"]["trips_only"][lo]), "I%d" % (row + 1), 30)
     ws.freeze_panes = "C5"
 
 

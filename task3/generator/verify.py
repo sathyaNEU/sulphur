@@ -69,24 +69,43 @@ def workbook_table(name, sheet, cols):
 
 
 def plan_factors():
-    """The 2027 factor by corridor from the plan's timetable changes, on the rule its Planning basis sheet states."""
+    """The 2027 factor by corridor from the 2026 weekday timetable and the plan's timetable changes, on the rule its
+    Planning basis sheet states: weekday service hours are the running time of every weekday trip; a trip added or
+    withdrawn carries its band's running time on its route and direction; minutes on every trip apply to every trip;
+    a change holds from the first of its month to the end of 2027; the average over the twelve months."""
     wb = openpyxl.load_workbook(os.path.join(T, "service_plan_2027.xlsx"), data_only=True)
     basis_ = " ".join(str(v) for r_ in wb["Planning basis"].iter_rows(values_only=True) for v in r_ if v is not None)
     trend = float(re.search(r"\(1 \+ ([\d.]+) per cent underlying growth\)", basis_).group(1)) / 100
     elast = float(re.search(r"\(1 \+ ([\d.]+) x the corridor's change", basis_).group(1))
-    num_, den_, rows_, on_ = np.zeros(len(CORR)), np.zeros(len(CORR)), [], False
+    tt = pd.read_csv(os.path.join(T, "weekday_timetable_2026.csv"), dtype=str)
+    hm = lambda x: int(x[:-3]) * 60 + int(x[-2:])
+    tt["run"] = tt["arrives"].map(hm) - tt["departs"].map(hm)
+    tt["route"] = tt["route"].astype(int)
+    hours = tt.groupby("route")["run"].sum() / 60.0
+    trips = tt.groupby("route").size()
+    assert (tt.groupby(["route", "direction", "time_band"])["run"].nunique() == 1).all()
+    band_run = tt.groupby(["route", "time_band", "direction"])["run"].first().groupby(level=[0, 1]).sum()
+    months_ = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+               "November", "December"]
+    chg = {r_: 0.0 for r_ in hours.index}
+    rows_, on_ = [], False
     for r_ in wb["Timetable changes"].iter_rows(values_only=True):
         if r_ and r_[0] == "Route":
             on_ = True
             continue
         if on_ and r_ and r_[0] is not None:
             day, mon, yr = str(r_[3]).split()
-            months = 13 - ["January", "February", "March", "April", "May", "June", "July", "August", "September",
-                           "October", "November", "December"].index(mon) - 1
-            i_ = CORR.index(r_[1])
-            num_[i_] += float(r_[5]) * float(r_[4]) / 100 * months / 12
-            den_[i_] += float(r_[5])
-            rows_.append((int(r_[0]), r_[1], day, yr, months))
+            share_ = (12 - months_.index(mon)) / 12.0
+            rt_ = int(r_[0])
+            if r_[5] is not None:
+                chg[rt_] += int(r_[5]) * band_run[(rt_, r_[4])] / 60.0 * share_
+            else:
+                chg[rt_] += int(r_[6]) * trips[rt_] / 60.0 * share_
+            rows_.append((rt_, r_[1], day, yr, share_))
+    num_, den_ = np.zeros(len(CORR)), np.zeros(len(CORR))
+    for rt_ in hours.index:
+        num_[corr_of[rt_]] += chg[rt_]
+        den_[corr_of[rt_]] += hours[rt_]
     return np.round((1 + trend) * (1 + elast * num_ / den_), 3), rows_
 
 

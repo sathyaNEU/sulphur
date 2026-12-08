@@ -104,12 +104,32 @@ def _sheet(path, name):
 
 
 PLAN_TREND, PLAN_ELAST = 0.012, 0.40      # the plan's Planning basis sheet: 1.2 per cent underlying growth, 0.40
-MONTHS_RUN = {"January": 12, "May": 8, "September": 4}   # a change runs from the first of its month to December
+MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+               "November", "December"]
+
+
+def _minutes(t):
+    h, m = t.split(":")
+    return 60 * int(h) + int(m)
+
+
+def timetable(target):
+    """The 2026 weekday timetable by route: trips and the scheduled running time (departs to arrives, minutes) of each
+    direction and time band; every trip of a direction and band runs the same time."""
+    t = pd.read_csv(os.path.join(target, "weekday_timetable_2026.csv"), dtype=str)
+    t = t.assign(rt=t["arrives"].map(_minutes) - t["departs"].map(_minutes), band=t["time_band"].map(BANDS_LOG))
+    out = {}
+    for (route, d, b), g in t.groupby(["route", "direction", "band"]):
+        assert g["rt"].nunique() == 1, (route, d, b)
+        x = out.setdefault(int(route), {"n": {}, "rt": {}})
+        x["n"][(d, int(b))] = len(g)
+        x["rt"][(d, int(b))] = int(g["rt"].iloc[0])
+    return out, len(t)
 
 
 def plan_changes(target):
-    """The plan's timetable changes, one per corridor route: route, corridor index, the month it takes effect, the
-    change in weekday service hours (per cent) and the route's 2026 weekday service hours."""
+    """The plan's timetable changes, one per corridor route: route, corridor index, the month it takes effect, and
+    either trips each way in a time band or minutes on every trip."""
     out = []
     on = False
     for r_ in _sheet(os.path.join(target, "service_plan_2027.xlsx"), "Timetable changes"):
@@ -119,18 +139,73 @@ def plan_changes(target):
         if on and r_ and r_[0] is not None:
             day, month, year = str(r_[3]).split()
             assert day == "1" and year == "2027", r_
-            out.append(dict(route=int(r_[0]), c=NAMES.index(r_[1]), month=month, chg=float(r_[4]), hours=float(r_[5])))
+            tr = r_[5] is not None
+            out.append(dict(route=int(r_[0]), c=NAMES.index(r_[1]), month=month, kind="trips" if tr else "minutes",
+                            band=BANDS_LOG[r_[4]] if tr else -1, dn=int(r_[5]) if tr else 0,
+                            dmin=0 if tr else int(r_[6])))
     return out
 
 
-def plan_factor(plan, how="golden"):
-    """The 2027 boardings factor by corridor on the plan's Planning basis, to three decimals."""
-    num, den = np.zeros(8), np.zeros(8)
-    for x in plan:
-        m = 12 if how == "full_year" else MONTHS_RUN[x["month"]]
-        num[x["c"]] += x["hours"] * x["chg"] / 100.0 * m / 12.0
-        den[x["c"]] += x["hours"]
-    return np.round((1 + PLAN_TREND) * (1 + PLAN_ELAST * num / den), 3)
+def _weekdays_2027():
+    import datetime as dt
+    n = [0] * 12
+    d = dt.date(2027, 1, 1)
+    while d.year == 2027:
+        if d.weekday() < 5:
+            n[d.month - 1] += 1
+        d += dt.timedelta(days=1)
+    return n
+
+
+def plan_factor(plan, how="golden", rnd=True):
+    """The 2027 boardings factor by corridor on the plan's Planning basis, to three decimals (rnd), from the 2026 weekday
+    timetable and the plan's changes. how: golden (a change counted for the twelfths of 2027 from its month on),
+    weekdays (the months weighted by their weekdays in 2027), full_year (every change for the whole year),
+    trips_only (weekday trips for weekday service hours), route_avg (an added or withdrawn trip at the route's average
+    running time), unweighted (the two routes' changes averaged plainly), no_trend (the growth left out)."""
+    tt, changes, corr = plan["timetable"], plan["changes"], plan["corr"]
+    wd = _weekdays_2027()
+    hrs = {r_: sum(x["n"][g] * x["rt"][g] for g in x["n"]) / 60.0 for r_, x in tt.items() if r_ in corr}
+    trips = {r_: float(sum(x["n"].values())) for r_, x in tt.items() if r_ in corr}
+    dh = {r_: 0.0 for r_ in hrs}
+    dt_ = {r_: 0.0 for r_ in hrs}
+    for x in changes:
+        i = MONTH_NAMES.index(x["month"])
+        if how == "full_year":
+            f = 1.0
+        elif how == "weekdays":
+            f = sum(wd[i:]) / float(sum(wd))
+        else:
+            f = (12 - i) / 12.0
+        r_ = x["route"]
+        T = tt[r_]
+        if x["kind"] == "trips":
+            if how == "route_avg":
+                per = sum(T["n"][g] * T["rt"][g] for g in T["n"]) / float(sum(T["n"].values()))
+                run = 2 * per
+            else:
+                run = sum(v for (d, b), v in T["rt"].items() if b == x["band"])
+            dh[r_] += x["dn"] * run / 60.0 * f
+            dt_[r_] += 2 * x["dn"] * f
+        else:
+            dh[r_] += x["dmin"] * trips[r_] / 60.0 * f
+    s = np.zeros(len(NAMES))
+    for c in range(len(NAMES)):
+        rs = [r_ for r_ in hrs if corr[r_] == c]
+        if how == "trips_only":
+            s[c] = sum(dt_[r_] for r_ in rs) / sum(trips[r_] for r_ in rs)
+        elif how == "unweighted":
+            s[c] = np.mean([dh[r_] / hrs[r_] for r_ in rs])
+        else:
+            s[c] = sum(dh[r_] for r_ in rs) / sum(hrs[r_] for r_ in rs)
+    f = (1.0 if how == "no_trend" else 1 + PLAN_TREND) * (1 + PLAN_ELAST * s)
+    return np.round(f, 3) if rnd else f
+
+
+def route_hours(plan):
+    """Each corridor route's 2026 weekday service hours from the timetable."""
+    return {r_: sum(x["n"][g] * x["rt"][g] for g in x["n"]) / 60.0 for r_, x in plan["timetable"].items()
+            if r_ in plan["corr"]}
 
 
 def filed(target):
@@ -146,7 +221,9 @@ def filed(target):
             if on and r_ and r_[0] in NAMES:
                 out[r_[0]] = r_
         return out
-    plan = plan_changes(target)
+    tt, ntrips = timetable(target)
+    reg = registers(target)
+    plan = dict(timetable=tt, changes=plan_changes(target), corr=reg["corr"], trips=ntrips)
     co = table(_sheet(os.path.join(target, "cost_schedule_2027.xlsx"), "Program cost 2027"))
     fa = table(_sheet(os.path.join(target, "cost_schedule_2027.xlsx"), "Average fare 2026"))
     growth = plan_factor(plan)

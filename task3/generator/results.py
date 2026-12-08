@@ -24,6 +24,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 import numpy as np  # noqa: E402
 
 import core  # noqa: E402
+import pack  # noqa: E402
 import reader  # noqa: E402
 
 corelib = core.corelib
@@ -90,20 +91,52 @@ def pack_G(P, w, order):
     paper = np.empty(len(P["D"]), bool)
     paper[idx] = P["paper"]
     P["sweeps_core_order"] = sweep
-    # the plan's timetable changes as the pack files them, each route's 2027 number mapped to the world's route index
-    # and put in core.py's order (corridor by corridor); every field is the pack's own
+    # the 2026 weekday timetable and the plan's changes as the pack files them, each route's number mapped to the world's
+    # route index and each direction's name to core.py's direction; every field is the pack's own
     knew = {R_["new"]: R_["k"] for R_ in w["routes"]}
-    byk = {knew[x["route"]]: x for x in fl["plan"]}
-    plan = []
-    for x0 in G0["plan"]:
-        x = byk[x0["k"]]
-        assert (x["c"], x["month"], x["chg"], x["hours"]) == (x0["c"], x0["month"], x0["chg"], x0["hours"]), (x, x0)
-        plan.append(dict(c=x["c"], k=x0["k"], month=x["month"], chg=x["chg"], hours=x["hours"]))
-    assert len(plan) == len(fl["plan"]) == 16
-    rhours = np.array([byk[k]["hours"] for k in range(16)])
+    PL0 = G0["plan"]
+    n = np.zeros_like(PL0["n"]); rt = np.zeros_like(PL0["rt"])
+    for rno, x in fl["plan"]["timetable"].items():
+        if rno not in knew:
+            continue
+        k = knew[rno]
+        st = w["stops"][k]
+        dn_ = {"To " + pack.place(st[-1]): 0, "To " + pack.place(st[0]): 1}
+        for (d, b), v in x["n"].items():
+            n[k, dn_[d], b] = v
+            rt[k, dn_[d], b] = x["rt"][(d, b)]
+    changes = [dict(k=knew[x["route"]], kind=x["kind"], band=x["band"], dn=x["dn"], dmin=x["dmin"], month=x["month"])
+               for x in fl["plan"]["changes"]]
+    assert np.array_equal(n, PL0["n"]) and np.array_equal(rt, PL0["rt"]), "the cut timetable is core.py's n and rt"
+    key = lambda x: (x["k"], x["kind"], x["band"], x["dn"], x["dmin"], x["month"])
+    assert sorted(map(key, changes)) == sorted(map(key, PL0["changes"])), "the cut plan's changes are core.py's"
+    assert all(int(PL0["corr"][knew[x["route"]]]) == x["c"] for x in fl["plan"]["changes"])
+    plan = dict(n=n, rt=rt, corr=np.array(PL0["corr"]), changes=sorted(changes, key=lambda x: [key(y) for y in PL0["changes"]].index(key(x))))
+    rhours = (n * rt).sum((1, 2)) / 60.0
+    assert np.allclose(rhours, G0["route_hours"])
     return dict(W=W, growth=fl["growth"], fare=fl["fare"], cost=cost, line=line, dep=G0["dep"], p0=G0["p0"], D=D8,
                 sweep=sweep, paper=paper, m1=G0["m1"], m2=G0["m2"], near=G0["near"], near2=G0["near2"], stops=fl["stops"],
                 plan=plan, route_hours=rhours)
+
+
+def plan_reading(PL, how):
+    """Two readings of the plan core.py does not price: route_avg (an added or withdrawn trip at the route's average
+    running time) and weekdays (each month of 2027 weighted by its weekdays)."""
+    n_, rt_, corr = PL["n"], PL["rt"], PL["corr"]
+    hrs = (n_ * rt_).sum((1, 2)) / 60.0
+    wd = reader._weekdays_2027()
+    dh = np.zeros(16)
+    for x in PL["changes"]:
+        k = x["k"]
+        i = reader.MONTH_NAMES.index(x["month"])
+        f = sum(wd[i:]) / float(sum(wd)) if how == "weekdays" else core.MONTHS[x["month"]] / 12.0
+        if x["kind"] == "trips":
+            run = 2 * (n_[k] * rt_[k]).sum() / float(n_[k].sum()) if how == "route_avg" else rt_[k, 0, x["band"]] + rt_[k, 1, x["band"]]
+            dh[k] += x["dn"] * run / 60.0 * f
+        else:
+            dh[k] += x["dmin"] * n_[k].sum() / 60.0 * f
+    s = np.array([dh[corr == c].sum() / hrs[corr == c].sum() for c in range(R)])
+    return np.round((1 + core.PLAN_TREND) * (1 + core.PLAN_ELAST * s), 3)
 
 
 def run(target, w, order):
@@ -335,24 +368,45 @@ def figures(X):
                                          "unpaid_2027": r(Bg[c, b] * G["growth"][c] * eg[c, b], 2),
                                          "lost_2027": r(Bg[c, b] * G["growth"][c] * eg[c, b] * G["fare"][c], 1)}
                          for b in range(B)}
-    # step 3 route by route (workbook): the change, the months it runs, its weight in the corridor and its part
+    # step 3 route by route (workbook and Step-by-Step): 2026 weekday trips and service hours from the timetable, the
+    # change in weekday service hours it brings while it runs, the months of 2027 it runs, and its year-average change
     newk = {R_["k"]: R_["new"] for R_ in X["w"]["routes"]}
-    hrs = {}
-    for x in G["plan"]:
-        hrs[x["c"]] = hrs.get(x["c"], 0.0) + x["hours"]
+    PL = G["plan"]
+    n_, rt_, corr = PL["n"], PL["rt"], PL["corr"]
+    hrs = (n_ * rt_).sum((1, 2)) / 60.0
     F["plan"] = []
-    for x in sorted(G["plan"], key=lambda x: newk[x["k"]]):
-        m = core.MONTHS[x["month"]]
-        wt = x["hours"] / hrs[x["c"]]
-        F["plan"].append({"route": newk[x["k"]], "corridor": NAMES[x["c"]], "takes_effect": "1 %s 2027" % x["month"],
-                          "months": m, "change_pct": x["chg"], "hours_2026": x["hours"], "weight": r(wt, 3),
-                          "part_pct": r(wt * x["chg"] * m / 12.0, 2)})
-    F["service_change_pct"] = {}
-    for c, n in enumerate(NAMES):
-        F["service_change_pct"][n] = r(sum(x["hours"] / hrs[c] * x["chg"] * core.MONTHS[x["month"]] / 12.0
-                                           for x in G["plan"] if x["c"] == c), 2)
-    F["factor_readings"] = {how: {n: float(v[c]) for c, n in enumerate(NAMES)}
-                            for how, v in ((h, core.plan_factor(G["plan"], h)) for h in ("full_year", "unweighted", "no_trend"))}
+    for x in sorted(PL["changes"], key=lambda x: newk[x["k"]]):
+        k, m = x["k"], core.MONTHS[x["month"]]
+        if x["kind"] == "trips":
+            dh = x["dn"] * (rt_[k, 0, x["band"]] + rt_[k, 1, x["band"]]) / 60.0
+            what = "%+d trip%s each way, %s" % (x["dn"], "" if abs(x["dn"]) == 1 else "s", BAND_LABEL[x["band"]])
+        else:
+            dh = x["dmin"] * n_[k].sum() / 60.0
+            what = "%+d minutes on every trip" % x["dmin"]
+        F["plan"].append({"route": newk[k], "corridor": NAMES[int(corr[k])], "trips_2026": int(n_[k].sum()),
+                          "hours_2026": r(hrs[k], 2), "change": what, "takes_effect": "1 %s 2027" % x["month"],
+                          "months": m, "change_hours": r(dh, 2), "year_change_hours": r(dh * m / 12.0, 2)})
+    F["corridor_hours"] = {}
+    for c, nm in enumerate(NAMES):
+        ks = [k for k in range(16) if corr[k] == c]
+        h0 = float(sum(hrs[k] for k in ks))
+        exact = 0.0
+        for x in PL["changes"]:
+            if int(corr[x["k"]]) != c:
+                continue
+            k = x["k"]
+            dh = (x["dn"] * (rt_[k, 0, x["band"]] + rt_[k, 1, x["band"]]) if x["kind"] == "trips" else x["dmin"] * n_[k].sum()) / 60.0
+            exact += dh * core.MONTHS[x["month"]] / 12.0
+        F["corridor_hours"][nm] = {"routes": sorted(newk[k] for k in ks), "hours_2026": r(h0, 2),
+                                   "year_change_hours": r(exact, 2), "change_pct": r(100 * exact / h0, 2)}
+    F["service_change_pct"] = {nm: F["corridor_hours"][nm]["change_pct"] for nm in NAMES}
+    F["timetable_trips"] = int(n_.sum())
+    # whole minutes over 60: a half-tenth is exact in the record, so it rounds up as a scheduler's report does
+    F["route_hours_range"] = [r(float(hrs.min()) + 1e-9, 1), r(float(hrs.max()) + 1e-9, 1)]
+    rd = {h: core.plan_factor(PL, h) for h in ("full_year", "unweighted", "no_trend", "trips_only")}
+    rd["route_avg"] = plan_reading(PL, "route_avg")
+    rd["weekdays"] = plan_reading(PL, "weekdays")
+    F["factor_readings"] = {how: {nm: float(v[c]) for c, nm in enumerate(NAMES)} for how, v in rd.items()}
     F["steps"] = steps(X)
     return F
 
@@ -618,6 +672,35 @@ def condition_part(X):
             "corridor_rate": r(cf(ER["raw"]), 2)}, nfb
 
 
+def hour_categories(X, Braw):
+    """Step 2's fit with the hours into the sweep taken as categories in place of a straight line (F3): whole hours
+    (under 1, 1 to under 2, and so on to 6), and minute 0 its own category with half hours after it; each read at plain
+    clothes, the boarding stop, the first category; the deviance against the base fit's."""
+    D = X["G"]["D"]
+    i = D[:, 0].astype(int); b = D[:, 1].astype(int); u = D[:, 2]; k = D[:, 3]; h = D[:, 4]; y = D[:, 6]
+    cols = [np.ones(len(D))] + [((i == j // B) & (b == j % B)).astype(float) for j in range(1, R * B)]
+
+    def dev(mu):
+        return 2 * np.sum(np.where(y > 0, y * np.log(np.maximum(y, 1e-300) / mu), 0) - (y - mu))
+    Xb, _ = core.design(D, "base", core._T)
+    d0 = dev(np.exp(Xb @ core.glm(Xb, y, D[:, 5])) * D[:, 5])
+    out = {}
+    for key, edges, own0 in (("whole_hours", np.arange(1.0, 6.5, 1.0), False), ("minute0_half_hours", np.arange(0.5, 6.6, 0.5), True)):
+        cat = np.digitize(h, edges)
+        if own0:
+            cat = np.where(h == 0, 0, cat + 1)
+        Xd = np.column_stack(cols + [u, k, u * k] + [(cat == c).astype(float) for c in range(1, cat.max() + 1)])
+        bt = core.glm(Xd, y, D[:, 5])
+        lev = np.r_[bt[0], bt[0] + bt[1:R * B]]
+        v = 100 * core.share(Braw, np.exp(lev).reshape(R, B))
+        bd = [X["bands"][S2F % n] for n in NAMES]
+        out[key] = {"rate": {n: r(v[c], 2) for c, n in enumerate(NAMES)},
+                    "inside": sum(1 for c in range(R) if bd[c][0] <= v[c] <= bd[c][1]),
+                    "below": sum(1 for c in range(R) if v[c] < bd[c][0]),
+                    "deviance_over_base": r(dev(np.exp(Xd @ bt) * D[:, 5]) - d0, 1)}
+    return out
+
+
 def steps(X):
     G, spec, Bg, eg, ER, P = X["G"], X["spec"], X["Bg"], X["eg"], X["ER"], X["P"]
     Brt = G["Brt"]
@@ -710,6 +793,25 @@ def steps(X):
                                      for c, n in enumerate(NAMES)}
     nf_lost = loss(Bg, nfb, G)
     S["network_factor_lost"] = {n: r(nf_lost[c], 1) for c, n in enumerate(NAMES)}
+    # the network factor's size (F5): sized on the riders the officers checked, and the sizes that file the golden set
+    f_ck = (n_all * eg).sum() / (n_all * ER["stratified"]).sum()
+    ck_lost = loss(Bg, ER["stratified"] * round(f_ck, 3), G)          # at the factor as the blocks state it
+    sizes = [round(1.60 + 0.001 * j, 3) for j in range(301)]
+    gold_set = [z for z in sizes if funded(loss(Bg, ER["stratified"] * z, G), G["line"]) == CALL]
+    assert gold_set and all(abs(gold_set[j + 1] - gold_set[j] - 0.001) < 1e-9 for j in range(len(gold_set) - 1))
+    S["network_factor_checked"] = {"factor": r(f_ck, 3), "files": funded(ck_lost, G["line"]),
+                                   "lost": {n: r(ck_lost[c], 1) for c, n in enumerate(NAMES)},
+                                   "golden_set_from": gold_set[0], "golden_set_to": gold_set[-1]}
+    # step 2's corridor share weighted by the riders the officers checked in each band, not by boardings (F3)
+    ckw = (n_all * eg).sum(1) / n_all.sum(1)
+    S["checked_weights"] = {"rate": {n: r(100 * ckw[c], 2) for c, n in enumerate(NAMES)},
+                            "outside": sum(1 for c, n in enumerate(NAMES)
+                                           if not X["bands"][S2F % n][0] <= 100 * ckw[c] <= X["bands"][S2F % n][1])}
+    S["hour_categories"] = hour_categories(X, Braw)
+    for v_ in S["hour_categories"].values():
+        v_["deviance_over_base_whole"] = int(round(v_["deviance_over_base"]))
+    S["battery_pairs"] = S["counter_rebuilds"]["admitted"] * (S["condition_rebuilds"]["admitted"] + S["condition_rebuilds"]["banded"])
+    assert S["battery_pairs"] == VARIANTS + 1 == 972
     # read at the conditions observed, the joint fit returns the recorded counts in every corridor and band
     fit_n, fit_f = core.cells(D, np.ones(len(D), bool))
     fc = np.zeros((R, B))

@@ -96,8 +96,8 @@ def write(path, F):
     w("")
     w("First sheet the call and the eight corridors with the three figures, lost revenue, cost, line and whether "
       "funded; then one sheet per step (boardings recorded and restored by corridor and time band; the share "
-      "recorded and with no inspector about by corridor and time band; each route's timetable change, the months "
-      "it runs, its weight and the corridor's factor), lost revenue against the line by corridor with a chart, every "
+      "recorded and with no inspector about by corridor and time band; each route's 2026 weekday hours from the "
+      "timetable, each change in hours with its months, and the corridor's change and factor), lost revenue against the line by corridor with a chart, every "
       "other reading against the records' own checks, and every rebuild with its test and verdict.")
     w("")
 
@@ -117,18 +117,32 @@ def write(path, F):
       "and miss more at busy doors and on the way out. The closing gap as recorded is %s per 100 passages." % (
           m1, k(S["s1_recorded"][m1]), one(cr["out_below_in_pct"]),
           *[one(cr["out_under_in_by_type_pct"][t]) for t in "ABCD"], two(cc["raw"]["closing_gap"])))
-    w("3. Fitted the miss as a curve of passages per door at the stop (piecewise-linear on knots %s, one curve per "
-      "sensor type and side, zero below the first knot), so corrected passages in equal corrected passages out in "
-      "every year group, rows scaled by one over the root of recorded passages; each trip group then closed on the "
-      "mean of its two corrected sides. The closing gap falls to %s and the older types sit %s per 100 off type D "
-      "(sheet 6 gives the definition)." % (", ".join("%g" % x for x in S["curve"]["knots"]),
-                                           two(cc["golden"]["closing_gap"]), one(cc["golden"]["type_disagreement"])))
-    w("4. Ran %d rebuilds of the fit and admitted %d by one test (closing gap within %.2f times the base fit's, type "
+    so = row(S, "counter_rebuilds", "load each side's own")
+    assert not so["admitted"]
+    so_under = sum(1 for n, v in zip(NAMES, so["boardings"]) if v < B1[n][0])
+    w("3. Fitted the miss as a curve of the load on a door: passages in and out per door per trip at the stop (passages "
+      "in plus out at the stop over the year, over the year's trips, over the doors of the sensor type, by route, "
+      "direction, band and sensor type), piecewise-linear on knots %s, one curve per sensor type and side, zero below "
+      "the first knot, so corrected passages in equal corrected passages out in every year group, rows scaled by one "
+      "over the root of recorded passages; each trip group then closed on the mean of its two corrected sides. Two "
+      "statistics check it. The closing gap: over the trip groups, the corrected passages in less the corrected "
+      "passages out, in absolute value, summed, per 100 corrected passages in plus out, before the two sides are set "
+      "equal; it falls to %s. The type disagreement: for each older sensor type and band, over the route, direction "
+      "and month groups in which it and type D both ran, its corrected boardings per trip summed over type D's, the "
+      "largest of the twelve ratios' distances from 1, per 100; it is %s." % (
+          ", ".join("%g" % x for x in S["curve"]["knots"]), two(cc["golden"]["closing_gap"]),
+          one(cc["golden"]["type_disagreement"])))
+    w("4. Ran %d rebuilds of the fit (its weights and groups, the load's grain, the knots and the curve's family, the "
+      "closing step and a leaning) and admitted %d by one test (closing gap within %.2f times the base fit's, type "
       "disagreement at most %.1f per 100, no curve more than %.1f per cent off zero at one passage per door, the "
       "counting standard's annex A); %s's boardings span %s to %s thousand across them. Each band is that span plus a "
-      "quarter of its width each side, widened to 3 per cent of the figure where narrower." % (
+      "quarter of its width each side, widened to 3 per cent of the figure where narrower. The load read as each "
+      "side's own passages per door is refused: the older types' corrected boardings per trip sit %s per 100 off "
+      "type D's against %s on passages in and out, and it would put %d of 8 corridors under their bands (%s %s "
+      "thousand) with the same call." % (
           cb["tried"], cb["admitted"], cb["gap_max"], cb["dev_max"], cb["quiet_max"], m1,
-          k(cb["m1_admitted"][0]), k(cb["m1_admitted"][1])))
+          k(cb["m1_admitted"][0]), k(cb["m1_admitted"][1]), one(so["type_disagreement"]),
+          one(cc["golden"]["type_disagreement"]), so_under, m1, k(so["m1_boardings"])))
     w("5. Result: boardings carried in 2026, thousand: %s." % "; ".join(
         "%s %s (band %s to %s)" % (n, k(b1[n]), k(B1[n][0]), k(B1[n][1])) for n in NAMES))
     w("")
@@ -140,38 +154,60 @@ def write(path, F):
           k(S["check_rows"]), k(S["riders_checked"]), k(S["no_valid_fare"]), k(S["paper_rows"]), S["paper_sweeps"], m2,
           two(S["s2_recorded"][m2])))
     p = S["pins"]
-    w("2. RP-1 section 2.3 defines the share where no inspection is under way on the vehicle and none has been seen on "
-      "the corridor that day. No row is taken there: plain-clothes pairs start no earlier than %d minutes into a "
-      "sweep, and at the boarding stop one to two hours in they record %s per cent without a fare against %s for "
-      "uniformed teams; later stops and later hours record less." % (S["plain_earliest_min"], two(p["plain_pct"]),
-                                                                     two(p["uniformed_pct"])))
+    hc = S["hour_categories"]
+    w("2. RP-1 section 2.3 reads the share when \"no inspection is under way on the vehicle and none has been seen on "
+      "the corridor that day\", and section 2.2 starts a sweep \"when the first officers board a vehicle on the "
+      "corridor that day\", so the condition is the sweep's first minute. No row is taken there: plain-clothes pairs "
+      "start no earlier than %d minutes into a sweep, and at the boarding stop one to two hours in they record %s per "
+      "cent without a fare against %s for uniformed teams; later stops and later hours record less." % (
+          S["plain_earliest_min"], two(p["plain_pct"]), two(p["uniformed_pct"])))
     rd = S["readings"]
     w("3. Fitted riders without a valid fare as a Poisson count on riders checked (log link) with a level per corridor "
-      "and band and four network effects (team dress, stops ridden, dress by stops ridden, hours into the sweep), and "
-      "read it at plain clothes, the boarding stop, hour zero. It leaves a condition profile of %s per 100 against %s "
-      "for the recorded share; read at a uniformed team (%s per cent on %s) or at hour one (%s) it is not the "
-      "policy's condition." % (two(pc["golden"]), two(pc["recorded"]), two(rd["read_uniformed"]["m2_pct"]), m2,
-                               two(rd["read_hour_one"]["m2_pct"])))
-    w("4. Ran %d rebuilds of the fit, sorted by the likelihood ratio on the check rows at 5 per cent (deviance scaled "
-      "by %s): %d admitted, %d banded, %d refused (sheet 6). The four time bands are weighted by the passages in the "
-      "counters recorded; each band is the kept rebuilds' span plus a quarter of its width each side, widened to 3 "
-      "per cent of the figure where narrower." % (
-          eb["tried"], three(eb["scale"]), eb["admitted"], eb["banded"], eb["refused"]))
+      "and band and four network effects (team dress, stops ridden, dress by stops ridden, hours into the sweep as a "
+      "straight line), and read it at plain clothes, the boarding stop, hour zero. The condition profile checks it: "
+      "recorded less fitted riders without a valid fare, in absolute value, summed over the 32 cells of team dress by "
+      "stops ridden (0, 1, 2, 3 or more) by hours into the sweep (under 1, 1 to under 2, 2 to under 4, 4 or more), per "
+      "100 recorded: %s for the fit against %s for the recorded share. Read at a uniformed team (%s per cent on %s) or "
+      "at hour one (%s) it is not the policy's condition. Hours taken in whole-hour categories read the first hour's "
+      "average, while officers are on the corridor (%s %s, %s %s, %d of 8 below their bands); with minute 0 its own "
+      "category and half hours after it the same family lands every corridor inside its band (%s %s, %s %s). The "
+      "whole-hour fit's deviance is %s above the straight line's, reported beside the reading, not as the reason." % (
+          two(pc["golden"]), two(pc["recorded"]), two(rd["read_uniformed"]["m2_pct"]), m2,
+          two(rd["read_hour_one"]["m2_pct"]), m1, two(hc["whole_hours"]["rate"][m1]), m2,
+          two(hc["whole_hours"]["rate"][m2]), hc["whole_hours"]["below"], m1,
+          two(hc["minute0_half_hours"]["rate"][m1]), m2, two(hc["minute0_half_hours"]["rate"][m2]),
+          k(hc["whole_hours"]["deviance_over_base_whole"])))
+    ckw = S["checked_weights"]
+    w("4. Ran %d rebuilds of the fit (the condition terms, their splits by corridor, band and dress, the hours' form, "
+      "the link and the rows fitted), sorted by the likelihood ratio on the check rows at 5 per cent (deviance scaled "
+      "by %s): %d admitted, %d banded, %d refused (sheet 6). A corridor's share is the share of its riders, and RP-1 "
+      "section 2.4 sums each band's boardings times its rate, so the four bands are weighted by riders, the passages "
+      "the counters recorded, never by the riders the officers checked (that would give %s %s and %s %s, %d of 8 out "
+      "of band, the same call). Each band is the kept rebuilds' span plus a quarter of its width each side, widened "
+      "to 3 per cent of the figure where narrower." % (
+          eb["tried"], three(eb["scale"]), eb["admitted"], eb["banded"], eb["refused"], m1, two(ckw["rate"][m1]), m2,
+          two(ckw["rate"][m2]), ckw["outside"]))
     w("5. Result: the share without a valid fare when they see no inspector about, per cent: %s." % "; ".join(
         "%s %s (band %s to %s)" % (n, two(b2[n]), two(B2[n][0]), two(B2[n][1])) for n in NAMES))
     w("")
     w("### Independent step 3: The 2027 boardings factor")
     w("")
-    w("1. Read the Timetable changes sheet of `service_plan_2027.xlsx`: one change in weekday service hours on each of "
-      "the %d corridor routes, each taking effect on 1 January, 1 May or 1 September 2027, with the route's 2026 "
-      "weekday service hours beside it." % len(F["plan"]))
-    w("2. Applied the Planning basis sheet: each route's change weighted by its 2026 hours and counted for the months "
-      "it runs (12, 8 or 4), giving each corridor's change in weekday service hours: %s per cent." % "; ".join(
-          "%s %+.2f" % (n, F["service_change_pct"][n]) for n in NAMES))
-    w("3. The factor is (1 + 1.2 per cent) x (1 + 0.40 x that change), stated to three decimals as the plan states "
-      "its factors. Counting every change for the whole year would put Brook at %s." % three(
-          F["factor_readings"]["full_year"]["Brook"]))
-    w("4. Result: the 2027 boardings factor: %s." % "; ".join("%s %s" % (n, three(f3[n])) for n in NAMES))
+    ch = F["corridor_hours"]
+    w("1. Summed the scheduled running time, departs to arrives, of the %s weekday trips in "
+      "`weekday_timetable_2026.csv` by route and direction: each corridor route runs %s to %s weekday service hours "
+      "(sheet 3); by corridor, %s." % (k(F["timetable_trips"]), one(F["route_hours_range"][0]),
+                                       one(F["route_hours_range"][1]),
+                                       "; ".join("%s %s" % (n, two(ch[n]["hours_2026"])) for n in NAMES)))
+    w("2. Turned each of the %d changes on the plan's Timetable changes sheet into weekday service hours, as its "
+      "Planning basis sheet defines them: a trip added or withdrawn each way at its band's running time on its route "
+      "in each direction, minutes on every trip times the route's weekday trips: %s." % (
+          len(F["plan"]), "; ".join("route %d %+.2f" % (x["route"], x["change_hours"]) for x in F["plan"])))
+    w("3. Counted each change for the twelfths of 2027 from the first of the month it takes effect (12, 9, 8, 7 or "
+      "4) and took a corridor's two routes together, its change over its 2026 hours: %s per cent." % "; ".join(
+          "%s %+.2f" % (n, ch[n]["change_pct"]) for n in NAMES))
+    w("4. The factor is (1 + 1.2 per cent) x (1 + 0.40 x that change), stated to three decimals as the plan states "
+      "its factors.")
+    w("5. Result: the 2027 boardings factor: %s." % "; ".join("%s %s" % (n, three(f3[n])) for n in NAMES))
     w("")
     w("### Combine")
     w("")
@@ -190,10 +226,12 @@ def write(path, F):
       "three %s." % (left("step 1"), left("step 2"), left("step 3"), left("steps 1 and 2"), left("steps 1 and 3"),
                      left("steps 2 and 3"), left("all three")))
     near = min(NAMES, key=lambda n: abs(c[n]["over_line_pct"]))
-    w("4. Every one of the %s pairs of admitted counter and share rebuilds funds %s; the nearest corridor to its line "
-      "is %s, %s per cent %s it. Read as recorded, only %s clear, so no other set survives the records' own "
-      "checks." % (k(S["variants"]), listing(call), near, one(abs(c[near]["over_line_pct"])),
-                   "over" if c[near]["over_line_pct"] > 0 else "under", listing(rec)))
+    w("4. The battery crosses the %d admitted counter fits with the %d kept share fits (admitted and banded): %s "
+      "pairs, the base pair one of them, so %s variants beside it, and every one funds %s. Neither family draws anything "
+      "at random, so every rebuild reruns to the same figures. The nearest corridor to its line is %s, %s per cent "
+      "%s it. Read as recorded, only %s clear, so no other set survives the records' own checks." % (
+          cb["admitted"], eb["admitted"] + eb["banded"], k(S["battery_pairs"]), k(S["variants"]), listing(call), near,
+          one(abs(c[near]["over_line_pct"])), "over" if c[near]["over_line_pct"] > 0 else "under", listing(rec)))
     w("")
 
     # --------------------------------------------------------------------------------- Alternative Answers / Paths
@@ -220,7 +258,15 @@ def write(path, F):
     for i, t in enumerate(v, 1):
         w("%d. %s" % (i, t))
     w("")
-    w("Step 3 is forced by the plan's Planning basis sheet (one factor per corridor to three decimals).")
+    fr = F["factor_readings"]
+    w("Step 3 is forced by the Planning basis sheet's definitions. Weighting each month of 2027 by its weekdays "
+      "gives the same eight factors (%s %s, %s %s). Counting every change for the whole year (%s %s, %s %s, %d of 8 "
+      "off) or weekday trips in place of weekday service hours (%s %s, %s %s, %d of 8 off) breaks those definitions "
+      "(a change holds from the first of its month; service hours are running time); both still fund %s." % (
+          m1, three(fr["weekdays"][m1]), m2, three(fr["weekdays"][m2]), m1, three(fr["full_year"][m1]), m2,
+          three(fr["full_year"][m2]), sum(1 for n in NAMES if fr["full_year"][n] != f3[n]), m1,
+          three(fr["trips_only"][m1]), m2, three(fr["trips_only"][m2]),
+          sum(1 for n in NAMES if fr["trips_only"][n] != f3[n]), listing(call)))
     w("")
     w("Tempting wrong approaches:")
     rig1, rig2 = S["s1_routes"]["rigorous"], S["s2_routes"]["rigorous"]
@@ -235,13 +281,20 @@ def write(path, F):
           one(cc["golden"]["type_disagreement"]), two(pc["recorded"]), two(pc["golden"])))
     rg_ = S["rate_gap_by_corridor_pct"]
     hi_, lo_ = max(NAMES, key=lambda n: rg_[n]), min(NAMES, key=lambda n: rg_[n])
-    w("2. One network factor (%s, the fit's own size) laid on every corridor's recorded share, with step 1 right: "
-      "%s %s per cent, but %d of 8 shares inside their bands, and it funds %s (%s %s against %s). Ruled out by the "
-      "check rows: the conditions lower the record by different amounts by corridor (%s %s per cent under its fitted "
-      "share, %s %s), and one factor misses the condition profile by %s against %s." % (
+    nck = S["network_factor_checked"]
+    extra = [n for n in nck["files"] if n not in call]
+    w("2. One network factor laid on every corridor's recorded share, with step 1 right: over every corridor and time "
+      "band, the corrected boardings times the fit's share with no inspector about, summed, over the corrected "
+      "boardings times the recorded share, summed (%s). It puts %s at %s per cent but %d of 8 shares inside their "
+      "bands, and funds %s (%s %s against %s). The call moves with the factor's size: sized on the riders checked "
+      "(%s) it funds %s (%s %s against %s); from %s to %s it funds %s. Ruled out by the check rows: the conditions "
+      "lower the record by %s (%s) to %s (%s) per cent by corridor, so no single factor holds, and one factor misses "
+      "the condition profile by %s against %s." % (
           three(S["network_factor"]), m2, two(S["m2_network_factor_pct"]), S["network_factor_inside"],
           listing(S["network_factor_files"]), m1, one(S["network_factor_lost"][m1]), one(S["lines"][m1]),
-          lo_, one(rg_[lo_]), hi_, one(rg_[hi_]), two(pc["network_factor"]), two(pc["golden"])))
+          three(nck["factor"]), listing(nck["files"]), extra[0], one(nck["lost"][extra[0]]), one(S["lines"][extra[0]]),
+          three(nck["golden_set_from"]), three(nck["golden_set_to"]), listing(call), one(rg_[lo_]), lo_, one(rg_[hi_]),
+          hi_, two(pc["network_factor"]), two(pc["golden"])))
     w("")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(L))

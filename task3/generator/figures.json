@@ -356,6 +356,80 @@
   "Garrow"
  ],
  "call_text": "Ashby, Brook, Calder, Garrow",
+ "corridor_hours": {
+  "Ashby": {
+   "change_pct": 8.62,
+   "hours_2026": 75.67,
+   "routes": [
+    111,
+    113
+   ],
+   "year_change_hours": 6.53
+  },
+  "Brook": {
+   "change_pct": 8.9,
+   "hours_2026": 72.95,
+   "routes": [
+    17,
+    40
+   ],
+   "year_change_hours": 6.5
+  },
+  "Calder": {
+   "change_pct": -9.61,
+   "hours_2026": 69.0,
+   "routes": [
+    66,
+    109
+   ],
+   "year_change_hours": -6.63
+  },
+  "Dunmore": {
+   "change_pct": -4.68,
+   "hours_2026": 66.47,
+   "routes": [
+    29,
+    64
+   ],
+   "year_change_hours": -3.11
+  },
+  "Elm": {
+   "change_pct": 3.21,
+   "hours_2026": 90.75,
+   "routes": [
+    34,
+    147
+   ],
+   "year_change_hours": 2.92
+  },
+  "Fenner": {
+   "change_pct": 5.18,
+   "hours_2026": 90.7,
+   "routes": [
+    7,
+    32
+   ],
+   "year_change_hours": 4.69
+  },
+  "Garrow": {
+   "change_pct": -7.66,
+   "hours_2026": 68.53,
+   "routes": [
+    42,
+    145
+   ],
+   "year_change_hours": -5.25
+  },
+  "Holt": {
+   "change_pct": -2.0,
+   "hours_2026": 92.35,
+   "routes": [
+    30,
+    134
+   ],
+   "year_change_hours": -1.84
+  }
+ },
  "corridors": {
   "Ashby": {
    "boardings_2026": 1585.0,
@@ -522,33 +596,63 @@
  },
  "factor_readings": {
   "full_year": {
-   "Ashby": 1.055,
-   "Brook": 1.08,
-   "Calder": 0.965,
-   "Dunmore": 0.971,
-   "Elm": 1.032,
-   "Fenner": 1.044,
-   "Garrow": 0.972,
-   "Holt": 1.004
+   "Ashby": 1.059,
+   "Brook": 1.062,
+   "Calder": 0.972,
+   "Dunmore": 0.983,
+   "Elm": 1.04,
+   "Fenner": 1.049,
+   "Garrow": 0.959,
+   "Holt": 0.995
   },
   "no_trend": {
-   "Ashby": 1.035,
+   "Ashby": 1.034,
    "Brook": 1.036,
-   "Calder": 0.961,
+   "Calder": 0.962,
    "Dunmore": 0.981,
    "Elm": 1.013,
    "Fenner": 1.021,
    "Garrow": 0.969,
    "Holt": 0.992
   },
+  "route_avg": {
+   "Ashby": 1.045,
+   "Brook": 1.046,
+   "Calder": 0.973,
+   "Dunmore": 0.991,
+   "Elm": 1.026,
+   "Fenner": 1.03,
+   "Garrow": 0.982,
+   "Holt": 1.005
+  },
+  "trips_only": {
+   "Ashby": 1.023,
+   "Brook": 1.046,
+   "Calder": 1.006,
+   "Dunmore": 0.991,
+   "Elm": 1.026,
+   "Fenner": 1.03,
+   "Garrow": 1.003,
+   "Holt": 1.005
+  },
   "unweighted": {
-   "Ashby": 1.048,
+   "Ashby": 1.047,
+   "Brook": 1.048,
+   "Calder": 0.977,
+   "Dunmore": 0.993,
+   "Elm": 1.025,
+   "Fenner": 1.032,
+   "Garrow": 0.98,
+   "Holt": 1.004
+  },
+  "weekdays": {
+   "Ashby": 1.047,
    "Brook": 1.048,
    "Calder": 0.973,
-   "Dunmore": 0.992,
-   "Elm": 1.026,
-   "Fenner": 1.034,
-   "Garrow": 0.98,
+   "Dunmore": 0.993,
+   "Elm": 1.025,
+   "Fenner": 1.033,
+   "Garrow": 0.981,
    "Holt": 1.004
   }
  },
@@ -618,164 +722,180 @@
  },
  "plan": [
   {
-   "change_pct": 6.0,
+   "change": "+2 trips each way, PM peak",
+   "change_hours": 4.6,
    "corridor": "Fenner",
-   "hours_2026": 127.0,
-   "months": 8,
-   "part_pct": 2.4,
+   "hours_2026": 50.05,
+   "months": 9,
    "route": 7,
-   "takes_effect": "1 May 2027",
-   "weight": 0.601
+   "takes_effect": "1 April 2027",
+   "trips_2026": 50,
+   "year_change_hours": 3.45
   },
   {
-   "change_pct": 25.6,
+   "change": "+3 trips each way, PM peak",
+   "change_hours": 5.15,
    "corridor": "Brook",
-   "hours_2026": 97.0,
-   "months": 4,
-   "part_pct": 4.0,
+   "hours_2026": 37.38,
+   "months": 9,
    "route": 17,
-   "takes_effect": "1 September 2027",
-   "weight": 0.469
+   "takes_effect": "1 April 2027",
+   "trips_2026": 50,
+   "year_change_hours": 3.86
   },
   {
-   "change_pct": -10.3,
+   "change": "-2 trips each way, Midday",
+   "change_hours": -2.5,
    "corridor": "Dunmore",
-   "hours_2026": 130.9,
-   "months": 4,
-   "part_pct": -2.07,
+   "hours_2026": 33.95,
+   "months": 7,
    "route": 29,
-   "takes_effect": "1 September 2027",
-   "weight": 0.603
+   "takes_effect": "1 June 2027",
+   "trips_2026": 50,
+   "year_change_hours": -1.46
   },
   {
-   "change_pct": -2.3,
+   "change": "-1 trip each way, AM peak",
+   "change_hours": -1.8,
    "corridor": "Holt",
-   "hours_2026": 130.9,
-   "months": 12,
-   "part_pct": -1.09,
+   "hours_2026": 43.33,
+   "months": 4,
    "route": 30,
-   "takes_effect": "1 January 2027",
-   "weight": 0.473
+   "takes_effect": "1 September 2027",
+   "trips_2026": 52,
+   "year_change_hours": -0.6
   },
   {
-   "change_pct": 10.5,
+   "change": "+2 trips each way, PM peak",
+   "change_hours": 3.73,
    "corridor": "Fenner",
-   "hours_2026": 84.3,
-   "months": 8,
-   "part_pct": 2.79,
+   "hours_2026": 40.65,
+   "months": 4,
    "route": 32,
-   "takes_effect": "1 May 2027",
-   "weight": 0.399
+   "takes_effect": "1 September 2027",
+   "trips_2026": 50,
+   "year_change_hours": 1.24
   },
   {
-   "change_pct": 3.9,
+   "change": "+1 trip each way, AM peak",
+   "change_hours": 2.0,
    "corridor": "Elm",
-   "hours_2026": 169.5,
-   "months": 8,
-   "part_pct": 1.54,
+   "hours_2026": 45.83,
+   "months": 9,
    "route": 34,
-   "takes_effect": "1 May 2027",
-   "weight": 0.592
+   "takes_effect": "1 April 2027",
+   "trips_2026": 50,
+   "year_change_hours": 1.5
   },
   {
-   "change_pct": 9.2,
+   "change": "+3 trips each way, Midday",
+   "change_hours": 3.95,
    "corridor": "Brook",
-   "hours_2026": 109.9,
-   "months": 12,
-   "part_pct": 4.89,
+   "hours_2026": 35.57,
+   "months": 8,
    "route": 40,
-   "takes_effect": "1 January 2027",
-   "weight": 0.531
+   "takes_effect": "1 May 2027",
+   "trips_2026": 50,
+   "year_change_hours": 2.63
   },
   {
-   "change_pct": -10.5,
+   "change": "-2 trips each way, AM peak",
+   "change_hours": -3.17,
    "corridor": "Garrow",
-   "hours_2026": 140.5,
-   "months": 8,
-   "part_pct": -4.54,
+   "hours_2026": 36.45,
+   "months": 7,
    "route": 42,
-   "takes_effect": "1 May 2027",
-   "weight": 0.649
+   "takes_effect": "1 June 2027",
+   "trips_2026": 50,
+   "year_change_hours": -1.85
   },
   {
-   "change_pct": -9.9,
+   "change": "-2 trips each way, Midday",
+   "change_hours": -2.2,
    "corridor": "Dunmore",
-   "hours_2026": 86.1,
-   "months": 8,
-   "part_pct": -2.62,
+   "hours_2026": 32.52,
+   "months": 9,
    "route": 64,
-   "takes_effect": "1 May 2027",
-   "weight": 0.397
+   "takes_effect": "1 April 2027",
+   "trips_2026": 54,
+   "year_change_hours": -1.65
   },
   {
-   "change_pct": -10.7,
+   "change": "-1 trip each way, Midday",
+   "change_hours": -1.07,
    "corridor": "Calder",
-   "hours_2026": 116.1,
-   "months": 12,
-   "part_pct": -5.9,
+   "hours_2026": 28.82,
+   "months": 9,
    "route": 66,
-   "takes_effect": "1 January 2027",
-   "weight": 0.552
+   "takes_effect": "1 April 2027",
+   "trips_2026": 50,
+   "year_change_hours": -0.8
   },
   {
-   "change_pct": -12.5,
+   "change": "-7 minutes on every trip",
+   "change_hours": -5.83,
    "corridor": "Calder",
-   "hours_2026": 94.3,
-   "months": 8,
-   "part_pct": -3.73,
+   "hours_2026": 40.18,
+   "months": 12,
    "route": 109,
-   "takes_effect": "1 May 2027",
-   "weight": 0.448
+   "takes_effect": "1 January 2027",
+   "trips_2026": 50,
+   "year_change_hours": -5.83
   },
   {
-   "change_pct": 10.1,
+   "change": "+6 minutes on every trip",
+   "change_hours": 5.4,
    "corridor": "Ashby",
-   "hours_2026": 117.3,
-   "months": 12,
-   "part_pct": 4.53,
+   "hours_2026": 36.08,
+   "months": 9,
    "route": 111,
-   "takes_effect": "1 January 2027",
-   "weight": 0.449
+   "takes_effect": "1 April 2027",
+   "trips_2026": 54,
+   "year_change_hours": 4.05
   },
   {
-   "change_pct": 11.2,
+   "change": "+2 trips each way, PM peak",
+   "change_hours": 3.3,
    "corridor": "Ashby",
-   "hours_2026": 144.1,
-   "months": 8,
-   "part_pct": 4.12,
+   "hours_2026": 39.58,
+   "months": 9,
    "route": 113,
-   "takes_effect": "1 May 2027",
-   "weight": 0.551
+   "takes_effect": "1 April 2027",
+   "trips_2026": 54,
+   "year_change_hours": 2.48
   },
   {
-   "change_pct": -1.7,
+   "change": "-1 trip each way, AM peak",
+   "change_hours": -2.13,
    "corridor": "Holt",
-   "hours_2026": 145.7,
-   "months": 12,
-   "part_pct": -0.9,
+   "hours_2026": 49.02,
+   "months": 7,
    "route": 134,
-   "takes_effect": "1 January 2027",
-   "weight": 0.527
+   "takes_effect": "1 June 2027",
+   "trips_2026": 50,
+   "year_change_hours": -1.24
   },
   {
-   "change_pct": -8.9,
+   "change": "-7 minutes on every trip",
+   "change_hours": -5.83,
    "corridor": "Garrow",
-   "hours_2026": 76.0,
-   "months": 12,
-   "part_pct": -3.12,
+   "hours_2026": 32.08,
+   "months": 7,
    "route": 145,
-   "takes_effect": "1 January 2027",
-   "weight": 0.351
+   "takes_effect": "1 June 2027",
+   "trips_2026": 50,
+   "year_change_hours": -3.4
   },
   {
-   "change_pct": 6.2,
+   "change": "+3 trips each way, Evening",
+   "change_hours": 4.25,
    "corridor": "Elm",
-   "hours_2026": 117.0,
-   "months": 8,
-   "part_pct": 1.69,
+   "hours_2026": 44.92,
+   "months": 4,
    "route": 147,
-   "takes_effect": "1 May 2027",
-   "weight": 0.408
+   "takes_effect": "1 September 2027",
+   "trips_2026": 50,
+   "year_change_hours": 1.42
   }
  ],
  "recorded_call": [
@@ -788,20 +908,38 @@
   "Fenner",
   "Holt"
  ],
+ "route_hours_range": [
+  28.8,
+  50.1
+ ],
  "service_change_pct": {
-  "Ashby": 8.65,
-  "Brook": 8.89,
-  "Calder": -9.64,
-  "Dunmore": -4.69,
-  "Elm": 3.23,
-  "Fenner": 5.2,
-  "Garrow": -7.67,
-  "Holt": -1.98
+  "Ashby": 8.62,
+  "Brook": 8.9,
+  "Calder": -9.61,
+  "Dunmore": -4.68,
+  "Elm": 3.21,
+  "Fenner": 5.18,
+  "Garrow": -7.66,
+  "Holt": -2.0
  },
  "steps": {
   "band_floor_pct": 3,
+  "battery_pairs": 972,
   "cells": 4360,
   "check_rows": 216257,
+  "checked_weights": {
+   "outside": 7,
+   "rate": {
+    "Ashby": 8.66,
+    "Brook": 22.56,
+    "Calder": 22.03,
+    "Dunmore": 6.49,
+    "Elm": 7.8,
+    "Fenner": 3.28,
+    "Garrow": 11.87,
+    "Holt": 5.27
+   }
+  },
   "condition_check": {
    "cleanest_cell_factor": 37.98,
    "corridor_rate": 18.24,
@@ -7932,6 +8070,40 @@
    0.973,
    1.048
   ],
+  "hour_categories": {
+   "minute0_half_hours": {
+    "below": 0,
+    "deviance_over_base": 52.3,
+    "deviance_over_base_whole": 52,
+    "inside": 8,
+    "rate": {
+     "Ashby": 7.85,
+     "Brook": 20.58,
+     "Calder": 21.34,
+     "Dunmore": 5.83,
+     "Elm": 7.12,
+     "Fenner": 3.12,
+     "Garrow": 11.28,
+     "Holt": 5.0
+    }
+   },
+   "whole_hours": {
+    "below": 6,
+    "deviance_over_base": 264.9,
+    "deviance_over_base_whole": 265,
+    "inside": 2,
+    "rate": {
+     "Ashby": 7.44,
+     "Brook": 19.5,
+     "Calder": 20.24,
+     "Dunmore": 5.52,
+     "Elm": 6.75,
+     "Fenner": 2.97,
+     "Garrow": 10.7,
+     "Holt": 4.75
+    }
+   }
+  },
   "lean_valid": 1.02,
   "lines": {
    "Ashby": 204.8,
@@ -8011,6 +8183,28 @@
   ],
   "model_rows": 216257,
   "network_factor": 1.707,
+  "network_factor_checked": {
+   "factor": 1.759,
+   "files": [
+    "Ashby",
+    "Brook",
+    "Calder",
+    "Garrow",
+    "Holt"
+   ],
+   "golden_set_from": 1.714,
+   "golden_set_to": 1.744,
+   "lost": {
+    "Ashby": 210.2,
+    "Brook": 540.1,
+    "Calder": 463.9,
+    "Dunmore": 172.2,
+    "Elm": 157.1,
+    "Fenner": 124.5,
+    "Garrow": 258.8,
+    "Holt": 219.3
+   }
+  },
   "network_factor_files": [
    "Brook",
    "Calder",
@@ -8687,7 +8881,7 @@
    },
    {
     "call": "right",
-    "earns": 82,
+    "earns": 80,
     "funds": [
      "Ashby",
      "Brook",
@@ -8696,14 +8890,14 @@
     ],
     "left_out": "step 3",
     "lost": [
-     223.1,
-     565.2,
-     427.3,
-     171.5,
-     160.5,
-     109.6,
-     247.7,
-     190.7
+     224.0,
+     555.7,
+     430.4,
+     173.6,
+     161.7,
+     110.1,
+     244.4,
+     189.0
     ]
    },
    {
@@ -8727,7 +8921,7 @@
    },
    {
     "call": "wrong",
-    "earns": 40,
+    "earns": 38,
     "funds": [
      "Brook",
      "Calder",
@@ -8735,52 +8929,52 @@
     ],
     "left_out": "steps 1 and 3",
     "lost": [
-     188.2,
-     487.8,
-     377.0,
-     144.3,
-     136.5,
-     100.8,
-     219.8,
-     170.6
+     188.9,
+     479.6,
+     379.7,
+     146.1,
+     137.6,
+     101.3,
+     216.9,
+     169.1
     ]
    },
    {
     "call": "wrong",
-    "earns": 40,
+    "earns": 38,
     "funds": [
      "Brook",
      "Calder"
     ],
     "left_out": "steps 2 and 3",
     "lost": [
-     120.4,
-     316.4,
-     261.6,
-     95.7,
-     89.9,
-     71.5,
-     145.8,
-     124.7
+     120.9,
+     311.2,
+     263.5,
+     96.9,
+     90.6,
+     71.9,
+     143.8,
+     123.5
     ]
    },
    {
     "call": "wrong",
-    "earns": 12,
+    "earns": 10,
     "funds": [
      "Brook",
      "Calder"
     ],
     "left_out": "all three",
     "lost": [
-     101.9,
-     273.7,
-     231.1,
-     80.7,
-     76.7,
-     65.8,
-     129.6,
-     111.6
+     102.3,
+     269.1,
+     232.8,
+     81.7,
+     77.3,
+     66.1,
+     127.9,
+     110.6
     ]
    }
   ],
@@ -8820,5 +9014,6 @@
   "counter cells": 4360,
   "counter stop rows in revenue service, first upload": 88384,
   "riders checked": 2615709
- }
+ },
+ "timetable_trips": 814
 }

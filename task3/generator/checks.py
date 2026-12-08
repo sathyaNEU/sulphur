@@ -17,6 +17,7 @@ sys.path.insert(0, HERE)
 os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 import openpyxl  # noqa: E402
 
 import core  # noqa: E402
@@ -155,31 +156,63 @@ def main():
        "the counter record carries no true, corrected, load or manual count: %s" % apc_head)
     ok(len(re.findall(r"per cent", blob[docs.FILES["standard"]])) == 1, "the counting standard states one accuracy "
        "figure, the single-file test")
-    # ------------------------------------------------------------------ the service plan (Addendum 24, 29)
+    # ------------------------------------------------------------------ the service plan and the timetable (Addendum 34)
     fl = reader.filed(T)
+    w = WD.world()
+    PL0 = w["G"]["plan"]
     wbp = openpyxl.load_workbook(os.path.join(T, docs.FILES["plan"]), data_only=True)
-    ok("Planning basis" in wbp.sheetnames and "Timetable changes" in wbp.sheetnames, "the plan's sheets: %s" % wbp.sheetnames)
-    basis = " ".join(str(v) for r_ in wbp["Planning basis"].iter_rows(values_only=True) for v in r_ if v is not None)
-    ok(all(t_ in basis for t_ in docs.PLAN_BASIS), "the Planning basis sheet carries the three sentences word for word")
+    ok(wbp.sheetnames == ["Timetable changes", "Planning basis"], "the plan's sheets: %s" % wbp.sheetnames)
+    basis = [v for r_ in wbp["Planning basis"].iter_rows(values_only=True) for v in r_ if v is not None]
+    ok(basis == docs.PLAN_BASIS, "the Planning basis sheet carries the five sentences word for word and nothing else")
     tc_head = [r_ for r_ in wbp["Timetable changes"].iter_rows(values_only=True) if r_ and r_[0] == "Route"][0]
-    ok(not any(v and re.search(r"factor|month|weight|total|boardings", str(v), re.I) for v in tc_head),
-       "the plan carries no factor, months-in-effect, weight, total or boardings column: %s" % [v for v in tc_head if v])
+    ok([v for v in tc_head if v] == ["Route", "Corridor", "Change", "Takes effect", "Time band", "Trips each way",
+                                     "Minutes on every trip"] and
+       not any(v and re.search(r"hour|per ?cent|%|month|weight|factor|boardings|total", str(v), re.I) for v in tc_head),
+       "the plan carries no hours, per cent, months, weight, factor or boardings column: %s" % [v for v in tc_head if v])
+    tt_head = open(os.path.join(T, pack.FILES["timetable"]), encoding="utf-8").readline().strip().split(",")
+    ok(tt_head == pack.TT_HEAD and not any(re.search(r"run|hour|minute|count|trips|per ?cent|weight|factor", c, re.I)
+                                           for c in tt_head),
+       "the timetable carries no running-time, hours or trip-count column: %s" % tt_head)
     sp = xlsx_text(os.path.join(T, docs.FILES["plan"])).lower()
-    ok(not re.search(r"\b\d{1,3},\d{3}\b", sp) and not re.search(r"\b[01]\.\d{3}\b", sp),
-       "the service plan holds no count of boardings and no factor to three decimals")
+    ok(not re.search(r"\b\d{1,3},\d{3}\b", sp) and not re.search(r"\b[01]\.\d{3}\b", sp) and
+       not re.search(r"\b\d+\.\d+ ?(hours|%)", sp),
+       "the service plan holds no count of boardings, no factor to three decimals and no hours or per cent figure")
     plan = fl["plan"]
-    ok(len(plan) == 16 and all(x["month"] in ("January", "May", "September") for x in plan),
-       "every effective date is the first of January, May or September 2027 (16 routes)")
+    tt = pd.read_csv(os.path.join(T, pack.FILES["timetable"]), dtype=str)
+    mins = lambda t_: 60 * int(t_.split(":")[0]) + int(t_.split(":")[1])
+    dep = tt["departs"].map(mins)
+    win = np.array([pack.TT_WINDOW[WD.BAND_LABEL.index(b_)] for b_ in tt["time_band"]])
+    ok(len(tt) == int(PL0["n"].sum()) == 814 and tt["trip_id"].is_unique and ((dep >= win[:, 0]) & (dep < win[:, 1])).all()
+       and (tt["arrives"].map(mins) > dep).all(),
+       "the timetable: %d weekday trips, ids unique, every departure inside its band, every arrival after it" % len(tt))
+    knew = {R_["new"]: R_ for R_ in w["routes"]}
+    nm_ok = rt_ok = True
+    for rno, x in plan["timetable"].items():
+        R_ = knew[rno]
+        st = w["stops"][R_["k"]]
+        dn_ = {"To " + pack.place(st[-1]): 0, "To " + pack.place(st[0]): 1}
+        for (d, b_), v in x["n"].items():
+            nm_ok &= v == PL0["n"][R_["k"], dn_[d], b_]
+            rt_ok &= x["rt"][(d, b_)] == PL0["rt"][R_["k"], dn_[d], b_]
+    ok(nm_ok and rt_ok and len(plan["timetable"]) == 16 and sum(len(x["n"]) for x in plan["timetable"].values()) == 128,
+       "the timetable's trips by route, direction and band are core.py's n, and every trip runs core.py's rt minutes")
+    ok(len(plan["changes"]) == 16 and all(x["month"] in core.PLAN_MONTHS for x in plan["changes"]) and
+       sorted((knew[x["route"]]["k"], x["kind"], x["band"], x["dn"], x["dmin"], x["month"]) for x in plan["changes"]) ==
+       sorted((x["k"], x["kind"], x["band"], x["dn"], x["dmin"], x["month"]) for x in PL0["changes"]),
+       "the plan's 16 changes are core.py's, each taking effect on the first of January, April, May, June or September 2027")
     labels = [r_ for r_ in wbp["Timetable changes"].iter_rows(values_only=True) if r_ and isinstance(r_[0], int)]
-    def is_cut(lab):
-        m_ = re.search(r"headway (\d+) to (\d+)", lab)
-        return bool(re.search(r"reduced|removed|withdrawn", lab)) or bool(m_ and int(m_.group(2)) > int(m_.group(1)))
-    ok(len(labels) == 16 and all((r_[4] < 0) == is_cut(str(r_[2])) for r_ in labels),
-       "every change label agrees in sign with its hours change")
+    ok(len(labels) == 16 and all((" more " in str(r_[2])) == ((r_[5] or r_[6]) > 0) and
+                                 (" fewer " in str(r_[2])) == ((r_[5] or r_[6]) < 0) for r_ in labels),
+       "every change in the planner's words agrees in sign with its trips or minutes")
     g3 = reader.plan_factor(plan)
     ok(np.array_equal(g3, np.array([F["factor_2027"][n] for n in NAMES])),
-       "SF23 step 3's eight factors re-derived from the plan by its Planning basis equal figures.json: %s" % g3.tolist())
-    w = WD.world()
+       "SF23 step 3's eight factors re-derived from the timetable and the plan by its Planning basis equal figures.json: %s"
+       % g3.tolist())
+    rh = reader.route_hours(plan)
+    ok(round(min(rh.values()) + 1e-9, 1) == F["route_hours_range"][0] and round(max(rh.values()) + 1e-9, 1) == F["route_hours_range"][1]
+       and all(abs(rh[x["route"]] - x["hours_2026"]) < 0.005 for x in F["plan"]),
+       "each route's 2026 weekday service hours from the timetable equal the blocks' (%.1f to %.1f)" % (
+           min(rh.values()), max(rh.values())))
     ok(np.array_equal(g3, w["G"]["growth"]), "the plan's factors are core.py's growth to three decimals")
     # ------------------------------------------------------------------ the fleet's capacity (Addendum 33)
     mx = {}
@@ -236,6 +269,27 @@ def main():
        "every corridor (%.2f to %.2f times) and at each stop ridden (%.2f to %.2f times)" % (
            cp["plain"], cp["uniformed"], min(cp["by_corridor"]), max(cp["by_corridor"]), min(cp["by_stop"]),
            max(cp["by_stop"])))
+    LIT_SWEEP_OK = ("when the first officers board a vehicle on the corridor that day" in SUB and
+                    "none has been seen on the corridor that day" in SUB)
+    # SF1 (F3): whole-hour categories of the time since the sweep began read the first hour's average; minute 0 its
+    # own category lands every corridor inside its band (refitted here from the design's own columns)
+    ii = D[:, 0].astype(int); bb = D[:, 1].astype(int); hh = D[:, 4]
+    base_cols = [np.ones(len(D))] + [((ii == j // core.B) & (bb == j % core.B)).astype(float) for j in range(1, R * core.B)]
+    def cat_fit(cat):
+        Xd = np.column_stack(base_cols + [D[:, 2], D[:, 3], D[:, 2] * D[:, 3]] +
+                             [(cat == c_).astype(float) for c_ in range(1, cat.max() + 1)])
+        bt = core.glm(Xd, D[:, 6], D[:, 5])
+        return 100 * core.share(Braw, np.exp(np.r_[bt[0], bt[0] + bt[1:R * core.B]]).reshape(R, core.B))
+    wh = cat_fit(np.floor(hh).astype(int))
+    m0 = cat_fit(np.where(hh == 0, 0, np.floor(hh / 0.5).astype(int) + 1))
+    hcs = S_["hour_categories"]
+    ok((round(wh[m1], 2), round(wh[m2], 2)) == (7.44, 10.70) and sum(1 for c_, n in enumerate(NAMES) if wh[c_] < B2[n][0]) == 6
+       and all(B2[n][0] <= m0[c_] <= B2[n][1] for c_, n in enumerate(NAMES)) and
+       abs(m0[m1] - hcs["minute0_half_hours"]["rate"]["Ashby"]) < 0.005 and abs(m0[m2] - hcs["minute0_half_hours"]["rate"]["Garrow"]) < 0.005
+       and hcs["whole_hours"]["deviance_over_base_whole"] == 265 and LIT_SWEEP_OK,
+       "SF1 (F3) whole-hour categories: Ashby %.2f, Garrow %.2f, 6 of 8 below their bands; minute 0 its own category with "
+       "half hours after it: Ashby %.2f, Garrow %.2f, all eight inside; RP-1 2.2 and 2.3 quoted in the blocks" % (
+           wh[m1], wh[m2], m0[m1], m0[m2]))
     ok(docs.LITERAL["boarding"] in std and Braw[m1].sum() < B1["Ashby"][0],
        "SF2 a boarding is a passage, not a recorded passage: Ashby recorded %.0f, restored %.0f" % (Braw[m1].sum(), Bg[m1].sum()))
     ok(docs.LITERAL["lost"] in pol and np.allclose(lost, (Bg * eg).sum(1) * fl["growth"] * fl["fare"]),
@@ -280,6 +334,12 @@ def main():
        "SF13 the load on a door: each side's own is refused (gap %.2f times, type %.1f, Ashby %.0f) and files the call; "
        "twice each side's own is refused (%.2f, %.1f, Ashby %.0f) and files the call" % (
            r1["ratio"], r1["dev"], r1["B"][m1].sum(), r2["ratio"], r2["dev"], r2["B"][m1].sum()))
+    und = sum(1 for c_, n in enumerate(NAMES) if r1["B"][c_].sum() < B1[n][0])
+    ok(und == 6 and "passages in and out per door per trip at the stop" in SUB and
+       "%s per 100 off type D's against %s on passages in and out" % ("%.1f" % r1["dev"], "%.1f" % S_["counter_check"]["golden"]["type_disagreement"]) in SUB,
+       "SF13 (F1) the blocks name the load as passages in and out per door per trip at the stop; each side's own puts %d "
+       "of 8 under their bands and the blocks carry its refuting type disagreement, %.1f against %.1f" % (
+           und, r1["dev"], S_["counter_check"]["golden"]["type_disagreement"]))
     logs = ["log above %d" % j for j in range(1, 6)] + ["log of one plus the load above 3", "log of one plus the load above 5"]
     lr = {nm: crow(nm) for nm in logs}
     ok(all(not v["admitted"] and v["files"] == F["call"] for v in lr.values()),
@@ -328,22 +388,44 @@ def main():
     ok(round(cw[m2], 2) == S_["corrected_weights"]["rate"]["Garrow"] == 11.39 and in2(Bg, eg) == 8,
        "SF20 step 2 with the bands weighted by the corrected boardings: Garrow %.2f against %.2f, all eight inside" % (
            cw[m2], F["no_fare_pct"]["Garrow"]))
+    n_ck, _ = core.cells(D, np.ones(len(D), bool))
+    ck = 100 * (n_ck * eg).sum(1) / n_ck.sum(1)
+    out_ck = sum(1 for c_, n in enumerate(NAMES) if not B2[n][0] <= ck[c_] <= B2[n][1])
+    ok((round(ck[m1], 2), round(ck[m2], 2)) == (8.66, 11.87) and out_ck == 7 and funds(core.loss(Bg, eg, G)) == F["call"]
+       and "never by the riders the officers checked" in SUB and "the share of its riders" in SUB,
+       "SF20 (F3) weighted by the riders the officers checked: Ashby %.2f, Garrow %.2f, %d of 8 out of band, the same call "
+       "(lost revenue sums band by band); the blocks pin the weighting by riders" % (ck[m1], ck[m2], out_ck))
+    Lf = lambda gr: (Bg * eg).sum(1) * gr * fl["fare"]
     fy = reader.plan_factor(plan, "full_year")
-    Lfy = (Bg * eg).sum(1) * fy * fl["fare"]
-    ok(int((fy != g3).sum()) == 7 and round(float(fy[NAMES.index("Brook")]), 3) == 1.080 and funds(Lfy) == F["call"],
-       "SF21 counting every change for the whole year moves %d of 8 factors (Brook %.3f against %.3f) and files the set" % (
-           int((fy != g3).sum()), fy[NAMES.index("Brook")], g3[NAMES.index("Brook")]))
-    uw = core.plan_factor(w["G"]["plan"], "unweighted")
-    Luw = (Bg * eg).sum(1) * uw * fl["fare"]
-    ok(int((uw != g3).sum()) == 5 and np.abs(uw - g3).max() <= 0.001 + 1e-9 and funds(Luw) == F["call"],
-       "SF22 the plain average of a corridor's two routes moves %d of 8 factors by %.3f at most and files the set" % (
-           int((uw != g3).sum()), np.abs(uw - g3).max()))
-    num, den = np.zeros(R), np.zeros(R)
-    for x in plan:
-        num[x["c"]] += x["hours"] * x["chg"] / 100.0 * core.MONTHS[x["month"]] / 12.0
-        den[x["c"]] += x["hours"]
-    gu = (1 + core.PLAN_TREND) * (1 + core.PLAN_ELAST * num / den)
-    Lu = (Bg * eg).sum(1) * gu * fl["fare"]
+    ok(int((fy != g3).sum()) == 8 and (round(float(fy[m1]), 3), round(float(fy[m2]), 3)) == (1.059, 0.959) and
+       funds(Lf(fy)) == F["call"] and fy.tolist() == [F["factor_readings"]["full_year"][n] for n in NAMES],
+       "SF21 counting every change for the whole year moves %d of 8 factors (Ashby %.3f against %.3f, Garrow %.3f "
+       "against %.3f) and files the set" % (int((fy != g3).sum()), fy[m1], g3[m1], fy[m2], g3[m2]))
+    wkd = reader.plan_factor(plan, "weekdays")
+    ok(np.array_equal(wkd, g3) and wkd.tolist() == [F["factor_readings"]["weekdays"][n] for n in NAMES],
+       "SF21 and SF25 the months weighted by their weekdays in 2027 give the same eight factors")
+    uw = reader.plan_factor(plan, "unweighted")
+    ok(int((uw != g3).sum()) == 3 and np.abs(uw - g3).max() <= 0.004 + 1e-9 and funds(Lf(uw)) == F["call"] and
+       round(float(uw[NAMES.index("Calder")]), 3) == 0.977 and uw.tolist() == [F["factor_readings"]["unweighted"][n] for n in NAMES],
+       "SF22 the plain average of a corridor's two routes moves %d of 8 factors (Calder %.3f against %.3f) and files the set" % (
+           int((uw != g3).sum()), uw[NAMES.index("Calder")], g3[NAMES.index("Calder")]))
+    to = reader.plan_factor(plan, "trips_only")
+    ok(int((to != g3).sum()) == 8 and funds(Lf(to)) == F["call"] and
+       to.tolist() == [F["factor_readings"]["trips_only"][n] for n in NAMES] and
+       docs.PLAN_BASIS[1].startswith("A corridor's weekday service hours are the scheduled running time"),
+       "SF24 a change sized in weekday trips in place of weekday service hours moves %d of 8 factors (Ashby %.3f) and files "
+       "the set; the Planning basis defines service hours as running time" % (int((to != g3).sum()), to[m1]))
+    ok("the average over the twelve months of 2027" in docs.PLAN_BASIS[2] and np.array_equal(wkd, g3),
+       "SF25 the months of 2027 as twelfths (the basis's average over the twelve months) or by their weekdays: same figures")
+    ra = reader.plan_factor(plan, "route_avg")
+    dd = np.abs(ra - g3)
+    ok(int((ra != g3).sum()) == 7 and 0.001 - 1e-9 <= dd[dd > 0].min() and dd.max() <= 0.003 + 1e-9 and
+       funds(Lf(ra)) == F["call"] and "carries that band's scheduled running time" in docs.PLAN_BASIS[3] and
+       ra.tolist() == [F["factor_readings"]["route_avg"][n] for n in NAMES],
+       "SF26 an added or withdrawn trip at the route's average running time moves %d of 8 factors by 0.001 to 0.003 and "
+       "files the set; the basis gives it its band's running time" % int((ra != g3).sum()))
+    gu = reader.plan_factor(plan, rnd=False)
+    Lu = Lf(gu)
     near = min(abs(lost / line - 1))
     ok(funds(Lu) == F["call"] and round(100 * near, 1) == 8.1 and NAMES[int(np.argmin(abs(lost / line - 1)))] == "Ashby",
        "SF23 the factor unrounded files the same set; the nearest corridor, Ashby, is %.1f per cent from its line" % (100 * near))
@@ -363,7 +445,7 @@ def main():
     ok(in1(Braw) == 0, "R2 hurried: boardings as recorded, none of the eight inside step 1's bands (Ashby %.0f)" % Braw[m1].sum())
     ok(in2(Braw, ER["stratified"]) == 0, "R3 hurried: the recorded share by corridor and band, none of the eight inside "
        "step 2's bands (Garrow %.2f)" % (100 * core.share(Braw, ER["stratified"])[m2]))
-    ok(int((fy == g3).sum()) == 1, "R4 hurried: every change for the whole year, 1 of 8 factors exact")
+    ok(int((fy == g3).sum()) == 0, "R4 hurried: every change for the whole year, 0 of 8 factors exact")
     reflex = core.loss(Braw, ER["stratified"], G)
     ok(funds(reflex) == F["recorded_call"] == ["Brook", "Calder"], "R5 and R6 hurried: the records read as they stand "
        "fund Brook and Calder only")
@@ -426,7 +508,15 @@ def main():
     prm_ = open(os.path.join(TASK, "prompt.txt"), encoding="utf-8").read()
     ok("when they see no inspector about" in prm_ and SUB.count("when they see no inspector about") >= 2,
        "the prompt's phrase, mirrored in the Supplementary Questions and the Step-by-Step")
-    ok(S_["variants"] == 971 and "971 pairs" in SUB, "the battery is 971 variants, one call")
+    ok(S_["variants"] == 971 and S_["battery_pairs"] == 972 and "972 pairs, the base pair one of them, so 971 variants" in SUB,
+       "the battery is 972 pairs, the golden one of them: 971 variants, one call")
+    ttr = list(csv.DictReader(open(os.path.join(T, pack.FILES["timetable"]), encoding="utf-8")))
+    hm_ = re.compile(r"^(?:[01]\d|2[0-4]):[0-5]\d$")
+    ok(all(hm_.match(r_["departs"]) and hm_.match(r_["arrives"]) and r_["departs"] < "24:00" for r_ in ttr) and
+       all(re.match(r"^WK26-\d{5}$", r_["trip_id"]) and re.match(r"^\d+-\d{2}$", r_["block"]) and
+           r_["block"].split("-")[0] == r_["route"] for r_ in ttr) and
+       all(r_["direction"].startswith("To ") for r_ in ttr),
+       "realism: the timetable's times are HH:MM (past midnight as 24:MM), trip ids and blocks in the scheduler's form")
     # ------------------------------------------------------------------ realism sweep
     apc = list(csv.DictReader(open(os.path.join(T, pack.FILES["apc"]), encoding="utf-8")))
     per = [max(int(r_["pass_on"]), int(r_["pass_off"])) / int(r_["trips"]) for r_ in apc if int(r_["trips"]) > 0]

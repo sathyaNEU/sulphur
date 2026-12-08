@@ -1,20 +1,23 @@
 # leak check, task3
 
-**Verdict: REVIEW.** 14 files read, 53 golden figures and 0 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 15 files read, 53 golden figures and 0 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: condition, recorded, garrow, missed, revenue, reflex, result, calder, graded, conditions, golden, vehicle, strongest, misses, counters, sensor, record, counter, standard, dunmore, routes, generous, uniformed, stumps, effort
+Stump terms swept: condition, garrow, recorded, calder, missed, revenue, reflex, result, graded, conditions, misses, golden, vehicle, strongest, counters, sensor, counts, record, counter, standard, routes, generous, nothing, uniformed, stumps
 
 ## 4 design-note vocabulary (REVIEW 2)
 - **REVIEW** `counting_standard.pdf`: 10 of 25 stump-paragraph terms appear (condition, recorded, revenue, result, conditions, vehicle); read whether the document names the move
-- **REVIEW** `revenue_protection_policy.pdf`: 10 of 25 stump-paragraph terms appear (recorded, garrow, revenue, calder, vehicle, record); read whether the document names the move
+- **REVIEW** `revenue_protection_policy.pdf`: 10 of 25 stump-paragraph terms appear (garrow, recorded, calder, revenue, vehicle, counts); read whether the document names the move
+
+## 9 dates after the setting (INFO 1)
+- **INFO** `-`: no --asof given, sweep skipped (pass the fiction's as-of date)
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
 ## 12 client quality check (INFO 2)
-- **INFO** `-`: 14 usable files (10 or more required)
+- **INFO** `-`: 15 usable files (10 or more required)
 - **INFO** `-`: 3 file categories: document, image or presentation, spreadsheet (2 or more required)
 
 ## 1 file names (clean)
@@ -30,8 +33,6 @@ Stump terms swept: condition, recorded, garrow, missed, revenue, reflex, result,
 ## 7 hidden content (clean)
 
 ## 8 column names (clean)
-
-## 9 dates after the setting (clean)
 
 ## 11 prompt gate (clean)
 

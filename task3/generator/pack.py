@@ -39,7 +39,7 @@ FILES = {"apc": "apc_stop_counts_2026.csv", "checks": "inspection_checks_2024_20
          "fleet": "fleet_sensor_register.csv", "stops": "stop_register.csv", "routes": "route_register.csv",
          "ledger": "fare_ledger_2026.csv", "otp": "on_time_performance_2026.csv",
          "faults": "handheld_fault_log_2024_2026.csv", "feedback": "customer_feedback_2024_2026.csv",
-         "map": "network_map_2026.png"}
+         "map": "network_map_2026.png", "timetable": "weekday_timetable_2026.csv"}
 DISTRACTORS = [FILES["otp"], FILES["faults"], FILES["feedback"]]
 SEED = WD.SEED
 MONTHS = ["2026-%02d" % (m + 1) for m in range(12)]
@@ -271,6 +271,71 @@ def route_rows(w):
     return rows
 
 
+# ------------------------------------------------------------------------------------------- weekday timetable
+TT_HEAD = ["trip_id", "route", "direction", "time_band", "departs", "arrives", "block"]
+# departure windows of the four time bands (PCS-2 section 2.1), minutes after midnight; the evening's last departure
+# leaves by 23:40
+TT_WINDOW = [(360, 540), (540, 900), (900, 1110), (1110, 1420)]
+
+
+def place(stop):
+    """The place a direction is named by: the terminal, exchange or station at a route's end, else the cross street."""
+    pub = stop["pub"]
+    if " Bay " in pub:
+        return pub.split(" Bay ")[0]
+    return pub.split(" at ", 1)[1]
+
+
+def hhmm(m):
+    return "%02d:%02d" % (m // 60, m % 60)
+
+
+def timetable_rows(w):
+    """The 2026 weekday timetable as the scheduling system exports it: one row per weekday trip, core.py's trips by
+    route, direction and band (plan n) each running core.py's scheduled time (plan rt) from first stop to last;
+    departures spread through the band on the scheduler's own stream; vehicle blocks chained trip to trip at the ends
+    with a layover of six minutes or more."""
+    PL = w["G"]["plan"]
+    n, rt = PL["n"], PL["rt"]
+    q = np.random.default_rng(105_000 + SEED)
+    rows = []
+    for R_ in sorted(w["routes"], key=lambda R_: R_["new"]):
+        k = R_["k"]
+        st = w["stops"][k]
+        dname = ["To " + place(st[-1]), "To " + place(st[0])]
+        trips = []
+        for d in (0, 1):
+            for b in range(core.B):
+                lo, hi = TT_WINDOW[b]
+                m = int(n[k, d, b])
+                h = (hi - lo) / float(m)
+                off = q.uniform(0.15, 0.85) * h
+                for i in range(m):
+                    dep = int(lo + off + i * h + q.integers(-2, 3))
+                    dep = min(max(dep, lo), hi - 1)
+                    trips.append(dict(d=d, b=b, dep=dep, arr=dep + int(rt[k, d, b])))
+        trips.sort(key=lambda t: (t["dep"], t["d"]))
+        blocks = []                                   # each block: [last direction, free from]
+        for t in trips:
+            pick = None
+            for j, bl in enumerate(blocks):
+                if bl[0] != t["d"] and bl[1] + 6 <= t["dep"]:
+                    pick = j
+                    break
+            if pick is None:
+                blocks.append([t["d"], t["arr"]])
+                pick = len(blocks) - 1
+            else:
+                blocks[pick] = [t["d"], t["arr"]]
+            t["blk"] = pick + 1
+        for t in sorted(trips, key=lambda t: (t["d"], t["dep"])):
+            rows.append([None, R_["new"], dname[t["d"]], WD.BAND_LABEL[t["b"]], hhmm(t["dep"]), hhmm(t["arr"]),
+                         "%d-%02d" % (R_["new"], t["blk"])])
+    for i, r_ in enumerate(rows):
+        r_[0] = "WK26-%05d" % (10001 + 7 * i)
+    return rows
+
+
 # ------------------------------------------------------------------------------------------- fare ledger
 PRODUCTS = [("AM-M", "Adult monthly pass", 112.00), ("YT-M", "Youth monthly pass", 84.00),
             ("SR-M", "Senior monthly pass", 56.00), ("PP-M", "Post-secondary term pass (per month)", 71.50),
@@ -473,6 +538,7 @@ def write_all(target, w=None):
     _write(os.path.join(target, FILES["faults"]), FAULT_HEAD, fault_rows(w))
     _write(os.path.join(target, FILES["feedback"]), FEEDBACK_HEAD, feedback_rows(w))
     network_map(w, os.path.join(target, FILES["map"]))
+    _write(os.path.join(target, FILES["timetable"]), TT_HEAD, timetable_rows(w))
     return dict(apc=fa, checks=fc, order=order, n_apc=len(apc), n_checks=len(chk))
 
 

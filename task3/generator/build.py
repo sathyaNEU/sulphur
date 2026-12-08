@@ -36,6 +36,7 @@ EXPORTED = {
     F["faults"]: dt.datetime(2027, 1, 7, 18, 17, 30, tzinfo=UTC),
     F["feedback"]: dt.datetime(2027, 1, 6, 20, 55, 14, tzinfo=UTC),
     F["map"]: dt.datetime(2026, 5, 6, 17, 12, 26, tzinfo=UTC),
+    F["timetable"]: dt.datetime(2027, 1, 11, 14, 2, 37, tzinfo=UTC),
 }
 
 

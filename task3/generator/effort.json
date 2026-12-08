@@ -9634,14 +9634,14 @@
      "Holt": 1.004
     },
     "quick": {
-     "Ashby": 1.055,
-     "Brook": 1.08,
-     "Calder": 0.965,
-     "Dunmore": 0.971,
-     "Elm": 1.032,
-     "Fenner": 1.044,
-     "Garrow": 0.972,
-     "Holt": 1.004
+     "Ashby": 1.059,
+     "Brook": 1.062,
+     "Calder": 0.972,
+     "Dunmore": 0.983,
+     "Elm": 1.04,
+     "Fenner": 1.049,
+     "Garrow": 0.959,
+     "Holt": 0.995
     },
     "thorough": {
      "Ashby": 1.047,
