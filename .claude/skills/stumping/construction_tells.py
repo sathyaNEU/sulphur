@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""construction_tells.py: automated Holistic Audit v4 Part D.3 Construction-Tell & Catch Scanner.
+"""construction_tells.py: automated Holistic Audit v6 Part D step 3 Construction-Tell & Catch Scanner.
 
     python3 .claude/skills/stumping/construction_tells.py taskNN
 
 Runs free, mechanical checks against taskNN/generator/core.py and taskNN/target.zip BEFORE upload to
-catch the exact synthetic construction tells that Holistic Audit v4 and human reviewers reject:
+catch the exact synthetic construction tells that Holistic Audit v6 and human reviewers reject:
   1. Dead-zone / empty-band splits in generator code (e.g., uniform(a, c1) beside uniform(c2, b)
      where c2 > c1, carving an unnatural gap around a round threshold like 24h).
   2. Exact zero-variance / constant synthetic delay, penalty, or lag variables in continuous
@@ -103,13 +103,13 @@ def scan_core_source(core_path):
             findings.append((
                 "FAIL",
                 "core.py dead-zone split: uniform(%.3g, %.3g) beside uniform(%.3g, %.3g) leaves an empty band "
-                "[%.3g, %.3g] around a threshold (Holistic Audit v4 Part D.3 construction tell)" % (a, b, c, d, b, c),
+                "[%.3g, %.3g] around a threshold (Holistic Audit v6 Part D step 3 construction tell)" % (a, b, c, d, b, c),
             ))
         elif a > d + 1e-6:
             findings.append((
                 "FAIL",
                 "core.py dead-zone split: uniform(%.3g, %.3g) beside uniform(%.3g, %.3g) leaves an empty band "
-                "[%.3g, %.3g] around a threshold (Holistic Audit v4 Part D.3 construction tell)" % (a, b, c, d, d, a),
+                "[%.3g, %.3g] around a threshold (Holistic Audit v6 Part D step 3 construction tell)" % (a, b, c, d, d, a),
             ))
 
     # 2. Constant scalar multiplier added directly to a delay/duration array with zero stochastic draw

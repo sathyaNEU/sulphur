@@ -29,7 +29,11 @@ Run these in order and stop at the first failure:
    exits 0 on a build designed under the current skill (it runs `voice-check.py` on `prompt.txt` and `effort.py`
    on `generator/effort.json`). A build cut under the retired single-deep-step design shows the `doctrine` WARN:
    say plainly that the client returns that design since 2026-11-09 and that it should be re-rooted to a results
-   chain before upload; the author decides.
+   chain before upload; the author decides. Then the answer blocks' form: `python3
+   .claude/skills/submission-writeup/steps_block_check.py <task>` exits 0 (the form of 2026-12-07: no Critical
+   Components, three or more `Independent step N` sections each ending on its result, no step using another's, the
+   Alternative Answers / Paths box), and `stump_block_check.py <task>` exits 0 once both responses are saved. A FAIL
+   stops the approval: the client approves only tasks in this form.
 4. **The leak report.** `<task>/leak_check_report.md` must exist and its verdict line must not read
    LEAK. If it is missing, run `python3 .claude/skills/leak-check/leak.py <task> --quiet` and read
    the verdict. REVIEW passes only if every REVIEW line is answered in the design note; say which

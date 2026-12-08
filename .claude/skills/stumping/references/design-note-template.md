@@ -67,10 +67,10 @@ Lesson: <what a model learns by getting every result right, and why no build on 
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R1 | <the result, a figure, set or table> | <one of the fourteen areas> | <the data or the stated convention> | <exact, or the range reasonable methods span> | <deep class: what a careful run in a hurry files instead> | - | <Component 1, Ask 3, Recommendation> |
+| R1 | <the result, a figure, set or table> | <one of the fourteen areas> | <the data or the stated convention> | <exact, or the range reasonable methods span> | <deep class: what a careful run in a hurry files instead> | - | <Step 1 result, Ask 3 (step 2), Recommendation> |
 
-Carry-forward: <which stumps each graded figure falls with (most sit downstream of two or more), and the one
-figure each stump owns>
+Carry-forward: <which independent step each graded figure belongs to and which of that step's stumps move it; no
+figure graded across steps (a figure two steps move is Combine work, never asked for)>
 
 ## Hidden factor record
 

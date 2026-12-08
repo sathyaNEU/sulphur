@@ -248,7 +248,9 @@ def columns_of(path, text):
 
 def submission_answers(sub):
     """Numbers and names from the Final Recommendation and Supplementary Questions blocks of submission.md (Mark's
-    numbered blocks 1 and 4 on an older build)."""
+    numbered blocks 1 and 4 on an older build), and from the Step-by-Step's result lines: on the form of 2026-12-07
+    each independent step ends on its result there and the Final Recommendation states no figure, so the step
+    results are golden figures too (the sub-steps' counts and the hurried figures are not)."""
     def block(names, number):
         parts = re.split(r"(?m)^(?=## )", sub)
         for part in parts:
@@ -258,8 +260,10 @@ def submission_answers(sub):
         return ""
     b1 = block(("final recommendation",), 1)
     b4 = block(("supplementary question", "deliverable answer"), 4)
+    b3 = "\n".join(l for l in block(("step-by-step",), 0).splitlines()
+                   if re.match(r"^\s*(?:\d+[.)]\s*|[-*]\s*)?(?:\*\*|_)?Result\b", l, re.I))
     nums = set()
-    for blk in (b1, b4):
+    for blk in (b1, b4, b3):
         for n in NUM.findall(blk):
             s = n.replace(",", "").lstrip("+")
             try:
@@ -274,7 +278,7 @@ def submission_answers(sub):
     call = re.search(r"\*\*(.+?)\*\*", b1)
     call = call.group(1) if call else ""
     names = set()
-    for blk in (b1, b4):
+    for blk in (b1, b4, b3):
         for m in re.finditer(r"\b([A-Z][a-z]+(?:[ '][A-Z][a-zA-Z']+){1,4})\b", blk):
             if m.group(1).split()[0] not in ("The", "Not", "We", "Each", "Per", "For", "Deliverable", "Final", "Critical", "Step", "Supplementary"):
                 names.add(m.group(1))

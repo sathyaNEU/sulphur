@@ -1156,16 +1156,24 @@ def check_throughout(task_dir, note_text, secs, dupes):
             "name the move beyond that the result needs: " + ", ".join(unmade))
         cf = labelled(rc, "Carry-forward")
         row("carry-forward stated", bool(cf) and len(cf) >= 20, (cf or "missing")[:110] if cf else
-            "no `Carry-forward:` line: which stumps each graded figure falls with, and the one figure each stump "
-            "owns (the grader compares every figure to the golden)")
+            "no `Carry-forward:` line: which step each graded figure belongs to and which stumps move it (the "
+            "grader compares every figure to the golden)")
         graded = [r["graded"].lower() for r in res]
         nogr = [r["id"] for r in res if not r["graded"]]
         row("every result graded in an answer block", not nogr,
             "every row" if not nogr else "no answer block on: " + ", ".join(nogr))
-        comp = sum(1 for g in graded if "component" in g)
-        row("critical components among the results", comp >= 2,
-            "%d results graded as critical components" % comp if comp >= 2 else
-            "%d result(s) graded as a critical component; the components carry the most rubric weight" % comp)
+        if v6_binds(task_dir):
+            # The spec of 2026-12-07: no Critical Components; each independent step's result is graded on its own.
+            stepped = sorted({int(n) for g in graded for n in re.findall(r"\bstep\s*(\d+)", g)})
+            row("independent steps graded among the results", len(stepped) >= 3,
+                "%d independent step(s) graded (%s)" % (len(stepped), ", ".join("step %d" % n for n in stepped) or
+                "none") + ("" if len(stepped) >= 3 else "; the Graded as column names each result's step (Step 1 "
+                "result, Ask 2), three or more steps, the page of 12/07"))
+        else:
+            comp = sum(1 for g in graded if "component" in g)
+            row("critical components among the results", comp >= 2,
+                "%d results graded as critical components" % comp if comp >= 2 else
+                "%d result(s) graded as a critical component; the components carry the most rubric weight" % comp)
 
     # Hidden factor record: the client's three conditions, plus the factor built only where it decides.
     hf = section(secs, "Hidden factor record") or ""
