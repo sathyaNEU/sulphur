@@ -21,7 +21,9 @@ What is frozen, by mode:
   rubric       the ask side is expected to move. The prompt's first question sentence (the call) is
                frozen; the ask sentences may change.
 
---allow names figures.json keys (dotted paths) the author has accepted moving, each with its reason in
+--allow names figures.json keys (dotted paths) the author has accepted moving, separated by commas, or by
+semicolons when a key holds a comma; a key ending in * allows every key it begins; the flag may repeat. A
+number in a Result line or an ask file that an allowed figure rounds to, before or after, is not a move. Each key has its reason in
 the design note's `## Tried and rejected` or fork table. Exit 0 when nothing frozen moved, 1 when
 something did (each change printed), 2 on a usage error or a missing snapshot.
 """
@@ -57,7 +59,7 @@ def read(path):
 
 MARKER = re.compile(r"(?m)^[ \t]*(?:[0-9]{1,2}[.)]|[-*+])[ \t]+")
 # the line that ends each Independent step in the Step-by-Step (the spec of 2026-12-07): "Result: ...", "**Result**"
-RESULT_LINE = re.compile(r"^[ \t]*(?:[-*+][ \t]+)?(?:\*\*|_)?Result\b", re.I)
+RESULT_LINE = re.compile(r"^[ \t]*(?:(?:[-*+]|[0-9]{1,2}[.)])[ \t]+)?(?:\*\*|_)?Result\b", re.I)
 
 
 def numbers(text):
@@ -194,6 +196,29 @@ def check(t, d, mode, allow):
         return 2
     old, new = json.load(open(p)), take(t, d)
     bad, notes = [], []
+    keys = set(old["figures"]) | set(new["figures"])
+    ok = {k for k in keys if k in allow or any(a.endswith("*") and k.startswith(a[:-1]) for a in allow)}
+    vals = []
+    for k in ok:
+        for f in (old["figures"], new["figures"]):
+            try:
+                vals.append(float(norm(f.get(k, ""))))
+            except ValueError:
+                pass
+
+    def unexplained(nums):
+        """the numbers no allowed figure explains (one rounds to it at the number's own decimals)."""
+        out = []
+        for n in nums:
+            q = len(n.split(".")[1]) if "." in n else 0
+            try:
+                x = float(n)
+            except ValueError:
+                out.append(n)
+                continue
+            if not any(abs(round(v, q) - x) < 1e-9 for v in vals):
+                out.append(n)
+        return out
 
     def frozen(label, a, b):
         if a != b:
@@ -201,9 +226,9 @@ def check(t, d, mode, allow):
 
     frozen("Final Recommendation numbers", old["rec"], new["rec"])
     frozen("Critical Components numbers", old["cc"], new["cc"])
-    frozen("Independent step results", old.get("results", []), new.get("results", []))
+    frozen("Independent step results", unexplained(old.get("results", [])), unexplained(new.get("results", [])))
     for k in old["main_keys"]:
-        if k in allow:
+        if k in ok:
             continue
         frozen("main-call figure %s" % k, old["figures"].get(k), new["figures"].get(k))
     frozen("stump sentence (pipeline.json)", old["stump"], new["stump"])
@@ -218,7 +243,7 @@ def check(t, d, mode, allow):
     ask_moves = []
     for f in sorted(set(old["answers"]) | set(new["answers"])):
         a, b = old["answers"].get(f), new["answers"].get(f)
-        if a != b:
+        if a is None or b is None or unexplained(a) != unexplained(b):
             ask_moves.append(f)
     fig_moves = sorted(k for k in set(old["figures"]) | set(new["figures"])
                        if k not in old["main_keys"] and old["figures"].get(k) != new["figures"].get(k))
@@ -226,7 +251,7 @@ def check(t, d, mode, allow):
         for f in ask_moves:
             bad.append("Supplementary answers for %s moved (a determinism repair moves no graded figure)" % f)
         for k in fig_moves:
-            if k in allow or old["figures"].get(k) is None:
+            if k in ok or old["figures"].get(k) is None:
                 continue
             frozen("figure %s" % k, old["figures"].get(k), new["figures"].get(k))
     else:
@@ -261,7 +286,8 @@ def main(argv):
         if a == "--mode" and i + 1 < len(argv):
             mode = argv[i + 1]
         if a == "--allow" and i + 1 < len(argv):
-            allow = {x.strip() for x in argv[i + 1].split(",") if x.strip()}
+            v = argv[i + 1]
+            allow |= {x.strip() for x in v.split(";" if ";" in v else ",") if x.strip()}
     if mode not in ("determinism", "rubric"):
         print("freeze.py check: --mode determinism or --mode rubric")
         return 2
