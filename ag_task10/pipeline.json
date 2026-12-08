@@ -19,8 +19,9 @@
     "core": "34/34 CORE PASS level 5 (v4-ECF single-drop 40/40/40, two-drop 28/28/28, reflex 17)",
     "leak_reader": "CLEAR (v2 isolated leak-reader, all 6 mechanical REVIEW items harmless)",
     "determinism_judge": "DETERMINISTIC / APPROVE (Pass 2: 0/62 mismatches, 0 unpinned forks across 33 forks and 10 perturbations, giveaway PASS; Step 2 prose fix applied verbatim and re-gated 13/13 PASS)",
+    "prompt_polish": "Tightened prompt.txt to cut Signal 4 (redundant 3rd summary sentence), Signal 7 (split deck and workbook into separate sentences without 5-item inventory), and AI scan C ('stand adequate'); re-gated 13/13 PASS (0 FAIL, 3 WARN) with target.zip, golden.zip, and submission.md unchanged",
     "manifest_md5": {
-      "prompt.txt": "c71e4bc8e89ae21977b83541c971f3dd",
+      "prompt.txt": "f02241353543c98c40bbaa8fac331da6",
       "target.zip": "01e8655cc34e019a14c198a094dba0a0",
       "submission.md": "e8d11d206364498e0008ddbcb7301599"
     }
