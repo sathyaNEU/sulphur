@@ -1,11 +1,11 @@
 {
  "task": "task35",
- "status": "BUILD",
+ "status": "READY",
  "domain": "accounting-audit-forensic",
  "subdomain": "forensic-investigation",
  "objective": "anomaly-detection",
- "stage": 4,
- "stage_name": "check",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-08",
  "doctrine": "throughout",
  "architecture": 1,
@@ -46,27 +46,33 @@
   {
    "date": "2026-12-08",
    "event": "judge pass 3 FIX_NOW on core 62b9891: step 2 graded at s117 and s153 (x_s122 dropped from grading); the S2 battery is the full grid (five chance bases, windows 15 to 40, floors any to 0.8), value-cells-only nettings refused by their placebo's chance across the day (80 forms, chi-square 357 to 2,228 on 12 df on the pack); pack bands x_s117 26.51 to 45.43 (core 26.45 to 45.22), x_s153 55.35 to 63.86 (core 55.34 to 63.96); 7,650 readings all filing the golden set, nearest 18.08 at s140; the blocks give each basis its grid, define a week either side and 45 minutes either side, state the cells and windows behind the route figures and the one-half cut as the analysis's convention; checks.py 79 assertions; precut 0; gates.py --full 0 FAIL, 1 WARN (heart); target.zip 3b00f9b1f63bbabc644bc2e17913a475 (byte-identical), task35_golden.zip 64e6d1d5fb139a4c505291d4c55bd690"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "judge pass 4 DETERMINISTIC on the final cut (commit 5029407, core 62b9891); READY: target.zip 3b00f9b1f63bbabc644bc2e17913a475, task35_golden.zip 64e6d1d5fb139a4c505291d4c55bd690, prompt.txt a95941f8d4d0b8c2efd7f1ca1569e8ff; gates.py --full 0 FAIL, 1 WARN (heart); leak CLEAN (leak.py and the reader's two reads); the judge's one FIX_NOW (two figures of set-aside chance-model forms, s117 46.23 and 34.87, quoted under a definition that does not reproduce them) closed by dropping them from the blocks; the Routes sheet keeps the generator's figures; gates.py 0 FAIL, 1 WARN (heart)"
   }
  ],
  "analysis_type": "Anomaly Detection",
  "level": 4,
- "call": "covert refund review in 2027 for s117, s122 and s131; no review for s104, s140 and s153 (2026 no-receipt refunds left after in-store web hand-backs, exchange refunds and deposits paid back on cancelled special orders, against the 30 thousand pound line, generator/core.py: s117 81.8, s131 67.6, s122 60.3, s153 3.8, s104 -2.0, s140 -2.7)",
- "steps": "step1 hard (S1: each store's share of the chain's in-store web hand-backs, fitted by regressing weekly no-receipt refunds on the chain's hand-back series with own sales, not a share of till sales); step2 hard (S2: exchange refunds as refund-then-sale pairs netted of chance sales by a fitted till-clock chance model, not raw pairing); step3 demanding (each studio store's 2026 deposits paid back on cancelled special orders, by the roll-forward of its open deposits, graded at s117 and s140); the chain's 2026 hand-back total a small ask",
+ "call": "covert refund review in 2027 for s117, s122 and s131; no review for s104, s140 and s153 (2026 no-receipt refunds left after in-store web hand-backs, exchange refunds and deposits paid back on cancelled special orders, against the 30 thousand pound line: s117 81.8, s131 67.7, s122 60.3, s153 3.8, s104 -2.0, s140 -2.7)",
+ "steps": "step1 hard (S1: each store's share of the chain's in-store web hand-backs, fitted by regressing weekly no-receipt refunds on the chain's hand-back series with own sales, not a share of till sales; graded q_s104, q_s122, q_s131); step2 hard (S2: exchange refunds as refund-then-sale pairs netted of the sales a refund till rings anyway by a fitted chance model, not raw pairing; graded x_s117 and x_s153, stores no one raw setting lands together); step3 demanding (each studio store's 2026 deposits paid back on cancelled special orders by the roll-forward of its open deposits, graded d_s117 and d_s140); the chain's 2026 hand-back total a small ask",
  "core": {
   "file": "generator/core.py",
   "seed": 3535,
   "exit": 0,
   "last_line": "CORE PASS level 4  task35",
   "date": "2026-12-08",
-  "seconds": 20,
+  "seconds": 36,
   "rubric": "v6",
-  "prices": "golden 100; step1 lost alone 58; step2 lost alone 58; both hard steps lost 30; reflex 30; rigorous 30; calibrated 39; cut-off 30; generous 30; hedge 30; value match equal split 19; value match unique 38; one-fact S1 keeps 33 per cent of step 1, S2 0 per cent of step 2",
-  "nearest_approach": "judge's measure, every admitted reading of the three steps stacked: 18.71 (s140: 2025-26 calendar-month levels, reverse-order baseline at 20 minutes and any value, chain total as booked in) against twice the largest step range 41.98 (step 1 at s140): NOT MET; held per store at s104 (26.5 against 15.86) and s117 (39.3 against 38.68); every stacked reading files the golden set",
-  "battery": "2,520 stacked readings a store (18 share forms x 28 nettings x 5 chain totals; step 3 one answer); refused only on figures from the files: no own-trade control (shares sum 1.504), surge differences over the chain (0.416, 0.440), surge differences over the chain's surge excess (outside-weeks loading s140 t 9.1, s131 t -7.8), first differences (residual lag-one autocorrelation -0.60 to -0.42), 10-minute window (forward excess 4.9 se past it), full value (16.2 se under it), pooled other-till rate (chance by value 0.10 to 0.51, chi-square 2,300 on 5 df)",
+  "prices": "golden 100; step1 lost alone 58; step2 lost alone 58; both hard steps lost 30; reflex 30; rigorous 30; calibrated 39; cut-off 30; generous 30; hedge 30; value match equal split 24; value match unique 42",
+  "nearest_approach": "every admitted reading of the three steps stacked: 18.08 at s140 (2025-26, calendar-month levels beside the chain series | a week either side, 20 min, any value | chain total as booked in (placed back 0 days)) against twice the largest step range 41.98 (step 1 at s140): NOT MET under the stacked measure; every one of the 7650 stacked readings files the golden set",
+  "battery": "7650 stacked readings a store (18 share forms x 85 nettings x 5 chain totals; step 3 one answer); the S2 grid is five chance bases (the chance model, the other till, the reverse-order baseline, a week either side, 45 minutes either side) at windows 15 to 40 minutes and value floors any to 0.8, plus value-cells-only forms and three gap mixtures; refused only on figures from the files: completeness, the pooled rate, a value-weighted chance of one half or more (the blocks' stated convention), value-cells-only nettings whose own placebo's chance differs across the day (80 forms, chi-square 357 to 2,228 on 12 df on the pack)",
   "falsification": "reverse-order pairs at s131: golden -2.02; raw 10 min any value 71.3, raw 10 min 0.8 of value 39.5, raw 15 min 0.7 of value 60.6",
   "independence": "graded step-1 shares identical with and without the deposit refunds (s104 4.917, s122 1.734, s131 4.466); graded exchange figures within 0.02 (s117 36.14 against 36.16); step 3 reads the ledger only",
   "value_matching": "2026 store-route returns 96,287; candidate refund lines of the return's value in its 1-to-3-day window median 37, mean 41.7, exactly one 0.04 per cent; unapplied deposits with exactly one candidate s117 10 of 916, s140 0 of 261; deposits by first match s117 40.87, s140 6.24, by unique matches 0.91 and 0.00, golden 16.02 and 6.61",
-  "store_numbering": "labels only: core.py output byte-identical with the numbering switched off"
+  "store_numbering": "labels only: core.py output byte-identical with the numbering switched off",
+  "commit": "62b9891",
+  "raw_grid": "no raw pairing rule (130 rules: 13 windows of 2 to 30 minutes, each at six value floors and at four value tolerances) lands both graded exchange figures inside the bands; one rule (15 minutes, value within 20 per cent) does under the house near-miss stretch of 1.5"
  },
  "precut": {
   "exit": 0,
@@ -84,7 +90,7 @@
   "date": "2026-12-08",
   "warns": "domain.house (Batch 5 client domain accounting-audit-compliance, not in the guard's client_domains enum), repeat.deliverables, skeleton.house_shell; each answered in the card's notes; re-registered after the step-3 repair"
  },
- "resume": "judge pass 4 on the final cut, then READY",
+ "resume": "upload: the author rewrites prompt.txt for voice (voice-check.py task35 --rewrite, then leak.py), uploads target.zip and takes the platform's two runs; then /triage-runs task35",
  "effort": {
   "date": "2026-12-08",
   "pair_estimate": 10.0,
@@ -94,12 +100,30 @@
  "leak": {
   "date": "2026-12-08",
   "verdict": "CLEAN",
-  "mechanical": "leak.py exit 0",
-  "reader": "pending (stage 4)"
+  "mechanical": "leak.py exit 0 on the final cut (asof 2027-01-08)",
+  "reader": "CLEAN, two reads (the second on target 3b00f9b1); filed under the report's solver's-eye read"
  },
  "duplicate_check": {
   "date": "2026-12-08",
   "surface": "PASS (one promoted pair, task19, back-fitted labels: gap, pattern and decision type on the cards)",
   "heart": "WARN (domain.house, repeat.deliverables, skeleton.house_shell, answered in the card's notes)"
- }
+ },
+ "determinism": {
+  "verdict": "DETERMINISTIC",
+  "passes": 4,
+  "report": "determinism_check_report_pass4.md (passes 1 to 3 in determinism_check_report.md, _pass2.md, _pass3.md)",
+  "date": "2026-12-08"
+ },
+ "thin": [
+  "level 4, not 5: step 3 is earned by every route, so both hard steps lost lands 30 and one lost lands 58",
+  "stacked margin: nearest approach 18.08 at s140 against twice the largest step range 41.98 (NOT MET under the stacked measure); single-winter surge forms flip the call and are refused by held-out loadings (s140 +1.70, t 9.1; s131 -1.69, t -7.8) and by the forward estimand; pooled winters keep the call (s140 left 24.4)",
+  "step 2 is lost only by a run that does not net chance at all (raw or tightened pairing): on the core world any netting at a window of 10 minutes or more in value cells lands both graded exchange figures (57 of 60 forms over five chance bases, three floors and windows 10 to 30), one pooled rate 27 of 48, a 5-minute window none; forms the blocks refuse (the pooled reverse-order baseline at 20 minutes and 0.8, s117 32.98 and s153 55.75; every value-cells-only form) score; the judge's pass 4 note",
+  "S2's worth at s131 is 3.0x (at the bar), S1's 3.1x",
+  "value match on unique matches earns 42; the cut-off at 5 minutes and full value lands x_s117 and keeps 43.75",
+  "S1's one-fact sentence keeps 33 per cent of step 1",
+  "the one-half chance cut is the blocks' stated convention; one raw rule (15 minutes, within 20 per cent of value) lands both graded exchange figures under the house near-miss stretch",
+  "the reader spreads weekly till sales over trading days for the daily share forms",
+  "guard heart WARN (domain.house, repeat.deliverables, skeleton.house_shell), answered in the card's notes",
+  "commit 62b9891's message gives the pack's chi-square range as 1,676 to 1,816; the measured range is 357 to 2,228 on the pack (360 to 1,816 in the core)"
+ ]
 }

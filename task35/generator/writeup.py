@@ -179,8 +179,8 @@ def main():
       "of one half or more over the six stores, because there the excess is the small difference of two large "
       "counts. That sets aside any value at 25, 30 and 40 minutes (chance %s, %s and %s) and 0.6 of value at 40 "
       "minutes (%s), for every basis; the settings kept reach %s at most. At 40 minutes and any value %s per cent "
-      "of refund value has a chance of 0.9 or more, and the chance model, in ten cells of chance each at its "
-      "value-weighted mean with k counting every sale at the till that day, puts s117 at %s. A "
+      "of refund value has a chance of 0.9 or more, so a figure there turns on the last detail of how the chance "
+      "is reckoned. A "
       "strict match, 3 minutes and within 5 per cent, finds s117 %s and s153 %s. LP-07 5.2 lets the replacement cost "
       "more or less, and the journal holds %s forward against %s reverse pairs within 5 per cent from 3 to 20 "
       "minutes, and %s against %s at 1.05 to 2 times the refund within 20 minutes." % (
@@ -192,7 +192,7 @@ def main():
           n(rff["reverse"], 0), n(rff["se"], 1), n(pl["lo"]), n(pl["hi"]), n(pl["chi"], 0), pl["df"],
           n(min(v["chi"] for v in vco), 0), n(max(v["chi"] for v in vco), 0), len(vco), n(ot20["lo"]), n(ot20["hi"]),
           n(ch[25]), n(ch[30]), n(ch[40]), n(c406), n(S2["largest kept chance"]),
-          n(c40["chance 0.9 or more pct"], 1), n(c40["s117"]),
+          n(c40["chance 0.9 or more pct"], 1),
           n(S2["strict 3 minutes 5 pct"]["s117"], 1), n(S2["strict 3 minutes 5 pct"]["s153"], 1),
           n(stt["3 to 20 minutes within 5 per cent"][0], 0), n(stt["3 to 20 minutes within 5 per cent"][1], 0),
           n(stt["within 20 minutes, 1.05 to 2 of value"][0], 0), n(stt["within 20 minutes, 1.05 to 2 of value"][1], 0)))
@@ -261,11 +261,11 @@ def main():
       "and 40 minutes by value floors of any value, 0.6, 0.7 and 0.8 of the refund. Kept: 15 and 20 minutes at every "
       "floor, 25 and 30 minutes at 0.6 to 0.8, and 40 minutes at 0.7 and 0.8, sixteen settings, plus the cell "
       "chance as a plain mean or in twenty cells at 20 minutes and 0.8: s117 %s, s153 %s. Set aside by the one-half "
-      "convention of sub-step 4: any value at 25, 30 and 40 minutes (chance %s, %s, %s; at 40 minutes s117 %s) and "
-      "0.6 at 40 minutes (%s; s117 %s). Set aside by completeness: 10 minutes at 0.8 and full value or more at 25 "
+      "convention of sub-step 4: any value at 25, 30 and 40 minutes (chance %s, %s, %s) and "
+      "0.6 at 40 minutes (%s). Set aside by completeness: 10 minutes at 0.8 and full value or more at 25 "
       "minutes (sub-step 4). The review set is the same under every kept setting." % (
           rng([v["s117"] for v in cmv]), rng([v["s153"] for v in cmv]), n(ch[25]), n(ch[30]), n(ch[40]),
-          n(c40["s117"]), n(c406), n(rf2["chance model, 40 min, 0.6 of value"]["s117"])))
+          n(c406)))
     w("3. A placebo as the chance, on the same sixteen settings, netted within the six refund-value cells (under 15, "
       "15 to 25, 25 to 35, 35 to 50, 50 to 75, and 75 pounds and over) by three parts of the trading day (opening to "
       "11:00, 11:00 to 15:00, 15:00 to close), each cell's chance the value-weighted share of its refunds whose "
