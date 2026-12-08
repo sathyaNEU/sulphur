@@ -47,6 +47,10 @@ def blocks(F):
     up = [b for b in BOOKS if act[b] == "top up"]
     rel = [b for b in BOOKS if act[b] == "release"]
     hold = [b for b in BOOKS if act[b] == "hold"]
+    # the Final Recommendation's rejected reading, as the figures file it: every step read off its own history
+    reflex = dict(zip(BOOKS, [a.split(": ")[1] for a in F["lattice"]["S1+S2+S3"]["answer"]]))
+    assert [b for b in BOOKS if reflex[b] != act[b]] == ["Variable owner-occupier", "Investor", "Eastlake legacy"] \
+        and (reflex["Variable owner-occupier"], reflex["Investor"], reflex["Eastlake legacy"]) == ("top up", "release", "release"), reflex
     L = []
     w = L.append
     w("# Home lending allowance review at 31 December 2026")
@@ -83,8 +87,8 @@ def blocks(F):
     w("   a. %s." % "; ".join(ranged(F, "pd_io", b) for b in IO_BOOKS[:2]))
     w("   b. %s." % "; ".join(ranged(F, "pd_io", b) for b in IO_BOOKS[2:]))
     w("4. The loss given default by book, per cent of balance:")
-    w("   a. %s." % "; ".join(ranged(F, "sev", b) for b in BOOKS[:3]))
-    w("   b. %s." % "; ".join(ranged(F, "sev", b) for b in BOOKS[3:]))
+    w("   a. The four books secured on metropolitan property: %s." % "; ".join(ranged(F, "sev", b) for b in BOOKS[:4]))
+    w("   b. The two books secured on regional property: %s." % "; ".join(ranged(F, "sev", b) for b in BOOKS[4:]))
     w("")
     w("### %s" % CSV)
     w("")
@@ -134,13 +138,20 @@ def blocks(F):
          n0(op["variable_loans"]), n0(op["instruction_above"]), oc["cut_only"]["stops"],
          n0(oc["cut_only"]["loan_months"]), oc["cut_only"]["expected_base"], oc["cut_only"]["expected_multiplier"],
          oc["standing"]["stops"], n0(oc["standing"]["loan_months"]), oc["standing"]["expected_multiplier"]))
-    w("4. Ran each loan through 2027 from its own advance, months stopped and arrears at balance-date settings "
-      "(section 7.1), %d replications, seed %d. Check: of the %d first stops (a stop month after a month without "
+    pn = B["pinned_no_gain"]
+    assert pn["others_same"], pn
+    w("4. Ran each loan through 2027 from its own advance, months stopped and arrears at balance-date settings, "
+      "since the policy has \"the standard variable rate, the dwelling price indices and each customer's repayment "
+      "instruction are held at their levels at the reporting date for the twelve months\" (section 7.1): each direct "
+      "debit stays where it stands, so a loan paying above its instalment keeps adding to its advance (every "
+      "instruction reset to the instalment due, which the clause does not allow, puts Variable owner-occupier at "
+      "%.3f of the amount carried). %d replications, seed %d. Check: of the %d first stops (a stop month after a month without "
       "one) from January 2025 to October 2026 on standard variable loans holding one instalment or more in advance "
       "at the end of the month before, %d reached default "
       "(%d days past due) within five months, or by 31 December 2026 if sooner; the model fitted on months to "
       "December 2024 expects %.1f, the tape's roll rate %.1f." % (
-          F["seeds"]["replications_step1"], F["seeds"]["simulation"], fm["n"], fm["observed"], D["days_past_due"],
+          pn["voo_ratio"], F["seeds"]["replications_step1"], F["seeds"]["simulation"], fm["n"], fm["observed"],
+          D["days_past_due"],
           fm["predicted"], F["first_miss_roll"]))
     w("5. Result: the 2027 default rate of principal-and-interest loans, per cent of performing balance: %s."
       % "; ".join(ranged(F, "pd_pi", b) for b in BOOKS))
@@ -152,12 +163,15 @@ def blocks(F):
     w("1. From `loan_register.csv` and the tape, %s interest-only loans perform at 31 December 2026, staying in their "
       "line for life (CR-POL-14, section 5.1). Expiry dates put %s of them into conversion in 2027, against %s loans "
       "on the tape whose interest-only period ended in 2025; with `variable_rate_history.csv` the product terms give "
-      "a mean step-up of %.3f against %.3f for 2023 to 2025." % (n0(D["io_loans"]), n0(cy[2027]["loans"]), n0(cy[2025]["loans"]),
-                                   cy[2027]["stepup_mean"], cy[2025]["stepup_mean"]))
+      "a mean step-up of %.3f in 2027 against %.3f, %.3f and %.3f for the tape's conversions of 2023, 2024 and 2025."
+      % (n0(D["io_loans"]), n0(cy[2027]["loans"]), n0(cy[2025]["loans"]), cy[2027]["stepup_mean"],
+         cy[2023]["stepup_mean"], cy[2024]["stepup_mean"], cy[2025]["stepup_mean"]))
+    assert all(0.25 < cy[y]["stepup_mean"] / cy[2027]["stepup_mean"] < 0.42 for y in (2024, 2025)), cy   # "a third"
     w("2. The hurried route, the interest-only line's own twelve-month default history by conversion state carried "
-      "to today's mix, files Investor at %s per cent: the years it learns from converted fewer loans at a third of "
-      "today's step-up, so the 2027 wave is seen and left as a sensitivity."
-      % f3(F["step2_routes"]["hurried"]["Investor"]))
+      "to today's mix, files Investor at %s per cent: every year it learns from converted fewer loans than 2027 "
+      "will, those of 2024 and 2025 at a third of today's step-up, so the 2027 wave is seen and left as a "
+      "sensitivity." % f3(F["step2_routes"]["hurried"]["Investor"]))
+    assert all(cy[y]["loans"] < cy[2027]["loans"] for y in (2022, 2023, 2024, 2025, 2026)), cy
     fa, fl, fo = cs["forms"]["as_filed"], cs["forms"]["loglin"], cs["forms"]["one_effect"]
     assert not fa["refused"] and fo["refused"] and fl["refused"], (fa, fl, fo)
     w("3. Fitted the chance of stopping after conversion jointly on step-up and months since conversion: %.1f per "
@@ -271,13 +285,19 @@ def blocks(F):
                                   f1(lp["S3"]["Eastlake legacy"]),
                                   "; ".join("%s %s" % (b, a.split(": ")[1]) for b, a in
                                             zip(BOOKS, F["lattice"]["S1+S2+S3"]["answer"]))))
+    def kept(b):
+        i = BOOKS.index(b)
+        return all(v["answer"][i].split(": ")[1] == act[b]
+                   for v in list(F["lattice"].values()) + list(F["whole_routes"].values()))
+    keepers = [b for b in BOOKS if kept(b)]
+    assert F["battery"]["same_call"] and keepers == ["First home", "Construction and land", "Rural and lifestyle"], keepers
     w("4. No other conclusion survives: the cohort and roll rates fail the first-miss check, counting every "
       "instruction above today's instalment as a standing over-payer fails the stops after the cut, the "
       "interest-only history and one conversion effect fail the stops by step-up, and the loss table and one spread "
-      "fail the repeat valuations' stray by age. First home, Construction and land and Rural and lifestyle keep their action "
-      "under every rebuild and every single shortcut; the closest margins are Variable owner-occupier, %s points "
-      "above the release line, Investor, %s points above it, and Eastlake legacy, %s points below the top-up line."
-      % (f1(D["margin_pts"]["Variable owner-occupier"]), f1(D["margin_pts"]["Investor"]),
+      "fail the repeat valuations' stray by age. %s keep their action under every rebuild and every shortcut "
+      "route; the closest margins are Variable owner-occupier, %s points above the release line, Investor, %s points "
+      "above it, and Eastlake legacy, %s points below the top-up line."
+      % (listing(keepers), f1(D["margin_pts"]["Variable owner-occupier"]), f1(D["margin_pts"]["Investor"]),
          f1(D["margin_pts"]["Eastlake legacy"])))
     w("")
     # ------------------------------------------------------------------------------------------------ 4

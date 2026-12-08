@@ -243,7 +243,7 @@ def run(target, log=None):
     # implementation's binning and rounding), never under 3 per cent of the figure each side
     figs = {}
     sent = {1: (("voo", "fhb", "con"), ("inv", "rur", "est")), 2: (("fhb", "con"), ("inv", "rur")),
-            3: (("voo", "fhb", "con"), ("inv", "rur", "est"))}
+            3: (("voo", "fhb", "con", "inv"), ("rur", "est"))}       # step 3: metropolitan, then regional security
     for k in (1, 2, 3):
         for si, bks in enumerate(sent[k]):
             for b in bks:
