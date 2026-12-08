@@ -1,9 +1,10 @@
 # Project Sulfur task builds
 
 Each `taskNN/` folder (task1 up) is one deterministic analytical task built for Project Sulfur: a prompt, an input
-pack, the golden deliverables, the four answer blocks for the platform, and after the platform's two runs, their
-triage. The aim: tasks whose two runs average under 60 per cent because both lose on a deep-reasoning judgment, never
-on a misread field, a written rule or a planted row. `CLAUDE.md` is the working contract and every session loads it.
+pack, the golden deliverables, the answer blocks for the platform, and after the platform's two runs, their triage.
+The aim (the client's spec of 2026-12-07): one recommendation fed by three or more independent steps, two or more of
+them hard, whose two runs average below 50 per cent because both miss two hard steps on deep-reasoning judgments,
+never on a misread field, a written rule or a planted row. `CLAUDE.md` is the working contract and every session loads it.
 
 This harness is Project Mark's (`sathyaNEU/real-world-data-extraction-conformation-etl-build-problems`), refreshed for
 Sulfur: Mark's measured record of what stumped and what the models solved is kept as cautions, the client's Sulfur
@@ -17,7 +18,7 @@ Sulfur's and Mark's strategies minus every form Mark measured as not working.
 /build resume task1                    # a paused build, from its pipeline.json
 /triage-runs task1                     # after the platform's two runs: scores, first wrong steps, the route
 /fix-determinism task1 <finding>       # a run took a defensible alternative, or a judge found a fork
-/fix-rubric task1                      # the call held but the average reached 60
+/fix-rubric task1                      # the losses were analytical but the average reached 50
 /approve task1                         # mechanical sign-off before upload
 /leak-check task1                      # leak.py plus one isolated reader
 python3 .claude/skills/build-pipeline/status.py      # the board

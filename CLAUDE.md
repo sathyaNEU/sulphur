@@ -4,38 +4,43 @@ Every `taskNN/` folder is one deterministic analytical task for Project Sulfur: 
 `target/` (shipped as `target.zip`), the golden deliverables under `golden/` (shipped as one golden ZIP), the answer
 blocks in `submission.md`, and after the platform runs, `runs/`. The goal is one thing: tasks that clear the Sulfur
 bar on the first submission and survive the project lead's review, because the difficulty runs through the whole
-analysis and the runs lose their points in several places for analytical reasons. Everything below serves that.
+analysis and the runs lose two or more independent steps, and the call they feed, for analytical reasons. Everything
+below serves that.
 
-This harness is Project Mark's, refreshed for Sulfur and rebuilt on 2026-11-09 for the client's new bar. Mark's
-measured record (what models execute, what landed and what held) is kept in the skills as cautions on each result.
-Where the client's current text and a Mark law disagree, the client text decides what is allowed and the Mark law
-decides how a result is built.
+This harness is Project Mark's, refreshed for Sulfur, rebuilt on 2026-11-09 for the client's new bar and again on
+2026-12-07 for Batch 5 (three or more independent steps, the bar at 50). Mark's measured record (what models execute,
+what landed and what held) is kept in the skills as cautions on each result. Where the client's current text and a
+Mark law disagree, the client text decides what is allowed and the Mark law decides how a result is built.
 
 ## STOP: no solver, no scored reader, no probe
 
-No in-house solver runs on any build under any name: no scored readers, no call-only or draw probes, no "cold"
-reader that solves the prompt and hands back figures. Difficulty is argued on paper (`precut.py`, the design note's
-`## Results chain` and `## Effort test`) and computed by `effort.py` from the generator's own implementations of the
+No in-house solver runs on any build under any name: no scored readers, no call-only or draw probes, no "cold" reader
+that solves the prompt and hands back figures. Difficulty is argued on paper (`precut.py`, the design note's `##
+Results chain` and `## Effort test`) and computed by `effort.py` from the generator's own implementations of the
 golden and the hurried methods on the cut pack, which is arithmetic, not a solver: nothing reads the prompt. It is
 measured by the platform's two runs alone, which `/triage-runs` reads. The leak reader reads the pack for leaks and
-never solves it. The determinism judge runs the platform's own quality check, the Holistic Audit v4
-(`guidelines/client/quality-checks/holistic-audit-v4-2026-11-22.md`, the author's direction of 2026-11-22), in two
-modes. Before the platform's runs (determinism mode) it runs the audit's Step 0, Part A and Part B only: it lists
-the deciding figures from the answer blocks, derives each from the shipped files before it compares, runs the
-alternatives the prompt or the files leave open, and never prices difficulty or reports on the stump. Once both
-platform responses are saved (holistic mode) it runs the whole audit: its own rubric grades those two runs and it
-reads depth the way the platform's QC does. That is the client's check replayed on the platform's own runs, not a
-solver: nothing in-house produces a response, and nothing is priced on a run before the platform's exist.
+never solves it. The determinism judge runs the platform's own quality check, the Holistic Audit v6
+(`guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`, the in-task check of 2026-12-07), in two modes.
+Before the platform's runs (determinism mode) it runs the audit's Step 0, Part A and Part B only: it lists the
+deciding figures from the answer blocks, derives each from the shipped files before it compares, runs the alternatives
+the prompt or the files leave open, and never prices difficulty or reports on the stump. Once both platform responses
+are saved (holistic mode) it runs the whole audit: its own rubric grades those two runs and it maps the independent
+steps and reads depth the way the platform's QC does. That is the client's check replayed on the platform's own runs,
+not a solver: nothing in-house produces a response, and nothing is priced on a run before the platform's exist.
 
 ## The client's bar comes first
 
-The client's own text is in `guidelines/client/`: `guidelines-2026-11-20.md` (the guidelines page of 11/20, read
-2026-11-21 with the phase 2 announcement beside it in `phase-2-announcement-2026-11-21.md`), `deep-reasoning.md`
-(2026-11-09) and `learning-modules/stumping-strategies.md` (2026-11-09) are the bar, with the project lead's review
-of 2026-11-09 verbatim in `project-lead-review-2026-11-09.md` and the closed strategies, 45 as read on 2026-11-21, in
-`learning-modules/overused-strategies-2026-11-21.md`; `latest_update.txt`, `overview.txt`, the learning modules, the
-examples (17; `1.txt`, `16.txt` and `17.txt` are the hardest three, as shared on 2026-11-21) and the quality checks sit beside them. Read the page of 11/20,
-the review and the closed page before every draw.
+The client's own text is in `guidelines/client/`, and the Batch 5 set of 2026-12-07 is the bar:
+`guidelines-2026-12-07.md` (the guidelines page of 12/07, which supersedes the page of 11/20),
+`batch-5-announcement-2026-12-07.md` (the announcement: the bar at 50, the six new domains, the starter kits, every
+earlier task sent back), `deep-reasoning-2026-12-07.md` (the new Deep reasoning page),
+`quality-checks/holistic-audit-v6-2026-12-07.md` (the in-task check, Holistic audit v6) and
+`quality-checks/input-files-2026-12-07.md` (the Input files check). Beside them stand the project lead's review of
+2026-11-09 verbatim in `project-lead-review-2026-11-09.md`, the closed strategies, 45 as read on 2026-11-21, in
+`learning-modules/overused-strategies-2026-11-21.md`, `learning-modules/stumping-strategies.md` (2026-11-09), and
+`latest_update.txt`, `overview.txt`, the learning modules, the examples (17; `1.txt`, `16.txt` and `17.txt` are the
+hardest three, as shared on 2026-11-21) and the earlier pages and quality checks, each superseded one marked at its
+head. Read the page of 12/07, the review and the closed page before every draw.
 
 **Why the bar moved.** The project lead reviewed about 500 tasks and returned the pattern this harness used to
 build: "most tasks hinge on one thing. Usually it's a hidden factor built into the data: a subgroup, an event that
@@ -45,56 +50,93 @@ the data is really just a planted defect in a stats costume, so we will send tho
 check here (two runs under 60, analytical first wrong steps, a clean judge) were returned on this. **Going forward
 the client rejects tasks that rely on just one thing, and so do we: no build ships that does.**
 
-**The bar.** Two model runs are generated from the prompt and the pack and graded against a rubric generated from
-the prompt and the answer blocks. The task passes when the **average of the two runs is under 60 per cent** (exactly
-60 fails) **and the runs lose for analytical reasons**, and the reviewers read the design as well as the runs.
-**Build to 50 on paper**: `effort.py`'s pair estimate is a model and the platform is the measurement. The two runs
-are two rollouts of one submission; re-runs are cheap and allowed in moderation, never spammed, and a task already
-submitted is reviewed against the same rules (the announcement of 2026-11-21).
+**Batch 5 (2026-12-07).** The client raised the floor again: one main recommendation fed by three or more independent
+steps, at least two of them hard enough to stump the runs on their own; the bar drops from 60 to 50; the Critical
+Components block is gone and the Step-by-Step block carries the steps; a new Alternative Answers / Paths box lists the
+valid routes and the tempting wrong ones; the rubric spreads about 75 points over the steps; the in-task check is the
+Holistic audit v6; six Business Operations and Finance domains are added; and every earlier task, already reviewed, is
+sent back by the end of 2026-12-08, because only tasks in this spec are approved. So every build that is not APPROVED
+or RETIRED is re-rooted to the spec of 12/07 before any upload or re-ship, and the gates refuse it until it is
+(`corelib.py`, `effort.py`, `precut.py`, `steps_block_check.py`, `stump_block_check.py`; a SUBMITTED build meets them
+as WARN until it comes back as RETURNED).
 
-**The platform's QC after the runs** (`guidelines/client/quality-checks/holistic-audit-v4-2026-11-22.md`, the
-Holistic Audit v4). It reproduces the four answer fields from the pack, runs the rival readings in code (one that
-reproduces a run's figures with no quoted pin against it, or a more rigorous standard method that moves the call,
-is not_pinned), builds its own rubric (recommend 30 per cent or more, ideally about half) and grades both runs on it,
-and reads depth. It passes a task only when every decisive figure reproduces, determinism is pinned, its rubric's
-mean is 0.65 or below (0.60 to 0.65 borderline), no one-thing flip decides, depth is level 4 or 5 and a run fails at
-a decisive step on a valid label (`method_shortcut`, `unfinished_chain`, `dismissed_own_evidence`,
-`self_confirming_check`); a fail blocks the submission. The house replays it before the paste goes in
-(`/triage-runs` runs it beside the triage, `/holistic-check` alone); the verdict is recorded and flagged, and fixes
-wait for the platform's audit or the author's word.
+**The bar.** Two model runs are generated from the prompt and the pack and graded against a rubric the platform builds
+from the prompt and the answer blocks. The task passes when the **average of the two runs is below 50 per cent**
+(exactly 50 fails, and there is no borderline band) **and the runs lose for analytical reasons**, and the reviewers
+read the design as well as the runs. **Build to 35 on paper**: `effort.py`'s pair estimate is a model and the platform
+is the measurement; the gates refuse a reflex route over 35 and a pair estimate over 45. The two runs are two rollouts
+of one submission; re-runs are cheap and allowed in moderation, never spammed. Every random step (a bootstrap, a
+simulation, a random split) has its seed fixed and stated, and a rerun reaches the same call.
 
-**Two or more decisive, independent steps** (the page of 11/20). "Only one decisive step" is a send-back by name:
-"even when the deciding step is real analysis, if it is the only challenging part of the task, catching it gives the
-whole answer and missing it gives none." A task carries "two or more decisive, independent steps that each need real
-reasoning", "missing one should not sink the others", and a run fails "by doing a reasonable analysis that does not
-go far enough, not by missing one hidden detail". What that fixes in every build:
-- **The Critical Components block is the decisive steps**: two or more, each with its correct answer and never its
-  method ("The restated 2023 baseline is USD 4.2M", not "restate the baseline"); each answer sits in a deliverable
-  the prompt asks for; and they are independent ("a model that gets one step wrong should still be able to earn the
-  others"). So each component is one stump's own figure, asked for by the prompt as a quantity of the decision, and
-  a figure that falls with two stumps is an ask (`corelib.py`, the row `critical components independent`).
-- **One to four hard, multi-faceted supplementary asks**, never a long list of easy ones.
-- **Three tests on every stump**: the one-fact test; the clean-data test ("a solver that cleans the data perfectly
-  and reads every instruction correctly should still be able to reach the wrong answer through a reasonable but
-  insufficient analysis"); the effort test (ten minutes, an afternoon and two days "should each score clearly higher
-  than the last").
-- **Every decisive step is reachable** from the prompt, the data and the documents ("no rule nobody wrote down and
-  no source nothing points to"); **no unstated conventions** (the business definition is pinned in the prompt or a
-  document, never the method); **the prompt must not point the other way** (a run that follows the prompt's own
-  words is never marked wrong).
-- **The form's stump question** (`guidelines/client/stump-question-2026-11-21.md`; the page's `Valid Stump?` field,
-  asked model by model): "How is each model stumped?" It is answered from the runs' own text in the question's
-  order (where and how each model goes wrong; why the stump is fair and not a planted defect or one sentence buried
-  in the files; why getting it right takes deep reasoning or real rigour) and kept in `submission.md` directly
-  after the Final Recommendation, the first thing in the paste after the final answer. **It is mandatory and is
-  written the moment both responses are saved**, before the scores and whatever the route, so no paste is ever
-  handed over without it; `stump_block_check.py` (gates.py's `stump` gate) fails a build at `RUNS` or later that
-  lacks it or puts it anywhere else (`run-triage` drafts it; `/triage-runs` step 5 writes it; `submission-writeup`;
-  `build-pipeline` stage 6).
+**The platform's QC** (`guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`, the Holistic audit v6, the
+in-task check). It reproduces every deciding figure from the pack (Part A); runs the rival readings in code and reads
+the Alternative Answers / Paths box (Part B: an alternative that changes the call with no quoted pin, a defensible
+variant across the line, a prompt instruction the golden departs from, or a call that changes across seeds is
+not_pinned); maps the independent steps (C0: each step's figures, hard or not, what it depends on, the pair test, the
+one-insight sentence); builds its own rubric on the shape below and grades both runs on it, instruction following
+assumed passed (C1, C2); gates on the mean (C3: below 0.50, exactly 0.50 fails, no tolerance); and tests the steps
+(Part D: the obvious shortcut run in code on every hard step, so a step whose shortcut lands its band and the call is
+not hard; a fact that once named gives every method the same answer is a catch; two catches side by side are not two
+hard steps; a constructed factor is one hard step at most). It fails a figure that does not reproduce, a decision that
+is not robust, fewer than three independent steps or fewer than two hard ones, one insight (a step above 30, an item
+at 20 or more, or one sentence that makes the rest routine), or a mean of 0.50 or more; it scores 5 for four or more
+independent steps (or three, all hard), 4 for three, 3 for OPEN (no usable run), 2 and 1 for failed checks; it labels
+where each run first broke (`missed_one_fact`, `misread_or_declined_on_reading`, `method_shortcut`,
+`unfinished_or_dismissed`, `defensible_alternative`, `formatting_or_no_output`); and it ends on a table of every
+criterion and whether each run passed it. The house replays it before the paste goes in (`holistic.py` fills the
+client's own prompt; `/triage-runs` runs it beside the triage, `/holistic-check` alone); the verdict is recorded and
+flagged, and fixes wait for the platform's audit or the author's word. The Input files check
+(`quality-checks/input-files-2026-12-07.md`) runs on the pack: `leak.py` and `audit_containers.py` replay it.
+
+**Three or more independent steps, two or more hard** (the page of 12/07). One main recommendation rests on three or
+more independent steps (chains of analysis), and at least two of them are hard enough to stump the runs on their own.
+Independent is the pair test: for each pair of steps, a realistic solver gets one wrong and the other right; a step
+whose result needs another step's result is part of that step, and two steps that follow from one insight, one reading
+or one method choice are one step. A hard step takes real, non-trivial analysis that a careful analyst can get wrong
+by a reasonable but insufficient method even once told where to look; a count, dedup, join, format, a rule the
+documents spell out or a figure restated from another step is never a hard step, and a planted or hidden fact counts
+once however many figures depend on it. The other steps are demanding, fully specified work. Only one hard step is
+level 3 and goes back. What that fixes in every build:
+- **The Step-by-Step block carries the steps.** Sections labelled "Independent step 1", "Independent step 2",
+  "Independent step 3" (and more), each with numbered sub-steps giving the method and the figures and ending in its
+  result line; an optional "Combine" section on how the results come together; no Recommendation section. No step uses
+  another step's result. The platform's format check fails fewer than three labelled steps that each end in a result,
+  or a step that uses another's result; the house gate is `steps_block_check.py` (gates.py's `steps` gate).
+- **The Critical Components block is gone.** The rubric is built from the prompt, the Final Recommendation, the
+  Supplementary Questions and the Step-by-Step, so each step's result is stated plainly in its section and the prompt
+  asks for it, so each step is graded on its own.
+- **The Alternative Answers / Paths box.** Up to six valid routes a competent analyst could take on the hard steps and
+  still reach the answer (a different denominator, window, outlier rule, model or reading of a prompt sentence), each
+  with the figure it gives, which sets the rubric's ranges; or one line on why the method is forced. Then one or two
+  tempting wrong approaches, each with the figure and the decision it produces and what rules it out (a quoted line
+  from the prompt or files, a data check only the golden's reading passes, or the field's standard practice; "it fits
+  better" rules nothing out unless a shipped document says that is how the method is chosen). A valid-looking route
+  that reaches another answer with nothing ruling it out is pinned in the prompt or a document, or both answers are
+  accepted; one across the threshold is a knife edge and the task is reworked. It is drafted in the design note's `##
+  Alternative paths` from core.py's family and shortcuts.
+- **One to four hard, multi-faceted supplementary asks**, never a long list of easy ones, in one to three
+  deliverables.
+- **No single insight carries the task**: if one sentence of hint makes the rest routine, the task is one insight and
+  goes back; a sentence that flips the call while other hard steps still have to be done is fine. The clean-data test
+  ("a solver that cleans the data perfectly and reads every instruction correctly should still be able to reach the
+  wrong answer through a reasonable but insufficient analysis") and the effort test (ten minutes, an afternoon and two
+  days each score clearly higher than the last) still stand on every hard step.
+- **Every hard step is reachable** from the prompt, the data and the documents ("no rule nobody wrote down and no
+  source nothing points to"); **no unstated conventions** (the business definition is pinned in the prompt or a
+  document, never the method); **the prompt must not point the other way** (a run that follows the prompt's own words
+  is never marked wrong); **reproducible** (every random step seeded, the call the same across seeds).
+- **The form's Valid Stump? question** (`guidelines-2026-12-07.md` section 8), answered for each hard step the runs
+  missed, under that step's label, in three parts: **Where it fails** (which step the run got wrong and what it did
+  instead), **Why it's fair** (where the evidence sits in the data or documents, and why a careful analyst would find
+  it), **Why it takes reasoning** (the analysis needed, and why it stays hard once you know what to look for). It is
+  written from the runs' own text and kept in `submission.md` as `## How is each model stumped?` directly after the
+  Final Recommendation. **It is mandatory and is written the moment both responses are saved**, before the scores and
+  whatever the route; `stump_block_check.py` (gates.py's `stump` gate) fails a build at `RUNS` that lacks it, lacks a
+  part or a step label, or puts it anywhere else (`run-triage` drafts it; `/triage-runs` step 5 writes it;
+  `submission-writeup`; `build-pipeline` stage 6).
 
 **What the client's hardest examples show** (`guidelines/client/examples/1.txt`, `16.txt` and `17.txt`, runs averaging
-0.26 to 0.31; a difficulty profile and never a template, and by the announcement "likely already overused stumps"): each
-decisive step needs its own fitted model or estimator; the runs saw the signal and kept it as a sensitivity check,
+0.26 to 0.31; a difficulty profile and never a template, and by the announcement "likely already overused stumps"): each hard step needs its own fitted model or estimator; the runs saw the signal and kept it as a sensitivity check,
 cut at a threshold instead of fitting, picked one arm instead of fitting both, or computed the counter-evidence and
 set it aside; one effect stayed hidden behind a tangled neighbour until both were fitted together; today's level was
 taken as normal where the option changes what produced it; a stream was extrapolated from its own history where its
@@ -105,21 +147,24 @@ pairs, with the figure and the call each time).
 review sheets of other fellows' approved tasks). The Stumped gate rested on a single GPT-6 Astra run on each (rewards
 22, 17 and 35; our builds that cleared the platform's average came back at 71 to 83), determinism on a blind fork
 audit with the golden replayed across variants and every rival ruled on by a figure computed from the shipped files.
-So the opponent every core is designed against is that run, a pair is submitted only when its higher-scoring run is
-itself under 60, and the judge audits forks the way that review does (`stumping` Part 1d, `run-triage`,
+So the opponent every core is designed against is that run, a pair is submitted only when its higher-scoring run is itself under 50, and the judge audits forks the way that review does (`stumping` Part 1d, `run-triage`,
 `determinism-judge`).
 
-**The rubric is priced for the run that loses one stump** (`supplemental-stumping` Parts 0 and 1). The generated
-rubric gives 18 to the recommendation, about 20 to the critical components, about 53 to the asks and 9 to
-instruction-following, one criterion per figure sentence of the blocks, and a run earns every figure its route
-lands. Asks sited away from the stumps were collected in full by runs that missed the call (task6 architecture 6 at
-73, task11 at 54 with no call), and the client's rubric page says "a wrong analytical path should get them wrong".
-So every figure the prompt asks for and the blocks state sits downstream of a stump, most of them downstream of two
-or more (each stump's process runs across the members, moving their figures outside the bands while flipping only
-its own member's call), each stump keeps one figure of its own, and reflex work (counts, rebuilt totals, bases) is
-done and never stated as a graded figure. `corelib.py` at design and `effort.py` on the cut pack refuse a build
-where a run that loses any one stump still earns over 50 or the reflex route over 30; the design aims at the
-twenties.
+**The rubric is priced on the v6 shape** (`supplemental-stumping` Parts 0 and 1; the audit's C1). The final
+recommendation is one item at exactly 15, the call only, never stacked with its figures; the independent steps share
+about 75, each step with everything that fails with it 20 to 30 and never above 30 (a step that is not hard sits at
+the low end); instruction following (1 point each) and small supporting asks come to about 10, assumed passed by both
+runs; no item reaches 20; there are no penalty items, and no method items unless the prompt asks how the work was
+done. A modelled figure's band is at least 3 per cent of its value each side or the spread of the defensible variants,
+whichever is wider; sets and rankings pass on "at least N of M" or the robust part of the order. Each thing is graded
+once: a cascade inside a step is graded against the correct value and sits in that step's share, nothing is graded
+across steps (a Combine figure that needs two steps right gets no criterion, only the call is graded), and there is no
+own-basis or follow-through credit. So a run that misses one step keeps 60 to 75, and it has to miss two steps and the
+call to land under 50 (35 on the 25 / 25 / 25 shape). Every figure the blocks state belongs to exactly one step and
+moves only with that step's stumps, each step owns two or more asked figures, reflex work (counts, rebuilt totals,
+bases) is done and never stated as a graded figure, and `corelib.py` at design and `effort.py` on the cut pack refuse
+a build where any two hard steps lost still earn over 45, the reflex route over 35, or the rigorous standard route or
+a run route over 45; the design aims at 35 and under.
 
 **Difficulty throughout.** The client's standard in one line: "A deep task asks for several pieces of genuine
 analysis spread across the work, each ending in a result that can be checked, and more careful work keeps earning
@@ -155,8 +200,10 @@ answer):
 5. **Replay**: re-deriving a published figure, or a stated number that is simply wrong.
 6. **Single-fact surface stump**: one sentence of help makes the task routine.
 7. **Unpinned ambiguity**: two defensible readings or methods give different answers on any result.
-8. **Only one decisive step**: the deciding step is real analysis but it is the only hard part, so the answer is
-   all or nothing on it. Two or more decisive steps, each independently hard, each with its own checkable figure.
+8. **Only one hard step** (level 3, sent back since 2026-12-07): the deciding step is real analysis but it is the only
+   hard part, so the answer is all or nothing on it. Three or more independent steps, two or more of them hard, each
+   with its own checkable figures; two catches side by side are not two hard steps, and a constructed factor is one
+   hard step at most.
 
 **The closed strategies** (`guidelines/client/learning-modules/overused-strategies-2026-11-21.md`): 45 analytical
 lessons that already decide two or more accepted tasks are closed, in six families. The 34 of the first read
@@ -178,24 +225,27 @@ them (a card registered before a lesson closed meets it as WARN, a return risk a
 check carries a `Closed strategies:` line (`stumping` Part 1c; the open ground is
 `stumping/references/open-ground.md`).
 
-**The depth scale** (`guidelines/client/depth-scale-2026-11-09.md`, the client's reading of 17 real submitted tasks):
-levels 1 and 2 are sent back, level 3 (one real method step) is a judgment call kept about half the time, levels 4
-(two or three connected judgments) and 5 (many independent judgments, different shortcuts landing on different wrong
-answers) are the target. Every build names its level in the note and aims at 4 or 5. Learn from the examples, never
-template them. Each level 4 and 5 task's prompt, inputs, reference solution and review notes are in
+**The depth scale** (`guidelines/client/depth-scale-2026-11-09.md`, the client's reading of 17 real submitted tasks,
+and the page of 12/07): levels 1 and 2 are sent back, level 3 (one real method step) now goes back too, and levels 4
+and 5 need three or more independent steps with two or more hard (the v6 audit scores 4 for three independent steps
+and 5 for four or more, or three all hard). Every build names its level in the note and aims at 5. Learn from the
+examples, never template them. Each level 4 and 5 task's prompt, inputs, reference solution and review notes are in
 `guidelines/client/depth-scale-2026-11-09-detail.md`: the bar to beat, never a skeleton to copy.
 
 **Thinner, not banned.** A legitimate method choice that carries most of the score, with nothing planted, is a
 valid task but a thin one; the client asks for the results around that step. We build the results around it.
 
 **The stump factorial** (`stumping` Part 3.3), on paper at design and computed on the cut pack: every judgment the
-call can turn on is a reflex (runs make it unprompted, or a file spells it out) or a stump (a run has been seen to lose
-it); the careful pass is the reflex route, never a route that also gets a reflex wrong; two or more stumps must each
-move the call when dropped alone, and none may reach the call when fixed alone on the reflex route. Two is level 4,
-three is level 5, one is a one-trick build and dies on paper. `precut.py` and `effort.py` refuse it.
+call can turn on is a reflex (runs make it unprompted, or a file spells it out) or a stump (a run has been seen to
+lose it); the careful pass is the reflex route, never a route that also gets a reflex wrong; every stump sits in
+exactly one independent step and moves only that step's figures; two or more stumps must each move the call when
+dropped alone, and none may reach the call when fixed alone on the reflex route. The level follows the steps: three
+independent steps with two hard is level 4, four or more (or three all hard) is level 5, and one hard step is a
+one-trick build that dies on paper. `precut.py`, `corelib.py` and `effort.py` refuse it.
 
-**The one-fact test**, answered in writing for every build: name the single most useful sentence a reviewer could
-give a run and count the results it rescues. It rescues a third of them or fewer, or the build is redesigned.
+**The one-fact test**, answered in writing for every build: name the single most useful sentence a reviewer could give
+a run and count the results it rescues (the audit's one-insight sentence: once it is told, the other hard steps are
+still to do). It rescues a third of them or fewer, or the build is redesigned.
 
 **Mess is texture and can be one result.** Real files carry duplicates, inconsistent codes, gaps and layout drift,
 and the solver must clean and reconcile them; assembly can be a checkable result of its own, but cleaning never
@@ -324,19 +374,20 @@ frontmatter keys Claude Code does not read (`enable_write_tools`, `workspace`) a
 |---|---|---|
 | `/draw taskNN <domain> <analysis type>` | the brain alone, in the main thread: the core proved in `generator/core.py`, the card, the note to `precut.py` exit 0 with its Build brief; also re-draws a returned build's core | Fable 5.2, xhigh |
 | `/build taskNN <domain> <analysis type>` | spawns the `stump-architect` for the core unless `/draw` did it, then executes the brief: build, leak reader and judge, ready for the platform; resumes from `pipeline.json` | Opus 5.5, high |
-| `/triage-runs taskNN` | records both run scores, maps each run's losses result by result, replays the platform's Holistic Audit v4 on the pair beside it, routes the build, drafts the answer to the form's stump question | medium |
-| `/holistic-check taskNN [determinism]` | the platform's Holistic Audit v4 replayed in-house through the `determinism-judge` (holistic mode on the saved pair; `determinism` for the pre-platform pass): the predicted verdict, score and must_fix, recorded and flagged, nothing fixed | medium (the judge on Opus 5.5, high) |
+| `/triage-runs taskNN` | records both run scores, maps each run's losses result by result, replays the platform's Holistic Audit v6 on the pair beside it, routes the build, drafts the answer to the form's Valid Stump? question per hard step | medium |
+| `/holistic-check taskNN [determinism]` | the platform's Holistic Audit v6 replayed in-house through the `determinism-judge` (holistic mode on the saved pair; `determinism` for the pre-platform pass): the predicted verdict, score and must_fix, recorded and flagged, nothing fixed | medium (the judge on Opus 5.5, high) |
 | `/fix-determinism taskNN <finding>` | closes a fork on a result (a run's defensible alternative or a judge finding) | Opus 5.5, high |
-| `/fix-rubric taskNN` | the losses were analytical but the average is 60 or more: reworks the asks so more results are graded | Opus 5.5, high |
+| `/fix-rubric taskNN` | the losses were analytical but the average is 50 or more: reworks the steps and asks so two hard steps carry the points | Opus 5.5, high |
 | `/approve taskNN` | the mechanical sign-off before upload (heart, surface, precut, effort, leak verdict) | medium |
 | `/leak-check taskNN` | `leak.py` plus one isolated reader | the reader on Sonnet 5.5 at medium (its agent definition); the skill sets no effort, because `/build` reads it mid-turn |
 
 **The brain and the body are different models** (`build-pipeline`, Effort per role). The `stump-architect` (Fable
-5.2 at xhigh) designs the core: the three or four independent judgments that stump the review's strongest run,
+5.2 at xhigh) designs the core: three or more independent steps, two or more of them hard,
+whose stumps the review's strongest run loses,
 proved in `generator/core.py` and handed over as the note's `## Stump core` and `## Build brief`. It works by
 `stumping/references/core-method.md` (level 5 as an exposure matrix of members against judgments, five questions
 asked of every factor of each member's figure, three stumps kept on different axes) and its core.py ends on
-`stumping/corelib.py`, which grades the core level 5, level 4 or fail, prices every route on the rubric, and which
+`stumping/corelib.py`, which grades the core level 5, level 4 or fail, prices every route on the v6 rubric, and which
 `precut.py` runs. The build (Opus
 5.5 at high) executes that brief and moves nothing in it; whatever touches the core goes back to the architect. The
 `determinism-judge` runs on Opus 5.5 at high (it replays the platform's holistic audit: determinism mode before the
@@ -348,14 +399,16 @@ the model's own initiative; the commands above license the ones they name.
 ## The workflow
 
 ```
-0 INTAKE   the assigned domain (one of the 21 subdomains) and analysis type (one of the nine); status.py new for
-           the number                                                         pipeline.json DRAWING, doctrine throughout
+0 INTAKE   the assigned domain (one of the 27: the 21 subdomains and the six of Batch 5, or a starter
+           kit's) and analysis type (one of the nine); status.py new for the number
+                                                                              pipeline.json DRAWING, doctrine throughout
 1 DRAW     guard.py recent, coverage and mechanisms; the strategy atlas; the weight and answer shape not leaned on
            recently; the stump screen on paper (five or more candidate traps through its twenty-two tests, the three
            strongest that open different members kept, stumping/references/stump-screen.md) and the core proved
            in generator/core.py (stumping Part 1d); the card (answer_shape, weight,
            chain_signature) through guard.py check, then register             COMMIT "DRAWN (taskNN)"
-2 DESIGN   the Stump core and the Build brief, the results chain, the hidden factor record, the effort test on
+2 DESIGN   the Stump core and the Build brief, the independent steps and the alternative paths, the
+           results chain, the hidden factor record, the effort test on
            paper, the data provenance, the template check, fork and closure tables, the asks, prompt.txt
            gate: precut.py exit 0 and core.py exit 0         (stages 0 to 2: the stump-architect, Fable 5.2 xhigh)
 3 BUILD    generator around core.py (simulating the real process), pack, goldens, effort.json, submission.md
@@ -369,12 +422,13 @@ the model's own initiative; the commands above license the ones they name.
 5 READY    every gate re-run on the final cut; target.zip and the golden ZIP from the final rebuild; the author
            rewrites the prompt for voice, uploads it and target.zip           COMMIT "READY (taskNN): <call>"
 6 RUNS     /triage-runs saves both responses (status RUNS), maps the losses result by result, replays the
-           platform's Holistic Audit v4 on the pair beside the triage (recorded and flagged, nothing fixed on
-           it), writes the stump answer into submission.md directly after the Final Recommendation (mandatory,
-           before the scores, the stump gate), records both scores and routes (submit, /fix-determinism,
-           /fix-rubric, a surface trigger rebuilt as analysis, or redesign from 2)
-7 SUBMIT   triage SUBMIT, the Reward block filled, the paste in order (Final Recommendation, the stump answer
-           stage 6 wrote, the supplementary answers, the components, the steps), submitted
+           platform's Holistic Audit v6 on the pair beside the triage (recorded and flagged, nothing fixed on
+           it), writes the Valid Stump? answer per hard step into submission.md directly after the Final
+           Recommendation (mandatory, before the scores, the stump gate), records both scores and routes
+           (submit, /fix-determinism, /fix-rubric, a surface trigger rebuilt as analysis, or redesign
+           from 2)
+7 SUBMIT   triage SUBMIT, the Reward block filled, the paste in order (Final Recommendation, How is each model
+           stumped? from stage 6, Supplementary Questions, Step-by-Step, Alternative Answers / Paths), submitted
                                                                       COMMIT "SUBMITTED (taskNN): ..."
            the review result later: APPROVED or RETURNED                      COMMIT "APPROVED" / "RETURNED"
 ```
@@ -481,13 +535,13 @@ Tier 1, three at Tier 2, six at Tier 3).
 golden shares with the world is filed or measured (the note's `## Pinning list`), and every modelled transport is
 rebuilt across a variant battery of twelve or more that files one answer, before anything is priced. Each result's
 estimand (population, including members not yet observed, outcome, window, unit, comparison) is filed so its literal
-execution is the golden; the method stays open. Every result is pinned by the data or a stated convention, with a
-band where reasonable methods differ: the rivals are run, not argued, and every defensible rival lands inside the
-band or is ruled out by named data. Every term and convention has a row in the design note's fork table, closed by
-a sentence or `same call`, asserted in `checks.py`; `precut.py` refuses an open one. The grader compares every
-figure to the golden, so a later result built on a wrong earlier figure is wrong unless the result names an input
-of its own; the chain is designed so a hygiene slip costs nothing and a lost stump costs every figure downstream
-of it, which is most of them (`supplemental-stumping` Part 1).
+execution is the golden; the method stays open. Every result is pinned by the data or a stated convention, with a band
+where reasonable methods differ: the rivals are run, not argued, and every defensible rival lands inside the band or
+is ruled out by named data. Every term and convention has a row in the design note's fork table, closed by a sentence
+or `same call`, asserted in `checks.py`; `precut.py` refuses an open one. The grader compares every figure to the
+correct value with no follow-through credit: a cascade inside a step costs the whole step, nothing is graded across
+steps, and a Combine figure is not graded; the chain is designed so a hygiene slip costs nothing and a lost stump
+costs every figure of its own step (`supplemental-stumping` Part 1).
 
 **The next-level contract** (every card registered from `skeleton.RULE_FROM`, 2026-11-11; a WARN for builds filed
 before it): the card's skeleton clears `skeleton.py check`; the design note carries `## Frontier check` (`Precedents:`,
@@ -500,16 +554,17 @@ copying their steps onto a new topic is a reskin.
 
 **Data** (`dataset-generation`): generated data is the house route and is fine when it is business-realistic and
 behaves like the real thing throughout: the generator simulates the real process (the organisation's systems, the
-physics, the people), so the files carry many genuine patterns and noise, several genuine problems of different
-kinds produced by the process, and benign oddities that decide nothing; no effect is added only where it decides a
-result. Public data used as is is welcome where it fits, with its source and license. Either way: 10 or more real,
-usable files (system files do not count), in 2 or more file categories (spreadsheet, database, text, image, code;
-archives do not count but their contents do); real breadth where it is natural (many units, series, runs or files,
-so deciding what to look at is work); at least 2 large, messy files, both CSV: one of 20,000 rows or more, and one
-that runs 10 to 20 printed pages or more; at least 2 distractors that look relevant and are unused, never labelled
-in a file name or anywhere inside the ZIP; cross-file reasoning required; source, pull date and license recorded in
-`metadata.json` (outside the ZIP); nothing LLM generated or padded, and no file that reveals how the task was built
-or exists only to carry a trap.
+physics, the people), so the files carry many genuine patterns and noise, several genuine problems of different kinds
+produced by the process, and benign oddities that decide nothing; no effect is added only where it decides a result.
+Public data used as is is welcome where it fits, with its source and license. Either way: 10 or more real, usable
+files (system files do not count), in 2 or more file categories (spreadsheet, database, text, image, code; archives do
+not count but their contents do); real breadth where it is natural (many units, series, runs or files, so deciding
+what to look at is work); at least 2 large, messy files, both CSV: one of 20,000 rows or more, and one that runs 10 to
+20 printed pages or more; at least 2 distractors that look relevant and are unused, never labelled in a file name or
+anywhere inside the ZIP; cross-file reasoning required; source, pull date and license recorded in `metadata.json`
+(outside the ZIP); nothing LLM generated or padded, and no file that reveals how the task was built or exists only to
+carry a trap (the client's Input files check: no junk or build residue, no stray working copies, no library, AI or
+codename in any file's metadata, no "synthetic", "golden", seed, placeholder or example-domain text in any file).
 
 **Deliverables**: a structured set of results in one of the fourteen answer shapes, with a recommendation on top
 where the decision needs one; one to three files in formats a real analyst would produce for the reader who will use
@@ -519,40 +574,45 @@ Markdown) is the rare exception, asked for only where the decision's reader coul
 with the reason in the note; the call sits on the workbook's first sheet or the deck's first slide
 (`guide-to-prompt` section 2; `voice-check.py` and `guard.py check` warn on one).
 
-**Asks**: the results, asked for, as **one to four hard, multi-faceted supplementary asks** (the page of 11/20:
+**Asks**: the results, asked for, as **one to four hard, multi-faceted supplementary asks** (the page of 12/07:
 "rather than a long list of easy ones"); each resolves to several gradable answers (many rows, periods, segments or
-calculations), its unit inside the asking sentence and no rounding instruction (the answer blocks state each
-figure's precision, with its band where reasonable methods differ). The prompt asks for what the estimates are used
-for (the figure for every member, carried a step further, the rejected option on the same footing) and for each
-decisive step's own quantity in the decision's words (the hours a case will take under the new agreement, never
-the adjustment that gives them), so every critical component is gradable in a requested deliverable; it never asks
-for a count, a total or a table every run rebuilds, so a run that lost a stump gets every ask downstream of it
-wrong (`supplemental-stumping`).
+calculations), its unit inside the asking sentence and no rounding instruction (the answer blocks state each figure's
+precision, with its band where reasonable methods differ). The prompt asks for each independent step's result in the
+decision's words ("ask for the result of each step so each can be graded on its own"), and for what the estimates are
+used for (the figure for every member, the rejected option on the same footing); it never asks for a count, a total or
+a table every run rebuilds, and never for a figure that needs two steps right (that is Combine work, not graded), so a
+run that lost a step's stump gets that step's asks wrong and keeps the others (`supplemental-stumping`).
 
-**Answer blocks** (`submission-writeup`): Final Recommendation (one or two sentences, first, naming what it
-rejects); once the runs are back, and mandatory from then, How is each model stumped? directly after it (the form's stump question, answered
-from the responses' own text: where and how each goes wrong, why the stump is fair, why it takes rigour);
-Supplementary Questions (one numbered entry per ask, one to four, each entry carrying its figures, and
-each requested file's look in one line); Critical Components (the decisive steps, two to five, one per stump: each
-line is that step's answer as a figure with its unit and band and no method clause, the figure sits in a requested
-deliverable, and each falls with its own stump alone); Step-by-Step (a short numbered path from the raw files
-through each result, showing where the hurried analysis goes wrong, and the only block that carries the counts and
-bases every route reaches), closing on why no other conclusion survives. **The golden ZIP holds exactly the files
-the prompt requests**, one set of numbers everywhere, nothing LLM-looking (`golden-realism`).
+**Answer blocks** (`submission-writeup`, the page of 12/07), in the paste's order: Final Recommendation (one or two
+sentences, first, the call and what it rejects, no figure stacked into it); once the runs are back, and mandatory from
+then, How is each model stumped? directly after it (the form's Valid Stump? question, per hard step the runs missed:
+Where it fails, Why it's fair, Why it takes reasoning, from the responses' own text); Supplementary Questions (one
+numbered entry per ask, one to four, each entry carrying its figures, and each requested file's look in one line);
+Step-by-Step ("Independent step 1" to "Independent step N", each with numbered sub-steps giving the method and the
+figures and ending in its result, no step using another's result, then an optional Combine; the only block that
+carries the counts and bases every route reaches, closing on why no other conclusion survives); Alternative Answers /
+Paths (up to six valid routes with the figure each gives, or why the method is forced; one or two tempting wrong
+approaches with the figure, the decision and what rules each out). There is no Critical Components block. **The golden
+ZIP holds exactly the files the prompt requests**, every asked answer as text in one of them and nothing decisive only
+in an image, one set of numbers everywhere, nothing LLM-looking (`golden-realism`).
 
-**Rubric**: generated from the prompt and the answer blocks; recommendation and critical components carry the most
-weight, then the asks, then a small share for instruction-following. Edit a criterion only when it is clearly wrong
-or missing, then re-run the evaluation.
+**Rubric**: built by the platform from the prompt, the Final Recommendation, the Supplementary Questions and the
+Step-by-Step, on the v6 shape (the recommendation 15, the steps about 75 at 20 to 30 each, instruction following and
+small asks about 10). Edit a criterion only when it is clearly wrong or missing, then re-run the evaluation.
 
 **Domains and analysis types**: the client's seven major domains and 21 subdomains
-(`guide-to-prompt/references/domains/`, client text in `guidelines/client/domains.txt`); one subdomain, one
-analysis type, one decision. **The nine analysis types**, assigned by the client: Descriptive & Distribution
-Analysis; Comparative Analysis & Explanation; Anomaly Detection & Diagnostics; Root-Cause Analysis; Experiment &
-Causal Analysis (over-represented across the program, so give the others a turn); Forecasting & Predictive Modeling;
-Opportunity Sizing & Decision Support; Data Extraction & Conformation (ETL / Pipeline Build); Data Quality,
-Monitoring & Alerting. The client's most wanted: root cause and debugging of complex systems (training runs,
-services, pipelines, fleets), forecasting and prediction, and comparing things and explaining the difference. Which
-task types serve Comparative Analysis & Explanation is a house mapping in `vocab.json`, not client taxonomy.
+(`guide-to-prompt/references/domains/`, client text in `guidelines/client/domains.txt`), and since 2026-12-07 six
+Business Operations and Finance domains (Supply Chain & Logistics; Accounting, Audit & Compliance; Property & Real
+Estate Management; Purchasing & Procurement; Project & Administrative Operations; Retail Store Operations), 27 in all;
+the six are filed by name in `vocab.json` (`client_domains_batch5`) until the client's page for them is filed. Tasks
+are claimed on the client's Tasking Hub, and every starter kit there is used once only. One domain, one analysis type,
+one decision. **The nine analysis types**, assigned by the client: Descriptive & Distribution Analysis; Comparative
+Analysis & Explanation; Anomaly Detection & Diagnostics; Root-Cause Analysis; Experiment & Causal Analysis
+(over-represented across the program, so give the others a turn); Forecasting & Predictive Modeling; Opportunity
+Sizing & Decision Support; Data Extraction & Conformation (ETL / Pipeline Build); Data Quality, Monitoring & Alerting.
+The client's most wanted: root cause and debugging of complex systems (training runs, services, pipelines, fleets),
+forecasting and prediction, and comparing things and explaining the difference. Which task types serve Comparative
+Analysis & Explanation is a house mapping in `vocab.json`, not client taxonomy.
 
 **Gate G**: no shipped artifact ranks the candidates on the decision question and gets it wrong. The difficulty
 survives deleting every wrong number from the pack. **The call is forward facing by default**: a quantity about a
