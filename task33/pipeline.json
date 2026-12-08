@@ -1,6 +1,6 @@
 {
  "task": "task33",
- "status": "DESIGN",
+ "status": "PAUSED",
  "domain": "physical-environmental-sciences",
  "subdomain": "reliability-life-data",
  "objective": "data-quality-monitoring",
@@ -10,7 +10,7 @@
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
- "resume": "/build task33 from 3",
+ "resume": "the author's ruling on the S1 strategy ban (guard.py heart BLOCK, informative_censoring against ag_task12 v3): keep S1 with the override recorded, then /build task33 from 3 on the bounded solar record (the telemetry database carries no depot column); or re-root step 1 around a new instrument or population (/draw task33)",
  "history": [
   {
    "date": "2026-12-07",
@@ -31,11 +31,27 @@
   {
    "date": "2026-12-08",
    "event": "architecture 2 brought to the client's spec of 2026-12-07 on the same world: one recommendation fed by three independent steps (step 1 hard, the hours an unmonitored outage leaves its light dark and the year just ended's dark hours; step 2 hard, the monitored lanterns' unavailable hours in 2027-28 and the year just ended; step 3 demanding, the expected outages with the works programme and the outage rates per lit year), every graded figure in one step, the district Combine ungraded, the prompt asking per district; core proved under corelib v6 (seed 12, CORE PASS level 4, every K row), card re-registered (WARN, no BLOCK), design note rewritten to precut exit 0, prompt to voice-check PASS; handed to /build from stage 3"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "stage 3 built from the Build brief: generator around core.py (world, pack, docs, build, reader, results, deliver, writeup, metadata, checks with SF1 to SF19, verify), 15 pack files, the workbook and the deck, submission.md, metadata.json; the pack's figures equal core.py's on the world; effort.py exit 0 (one hard step lost 58, both 30, reflex 30, rigorous and the run routes 30, K5 44, 1541 variants, nearest approach 0.218); gates.py --full 1 FAIL (heart: ban.strategy informative_censoring against ag_task12 v3, a card-level BLOCK the build cannot clear), 3 WARN (precut nearest chains, leak REVIEW, checks Z5 solar tails from the frozen insolation); audit_containers PASS; two byte-identical builds"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "second design pass opened: guard.py heart BLOCK (ban.strategy informative_censoring against ag_task12 v3) and a solar record above the top-of-atmosphere irradiation sent the core back from stage 3; the solar record re-modelled as the top-of-atmosphere irradiation times a clearness index bounded at 0.77 with day-to-day persistence (seasonal means kept) and proved in the architect's scratch on the current core (seed 12, CORE PASS level 4, every K row, nearest approach 0.239); no replacement for step 1 passed within the budget (lens fouling prototyped and earned by a per-district path fit; five others killed on paper); core.py, the card and the prompt unchanged; awaiting the coordinator's ruling"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "solar record bounded and re-proved: the daily exposure is now the top-of-atmosphere irradiation at 42.1 S times a clearness index bounded at 0.77 with day-to-day persistence (seasonal means kept); S1, S2 and step 3 otherwise unchanged; core.py seed 12 CORE PASS level 4 with every K row, nearest approach 0.239; step 2's figures and bands refreshed in the note (East Passage 3,081 hours in 2027-28, band 2,842 to 3,389; 2,324 in the year just ended, band 2,110 to 2,493), steps 1 and 3 unmoved; the Build brief carries the solar model and the depot ruling (no depot column in the telemetry database; crew names may reveal a depot); precut exit 0, voice-check PASS, prompt and card unchanged; the S1 strategy ban (guard.py heart BLOCK, ban.strategy informative_censoring against ag_task12 v3) awaits the author's ruling; handed to /build from stage 3"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "paused for the author's ruling on the S1 strategy ban; the design agent found no replacement for step 1 inside Corran (every step on the unmonitored lights' dark spells dates from the report or the find); the bounded solar record is in the core (CORE PASS level 4, precut exit 0); the build thread's stage 3 files (875fb4f) stand on the earlier solar record and are rebuilt on resume"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
  "level": 4,
- "call": "East Passage (1.36 percentage points over its Category 2 target) and North Arm (3.71 over its Category 3 target) take the 2027-28 lantern retrofit, rejecting Harbour Entrance and Main Channel, which the logged return ranks first; the Combine is not graded, only the call",
+ "call": "East Passage (1.44 percentage points over its Category 2 target) and North Arm (3.71 over its Category 3 target) take the 2027-28 lantern retrofit, rejecting Harbour Entrance and Main Channel, which the logged return ranks first; the Combine is not graded, only the call",
  "core": {
   "file": "generator/core.py",
   "seed": 12,
@@ -44,17 +60,19 @@
   "date": "2026-12-08",
   "seconds": 80,
   "rubric": "v6",
-  "prices": "golden 100; S1 lost 58; S2 lost 58; reflex (S1 and S2 lost) 30; rigorous 30; generous, calibrated, hedge and cut-off 30 each; K5 44; each stump fixed alone 58; halfway routes 58, two halfway routes 71",
-  "sweep": "seeds 11 to 18 (report): level 4 and East Passage with North Arm on all 8 (the truth's call the same); every row on 2 of 8 (12, 15); K halfway fails on 11, 13, 14, 16, 17, 18, K6 on 13, 14, 16, K3 and K5 on 18; nearest approach 0.073 (seed 15) to 0.428 (seed 18)"
+  "prices": "golden 100; S1 lost 58; S2 lost 58; reflex (S1 and S2 lost) 30; rigorous 30; generous, calibrated, hedge and cut-off 30 each; K5 44; each stump fixed alone 58; halfway routes 58, two halfway routes 71; graded district by district: rigorous 42, calibrated 47, cut-off 38, K5 48, reflex 33",
+  "sweep": "seeds 11 to 18 (report): level 4 and East Passage with North Arm on all 8 (the truth's call the same); every row on 2 of 8 (12, 17); K halfway fails on 11, 13, 14, 16, 18, K6 on 13, 15, 16, K3 and K5 on 18; nearest approach 0.061 (seed 15) to 0.330 (seed 14)",
+  "nearest_approach": 0.239,
+  "solar": "top-of-atmosphere irradiation at 42.1 S times a clearness index bounded at 0.77 (logistic, cloud persistence 0.62)"
  },
  "precut": {
   "exit": 0,
   "date": "2026-12-08",
-  "last_line": "PASS  task33: 125 checks, 0 FAIL, 4 WARN"
+  "last_line": "PASS  task33: 125 checks, 0 FAIL, 2 WARN"
  },
  "guard": {
-  "check": "WARN, no BLOCK (overuse.weight, overuse.forum, repeat.deliverables, repeat.question_form, skeleton.house_lesson), each answered in the note's Draw",
-  "register": "filed .claude/skills/fingerprint/cards/task33.json",
+  "check": "card unchanged, not re-registered",
+  "heart": "BLOCK ban.strategy informative_censoring against ag_task12 v3 (S1), awaiting the author's ruling",
   "date": "2026-12-08"
  },
  "voice_check": {
@@ -66,16 +84,17 @@
  "thin": [
   "level 4, not 5: two hard steps (S1 when, S2 what) and a demanding third; no third stump survived the screen",
   "step 3 is earned by the reflex route (about 20 points): it is demanding, not hard, so a run that loses both hard steps keeps it and lands 30",
-  "graded per district one criterion each (not as 'at least 7 of 9'), the calibrated route would earn 45 and the rigorous 44, at the gate",
   "the halfway route 'S1 won, S2's pair right but the record's battery-save level carried forward' lands the call on 6 of 8 seeds (K halfway fails on 11, 13, 14, 16, 17, 18); it has both stumps' core right and misses only the 62-season replay",
   "K6: a truth falls outside its band on seeds 13, 14 and 16 (seed 13 the beacon rate, seed 14 step 2's year just ended in 6 of 9 districts); on seed 12 Inner Basin's step 1 hours are outside (8 of 9 inside)",
-  "step 2's year-just-ended bands are narrow (the 3 per cent floor sets several; North Arm's is a point at 339.3)",
-  "the call's nearest approach under the admitted family is 0.218 points on seed 12 (East Passage 1.36 against Main Channel 1.05), 0.073 on seed 15",
-  "the maker's pair (the S2 one-fact shortcut) lands 5 of 9 districts on step 2's 2027-28 hours and 2 of 9 on the year just ended; it misses the set and the call"
+  "graded per district one criterion each (not as 'at least 7 of 9'), the calibrated route would earn 47 and the rigorous 42, close to the 45 gate",
+  "step 2's year-just-ended bands are narrow (North Arm 335.5 to 358.2; Main Channel 1,136.5 to 1,211.8), and the truth lands 7 of 9 there on seed 12 (Main Channel and Inner Basin outside)",
+  "the call's nearest approach under the admitted family is 0.239 points on seed 12 (East Passage 1.44 against Main Channel 1.12)",
+  "the maker's pair (the S2 one-fact shortcut) lands 5 of 9 districts on step 2's 2027-28 hours and 1 of 9 on the year just ended; it misses the set and the call",
+  "the S1 strategy ban (guard.py heart BLOCK against ag_task12 v3) is open with the author"
  ],
  "steps": {
   "1": "hard (S1, when): average hours dark an unmonitored outage beginning in 2027-28 (North Arm 586.0, band 541.0 to 631.2) and unmonitored dark hours Oct 2026 to Sep 2027 (North Arm 48,179, band 44,508 to 51,951); each set graded as at least 7 of 9 districts in band",
-  "2": "hard (S2, what): monitored unavailable hours 2027-28 (East Passage 2,927, band 2,623 to 3,293) and Oct 2026 to Sep 2027 (East Passage 2,348, band 2,149 to 2,754)",
+  "2": "hard (S2, what): monitored unavailable hours 2027-28 (East Passage 3,081, band 2,842 to 3,389; North Arm 540, band 277 to 869) and Oct 2026 to Sep 2027 (East Passage 2,324, band 2,110 to 2,493; North Arm 354, band 336 to 358)",
   "3": "demanding: expected unmonitored outages 2027-28 with the works programme (Outer Banks 20.2, band 19.1 to 21.1) and the outage rate per lit year (beacon 0.456, band 0.417 to 0.497; buoy 0.646, band 0.582 to 0.690)"
  }
 }

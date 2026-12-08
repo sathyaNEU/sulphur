@@ -124,13 +124,43 @@ WORKS = ("Outer Banks", 18, "2027-12-01")   # the 2027-28 works plan: piled beac
                                             # Outer Banks' buoys from that date (works_plan_2027-28)
 
 
+def h0(doy):
+    """the daily irradiation at the top of the atmosphere over 42.1 S, kWh per m2 (Duffie and Beckman)."""
+    n = doy + 1
+    phi = math.radians(-42.1)
+    dec = np.radians(23.45) * np.sin(2 * np.pi * (284 + n) / 365.0)
+    ws = np.arccos(np.clip(-math.tan(phi) * np.tan(dec), -1, 1))
+    e0 = 1 + 0.033 * np.cos(2 * np.pi * n / 365.0)
+    return 24 / math.pi * 1.367 * e0 * (math.cos(phi) * np.cos(dec) * np.sin(ws) + ws * math.sin(phi) * np.sin(dec))
+
+
+KT_MAX, KT_B = 0.77, 1.0      # the clearest sky's clearness index; the spread of the day's cloud on the logit scale
+_GH = np.polynomial.hermite_e.hermegauss(40)
+
+
+def _kt_level(r):
+    """the logit level whose mean clearness, over the day-to-day cloud, is r times the clearest sky's."""
+    x, w = _GH; w = w / w.sum()
+    lo, hi = np.full(np.shape(r), -8.0), np.full(np.shape(r), 8.0)
+    for _ in range(50):
+        a = (lo + hi) / 2
+        m = (w[None, :] / (1 + np.exp(-(a[:, None] + KT_B * x[None, :])))).sum(1)
+        lo = np.where(m < r, a, lo); hi = np.where(m < r, hi, a)
+    return (lo + hi) / 2
+
+
 def insolation(rng, doy):
+    """the day's global irradiation on the horizontal, kWh per m2: the top of the atmosphere's times a clearness
+    index that never passes the clearest sky's, the cloud carried from day to day."""
     n = len(doy)
-    mu = 4.05 - 2.55 * np.cos(2 * np.pi * (doy - 171) / 365.25)
+    mu = 4.05 - 2.55 * np.cos(2 * np.pi * (doy - 171) / 365.25)      # the station's mean by season
+    H = h0(doy)
+    lev = _kt_level(np.clip(mu / H / KT_MAX, 0.05, 0.95))
     z = np.zeros(n); e = rng.normal(0, 1, n); z[0] = e[0]
     for t in range(1, n):
         z[t] = 0.62 * z[t - 1] + 0.78 * e[t]
-    return np.round(mu * np.exp(0.32 * z - 0.05), 2)
+    kt = KT_MAX / (1 + np.exp(-(lev + KT_B * z)))
+    return np.round(H * kt, 2)
 
 
 def battery_run(C, Y, L, thd, thr, G, H, soc0=None, state0=None, store=True):
