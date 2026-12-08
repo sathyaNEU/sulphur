@@ -11,8 +11,8 @@
  "shape": "07",
  "decision_type": "go_hold_or_stop",
  "answer_unit": "currency",
- "answer": "At 31 December 2026 top up First-home (2027 expected credit loss AUD 1.88 million against 1.25 million carried) and Construction and land (0.69 against 0.47), release on Rural and lifestyle (0.51 against 1.07), and hold Variable owner-occupier (0.61 against 0.64), Investor (4.04 against 4.20) and Eastlake legacy (0.39 against 0.38), each inside the policy's 20 per cent tolerance; read off the tape's arrears history, the interest-only book's own default history and the loss record by loan-to-value, all six books would be re-struck.",
- "answer_source": "task34/generator/core.py (seed 3407), the MEMBERS block",
+ "answer": "At 31 December 2026 top up First home (2027 expected credit loss AUD 1.95 million against 1.25 million carried) and Construction and land (0.73 against 0.47), release on Rural and lifestyle (0.51 against 1.07), and hold Variable owner-occupier (0.61 against 0.64), Investor (4.05 against 4.20) and Eastlake legacy (0.39 against 0.38), each inside the policy's 20 per cent tolerance; read straight off the books' default and loss history, 2027 would top up Variable owner-occupier and release Investor and Eastlake legacy.",
+ "answer_source": "task34/submission.md, Final Recommendation; the figures from task34/generator/figures.json, recomputed on the cut pack",
  "gap": [
   "time",
   "population"
