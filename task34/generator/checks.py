@@ -313,7 +313,21 @@ def process(usable):
           "carry (SF2, SF5)", len(perf60) == F["r1_panel"]["performing_loans"]
           and abs(perf60["bal"].sum() - F["backup"]["counts"]["performing_balance"]) < 1.0,
           "%d loans, AUD %.2f" % (len(perf60), perf60["bal"].sum()))
-    del tp, k, k60
+    # the standing over-payers as the blocks word them, read off the tape with nothing from the reader (SF21)
+    v = k.assign(prod=tp["product_cd"].values, inst=tp["instalment_due"].astype(float).values,
+                 instr=tp["repayment_instruction"].astype(float).values)
+    v = v[v["prod"].values == "SVP"].sort_values(["j", "t", "s"]).groupby(["j", "t"]).tail(1).sort_values(["j", "t"])
+    v["hi"] = v.groupby("j")["inst"].cummax()
+    perf_svp = set(perf60.loc[perf60["prod"].values == "SVP", "j"])
+    counts = []
+    for c in (0.015, 0.02, 2.0):
+        habit = set(v.loc[(v["instr"] - v["inst"] > c) & ((v["instr"] - v["hi"]).abs() > c), "j"])
+        counts.append(len(habit & perf_svp))
+    check("SF21 the standing over-payers as worded, an instruction more than two cents above the instalment due and "
+          "more than two cents from the highest instalment due the tape has shown for the loan, read off the tape: "
+          "%s among the standard variable loans performing today at 1.5 cents, 2 cents and 2 dollars, the reader's "
+          "count" % counts, counts == [F["backup"]["over_payers"]["standing"]] * 3, counts)
+    del tp, k, k60, v
 
     lg = pd.read_csv(os.path.join(TARGET, reader.FILES["ledger"]), dtype=str, keep_default_na=False)
     code = lg["txn_code"].values
@@ -857,6 +871,16 @@ def bar(usable):
                                            100 * max(d / a - 1 for d, a in zip(rm["ratio_default"], rm["ratio_sale"])),
                                            len(out_r)),
           all(d > a for d, a in zip(rm["ratio_default"], rm["ratio_sale"])) and len(out_r) >= 3, out_r)
+    dc = B["refused_day_count"]
+    out_d = [NAME[b] for b in BOOKS if not in_band("sev", b, dc["sev"][b])]
+    check("R7 SF20 the sale clock is calendar months from the default month to the month the case closed on its sale: "
+          "the default-interest postings run one a calendar month over exactly those months on %d of %d sales, each "
+          "8 per cent a year of the balance at default; a day count to the sale proceeds' posting (mean %.2f months "
+          "against %.2f) books less interest than they show, and files %d of six losses given default outside their "
+          "bands%s" % (sc["din_match"], sc["sales"], sc["day_count_mean_early"], sc["calendar_mean_early"],
+                       len(out_d), "" if dc["same_call"] else ", and moves the call"),
+          sc["din_match"] == sc["sales"] and sc["din_rate_max_dev"] < 1e-4
+          and sc["day_count_mean_early"] < sc["calendar_mean_early"], out_d)
     fam3 = {f["label"]: f["values"] for f in F["step3_family"]}
     alt = [lab for lab in fam3 if lab.startswith(("the spread read from the sales themselves",
                                                    "the stray read at the balance date's age"))]

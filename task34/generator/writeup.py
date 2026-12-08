@@ -98,6 +98,7 @@ def blocks(F):
     g = {x["months"]: x for x in B["refused_one_resume"]["groups"]}
     fm = F["first_miss_check"]
     op = B["over_payers"]
+    assert len(set(op["by_line"]["standing"])) == 1, op["by_line"]
     oc = {r["kind"]: r for r in op["after_cut"]}
     w("## Step-by-Step")
     w("")
@@ -105,7 +106,10 @@ def blocks(F):
     w("")
     w("1. Rebuilt one row per loan and month from `servicing_tape_2022_2026.csv` (repeated rate-change rows dropped, "
       "legacy status codes mapped, Eastlake loans joined across their re-key on `loan_register.csv`) and replayed "
-      "`payment_exceptions_ledger.csv` for each stop, resume and redraw: %s principal-and-interest loans perform at "
+      "`payment_exceptions_ledger.csv` on it: a loan stops in a month whose value dates carry an instalment not "
+      "received (MIS) or a direct debit dishonoured (DDD) that no re-presented debit cleared (RPC), neither one "
+      "reversed (REV), resumes in its first month with neither, and redraws on each unreversed RDW. "
+      "%s principal-and-interest loans perform at "
       "31 December 2026; %s performing loans have stopped paying, %s still shown current."
       % (n0(D["pi_loans"]), n0(F["r1_panel"]["stopped_loans"]), n0(st["stopped_shown_current"])))
     w("2. The hurried route, twelve-month default rates by book, grade and arrears status on the December 2021 to "
@@ -117,21 +121,23 @@ def blocks(F):
     w("3. Fitted on the tape and ledger a monthly chance of stopping by book, with multipliers of %.2f and %.2f for "
       "grades 1 and 3, %.2f for standing over-payers and %.2f for borrowers already behind, and a resume rate by "
       "months stopped (%s of %s resumed in the first month, %s of %s in the second). A standing over-payer is a "
-      "standard variable loan whose repayment instruction, in some month on the tape, sat above the instalment due "
-      "and was not simply the instalment the highest variable rate since settlement (or since January 2019, where "
-      "the rate history starts) had set: %s of today's %s "
+      "standard variable loan whose repayment instruction, in some month on the tape, sat more than two cents above "
+      "the instalment due and more than two cents from the highest instalment due the tape had shown for that loan "
+      "up to that month (every line from %g cents to %g dollars gives the same count): %s of today's %s "
       "standard variable loans, while %s hold an instruction above today's instalment, most only because the 2026 "
       "cuts left it where it was. Those stop at the base rate: from August to December 2026, %d stops in %s of their "
       "loan-months paying on time against %.1f expected at the base rate and %.1f under the over-payer multiplier, "
       "and %d stops by standing over-payers in %s against %.1f under it."
       % (fit["grade"][0], fit["grade"][2], fit["over_payer"], fit["behind"], n0(g["1"]["resumed"]),
-         n0(g["1"]["stopped"]), n0(g["2"]["resumed"]), n0(g["2"]["stopped"]), n0(op["standing"]),
+         n0(g["1"]["stopped"]), n0(g["2"]["resumed"]), n0(g["2"]["stopped"]), 100 * op["by_line"]["dollars"][0],
+         op["by_line"]["dollars"][-1], n0(op["standing"]),
          n0(op["variable_loans"]), n0(op["instruction_above"]), oc["cut_only"]["stops"],
          n0(oc["cut_only"]["loan_months"]), oc["cut_only"]["expected_base"], oc["cut_only"]["expected_multiplier"],
          oc["standing"]["stops"], n0(oc["standing"]["loan_months"]), oc["standing"]["expected_multiplier"]))
     w("4. Ran each loan through 2027 from its own advance, months stopped and arrears at balance-date settings "
-      "(section 7.1), %d replications, seed %d. Check: of the %d stops from January 2025 to October 2026 on standard "
-      "variable loans holding one instalment or more in advance at the end of the month before, %d reached default "
+      "(section 7.1), %d replications, seed %d. Check: of the %d first stops (a stop month after a month without "
+      "one) from January 2025 to October 2026 on standard variable loans holding one instalment or more in advance "
+      "at the end of the month before, %d reached default "
       "(%d days past due) within five months, or by 31 December 2026 if sooner; the model fitted on months to "
       "December 2024 expects %.1f, the tape's roll rate %.1f." % (
           F["seeds"]["replications_step1"], F["seeds"]["simulation"], fm["n"], fm["observed"], D["days_past_due"],
@@ -211,11 +217,15 @@ def blocks(F):
       "indexed to the sale month, section 6.3 holding the indices from today to the sale). Its variance is the "
       "valuer's error, the stray for the valuation's age at the sale month and one pooled sale noise of %.4f (the "
       "sales' mean squared residual less the valuer's error and the stray at each sale's age at its sale), taken over "
-      "the months from default to sale of the cases defaulted by June 2024 (mean %.1f); default interest at %d per "
-      "cent to the sale; costs of AUD %s plus %.1f per cent of the price, a line fitted on the sales; nil on the "
-      "share those cases reinstated, %.3f."
+      "the calendar months from the default month to the month the case closed on its sale, for the cases defaulted "
+      "by June 2024 (mean %.1f); default interest at %d per cent a year on the balance at default for each of those "
+      "months, as the cases' own default-interest postings run (one a calendar month to the sale month on %s of %s "
+      "sales; a day count to the sale proceeds' posting, mean %.2f months, books less interest than they show); costs "
+      "of AUD %s plus %.1f per cent of the price, a line fitted on the sales; nil on the share those cases "
+      "reinstated, %.3f."
       % (sv["sale_ratio"][0], sv["sale_ratio"][1], sv["sale_ratio"][2], n0(sc["sales"]), sc["noise_var_sale"],
-         sv["months_to_sale_mean"], 8, n0(sv["cost_fix"]), D["cost_pct_pct"], sv["cure"]))
+         sv["months_to_sale_mean"], 8, n0(sc["din_match"]), n0(sc["sales"]), sc["day_count_mean_early"],
+         n0(sv["cost_fix"]), D["cost_pct_pct"], sv["cure"]))
     w("5. Check: read at today's age instead, the stray needs the sale noise refitted at each sale's age at default "
       "(%.4f), and the losses stay inside the ranges; keeping the noise fitted at the sale while reading today's age "
       "expects a mean squared sale residual of %.4f against %.4f observed, and files Variable owner-occupier %s and "

@@ -578,6 +578,10 @@ def _rivals(M, Wf, Wp, S1, S3, P0, F0, G, ecl, carried, TOL, gcall, hzd, cp, cl_
     above = Wp.GAIN[T][S1["slot"]] > 1e-4
     B["over_payers"] = {"variable_loans": int(var.sum()), "instruction_above": int((var & above).sum()),
                         "standing": int((var & S1["vf"]).sum()), "multiplier": float(P0["pv"][1])}
+    gap = Wp.L["over_gap"][S1["slot"]]                   # the widest line, in dollars, at which each loan over-pays
+    lines = (0.015, 0.02, 0.05, 0.10, 0.50, 1.00, 2.00)
+    B["over_payers"]["by_line"] = {"dollars": list(lines), "standing": [int((var & (gap > c)).sum()) for c in lines]}
+    assert B["over_payers"]["by_line"]["standing"][1] == B["over_payers"]["standing"]
     ts = np.arange(56, T + 1)                            # August to December 2026: the first instalments after the cut
     lf = Wf.LIFE[ts]
     act = lf >= 0
@@ -612,6 +616,35 @@ def _rivals(M, Wf, Wp, S1, S3, P0, F0, G, ecl, carried, TOL, gcall, hzd, cp, cl_
                        "mean_sq_at_sale": float((F0["strayvar"](pc, gs) + F0["sigs"][pc]).mean()),
                        "mean_sq_mixed": float((F0["strayvar"](pc, gd) + F0["sigs"][pc]).mean()),
                        "months_to_sale_mean": float(((C["tres"] - C["tdef"])[sold]).mean())}
+    # the clock: calendar months from the default month to the month the case closed on its sale, the months its
+    # default-interest postings run, against a day count to the sale proceeds' posting
+    cx = Wp.case_extra
+    cal = (C["tres"] - C["tdef"])[sold]
+    rate = (Wp.cases[:, 7][sold] / np.maximum(cal, 1)) / (0.08 / 12.0 * C["bal"][sold])
+    early = sold & (C["tdef"] <= M.T - M.TS_MAX)
+    B["sale_clock"].update({"din_match": int((cx["din_postings"][sold] == cal).sum()),
+                            "din_rate_max_dev": float(np.abs(rate - 1.0).max()),
+                            "calendar_mean_early": float((C["tres"] - C["tdef"])[early].mean()),
+                            "day_count_mean_early": float((cx["sale_days"][early] / 30.4375).mean()),
+                            "early_sales": int(early.sum())})
+    assert B["sale_clock"]["din_match"] == B["sale_clock"]["sales"] and B["sale_clock"]["din_rate_max_dev"] < 1e-4
+    # the day count's own losses: each early sale's months on the day count, split between the months either side
+    # (the odd sale under the shortest workout is held at it)
+    x = cx["sale_days"][early] / 30.4375
+    lo = np.floor(x).astype(int)
+    pmf = np.zeros(M.TS_MAX + 2)
+    np.add.at(pmf, lo, 1.0 - (x - lo))
+    np.add.at(pmf, lo + 1, x - lo)
+    pmf[M.TS_MIN] += pmf[:M.TS_MIN].sum()
+    pmf[M.TS_MAX] += pmf[M.TS_MAX + 1:].sum()
+    Fdc = dict(F0)
+    Fdc["pmf"] = pmf[:M.TS_MAX + 1] / pmf[M.TS_MIN:M.TS_MAX + 1].sum()
+    Fdc["pmf"][:M.TS_MIN] = 0.0
+    dc = M.sev_by_book(S3, M.severity(S3, Fdc))
+    m = ecl(G[1], G[2], dc)
+    B["refused_day_count"] = {"sev": dc, "months_mean": float((np.arange(M.TS_MAX + 1) * Fdc["pmf"]).sum()),
+                              "ratio": {b: m[b] / carried[b] for b in BOOKS},
+                              "call": call_of(m, carried, TOL), "same_call": call_of(m, carried, TOL) == gcall}
     Fm = dict(F0)
     Fm["clock"] = "default"
     mixed = M.sev_by_book(S3, M.severity(S3, Fm))
@@ -726,7 +759,7 @@ def figures(X):
             "refused_timing_only", "refused_one_resume", "refused_one_ratio", "refused_one_stray", "refused_one_spread",
             "pinned_no_gain", "state", "conversions_2027", "conversions_by_year", "resolved", "shortfall",
             "hazard_io", "refused_one_hazard", "refused_no_payouts", "over_payers", "refused_every_over", "payout_by_state", "sale_clock",
-            "refused_clock_mixed", "ratio_month", "refused_ratio_default")
+            "refused_clock_mixed", "refused_day_count", "ratio_month", "refused_ratio_default")
     F["backup"] = clean({k: X[k] for k in keep}, 6)
     F["forcing"] = clean({"two_se_all_same": X["forcing"]["two_se_all_same"], "spread": X["forcing"]["spread"],
                           "rows": [{"input": r["input"], "step": r["step"], "letters": letters(r["call"]),
