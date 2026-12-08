@@ -163,9 +163,10 @@ def insolation(rng, doy):
     return np.round(H * kt, 2)
 
 
-def battery_run(C, Y, L, thd, thr, G, H, soc0=None, state0=None, store=True):
+def battery_run(C, Y, L, thd, thr, G, H, soc0=None, state0=None, store=True, wt=None):
     """night by night: dusk volts, dawn volts, battery-save hours and dark hours; C and G are (m,) or (m, n) and (n,)
-    or (m, n). With store False only each row's battery-save and dark hours in total come back."""
+    or (m, n). With store False only each row's battery-save and dark hours in total come back, each night's weighted
+    by wt (m, n) when given (the chance the night is not already a fault night)."""
     m, n = len(Y), len(H)
     soc = np.ones(m) if soc0 is None else soc0.copy()
     st = np.zeros(m, int) if state0 is None else state0.copy()
@@ -190,8 +191,10 @@ def battery_run(C, Y, L, thd, thr, G, H, soc0=None, state0=None, store=True):
         st = np.where(dh > 0, 1, st)
         if store:
             Vd[:, t] = v0; dim[:, t] = dm; off[:, t] = of; Vn[:, t] = V0 + VS * soc
-        else:
+        elif wt is None:
             dsum += dm; osum += of
+        else:
+            dsum += dm * wt[:, t]; osum += of * wt[:, t]
     if store:
         return Vd, Vn, dim, off, soc, st
     return dsum, osum, soc, st
@@ -404,6 +407,9 @@ def s1_nll(th, S, model="golden"):
     if model == "perdist":
         pdd = 1 / (1 + np.exp(-np.asarray(th[5:], float)))
         y = np.log1p(-pdd)[s["Gf"]]
+    elif model == "distfe":
+        rgv = 1 / (1 + np.exp(-np.asarray(th[5:5 + ND], float))); rp = 0.5 * (1 + math.tanh(ap / 2))
+        y = np.log1p(-rgv)[s["Gf"]] * s["NG"] + math.log1p(-rp) * s["NP"]
     else:
         rg = 0.5 * (1 + math.tanh(ag / 2)); rp = rg if model == "pooled_r" else 0.5 * (1 + math.tanh(ap / 2))
         y = math.log1p(-rg) * s["NG"] + math.log1p(-rp) * s["NP"]
@@ -431,6 +437,37 @@ def s1_fit(W, model="golden", t_from=0, x0=None, t_to=T):
         x0 = x0[:3] + [0.0, 0.0] + [-2.0] * ND; st = st[:3] + [0.01, 0.01] + [0.6] * ND
     it = {"catfac": 1500, "perdist": 5000}.get(model, 900)
     return nelder(lambda th: s1_nll(th, S, model), x0, st, it=it)
+
+
+def s1_fit_distfe(W, x, rounds=6):
+    """the chance per passage with a district factor (fitted within each district): the golden's joint fit with the
+    general-traffic chance on its own logit in each district (eight more parameters), the pilot chance and the outage
+    rates shared. The likelihood is a sum over districts, so each district's logit is fitted on its own spells (a
+    golden-section search) and the shared inputs refitted on all of them, in turn, until the fit stops moving."""
+    S = segments(W); Sg = [segments(W, dist=g) for g in range(ND)]
+    th = list(np.asarray(x[:5], float)) + [float(x[3])] * ND
+    last = s1_nll(th, S, "distfe")
+    for _ in range(rounds):
+        for g in range(ND):
+            def f(u, g=g):
+                t2 = list(th); t2[5 + g] = u
+                return s1_nll(t2, Sg[g], "distfe")
+            lo, hi = th[5 + g] - 1.5, th[5 + g] + 1.5
+            for _ in range(48):
+                m1 = hi - 0.618 * (hi - lo); m2 = lo + 0.618 * (hi - lo)
+                if f(m1) < f(m2):
+                    hi = m2
+                else:
+                    lo = m1
+            th[5 + g] = 0.5 * (lo + hi)
+        z, v = nelder(lambda z: s1_nll([z[0], z[1], z[2], th[3], z[3]] + th[5:], S, "distfe"),
+                      [th[0], th[1], th[2], th[4]], [0.03, 0.03, 0.05, 0.08], it=400, tol=1e-10)
+        th[0], th[1], th[2], th[4] = (float(u) for u in z)
+        if last - v < 1e-6:
+            last = v
+            break
+        last = v
+    return np.array(th), float(last)
 
 
 def s1_phase_fit(W, shift, x0):
@@ -504,7 +541,11 @@ def s1_forward(W, x, model="golden", months=12, wait_from=0, pfix_from=0):
         rp = rg
     if model == "no_season":
         amp = 0.0
-    lnq = np.log1p(-rg) * W["Ng"][:, :T] + np.log1p(-rp) * W["Np"][:, :T]
+    if model == "distfe":
+        rgv = 1 / (1 + np.exp(-np.asarray(x[5:5 + ND], float)))
+        lnq = np.log1p(-rgv)[:, None] * W["Ng"][:, :T] + np.log1p(-rp) * W["Np"][:, :T]
+    else:
+        lnq = np.log1p(-rg) * W["Ng"][:, :T] + np.log1p(-rp) * W["Np"][:, :T]
     if months >= 12:
         k = months // 12
         lf = np.mean([lnq[:, BACK[i]] for i in range(1, k + 1)], 0)
@@ -674,6 +715,9 @@ def s1_window(W, x, model="golden", LKG=None):
     if model == "perdist":
         pd = 1 / (1 + np.exp(-np.asarray(x[5:], float)))
         lnq = np.repeat(np.log1p(-pd)[:, None], T, 1)
+    elif model == "distfe":
+        rgv = 1 / (1 + np.exp(-np.asarray(x[5:5 + ND], float)))
+        lnq = np.log1p(-rgv)[:, None] * W["Ng"][:, :T] + math.log1p(-rp) * W["Np"][:, :T]
     else:
         lnq = math.log1p(-rg) * W["Ng"][:, :T] + math.log1p(-rp) * W["Np"][:, :T]
     base = np.where(W["buoy"], math.exp(lb), math.exp(lc)) * fac
@@ -786,6 +830,35 @@ def monout_truth(W):
     return np.where(W["mon"], (W["lamt"][:, T:T + FW] * H[None, :]).sum(1) * (1 + e), 0.0)
 
 
+def fault_nights(W):
+    """(lantern, night) True on every night of a lamp or controller fault, from the night it was logged to the night
+    before it cleared (the telemetry's FAULT nights; MS-04 3.1 counts each such hour of darkness once, as the fault's)."""
+    if "_fault" not in W:
+        mk = W["mk"]; pos = {int(k): i for i, k in enumerate(mk)}
+        f = np.zeros((len(mk), T), bool)
+        for k, s, d, kind, rep in W["ev"]:
+            if kind == 2:
+                f[pos[int(k)], int(d):min(int(rep), T)] = True
+        W["_fault"] = f
+    return W["_fault"]
+
+
+def fault_cover(W):
+    """each lantern's chance that a night of the forward year is already a fault night: the world's own onset rate on
+    each of the nights before it, times the chance a fault begun then is still open (its repair wait)."""
+    rng = np.random.default_rng(1)
+    mk = W["mk"]; gm = W["ga"][mk]; K = 60
+    sv = np.zeros((ND, K))
+    for g in range(ND):
+        w = np.round(rng.gamma(2.0, (D[g][13] - 1) / 2.0, 200000))
+        sv[g] = [(w >= k).mean() for k in range(K)]          # a fault begun k nights back still open
+    lam = W["lamt"][mk]
+    p = np.zeros((len(mk), FW))
+    for k in range(K):
+        p += lam[:, T - k:T - k + FW] * sv[gm, k][:, None]
+    return np.clip(p, 0.0, 1.0)
+
+
 # ------------------------------------------------------------------ S2: what LIT means on a lantern in battery-save
 def s2_fade(W, i, cut=(12.70, 12.32)):
     """capacity by age from the nights the lantern ran at full intensity all night (dusk and dawn volts above the
@@ -841,6 +914,65 @@ def s2_yield(W, i, Ct, vmax=12.72):
     return (gain[m] * g[m]).sum() / (g[m] ** 2).sum()
 
 
+def s2_yield_median(W, i, Ct, vmax=12.72):
+    """the yield as the median ratio of the day's charge to its exposure, on the same days as s2_yield."""
+    gain, g, m = _yield_days(W, i, Ct, vmax)
+    if m.sum() < 40:
+        return np.nan
+    return float(np.median(gain[m] / g[m]))
+
+
+def s2_yield_outcome(W, i, Ct, cut=12.65):
+    """a wrong approach: the yield fitted on days chosen by their own next dusk reading (under cut), which selects
+    the days on the charge it is meant to measure; (yield, standard error)."""
+    Vd, Vn = W["Vd_obs"][i], W["Vn_obs"][i]; G = W["G"][:T]
+    a = A_AIS * (24 - HD[2:T]) / 12.0
+    gain = (Vd[2:] - Vn[1:-1]) * Ct[2:] / VS + a; g = G[2:]
+    m = (Vd[2:] < cut) & (g > 0.3)
+    if m.sum() < 3:
+        return np.nan, np.nan
+    y = (gain[m] * g[m]).sum() / (g[m] ** 2).sum(); r = gain[m] - y * g[m]
+    return float(y), math.sqrt((r @ r) / (m.sum() - 1) / (g[m] ** 2).sum())
+
+
+def panel_rating(W):
+    """the register's panel rating, W (the lantern's yield over 0.05, to the nearest 5 W)."""
+    return np.round(W["Y"] / 0.05 / 5.0) * 5
+
+
+def s2_yield_perw(W, P, vmax=12.72):
+    """one yield per watt of panel rating for the fleet, least squares on every lantern's days that could not have
+    filled; with the F test of that one figure against each lantern's own yield on the same days."""
+    pw = panel_rating(W); num = den = 0.0; sse_r_parts = []; sse_u = 0.0; n = 0; k = 0
+    for i in range(len(W["mk"])):
+        gain, g, m = _yield_days(W, i, P["Crec"][i], vmax)
+        if m.sum() < 40:
+            continue
+        x = pw[i] * g[m]; num += (gain[m] * x).sum(); den += (x * x).sum()
+        yi = (gain[m] * g[m]).sum() / (g[m] ** 2).sum()
+        sse_u += ((gain[m] - yi * g[m]) ** 2).sum(); n += int(m.sum()); k += 1
+        sse_r_parts.append((gain[m], x))
+    eta = num / den
+    sse_r = sum(((gq - eta * xq) ** 2).sum() for gq, xq in sse_r_parts)
+    F = ((sse_r - sse_u) / (k - 1)) / (sse_u / (n - k))
+    return float(eta), float(F), k - 1, n - k
+
+
+def s2_capacity_logfit(W, i, cut=(12.70, 12.32)):
+    """a refused rebuild: capacity from a straight line in the log of the overnight drop on the full LIT nights
+    (drops above zero only); returns the capacity over the record and its forward year, and the mean residual of the
+    drops it predicts on its own fitting nights with that mean's standard error."""
+    Vd, Vn = W["Vd_obs"][i], W["Vn_obs"][i]; L = W["L"][i]
+    lit = ~fault_nights(W)[i] & (W["off"][i] <= 0)
+    full = (Vd >= cut[0]) & (Vn >= cut[1]) & lit & ((Vd - Vn) > 0)
+    x = VS * (L + A_AIS) * HD[:T] / 12.0; t = np.arange(T + FW) / 365.25
+    b = np.linalg.lstsq(np.c_[np.ones(full.sum()), t[:T][full]], np.log((Vd - Vn)[full] / x[full]), rcond=None)[0]
+    C = np.exp(-(b[0] + b[1] * t))
+    f2 = (Vd >= cut[0]) & (Vn >= cut[1]) & lit
+    r = (Vd - Vn)[f2] - x[f2] / C[:T][f2]
+    return C[:T], C[T:], float(r.mean()), float(r.std(ddof=1) / math.sqrt(len(r)))
+
+
 def s2_thresholds(W, i, Ct, step=0.01, vcut=12.75):
     """the battery-save and restore pair that best reproduces the overnight drops, the lantern replayed reading by
     reading on its own dusk volts, over the datasheet's adjustable range (a 0.02 V grid is the even pairs of the
@@ -858,8 +990,11 @@ def s2_thresholds(W, i, Ct, step=0.01, vcut=12.75):
     return d[j], r[j], sse[j], sse
 
 
-def _thr_sse(W, i, Ct, vcut):
+def _thr_sse(W, i, Ct, vcut, use=None):
+    """the overnight drops' squared error for every pair on the grid; with use given, only those nights' drops count
+    (the replay still runs through every night)."""
     Vd, Vn = W["Vd_obs"][i], W["Vn_obs"][i]; L = W["L"][i]; H = HD[:T]; step = 0.01
+    use = np.ones(T, bool) if use is None else use
     rf = VS * (L + A_AIS) / (12 * Ct); rd = VS * (DIM * L + A_AIS) / (12 * Ct)
     gd, gr = np.meshgrid(np.round(np.arange(RANGE[0][0], RANGE[0][1] + 1e-6, step), 2),
                          np.round(np.arange(RANGE[1][0], RANGE[1][1] + 1e-6, step), 2), indexing="ij")
@@ -869,7 +1004,7 @@ def _thr_sse(W, i, Ct, vcut):
     # a dusk at or over the top of the restore range: every pair restores and runs the night at full intensity
     hi = Vd >= RANGE[1][1]
     assert np.all((Vd[hi] - RANGE[0][1]) / rf[hi] >= H[hi])
-    m = hi & (Vd < vcut)
+    m = hi & (Vd < vcut) & use
     const = float((((Vd - Vn) - H * rf)[m] ** 2).sum())
     for t in np.where(~hi)[0]:
         if t > 0 and hi[t - 1]:
@@ -878,7 +1013,7 @@ def _thr_sse(W, i, Ct, vcut):
         st = np.where(v >= r, 0, np.where(v < d, 1, st))
         fh = np.where(st == 0, np.minimum(H[t], np.maximum(0.0, v - d) / rf[t]), 0.0)
         dh = H[t] - fh
-        if v < vcut:
+        if v < vcut and use[t]:
             sse += ((Vd[t] - Vn[t]) - (fh * rf[t] + dh * rd[t])) ** 2
         st = np.where(dh > 1e-9, 1, st)
     sse += const
@@ -939,8 +1074,10 @@ def s2_truth(W):
     """the forward year's battery-save and dark hours per lantern at its true capacity, yield and pair, replayed over
     the station record's seasons (the authority's assessment standard)."""
     M = len(W["mk"]); S = len(CLIMIDX); tl = lambda v: np.tile(v, S)
+    wt = np.tile(1.0 - fault_cover(W), (S, 1))            # an hour inside a fault is the fault's, counted once
     ds, os_, _, _ = battery_run(np.tile(W["Ct"][:, T:T + FW], (S, 1)), tl(W["Y"]), tl(W["L"]), tl(W["thd"]), tl(W["thr"]),
-                                np.repeat(W["Gall"][CLIMIDX], M, axis=0), HD[T:T + FW], tl(W["soc_end"]), tl(W["st_end"]), store=False)
+                                np.repeat(W["Gall"][CLIMIDX], M, axis=0), HD[T:T + FW], tl(W["soc_end"]), tl(W["st_end"]),
+                                store=False, wt=wt)
     return (ds + os_).reshape(S, M).mean(0)
 
 
@@ -1010,8 +1147,9 @@ def s2_cutoff(W, c):
 
 def s2_window(W, P, thd, thr):
     """battery-save hours per lantern in the year just ended, the pair replayed on the recorded dusk volts at the
-    fitted capacity (the golden's reading of the record)."""
-    Vd = W["Vd_obs"]; M = Vd.shape[0]; H = HD[:T]
+    fitted capacity (the golden's reading of the record): on an LVD night the battery-save hours before the disconnect,
+    on a FAULT night none (the fault's logged hours already hold every hour of that night's darkness)."""
+    Vd = W["Vd_obs"]; M = Vd.shape[0]; H = HD[:T]; fn = fault_nights(W)
     rf = VS * (W["L"] + A_AIS)[:, None] / (12 * P["Crec"])
     st = np.zeros(M, int); tot = np.zeros(M)
     for t in range(T):
@@ -1020,7 +1158,7 @@ def s2_window(W, P, thd, thr):
         fh = np.where(st == 0, np.minimum(H[t], np.maximum(0.0, v - thd) / rf[:, t]), 0.0)
         dh = H[t] - fh
         if t >= T0:
-            tot += np.maximum(dh - W["off"][:, t], 0.0)
+            tot += np.where(fn[:, t], 0.0, np.maximum(dh - W["off"][:, t], 0.0))
         st = np.where(dh > 1e-9, 1, st)
     return tot
 
@@ -1033,7 +1171,7 @@ def mon_window_fixed(W):
         a, b = max(s, T0), min(r, T)
         if b > a:
             out[k] += CUMH[b] - CUMH[a]
-    out[W["mk"]] += W["off"][:, T0:T].sum(1)
+    out[W["mk"]] += (W["off"][:, T0:T] * ~fault_nights(W)[:, T0:T]).sum(1)
     return out
 
 
@@ -1070,8 +1208,11 @@ def district(W, hours_aid):
     return np.array([100 * hours_aid[ga == g].sum() / ((ga == g).sum() * DEN) for g in range(ND)])
 
 
-def short(W, unmon, mon_s2, mo):
-    """each district's expected unavailability in 2027-28 less its category target, percentage points."""
+def short(W, unmon, mon_s2, mo, adj=True):
+    """each district's expected unavailability in 2027-28 less its category target, percentage points (a lantern's
+    battery-save hours on the year's darkness outside its expected fault hours, as monh in core)."""
+    if adj:
+        mon_s2 = mon_s2 * (1.0 - mo[W["mk"]] / DEN)
     return district(W, unmon + mo + per_aid(W, mon_s2)) - TARGET
 
 
@@ -1238,6 +1379,9 @@ def core(seed=SEED, quick=False):
     a1, n1 = (ev[fi & late, 4] == ev[fi & late, 2]).sum(), (fi & late).sum(); a0, n0 = (ev[fi & ~late, 4] == ev[fi & ~late, 2]).sum(), (fi & ~late).sum()
     pp = (a1 + a0) / (n1 + n0); zf = abs(a1 / n1 - a0 / n0) / math.sqrt(pp * (1 - pp) * (1 / n1 + 1 / n0))
     adm1.append(("repaired-on-the-spot share from the last 3 years", zf, None, zf < 1.96))
+    FE = "the chance per passage with a district factor (fitted within each district)"
+    fits["distfe"] = s1_fit_distfe(W, xg)
+    lr = 2 * (fits["golden"][1] - fits["distfe"][1]); adm1.append((FE, lr, chi2_sf(lr, ND - 1), chi2_sf(lr, ND - 1) > 0.05))
     o["adm1"] = adm1
     ok = {r[0]: r[3] for r in adm1}
     fitset = [("golden", xg)]; fitnames = ["the golden's joint fit"]
@@ -1247,6 +1391,8 @@ def core(seed=SEED, quick=False):
         fitset.append(("golden", fits["late"][0])); fitnames.append("the joint fit on 2021-10 to 2027-09 only")
     if ok["fit on 2019-10 to 2025-09 only"]:
         fitset.append(("golden", fits["early"][0])); fitnames.append("the joint fit on 2019-10 to 2025-09 only")
+    if ok[FE]:
+        fitset.append(("distfe", fits["distfe"][0])); fitnames.append(FE)
     if ok["each fitted rate at either end of its 90 per cent interval"]:
         fitset += [("golden", xk) for k, sgn, xk, lr in prof]
         fitnames += ["input %d at the %s end of its interval" % (k, "low" if sgn < 0 else "high") for k, sgn, xk, lr in prof]
@@ -1335,6 +1481,56 @@ def core(seed=SEED, quick=False):
         nlow = int((W["Vd_obs"][i] < 12.75).sum())
         worst = max(worst, nlow * math.log(sse[ev2].min() / s01))
     adm2.append(("battery-save pair on a 0.02 V grid", worst, None, worst < 5.99))
+    # the judge's pass 1 rivals. (a) the pair fitted on LIT nights only (FAULT and LVD nights out, where the drop model
+    # has no disconnect term), at the golden's dusk cut and at 12.70 V: admitted when the golden's own pair sits inside
+    # the LIT-only fit's 95 per cent region (2 df) on every low lantern
+    fn = fault_nights(W); lvdn = W["off"] > 0; rx = {}
+    Plit = {}
+    for vc in (12.75, 12.70):
+        Q = dict(P); Q["thd"] = P["thd"].copy(); Q["thr"] = P["thr"].copy(); wl = 0.0
+        for i in np.where(low)[0]:
+            use = ~fn[i] & ~lvdn[i]
+            d_, r_, sse_ = _thr_sse(W, i, P["Crec"][i], vc, use)
+            j = int(np.argmin(sse_)); Q["thd"][i], Q["thr"][i] = d_[j], r_[j]
+            jg = int(np.where((np.abs(d_ - P["thd"][i]) < 1e-6) & (np.abs(r_ - P["thr"][i]) < 1e-6))[0][0])
+            wl = max(wl, int(((W["Vd_obs"][i] < vc) & use).sum()) * math.log(sse_[jg] / sse_[j]))
+        Plit[vc] = Q
+        rx["lit pairs changed %.2f" % vc] = int(((Q["thd"] != P["thd"]) | (Q["thr"] != P["thr"])).sum())
+        adm2.append(("battery-save pair fitted on LIT nights only, dusk under %.2f V" % vc, wl, None, wl < 5.99))
+    # (b) the yield as the median ratio of the day's charge to its exposure on the same days: admitted unless the
+    # fleet's mean ratio of the two yields departs from one (a t test across lanterns)
+    Ymed = np.array([s2_yield_median(W, i, P["Crec"][i]) for i in range(M)])
+    okm_ = ~np.isnan(Ymed); rr_ = Ymed[okm_] / P["Y"][okm_]
+    zm = abs(rr_.mean() - 1) / (rr_.std(ddof=1) / math.sqrt(okm_.sum()))
+    Ymed = np.where(okm_, Ymed, P["Y"])
+    rx["median ratio"] = (float(np.median(rr_)), float(np.percentile(rr_, 5)), float(np.percentile(rr_, 95)), float(rr_.mean()))
+    adm2.append(("yield as the median ratio of the day's charge to its exposure", zm, None, zm < 1.96))
+    # (c) one yield per watt of panel rating for the fleet: refused when the F test of the one figure against each
+    # lantern's own yield on the same days refuses it at 5 per cent
+    eta, Fw, df1, df2 = s2_yield_perw(W, P)
+    pF = chi2_sf(Fw * df1, df1)
+    rx["per W"] = (eta, Fw, df1, df2, pF)
+    adm2.append(("one yield per watt of panel rating for the fleet", Fw, pF, pF > 0.05))
+    # (d) a wrong approach: the yield on days chosen by their own next dusk under 12.65 V (selected on the outcome),
+    # refused by the median ratio's test: the fleet's mean ratio to the golden's yield departs from one
+    yo = [s2_yield_outcome(W, i, P["Crec"][i]) for i in range(M)]
+    Yout = np.array([y for y, e in yo])
+    ro_ = Yout[~np.isnan(Yout)] / P["Y"][~np.isnan(Yout)]
+    zo = abs(ro_.mean() - 1) / (ro_.std(ddof=1) / math.sqrt(len(ro_)))
+    rx["outcome"] = (float(np.median(ro_)), float(np.percentile(ro_, 5)), float(ro_.min()), float(ro_.mean()), len(ro_))
+    Yout = np.where(np.isnan(Yout), P["Y"], Yout)
+    adm2.append(("yield on days chosen by their own next dusk under 12.65 V", zo, None, zo < 1.96))
+    # (e) the capacity from a straight line in the log of the drop (the judge's replay): refused when the drops it
+    # predicts on its own full nights miss the drops observed (the worst low lantern's mean residual, in its errors)
+    Clog_rec = np.zeros_like(P["Crec"]); Clog_f = np.zeros_like(P["Cf"]); zl = 0.0; resid = []
+    for i in range(M):
+        Clog_rec[i], Clog_f[i], mr, se = s2_capacity_logfit(W, i)
+        resid.append(mr)
+        if low[i]:
+            zl = max(zl, abs(mr) / se)
+    rx["logcap"] = (float(np.median(Clog_rec[:, -1] / P["Crec"][:, -1])), float(np.median(resid)))
+    adm2.append(("capacity from a straight line in the log of the overnight drop", zl, None, zl < 1.96))
+    o["rx"] = rx
     o["adm2"] = adm2
     ok2 = {r[0]: r[3] for r in adm2}
     o["adm1"], o["adm2"] = adm1, adm2
@@ -1366,6 +1562,20 @@ def core(seed=SEED, quick=False):
                     hq = s2_seasons(W, Pq).mean(0)
                     for e in ends:
                         s2fam.append(np.maximum(hq + e * shift2, 0.0)); s2lab.append((cut, form, vmax, step, e))
+    # the judge's admitted rivals on the base configuration, each at the fit and at either end of its interval
+    s2x = []
+    for vc in (12.75, 12.70):
+        if ok2["battery-save pair fitted on LIT nights only, dusk under %.2f V" % vc]:
+            s2x.append(("pair fitted on LIT nights only, dusk under %.2f V" % vc, Plit[vc]))
+    if ok2["yield as the median ratio of the day's charge to its exposure"]:
+        Pm = dict(P); Pm["Y"] = Ymed; s2x.append(("yield as the median ratio of charge to exposure", Pm))
+    if ok2["one yield per watt of panel rating for the fleet"]:
+        Pw = dict(P); Pw["Y"] = eta * panel_rating(W); s2x.append(("one yield per watt of panel rating", Pw))
+    for lab_, Pq in s2x:
+        hq = s2_seasons(W, Pq).mean(0)
+        for e in ends:
+            s2fam.append(np.maximum(hq + e * shift2, 0.0)); s2lab.append("%s, %s" % (lab_, {0: "fitted", -1: "low end", 1: "high end"}[e]))
+    o["s2x"] = [l for l, _ in s2x]
     o["s2fam"], o["s2lab"] = s2fam, s2lab
     o["s2fam_n"] = (len(cuts), len(forms), len(vmaxs), len(steps), len(ends), len(s2fam))
     # ---------------------------------------------------------------- the three steps' figures on every route
@@ -1413,7 +1623,11 @@ def core(seed=SEED, quick=False):
                   "monw": np.asarray(mon_w, float), "cnt": cnt_g if cnt is None else cnt,
                   "rates": rates_fit[0] if rates is None else rates}
     monfix = mon_window_fixed(W)
-    monh = lambda v2, m=mo: dsum(m + per_aid(W, v2), mon)
+    # an hour of darkness is unavailable once (MS-04 3.1): the expected fault hours already hold every hour of the
+    # nights a fault is open, so a lantern's battery-save and disconnect hours are taken on the rest of the year's
+    # darkness only (scaled by one less its expected fault share of the year's hours of darkness); the truth's own
+    # forward hours carry the exact night-by-night overlap (s2_truth), so it is not scaled again
+    monh = lambda v2, m=mo, adj=True: dsum(m + per_aid(W, v2 * (1.0 - m[W["mk"]] / DEN) if adj else v2), mon)
     monw = lambda v2: dsum(monfix + per_aid(W, v2), mon)
     cvw = {m: dsum(s1_window_conv(W, LKG, m), um_) for m in ("face", "lkg", "mid", "mixed", "finds")}
     cvm = {m: s1_mdt_conv(W, LKG, m) for m in ("face", "lkg", "mid", "mixed", "finds")}
@@ -1430,7 +1644,8 @@ def core(seed=SEED, quick=False):
     pw = lambda d_, r_: monw(s2_window(W, P, np.full(M, d_), np.full(M, r_)))
     mon_g, monw_g = monh(s2g), monw(s2w_g)
     zero_f, zero_w = monh(s2zero), dsum(monfix, mon)
-    put("truth", dsum(s1t, um_) / cnt_t, win_t, monh(s2t, mo_t), dsum(monfix + per_aid(W, W["dim"][:, T0:T].sum(1)), mon),
+    put("truth", dsum(s1t, um_) / cnt_t, win_t, monh(s2t, mo_t, False),
+        dsum(monfix + per_aid(W, (W["dim"][:, T0:T] * ~fault_nights(W)[:, T0:T]).sum(1)), mon),
         cnt_t, np.array(LAM))
     put("golden", mdt_g, win_g, mon_g, monw_g)
     put("S1", cvm["face"], cvw["face"], mon_g, monw_g)
@@ -1510,12 +1725,26 @@ def core(seed=SEED, quick=False):
         hi_, lo_ = pair_ends(W, Pq)
         for d_, r_ in ((Pq["thd"], Pq["thr"]), hi_, lo_):
             monw_fam.append(monw(s2_window(W, Pq, d_, r_)))
+    monw_x = []
+    for vc in (12.75, 12.70):
+        if ok2["battery-save pair fitted on LIT nights only, dusk under %.2f V" % vc]:
+            monw_fam.append(monw(s2_window(W, P, Plit[vc]["thd"], Plit[vc]["thr"])))
+            monw_x.append("pair fitted on LIT nights only, dusk under %.2f V" % vc)
+    # the refused rivals' figures, kept for the note's fork table
+    Pl = dict(P); Pl["Crec"] = Clog_rec; Pl["Cf"] = Clog_f
+    o["rx_fig"] = {"log capacity, year just ended": monw(s2_window(W, Pl, P["thd"], P["thr"])),
+                   "log capacity, 2027-28": monh(s2_seasons(W, Pl).mean(0)),
+                   "outcome-selected yield, 2027-28": monh(s2_seasons(W, dict(P, Y=Yout)).mean(0)),
+                   "one yield per watt, 2027-28": monh(s2_seasons(W, dict(P, Y=eta * panel_rating(W))).mean(0)),
+                   "median-ratio yield, 2027-28": monh(s2_seasons(W, dict(P, Y=Ymed)).mean(0)),
+                   "LIT-only pair 12.70, year just ended": monw(s2_window(W, P, Plit[12.70]["thd"], Plit[12.70]["thr"])),
+                   "LIT-only pair 12.70, 2027-28": monh(s2_seasons(W, P, Plit[12.70]["thd"], Plit[12.70]["thr"]).mean(0))}
     o["fam_lab"] = {"cnt": o["fitnames"] + ["phase %+d" % sh for sh in phase if ok["winter excess peaking 15 nights %s" % ("earlier" if sh < 0 else "later")]] + list(simple) + ["the count on the nights a light is lit"],
                     "rates": o["fitnames"] + list(simple), "win": list(o["fitnames"]),
                     "mdt": ["%s, traffic %d months%s%s" % (o["fitnames"][lab[0]] if lab[0] < len(o["fitnames"]) else lab[1], lab[2],
                                                            ", waits from 3 years" if lab[3] else "", ", spot share from 3 years" if lab[4] else "") for lab in s1lab],
-                    "mon": ["cut %s, %s, yield ceiling %.2f, step %.2f, %s" % (l[0], l[1], l[2], l[3], {0: "fitted", -1: "low end", 1: "high end"}[l[4]]) for l in s2lab],
-                    "monw": ["cut %s, %s, yield ceiling %.2f, step %.2f, %s" % (c[0], c[1], c[2], c[3], e) for c in [(cut, form, vmax, step) for cut in cuts for form in forms for vmax in vmaxs for step in steps] for e in ("fitted pair", "pair at the high end", "pair at the low end")]}
+                    "mon": [l if isinstance(l, str) else "cut %s, %s, yield ceiling %.2f, step %.2f, %s" % (l[0], l[1], l[2], l[3], {0: "fitted", -1: "low end", 1: "high end"}[l[4]]) for l in s2lab],
+                    "monw": ["cut %s, %s, yield ceiling %.2f, step %.2f, %s" % (c[0], c[1], c[2], c[3], e) for c in [(cut, form, vmax, step) for cut in cuts for form in forms for vmax in vmaxs for step in steps] for e in ("fitted pair", "pair at the high end", "pair at the low end")] + monw_x}
     o["fam"] = {"mdt": mdt_fam, "win": np.array(win_fit), "mon": np.array([monh(v) for v in s2fam]),
                 "monw": np.array(monw_fam), "cnt": np.array(cnt_fit), "rates": np.array(rates_fit)}
     o["R"] = R
@@ -1523,8 +1752,18 @@ def core(seed=SEED, quick=False):
     o["aids"] = aids
     o["combine"] = lambda r: 100 * (r["cnt"] * r["mdt"] + r["mon"]) / (aids * DEN) - TARGET
     F = {k: o["combine"](v) for k, v in R.items()}
-    F["truth"] = short(W, s1t, s2t, mo_t)
+    F["truth"] = short(W, s1t, s2t, mo_t, False)
     o["F"] = F
+    xfe = fits["distfe"][0]; cfe = dsum(s1_count(W, xfe, "distfe"), um_)
+    o["fe"] = {"x": xfe, "cnt": cfe, "mdt": dsum(s1_forward(W, xfe, "distfe"), um_) / cfe,
+               "win": dsum(s1_window(W, xfe, "distfe", LKG), um_)}
+    o["fe"]["F"] = o["combine"](dict(R["golden"], mdt=o["fe"]["mdt"], cnt=cfe))
+    # the judge's call-mover on step 1 (one report chance for pilot and general passages alike) and the refused step 2
+    # rivals' calls, each with the other steps golden (the note's wrong approaches)
+    xpo = fits["pooled_r"][0]; cpo = dsum(s1_count(W, xpo, "pooled_r"), um_)
+    o["pooled"] = {"mdt": dsum(s1_forward(W, xpo, "pooled_r"), um_) / cpo, "cnt": cpo}
+    o["pooled"]["F"] = o["combine"](dict(R["golden"], mdt=o["pooled"]["mdt"], cnt=cpo))
+    o["rx_F"] = {k: o["combine"](dict(R["golden"], mon=v)) for k, v in o["rx_fig"].items() if "2027-28" in k}
     o["parts"] = {"s1g": s1g, "s1t": s1t, "s2g": s2g, "s2t": s2t, "mo": mo, "mo_t": mo_t, "s2fac": s2fac, "s2top": s2top, "P": P}
     o["famF"] = np.array([short(W, a, b, mo) for a in s1fam for b in s2fam] +
                          [100 * (c * mdt_g + mon_g) / (aids * DEN) - TARGET for c in cnt_fit[len(fitset):]])
@@ -1539,7 +1778,7 @@ def core(seed=SEED, quick=False):
     c1 = lambda r: r["cnt"][na] * r["mdt"][na]
     c2 = lambda r: r["mon"][ep]
     C1 = {k: c1(v) for k, v in R.items()}; C2 = {k: c2(v) for k, v in R.items()}
-    C1["truth"] = dsum(s1t, um_)[na]; C2["truth"] = monh(s2t, mo_t)[ep]
+    C1["truth"] = dsum(s1t, um_)[na]; C2["truth"] = monh(s2t, mo_t, False)[ep]
     C1["family"] = [float(dsum(a, um_)[na]) for a in s1fam]
     C2["family"] = [float(monh(b)[ep]) for b in s2fam]
     C1["rule"] = {"the report or the find": C1["S1"], "half way": C1["one_fact_S1"], "the last known good": C1["over_S1"],
@@ -1895,6 +2134,7 @@ def print_tables(o, spec):
         s_, _ = price(spec, o, None, r=r)
         print("%-24s" % lab + " ".join("%6.2f" % x for x in v) + "   %s  %3.0f  %s" % (
             " ".join("%1.0f" % lv[fid] for _, _, fid in FIGS), s_, ", ".join(NAMES[t] for t in sorted(np.argsort(-v)[:2]))))
+    print_repair(o, spec)
     fam = o["famF"]
     print("%-22s" % "family lo" + " ".join("%6.2f" % x for x in fam.min(0)))
     print("%-22s" % "family hi" + " ".join("%6.2f" % x for x in fam.max(0)))
@@ -1902,6 +2142,62 @@ def print_tables(o, spec):
     print("%d variants; the call's nearest approach under the family %.3f points" % (
         len(fam), (fam[:, gi].min(1) - fam[:, oth].max(1)).min()))
     print()
+
+
+def print_repair(o, spec):
+    """the determinism judge's pass 1 (2026-12-08), answered in figures: the district fit on step 1, the fault-night
+    rule, the step 2 rivals, persistence and the hurried routes against the re-derived ranges."""
+    R, F, rx = o["R"], o["F"], o["rx"]; rg = ranges(o); fe = o["fe"]
+    row = lambda lab, v, f="%8.1f": print("  %-44s %s" % (lab[:44], " ".join(f % x for x in v)))
+    print("\nRepair of pass 1: figures by district")
+    print("  %-44s %s" % ("", " ".join("%8s" % n[:8] for n in NAMES)))
+    lg = lambda a: 1 / (1 + np.exp(-np.asarray(a, float)))
+    row("S1 district factor: general chance", lg(fe["x"][5:5 + ND]), "%8.4f")
+    print("  S1 district factor: pilot chance %.4f (joint fit %.4f, general %.4f)" % (
+        lg(fe["x"][4]), lg(o["fits"]["golden"][0][4]), lg(o["fits"]["golden"][0][3])))
+    row("S1 district factor: hours an outage", fe["mdt"]); row("S1 district factor: year just ended", fe["win"])
+    row("S1 district factor: Combine (golden S2, R3)", fe["F"], "%8.3f")
+    j2 = np.argsort(-fe["F"])[:3]
+    print("  S1 district factor files %s and %s (%.3f, %.3f); third %s %.3f, margin %.3f" % (
+        NAMES[j2[0]], NAMES[j2[1]], fe["F"][j2[0]], fe["F"][j2[1]], NAMES[j2[2]], fe["F"][j2[2]], fe["F"][j2[1]] - fe["F"][j2[2]]))
+    for k_, v in o["rx_fig"].items():
+        row(k_, v)
+    row("S1 one pooled report chance: hours an outage", o["pooled"]["mdt"])
+    def top(lab, v):
+        j = np.argsort(-v)[:3]
+        print("  %-44s files %s and %s (%.3f, %.3f); third %s %.3f, margin %.3f" % (
+            lab[:44], NAMES[j[0]], NAMES[j[1]], v[j[0]], v[j[1]], NAMES[j[2]], v[j[2]], v[j[1]] - v[j[2]]))
+    top("S1 one pooled report chance", o["pooled"]["F"])
+    for k_, v in o["rx_F"].items():
+        top(k_, v)
+    print("  LIT-only pairs: %d lanterns change at 12.75 V, %d at 12.70 V" % (rx["lit pairs changed 12.75"], rx["lit pairs changed 12.70"]))
+    print("  median-ratio yield over the golden's: median %.4f, 5th %.4f, 95th %.4f, mean %.4f" % rx["median ratio"])
+    print("  one yield per watt of panel rating %.4f; F %.1f on %d and %d df (p %.2g)" % rx["per W"])
+    print("  outcome-selected yield over the golden's: median %.3f, 5th %.3f, least %.3f, mean %.3f (%d lanterns)" % rx["outcome"])
+    print("  log-drop capacity over the golden's at the record's end: median %.4f; median mean residual of its drops %.4f V" % rx["logcap"])
+    # persistence: the year just ended carried forward as the 2027-28 figure, against the earned 2027-28 ranges
+    a, b = rg["mon"][2], rg["mon"][3]; pv = R["golden"]["monw"]
+    ins = (pv >= a) & (pv <= b)
+    print("  persistence (the year just ended as 2027-28) lands %d of %d: %s" % (ins.sum(), ND, "; ".join(
+        "%s %.0f %s" % (NAMES[j], min(abs(pv[j] - a[j]), abs(pv[j] - b[j])), ("in" if ins[j] else ("under" if pv[j] < a[j] else "over")))
+        for j in range(ND))))
+    # the hurried routes: landed counts and the nearest approach to an earned edge
+    for k_, keys in (("S1", ("mdt", "win")), ("S2", ("mon", "monw")), ("one_fact_S2", ("mon", "monw"))):
+        for key in keys:
+            v = R[k_][key]; a, b = rg[key][2], rg[key][3]; inn = (v >= a) & (v <= b)
+            near = sorted(((min(abs(v[j] - a[j]), abs(v[j] - b[j])), NAMES[j], bool(inn[j])) for j in range(ND)))[:4]
+            print("  %-12s %-5s lands %d of %d; nearest: %s" % (k_, key, inn.sum(), ND, ", ".join(
+                "%s %.0f %s" % (n, d, "in" if i else "out") for d, n, i in near)))
+    fo = o["fal"]
+    print("  slice (dusk 12.30 to 12.44 V, armed by a dawn under 12.20 V, disarmed by a dusk at 12.62 V or over, low lanterns,"
+          " every status): %d nights; the depots' mean drop ratios differ by %.4f observed (twice the spread corelib reads),"
+          " %.4f under the golden's pairs, %.4f under the maker's" % (
+              fo["golden"][2], 2 * fo["golden"][0], 2 * fo["golden"][1], 2 * fo["the maker's setting"][1]))
+    gi = list(np.argsort(-F["golden"])[:2]); oth = [j for j in range(ND) if j not in gi]
+    fam = o["famF"]; gap = fam[:, gi].min(1) - fam[:, oth].max(1); k = int(np.argmin(gap))
+    s1n, s2n = len(o["s1fam"]), len(o["s2fam"])
+    lab = ("step 1: %s; step 2: %s" % (o["fam_lab"]["mdt"][k // s2n], o["fam_lab"]["mon"][k % s2n])) if k < s1n * s2n else "a step 3 count"
+    print("  nearest approach %.3f at %s" % (gap[k], lab))
 
 
 def main():

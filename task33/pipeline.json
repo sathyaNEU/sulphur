@@ -1,16 +1,16 @@
 {
  "task": "task33",
- "status": "BUILD",
+ "status": "DESIGN",
  "domain": "physical-environmental-sciences",
  "subdomain": "reliability-life-data",
  "objective": "data-quality-monitoring",
- "stage": 3,
- "stage_name": "build",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-08",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
- "resume": "/build task33 from 4: stage 3 done on the bounded solar record; the leak reader and the determinism judge (determinism mode) next, with the step 1 within-district fork flagged below",
+ "resume": "/build task33 from 3: the generator, figures, goldens and blocks re-derived on the core repaired after the determinism judge's pass 1 (the step 1 district factor in the bands, step 2's hours counted once, the step 2 conventions and the slice rule restated in the blocks per the Build brief), then stage 4 (the judge's determinism pass again)",
  "history": [
   {
    "date": "2026-12-07",
@@ -59,28 +59,33 @@
   {
    "date": "2026-12-08",
    "event": "stage 3 built on the bounded solar record: the generator of 875fb4f re-run on the current core.py (seed 12), the telemetry database's depot column removed (the reader takes each lantern's depot from its district's round crews; checks N7), Z5 asserts the solar record under 0.77 of the top of the atmosphere, golden mtimes at their own saves; the pack's figures equal core.py's on the world; gates.py --full PASS 14 gates, 0 FAIL, 2 WARN (leak REVIEW ruled in the note; heart WARN ban.strategy per the author's ruling); audit_containers PASS; target.zip adc3073b, task33_golden.zip 5240232b; flagged for stage 4: the report chance per passage estimated within districts (likelihood ratio 3.54 on 8 df, not refused by the battery's rule) lands step 1 on 6 of 9 districts in both sets (Inner Basin, East Passage, Kelp Bay out) with the call held at a margin of 0.180"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "send-back repair of the core after the determinism judge's pass 1 (DETERMINISTIC, SOLUTION_WRONG, FIX_NOW): the general-traffic report chance fitted within each district admitted to the S1 battery (likelihood ratio 3.54 on 8 df) and step 1's bands; step 2 counts an hour of darkness once (no battery-save hours on FAULT nights, the save hours before a disconnect kept on LVD nights; in 2027-28 the save hours scaled by one less the expected fault share; the truth night by night); the LIT-only pair (12.75 and 12.70 V) and the median-ratio yield admitted, one yield per watt, the outcome-selected yield and the log-drop capacity refused by printed tests; goldens moved: the year just ended Inner Basin 3,355.6 to 3,312.3 and Marina Approach 4,220.1 to 4,191.4, 2027-28 by under 1 per cent in every district (East Passage 3,081.4 to 3,073.3); seed 12 CORE PASS level 4 with every K row, prices unchanged, nearest approach 0.140; persistence lands 6 of 9; precut exit 0; pack, prompt, card and call unchanged"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
  "level": 4,
- "call": "East Passage (1.44 percentage points over its Category 2 target) and North Arm (3.71 over its Category 3 target) take the 2027-28 lantern retrofit, rejecting Harbour Entrance and Main Channel, which the logged return ranks first; the Combine is not graded, only the call",
+ "call": "East Passage (1.43 percentage points over its Category 2 target) and North Arm (3.71 over its Category 3 target) take the 2027-28 lantern retrofit, rejecting Harbour Entrance and Main Channel, which the logged return ranks first; the Combine is not graded, only the call",
  "core": {
   "file": "generator/core.py",
   "seed": 12,
   "exit": 0,
   "last_line": "CORE PASS level 4  task33",
   "date": "2026-12-08",
-  "seconds": 80,
+  "seconds": 155,
   "rubric": "v6",
-  "prices": "golden 100; S1 lost 58; S2 lost 58; reflex (S1 and S2 lost) 30; rigorous 30; generous, calibrated, hedge and cut-off 30 each; K5 44; each stump fixed alone 58; halfway routes 58, two halfway routes 71; graded district by district: rigorous 42, calibrated 47, cut-off 38, K5 48, reflex 33",
+  "prices": "golden 100; S1 lost 58; S2 lost 58; reflex (S1 and S2 lost) 30; rigorous 30; generous, calibrated, hedge and cut-off 30 each; K5 44; each stump fixed alone 58; halfway routes 58, two halfway routes 71; graded district by district: rigorous 42, calibrated 48, cut-off 41, K5 51, reflex 33",
   "sweep": "seeds 11 to 18 (report): level 4 and East Passage with North Arm on all 8 (the truth's call the same); every row on 2 of 8 (12, 17); K halfway fails on 11, 13, 14, 16, 18, K6 on 13, 15, 16, K3 and K5 on 18; nearest approach 0.061 (seed 15) to 0.330 (seed 14)",
-  "nearest_approach": 0.239,
-  "solar": "top-of-atmosphere irradiation at 42.1 S times a clearness index bounded at 0.77 (logistic, cloud persistence 0.62)"
+  "nearest_approach": 0.14,
+  "solar": "top-of-atmosphere irradiation at 42.1 S times a clearness index bounded at 0.77 (logistic, cloud persistence 0.62)",
+  "repair": "pass 1 of the determinism judge (2026-12-08): 2,777 admitted variants (S1 132, S2 21); the call holds under every one; the sweep not re-run"
  },
  "precut": {
   "exit": 0,
   "date": "2026-12-08",
-  "last_line": "PASS  task33: 125 checks, 0 FAIL, 2 WARN"
+  "last_line": "PASS  task33: 124 checks, 0 FAIL, 0 WARN"
  },
  "guard": {
   "check": "card unchanged but for its differentiation line against task34, not re-registered",
@@ -100,12 +105,12 @@
   "K6: a truth falls outside its band on seeds 13, 14 and 16 (seed 13 the beacon rate, seed 14 step 2's year just ended in 6 of 9 districts); on seed 12 Inner Basin's step 1 hours are outside (8 of 9 inside)",
   "graded per district one criterion each (not as 'at least 7 of 9'), the calibrated route would earn 47 and the rigorous 42, close to the 45 gate",
   "step 2's year-just-ended bands are narrow (North Arm 335.5 to 358.2; Main Channel 1,136.5 to 1,211.8), and the truth lands 7 of 9 there on seed 12 (Main Channel and Inner Basin outside)",
-  "the call's nearest approach under the admitted family is 0.239 points on seed 12 (East Passage 1.44 against Main Channel 1.12)",
+  "the call's nearest approach under the admitted family is 0.140 points on seed 12 (the step 1 district factor with the median-ratio yield at the low end of its interval), under twice step 2's family spread on East Passage (0.192); one pooled report chance (refused, LR 59.65) ties East Passage and Main Channel at 1.411",
   "the maker's pair (the S2 one-fact shortcut) lands 5 of 9 districts on step 2's 2027-28 hours and 1 of 9 on the year just ended; it misses the set and the call"
  ],
  "steps": {
   "1": "hard (S1, when): average hours dark an unmonitored outage beginning in 2027-28 (North Arm 586.0, band 541.0 to 631.2) and unmonitored dark hours Oct 2026 to Sep 2027 (North Arm 48,179, band 44,508 to 51,951); each set graded as at least 7 of 9 districts in band",
-  "2": "hard (S2, what): monitored unavailable hours 2027-28 (East Passage 3,081, band 2,842 to 3,389; North Arm 540, band 277 to 869) and Oct 2026 to Sep 2027 (East Passage 2,324, band 2,110 to 2,493; North Arm 354, band 336 to 358)",
+  "2": "hard (S2, what): monitored unavailable hours 2027-28 (East Passage 3,073, band 2,814 to 3,384; North Arm 540, band 277 to 867) and Oct 2026 to Sep 2027 (East Passage 2,324, band 2,110 to 2,493; North Arm 354, band 336 to 358); an hour of darkness counted once",
   "3": "demanding: expected unmonitored outages 2027-28 with the works programme (Outer Banks 20.2, band 19.1 to 21.1) and the outage rate per lit year (beacon 0.456, band 0.417 to 0.497; buoy 0.646, band 0.582 to 0.690)"
  },
  "effort": {
