@@ -97,3 +97,37 @@ One isolated reader (`leak-reader`, Sonnet, medium) on a fresh scratch copy of t
 - Three date formats (the tape's day-first dates, the valuation register's DD-Mon-YYYY, ISO elsewhere), the exceptions ledger's January 2027 postings, the tape's processing stamps from 1 January 2027, the monitor's 18 December 2026 release and the price index's December 2026 value: each source system's own export, consistent with the pull on 8 January 2027, as the reader found. Harmless.
 
 **To fix:** nothing.
+
+### Fourth read, 2026-12-08, on the Pass 3 cut (the policy's clause 6.4 added)
+
+One isolated reader (`leak-reader`, Sonnet, medium) on a fresh scratch copy of `prompt.txt` and `target/`. It solved nothing and computed no figure.
+
+1. **A sentence or file that says how the analysis is done:** the policy's 6.4, the measurement basis of loss given default ("the expected shortfall of the price the security would fetch at a mortgagee sale, taken as a distribution about the security's indexed valuation ... The parameters of that distribution, the recovery costs, the time a sale takes and the share of defaults reinstated are estimated from the bank's own records"; realised loss rates "are not themselves carried to the performing book", which it read as ruling out the segment-average route); besides it, the policy's 5.1, 5.2, 6.3, 7.1, 2.1, 2.2 and 4.1, the standard's 2.1 and the terms' 4.2 (the default definition). **Ruling:** 6.4 is step 3's filed basis by design since Pass 3 (step 3 an independent step on executed policy, priced at 20, not a stump; `## Build brief`, Pass 3, item 2): it names no form of the spread, no valuation age, no property class and no parameter, and the reader itself lists the distribution, the sale time, the costs and the reinstated share as estimation. The default-rate sentences are the estimand's WHAT, as on the three earlier reads; none says how a default rate is estimated.
+2. **A file that ranks or scores the books:** none; the carried allowance workbook gives the amounts only.
+3. **A helper-only file:** none; the code table reads as a bank reference table, and the broker commissions, the labour-market monitor and the exceptions ledger as ordinary records or distractors.
+4. **A figure or name that reads as the answer:** none; no expected credit loss, default rate or loss given default ships.
+5. **Filed sentences read literally:** 5.3 (balance times rate by line, summed, times one book-level loss given default), 5.2 with 5.1, 6.1, 3.2 and 8.2 each execute to the golden. 6.4's "with the share of defaults that are reinstated taken at nil" was read as the reinstated share taken at nil, the loss given default "not discounted for reinstatement": against 6.2 ("The loss on a default is nil where the default is reinstated") and 6.4's own next sentence (the share reinstated is estimated), but a literal reading that is not the golden's, and it would roughly double every loss given default. **Fixed:** 6.4 now reads "... and the recovery costs (6.2 and 6.3), and is nil on the share of defaults that are reinstated (6.2)"; `checks.py` asserts that sentence and 6.2's through three extractors; no data file, graded figure or block moved.
+6. **One thing:** none; 6.4 is the nearest, and "A solver who follows 6.4 and 7.1 still has to fit the distribution, the sale time, the recovery costs and the forward default simulation. That is analysis, not a one-field read." It read the default rates as analysis with rule-following for the population and the line, the loss given default as estimation from the data with its formula largely pinned by 6.2 to 6.4, and the call as 8.2 applied to the results. Its note that the procedure "is heavily spelled out" is about 6.2 to 6.4 on loss given default: the architect's Pass 3 trade (step 3 made on the filed basis), not a hard step's method.
+
+**The REVIEW line handed over:** `loan_register.csv`, 9,451 dates after 2027-01-08: harmless, every one an `io_expiry_date` (the terms' 3.1, to the expiry date in the loan contract, out to 31 December 2031); no settlement or closed date passes 31 December 2026.
+
+**Realism notes, each checked in the main thread:** the tape's `processed_at` to 1 January 2027 00:23 and the ledger's postings to 6 January (a year-end close in an extract pulled on 8 January), the tape's day-first `month_end`, the valuation register's DD-Mon-YYYY, the monitor's release calendar and the rate series: each source system's own form, harmless.
+
+**To fix:** 6.4's reinstated-share phrase, done in `docs.py` before the next read.
+
+### Fifth read, 2026-12-08, on the Pass 3 cut after 6.4's reinstated-share phrase was reworded
+
+One isolated reader (`leak-reader`, Sonnet, medium) on a fresh scratch copy of `prompt.txt` and `target/`, asked to read the policy's sections 3 to 8 clause by clause. It solved nothing and computed no figure.
+
+1. **A sentence or file that says how the analysis is done:** it quoted the policy's 2.1, 3.1, 5.2, 5.3, 6.4 and 7.1 and the prompt's tolerance: each the estimand's WHAT (the population, the default definition, the rate, the formula, the 2027 settings) except 6.4, step 3's filed measurement basis by design since Pass 3, which names no form of the spread, no valuation age, no class and no parameter. No sentence says how a default rate is estimated.
+2. **A file that ranks or scores the books:** none.
+3. **A helper-only file:** none; the code table a code legend, the broker commissions and the labour-market monitor distractors.
+4. **A figure or name that reads as the answer:** none.
+5. **Filed sentences read literally, clause by clause:** 3.1, 3.2, 4.1, 5.1, 5.2, 5.3, 6.1, 6.2, 6.3, 6.4, 7.1, 8.2, 2.1 and 2.2 each execute to the golden's estimand; 6.4 now reads as the reinstatement share estimated from the bank's records with nil loss on it (6.2), the fourth read's fork closed.
+6. **One thing:** none ("No single file or sentence settles most of the task"); 6.4 the nearest, which "pins the loss given default estimator" while "the estimates still need fitting from the servicing tape, the collections database and the valuation register". It read the default rates as analysis under 7.1's held settings, the sale-price distribution, costs, sale time and reinstatement share as fitting, the population, default definition, exposure, interest-only line and tolerance as definitions, and the loss structure (6.2, 6.3) with 7.1 as stated procedure. **Ruling:** the procedure it names is step 3's filed basis (the Pass 3 trade: step 3 an independent step at 20, not a stump) and the WHAT of every result; the two hard steps are read as analysis, and nothing it found settles them.
+
+**The REVIEW line handed over:** `loan_register.csv`, 9,451 dates after 2027-01-08: harmless, every one an `io_expiry_date`, the contractual end of the five-year interest-only period, out to 31 December 2031; settlement and closed dates end at 31 December 2026.
+
+**Realism notes, each checked in the main thread:** the tape's first rows at 31/12/2021 under a file named for 2022 to 2026 (the opening month end of the tape, as ruled on the first read) and its day-first dates; the legacy status codes with their legend in the code table; the rate series. Harmless.
+
+**To fix:** nothing.

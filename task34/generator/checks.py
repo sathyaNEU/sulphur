@@ -489,6 +489,8 @@ def documents(usable):
         (pol, "SF6", "Loss given default is measured security by security"),
         (pol, "SF6", writeup.Q64A),
         (pol, "SF6", writeup.Q64B),
+        (pol, "SF6", "and is nil on the share of defaults that are reinstated (6.2)"),
+        (pol, "SF6", "The loss on a default is nil where the default is reinstated"),
         (pol, "SF15", "held by loans reaching default in the twelve months after the reporting date"),
         (ter, "SF12", "Payments in advance are held up to 24 instalments"),
         (ter, "default interest", "Default interest is charged at 8 per cent a year"),

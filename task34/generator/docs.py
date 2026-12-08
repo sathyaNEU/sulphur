@@ -116,7 +116,7 @@ def policy(out):
         _p("6.4 Measurement basis. Loss given default is measured security by security. The loss on a default is the "
            "expected shortfall of the price the security would fetch at a mortgagee sale, taken as a distribution "
            "about the security's indexed valuation, against the balance, default interest to the sale and the "
-           "recovery costs (6.2 and 6.3), with the share of defaults that are reinstated taken at nil. The "
+           "recovery costs (6.2 and 6.3), and is nil on the share of defaults that are reinstated (6.2). The "
            "parameters of that distribution, the recovery costs, the time a sale takes and the share of defaults "
            "reinstated are estimated from the bank's own records at each review. Loss rates realised on past "
            "cases, whether by segment or from a fitted model of realised losses, are evidence for those "
