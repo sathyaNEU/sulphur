@@ -1,11 +1,11 @@
 {
  "task": "task34",
- "status": "BUILD",
+ "status": "READY",
  "domain": "banking-credit-financial-risk",
  "subdomain": "expected-credit-loss-provisioning",
  "objective": "forecasting",
- "stage": 4,
- "stage_name": "check",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-08",
  "doctrine": "throughout",
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the lender's servicing, collections and recovery systems and the world's process",
@@ -65,9 +65,13 @@
   {
    "date": "2026-12-08",
    "event": "judge pass 4 (determinism mode, on the fixed Pass 3 cut; determinism_check_report_pass4.md): DETERMINISTIC, FIX_NOW on the answer blocks only, one convention unpinned (the sale clock's start: a 2027 default dated at the middle of the year put Rural and lifestyle's loss given default at 2.592 against its range's top of 2.553, no call moved). Its five fixes made in one generator pass, with the prompt, the pack (target.zip byte-identical) and every golden figure unchanged, so not re-judged: step 3 states the sale clock (each 2027 default dated at the balance date) and the middle-of-2027 dating is step 3's sixteenth rebuild (Rural and lifestyle 2.594, its range 2.364 to 2.607; 3,648 crossings, one call); step 3, sub-step 5 refutes the lognormal centred on the arithmetic sale ratio (the log ratio must fall 0.0029, 0.0031 and 0.0064 a year; on the sales it rises 0.0049, 0.0023 and 0.0034, 4.2, 2.7 and 4.9 standard errors off); the box states the cohort route with a band for instalments held in advance (Variable owner-occupier 2.408 per cent, 159.8 per cent of carried, a top up) and the record that refuses it (every advance holder in the 2021 to 2025 cohorts a standing over-payer; 11,609 of today's 14,661 are not); step 2, sub-step 4 states the debit moving to the new instalment at conversion (at the instalment in all 496,812 interest-only loan-months on the tape, through 81,708 rises and 39,470 cuts); the cuts behind the refused realised-loss tables and the sales tables are named (results.py rebuilds the loss tables from them and holds them to core.py's); the hurried routes' wording brought to what the code runs. checks.py 176 checks, 0 FAIL (SF22 to SF26 new, SF24 read off the tape); figures_check 401 figures, 0 absent; the note's fork table gains SF22 to SF26."
+  },
+  {
+   "date": "2026-12-08",
+   "event": "stage 5 on the final cut: gates.py task34 --full, 14 gates: precut (122 checks, 0 FAIL, 0 WARN), effort, tells, voice, figures (401 figures, 0 absent), stump, steps, containers, surface, checks (176 checks, 0 FAIL), verify and rebuild PASS (two builds byte-identical), leak REVIEW (the lines ruled under the note's Leak rulings) and heart BLOCK (the author's override); make.py's zips (target.zip byte-identical to the judged cut, the golden ZIP from the final rebuild) and audit_containers.py exit 0 on them as the last command; the card current (no identity field moved). READY: the author rewrites prompt.txt for voice (voice-check.py --rewrite, then leak.py) and uploads; the heart BLOCK (label-level axis bans against task33 v2 and ag_task12 v3, no skeleton severity) waits for the author's override before /approve."
   }
  ],
- "resume": "/build task34 from 5: gates.py --full on the final cut, make.py's zips, audit_containers.py exit 0, READY. The heart BLOCK still waits for the author's override before /approve",
+ "resume": "author: rewrite prompt.txt for voice (voice-check.py --rewrite, then leak.py on the rewrite), upload target.zip and the prompt to the platform, save both runs under runs/, then /triage-runs task34. The heart BLOCK (axis bans against task33 v2 and ag_task12 v3, no skeleton severity; the design note's Guard line) needs the author's override, guard.py register --force with the reason in the card's notes, before /approve",
  "precut": {
   "exit": 0,
   "date": "2026-12-08",
