@@ -1,339 +1,540 @@
-"""Build golden deliverables for ag_task5 strictly from figures.json:
-1. tasman_control_fatigue_summary_2027.csv (2027 desk summary table)
-2. tasman_control_fatigue_reconciliation_2027.xlsx (7-tab live-formula workbook with native column chart)
-"""
-import csv
+#!/usr/bin/env python3
+"""Build realistic analyst-grade golden workbook lpa_ergonomic_redesign_2027.xlsx and golden.zip for ag_task5 v2."""
+import datetime as dt
+import json
 import os
+import sys
+from zoneinfo import ZoneInfo
 
 import openpyxl
 from openpyxl.chart import BarChart, Reference
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
-FILES = {
-    "csv": "tasman_control_fatigue_summary_2027.csv",
-    "wb": "tasman_control_fatigue_reconciliation_2027.xlsx",
-}
+HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
+REPO = os.path.dirname(TASK_DIR)
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
 
-NAVY = "1E3A5F"
-ICE = "EDF2F7"
-ROSE_BG = "FCE8E6"
-AMBER_BG = "FEF7E0"
-GREEN_BG = "E6F4EA"
-BORDER_GRAY = "CBD5E1"
+import postprocess  # noqa: E402
 
+CET = ZoneInfo("Europe/Stockholm")
+FIGURES_PATH = os.path.join(HERE, "figures.json")
+GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
+GOLDEN_XLSX = os.path.join(GOLDEN_DIR, "lpa_ergonomic_redesign_2027.xlsx")
+GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
 
-def _thin_border():
-    s = Side(style="thin", color=BORDER_GRAY)
-    return Border(left=s, right=s, top=s, bottom=s)
+NAVY = "1B365D"
+SOFT_BG = "EEF2F7"
+WHITE = "FFFFFF"
+INK = "102A43"
+MUTED = "486581"
+RED_BG = "FBE9E7"
+RED_FG = "8E2424"
+GRN_BG = "E3F4EA"
+GRN_FG = "155E37"
+BORDER_HEX = "CBD5E1"
 
-
-def _style_table(ws, hdr_row, max_row, max_col, widths):
-    hdr_fill = PatternFill("solid", fgColor=NAVY)
-    hdr_font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    body_font = Font(name="Calibri", size=10, color="111827")
-    zebra = PatternFill("solid", fgColor="F8FAFC")
-    bdr = _thin_border()
-    for c in range(1, max_col + 1):
-        cell = ws.cell(row=hdr_row, column=c)
-        cell.fill = hdr_fill
-        cell.font = hdr_font
-        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-        cell.border = bdr
-    ws.row_dimensions[hdr_row].height = 24
-    for r in range(hdr_row + 1, max_row + 1):
-        for c in range(1, max_col + 1):
-            cell = ws.cell(row=r, column=c)
-            if cell.font is None or cell.font.name != "Calibri":
-                cell.font = body_font
-            cell.border = bdr
-            if (r - hdr_row) % 2 == 0 and cell.fill.fill_type is None:
-                cell.fill = zebra
-    for idx, w in enumerate(widths, 1):
-        ws.column_dimensions[openpyxl.utils.get_column_letter(idx)].width = w
-    ws.views.sheetView[0].showGridLines = True
+THIN_SIDE = Side(style="thin", color=BORDER_HEX)
+GRID_BORDER = Border(left=THIN_SIDE, right=THIN_SIDE, top=THIN_SIDE, bottom=THIN_SIDE)
+TOTAL_BORDER = Border(top=Side(style="thin", color=NAVY), bottom=Side(style="double", color=NAVY), left=THIN_SIDE, right=THIN_SIDE)
 
 
-def _write_csv(out_dir, fig):
-    with open(os.path.join(out_dir, FILES["csv"]), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "desk_id", "corridor_name", "steady_single_desk_rate", "night_amalgamation_rate",
-            "handover_rotation_rate", "total_overrun_rate_2027", "band_low", "band_high",
-            "annual_overruns_2027", "intervention_tier",
-        ])
-        for r in fig["desk_rows"]:
-            w.writerow([
-                r["desk_id"],
-                r["corridor_name"],
-                f"{r['steady_single_desk_rate']:.2f}",
-                f"{r['night_amalgamation_rate']:.2f}",
-                f"{r['handover_rotation_rate']:.2f}",
-                f"{r['total_overrun_rate_2027']:.2f}",
-                f"{r['band_low']:.2f}",
-                f"{r['band_high']:.2f}",
-                f"{r['annual_overruns_2027']:.1f}",
-                r["intervention_tier"],
-            ])
+def _hdr_style(ws, row_idx, n_cols):
+    fill = PatternFill("solid", fgColor=NAVY)
+    font = Font(name="Calibri", size=10, bold=True, color=WHITE)
+    for c in range(1, n_cols + 1):
+        cell = ws.cell(row=row_idx, column=c)
+        cell.fill = fill
+        cell.font = font
+        cell.alignment = Alignment(horizontal="center" if c > 2 else "left", vertical="center", wrap_text=True)
+        cell.border = GRID_BORDER
+    ws.row_dimensions[row_idx].height = 26
 
 
-def _write_workbook(out_dir, fig):
+def _set_widths(ws, widths):
+    for i, w in enumerate(widths, 1):
+        ws.column_dimensions[openpyxl.utils.get_column_letter(i)].width = w
+
+
+def _page_setup(ws, freeze_cell="A6"):
+    ws.freeze_panes = freeze_cell
+    ws.sheet_view.showGridLines = True
+    ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+
+
+def _banner(ws, title, subtitle):
+    ws["A1"] = title
+    ws["A1"].font = Font(name="Calibri", size=14, bold=True, color=NAVY)
+    ws["A2"] = subtitle
+    ws["A2"].font = Font(name="Calibri", size=10, italic=True, color=MUTED)
+    ws.row_dimensions[1].height = 24
+    ws.row_dimensions[2].height = 18
+
+
+def _style_data_row(ws, row_idx, n_cols, num_fmts=None, is_total=False):
+    fill = PatternFill("solid", fgColor=SOFT_BG if (is_total or row_idx % 2 == 1) else WHITE)
+    font = Font(name="Calibri", size=10, bold=is_total, color=INK)
+    border = TOTAL_BORDER if is_total else GRID_BORDER
+    for col_i in range(1, n_cols + 1):
+        cell = ws.cell(row=row_idx, column=col_i)
+        cell.fill = fill
+        cell.font = font
+        cell.border = border
+        cell.alignment = Alignment(horizontal="right" if col_i > 2 else "left", vertical="center")
+        if num_fmts and col_i in num_fmts:
+            cell.number_format = num_fmts[col_i]
+
+
+def build_golden():
+    fig = json.load(open(FIGURES_PATH, encoding="utf-8"))
+    order = fig["desc_order"]
+    cells = fig["cells"]
+    fp = fig["fitted_params"]
+    fal = fig["falsification"]
+    ctrl = fig["controls"]
+
+    os.makedirs(GOLDEN_DIR, exist_ok=True)
     wb = openpyxl.Workbook()
-    title_font = Font(name="Calibri", size=14, bold=True, color=NAVY)
-    sub_font = Font(name="Calibri", size=10, italic=True, color="475569")
-    sec_font = Font(name="Calibri", size=11, bold=True, color=NAVY)
-    bold_font = Font(name="Calibri", size=10, bold=True, color="111827")
-    tot_fill = PatternFill("solid", fgColor=ICE)
 
-    # Map desk row index in Desk_Attribution_2027 (rows 5..11) for live cross-sheet component KPI links
-    row_by_desk = {r["desk_id"]: 5 + i for i, r in enumerate(fig["desk_rows"])}
+    # =========================================================================
+    # Sheet 1: Executive_Summary (decision call + live formulas linked to Cell_Designations_2027 + chart)
+    # =========================================================================
+    ws1 = wb.active
+    ws1.title = "Executive_Summary"
+    _banner(
+        ws1,
+        "Designate PUMP-02, VALV-01, SEAL-07, and ACTU-03 for Mandatory Workstation Redesign",
+        "Lindholmen Precision Assembly AB | 2027 Gothenburg Workplace Ergonomics Inspection Filing (Standard LPA-ERG-2027)",
+    )
+    ws1["A3"] = (
+        "Recommendation: Designate PUMP-02, VALV-01, SEAL-07, and ACTU-03 for Mandatory Workstation Redesign (>= 20.00 events "
+        "per 1,000 planned 2027 operator-hours) and retain SENS-05, GEAR-04, and HYDR-06 on Routine Ergonomic Monitoring."
+    )
+    ws1["A3"].font = Font(name="Calibri", size=10, bold=True, color=INK)
 
-    # Tab 1: Executive_Summary
-    ws = wb.active
-    ws.title = "Executive_Summary"
-    ws["A1"] = "Tasman Rail Operations Control - 2027 Signalling Alarm Overrun & Fatigue Reconciliation"
-    ws["A1"].font = title_font
-    ws["A2"] = f"Victorian Rail Safety Notice VRSN-14 | Circular OC-2027-04 | As-Of {fig['as_of']} | Split >= 18.0 | Stagger 11.0 to < 18.0 | Routine < 11.0"
-    ws["A2"].font = sub_font
+    # KPI control row
+    ws1["A4"] = "Redesign Threshold (per 1,000 hrs)"
+    ws1["B4"] = float(fig["threshold_rate"])
+    ws1["B4"].number_format = "0.00"
+    ws1["C4"] = "Redesign Cells"
+    ws1["D4"] = '=COUNTIF(I7:I13,"Mandatory Workstation Redesign")'
+    ws1["E4"] = "Monitoring Cells"
+    ws1["F4"] = '=COUNTIF(I7:I13,"Routine Ergonomic Monitoring")'
+    ws1["G4"] = "Total Planned 2027 Hrs"
+    ws1["H4"] = "=SUM(Cell_Designations_2027!C6:C12)"
+    ws1["H4"].number_format = "#,##0"
+    for col_l in ("A", "C", "E", "G"):
+        ws1[f"{col_l}4"].font = Font(name="Calibri", size=9, bold=True, color=MUTED)
+    for col_l in ("B", "D", "F", "H"):
+        ws1[f"{col_l}4"].font = Font(name="Calibri", size=10, bold=True, color=NAVY)
 
-    ws["A4"] = "2027 Control-Room Safety & Attribution KPI"
-    ws["B4"] = "2027 Value"
-    ws["C4"] = "Band Low"
-    ws["D4"] = "Band High"
-    ws["E4"] = "Units & Physical Formula Definition"
-    kpis = [
-        ("Full-Network Hours-Weighted Overrun Rate", "=Desk_Attribution_2027!G12",
-         fig["net_rate_band"][0], fig["net_rate_band"][1], "Overruns / 1,000 active hrs (Total Overruns / Total Active Hrs)", "0.00"),
-        ("Total Network 2027 Annual Human Overruns", "=Desk_Attribution_2027!J12",
-         fig["tot_ov_band"][0], fig["tot_ov_band"][1], "Annual > 15.0 s human signalling overruns across 7 desks", "#,##0.0"),
-        ("Console Split Group Mean Overrun Rate", '=AVERAGEIF(Desk_Attribution_2027!K5:K11,"Console Split & Roster Redesign",Desk_Attribution_2027!G5:G11)',
-         fig["split_mean_band"][0], fig["split_mean_band"][1], "Unweighted mean rate across Split desks (BEND-LIN, BALL-COR, GIPP-REG)", "0.00"),
-        ("Console Split Group Annual Overruns", '=SUMIF(Desk_Attribution_2027!K5:K11,"Console Split & Roster Redesign",Desk_Attribution_2027!J5:J11)',
-         fig["split_ov_band"][0], fig["split_ov_band"][1], "Combined annual overruns on Console Split desks", "#,##0.0"),
-        ("Component 1: Bendigo Steady Single-Desk Rate (C1)", f"=Desk_Attribution_2027!D{row_by_desk['BEND-LIN']}",
-         fig["c1_band"][0], fig["c1_band"][1], "Overruns / 1,000 active hrs (S1 queue-deconvolved & 12.0 s tail MLE)", "0.00"),
-        ("Component 2: Ballarat Night-Amalgamation Rate (C2)", f"=Desk_Attribution_2027!E{row_by_desk['BALL-COR']}",
-         fig["c2_band"][0], fig["c2_band"][1], "Overruns / 1,000 active hrs (S2 varying-pairing joint load inversion)", "0.00"),
-        ("Component 3: Gippsland Handover-Rotation Rate (C3)", f"=Desk_Attribution_2027!F{row_by_desk['GIPP-REG']}",
-         fig["c3_band"][0], fig["c3_band"][1], "Overruns / 1,000 active hrs (S3 backward-rotation x swap hazard)", "0.00"),
+    hdr1 = [
+        "Cell ID", "Assembly Cell Name", "MSD Overexertion (Step 1)", "Cognitive Error (Step 2)",
+        "Tooling Vibration (Step 3)", "Total Risk Rate (2027)", "Redesign Line",
+        "Margin vs Line", "2027 Designation", "Expected 2027 Events",
     ]
-    for idx, (lbl, fml, blo, bhi, note, nfmt) in enumerate(kpis, 5):
-        ws.cell(row=idx, column=1, value=lbl).font = bold_font
-        cv = ws.cell(row=idx, column=2, value=fml)
-        cv.font = bold_font
-        cv.number_format = nfmt
-        ws.cell(row=idx, column=3, value=blo).number_format = nfmt
-        ws.cell(row=idx, column=4, value=bhi).number_format = nfmt
-        ws.cell(row=idx, column=5, value=note)
-    _style_table(ws, 4, 11, 5, [48, 16, 14, 14, 60])
+    for ci, htxt in enumerate(hdr1, 1):
+        ws1.cell(row=6, column=ci, value=htxt)
+    _hdr_style(ws1, 6, len(hdr1))
 
-    ws["A13"] = "2027 Train-Control Desk Overrun Attribution & Intervention Tier Summary"
-    ws["A13"].font = sec_font
-    hdr_t = ["Desk ID", "Corridor Control Desk", "Active Hrs (k)", "2027 Rate (/1k hrs)", "Band Low", "Band High",
-             "Annual Overruns", "Intervention Tier"]
-    for c_i, h in enumerate(hdr_t, 1):
-        ws.cell(row=14, column=c_i, value=h)
-    for i, r in enumerate(fig["desk_rows"]):
-        rr = 15 + i
-        src_r = 5 + i
-        ws.cell(row=rr, column=1, value=f"=Desk_Attribution_2027!A{src_r}")
-        ws.cell(row=rr, column=2, value=f"=Desk_Attribution_2027!B{src_r}")
-        ws.cell(row=rr, column=3, value=f"=Desk_Attribution_2027!C{src_r}").number_format = "0.00"
-        ws.cell(row=rr, column=4, value=f"=Desk_Attribution_2027!G{src_r}").number_format = "0.00"
-        ws.cell(row=rr, column=5, value=f"=Desk_Attribution_2027!H{src_r}").number_format = "0.00"
-        ws.cell(row=rr, column=6, value=f"=Desk_Attribution_2027!I{src_r}").number_format = "0.00"
-        ws.cell(row=rr, column=7, value=f"=Desk_Attribution_2027!J{src_r}").number_format = "#,##0.0"
-        tcell = ws.cell(row=rr, column=8, value=f"=Desk_Attribution_2027!K{src_r}")
-        fill_c = ROSE_BG if r["intervention_tier"].startswith("Console Split") else (
-            AMBER_BG if r["intervention_tier"].startswith("Targeted Roster") else GREEN_BG
-        )
-        tcell.fill = PatternFill("solid", fgColor=fill_c)
-        tcell.font = bold_font
-    # Total row 22
-    ws.cell(row=22, column=1, value="NETWORK").font = bold_font
-    ws.cell(row=22, column=2, value="All 7 Victorian Control Desks (Hours-Weighted Rate)").font = bold_font
-    ws.cell(row=22, column=3, value="=SUM(C15:C21)").number_format = "0.00"
-    ws.cell(row=22, column=4, value="=G22/C22").number_format = "0.00"
-    ws.cell(row=22, column=5, value=fig["net_rate_band"][0]).number_format = "0.00"
-    ws.cell(row=22, column=6, value=fig["net_rate_band"][1]).number_format = "0.00"
-    ws.cell(row=22, column=7, value="=SUM(G15:G21)").number_format = "#,##0.0"
-    ws.cell(row=22, column=8, value="3 Split / 3 Stagger / 1 Routine")
-    for c_i in range(1, 9):
-        ws.cell(row=22, column=c_i).fill = tot_fill
-        ws.cell(row=22, column=c_i).font = bold_font
-    _style_table(ws, 14, 22, 8, [12, 42, 14, 18, 12, 12, 16, 30])
+    for i, c in enumerate(order):
+        r = 7 + i
+        src_r = 6 + i
+        ws1.cell(row=r, column=1, value=f"=Cell_Designations_2027!A{src_r}")
+        ws1.cell(row=r, column=2, value=f"=Cell_Designations_2027!B{src_r}")
+        ws1.cell(row=r, column=3, value=f"=Cell_Designations_2027!D{src_r}")
+        ws1.cell(row=r, column=4, value=f"=Cell_Designations_2027!E{src_r}")
+        ws1.cell(row=r, column=5, value=f"=Cell_Designations_2027!F{src_r}")
+        ws1.cell(row=r, column=6, value=f"=SUM(C{r}:E{r})")
+        ws1.cell(row=r, column=7, value="=$B$4")
+        ws1.cell(row=r, column=8, value=f"=F{r}-G{r}")
+        ws1.cell(row=r, column=9, value=f'=IF(F{r}>=G{r},"Mandatory Workstation Redesign","Routine Ergonomic Monitoring")')
+        ws1.cell(row=r, column=10, value=f"=F{r}*Cell_Designations_2027!C{src_r}/1000")
+        _style_data_row(ws1, r, len(hdr1), {3: "0.00", 4: "0.00", 5: "0.00", 6: "0.00", 7: "0.00", 8: "+0.00;-0.00;0.00", 10: "#,##0.0"})
+        # Highlight designation cell
+        des_cell = ws1.cell(row=r, column=9)
+        is_red = cells[c]["designation"] == "Mandatory Workstation Redesign"
+        des_cell.fill = PatternFill("solid", fgColor=RED_BG if is_red else GRN_BG)
+        des_cell.font = Font(name="Calibri", size=10, bold=True, color=RED_FG if is_red else GRN_FG)
+        des_cell.alignment = Alignment(horizontal="center", vertical="center")
 
+    # Plant weighted-average / total row
+    r_tot = 14
+    ws1.cell(row=r_tot, column=1, value="PLANT-ALL")
+    ws1.cell(row=r_tot, column=2, value="Gothenburg Plant Hours-Weighted Average / Total")
+    ws1.cell(row=r_tot, column=3, value="=SUMPRODUCT(C7:C13,Cell_Designations_2027!C6:C12)/SUM(Cell_Designations_2027!C6:C12)")
+    ws1.cell(row=r_tot, column=4, value="=SUMPRODUCT(D7:D13,Cell_Designations_2027!C6:C12)/SUM(Cell_Designations_2027!C6:C12)")
+    ws1.cell(row=r_tot, column=5, value="=SUMPRODUCT(E7:E13,Cell_Designations_2027!C6:C12)/SUM(Cell_Designations_2027!C6:C12)")
+    ws1.cell(row=r_tot, column=6, value=f"=SUM(C{r_tot}:E{r_tot})")
+    ws1.cell(row=r_tot, column=7, value="=$B$4")
+    ws1.cell(row=r_tot, column=8, value=f"=F{r_tot}-G{r_tot}")
+    ws1.cell(row=r_tot, column=9, value='=D4&" Redesign / "&F4&" Monitoring"')
+    ws1.cell(row=r_tot, column=10, value="=SUM(J7:J13)")
+    _style_data_row(ws1, r_tot, len(hdr1), {3: "0.00", 4: "0.00", 5: "0.00", 6: "0.00", 7: "0.00", 8: "+0.00;-0.00;0.00", 10: "#,##0.0"}, is_total=True)
+
+    # Stacked bar chart decomposing 2027 ergonomic risk by independent step
     chart = BarChart()
     chart.type = "col"
-    chart.style = 10
-    chart.title = "2027 True Human Alarm Overrun Rate by Control Desk (/1,000 Active Hrs)"
-    chart.y_axis.title = "Overruns per 1,000 Active Hours"
-    chart.x_axis.title = "Control Desk"
-    chart.add_data(Reference(ws, min_col=4, max_col=4, min_row=14, max_row=21), titles_from_data=True)
-    chart.set_categories(Reference(ws, min_col=1, min_row=15, max_row=21))
-    chart.legend = None
-    chart.width = 18.5
-    chart.height = 10.0
-    ws.add_chart(chart, "A24")
-    ws.freeze_panes = "A5"
+    chart.grouping = "stacked"
+    chart.overlap = 100
+    chart.title = "Projected 2027 Ergonomic Risk Rate by Cell and Channel (per 1,000 Operator-Hours)"
+    chart.y_axis.title = "Events per 1,000 Planned 2027 Operator-Hours"
+    chart.x_axis.title = "Assembly Cell"
+    data_ref = Reference(ws1, min_col=3, max_col=5, min_row=6, max_row=13)
+    cats_ref = Reference(ws1, min_col=1, min_row=7, max_row=13)
+    chart.add_data(data_ref, titles_from_data=True)
+    chart.set_categories(cats_ref)
+    chart.width = 22
+    chart.height = 11
+    ws1.add_chart(chart, "A16")
+    _set_widths(ws1, [14, 32, 16, 16, 16, 16, 14, 15, 30, 18])
+    _page_setup(ws1, "A7")
 
-    # Tab 2: Desk_Attribution_2027 (full live physical identity C1+C2+C3, annual overruns, tier classification)
-    ws2 = wb.create_sheet("Desk_Attribution_2027")
-    ws2["A1"] = "2027 Control-Desk Exhaustive Three-Window Overrun Reconciliation"
-    ws2["A1"].font = title_font
-    ws2["A2"] = "Physical Conservation Identity: Total Rate = Steady Single-Desk (C1) + Night Amalgamation (C2) + Handover Rotation (C3)"
-    ws2["A2"].font = sub_font
-    h2 = [
-        "Desk ID", "Corridor Control Desk", "Active Hours (k)", "Steady Single-Desk (C1)",
-        "Night Amalgamation (C2)", "Handover Rotation (C3)", "Total Rate (/1k hrs)",
-        "Band Low", "Band High", "Annual Overruns 2027", "Intervention Tier",
+    # =========================================================================
+    # Sheet 2: Cell_Designations_2027 (master linked reconciliation across S1, S2, S3)
+    # =========================================================================
+    ws2 = wb.create_sheet("Cell_Designations_2027")
+    _banner(
+        ws2,
+        "2027 Gothenburg Assembly Cell Ergonomic Risk Reconciliation and Uncertainty Bands",
+        "All rates linked live to independent step sheets S1_MSD_Overhead_Torque, S2_Cognitive_Attrition, and S3_Tooling_Slippage",
+    )
+    hdr2 = [
+        "Cell ID", "Assembly Cell Name", "Planned 2027 Operator-Hours",
+        "MSD Rate (S1)", "Cognitive Error (S2)", "Tooling Vib (S3)",
+        "Total Risk Rate (2027)", "Band Low (Total)", "Band High (Total)",
+        "Margin vs 20.00", "2027 Designation", "Direct Route Total", "Rigorous Route Total",
     ]
-    for c_i, h in enumerate(h2, 1):
-        ws2.cell(row=4, column=c_i, value=h)
-    for idx, r in enumerate(fig["desk_rows"], 5):
-        ws2.cell(row=idx, column=1, value=r["desk_id"])
-        ws2.cell(row=idx, column=2, value=r["corridor_name"])
-        ws2.cell(row=idx, column=3, value=r["active_dispatch_hours_k"]).number_format = "0.00"
-        ws2.cell(row=idx, column=4, value=r["steady_single_desk_rate"]).number_format = "0.00"
-        ws2.cell(row=idx, column=5, value=r["night_amalgamation_rate"]).number_format = "0.00"
-        ws2.cell(row=idx, column=6, value=r["handover_rotation_rate"]).number_format = "0.00"
-        ws2.cell(row=idx, column=7, value=f"=D{idx}+E{idx}+F{idx}").number_format = "0.00"
-        ws2.cell(row=idx, column=8, value=r["band_low"]).number_format = "0.00"
-        ws2.cell(row=idx, column=9, value=r["band_high"]).number_format = "0.00"
-        ws2.cell(row=idx, column=10, value=f"=G{idx}*C{idx}").number_format = "#,##0.0"
-        ws2.cell(row=idx, column=11, value=f'=IF(G{idx}>=18,"Console Split & Roster Redesign",IF(G{idx}>=11,"Targeted Roster Stagger","Routine Monitoring"))')
-    ws2.cell(row=12, column=1, value="NETWORK")
-    ws2.cell(row=12, column=2, value="Tasman Rail Victorian Control Network (7 Desks)")
-    ws2.cell(row=12, column=3, value="=SUM(C5:C11)").number_format = "0.00"
-    ws2.cell(row=12, column=4, value="=SUMPRODUCT(C5:C11,D5:D11)/C12").number_format = "0.00"
-    ws2.cell(row=12, column=5, value="=SUMPRODUCT(C5:C11,E5:E11)/C12").number_format = "0.00"
-    ws2.cell(row=12, column=6, value="=SUMPRODUCT(C5:C11,F5:F11)/C12").number_format = "0.00"
-    ws2.cell(row=12, column=7, value="=J12/C12").number_format = "0.00"
-    ws2.cell(row=12, column=8, value=fig["net_rate_band"][0]).number_format = "0.00"
-    ws2.cell(row=12, column=9, value=fig["net_rate_band"][1]).number_format = "0.00"
-    ws2.cell(row=12, column=10, value="=SUM(J5:J11)").number_format = "#,##0.0"
-    ws2.cell(row=12, column=11, value="3 Split / 3 Stagger / 1 Routine")
-    for c_i in range(1, 12):
-        ws2.cell(row=12, column=c_i).fill = tot_fill
-        ws2.cell(row=12, column=c_i).font = bold_font
-    _style_table(ws2, 4, 12, 11, [12, 42, 15, 19, 19, 19, 17, 11, 11, 18, 30])
-    ws2.freeze_panes = "C5"
+    for ci, htxt in enumerate(hdr2, 1):
+        ws2.cell(row=5, column=ci, value=htxt)
+    _hdr_style(ws2, 5, len(hdr2))
 
-    # Tab 3: S1_SCADA_Deconvolution
-    ws3 = wb.create_sheet("S1_SCADA_Deconvolution")
-    ws3["A1"] = "S1: SCADA Gateway M/M/1 Queue Parameters & Right-Censored Human Response Tail"
-    ws3["A1"].font = title_font
-    for c_i, h in enumerate(["Gateway ID", "Base Latency a (s)", "Queue Slope b (s)", "Saturation Factor c"], 1):
-        ws3.cell(row=3, column=c_i, value=h)
-    gw_names = {0: "GW-METRO-1", 1: "GW-REG-WEST", 2: "GW-REG-EAST"}
-    s1p = fig["s1_params"]
-    for idx, g in enumerate([0, 1, 2], 4):
-        p = s1p["gw"][str(g)] if str(g) in s1p["gw"] else s1p["gw"][g]
-        ws3.cell(row=idx, column=1, value=gw_names[g])
-        ws3.cell(row=idx, column=2, value=p[0]).number_format = "0.0000"
-        ws3.cell(row=idx, column=3, value=p[1]).number_format = "0.0000"
-        ws3.cell(row=idx, column=4, value=p[2]).number_format = "0.0000"
-    _style_table(ws3, 3, 6, 4, [18, 20, 20, 20])
+    for i, c in enumerate(order):
+        r = 6 + i
+        rec = cells[c]
+        ws2.cell(row=r, column=1, value=c)
+        ws2.cell(row=r, column=2, value=rec["cell_name"])
+        ws2.cell(row=r, column=3, value=rec["planned_hours_2027"])
+        ws2.cell(row=r, column=4, value=f"=S1_MSD_Overhead_Torque!I{r}")
+        ws2.cell(row=r, column=5, value=f"=S2_Cognitive_Attrition!G{r}")
+        ws2.cell(row=r, column=6, value=f"=S3_Tooling_Slippage!I{r}")
+        ws2.cell(row=r, column=7, value=f"=SUM(D{r}:F{r})")
+        ws2.cell(row=r, column=8, value=rec["total_band"][0])
+        ws2.cell(row=r, column=9, value=rec["total_band"][1])
+        ws2.cell(row=r, column=10, value=f"=G{r}-Executive_Summary!$B$4")
+        ws2.cell(row=r, column=11, value=f'=IF(G{r}>=Executive_Summary!$B$4,"Mandatory Workstation Redesign","Routine Ergonomic Monitoring")')
+        ws2.cell(row=r, column=12, value=rec["direct_total"])
+        ws2.cell(row=r, column=13, value=rec["rigorous_total"])
+        _style_data_row(ws2, r, len(hdr2), {
+            3: "#,##0", 4: "0.00", 5: "0.00", 6: "0.00", 7: "0.00",
+            8: "0.00", 9: "0.00", 10: "+0.00;-0.00;0.00", 12: "0.00", 13: "0.00",
+        })
+    r_t2 = 13
+    ws2.cell(row=r_t2, column=1, value="TOTAL / WTD")
+    ws2.cell(row=r_t2, column=2, value="All 7 Gothenburg Cells")
+    ws2.cell(row=r_t2, column=3, value="=SUM(C6:C12)")
+    ws2.cell(row=r_t2, column=4, value="=SUMPRODUCT(D6:D12,C6:C12)/C13")
+    ws2.cell(row=r_t2, column=5, value="=SUMPRODUCT(E6:E12,C6:C12)/C13")
+    ws2.cell(row=r_t2, column=6, value="=SUMPRODUCT(F6:F12,C6:C12)/C13")
+    ws2.cell(row=r_t2, column=7, value="=SUM(D13:F13)")
+    ws2.cell(row=r_t2, column=8, value="=SUMPRODUCT(H6:H12,C6:C12)/C13")
+    ws2.cell(row=r_t2, column=9, value="=SUMPRODUCT(I6:I12,C6:C12)/C13")
+    ws2.cell(row=r_t2, column=10, value="=G13-Executive_Summary!$B$4")
+    ws2.cell(row=r_t2, column=11, value='=COUNTIF(K6:K12,"Mandatory Workstation Redesign")&" Redesign"')
+    ws2.cell(row=r_t2, column=12, value="=SUMPRODUCT(L6:L12,C6:C12)/C13")
+    ws2.cell(row=r_t2, column=13, value="=SUMPRODUCT(M6:M12,C6:C12)/C13")
+    _style_data_row(ws2, r_t2, len(hdr2), {
+        3: "#,##0", 4: "0.00", 5: "0.00", 6: "0.00", 7: "0.00",
+        8: "0.00", 9: "0.00", 10: "+0.00;-0.00;0.00", 12: "0.00", 13: "0.00",
+    }, is_total=True)
+    _set_widths(ws2, [13, 30, 16, 13, 14, 13, 14, 12, 12, 14, 29, 14, 14])
+    _page_setup(ws2, "A6")
 
-    for c_i, h in enumerate(["Desk ID", "Log-Normal Mu", "Log-Normal Sigma", "P(Human > 15.0 s)", "Steady Rate C1 (/1k hrs)"], 1):
-        ws3.cell(row=9, column=c_i, value=h)
-    for idx, r in enumerate(fig["desk_rows"], 10):
-        d = r["desk_id"]
-        dp = s1p["desks"][d]
-        ws3.cell(row=idx, column=1, value=d)
-        ws3.cell(row=idx, column=2, value=dp.get("mu", 0.0)).number_format = "0.0000"
-        ws3.cell(row=idx, column=3, value=dp.get("sig", 0.0)).number_format = "0.0000"
-        ws3.cell(row=idx, column=4, value=dp["p15"]).number_format = "0.00%"
-        ws3.cell(row=idx, column=5, value=r["steady_single_desk_rate"]).number_format = "0.00"
-    _style_table(ws3, 9, 16, 5, [14, 16, 18, 20, 22])
+    # =========================================================================
+    # Sheet 3: S1_MSD_Overhead_Torque (Step 1 exact live Poisson hazard formula!)
+    # =========================================================================
+    ws3 = wb.create_sheet("S1_MSD_Overhead_Torque")
+    _banner(
+        ws3,
+        "Independent Step 1: 2027 Musculoskeletal Overexertion Rate via Individual Operator-SKU Overhead Torque",
+        f"Poisson MLE fitted on {ctrl['mes_clean_rows']:,} clean MES work orders and {ctrl['ehs_incident_rows']:,} EHS MSD incidents (2024-2026)",
+    )
+    ws3["A4"] = "Fitted Base Rate (beta_0)"
+    ws3["B4"] = fp["s1"]["beta_0"]
+    ws3["C4"] = "Neutral Mass Slope (beta_m)"
+    ws3["D4"] = fp["s1"]["beta_m"]
+    ws3["E4"] = "Overhead Torque Slope (beta_t)"
+    ws3["F4"] = fp["s1"]["beta_t"]
+    for col_l in ("B", "D", "F"):
+        ws3[f"{col_l}4"].number_format = "0.0000"
+        ws3[f"{col_l}4"].font = Font(name="Calibri", size=10, bold=True, color=NAVY)
+    for col_l in ("A", "C", "E"):
+        ws3[f"{col_l}4"].font = Font(name="Calibri", size=9, bold=True, color=MUTED)
 
-    # Tab 4: S2_Night_Amalgamation
-    ws4 = wb.create_sheet("S2_Night_Amalgamation")
-    ws4["A1"] = "S2: Varying-Pairing Night Amalgamation Joint Cognitive-Load Inversion"
-    ws4["A1"].font = title_font
-    s2p = fig["s2_params"]
-    ws4["A3"] = "Estimated Super-Additive Joint Load Parameter (kappa)"
-    ws4["B3"] = s2p["kappa_hat"]
-    ws4["B3"].number_format = "0.00000"
-    ws4["A3"].font = bold_font
-    ws4["B3"].font = bold_font
-    for c_i, h in enumerate(["Desk ID", "Marginal Night Intensity (lambda)", "2027 Night Amalgamation Rate C2 (/1k hrs)"], 1):
-        ws4.cell(row=5, column=c_i, value=h)
-    lam_by_desk = dict(zip(fig["desks"], s2p["lam_hat"]))
-    for idx, r in enumerate(fig["desk_rows"], 6):
-        d = r["desk_id"]
-        ws4.cell(row=idx, column=1, value=d)
-        ws4.cell(row=idx, column=2, value=lam_by_desk[d]).number_format = "0.0000"
-        ws4.cell(row=idx, column=3, value=r["night_amalgamation_rate"]).number_format = "0.00"
-    _style_table(ws4, 5, 12, 3, [16, 32, 36])
+    hdr3 = [
+        "Cell ID", "Assembly Cell Name", "2027 Fixture Offset (cm)",
+        "Mean Eff. Mount Height (cm)", "Mean Operator Shoulder (cm)",
+        "Mean Neutral Mass Load", "Mean Paired Overhead Torque",
+        "Trailing 2026 MSD Rate", "Projected 2027 MSD Rate",
+        "Band Low", "Band High", "Mass-Only GLM (Rigorous)", "Expected 2027 MSD Events",
+    ]
+    for ci, htxt in enumerate(hdr3, 1):
+        ws3.cell(row=5, column=ci, value=htxt)
+    _hdr_style(ws3, 5, len(hdr3))
 
-    # Tab 5: S3_Handover_Rotation
-    ws5 = wb.create_sheet("S3_Handover_Rotation")
-    ws5["A1"] = "S3: Desk-Specific Asymmetric Backward Circadian Rotation & Swap Handover Logit"
-    ws5["A1"].font = title_font
-    h5 = ["Desk ID", "Intercept", "Backward Rotation", "Cross-Desk Swap", "Backward x Swap", "Shift Len (>8h)", "2027 Handover Rate C3"]
-    for c_i, h in enumerate(h5, 1):
-        ws5.cell(row=3, column=c_i, value=h)
-    s3p = fig["s3_params"]
-    for idx, r in enumerate(fig["desk_rows"], 4):
-        d = r["desk_id"]
-        b = s3p[d]
-        ws5.cell(row=idx, column=1, value=d)
-        for j in range(5):
-            ws5.cell(row=idx, column=2 + j, value=b[j]).number_format = "0.0000"
-        ws5.cell(row=idx, column=7, value=r["handover_rotation_rate"]).number_format = "0.00"
-    _style_table(ws5, 3, 10, 7, [14, 14, 18, 18, 18, 16, 22])
+    for i, c in enumerate(order):
+        r = 6 + i
+        rec = cells[c]
+        ws3.cell(row=r, column=1, value=c)
+        ws3.cell(row=r, column=2, value=rec["cell_name"])
+        ws3.cell(row=r, column=3, value=rec["fixture_offset_2027_cm"])
+        ws3.cell(row=r, column=4, value=rec["mean_eff_mount_cm_2027"])
+        ws3.cell(row=r, column=5, value=rec["mean_shoulder_cm_2027"])
+        ws3.cell(row=r, column=6, value=rec["mean_mass_load_2027"])
+        ws3.cell(row=r, column=7, value=rec["mean_ovh_torque_2027"])
+        ws3.cell(row=r, column=8, value=rec["direct_s1"])
+        # Exact linear expectation of Poisson hazard: b0 + bm * mean(mass_load) + bt * mean(ovh_torque)!
+        ws3.cell(row=r, column=9, value=f"=$B$4+$D$4*F{r}+$F$4*G{r}")
+        ws3.cell(row=r, column=10, value=rec["s1_band"][0])
+        ws3.cell(row=r, column=11, value=rec["s1_band"][1])
+        ws3.cell(row=r, column=12, value=rec["rigorous_s1"])
+        ws3.cell(row=r, column=13, value=f"=I{r}*Cell_Designations_2027!C{r}/1000")
+        _style_data_row(ws3, r, len(hdr3), {
+            3: "+0.0;-0.0;0.0", 4: "0.0", 5: "0.0", 6: "0.000", 7: "0.00",
+            8: "0.00", 9: "0.00", 10: "0.00", 11: "0.00", 12: "0.00", 13: "#,##0.0",
+        })
+    ws3.cell(row=13, column=1, value="TOTAL / WTD")
+    ws3.cell(row=13, column=2, value="Gothenburg Plant")
+    ws3.cell(row=13, column=9, value="=SUMPRODUCT(I6:I12,Cell_Designations_2027!C6:C12)/SUM(Cell_Designations_2027!C6:C12)")
+    ws3.cell(row=13, column=13, value="=SUM(M6:M12)")
+    _style_data_row(ws3, 13, len(hdr3), {9: "0.00", 13: "#,##0.0"}, is_total=True)
+    _set_widths(ws3, [13, 30, 14, 15, 15, 14, 15, 14, 14, 11, 11, 14, 15])
+    _page_setup(ws3, "A6")
 
-    # Tab 6: Validation_Falsification
-    ws6 = wb.create_sheet("Validation_Falsification")
-    ws6["A1"] = "Native-Unit 2026 Falsification Diagnostics (F1-F3) & Rival Attribution Comparison"
-    ws6["A1"].font = title_font
-    h6 = ["Attribution Route", "F1 ATP Latency RMSE (s)", "F2 Night Pool RMSE (ov/blk)", "F3 4-Cell Handover RMSE (pp)",
-          "Composite Index (x)", "Network Rate (/1k hrs)", "Total Annual Overruns"]
-    for c_i, h in enumerate(h6, 1):
-        ws6.cell(row=3, column=c_i, value=h)
-    for idx, (rk, lbl) in enumerate([
-        ("golden", "Validated Six-Table Human-Factors Model (Golden)"),
-        ("rigorous", "Rigorous Standard (Flat Ping + Equal Split + Shift-Length OLS)"),
-        ("direct", "Direct Face-Value (Raw SCADA + Home Desk + 2026 Static Mean)"),
-        ("cutoff", "Cutoff Route (Unadjusted Thresholds)"),
-        ("over_all", "Uniform Worst-Case Over-Correction"),
-    ], 4):
-        fr = fig["falsification"][rk]
-        rr = fig["routes"][rk]
-        ws6.cell(row=idx, column=1, value=lbl)
-        ws6.cell(row=idx, column=2, value=fr["f1_s"]).number_format = "0.000"
-        ws6.cell(row=idx, column=3, value=fr["f2_pool"]).number_format = "0.000"
-        ws6.cell(row=idx, column=4, value=fr["f3_pp"]).number_format = "0.000"
-        ws6.cell(row=idx, column=5, value=fr["composite"]).number_format = "0.00"
-        ws6.cell(row=idx, column=6, value=rr["network_rate"]).number_format = "0.00"
-        ws6.cell(row=idx, column=7, value=rr["total_overruns"]).number_format = "#,##0.0"
-    _style_table(ws6, 3, 8, 7, [54, 22, 24, 24, 18, 20, 20])
+    # =========================================================================
+    # Sheet 4: S2_Cognitive_Attrition (Step 2 attrition + learning curve)
+    # =========================================================================
+    ws4 = wb.create_sheet("S2_Cognitive_Attrition")
+    _banner(
+        ws4,
+        "Independent Step 2: 2027 Cognitive Assembly Error Rate via Survivor-Cohort Attrition and Learning Curve",
+        f"Fitted on {ctrl['badge_clean_rows']:,} clean badge shifts, {ctrl['cert_count']} certifications, and {ctrl['qa_defect_rows']:,} QA assembly defects",
+    )
+    ws4["A4"] = "Veteran Floor (err_asym)"
+    ws4["B4"] = fp["s2"]["err_asym"]
+    ws4["C4"] = "Novice Excess (err_nov)"
+    ws4["D4"] = fp["s2"]["err_nov"]
+    ws4["E4"] = "Scale tau (shifts)"
+    ws4["F4"] = fp["s2"]["tau_shifts"]
+    ws4["G4"] = "Pooled Plant Attrition"
+    ws4["H4"] = fp["s2"]["q_pool_pct"] / 100.0
+    for col_l, nf in (("B", "0.0000"), ("D", "0.0000"), ("F", "0.00"), ("H", "0.0%")):
+        ws4[f"{col_l}4"].number_format = nf
+        ws4[f"{col_l}4"].font = Font(name="Calibri", size=10, bold=True, color=NAVY)
+    for col_l in ("A", "C", "E", "G"):
+        ws4[f"{col_l}4"].font = Font(name="Calibri", size=9, bold=True, color=MUTED)
 
-    # Tab 7: Sensitivity_Variants
+    hdr4 = [
+        "Cell ID", "Assembly Cell Name", "Dec-2026 Active Seats", "Planned 2027 Seats",
+        "Net Seat Expansion", "Fitted Annual Attrition (q_c)", "Projected 2027 Cog Error Rate",
+        "Band Low", "Band High", "Trailing 2026 QA Rate", "Zero-Attrition Aging (Rigorous)",
+        "Expected 2027 QA Defects",
+    ]
+    for ci, htxt in enumerate(hdr4, 1):
+        ws4.cell(row=5, column=ci, value=htxt)
+    _hdr_style(ws4, 5, len(hdr4))
+
+    for i, c in enumerate(order):
+        r = 6 + i
+        rec = cells[c]
+        ws4.cell(row=r, column=1, value=c)
+        ws4.cell(row=r, column=2, value=rec["cell_name"])
+        ws4.cell(row=r, column=3, value=rec["active_seats_dec_2026"])
+        ws4.cell(row=r, column=4, value=rec["planned_seats_2027"])
+        ws4.cell(row=r, column=5, value=f"=D{r}-C{r}")
+        ws4.cell(row=r, column=6, value=rec["s2_attrition_pct"] / 100.0)
+        ws4.cell(row=r, column=7, value=rec["s2_cog_exact"])
+        ws4.cell(row=r, column=8, value=rec["s2_band"][0])
+        ws4.cell(row=r, column=9, value=rec["s2_band"][1])
+        ws4.cell(row=r, column=10, value=rec["direct_s2"])
+        ws4.cell(row=r, column=11, value=rec["rigorous_s2"])
+        ws4.cell(row=r, column=12, value=f"=G{r}*Cell_Designations_2027!C{r}/1000")
+        _style_data_row(ws4, r, len(hdr4), {
+            3: "#,##0", 4: "#,##0", 5: "+#,##0;-#,##0;0", 6: "0.0%",
+            7: "0.00", 8: "0.00", 9: "0.00", 10: "0.00", 11: "0.00", 12: "#,##0.0",
+        })
+    ws4.cell(row=13, column=1, value="TOTAL / WTD")
+    ws4.cell(row=13, column=2, value="Gothenburg Plant")
+    ws4.cell(row=13, column=3, value="=SUM(C6:C12)")
+    ws4.cell(row=13, column=4, value="=SUM(D6:D12)")
+    ws4.cell(row=13, column=5, value="=SUM(E6:E12)")
+    ws4.cell(row=13, column=7, value="=SUMPRODUCT(G6:G12,Cell_Designations_2027!C6:C12)/SUM(Cell_Designations_2027!C6:C12)")
+    ws4.cell(row=13, column=12, value="=SUM(L6:L12)")
+    _style_data_row(ws4, 13, len(hdr4), {3: "#,##0", 4: "#,##0", 5: "+#,##0;-#,##0;0", 7: "0.00", 12: "#,##0.0"}, is_total=True)
+    _set_widths(ws4, [13, 30, 13, 13, 12, 15, 15, 11, 11, 14, 15, 15])
+    _page_setup(ws4, "A6")
+
+    # =========================================================================
+    # Sheet 5: S3_Tooling_Slippage (Step 3 exact live commissioning slippage & hazard blend!)
+    # =========================================================================
+    ws5 = wb.create_sheet("S3_Tooling_Slippage")
+    _banner(
+        ws5,
+        "Independent Step 3: 2027 Hand-Arm Tooling Vibration Rate via Interlock x PLC Commissioning Slippage",
+        f"Fitted on {ctrl['retrofit_rows']} completed retrofits (2022-2026) and {ctrl['vib_incident_rows']:,} vibration incidents ({ctrl['draft_projects_dropped']} DRAFT_2026 rows dropped)",
+    )
+    ws5["A4"] = "Legacy Pneumatic Rate"
+    ws5["B4"] = fp["s3"]["r_legacy"]
+    ws5["C4"] = "DC Nutrunner Rate"
+    ws5["D4"] = fp["s3"]["r_dc"]
+    ws5["E4"] = "Slip Intercept / Interlock"
+    ws5["F4"] = fp["s3"]["coef_intercept"]
+    ws5["G4"] = fp["s3"]["coef_interlock"]
+    ws5["H4"] = "PLC / Interlock*PLC"
+    ws5["I4"] = fp["s3"]["coef_plc"]
+    ws5["J4"] = fp["s3"]["coef_interlock_plc"]
+    for col_l, nf in (("B", "0.00"), ("D", "0.00"), ("F", "0.0000"), ("G", "0.0000"), ("I", "0.0000"), ("J", "0.0000")):
+        ws5[f"{col_l}4"].number_format = nf
+        ws5[f"{col_l}4"].font = Font(name="Calibri", size=10, bold=True, color=NAVY)
+    for col_l in ("A", "C", "E", "H"):
+        ws5[f"{col_l}4"].font = Font(name="Calibri", size=9, bold=True, color=MUTED)
+
+    hdr5 = [
+        "Cell ID", "Assembly Cell Name", "Approved 2027 Work Type", "Safety Interlock",
+        "PLC Valid. Steps", "Planned Comm. Date", "Fitted Slip (Months)",
+        "2027 Legacy Tool Share", "Projected 2027 Tool Vib Rate",
+        "Band Low", "Band High", "Scheduled Date Rate (Direct)", "Plant-Mean Slip Rate (Rigorous)",
+    ]
+    for ci, htxt in enumerate(hdr5, 1):
+        ws5.cell(row=5, column=ci, value=htxt)
+    _hdr_style(ws5, 5, len(hdr5))
+
+    for i, c in enumerate(order):
+        r = 6 + i
+        rec = cells[c]
+        is_ret = rec["s3_work_type"] != "NO_TOOL_CHANGE"
+        ws5.cell(row=r, column=1, value=c)
+        ws5.cell(row=r, column=2, value=rec["cell_name"])
+        ws5.cell(row=r, column=3, value=rec["s3_work_type"])
+        ws5.cell(row=r, column=4, value=rec["s3_interlock"])
+        ws5.cell(row=r, column=5, value=rec["s3_plc_steps"])
+        ws5.cell(row=r, column=6, value=rec["s3_planned_date"])
+        if is_ret:
+            ws5.cell(row=r, column=7, value=f"=$F$4+$G$4*D{r}+$I$4*E{r}+$J$4*D{r}*E{r}")
+            # Planned day of year: DATEVALUE(F_r) - DATE(2027,1,1) + 1
+            ws5.cell(row=r, column=8, value=f"=MIN(1,MAX(0,(DATEVALUE(F{r})-DATE(2027,1,1)+1+G{r}*30.4375)/365))")
+        else:
+            ws5.cell(row=r, column=7, value=0.0)
+            ws5.cell(row=r, column=8, value=rec["s3_legacy_share_2027"])
+        # Exact blended hazard formula!
+        ws5.cell(row=r, column=9, value=f"=H{r}*$B$4+(1-H{r})*$D$4")
+        ws5.cell(row=r, column=10, value=rec["s3_band"][0])
+        ws5.cell(row=r, column=11, value=rec["s3_band"][1])
+        ws5.cell(row=r, column=12, value=rec["direct_s3"])
+        ws5.cell(row=r, column=13, value=rec["rigorous_s3"])
+        _style_data_row(ws5, r, len(hdr5), {
+            4: "0", 5: "0", 7: "0.00", 8: "0.0%", 9: "0.00",
+            10: "0.00", 11: "0.00", 12: "0.00", 13: "0.00",
+        })
+    ws5.cell(row=13, column=1, value="TOTAL / WTD")
+    ws5.cell(row=13, column=2, value="Gothenburg Plant")
+    ws5.cell(row=13, column=9, value="=SUMPRODUCT(I6:I12,Cell_Designations_2027!C6:C12)/SUM(Cell_Designations_2027!C6:C12)")
+    _style_data_row(ws5, 13, len(hdr5), {9: "0.00"}, is_total=True)
+    _set_widths(ws5, [13, 30, 20, 11, 11, 14, 12, 13, 14, 11, 11, 14, 15])
+    _page_setup(ws5, "A6")
+
+    # =========================================================================
+    # Sheet 6: Falsification_2026 (native-unit 2026 held-out model selection F1-F3)
+    # =========================================================================
+    ws6 = wb.create_sheet("Falsification_2026")
+    _banner(
+        ws6,
+        "Native-Unit 2026 Held-Out Falsification Diagnostics (Zero 2027 Outcomes Observed)",
+        "Models trained strictly on 2024-2025 (and 2022-2025 retrofits) evaluated out-of-time on 2026 actuals",
+    )
+    hdr6 = [
+        "Model / Route", "F1: 2026 Cell x Stature MSD MAE (/1k hrs)", "F2: 2026 Cell Cog Error MAE (/1k hrs)",
+        "F3: 2026 Retrofit Slippage RMSE (mo)", "Composite Error Ratio (vs Golden)", "Model Selection Verdict",
+    ]
+    for ci, htxt in enumerate(hdr6, 1):
+        ws6.cell(row=5, column=ci, value=htxt)
+    _hdr_style(ws6, 5, len(hdr6))
+
+    route_labels = [
+        ("golden", "Golden Paired-Torque + Survivor-Attrition + Interlock-Slippage"),
+        ("cutoff", "Cutoff Route (Heavy-Mass Cutoff + Static Roster + Flat 6-mo Slip)"),
+        ("ofs", "Single-Fact Shortcuts (Cell-Avg Overhang + Pooled Attrition + Work-Type Slip)"),
+        ("rigorous", "Rigorous Standard Route (Mass-Only GLM + Zero-Attrition Aging + Plant-Mean Slip)"),
+        ("direct", "Direct Trailing Route (2026 Trailing EHS/QA Rates + Scheduled 2027 Dates)"),
+        ("over", "Over-Corrected Generous Route (Mount>142cm + Max Attrition + No 2027 Retrofit)"),
+    ]
+    for i, (rk, rlab) in enumerate(route_labels):
+        r = 6 + i
+        ws6.cell(row=r, column=1, value=rlab)
+        ws6.cell(row=r, column=2, value=fal["f1_mae"][rk])
+        ws6.cell(row=r, column=3, value=fal["f2_mae"][rk])
+        ws6.cell(row=r, column=4, value=fal["f3_rmse_mo"][rk])
+        ws6.cell(row=r, column=5, value=f"=((B{r}/$B$6)+(C{r}/$C$6)+(D{r}/$D$6))/3")
+        ws6.cell(row=r, column=6, value=f'=IF(E{r}<=1.5,"Selected - Passes All 3 Checks","Rejected - Fails Held-Out 2026 Checks")')
+        _style_data_row(ws6, r, len(hdr6), {2: "0.00", 3: "0.00", 4: "0.00", 5: "0.00\"x\""}, is_total=(rk == "golden"))
+    _set_widths(ws6, [58, 22, 22, 22, 18, 34])
+    _page_setup(ws6, "A6")
+
+    # =========================================================================
+    # Sheet 7: Sensitivity_Variants (all blind cross-specification variants -> 0 flips!)
+    # =========================================================================
     ws7 = wb.create_sheet("Sensitivity_Variants")
-    ws7["A1"] = "22 Blind Cross-Specification Estimation Variants & Tier Call Stability"
-    ws7["A1"].font = title_font
-    h7 = ["Variant Name", "C1 Bendigo", "C2 Ballarat", "C3 Gippsland", "Split Mean", "Total Overruns",
-          "BEND-LIN", "BALL-COR", "GIPP-REG", "Tier Call Matches Golden?"]
-    for c_i, h in enumerate(h7, 1):
-        ws7.cell(row=3, column=c_i, value=h)
-    for idx, v in enumerate(fig["variants"], 4):
-        ws7.cell(row=idx, column=1, value=v["name"])
-        ws7.cell(row=idx, column=2, value=v["c1"]).number_format = "0.00"
-        ws7.cell(row=idx, column=3, value=v["c2"]).number_format = "0.00"
-        ws7.cell(row=idx, column=4, value=v["c3"]).number_format = "0.00"
-        ws7.cell(row=idx, column=5, value=v["split_mean"]).number_format = "0.00"
-        ws7.cell(row=idx, column=6, value=v["total_overruns"]).number_format = "#,##0.0"
-        ws7.cell(row=idx, column=7, value=v["members"]["BEND-LIN"]).number_format = "0.00"
-        ws7.cell(row=idx, column=8, value=v["members"]["BALL-COR"]).number_format = "0.00"
-        ws7.cell(row=idx, column=9, value=v["members"]["GIPP-REG"]).number_format = "0.00"
-        ws7.cell(row=idx, column=10, value="YES" if v["answer"] == fig["tier_call"] else "NO")
-    _style_table(ws7, 3, 3 + len(fig["variants"]), 10, [18, 12, 12, 13, 12, 15, 12, 12, 12, 24])
+    _banner(
+        ws7,
+        f"Blind Cross-Specification Variant Battery ({fig['n_variants']} Named Variants; {fig['cartesian']['n_flips']}/{fig['cartesian']['n_combos']:,} Cartesian Call Flips)",
+        "Every valid specification preserves the exact 4 Redesign / 3 Monitoring designation slate",
+    )
+    hdr7 = ["Variant ID"] + [f"{c} Total" for c in order] + ["Redesign Count", "Call Match vs Golden"]
+    for ci, htxt in enumerate(hdr7, 1):
+        ws7.cell(row=5, column=ci, value=htxt)
+    _hdr_style(ws7, 5, len(hdr7))
 
-    wb.save(os.path.join(out_dir, FILES["wb"]))
+    # Row 6 = Golden reference
+    ws7.cell(row=6, column=1, value="GOLDEN_BASE")
+    for j, c in enumerate(order, 2):
+        ws7.cell(row=6, column=j, value=f"=Cell_Designations_2027!G{4+j}")
+    ws7.cell(row=6, column=9, value='=COUNTIF(B6:H6,">="&Executive_Summary!$B$4)')
+    ws7.cell(row=6, column=10, value="REFERENCE")
+    _style_data_row(ws7, 6, len(hdr7), {j: "0.00" for j in range(2, 9)} | {9: "0"}, is_total=True)
+
+    for i, (vk, vv) in enumerate(fig["variants"].items()):
+        r = 7 + i
+        ws7.cell(row=r, column=1, value=vk)
+        for j, c in enumerate(order, 2):
+            ws7.cell(row=r, column=j, value=vv["tot"][c])
+        ws7.cell(row=r, column=9, value=f'=COUNTIF(B{r}:H{r},">="&Executive_Summary!$B$4)')
+        ws7.cell(
+            row=r, column=10,
+            value=f'=IF(AND(B{r}>=20,C{r}>=20,D{r}>=20,E{r}>=20,F{r}<20,G{r}<20,H{r}<20),"EXACT MATCH","FLIP")',
+        )
+        _style_data_row(ws7, r, len(hdr7), {j: "0.00" for j in range(2, 9)} | {9: "0"})
+    _set_widths(ws7, [26] + [13] * 7 + [15, 18])
+    _page_setup(ws7, "A7")
+
+    wb.save(GOLDEN_XLSX)
+    postprocess.normalize_ooxml(
+        GOLDEN_XLSX,
+        creator="Maria Berglund",
+        last_by="Maria Berglund",
+        company="Lindholmen Precision Assembly AB",
+        created="2027-01-04T09:15:00Z",
+        modified="2027-01-04T14:40:00Z",
+        excel=True,
+    )
+    postprocess.own_mtimes(GOLDEN_DIR, {
+        "lpa_ergonomic_redesign_2027.xlsx": dt.datetime(2027, 1, 4, 15, 40, 18, tzinfo=CET),
+    })
+    postprocess.zip_folder(GOLDEN_DIR, GOLDEN_ZIP, zone="Europe/Stockholm")
+    print(f"Built {GOLDEN_XLSX} and {GOLDEN_ZIP}.")
 
 
-def build(out_dir, fig):
-    os.makedirs(out_dir, exist_ok=True)
-    _write_csv(out_dir, fig)
-    _write_workbook(out_dir, fig)
+if __name__ == "__main__":
+    build_golden()

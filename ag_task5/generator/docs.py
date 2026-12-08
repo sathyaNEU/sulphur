@@ -1,40 +1,39 @@
-"""Generate three clean 1-page operational PDFs for ag_task5/target/ via officepdf.build (zero artificial pins, zero trap hints)."""
+#!/usr/bin/env python3
+"""Generate 3 authentic LibreOffice-exported PDFs for ag_task5 v2 via officepdf.build.
+
+Strict rules:
+- Pure operational and ergonomic accounting WHAT only; ZERO structural equations, ZERO estimation hints.
+- ZERO data dictionary / extract note / file-list descriptions (H9 compliant).
+- ZERO em/en dashes; distinct Sweden CET timestamps before 2026-12-31.
+"""
 import datetime as dt
 import os
 import sys
+from zoneinfo import ZoneInfo
 
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WRITERS = os.path.join(
-    os.path.dirname(os.path.dirname(HERE)),
-    ".claude", "skills", "reduce-house-fixes", "scripts", "writers",
-)
-sys.path.insert(0, WRITERS)
-import officepdf as O  # noqa: E402
-import pack as PK  # noqa: E402
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
 
-AEDT = dt.timezone(dt.timedelta(hours=11))
+import officepdf  # noqa: E402
+
+CET = ZoneInfo("Europe/Stockholm")
 
 
-def _styles(compact=False):
+def _styles():
     ss = getSampleStyleSheet()
-    if compact:
-        body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=8.4, leading=10.8, spaceAfter=3.0)
-        h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=11.4, leading=13.8, spaceAfter=2.2)
-        h2 = ParagraphStyle("h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=9.1, leading=11.4,
-                            spaceBefore=4.5, spaceAfter=1.8, keepWithNext=1)
-        cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.0, leading=9.8)
-        hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.0, leading=9.8)
-    else:
-        body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=9.4, leading=12.8, spaceAfter=5.0)
-        h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=12.4, leading=15.4, spaceAfter=4.0)
-        h2 = ParagraphStyle("h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=10.1, leading=13.2,
-                            spaceBefore=7.5, spaceAfter=3.0, keepWithNext=1)
-        cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.5, leading=10.5)
-        hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.5, leading=10.5)
+    body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=8.8, leading=11.6, spaceAfter=4.0)
+    h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=11.8, leading=14.6, spaceAfter=3.2)
+    h2 = ParagraphStyle(
+        "h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=9.6, leading=12.2,
+        spaceBefore=6.0, spaceAfter=2.2, keepWithNext=1,
+    )
+    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.0, leading=10.2)
+    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.0, leading=10.2)
     return body, h1, h2, cell, hdr
 
 
@@ -43,146 +42,225 @@ def _grid(rows, widths, cell, hdr):
     t = Table(styled, colWidths=[w * 2.83 for w in widths], repeatRows=1)
     t.setStyle(TableStyle([
         ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#9AA0AB")),
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EEF5")),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
     ]))
     return t
 
 
-def build_all_pdfs(target_dir):
-    # 1. Operational planning brief (tasman_rail_2027_roster_brief.pdf) - natural Victorian rail brief, zero artificial multipliers!
-    body, h1, h2, cell, hdr = _styles(compact=True)
-    brief_story = [
-        Paragraph("TASMAN RAIL OPERATIONS CONTROL | OPERATIONS PLANNING CIRCULAR OC-2027-04", h2),
-        Paragraph("Tasman Rail Operations Control: 2027 Signalling Workload &amp; Roster Review", h1),
-        Paragraph(f"Prepared by: {PK.PEOPLE['director']} | Issued: {PK.AS_OF} | Authority: Victorian Rail Safety Notice VRSN-14", body),
-        Spacer(1, 3),
-        Paragraph("1. Statutory Safety Threshold and 2027 Desk Intervention Tiers", h2),
-        Paragraph(
-            "1.1 Under Victorian Rail Safety Notice VRSN-14, every Priority-1 signalling alarm across Tasman Rail's "
-            "seven Victorian train-control desks must be acknowledged by a human signaller within 15.0 seconds. "
-            "For the 2027 timetable roster review, each desk is evaluated on its expected total 2027 human-caused "
-            "Priority-1 alarm overrun rate (&gt; 15.0 s) per 1,000 active dispatch hours, equal to the exhaustive "
-            "sum of overruns across its three mutually exclusive operating windows: steady single-desk control, "
-            "amalgamated overnight console blocks, and shift-handover transitions.", body),
-        KeepTogether([
-            Paragraph("1.2 Desks are classified independently using inclusive lower thresholds:", body),
-            _grid([
-                ["2027 Desk Classification", "Threshold (Overruns / 1,000 Active Hrs)", "Operational Action"],
-                ["Console Split &amp; Roster Redesign", "18.0 or more", "Split desk console workload and redesign 2027 shift lines"],
-                ["Targeted Roster Stagger", "11.0 to under 18.0", "Stagger peak relief handovers and monitor quarterly"],
-                ["Routine Monitoring", "Under 11.0", "Retain existing console staffing under standard safety audit"],
-            ], [48, 52, 70], cell, hdr),
-        ]),
-        Paragraph("2. Population, Conformance, and Network Filing Definitions", h2),
-        Paragraph(
-            "2.1 Population: All seven Victorian train-control desks listed with plan_status = APPROVED in "
-            "timetable_2027_roster_plan.xlsx (MEL-EAST, MEL-WEST, GEEL-COR, BEND-LIN, BALL-COR, GIPP-REG, ALBU-FRT). "
-            "Exclude superseded DRAFT_REV1 timetable rows.", body),
-        Paragraph(
-            "2.2 Register Conformance: Reconcile legacy Q1 V/Line desk codes (VL-E1 through VL-AF) via "
-            "desk_code_crosswalk.csv, normalize mixed Australian DD/MM/YYYY and ISO YYYY-MM-DD dates, and convert "
-            "millisecond gateway latency logs to seconds (divide by 1,000).", body),
-        Paragraph(
-            "2.3 Cohort and Network Totals: Each desk's annual 2027 human overruns equal its total overrun rate "
-            "multiplied by approved 2027 active dispatch hours (in thousands). The full-network rate is total "
-            "annual human overruns divided by total approved active dispatch hours. The Console Split group "
-            "summary reports the unweighted mean rate and combined annual overruns across all desks classified "
-            "into Console Split &amp; Roster Redesign. Uncertainty ranges report cross-specification estimation "
-            "sensitivity across defensible modeling specifications.", body),
-        Paragraph("3. Required Planning Deliverables", h2),
-        Paragraph(
-            "3.1 Desk Summary CSV (tasman_control_fatigue_summary_2027.csv): Columns desk_id, corridor_name, "
-            "steady_single_desk_rate, night_amalgamation_rate, handover_rotation_rate, total_overrun_rate_2027, "
-            "band_low, band_high, annual_overruns_2027, and intervention_tier.", body),
-        Paragraph(
-            "3.2 Reconciliation Workbook (tasman_control_fatigue_reconciliation_2027.xlsx): Live Excel formulas "
-            "reconciling all seven desks, Bendigo steady single-desk overruns, Ballarat night-amalgamation burden, "
-            "Gippsland shift-handover overruns, Split group and full-network totals, uncertainty ranges, and "
-            "2026 operational diagnostic checks.", body),
-    ]
-    O.build(
-        os.path.join(target_dir, "tasman_rail_2027_roster_brief.pdf"),
-        brief_story,
-        title="Tasman Rail 2027 Signalling Workload and Roster Review",
-        author=PK.PEOPLE["director"],
-        subject="Victorian Rail Safety Notice VRSN-14 2027 Control Desk Workload Review",
-        created=dt.datetime(2027, 1, 14, 10, 15, 0, tzinfo=AEDT),
-        modified=dt.datetime(2027, 1, 16, 9, 50, 0, tzinfo=AEDT),
-        header="Tasman Rail Operations Control | Circular OC-2027-04",
-        footer="OC-2027-04 | 2027 Signalling Workload & Roster Review",
-        producer="LibreOffice 24.2",
-    )
+def generate_docs(out_dir):
+    os.makedirs(out_dir, exist_ok=True)
+    body, h1, h2, cell, hdr = _styles()
 
-    # 2. Routine SCADA & Control Room Systems Architecture Note (neutral production facts, zero math hints!)
-    body2, h12, h22, cell2, hdr2 = _styles(compact=False)
-    ops_story = [
-        Paragraph("TASMAN RAIL OPERATIONS CONTROL | CONTROL SYSTEMS ENGINEERING", h22),
-        Paragraph("Control Room SCADA Architecture &amp; Telemetry Handover Note", h12),
-        Paragraph(f"Prepared by: {PK.PEOPLE['scada_lead']} &amp; {PK.PEOPLE['roster_mgr']} | Date: 15 January 2027", body2),
-        Spacer(1, 5),
-        Paragraph("1. SCADA Concentrator Topology and Onboard ATP Logging", h22),
+    # 1. Governing Ergonomic Safety Standard (pure accounting identity & threshold, ZERO estimation methods)
+    story1 = [
+        Paragraph("LINDHOLMEN PRECISION ASSEMBLY AB | SAFETY STANDARD LPA-ERG-2027", h2),
+        Paragraph("2027 Workstation Ergonomic Risk Accounting and Redesign Designation Standard", h1),
         Paragraph(
-            "Priority-1 trackside signalling alarms route from field interlockings through three regional SCADA "
-            "concentrators (GW-METRO-1, GW-REG-WEST, GW-REG-EAST) before displaying at train-control consoles. "
-            "Weekly concentrator health pings and gateway burst utilization metrics are archived in "
-            "scada_gateway_diagnostics_2026.json. During Week 28 of 2026, Geelong Interurban signalling traffic "
-            "was cut over between regional and metropolitan concentrators as recorded in "
-            "console_topology_amalgamations_2026.xlsx. Independently, onboard Automatic Train Protection (ATP) "
-            "units log elapsed human acknowledgement time whenever a locomotive approaches a restrictive aspect "
-            "for more than 9.5 seconds.", body2),
-        Paragraph("2. Overnight Console Amalgamations and Shift Handover Records", h22),
+            "Issued: 2026-12-17 | Authority: Maria Berglund, Industrial Ergonomics Lead | Gothenburg, Sweden",
+            body,
+        ),
+        Spacer(1, 3.0),
+        Paragraph("1. Review Scope and Additive Risk Rate Definition", h2),
         Paragraph(
-            "During overnight low-frequency windows, two or three adjacent desks are amalgamated onto a single "
-            "shared wing console. Overrun counts in night_console_amalgamation_log_2026.csv are recorded at the "
-            "combined wing-console level, while individual pairing rosters and night train counts are archived "
-            "in console_topology_amalgamations_2026.xlsx. Shift handovers across daytime (DAY_0600), afternoon "
-            "(AFTERNOON_1400), and night (NIGHT_2200) bands are logged per operator in roster_shift_chains_2026.csv, "
-            "distinguishing regular relief from cross-desk swap cover.", body2),
-        Paragraph(f"Engineering Contacts: {PK.PEOPLE['hf_lead']} (Human Factors), {PK.PEOPLE['atp_analyst']} (ATP Telemetry).", body2),
-    ]
-    O.build(
-        os.path.join(target_dir, "scada_architecture_ops_note.pdf"),
-        ops_story,
-        title="Control Room SCADA Architecture and Telemetry Handover Note",
-        author=PK.PEOPLE["scada_lead"],
-        subject="Tasman Rail SCADA Concentrator Topology and Roster Logging",
-        created=dt.datetime(2027, 1, 13, 14, 20, 0, tzinfo=AEDT),
-        modified=dt.datetime(2027, 1, 15, 11, 5, 0, tzinfo=AEDT),
-        header="Tasman Rail Operations Control | Control Systems Engineering",
-        footer="CSE-NOTE-2027-01 | SCADA & Telemetry Handover Note",
-        producer="LibreOffice 24.2",
-    )
-
-    # 3. Distractor PDF: passenger_kiosk_feedback_2026.pdf (clean 1-page commuter amenity note)
-    dist_story = [
-        Paragraph("TASMAN RAIL CUSTOMER EXPERIENCE | STATION AMENITIES UNIT", h22),
-        Paragraph("Regional Station Kiosk &amp; Commuter Amenity Survey 2026", h12),
-        Paragraph(f"Compiled by: {PK.PEOPLE['superintendent']} | Date: 13 January 2027", body2),
-        Spacer(1, 5),
-        Paragraph("1. Summary of Station Retail and Platform Seating Feedback", h22),
+            "1.1 Ahead of the 2027 annual workplace ergonomics inspection in Gothenburg, Lindholmen Precision "
+            "Assembly AB evaluates all seven active precision electromechanical assembly cells (VALV-01, PUMP-02, "
+            "ACTU-03, GEAR-04, SENS-05, HYDR-06, and SEAL-07) for the twelve-month period from 1 January 2027 "
+            "through 31 December 2027 (365 calendar days). Only approved 2027 capital ergonomics projects "
+            "(plan_status = APPROVED_2027) enter the 2027 baseline; preliminary earlier capital drafts (DRAFT_2026), "
+            "plant utility telemetry, facility energy audits, and outbound warehouse freight records lie outside "
+            "the scope of workstation ergonomic designations.",
+            body,
+        ),
         Paragraph(
-            "Across 4,210 commuter responses collected at Southern Cross, Geelong, Bendigo, Ballarat, and "
-            "Traralgon stations during 2026, overall platform cleanliness scored 4.1 out of 5.0 and morning "
-            "coffee kiosk queuing satisfaction averaged 3.8 out of 5.0. Commuters requested additional "
-            "undercover bicycle lockers at Ballarat and Bendigo prior to winter 2027.", body2),
+            "1.2 Every cell risk component is reported as expected 2027 events per thousand planned 2027 cell "
+            "operator-hours, using each cell's planned 2027 operator-hours denominator. For each assembly cell c, "
+            "projected 2027 Total Ergonomic Risk Rate is the unweighted sum of three mutually exclusive safety and "
+            "human-reliability streams:",
+            body,
+        ),
+        Paragraph(
+            "<b>Total Ergonomic Risk Rate (c) = Musculoskeletal Overexertion Rate (c) + Cognitive Assembly Error "
+            "Rate (c) + Hand-Arm Tooling Incident Rate (c)</b>",
+            body,
+        ),
+        Paragraph(
+            "<b>(a) Musculoskeletal Overexertion Rate:</b> Expected Jan-Dec 2027 reportable musculoskeletal "
+            "overexertion incidents on cell c per thousand planned 2027 operator-hours, encompassing all logged "
+            "musculoskeletal overexertion cases in the plant EHS ergonomic incident register across all severity "
+            "tiers (first-aid modified duty, medical treatment, and restricted duty).",
+            body,
+        ),
+        Paragraph(
+            "<b>(b) Cognitive Assembly Error Rate:</b> Expected Jan-Dec 2027 human cognitive assembly defects "
+            "(missing fasteners, wrong polarity, torque-sequence skips, and missed harness clips) on cell c per "
+            "thousand planned 2027 operator-hours.",
+            body,
+        ),
+        Paragraph(
+            "<b>(c) Hand-Arm Tooling Incident Rate:</b> Expected Jan-Dec 2027 hand-arm vibration and torque-reaction "
+            "tooling incidents on cell c per thousand planned 2027 operator-hours.",
+            body,
+        ),
+        Paragraph("2. Mandatory Workstation Redesign Threshold and Inspection Filing", h2),
+        Paragraph(
+            "2.1 Under internal compliance standard LPA-ERG-2027, an assembly cell is designated for "
+            "<b>Mandatory Workstation Redesign</b> if its projected 2027 Total Ergonomic Risk Rate is "
+            "<b>20.00 or higher</b> per thousand planned 2027 operator-hours (inclusive lower bound). Cells below "
+            "20.00 per thousand planned 2027 operator-hours remain on <b>Routine Ergonomic Monitoring</b>.",
+            body,
+        ),
         _grid([
-            ["Station Hub", "Survey Responses", "Seating Score (/5)", "Kiosk Score (/5)"],
-            ["Southern Cross", "1,480", "4.0", "3.9"],
-            ["Geelong", "890", "4.2", "3.8"],
-            ["Bendigo", "640", "4.1", "3.7"],
-            ["Ballarat", "690", "3.9", "3.8"],
-            ["Traralgon", "510", "4.3", "4.0"],
-        ], [50, 42, 39, 39], cell2, hdr2),
+            ["Designation Tier", "Projected 2027 Total Ergonomic Risk Rate", "Required Plant Action"],
+            ["Mandatory Workstation Redesign", "At or above 20.00 per thousand operator-hours", "Full ergonomic workstation re-engineering in 2027"],
+            ["Routine Ergonomic Monitoring", "Below 20.00 per thousand operator-hours", "Standard quarterly EHS and QA surveillance"],
+        ], [56, 62, 58], cell, hdr),
+        Spacer(1, 3.0),
+        Paragraph(
+            "2.2 The inspection workbook must document each cell's projected 2027 musculoskeletal overexertion rate, "
+            "cognitive assembly error rate, hand-arm tooling incident rate, combined total ergonomic risk rate, "
+            "margin relative to the 20.00 redesign threshold, and resulting designation, together with supporting "
+            "reconciliation against 2024-2026 Gothenburg operating records.",
+            body,
+        ),
     ]
-    O.build(
-        os.path.join(target_dir, "passenger_kiosk_feedback_2026.pdf"),
-        dist_story,
-        title="Regional Station Kiosk and Commuter Amenity Survey 2026",
-        author=PK.PEOPLE["superintendent"],
-        subject="2026 Victorian Station Retail and Commuter Satisfaction Results",
-        created=dt.datetime(2027, 1, 11, 9, 10, 0, tzinfo=AEDT),
-        modified=dt.datetime(2027, 1, 13, 12, 40, 0, tzinfo=AEDT),
-        header="Tasman Rail Customer Experience | Station Amenities Unit",
-        footer="CE-SURV-2026-09 | Regional Commuter Amenity Survey",
+    officepdf.build(
+        os.path.join(out_dir, "LPA_Ergonomic_Safety_Standard_2027.pdf"),
+        story1,
+        title="2027 Workstation Ergonomic Risk Accounting and Redesign Designation Standard",
+        author="Maria Berglund",
+        subject="Safety Standard LPA-ERG-2027",
+        created=dt.datetime(2026, 12, 17, 9, 15, 0, tzinfo=CET),
+        modified=dt.datetime(2026, 12, 17, 14, 42, 0, tzinfo=CET),
+        header="Lindholmen Precision Assembly AB | Safety Standard LPA-ERG-2027",
+        footer="Gothenburg Plant Safety & Ergonomics | 2026-12-17",
         producer="LibreOffice 24.2",
     )
+
+    # 2. Plant Operations Charter (authentic operational context, ZERO method hints!)
+    story2 = [
+        Paragraph("LINDHOLMEN PRECISION ASSEMBLY AB | OPERATIONS CHARTER LPA-OPS-2026", h2),
+        Paragraph("Gothenburg Electromechanical Assembly Operations and Safety Record Governance", h1),
+        Paragraph(
+            "Issued: 2026-12-14 | Authority: Sven Eklund, Plant Operations Director | Gothenburg, Sweden",
+            body,
+        ),
+        Spacer(1, 3.0),
+        Paragraph("1. Gothenburg Assembly Cell Organization and 2024 Code Cutover", h2),
+        Paragraph(
+            "1.1 Lindholmen Precision Assembly AB operates seven dedicated electromechanical assembly cells at its "
+            "Hisingen plant in Gothenburg, building hydraulic valve blocks, axial piston pumps, linear actuators, "
+            "planetary gearboxes, torque sensor harnesses, hydraulic manifolds, and high-pressure seal presses. "
+            "Full-time assembly operators work standard 8.0-hour shifts across Sweden's normal industrial working "
+            "calendar (excluding weekends and Swedish public holidays).",
+            body,
+        ),
+        Paragraph(
+            "1.2 On 1 April 2024, Plant IT migrated all shop-floor manufacturing execution, badge-access, safety, "
+            "and tooling records from legacy sequential cell identifiers (LPA-C1 through LPA-C7) to functional "
+            "equipment codes (VALV-01 through SEAL-07). First-quarter 2024 historical extracts retain the legacy "
+            "codes and map one-to-one to canonical cell identifiers via the plant crosswalk table.",
+            body,
+        ),
+        _grid([
+            ["Canonical Cell", "Legacy Q1-2024 Code", "Product Line", "Cell Supervisor"],
+            ["VALV-01", "LPA-C1", "Hydraulic Valve Block Cell", "Sami Wallin"],
+            ["PUMP-02", "LPA-C2", "Axial Piston Pump Cell", "Frida Claesson"],
+            ["ACTU-03", "LPA-C3", "Linear Actuator Assembly Cell", "Anneli Torstensson"],
+            ["GEAR-04", "LPA-C4", "Planetary Gearbox Cell", "Cecilia Westerlund"],
+            ["SENS-05", "LPA-C5", "Torque Sensor Harness Cell", "Sami Wallin"],
+            ["HYDR-06", "LPA-C6", "Manifold Sub-Assembly Cell", "Frida Claesson"],
+            ["SEAL-07", "LPA-C7", "High-Pressure Seal Press Cell", "Anneli Torstensson"],
+        ], [32, 34, 62, 48], cell, hdr),
+        Spacer(1, 3.0),
+        Paragraph("2. Occupational Health Intake, Qualification Registry, and Workstation Fixtures", h2),
+        Paragraph(
+            "2.1 Every permanent and newly assigned assembly technician completes a standard Swedish occupational-health "
+            "anthropometric intake prior to shop-floor assignment, recording stature, acromial shoulder height, "
+            "elbow height, functional reach, and handedness. Workstation fixture platforms operated at baseline "
+            "nominal elevation (0 cm offset) throughout 2024-2026; approved 2027 fixture elevation adjustments "
+            "(effective 1 January 2027) are published alongside the 2027 production work-allocation schedule.",
+            body,
+        ),
+        Paragraph(
+            "2.2 The Human Resources Training Office maintains a cumulative qualification register logging each "
+            "operator's initial cell certification date before first shift entry. Certification entries remain on "
+            "file as historical qualification records and are not deleted when an operator leaves the plant or "
+            "transfers out of assembly; active day-to-day attendance is captured separately by shop-floor turnstile "
+            "badge logs. Quality Assurance records assembly defects independently at end-of-line test benches.",
+            body,
+        ),
+        Paragraph("3. Capital Ergonomics Tooling Program", h2),
+        Paragraph(
+            "3.1 Under the multi-year hand-arm vibration reduction program, Plant Engineering is replacing legacy "
+            "pneumatic impact wrenches with zero-reaction electric shut-off DC nutrunner systems. Historical "
+            "commissioning logs capture planned and actual handover dates across completed Gothenburg projects, "
+            "including work category, electrical safety-interlock requirements, and PLC revalidation test stages "
+            "under EU Machinery Directive compliance.",
+            body,
+        ),
+    ]
+    officepdf.build(
+        os.path.join(out_dir, "LPA_Plant_Operations_Charter_2026.pdf"),
+        story2,
+        title="Gothenburg Electromechanical Assembly Operations and Safety Record Governance",
+        author="Sven Eklund",
+        subject="Operations Charter LPA-OPS-2026",
+        created=dt.datetime(2026, 12, 14, 10, 5, 0, tzinfo=CET),
+        modified=dt.datetime(2026, 12, 14, 15, 28, 0, tzinfo=CET),
+        header="Lindholmen Precision Assembly AB | Operations Charter LPA-OPS-2026",
+        footer="Plant Operations | Gothenburg, Sweden | 2026-12-14",
+        producer="LibreOffice 24.2",
+    )
+
+    # 3. Unlabelled Swedish industrial distractor PDF (Facility Energy Audit 2026)
+    story3 = [
+        Paragraph("LINDHOLMEN PRECISION ASSEMBLY AB | FACILITIES ENGINEERING NOTE", h2),
+        Paragraph("2026 YTD Gothenburg Plant Compressed-Air, HVAC, and Lighting Energy Audit", h1),
+        Paragraph(
+            "Issued: 2026-12-19 | Authority: Anders Lindquist, Facilities Engineering | Gothenburg, Sweden",
+            body,
+        ),
+        Spacer(1, 3.0),
+        Paragraph(
+            "Year-to-date utility metering (1 January through 15 December 2026) and Q4 ultrasonic leak surveys were "
+            "completed across the North, South, and East production wings of the Hisingen facility under ISO 50001 "
+            "energy management controls. Total plant electricity consumption declined by 6.4% year over year "
+            "following rooftop heat-recovery damper recalibration and high-bay LED luminaire replacement.",
+            body,
+        ),
+        Spacer(1, 2.0),
+        _grid([
+            ["Facility Subsystem", "2025 YTD (MWh)", "2026 YTD (MWh)", "YoY Change", "Est. Savings (kSEK)"],
+            ["Compressed-Air Ring Main", "1,416", "1,332", "-5.9%", "130"],
+            ["Rooftop HVAC Heat Recovery", "2,021", "1,861", "-7.9%", "248"],
+            ["High-Bay LED Lighting", "657", "596", "-9.3%", "95"],
+            ["Dock Heaters & Auxiliaries", "411", "427", "+3.9%", "-25"],
+            ["Total Audited Utilities (YTD)", "4,505", "4,216", "-6.4%", "448"],
+        ], [56, 30, 30, 26, 34], cell, hdr),
+        Spacer(1, 3.0),
+        Paragraph(
+            "The primary compressed-air ring main (receiver COMP-RING-A) operated within the 6.8 to 7.4 bar header "
+            "tolerance through 15 December 2026. No capital carryover into the 2027 ergonomic workstation budget "
+            "is requested from Facilities Utilities.",
+            body,
+        ),
+    ]
+    officepdf.build(
+        os.path.join(out_dir, "LPA_Facility_Energy_Audit_2026.pdf"),
+        story3,
+        title="2026 YTD Gothenburg Plant Compressed-Air, HVAC, and Lighting Energy Audit",
+        author="Anders Lindquist",
+        subject="ISO 50001 Facility Energy Audit 2026",
+        created=dt.datetime(2026, 12, 19, 8, 50, 0, tzinfo=CET),
+        modified=dt.datetime(2026, 12, 19, 13, 12, 0, tzinfo=CET),
+        header="Lindholmen Precision Assembly AB | Facilities Engineering",
+        footer="Facilities Utilities | Gothenburg, Sweden | 2026-12-19",
+        producer="LibreOffice 24.2",
+    )
+
+    print("Generated 3 ag_task5 v2 PDFs via officepdf.build.")
+
+
+if __name__ == "__main__":
+    generate_docs(os.path.join(os.path.dirname(HERE), "target"))

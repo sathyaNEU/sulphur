@@ -1,84 +1,88 @@
-# ag_task5: Tasman Rail Operations Control 2027 Desk Overrun Classification
-
 ## Tags
 
-**Domain:** Engineering and Physical Sciences, Human Factors & Ergonomics (workload, fatigue, and shift analysis).
+**Domain:** Human Factors & Ergonomics, safety incident and error analysis.
 **Analytical objective:** Root-Cause Analysis.
 
 ## Final Recommendation
 
-**Assign BEND-LIN, BALL-COR, and GIPP-REG to Console Split & Roster Redesign, MEL-EAST, GEEL-COR, and MEL-WEST to Targeted Roster Stagger, and ALBU-FRT to Routine Monitoring under the 2027 Victorian timetable.** This rejects both the face-value SCADA / home-desk / static-handover reading and the flat mean-ping / equal-split / shift-length standard reading, which place metropolitan desks into Console Split while dropping all three genuinely overloaded regional desks below the split hurdle.
+Designate PUMP-02, VALV-01, SEAL-07, and ACTU-03 for Mandatory Workstation Redesign in 2027, and retain SENS-05, GEAR-04, and HYDR-06 on Routine Ergonomic Monitoring. Relying on trailing safety summaries, part-mass regressions, zero-attrition roster projections, or scheduled tooling commissioning dates omits all four redesign cells and misallocates capital onto cells already clearing standard tolerances.
 
 ## Supplementary Questions
 
-### tasman_control_fatigue_summary_2027.csv
+### lpa_ergonomic_redesign_2027.xlsx
 
-Seven rows, one per Victorian train-control desk sorted descending by 2027 human overrun rate, reporting each desk's operating-window rates (C1, C2, C3), combined 2027 overrun rate with honest band, annual overrun volume, and VRSN-14 intervention tier.
+Seven linked sheets (`Executive_Summary`, `Cell_Designations_2027`, `S1_MSD_Overhead_Torque`, `S2_Cognitive_Attrition`, `S3_Tooling_Slippage`, `Falsification_2026`, `Sensitivity_Variants`) ordered descending by projected 2027 total ergonomic risk rate with live Excel formulas tying each cell's musculoskeletal overexertion rate, cognitive assembly error rate, hand-arm tooling incident rate, total risk rate, threshold margin, and designation; combined 2027 total risk rates and margins against the redesign threshold appear in Combine below and in `Executive_Summary` / `Cell_Designations_2027`, while the three numbered asks below report each independent step's figures separately.
 
-1. Assigned 2027 intervention tier, combined human overrun rate past 15.0 s per 1,000 active dispatch hours (honest band in parentheses), and annual overrun volume by control desk:
-   a. BEND-LIN (Bendigo Regional & Echuca Line Control): 24.84 per 1,000 hrs (band 23.25 to 25.60), 188.8 annual overruns, Console Split & Roster Redesign.
-   b. BALL-COR (Ballarat Corridor & Ararat Freight Control): 23.51 per 1,000 hrs (band 20.28 to 24.23), 169.3 annual overruns, Console Split & Roster Redesign.
-   c. GIPP-REG (Gippsland Regional & Bairnsdale Line Control): 21.27 per 1,000 hrs (band 19.98 to 22.99), 157.4 annual overruns, Console Split & Roster Redesign.
-   d. MEL-EAST (Melbourne Eastern Suburban & Box Hill Control): 15.06 per 1,000 hrs (band 14.07 to 16.07), 156.6 annual overruns, Targeted Roster Stagger.
-   e. GEEL-COR (Geelong Interurban & Warrnambool Control): 13.56 per 1,000 hrs (band 12.78 to 14.38), 111.2 annual overruns, Targeted Roster Stagger.
-   f. MEL-WEST (Melbourne Western Suburban & Sunshine Control): 12.06 per 1,000 hrs (band 11.37 to 14.80), 118.2 annual overruns, Targeted Roster Stagger.
-   g. ALBU-FRT (Albury-Wodonga Interstate Freight Control): 4.59 per 1,000 hrs (band 4.33 to 5.02), 36.7 annual overruns, Routine Monitoring.
+1. Projected 2027 musculoskeletal overexertion rate (events per 1,000 planned 2027 operator-hours) by Gothenburg assembly cell:
+   a. PUMP-02 (Axial Piston Pump Cell): 13.70 events per 1,000 operator-hours (band 13.13 to 14.11).
+   b. VALV-01 (Hydraulic Valve Block Cell): 12.31 events per 1,000 operator-hours (band 11.78 to 12.69).
+   c. SEAL-07 (High-Pressure Seal Press Cell): 6.48 events per 1,000 operator-hours (band 6.28 to 6.68).
+   d. ACTU-03 (Linear Actuator Assembly Cell): 3.72 events per 1,000 operator-hours (band 3.47 to 3.87).
+   e. GEAR-04 (Planetary Gearbox Cell): 7.53 events per 1,000 operator-hours (band 7.30 to 7.80).
+   f. SENS-05 (Torque Sensor Harness Cell): 6.76 events per 1,000 operator-hours (band 6.55 to 7.16).
+   g. HYDR-06 (Manifold Sub-Assembly Cell): 6.60 events per 1,000 operator-hours (band 6.40 to 6.80).
 
-### tasman_control_fatigue_reconciliation_2027.xlsx
+2. Projected 2027 cognitive assembly error rate (events per 1,000 planned 2027 operator-hours) by Gothenburg assembly cell:
+   a. PUMP-02 (Axial Piston Pump Cell): 5.47 events per 1,000 operator-hours (band 5.26 to 5.64).
+   b. VALV-01 (Hydraulic Valve Block Cell): 5.58 events per 1,000 operator-hours (band 5.31 to 5.96).
+   c. SEAL-07 (High-Pressure Seal Press Cell): 7.11 events per 1,000 operator-hours (band 6.65 to 7.32).
+   d. ACTU-03 (Linear Actuator Assembly Cell): 14.17 events per 1,000 operator-hours (band 13.74 to 14.60).
+   e. GEAR-04 (Planetary Gearbox Cell): 6.64 events per 1,000 operator-hours (band 6.33 to 6.84).
+   f. SENS-05 (Torque Sensor Harness Cell): 9.12 events per 1,000 operator-hours (band 8.65 to 9.39).
+   g. HYDR-06 (Manifold Sub-Assembly Cell): 5.46 events per 1,000 operator-hours (band 5.26 to 5.68).
 
-Opening sheet `Executive_Summary` states the seven-desk tiering call and portfolio totals with live formulas linked to `Desk_Attribution_2027`, `S1_SCADA_Deconvolution`, `S2_Night_Amalgamation`, `S3_Handover_Rotation`, `Validation_Falsification`, and `Sensitivity_Variants`.
-
-2. Corridor breakout across the three independent operating windows (per 1,000 active dispatch hours; primary-step bands BEND-LIN C1 16.27 to 17.61, BALL-COR C2 13.02 to 15.40, GIPP-REG C3 16.08 to 18.02):
-   a. BEND-LIN: C1 steady single-desk 17.09, C2 night amalgamation 1.61, C3 post-handover rotation 6.14 per 1,000 hrs.
-   b. BALL-COR: C1 steady single-desk 3.04, C2 night amalgamation 15.01, C3 post-handover rotation 5.46 per 1,000 hrs.
-   c. GIPP-REG: C1 steady single-desk 3.64, C2 night amalgamation 1.08, C3 post-handover rotation 16.55 per 1,000 hrs.
-   d. MEL-EAST: C1 steady single-desk 10.76, C2 night amalgamation 1.05, C3 post-handover rotation 3.25 per 1,000 hrs.
-   e. GEEL-COR: C1 steady single-desk 7.92, C2 night amalgamation 1.65, C3 post-handover rotation 3.99 per 1,000 hrs.
-   f. MEL-WEST: C1 steady single-desk 9.26, C2 night amalgamation 0.14, C3 post-handover rotation 2.66 per 1,000 hrs.
-   g. ALBU-FRT: C1 steady single-desk 1.44, C2 night amalgamation 1.43, C3 post-handover rotation 1.71 per 1,000 hrs.
-3. Console Split group and full-network 2027 totals (honest band in parentheses):
-   a. Console Split group unweighted mean rate: 23.20 per 1,000 hrs (21.75 to 23.72), 515.4 annual overruns (483.4 to 526.9).
-   b. Full-network hours-weighted rate: 16.01 per 1,000 hrs (15.30 to 16.40), 938.1 total annual overruns (896.7 to 961.0) across 58.60 thousand active hours.
+3. Projected 2027 hand-arm tooling incident rate (events per 1,000 planned 2027 operator-hours) by Gothenburg assembly cell:
+   a. PUMP-02 (Axial Piston Pump Cell): 4.55 events per 1,000 operator-hours (band 4.36 to 4.73).
+   b. VALV-01 (Hydraulic Valve Block Cell): 4.78 events per 1,000 operator-hours (band 4.04 to 4.93).
+   c. SEAL-07 (High-Pressure Seal Press Cell): 8.04 events per 1,000 operator-hours (band 7.70 to 8.28).
+   d. ACTU-03 (Linear Actuator Assembly Cell): 3.26 events per 1,000 operator-hours (band 3.04 to 3.36).
+   e. GEAR-04 (Planetary Gearbox Cell): 4.09 events per 1,000 operator-hours (band 3.58 to 4.22).
+   f. SENS-05 (Torque Sensor Harness Cell): 2.35 events per 1,000 operator-hours (band 2.25 to 2.60).
+   g. HYDR-06 (Manifold Sub-Assembly Cell): 5.46 events per 1,000 operator-hours (band 5.23 to 5.76).
 
 ## Step-by-Step
 
-Independent step 1: Steady single-desk 2027 human overrun rate (C1)
+### Independent step 1: Projected 2027 musculoskeletal overexertion rates
 
-1. Conform `scada_alarm_acknowledgements_2026.csv` (28,000 rows, mapping 7,055 Q1 legacy `VL-` codes via `desk_code_crosswalk.csv`), convert 130 Q1 `ms` pings in `scada_gateway_diagnostics_2026.json` (`1,560` pings), apply the Week 28 Geelong gateway cutover in `console_topology_amalgamations_2026.xlsx`, and drop 3 `DRAFT_REV1` rows in `timetable_2027_roster_plan.xlsx` plus the three non-signalling distractors (`station_retail_leases_2026.csv`, `regional_diesel_depot_stock_2026.xlsx`, `passenger_kiosk_feedback_2026.pdf`).
-2. Fit each gateway's convex M/M/1 queueing latency curve on `scada_gateway_diagnostics_2026.json` (`GW-METRO-1`: `a = 0.464 s`, `b = 2.879 s`, `c = 0.830`; `GW-REG-WEST`: `a = 0.284 s`, `b = 0.555 s`, `c = 0.591`) and subtract burst-load latency from recorded timestamps.
-3. Reject raw SCADA times (`F1 = 4.249 s`) and flat mean-ping subtraction (`F1 = 2.761 s`, which inflates MEL-EAST to 41.83 and MEL-WEST to 37.91); fit right-censored log-normal MLE on `GW-REG-WEST` where `AUTO_SUPPRESS` clips at `12.0 s` (BEND-LIN `mu = 2.137`, `sigma = 0.444`, `P(> 15 s) = 9.94%`), matching 770 onboard triggers in `locomotive_atp_triggers_2026.csv` to `F1 = 0.983 s`.
-4. Result: Steady single-desk 2027 human overrun rates (C1) are **BEND-LIN 17.09** (band 16.27 to 17.61), MEL-EAST 10.76, MEL-WEST 9.26, GEEL-COR 7.92, GIPP-REG 3.64, BALL-COR 3.04, and ALBU-FRT 1.44 per 1,000 active hours.
+1. Conformed `mes_work_order_executions_2024_2026.csv` after removing 190 exact duplicate replay rows (140,975 clean executions across 42 SKUs and 340 active 2024-2026 operators) and mapping Q1-2024 legacy cell codes via `cell_code_crosswalk.csv`, then linked each execution to `part_sku_engineering_specs.csv`, `operator_anthropometry_roster_2026.csv` (458 total operators on file including pre-2024 exits and 2027 scheduled hires), and all 6,615 logged musculoskeletal overexertion cases across all severity tiers (`FIRST_AID_MODIFIED`, `MEDICAL_TREATMENT`, `RESTRICTED_DUTY`) in `ehs_ergonomic_incident_log_2024_2026.csv` per `LPA_Ergonomic_Safety_Standard_2027.pdf` Section 1.2(a).
+2. Computed individual operator-to-SKU overhead clearance (`max(0, effective_mount_height_cm - shoulder_height_cm)`) and convex biomechanical overhead lift torque (`(overhang_cm / 10)^2 * part_mass_kg * (reach_depth_cm / 35) * (units_per_hour / 4)`) alongside neutral lifting load (`part_mass_kg * units_per_hour / 20`), using observed work-order cadence (`units_assembled / order_hours`, and `planned_units / planned_hours` in 2027), rejecting trailing 2026 EHS rates (`VALV-01` 3.88, `PUMP-02` 3.91, `GEAR-04` 14.73) and part-mass-only Poisson GLMs (`VALV-01` 6.76, `PUMP-02` 6.98, `GEAR-04` 8.63) because individual overhead pairing and 2027 workstation fixture elevations drive strain.
+3. Fitted non-negative additive Poisson MLE over 2024-2026 operator-month exposures, recovering base rate 2.4756, neutral mass-load slope 1.0972, and convex overhead torque slope 0.1822 (daily operator-day Poisson MLE `V_S1_daily_id_poisson` matches within 0.08 on every cell), validated out-of-time on 2026 cell-by-stature-group MSD rates split at the roster median shoulder height (`shoulder_height_cm > 143.8` cm; MAE 0.65 vs 1.94 mass-only and 1.72 trailing 2026).
+4. Applied the fitted hazard to every 2027 `(cell_id, operator_id, part_sku)` allocation in `2027_Work_Allocations` incorporating the `2027_Cell_Fixtures` height offsets (`VALV-01` +8.0 cm, `GEAR-04` -11.0 cm) inside `production_schedule_and_staffing_2027.xlsx`.
+5. Result: 2027 musculoskeletal overexertion rate (events per 1,000 operator-hours) is `PUMP-02` 13.70 (band 13.13 to 14.11), `VALV-01` 12.31 (11.78 to 12.69), `GEAR-04` 7.53 (7.30 to 7.80), `SENS-05` 6.76 (6.55 to 7.16), `HYDR-06` 6.60 (6.40 to 6.80), `SEAL-07` 6.48 (6.28 to 6.68), and `ACTU-03` 3.72 (3.47 to 3.87).
 
-Independent step 2: Amalgamated night-console 2027 human overrun rate (C2)
+### Independent step 2: Projected 2027 cognitive assembly error rates
 
-1. Join all 960 combined wing-console overnight shift blocks in `night_console_amalgamation_log_2026.csv` to the varying 2-desk and 3-desk pairing templates in `console_topology_amalgamations_2026.xlsx`, and read the 52 approved 2027 paired night blocks from `timetable_2027_roster_plan.xlsx` (`plan_status = APPROVED`).
-2. Fit the joint cognitive-load Poisson MLE `mu_pool = (sum lambda_d * m_d) * (1 + kappa * sum m_d) / 10`, recovering super-additive overload `kappa = 0.0619` and BALL-COR marginal intensity `lambda = 0.540`.
-3. Reject home-desk attribution (`F2 = 1.918 overruns/block`) and equal `1 / k` splitting (`F2 = 1.261`, which lowers BALL-COR C2 to 8.25); the joint-load inversion matches 3-desk and Ballarat templates to `F2 = 0.075 overruns/block`.
-4. Result: Amalgamated night-console 2027 human overrun rates (C2) are **BALL-COR 15.01** (band 13.02 to 15.40), GEEL-COR 1.65, BEND-LIN 1.61, ALBU-FRT 1.43, GIPP-REG 1.08, MEL-EAST 1.05, and MEL-WEST 0.14 per 1,000 active hours.
+1. Deduplicated `badge_shift_attendance_log_2024_2026.csv` (215 exact duplicate replay rows removed, 127,147 clean shifts averaging 18.37 shifts per operator-month) and mapped Q1-2024 legacy cell codes via `cell_code_crosswalk.csv`, then joined 437 cumulative certification records in `training_qualification_register_2026.csv` and 7,349 cognitive assembly defects in `qa_assembly_defect_log_2024_2026.csv`.
+2. Estimated cell-specific annual operator attrition by maximum-likelihood survival of Dec-2026 active badge holders across certification vintages (integer calendar months from `cert_issue_date` to Dec 2026), recovering sharp cell turnover divergence (`ACTU-03` 50.13%, `SENS-05` 34.27%, `SEAL-07` 25.45%, `GEAR-04` 13.78%, `PUMP-02` 8.90%, `VALV-01` 6.46%, `HYDR-06` 2.08%; plant pooled 21.28%) rather than assuming zero or uniform plant turnover.
+3. Reconstructed cumulative cell-shifts per operator from `cert_issue_date` through December 2026 (initializing pre-2024 certified operators at integer calendar months prior to Jan 2024 times 18.37 shifts/month, evaluating every monthly observation at mid-month cumulative shifts `cum_shifts_start + 0.5 * month_shifts`, equivalent to `cum_shifts_end - 0.5 * month_shifts`) and fitted an exponential learning curve by Poisson MLE on QA defects (`err_asym` 3.3120 veteran floor, `err_nov` 25.7451 novice excess, scale `tau` 149.39 shifts), validated out-of-time on 2026 held-out cell QA error rates (MAE 0.37 vs 1.80 zero-attrition aging and 1.83 trailing 2025/2026).
+4. Propagated each cell's Dec-2026 active tenure roster and 2027 planned seat target from `2027_Cell_Plan` (`production_schedule_and_staffing_2027.xlsx`, notably `ACTU-03` expanding from 26 to 42 seats) deterministically across Jan-Dec 2027 (applying monthly survival and novice replacement at the start of each of the 12 months and evaluating mid-month tenure `n + 0.5 * 18.37`; end-of-month exit timing, joint badge-KM plus end-of-month exit, and smooth cubic spline learning curves sit inside every band), rejecting zero-attrition aging (`ACTU-03` 10.82, `SENS-05` 6.24) and trailing 2026 QA rates (`ACTU-03` 11.63, `HYDR-06` 11.02).
+5. Result: 2027 cognitive assembly error rate (events per 1,000 operator-hours) is `ACTU-03` 14.17 (band 13.74 to 14.60), `SENS-05` 9.12 (8.65 to 9.39), `SEAL-07` 7.11 (6.65 to 7.32), `GEAR-04` 6.64 (6.33 to 6.84), `VALV-01` 5.58 (5.31 to 5.96), `PUMP-02` 5.47 (5.26 to 5.64), and `HYDR-06` 5.46 (5.26 to 5.68).
 
-Independent step 3: Post-handover circadian-rotation 2027 human overrun rate (C3)
+### Independent step 3: Projected 2027 hand-arm tooling vibration incident rates
 
-1. Conform `roster_shift_chains_2026.csv` (16,800 operator transitions, mapping 4,144 Q1 legacy `VL-` codes via `desk_code_crosswalk.csv`) and pull each desk's approved 2027 rotation and cross-desk swap shares from `timetable_2027_roster_plan.xlsx`.
-2. Fit desk-specific logistic models over `is_backward`, `is_swap`, `is_backward * is_swap`, and `shift_length_hr - 8.0` (GIPP-REG intercept `-4.397`, backward `1.633`, swap `1.677`, interaction `-0.557`).
-3. Reject static 2026 handover rates (`F3 = 6.701 pp`) and shift-length OLS (`F3 = 6.697 pp`, which drops GIPP-REG C3 to 6.23); the four-cell logit matches observed rotation-by-swap rates to `F3 = 0.055 pp`.
-4. Result: Post-handover circadian-rotation 2027 human overrun rates (C3) are **GIPP-REG 16.55** (band 16.08 to 18.02), BEND-LIN 6.14, BALL-COR 5.46, GEEL-COR 3.99, MEL-EAST 3.25, MEL-WEST 2.66, and ALBU-FRT 1.71 per 1,000 active hours.
+1. Conformed 252 monthly exposure rows in `cell_tooling_exposure_2024_2026.csv` and 6,070 events in `tool_vibration_incident_log_2024_2026.csv` (mapping Q1-2024 legacy cell codes via `cell_code_crosswalk.csv`), measuring empirical pooled incident hazards of 8.96 per 1,000 legacy pneumatic hours and 1.36 per 1,000 zero-reaction DC nutrunner hours (empirical tooling-to-operator-hour duty-cycle scaling at 0.9590, Empirical Bayes cell shrinkage, unpooled cell rates, and cell-fixed-effect Poisson GLM variants all sit inside every band).
+2. Extracted actual commissioning slippage (`(handover_date - planned_commission_date) / 30.4375` months) across 192 completed Gothenburg tooling projects in `past_tooling_retrofit_log_2022_2026.csv`, fitting the safety-interlock by PLC-revalidation-step interaction OLS (`intercept` 0.5231, `interlock` 1.0885, `plc_steps` 0.0919, `interlock * plc_steps` 1.3912 months).
+3. Validated commissioning delay predictions out-of-time on 2026 completed retrofits (RMSE 0.82 months vs 5.33 scheduled dates, 3.74 plant-wide mean 2.85 months, and 4.01 DC-nutrunner work-type mean 3.51 months), rejecting scheduled dates (`SEAL-07` 2.31, `SENS-05` 2.02) and uniform plant mean delay (`SEAL-07` 4.12, `SENS-05` 3.83).
+4. Filtered `capital_ergonomics_plan_2027.xlsx` strictly to `APPROVED_2027` (3 superseded `DRAFT_2026` rows dropped) and applied fitted delays to each approved 2027 DC nutrunner project over the 365-day 2027 calendar using inclusive day-of-year `(planned_date - 2027-01-01).days + 1`: `SEAL-07` (`interlock = YES`, `plc_steps = 5`, planned `2027-02-15`) slips 9.03 months (87.88% of 2027 on legacy pneumatic), whereas `SENS-05` (`interlock = NO`, `plc_steps = 0`, planned `2027-02-01`) slips 0.52 months (13.13% legacy).
+5. Result: 2027 hand-arm tooling vibration incident rate (events per 1,000 operator-hours) is `SEAL-07` 8.04 (band 7.70 to 8.28), `HYDR-06` 5.46 (5.23 to 5.76), `VALV-01` 4.78 (4.04 to 4.93), `PUMP-02` 4.55 (4.36 to 4.73), `GEAR-04` 4.09 (3.58 to 4.22), `ACTU-03` 3.26 (3.04 to 3.36), and `SENS-05` 2.35 (2.25 to 2.60).
 
-Combine
+### Combine
 
-1. Sum the three mutually exclusive operating windows (`C1 + C2 + C3`) per desk and multiply by approved 2027 active dispatch hours (58.60 thousand total) to get Full-Network Hours-Weighted Rate 16.01 per 1,000 hrs (938.1 total annual overruns) and Console Split mean 23.20 per 1,000 hrs (515.4 overruns).
-2. Under VRSN-14 thresholds (11.0 and 18.0), BEND-LIN (24.84), BALL-COR (23.51), and GIPP-REG (21.27) fall in Console Split & Roster Redesign, MEL-EAST (15.06), GEEL-COR (13.56), and MEL-WEST (12.06) in Targeted Roster Stagger, and ALBU-FRT (4.59) in Routine Monitoring (minimum boundary clearance 1.06).
-3. Each step independently flips its own desk: dropping Independent step 1 alone drops BEND-LIN to 7.75 (Routine) while pushing metro desks past 18.0; dropping Independent step 2 alone drops BALL-COR to 16.75 (Targeted Roster Stagger); dropping Independent step 3 alone drops GIPP-REG to 10.95 (Routine). All 26 blind variants and all 6 +/-10% stream perturbations keep the exact seven-desk classification, with composite falsification error 1.00 times versus 46.87 times (rigorous) and 50.32 times (direct).
+1. Summed unrounded step rates under `LPA_Ergonomic_Safety_Standard_2027.pdf` (`Total = MSD Overexertion + Cognitive Error + Hand-Arm Tooling`, Mandatory Workstation Redesign iff `>= 20.00` per 1,000 planned 2027 operator-hours, total 397,760 planned hours across 7 cells): Mandatory Workstation Redesign for `PUMP-02` (23.72), `VALV-01` (22.67), `SEAL-07` (21.62), and `ACTU-03` (21.15); Routine Ergonomic Monitoring for `GEAR-04` (18.26), `SENS-05` (18.23), and `HYDR-06` (17.52).
+2. Independence check across the step lattice: omitting Step 1 alone drops `VALV-01` to 17.11 (Monitoring) and `PUMP-02` to 17.00 (Monitoring); omitting Step 2 alone drops `ACTU-03` to 17.80 (Monitoring) and `SEAL-07` to 19.39 (Monitoring); omitting Step 3 alone drops `SEAL-07` to 17.71 (Monitoring); omitting all three misses all four redesign cells.
+3. Stability check: all 1,716 Cartesian cross-specification combinations across the 37 blind variants and all 6 component perturbations (+/-5%) produce 0 designation flips; the thinnest boundary clearance is `ACTU-03` at 1.15 above the 20.00 redesign line.
+4. No competing estimate survives `LPA_Ergonomic_Safety_Standard_2027.pdf` and the three 2026 held-out checks (`F1` MAE 0.65, `F2` MAE 0.37, `F3` RMSE 0.82 months; composite 1.00x against 3.75x to 6.93x across every shortcut route).
 
 ## Alternative Answers / Paths
 
-Valid routes that reach the same answer:
-1. Log-logistic right-censored tail on `GW-REG-WEST` (`V06_s1_loglog_tail`): BEND-LIN C1 17.39, full-network rate 16.05 (940.3 overruns), same seven-desk call.
-2. ATP-anchored empirical Bayes tail blend (`V08_s1_atp_blend`): BEND-LIN C1 16.49, full-network rate 15.93 (933.5 overruns), same seven-desk call.
-3. Negative-binomial overdispersed night-console MLE (`V09_s2_negbin`): BALL-COR C2 15.00, full-network rate 16.01 (938.1 overruns), same seven-desk call.
-4. Cooperative Shapley night-console overload attribution (`V14_s2_shapley`): BALL-COR C2 13.42, full-network rate 15.82 (927.3 overruns), same seven-desk call.
-5. Complementary log-log four-cell handover GLM (`V17_s3_cloglog`): GIPP-REG C3 16.55, full-network rate 16.00 (937.8 overruns), same seven-desk call.
-6. Joint robust specification (`V24_joint_b`, power-law queue + Shapley night + additive logit): full-network rate 15.90 (931.9 overruns), Console Split mean 22.75, same seven-desk call.
+Valid routes.
+1. Daily operator-day identity-link Poisson MLE (`V_S1_daily_id_poisson`): `VALV-01` MSD 12.34, `PUMP-02` 13.73, `GEAR-04` 7.44; same 7-cell Redesign/Monitoring call.
+2. Daily exact-order-sum Log-Poisson MLE without reach or cadence (`V_S1_daily_log_poisson`): `VALV-01` MSD 11.78, `PUMP-02` 13.47, `GEAR-04` 7.51; same 7-cell Redesign/Monitoring call.
+3. Pure badge-log exit hazard Kaplan-Meier attrition (`V_S2_badge_exit_km`): `ACTU-03` cognitive error 14.18, `SENS-05` 9.02; same 7-cell Redesign/Monitoring call.
+4. End-of-month discrete attrition propagation (`V_S2_end_of_month_exit`): `ACTU-03` cognitive error 13.90, `SENS-05` 8.80; same 7-cell Redesign/Monitoring call.
+5. Tooling-to-operator-hour duty-cycle scaling at 0.9590 reconciling `cell_tooling_exposure_2024_2026.csv` to badge shift-hours (`V_S3_duty_scaled_pooled`): `SEAL-07` tooling vibration 7.71, `VALV-01` 4.58, `PUMP-02` 4.36, `SENS-05` 2.26; same 7-cell Redesign/Monitoring call.
+6. Joint L1/LAD robust regression across all three steps (`V_J3_lad_lad_lad`): `VALV-01` total 22.58, `PUMP-02` 23.62, `ACTU-03` 21.16, `SEAL-07` 21.69; same 7-cell Redesign/Monitoring call.
 
-Tempting wrong approaches:
-1. Flat mean-ping subtraction, equal `1 / k` night splitting, and shift-length OLS (`rigorous` route): full-network rate 21.81 (1278.1 overruns), misclassifying six of seven desks (MEL-EAST 41.83, MEL-WEST 37.91, GEEL-COR 21.66 in Split; BEND-LIN 6.50, BALL-COR 13.79, GIPP-REG 12.31 below 18.0); ruled out by 2026 native-unit checks (`F1 = 2.761 s` vs `0.983 s`, `F2 = 1.261` vs `0.075`, `F3 = 6.697 pp` vs `0.055 pp`, composite `46.87 times`).
-2. Face-value SCADA timestamps, home-desk night attribution, and static 2026 handover rates (`direct` route): full-network rate 38.86 (2277.2 overruns), misclassifying six of seven desks (MEL-EAST 87.29, MEL-WEST 80.75, GEEL-COR 39.56 in Split; BEND-LIN 4.74, BALL-COR 11.82, GIPP-REG 11.66 below 18.0); ruled out by onboard ATP and 2026 operational checks (`F1 = 4.249 s`, `F2 = 1.918`, `F3 = 6.701 pp`, composite `50.32 times`).
+Tempting wrong approaches.
+1. Part-mass-only Poisson GLM + zero-attrition Dec-2026 roster aging + plant-wide mean retrofit delay: puts `VALV-01` at 16.58 (Monitoring), `PUMP-02` 16.25 (Monitoring), `ACTU-03` 19.25 (Monitoring), and `SEAL-07` 16.23 (Monitoring), missing all 4 Redesign cells; ruled out by 2026 held-out checks (`F1` MAE 1.94 vs 0.65, `F2` MAE 1.80 vs 0.37, `F3` RMSE 3.74 vs 0.82 months, composite 4.12x).
+2. Trailing 2026 EHS/QA rates + scheduled 2027 commissioning dates: puts `VALV-01` at 13.08 (Monitoring), `PUMP-02` 12.37 (Monitoring), `ACTU-03` 18.31 (Monitoring), `SEAL-07` 16.84 (Monitoring), `GEAR-04` 23.88 (Redesign), and `HYDR-06` 22.34 (Redesign), misclassifying 6 of 7 cells; ruled out by 2026 held-out checks (`F1` MAE 1.72, `F2` MAE 1.83, `F3` RMSE 5.33 months, composite 4.69x).

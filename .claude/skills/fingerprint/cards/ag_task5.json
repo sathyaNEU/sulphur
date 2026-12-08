@@ -1,141 +1,298 @@
 {
   "task": "ag_task5",
   "project": "sulfur",
-  "architecture": "v1",
-  "drawn": "2026-12-05",
-  "slot_note": "v4-hardened Level 5 human-factors rail control-room fatigue root-cause attribution across 6 interlinked zero-pin production datasets",
+  "architecture": "v2",
+  "drawn": "2026-12-08",
+  "slot_note": "v2 complete redesign (2026-12-07 Batch 5 / Holistic Audit v6 spec) after v1 Run 1 cracked all three v1 mechanisms (arch1_run1.md). Human Factors & Ergonomics (safety-incident-error-analysis) x root-cause: Lindholmen Precision Assembly AB (Gothenburg, Sweden) 2027 mandatory ergonomic workstation redesign designations across seven precision electromechanical assembly cells.",
   "domain": "human-factors-ergonomics",
-  "subdomain": "workload-fatigue-shift-analysis",
-  "niche": "true 2027 safety-critical signalling alarm overrun rates per 1,000 active dispatch hours across seven Victorian regional train-control desks unwinding SCADA burst queueing and 12s auto-suppress relay clipping, amalgamated night-console workload sharing, and asymmetric circadian shift rotations",
+  "client_domain": "human-factors-ergonomics",
+  "subdomain": "safety-incident-error-analysis",
+  "niche": "2027 ergonomic workstation redesign designations across seven electromechanical assembly cells combining individual operator-to-SKU overhead lift torque, hidden cell-level operator turnover driving learning-curve assembly errors, and interlock-driven tooling retrofit slippage",
   "objective": "root-cause",
-  "shape": "18",
-  "decision_type": "root_cause_named",
-  "answer_unit": "rate_or_share",
-  "answer": "Console Split: BEND-LIN 24.84, BALL-COR 23.51, GIPP-REG 21.27; Roster Stagger: MEL-EAST 15.06, GEEL-COR 13.56, MEL-WEST 12.06; Routine: ALBU-FRT 4.59 (overruns per 1,000 active dispatch hours; network rate 16.01, annual overruns 938.1)",
+  "shape": "10",
+  "decision_type": "designation_set",
+  "answer_unit": "set_of_items",
+  "answer": "Mandatory Workstation Redesign (>= 20.00 per 1,000 operator-hours): PUMP-02 (23.72), VALV-01 (22.67), SEAL-07 (21.62), ACTU-03 (21.15); Routine Ergonomic Monitoring (< 20.00): GEAR-04 (18.26), SENS-05 (18.23), HYDR-06 (17.52). CORE PASS level 5 (seed 1547).",
   "answer_source": "ag_task5/generator/figures.json",
   "gap": [
-    "objective",
-    "time"
+    "rule"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G1",
-    "G6",
-    "G13"
+    "G11",
+    "G14",
+    "G16"
   ],
-  "gate_g": "confirm_surface_read",
-  "calibration_form": "prior_period_close_out",
-  "stump_strategy": "decomposition_attribution",
+  "gate_g": "binding_constraint",
+  "calibration_form": "none",
+  "stump_strategy": "composition_mix",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "context_artifact": "planning_thread",
   "stump_class": "analytical",
-  "analyst_test": "Unwinding all six production SCADA, roster, topology, gateway-ping, ATP, and timetable tables, a hurried analyst flags raw or flat-ping-adjusted >15s alarms without deconvolving convex SCADA burst-queueing latency and right-censored 12s auto-suppress clipping, splits amalgamated night-console overruns equally instead of fitting joint multi-desk fatigue intensities across varying night pairings, and projects 2027 shift loads linearly on static hours instead of modeling asymmetric backward-vs-forward circadian rotations and handover churn.",
-  "domain_test": "Every decisive judgment is control-room human-factors engineering: separating human cognitive response time from nonlinear SCADA concentrator queue latency and relay clipping verified against onboard ATP brake triggers, attributing shared night-console operator cognitive overload across amalgamated rail desks, and modeling asymmetric circadian shift-reversal and cross-desk swap handover fatigue.",
+  "analyst_test": "A careful but hurried pass projects 2027 ergonomic incident rates using trailing 2026 EHS, QA, and vibration rates, or fits cell-level tonnage regressions ignoring operator shoulder-height pairing, ages the active roster forward without estimating unrecorded cell turnover from badge survivors versus certification vintages, and takes 2027 tooling retrofit dates at schedule or uniform average delay, misclassifying the cells requiring mandatory workstation redesign.",
+  "domain_test": "Every step is industrial ergonomics and human-factors engineering: biomechanical overhead lift torque computed per operator shoulder height and SKU mounting geometry, operator skill-acquisition curves interacting with cell-specific workforce attrition, and hand-arm vibration exposure governed by DC nutrunner retrofit commissioning lead times; swapping in finance or retail nouns breaks the physical anthropometry, learning-curve, and tooling-vibration mechanisms.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:scada_queue_deconv_amalgamated_console_asymmetric_rotation",
+  "layer2_pattern": "own:operator-sku-overhead-torque-survivor-attrition-learning-curve-interlock-retrofit-slippage",
   "layer1": [
-    "re_keyed_identifiers",
-    "mixed_date_formats",
-    "superseded_versions"
+    "legacy Q1-2024 cell codes (LPA-C1 through LPA-C7) requiring crosswalk mapping",
+    "mid-batch exact duplicate event rows from MES and badge-reader replays",
+    "superseded DRAFT_2026 rows in the 2027 capital ergonomics workbook",
+    "three unlabelled Swedish industrial distractors"
   ],
-  "stakeholder_role": "Head of Network Operations & Rail Safety",
-  "role_family": "operations_director",
+  "stakeholder_role": "Industrial Ergonomics Lead at Lindholmen Precision Assembly AB preparing the 2027 annual workplace ergonomics inspection filing",
+  "role_family": "field_unit_lead",
   "scoring_unit": "per active unit per period",
   "spine": {
-    "file": "scada_alarm_acknowledgements_2026.csv",
-    "rows": 28000,
-    "entity": "priority-1 signalling alarm acknowledgement event",
-    "grain": "alarm_id",
+    "file": "mes_work_order_executions_2024_2026.csv",
+    "rows": 140975,
+    "entity": "completed assembly work-order execution linking one operator, one assembly cell, and one part SKU",
+    "grain": "order_id",
     "source": "synthetic"
   },
-  "forum": "operations_desk",
-  "forcing_event": "shift_or_daily_cycle",
-  "org_family": "utility_or_infrastructure",
+  "forum": "regulator_or_inspector",
+  "forcing_event": "audit_or_inspection",
+  "org_family": "manufacturer",
   "world": {
-    "geography": "Australia (Melbourne & Regional Victoria, fictional Tasman Rail Operations Control Centre)",
-    "currency": "AUD",
-    "org_type": "regional rail operations control centre",
+    "geography": "Sweden (Gothenburg; fictional Lindholmen Precision Assembly AB)",
+    "currency": "SEK",
+    "org_type": "precision electromechanical assembly manufacturer running seven manual and semi-automated workstation cells",
     "invented_names": [
-      "Tasman Rail Operations Control Centre",
-      "MEL-EAST",
-      "MEL-WEST",
-      "GEEL-COR",
-      "BEND-LIN",
-      "BALL-COR",
-      "GIPP-REG",
-      "ALBU-FRT"
+      "Lindholmen Precision Assembly AB",
+      "VALV-01",
+      "PUMP-02",
+      "ACTU-03",
+      "GEAR-04",
+      "SENS-05",
+      "HYDR-06",
+      "SEAL-07"
     ],
     "people": [
-      "Edward Richard",
-      "Deanna Brown",
-      "Susan Cameron",
-      "Richard Nichols",
-      "Jennifer Francis",
-      "Jason Hines"
+      "Maria Berglund",
+      "Sven Eklund",
+      "Sami Wallin",
+      "Frida Claesson",
+      "Anneli Torstensson",
+      "Cecilia Westerlund",
+      "Anders Lindquist"
     ]
   },
   "deliverables": [
-    "tasman_control_fatigue_summary_2027.csv",
-    "tasman_control_fatigue_reconciliation_2027.xlsx"
+    "lpa_ergonomic_redesign_2027.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "where",
-  "driver": "Reported late responses in a monitored control system blend three physical and human processes spanning six linked operational logs: upstream gateway burst-queue congestion and relay suppression distort recorded timestamps relative to onboard safety triggers, overnight desk amalgamations pool multi-desk operator fatigue onto one console whose marginal desk shares only varying pairing combinations identify, and backward versus forward shift rotations with handover churn drive an asymmetric circadian hazard that static hour counts conceal.",
-  "driver_concrete": "Each Tasman Rail control desk's true 2027 critical alarm overrun rate per 1,000 active dispatch hours unwinds six linked feeds (SCADA alarms, shift rosters, console amalgamations, gateway clock/queue pings, locomotive ATP triggers, and 2027 timetable schedules) through (1) nonlinear SCADA gateway queueing-latency deconvolution and right-censored 12s auto-suppress tail estimation, (2) varying-pairing amalgamated night-console joint fatigue apportionment, and (3) asymmetric backward-vs-forward circadian rotation and swap-handover hazard modeling.",
-  "stump": "Hurried analysts use raw or mean-ping-adjusted SCADA response times, divide amalgamated night-console overruns equally across paired desks, and scale 2027 overruns linearly by total scheduled shift hours, missing the true desks requiring console splits and failing independent trackside ATP and held-out shift validation.",
-  "answer_shape": "ranked-causes",
+  "question_form": "what",
+  "driver": "Seven industrial production units are designated for mandatory intervention when total incident rate clears a threshold across three independent operational risk channels: unit-level physical strain governed by nonlinear individual worker-to-task geometry pairing across linked execution and anthropometric records, assembly error rate driven by an experience curve compounded by unrecorded unit-specific workforce turnover inferred from survivor cohort age structure, and legacy tool vibration hazard extended by commissioning delays that scale with electrical interlock and controller revalidation complexity.",
+  "driver_concrete": "Each Lindholmen Precision Assembly cell is evaluated against the 20.00 incidents per 1,000 planned 2027 operator-hours mandatory redesign threshold by summing three strictly independent 2027 risk components: musculoskeletal overexertion fitted to individual operator shoulder-height vs SKU mount-height overhead torque (including 2027 fixture height changes), cognitive assembly error projected via a cumulative-shift learning curve with cell-specific operator attrition estimated from surviving badge-log cohorts against the training certification register, and hand-arm tooling vibration exposure projected using commissioning slippage fitted to past retrofits by electrical interlock and PLC revalidation step counts.",
+  "stump": "Hurried and standard-rigorous passes rely on cell-average part weight or trailing EHS rates instead of paired operator-to-SKU overhead torque, age the active roster forward without estimating unrecorded cell-specific operator turnover from surviving certification cohorts, and accept planned 2027 tooling commissioning dates or plant-wide mean delays instead of interlock-conditioned slippage.",
+  "answer_shape": "monitoring-rule",
   "weight": "investigation",
   "chain_signature": [
     "assembly-reconciliation",
-    "investigation-loops",
+    "data-discovery",
     "modeling",
     "validation",
+    "forecasting",
+    "decomposition-attribution",
     "synthesis"
   ],
-  "results": "R1 six-table SCADA/roster/topology/gateway/ATP conformance; R2 single-desk human overrun rate on Bendigo net of gateway queue latency and 12s relay clipping (C1); R3 amalgamated night-console attributed overrun rate on Ballarat (C2); R4 asymmetric rotation and handover transition overrun rate on Gippsland (C3); R5 independent ATP and shift falsification F1-F3; R6 seven-desk true overrun rates and root-cause attribution; R7 intervention classifications; R8 Split cohort and network totals.",
-  "one_fact_test": "Subtracting flat mean gateway ping latency plus flagging all 12s auto-suppress rows as breaches (S1), proportional train-share splitting of amalgamated consoles (S2), or backward-only linear main-effect shift regression (S3) all still misclassify the open control desks and miss C1, C2, and C3.",
+  "results": "Step 1: 2027 MSD overexertion rate per 1,000 operator-hours from paired operator-SKU overhead torque; Step 2: 2027 cognitive assembly error rate per 1,000 operator-hours from survivor-cohort attrition and cumulative-shift learning curve; Step 3: 2027 hand-arm tooling vibration incident rate per 1,000 operator-hours from interlock-conditioned retrofit commissioning slippage; Recommendation: Mandatory Workstation Redesign for PUMP-02, VALV-01, SEAL-07, ACTU-03 (>= 20.00) and Routine Ergonomic Monitoring for GEAR-04, SENS-05, HYDR-06 (< 20.00).",
+  "one_fact_test": "Three coded single-fact shortcuts (cell-average mount-minus-shoulder overhang without individual operator-SKU pairing convexity; plant-wide flat attrition applied to all cells; work-type average retrofit delay ignoring interlock and PLC validation count) each miss the call and keep 0%/0%/0% of their step figures.",
   "strategy_label": "WORKS IN FORM",
   "mechanism_source": "design_note",
+  "depth_level": 5,
+  "doctrine": "throughout",
   "differentiation": {},
-  "lineage": [],
-  "notes": "READY (2026-12-05): 13/13 gates PASS, isolated leak-reader CLEAR, Pass 2 determinism-judge DETERMINISTIC (82/82 figures, 55 forks, 0 flips).",
+  "lineage": [
+    {
+      "task": "ag_task5",
+      "project": "sulfur",
+      "architecture": "v1",
+      "drawn": "2026-12-05",
+      "slot_note": "v4-hardened Level 5 human-factors rail control-room fatigue root-cause attribution across 6 interlinked zero-pin production datasets",
+      "domain": "human-factors-ergonomics",
+      "subdomain": "workload-fatigue-shift-analysis",
+      "niche": "true 2027 safety-critical signalling alarm overrun rates per 1,000 active dispatch hours across seven Victorian regional train-control desks unwinding SCADA burst queueing and 12s auto-suppress relay clipping, amalgamated night-console workload sharing, and asymmetric circadian shift rotations",
+      "objective": "root-cause",
+      "shape": "18",
+      "decision_type": "root_cause_named",
+      "answer_unit": "rate_or_share",
+      "answer": "Console Split: BEND-LIN 24.84, BALL-COR 23.51, GIPP-REG 21.27; Roster Stagger: MEL-EAST 15.06, GEEL-COR 13.56, MEL-WEST 12.06; Routine: ALBU-FRT 4.59 (overruns per 1,000 active dispatch hours; network rate 16.01, annual overruns 938.1)",
+      "answer_source": "ag_task5/generator/figures.json",
+      "gap": [
+        "objective",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G1",
+        "G6",
+        "G13"
+      ],
+      "gate_g": "confirm_surface_read",
+      "calibration_form": "prior_period_close_out",
+      "stump_strategy": "decomposition_attribution",
+      "decisive_rule_filed": false,
+      "official_decoy": false,
+      "validated_decoy": false,
+      "context_artifact": "planning_thread",
+      "stump_class": "analytical",
+      "analyst_test": "Unwinding all six production SCADA, roster, topology, gateway-ping, ATP, and timetable tables, a hurried analyst flags raw or flat-ping-adjusted >15s alarms without deconvolving convex SCADA burst-queueing latency and right-censored 12s auto-suppress clipping, splits amalgamated night-console overruns equally instead of fitting joint multi-desk fatigue intensities across varying night pairings, and projects 2027 shift loads linearly on static hours instead of modeling asymmetric backward-vs-forward circadian rotations and handover churn.",
+      "domain_test": "Every decisive judgment is control-room human-factors engineering: separating human cognitive response time from nonlinear SCADA concentrator queue latency and relay clipping verified against onboard ATP brake triggers, attributing shared night-console operator cognitive overload across amalgamated rail desks, and modeling asymmetric circadian shift-reversal and cross-desk swap handover fatigue.",
+      "layer2_family": "field_method",
+      "layer2_pattern": "own:scada_queue_deconv_amalgamated_console_asymmetric_rotation",
+      "layer1": [
+        "re_keyed_identifiers",
+        "mixed_date_formats",
+        "superseded_versions"
+      ],
+      "stakeholder_role": "Head of Network Operations & Rail Safety",
+      "role_family": "operations_director",
+      "scoring_unit": "per active unit per period",
+      "spine": {
+        "file": "scada_alarm_acknowledgements_2026.csv",
+        "rows": 28000,
+        "entity": "priority-1 signalling alarm acknowledgement event",
+        "grain": "alarm_id",
+        "source": "synthetic"
+      },
+      "forum": "operations_desk",
+      "forcing_event": "shift_or_daily_cycle",
+      "org_family": "utility_or_infrastructure",
+      "world": {
+        "geography": "Australia (Melbourne & Regional Victoria, fictional Tasman Rail Operations Control Centre)",
+        "currency": "AUD",
+        "org_type": "regional rail operations control centre",
+        "invented_names": [
+          "Tasman Rail Operations Control Centre",
+          "MEL-EAST",
+          "MEL-WEST",
+          "GEEL-COR",
+          "BEND-LIN",
+          "BALL-COR",
+          "GIPP-REG",
+          "ALBU-FRT"
+        ],
+        "people": [
+          "Edward Richard",
+          "Deanna Brown",
+          "Susan Cameron",
+          "Richard Nichols",
+          "Jennifer Francis",
+          "Jason Hines"
+        ]
+      },
+      "deliverables": [
+        "tasman_control_fatigue_summary_2027.csv",
+        "tasman_control_fatigue_reconciliation_2027.xlsx"
+      ],
+      "opening_move": "question-first",
+      "question_form": "where",
+      "driver": "Reported late responses in a monitored control system blend three physical and human processes spanning six linked operational logs: upstream gateway burst-queue congestion and relay suppression distort recorded timestamps relative to onboard safety triggers, overnight desk amalgamations pool multi-desk operator fatigue onto one console whose marginal desk shares only varying pairing combinations identify, and backward versus forward shift rotations with handover churn drive an asymmetric circadian hazard that static hour counts conceal.",
+      "driver_concrete": "Each Tasman Rail control desk's true 2027 critical alarm overrun rate per 1,000 active dispatch hours unwinds six linked feeds (SCADA alarms, shift rosters, console amalgamations, gateway clock/queue pings, locomotive ATP triggers, and 2027 timetable schedules) through (1) nonlinear SCADA gateway queueing-latency deconvolution and right-censored 12s auto-suppress tail estimation, (2) varying-pairing amalgamated night-console joint fatigue apportionment, and (3) asymmetric backward-vs-forward circadian rotation and swap-handover hazard modeling.",
+      "stump": "Hurried analysts use raw or mean-ping-adjusted SCADA response times, divide amalgamated night-console overruns equally across paired desks, and scale 2027 overruns linearly by total scheduled shift hours, missing the true desks requiring console splits and failing independent trackside ATP and held-out shift validation.",
+      "answer_shape": "ranked-causes",
+      "weight": "investigation",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "investigation-loops",
+        "modeling",
+        "validation",
+        "synthesis"
+      ],
+      "results": "R1 six-table SCADA/roster/topology/gateway/ATP conformance; R2 single-desk human overrun rate on Bendigo net of gateway queue latency and 12s relay clipping (C1); R3 amalgamated night-console attributed overrun rate on Ballarat (C2); R4 asymmetric rotation and handover transition overrun rate on Gippsland (C3); R5 independent ATP and shift falsification F1-F3; R6 seven-desk true overrun rates and root-cause attribution; R7 intervention classifications; R8 Split cohort and network totals.",
+      "one_fact_test": "Subtracting flat mean gateway ping latency plus flagging all 12s auto-suppress rows as breaches (S1), proportional train-share splitting of amalgamated consoles (S2), or backward-only linear main-effect shift regression (S3) all still misclassify the open control desks and miss C1, C2, and C3.",
+      "strategy_label": "WORKS IN FORM",
+      "mechanism_source": "design_note",
+      "differentiation": {},
+      "notes": "READY (2026-12-05): 13/13 gates PASS, isolated leak-reader CLEAR, Pass 2 determinism-judge DETERMINISTIC (82/82 figures, 55 forks, 0 flips).",
+      "skeleton": {
+        "decision_form": "per_unit_diagnosis",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "propagation_source_vs_victim",
+          "non_additive_aggregation",
+          "asymmetric_response",
+          "turnover_not_stock_driver"
+        ],
+        "mechanisms": [
+          "scada_gateway_queue_latency_deconvolution",
+          "amalgamated_night_console_joint_fatigue_apportionment",
+          "asymmetric_backward_circadian_rotation_handover_hazard"
+        ],
+        "detection": [
+          "record_time_against_event_time",
+          "onset_order_against_own_norm",
+          "naive_ignores_what_it_should_depend_on",
+          "measurement_at_another_network_point"
+        ],
+        "moves": [
+          "degradation_curve_fit",
+          "source_rates_fitted_to_pool_totals",
+          "measure_response_shape_from_events",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "event_timeline",
+          "frame_or_roster",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "architecture_spent": true
+    }
+  ],
+  "notes": "READY v2 (2026-12-08): 34/34 CORE PASS level 5 (seed 1547), 14/14 gates PASS (0 FAIL), isolated leak-reader Pass 2 CLEAR, determinism-judge-pre Pass 2 DETERMINISTIC (28/28 headline figures exact, 0/2,940 audit Cartesian flips, 0/1,716 generator Cartesian flips across 37 blind variants, FIX_NOW bands & wording applied; prompt.txt & target.zip untouched), falsification 3.75x-6.93x.",
   "skeleton": {
-    "decision_form": "per_unit_diagnosis",
+    "decision_form": "monitoring_rule_with_alerts",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "propagation_source_vs_victim",
-      "non_additive_aggregation",
-      "asymmetric_response",
-      "turnover_not_stock_driver"
+      "exposure_seen_only_in_linked_record",
+      "attrition_from_age_structure_of_survivors",
+      "scheduled_completion_slippage"
     ],
     "mechanisms": [
-      "scada_gateway_queue_latency_deconvolution",
-      "amalgamated_night_console_joint_fatigue_apportionment",
-      "asymmetric_backward_circadian_rotation_handover_hazard"
+      "individual_operator_sku_overhead_torque_convex_msd_hazard",
+      "cell_specific_unrecorded_attrition_from_certification_survivors",
+      "cumulative_shift_learning_curve_novice_error_surge",
+      "interlock_and_plc_validation_tooling_retrofit_slippage"
     ],
     "detection": [
-      "record_time_against_event_time",
-      "onset_order_against_own_norm",
+      "second_source_at_other_grain",
       "naive_ignores_what_it_should_depend_on",
-      "measurement_at_another_network_point"
+      "layout_or_physics",
+      "back_test_on_held_out_period"
     ],
     "moves": [
-      "degradation_curve_fit",
-      "source_rates_fitted_to_pool_totals",
-      "measure_response_shape_from_events",
-      "variant_sweep_holds_call"
+      "rate_on_driver_exposure",
+      "frame_reconciliation_with_register",
+      "per_cohort_curves",
+      "empirical_completion_from_past_works",
+      "back_test_select_estimator"
     ],
     "file_roles": [
+      "governing_standard",
       "primary_record",
       "second_grain_source",
-      "event_timeline",
+      "reference_register",
       "frame_or_roster",
+      "event_timeline",
       "schedule_or_plan",
+      "crosswalk_or_migration_map",
       "unused_distractor"
     ]
+  },
+  "registered": "2026-12-08T07:53:12Z",
+  "shell": {
+    "question form": "what",
+    "second-sentence opener": "back",
+    "deliverable set": "xlsx"
   }
 }

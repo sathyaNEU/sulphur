@@ -1,1813 +1,2663 @@
 {
- "architecture": "v1",
- "as_of": "2027-01-18",
- "c1_band": [
-  16.27,
-  17.61
- ],
- "c1_bendigo_single_desk_rate": 17.09,
- "c2_ballarat_night_amalg_rate": 15.01,
- "c2_band": [
-  13.02,
-  15.4
- ],
- "c3_band": [
-  16.08,
-  18.02
- ],
- "c3_gippsland_rotation_rate": 16.55,
- "desk_bands": {
-  "ALBU-FRT": [
-   4.33,
-   5.02
+  "task": "ag_task5",
+  "architecture": "v2",
+  "organization": "Lindholmen Precision Assembly AB",
+  "as_of": "2026-12-31",
+  "threshold_rate": 20.0,
+  "days_per_month": 30.4375,
+  "days_in_2027": 365,
+  "formula_constants": {
+    "overhang_scale_cm": 10,
+    "reach_ref_cm": 35,
+    "cadence_ref_uph": 4,
+    "mass_scale": 20,
+    "rate_scale_hours": 1000
+  },
+  "s1_daily_max_diff": 0.08,
+  "r1_mes_clean_rows": 140975,
+  "r2_step1_msd_rate": {
+    "VALV-01": 12.31,
+    "PUMP-02": 13.7,
+    "GEAR-04": 7.53
+  },
+  "r3_step2_cog_rate": {
+    "ACTU-03": 14.17,
+    "SENS-05": 9.12
+  },
+  "r4_step3_vib_rate": {
+    "SEAL-07": 8.04,
+    "SENS-05": 2.35
+  },
+  "r5_fal_composite": 1.0,
+  "r6_designation_call": [
+    "ACTU-03: Mandatory Workstation Redesign",
+    "GEAR-04: Routine Ergonomic Monitoring",
+    "HYDR-06: Routine Ergonomic Monitoring",
+    "PUMP-02: Mandatory Workstation Redesign",
+    "SEAL-07: Mandatory Workstation Redesign",
+    "SENS-05: Routine Ergonomic Monitoring",
+    "VALV-01: Mandatory Workstation Redesign"
   ],
-  "BALL-COR": [
-   20.28,
-   24.23
+  "desc_order": [
+    "PUMP-02",
+    "VALV-01",
+    "SEAL-07",
+    "ACTU-03",
+    "GEAR-04",
+    "SENS-05",
+    "HYDR-06"
   ],
-  "BEND-LIN": [
-   23.25,
-   25.6
+  "redesign_cells": [
+    "PUMP-02",
+    "VALV-01",
+    "SEAL-07",
+    "ACTU-03"
   ],
-  "GEEL-COR": [
-   12.78,
-   14.38
+  "monitoring_cells": [
+    "GEAR-04",
+    "SENS-05",
+    "HYDR-06"
   ],
-  "GIPP-REG": [
-   19.98,
-   22.99
-  ],
-  "MEL-EAST": [
-   14.07,
-   16.07
-  ],
-  "MEL-WEST": [
-   11.37,
-   14.8
+  "min_margin_cell": "ACTU-03",
+  "min_margin_val": 1.15,
+  "controls": {
+    "cells_count": 7,
+    "sku_count": 42,
+    "operator_count": 458,
+    "mes_active_operators": 340,
+    "oot_med_shoulder_cm": 143.8,
+    "tooling_duty_ratio": 0.9589801764886313,
+    "cert_count": 437,
+    "mes_raw_rows": 141165,
+    "mes_clean_rows": 140975,
+    "mes_dups_dropped": 190,
+    "ehs_incident_rows": 6615,
+    "badge_raw_rows": 127362,
+    "badge_clean_rows": 127147,
+    "badge_dups_dropped": 215,
+    "qa_defect_rows": 7349,
+    "retrofit_rows": 192,
+    "tool_exposure_rows": 252,
+    "vib_incident_rows": 6070,
+    "draft_projects_dropped": 3,
+    "total_planned_hours_2027": 397760.0
+  },
+  "fitted_params": {
+    "s1": {
+      "beta_0": 2.4756,
+      "beta_m": 1.0972,
+      "beta_t": 0.1822,
+      "oot_med_shoulder_cm": 143.8
+    },
+    "s2": {
+      "err_asym": 3.312,
+      "err_nov": 25.7451,
+      "tau_shifts": 149.39,
+      "obs_shifts_per_month": 18.37,
+      "q_pool_pct": 21.28,
+      "q_cell_pct": {
+        "VALV-01": 6.46,
+        "PUMP-02": 8.9,
+        "ACTU-03": 50.13,
+        "GEAR-04": 13.78,
+        "SENS-05": 34.27,
+        "HYDR-06": 2.08,
+        "SEAL-07": 25.45
+      }
+    },
+    "s3": {
+      "r_legacy": 8.96,
+      "r_dc": 1.36,
+      "tooling_duty_ratio": 0.959,
+      "coef_intercept": 0.5231,
+      "coef_interlock": 1.0885,
+      "coef_plc": 0.0919,
+      "coef_interlock_plc": 1.3912,
+      "slip_seal_mo": 9.03,
+      "slip_sens_mo": 0.52,
+      "plant_mean_slip_mo": 2.85,
+      "dc_worktype_mean_slip_mo": 3.51
+    }
+  },
+  "cells": {
+    "PUMP-02": {
+      "rank": 1,
+      "cell_name": "Axial Piston Pump Cell",
+      "planned_hours_2027": 56320.0,
+      "active_seats_dec_2026": 30,
+      "planned_seats_2027": 32,
+      "fixture_offset_2027_cm": 0.0,
+      "mean_eff_mount_cm_2027": 144.34,
+      "mean_shoulder_cm_2027": 141.07,
+      "mean_mass_load_2027": 1.5409,
+      "mean_ovh_torque_2027": 52.3231,
+      "s1_msd_rate": 13.7,
+      "s1_msd_exact": 13.698589004660354,
+      "s1_band": [
+        13.13,
+        14.11
+      ],
+      "s1_events_2027": 771.5,
+      "s2_attrition_pct": 8.9,
+      "s2_cog_rate": 5.47,
+      "s2_cog_exact": 5.474663744045114,
+      "s2_band": [
+        5.26,
+        5.64
+      ],
+      "s2_events_2027": 308.33,
+      "s3_work_type": "NO_TOOL_CHANGE",
+      "s3_interlock": 0,
+      "s3_plc_steps": 0,
+      "s3_planned_date": "2027-01-01",
+      "s3_slip_months": 0.0,
+      "s3_legacy_share_2027": 0.42,
+      "s3_legacy_share_2027_pct": 42.0,
+      "s3_vib_rate": 4.55,
+      "s3_vib_exact": 4.548740725258998,
+      "s3_band": [
+        4.36,
+        4.73
+      ],
+      "s3_events_2027": 256.19,
+      "total_risk_rate": 23.72,
+      "total_risk_exact": 23.721993473964467,
+      "total_band": [
+        23.01,
+        24.44
+      ],
+      "total_events_2027": 1336.02,
+      "margin_vs_threshold": 3.72,
+      "designation": "Mandatory Workstation Redesign",
+      "direct_s1": 3.91,
+      "rigorous_s1": 6.98,
+      "direct_s2": 3.91,
+      "rigorous_s2": 4.72,
+      "direct_s3": 4.55,
+      "rigorous_s3": 4.55,
+      "direct_total": 12.37,
+      "rigorous_total": 16.25
+    },
+    "VALV-01": {
+      "rank": 2,
+      "cell_name": "Hydraulic Valve Block Cell",
+      "planned_hours_2027": 52800.0,
+      "active_seats_dec_2026": 28,
+      "planned_seats_2027": 30,
+      "fixture_offset_2027_cm": 8.0,
+      "mean_eff_mount_cm_2027": 146.97,
+      "mean_shoulder_cm_2027": 143.71,
+      "mean_mass_load_2027": 1.4913,
+      "mean_ovh_torque_2027": 45.0238,
+      "s1_msd_rate": 12.31,
+      "s1_msd_exact": 12.314379793601155,
+      "s1_band": [
+        11.78,
+        12.69
+      ],
+      "s1_events_2027": 650.2,
+      "s2_attrition_pct": 6.46,
+      "s2_cog_rate": 5.58,
+      "s2_cog_exact": 5.5795571011125515,
+      "s2_band": [
+        5.31,
+        5.96
+      ],
+      "s2_events_2027": 294.6,
+      "s3_work_type": "NO_TOOL_CHANGE",
+      "s3_interlock": 0,
+      "s3_plc_steps": 0,
+      "s3_planned_date": "2027-01-01",
+      "s3_slip_months": 0.0,
+      "s3_legacy_share_2027": 0.45,
+      "s3_legacy_share_2027_pct": 45.0,
+      "s3_vib_rate": 4.78,
+      "s3_vib_exact": 4.776764162869386,
+      "s3_band": [
+        4.04,
+        4.93
+      ],
+      "s3_events_2027": 252.21,
+      "total_risk_rate": 22.67,
+      "total_risk_exact": 22.670701057583095,
+      "total_band": [
+        21.93,
+        23.36
+      ],
+      "total_events_2027": 1197.01,
+      "margin_vs_threshold": 2.67,
+      "designation": "Mandatory Workstation Redesign",
+      "direct_s1": 3.88,
+      "rigorous_s1": 6.76,
+      "direct_s2": 4.43,
+      "rigorous_s2": 5.05,
+      "direct_s3": 4.78,
+      "rigorous_s3": 4.78,
+      "direct_total": 13.08,
+      "rigorous_total": 16.58
+    },
+    "SEAL-07": {
+      "rank": 3,
+      "cell_name": "High-Pressure Seal Press Cell",
+      "planned_hours_2027": 51040.0,
+      "active_seats_dec_2026": 29,
+      "planned_seats_2027": 29,
+      "fixture_offset_2027_cm": 0.0,
+      "mean_eff_mount_cm_2027": 141.37,
+      "mean_shoulder_cm_2027": 143.1,
+      "mean_mass_load_2027": 1.5996,
+      "mean_ovh_torque_2027": 12.348,
+      "s1_msd_rate": 6.48,
+      "s1_msd_exact": 6.480322623904382,
+      "s1_band": [
+        6.28,
+        6.68
+      ],
+      "s1_events_2027": 330.76,
+      "s2_attrition_pct": 25.45,
+      "s2_cog_rate": 7.11,
+      "s2_cog_exact": 7.1055016330213725,
+      "s2_band": [
+        6.65,
+        7.32
+      ],
+      "s2_events_2027": 362.66,
+      "s3_work_type": "DC_NUTRUNNER_LINE",
+      "s3_interlock": 1,
+      "s3_plc_steps": 5,
+      "s3_planned_date": "2027-02-15",
+      "s3_slip_months": 9.03,
+      "s3_legacy_share_2027": 0.8788,
+      "s3_legacy_share_2027_pct": 87.88,
+      "s3_vib_rate": 8.04,
+      "s3_vib_exact": 8.0357722246016,
+      "s3_band": [
+        7.7,
+        8.28
+      ],
+      "s3_events_2027": 410.15,
+      "total_risk_rate": 21.62,
+      "total_risk_exact": 21.621596481527355,
+      "total_band": [
+        20.97,
+        22.28
+      ],
+      "total_events_2027": 1103.57,
+      "margin_vs_threshold": 1.62,
+      "designation": "Mandatory Workstation Redesign",
+      "direct_s1": 6.04,
+      "rigorous_s1": 7.24,
+      "direct_s2": 8.49,
+      "rigorous_s2": 4.87,
+      "direct_s3": 2.31,
+      "rigorous_s3": 4.12,
+      "direct_total": 16.84,
+      "rigorous_total": 16.23
+    },
+    "ACTU-03": {
+      "rank": 4,
+      "cell_name": "Linear Actuator Assembly Cell",
+      "planned_hours_2027": 73920.0,
+      "active_seats_dec_2026": 26,
+      "planned_seats_2027": 42,
+      "fixture_offset_2027_cm": 0.0,
+      "mean_eff_mount_cm_2027": 125.69,
+      "mean_shoulder_cm_2027": 142.58,
+      "mean_mass_load_2027": 1.1378,
+      "mean_ovh_torque_2027": 0.0,
+      "s1_msd_rate": 3.72,
+      "s1_msd_exact": 3.724062925081973,
+      "s1_band": [
+        3.47,
+        3.87
+      ],
+      "s1_events_2027": 275.28,
+      "s2_attrition_pct": 50.13,
+      "s2_cog_rate": 14.17,
+      "s2_cog_exact": 14.17039620992544,
+      "s2_band": [
+        13.74,
+        14.6
+      ],
+      "s2_events_2027": 1047.48,
+      "s3_work_type": "NO_TOOL_CHANGE",
+      "s3_interlock": 0,
+      "s3_plc_steps": 0,
+      "s3_planned_date": "2027-01-01",
+      "s3_slip_months": 0.0,
+      "s3_legacy_share_2027": 0.25,
+      "s3_legacy_share_2027_pct": 25.0,
+      "s3_vib_rate": 3.26,
+      "s3_vib_exact": 3.2566079121334672,
+      "s3_band": [
+        3.04,
+        3.36
+      ],
+      "s3_events_2027": 240.73,
+      "total_risk_rate": 21.15,
+      "total_risk_exact": 21.15106704714088,
+      "total_band": [
+        20.51,
+        21.79
+      ],
+      "total_events_2027": 1563.49,
+      "margin_vs_threshold": 1.15,
+      "designation": "Mandatory Workstation Redesign",
+      "direct_s1": 3.42,
+      "rigorous_s1": 5.18,
+      "direct_s2": 11.63,
+      "rigorous_s2": 10.82,
+      "direct_s3": 3.26,
+      "rigorous_s3": 3.26,
+      "direct_total": 18.31,
+      "rigorous_total": 19.25
+    },
+    "GEAR-04": {
+      "rank": 5,
+      "cell_name": "Planetary Gearbox Cell",
+      "planned_hours_2027": 54560.0,
+      "active_seats_dec_2026": 30,
+      "planned_seats_2027": 31,
+      "fixture_offset_2027_cm": -11.0,
+      "mean_eff_mount_cm_2027": 143.68,
+      "mean_shoulder_cm_2027": 141.58,
+      "mean_mass_load_2027": 1.9112,
+      "mean_ovh_torque_2027": 16.2165,
+      "s1_msd_rate": 7.53,
+      "s1_msd_exact": 7.526971541679184,
+      "s1_band": [
+        7.3,
+        7.8
+      ],
+      "s1_events_2027": 410.67,
+      "s2_attrition_pct": 13.78,
+      "s2_cog_rate": 6.64,
+      "s2_cog_exact": 6.639836992112995,
+      "s2_band": [
+        6.33,
+        6.84
+      ],
+      "s2_events_2027": 362.27,
+      "s3_work_type": "NO_TOOL_CHANGE",
+      "s3_interlock": 0,
+      "s3_plc_steps": 0,
+      "s3_planned_date": "2027-01-01",
+      "s3_slip_months": 0.0,
+      "s3_legacy_share_2027": 0.36,
+      "s3_legacy_share_2027_pct": 36.0,
+      "s3_vib_rate": 4.09,
+      "s3_vib_exact": 4.092693850038223,
+      "s3_band": [
+        3.58,
+        4.22
+      ],
+      "s3_events_2027": 223.3,
+      "total_risk_rate": 18.26,
+      "total_risk_exact": 18.2595023838304,
+      "total_band": [
+        17.71,
+        18.81
+      ],
+      "total_events_2027": 996.24,
+      "margin_vs_threshold": -1.74,
+      "designation": "Routine Ergonomic Monitoring",
+      "direct_s1": 14.73,
+      "rigorous_s1": 8.63,
+      "direct_s2": 5.06,
+      "rigorous_s2": 5.51,
+      "direct_s3": 4.09,
+      "rigorous_s3": 4.09,
+      "direct_total": 23.88,
+      "rigorous_total": 18.23
+    },
+    "SENS-05": {
+      "rank": 6,
+      "cell_name": "Torque Sensor Harness Cell",
+      "planned_hours_2027": 49280.0,
+      "active_seats_dec_2026": 28,
+      "planned_seats_2027": 28,
+      "fixture_offset_2027_cm": 0.0,
+      "mean_eff_mount_cm_2027": 156.5,
+      "mean_shoulder_cm_2027": 149.49,
+      "mean_mass_load_2027": 1.547,
+      "mean_ovh_torque_2027": 14.1832,
+      "s1_msd_rate": 6.76,
+      "s1_msd_exact": 6.756936661306422,
+      "s1_band": [
+        6.55,
+        7.16
+      ],
+      "s1_events_2027": 332.98,
+      "s2_attrition_pct": 34.27,
+      "s2_cog_rate": 9.12,
+      "s2_cog_exact": 9.11541047998541,
+      "s2_band": [
+        8.65,
+        9.39
+      ],
+      "s2_events_2027": 449.21,
+      "s3_work_type": "DC_NUTRUNNER_LINE",
+      "s3_interlock": 0,
+      "s3_plc_steps": 0,
+      "s3_planned_date": "2027-02-01",
+      "s3_slip_months": 0.52,
+      "s3_legacy_share_2027": 0.1313,
+      "s3_legacy_share_2027_pct": 13.13,
+      "s3_vib_rate": 2.35,
+      "s3_vib_exact": 2.3543381104515815,
+      "s3_band": [
+        2.25,
+        2.6
+      ],
+      "s3_events_2027": 116.02,
+      "total_risk_rate": 18.23,
+      "total_risk_exact": 18.226685251743415,
+      "total_band": [
+        17.67,
+        18.78
+      ],
+      "total_events_2027": 898.21,
+      "margin_vs_threshold": -1.77,
+      "designation": "Routine Ergonomic Monitoring",
+      "direct_s1": 6.46,
+      "rigorous_s1": 7.01,
+      "direct_s2": 9.52,
+      "rigorous_s2": 6.24,
+      "direct_s3": 2.02,
+      "rigorous_s3": 3.83,
+      "direct_total": 18.0,
+      "rigorous_total": 17.07
+    },
+    "HYDR-06": {
+      "rank": 7,
+      "cell_name": "Manifold Sub-Assembly Cell",
+      "planned_hours_2027": 59840.0,
+      "active_seats_dec_2026": 34,
+      "planned_seats_2027": 34,
+      "fixture_offset_2027_cm": 0.0,
+      "mean_eff_mount_cm_2027": 140.54,
+      "mean_shoulder_cm_2027": 142.34,
+      "mean_mass_load_2027": 1.5994,
+      "mean_ovh_torque_2027": 12.9957,
+      "s1_msd_rate": 6.6,
+      "s1_msd_exact": 6.598041499473017,
+      "s1_band": [
+        6.4,
+        6.8
+      ],
+      "s1_events_2027": 394.83,
+      "s2_attrition_pct": 2.08,
+      "s2_cog_rate": 5.46,
+      "s2_cog_exact": 5.45974925538511,
+      "s2_band": [
+        5.26,
+        5.68
+      ],
+      "s2_events_2027": 326.71,
+      "s3_work_type": "NO_TOOL_CHANGE",
+      "s3_interlock": 0,
+      "s3_plc_steps": 0,
+      "s3_planned_date": "2027-01-01",
+      "s3_slip_months": 0.0,
+      "s3_legacy_share_2027": 0.54,
+      "s3_legacy_share_2027_pct": 54.0,
+      "s3_vib_rate": 5.46,
+      "s3_vib_exact": 5.46083447570055,
+      "s3_band": [
+        5.23,
+        5.76
+      ],
+      "s3_events_2027": 326.78,
+      "total_risk_rate": 17.52,
+      "total_risk_exact": 17.518625230558676,
+      "total_band": [
+        16.99,
+        18.05
+      ],
+      "total_events_2027": 1048.31,
+      "margin_vs_threshold": -2.48,
+      "designation": "Routine Ergonomic Monitoring",
+      "direct_s1": 5.86,
+      "rigorous_s1": 7.24,
+      "direct_s2": 11.02,
+      "rigorous_s2": 5.29,
+      "direct_s3": 5.46,
+      "rigorous_s3": 5.46,
+      "direct_total": 22.34,
+      "rigorous_total": 17.99
+    }
+  },
+  "falsification": {
+    "f1_mae": {
+      "golden": 0.65,
+      "direct": 1.72,
+      "rigorous": 1.94,
+      "ofs": 1.44,
+      "over": 1.9,
+      "cutoff": 1.43
+    },
+    "f2_mae": {
+      "golden": 0.37,
+      "direct": 1.83,
+      "rigorous": 1.8,
+      "ofs": 1.55,
+      "over": 2.68,
+      "cutoff": 1.53
+    },
+    "f3_rmse_mo": {
+      "golden": 0.82,
+      "direct": 5.33,
+      "rigorous": 3.74,
+      "ofs": 4.01,
+      "over": 8.73,
+      "cutoff": 4.04
+    },
+    "composite_ratio": {
+      "golden": 1.0,
+      "direct": 4.69,
+      "rigorous": 4.12,
+      "ofs": 3.76,
+      "over": 6.93,
+      "cutoff": 3.75
+    }
+  },
+  "cartesian": {
+    "n_combos": 1716,
+    "n_flips": 0
+  },
+  "perturbations_5pct": {
+    "n_tests": 6,
+    "n_flips": 0,
+    "detail": {
+      "S1_msd_-5pct": {
+        "flips": [],
+        "n_flips": 0,
+        "tot": {
+          "VALV-01": 22.05,
+          "PUMP-02": 23.04,
+          "ACTU-03": 20.96,
+          "GEAR-04": 17.88,
+          "SENS-05": 17.89,
+          "HYDR-06": 17.19,
+          "SEAL-07": 21.3
+        }
+      },
+      "S1_msd_+5pct": {
+        "flips": [],
+        "n_flips": 0,
+        "tot": {
+          "VALV-01": 23.29,
+          "PUMP-02": 24.41,
+          "ACTU-03": 21.34,
+          "GEAR-04": 18.64,
+          "SENS-05": 18.56,
+          "HYDR-06": 17.85,
+          "SEAL-07": 21.95
+        }
+      },
+      "S2_cog_-5pct": {
+        "flips": [],
+        "n_flips": 0,
+        "tot": {
+          "VALV-01": 22.39,
+          "PUMP-02": 23.45,
+          "ACTU-03": 20.44,
+          "GEAR-04": 17.93,
+          "SENS-05": 17.77,
+          "HYDR-06": 17.25,
+          "SEAL-07": 21.27
+        }
+      },
+      "S2_cog_+5pct": {
+        "flips": [],
+        "n_flips": 0,
+        "tot": {
+          "VALV-01": 22.95,
+          "PUMP-02": 24.0,
+          "ACTU-03": 21.86,
+          "GEAR-04": 18.59,
+          "SENS-05": 18.68,
+          "HYDR-06": 17.79,
+          "SEAL-07": 21.98
+        }
+      },
+      "S3_vib_-5pct": {
+        "flips": [],
+        "n_flips": 0,
+        "tot": {
+          "VALV-01": 22.43,
+          "PUMP-02": 23.49,
+          "ACTU-03": 20.99,
+          "GEAR-04": 18.05,
+          "SENS-05": 18.11,
+          "HYDR-06": 17.25,
+          "SEAL-07": 21.22
+        }
+      },
+      "S3_vib_+5pct": {
+        "flips": [],
+        "n_flips": 0,
+        "tot": {
+          "VALV-01": 22.91,
+          "PUMP-02": 23.95,
+          "ACTU-03": 21.31,
+          "GEAR-04": 18.46,
+          "SENS-05": 18.34,
+          "HYDR-06": 17.79,
+          "SEAL-07": 22.02
+        }
+      }
+    }
+  },
+  "n_variants": 37,
+  "variants": {
+    "V_S1_nb_mle": {
+      "s1": {
+        "VALV-01": 12.32,
+        "PUMP-02": 13.71,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.68,
+        "PUMP-02": 23.73,
+        "ACTU-03": 21.15,
+        "GEAR-04": 18.26,
+        "SENS-05": 18.23,
+        "HYDR-06": 17.52,
+        "SEAL-07": 21.62
+      }
+    },
+    "V_S1_wls": {
+      "s1": {
+        "VALV-01": 12.16,
+        "PUMP-02": 13.52,
+        "ACTU-03": 3.63,
+        "GEAR-04": 7.79,
+        "SENS-05": 6.82,
+        "HYDR-06": 6.7,
+        "SEAL-07": 6.58
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.51,
+        "PUMP-02": 23.55,
+        "ACTU-03": 21.06,
+        "GEAR-04": 18.52,
+        "SENS-05": 18.29,
+        "HYDR-06": 17.62,
+        "SEAL-07": 21.73
+      }
+    },
+    "V_S1_huber": {
+      "s1": {
+        "VALV-01": 12.32,
+        "PUMP-02": 13.72,
+        "ACTU-03": 3.62,
+        "GEAR-04": 7.64,
+        "SENS-05": 6.77,
+        "HYDR-06": 6.63,
+        "SEAL-07": 6.51
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.67,
+        "PUMP-02": 23.74,
+        "ACTU-03": 21.05,
+        "GEAR-04": 18.37,
+        "SENS-05": 18.24,
+        "HYDR-06": 17.55,
+        "SEAL-07": 21.65
+      }
+    },
+    "V_S1_lad_l1": {
+      "s1": {
+        "VALV-01": 12.08,
+        "PUMP-02": 13.47,
+        "ACTU-03": 3.47,
+        "GEAR-04": 7.7,
+        "SENS-05": 6.7,
+        "HYDR-06": 6.58,
+        "SEAL-07": 6.47
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.44,
+        "PUMP-02": 23.49,
+        "ACTU-03": 20.9,
+        "GEAR-04": 18.43,
+        "SENS-05": 18.17,
+        "HYDR-06": 17.5,
+        "SEAL-07": 21.61
+      }
+    },
+    "V_S1_power_free": {
+      "s1": {
+        "VALV-01": 12.21,
+        "PUMP-02": 13.57,
+        "ACTU-03": 3.69,
+        "GEAR-04": 7.58,
+        "SENS-05": 6.85,
+        "HYDR-06": 6.55,
+        "SEAL-07": 6.43
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.57,
+        "PUMP-02": 23.6,
+        "ACTU-03": 21.12,
+        "GEAR-04": 18.32,
+        "SENS-05": 18.32,
+        "HYDR-06": 17.47,
+        "SEAL-07": 21.57
+      }
+    },
+    "V_S1_binned_lookup": {
+      "s1": {
+        "VALV-01": 12.35,
+        "PUMP-02": 13.71,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.6,
+        "SENS-05": 6.8,
+        "HYDR-06": 6.74,
+        "SEAL-07": 6.36
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.71,
+        "PUMP-02": 23.73,
+        "ACTU-03": 21.15,
+        "GEAR-04": 18.34,
+        "SENS-05": 18.27,
+        "HYDR-06": 17.66,
+        "SEAL-07": 21.5
+      }
+    },
+    "V_S1_recent_24m": {
+      "s1": {
+        "VALV-01": 12.43,
+        "PUMP-02": 13.81,
+        "ACTU-03": 3.87,
+        "GEAR-04": 7.56,
+        "SENS-05": 6.85,
+        "HYDR-06": 6.68,
+        "SEAL-07": 6.56
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.79,
+        "PUMP-02": 23.84,
+        "ACTU-03": 21.29,
+        "GEAR-04": 18.3,
+        "SENS-05": 18.32,
+        "HYDR-06": 17.6,
+        "SEAL-07": 21.7
+      }
+    },
+    "V_S1_daily_id_poisson": {
+      "s1": {
+        "VALV-01": 12.34,
+        "PUMP-02": 13.73,
+        "ACTU-03": 3.76,
+        "GEAR-04": 7.44,
+        "SENS-05": 6.74,
+        "HYDR-06": 6.57,
+        "SEAL-07": 6.45
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.7,
+        "PUMP-02": 23.75,
+        "ACTU-03": 21.19,
+        "GEAR-04": 18.18,
+        "SENS-05": 18.21,
+        "HYDR-06": 17.49,
+        "SEAL-07": 21.59
+      }
+    },
+    "V_S1_daily_log_poisson": {
+      "s1": {
+        "VALV-01": 11.78,
+        "PUMP-02": 13.47,
+        "ACTU-03": 3.64,
+        "GEAR-04": 7.51,
+        "SENS-05": 7.12,
+        "HYDR-06": 6.46,
+        "SEAL-07": 6.51
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.14,
+        "PUMP-02": 23.49,
+        "ACTU-03": 21.07,
+        "GEAR-04": 18.24,
+        "SENS-05": 18.59,
+        "HYDR-06": 17.38,
+        "SEAL-07": 21.65
+      }
+    },
+    "V_S1_prop_order_log_poisson": {
+      "s1": {
+        "VALV-01": 11.9,
+        "PUMP-02": 13.14,
+        "ACTU-03": 3.82,
+        "GEAR-04": 7.54,
+        "SENS-05": 7.07,
+        "HYDR-06": 6.45,
+        "SEAL-07": 6.54
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.25,
+        "PUMP-02": 23.16,
+        "ACTU-03": 21.25,
+        "GEAR-04": 18.27,
+        "SENS-05": 18.54,
+        "HYDR-06": 17.37,
+        "SEAL-07": 21.68
+      }
+    },
+    "V_S1_single_sku_min_log": {
+      "s1": {
+        "VALV-01": 11.88,
+        "PUMP-02": 13.47,
+        "ACTU-03": 3.62,
+        "GEAR-04": 7.63,
+        "SENS-05": 7.15,
+        "HYDR-06": 6.53,
+        "SEAL-07": 6.64
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.24,
+        "PUMP-02": 23.49,
+        "ACTU-03": 21.05,
+        "GEAR-04": 18.37,
+        "SENS-05": 18.62,
+        "HYDR-06": 17.45,
+        "SEAL-07": 21.78
+      }
+    },
+    "V_S2_badge_exit_km": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.63,
+        "PUMP-02": 5.46,
+        "ACTU-03": 14.18,
+        "GEAR-04": 6.47,
+        "SENS-05": 9.02,
+        "HYDR-06": 5.42,
+        "SEAL-07": 6.95
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.72,
+        "PUMP-02": 23.71,
+        "ACTU-03": 21.16,
+        "GEAR-04": 18.09,
+        "SENS-05": 18.13,
+        "HYDR-06": 17.48,
+        "SEAL-07": 21.47
+      }
+    },
+    "V_S2_joint_surv_exit": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.65,
+        "PUMP-02": 5.55,
+        "ACTU-03": 14.25,
+        "GEAR-04": 6.71,
+        "SENS-05": 9.22,
+        "HYDR-06": 5.48,
+        "SEAL-07": 7.22
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.74,
+        "PUMP-02": 23.8,
+        "ACTU-03": 21.23,
+        "GEAR-04": 18.33,
+        "SENS-05": 18.33,
+        "HYDR-06": 17.54,
+        "SEAL-07": 21.73
+      }
+    },
+    "V_S2_power_curve": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.31,
+        "PUMP-02": 5.26,
+        "ACTU-03": 14.14,
+        "GEAR-04": 6.42,
+        "SENS-05": 9.07,
+        "HYDR-06": 5.33,
+        "SEAL-07": 7.05
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.4,
+        "PUMP-02": 23.51,
+        "ACTU-03": 21.12,
+        "GEAR-04": 18.04,
+        "SENS-05": 18.18,
+        "HYDR-06": 17.38,
+        "SEAL-07": 21.57
+      }
+    },
+    "V_S2_step_bins": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.71,
+        "PUMP-02": 5.59,
+        "ACTU-03": 14.12,
+        "GEAR-04": 6.75,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.6,
+        "SEAL-07": 7.15
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.8,
+        "PUMP-02": 23.84,
+        "ACTU-03": 21.1,
+        "GEAR-04": 18.37,
+        "SENS-05": 18.23,
+        "HYDR-06": 17.66,
+        "SEAL-07": 21.67
+      }
+    },
+    "V_S2_huber_curve": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.67,
+        "PUMP-02": 5.57,
+        "ACTU-03": 14.33,
+        "GEAR-04": 6.73,
+        "SENS-05": 9.2,
+        "HYDR-06": 5.49,
+        "SEAL-07": 7.19
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.76,
+        "PUMP-02": 23.82,
+        "ACTU-03": 21.32,
+        "GEAR-04": 18.35,
+        "SENS-05": 18.31,
+        "HYDR-06": 17.55,
+        "SEAL-07": 21.7
+      }
+    },
+    "V_S2_lad_l1_curve": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.72,
+        "PUMP-02": 5.61,
+        "ACTU-03": 14.42,
+        "GEAR-04": 6.77,
+        "SENS-05": 9.26,
+        "HYDR-06": 5.53,
+        "SEAL-07": 7.24
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.81,
+        "PUMP-02": 23.86,
+        "ACTU-03": 21.4,
+        "GEAR-04": 18.39,
+        "SENS-05": 18.37,
+        "HYDR-06": 17.59,
+        "SEAL-07": 21.75
+      }
+    },
+    "V_S2_recent_24m": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.96,
+        "PUMP-02": 5.31,
+        "ACTU-03": 14.28,
+        "GEAR-04": 6.72,
+        "SENS-05": 9.07,
+        "HYDR-06": 5.26,
+        "SEAL-07": 6.82
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 23.05,
+        "PUMP-02": 23.56,
+        "ACTU-03": 21.27,
+        "GEAR-04": 18.34,
+        "SENS-05": 18.18,
+        "HYDR-06": 17.32,
+        "SEAL-07": 21.33
+      }
+    },
+    "V_S2_end_of_month_exit": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.52,
+        "PUMP-02": 5.38,
+        "ACTU-03": 13.9,
+        "GEAR-04": 6.51,
+        "SENS-05": 8.8,
+        "HYDR-06": 5.44,
+        "SEAL-07": 6.84
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.61,
+        "PUMP-02": 23.63,
+        "ACTU-03": 20.88,
+        "GEAR-04": 18.13,
+        "SENS-05": 17.91,
+        "HYDR-06": 17.5,
+        "SEAL-07": 21.36
+      }
+    },
+    "V_S2_spline_curve": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.69,
+        "PUMP-02": 5.56,
+        "ACTU-03": 14.18,
+        "GEAR-04": 6.74,
+        "SENS-05": 9.18,
+        "HYDR-06": 5.67,
+        "SEAL-07": 7.17
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.79,
+        "PUMP-02": 23.81,
+        "ACTU-03": 21.16,
+        "GEAR-04": 18.36,
+        "SENS-05": 18.29,
+        "HYDR-06": 17.73,
+        "SEAL-07": 21.69
+      }
+    },
+    "V_S2_badge_km_eom": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.55,
+        "PUMP-02": 5.35,
+        "ACTU-03": 13.84,
+        "GEAR-04": 6.34,
+        "SENS-05": 8.65,
+        "HYDR-06": 5.4,
+        "SEAL-07": 6.66
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 22.64,
+        "PUMP-02": 23.6,
+        "ACTU-03": 20.82,
+        "GEAR-04": 17.96,
+        "SENS-05": 17.76,
+        "HYDR-06": 17.46,
+        "SEAL-07": 21.18
+      }
+    },
+    "V_S3_log_ols": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.12
+      },
+      "tot": {
+        "VALV-01": 22.67,
+        "PUMP-02": 23.72,
+        "ACTU-03": 21.15,
+        "GEAR-04": 18.26,
+        "SENS-05": 18.23,
+        "HYDR-06": 17.52,
+        "SEAL-07": 21.7
+      }
+    },
+    "V_S3_huber": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.97
+      },
+      "tot": {
+        "VALV-01": 22.67,
+        "PUMP-02": 23.72,
+        "ACTU-03": 21.15,
+        "GEAR-04": 18.26,
+        "SENS-05": 18.23,
+        "HYDR-06": 17.52,
+        "SEAL-07": 21.55
+      }
+    },
+    "V_S3_lad_l1": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.36,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.98
+      },
+      "tot": {
+        "VALV-01": 22.67,
+        "PUMP-02": 23.72,
+        "ACTU-03": 21.15,
+        "GEAR-04": 18.26,
+        "SENS-05": 18.23,
+        "HYDR-06": 17.52,
+        "SEAL-07": 21.56
+      }
+    },
+    "V_S3_gamma_glm": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.99
+      },
+      "tot": {
+        "VALV-01": 22.67,
+        "PUMP-02": 23.72,
+        "ACTU-03": 21.15,
+        "GEAR-04": 18.26,
+        "SENS-05": 18.23,
+        "HYDR-06": 17.52,
+        "SEAL-07": 21.58
+      }
+    },
+    "V_S3_stratum_mean": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.23
+      },
+      "tot": {
+        "VALV-01": 22.67,
+        "PUMP-02": 23.72,
+        "ACTU-03": 21.15,
+        "GEAR-04": 18.26,
+        "SENS-05": 18.22,
+        "HYDR-06": 17.52,
+        "SEAL-07": 21.82
+      }
+    },
+    "V_S3_recent_36m": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.26
+      },
+      "tot": {
+        "VALV-01": 22.67,
+        "PUMP-02": 23.72,
+        "ACTU-03": 21.15,
+        "GEAR-04": 18.26,
+        "SENS-05": 18.22,
+        "HYDR-06": 17.52,
+        "SEAL-07": 21.85
+      }
+    },
+    "V_S3_full_covariates": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.28,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.96
+      },
+      "tot": {
+        "VALV-01": 22.67,
+        "PUMP-02": 23.72,
+        "ACTU-03": 21.15,
+        "GEAR-04": 18.26,
+        "SENS-05": 18.15,
+        "HYDR-06": 17.52,
+        "SEAL-07": 21.54
+      }
+    },
+    "V_S3_eb_cell_shrinkage": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.35,
+        "PUMP-02": 4.6,
+        "ACTU-03": 3.23,
+        "GEAR-04": 3.89,
+        "SENS-05": 2.43,
+        "HYDR-06": 5.64,
+        "SEAL-07": 8.08
+      },
+      "tot": {
+        "VALV-01": 22.25,
+        "PUMP-02": 23.78,
+        "ACTU-03": 21.13,
+        "GEAR-04": 18.06,
+        "SENS-05": 18.3,
+        "HYDR-06": 17.7,
+        "SEAL-07": 21.67
+      }
+    },
+    "V_S3_cell_fe_poisson": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.22,
+        "PUMP-02": 4.71,
+        "ACTU-03": 3.17,
+        "GEAR-04": 3.74,
+        "SENS-05": 2.6,
+        "HYDR-06": 5.75,
+        "SEAL-07": 8.1
+      },
+      "tot": {
+        "VALV-01": 22.11,
+        "PUMP-02": 23.88,
+        "ACTU-03": 21.07,
+        "GEAR-04": 17.91,
+        "SENS-05": 18.47,
+        "HYDR-06": 17.81,
+        "SEAL-07": 21.68
+      }
+    },
+    "V_S3_duty_scaled_pooled": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.58,
+        "PUMP-02": 4.36,
+        "ACTU-03": 3.12,
+        "GEAR-04": 3.92,
+        "SENS-05": 2.26,
+        "HYDR-06": 5.24,
+        "SEAL-07": 7.71
+      },
+      "tot": {
+        "VALV-01": 22.47,
+        "PUMP-02": 23.54,
+        "ACTU-03": 21.02,
+        "GEAR-04": 18.09,
+        "SENS-05": 18.13,
+        "HYDR-06": 17.29,
+        "SEAL-07": 21.29
+      }
+    },
+    "V_S3_duty_scaled_cell_fe": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.04,
+        "PUMP-02": 4.51,
+        "ACTU-03": 3.04,
+        "GEAR-04": 3.59,
+        "SENS-05": 2.49,
+        "HYDR-06": 5.52,
+        "SEAL-07": 7.76
+      },
+      "tot": {
+        "VALV-01": 21.94,
+        "PUMP-02": 23.69,
+        "ACTU-03": 20.94,
+        "GEAR-04": 17.75,
+        "SENS-05": 18.36,
+        "HYDR-06": 17.57,
+        "SEAL-07": 21.35
+      }
+    },
+    "V_S3_unpooled_cell_rates": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.25,
+        "PUMP-02": 4.72,
+        "ACTU-03": 3.13,
+        "GEAR-04": 3.73,
+        "SENS-05": 2.45,
+        "HYDR-06": 5.74,
+        "SEAL-07": 8.09
+      },
+      "tot": {
+        "VALV-01": 22.14,
+        "PUMP-02": 23.9,
+        "ACTU-03": 21.02,
+        "GEAR-04": 17.9,
+        "SENS-05": 18.32,
+        "HYDR-06": 17.8,
+        "SEAL-07": 21.67
+      }
+    },
+    "V_J1_nb_km_logols": {
+      "s1": {
+        "VALV-01": 12.32,
+        "PUMP-02": 13.71,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.63,
+        "PUMP-02": 5.46,
+        "ACTU-03": 14.18,
+        "GEAR-04": 6.47,
+        "SENS-05": 9.02,
+        "HYDR-06": 5.42,
+        "SEAL-07": 6.95
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.12
+      },
+      "tot": {
+        "VALV-01": 22.73,
+        "PUMP-02": 23.72,
+        "ACTU-03": 21.16,
+        "GEAR-04": 18.09,
+        "SENS-05": 18.13,
+        "HYDR-06": 17.48,
+        "SEAL-07": 21.55
+      }
+    },
+    "V_J2_huber_power_huber": {
+      "s1": {
+        "VALV-01": 12.32,
+        "PUMP-02": 13.72,
+        "ACTU-03": 3.62,
+        "GEAR-04": 7.64,
+        "SENS-05": 6.77,
+        "HYDR-06": 6.63,
+        "SEAL-07": 6.51
+      },
+      "s2": {
+        "VALV-01": 5.31,
+        "PUMP-02": 5.26,
+        "ACTU-03": 14.14,
+        "GEAR-04": 6.42,
+        "SENS-05": 9.07,
+        "HYDR-06": 5.33,
+        "SEAL-07": 7.05
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.97
+      },
+      "tot": {
+        "VALV-01": 22.41,
+        "PUMP-02": 23.53,
+        "ACTU-03": 21.02,
+        "GEAR-04": 18.16,
+        "SENS-05": 18.19,
+        "HYDR-06": 17.41,
+        "SEAL-07": 21.52
+      }
+    },
+    "V_J3_lad_lad_lad": {
+      "s1": {
+        "VALV-01": 12.08,
+        "PUMP-02": 13.47,
+        "ACTU-03": 3.47,
+        "GEAR-04": 7.7,
+        "SENS-05": 6.7,
+        "HYDR-06": 6.58,
+        "SEAL-07": 6.47
+      },
+      "s2": {
+        "VALV-01": 5.72,
+        "PUMP-02": 5.61,
+        "ACTU-03": 14.42,
+        "GEAR-04": 6.77,
+        "SENS-05": 9.26,
+        "HYDR-06": 5.53,
+        "SEAL-07": 7.24
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.36,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.98
+      },
+      "tot": {
+        "VALV-01": 22.58,
+        "PUMP-02": 23.62,
+        "ACTU-03": 21.16,
+        "GEAR-04": 18.57,
+        "SENS-05": 18.32,
+        "HYDR-06": 17.58,
+        "SEAL-07": 21.69
+      }
+    },
+    "V_J4_bins_bins_stratum": {
+      "s1": {
+        "VALV-01": 12.35,
+        "PUMP-02": 13.71,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.6,
+        "SENS-05": 6.8,
+        "HYDR-06": 6.74,
+        "SEAL-07": 6.36
+      },
+      "s2": {
+        "VALV-01": 5.71,
+        "PUMP-02": 5.59,
+        "ACTU-03": 14.12,
+        "GEAR-04": 6.75,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.6,
+        "SEAL-07": 7.15
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.23
+      },
+      "tot": {
+        "VALV-01": 22.83,
+        "PUMP-02": 23.85,
+        "ACTU-03": 21.09,
+        "GEAR-04": 18.45,
+        "SENS-05": 18.27,
+        "HYDR-06": 17.8,
+        "SEAL-07": 21.74
+      }
+    }
+  },
+  "lattice": {
+    "S1": {
+      "tot": {
+        "VALV-01": 17.11,
+        "PUMP-02": 17.0,
+        "ACTU-03": 22.61,
+        "GEAR-04": 19.36,
+        "SENS-05": 18.47,
+        "HYDR-06": 18.16,
+        "SEAL-07": 22.38
+      }
+    },
+    "S2": {
+      "tot": {
+        "VALV-01": 22.14,
+        "PUMP-02": 22.97,
+        "ACTU-03": 17.8,
+        "GEAR-04": 17.13,
+        "SENS-05": 15.35,
+        "HYDR-06": 17.35,
+        "SEAL-07": 19.39
+      }
+    },
+    "S3": {
+      "tot": {
+        "VALV-01": 22.67,
+        "PUMP-02": 23.72,
+        "ACTU-03": 21.15,
+        "GEAR-04": 18.26,
+        "SENS-05": 19.7,
+        "HYDR-06": 17.52,
+        "SEAL-07": 17.71
+      }
+    },
+    "S1+S2": {
+      "tot": {
+        "VALV-01": 16.58,
+        "PUMP-02": 16.25,
+        "ACTU-03": 19.25,
+        "GEAR-04": 18.23,
+        "SENS-05": 15.6,
+        "HYDR-06": 17.99,
+        "SEAL-07": 20.15
+      }
+    },
+    "S1+S3": {
+      "tot": {
+        "VALV-01": 17.11,
+        "PUMP-02": 17.0,
+        "ACTU-03": 22.61,
+        "GEAR-04": 19.36,
+        "SENS-05": 19.95,
+        "HYDR-06": 18.16,
+        "SEAL-07": 18.47
+      }
+    },
+    "S2+S3": {
+      "tot": {
+        "VALV-01": 22.14,
+        "PUMP-02": 22.97,
+        "ACTU-03": 17.8,
+        "GEAR-04": 17.13,
+        "SENS-05": 16.82,
+        "HYDR-06": 17.35,
+        "SEAL-07": 15.47
+      }
+    },
+    "S1+S2+S3": {
+      "tot": {
+        "VALV-01": 16.58,
+        "PUMP-02": 16.25,
+        "ACTU-03": 19.25,
+        "GEAR-04": 18.23,
+        "SENS-05": 17.07,
+        "HYDR-06": 17.99,
+        "SEAL-07": 16.23
+      }
+    }
+  },
+  "routes": {
+    "direct": {
+      "s1": {
+        "VALV-01": 3.88,
+        "PUMP-02": 3.91,
+        "ACTU-03": 3.42,
+        "GEAR-04": 14.73,
+        "SENS-05": 6.46,
+        "HYDR-06": 5.86,
+        "SEAL-07": 6.04
+      },
+      "s2": {
+        "VALV-01": 4.43,
+        "PUMP-02": 3.91,
+        "ACTU-03": 11.63,
+        "GEAR-04": 5.06,
+        "SENS-05": 9.52,
+        "HYDR-06": 11.02,
+        "SEAL-07": 8.49
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.02,
+        "HYDR-06": 5.46,
+        "SEAL-07": 2.31
+      },
+      "tot": {
+        "VALV-01": 13.08,
+        "PUMP-02": 12.37,
+        "ACTU-03": 18.31,
+        "GEAR-04": 23.88,
+        "SENS-05": 18.0,
+        "HYDR-06": 22.34,
+        "SEAL-07": 16.84
+      }
+    },
+    "rigorous": {
+      "s1": {
+        "VALV-01": 6.76,
+        "PUMP-02": 6.98,
+        "ACTU-03": 5.18,
+        "GEAR-04": 8.63,
+        "SENS-05": 7.01,
+        "HYDR-06": 7.24,
+        "SEAL-07": 7.24
+      },
+      "s2": {
+        "VALV-01": 5.05,
+        "PUMP-02": 4.72,
+        "ACTU-03": 10.82,
+        "GEAR-04": 5.51,
+        "SENS-05": 6.24,
+        "HYDR-06": 5.29,
+        "SEAL-07": 4.87
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 3.83,
+        "HYDR-06": 5.46,
+        "SEAL-07": 4.12
+      },
+      "tot": {
+        "VALV-01": 16.58,
+        "PUMP-02": 16.25,
+        "ACTU-03": 19.25,
+        "GEAR-04": 18.23,
+        "SENS-05": 17.07,
+        "HYDR-06": 17.99,
+        "SEAL-07": 16.23
+      }
+    },
+    "cutoff": {
+      "s1": {
+        "VALV-01": 8.23,
+        "PUMP-02": 9.06,
+        "ACTU-03": 4.2,
+        "GEAR-04": 10.93,
+        "SENS-05": 9.37,
+        "HYDR-06": 6.3,
+        "SEAL-07": 6.44
+      },
+      "s2": {
+        "VALV-01": 5.03,
+        "PUMP-02": 4.48,
+        "ACTU-03": 10.68,
+        "GEAR-04": 6.8,
+        "SENS-05": 8.91,
+        "HYDR-06": 7.1,
+        "SEAL-07": 6.3
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 5.83,
+        "HYDR-06": 5.46,
+        "SEAL-07": 6.12
+      },
+      "tot": {
+        "VALV-01": 18.04,
+        "PUMP-02": 18.08,
+        "ACTU-03": 18.13,
+        "GEAR-04": 21.82,
+        "SENS-05": 24.11,
+        "HYDR-06": 18.86,
+        "SEAL-07": 18.85
+      }
+    },
+    "generous": {
+      "s1": {
+        "VALV-01": 6.91,
+        "PUMP-02": 7.52,
+        "ACTU-03": 3.95,
+        "GEAR-04": 8.9,
+        "SENS-05": 10.71,
+        "HYDR-06": 5.49,
+        "SEAL-07": 5.59
+      },
+      "s2": {
+        "VALV-01": 9.8,
+        "PUMP-02": 9.55,
+        "ACTU-03": 14.17,
+        "GEAR-04": 10.15,
+        "SENS-05": 10.7,
+        "HYDR-06": 9.98,
+        "SEAL-07": 9.67
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 8.96,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.96
+      },
+      "tot": {
+        "VALV-01": 21.49,
+        "PUMP-02": 21.62,
+        "ACTU-03": 21.37,
+        "GEAR-04": 23.14,
+        "SENS-05": 30.37,
+        "HYDR-06": 20.94,
+        "SEAL-07": 24.21
+      }
+    },
+    "hedge": {
+      "s1": {
+        "VALV-01": 7.87,
+        "PUMP-02": 8.32,
+        "ACTU-03": 4.89,
+        "GEAR-04": 8.41,
+        "SENS-05": 6.96,
+        "HYDR-06": 7.11,
+        "SEAL-07": 7.09
+      },
+      "s2": {
+        "VALV-01": 5.15,
+        "PUMP-02": 4.87,
+        "ACTU-03": 11.49,
+        "GEAR-04": 5.73,
+        "SENS-05": 6.81,
+        "HYDR-06": 5.33,
+        "SEAL-07": 5.32
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 3.53,
+        "HYDR-06": 5.46,
+        "SEAL-07": 4.9
+      },
+      "tot": {
+        "VALV-01": 17.8,
+        "PUMP-02": 17.74,
+        "ACTU-03": 19.63,
+        "GEAR-04": 18.24,
+        "SENS-05": 17.3,
+        "HYDR-06": 17.9,
+        "SEAL-07": 17.31
+      }
+    },
+    "hedge45": {
+      "s1": {
+        "VALV-01": 9.26,
+        "PUMP-02": 10.0,
+        "ACTU-03": 4.52,
+        "GEAR-04": 8.13,
+        "SENS-05": 6.89,
+        "HYDR-06": 6.95,
+        "SEAL-07": 6.9
+      },
+      "s2": {
+        "VALV-01": 5.29,
+        "PUMP-02": 5.06,
+        "ACTU-03": 12.33,
+        "GEAR-04": 6.02,
+        "SENS-05": 7.53,
+        "HYDR-06": 5.37,
+        "SEAL-07": 5.88
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 3.17,
+        "HYDR-06": 5.46,
+        "SEAL-07": 5.88
+      },
+      "tot": {
+        "VALV-01": 19.32,
+        "PUMP-02": 19.61,
+        "ACTU-03": 20.11,
+        "GEAR-04": 18.24,
+        "SENS-05": 17.59,
+        "HYDR-06": 17.78,
+        "SEAL-07": 18.66
+      }
+    },
+    "ofs_S1": {
+      "s1": {
+        "VALV-01": 5.69,
+        "PUMP-02": 5.88,
+        "ACTU-03": 4.17,
+        "GEAR-04": 7.09,
+        "SENS-05": 7.0,
+        "HYDR-06": 5.82,
+        "SEAL-07": 5.82
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 16.04,
+        "PUMP-02": 15.9,
+        "ACTU-03": 21.6,
+        "GEAR-04": 17.82,
+        "SENS-05": 18.47,
+        "HYDR-06": 16.74,
+        "SEAL-07": 20.96
+      }
+    },
+    "ofs_S2": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 6.87,
+        "PUMP-02": 6.58,
+        "ACTU-03": 12.1,
+        "GEAR-04": 7.29,
+        "SENS-05": 7.95,
+        "HYDR-06": 7.1,
+        "SEAL-07": 6.72
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 23.97,
+        "PUMP-02": 24.83,
+        "ACTU-03": 19.08,
+        "GEAR-04": 18.91,
+        "SENS-05": 17.07,
+        "HYDR-06": 19.16,
+        "SEAL-07": 21.23
+      }
+    },
+    "ofs_S3": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 4.25,
+        "HYDR-06": 5.46,
+        "SEAL-07": 4.54
+      },
+      "tot": {
+        "VALV-01": 22.67,
+        "PUMP-02": 23.72,
+        "ACTU-03": 21.15,
+        "GEAR-04": 18.26,
+        "SENS-05": 20.12,
+        "HYDR-06": 17.52,
+        "SEAL-07": 18.12
+      }
+    },
+    "over_S1": {
+      "s1": {
+        "VALV-01": 6.91,
+        "PUMP-02": 7.52,
+        "ACTU-03": 3.95,
+        "GEAR-04": 8.9,
+        "SENS-05": 10.71,
+        "HYDR-06": 5.49,
+        "SEAL-07": 5.59
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 17.27,
+        "PUMP-02": 17.54,
+        "ACTU-03": 21.37,
+        "GEAR-04": 19.63,
+        "SENS-05": 22.18,
+        "HYDR-06": 16.41,
+        "SEAL-07": 20.73
+      }
+    },
+    "over_S2": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 9.8,
+        "PUMP-02": 9.55,
+        "ACTU-03": 14.17,
+        "GEAR-04": 10.15,
+        "SENS-05": 10.7,
+        "HYDR-06": 9.98,
+        "SEAL-07": 9.67
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 2.35,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.04
+      },
+      "tot": {
+        "VALV-01": 26.89,
+        "PUMP-02": 27.8,
+        "ACTU-03": 21.15,
+        "GEAR-04": 21.77,
+        "SENS-05": 19.81,
+        "HYDR-06": 22.04,
+        "SEAL-07": 24.18
+      }
+    },
+    "over_S3": {
+      "s1": {
+        "VALV-01": 12.31,
+        "PUMP-02": 13.7,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.53,
+        "SENS-05": 6.76,
+        "HYDR-06": 6.6,
+        "SEAL-07": 6.48
+      },
+      "s2": {
+        "VALV-01": 5.58,
+        "PUMP-02": 5.47,
+        "ACTU-03": 14.17,
+        "GEAR-04": 6.64,
+        "SENS-05": 9.12,
+        "HYDR-06": 5.46,
+        "SEAL-07": 7.11
+      },
+      "s3": {
+        "VALV-01": 4.78,
+        "PUMP-02": 4.55,
+        "ACTU-03": 3.26,
+        "GEAR-04": 4.09,
+        "SENS-05": 8.96,
+        "HYDR-06": 5.46,
+        "SEAL-07": 8.96
+      },
+      "tot": {
+        "VALV-01": 22.67,
+        "PUMP-02": 23.72,
+        "ACTU-03": 21.15,
+        "GEAR-04": 18.26,
+        "SENS-05": 24.83,
+        "HYDR-06": 17.52,
+        "SEAL-07": 22.54
+      }
+    }
+  },
+  "graded_items": [
+    {
+      "id": "S1_VALV_msd_rate",
+      "step": "Step1",
+      "golden": 12.31,
+      "band": [
+        11.78,
+        12.69
+      ]
+    },
+    {
+      "id": "S1_PUMP_msd_rate",
+      "step": "Step1",
+      "golden": 13.7,
+      "band": [
+        13.13,
+        14.11
+      ]
+    },
+    {
+      "id": "S1_GEAR_msd_rate",
+      "step": "Step1",
+      "golden": 7.53,
+      "band": [
+        7.3,
+        7.8
+      ]
+    },
+    {
+      "id": "S2_ACTU_cog_rate",
+      "step": "Step2",
+      "golden": 14.17,
+      "band": [
+        13.74,
+        14.6
+      ]
+    },
+    {
+      "id": "S2_SENS_cog_rate",
+      "step": "Step2",
+      "golden": 9.12,
+      "band": [
+        8.65,
+        9.39
+      ]
+    },
+    {
+      "id": "S3_SEAL_vib_rate",
+      "step": "Step3",
+      "golden": 8.04,
+      "band": [
+        7.7,
+        8.28
+      ]
+    },
+    {
+      "id": "S3_SENS_vib_rate",
+      "step": "Step3",
+      "golden": 2.35,
+      "band": [
+        2.25,
+        2.6
+      ]
+    }
   ]
- },
- "desk_rates_2027": {
-  "ALBU-FRT": 4.59,
-  "BALL-COR": 23.51,
-  "BEND-LIN": 24.84,
-  "GEEL-COR": 13.56,
-  "GIPP-REG": 21.27,
-  "MEL-EAST": 15.06,
-  "MEL-WEST": 12.06
- },
- "desk_rows": [
-  {
-   "active_dispatch_hours_k": 7.6,
-   "annual_overruns_2027": 188.8,
-   "band_high": 25.6,
-   "band_low": 23.25,
-   "control_zone": "Northern Regional",
-   "corridor_name": "Bendigo Regional & Echuca Line Control",
-   "cutoff_rate": 4.74,
-   "desk_id": "BEND-LIN",
-   "direct_rate": 4.74,
-   "generous_rate": 82.01,
-   "handover_rotation_rate": 6.14,
-   "intervention_tier": "Console Split & Roster Redesign",
-   "night_amalgamation_rate": 1.61,
-   "rigorous_rate": 6.5,
-   "steady_single_desk_rate": 17.09,
-   "total_overrun_rate_2027": 24.84
-  },
-  {
-   "active_dispatch_hours_k": 7.2,
-   "annual_overruns_2027": 169.3,
-   "band_high": 24.23,
-   "band_low": 20.28,
-   "control_zone": "Central Highlands",
-   "corridor_name": "Ballarat Corridor & Ararat Freight Control",
-   "cutoff_rate": 11.82,
-   "desk_id": "BALL-COR",
-   "direct_rate": 11.82,
-   "generous_rate": 65.81,
-   "handover_rotation_rate": 5.46,
-   "intervention_tier": "Console Split & Roster Redesign",
-   "night_amalgamation_rate": 15.01,
-   "rigorous_rate": 13.79,
-   "steady_single_desk_rate": 3.04,
-   "total_overrun_rate_2027": 23.51
-  },
-  {
-   "active_dispatch_hours_k": 7.4,
-   "annual_overruns_2027": 157.4,
-   "band_high": 22.99,
-   "band_low": 19.98,
-   "control_zone": "Eastern Regional",
-   "corridor_name": "Gippsland Regional & Bairnsdale Line Control",
-   "cutoff_rate": 11.66,
-   "desk_id": "GIPP-REG",
-   "direct_rate": 11.66,
-   "generous_rate": 53.58,
-   "handover_rotation_rate": 16.55,
-   "intervention_tier": "Console Split & Roster Redesign",
-   "night_amalgamation_rate": 1.08,
-   "rigorous_rate": 12.31,
-   "steady_single_desk_rate": 3.64,
-   "total_overrun_rate_2027": 21.27
-  },
-  {
-   "active_dispatch_hours_k": 10.4,
-   "annual_overruns_2027": 156.6,
-   "band_high": 16.07,
-   "band_low": 14.07,
-   "control_zone": "Metropolitan East",
-   "corridor_name": "Melbourne Eastern Suburban & Box Hill Control",
-   "cutoff_rate": 87.29,
-   "desk_id": "MEL-EAST",
-   "direct_rate": 87.29,
-   "generous_rate": 147.19,
-   "handover_rotation_rate": 3.25,
-   "intervention_tier": "Targeted Roster Stagger",
-   "night_amalgamation_rate": 1.05,
-   "rigorous_rate": 41.83,
-   "steady_single_desk_rate": 10.76,
-   "total_overrun_rate_2027": 15.06
-  },
-  {
-   "active_dispatch_hours_k": 8.2,
-   "annual_overruns_2027": 111.2,
-   "band_high": 14.38,
-   "band_low": 12.78,
-   "control_zone": "South-West Corridor",
-   "corridor_name": "Geelong Interurban & Warrnambool Control",
-   "cutoff_rate": 39.56,
-   "desk_id": "GEEL-COR",
-   "direct_rate": 39.56,
-   "generous_rate": 89.59,
-   "handover_rotation_rate": 3.99,
-   "intervention_tier": "Targeted Roster Stagger",
-   "night_amalgamation_rate": 1.65,
-   "rigorous_rate": 21.66,
-   "steady_single_desk_rate": 7.92,
-   "total_overrun_rate_2027": 13.56
-  },
-  {
-   "active_dispatch_hours_k": 9.8,
-   "annual_overruns_2027": 118.2,
-   "band_high": 14.8,
-   "band_low": 11.37,
-   "control_zone": "Metropolitan West",
-   "corridor_name": "Melbourne Western Suburban & Sunshine Control",
-   "cutoff_rate": 80.75,
-   "desk_id": "MEL-WEST",
-   "direct_rate": 80.75,
-   "generous_rate": 140.42,
-   "handover_rotation_rate": 2.66,
-   "intervention_tier": "Targeted Roster Stagger",
-   "night_amalgamation_rate": 0.14,
-   "rigorous_rate": 37.91,
-   "steady_single_desk_rate": 9.26,
-   "total_overrun_rate_2027": 12.06
-  },
-  {
-   "active_dispatch_hours_k": 8.0,
-   "annual_overruns_2027": 36.7,
-   "band_high": 5.02,
-   "band_low": 4.33,
-   "control_zone": "North-East Freight",
-   "corridor_name": "Albury-Wodonga Interstate Freight Control",
-   "cutoff_rate": 5.78,
-   "desk_id": "ALBU-FRT",
-   "direct_rate": 5.78,
-   "generous_rate": 31.97,
-   "handover_rotation_rate": 1.71,
-   "intervention_tier": "Routine Monitoring",
-   "night_amalgamation_rate": 1.43,
-   "rigorous_rate": 6.78,
-   "steady_single_desk_rate": 1.44,
-   "total_overrun_rate_2027": 4.59
-  }
- ],
- "desks": [
-  "MEL-EAST",
-  "MEL-WEST",
-  "GEEL-COR",
-  "BEND-LIN",
-  "BALL-COR",
-  "GIPP-REG",
-  "ALBU-FRT"
- ],
- "falsification": {
-  "cutoff": {
-   "composite": 50.32,
-   "f1_s": 4.249,
-   "f2_pool": 1.918,
-   "f3_pp": 6.701
-  },
-  "direct": {
-   "composite": 50.32,
-   "f1_s": 4.249,
-   "f2_pool": 1.918,
-   "f3_pp": 6.701
-  },
-  "golden": {
-   "composite": 1.0,
-   "f1_s": 0.983,
-   "f2_pool": 0.075,
-   "f3_pp": 0.055
-  },
-  "over_all": {
-   "composite": 76.68,
-   "f1_s": 10.243,
-   "f2_pool": 1.916,
-   "f3_pp": 10.743
-  },
-  "rigorous": {
-   "composite": 46.87,
-   "f1_s": 2.761,
-   "f2_pool": 1.261,
-   "f3_pp": 6.697
-  }
- },
- "forcing": [
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "holds": true,
-   "input": "S1_scada_steady_-10pct",
-   "network_overrun_rate": 15.23,
-   "total_annual_overruns": 892.3
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "holds": true,
-   "input": "S1_scada_steady_+10pct",
-   "network_overrun_rate": 16.79,
-   "total_annual_overruns": 983.9
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "holds": true,
-   "input": "S2_night_amalg_-10pct",
-   "network_overrun_rate": 15.73,
-   "total_annual_overruns": 921.5
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "holds": true,
-   "input": "S2_night_amalg_+10pct",
-   "network_overrun_rate": 16.29,
-   "total_annual_overruns": 954.6
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "holds": true,
-   "input": "S3_handover_rot_-10pct",
-   "network_overrun_rate": 15.47,
-   "total_annual_overruns": 906.6
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "holds": true,
-   "input": "S3_handover_rot_+10pct",
-   "network_overrun_rate": 16.55,
-   "total_annual_overruns": 969.6
-  }
- ],
- "net_rate_band": [
-  15.3,
-  16.4
- ],
- "network_overrun_rate": 16.01,
- "organisation": "Tasman Rail Operations Control",
- "pack_stats": {
-  "atp_trigger_rows": 770,
-  "draft_timetable_excluded": 3,
-  "gateway_ping_rows": 1560,
-  "geel_switch_week": 28,
-  "ms_converted_pings": 130,
-  "night_amalg_blocks": 960,
-  "roster_handover_rows": 16800,
-  "s1_legacy_rows": 7055,
-  "s3_legacy_rows": 4144,
-  "scada_alarm_rows": 28000,
-  "total_2027_hours_k": 58.6
- },
- "r1_scada_alarms": 28000,
- "r5_fal_composite": 1.0,
- "r7_network_subtotals": {
-  "network_overrun_rate": 16.01,
-  "split_group_annual_overruns": 515.4,
-  "split_group_mean_rate": 23.2,
-  "total_network_annual_overruns": 938.1
- },
- "r8_tier_call": [
-  "ALBU-FRT: Routine Monitoring",
-  "BALL-COR: Console Split & Roster Redesign",
-  "BEND-LIN: Console Split & Roster Redesign",
-  "GEEL-COR: Targeted Roster Stagger",
-  "GIPP-REG: Console Split & Roster Redesign",
-  "MEL-EAST: Targeted Roster Stagger",
-  "MEL-WEST: Targeted Roster Stagger"
- ],
- "routes": {
-  "S1_S2_lost": {
-   "c1": 0.0,
-   "c2": 8.25,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 6.95,
-    "BALL-COR": 16.87,
-    "BEND-LIN": 9.59,
-    "GEEL-COR": 23.35,
-    "GIPP-REG": 22.63,
-    "MEL-EAST": 43.28,
-    "MEL-WEST": 38.58
-   },
-   "network_rate": 24.52,
-   "split_mean": 16.36,
-   "split_overruns": 361.8,
-   "tier_call": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Targeted Roster Stagger",
-    "BEND-LIN: Routine Monitoring",
-    "GEEL-COR: Console Split & Roster Redesign",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Console Split & Roster Redesign",
-    "MEL-WEST: Console Split & Roster Redesign"
-   ],
-   "total_overruns": 1437.0
-  },
-  "S1_S3_lost": {
-   "c1": 0.0,
-   "c2": 15.01,
-   "c3": 6.23,
-   "members": {
-    "ALBU-FRT": 4.31,
-    "BALL-COR": 20.55,
-    "BEND-LIN": 4.66,
-    "GEEL-COR": 19.78,
-    "GIPP-REG": 10.83,
-    "MEL-EAST": 41.91,
-    "MEL-WEST": 35.93
-   },
-   "network_rate": 21.3,
-   "split_mean": 12.01,
-   "split_overruns": 263.5,
-   "tier_call": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Routine Monitoring",
-    "GEEL-COR: Console Split & Roster Redesign",
-    "GIPP-REG: Routine Monitoring",
-    "MEL-EAST: Console Split & Roster Redesign",
-    "MEL-WEST: Console Split & Roster Redesign"
-   ],
-   "total_overruns": 1248.0
-  },
-  "S1_lost": {
-   "c1": 0.0,
-   "c2": 15.01,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.47,
-    "BALL-COR": 23.63,
-    "BEND-LIN": 7.75,
-    "GEEL-COR": 21.48,
-    "GIPP-REG": 21.15,
-    "MEL-EAST": 43.36,
-    "MEL-WEST": 36.59
-   },
-   "network_rate": 24.01,
-   "split_mean": 17.51,
-   "split_overruns": 385.5,
-   "tier_call": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Routine Monitoring",
-    "GEEL-COR: Console Split & Roster Redesign",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Console Split & Roster Redesign",
-    "MEL-WEST: Console Split & Roster Redesign"
-   ],
-   "total_overruns": 1406.9
-  },
-  "S2_S3_lost": {
-   "c1": 17.09,
-   "c2": 8.25,
-   "c3": 6.23,
-   "members": {
-    "ALBU-FRT": 6.89,
-    "BALL-COR": 13.67,
-    "BEND-LIN": 23.58,
-    "GEEL-COR": 13.74,
-    "GIPP-REG": 12.43,
-    "MEL-EAST": 13.53,
-    "MEL-WEST": 13.38
-   },
-   "network_rate": 13.81,
-   "split_mean": 16.56,
-   "split_overruns": 369.7,
-   "tier_call": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Targeted Roster Stagger",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Targeted Roster Stagger",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "total_overruns": 809.3
-  },
-  "S2_lost": {
-   "c1": 17.09,
-   "c2": 8.25,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 7.06,
-    "BALL-COR": 16.75,
-    "BEND-LIN": 26.68,
-    "GEEL-COR": 15.43,
-    "GIPP-REG": 22.75,
-    "MEL-EAST": 14.98,
-    "MEL-WEST": 14.04
-   },
-   "network_rate": 16.52,
-   "split_mean": 22.06,
-   "split_overruns": 491.7,
-   "tier_call": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Targeted Roster Stagger",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "total_overruns": 968.2
-  },
-  "S3_lost": {
-   "c1": 17.09,
-   "c2": 15.01,
-   "c3": 6.23,
-   "members": {
-    "ALBU-FRT": 4.42,
-    "BALL-COR": 20.43,
-    "BEND-LIN": 21.74,
-    "GEEL-COR": 11.86,
-    "GIPP-REG": 10.95,
-    "MEL-EAST": 13.61,
-    "MEL-WEST": 11.39
-   },
-   "network_rate": 13.3,
-   "split_mean": 17.71,
-   "split_overruns": 393.4,
-   "tier_call": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Routine Monitoring",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "total_overruns": 779.2
-  },
-  "cutoff": {
-   "c1": 0.0,
-   "c2": 5.26,
-   "c3": 6.23,
-   "members": {
-    "ALBU-FRT": 5.78,
-    "BALL-COR": 11.82,
-    "BEND-LIN": 4.74,
-    "GEEL-COR": 39.56,
-    "GIPP-REG": 11.66,
-    "MEL-EAST": 87.29,
-    "MEL-WEST": 80.75
-   },
-   "network_rate": 38.86,
-   "split_mean": 9.41,
-   "split_overruns": 207.4,
-   "tier_call": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Targeted Roster Stagger",
-    "BEND-LIN: Routine Monitoring",
-    "GEEL-COR: Console Split & Roster Redesign",
-    "GIPP-REG: Targeted Roster Stagger",
-    "MEL-EAST: Console Split & Roster Redesign",
-    "MEL-WEST: Console Split & Roster Redesign"
-   ],
-   "total_overruns": 2277.2
-  },
-  "direct": {
-   "c1": 0.0,
-   "c2": 5.26,
-   "c3": 6.23,
-   "members": {
-    "ALBU-FRT": 5.78,
-    "BALL-COR": 11.82,
-    "BEND-LIN": 4.74,
-    "GEEL-COR": 39.56,
-    "GIPP-REG": 11.66,
-    "MEL-EAST": 87.29,
-    "MEL-WEST": 80.75
-   },
-   "network_rate": 38.86,
-   "split_mean": 9.41,
-   "split_overruns": 207.4,
-   "tier_call": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Targeted Roster Stagger",
-    "BEND-LIN: Routine Monitoring",
-    "GEEL-COR: Console Split & Roster Redesign",
-    "GIPP-REG: Targeted Roster Stagger",
-    "MEL-EAST: Console Split & Roster Redesign",
-    "MEL-WEST: Console Split & Roster Redesign"
-   ],
-   "total_overruns": 2277.2
-  },
-  "generous": {
-   "c1": 47.39,
-   "c2": 19.0,
-   "c3": 28.54,
-   "members": {
-    "ALBU-FRT": 31.97,
-    "BALL-COR": 65.81,
-    "BEND-LIN": 82.01,
-    "GEEL-COR": 89.59,
-    "GIPP-REG": 53.58,
-    "MEL-EAST": 147.19,
-    "MEL-WEST": 140.42
-   },
-   "network_rate": 91.99,
-   "split_mean": 67.13,
-   "split_overruns": 1493.6,
-   "tier_call": [
-    "ALBU-FRT: Console Split & Roster Redesign",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Console Split & Roster Redesign",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Console Split & Roster Redesign",
-    "MEL-WEST: Console Split & Roster Redesign"
-   ],
-   "total_overruns": 5390.8
-  },
-  "golden": {
-   "c1": 17.09,
-   "c2": 15.01,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.59,
-    "BALL-COR": 23.51,
-    "BEND-LIN": 24.84,
-    "GEEL-COR": 13.56,
-    "GIPP-REG": 21.27,
-    "MEL-EAST": 15.06,
-    "MEL-WEST": 12.06
-   },
-   "network_rate": 16.01,
-   "split_mean": 23.2,
-   "split_overruns": 515.4,
-   "tier_call": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "total_overruns": 938.1
-  },
-  "hedge": {
-   "c1": 5.98,
-   "c2": 10.61,
-   "c3": 9.85,
-   "members": {
-    "ALBU-FRT": 6.01,
-    "BALL-COR": 17.19,
-    "BEND-LIN": 12.92,
-    "GEEL-COR": 18.82,
-    "GIPP-REG": 15.45,
-    "MEL-EAST": 32.46,
-    "MEL-WEST": 28.86
-   },
-   "network_rate": 19.78,
-   "split_mean": 15.18,
-   "split_overruns": 336.2,
-   "tier_call": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Targeted Roster Stagger",
-    "BEND-LIN: Targeted Roster Stagger",
-    "GEEL-COR: Console Split & Roster Redesign",
-    "GIPP-REG: Targeted Roster Stagger",
-    "MEL-EAST: Console Split & Roster Redesign",
-    "MEL-WEST: Console Split & Roster Redesign"
-   ],
-   "total_overruns": 1159.1
-  },
-  "ofs_S1": {
-   "c1": 41.71,
-   "c2": 15.01,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.47,
-    "BALL-COR": 23.63,
-    "BEND-LIN": 49.46,
-    "GEEL-COR": 21.48,
-    "GIPP-REG": 21.15,
-    "MEL-EAST": 43.36,
-    "MEL-WEST": 36.59
-   },
-   "network_rate": 29.42,
-   "split_mean": 31.41,
-   "split_overruns": 702.5,
-   "tier_call": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Console Split & Roster Redesign",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Console Split & Roster Redesign",
-    "MEL-WEST: Console Split & Roster Redesign"
-   ],
-   "total_overruns": 1723.9
-  },
-  "ofs_S2": {
-   "c1": 17.09,
-   "c2": 5.14,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 6.12,
-    "BALL-COR": 13.64,
-    "BEND-LIN": 26.68,
-    "GEEL-COR": 15.27,
-    "GIPP-REG": 23.57,
-    "MEL-EAST": 17.26,
-    "MEL-WEST": 15.24
-   },
-   "network_rate": 16.7,
-   "split_mean": 21.3,
-   "split_overruns": 475.4,
-   "tier_call": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Targeted Roster Stagger",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "total_overruns": 978.4
-  },
-  "ofs_S3": {
-   "c1": 17.09,
-   "c2": 15.01,
-   "c3": 10.49,
-   "members": {
-    "ALBU-FRT": 4.48,
-    "BALL-COR": 21.35,
-    "BEND-LIN": 22.87,
-    "GEEL-COR": 12.74,
-    "GIPP-REG": 15.21,
-    "MEL-EAST": 14.37,
-    "MEL-WEST": 11.74
-   },
-   "network_rate": 14.42,
-   "split_mean": 19.81,
-   "split_overruns": 440.1,
-   "tier_call": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Targeted Roster Stagger",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "total_overruns": 844.9
-  },
-  "over_S1": {
-   "c1": 47.39,
-   "c2": 15.01,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 14.46,
-    "BALL-COR": 37.21,
-    "BEND-LIN": 55.13,
-    "GEEL-COR": 76.96,
-    "GIPP-REG": 35.83,
-    "MEL-EAST": 139.14,
-    "MEL-WEST": 131.91
-   },
-   "network_rate": 75.75,
-   "split_mean": 42.73,
-   "split_overruns": 952.1,
-   "tier_call": [
-    "ALBU-FRT: Targeted Roster Stagger",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Console Split & Roster Redesign",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Console Split & Roster Redesign",
-    "MEL-WEST: Console Split & Roster Redesign"
-   ],
-   "total_overruns": 4438.7
-  },
-  "over_S2": {
-   "c1": 17.09,
-   "c2": 19.0,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 12.69,
-    "BALL-COR": 27.5,
-    "BEND-LIN": 31.53,
-    "GEEL-COR": 20.33,
-    "GIPP-REG": 27.03,
-    "MEL-EAST": 16.22,
-    "MEL-WEST": 16.45
-   },
-   "network_rate": 21.09,
-   "split_mean": 28.69,
-   "split_overruns": 637.7,
-   "tier_call": [
-    "ALBU-FRT: Targeted Roster Stagger",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Console Split & Roster Redesign",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "total_overruns": 1235.8
-  },
-  "over_S3": {
-   "c1": 17.09,
-   "c2": 15.01,
-   "c3": 28.54,
-   "members": {
-    "ALBU-FRT": 13.99,
-    "BALL-COR": 48.11,
-    "BEND-LIN": 45.02,
-    "GEEL-COR": 19.41,
-    "GIPP-REG": 33.26,
-    "MEL-EAST": 21.95,
-    "MEL-WEST": 16.18
-   },
-   "network_rate": 27.18,
-   "split_mean": 42.13,
-   "split_overruns": 934.6,
-   "tier_call": [
-    "ALBU-FRT: Targeted Roster Stagger",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Console Split & Roster Redesign",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Console Split & Roster Redesign",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "total_overruns": 1592.5
-  },
-  "over_all": {
-   "c1": 47.39,
-   "c2": 19.0,
-   "c3": 28.54,
-   "members": {
-    "ALBU-FRT": 31.97,
-    "BALL-COR": 65.81,
-    "BEND-LIN": 82.01,
-    "GEEL-COR": 89.59,
-    "GIPP-REG": 53.58,
-    "MEL-EAST": 147.19,
-    "MEL-WEST": 140.42
-   },
-   "network_rate": 91.99,
-   "split_mean": 67.13,
-   "split_overruns": 1493.6,
-   "tier_call": [
-    "ALBU-FRT: Console Split & Roster Redesign",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Console Split & Roster Redesign",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Console Split & Roster Redesign",
-    "MEL-WEST: Console Split & Roster Redesign"
-   ],
-   "total_overruns": 5390.8
-  },
-  "reflex": {
-   "c1": 0.0,
-   "c2": 8.25,
-   "c3": 6.23,
-   "members": {
-    "ALBU-FRT": 6.78,
-    "BALL-COR": 13.79,
-    "BEND-LIN": 6.5,
-    "GEEL-COR": 21.66,
-    "GIPP-REG": 12.31,
-    "MEL-EAST": 41.83,
-    "MEL-WEST": 37.91
-   },
-   "network_rate": 21.81,
-   "split_mean": 10.87,
-   "split_overruns": 239.8,
-   "tier_call": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Targeted Roster Stagger",
-    "BEND-LIN: Routine Monitoring",
-    "GEEL-COR: Console Split & Roster Redesign",
-    "GIPP-REG: Targeted Roster Stagger",
-    "MEL-EAST: Console Split & Roster Redesign",
-    "MEL-WEST: Console Split & Roster Redesign"
-   ],
-   "total_overruns": 1278.1
-  },
-  "rigorous": {
-   "c1": 0.0,
-   "c2": 8.25,
-   "c3": 6.23,
-   "members": {
-    "ALBU-FRT": 6.78,
-    "BALL-COR": 13.79,
-    "BEND-LIN": 6.5,
-    "GEEL-COR": 21.66,
-    "GIPP-REG": 12.31,
-    "MEL-EAST": 41.83,
-    "MEL-WEST": 37.91
-   },
-   "network_rate": 21.81,
-   "split_mean": 10.87,
-   "split_overruns": 239.8,
-   "tier_call": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Targeted Roster Stagger",
-    "BEND-LIN: Routine Monitoring",
-    "GEEL-COR: Console Split & Roster Redesign",
-    "GIPP-REG: Targeted Roster Stagger",
-    "MEL-EAST: Console Split & Roster Redesign",
-    "MEL-WEST: Console Split & Roster Redesign"
-   ],
-   "total_overruns": 1278.1
-  }
- },
- "s1_params": {
-  "desks": {
-   "ALBU-FRT": {
-    "mu": 1.8457033272580063,
-    "p15": 0.00975,
-    "sig": 0.37823962441812226
-   },
-   "BALL-COR": {
-    "mu": 1.875626189259508,
-    "p15": 0.01925,
-    "sig": 0.40227100416693534
-   },
-   "BEND-LIN": {
-    "mu": 2.13698675964012,
-    "p15": 0.09935199753065616,
-    "sig": 0.44431997216604535
-   },
-   "GEEL-COR": {
-    "mu": 2.0415519243578197,
-    "p15": 0.044,
-    "sig": 0.3926717452197654
-   },
-   "GIPP-REG": {
-    "mu": 1.9018492938868632,
-    "p15": 0.02275,
-    "sig": 0.39671879974486773
-   },
-   "MEL-EAST": {
-    "mu": 2.086260708646255,
-    "p15": 0.05725,
-    "sig": 0.3895696723919842
-   },
-   "MEL-WEST": {
-    "mu": 2.072157182526241,
-    "p15": 0.04925,
-    "sig": 0.39677741196791705
-   }
-  },
-  "gw": {
-   "0": [
-    0.4638307136950392,
-    2.8791255886841123,
-    0.8303685606397185
-   ],
-   "1": [
-    0.28443406328769605,
-    0.5553197109903212,
-    0.5909548215301521
-   ],
-   "2": [
-    0.28880265409627726,
-    1.0858005794487058,
-    0.14396229141679592
-   ]
-  }
- },
- "s2_params": {
-  "kappa_hat": 0.06194232807301316,
-  "lam_hat": [
-   0.1651344032192683,
-   0.02126775556561094,
-   0.2913837281864906,
-   0.26944097511031656,
-   1.5129234673732237,
-   0.19438241591493682,
-   0.28633303523834275
-  ]
- },
- "s3_params": {
-  "ALBU-FRT": [
-   -4.840488863272278,
-   1.5207207534830534,
-   1.9045833182993446,
-   -0.6282558100534142,
-   -0.07910692887443972
-  ],
-  "BALL-COR": [
-   -4.554640011683438,
-   0.9237284450362627,
-   1.0487465022634839,
-   1.3137869466146435,
-   0.19735455480817082
-  ],
-  "BEND-LIN": [
-   -4.340624240707446,
-   1.1264485724005444,
-   0.979007703310545,
-   0.7640990162709861,
-   0.25313468331602546
-  ],
-  "GEEL-COR": [
-   -4.590445462404696,
-   1.442620376775148,
-   1.4666901930285619,
-   -0.7857558602197919,
-   -0.033007694620214224
-  ],
-  "GIPP-REG": [
-   -4.396516885916707,
-   1.6330896909141965,
-   1.676599465973525,
-   -0.5567499745210014,
-   0.0024752312625057915
-  ],
-  "MEL-EAST": [
-   -5.256695238297498,
-   1.7184632526157324,
-   1.6372357978259025,
-   -0.7578466512864249,
-   0.40497387546181784
-  ],
-  "MEL-WEST": [
-   -4.391202772003446,
-   0.6441444851578992,
-   0.37604576611226276,
-   0.44237533794342937,
-   0.18641785132356017
-  ]
- },
- "seed": 5057,
- "split_group_annual_overruns": 515.4,
- "split_group_mean_rate": 23.2,
- "split_mean_band": [
-  21.75,
-  23.72
- ],
- "split_ov_band": [
-  483.4,
-  526.9
- ],
- "task": "ag_task5",
- "tier_call": [
-  "ALBU-FRT: Routine Monitoring",
-  "BALL-COR: Console Split & Roster Redesign",
-  "BEND-LIN: Console Split & Roster Redesign",
-  "GEEL-COR: Targeted Roster Stagger",
-  "GIPP-REG: Console Split & Roster Redesign",
-  "MEL-EAST: Targeted Roster Stagger",
-  "MEL-WEST: Targeted Roster Stagger"
- ],
- "tier_groups": {
-  "routine": [
-   "ALBU-FRT"
-  ],
-  "split": [
-   "BEND-LIN",
-   "BALL-COR",
-   "GIPP-REG"
-  ],
-  "stagger": [
-   "MEL-EAST",
-   "GEEL-COR",
-   "MEL-WEST"
-  ]
- },
- "tier_lines": [
-  11.0,
-  18.0
- ],
- "tot_ov_band": [
-  896.7,
-  961.0
- ],
- "total_network_annual_overruns": 938.1,
- "variants": [
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 15.01,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.59,
-    "BALL-COR": 23.51,
-    "BEND-LIN": 24.84,
-    "GEEL-COR": 13.56,
-    "GIPP-REG": 21.27,
-    "MEL-EAST": 15.06,
-    "MEL-WEST": 12.06
-   },
-   "name": "V01_base",
-   "network_rate": 16.01,
-   "split_mean": 23.2,
-   "split_overruns": 515.4,
-   "total_overruns": 938.1
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.1,
-   "c2": 15.01,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.59,
-    "BALL-COR": 23.51,
-    "BEND-LIN": 24.85,
-    "GEEL-COR": 13.56,
-    "GIPP-REG": 21.27,
-    "MEL-EAST": 15.06,
-    "MEL-WEST": 12.06
-   },
-   "name": "V02_s1_huber_gw",
-   "network_rate": 16.01,
-   "split_mean": 23.21,
-   "split_overruns": 515.5,
-   "total_overruns": 938.2
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.1,
-   "c2": 15.01,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.59,
-    "BALL-COR": 23.51,
-    "BEND-LIN": 24.85,
-    "GEEL-COR": 13.56,
-    "GIPP-REG": 21.27,
-    "MEL-EAST": 15.06,
-    "MEL-WEST": 12.06
-   },
-   "name": "V03_s1_softl1_gw",
-   "network_rate": 16.01,
-   "split_mean": 23.21,
-   "split_overruns": 515.5,
-   "total_overruns": 938.2
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 15.01,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.59,
-    "BALL-COR": 23.51,
-    "BEND-LIN": 24.84,
-    "GEEL-COR": 13.56,
-    "GIPP-REG": 21.27,
-    "MEL-EAST": 15.06,
-    "MEL-WEST": 12.06
-   },
-   "name": "V04_s1_poly2_gw",
-   "network_rate": 16.01,
-   "split_mean": 23.21,
-   "split_overruns": 515.4,
-   "total_overruns": 938.1
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 15.01,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.59,
-    "BALL-COR": 23.51,
-    "BEND-LIN": 24.84,
-    "GEEL-COR": 13.65,
-    "GIPP-REG": 21.27,
-    "MEL-EAST": 15.44,
-    "MEL-WEST": 12.25
-   },
-   "name": "V05_s1_exp_gw",
-   "network_rate": 16.12,
-   "split_mean": 23.2,
-   "split_overruns": 515.4,
-   "total_overruns": 944.6
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.39,
-   "c2": 15.01,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.59,
-    "BALL-COR": 23.51,
-    "BEND-LIN": 25.13,
-    "GEEL-COR": 13.56,
-    "GIPP-REG": 21.27,
-    "MEL-EAST": 15.06,
-    "MEL-WEST": 12.06
-   },
-   "name": "V06_s1_loglog_tail",
-   "network_rate": 16.05,
-   "split_mean": 23.3,
-   "split_overruns": 517.7,
-   "total_overruns": 940.3
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 15.01,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.82,
-    "BALL-COR": 23.51,
-    "BEND-LIN": 24.84,
-    "GEEL-COR": 13.71,
-    "GIPP-REG": 21.0,
-    "MEL-EAST": 14.68,
-    "MEL-WEST": 13.05
-   },
-   "name": "V07_s1_ln_param",
-   "network_rate": 16.12,
-   "split_mean": 23.12,
-   "split_overruns": 513.4,
-   "total_overruns": 944.9
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 16.49,
-   "c2": 15.01,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.59,
-    "BALL-COR": 23.51,
-    "BEND-LIN": 24.24,
-    "GEEL-COR": 13.56,
-    "GIPP-REG": 21.27,
-    "MEL-EAST": 15.06,
-    "MEL-WEST": 12.06
-   },
-   "name": "V08_s1_atp_blend",
-   "network_rate": 15.93,
-   "split_mean": 23.01,
-   "split_overruns": 510.9,
-   "total_overruns": 933.5
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 15.0,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.58,
-    "BALL-COR": 23.51,
-    "BEND-LIN": 24.84,
-    "GEEL-COR": 13.56,
-    "GIPP-REG": 21.27,
-    "MEL-EAST": 15.06,
-    "MEL-WEST": 12.06
-   },
-   "name": "V09_s2_negbin",
-   "network_rate": 16.01,
-   "split_mean": 23.21,
-   "split_overruns": 515.4,
-   "total_overruns": 938.1
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 14.99,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.58,
-    "BALL-COR": 23.49,
-    "BEND-LIN": 24.85,
-    "GEEL-COR": 13.54,
-    "GIPP-REG": 21.14,
-    "MEL-EAST": 15.05,
-    "MEL-WEST": 12.06
-   },
-   "name": "V10_s2_wls",
-   "network_rate": 15.98,
-   "split_mean": 23.16,
-   "split_overruns": 514.4,
-   "total_overruns": 936.7
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 14.55,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.66,
-    "BALL-COR": 23.06,
-    "BEND-LIN": 24.8,
-    "GEEL-COR": 13.31,
-    "GIPP-REG": 20.95,
-    "MEL-EAST": 15.16,
-    "MEL-WEST": 12.09
-   },
-   "name": "V11_s2_huber",
-   "network_rate": 15.9,
-   "split_mean": 22.94,
-   "split_overruns": 509.5,
-   "total_overruns": 932.0
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 14.63,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.58,
-    "BALL-COR": 23.13,
-    "BEND-LIN": 24.74,
-    "GEEL-COR": 13.2,
-    "GIPP-REG": 20.9,
-    "MEL-EAST": 15.08,
-    "MEL-WEST": 12.1
-   },
-   "name": "V12_s2_softl1",
-   "network_rate": 15.86,
-   "split_mean": 22.92,
-   "split_overruns": 509.2,
-   "total_overruns": 929.5
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 13.88,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.47,
-    "BALL-COR": 22.39,
-    "BEND-LIN": 24.58,
-    "GEEL-COR": 13.18,
-    "GIPP-REG": 21.0,
-    "MEL-EAST": 14.96,
-    "MEL-WEST": 12.15
-   },
-   "name": "V13_s2_arctan",
-   "network_rate": 15.73,
-   "split_mean": 22.66,
-   "split_overruns": 503.4,
-   "total_overruns": 922.0
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 13.42,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.59,
-    "BALL-COR": 21.92,
-    "BEND-LIN": 24.86,
-    "GEEL-COR": 13.56,
-    "GIPP-REG": 21.34,
-    "MEL-EAST": 14.92,
-    "MEL-WEST": 12.21
-   },
-   "name": "V14_s2_shapley",
-   "network_rate": 15.82,
-   "split_mean": 22.7,
-   "split_overruns": 504.6,
-   "total_overruns": 927.3
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 15.01,
-   "c3": 16.56,
-   "members": {
-    "ALBU-FRT": 4.59,
-    "BALL-COR": 23.53,
-    "BEND-LIN": 24.86,
-    "GEEL-COR": 13.56,
-    "GIPP-REG": 21.28,
-    "MEL-EAST": 15.09,
-    "MEL-WEST": 12.06
-   },
-   "name": "V15_s3_probit",
-   "network_rate": 16.02,
-   "split_mean": 23.22,
-   "split_overruns": 515.7,
-   "total_overruns": 938.7
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 15.01,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.59,
-    "BALL-COR": 23.57,
-    "BEND-LIN": 24.89,
-    "GEEL-COR": 13.56,
-    "GIPP-REG": 21.27,
-    "MEL-EAST": 15.14,
-    "MEL-WEST": 12.07
-   },
-   "name": "V16_s3_lpm",
-   "network_rate": 16.04,
-   "split_mean": 23.24,
-   "split_overruns": 516.3,
-   "total_overruns": 939.9
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 15.01,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.59,
-    "BALL-COR": 23.5,
-    "BEND-LIN": 24.82,
-    "GEEL-COR": 13.56,
-    "GIPP-REG": 21.27,
-    "MEL-EAST": 15.06,
-    "MEL-WEST": 12.06
-   },
-   "name": "V17_s3_cloglog",
-   "network_rate": 16.0,
-   "split_mean": 23.19,
-   "split_overruns": 515.2,
-   "total_overruns": 937.8
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 15.01,
-   "c3": 16.55,
-   "members": {
-    "ALBU-FRT": 4.59,
-    "BALL-COR": 23.57,
-    "BEND-LIN": 24.87,
-    "GEEL-COR": 13.56,
-    "GIPP-REG": 21.27,
-    "MEL-EAST": 15.12,
-    "MEL-WEST": 12.06
-   },
-   "name": "V18_s3_nolen",
-   "network_rate": 16.03,
-   "split_mean": 23.24,
-   "split_overruns": 516.1,
-   "total_overruns": 939.4
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 15.01,
-   "c3": 16.72,
-   "members": {
-    "ALBU-FRT": 4.56,
-    "BALL-COR": 22.53,
-    "BEND-LIN": 24.51,
-    "GEEL-COR": 13.96,
-    "GIPP-REG": 21.44,
-    "MEL-EAST": 15.1,
-    "MEL-WEST": 13.09
-   },
-   "name": "V19_s3_pooled_fe",
-   "network_rate": 16.1,
-   "split_mean": 22.83,
-   "split_overruns": 507.1,
-   "total_overruns": 943.5
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 15.01,
-   "c3": 17.69,
-   "members": {
-    "ALBU-FRT": 4.6,
-    "BALL-COR": 22.85,
-    "BEND-LIN": 24.49,
-    "GEEL-COR": 13.8,
-    "GIPP-REG": 22.41,
-    "MEL-EAST": 15.26,
-    "MEL-WEST": 11.99
-   },
-   "name": "V20_s3_add_logit",
-   "network_rate": 16.09,
-   "split_mean": 23.25,
-   "split_overruns": 516.5,
-   "total_overruns": 942.6
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 15.01,
-   "c3": 17.7,
-   "members": {
-    "ALBU-FRT": 4.6,
-    "BALL-COR": 22.92,
-    "BEND-LIN": 24.53,
-    "GEEL-COR": 13.79,
-    "GIPP-REG": 22.42,
-    "MEL-EAST": 15.25,
-    "MEL-WEST": 11.99
-   },
-   "name": "V21_s3_add_cloglog",
-   "network_rate": 16.1,
-   "split_mean": 23.29,
-   "split_overruns": 517.4,
-   "total_overruns": 943.3
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 15.01,
-   "c3": 16.4,
-   "members": {
-    "ALBU-FRT": 4.57,
-    "BALL-COR": 23.12,
-    "BEND-LIN": 24.55,
-    "GEEL-COR": 13.42,
-    "GIPP-REG": 21.12,
-    "MEL-EAST": 14.92,
-    "MEL-WEST": 11.94
-   },
-   "name": "V22_s3_ridge",
-   "network_rate": 15.84,
-   "split_mean": 22.93,
-   "split_overruns": 509.3,
-   "total_overruns": 928.1
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.1,
-   "c2": 15.0,
-   "c3": 16.56,
-   "members": {
-    "ALBU-FRT": 4.58,
-    "BALL-COR": 23.52,
-    "BEND-LIN": 24.87,
-    "GEEL-COR": 13.56,
-    "GIPP-REG": 21.28,
-    "MEL-EAST": 15.08,
-    "MEL-WEST": 12.06
-   },
-   "name": "V23_joint_a",
-   "network_rate": 16.02,
-   "split_mean": 23.22,
-   "split_overruns": 515.9,
-   "total_overruns": 938.8
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.09,
-   "c2": 13.42,
-   "c3": 17.69,
-   "members": {
-    "ALBU-FRT": 4.6,
-    "BALL-COR": 21.26,
-    "BEND-LIN": 24.51,
-    "GEEL-COR": 13.79,
-    "GIPP-REG": 22.48,
-    "MEL-EAST": 15.12,
-    "MEL-WEST": 12.14
-   },
-   "name": "V24_joint_b",
-   "network_rate": 15.9,
-   "split_mean": 22.75,
-   "split_overruns": 505.7,
-   "total_overruns": 931.9
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 16.49,
-   "c2": 14.99,
-   "c3": 16.4,
-   "members": {
-    "ALBU-FRT": 4.56,
-    "BALL-COR": 23.1,
-    "BEND-LIN": 23.96,
-    "GEEL-COR": 13.4,
-    "GIPP-REG": 20.99,
-    "MEL-EAST": 14.91,
-    "MEL-WEST": 11.94
-   },
-   "name": "V25_joint_c",
-   "network_rate": 15.74,
-   "split_mean": 22.68,
-   "split_overruns": 503.8,
-   "total_overruns": 922.2
-  },
-  {
-   "answer": [
-    "ALBU-FRT: Routine Monitoring",
-    "BALL-COR: Console Split & Roster Redesign",
-    "BEND-LIN: Console Split & Roster Redesign",
-    "GEEL-COR: Targeted Roster Stagger",
-    "GIPP-REG: Console Split & Roster Redesign",
-    "MEL-EAST: Targeted Roster Stagger",
-    "MEL-WEST: Targeted Roster Stagger"
-   ],
-   "c1": 17.1,
-   "c2": 13.88,
-   "c3": 17.7,
-   "members": {
-    "ALBU-FRT": 4.48,
-    "BALL-COR": 21.8,
-    "BEND-LIN": 24.29,
-    "GEEL-COR": 13.41,
-    "GIPP-REG": 22.15,
-    "MEL-EAST": 15.15,
-    "MEL-WEST": 12.08
-   },
-   "name": "V26_joint_d",
-   "network_rate": 15.82,
-   "split_mean": 22.75,
-   "split_overruns": 505.5,
-   "total_overruns": 927.3
-  }
- ],
- "writeup_metrics": {
-  "ball_lam_per10": 0.54,
-  "bendigo_p15_pct": 9.94,
-  "f1_rig_ratio": 2.8,
-  "f2_rig_ratio": 16.8,
-  "f3_rig_ratio": 121.8,
-  "hours_divisor": 1000,
-  "min_boundary_margin": 1.06,
-  "ms_divisor": 1000,
-  "perturbation_count": 6,
-  "perturbation_pct": 10,
-  "routine_count": 1,
-  "sla_sec": 15.0,
-  "split_count": 3,
-  "stagger_count": 3,
-  "suppress_cap_sec": 12.0,
-  "tier_split_min": 18.0,
-  "tier_stagger_min": 11.0,
-  "total_desks": 7,
-  "variant_count": 26,
-  "weeks_per_year": 52
- }
 }

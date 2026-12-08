@@ -1,57 +1,53 @@
 {
   "task": "ag_task5",
+  "architecture": "v2",
   "stage": "READY",
   "status": "READY",
-  "architecture": "v1",
+  "ready_date": "2026-12-08",
   "domain": "human-factors-ergonomics",
-  "subdomain": "workload-fatigue-shift-analysis",
-  "objective": "root-cause",
-  "shape": "18",
-  "card": ".claude/skills/fingerprint/cards/ag_task5.json",
-  "core_level": 5,
+  "subdomain": "safety-incident-error-analysis",
+  "analysis_type": "root-cause",
+  "answer_shape": "10 (monitoring-rule)",
+  "seed": 1547,
+  "core_pass": true,
   "v4_hardened": true,
+  "rubric": "v6",
   "deliverables": [
-    "tasman_control_fatigue_summary_2027.csv",
-    "tasman_control_fatigue_reconciliation_2027.xlsx"
+    "lpa_ergonomic_redesign_2027.xlsx"
   ],
-  "updated": "2026-12-07",
-  "spec_version": "2026-12-07-v6",
-  "gates": {
-    "full_suite": "PASS (14 gates, 0 FAIL, 3 WARN)",
-    "corelib": "CORE PASS level 5 (Holistic Audit v6: 3 hard steps 25/25/25, two-lost 35, reflex 10, cutoff 18)",
-    "steps_block_check": "PASS (3 independent steps + Combine + Alternative Answers / Paths; Critical Components removed)",
-    "figures_check": "PASS (0 absent)",
-    "audit_containers": "PASS (0 FAIL, 0 WARN)",
-    "rebuild": "PASS (byte-identical)",
-    "verify": "PASS (independent from target.zip and golden.zip)"
-  },
-  "stage4_reviews": {
-    "leak_reader": {
-      "pass": 1,
-      "verdict": "CLEAR",
-      "report": "ag_task5/leak_check_report.md",
-      "prompt_md5": "b5ba85d89bb1a40fc9e01e92c56de8f3",
-      "target_zip_md5": "6f95ba6ea1d0d7fe07df805384716c7c",
-      "unchanged_in_pass2": true
-    },
-    "determinism_judge": {
-      "pass": 2,
-      "mode": "determinism",
+  "card": ".claude/skills/fingerprint/cards/ag_task5.json",
+  "core": "ag_task5/generator/core.py",
+  "stage4": {
+    "gates": "14/14 PASS (0 FAIL; precut, effort [10.0/100 careful, 35/100 two-step-lost], tells, voice [25/25 PASS, 0 WARN], leak [0 LEAK], figures, stump, steps, containers [0 FAIL/0 WARN], heart, surface, checks [1,716/1,716 Cartesian, 263 Calc formulas], verify, byte-identical rebuild)",
+    "leak_reader_pass2": "CLEAR (0 leaks across Q1-Q6, all 5 mechanical REVIEW lines ruled harmless)",
+    "determinism_judge_pass2": {
+      "report": "ag_task5/determinism_check_report_pass2.md",
       "verdict": "DETERMINISTIC",
-      "disposition": "APPROVE",
-      "report": "ag_task5/determinism_judge_report.md",
-      "submission_md5": "85fc8fd563b046cdb76419087f9c7a5c",
-      "figures_checked": 82,
-      "mismatches": 0,
-      "forks_tested": 55,
-      "unpinned_forks": 0,
-      "defensible_tier_flips": 0,
-      "pass1_fixes_verified": [
-        "Aligned Step 3 BALL-COR lambda prose to exact /10 Poisson MLE (0.540)",
-        "Added cooperative Shapley night attribution, desk-specific additive GLMs, and Ridge L2 interaction logit to 26-variant battery",
-        "Zero changes to target.zip or golden.zip"
-      ],
-      "batch5_2026_12_07_upgrade": "Tightened prompt.txt to single-question 0-signal natural wording and upgraded core.py, effort.json, DESIGN_NOTE.md, and submission.md to the 2026-12-07 Batch 5 / Holistic Audit v6 spec (14/14 gates PASS, target.zip and golden.zip unchanged)"
+      "disposition": "FIX_NOW (applied cleanly: expanded blind variant battery to 37 variants / 1,716 Cartesian combos including prop_order_log_poisson, single_sku_min_log, 36-mo badge_km_eom, 0.9590 tooling duty scaling, duty_scaled_cell_fe, and unpooled_cell_rates + Rule 5 wording clarifications; prompt.txt and target.zip bit-for-bit untouched)",
+      "correctness": "correct",
+      "figures_checked": "28/28 headline figures exact (0.00 discrepancy)",
+      "decision_reproduces": "yes",
+      "determinism": "pinned (0/2,940 Cartesian audit call flips; 0/1,716 generator Cartesian flips; 0/6 +/-5% perturbation flips)",
+      "giveaway_check": "clean"
+    },
+    "manifest_md5": {
+      "prompt.txt": "6b7e8b798129198fd24077240e40f55b",
+      "target.zip": "3a6454aaba9f7c1cdd3a3b20911c58b7",
+      "golden.zip": "a55a00c1382fee177e3a1b2227c6dbf8",
+      "submission.md": "59d61fa4f7b78e8781dec7b9ae51bf16"
     }
+  },
+  "runs": {
+    "files": [],
+    "void": [
+      "runs/arch1_run1.md"
+    ]
+  },
+  "v1_archived": {
+    "date": "2026-12-08",
+    "runs": [
+      "runs/arch1_run1.md"
+    ],
+    "verdict": "REDESIGN (Run 1 cracked all three v1 mechanisms in 26 min and classified 6/7 desks right; reflexes logged as R110-R112)"
   }
 }
