@@ -24,6 +24,10 @@ def f1(x):
     return "{:,.1f}".format(x)
 
 
+def f4(x):
+    return "%.4f" % x
+
+
 def f3(x):
     return "%.3f" % x
 
@@ -134,6 +138,9 @@ def blocks(F):
       "(mean %.2f), drawn down before arrears start."
       % (f3(F["step1_routes"]["hurried"]["Variable owner-occupier"]), f1(D["advance_share_pct"]),
          n0(st["variable_loans"]), st["advance_mean"]))
+    po = B["payouts"]
+    assert all(abs(po[b]["book_2023_26"] - B["fitted"]["payout_by_book"][b]) < 1e-9 for b in po), po
+    assert all(po[b]["io_2022"] is None or po[b]["io_2022"] > 3 * po[b]["io_2023_26"] for b in po), po
     w("3. Fitted on the tape and ledger a monthly chance of stopping by book, with multipliers of %.2f and %.2f for "
       "grades 1 and 3, %.2f for standing over-payers and %.2f for borrowers already behind, and a resume rate by "
       "months stopped (%s of %s resumed in the first month, %s of %s in the second). A standing over-payer is a "
@@ -143,12 +150,22 @@ def blocks(F):
       "standard variable loans, while %s hold an instruction above today's instalment, most only because the 2026 "
       "cuts left it where it was. Those stop at the base rate: from August to December 2026, %d stops in %s of their "
       "loan-months paying on time against %.1f expected at the base rate and %.1f under the over-payer multiplier, "
-      "and %d stops by standing over-payers in %s against %.1f under it."
+      "and %d stops by standing over-payers in %s against %.1f under it. A loan also leaves by paying out: each "
+      "book's monthly payout rate is the share of its loan-months from January 2023 to December 2026 that end in a "
+      "payout, both repayment types (%s to %s, %s on Construction and land); interest-only loans paid out at %s to %s "
+      "a month in 2022, while they were rolled into new terms, and at their book's principal-and-interest rate since "
+      "(Construction and land %s against %s)."
       % (fit["grade"][0], fit["grade"][2], fit["over_payer"], fit["behind"], n0(g["1"]["resumed"]),
          n0(g["1"]["stopped"]), n0(g["2"]["resumed"]), n0(g["2"]["stopped"]), sweep, n0(op["standing"]),
          n0(op["variable_loans"]), n0(op["instruction_above"]), oc["cut_only"]["stops"],
          n0(oc["cut_only"]["loan_months"]), oc["cut_only"]["expected_base"], oc["cut_only"]["expected_multiplier"],
-         oc["standing"]["stops"], n0(oc["standing"]["loan_months"]), oc["standing"]["expected_multiplier"]))
+         oc["standing"]["stops"], n0(oc["standing"]["loan_months"]), oc["standing"]["expected_multiplier"],
+         f4(min(po[b]["book_2023_26"] for b in po if b != "Construction and land")),
+         f4(max(po[b]["book_2023_26"] for b in po if b != "Construction and land")),
+         f4(po["Construction and land"]["book_2023_26"]),
+         f3(min(po[b]["io_2022"] for b in po if po[b]["io_2022"] is not None)),
+         f3(max(po[b]["io_2022"] for b in po if po[b]["io_2022"] is not None)),
+         f4(po["Construction and land"]["io_2023_26"]), f4(po["Construction and land"]["pi_2023_26"])))
     pn = B["pinned_no_gain"]
     assert pn["others_same"], pn
     w("4. Ran each loan through 2027 from its own advance, months stopped and arrears at balance-date settings, "
@@ -172,8 +189,8 @@ def blocks(F):
     w("### Independent step 2: The 2027 default rate of interest-only loans, by book")
     w("")
     w("1. From `loan_register.csv` and the tape, %s interest-only loans perform at 31 December 2026, staying in their "
-      "line for life (CR-POL-14, section 5.1). Expiry dates put %s of them into conversion in 2027, against %s loans "
-      "on the tape whose interest-only period ended in 2025; with `variable_rate_history.csv` the product terms give "
+      "line for life (CR-POL-14, section 5.1). Expiry dates put %s of them into conversion in 2027, against %s "
+      "conversions in 2025 (loans still on the tape in the month their interest-only period ended); with `variable_rate_history.csv` the product terms give "
       "a mean step-up of %.3f in 2027 against %.3f, %.3f and %.3f for the tape's conversions of 2023, 2024 and 2025."
       % (n0(D["io_loans"]), n0(cy[2027]["loans"]), n0(cy[2025]["loans"]), cy[2027]["stepup_mean"],
          cy[2023]["stepup_mean"], cy[2024]["stepup_mean"], cy[2025]["stepup_mean"]))
@@ -206,7 +223,8 @@ def blocks(F):
     npo = [B["refused_no_payouts"]["rate"][f]["con"] for f in ("B", "C", "D")]
     w("5. Check: defaults fitted directly instead, a Poisson hazard on the %s interest-only loan-months of 2022 to 2026 "
       "(%s defaults) with terms for book, grades 1 and 3 and months since conversion (0 to 5, 6 to 11, 12 to 23, 24 "
-      "to 59, 60 on), each loan then followed through 2027 with its book's payout rate, lands inside the ranges when "
+      "to 59, 60 on), each loan then followed through 2027 with its book's payout rate (the share of the book's loan-months of "
+      "2023 to 2026 that end in a payout), lands inside the ranges when "
       "the step-up's effect is held to the first two years after conversion, decays with months since conversion "
       "(over %.0f months, the best fit) or is fitted band by band (Investor %s to %s). One effect for every month "
       "since conversion is refused: in months 24 to 59 after the conversion month (a default being a month the tape "

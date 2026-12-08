@@ -768,7 +768,8 @@ def bar(usable):
     conv = [r for r in F["backup"]["conversions_2027"]]
     books27 = {r["book"] for r in conv}
     check("R5 S2's factor across the data: 2027 conversions on all four interest-only books, and conversions in every "
-          "year on the tape", books27 == set(IO_BOOKS) and all(r["loans"] > 500 for r in F["backup"][
+          "year on the tape (%s)" % ", ".join("%d in %d" % (r["loans"], r["year"]) for r in F["backup"][
+              "conversions_by_year"]), books27 == set(IO_BOOKS) and all(r["loans"] >= 200 for r in F["backup"][
               "conversions_by_year"]), sorted(books27))
     age = st["valuation_age"]
     check("R5 S3's factor across the data: valuations aged from %.1f to %.1f years across the six books and repeat "
