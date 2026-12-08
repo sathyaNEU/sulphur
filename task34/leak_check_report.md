@@ -78,3 +78,22 @@ One isolated reader (`leak-reader`, Sonnet, medium) on a fresh scratch copy of t
 - The labour-market monitor's release calendar, the policy's approval date and the register's closures against the recovery cases: consistent, as the reader found.
 
 **To fix:** nothing.
+
+### Third read, 2026-12-08, on the re-cut after step 3 was re-drawn
+
+One isolated reader (`leak-reader`, Sonnet, medium) on a fresh scratch copy of the re-cut `prompt.txt` and `target/` (unzipped from `target.zip`). It solved nothing and computed no figure.
+
+1. **A sentence or file that says how the analysis is done:** none that names an estimator ("Documents state definitions and conventions, not an analysis procedure"). It quoted the policy's 5.2 (the default rate on balance), 7.1 (the reporting-date settings), 6.3 (the latest valuation indexed on its region's series) and the prompt's "the 2027 figures have to be estimated from the records to date" ("names no estimator"). Ruled harmless: each is the WHAT of a result, filed once at authority; none says how a default rate or a loss given default is estimated.
+2. **A file that ranks or scores the books:** none; the carried allowance workbook gives the amounts only.
+3. **A helper-only file:** none ("Every file has a bank-side purpose"); it read the broker commissions, the labour-market monitor and the payment exceptions ledger as ordinary records or distractors (the exceptions ledger is a working record step 1 reads) and the code table as a plain code list.
+4. **A figure or name that reads as the answer:** none; the only amounts shipped are the carried allowances, the comparator the prompt names.
+5. **Filed sentences read literally:** the policy's 2.1 and 2.2 (loans performing at the reporting date; lending settled after it outside the measure), 3.2 (a reinstated default counts), 4.1 (exposure the scheduled balance, payments in advance not deducted), 5.1 (the interest-only line for a loan's whole life), 5.2 and 5.3 (a balance-weighted default rate; each line's balance times its rate, times the book's loss given default), 6.1 and 6.2 (a balance-weighted loss given default; nil on reinstatement; balance plus default interest plus costs less proceeds, floored at nil), 6.3 (the price fetched at the mortgagee sale, the indices held at their reporting-date levels up to the sale), 7.1 (no approved forecast; the rate, the indices and each repayment instruction held), 8.2 (hold from 80 to 120 per cent inclusive, book by book) and the product terms' 5.2 (default interest at 8 per cent a year on the balance at default). Checked in the main thread: each literal reading is the golden's basis (the exposure is the tape's `sched_balance`, the interest-only line is by product, the sale is priced at the held indices), so no fork.
+6. **One thing:** none ("none that settles the task ... It still leaves the estimation open"). The nearest it named is the policy's sections 5 to 8, the measure and the decision rule; it reads the default rates as analysis, the loss given default as the policy's formula with its inputs to model, and the call as the policy's tolerance applied to the estimates. Nothing read as planted.
+
+**The REVIEW line handed over:** `loan_register.csv`, 9,451 dates after 2027-01-08: harmless, every one an `io_expiry_date` (settlement plus five years, the product terms' 3.1); no settlement or closed date passes it.
+
+**Realism notes, each checked in the main thread:**
+- `variable_rate_history.csv` runs from October 2023 to July 2026 with no row between: it lists rate changes by effective date (16 rows), so a period with no change has no row. Harmless.
+- Three date formats (the tape's day-first dates, the valuation register's DD-Mon-YYYY, ISO elsewhere), the exceptions ledger's January 2027 postings, the tape's processing stamps from 1 January 2027, the monitor's 18 December 2026 release and the price index's December 2026 value: each source system's own export, consistent with the pull on 8 January 2027, as the reader found. Harmless.
+
+**To fix:** nothing.
