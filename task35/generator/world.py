@@ -40,6 +40,19 @@ TOWNS = ["Bedford", "Basingstoke", "Lincoln", "Harrogate", "Chelmsford", "Worces
          "Northampton", "Wakefield", "Chesterfield", "Macclesfield", "Huddersfield", "Lancaster", "Carlisle",
          "Exeter", "Yeovil", "Cheltenham", "Swindon", "Reading", "Canterbury", "Bath", "Stockport", "Warrington"]
 FORMATS = ["High street", "Retail park", "Shopping centre"]
+AREA = {  # Pellbrook's five trading areas
+    "Bedford": "East", "Basingstoke": "South East", "Lincoln": "Midlands", "Harrogate": "North",
+    "Chelmsford": "East", "Worcester": "Midlands", "Taunton": "South West", "Shrewsbury": "Midlands",
+    "Kettering": "Midlands", "Salisbury": "South West", "Loughborough": "Midlands", "Stafford": "Midlands",
+    "Guildford": "South East", "Peterborough": "East", "Ipswich": "East", "Colchester": "East",
+    "Darlington": "North", "Doncaster": "North", "Gloucester": "South West", "Hereford": "Midlands",
+    "Banbury": "South East", "Aylesbury": "South East", "Maidstone": "South East", "Tunbridge Wells": "South East",
+    "Northampton": "Midlands", "Wakefield": "North", "Chesterfield": "Midlands", "Macclesfield": "North",
+    "Huddersfield": "North", "Lancaster": "North", "Carlisle": "North", "Exeter": "South West",
+    "Yeovil": "South West", "Cheltenham": "South West", "Swindon": "South West", "Reading": "South East",
+    "Canterbury": "South East", "Bath": "South West", "Stockport": "North", "Warrington": "North",
+}
+
 
 
 @functools.lru_cache(maxsize=1)
@@ -60,7 +73,8 @@ def stores():
         out[s] = {"store": s, "pos_no": n, "branch": "PB-%d" % n, "town": str(towns[i]), "format": fmt,
                   "opened": int(rs.choice([1987, 1991, 1994, 1998, 2001, 2003, 2006, 2009, 2012, 2015, 2018])),
                   "tills": int(W["tills"][s]), "studio": s in W["ledger"]["studios"],
-                  "area": ["North", "Midlands", "South East", "South West", "East"][int(rs.integers(0, 5))]}
+                  "area": AREA[str(towns[i])]}
+        rs.integers(0, 5)  # kept, so the later stores' formats and years keep their draws
     return out
 
 

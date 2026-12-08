@@ -101,8 +101,7 @@ def policy(out):
                ["Deposit on a cancelled special order", "6", "the service desk till"]], [62, 20, 70], cell, hdr),
         Spacer(1, 4),
         Paragraph("4. Web orders", h2),
-        p("4.1 A web order may be returned by post to the distribution centre or handed back at any store, within "
-          "28 days of delivery."),
+        p("4.1 A web order may be returned by post to the distribution centre or handed back at any store."),
         p("4.2 A web order handed back in a store is refunded at the till as a no-receipt refund, to the value of "
           "the lines handed back. The goods go back to the distribution centre with the store's next delivery."),
         Paragraph("5. Exchanges", h2),
@@ -111,7 +110,7 @@ def policy(out):
           "where it costs less the difference is refunded to store credit."),
         Paragraph("6. Special orders", h2),
         p("6.1 Sofas, chairs and made-to-measure curtains and blinds ordered through a home studio are special "
-          "orders. A deposit of 30 per cent of the order value is taken when the order is placed, and set against "
+          "orders. A deposit is taken when the order is placed, and set against "
           "the price when the customer collects."),
         p("6.2 " + LITERAL["deposit"]),
         p("6.3 Home studios record each deposit taken and each deposit used at collection in the special-order system. Finance "
