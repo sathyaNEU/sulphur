@@ -1,17 +1,17 @@
 {
  "task": "task3",
- "status": "BUILD",
+ "status": "PAUSED",
  "domain": "urban-regional-science",
  "subdomain": "municipal-service-demand-resource-allocation",
  "objective": "opportunity-sizing-decision",
- "stage": 3,
- "stage_name": "build",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-08",
  "doctrine": "throughout",
  "architecture": 3,
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
- "resume": "/build task3 from 3: re-cut the check log and step 2 per Addendum 37 (plain-clothes pairs from 30 minutes, 234,007 rows; step 2's figures and bands, the Combine, SF1 rewritten and SF27 added with its assertions, the box's hours-form routes, log(1 + h) refused with its figure, step 3's tolerance stated), every stage 3 gate, then stage 4 (leak reader and determinism judge once)",
+ "resume": "/draw task3 repair step 2: the judge's pass 4 (DETERMINISTIC, FIX_NOW) and its ruling leave step 2's stump inside its honest family's spread (the flat network factor within 0.02 to 0.09 points of the within-sweep and knot forms; any fair band puts the generous route at 51 to 54). Make the corridors' inspection mixes differ enough that the flat factor misses most corridors by three honest spreads (the riders' evasion, so the call, unchanged), remove or model the between-sweep variation the Hausman test finds, re-prove in core.py with the logit refused by its link test and the within-sweep and knot forms banded; then /build task3 from 3. Steps 1 and 3 hold.",
  "call": "fund the 2027 fare inspection program on Ashby, Brook, Calder and Garrow; not on Dunmore, Elm, Fenner or Holt",
  "core": {
   "exit": 0,
@@ -170,6 +170,10 @@
   {
    "date": "2026-12-08",
    "event": "stage 3 re-cut to Addendum 37 on core.py 4ae131a8 (seed 3301, CORE PASS level 4): inspection_checks_2024_2026.csv from the new arrays (234,007 rows, 2,855,430 riders, 4,493 paper rows in 140 sweeps, earliest plain-clothes check 30 minutes in); step 2 at 8.05, 21.03, 21.83, 5.96, 7.11, 3.24, 11.16, 5.15 with bands rounded outward (Elm 7.11, Dunmore to 6.15, Fenner to 3.39 from core's unrounded spec); battery 1,188 pairs; SF27 added with its assertions, SF1, SF16, SF18, SF20 re-derived; the box adds the hours forms free by dress, refuses log(1 + h) with its figure and states step 3's tolerance; gates --full 0 FAIL, 2 WARN; checks 184, verify PASS, rebuild byte-identical"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "PAUSED at stage 4: the judge's pass 4 DETERMINISTIC with FIX_NOW on step 2's bands; Addendum 38 (bands widened to the honest family) stopped on CORE FAIL (generous 54) and reverted; the judge's ruling refuses the logit by its link test but keeps the within-sweep and knot forms, leaving the flat network factor within 0.02 to 0.09 points; step 2 goes back to the architect"
   }
  ],
  "build": {

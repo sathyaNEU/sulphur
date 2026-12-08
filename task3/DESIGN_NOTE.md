@@ -959,3 +959,12 @@ WARN answers:
   enough for a cut-off route to land its band); pairs from half an hour at the old boarding interval (a cubic for each
   dress read Ashby 3.0 per cent high, widening every upper band of step 2 by as much); pairs from 0.75 hours (a
   quadratic for each dress 4.0 per cent high).
+- Addendum 38, step 2's bands widened to the honest family on the judge's pass 4 (the logit link, the condition effects
+  within sweeps, the knots at 1, 2 and 4 hours with the slope and bends free by dress): the flat network factor lands 6
+  of 8 step 2 figures, the generous route earns 54 and core.py fails. On the judge's ruling the logit is refused by its
+  own link test (52.2 off, p 5.1e-13, against the log link's 3.37, p 0.067), but the within-sweep design stands (a
+  Hausman test rejects the pooled hours slope, -0.135 against -0.116, chi-square 366.0 on 4 terms) and so does the
+  knot form (read standard error 10.7 times the base's, the rows keep it); bands that admit both and still exclude the
+  flat factor sit 0.02 to 0.09 points from it (Brook, Calder, Garrow), too thin to ship. Step 2's stump is worth about
+  one honest spread, not three: the corridors' inspection mixes differ too little for the flat factor to miss, and the
+  world carries between-sweep variation the golden does not model. Redraw step 2 (/draw task3 repair).
