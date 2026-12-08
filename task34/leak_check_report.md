@@ -4,7 +4,7 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: interest-only, missed, advance, balance, months, investor, valuation, variable, owner-occupier, step-up, register, result, conversion, eastlake, cohort, arrears, spread, record, history, shortfall, severity, sentence, performing, graded, principal-and-interest
+Stump terms swept: interest-only, advance, missed, balance, months, investor, valuation, variable, owner-occupier, step-up, register, result, cohort, conversion, eastlake, arrears, spread, record, history, shortfall, severity, sentence, performing, graded, principal-and-interest
 
 ## 4 design-note vocabulary (REVIEW 3)
 - **REVIEW** `collections_and_recoveries_standard.pdf`: 6 of 25 stump-paragraph terms appear (advance, balance, valuation, arrears, record, shortfall); read whether the document names the move

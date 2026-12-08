@@ -58,6 +58,8 @@ LAB3 = ["as filed", "the spread read from a table by years since valuation", "a 
         "the spread read from the sales themselves, one intercept and a slope for each class",
         "the spread read from the sales themselves, a table by years since valuation and class"]
 LAB3_CLOSED = "the cure share on every case closed by the balance date"
+LAB3_MID = "each 2027 default dated at the middle of the year, the stray read six months older at every sale"
+MID_YEAR = 0.5                          # years from the balance date to the middle of 2027
 
 
 def call_of(m, carried, tol):
@@ -185,6 +187,11 @@ def run(target, log=None):
                    % ", ".join("%g" % x for x in e[1:-1]) for e in M.SALES_BANDINGS] + [LAB3_CLOSED]
     assert len(lab3) == len(fs3) == 15
     fam3 = [M.sev_by_book(S3, M.severity(S3, F)) for F in fs3]
+    S3m = dict(S3)                                       # the sale clock: a 2027 default dated at 30 June 2027 rather
+    S3m["age"] = S3["age"] + MID_YEAR                    # than at the balance date, every valuation half a year older
+    fam3.append(M.sev_by_book(S3m, M.severity(S3m, F0)))
+    lab3.append(LAB3_MID)
+    assert len(lab3) == len(fam3) == 16
     tb = M.sev_tables(Wp, S3)
     rig3 = M.sev_by_book(S3, M.severity(S3, F0, "pooled"))
     kcal = M.sev_calibration(Wp, F0)
@@ -281,6 +288,7 @@ def run(target, log=None):
                            "ratio": {b: m_[b] / carried[b] for b in BOOKS}, "call": call_of(m_, carried, TOL),
                            "same_call": call_of(m_, carried, TOL) == gcall}
     X.update(_rivals(M, Wf, Wp, S1, S3, P0, F0, G, ecl, carried, TOL, gcall, hzd, cp, cl_late, cl_info))
+    X.update(_judge4(M, Wp, SS, S3, F0, G, ecl, carried, TOL, gcall, info))
     X["forcing"] = _forcing(M, S1, S2, S3, P0, F0, G, ecl, carried, TOL, gcall)
     X["off_basis"] = _off_basis(M, Wp, S3, F0, fs3[-1], G, RT, fam1, fam2, fam3, famM, hzd, ecl, carried, TOL, gcall,
                                 bal_pi, bal_io)
@@ -730,6 +738,106 @@ def _rivals(M, Wf, Wp, S1, S3, P0, F0, G, ecl, carried, TOL, gcall, hzd, cp, cl_
     return B
 
 
+def _sev_mean_centred(M, S, F, ratio):
+    """step 3's expected shortfall with the lognormal centred so that its mean, not its median, is the class's
+    arithmetic sale ratio times the indexed valuation at every valuation age"""
+    el = np.zeros(len(S["bal"]))
+    kap = 1.0 - F["cost_pct"]
+    crate = M.DEFAULT_RATE / 1200.0
+    for m in range(M.TS_MIN, M.TS_MAX + 1):
+        w = F["pmf"][m]
+        if w <= 0:
+            continue
+        debt = S["bal"] * (1.0 + crate * m) + F["cost_fix"]
+        v = F["strayvar"](S["pcl"], S["age"] + m / 12.0) + F["sigs"][S["pcl"]]
+        mu = np.log(S["vidx"]) + np.log(ratio[S["pcl"]]) - v / 2.0
+        sd = np.sqrt(v)
+        z = (np.log(debt / kap) - mu) / sd
+        el += w * (debt * M.ncdf(z) - kap * np.exp(mu + v / 2.0) * M.ncdf(z - sd))
+    return (1.0 - F["cure"][S["book"]]) * el / S["bal"]
+
+
+def _judge4(M, Wp, SS, S3, F0, G, ecl, carried, TOL, gcall, info):
+    """judge pass 4's rebuilds, each with the figure that rules on it: the lognormal centred on the arithmetic sale
+    ratio, who held instalments in advance in the cohorts the history routes learn from, the debit an interest-only
+    loan pays through its conversion, and the cuts the realised-loss routes take, rebuilt here from the named cuts"""
+    T = M.T
+    B = {}
+    # step 3: the log sale ratio on the years from valuation to sale, by class. A lognormal whose mean, not its median,
+    # holds each class's ratio at every age needs the log ratio to fall by half the stray each year
+    C = M.case_table(Wp)
+    sold = ~C["cured"] & (C["tres"] <= T)
+    gs = ((C["tres"] - C["tval"]) / 12.0)[sold]
+    y, pc = F0["y"], F0["ycl"]
+    assert len(y) == len(gs)
+    mm = {"slope": [], "se": [], "needs": [], "fall_needed": [], "arith_ratio": [], "geo_ratio": [], "sales": []}
+    for c in range(3):
+        m = pc == c
+        Xc = np.column_stack([np.ones(m.sum()), gs[m]])
+        bb = np.linalg.lstsq(Xc, y[m], rcond=None)[0]
+        r = y[m] - Xc @ bb
+        mm["slope"].append(float(bb[1]))
+        mm["se"].append(float(np.sqrt((r ** 2).sum() / (m.sum() - 2) / ((gs[m] - gs[m].mean()) ** 2).sum())))
+        mm["needs"].append(float(-F0["ssq"][c] / 2.0))
+        mm["fall_needed"].append(float(F0["ssq"][c] / 2.0))
+        mm["arith_ratio"].append(float(np.exp(y[m]).mean()))
+        mm["geo_ratio"].append(float(np.exp(y[m].mean())))
+        mm["sales"].append(int(m.sum()))
+    mm["z"] = [(s - n) / e for s, n, e in zip(mm["slope"], mm["needs"], mm["se"])]
+    sev = M.sev_by_book(S3, _sev_mean_centred(M, S3, F0, np.array(mm["arith_ratio"])))
+    m_ = ecl(G[1], G[2], sev)
+    mm.update({"sev": sev, "ratio": {b: m_[b] / carried[b] for b in BOOKS}, "call": call_of(m_, carried, TOL),
+               "same_call": call_of(m_, carried, TOL) == gcall})
+    B["mean_centred"] = mm
+    # step 1: in the cohorts the history routes learn from, who held instalments in advance; and who holds them today
+    rows = []
+    for t in M.COHORTS:
+        S = M.state_at(Wp, t)
+        ahead = np.isin(S["typ"], M.PI) & (S["b"] > 1e-9)
+        rows.append({"month": int(t), "ahead": int(ahead.sum()), "ahead_not_standing": int((ahead & ~S["vf"]).sum())})
+    ahead = np.isin(SS["typ"], M.PI) & (SS["b"] > 1e-9)
+    B["advance_holders"] = {"cohorts": rows, "today_ahead": int(ahead.sum()),
+                            "today_not_standing": int((ahead & ~SS["vf"]).sum()),
+                            "cohort_ahead_lo": min(r["ahead"] for r in rows),
+                            "cohort_ahead_hi": max(r["ahead"] for r in rows),
+                            "cohort_not_standing": sum(r["ahead_not_standing"] for r in rows)}
+    # step 2: the debit an interest-only loan pays, month by month on the tape (reader.io_instruction)
+    B["io_instruction"] = {k[3:]: int(v) for k, v in info.items() if k.startswith("io_")}
+    # the realised-loss routes CR-POL-14 6.4 refuses, rebuilt from the cuts the box names and held to core.py's tables
+    full = C["tdef"] <= T - M.TS_MAX
+    closed = C["tres"] <= T
+    lvr_cuts = [float(x) for x in M.LVR_EDGES[1:-1]]
+    age_cuts = [float(x) for x in M.AGE_EDGES[1:-1]]
+    min_cases = 30
+
+    def rate(m, fall):
+        return C["loss"][m].sum() / C["bal"][m].sum() if m.sum() >= min_cases else fall
+    lb, ab = np.digitize(C["lvr"], lvr_cuts), np.digitize(C["age"], age_cuts)
+    slb, sab = np.digitize(S3["lvr"], lvr_cuts), np.digitize(S3["age"], age_cuts)
+    hur, sho = np.zeros(len(S3["bal"])), np.zeros(len(S3["bal"]))
+    for reg in (0, 1):
+        allr = rate(full & (C["reg"] == reg), 0.0)
+        for j in range(len(lvr_cuts) + 1):
+            r1 = rate(full & (C["reg"] == reg) & (lb == j), allr)
+            hur[(S3["reg"] == reg) & (slb == j)] = r1
+            for a in range(len(age_cuts) + 1):
+                sho[(S3["reg"] == reg) & (slb == j) & (sab == a)] = rate(
+                    full & (C["reg"] == reg) & (lb == j) & (ab == a), r1)
+    own = np.array([C["loss"][closed & (C["book"] == i)].sum() / C["bal"][closed & (C["book"] == i)].sum()
+                    for i in range(6)])[S3["book"]]
+    tb = M.sev_tables(Wp, S3)
+    for k, v in (("hurried", hur), ("shortcut", sho), ("direct", own)):
+        assert np.allclose(v, tb[k]), k
+    import inspect
+    sp = inspect.signature(M.fit_severity).parameters
+    B["table_cuts"] = {"lvr_cuts": lvr_cuts, "age_cuts": age_cuts, "min_cases": min_cases,
+                       "resolved_cases": int(full.sum()), "closed_cases": int(closed.sum()),
+                       "sales_cuts": [[float(x) for x in sp["edges"].default[1:-1]]]
+                       + [[float(x) for x in e[1:-1]] for e in M.SALES_BANDINGS],
+                       "min_sales": int(sp["min_cell"].default)}
+    return B
+
+
 def _off_basis(M, Wp, S3, F0, Fclosed, G, RT, fam1, fam2, fam3, famM, hzd, ecl, carried, TOL, gcall, bal_pi, bal_io):
     """step 3 off the basis CR-POL-14 6.4 files, each rival with the six books over the allowance carried (steps 1 and 2
     as reviewed) and the call it would file: the loss record's tables, and the two-stage realised-loss model (the
@@ -880,7 +988,8 @@ def figures(X):
             "refused_timing_only", "refused_one_resume", "refused_one_ratio", "refused_one_stray", "refused_one_spread",
             "pinned_no_gain", "state", "conversions_2027", "conversions_by_year", "resolved", "shortfall",
             "hazard_io", "refused_one_hazard", "refused_no_payouts", "over_payers", "refused_every_over", "payout_by_state", "payouts", "sale_clock",
-            "refused_clock_mixed", "refused_day_count", "ratio_month", "refused_ratio_default", "refused_loglin")
+            "refused_clock_mixed", "refused_day_count", "ratio_month", "refused_ratio_default", "refused_loglin",
+            "mean_centred", "advance_holders", "io_instruction", "table_cuts")
     F["backup"] = clean({k: X[k] for k in keep}, 6)
     F["forcing"] = clean({"two_se_all_same": X["forcing"]["two_se_all_same"], "spread": X["forcing"]["spread"],
                           "rows": [{"input": r["input"], "step": r["step"], "letters": letters(r["call"]),
@@ -962,7 +1071,9 @@ def derive(F):
                          "one_stray_est": round(100 * B["refused_one_stray"]["est_ratio"], 1),
                          "one_resume_voo": round(100 * B["refused_one_resume"]["voo_ratio"], 1),
                          "every_over_voo": round(100 * B["refused_every_over"]["ratio"]["voo"], 1),
-                         "reset_to_due_voo": round(100 * B["pinned_no_gain"]["voo_ratio"], 1)},
+                         "reset_to_due_voo": round(100 * B["pinned_no_gain"]["voo_ratio"], 1),
+                         "advance_band_voo": round(100 * F["stump_routes"]["S1"]["shortcut"]["ratio"][
+                             "Variable owner-occupier"], 1)},
          "valuer_error_var": round(B["severity_fit"]["valuer_error"] ** 2, 4),
          "days_past_due": 90}
     return clean(D, 6)
