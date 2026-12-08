@@ -47,3 +47,26 @@ Stump terms swept: record, report, logged, channel, missed, harbour, result, bat
 ## 8 column names (clean)
 
 ## 11 prompt gate (clean)
+
+## Solver's-eye read
+
+The isolated leak reader on a scratch copy of prompt.txt and target/ (2026-12-08, as-of 2027-10-08), no solving:
+1. Method announced: none in the prompt. The files carry definitions and the device's rules (the return's note on
+   unavailable aid-hours, the standard's 3.3 and 3.4 and its solar record from 1965, the datasheet's 3.1 to 3.3), not
+   an instruction on how to estimate.
+2. Candidates ranked: none on the forward question; the monthly return's "Within target" flags are past and monthly.
+3. Helper-only artifact: none; every file fits the authority's own work, the vendor datasheet and the climate series.
+4. Answer leak: none; the returns hold historical rates, and the ask is a forward year rebuilt from raw events.
+5. Filed sentences read literally: the standard's pooled district figure against its category target, every aid held
+   to its district's category, the October year, and the return's note on how its own figures were logged; each goes
+   to the determinism judge's prompt-instruction replay.
+6. One thing: none; the nearest are the returns history (approximate on the "were" figures, not built from the raw
+   events) and the works programme's 18 Outer Banks buoys to beacons from 2027-12-01 (a filed forward change).
+Realism: none of note (the plan's provisional 2028-29 rounds, the standard's and datasheet's issue dates before the
+setting).
+
+Rulings: sweep 6, all seven files harmless (registers, schedules, event logs, a historical return and a distractor;
+none ranks the districts on the decision). Sweep 9, all three harmless (an almanac, a forward plan and a works list are
+forward by nature). Sweep 12, harmless (the standard's own tables and prose). Sweep 4, ruled by the main thread:
+harmless (the standard shares district names and record words; the datasheet describes the maker's lamp, battery-save
+and status rules and names no lantern's or depot's setting). Verdict after the read: no LEAK.
