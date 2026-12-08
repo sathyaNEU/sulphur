@@ -982,6 +982,49 @@ S2_MORE = [("chance model, 20 min, any value", dict(window=20.0, floor=0.0)),
            ("reverse-order baseline, 40 min, any value", dict(window=40.0, floor=0.0, chance="rev"))]
 
 
+S2_BASES = (("chance model", "model"), ("other till", "other"), ("reverse-order baseline", "rev"),
+            ("a week either side", "d7"), ("45 minutes either side", "m45"))
+S2_WINDOWS = (15.0, 20.0, 25.0, 30.0, 40.0)
+S2_FLOORS = (0.0, 0.6, 0.7, 0.8)
+
+
+def _floor_words(f):
+    return "any value" if f <= 0.0 else "%.1f of value" % f
+
+
+def s2_grid():
+    """The reviewer's grid: each chance basis at each window and value floor (the placebo bases also netted in
+    value cells only), less every form already listed; the gap mixture keeps its three listed forms (inside every
+    graded band at each window and floor tried)."""
+    have = {lab for lab, _ in S2_VARIANTS + S2_SCREENED + S2_REVERSE_BASE + S2_MIXTURE + S2_MORE}
+    out = []
+    for name, ch in S2_BASES:
+        for w in S2_WINDOWS:
+            for f in S2_FLOORS:
+                lab = "%s, %g min, %s" % (name, w, _floor_words(f))
+                if lab not in have:
+                    out.append((lab, dict(window=w, floor=f, chance=ch) if ch != "model" else dict(window=w, floor=f)))
+                if ch != "model":
+                    out.append((lab + ", value cells only", dict(window=w, floor=f, chance=ch, parts=False)))
+    return out, []
+
+
+def placebo_hits(pt, kw):
+    """Each refund's placebo moments for a netting's basis (the moment a week either side, 45 minutes either side,
+    at the other refund till, or the sale-then-refund pairs at its own till): whether a qualifying sale falls in the
+    window, with the refund's value cell and part of the day, over the moments the journal holds."""
+    ch = kw.get("chance", "other")
+    places = {"d7": ("d-7", "d+7"), "m45": ("m-45", "m+45"), "other": ("other",), "rev": ("own",)}[ch]
+    hits, cells, parts = [], [], []
+    for pl in places:
+        ok = pt[pl]["ok"]
+        h = _hit(pt, pl, "rev" if ch == "rev" else "fwd", kw["window"], kw["floor"])
+        hits.append(h[ok])
+        cells.append(np.digitize(pt["val"][ok], VALUE_BINS) - 1)
+        parts.append(np.digitize(pt["mod"][ok], DAY_PARTS) - 1)
+    return np.concatenate(hits), np.concatenate(cells), np.concatenate(parts)
+
+
 def stretch_pairs(pt, g0, g1, f0, f1):
     """Refund-to-sale pairs at the till with a gap in (g0, g1] minutes and a sale of f0 to f1 of the refund's value:
     forward (the sale after the refund) and reverse (the sale before it) counts."""
@@ -1111,11 +1154,35 @@ def main():
     # step 2
     pts = {s: pair_table(W, s) for s in MEMBERS}
     x_fam = {lab: {s: exchange_netted(pts[s], **kw)[0] for s in MEMBERS} for lab, kw in S2_VARIANTS}
+    grid2, mix2 = s2_grid()
     x_ref = {lab: {s: exchange_netted(pts[s], **kw)[0] for s in MEMBERS}
-             for lab, kw in S2_SCREENED + S2_REVERSE_BASE + S2_MORE}
-    for lab, kw in S2_MIXTURE:
+             for lab, kw in S2_SCREENED + S2_REVERSE_BASE + S2_MORE + grid2}
+    for lab, kw in S2_MIXTURE + mix2:
         x_ref[lab] = {s: exchange_mixture(pts[s], **kw) for s in MEMBERS}
-    s2_kw = dict(S2_VARIANTS + S2_SCREENED + S2_REVERSE_BASE + S2_MIXTURE + S2_MORE)
+    s2_kw = dict(S2_VARIANTS + S2_SCREENED + S2_REVERSE_BASE + S2_MIXTURE + S2_MORE + grid2 + mix2)
+    # a netting in value cells only assumes a refund's chance is the same at opening as at lunchtime; the basis's own
+    # placebo moments test it (a chi-square of equal chance across the three parts of the day within each value cell,
+    # pooled over the listed stores)
+    part_chance = {}
+    for lab, kw in s2_kw.items():
+        if kw.get("parts", True) is False:
+            hh, cc, dd = [], [], []
+            for st in MEMBERS:
+                a_, b_, c_ = placebo_hits(pts[st], kw)
+                hh.append(a_), cc.append(b_), dd.append(c_)
+            hh, cc, dd = np.concatenate(hh), np.concatenate(cc), np.concatenate(dd)
+            chi, df, rates = 0.0, 0, []
+            for c in np.unique(cc):
+                kc = cc == c
+                pc = float(hh[kc].mean())
+                parts_c = [d for d in np.unique(dd[kc]) if (kc & (dd == d)).sum() > 0]
+                for d in parts_c:
+                    kd = kc & (dd == d)
+                    rates.append(float(hh[kd].mean()))
+                    if 0.0 < pc < 1.0:
+                        chi += (hh[kd].sum() - pc * kd.sum()) ** 2 / (pc * (1 - pc) * kd.sum())
+                df += len(parts_c) - 1
+            part_chance[lab] = (min(rates), max(rates), chi, df)
     comp2 = {lab: completeness(pts, kw["window"], kw["floor"]) for lab, kw in s2_kw.items()}
     # a netting with one pooled rate assumes chance is the same for a cheap refund as for a dear one; the other
     # till's chance of a qualifying sale by refund value tests it (a chi-square of equal chance across the value
@@ -1148,8 +1215,11 @@ def main():
             pp = np.concatenate([chance_model(pts[st], kw["window"], kw["floor"]) for st in MEMBERS])
             dom2[key] = (float(vv[pp >= 0.9].sum() / vv.sum()), float((vv * pp).sum() / vv.sum()))
     swamped2 = {lab for lab, kw in s2_kw.items() if dom2[(kw["window"], kw["floor"])][1] >= 0.5}
+    def _chi_fails(t):
+        return t[2] > 3 * t[3] + 6 * np.sqrt(2 * t[3])
+    parted2 = {lab for lab in part_chance if _chi_fails(part_chance[lab])}
     adm2 = [lab for lab in s2_kw if all(t[3] < 3.0 for t in comp2[lab]) and lab not in swamped2 and
-            not (lab in pool_chance and pool_chance[lab][2] > 3 * pool_chance[lab][3] + 6 * np.sqrt(2 * pool_chance[lab][3]))]
+            lab not in parted2 and not (lab in pool_chance and _chi_fails(pool_chance[lab]))]
     for lab in adm2:
         x_fam.setdefault(lab, x_ref.get(lab))
     x_gold = x_fam[S2_VARIANTS[0][0]]
@@ -1248,7 +1318,9 @@ def main():
                                                                           "chance from a cheap one's"))
     print("  (S2: a netting is also refused when chance alone would pair a refund more often than not, a value-weighted "
           "chance of a qualifying sale of one half or more over the listed stores in its window at its floor: there "
-          "the excess it reads is the small difference of two large counts)")
+          "the excess it reads is the small difference of two large counts; and a netting in value cells only when "
+          "its own placebo's chance differs across the parts of the day within the value cells, by the test the "
+          "pooled rate fails)")
     for lab in s2_kw:
         if lab in pool_chance and lab not in adm2:
             continue
@@ -1257,6 +1329,9 @@ def main():
         why = ("admitted" if lab in adm2 else
                "REFUSED: chance alone pairs most of the refund value (value-weighted chance %.2f; %.1f per cent of it "
                "at a chance of 0.9 or more)" % (pb_, 100 * sh_) if lab in swamped2 else
+               "REFUSED: one rate across the day nets a lunchtime refund's chance from an opening one's (its "
+               "placebo's chance by part of the day within the value cells runs from %.2f to %.2f, chi-square of equal "
+               "chance %.0f on %d degrees of freedom)" % part_chance[lab] if lab in parted2 else
                "REFUSED: it leaves out exchanges the journal shows")
         print("  S2 %-52s %s; chance of 0.9 or more on %.1f%% of refund value, value-weighted chance %.2f (%s)" % (
             lab, "; ".join("%s %d forward, %d reverse (%.1f se)" % (w_, f_, r_, z_) for w_, f_, r_, z_ in comp2[lab]),
@@ -1310,8 +1385,7 @@ def main():
                         "routes": {"rigorous": hv, "generous": 100.0 * refund_share[s],
                                    "calibrated": 100.0 * jan_share[s],
                                    "hedge": 50.0 * (own_share[s] + refund_share[s]), "cutoff": hv}})
-    for fid, s, sent in (("x_s122", "s122", "the value of exchange legs at store s122 in 2026"),
-                         ("x_s153", "s153", "the value of exchange legs at store s153 in 2026"),
+    for fid, s, sent in (("x_s153", "s153", "the value of exchange legs at store s153 in 2026"),
                          ("x_s117", "s117", "the value of exchange legs at store s117 in 2026")):
         hv = x_route["hurried"][s]
         figures.append({"id": fid, "step": "step2", "sentence": sent, "golden": x_gold[s], "family": fam_x(s),
@@ -1364,7 +1438,7 @@ def main():
                                 "rule finds chance pairs",
                "steps_left": 4, "precedents": ["N07", "L57"],
                "sides": {"over": over["S2"]}, "one_fact_shortcut": {"members": ofs["S2"], "figures": {
-                   "x_s122": x_route["strict"]["s122"], "x_s153": x_route["strict"]["s153"],
+                   "x_s153": x_route["strict"]["s153"],
                    "x_s117": x_route["strict"]["s117"]}}},
     }
     steps = {"step1": {"title": "each store's share of the chain's in-store web returns", "stumps": ["S1"]},
@@ -1421,7 +1495,7 @@ def main():
     print("  share %: " + "; ".join("%s%s %.3f with, %.3f without" % (s, "*" if s in ("s104", "s122", "s131") else "",
                                                                      100 * q_gold[s], 100 * q0[s]) for s in MEMBERS))
     print("  exchange legs: " + "; ".join("%s%s %.2f with, %.2f without" % (
-        s, "*" if s in ("s117", "s122", "s153") else "", x_gold[s], x0[s]) for s in MEMBERS))
+        s, "*" if s in ("s117", "s153") else "", x_gold[s], x0[s]) for s in MEMBERS))
     print("  step 3 reads the special-order ledger only (no refund line, no till journal, no web series): "
           "every lattice point and route files %s" % "; ".join("%s %.2f" % (s, d_gold[s]) for s in STUDIO_MEMBERS))
     print("  step 3 hurried: taken less applied (balances left out) %s; deposits taken in 2026 on orders with no "
