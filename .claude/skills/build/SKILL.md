@@ -56,23 +56,23 @@ holds.
    or a new `stump-architect` briefed with the note and the failing figure). Never widen a margin, narrow a rival,
    file a method or add an effect to get a gate through.
 3. **Stage 3 is left only when the free gates are green**: `python3 .claude/skills/build-pipeline/gates.py taskNN
-   --full` (generator checks with every fork and the bar block R1 to R7 asserted, `verify`, two byte-identical
-   builds, `effort.py` agreeing with the note, `figures_check.py`, `leak.py`, `audit_containers.py`, `construction_tells.py`,
+   --full` (generator checks with every fork and the bar block R1 to R7 asserted, `verify`, two byte-identical builds,
+   `effort.py` agreeing with the note, `figures_check.py`, `leak.py`, `audit_containers.py`, `construction_tells.py`,
    `guard.py surface` and `heart`), plus the realism sweep.
 4. **Stage 4 spawns two agents in one message, in the background:** the `leak-reader` agent (as the `leak-check`
-   skill's steps 3 and 4 describe; its definition sets Sonnet 5.5 at medium) and the `determinism-judge` agent in determinism mode (its
-   definition sets Opus 5.5 at high; the platform's Holistic Audit v4, Step 0, Part A and Part B: it lists the
-   deciding figures from the answer blocks, derives each from the pack before it compares, runs a fork list of
-   twelve or more in code and never prices difficulty). This invocation licenses both. While they run, bring the card current and write the pre-ship
-   check. Fix every finding from both in one generator pass; re-judge once only when a fix moved a graded figure,
-   the prompt or the pack (an answer-block edit is not re-judged); re-read only if a document or the prompt
-   changed.
+   skill's steps 3 and 4 describe; its definition sets Sonnet 5.5 at medium) and the `determinism-judge` agent in
+   determinism mode (its definition sets Opus 5.5 at high; the platform's Holistic Audit v6, Step 0, Part A and Part
+   B: it lists the deciding figures from the answer blocks, derives each from the pack before it compares, runs a fork
+   list of twelve or more in code, runs the Alternative Answers / Paths box's valid routes and checks its wrong
+   approaches' pins, checks every seed, and never prices difficulty). This invocation licenses both. While they run,
+   bring the card current and write the pre-ship check. Fix every finding from both in one generator pass; re-judge
+   once only when a fix moved a graded figure, the prompt or the pack (an answer-block edit is not re-judged); re-read
+   only if a document or the prompt changed.
 5. **Stage 5, READY.** Every gate re-runs on the final cut (`gates.py taskNN`: `precut.py`, `effort.py`,
-   `voice-check.py`, `leak.py`, `guard.py heart` and `surface`, `figures_check.py`, `audit_containers.py`); nothing
-   is handed over on a skipped gate. Cut `target.zip`
-   and the golden ZIP (exactly the files the prompt requests, each entry at its file's own save time), then run
-   `audit_containers.py taskNN` on them and stop on any FAIL (`reduce-house-fixes` H1), set `status` `READY`, commit `READY (taskNN):
-   <call>` and push.
+   `voice-check.py`, `leak.py`, `guard.py heart` and `surface`, `figures_check.py`, `audit_containers.py`); nothing is
+   handed over on a skipped gate. Cut `target.zip` and the golden ZIP (exactly the files the prompt requests, each
+   entry at its file's own save time), then run `audit_containers.py taskNN` on them and stop on any FAIL
+   (`reduce-house-fixes` H1), set `status` `READY`, commit `READY (taskNN): <call>` and push.
 6. **Repairs of the pack, the goldens and the blocks run in this thread; repairs of the core go to the
    architect** (step 2). Spawn a fresh build agent only near the context limit, briefed with `pipeline.json`, the
    design note and the findings.

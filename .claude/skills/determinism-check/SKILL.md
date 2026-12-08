@@ -1,6 +1,6 @@
 ---
 name: determinism-check
-description: "The determinism spec for every build, result by result: what is filed literally (each result's estimand, every convention), what may stay open (the method, only when forced), the band each result carries where reasonable methods differ and the rivals run to set it, the literal-reader test, the semantic fork table, the closure moves, the generator assertions, figures.json and figures_check.py, the judge's gates A to H, and the judge run (the platform's Holistic Audit v4 through holistic.py: determinism mode before the runs, holistic mode on them). Invoke while the results chain is designed, while the generator is written and on the finished build. The judge thread is spawned only at the pipeline's judge stage, by /fix-determinism, /triage-runs or /holistic-check, or when the author asks."
+description: "The determinism spec for every build, result by result: what is filed literally (each result's estimand, every convention), what may stay open (the method, only when forced), the band each result carries where reasonable methods differ and the rivals run to set it, the literal-reader test, the semantic fork table, the closure moves, the generator assertions, figures.json and figures_check.py, the judge's gates A to H, and the judge run (the platform's Holistic Audit v6 through holistic.py: determinism mode before the runs, with the Alternative Answers / Paths box's routes run and pinned and every random step's seed stated; holistic mode on them). Invoke while the results chain is designed, while the generator is written and on the finished build. The judge thread is spawned only at the pipeline's judge stage, by /fix-determinism, /triage-runs or /holistic-check, or when the author asks."
 ---
 
 # Determinism
@@ -21,12 +21,12 @@ row of the design note's `## Results chain`, not only to the recommendation:
 
 - **Each result is pinned** by the data or a stated convention, and its estimand (population, outcome, window, unit,
   comparison) is filed so the literal reading is the golden.
-- **Each result carries a band where reasonable methods differ.** Run every defensible rival on the clean truth
-  (the rivals file in the generator), take the band they span, and state it in the answer blocks beside the figure (the
-  prompt dictates no rounding, so the band is what the rubric grades against). The band is the client's own device ("Pin the question, the outputs and the baseline... where reasonable
-  methods differ, use a band"). A band that excludes a defensible rival is a Gate C failure on that result; a band
-  wide enough to hold the careful but hurried figure grades nothing, so the hurried figure sits outside every band by
-  a margin `checks.py` asserts.
+- **Each result carries a band where reasonable methods differ.** Run every defensible rival on the clean truth (the
+  rivals file in the generator), take the band they span, and state it in the answer blocks beside the figure (the
+  prompt dictates no rounding, so the band is what the rubric grades against). The band is the client's own device
+  ("Pin the question, the outputs and the baseline... where reasonable methods differ, use a band"). A band that
+  excludes a defensible rival is a Gate C failure on that result; a band wide enough to hold the careful but hurried
+  figure grades nothing, so the hurried figure sits outside every band by a margin `checks.py` asserts.
 - **A band is set by the rebuilds the blocks admit, each described as its code runs it.** A setting the blocks' own
   named check refuses never widens a band; it is ruled out by its figure instead (task31: a box level read half a
   transit either side, refused by its own bend check, would have lifted a load band's top past the admitted
@@ -50,7 +50,8 @@ row of the design note's `## Results chain`, not only to the recommendation:
   call holding. `effort.py` checks each side and prints the nearest distance; the judge reads the same block. A margin
   the rivals cannot cross but a 20 per cent move in one fitted input can is not forced.
 
-In the sections below, "the stump" and "the decisive step" read as any result's difficulty: the WHAT is still filed,
+In the sections below, "the stump", "the decisive step" and "the hard step" read as any result's difficulty (on the
+spec of 2026-12-07, the judgment a hard independent step turns on): the WHAT is still filed,
 the HOW still stays open, and a result whose difficulty a filing hands over is a fork or a rule, never a result.
 
 ## 1. WHAT is filed literally, HOW may stay open
@@ -99,22 +100,21 @@ meant to come from the data.
 **What the portal's judges sent back, and the closures that held** (the 10-30 record; `stumping` Part 4 carries the
 pin rule). Nine of eighteen portal returns on builds later approved were determinism returns, in two shapes with
 opposite remedies. **(a) A judge reading an inert convention as a fork** (a raising basis in hours against landed
-weight; a report arriving in its components; class- and age-adjusted transport on 60-day bands; the season
-of a catch-up row): closed by asserting in `checks.py` that the convention never moves
-the call, or by one WHAT sentence in the organisation's voice (a working agreement counts a report once; a
-register header files the payment schedule), with every graded figure frozen (`freeze.py` PASS). The judge's own
-suggested pin named the method or the clock every time and was refused every time (four rounds on one build; a class
-grouping, "a dwelling counts once" and a review sentence on others); the one build that took such a pin had both
-responses land the call the next round. **(b) A genuinely open method whose deciding configuration is out of
-sample** (one build's first architecture: both portal judges and then three in-house passes each found a competing model, the
-golden family's own spread 848 to 977 against a 120-item band): no filing short of the HOW closes it, so the build
-re-roots into a world where **the deciding configuration occurs in the record** and the construction is a replay of
-recorded facts (its second architecture, approved). **Grade the decision unit or the precision the data carry, never a
-filed grouping**: a nearest-100 figure 33 over its rounding line while judge rebuilds spread about 115 is fixed by
-grading the pods alone and giving the projection as a band; 16,365 passing groupings spanning 2.59 to 2.94 are
-fixed by grading whole millions; per-area figures are dropped and the total graded to the nearest 50.
-WHAT pins approved; pins naming the clock, window, grouping or test the stump rides on landed the
-call.
+weight; a report arriving in its components; class- and age-adjusted transport on 60-day bands; the season of a
+catch-up row): closed by asserting in `checks.py` that the convention never moves the call, or by one WHAT sentence in
+the organisation's voice (a working agreement counts a report once; a register header files the payment schedule),
+with every graded figure frozen (`freeze.py` PASS). The judge's own suggested pin named the method or the clock every
+time and was refused every time (four rounds on one build; a class grouping, "a dwelling counts once" and a review
+sentence on others); the one build that took such a pin had both responses land the call the next round. **(b) A
+genuinely open method whose deciding configuration is out of sample** (one build's first architecture: both portal
+judges and then three in-house passes each found a competing model, the golden family's own spread 848 to 977 against
+a 120-item band): no filing short of the HOW closes it, so the build re-roots into a world where **the deciding
+configuration occurs in the record** and the construction is a replay of recorded facts (its second architecture,
+approved). **Grade the decision unit or the precision the data carry, never a filed grouping**: a nearest-100 figure
+33 over its rounding line while judge rebuilds spread about 115 is fixed by grading the pods alone and giving the
+projection as a band; 16,365 passing groupings spanning 2.59 to 2.94 are fixed by grading whole millions; per-area
+figures are dropped and the total graded to the nearest 50. WHAT pins approved; pins naming the clock, window,
+grouping or test the stump rides on landed the call.
 
 **HOW** may stay open only when something forces it (`references/forcing-the-answer.md` Part 5): the
 design (the data's structure rules out every other method; preferred), a governing standard's general
@@ -177,33 +177,32 @@ read a load research table labelled weather-normalised that the generator had co
 either, the golden sat at the edge of every variant the platform's auditor ran, and the call was 10 or 12 feeders by
 the balance point a run chose.
 
-**The variant battery, run before anything is priced.** Every result built by a modelled transport (a response
-carried by a makeup, a rate carried by a share, a profile carried by a regression) is rebuilt across every convention
-the golden uses, the ways the field does it: each base or threshold at the values the field uses (55, 60 and 65 F
-where the world uses 58), each alternative source for the same component (a weather regression against a survey times
-a published draw), each component in and out, and a pooled against a per-group scale. Twelve variants is the floor and
+**The variant battery, run before anything is priced.** Every result built by a modelled transport (a response carried
+by a makeup, a rate carried by a share, a profile carried by a regression) is rebuilt across every convention the
+golden uses, the ways the field does it: each base or threshold at the values the field uses (55, 60 and 65 F where
+the world uses 58), each alternative source for the same component (a weather regression against a survey times a
+published draw), each component in and out, and a pooled against a per-group scale. Twelve variants is the floor and
 the full cross is the norm. Every variant files the golden call or is ruled out by named data in the fork table; the
 bands are set from the battery, never from a narrower golden family; the design note's `Variant battery:` line records
 the count and the result. On task7 architecture 12 the house judge approved on the rivals its brief named while the
 auditor's 24 variants moved two feeders across the line; measured afterwards, 96 variants gave 11 distinct funded
-sets, residential feeders moving 11 to 23 percent.
-**A random replay the golden shares with an analyst is swept over seeds and converged in the golden.** A corpus the pack
-files only by its distribution (a benchmark harness's length distribution, a simulator's noise) is a fresh draw for every
-analyst, so the golden's own seed is one draw from the spread it should centre. The battery's "another seed" is a sweep of
-the whole golden over eight seeds or more, never one alternative: on task25 one other packing seed moved the long-context
-runs' days 2.3 percent and eight seeds moved them up to 5.1, because the benchmark corpus's stream at the golden's seed sat
-2 percent off the centre (its slowest-rank cost moves 1.4 percent from stream to stream at 3e8 tokens and 0.2 at 1.2e10).
-The golden replays such a corpus at the length where its cost stops moving, asserted in `checks.py` across other streams of
-that length, and the answer block's band carries an ordinary stream's spread (5 percent on the one run that needs it).
-A build added a clause pinning the grain ("a partner's household-size band has one award level for those
-twelve months ... an award level is not taken claim month by claim month") to close a month-by-month
-reading, and the clause also said the scheme's awards are taken **at** those levels. Read literally that
-collapses the within-cell distribution the committed method depends on, so a whole cell refers or none of
-it does, and the literal answer moved two candidates away from the golden. The next isolated judge filed
-that literal answer. The pin was endorsed in
-writing as fixing the unit a level is taken at while leaving open how the distribution is recovered; it
-did not leave that open, it determined it. **The stump lives in HOW, never in WHAT.** If a literal estimand makes the call
-easy, the stump was a fork; redesign the decisive step (`stumping`), never keep the estimand vague.
+sets, residential feeders moving 11 to 23 percent. **A random replay the golden shares with an analyst is swept over
+seeds and converged in the golden.** A corpus the pack files only by its distribution (a benchmark harness's length
+distribution, a simulator's noise) is a fresh draw for every analyst, so the golden's own seed is one draw from the
+spread it should centre. The battery's "another seed" is a sweep of the whole golden over eight seeds or more, never
+one alternative: on task25 one other packing seed moved the long-context runs' days 2.3 percent and eight seeds moved
+them up to 5.1, because the benchmark corpus's stream at the golden's seed sat 2 percent off the centre (its
+slowest-rank cost moves 1.4 percent from stream to stream at 3e8 tokens and 0.2 at 1.2e10). The golden replays such a
+corpus at the length where its cost stops moving, asserted in `checks.py` across other streams of that length, and the
+answer block's band carries an ordinary stream's spread (5 percent on the one run that needs it). A build added a
+clause pinning the grain ("a partner's household-size band has one award level for those twelve months ... an award
+level is not taken claim month by claim month") to close a month-by-month reading, and the clause also said the
+scheme's awards are taken **at** those levels. Read literally that collapses the within-cell distribution the
+committed method depends on, so a whole cell refers or none of it does, and the literal answer moved two candidates
+away from the golden. The next isolated judge filed that literal answer. The pin was endorsed in writing as fixing the
+unit a level is taken at while leaving open how the distribution is recovered; it did not leave that open, it
+determined it. **The stump lives in HOW, never in WHAT.** If a literal estimand makes the call easy, the stump was a
+fork; redesign the decisive step (`stumping`), never keep the estimand vague.
 
 **Run the fork-is-the-stump test before building the repair, not after.** The test is cheap on paper and the repair
 is not. Its signature: the portal's finding is an unpinned population, and the stump sentence says the easy route
@@ -383,8 +382,25 @@ time). `precut.py` refuses an unresolved row; `checks.py` asserts every row.
   is still measured and still written down, because it sets how much of the bin the ladder may not use, but a
   build is not spent for it. The distinction is tested, never asserted: compute the estimator under every
   grouping the records allow and show the total is identical.
-- **A decisive step that ADDS A TERM TO A FITTED SPECIFICATION can never pass the bin test, and the proof is an identity rather than a measurement.** The cheap rungs file the graded figure with the term absent, and the weakest licensed member of the designed family files it with the term absent too, so (a) and (b) are the same quantity and (a) greater than (b) plus (c) is unreachable at every setting of every dial. Measured on an earlier draw at a ratio of 0.999 at both ends of a sixfold sweep: narrowed to the two forms the rigor pattern itself names, (b) 22.72 against (a) 22.75 at one end and 52.28 against 52.50 at the other, with 0 of 8 dial settings passing. The one setting that closes the family (the term's simplest shape) is the setting where the term carries nothing, 0.0059 against a rival's 0.0446, so the golden becomes the rival and there is no stump: buying separation and closing the family are the same move in opposite directions. So screen the FORM of the decisive step before any harness. Adding a control, a level, an interaction, a random effect or a contextual term is a specification extension and is closed as a class, which is most of what a multilevel or regression-shaped task type offers; what passes is a reconstruction whose arithmetic closes over rows the records supply exactly.
-- **In a fitted family, read (b) and not (c).** (c) was expected to bind on a multilevel draw and did not: it measured 3.59 bins and stayed flat across the whole dial, being the cluster-robust sampling error of the fitted coefficients carried to the graded figure by the delta method. The free parameter that kills such a build is not in the variance components, it is WHICH LEVEL the conditioning variable is centred at and WHAT SHAPE the contextual term takes, and both land in (b). One of the five licensed forms of the same construction printed the graded figure with the opposite sign, and the simplest of them forked the call itself, naming the golden's driver in 5 or 6 of 30 worlds against 30 of 30.
+- **A decisive step that ADDS A TERM TO A FITTED SPECIFICATION can never pass the bin test, and the proof is an
+  identity rather than a measurement.** The cheap rungs file the graded figure with the term absent, and the weakest
+  licensed member of the designed family files it with the term absent too, so (a) and (b) are the same quantity and
+  (a) greater than (b) plus (c) is unreachable at every setting of every dial. Measured on an earlier draw at a ratio
+  of 0.999 at both ends of a sixfold sweep: narrowed to the two forms the rigor pattern itself names, (b) 22.72
+  against (a) 22.75 at one end and 52.28 against 52.50 at the other, with 0 of 8 dial settings passing. The one
+  setting that closes the family (the term's simplest shape) is the setting where the term carries nothing, 0.0059
+  against a rival's 0.0446, so the golden becomes the rival and there is no stump: buying separation and closing the
+  family are the same move in opposite directions. So screen the FORM of the decisive step before any harness. Adding
+  a control, a level, an interaction, a random effect or a contextual term is a specification extension and is closed
+  as a class, which is most of what a multilevel or regression-shaped task type offers; what passes is a
+  reconstruction whose arithmetic closes over rows the records supply exactly.
+- **In a fitted family, read (b) and not (c).** (c) was expected to bind on a multilevel draw and did not: it measured
+  3.59 bins and stayed flat across the whole dial, being the cluster-robust sampling error of the fitted coefficients
+  carried to the graded figure by the delta method. The free parameter that kills such a build is not in the variance
+  components, it is WHICH LEVEL the conditioning variable is centred at and WHAT SHAPE the contextual term takes, and
+  both land in (b). One of the five licensed forms of the same construction printed the graded figure with the
+  opposite sign, and the simplest of them forked the call itself, naming the golden's driver in 5 or 6 of 30 worlds
+  against 30 of 30.
 - **The bin test is necessary and not sufficient, and the screens run beside it rather than after.** It prices
   the decisive move against the readings and the noise, and says nothing about whether a one-divide route is
   rank-equivalent to the golden. An earlier candidate passed it at 1.26, 1.43 and 1.27 over three seeds, with the
@@ -410,22 +426,21 @@ time). `precut.py` refuses an unresolved row; `checks.py` asserts every row.
   and computes, at least two families a competent solver would build instead, and the bucket each files.
   An earlier build's fourteen constructions converged 20 of 20 on the golden in every world tested, including the one
   two portal judges broke by building a cell model the block never considered.
-- **The call's robustness is not the figures' determinacy, and both are checked before data is cut.**
-  Where the method stays open, run every candidate the data does not close and compare two things
-  separately: which candidate it names, and what each graded figure prints. An earlier build had
-  every fit form naming the same five dwellings and the same sixth while the fourteen graded levels
-  differed by 0.9 to 1.8 dB, nine to eighteen times the printed unit, so the call was robust and every
-  graded figure was forked. A design can pass the ranking test and fail Gate C on the figures the same
-  ranking produces. Measure each figure's spread across the surviving candidates against its own printed
-  unit, at the design stage, because the cure is a different decisive step rather than a repair.
-  **The cell width comes from the precision the answer blocks print the figure at (the prompt states no
-  rounding), never from the quantity's natural unit.** For a value `v` printed to unit `u` the cell centres on `round(v/u)*u` and the distance to
-  the nearest edge is `u/2 - abs(v - round(v/u)*u)`; the second term alone is the distance to the
-  centre, and the two sum to `u/2`. Both halves of that have now been got wrong in one wave: one build
-  measured the distance to the centre and called it the edge, and another measured a fee rounded to the
-  half against the nearest whole unit, so a reported 0.38 of clearance was really 0.12, and the rates
-  then chosen to widen it put four of seven fees exactly on the boundary. Have the verifier recompute
-  the distance from the shipped figure rather than read it out of `figures.json`.
+- **The call's robustness is not the figures' determinacy, and both are checked before data is cut.** Where the method
+  stays open, run every candidate the data does not close and compare two things separately: which candidate it names,
+  and what each graded figure prints. An earlier build had every fit form naming the same five dwellings and the same
+  sixth while the fourteen graded levels differed by 0.9 to 1.8 dB, nine to eighteen times the printed unit, so the
+  call was robust and every graded figure was forked. A design can pass the ranking test and fail Gate C on the
+  figures the same ranking produces. Measure each figure's spread across the surviving candidates against its own
+  printed unit, at the design stage, because the cure is a different decisive step rather than a repair. **The cell
+  width comes from the precision the answer blocks print the figure at (the prompt states no rounding), never from the
+  quantity's natural unit.** For a value `v` printed to unit `u` the cell centres on `round(v/u)*u` and the distance
+  to the nearest edge is `u/2 - abs(v - round(v/u)*u)`; the second term alone is the distance to the centre, and the
+  two sum to `u/2`. Both halves of that have now been got wrong in one wave: one build measured the distance to the
+  centre and called it the edge, and another measured a fee rounded to the half against the nearest whole unit, so a
+  reported 0.38 of clearance was really 0.12, and the rates then chosen to widen it put four of seven fees exactly on
+  the boundary. Have the verifier recompute the distance from the shipped figure rather than read it out of
+  `figures.json`.
 - No decision metric in the prompt's own voice that a filed policy contradicts.
 - No artifact ranks the candidates on the decision and gets it wrong, except a declared wrong-basis
   distractor (`dataset-generation` §8.3) that a shipped fact rules out and that is never the stump.
@@ -443,11 +458,11 @@ disagreement per candidate (Part 6.5).
 
 ## 5. The write-up and figures.json
 
-Every figure in `submission.md` is a claim the judge recomputes: the answers the rubric owes and a
-reproducible path, nothing more (no incidental figure, no count a filed definition does not force, no
-"the readings agree" without an assertion). Blocks and wording: `submission-writeup`. The generator writes
-`<task>/generator/figures.json` (the call, each critical component, each step's result, every
-deliverable answer, as the write-up states them), and the blocks are drafted from it. Build-stage gate:
+Every figure in `submission.md` is a claim the judge recomputes: the answers the rubric owes and a reproducible path,
+nothing more (no incidental figure, no count a filed definition does not force, no "the readings agree" without an
+assertion). Blocks and wording: `submission-writeup`. The generator writes `<task>/generator/figures.json` (the call,
+each independent step's result, every route in the Alternative Answers / Paths box, every deliverable answer, as the
+write-up states them), and the blocks are drafted from it. Build-stage gate:
 
 ```
 python3 .claude/skills/determinism-check/figures_check.py taskNN   # 0 every number in blocks 1-4 is in figures.json; 1 missing; 2 no file
@@ -496,10 +511,10 @@ what the question asks, so a figure that sits in Supplementary Questions without
 asking sentence to fix its basis or its population, and a judge reads that as Gate E and
 Gate C at once. An earlier build graded a five-part decomposition and a per-fortnight shaded series the prompt
 never requested; both reproduced, and both were findings. Walk the prompt's own sentences against the
-Supplementary Questions block before the judge does: every number in it answers an ask, or it leaves. The call's components are
-different and stay in Critical Components, where they are the recommendation's working rather than an
-answer the rubric owes, and a deliverable may still carry context the prompt did not ask for as long as
-the write-up does not grade it.
+Supplementary Questions block before the judge does: every number in it answers an ask, or it leaves. A step's working is
+different and stays in that step's numbered sub-steps, where it is the step's reproducible path rather than
+an answer the rubric owes (the result line states only what the prompt asks for), and a deliverable may still
+carry context the prompt did not ask for as long as the write-up does not grade it.
 
 ## 6. The gates, in the judge's order
 
@@ -512,30 +527,35 @@ the write-up does not grade it.
 | C | Does an answer flip under an open definition, threshold, scope, window or rounding path? Literal reading first. | `underspecified_objective` |
 | D | Would rigorous solvers differ by reading a term, not by analysing? | `semantic_fork` |
 | E | Decision pinned, every ask single and precise? | `prompt_ambiguity` |
-| F | (design criterion, not the judge's) Does a careful but hurried strong model lose several results, in different areas, for analytical reasons, with the pair estimate at 50 or under (`effort.py`, `supplemental-stumping` Part 0)? | too easy |
+| F | (design criterion, not the judge's) Does a careful but hurried strong model lose several results, in different areas, for analytical reasons, with the pair estimate at 45 or under and any two hard steps lost at 45 or under (`effort.py`, `supplemental-stumping` Part 0)? | too easy |
 
-The judge's text: the platform's Holistic Audit v4 (`guidelines/client/quality-checks/holistic-audit-v4-2026-11-22.md`),
+The judge's text: the platform's Holistic Audit v6 (`guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`),
 with Gates A to E of `guidelines/determinism_judge_system_prompt.md` as its supplement in determinism mode.
 
 ## Running the judge
 
-- **What it runs: the platform's own quality check**, the Holistic Audit v4, kept verbatim at
-  `guidelines/client/quality-checks/holistic-audit-v4-2026-11-22.md` (the author's direction, 2026-11-22). `holistic.py
+- **What it runs: the platform's own quality check**, the Holistic Audit v6, kept verbatim at
+  `guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md` (the in-task check of 2026-12-07; the author's
+  direction of 2026-11-22 to replay the platform's own audit). `holistic.py
   taskNN [--mode determinism]` fills its placeholders from the task folder (the prompt, a fresh unzip of
-  `target.zip`, the four answer fields and never the Tags or the stump answer, and in holistic mode both saved
+  `target.zip`, the four answer fields (the Final Recommendation, the Supplementary Questions, the Step-by-Step and
+  the Alternative Answers / Paths box) and never the Tags or the stump answer, and in holistic mode both saved
   responses with the files each run produced) in a workspace of its own, and the `determinism-judge` follows the
   filled copy word for word. Two modes:
-  - **determinism**, before the platform's runs: Step 0, Part A and Part B (the runs' reading and the convention
-    check wait for the runs), with Gates A to E of `guidelines/determinism_judge_system_prompt.md` as the house
-    supplement. It lists the deciding figures from the blocks, **derives each from the shipped files and the
-    definitions the prompt and the documents give before it compares**, runs a fork list of twelve or more in code
-    and the strongest standard rival, and quotes a pin from the prompt or the data for every decision point that
-    could change the call, or writes NO PIN FOUND. It **never prices difficulty**: stump power, the stumping type
-    and the Sulfur standard (Gates F, G and H in the gate table) are the build's own criteria before the runs,
-    held by `precut.py`, `effort.py` and the skeleton guard.
-  - **holistic**, once both platform responses are saved: the whole audit, Step 0 to Output, its own rubric
-    built from its reproduction grading both runs, the convention check where both runs agree, Part D's depth, and
-    the audit's verdict and score (`runs/holistic_check_v4.md`).
+  - **determinism**, before the platform's runs: Step 0, Part A and Part B (the runs' reading and the convention check
+    wait for the runs), with Gates A to E of `guidelines/determinism_judge_system_prompt.md` as the house supplement.
+    It lists the deciding figures from the blocks, **derives each from the shipped files and the definitions the
+    prompt and the documents give before it compares**, runs a fork list of twelve or more in code and the strongest
+    standard rival, runs every valid route in the Alternative Answers / Paths box (each must reach the call and sit
+    inside its step's band) and checks every wrong approach's pin, checks that every random step states its seed and
+    that the call holds across seeds, and quotes a pin from the prompt or the data for every decision point that could
+    change the call, or writes NO PIN FOUND. It **never prices difficulty**: stump power, the stumping type and the
+    Sulfur standard (Gates F, G and H in the gate table) are the build's own criteria before the runs, held by
+    `precut.py`, `effort.py` and the skeleton guard.
+  - **holistic**, once both platform responses are saved: the whole audit, Step 0 to Output, the step map (C0),
+    its own rubric built from its reproduction on the v6 shape grading both runs (C1, C2), the gate below 0.50
+    (C3), Part D's independent-steps test with the obvious shortcut run on every hard step, each run's first-break
+    label, and the audit's verdict and score with the rubric table (`runs/holistic_check_v6.md`).
 - **When:** determinism mode at `/build` stage 4 (in the background beside the leak reader, after the free gates
   pass), once in `/fix-determinism`, or when the author asks in their own words; holistic mode from `/triage-runs`
   (beside `run-triage`) and `/holistic-check`. `/fix-rubric` takes the free gates and no judge.
@@ -565,24 +585,32 @@ with Gates A to E of `guidelines/determinism_judge_system_prompt.md` as its supp
   or the pack moved. **SEND_BACK** means the fork cannot be closed in the blocks: close it in the prompt or the pack
   (`/fix-determinism`), then one re-judge.
 - **The calibration record** (`references/holistic-calibration.md`): each blind replay on a cut the platform has
-  already audited, beside the platform's verdict. On the one cut so far (task9 architecture 5's first pair) the
-  replay drew the platform's verdict, score, depth and deciding fork to the figure. It was more lenient on a
-  definitional fork both runs read off a filed document's words: it ruled the fork forced by data showing that
-  reading forecasts badly, where the platform left it open. An in-house `forced` of that kind is a review risk,
-  flagged to the author, and a pin in business wording is cheap before submission.
+  already audited, beside the platform's verdict. On the one cut so far (task9 architecture 5's first pair) the replay
+  drew the platform's verdict, score, depth and deciding fork to the figure (under the v2 audit, before v6). It was
+  more lenient on a definitional fork both runs read off a filed document's words: it ruled the fork forced by data
+  showing that reading forecasts badly, where the platform left it open. An in-house `forced` of that kind is a review
+  risk, flagged to the author, and a pin in business wording is cheap before submission.
 - **After, holistic mode:** the verdict, score and must_fix list go to `pipeline.json` `holistic` and to the author,
   on top of the hand-over when the audit fails. Nothing is fixed on an in-house verdict: fixes wait for the
-  platform's audit or the author's word, and the four graded blocks stay byte-identical. The audit's bar is its
-  own (0.65, borderline from 0.60) and the house's SUBMIT bar on the platform's scores is unchanged.
+  platform's audit or the author's word, and the answer blocks stay byte-identical. The audit's bar and the
+  platform's are the same since 2026-12-07 (a mean below 0.50, exactly 0.50 fails, no tolerance), and the house's
+  SUBMIT also needs the higher-scoring run under 50.
 
 ## Checklist
 
-- [ ] Every result's estimand filed literally, unobserved members stated; method filed (then not a result's difficulty) or forced, candidates separated, asserted
-- [ ] Every result banded by the rivals run on the clean truth, the hurried figure outside the band by an asserted margin; effort.json tied to figures.json
+- [ ] Every result's estimand filed literally, unobserved members stated; method filed (then not a result's
+      difficulty) or forced, candidates separated, asserted
+- [ ] Every result banded by the rivals run on the clean truth, the hurried figure outside the band by an asserted
+      margin; effort.json tied to figures.json
 - [ ] No filed rule, basis or formula with another literal answer; `Literal reader` line written
-- [ ] `## Pinning list`: every constant the golden shares with the world filed or measured; `Variant battery:` twelve or more variants, one answer
+- [ ] `## Pinning list`: every constant the golden shares with the world filed or measured; `Variant battery:` twelve
+      or more variants, one answer
 - [ ] Semantic fork table complete, every row ruled out or convergent, the stump none of them, every row in `checks.py`
 - [ ] 22-axis closure table (`precut.py` exit 0); pins at authority; counter-pin sweep clean
 - [ ] Figures mid-bin, flip stated; checks and verifier green; rebuild byte-identical; `figures_check.py` exit 0
-- [ ] Judge run in determinism mode (the Holistic Audit v4's Step 0, Part A and Part B: each figure derived from the pack before it is compared, a pin quoted for every call-moving decision point, never pricing difficulty); FIX_NOW made; re-judged only if a graded figure, the prompt or the pack moved
-- [ ] Once both runs are saved, the holistic pass (`/triage-runs` or `/holistic-check`): verdict, score and must_fix recorded and flagged, nothing fixed on it
+- [ ] Judge run in determinism mode (the Holistic Audit v6's Step 0, Part A and Part B: each figure derived from the
+      pack before it is compared, the box's valid routes run and its wrong approaches' pins checked, every seed
+      stated, a pin quoted for every call-moving decision point, never pricing difficulty); FIX_NOW made; re-judged
+      only if a graded figure, the prompt or the pack moved
+- [ ] Once both runs are saved, the holistic pass (`/triage-runs` or `/holistic-check`): verdict, score and must_fix
+      recorded and flagged, nothing fixed on it

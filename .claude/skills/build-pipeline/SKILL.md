@@ -66,8 +66,8 @@ the idea, the generator and the gates, in that order of value, so:
   each trap's worth, the hurried, direct and most rigorous standard routes against the line, the referee's scores)
   settles the parameters in minutes and is kept: the generator imports it, so the pack and the goldens are written
   once, after the margins hold, and the build cannot drift from them. The same script prices the rubric before any
-  ask is written (what a run that loses one stump still earns), so a build that would come back from review at 70
-  dies there and not after two platform rounds.
+  ask is written (what a run that loses two hard steps still earns on the v6 shape), so a build that would come back
+  from review over the bar dies there and not after two platform rounds.
 - **One review pass.** The leak reader and the determinism judge run together, once. The judge in determinism mode
   checks determinism only and never prices difficulty; difficulty is the build's (`precut.py`, `effort.py`, the
   skeleton guard) and the platform's, whose holistic QC the judge replays on the platform's own runs once they are

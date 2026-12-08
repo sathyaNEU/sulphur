@@ -200,13 +200,15 @@ or answers a WARN.
 ## 4. The client's three hardest examples: the difficulty to match, never the chain
 
 `guidelines/client/examples/1.txt` (a retailer's falling margin per order, runs averaging 0.26), `16.txt` (a
-counselling program's committed-hours band, 0.285) and `17.txt` (a relief scheme costed from a survey, 0.31) are
-the three the author shared as the library's hardest with the phase 2 guidelines. The announcement that shipped them says "Do NOT just copy them, they are likely
-already overused stumps", and two of the three decide on closed cards (repeated exposure with a held-fixed
-projection; young cohorts with a held-fixed projection). Their skeletons are on file as `example:1`, `example:16` and `example:17`
-and the guard refuses a reskin. What they show about the kind of task wanted:
+counselling program's committed-hours band, 0.285) and `17.txt` (a relief scheme costed from a survey, 0.31) are the
+three the author shared as the library's hardest with the phase 2 guidelines. The announcement that shipped them says
+"Do NOT just copy them, they are likely already overused stumps", and two of the three decide on closed cards
+(repeated exposure with a held-fixed projection; young cohorts with a held-fixed projection). Their skeletons are on
+file as `example:1`, `example:16` and `example:17` and the guard refuses a reskin. What they show about the kind of
+task wanted:
 
-1. **Two or three decisive steps, each needing its own fitted model, on different records.** A cohort return share
+1. **Two or more hard steps, each needing its own fitted model, on different records** (inside the three or more
+   independent steps the page of 12/07 asks for). A cohort return share
    fitted for cohorts with little history and a censored fit of hours on a queue-pressure measure; a recording
    effect by days to a deadline, a second by interview length in a joint fit, a pull fitted across two start arms.
    None is one cross-tab, one filter or one document, and none borrows another's output.
@@ -296,10 +298,10 @@ different results).
 
 1. Run `skeleton.py closed` and `skeleton.py open` before the chain is written, and `skeleton.py lessons --min 1`
    for what is already taught.
-2. Choose two or three decisive steps from the open ground (Part 2's open losses, Part 5's dimensions), each with
-   its own records and its own estimator, none of them a closed card's fix (Part 1's table of fixes), and at most
-   one of them next to a card. They are independent in the client's sense: no sentence names two, and each owns a
-   figure the prompt asks for in the decision's words.
+2. Choose two or more hard steps, inside three or more independent steps, from the open ground (Part 2's open losses,
+   Part 5's dimensions), each with its own records and its own estimator, none of them a closed card's fix (Part 1's
+   table of fixes), and at most one of them next to a card. They are independent in the client's sense: no sentence
+   names two, and each owns a figure the prompt asks for in the decision's words.
 3. Keep any closed lesson as a supporting step whose omission alone leaves the golden call standing: `effort.json`
    routes carry that route and its answer, and `checks.py` asserts it.
 4. Write the Frontier check's `Closed strategies:` line (the deciding lessons and why none is on the page, the

@@ -1,6 +1,6 @@
 ---
 name: guide-to-prompt
-description: Decide what to ask, then write it. Fit the assigned Sulfur subdomain (one of 21) and a task type in it, the assigned analysis type (one of nine), and an answer that is a structured set of results in one of the client's fourteen answer shapes, with a forward-facing recommendation on top where the decision needs one; then write prompt.txt so it pins only the question, what each result is (as one to four hard, multi-faceted asks, with each decisive step's own quantity asked for in the decision's words), the deliverables by type, and never dictates rounding, names the method, the comparison, the adjustment, a step or an attached file, never warns and never says who is asking. Written short and crisp (one plain paragraph under 1,000 characters, question first, no rounding instruction), gated by voice-check.py; the author then rewrites it in their own words (the project lead runs a three-strike policy on LLM-sounding prompts) and the rewrite is re-gated.
+description: Decide what to ask, then write it. Fit the assigned Sulfur domain (one of 27: the 21 subdomains and the six Business Operations and Finance domains of 2026-12-07, or a Tasking Hub starter kit's) and a task type in it, the assigned analysis type (one of nine), and an answer that is a structured set of results in one of the client's fourteen answer shapes, with a forward-facing recommendation on top where the decision needs one; then write prompt.txt so it pins only the question, what each result is (one main recommendation, and one to four hard, multi-faceted asks, with each independent step's result asked for in the decision's words so each is graded on its own), the deliverables by type, and never dictates rounding, names the method, the comparison, the adjustment, a step or an attached file, never warns and never says who is asking. Written short and crisp (one plain paragraph under 1,000 characters, question first, no rounding instruction), gated by voice-check.py; the author then rewrites it in their own words (the project lead runs a three-strike policy on LLM-sounding prompts) and the rewrite is re-gated.
 ---
 
 # Choosing what to ask, and writing it
@@ -13,14 +13,19 @@ rewrite comes back through the gate (section 4) before upload.
 Read `references/examples.md` (the client's accepted Sulfur tasks, the model for the depth a task needs, with where
 each run went wrong) before drafting; open the two or three nearest the draw in full under
 `guidelines/client/examples/`, and the prompts of
-`1.txt`, `16.txt` and `17.txt` (the three shared as the library's hardest) for how a prompt asks for each decisive step's answer
-without naming a method. The client's guidelines of 11/20 (`guidelines/client/guidelines-2026-11-20.md`) are the
-page a prompt is reviewed against.
+`1.txt`, `16.txt` and `17.txt` (the three shared as the library's hardest) for how a prompt asks for each step's result
+without naming a method. The client's page of 12/07 (`guidelines/client/guidelines-2026-12-07.md`) is the page a
+prompt is reviewed against, and the Holistic Audit v6 reads every instruction sentence literally
+(`guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`, Part B).
 
 ## 1. The fit
 
-**One subdomain, one task type.** The author is assigned one of the 21 subdomains (`guidelines/client/domains.txt`,
-indexed in `references/domains/README.md`); pick one task type in it that serves the assigned analysis type (the card's
+**One domain, one task type.** The author is assigned one of the 27 domains: the 21 subdomains
+(`guidelines/client/domains.txt`, indexed in `references/domains/README.md`) or one of the six Business Operations and
+Finance domains of 2026-12-07 (Supply Chain & Logistics; Accounting, Audit & Compliance; Property & Real Estate
+Management; Purchasing & Procurement; Project & Administrative Operations; Retail Store Operations; filed by name in
+`vocab.json` `client_domains_batch5` until the client's page for them is filed), or a Tasking Hub starter kit, each
+used once only; pick one task type in it that serves the assigned analysis type (the card's
 `subdomain`; the guard and `precut.py` refuse one that does not). Each subdomain's client text carries two lines that
 decide fit, quoted in `references/domains/README.md`: **what makes it deep** (the judgments that make that field's
 tasks hard) and **domain fit** (what the deciding step must be). The results are drawn from the first and must
@@ -50,7 +55,7 @@ takes (any of the fourteen can fit):
 **ETL is the analysis type Mark found most closed, and conforming never decides a task on its own.** Every ETL
 driver Mark filed was one of five moves (complete a record the process could not make; re-grain or re-key onto the
 decision's unit; re-time onto the decision's calendar; recover a per-case input a second file pins; split a total
-between two causes), and a conformation call's decisive step reduces to a correction whose input is present (rule
+between two causes), and a conformation call's hard step reduces to a correction whose input is present (rule
 application), absent (not determinate) or sampled (a measurement model). Sulfur's shape 15 says the same from the
 other side: the conformed data must feed an analytical judgment that decides, such as an estimate whose uncertainty
 depends on match quality. An ETL draw names the results after the conformation (the matching rule with its
@@ -101,14 +106,14 @@ and a re-root choose them by this rule.
 
 ## 3. Writing prompt.txt
 
-**Write it the Mark way.** The author's instruction is to learn prompt writing mostly from Mark, whose prompts came out
-short, sweet and crisp: a person asking for help with a job they understand, the question first, the files wanted
+**Write it the Mark way.** The author's instruction is to learn prompt writing mostly from Mark, whose prompts came
+out short, sweet and crisp: a person asking for help with a job they understand, the question first, the files wanted
 back, each unit beside its figure, in one paragraph under 1,000 characters. **It carries no rounding instruction**
 (the author's rule since this harness's Sulfur prompts: a prompt that dictates rounding grades a run on a rounding
 convention rather than on the analysis, and runs report their own precision anyway); each graded figure's precision,
-with its band where reasonable methods differ, is stated in the answer blocks instead (`submission-writeup`). It says nothing
-a solver could use that the files do not also carry, and nothing about who is asking. The author then rewrites the
-draft for a human voice, and the rewrite comes back through the gate in rewrite mode (section 4).
+with its band where reasonable methods differ, is stated in the answer blocks instead (`submission-writeup`). It says
+nothing a solver could use that the files do not also carry, and nothing about who is asking. The author then rewrites
+the draft for a human voice, and the rewrite comes back through the gate in rewrite mode (section 4).
 
 Write it last, against the golden. Context, question, files, in one paragraph. **The ten rules:**
 
@@ -128,12 +133,12 @@ Write it last, against the golden. Context, question, files, in one paragraph. *
    footing as the golden (`stumping` Part 1b).
 10. **Run the bar check last:** does the answer ask for several results that each need their own analysis, or does
     it turn on a stated procedure, a field read correctly, a planted row, a built-in factor, one fact or one
-    decisive step? If the latter, the build is not ready, whatever the prompt says.
-11. **Read the prompt against the answer** (the guidelines of 11/20: "the prompt must not point the other way. A
-    model that follows your prompt's own words must not be marked wrong"). Take each sentence literally and follow
-    it to a figure: a window, a population, a unit, an "as of", a "for each", a stakeholder's stated belief. If the
-    literal reading lands anywhere but the golden, the sentence is rewritten or the convention is filed in a
-    document, and the judge's Gate A is run on the final wording (`determinism-check`).
+    hard step? If the latter, the build is not ready, whatever the prompt says.
+11. **Read the prompt against the answer** (the page of 12/07: "Every instruction sentence in the prompt is something
+    your golden follows literally, and a model that follows your prompt's own words must not be marked wrong"). Take
+    each sentence literally and follow it to a figure: a window, a population, a unit, an "as of", a "for each", a
+    stakeholder's stated belief. If the literal reading lands anywhere but the golden, the sentence is rewritten or
+    the convention is filed in a document, and the judge's Gate A is run on the final wording (`determinism-check`).
 
 **The prompt pins only three things**: the question (with the decision and its threshold where there is one), what
 each result is (its population, outcome, window and unit, in plain words) and the deliverables by type, and no
@@ -186,9 +191,9 @@ against the platform's 9-signal templating and AI-writing checker (and mechanica
    `"Rank every operational cause by projected 2027 excess container-days alongside its 2026 total, total 2027 network
    and remediation container-days, 2027 cost in euros overall and for designated causes, plus ..."` triggers BOTH
    *Spells out the methodology* and *Excessively wordy / over-contextualized*. State the core business decision in the
-   opening question, pin the exact column schema and the formulas that define each reported figure (never a step of the estimate) in
-   the organisation's governing charter/standard in
-   `target/`, and name only the two or three headline commercial outputs Controlling or leadership actually needs.
+   opening question, pin the exact column schema and the formulas that define each reported figure (never a step of
+   the estimate) in the organisation's governing charter/standard in `target/`, and name only the two or three
+   headline commercial outputs Controlling or leadership actually needs.
 6. **Never stack two or three deliverables in the closing sentence.** Ending on `"Put A in a CSV, build B in a
    spreadsheet, and summarize C in a short slide deck"` triggers *Closes on a list of documents*. Give each deliverable
    its own short sentence anchored to why its specific audience uses it (e.g., deck for the close-out review,
@@ -234,16 +239,15 @@ against the platform's 9-signal templating and AI-writing checker (and mechanica
 
 **What the client's reviewers return** (the project lead, 2026-11-09, verbatim in
 `guidelines/client/project-lead-review-2026-11-09.md`): "Spelling out the methodology in the prompt. Why are we
-helping the model on what they should do?"; "Naming the files that are attached... You can just say 'see attached ZIP' or nothing at all" (the house draft goes
-further and says nothing: rule 4);
-"Being overly descriptive and adding unnecessary context... Prompts should be minimally sufficient to answer the
-question"; "Stating who you are... They just go right into the problem." Most necessary context lives in the files,
-never stated in the prompt. **The three-strike policy** runs on LLM-generated prompts: a warning and a rerun of every
-model response, then one task a week, then offboarding. So the draft here is correct, leak-free and written to 0 of
-9 signals, and **the author always rewrites it in their own words** ("it takes about five minutes"), then the rewrite
-comes back through the gate. `voice-check.py` fails a prompt
-that names a file in the pack, spells out a methodology chain, or pre-diagnoses a data gap, and warns on an output
-file named where a type would do or a parallel factor triplet.
+helping the model on what they should do?"; "Naming the files that are attached... You can just say 'see attached ZIP'
+or nothing at all" (the house draft goes further and says nothing: rule 4); "Being overly descriptive and adding
+unnecessary context... Prompts should be minimally sufficient to answer the question"; "Stating who you are... They
+just go right into the problem." Most necessary context lives in the files, never stated in the prompt. **The
+three-strike policy** runs on LLM-generated prompts: a warning and a rerun of every model response, then one task a
+week, then offboarding. So the draft here is correct, leak-free and written to 0 of 9 signals, and **the author always
+rewrites it in their own words** ("it takes about five minutes"), then the rewrite comes back through the gate.
+`voice-check.py` fails a prompt that names a file in the pack, spells out a methodology chain, or pre-diagnoses a data
+gap, and warns on an output file named where a type would do or a parallel factor triplet.
 
 Sulfur's prompt module sends a prompt back when it "names the method or the trap, warns the solver, rests on a written
 procedure, allows a hedged answer, needs outside knowledge, pulls in a separate dataset or decision, or asks for more
@@ -279,44 +283,46 @@ question ("judged on the bed-days each hospital's share would free") rather than
 wording to a UK-only spelling ("with every bar showing its value", not "labelled"). One Mark prompt scored four
 of seven. `voice-check.py` counts the signals and fails at two.
 
-**The results and the asks.** The prompt makes **one to four asks, each hard and multi-faceted** (the guidelines of
-11/20: "1 to 4 hard, multi-faceted supplementary asks rather than a long list of easy ones"): one sentence or one
-clause per ask, in the deliverable's terms, its unit beside it and no rounding, each resolving to many figures (a
-figure per member, per period, per option). A recommendation, where the decision needs one, is one quotable
-sentence with its unit and rests on several results. An entity plus an aggregate names its grain. An ask a person
-could act on with no result of the chain behind it is a second decision (`reduce-house-fixes` H18). The asks are
-designed in `supplemental-stumping`.
+**The results and the asks.** The prompt makes **one to four asks, each hard and multi-faceted** (the page of 12/07:
+"1 to 4 hard, multi-faceted supplementary asks rather than a long list of easy ones"): one sentence or one clause per
+ask, in the deliverable's terms, its unit beside it and no rounding, each resolving to many figures (a figure per
+member, per period, per option). There is one main recommendation, never two, and it rests on three or more
+independent steps' results; no ask needs two steps' results together (that is Combine work, and the audit grades
+nothing across steps). An entity plus an aggregate names its grain. An ask a person could act on with no result of the
+chain behind it is a second decision (`reduce-house-fixes` H18). The asks are designed in `supplemental-stumping`.
 
-**Each decisive step's answer is asked for, in the decision's words.** The critical components are the decisive
-steps' answers, and "each step's answer must appear in one of the deliverables the prompt asks for" (the guidelines,
-section 4), so a component the prompt never asks for cannot be graded. Ask for the quantity each stump settles as
-something the decision uses: the client's hardest forecast prompt asks "how many in-scope housing and insolvency
-referrals we'll get each year, and the hours a case of each kind will take from start to finish under the new
-agreement", which are its two decisive steps' answers, and names neither the cohorts nor the queue. The wording
-test: a hurried analyst reads the sentence and answers it with the hurried figure, learning nothing about what
-needs correcting. A quantity that exists only on the golden's route (a recording share, a pull, an adjustment
-factor, a restated base) is never asked for by name; where a step's own figure has no neutral name, it is a named
-member's or a named period's estimate inside the ask that covers every member. A person may also ask to see the
-working, once and plainly ("show how you got from the data to each figure so someone can follow every step", the
-client's hardest survey prompt): it names no method and makes the path part of the deliverable.
+**Each step's result is asked for, in the decision's words.** The rubric is built from the prompt, the Final
+Recommendation, the Supplementary Questions and the Step-by-Step, "so each independent step's result has to be stated
+plainly" and asked for (the page of 12/07: "ask for the result of each step so each can be graded on its own"); a
+step's result the prompt never asks for is not graded, and its share falls to the others. Ask for the quantity each
+step settles as something the decision uses: the client's hardest forecast prompt asks "how many in-scope housing and
+insolvency referrals we'll get each year, and the hours a case of each kind will take from start to finish under the
+new agreement", which are its two hard steps' results, and names neither the cohorts nor the queue. The wording test:
+a hurried analyst reads the sentence and answers it with the hurried figure, learning nothing about what needs
+correcting. A quantity that exists only on the golden's route (a recording share, a pull, an adjustment factor, a
+restated base) is never asked for by name; where a step's own figure has no neutral name, it is a named member's or a
+named period's estimate inside the ask that covers every member. A person may also ask to see the working, once and
+plainly ("show how you got from the data to each figure so someone can follow every step", the client's hardest survey
+prompt): it names no method and makes the path part of the deliverable.
 
-**Every decisive step is reachable, and no convention is left unstated** (the guidelines, section 5). "A careful
+**Every hard step is reachable, and no convention is left unstated** (the page of 12/07, section 7). "A careful
 analyst should reach the right answer from the prompt, the data and the docs, with no rule nobody wrote down and no
 source nothing points to": each stump's evidence sits in a shipped file a careful analyst opens for the question
-asked, and the note's `Decisive steps:` line says where. "If a graded figure depends on a choice the prompt and
+asked, and the note's `## Independent steps` says where. "If a graded figure depends on a choice the prompt and
 files do not settle (what 'engagement' or 'active' means, which denominator, which window, how missing values are
 filled), pin the business definition in the prompt or an input document, never the method": the definition is
 filed in the organisation's own document where it can be, and stated in the prompt only where no document would
 carry it.
 
 **The author's rewrite.** The design note's `## Prompt contract` lists, line by line, what a voice rewrite may not
-drop or change: the question, the threshold and hold option where there is one, every result asked for with its
-unit (each decisive step's own quantity among them, marked as such, since a rewrite that drops one leaves a
-critical component ungradable), every deliverable by type, the as-of date; and what it must never add (a rounding instruction, a method, a warning, an
-attached file's name, a role, a count the data hold). Hand it to the author with the draft. When the rewrite comes back, it
-replaces `prompt.txt`, `pipeline.json` gets `"prompt_rewritten": true`, and the gate runs in rewrite mode: every leak
-rule still fails it, the voice rules only warn. Then `leak.py` again, and the four answer blocks are re-read against
-the rewritten wording.
+drop or change: the question, the threshold and hold option where there is one, every result asked for with its unit
+(each independent step's result among them, marked as such, since a rewrite that drops one leaves that step ungraded),
+every deliverable by type, the as-of date; and what it must never add (a rounding instruction, a method, a warning, an
+attached file's name, a role, a count the data hold). Hand it to the author with the draft. When the rewrite comes
+back, it replaces `prompt.txt`, `pipeline.json` gets `"prompt_rewritten": true`, and the gate runs in rewrite mode:
+every leak rule still fails it, the voice rules only warn. Then `leak.py` again, and the four answer blocks (the Final
+Recommendation, the Supplementary Questions, the Step-by-Step and the Alternative Answers / Paths box) are re-read
+against the rewritten wording.
 
 ## 4. The gate
 
@@ -359,10 +365,11 @@ design note's vocabulary and announcement sentences. A failing draft is not done
 - [ ] The formulas that define each reported figure (never a step of the estimate) and the filing columns live in the
       organisation's governing document inside `target/`, referenced in `prompt.txt` by natural business name
 - [ ] One to four asks, every one multi-faceted with its unit; none presupposes what the data hold
-- [ ] Each decisive step's own quantity asked for in the decision's words (a hurried analyst answers it with the
-      hurried figure); no quantity that exists only on the golden's route named
+- [ ] One main recommendation; each independent step's result asked for in the decision's words (a hurried analyst
+      answers it with the hurried figure); no ask needing two steps' results; no quantity that exists only on the
+      golden's route named
 - [ ] The prompt read against the answer sentence by sentence (its literal reading lands on the golden); every
-      decisive step reachable from the prompt, the data and the documents; every business definition a graded
+      hard step reachable from the prompt, the data and the documents; every business definition a graded
       figure needs pinned in a document or the prompt, never the method
 - [ ] The draft is one compact paragraph (target 55-120 words, hard max < 1,000 chars), question first;
       `voice-check.py taskNN` exits 0 with 0 FAIL and 0 WARN on the new checks

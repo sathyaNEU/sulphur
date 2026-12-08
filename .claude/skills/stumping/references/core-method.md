@@ -39,8 +39,11 @@ line), *moves* (larger than the figure's band, smaller than the margin), *silent
 route earns free). The level is counted on the first matrix; the score a run takes home is read off the second. A
 core that is level 5 on the first and sparse on the second is what came back from review at 71 to 83: the run lost
 one stump, and with it one member's figure and the recommendation, and kept the rest. `corelib` prints both and
-prices every route: a run that loses any one stump earns 50 or under, the reflex route 30 or under (built for the
-twenties), the rigorous standard route 50 or under, and each stump fixed alone earns something and a third at most.
+prices every route on the v6 rubric (the recommendation 15, the independent steps about 75 at 20 to 30 each,
+instruction following 10): any two hard steps lost earn 45 or under (built for 35), the reflex route 35 or under, the
+rigorous standard route and every run route 45 or under, and each stump fixed alone earns something and a third at
+most. On the v6 rubric the second matrix is block-diagonal by step: each stump moves its own step's figures across
+every member it touches and no other step's, which is the pair test in arithmetic.
 
 ## 2. The hour
 
@@ -99,13 +102,12 @@ out loud leaves one step. Keep the three that sit on different axes and bear on 
 4. the variant battery: twelve or more defensible rebuilds of the golden's conventions, returning every graded
    figure and not only the members' (each figure's band is what its variants span);
 5. the referee: the golden's figure and each rival's on the slice;
-6. the graded figures (`figures`): two to five critical components, one per stump and each that stump's own
-   answer (it falls when that stump is lost alone and is earned when any other is: the client's page of 11/20,
-   "a model that gets one step wrong should still be able to earn the others"), and the ask figures (every member's
-   figure, and the consequences the prompt will ask for, which fall with two stumps or more), each on the same
-   lattice keys and on the rigorous standard route; a figure that falls with two stumps is listed as an ask, never
-   as a component; figures the blocks will state in one sentence share a `sentence` id, because the generated
-   rubric makes one criterion of the sentence and it needs every figure on it;
+6. the steps (`steps`): three or more independent steps, two or more hard, every stump in exactly one, each with an
+   optional `share` of the 75; and the graded figures (`figures`), each carrying its `step`: every member's figure and
+   the consequences the prompt will ask for, each moving with its own step's stumps only (the page of 12/07: "getting
+   step A wrong never makes step B wrong"), two or more criteria a step, each on the same lattice keys and on the
+   rigorous standard route; a figure that needs two steps right is Combine work and is never graded; figures the
+   audit will grade together share a `sentence` id, because it makes one criterion of them;
 7. `sys.exit(corelib.run(spec))`.
 
 **55 to 60 minutes.** Copy the printed tables into the note's `## Stump core` (the rubric table under `Earns:`).
@@ -149,15 +151,16 @@ The order matters; a core dialled in the wrong order passes the checker and fail
 6. **No constant the files do not hold.** Every number the golden uses is in the brief's `Files:` or measured from
    what ships. The checker cannot see this one; task7's balance points are why it is here.
 
-`corelib` refuses: a golden that misses the truth's call; a battery under twelve or one that moves the call; a
-reflex route that lands; a stump that does not move its own member, is worth under three times the family's spread,
-or reaches the call when fixed alone; an open member the direct or the rigorous route files right; fewer than two
-distinct wrong answers; no referee, a referee a rival also passes, or one that covers the target; a stump that is
-one step from its figure once named, or that cites a reflex. And on the rubric: no graded figures listed, or fewer
-than two critical components; a critical component that falls with two stumps or with none, or a stump with no
-component of its own (`critical components independent`); a band that leaves one of its own variants outside; a
-run that loses one stump still earning over 50; the reflex route earning over 30; the rigorous standard route
-unpriced or earning over 50; a stump whose fix alone earns nothing (no figure of its own) or over a third.
+`corelib` refuses: a golden that misses the truth's call; a battery under twelve or one that moves the call; a reflex
+route that lands; a stump that does not move its own member, is worth under three times the family's spread, or
+reaches the call when fixed alone; an open member the direct or the rigorous route files right; fewer than two
+distinct wrong answers; no referee, a referee a rival also passes, or one that covers the target; a stump that is one
+step from its figure once named, or that cites a reflex. And on the v6 rubric: no graded figures listed; fewer than
+three steps or two hard; a figure without its step, or one that moves with another step's stump (`steps independent`);
+a step with fewer than two criteria, or a hard step that keeps over half its points with its own stumps lost; a band
+that leaves one of its own variants outside or sits under the 3 per cent floor; any two hard steps lost still earning
+over 45; the reflex route earning over 35; the rigorous standard route or a run route unpriced or earning over 45; a
+stump whose fix alone earns nothing (no figure of its own) or over a third.
 
 ## 4. What makes a stump sharp
 

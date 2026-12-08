@@ -103,27 +103,27 @@ Check the volume gate here.
 | Voices | 0-1 | §8.4 |
 | Lookup tables | 3-6 | small, boring, force joins |
 
-**No shipped file describes the data** (a Mark law measured on the portal, kept under Sulfur). A data dictionary, field notes, a field guide, export or extract notes,
-a schema or column description, a readme, an extract manifest, a notes sheet or a "how to read this" tab: any
-file or sheet whose job is to
-tell the analyst what the data is, what a column means or how the files fit together is a leak, because it
-hands over the structure the analyst is paid to find and sets its definitions beside the very columns the
-decisive step joins. An earlier build's first architecture shipped field notes defining the feed surface a few lines
-from the follower count, and an extract manifest giving every file's role; both portal responses built the
-decisive cascade from them and landed the call. Each file carries its own conventions the way the producing
-system writes them: a timestamp with its zone or offset, a column named for its grain or unit (`day_utc`,
-`amount_eur_thousands`), a code crosswalk that maps codes and says nothing about them, a header the export
-really carries. What the organisation itself defines (an estimand, an eligibility rule, a window) goes in a
-governing document (§8) as a filed fact about the world, never as a gloss on a column. Provenance lives in
-`metadata.json` outside `target/` (§9). Assert it in the generator: no readme, dictionary, notes or
-manifest file or sheet under `target/`, by name or by content. **How this squares with Sulfur's "definitions and
-governing rules are supplied inside the package"**: the definitions the decision needs live in the governing
-document (§8) in the organisation's genre, and a real public spine may carry its publisher's genuine codebook or
-release notes (the documentation role above, which the client's data-messiness page counts as realistic
-"documentation that has to be read"). What never ships is a constructed file narrating the pack: its job is to tell
-the analyst how the author's files fit, and it hands over the structure the deep step needs.
+**No shipped file describes the data** (a Mark law measured on the portal, kept under Sulfur). A data dictionary,
+field notes, a field guide, export or extract notes, a schema or column description, a readme, an extract manifest, a
+notes sheet or a "how to read this" tab: any file or sheet whose job is to tell the analyst what the data is, what a
+column means or how the files fit together is a leak, because it hands over the structure the analyst is paid to find
+and sets its definitions beside the very columns the decisive step joins. An earlier build's first architecture
+shipped field notes defining the feed surface a few lines from the follower count, and an extract manifest giving
+every file's role; both portal responses built the decisive cascade from them and landed the call. Each file carries
+its own conventions the way the producing system writes them: a timestamp with its zone or offset, a column named for
+its grain or unit (`day_utc`, `amount_eur_thousands`), a code crosswalk that maps codes and says nothing about them, a
+header the export really carries. What the organisation itself defines (an estimand, an eligibility rule, a window)
+goes in a governing document (§8) as a filed fact about the world, never as a gloss on a column. Provenance lives in
+`metadata.json` outside `target/` (§9). Assert it in the generator: no readme, dictionary, notes or manifest file or
+sheet under `target/`, by name or by content. **How this squares with Sulfur's "definitions and governing rules are
+supplied inside the package"**: the definitions the decision needs live in the governing document (§8) in the
+organisation's genre, and a real public spine may carry its publisher's genuine codebook or release notes (the
+documentation role above, which the client's data-messiness page counts as realistic "documentation that has to be
+read"). What never ships is a constructed file narrating the pack: its job is to tell the analyst how the author's
+files fit, and it hands over the structure the deep step needs.
 
-**Input gates, asserted in the generator** (Sulfur's floor, `guidelines/client/learning-modules/input-files.txt`):
+**Input gates, asserted in the generator** (Sulfur's floor, `guidelines/client/learning-modules/input-files.txt`,
+checked by the platform's Input files check of 2026-12-07, `guidelines/client/quality-checks/input-files-2026-12-07.md`):
 10 or more usable files (10 to 30 typical; system files, `__MACOSX`, empty placeholders and archives themselves do
 not count, the files inside an archive do); 2 or more file categories (spreadsheet, database, text, image, code;
 three or more formats is the house target); **two large, messy CSVs**, one of 20,000 rows or more and one that runs
@@ -132,7 +132,15 @@ reasoning required; two or more distractors, relevant enough to weigh and unused
 `metadata.json` (§8.3), never in a file name or anywhere inside the ZIP; nothing LLM-shaped, fabricated, padded or
 broken on purpose, and no file whose only job is to carry a trap. Give the bulk file
 the format the source would export, not CSV by habit. Every file does work; padding is checkable. Name
-files as real exports (`settlement_extract_fy24.csv`), never after the stump (`known_issues.txt`).
+files as real exports (`settlement_extract_fy24.csv`), never after the stump (`known_issues.txt`). **Clean of
+authoring traces** (that check's steps 5 to 7): no system junk, build residue (a file named golden, solution, answer,
+expected or figures.json, or a script that writes the requested outputs), generator artefacts (a seed file, a build
+log, a config describing the generation, a note on how the task was built) or stray working copies (`_v1`, `_old`,
+`_draft`, `_FINAL`, " copy", "(1)"); no generator, library, AI tool, placeholder author, Handshake or project codename
+in any file's metadata; and no made-up or build words (synthetic, fictional, simulated for, generated by, for this
+task), grading words (answer key, golden, ground truth, rubric, solver, planted, decoy, red herring, trap, hint),
+seeds or parameters (`seed=42`, `random_state`), placeholders or reserved example domains (`example.com`, 555-01xx
+numbers) in any file's text. `leak.py` and `audit_containers.py` replay it on the cut pack.
 
 ## 4. The calibration corpus, only where the strategy needs it
 
@@ -406,11 +414,11 @@ figure at each result it loses; the correct path on every result from shipped ev
 cell, each losing cell mapped to the sentence it violates (maturity and censoring included); mess neutrality per
 complication; `effort.py` exit 0.
 
-**`checks.py`, 40 or more assertions:** the bar block (§7.1, R1 to R7); each result's golden and stops by name and margins; position table; dominance;
-disagreement both ways; calibration back-test and swept count; fork grid and every `SF` row; mess
-neutrality; each graded figure's distance to its bin edge; every figure a voice quotes; no round totals,
-shares or uniform counts; each load-bearing fact in exactly one file; the input gates; the realism sweep;
-each distractor's deletion test.
+**`checks.py`, 40 or more assertions:** the bar block (§7.1, R1 to R7); each result's golden and stops by name and
+margins; position table; dominance; disagreement both ways; calibration back-test and swept count; fork grid and every
+`SF` row; mess neutrality; each graded figure's distance to its bin edge; every figure a voice quotes; no round
+totals, shares or uniform counts; each load-bearing fact in exactly one file; the input gates; the realism sweep; each
+distractor's deletion test.
 
 **Independent verifier** (`generator/verify.py`): reads only the bundle, no generator state, on its own
 code path, and recomputes every rung, rival-killer, calibration outcome and graded figure. The generator
@@ -450,9 +458,10 @@ local. Assert each of these in the realism sweep, per column and per document.
    `Application` "Microsoft Excel" beside the writing library's own `AppVersion`. Assert both per document
    against its issuer.
 
-**Byte-identical rebuilds:** two consecutive runs give identical `target/` bytes (fixed seeds, one RNG
-stream per period, each file's mtime its own last save, every container through the house writers in
-`reduce-house-fixes/scripts/writers/` and `audit_containers.py` green). A pack that does not rebuild has a broken generator.
+**Byte-identical rebuilds:** two consecutive runs give identical `target/` bytes (fixed seeds, one RNG stream per
+period, each file's mtime its own last save, every container through the house writers in
+`reduce-house-fixes/scripts/writers/` and `audit_containers.py` green). A pack that does not rebuild has a broken
+generator.
 
 ## 12. Repair directions (data side; diagnosis is `stumping`)
 
@@ -486,7 +495,8 @@ patch.
 ## 14. Checklist
 
 - [ ] Pairing in the design note; the objective's evidence ships; input gates asserted
-- [ ] The three-rules block passes on the clean truth: R1 raw material, R2 per mess item, R3a analyst test, R3b decisive step alone, R3c no plant
+- [ ] The three-rules block passes on the clean truth: R1 raw material, R2 per mess item, R3a analyst test, R3b
+      decisive step alone, R3c no plant
 - [ ] Every file does work; nothing broadcasts the stump; no answer key
 - [ ] Calibration only where needed, confirming a filed criterion, records behind every row
 - [ ] No artifact ranks the candidates wrongly (declared distractor excepted); context artifact reproduces
@@ -496,9 +506,19 @@ patch.
 
 ## An assertion must measure what its own name claims
 
-Two assertions in one day passed while measuring something else, and both would have shipped. One read "a sheet number alone does not identify a sheet" and was true only because a global id sequence was shorter than the row count, so numbers repeated for a reason unrelated to the claim, while the filed sentence saying each issuer has its own series was contradicted by every row. The other read "no single primary lifts a response to a third of the ask weight" and measured the solver's whole total rather than the lift, so it tracked a number its name does not mention.
+Two assertions in one day passed while measuring something else, and both would have shipped. One read "a sheet number
+alone does not identify a sheet" and was true only because a global id sequence was shorter than the row count, so
+numbers repeated for a reason unrelated to the claim, while the filed sentence saying each issuer has its own series
+was contradicted by every row. The other read "no single primary lifts a response to a third of the ask weight" and
+measured the solver's whole total rather than the lift, so it tracked a number its name does not mention.
 
-The test is mechanical and costs one reading: cover the detail string and ask what the name promises, then ask what the code computes. If a different quantity would satisfy the code, the assertion is measuring the wrong thing even while it passes, and a passing assertion of this kind is worse than a missing one because it buys false confidence at a gate. Write the assertion so that the claim fails when the claim is false: for an identity claim, assert the key's parts are each insufficient AND the whole is unique; for a lift, assert the difference and not the level. When an assertion like this is rewritten, check that whatever it used to measure is still gated somewhere, and say in the report which assertion now carries it.
+The test is mechanical and costs one reading: cover the detail string and ask what the name promises, then ask what
+the code computes. If a different quantity would satisfy the code, the assertion is measuring the wrong thing even
+while it passes, and a passing assertion of this kind is worse than a missing one because it buys false confidence at
+a gate. Write the assertion so that the claim fails when the claim is false: for an identity claim, assert the key's
+parts are each insufficient AND the whole is unique; for a lift, assert the difference and not the level. When an
+assertion like this is rewritten, check that whatever it used to measure is still gated somewhere, and say in the
+report which assertion now carries it.
 
 ## An assertion that searches a document proves it read the document
 

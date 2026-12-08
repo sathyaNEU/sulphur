@@ -445,7 +445,8 @@ all four licensed estimates. The worst case was **11.54 per cent**, and two of t
 the figures file carried the same wrong integer. Nothing in the chain compares the printed bound with the
 quantity it bounds.
 
-**What it costs.** A Gate A finding on a graded Critical Components claim, found by whoever recomputes rather
+**What it costs.** A Gate A finding on a graded claim (a Critical Components line when it was found, a step's
+result line on the form of 2026-12-07), found by whoever recomputes rather
 than by the build. The figure is correct to the rounding its own line states and false as a sentence, which is
 why every gate reads it clean.
 

@@ -55,8 +55,8 @@ hurried figure grades nothing, and the result is redesigned. Never keep a fork o
   C1.
 - A figure that does not recompute is fixed in the generator so `figures.json`, the golden and the write-up
   agree; the write-up is redrafted from `figures.json` (`submission-writeup`).
-- `prompt_ambiguity` on an ask: tighten that ask's wording only, its unit kept and no rounding instruction added, `voice-check.py`
-  green. The prompt's call sentence is frozen.
+- `prompt_ambiguity` on an ask: tighten that ask's wording only, its unit kept and no rounding instruction added,
+  `voice-check.py` green. The prompt's call sentence is frozen.
 
 **5. Assert, rebuild, prove the scope.** Add the `SFn` row to `checks.py` and `verify.py`, rebuild twice
 (byte-identical), then the free gates: generator checks, `verify`, `figures_check.py`, `precut.py`,
@@ -70,14 +70,15 @@ Exit 1 means a frozen item moved: undo that change and find a closure that does 
 golden itself was the non-literal figure (a `solution_incorrect` the author accepts) is a move allowed, with
 `--allow <figures.json key>` and the reason in the fork-table row.
 
-**6. Re-judge once.** Spawn the `determinism-judge` agent in determinism mode (the platform's Holistic Audit v4,
+**6. Re-judge once.** Spawn the `determinism-judge` agent in determinism mode (the platform's Holistic Audit v6,
 Step 0, Part A and Part B; its definition sets the model and effort) on the rebuilt bundle; this command licenses
 that one pass. APPROVE: go on. FIX_NOW: make the answer-block edits it
 names and ship without another judge. SEND_BACK: stop and report; the fork needs the prompt or the pack.
 
-**7. Re-ship.** Re-cut `target.zip` and the golden ZIP, `audit_containers.py taskNN` exit 0 on them, append to `pipeline.json` `returned` (`repair: "determinism"`), set
-`status` `READY`, one `## Tried and rejected` line naming the fork and the move, and commit `RESHIPPED (taskNN): determinism, <the fork closed>` with the zip and `golden/` force-added
-(`CLAUDE.md`, Git). The author uploads the new pack, regenerates the runs and runs `/triage-runs`.
+**7. Re-ship.** Re-cut `target.zip` and the golden ZIP, `audit_containers.py taskNN` exit 0 on them, append to
+`pipeline.json` `returned` (`repair: "determinism"`), set `status` `READY`, one `## Tried and rejected` line naming
+the fork and the move, and commit `RESHIPPED (taskNN): determinism, <the fork closed>` with the zip and `golden/`
+force-added (`CLAUDE.md`, Git). The author uploads the new pack, regenerates the runs and runs `/triage-runs`.
 
 **Report:** the fork in one line, the move used, the `freeze.py` verdict, the judge's verdict, the zip path.
 No leak reader (unless a document's wording changed near the decisive step), no solver.

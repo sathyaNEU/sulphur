@@ -9,14 +9,14 @@ nothing in-house solves the task, so the idea has to be right before it is built
 
 0. Put the world through test 0 below before any trap is written. A world that fails it dies in one line,
    whatever its traps would have been.
-1. Write three to five candidate traps for the draw, one line each: the part of the decision's quantity that no
-   record holds and the observation process that hides it, the parameter a run must set to reach the figure and the
-   default it reaches for (a pooled value, today's level, a literature constant, the same as another group,
-   independence, a pro-rata split, the face value), the second record that refutes the default without scoring the
-   parameter, and what the hurried route, the direct route, the most rigorous standard route and the four run routes
-   (generous, calibrated, hedge, cut-off: test 19) each file. A candidate that is a mechanism of the world the rows carry (a penalty, a response
-   shape, a signature, a loss term) is modelled on sight and is written as a supporting result, never as a trap
-   (`../SKILL.md` Part 1d).
+1. Write three to five candidate traps for the draw, one line each: the part of the decision's quantity that no record
+   holds and the observation process that hides it, the parameter a run must set to reach the figure and the default
+   it reaches for (a pooled value, today's level, a literature constant, the same as another group, independence, a
+   pro-rata split, the face value), the second record that refutes the default without scoring the parameter, and what
+   the hurried route, the direct route, the most rigorous standard route and the four run routes (generous,
+   calibrated, hedge, cut-off: test 19) each file. A candidate that is a mechanism of the world the rows carry (a
+   penalty, a response shape, a signature, a loss term) is modelled on sight and is written as a supporting result,
+   never as a trap (`../SKILL.md` Part 1d).
 2. Put each candidate through the twenty-two tests below. One NO drops it; do not repair a candidate by writing a sentence
    into a document. **Test 1 comes first and is read by the fix**: write the step left once the trap is named, in one
    clause, read it against each card's "the fix already used", and dry-run the lessons through `guard.py check` before
@@ -59,23 +59,24 @@ and every trap dies at test 15 or 18 however good it is.
 
 ## The twenty-two tests (every kept trap answers YES to all twenty-two)
 
-1. **Off the closed page.** Not one of the client's 45 closed strategies (`guidelines/client/learning-modules/
-   overused-strategies-2026-11-21.md`; same mechanism and the same kind of fix is the same lesson, whatever the
-   domain). Write the candidate's fix in one clause and read it against each card's "the fix already used": a
-   gross-up by a share from an independent source, a factor from checked cases, a basis restated, a curve fitted and
-   valued at the margin, a knock-on carried period by period, a without-it baseline, a shape learned from units
-   that reached the range and a held-out score are all cards (`open-ground.md` Part 1). A closed lesson can only
-   support: its omission alone leaves the golden call standing. Every candidate is read first against the
-   calibrated-source card by its fix ("measure the bias on cases where both the source and a checked value exist,
-   and correct every reading with it (by group where the bias varies)"; same mechanism and the same kind of fix):
-   a bias or recording effect sized on cases where the source and a checked value both exist is that card, by group
-   or not, however the factor is then applied; a single recording effect fitted on one named field or one-join
-   covariate (a time since sampling, a logged condition) is test 18's strongest route where a shipped file checks it,
-   and is priced on test 19's run routes where nothing does; two or more recording effects
-   that bias each other's estimate when each is fitted alone, with no checked sample, separated by one joint fit and
-   proved on a signal the recording conditions cannot move, are open (`open-ground.md`, recording effects tangled
-   together; the client's example 17, L56 to L58), and so is a recording stump whose estimator is a conservation
-   residual, a recording algorithm inverted or a state the record never held. Where each effect can be fitted alone on its own logged condition, the runs land every member, so such a world lives only where nothing shipped checks either correction.
+1. **Off the closed page.** Not one of the client's 45 closed strategies
+   (`guidelines/client/learning-modules/overused-strategies-2026-11-21.md`; same mechanism and the same kind of fix is
+   the same lesson, whatever the domain). Write the candidate's fix in one clause and read it against each card's "the
+   fix already used": a gross-up by a share from an independent source, a factor from checked cases, a basis restated,
+   a curve fitted and valued at the margin, a knock-on carried period by period, a without-it baseline, a shape
+   learned from units that reached the range and a held-out score are all cards (`open-ground.md` Part 1). A closed
+   lesson can only support: its omission alone leaves the golden call standing. Every candidate is read first against
+   the calibrated-source card by its fix ("measure the bias on cases where both the source and a checked value exist,
+   and correct every reading with it (by group where the bias varies)"; same mechanism and the same kind of fix): a
+   bias or recording effect sized on cases where the source and a checked value both exist is that card, by group or
+   not, however the factor is then applied; a single recording effect fitted on one named field or one-join covariate
+   (a time since sampling, a logged condition) is test 18's strongest route where a shipped file checks it, and is
+   priced on test 19's run routes where nothing does; two or more recording effects that bias each other's estimate
+   when each is fitted alone, with no checked sample, separated by one joint fit and proved on a signal the recording
+   conditions cannot move, are open (`open-ground.md`, recording effects tangled together; the client's example 17,
+   L56 to L58), and so is a recording stump whose estimator is a conservation residual, a recording algorithm inverted
+   or a state the record never held. Where each effect can be fitted alone on its own logged condition, the runs land
+   every member, so such a world lives only where nothing shipped checks either correction.
 2. **Not a reflex.** No move a careful run makes unprompted settles it (`precedents.json` reflexes: completing
    reporting lags, de-duplicating, a constant-unit panel, re-weighting to the target's mix, the field's textbook
    estimator, hold-outs, back-tests, bootstraps). If that battery executed perfectly lands inside the band, it is not
@@ -108,10 +109,10 @@ and every trap dies at test 15 or 18 however good it is.
 8. **Across the data.** The process runs through the history at different sizes, never only in the deciding units,
    and one sentence about it does not leave one routine step.
 9. **Worth the call, as a multiple.** Alone, it moves its member across the decision line by three times the golden
-   family's spread or more, and its shortcut lands on a different wrong answer from the other traps' shortcuts. On
-   the approved sheets of 2026-11-14 the shortcut's figure sat two to four times the golden's (1.33 against 0.46 per
-   cent; +0.30 and +0.625 against -0.04) while the accepted bands ran to a third or a half of the estimate either
-   side; our forcing returns priced traps worth a few per cent against lines a few per cent away. The spread is the variant
+   family's spread or more, and its shortcut lands on a different wrong answer from the other traps' shortcuts. On the
+   approved sheets of 2026-11-14 the shortcut's figure sat two to four times the golden's (1.33 against 0.46 per cent;
+   +0.30 and +0.625 against -0.04) while the accepted bands ran to a third or a half of the estimate either side; our
+   forcing returns priced traps worth a few per cent against lines a few per cent away. The spread is the variant
    battery's (`determinism-check` §1: every convention the golden uses, rebuilt the ways the field does it), measured
    before the trap is priced; task7 arch 12's battery moved residential feeders 11 to 23 percent and gave 11 funded
    sets in 96 variants, wider than two of its stumps.
@@ -130,7 +131,7 @@ and every trap dies at test 15 or 18 however good it is.
    every balance of ins and outs and every slice of the clock or calendar that the contaminating stream stays out of.
    task31's split of visitors from through traffic at a valley's two gateway counters reached READY with only the
    matching routes priced. Then the day's net balance at each gateway (entries less their surplus over exits) landed
-   the split's critical component and the call: through traffic ran one way at each end, and visitors left where
+   the split's own figure and the call: through traffic ran one way at each end, and visitors left where
    they came in. Two dozen hour-of-day cuts landed it too.
 13. **It opens its own member.** The trap moves a member of the call that no other kept trap moves and that the
    reflex route files wrong, and the member's margin sits between the honest family's spread and the trap's worth.
@@ -157,101 +158,105 @@ and every trap dies at test 15 or 18 however good it is.
    not cover the target (a random labelled sample in one arm or one month, a dated item present for some members,
    earlier periods the treatment never reached, a complete count for one stratum), or a falsification check: a
    statistic of the members' own records that the golden's model reproduces and each rival's misses, with no file
-   observing the target (example 17's qualifying share within the households that say they are falling behind,
-   rising across the deadline bands while their share of the sample stays flat; the leave-one-out and leave-two-out
-   table beside it). **A referee is a calibration set first**: runs never read it raw; they calibrate the whole chain on it end to end, conditioned on the other instruments shipped, and carry it to the members. So a slice that observes the target, or a stump's own quantity, under the
-   members' instruments is shipped only where the calibrated run route on it files the wrong call (test 19), and
-   otherwise the falsification check forces the call. In the prototype the golden reproduces the slice or the
-   statistic and each rival misses it by a stated figure. A fork a referee or a falsification check closes is still
-   a stump; a fork a filed convention closes is a rule (task24's forecasting convention, task20's filed bases).
+   observing the target (example 17's qualifying share within the households that say they are falling behind, rising
+   across the deadline bands while their share of the sample stays flat; the leave-one-out and leave-two-out table
+   beside it). **A referee is a calibration set first**: runs never read it raw; they calibrate the whole chain on it
+   end to end, conditioned on the other instruments shipped, and carry it to the members. So a slice that observes the
+   target, or a stump's own quantity, under the members' instruments is shipped only where the calibrated run route on
+   it files the wrong call (test 19), and otherwise the falsification check forces the call. In the prototype the
+   golden reproduces the slice or the statistic and each rival misses it by a stated figure. A fork a referee or a
+   falsification check closes is still a stump; a fork a filed convention closes is a rule (task24's forecasting
+   convention, task20's filed bases).
 17. **One sentence does not cover the members.** Either a second, independent trap opens another member (test 13), or
    this trap's own correction has a domain of validity the members cross: its identifying assumption is checked on
    some members, cannot be checked on one (decided by a bound and its break-even) and fails its check on another
    (decided on a second basis the same records support). Name which, with the figures. The arrangement is drawn from
    this world's records and is never the one a build on file used. The family sentence is priced as well: the one
    sentence that names what the kept stumps share rescues a third of the rubric or less on the reflex route, or the
-   stumps are one lesson however different their records. Two recording effects on one instrument are two traps when each has its own recording
-   condition (its own covariate), its own fitted figure and its own member, no checked sample ships, and the sentence
-   that names their joint fit, handed to the reflex route at full strength, rescues a third of the rubric or less: a
-   sentence that names a method the data force while each effect's construction is still the run's to build does not
-   make the task routine (the client's one-fact exception, Holistic Audit v4 Part D; example 17 counts deadline
-   recording and interview length on one survey as two decisive steps).
+   stumps are one lesson however different their records. Two recording effects on one instrument are two traps when
+   each has its own recording condition (its own covariate), its own fitted figure and its own member, no checked
+   sample ships, and the sentence that names their joint fit, handed to the reflex route at full strength, rescues a
+   third of the rubric or less: a sentence that names a method the data force while each effect's construction is
+   still the run's to build does not make the task routine (the client's one-fact exception, Holistic Audit v6 Part D
+   steps 1 and 2; example 17 counts deadline recording and interview length on one survey as two decisive steps).
 18. **No validation handle.** No shipped file lets a run score the stump's own quantity, or the target, under the
-   members' instruments: a total that closes the loss, a pair that reads the ratio off, a slice that scores the
-   chain, a confirming log that counts the cases. Where one exists the run fits the correction and checks it there. The approved runs and
-   the client's hardest examples lost where nothing scores the correction: they saw the signal and kept it as a
-   sensitivity ("not a uniquely identified correction"), cut at a threshold, picked one arm, or declined to estimate
-   (L53, examples 16 and 17). So the parameter is identified only through a covariate the run must build from
-   another file (days to each interview's own deadline, the queue a case opened under, each customer's use count
-   across two systems) or through an internal consistency check, and test 16's falsification check is how the
-   golden shows it; a file that measures the parameter for some units is the closed calibration card (test 1). A
-   stump is live only when (a) a run that fits every free parameter on the pack as shipped cannot recover it without
-   a covariate built from a second file or a joint fit with a tangled neighbour, (b) its default passes the back-test
-   a run does on the history, because the world's process is weaker there, and (c) the process that moves the forward
+   members' instruments: a total that closes the loss, a pair that reads the ratio off, a slice that scores the chain,
+   a confirming log that counts the cases. Where one exists the run fits the correction and checks it there. The
+   approved runs and the client's hardest examples lost where nothing scores the correction: they saw the signal and
+   kept it as a sensitivity ("not a uniquely identified correction"), cut at a threshold, picked one arm, or declined
+   to estimate (L53, examples 16 and 17). So the parameter is identified only through a covariate the run must build
+   from another file (days to each interview's own deadline, the queue a case opened under, each customer's use count
+   across two systems) or through an internal consistency check, and test 16's falsification check is how the golden
+   shows it; a file that measures the parameter for some units is the closed calibration card (test 1). A stump is
+   live only when (a) a run that fits every free parameter on the pack as shipped cannot recover it without a
+   covariate built from a second file or a joint fit with a tangled neighbour, (b) its default passes the back-test a
+   run does on the history, because the world's process is weaker there, and (c) the process that moves the forward
    window is not a closed card's fix. No collocated pair ships for any stump's parameter (two heights or two sensors
-   at one site, a total beside a tally). **The strongest run's route is priced
-   at full strength on the shipped fields wherever a shipped file lets a run check the correction** (a validation
-   handle, a calibration slice, a target or an account observed at the members: test 0) **and on every mechanism of
-   the world the rows carry**: every field the pack names and every covariate that one join, group-by, filter or flag
-   of a shipped log gives, fitted jointly, and that route files the wrong call or the stump is a reflex. Every
-   correction on file that a run made unprompted had such a check (R09, R15, R41, R57, R66, R68, R74). An observation-process correction that nothing shipped checks is priced on test 19's run routes instead
-   (kept as a sensitivity, cut at a threshold, declined, applied generously), because that is where the runs on
-   record lost it (L56, L57, L53; `CLAUDE.md`: they "lose where nothing checks the correction"), so a time to or
-   since a logged event (days to each interview's own deadline) prices at full strength only where a shipped file
-   checks the correction it carries. A conservation account whose every term ships is the runs' (task22 arch 1). The golden needs (a) a covariate built from a
-   second file by a construction that is not a join, union, filter, stratification or re-key (days to each
-   interview's own deadline, the queue a case opened under, each customer's use count across two systems), or (b) a
-   joint fit of two effects that each bias the other when fitted alone, one of them not a named field (a default
-   multiple regression already fits two named ones), and each such loss cites a precedent where a run was seen one
-   move short (L56 to L67). No field a real record of that kind carries is withheld to keep a covariate unbuilt: a
-   laboratory extract carries its received and analysed times. The note's `Validation handles:`
-   line is the matrix of every shipped file against every stump's parameter. **A near-complete slice beside a filed
-   recording law is a calibration set** even when no file holds the target: thinned through the law, the slice
-   simulates the record, and any calibration matched to each member's own distribution recovers the stump. Such a stump is identified from the thin records' own internal
-   variation (the same units seen at two recording levels, the record's own timing), never from a slice that sees
-   the process whole. **And a filed recording law is itself a handle**: with the law in the pack, a run degrades its
-   own record further through it (thins it to fewer sensors, adds the filed error), fits how the figure moves with
-   the depth of recording, and extrapolates to full sight, because the full record is the smooth limit of the record at successive depths. So a live recording stump turns
-   on an unfiled parameter of the recording, identified by a
-   joint fit or by a covariate built from another file, and no near-complete subsample hands that parameter over. **An unfiled parameter is still a closed card when its fix is the card's**: a
-   bias sized on cases where the source and a checked value both exist, by group or not, is the calibrated-source
-   card (test 1), and a shield's solar gain, a gauge's undercatch or a sensor's offset sized that way is that card
-   whatever else the record carries; a
-   quantity read off as the residual of a conservation account (what a register cannot otherwise explain, task4's
-   lost containers) is another kind of fix, and conservation stays open ground; and a frame with the history on one sensor basis and the decision
-   on another hands every run the recognition in the prompt, so two such parameters are never independent.
+   at one site, a total beside a tally). **The strongest run's route is priced at full strength on the shipped fields
+   wherever a shipped file lets a run check the correction** (a validation handle, a calibration slice, a target or an
+   account observed at the members: test 0) **and on every mechanism of the world the rows carry**: every field the
+   pack names and every covariate that one join, group-by, filter or flag of a shipped log gives, fitted jointly, and
+   that route files the wrong call or the stump is a reflex. Every correction on file that a run made unprompted had
+   such a check (R09, R15, R41, R57, R66, R68, R74). An observation-process correction that nothing shipped checks is
+   priced on test 19's run routes instead (kept as a sensitivity, cut at a threshold, declined, applied generously),
+   because that is where the runs on record lost it (L56, L57, L53; `CLAUDE.md`: they "lose where nothing checks the
+   correction"), so a time to or since a logged event (days to each interview's own deadline) prices at full strength
+   only where a shipped file checks the correction it carries. A conservation account whose every term ships is the
+   runs' (task22 arch 1). The golden needs (a) a covariate built from a second file by a construction that is not a
+   join, union, filter, stratification or re-key (days to each interview's own deadline, the queue a case opened
+   under, each customer's use count across two systems), or (b) a joint fit of two effects that each bias the other
+   when fitted alone, one of them not a named field (a default multiple regression already fits two named ones), and
+   each such loss cites a precedent where a run was seen one move short (L56 to L67). No field a real record of that
+   kind carries is withheld to keep a covariate unbuilt: a laboratory extract carries its received and analysed times.
+   The note's `Validation handles:` line is the matrix of every shipped file against every stump's parameter. **A
+   near-complete slice beside a filed recording law is a calibration set** even when no file holds the target: thinned
+   through the law, the slice simulates the record, and any calibration matched to each member's own distribution
+   recovers the stump. Such a stump is identified from the thin records' own internal variation (the same units seen
+   at two recording levels, the record's own timing), never from a slice that sees the process whole. **And a filed
+   recording law is itself a handle**: with the law in the pack, a run degrades its own record further through it
+   (thins it to fewer sensors, adds the filed error), fits how the figure moves with the depth of recording, and
+   extrapolates to full sight, because the full record is the smooth limit of the record at successive depths. So a
+   live recording stump turns on an unfiled parameter of the recording, identified by a joint fit or by a covariate
+   built from another file, and no near-complete subsample hands that parameter over. **An unfiled parameter is still
+   a closed card when its fix is the card's**: a bias sized on cases where the source and a checked value both exist,
+   by group or not, is the calibrated-source card (test 1), and a shield's solar gain, a gauge's undercatch or a
+   sensor's offset sized that way is that card whatever else the record carries; a quantity read off as the residual
+   of a conservation account (what a register cannot otherwise explain, task4's lost containers) is another kind of
+   fix, and conservation stays open ground; and a frame with the history on one sensor basis and the decision on
+   another hands every run the recognition in the prompt, so two such parameters are never independent.
 19. **The runs' routes land wrong, on both sides of a line.** Beside the hurried, direct and rigorous routes, write
    the four routes frontier runs take and what each files: the generous route (every correction the pack suggests at
-   full strength, the estimate's uncertainty integrated, so a tail count is an expected count over a fitted spread rather than a point plug), the calibrated route (end to end on any slice that
-   observes the target or a stump's quantity), the hedge route (every signal noticed, reported as a sensitivity, the
-   face value central: L53, examples 16 and 17) and the cut-off route (a filter where a fitted model is needed:
-   example 17's best run kept the interviews more than 14 days out). Each files a wrong call, and the misses across
-   them and the shortcuts fall on both sides of a line: at least one member where over-correcting crosses it and one
-   where under-correcting does, so no blanket adjustment lands the call, and each stump on its own: pushed past its
-   fitted value to the far end a run might set, it files a wrong call too. A route with a free setting is priced at
-   every setting (every cut of the filter that replaces the stump's fit, every slice a calibration could be matched
-   on, every width of a matching window both as a share of the scale and in the field's absolute units), because the run
-   picks the setting that matches its target: task31's window match, priced at one wide width, landed the whole answer
-   anywhere from 4 to 30 seconds either side. `core.py` implements the four (`run_routes`) and `corelib.py` refuses a core where one files the right
-   call, earns over 50, or the misses fall on one side only. The strongest arrangement of two stumps corrects in
-   opposite directions on shared members, so each fixed alone moves the call to the other wrong side: the run that
-   solves one lands across the line one way and the run that solves neither the other way (L06, L63, one step fitted
-   and the other declined).
+   full strength, the estimate's uncertainty integrated, so a tail count is an expected count over a fitted spread
+   rather than a point plug), the calibrated route (end to end on any slice that observes the target or a stump's
+   quantity), the hedge route (every signal noticed, reported as a sensitivity, the face value central: L53, examples
+   16 and 17) and the cut-off route (a filter where a fitted model is needed: example 17's best run kept the
+   interviews more than 14 days out). Each files a wrong call, and the misses across them and the shortcuts fall on
+   both sides of a line: at least one member where over-correcting crosses it and one where under-correcting does, so
+   no blanket adjustment lands the call, and each stump on its own: pushed past its fitted value to the far end a run
+   might set, it files a wrong call too. A route with a free setting is priced at every setting (every cut of the
+   filter that replaces the stump's fit, every slice a calibration could be matched on, every width of a matching
+   window both as a share of the scale and in the field's absolute units), because the run picks the setting that
+   matches its target: task31's window match, priced at one wide width, landed the whole answer anywhere from 4 to 30
+   seconds either side. `core.py` implements the four (`run_routes`) and `corelib.py` refuses a core where one files
+   the right call, earns over 50, or the misses fall on one side only. The strongest arrangement of two stumps
+   corrects in opposite directions on shared members, so each fixed alone moves the call to the other wrong side: the
+   run that solves one lands across the line one way and the run that solves neither the other way (L06, L63, one step
+   fitted and the other declined).
 20. **A forward window.** The estimand is never the record's own mean or rate restated: the window's figure differs
    from what the history holds by a process of the world the data measures, and the history-mean route files a
    stated figure against the golden's.
-21. **Zero construction tells (Holistic Audit v4 Part D.3).** Generated data must never contain empty bands / dead zones
-   carved around a threshold (task27 arch 1: 0 BIP notices between 23.23 h and 25.62 h), exact zero-variance duration/lag
-   constants (task27 arch 1: exact 2.250000 rollover c-days), deterministic 100% count inequalities (rolled >= locked on
-   139/139 shuttles), near-noiseless regressions (R^2 >= 0.99), or high-SNR binary step cliffs (jump > 15x baseline
-   noise std). Every mechanism uses realistic operational noise (SNR ~ 2 to 5) and overlapping competing variation,
-   verified mechanically by `construction_tells.py`.
-22. **Open-book modeling and coded one-fact catch check (Holistic Audit v4 Part D.4).** Prefer stating domain rules and
-   operational constraints plainly rather than hiding unmentioned cutoffs. For every kept stump, implement its obvious
-   1-step post-hint shortcut (`one_fact_shortcut` in `core.py`: filter + subtraction / average / single multiplication
-   once told the mechanism in one sentence). That shortcut MUST still fail the call or miss the stump's own component
-   band; if every reasonable sizing lands the same answer once noticed, the step is a catch, not a decisive step, and
-   is killed at the screen.
+21. **Zero construction tells (Holistic Audit v6 Part D step 3).** Generated data must never contain empty bands /
+   dead zones carved around a threshold (task27 arch 1: 0 BIP notices between 23.23 h and 25.62 h), exact
+   zero-variance duration/lag constants (task27 arch 1: exact 2.250000 rollover c-days), deterministic 100% count
+   inequalities (rolled >= locked on 139/139 shuttles), near-noiseless regressions (R^2 >= 0.99), or high-SNR binary
+   step cliffs (jump > 15x baseline noise std). Every mechanism uses realistic operational noise (SNR ~ 2 to 5) and
+   overlapping competing variation, verified mechanically by `construction_tells.py`.
+22. **Open-book modeling and coded one-fact catch check (Holistic Audit v6 Part D step 1).** Prefer stating domain
+   rules and operational constraints plainly rather than hiding unmentioned cutoffs. For every kept stump, implement
+   its obvious 1-step post-hint shortcut (`one_fact_shortcut` in `core.py`: filter + subtraction / average / single
+   multiplication once told the mechanism in one sentence). That shortcut MUST still fail the call or miss the band of
+   the stump's own step; if every reasonable sizing lands the same answer once noticed, the step is a catch, not a
+   hard step (the v6 audit's Part D step 1), and is killed at the screen.
 
 ## Measured dead: never draw these again
 

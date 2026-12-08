@@ -21,8 +21,9 @@ spawned agent is that you are the main thread, so you also commit.
 
 When `precut.py taskNN` and `generator/core.py` exit 0 and `voice-check.py taskNN` passes the draft prompt (exit 0):
 show the author the draw in ten lines, the core table (member, golden and band,
-family spread, the hurried, direct and rigorous routes, opened by), what each route earns on the rubric (each stump
-lost alone, the reflex route, the rigorous standard route), the referee and its scores, and any assertion that holds
+family spread, the hurried, direct and rigorous routes, opened by), what each route earns on the v6 rubric (the
+independent steps with their shares, any two hard steps lost, each step lost alone, the reflex route, the rigorous
+standard route and the four run routes), the referee and its scores, and any assertion that holds
 with little room. Commit `DRAWN (taskNN)` on `main` with the task folder and the card, push, and name the
 next step: `/build taskNN from 3`.
 

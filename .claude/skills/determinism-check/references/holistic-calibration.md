@@ -1,7 +1,8 @@
 # The judge's holistic mode against the platform's own audits
 
-The `determinism-judge` replays the platform's Holistic Audit v4 (`guidelines/client/quality-checks/
-holistic-audit-v4-2026-11-22.md`). This file records each blind replay on a cut the platform has already audited,
+The `determinism-judge` replays the platform's Holistic Audit v6 (`guidelines/client/quality-checks/
+holistic-audit-v6-2026-12-07.md`, the in-task check since 2026-12-07; the rows below were replayed under the
+version each names). This file records each blind replay on a cut the platform has already audited,
 beside the platform's verdict, so an in-house verdict is read for what it has been seen to predict. Add a row
 whenever the platform's audit returns on a cut the judge has also replayed.
 
