@@ -865,7 +865,8 @@ VALUE_BINS = (0.0, 15.0, 25.0, 35.0, 50.0, 75.0, 1e9)
 DAY_PARTS = (0.0, 660.0, 900.0, 1e9)      # opening to 11:00, 11:00 to 15:00, 15:00 to close
 
 
-def exchange_netted(pt, window, floor, chance="model", direction="fwd", strata=True, cell_mean="value", cells=10):
+def exchange_netted(pt, window, floor, chance="model", direction="fwd", strata=True, cell_mean="value", cells=10,
+                    parts=True):
     """Value (thousand pounds) of exchange legs: refund-then-sale pairs net of the pairs chance makes. chance="model"
     gives each refund its own chance from the till's sales that day and its trade by clock time and nets refund by
     refund; a placebo ("d7": the same clock time a week either side, "m45": the same day 45 minutes either side,
@@ -895,7 +896,7 @@ def exchange_netted(pt, window, floor, chance="model", direction="fwd", strata=T
     good = den > 0
     p_i = np.where(good, num / np.maximum(den, 1), 0.0)
     if strata:
-        cell = (np.digitize(v, VALUE_BINS) - 1) * 10 + (np.digitize(pt["mod"], DAY_PARTS) - 1)
+        cell = (np.digitize(v, VALUE_BINS) - 1) * 10 + ((np.digitize(pt["mod"], DAY_PARTS) - 1) if parts else 0)
     else:
         cell = np.zeros(len(v), dtype=int)
     tot, pw, nw = 0.0, 0.0, 0.0
@@ -968,7 +969,17 @@ S2_REVERSE_BASE = [("reverse-order baseline, 20 min, 0.8 of value", dict(window=
 S2_MORE = [("chance model, 20 min, any value", dict(window=20.0, floor=0.0)),
            ("chance model, 25 min, any value", dict(window=25.0, floor=0.0)),
            ("chance model, 20 min, 0.8, cell chance a plain mean", dict(window=20.0, floor=0.8, cell_mean="plain")),
-           ("chance model, 20 min, 0.8, twenty cells of chance", dict(window=20.0, floor=0.8, cells=20))]
+           ("chance model, 20 min, 0.8, twenty cells of chance", dict(window=20.0, floor=0.8, cells=20)),
+           ("chance model, 30 min, any value", dict(window=30.0, floor=0.0)),
+           ("chance model, 40 min, any value", dict(window=40.0, floor=0.0)),
+           ("chance model, 30 min, 0.6 of value", dict(window=30.0, floor=0.6)),
+           ("chance model, 40 min, 0.6 of value", dict(window=40.0, floor=0.6)),
+           ("chance model, 40 min, 0.7 of value", dict(window=40.0, floor=0.7)),
+           ("other till, 40 min, any value", dict(window=40.0, floor=0.0, chance="other")),
+           ("reverse-order baseline, 30 min, any value", dict(window=30.0, floor=0.0, chance="rev")),
+           ("reverse-order baseline, 30 min, any value, value cells only",
+            dict(window=30.0, floor=0.0, chance="rev", parts=False)),
+           ("reverse-order baseline, 40 min, any value", dict(window=40.0, floor=0.0, chance="rev"))]
 
 
 def stretch_pairs(pt, g0, g1, f0, f1):
@@ -1125,7 +1136,19 @@ def main():
             chi = sum(((hh[cc == c].sum() - pbar_ * (cc == c).sum()) ** 2) / (pbar_ * (1 - pbar_) * (cc == c).sum())
                       for c in np.unique(cc))
             pool_chance[lab] = (min(rates), max(rates), chi, len(rates) - 1)
-    adm2 = [lab for lab in s2_kw if all(t[3] < 3.0 for t in comp2[lab]) and
+    # where chance alone would pair most of the refund value, the excess a netting reads is the small difference of
+    # two large counts and each refund's excess is divided by one less its chance: the value-weighted chance of a
+    # qualifying sale in the form's window at its floor over the listed stores, and the share of refund value at a
+    # chance of 0.9 or more, read off the till journal; a form at a chance of one half or more is refused
+    dom2 = {}
+    for lab, kw in s2_kw.items():
+        key = (kw["window"], kw["floor"])
+        if key not in dom2:
+            vv = np.concatenate([pts[st]["val"] for st in MEMBERS])
+            pp = np.concatenate([chance_model(pts[st], kw["window"], kw["floor"]) for st in MEMBERS])
+            dom2[key] = (float(vv[pp >= 0.9].sum() / vv.sum()), float((vv * pp).sum() / vv.sum()))
+    swamped2 = {lab for lab, kw in s2_kw.items() if dom2[(kw["window"], kw["floor"])][1] >= 0.5}
+    adm2 = [lab for lab in s2_kw if all(t[3] < 3.0 for t in comp2[lab]) and lab not in swamped2 and
             not (lab in pool_chance and pool_chance[lab][2] > 3 * pool_chance[lab][3] + 6 * np.sqrt(2 * pool_chance[lab][3]))]
     for lab in adm2:
         x_fam.setdefault(lab, x_ref.get(lab))
@@ -1223,12 +1246,21 @@ def main():
               "(chi-square of equal chance %.0f on %d degrees of freedom) (%s)" % (
                   lab, lo_, hi_, chi_, df_, "admitted" if lab in adm2 else "REFUSED: one rate nets a dear refund's "
                                                                           "chance from a cheap one's"))
+    print("  (S2: a netting is also refused when chance alone would pair a refund more often than not, a value-weighted "
+          "chance of a qualifying sale of one half or more over the listed stores in its window at its floor: there "
+          "the excess it reads is the small difference of two large counts)")
     for lab in s2_kw:
         if lab in pool_chance and lab not in adm2:
             continue
-        print("  S2 %-52s %s (%s)" % (lab, "; ".join(
-            "%s %d forward, %d reverse (%.1f se)" % (w_, f_, r_, z_) for w_, f_, r_, z_ in comp2[lab]),
-            "admitted" if lab in adm2 else "REFUSED: it leaves out exchanges the journal shows"))
+        kw = s2_kw[lab]
+        sh_, pb_ = dom2[(kw["window"], kw["floor"])]
+        why = ("admitted" if lab in adm2 else
+               "REFUSED: chance alone pairs most of the refund value (value-weighted chance %.2f; %.1f per cent of it "
+               "at a chance of 0.9 or more)" % (pb_, 100 * sh_) if lab in swamped2 else
+               "REFUSED: it leaves out exchanges the journal shows")
+        print("  S2 %-52s %s; chance of 0.9 or more on %.1f%% of refund value, value-weighted chance %.2f (%s)" % (
+            lab, "; ".join("%s %d forward, %d reverse (%.1f se)" % (w_, f_, r_, z_) for w_, f_, r_, z_ in comp2[lab]),
+            100 * sh_, pb_, why))
     for l3, v in wt.items():
         print("  chain total %-36s %.1f (admitted: no file holds the booking-in lag)" % (l3, v))
     print("  S3 roll-forward (an identity on the ledger: one answer)  " + "; ".join(
@@ -1278,7 +1310,7 @@ def main():
                         "routes": {"rigorous": hv, "generous": 100.0 * refund_share[s],
                                    "calibrated": 100.0 * jan_share[s],
                                    "hedge": 50.0 * (own_share[s] + refund_share[s]), "cutoff": hv}})
-    for fid, s, sent in (("x_s131", "s131", "the value of exchange legs at store s131 in 2026"),
+    for fid, s, sent in (("x_s122", "s122", "the value of exchange legs at store s122 in 2026"),
                          ("x_s153", "s153", "the value of exchange legs at store s153 in 2026"),
                          ("x_s117", "s117", "the value of exchange legs at store s117 in 2026")):
         hv = x_route["hurried"][s]
@@ -1332,7 +1364,7 @@ def main():
                                 "rule finds chance pairs",
                "steps_left": 4, "precedents": ["N07", "L57"],
                "sides": {"over": over["S2"]}, "one_fact_shortcut": {"members": ofs["S2"], "figures": {
-                   "x_s131": x_route["strict"]["s131"], "x_s153": x_route["strict"]["s153"],
+                   "x_s122": x_route["strict"]["s122"], "x_s153": x_route["strict"]["s153"],
                    "x_s117": x_route["strict"]["s117"]}}},
     }
     steps = {"step1": {"title": "each store's share of the chain's in-store web returns", "stumps": ["S1"]},
@@ -1389,7 +1421,7 @@ def main():
     print("  share %: " + "; ".join("%s%s %.3f with, %.3f without" % (s, "*" if s in ("s104", "s122", "s131") else "",
                                                                      100 * q_gold[s], 100 * q0[s]) for s in MEMBERS))
     print("  exchange legs: " + "; ".join("%s%s %.2f with, %.2f without" % (
-        s, "*" if s in ("s117", "s131", "s153") else "", x_gold[s], x0[s]) for s in MEMBERS))
+        s, "*" if s in ("s117", "s122", "s153") else "", x_gold[s], x0[s]) for s in MEMBERS))
     print("  step 3 reads the special-order ledger only (no refund line, no till journal, no web series): "
           "every lattice point and route files %s" % "; ".join("%s %.2f" % (s, d_gold[s]) for s in STUDIO_MEMBERS))
     print("  step 3 hurried: taken less applied (balances left out) %s; deposits taken in 2026 on orders with no "
@@ -1435,9 +1467,47 @@ def main():
                                         for i in range(len(labels))) else "NO",
               gnear, min(near, key=near.get), gtw, "met" if gnear > gtw else "NOT MET"))
     print("falsification: golden %.2f, rivals %s" % (falsification["golden"], falsification["rivals"]))
+
+    # --- the raw pairing grid: a pairing rule with no netting misses the exchanges its window or value rule leaves
+    # out and keeps the chance pairs inside it; at some setting the two cancel at a store. The graded stores cross at
+    # different settings, so no one rule lands two of step 2's graded figures (scored as corelib scores a route: the
+    # family's band with its room, stretched about the golden, never under 3 per cent a side) ---
+    global RAW_OK
+    xfig = {}
+    for f in figures:
+        if f["step"] == "step2":
+            lo_, hi_ = min(f["family"] + [f["golden"]]), max(f["family"] + [f["golden"]])
+            xfig[f["id"]] = {"golden": f["golden"], "band": [lo_ - corelib.BAND_ROOM * (hi_ - lo_),
+                                                             hi_ + corelib.BAND_ROOM * (hi_ - lo_)]}
+    grid = [("%g min, %s" % (w_, "any value" if f_ == 0 else "%.1f of value or more" % f_), w_, f_, None)
+            for w_ in RAW_WINDOWS for f_ in (0.0, 0.5, 0.7, 0.8, 0.9, 1.0)]
+    grid += [("%g min, value within %d%%" % (w_, round(100 * b_)), w_, None, b_)
+             for w_ in RAW_WINDOWS for b_ in (0.0, 0.05, 0.1, 0.2)]
+    def inband(fid, x):
+        g_, b_ = xfig[fid]["golden"], xfig[fid]["band"]
+        return min(b_[0], g_ * (1 - corelib.BAND_FLOOR)) <= x <= max(b_[1], g_ * (1 + corelib.BAND_FLOOR))
+    rawx = {lab: {fid: exchange_raw(pts[fid.split("_")[1]], w_, f_, b_) for fid in xfig} for lab, w_, f_, b_ in grid}
+    lands = {lab: [fid for fid in sorted(xfig) if inband(fid, rawx[lab][fid])] for lab in rawx}
+    near2 = [lab for lab in rawx if sum(corelib._earned_v6(xfig[fid], rawx[lab][fid]) for fid in xfig) >= 2]
+    two = [lab for lab in lands if len(lands[lab]) >= 2]
+    RAW_OK = not two
+    print("raw pairing grid (%d rules: windows %s minutes; any value, 0.5 to 0.9 of value or full value or more; "
+          "value within 0, 5, 10 or 20 per cent): %d land one graded exchange figure (%s), %s" % (
+              len(grid), ", ".join("%g" % w_ for w_ in RAW_WINDOWS),
+              sum(1 for v in lands.values() if len(v) == 1),
+              ", ".join("%s %d" % (fid, sum(1 for v in lands.values() if v == [fid])) for fid in sorted(xfig)),
+              "none lands two" if RAW_OK else "two or more: " + "; ".join("%s (%s)" % (l, ", ".join(lands[l]))
+                                                                           for l in two)))
+    print("  with the house's near-miss stretch (band widened %.1f times about the golden) %d rules land two: %s" % (
+        corelib.NEAR_MISS, len(near2), "; ".join(near2) or "none"))
     print()
     return spec
 
 
+RAW_WINDOWS = (2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 10.0, 12.0, 15.0, 20.0, 25.0, 30.0)
+RAW_OK = True
+
 if __name__ == "__main__":
-    sys.exit(corelib.run(main()))
+    rc = corelib.run(main())
+    print("%s  no raw pairing lands two exchange figures" % ("PASS" if RAW_OK else "FAIL"))
+    sys.exit(rc or (0 if RAW_OK else 1))
