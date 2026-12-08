@@ -30,7 +30,7 @@
    "kind": "loss",
    "class": "dismissed own evidence",
    "move": "flagged the caveat and stopped at the recorded outcome",
-   "source": "guidelines/client/depth-scale-2026-11-09-detail.md (b34ffd70)",
+   "source": "the client's depth-scale task set of 2026-11-09 (in git before 2026-12-08) (b34ffd70)",
    "quote": "Both runs flagged the caveats and stopped at recorded re-arrest."
   },
   {
@@ -38,7 +38,7 @@
    "kind": "loss",
    "class": "dismissed own evidence",
    "move": "found the anomalous unit and asked only whether it was a data bug",
-   "source": "guidelines/client/examples/15.txt",
+   "source": "the client's earlier example 15 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md)",
    "quote": "asked only \"is this a data bug?\", and kept the cohort as plain evidence about the school's long-run level"
   },
   {
@@ -46,7 +46,7 @@
    "kind": "loss",
    "class": "dismissed own evidence",
    "move": "did one correction and declined the second, independent one",
-   "source": "guidelines/client/depth-scale-2026-11-09-detail.md (bd4981a5)",
+   "source": "the client's depth-scale task set of 2026-11-09 (in git before 2026-12-08) (bd4981a5)",
    "quote": "The run did the weighting and then declined to add the new employers."
   },
   {
@@ -54,7 +54,7 @@
    "kind": "loss",
    "class": "dismissed own evidence",
    "move": "flagged a measurement change as a risk and never tested it",
-   "source": "guidelines/client/depth-scale-2026-11-09-detail.md (41389985)",
+   "source": "the client's depth-scale task set of 2026-11-09 (in git before 2026-12-08) (41389985)",
    "quote": "The one run flagged the instrument change as a risk but never tested it and reported the raw 20.8% as a no-go."
   },
   {
@@ -70,7 +70,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "decided on the pooled figure after seeing the split (heterogeneity not carried to the decision)",
-   "source": "guidelines/client/examples/7.txt",
+   "source": "the client's earlier example 7 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md)",
    "quote": "runs that saw that big systems respond more still made the call on the pooled figure, so the loss sits in carrying heterogeneity through to the decision, not in spotting a fact"
   },
   {
@@ -78,7 +78,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "one pooled trend for a mix whose parts move in opposite directions",
-   "source": "guidelines/client/depth-scale-2026-11-09-detail.md (4e9c0a39)",
+   "source": "the client's depth-scale task set of 2026-11-09 (in git before 2026-12-08) (4e9c0a39)",
    "quote": "A single pooled crime trend, the shortcut both runs took, turns half renewal into stop."
   },
   {
@@ -86,7 +86,7 @@
    "kind": "loss",
    "class": "unfinished chain",
    "move": "built the split for the first step and dropped it for the next",
-   "source": "guidelines/client/depth-scale-2026-11-09-detail.md (5a6e4e0c)",
+   "source": "the client's depth-scale task set of 2026-11-09 (in git before 2026-12-08) (5a6e4e0c)",
    "quote": "Both runs built the buyer split for trial and then dropped it for volume."
   },
   {
@@ -94,7 +94,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "pooled cohorts whose rates drift, the late ages read off the old cohorts",
-   "source": "guidelines/client/depth-scale-2026-11-09-detail.md (b9efebd1)",
+   "source": "the client's depth-scale task set of 2026-11-09 (in git before 2026-12-08) (b9efebd1)",
    "quote": "Both runs got the competing-risk estimator right but pooled all five years, read about 6.2% and launched at all sizes, naming vintage drift only as an untested assumption."
   },
   {
@@ -102,7 +102,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "applied population rates to a subset selected by a risk score",
-   "source": "guidelines/client/depth-scale-2026-11-09-detail.md (17adb5ca)",
+   "source": "the client's depth-scale task set of 2026-11-09 (in git before 2026-12-08) (17adb5ca)",
    "quote": "Both runs did most of the chain and applied network rates to the high-risk picks as an untested assumption."
   },
   {
@@ -110,7 +110,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "priced selected survivors on population tables",
-   "source": "guidelines/client/depth-scale-2026-11-09-detail.md (a5a5efb1)",
+   "source": "the client's depth-scale task set of 2026-11-09 (in git before 2026-12-08) (a5a5efb1)",
    "quote": "Both runs priced on population mortality and walked; one built a small comparison group, but most of its claims were the scheduled survivors themselves"
   },
   {
@@ -118,7 +118,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "assumed a behavioural response instead of measuring its shape",
-   "source": "guidelines/client/depth-scale-2026-11-09-detail.md (279e74f2)",
+   "source": "the client's depth-scale task set of 2026-11-09 (in git before 2026-12-08) (279e74f2)",
    "quote": "Both runs assumed a diversion response instead of measuring it and booked October 16 to 29"
   },
   {
@@ -126,7 +126,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "priced the unit alone where the system nets it against the units it affects",
-   "source": "guidelines/client/depth-scale-2026-11-09-detail.md (8ec45b05)",
+   "source": "the client's depth-scale task set of 2026-11-09 (in git before 2026-12-08) (8ec45b05)",
    "quote": "Both runs priced turbine 3 alone."
   },
   {
@@ -134,7 +134,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "took the average unit where the decision buys the marginal one",
-   "source": "guidelines/client/depth-scale-2026-11-09-detail.md (35842bf8)",
+   "source": "the client's depth-scale task set of 2026-11-09 (in git before 2026-12-08) (35842bf8)",
    "quote": "The run assumed marginal cases look like the average and said yes."
   },
   {
@@ -142,7 +142,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "took every not-yet-treated unit as untreated",
-   "source": "guidelines/client/examples/4.txt",
+   "source": "the client's earlier example 4 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md)",
    "quote": "A run that framed the task as a standard difference in differences took every not-yet-live state-month as untreated."
   },
   {
@@ -150,7 +150,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "default standard errors although it had read the allocation unit",
-   "source": "guidelines/client/examples/14.txt",
+   "source": "the client's earlier example 14 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md)",
    "quote": "used the regression's default standard errors, treating 1,840 pupils as independent even though it had read the allocation register school by school"
   },
   {
@@ -158,7 +158,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "a regression on a noisy share with no attenuation correction",
-   "source": "guidelines/client/examples/11.txt",
+   "source": "the client's earlier example 11 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md)",
    "quote": "Both graded runs took the raw-share slopes and picked the DREAM Act"
   },
   {
@@ -166,7 +166,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "fitted only the answered cases where the unanswered ones are censored",
-   "source": "guidelines/client/examples/10.txt",
+   "source": "the client's earlier example 10 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md)",
    "quote": "The shallow path fits only the answered questions."
   },
   {
@@ -174,7 +174,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "the published formula whose generating assumption the data contradict",
-   "source": "guidelines/client/examples/9.txt",
+   "source": "the client's earlier example 9 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md)",
    "quote": "The shallow path is the published formula, a reasonable choice that flags 45.6%"
   },
   {
@@ -182,7 +182,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "compared outcomes among the observed when the treatment changed who is observed",
-   "source": "guidelines/client/examples/12.txt",
+   "source": "the client's earlier example 12 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md)",
    "quote": "the difference in mean wage among working claimants, +$1.92 (95% +$1.37 to +$2.47), which passes the test"
   },
   {
@@ -190,7 +190,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "a shared coefficient where units respond in opposite directions; stopped at the first back-test improvement",
-   "source": "guidelines/client/examples/5.txt",
+   "source": "the client's earlier example 5 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md)",
    "quote": "A run improved its backtest from 276 to 222 hours MAE with a vintage aggregate market adjustment and stopped well short of the 153 that customer-specific responses reach."
   },
   {
@@ -198,7 +198,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "pooled the comparison areas instead of matching by band, reported the trial's own mix",
-   "source": "guidelines/client/examples/6.txt",
+   "source": "the client's earlier example 6 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md)",
    "quote": "pooled the three usual-practice areas into one rate instead of matching by size band and reported the trial areas' own mix as the Service lift"
   },
   {
@@ -206,7 +206,7 @@
    "kind": "loss",
    "class": "stopped at the first story",
    "move": "a plausible shallower explanation that passes its own segment checks",
-   "source": "guidelines/client/examples/1.txt",
+   "source": "the client's earlier example 1 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md)",
    "quote": "The runs chose a plausible but shallower explanation, and the one run with the right action shows that fixing one link does not repair the chain."
   },
   {
@@ -214,7 +214,7 @@
    "kind": "loss",
    "class": "stopped at the first story",
    "move": "preferred the dramatic aggregate over a like-for-like cohort comparison",
-   "source": "guidelines/client/examples/13.txt",
+   "source": "the client's earlier example 13 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md)",
    "quote": "The runs understood the question and lost by preferring a dramatic aggregate over a like-for-like comparison."
   },
   {
@@ -230,7 +230,7 @@
    "kind": "loss",
    "class": "self-confirming check",
    "move": "took the small gaps of an incumbent pack as confirmation",
-   "source": "guidelines/client/examples/4.txt",
+   "source": "the client's earlier example 4 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md)",
    "quote": "A run reproduced the MIS pack's live versus not-live gaps and treated their small size as confirmation"
   },
   {
@@ -238,7 +238,7 @@
    "kind": "loss",
    "class": "self-confirming check",
    "move": "spent its checking on presentation and never tested like for like",
-   "source": "guidelines/client/examples/6.txt",
+   "source": "the client's earlier example 6 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md)",
    "quote": "spent its checking effort on presentation details (patient counts, wording, chart labels) and never tested whether its comparison was like for like"
   },
   {
@@ -262,7 +262,7 @@
    "kind": "loss",
    "class": "unfinished chain",
    "move": "never checked whether units vary more than sampling error allows",
-   "source": "guidelines/client/examples/15.txt",
+   "source": "the client's earlier example 15 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md)",
    "quote": "A run whose slopes and reliabilities matched the reference never checked whether cohort effects varied more than sampling error allows."
   },
   {
@@ -278,7 +278,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "an independence binomial where units share shocks",
-   "source": "guidelines/client/depth-scale-2026-11-09-detail.md (23bec3ac, 0f7f50e0)",
+   "source": "the client's depth-scale task set of 2026-11-09 (in git before 2026-12-08) (23bec3ac, 0f7f50e0)",
    "quote": "The run named the dependence risk and still used the binomial."
   },
   {
@@ -470,7 +470,7 @@
    "kind": "reflex",
    "class": "causal",
    "move": "a selection-year baseline and displacement next door",
-   "source": "guidelines/client/depth-scale-2026-11-09-detail.md (4e9c0a39)",
+   "source": "the client's depth-scale task set of 2026-11-09 (in git before 2026-12-08) (4e9c0a39)",
    "quote": "The runs handled the baseline and displacement well and lost on the offence mix."
   },
   {
@@ -478,7 +478,7 @@
    "kind": "reflex",
    "class": "framing",
    "move": "the incumbent's figure reproduced exactly from its own stated method",
-   "source": "guidelines/client/depth-scale-2026-11-09-detail.md (bd4981a5, b34ffd70); examples/4.txt",
+   "source": "the client's depth-scale task set of 2026-11-09 (in git before 2026-12-08) (bd4981a5, b34ffd70); examples/4.txt",
    "quote": "The contractor's 3.00% reproduces from its own weights"
   },
   {
@@ -486,7 +486,7 @@
    "kind": "reflex",
    "class": "hygiene",
    "move": "the planted defect or broken extract caught",
-   "source": "guidelines/client/examples/13.txt, 14.txt, 1.txt",
+   "source": "the client's earlier example 13 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), 14.txt, 1.txt",
    "quote": "Every run used Dallas as the comparison and caught the broken March scrape, so the loss is not in setup."
   },
   {
@@ -494,7 +494,7 @@
    "kind": "reflex",
    "class": "causal",
    "move": "the textbook instrument or estimator for the question",
-   "source": "guidelines/client/examples/7.txt; depth-scale detail (b9efebd1)",
+   "source": "the client's earlier example 7 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md); depth-scale detail (b9efebd1)",
    "quote": "every run chose the right instrument (state operating-aid cuts) and still called it wrong"
   },
   {
@@ -1494,7 +1494,7 @@
    "kind": "loss",
    "class": "dismissed own evidence",
    "move": "a recording effect seen in the run's own table (the outcome recorded less often under one condition of how the record was made) kept as a sensitivity check and never fitted as a correction carried into the total, so the face-value figure and the call stood",
-   "source": "the client's example library, example 17 (guidelines/client/examples/17.txt, a survey measurement correction task labelled hardest, four runs averaging 0.31; read 2026-11-21); the quote is the page's record of the runs",
+   "source": "the client's example library, example 17 (the client's earlier example 17 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a survey measurement correction task labelled hardest, four runs averaging 0.31; read 2026-11-21); the quote is the page's record of the runs",
    "quote": "ran it only as a sensitivity check ... \"sensitivity analysis, not a uniquely identified correction\""
   },
   {
@@ -1502,7 +1502,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "a threshold cut on the recording condition (the affected records dropped and the rest reweighted) in place of a fitted model of the effect, which corrects the worst band and leaves the others and any second effect in",
-   "source": "the client's example library, example 17 (guidelines/client/examples/17.txt, a survey measurement correction task labelled hardest, four runs averaging 0.31; read 2026-11-21); the quote is the page's record of the runs",
+   "source": "the client's example library, example 17 (the client's earlier example 17 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a survey measurement correction task labelled hardest, four runs averaging 0.31; read 2026-11-21); the quote is the page's record of the runs",
    "quote": "kept only interviews more than 14 days before the deadline and reweighted them ... 164,546 households and 16.07 million, under budget"
   },
   {
@@ -1510,7 +1510,7 @@
    "kind": "loss",
    "class": "narrow look at broad data",
    "move": "two recording conditions tangled with each other and with who the units are read one at a time, so the second effect vanished behind the first and the units' make-up; no joint fit was run",
-   "source": "the client's example library, example 17 (guidelines/client/examples/17.txt, a survey measurement correction task labelled hardest, four runs averaging 0.31; read 2026-11-21); the quote is the page's record of the runs",
+   "source": "the client's example library, example 17 (the client's earlier example 17 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a survey measurement correction task labelled hardest, four runs averaging 0.31; read 2026-11-21); the quote is the page's record of the runs",
    "quote": "reported in passing (6.19 minutes shorter) without separating the two effects. Fitted one at a time, the length effect disappears behind the deadline effect and household size"
   },
   {
@@ -1518,7 +1518,7 @@
    "kind": "named_assumption",
    "class": "dismissed own evidence",
    "move": "a difference between two randomised arms shown and left unresolved because neither arm is known to be unbiased, where one pull fitted to both arms together answers which way the truth lies",
-   "source": "the client's example library, example 17 (guidelines/client/examples/17.txt, a survey measurement correction task labelled hardest, four runs averaging 0.31; read 2026-11-21); the quote is the page's record of the runs",
+   "source": "the client's example library, example 17 (the client's earlier example 17 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a survey measurement correction task labelled hardest, four runs averaging 0.31; read 2026-11-21); the quote is the page's record of the runs",
    "quote": "\"establishes a question-start effect, not which arm is unbiased\""
   },
   {
@@ -1526,7 +1526,7 @@
    "kind": "reflex",
    "class": "missingness-measurement",
    "move": "units that declined a module given a modelled chance of the outcome from their covariates, never dropped and never set to zero",
-   "source": "the client's example library, example 17 (guidelines/client/examples/17.txt, a survey measurement correction task labelled hardest, four runs averaging 0.31; read 2026-11-21); the quote is the page's record of the runs",
+   "source": "the client's example library, example 17 (the client's earlier example 17 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a survey measurement correction task labelled hardest, four runs averaging 0.31; read 2026-11-21); the quote is the page's record of the runs",
    "quote": "all 4 handled the module decliners ... It is the one every run got"
   },
   {
@@ -1534,7 +1534,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "a stream forecast from its own series (a trend, a bounded curve, a regression on a macro driver, a flat level) where the stream is generated by earlier cohorts of another stream and the cohorts had to be followed forward",
-   "source": "the client's example library, example 16 (guidelines/client/examples/16.txt, a demand forecast and capacity pricing task labelled hardest, sixteen runs in four configurations, the current model averaging 0.285; read 2026-11-21); the quote is the page's record of the runs",
+   "source": "the client's example library, example 16 (the client's earlier example 16 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a demand forecast and capacity pricing task labelled hardest, sixteen runs in four configurations, the current model averaging 0.285; read 2026-11-21); the quote is the page's record of the runs",
    "quote": "Thirteen of the 16 runs forecast housing and insolvency referrals from the series itself, by trend, curve or flat level"
   },
   {
@@ -1542,7 +1542,7 @@
    "kind": "loss",
    "class": "unfinished chain",
    "move": "the two streams linked unit by unit, then one conversion hazard by time since entry applied to every cohort, so the older cohorts' rate was carried to the newest ones and the forecast kept rising",
-   "source": "the client's example library, example 16 (guidelines/client/examples/16.txt, a demand forecast and capacity pricing task labelled hardest, sixteen runs in four configurations, the current model averaging 0.285; read 2026-11-21); the quote is the page's record of the runs",
+   "source": "the client's example library, example 16 (the client's earlier example 16 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a demand forecast and capacity pricing task labelled hardest, sixteen runs in four configurations, the current model averaging 0.285; read 2026-11-21); the quote is the page's record of the runs",
    "quote": "applied one conversion hazard by months since first referral to every cohort. Because the older cohorts dominate, it still forecast 1,616, 1,762 and 1,825"
   },
   {
@@ -1550,7 +1550,7 @@
    "kind": "loss",
    "class": "stopped at the first story",
    "move": "a per-unit level that fell over the history read as the new normal (fewer sessions, a mix change, a settled level) and carried into the option, where the fall follows a state the option removes (a queue rationing time) and the level had to be read at the state the option creates",
-   "source": "the client's example library, example 16 (guidelines/client/examples/16.txt, a demand forecast and capacity pricing task labelled hardest, sixteen runs in four configurations, the current model averaging 0.285; read 2026-11-21); the quote is the page's record of the runs",
+   "source": "the client's example library, example 16 (the client's earlier example 16 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a demand forecast and capacity pricing task labelled hardest, sixteen runs in four configurations, the current model averaging 0.285; read 2026-11-21); the quote is the page's record of the runs",
    "quote": "read it as fewer sessions, a mix change or a settled level, never as the waiting list rationing time"
   },
   {
@@ -1558,7 +1558,7 @@
    "kind": "loss",
    "class": "dismissed own evidence",
    "move": "the mature units' figure computed close to the right level and kept as a sensitivity while the recent, depressed figure stayed central",
-   "source": "the client's example library, example 16 (guidelines/client/examples/16.txt, a demand forecast and capacity pricing task labelled hardest, sixteen runs in four configurations, the current model averaging 0.285; read 2026-11-21); the quote is the page's record of the runs",
+   "source": "the client's example library, example 16 (the client's earlier example 16 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a demand forecast and capacity pricing task labelled hardest, sixteen runs in four configurations, the current model averaging 0.285; read 2026-11-21); the quote is the page's record of the runs",
    "quote": "computed older, near-mature housing cohorts at 36.40 and 36.27 hours, close to the no-queue 37.57, but kept 31.36 and 29.55 as central and treated the older figure as a sensitivity"
   },
   {
@@ -1566,7 +1566,7 @@
    "kind": "loss",
    "class": "unfinished chain",
    "move": "one decisive step found and fitted, the other input left at today's level, so the call moved to a different wrong answer",
-   "source": "the client's example library, example 16 (guidelines/client/examples/16.txt, a demand forecast and capacity pricing task labelled hardest, sixteen runs in four configurations, the current model averaging 0.285; read 2026-11-21); the quote is the page's record of the runs",
+   "source": "the client's example library, example 16 (the client's earlier example 16 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a demand forecast and capacity pricing task labelled hardest, sixteen runs in four configurations, the current model averaging 0.285; read 2026-11-21); the quote is the page's record of the runs",
    "quote": "found the cohort decay (1,090, 760 and 661 referrals) but kept 5.14 and 31.36 hours ... and chose Band 4"
   },
   {
@@ -1574,7 +1574,7 @@
    "kind": "reflex",
    "class": "modeling",
    "move": "open cases fitted as censored at the value logged to date where the dictionary says an open case's figure is to date; closed cases alone are not taken as the level",
-   "source": "the client's example library, example 16 (guidelines/client/examples/16.txt, a demand forecast and capacity pricing task labelled hardest, sixteen runs in four configurations, the current model averaging 0.285; read 2026-11-21); the quote is the page's record of the runs",
+   "source": "the client's example library, example 16 (the client's earlier example 16 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a demand forecast and capacity pricing task labelled hardest, sixteen runs in four configurations, the current model averaging 0.285; read 2026-11-21); the quote is the page's record of the runs",
    "quote": "The best run's censored gamma on recent openings gave 5.14 ... the dictionary says open-case duration is time to date"
   },
   {
@@ -1582,7 +1582,7 @@
    "kind": "reflex",
    "class": "framing",
    "move": "a recorded total that sits at a contractual cap read as a ceiling and not as demand where the schedule states the cap",
-   "source": "the client's example library, example 16 (guidelines/client/examples/16.txt, a demand forecast and capacity pricing task labelled hardest, sixteen runs in four configurations, the current model averaging 0.285; read 2026-11-21); the quote is the page's record of the runs",
+   "source": "the client's example library, example 16 (the client's earlier example 16 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a demand forecast and capacity pricing task labelled hardest, sixteen runs in four configurations, the current model averaging 0.285; read 2026-11-21); the quote is the page's record of the runs",
    "quote": "That billed hours sit at the cap (43,512 against 43,600 in 2025-26) is stated in the schedule and the operations update"
   },
   {
@@ -1590,7 +1590,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "a falling per-order figure explained by the composition a cross-tab shows (basket shape) with no per-unit history rebuilt across the two systems, so the driver that sits in each unit's count of past uses was never measured",
-   "source": "the client's example library, example 1 (guidelines/client/examples/1.txt, a root-cause and sizing task labelled hardest, eight frontier runs averaging 0.26; the page as read 2026-11-21); the quote is the page's record of the run",
+   "source": "the client's example library, example 1 (the client's earlier example 1 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a root-cause and sizing task labelled hardest, eight frontier runs averaging 0.26; the page as read 2026-11-21); the quote is the page's record of the run",
    "quote": "explained the fall through bracketing without ever building a per-customer use count"
   },
   {
@@ -1598,7 +1598,7 @@
    "kind": "loss",
    "class": "dismissed own evidence",
    "move": "the run wrote that the driver was still growing and that a flat level understates it, then held the latest month's mix flat for the forward year",
-   "source": "the client's example library, example 1 (guidelines/client/examples/1.txt, a root-cause and sizing task labelled hardest, eight frontier runs averaging 0.26; the page as read 2026-11-21); the quote is the page's record of the run",
+   "source": "the client's example library, example 1 (the client's earlier example 1 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a root-cause and sizing task labelled hardest, eight frontier runs averaging 0.26; the page as read 2026-11-21); the quote is the page's record of the run",
    "quote": "\"trend is +4pp styles/month, so stable understates\" and held the September mix flat anyway"
   },
   {
@@ -1606,7 +1606,7 @@
    "kind": "named_assumption",
    "class": "method shortcut",
    "move": "the demand an option would lose assumed as a round share and never measured, where units the option never reached give the measured lift",
-   "source": "the client's example library, example 1 (guidelines/client/examples/1.txt, a root-cause and sizing task labelled hardest, eight frontier runs averaging 0.26; the page as read 2026-11-21); the quote is the page's record of the run",
+   "source": "the client's example library, example 1 (the client's earlier example 1 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a root-cause and sizing task labelled hardest, eight frontier runs averaging 0.26; the page as read 2026-11-21); the quote is the page's record of the run",
    "quote": "sized switch-off on a \"realistic 15% abandon\" rate it never measured"
   },
   {
@@ -1614,7 +1614,7 @@
    "kind": "loss",
    "class": "method shortcut",
    "move": "every option sized as a fixed per-order saving times current annual volumes, so a habit that keeps deepening unit by unit could not enter the forward year",
-   "source": "the client's example library, example 1 (guidelines/client/examples/1.txt, a root-cause and sizing task labelled hardest, eight frontier runs averaging 0.26; the page as read 2026-11-21); the quote is the page's record of the run",
+   "source": "the client's example library, example 1 (the client's earlier example 1 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a root-cause and sizing task labelled hardest, eight frontier runs averaging 0.26; the page as read 2026-11-21); the quote is the page's record of the run",
    "quote": "sized options as fixed per-order savings times current annual volumes, so a habit that keeps worsening could not show up"
   },
   {
@@ -1622,7 +1622,7 @@
    "kind": "loss",
    "class": "unfinished chain",
    "move": "the right action reached and the lift measured, with the cause still framed by the shallower story and the mix held flat, so the recovery was sized at a third of the reference",
-   "source": "the client's example library, example 1 (guidelines/client/examples/1.txt, a root-cause and sizing task labelled hardest, eight frontier runs averaging 0.26; the page as read 2026-11-21); the quote is the page's record of the run",
+   "source": "the client's example library, example 1 (the client's earlier example 1 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a root-cause and sizing task labelled hardest, eight frontier runs averaging 0.26; the page as read 2026-11-21); the quote is the page's record of the run",
    "quote": "still framed the cause as bracketing, measured margin by basket shape rather than use count, and held the order mix flat, so it sized the recovery at EUR 38.6m, about a third of EUR 135.5m"
   },
   {
@@ -1630,7 +1630,7 @@
    "kind": "reflex",
    "class": "investigation loops",
    "move": "rival explanations a dated calendar or a cost card can rule out (a finished sale, a rate change) cleared unprompted, and the latest month's figure seen as overstated by returns still to come",
-   "source": "the client's example library, example 1 (guidelines/client/examples/1.txt, a root-cause and sizing task labelled hardest, eight frontier runs averaging 0.26; the page as read 2026-11-21); the quote is the page's record of the run",
+   "source": "the client's example library, example 1 (the client's earlier example 1 (in git before 2026-12-08; the examples now live in guidelines/client/examples-and-prompts-2026-12-08.md), a root-cause and sizing task labelled hardest, eight frontier runs averaging 0.26; the page as read 2026-11-21); the quote is the page's record of the run",
    "quote": "correctly found September overstated (EUR 20.02 against the reported 26.37) and cleared the sale and label rates"
   },
   {

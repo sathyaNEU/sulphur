@@ -1280,7 +1280,7 @@ def cmd_new(args):
         "chain_signature": ["<vocab areas key of R1>", "<R2>", "<R3>", "<R4: four or more, three or more areas>"],
         "results": "<the results chain in one line: R1 ..., R2 ..., each a checkable result>",
         "one_fact_test": "<the most useful single sentence, and the results it rescues: N of M>",
-        "strategy_label": "<WORKS | WORKS IN FORM | UNTESTED, from stumping/references/sulfur-strategies.md>",
+        "strategy_label": "<WORKS | WORKS IN FORM | UNTESTED>",
         "analyst_test": "<ONE sentence: what the careful but hurried pass files on the results it loses, and why>",
         "domain_test": "<ONE sentence: the field's own analysis that decides the answer, and why swapping the nouns into another field breaks the task>",
         "mechanism_source": "design_note", "differentiation": {}, "lineage": [], "notes": "",

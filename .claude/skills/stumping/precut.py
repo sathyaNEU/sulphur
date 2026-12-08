@@ -37,9 +37,7 @@ The contract a build in design or repair meets (DRAWING, DESIGN, BUILD, PAUSED, 
                            (the assumption a run lists and waves through, false here, and the file that tests it),
                            `Forcing:` (the golden family, the shortcuts and the perturbations against the line),
                            `Noun swap:` (the nearest task on file or in the client's library, nouns swapped, and the
-                           elements that carry across); `Closed strategies:` only while skeleton.CLOSED_ENFORCED
-                           holds (off since the author's ruling of 2026-12-08: the client's closed page is reference,
-                           not a gate); from DECISIVE_FROM on, `Decisive steps:` (the client's page of 11/20: for each stump the
+                           elements that carry across); from DECISIVE_FROM on, `Decisive steps:` (the client's page of 11/20: for each stump the
                            answer it owns, which is its critical component, the prompt's words that ask for it, where
                            its evidence sits in the pack, and the figure and the call with each step left out alone
                            and in pairs); from RUNS_FROM on, `Run routes:`, `Validation handles:` and `Forward
@@ -115,9 +113,6 @@ DEEP_LABELS = ("Task type", "Domain test", "Swap", "Where the weight sits", "Lay
                "Pinned", "Run forecast", "Strategy label", "Lesson")
 TEMPLATE_LABELS = ("Chain signature", "Question form", "Nearest build")
 FRONTIER_LABELS = ("Precedents", "Shallow path checks", "Assumption made false", "Forcing", "Noun swap")
-# While skeleton.CLOSED_ENFORCED holds (off since the author's ruling of 2026-12-08): the deciding lesson and why the
-# client's closed strategies page does not hold it, and every closed lesson the chain keeps as a supporting step.
-CLOSED_LABEL = "Closed strategies"
 # From DECISIVE_FROM (the client's guidelines of 11/20, guidelines/client/guidelines-2026-11-20.md, read 2026-11-21):
 # two or more decisive, independent steps, each with its own answer in a deliverable the prompt asks for. The note's
 # Frontier check carries `Decisive steps:` (each stump's own figure, the prompt's words that ask for it, where its
@@ -539,7 +534,7 @@ def check_retired(task_dir, note_text, secs, dupes):
         dead = re.search(r"does not work", sl, re.I)
         row("strategy is not one Mark measured dead", not dead,
             "label: %s" % sl[:80] if not dead else
-            "the family is DOES NOT WORK in references/sulfur-strategies.md: redraw, or build it only at rung 0 or 1",
+            "the family is one the house measured dead (DOES NOT WORK): redraw, or build it only at rung 0 or 1",
             warn=shipped)
 
     at = labelled(tr, "Analyst test")
@@ -1036,14 +1031,14 @@ def check_throughout(task_dir, note_text, secs, dupes):
     dl = labelled(dr, "Depth level")
     lvl = re.match(r"\s*([1-5])\b", dl or "")
     n_ = int(lvl.group(1)) if lvl else 0
-    row("depth level 4 or 5", n_ >= 4, ("level %d (guidelines/client/depth-scale-2026-11-09.md)" % n_) if n_ else
+    row("depth level 4 or 5", n_ >= 4, ("level %d (the depth scale of the spec of 2026-12-07)" % n_) if n_ else
         "no Depth level line opening with a level from 1 to 5 (the client's depth scale; aim at 4 or 5)",
         warn=not dl or n_ == 3)
     sl = labelled(dr, "Strategy label")
     if sl:
         dead = re.search(r"does not work", sl, re.I)
         row("strategy is not one measured dead", not dead, "label: %s" % sl[:80] if not dead else
-            "the strategy is DOES NOT WORK in references/sulfur-strategies.md: redraw")
+            "the strategy is one the house measured dead (DOES NOT WORK): redraw")
 
     # Results chain.
     rc = section(secs, "Results chain") or ""
@@ -1368,24 +1363,6 @@ def next_level(task_dir):
     return not reg or reg >= SK.RULE_FROM
 
 
-def closed_enforced():
-    """skeleton.CLOSED_ENFORCED: False since the author's ruling of 2026-12-08 (the closed page is reference only)."""
-    sys.path.insert(0, FINGERPRINT)
-    import skeleton as SK
-    return bool(getattr(SK, "CLOSED_ENFORCED", True))
-
-
-def closed_level(task_dir):
-    """True when the card was registered from skeleton.CLOSED_FROM on, or no card is registered yet."""
-    sys.path.insert(0, FINGERPRINT)
-    import skeleton as SK
-    try:
-        reg = json.load(open(os.path.join(CARDS, os.path.basename(task_dir) + ".json"))).get("registered") or ""
-    except Exception:
-        return True
-    return not reg or reg >= SK.CLOSED_FROM
-
-
 def runs_level(task_dir):
     """True when the card was registered from RUNS_FROM on, or no card is registered yet."""
     try:
@@ -1541,7 +1518,6 @@ def frontier_rows(task_dir, secs):
     """The next-level contract: the Frontier check section and the card's skeleton screen."""
     rows = screen_rows(task_dir, secs)
     nl = next_level(task_dir)
-    cl = closed_level(task_dir)
 
     def row(check, ok, detail):
         rows.append((check, "PASS" if ok else ("FAIL" if nl else "WARN"), detail))
@@ -1552,16 +1528,6 @@ def frontier_rows(task_dir, secs):
     for label in FRONTIER_LABELS:
         v = labelled(fc or "", label)
         row("frontier check: %s" % label, bool(v) and len(v) >= 20, (v or "missing")[:110])
-    v = labelled(fc or "", CLOSED_LABEL)
-    ok = bool(v) and len(v) >= 20
-    if not closed_enforced():
-        rows.append(("frontier check: %s" % CLOSED_LABEL, "PASS",
-                     (v or "not required: the client's closed page is reference, not a gate (the author's ruling of "
-                      "2026-12-08)")[:110]))
-    else:
-        rows.append(("frontier check: %s" % CLOSED_LABEL, "PASS" if ok else ("FAIL" if cl else "WARN"),
-                     (v or "missing (stumping Part 1c: the deciding lesson off the client's closed list, closed lessons "
-                      "only as supporting steps)%s" % ("" if cl else ", registered before the closed strategies"))[:110]))
     dl = decisive_level(task_dir) and not v6_binds(task_dir)
     v = labelled(fc or "", DECISIVE_LABEL)
     ok = bool(v) and len(v) >= 20
@@ -1649,6 +1615,26 @@ def prompt_gate(task_dir):
     return ("prompt gate", "FAIL", "voice-check.py exit %d: " % r.returncode + "; ".join(tail)[:400])
 
 
+# Lean mode (the author's ruling of 2026-12-08: ship faster). A note needs only its required sections: Stump core,
+# Build brief, Independent steps, Alternative paths, Results chain, Effort test, Semantic fork table, Pinning list and
+# Tried and rejected, with core.py, effort.json and the prompt gate. Every other section and label is optional: a row
+# about one that is missing or short prints as OPT and never fails the note or counts as a warning.
+OPTIONAL = ("section Draw", "draw:", "data-native sentence", "card registered", "analysis type agrees",
+            "section Deep reasoning", "deep reasoning:", "task type serves", "depth level 4 or 5",
+            "strategy is not one", "section Hidden factor record", "hidden factor", "no constructed factor",
+            "no shallow hidden factor", "constructed factors", "section Data provenance", "data source stated",
+            "generated data:", "three or more genuine patterns", "public data:", "breadth stated",
+            "section Template check", "template check:", "not a template of a build", "nearest chains",
+            "skeleton screen", "section Closure table", "closure table", "closure moves", "section Literal reader",
+            "literal reader", "section Prompt contract", "section Frontier check", "frontier check:",
+            "precedent ids resolve", "stump screen on paper", "section Stump screen", "section Stump factorial",
+            "stump factorial", "section Open members", "open members")
+
+
+def lean(rows):
+    return [(c, "OPT" if (lv != "PASS" and c.startswith(OPTIONAL)) else lv, d) for c, lv, d in rows]
+
+
 def main(argv):
     args = [a for a in argv if not a.startswith("--")]
     quiet = "--quiet" in argv
@@ -1671,9 +1657,10 @@ def main(argv):
         rows.extend(open_members_rows(task_dir, sections(open(note, encoding="utf-8", errors="replace").read())))
         rows.extend(core_rows(task_dir, sections(open(note, encoding="utf-8", errors="replace").read())))
         rows.append(effort_gate(task_dir))
+    rows = lean(rows)
     fails = [r for r in rows if r[1] == "FAIL"]
     for check, level, detail in rows:
-        if quiet and level == "PASS":
+        if quiet and level in ("PASS", "OPT"):
             continue
         print("%-4s  %-40s %s" % (level, check, detail))
     print("%s  %s: %d checks, %d FAIL, %d WARN" % ("PASS" if not fails else "FAIL", os.path.basename(task_dir), len(rows),
