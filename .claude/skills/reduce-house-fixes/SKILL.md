@@ -69,8 +69,9 @@ Entries: **Defect**, **Cost**, **Line** (where the rule stops), **Check**, **Rep
     `normalize_ooxml(path, ..., excel=True, company=...)`, `normalize_docx(...)`, `normalize_pptx(...)`, which give
     shared strings, the application's part order and dialect (charts and drawings included), Office's 1980 entry
     stamps, the file's own creator, company and stamps, counts taken from the content and a thumbnail rendered from
-    the first slide. The workbook's style table is rewritten in the application's form with every border and every
-    font colour the sheet set carried through, so a styled sheet reads as it was laid out.
+    the first slide. The workbook's style table is rewritten in the application's form with every border, every
+    font colour and every alignment the sheet set (an indent included) carried through, so a styled sheet reads as it
+    was laid out.
   - **Every file has its own stamps from its issuer's calendar**: different teams or bodies carry their own authors
     and companies; no two files share a created or modified stamp; the pack's stamps fall before the as-of date and
     the golden's after it (and not after the day it ships); each file's mtime is its own last save
