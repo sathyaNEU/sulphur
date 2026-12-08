@@ -160,8 +160,8 @@ def blocks(F):
       "securities were last valued %.1f years ago, against %.1f to %.1f years on the other books."
       % (sf["est"]["age"], ages[0], ages[-1]))
     w("2. The hurried route, the realised loss on the %s resolved sales in `collections_recoveries.db` by region and "
-      "loan-to-value band applied to today's loans, files Eastlake legacy at %s per cent: it takes an indexed value "
-      "as the price a sale fetches, whatever the valuation's age."
+      "loan-to-value band applied to today's loans, files Eastlake legacy at %s per cent: it reads an indexed value "
+      "as what a security is worth, whatever the valuation's age."
       % (n0(B["resolved"]["sales"]), f3(F["step3_routes"]["hurried"]["Eastlake legacy"])))
     w("3. Measured the stray on %s repeat valuations: the mean squared log gap to the indexed earlier value rises "
       "from %.4f under three years apart to %.4f at eleven and over, %.4f a year for regional dwellings against "

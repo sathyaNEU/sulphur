@@ -382,11 +382,11 @@ def lgd(wb, F):
         r += 1
         _row(ws, r, [lab, v, basis], [None, fmt, None])
     r += 2
-    _merge_note(ws, r, "Each security is taken at its latest valuation indexed to 31 December 2026 on its region's "
-                       "dwelling price index (CR-POL-14, 6.3); the value it fetches at a sale is spread around that "
-                       "figure by the valuer's error and by a stray that grows with the years since the valuation, "
-                       "fitted by class on repeat valuations. Default interest at 8 per cent a year to the sale "
-                       "(product terms).", 8, 40)
+    _merge_note(ws, r, "Each security's latest valuation is indexed to 31 December 2026 on its region's dwelling "
+                       "price index (CR-POL-14, 6.3); the price it fetches at the mortgagee sale centres on that "
+                       "figure times its class's sale ratio and is spread by the valuer's error, by a stray that "
+                       "grows with the years since the valuation (fitted by class on repeat valuations) and by the "
+                       "sale noise. Default interest at 8 per cent a year to the sale (product terms).", 8, 40)
     _widths(ws, [44, 16, 17, 17, 15, 11, 11, 20])
     ws.freeze_panes = "B5"
     ws.sheet_view.showGridLines = False
