@@ -3,7 +3,8 @@
   "domain": "actuarial-science-insurance",
   "subdomain": "catastrophe-exposure-accumulation",
   "analysis_type": "opportunity-sizing-decision",
-  "stage": "ready",
+  "stage": "RUNS",
+  "status": "RUNS",
   "architecture": "v2_unobserved_process",
   "core_pass": true,
   "v4_hardened": true,
@@ -14,6 +15,75 @@
   ],
   "card": ".claude/skills/fingerprint/cards/ag_task10.json",
   "core": "ag_task10/generator/core.py",
+  "runs": {
+    "files": [
+      "runs/run1.md",
+      "runs/run2.md"
+    ],
+    "recorded": "2026-12-07",
+    "scores_owed": true,
+    "history": [
+      {
+        "date": "2026-12-08",
+        "files": [
+          "runs/run1.md",
+          "runs/run2.md"
+        ],
+        "triage": "runs/triage.md",
+        "platform_scores": "owed",
+        "estimated_v6_scores": {
+          "run1": 0.57,
+          "run2": 0.57,
+          "average": 0.57
+        },
+        "counterfactual_average": 1.0,
+        "spread": "run1 0 deep (5 surface on Step 1); run2 0 deep (5 surface on Step 1); hard steps missed: 1 of 3 (both made Steps 2 and 3 unprompted)",
+        "classes": {
+          "run1": "missed_shallow_hidden_factor (v6: missed_one_fact)",
+          "run2": "missed_shallow_hidden_factor (v6: missed_one_fact)"
+        },
+        "verdict": "REDESIGN",
+        "route": "/build ag_task10 from 2"
+      }
+    ]
+  },
+  "holistic": [
+    {
+      "date": "2026-12-08",
+      "mode": "holistic",
+      "report": "runs/holistic_check_v6.md",
+      "verdict": "failed",
+      "score": 1,
+      "correctness": "passed",
+      "determinism": "pinned",
+      "run_scores": {
+        "run1": 0.57,
+        "run2": 0.57,
+        "mean": 0.57
+      },
+      "steps": {
+        "independent": 3,
+        "hard": 1,
+        "heaviest_share": 28,
+        "largest_item": 19
+      },
+      "first_break_labels": {
+        "run1": "missed_one_fact",
+        "run2": "missed_one_fact"
+      },
+      "failed_checks": [
+        "too easy",
+        "too few hard independent steps",
+        "one insight"
+      ],
+      "must_fix": [
+        "(blocking) Rebuild or replace Steps 2 and 3 so at least two independent steps genuinely stump strong models and bring the two-run rubric average below 0.50",
+        "(blocking) Remove synthetic construction tells (r >= 0.99 across all 3 steps, exact 180/420 claim plateaus, exact 35.0 policies/ksqm, zero-variance within-zone cadastre shares, empty 0.00-0.97 m surge gap)",
+        "(required) State exact Step 3 positive-NAO quadratic hinge equation and knot parameterization",
+        "(required) Add the two additional call-flipping Step 2 approaches raised by the runs to Alternative Answers / Paths"
+      ]
+    }
+  ],
   "v2_stage4_pass2": {
     "gates": "13/13 PASS (0 FAIL, 3 WARN)",
     "core": "34/34 CORE PASS level 5 (v4-ECF single-drop 40/40/40, two-drop 28/28/28, reflex 17)",
