@@ -19,8 +19,9 @@
     "gates": "13/13 PASS (0 FAIL, 3 WARN)",
     "leak_reader": "CLEAR (all 9 mechanical REVIEW lines harmless; 0 answer leaks, 0 method announcements, 0 Gate G rankings)",
     "determinism_judge": "DETERMINISTIC / APPROVE (0 mismatches, 0 unpinned forks across 28 forks and 216 Cartesian variants, 0 FIX_NOW, giveaway_check PASS)",
+    "prompt_polish": "Tightened prompt.txt to cut Signal 1 (explicit sub-metrics), Signal 4 (5-column CSV list), and AI scan C ('underlying schedules'); re-gated 13/13 PASS (0 FAIL, 3 WARN) with target.zip, golden.zip, and submission.md unchanged",
     "manifest_md5": {
-      "prompt.txt": "9ccf0db8cf11cdaa7642bce3ba5c8a29",
+      "prompt.txt": "7bc55327a998302a077ba84eea7e9d7b",
       "target.zip": "8f8741307275d9cb33ddd03b8d8cf869",
       "submission.md": "847baca9d1202d0789fde53e0dcca86f"
     }

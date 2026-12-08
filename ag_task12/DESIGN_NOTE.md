@@ -280,7 +280,7 @@ Variant battery: 216 variants (6 S1 specs x 6 S2 specs x 6 S3 specs including co
 
 ## Prompt contract
 
-Keep the question-first opening ("What 24-month net discounted cash recovery rate should Savo-Karjala Osuusluotto book across our seven regional distressed-credit pools for 2027..."), the three workout-channel categories, the CSV deliverable with the four pool-level recovery/component columns plus channel, and the linked Excel workbook carrying underlying schedules, full-portfolio mean recovery, and total shortfall below the internal-legal hurdle. Never add rounding rules, never name specific pools (`KUOP-SAVO`, `JOEN-KARJ`, `TAMP-PIRK`) or specific traps/stumps, never name attached files, never hint at nonlinear deconvolution, `ETUOIK`, or two-stage queues.
+Keep the question-first opening ("What 24-month net discounted cash recovery rate (% EAD) should Savo-Karjala Osuusluotto book across our regional distressed-credit pools for 2027..."), the three workout-channel categories, the linked Excel workbook showing supporting calculations, full-portfolio mean recovery, and total shortfall below the internal-legal hurdle, and the CSV deliverable referencing each pool's 2027 recovery review figures and channel assignment (exact CSV filing columns and component definitions remain pinned in `SKO_Recovery_Valuation_Standard_2027.pdf` Sections 1.2 and 2.2). Never enumerate sub-metrics or column lists in `prompt.txt`, never disclose the pool count, never add rounding rules, never name specific pools (`KUOP-SAVO`, `JOEN-KARJ`, `TAMP-PIRK`) or specific traps/stumps, never name attached files, and never hint at nonlinear deconvolution, `ETUOIK`, or two-stage queues.
 
 ## Build brief
 
