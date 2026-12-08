@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""One-command deterministic build, double-rebuild verification, checks, and independent verify for ag_task12."""
+"""Master end-to-end build & byte-identical rebuild script for ag_task12 v2."""
 import hashlib
 import os
-import subprocess
 import sys
 import tempfile
 
@@ -19,33 +18,32 @@ import verify  # noqa: E402
 import writeup  # noqa: E402
 
 
-def _dir_hashes(path):
+def _dir_hashes(d):
     out = {}
-    for root, _, files in os.walk(path):
-        for fn in sorted(files):
-            fp = os.path.join(root, fn)
-            rel = os.path.relpath(fp, path)
-            out[rel] = hashlib.sha256(open(fp, "rb").read()).hexdigest()
+    for fn in sorted(os.listdir(d)):
+        fp = os.path.join(d, fn)
+        if os.path.isfile(fp):
+            out[fn] = hashlib.sha256(open(fp, "rb").read()).hexdigest()
     return out
 
 
 def main():
-    build.build_target()
+    # Double scratch build to prove 100% byte-identical determinism across all 14 shipped files
+    with tempfile.TemporaryDirectory(prefix="rb1_ag12_") as d1, tempfile.TemporaryDirectory(prefix="rb2_ag12_") as d2:
+        build.build_pack(d1, None)
+        build.build_pack(d2, None)
+        h1, h2 = _dir_hashes(d1), _dir_hashes(d2)
+        assert h1 == h2, f"Non-deterministic files: {[k for k in h1 if h1[k] != h2.get(k)]}"
+        n_files = len(h1)
+
+    build.build_pack(os.path.join(TASK_DIR, "target"), os.path.join(TASK_DIR, "target.zip"))
     metadata.write_metadata()
     results.compute_all()
     deliver.build_golden()
     writeup.write_submission()
     checks.run_checks()
-    verify.verify_independent()
-
-    # Byte-identical rebuild proof across two fresh scratch directories
-    with tempfile.TemporaryDirectory(prefix="rb1_ag12_") as d1, tempfile.TemporaryDirectory(prefix="rb2_ag12_") as d2:
-        subprocess.run([sys.executable, os.path.join(HERE, "build.py"), "--out", d1], check=True)
-        subprocess.run([sys.executable, os.path.join(HERE, "build.py"), "--out", d2], check=True)
-        h1 = _dir_hashes(d1)
-        h2 = _dir_hashes(d2)
-        assert h1 == h2, f"Byte-identical rebuild mismatch: {set(h1.items()) ^ set(h2.items())}"
-        print(f"Byte-identical rebuild PASS across {len(h1)} files.")
+    verify.verify()
+    print(f"Byte-identical rebuild PASS across {n_files} files.")
 
 
 if __name__ == "__main__":

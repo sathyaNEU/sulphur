@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generate ag_task12/metadata.json recording provenance, format, license, and description for all 13 target files."""
+"""Write ag_task12/metadata.json recording exact provenance, checksums, and neutral schema descriptions."""
+import hashlib
 import json
 import os
 
@@ -8,54 +9,54 @@ TASK_DIR = os.path.dirname(HERE)
 TARGET_DIR = os.path.join(TASK_DIR, "target")
 META_PATH = os.path.join(TASK_DIR, "metadata.json")
 
+DESCS = {
+    "SKO_Recovery_Valuation_Standard_2027.pdf": ("policy_standard", "Savo-Karjala Osuusluotto Credit Risk Valuation Standard SKO-2027-03 governing 2027 24-month net discounted cash recovery accounting definitions and workout channel hurdles."),
+    "Core_Banking_Migration_Note_2024.pdf": ("systems_note", "Enterprise Data & Core Systems cutover note IT-2024-06 documenting pre-2024 legacy pool and court identifiers, date formats, and archive extracts."),
+    "regional_credit_pool_master.xlsx": ("reference_register", "Regional credit pool master workbook holding active 2027 and draft 2026 pool registers, legacy code crosswalk, and 2021 Ministry of Justice baseline court census."),
+    "delinquent_account_ledger_2022_2026.csv": ("primary_ledger", "Semi-annual 2022-2026 delinquent loan snapshots and active distressed accounts as of 2026-10-31 with parcel, wage, employer, and EAD attributes."),
+    "kiinteistorekisteri_mortgage_deeds_2021_2026.csv": ("collateral_registry", "Finnish Land Registry bearer mortgage deed filings by parcel with priority ranks, face amounts, registration dates, and parcel appraisals."),
+    "settlement_bundle_ledger_2022_2026.csv": ("settlement_archive", "Closed distressed workout package cash receipts and total EAD recorded across 2022 to 2026."),
+    "closed_bundle_loan_schedule_2022_2026.csv": ("settlement_schedule", "Constituent closed loan records mapped to workout packages, pledged parcels, asset classes, deed ranks, and EAD."),
+    "employer_garnishment_batches_2024_2026.csv": ("remittance_archive", "National Enforcement Authority payroll-deduction cash transfers received by business identifier from 2024 through October 2026."),
+    "ulosotto_creditor_docket_2024_2026.csv": ("creditor_docket", "Quarterly National Enforcement Authority debtor claim extracts listing cooperative claims, competing ordinary claims, and statutory priority orders."),
+    "district_court_monthly_dockets_2022_2026.csv": ("judicial_docket", "Regional district-court civil enforcement filings, finalized foreclosure sales, and month-end pending caseloads from 2022 through October 2026."),
+    "court_statutory_fee_ledger_2022_2026.tsv": ("judicial_fees", "Periodic district-court statutory tariff fee invoices by court office, billing date, and tariff fee category from 2022 through October 2026."),
+    "branch_atm_cash_servicing_2026.csv": ("distractor", "2026 branch ATM cash replenishment and armoured-courier service log across cooperative branches."),
+    "member_shareholder_meetings_2026.csv": ("distractor", "2026 regional cooperative member-assembly attendance and venue expense records."),
+    "headquarters_it_licenses_2026.json": ("distractor", "2026 Kuopio headquarters workplace software and managed-print license schedule."),
+}
+
 
 def write_metadata():
-    files = [
-        ("SKO_Recovery_Valuation_Standard_2027.pdf", "pdf", "usable", "Savo-Karjala Osuusluotto Credit Risk Standard SKO-2027-03 defining 24-month discounted recovery accounting, channel hurdles, and deliverable schemas."),
-        ("Core_Banking_Migration_Note_2024.pdf", "pdf", "usable", "Systems Note IT-2024-06 documenting the 2024 identifier cutover across regional credit accounts, collateral, registry, and judicial feeds."),
-        ("regional_credit_pool_master.xlsx", "xlsx", "usable", "Master regional credit pool register, identifier crosswalk, and Finnish district court directory."),
-        ("delinquent_account_ledger_2021_2026.csv", "csv", "usable", "Delinquent loan account balance and historical snapshot ledger across Finnish regional portfolios (2022-2026)."),
-        ("collateral_lien_registry_2024_2026.csv", "csv", "usable", "Pledged collateral asset registry recording Savo-Karjala and third-party facility security registrations by pledged asset."),
-        ("foreclosure_liquidation_log_2024_2026.tsv", "tsv", "usable", "Closed 2024-2025 judicial foreclosure auction log recording gross collateral appraisals and net realized proceeds."),
-        ("prh_employer_insolvency_register_2026.csv", "csv", "usable", "Finnish Patent and Registration Office (PRH) corporate Y-tunnus standing extract across regional employers."),
-        ("payroll_garnishment_remittances_2025_2026.csv", "csv", "usable", "National Enforcement Authority (Ulosottolaitos) 2025-2026 payroll-garnishment remittance advices by employer business ID."),
-        ("enforcement_remittance_ledger_2021_2026.csv", "csv", "usable", "Monthly Finnish district-office docket balance and remittance ledger spanning January 2021 through October 2026."),
-        ("district_court_case_intake_2021_2026.csv", "csv", "usable", "Quarterly Finnish district-court enforcement case intake, closed dockets, pending backlog, and median disposition times (2021-Q1 to 2026-Q3)."),
-        ("branch_atm_cash_servicing_2026.csv", "csv", "distractor", "Regional cooperative branch ATM cash replenishment and armored courier fee log (2026)."),
-        ("member_shareholder_meetings_2026.csv", "csv", "distractor", "Regional chapter spring and autumn cooperative member assembly attendance and venue costs (2026)."),
-        ("headquarters_it_licenses_2026.json", "json", "distractor", "Quarterly headquarters corporate software seat counts and license renewal invoices (2026)."),
-    ]
-    entries = []
-    for fname, fmt, role, desc in files:
-        fpath = os.path.join(TARGET_DIR, fname)
-        assert os.path.exists(fpath), f"Missing target file: {fpath}"
-        entries.append({
-            "filename": fname,
-            "format": fmt,
+    files = []
+    for fn in sorted(DESCS):
+        fp = os.path.join(TARGET_DIR, fn)
+        raw = open(fp, "rb").read()
+        role, desc = DESCS[fn]
+        files.append({
+            "filename": fn,
             "role": role,
-            "size_bytes": os.path.getsize(fpath),
-            "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+            "size_bytes": len(raw),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
             "pull_date": "2026-10-31",
-            "license": "CC0-1.0 (in-house synthetic)",
+            "license": "Synthetic benchmark data (CC0-1.0)",
             "description": desc,
         })
-
     payload = {
         "task": "ag_task12",
+        "architecture": "v2",
         "organization": "Savo-Karjala Osuusluotto",
-        "jurisdiction": "Finland",
-        "currency": "EUR / % of Pool EAD",
-        "timezone": "Europe/Helsinki",
+        "country": "Finland",
+        "currency": "EUR",
         "as_of": "2026-10-31",
-        "as_of_date": "2026-10-31",
-        "usable_file_count": sum(1 for e in entries if e["role"] == "usable"),
-        "distractor_file_count": sum(1 for e in entries if e["role"] == "distractor"),
-        "total_file_count": len(entries),
-        "files": entries,
+        "reporting_cutoff": "2026-10-31",
+        "file_count": len(files),
+        "files": files,
     }
     with open(META_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
-    print(f"Wrote {META_PATH} ({len(entries)} files).")
+    print(f"Wrote {META_PATH} ({len(files)} files).")
 
 
 if __name__ == "__main__":

@@ -1,24 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the 10-usable + 3-distractor input pack for ag_task12 (Savo-Karjala Osuusluotto, Finland).
-
-Zero standalone 7-row bypass/audit summary files; genuine multi-hop production relational schemas:
-  - D1 (delinquent_account_ledger_2021_2026.csv, >25,000 rows): chronological 2022-2026 semi-annual snapshots +
-    active 2026-10-31 distressed accounts linking to both collateral pledges and employer_ytunnus.
-  - D2a (collateral_lien_registry_2024_2026.csv): asset-level pledge filings on pledged_asset_id where
-    borrower-level lien rank appears as 1 on co-obligor cross-collateralized loans, while an earlier-dated
-    COOBLIGOR_MASTER_FACILITY senior mortgage sits on a sibling borrower_id sharing the same pledged_asset_id!
-  - D2b (foreclosure_liquidation_log_2024_2026.tsv): 1,266 closed judicial collateral auctions (2024-2025)
-    recording gross collateral value and net liquidation proceeds (zero lien-category column; must join D2a!).
-  - D3a (prh_employer_insolvency_register_2026.csv): 420 Finnish PRH corporate Y-tunnus status filings
-    (SOLVENT / KONKURSSI / SANEERAUS; zero pool_code column; must join on employer_ytunnus!).
-  - D3b (payroll_garnishment_remittances_2025_2026.csv): 1,252 individual Ulosottolaitos payroll-garnishment
-    remittance advices (zero insolvency_status column; must join D3a on employer_ytunnus!).
-  - D5a (enforcement_remittance_ledger_2021_2026.csv, >22,000 rows): 70 monthly district-court docket cohorts
-    (2021-01..2026-10), weekday posting dates, pre-2024 legacy KO-01..07 & DD-MM-YYYY dates.
-  - D5b (district_court_case_intake_2021_2026.csv): 23 completed quarters (2021-Q1..2026-Q3) x 7 courts showing
-    new filings, closed dockets, pending backlog, and median disposition months.
-  - D6 (regional_credit_pool_master.xlsx): 3 tabs in alphabetical canonical pool order, heterogeneous DRAFT_2026.
-"""
+"""Generate the 12 tabular/JSON/XLSX operational and distractor files for ag_task12 v2 directly from core.py."""
 import csv
 import datetime as dt
 import json
@@ -26,561 +7,512 @@ import os
 import sys
 
 import numpy as np
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
+import openpyxl
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TASK_DIR = os.path.dirname(HERE)
-ROOT = os.path.dirname(TASK_DIR)
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts"))
 
 import core  # noqa: E402
 import postprocess  # noqa: E402
 
-TARGET_DIR = os.path.join(TASK_DIR, "target")
-EET = dt.timezone(dt.timedelta(hours=2))
-DISPLAY_POOLS = sorted(core.POOLS)  # Strictly alphabetical: JOEN-KARJ .. VAAS-POHJ (zero outcome ordering!)
-
-FINNISH_PREFIXES = {
-    "JOEN-KARJ": ("Karjalan", "Joensuu", "Pielis", "Outokummun", "Ilomantsin", "Lieksan"),
-    "JYVA-KESK": ("Keski-Suomen", "Jyvas", "Aanekosken", "Jamsan", "Laukaan", "Keuruun"),
-    "KOUV-KYMI": ("Kymen", "Kouvolan", "Kotkan", "Haminan", "Kuusankosken", "Myllykosken"),
-    "KUOP-SAVO": ("Savon", "Kuopion", "Iisalmen", "Varkauden", "Siilinjarven", "Kallaveden"),
-    "PORI-SATA": ("Satakunnan", "Porin", "Rauman", "Harjavallan", "Kankaanpaan", "Kokemaen"),
-    "TAMP-PIRK": ("Pirkanmaan", "Tampereen", "Nokian", "Ylojarven", "Valkeakosken", "Kangasalan"),
-    "VAAS-POHJ": ("Pohjanmaan", "Vaasan", "Pietarsaaren", "Mustasaaren", "Narpes", "Seinajoen"),
-}
-
-FINNISH_SUFFIXES = {
-    "FORESTRY_TIMBER": ("Saha Oy", "Puunjalostus Oy", "Metsakone Oy", "Hake & Puu Oy"),
-    "METAL_MACHINERY": ("Konepaja Oy", "Metallityo Oy", "Terasrakenne Oy", "Valimo Oy"),
-    "REGIONAL_LOGISTICS": ("Kuljetus Oy", "Rahti Oy", "Logistiikka Oy", "Huolinta Oy"),
-    "CONSTRUCTION_TRADE": ("Rakennus Oy", "Urakointi Oy", "Maansiirto Oy", "Talotekniikka Oy"),
-    "FOOD_PROCESSING": ("Leipomo Oy", "Elintarvike Oy", "Meijeri & Herkku Oy", "Lihatukku Oy"),
-    "RETAIL_SERVICES": ("Kauppa & Palvelu Oy", "Tukku Oy", "Kiinteistohuolto Oy", "Tekniikkapalvelu Oy"),
-}
-
-MUNICIPALITIES = {
-    "JOEN-KARJ": ["Joensuu", "Lieksa", "Outokumpu", "Kontiolahti"],
-    "JYVA-KESK": ["Jyvaskyla", "Aanekoski", "Jamsa", "Laukaa"],
-    "KOUV-KYMI": ["Kouvola", "Kotka", "Hamina", "Iitti"],
-    "KUOP-SAVO": ["Kuopio", "Iisalmi", "Varkaus", "Siilinjarvi"],
-    "PORI-SATA": ["Pori", "Rauma", "Harjavalta", "Kankaanpaa"],
-    "TAMP-PIRK": ["Tampere", "Nokia", "Ylojarvi", "Valkeakoski"],
-    "VAAS-POHJ": ["Vaasa", "Mustasaari", "Pietarsaari", "Laihia"],
+# Finnish public holidays 2021-2026 (so zero judicial/registry/payment postings land on holidays)
+FI_HOLIDAYS = {
+    (1, 1), (1, 6), (5, 1), (12, 6), (12, 24), (12, 25), (12, 26),
+    # Easter & Ascension & Midsummer 2021-2026
+    (4, 2), (4, 5), (5, 13), (6, 25), (6, 26),  # 2021
+    (4, 15), (4, 18), (5, 26), (6, 24),         # 2022
+    (4, 7), (4, 10), (5, 18), (6, 23),          # 2023
+    (3, 29), (4, 1), (5, 9), (6, 21), (6, 22),  # 2024
+    (4, 18), (4, 21), (5, 29), (6, 20),         # 2025
+    (4, 3), (4, 6), (5, 14), (6, 19),           # 2026
 }
 
 
-def _fmt_date(d: dt.date, european: bool) -> str:
-    return d.strftime("%d-%m-%Y") if european else d.strftime("%Y-%m-%d")
+def _bizday(d):
+    while d.weekday() >= 5 or (d.month, d.day) in FI_HOLIDAYS:
+        d += dt.timedelta(days=1)
+    if d > dt.date(2026, 10, 30):
+        d = dt.date(2026, 10, 30)
+    return d
 
 
-def _weekday_on_or_before(d: dt.date, max_d: dt.date = dt.date(2026, 10, 30)) -> dt.date:
-    out = min(d, max_d)
-    while out.weekday() >= 5:
-        out -= dt.timedelta(days=1)
-    return out
+def _fmt_date(d):
+    return d.strftime("%d-%m-%Y") if d.year < 2024 else d.strftime("%Y-%m-%d")
 
 
-def _make_ytunnus(seq: int) -> str:
-    base = 1824000 + seq * 37
-    chk = sum(int(ch) * w for ch, w in zip(f"{base:07d}", (7, 9, 10, 5, 8, 4, 2))) % 11
-    if chk == 1:
-        base += 1
-        chk = sum(int(ch) * w for ch, w in zip(f"{base:07d}", (7, 9, 10, 5, 8, 4, 2))) % 11
-    c_digit = 0 if chk == 0 else (11 - chk)
-    return f"{base:07d}-{c_digit}"
+def _ym(idx_from_2022_01):
+    y = 2022 + (idx_from_2022_01 // 12)
+    m = (idx_from_2022_01 % 12) + 1
+    return y, m
 
 
-def generate_pack():
-    os.makedirs(TARGET_DIR, exist_ok=True)
-    # Remove any legacy filenames from earlier drafts
-    for stale in (
-        "liquidated_pool_haircut_audit_2025_2026.tsv",
-        "payroll_garnishment_audit_2026.csv",
-        "court_remittance_closeout_audit_2026.csv",
-        "employer_insolvency_docket_2025_2026.csv",
-    ):
-        sp = os.path.join(TARGET_DIR, stale)
-        if os.path.exists(sp):
-            os.remove(sp)
+def _ytunnus(num):
+    """Valid 7-digit + check-digit Finnish Y-tunnus string."""
+    s = f"{num:07d}"
+    w = [7, 9, 10, 5, 8, 4, 2]
+    rem = sum(int(ch) * wt for ch, wt in zip(s, w)) % 11
+    chk = 0 if rem == 0 else (11 - rem if rem >= 2 else 0)
+    return f"{s}-{chk}"
 
+
+def _write_csv(path, headers, rows, delimiter=","):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, delimiter=delimiter)
+        w.writerow(headers)
+        w.writerows(rows)
+
+
+def generate_pack(out_dir):
+    os.makedirs(out_dir, exist_ok=True)
     world = core.simulate_world(core.SEED)
-    rng = np.random.default_rng(core.SEED + 712)
+    rng = np.random.default_rng(core.SEED + 77)
+
+    # Build authentic employer Y-tunnus codes for the 560 historical batch employers (80 per pool)
+    emp_yt = []
+    used_nums = set()
+    cur_num = 1810400
+    for ei in range(world["garn"]["n_emp"]):
+        while True:
+            cur_num += int(rng.integers(17, 131))
+            s = f"{cur_num:07d}"
+            rem = sum(int(ch) * wt for ch, wt in zip(s, [7, 9, 10, 5, 8, 4, 2])) % 11
+            if rem != 1 and cur_num not in used_nums:
+                used_nums.add(cur_num)
+                emp_yt.append(_ytunnus(cur_num))
+                break
 
     # ------------------------------------------------------------------
-    # D3a: prh_employer_insolvency_register_2026.csv (420 PRH corporate filings, ZERO pool_code column!)
-    # D3b: payroll_garnishment_remittances_2025_2026.csv (1,252 individual remittances, ZERO status column!)
+    # 1. DELINQUENT ACCOUNT LEDGER 2022-2026 (~26,000 rows, 10 snapshots)
     # ------------------------------------------------------------------
-    emp_by_pool_st = {p: {0: [], 1: [], 2: []} for p in DISPLAY_POOLS}
-    d3a_rows = []
-    d3b_rows = []
-    yt_seq = 1
-    status_names = {0: "SOLVENT", 1: "KONKURSSI", 2: "SANEERAUS"}
-    sectors = list(FINNISH_SUFFIXES.keys())
-
-    for p in DISPLAY_POOLS:
-        prefs = FINNISH_PREFIXES[p]
-        munis = MUNICIPALITIES[p]
-        name_idx = 0
-        for st_code, count in ((0, 24), (1, 18), (2, 18)):
-            for _ in range(count):
-                yt = _make_ytunnus(yt_seq)
-                yt_seq += 1
-                emp_by_pool_st[p][st_code].append(yt)
-                sec = sectors[name_idx % len(sectors)]
-                sufs = FINNISH_SUFFIXES[sec]
-                cname = f"{prefs[name_idx % len(prefs)]} {sufs[(name_idx // len(prefs)) % len(sufs)]}"
-                if name_idx >= len(prefs) * len(sufs):
-                    cname = f"{cname[:-3]} {1 + (name_idx // (len(prefs) * len(sufs)))} Oy"
-                muni = munis[int(rng.integers(0, len(munis)))]
-                name_idx += 1
-                if st_code == 0:
-                    f_dt = _weekday_on_or_before(dt.date(2024, 1, 8) + dt.timedelta(days=int(rng.integers(0, 720))))
-                else:
-                    f_dt = _weekday_on_or_before(dt.date(2025, 1, 10) + dt.timedelta(days=int(rng.integers(0, 620))))
-                d3a_rows.append([yt, cname, muni, sec, status_names[st_code], f_dt.isoformat()])
-
-        # Individual Ulosottolaitos payroll-garnishment remittance advices (chronological per pool)
-        hs = world["s2_hist"][p]
-        n_h = len(hs["emp_st"])
-        p_rem = []
-        for i in range(n_h):
-            st_c = int(hs["emp_st"][i])
-            yt = emp_by_pool_st[p][st_c][int(rng.integers(0, len(emp_by_pool_st[p][st_c])))]
-            g_dt = _weekday_on_or_before(dt.date(2025, 1, 10) + dt.timedelta(days=int(round(i * (650.0 / max(1, n_h))))))
-            ord_eur = round(float(rng.uniform(2250.0, 9450.0)), 2)
-            rem_eur = round(max(0.0, min(ord_eur, ord_eur * (1.0 - float(hs["loss_r"][i])))), 2)
-            p_rem.append((g_dt, p, yt, ord_eur, rem_eur))
-        p_rem.sort(key=lambda r: r[0])
-        for g_dt, pc, yt, oe, re_v in p_rem:
-            d3b_rows.append((g_dt, pc, yt, oe, re_v))
-
-    # Sort PRH register alphabetically by Y-tunnus (no pool ordering!)
-    d3a_rows.sort(key=lambda r: r[0])
-    with open(os.path.join(TARGET_DIR, "prh_employer_insolvency_register_2026.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["employer_ytunnus", "company_name", "municipality", "industry_sector", "insolvency_status", "status_effective_date"])
-        w.writerows(d3a_rows)
-
-    d3b_rows.sort(key=lambda r: (r[1], r[0]))
-    with open(os.path.join(TARGET_DIR, "payroll_garnishment_remittances_2025_2026.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["remittance_id", "pool_code", "employer_ytunnus", "remittance_date", "ordered_garnishment_eur", "remitted_garnishment_eur"])
-        for idx_g, (g_dt, pc, yt, oe, re_v) in enumerate(d3b_rows, start=1):
-            w.writerow([f"ULO-2526-{idx_g:05d}", pc, yt, g_dt.isoformat(), f"{oe:.2f}", f"{re_v:.2f}"])
-
-    # ------------------------------------------------------------------
-    # D1 (delinquent_account_ledger_2021_2026.csv, >25,000 rows),
-    # D2a (collateral_lien_registry_2024_2026.csv: active + historical encumbrances by pledged_asset_id),
-    # D2b (foreclosure_liquidation_log_2024_2026.tsv: 1,266 closed judicial auctions, ZERO lien category column!)
-    # ------------------------------------------------------------------
-    d1_rows = []
-    d2a_rows = []
-    d2b_rows = []
-    acct_seq = 1
-    lien_seq = 1
-    liq_seq = 1
     snap_dates = [
-        dt.date(2022, 6, 30), dt.date(2022, 12, 31),
-        dt.date(2023, 6, 30), dt.date(2023, 12, 31),
-        dt.date(2024, 6, 30), dt.date(2024, 12, 31),
+        dt.date(2022, 6, 30), dt.date(2022, 12, 30),
+        dt.date(2023, 6, 30), dt.date(2023, 12, 29),
+        dt.date(2024, 6, 28), dt.date(2024, 12, 31),
         dt.date(2025, 6, 30), dt.date(2025, 12, 31),
-        dt.date(2026, 6, 30), dt.date(2026, 10, 31),
+        dt.date(2026, 6, 30), dt.date(2026, 10, 30),
     ]
+    # Note: active cutoff date is 2026-10-31 (Saturday -> operational ledger close stamped 2026-10-31)
+    snap_dates[-1] = dt.date(2026, 10, 31)
 
-    for p in DISPLAY_POOLS:
-        pp = core.POOL_PARAMS[p]
-        pl1 = world["s1_pool"][p]
-        pl2 = world["s2_pool"][p]
-        n_a = len(pl1["cat"])
+    ledger_rows = []
+    deed_rows = []
+    docket_rows = []
 
-        for i in range(n_a):
-            acc_id = f"ACC-{p[:3]}-{acct_seq:05d}"
-            bor_id = f"BOR-{p[:3]}-{acct_seq:05d}"
-            fac_id = f"FAC-{p[:3]}-{acct_seq:05d}"
-            asset_id = f"AST-{p[:3]}-{acct_seq:05d}"
-            ead_k = float(pl1["ead_eur_k"][i])
-            cat_i = int(pl1["cat"][i])
-            emp_i = int(pl2["emp_st"][i])
-            yt = emp_by_pool_st[p][emp_i][int(rng.integers(0, len(emp_by_pool_st[p][emp_i])))]
-            acct_seq += 1
+    ldg_seq = 1
+    deed_seq = 1
+    dkt_seq = 1
+    active_meta_for_excel = {}
 
-            # 10 chronological semi-annual snapshots per active distressed account (~25,040 rows)
-            cur_dpd = int(rng.integers(32, 96))
-            for s_idx, s_dt in enumerate(snap_dates):
-                is_final = (s_idx == len(snap_dates) - 1)
-                use_leg = s_dt < dt.date(2024, 1, 1)
-                p_code = pp["legacy_code"] if use_leg else p
-                dt_str = _fmt_date(s_dt, use_leg)
-                if is_final:
-                    bal_k = ead_k
-                    st_lbl = "ACTIVE_DISTRESSED"
-                    dpd = max(120, cur_dpd + int(rng.integers(15, 45)))
+    for pi, p in enumerate(core.POOLS):
+        ap = world["active"][p]
+        pm = core.POOL_META[p]
+        p_emp_ids = [ei for ei in range(world["garn"]["n_emp"]) if world["garn"]["emp_pool_idx"][ei] == pi]
+        active_meta_for_excel[p] = {
+            "n_active": int(ap["n"]),
+            "ead_eur_m": round(float(np.sum(ap["ead"])) / 1000.0, 4),
+        }
+
+        for i in range(ap["n"]):
+            acc_id = f"ACC-{p[:3]}-{i+1:04d}"
+            bor_id = f"BOR-{p[:3]}-{i+1:04d}"
+            par_id = f"PAR-ACT-{p[:3]}-{i+1:04d}"
+            cls_name = core.ASSET_CLASSES[int(ap["cls"][i])]
+            sec_name = core.SECTORS[int(ap["sec"][i])]
+            ead = float(ap["ead"][i])
+            v_app = float(ap["v_app"][i])
+            p_prior = float(ap["p_prior"][i])
+            wage = float(ap["wage"][i])
+            other_ord = float(ap["other_ord"][i])
+            etuoik = float(ap["etuoik"][i])
+            # Assign employer matching sector where available
+            sec_emps = [ei for ei in p_emp_ids if world["garn"]["emp_sec"][ei] == int(ap["sec"][i])]
+            emp_code = emp_yt[int(rng.choice(sec_emps if sec_emps else p_emp_ids))]
+
+            # Mortgage deeds for active account parcel
+            if p_prior > 0.0:
+                if p_prior > 40.0 and rng.random() < 0.42:
+                    # Two prior external bearer deeds summing EXACTLY to p_prior
+                    f1 = round(p_prior * float(rng.uniform(0.38, 0.62)), 2)
+                    f2 = round(p_prior - f1, 2)
+                    savo_rank = 3
+                    d1 = _bizday(dt.date(2021, 2, 1) + dt.timedelta(days=int(rng.integers(0, 700))))
+                    d2 = _bizday(d1 + dt.timedelta(days=int(rng.integers(30, 320))))
+                    d3 = _bizday(d2 + dt.timedelta(days=int(rng.integers(30, 360))))
+                    deed_rows.append([f"DEED-{deed_seq:06d}", par_id, 1, "EXTERNAL_CREDITOR", f"{f1:.2f}", _fmt_date(d1), f"{v_app:.2f}"])
+                    deed_seq += 1
+                    deed_rows.append([f"DEED-{deed_seq:06d}", par_id, 2, "EXTERNAL_CREDITOR", f"{f2:.2f}", _fmt_date(d2), f"{v_app:.2f}"])
+                    deed_seq += 1
+                    deed_rows.append([f"DEED-{deed_seq:06d}", par_id, 3, "SAVO_KARJALA", f"{round(ead * 1.15, 2):.2f}", _fmt_date(d3), f"{v_app:.2f}"])
+                    deed_seq += 1
                 else:
-                    scale_h = 1.0 + 0.025 * (len(snap_dates) - 1 - s_idx) + float(rng.normal(0.0, 0.015))
-                    bal_k = round(max(2.0, ead_k * scale_h), 2)
-                    st_lbl = "HISTORY_SNAPSHOT"
-                    dpd = cur_dpd
-                    cur_dpd = min(360, cur_dpd + int(rng.integers(10, 38)))
-                d1_rows.append([
-                    f"LDG-{len(d1_rows) + 1:06d}", acc_id, bor_id, fac_id, p_code,
-                    dt_str, st_lbl, "EMPLOYED_AT_ORIG", yt, dpd, f"{bal_k:.2f}",
-                ])
-
-            # D2a Active collateral pledge & cross-collateralized co-obligor encumbrance filings!
-            # NOTE: On cat_i == 2 (co-obligor senior lien), Savo-Karjala's own borrower-level lien_rank is recorded as 1
-            # ("sole mortgage against THIS borrower"), while an earlier-registered COOBLIGOR_MASTER_FACILITY holds
-            # a prior-ranking senior mortgage (borrower_lien_rank=1, earlier registration_date) on the SAME pledged_asset_id!
-            val_k = round(ead_k * float(rng.uniform(0.96, 1.38)), 2)
-            reg_dt = _weekday_on_or_before(dt.date(2021, 5, 3) + dt.timedelta(days=int(rng.integers(0, 1400))))
-            use_leg_c = reg_dt < dt.date(2024, 1, 1)
-            p_c = pp["legacy_code"] if use_leg_c else p
-            if cat_i == 0:
-                d2a_rows.append([
-                    f"CLN-{lien_seq:05d}", "ACTIVE_PLEDGE", p_c, acc_id, bor_id, fac_id, asset_id,
-                    1, "SAVO_KARJALA", _fmt_date(reg_dt, use_leg_c), f"{val_k:.2f}",
-                ])
-                lien_seq += 1
-            elif cat_i == 1:
-                # Same-borrower senior mortgage ahead of Savo-Karjala
-                prior_dt = _weekday_on_or_before(reg_dt - dt.timedelta(days=int(rng.integers(140, 290))))
-                use_leg_p = prior_dt < dt.date(2024, 1, 1)
-                d2a_rows.append([
-                    f"CLN-{lien_seq:05d}", "ACTIVE_PLEDGE", p_c, acc_id, bor_id, fac_id, asset_id,
-                    2, "SAVO_KARJALA", _fmt_date(reg_dt, use_leg_c), f"{val_k:.2f}",
-                ])
-                lien_seq += 1
-                d2a_rows.append([
-                    f"CLN-{lien_seq:05d}", "ACTIVE_PLEDGE", pp["legacy_code"] if use_leg_p else p,
-                    f"EXT-{acc_id}", bor_id, fac_id, asset_id,
-                    1, "EXTERNAL_SENIOR_MORTGAGE", _fmt_date(prior_dt, use_leg_p), f"{val_k:.2f}",
-                ])
-                lien_seq += 1
+                    savo_rank = 2
+                    d1 = _bizday(dt.date(2021, 2, 1) + dt.timedelta(days=int(rng.integers(0, 820))))
+                    d2 = _bizday(d1 + dt.timedelta(days=int(rng.integers(30, 420))))
+                    deed_rows.append([f"DEED-{deed_seq:06d}", par_id, 1, "EXTERNAL_CREDITOR", f"{p_prior:.2f}", _fmt_date(d1), f"{v_app:.2f}"])
+                    deed_seq += 1
+                    deed_rows.append([f"DEED-{deed_seq:06d}", par_id, 2, "SAVO_KARJALA", f"{round(ead * 1.15, 2):.2f}", _fmt_date(d2), f"{v_app:.2f}"])
+                    deed_seq += 1
             else:
-                # Cross-collateralized co-obligor senior mortgage on a DIFFERENT borrower_id sharing pledged_asset_id!
-                coob_bor = f"COOB-{p[:3]}-{acct_seq:05d}"
-                prior_dt = _weekday_on_or_before(reg_dt - dt.timedelta(days=int(rng.integers(95, 260))))
-                use_leg_p = prior_dt < dt.date(2024, 1, 1)
-                d2a_rows.append([
-                    f"CLN-{lien_seq:05d}", "ACTIVE_PLEDGE", p_c, acc_id, bor_id, fac_id, asset_id,
-                    1, "SAVO_KARJALA", _fmt_date(reg_dt, use_leg_c), f"{val_k:.2f}",
-                ])
-                lien_seq += 1
-                d2a_rows.append([
-                    f"CLN-{lien_seq:05d}", "ACTIVE_PLEDGE", pp["legacy_code"] if use_leg_p else p,
-                    f"COB-{acc_id}", coob_bor, fac_id, asset_id,
-                    1, "COOBLIGOR_MASTER_FACILITY", _fmt_date(prior_dt, use_leg_p), f"{val_k:.2f}",
-                ])
-                lien_seq += 1
+                savo_rank = 1
+                d1 = _bizday(dt.date(2021, 3, 1) + dt.timedelta(days=int(rng.integers(0, 1200))))
+                deed_rows.append([f"DEED-{deed_seq:06d}", par_id, 1, "SAVO_KARJALA", f"{round(ead * 1.15, 2):.2f}", _fmt_date(d1), f"{v_app:.2f}"])
+                deed_seq += 1
 
-        # Historical 2024-2025 liquidated loan lien filings (D2a) + auction realizations (D2b)
-        lq = world["s1_liq"][p]
-        n_l = len(lq["cat"])
-        for j in range(n_l):
-            l_acc = f"LIQ-{p[:3]}-{j+1:04d}"
-            l_bor = f"LBOR-{p[:3]}-{j+1:04d}"
-            l_fac = f"LFAC-{p[:3]}-{j+1:04d}"
-            l_ast = f"LAST-{p[:3]}-{j+1:04d}"
-            close_dt = _weekday_on_or_before(dt.date(2024, 1, 18) + dt.timedelta(days=int(round(j * (700.0 / max(1, n_l))))), dt.date(2025, 12, 30))
-            reg_dt_l = _weekday_on_or_before(close_dt - dt.timedelta(days=int(rng.integers(360, 820))))
-            use_leg_rl = reg_dt_l < dt.date(2024, 1, 1)
-            gross_k = round(float(rng.uniform(48.0, 215.0)), 2)
-            net_rec_k = round(max(0.50, min(gross_k, gross_k * (1.0 - float(lq["hc"][j])))), 2)
-            c_j = int(lq["cat"][j])
-            p_rl = pp["legacy_code"] if use_leg_rl else p
+            # 10 semi-annual ledger snapshots per account (9 HISTORY_SNAPSHOT + 1 ACTIVE_DISTRESSED)
+            for si, sd in enumerate(snap_dates):
+                is_act = (si == len(snap_dates) - 1)
+                pcode_str = pm["legacy"] if sd.year < 2024 else p
+                status_str = "ACTIVE_DISTRESSED" if is_act else "HISTORY_SNAPSHOT"
+                ead_s = ead if is_act else round(ead * float(rng.uniform(0.92, 1.12)), 2)
+                dpd = int(rng.integers(120, 480)) if is_act else int(rng.integers(30, 260))
+                ledger_rows.append([
+                    f"LDG-{ldg_seq:06d}", acc_id, bor_id, pcode_str, par_id, cls_name,
+                    savo_rank, _fmt_date(sd), status_str, f"{wage:.2f}", emp_code, sec_name, dpd, f"{ead_s:.2f}",
+                ])
+                ldg_seq += 1
 
-            # Register the historical pledge(s) in D2a using the EXACT same multi-hop structure!
-            if c_j == 0:
-                d2a_rows.append([
-                    f"CLN-{lien_seq:05d}", "CLOSED_LIQUIDATED", p_rl, l_acc, l_bor, l_fac, l_ast,
-                    1, "SAVO_KARJALA", _fmt_date(reg_dt_l, use_leg_rl), f"{gross_k:.2f}",
-                ])
-                lien_seq += 1
-            elif c_j == 1:
-                pr_l = _weekday_on_or_before(reg_dt_l - dt.timedelta(days=int(rng.integers(120, 240))))
-                ul_pr = pr_l < dt.date(2024, 1, 1)
-                d2a_rows.append([
-                    f"CLN-{lien_seq:05d}", "CLOSED_LIQUIDATED", p_rl, l_acc, l_bor, l_fac, l_ast,
-                    2, "SAVO_KARJALA", _fmt_date(reg_dt_l, use_leg_rl), f"{gross_k:.2f}",
-                ])
-                lien_seq += 1
-                d2a_rows.append([
-                    f"CLN-{lien_seq:05d}", "CLOSED_LIQUIDATED", pp["legacy_code"] if ul_pr else p,
-                    f"EXT-{l_acc}", l_bor, l_fac, l_ast,
-                    1, "EXTERNAL_SENIOR_MORTGAGE", _fmt_date(pr_l, ul_pr), f"{gross_k:.2f}",
-                ])
-                lien_seq += 1
+            # Active Oct-2026 creditor docket snapshot for this active distressed borrower
+            docket_rows.append([
+                f"DKT-{dkt_seq:06d}", bor_id, emp_code, p, sec_name, f"{wage:.2f}",
+                "2026-Q4", "2026-10-31", "ACTIVE_BOOK",
+                f"{ead:.2f}", f"{other_ord:.2f}", f"{etuoik:.2f}",
+            ])
+            dkt_seq += 1
+
+    # ------------------------------------------------------------------
+    # 2. CLOSED MULTI-LOAN SETTLEMENT BUNDLES & MANIFEST + DEEDS (S1)
+    # ------------------------------------------------------------------
+    b = world["bundles"]
+    bundle_rows = []
+    manifest_rows = []
+    man_seq = 1
+
+    # Pre-build bundle dates & pool codes
+    b_dates = []
+    for bi in range(b["n_bundles"]):
+        y, m = _ym(int(b["b_month"][bi]))
+        day = int(rng.integers(3, 27))
+        cd = _bizday(dt.date(y, m, min(day, 28)))
+        b_dates.append(cd)
+        p = core.POOLS[int(b["b_pool_idx"][bi])]
+        p_str = core.POOL_META[p]["legacy"] if cd.year < 2024 else p
+        bundle_rows.append([
+            f"BND-{bi+1:05d}", p_str, _fmt_date(cd), int(b["b_sizes"][bi]),
+            f"{b['b_total_ead'][bi]:.2f}", f"{b['b_obs_cash'][bi]:.2f}",
+        ])
+
+    for li in range(len(b["bl_ead"])):
+        bi = int(b["b_id"][li])
+        cd = b_dates[bi]
+        p = core.POOLS[int(b["b_pool_idx"][bi])]
+        p_str = core.POOL_META[p]["legacy"] if cd.year < 2024 else p
+        par_id = f"PAR-CLD-{li+1:06d}"
+        cls_name = core.ASSET_CLASSES[int(b["bl_cls"][li])]
+        ead = float(b["bl_ead"][li])
+        v_app = float(b["bl_v"][li])
+        p_prior = float(b["bl_p_prior"][li])
+
+        if p_prior > 0.0:
+            if p_prior > 45.0 and rng.random() < 0.35:
+                f1 = round(p_prior * float(rng.uniform(0.35, 0.65)), 2)
+                f2 = round(p_prior - f1, 2)
+                savo_rank = 3
+                d1 = _bizday(dt.date(2021, 1, 15) + dt.timedelta(days=int(rng.integers(0, 420))))
+                d2 = _bizday(d1 + dt.timedelta(days=int(rng.integers(20, 240))))
+                d3 = _bizday(d2 + dt.timedelta(days=int(rng.integers(20, 240))))
+                deed_rows.append([f"DEED-{deed_seq:06d}", par_id, 1, "EXTERNAL_CREDITOR", f"{f1:.2f}", _fmt_date(d1), f"{v_app:.2f}"])
+                deed_seq += 1
+                deed_rows.append([f"DEED-{deed_seq:06d}", par_id, 2, "EXTERNAL_CREDITOR", f"{f2:.2f}", _fmt_date(d2), f"{v_app:.2f}"])
+                deed_seq += 1
+                deed_rows.append([f"DEED-{deed_seq:06d}", par_id, 3, "SAVO_KARJALA", f"{round(ead * 1.15, 2):.2f}", _fmt_date(d3), f"{v_app:.2f}"])
+                deed_seq += 1
             else:
-                coob_b = f"LCOOB-{p[:3]}-{j+1:04d}"
-                pr_l = _weekday_on_or_before(reg_dt_l - dt.timedelta(days=int(rng.integers(90, 220))))
-                ul_pr = pr_l < dt.date(2024, 1, 1)
-                d2a_rows.append([
-                    f"CLN-{lien_seq:05d}", "CLOSED_LIQUIDATED", p_rl, l_acc, l_bor, l_fac, l_ast,
-                    1, "SAVO_KARJALA", _fmt_date(reg_dt_l, use_leg_rl), f"{gross_k:.2f}",
-                ])
-                lien_seq += 1
-                d2a_rows.append([
-                    f"CLN-{lien_seq:05d}", "CLOSED_LIQUIDATED", pp["legacy_code"] if ul_pr else p,
-                    f"COB-{l_acc}", coob_b, l_fac, l_ast,
-                    1, "COOBLIGOR_MASTER_FACILITY", _fmt_date(pr_l, ul_pr), f"{gross_k:.2f}",
-                ])
-                lien_seq += 1
+                savo_rank = 2
+                d1 = _bizday(dt.date(2021, 1, 15) + dt.timedelta(days=int(rng.integers(0, 500))))
+                d2 = _bizday(d1 + dt.timedelta(days=int(rng.integers(20, 280))))
+                deed_rows.append([f"DEED-{deed_seq:06d}", par_id, 1, "EXTERNAL_CREDITOR", f"{p_prior:.2f}", _fmt_date(d1), f"{v_app:.2f}"])
+                deed_seq += 1
+                deed_rows.append([f"DEED-{deed_seq:06d}", par_id, 2, "SAVO_KARJALA", f"{round(ead * 1.15, 2):.2f}", _fmt_date(d2), f"{v_app:.2f}"])
+                deed_seq += 1
+        else:
+            savo_rank = 1
+            d1 = _bizday(dt.date(2021, 2, 1) + dt.timedelta(days=int(rng.integers(0, 800))))
+            deed_rows.append([f"DEED-{deed_seq:06d}", par_id, 1, "SAVO_KARJALA", f"{round(ead * 1.15, 2):.2f}", _fmt_date(d1), f"{v_app:.2f}"])
+            deed_seq += 1
 
-            # Record closed auction proceeds in D2b (ZERO lien-category column -> must join D2a on pledged_asset_id!)
-            d2b_rows.append([
-                f"AUC-{liq_seq:05d}", p, l_acc, l_ast, close_dt.isoformat(),
-                f"{gross_k:.2f}", f"{net_rec_k:.2f}",
+        manifest_rows.append([
+            f"MAN-{man_seq:06d}", f"BND-{bi+1:05d}", f"CLD-{li+1:06d}", p_str, par_id, cls_name, savo_rank, f"{ead:.2f}",
+        ])
+        man_seq += 1
+
+    # ------------------------------------------------------------------
+    # 3. POOLED EMPLOYER GARNISHMENT BATCHES & WORKER QUARTERLY DOCKETS (S2)
+    # ------------------------------------------------------------------
+    g = world["garn"]
+    garn_batch_rows = []
+    gb_seq = 1
+    for m in range(g["n_gmonths"]):
+        y = 2024 + (m // 12)
+        mo = (m % 12) + 1
+        ym_str = f"{y:04d}-{mo:02d}"
+        for ei in range(g["n_emp"]):
+            p = core.POOLS[int(g["emp_pool_idx"][ei])]
+            sec_name = core.SECTORS[int(g["emp_sec"][ei])]
+            garn_batch_rows.append([
+                f"GRB-{gb_seq:06d}", emp_yt[ei], p, sec_name, ym_str,
+                int(g["emp_nw"][ei]), f"{g['batch_remit'][m, ei]:.2f}",
             ])
-            liq_seq += 1
+            gb_seq += 1
 
-    with open(os.path.join(TARGET_DIR, "delinquent_account_ledger_2021_2026.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "ledger_row_id", "account_id", "borrower_id", "facility_group_id", "pool_code",
-            "snapshot_date", "account_status", "origination_employment", "employer_ytunnus",
-            "days_past_due", "ead_eur_k",
-        ])
-        w.writerows(d1_rows)
-
-    with open(os.path.join(TARGET_DIR, "collateral_lien_registry_2024_2026.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "lien_row_id", "record_status", "pool_code", "account_id", "borrower_id",
-            "facility_group_id", "pledged_asset_id", "borrower_lien_rank", "lien_holder",
-            "registration_date", "appraised_collateral_eur_k",
-        ])
-        w.writerows(d2a_rows)
-
-    with open(os.path.join(TARGET_DIR, "foreclosure_liquidation_log_2024_2026.tsv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f, delimiter="\t")
-        w.writerow([
-            "liquidation_id", "pool_code", "account_id", "pledged_asset_id",
-            "auction_close_date", "gross_collateral_eur_k", "net_liquidation_proceeds_eur_k",
-        ])
-        w.writerows(d2b_rows)
-
-    # ------------------------------------------------------------------
-    # D5a: enforcement_remittance_ledger_2021_2026.csv (>22,000 rows -> CSV #2!)
-    # D5b: district_court_case_intake_2021_2026.csv (23 completed quarters 2021-Q1..2026-Q3 x 7 courts = 161 rows)
-    # ------------------------------------------------------------------
-    d5a_rows = []
-    d5b_rows = []
-    d5_seq = 1
-    for p in DISPLAY_POOLS:
-        pp = core.POOL_PARAMS[p]
-        v_arr = world["s3_court"][p]["vel_obs"]
-        for m_i in range(70):
-            yr = 2021 + (m_i // 12)
-            mo = (m_i % 12) + 1
-            use_leg = yr < 2024
-            c_code = pp["legacy_court"] if use_leg else pp["court_code"]
-            n_cases = int(rng.integers(43, 51))
-            bals = np.round(rng.uniform(18.0, 85.0, size=n_cases), 2)
-            tot_bal = float(np.sum(bals))
-            target_rem = round(tot_bal * float(v_arr[m_i]), 2)
-            jit = rng.uniform(0.70, 1.35, size=n_cases)
-            raw_rem = bals * float(v_arr[m_i]) * jit
-            raw_rem = raw_rem * (target_rem / max(1e-6, float(np.sum(raw_rem))))
-            rem_r = np.round(raw_rem, 2)
-            diff_r = round(target_rem - float(np.sum(rem_r)), 2)
-            idx_mx = int(np.argmax(bals))
-            rem_r[idx_mx] = round(max(0.01, float(rem_r[idx_mx]) + diff_r), 2)
-
-            # Generate sorted weekday posting dates within (yr, mo)
-            p_dates = sorted(_weekday_on_or_before(dt.date(yr, mo, int(rng.integers(2, 28)))) for _ in range(n_cases))
-            for k_c in range(n_cases):
-                d5a_rows.append([
-                    f"ENF-{d5_seq:06d}",
-                    c_code,
-                    _fmt_date(p_dates[k_c], use_leg),
-                    f"DKT-{yr}{mo:02d}-{k_c+1:03d}",
-                    f"{bals[k_c]:.2f}",
-                    f"{rem_r[k_c]:.2f}",
-                ])
-                d5_seq += 1
-
-        # Quarterly district-court caseload & pending backlog register (2021-Q1 through 2026-Q3)
-        backlog = int(rng.integers(320, 460))
-        for q_idx in range(23):
-            yr_q = 2021 + (q_idx // 4)
-            q_num = (q_idx % 4) + 1
-            m_start = q_idx * 3
-            v_q = float(np.mean(v_arr[m_start:min(70, m_start + 3)]))
-            new_filings = int(round(rng.uniform(165, 225) * (1.28 if p == "TAMP-PIRK" else 1.0)))
-            # Faster velocity clears more dockets; slower post-reform velocity builds backlog naturally
-            clear_ratio = float(np.clip(0.62 + 8.5 * v_q + rng.normal(0.0, 0.03), 0.64, 1.04))
-            closed = max(80, int(round(new_filings * clear_ratio)))
-            backlog = max(180, backlog + new_filings - closed)
-            med_disp_mo = round(float(np.clip(0.42 / max(0.007, v_q) + rng.normal(0.0, 0.6), 5.5, 48.0)), 1)
-            c_q = pp["legacy_court"] if yr_q < 2024 else pp["court_code"]
-            d5b_rows.append([
-                f"{yr_q}-Q{q_num}", c_q, new_filings, closed, backlog, f"{med_disp_mo:.1f}",
+    # Quarterly worker docket snapshots (12 quarters: 2024-Q1..2026-Q4)
+    q_labels = [
+        ("2024-Q1", "2024-02-15"), ("2024-Q2", "2024-05-15"), ("2024-Q3", "2024-08-15"), ("2024-Q4", "2024-11-15"),
+        ("2025-Q1", "2025-02-14"), ("2025-Q2", "2025-05-15"), ("2025-Q3", "2025-08-15"), ("2025-Q4", "2025-11-14"),
+        ("2026-Q1", "2026-02-16"), ("2026-Q2", "2026-05-15"), ("2026-Q3", "2026-08-14"), ("2026-Q4", "2026-10-15"),
+    ]
+    for q in range(g["n_q"]):
+        qlab, qdt = q_labels[q]
+        for wi in range(len(g["w_emp"])):
+            ei = int(g["w_emp"][wi])
+            p = core.POOLS[int(g["w_pool"][wi])]
+            sec_name = core.SECTORS[int(g["w_sec"][wi])]
+            docket_rows.append([
+                f"DKT-{dkt_seq:06d}", f"WRK-{wi+1:05d}", emp_yt[ei], p, sec_name,
+                f"{g['w_wage'][wi]:.2f}", qlab, qdt, "GARNISHMENT_PANEL",
+                f"{g['w_ead'][wi]:.2f}", f"{g['w_other_q'][q, wi]:.2f}", f"{g['w_etuoik_q'][q, wi]:.2f}",
             ])
-
-    with open(os.path.join(TARGET_DIR, "enforcement_remittance_ledger_2021_2026.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "remittance_row_id", "court_district_code", "posting_date",
-            "docket_case_ref", "open_docket_ead_eur_k", "monthly_remitted_eur_k",
-        ])
-        w.writerows(d5a_rows)
-
-    with open(os.path.join(TARGET_DIR, "district_court_case_intake_2021_2026.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "calendar_quarter", "court_district_code", "new_enforcement_filings",
-            "closed_dockets", "pending_backlog_end_q", "median_disposition_months",
-        ])
-        w.writerows(d5b_rows)
+            dkt_seq += 1
 
     # ------------------------------------------------------------------
-    # D6: regional_credit_pool_master.xlsx (3 tabs, ALPHABETICAL pool order, heterogeneous DRAFT_2026, scrubbed)
+    # 4. DISTRICT-COURT MONTHLY DOCKETS & STATUTORY FEE LEDGER (S3)
     # ------------------------------------------------------------------
-    wb = Workbook()
-    hf = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    hfill = PatternFill("solid", fgColor="1A3C5E")
-    bf = Font(name="Calibri", size=10)
+    court_docket_rows = []
+    fee_ledger_rows = []
+    fee_seq = 1
+    for p in core.POOLS:
+        pm = core.POOL_META[p]
+        c = world["courts"][p]
+        for m in range(len(c["arr"])):
+            y, mo = _ym(m)
+            ym_str = f"{y:04d}-{mo:02d}"
+            ccode = pm["legacy_court"] if y < 2024 else pm["court"]
+            arr = int(c["arr"][m])
+            a2b = int(c["a2b"][m])
+            bout = int(c["bout"][m])
+            qtot = int(c["qtot"][m])
+            court_docket_rows.append([ym_str, ccode, arr, bout, qtot])
 
+            # Split monthly WRIT_INTAKE (arr), AUCTION_ORDER (a2b), and ADMIN_COPY counts across 3 realistic billing cycles/month
+            def _split3(tot):
+                a1 = tot // 3
+                a2 = (tot - a1) // 2
+                a3 = tot - a1 - a2
+                return [a1, a2, a3]
+
+            w_parts = _split3(arr)
+            a_parts = _split3(a2b)
+            adm_tot = int(rng.integers(18, 48))
+            m_parts = _split3(adm_tot)
+            cycle_days = [8, 17, 25]
+            for ci, day in enumerate(cycle_days):
+                inv_dt = _bizday(dt.date(y, mo, day))
+                if inv_dt.month != mo:
+                    inv_dt = dt.date(y, mo, day - 3)
+                for ftype, unit_eur, cnt in [
+                    ("WRIT_INTAKE", 270, w_parts[ci]),
+                    ("AUCTION_ORDER", 540, a_parts[ci]),
+                    ("ADMIN_COPY", 45, m_parts[ci]),
+                ]:
+                    if cnt > 0:
+                        fee_ledger_rows.append([
+                            f"FEE-{fee_seq:06d}", ccode, _fmt_date(inv_dt), ftype, cnt, unit_eur, cnt * unit_eur,
+                        ])
+                        fee_seq += 1
+
+    # Write all operational tabular files
+    _write_csv(
+        os.path.join(out_dir, "delinquent_account_ledger_2022_2026.csv"),
+        [
+            "ledger_row_id", "account_id", "borrower_id", "pool_code", "parcel_id", "asset_class",
+            "savo_deed_rank", "snapshot_date", "account_status", "orig_monthly_net_wage_eur",
+            "employer_ytunnus", "employer_sector", "days_past_due", "ead_eur_k",
+        ],
+        ledger_rows,
+    )
+    _write_csv(
+        os.path.join(out_dir, "kiinteistorekisteri_mortgage_deeds_2021_2026.csv"),
+        [
+            "deed_id", "parcel_id", "deed_rank", "deed_holder_type",
+            "deed_face_eur_k", "registration_date", "appraised_parcel_value_eur_k",
+        ],
+        deed_rows,
+    )
+    _write_csv(
+        os.path.join(out_dir, "settlement_bundle_ledger_2022_2026.csv"),
+        ["bundle_id", "pool_code", "close_date", "n_loans_in_bundle", "bundle_gross_ead_eur_k", "bundle_net_cash_eur_k"],
+        bundle_rows,
+    )
+    _write_csv(
+        os.path.join(out_dir, "closed_bundle_loan_schedule_2022_2026.csv"),
+        ["schedule_row_id", "bundle_id", "closed_loan_id", "pool_code", "parcel_id", "asset_class", "savo_deed_rank", "ead_eur_k"],
+        manifest_rows,
+    )
+    _write_csv(
+        os.path.join(out_dir, "employer_garnishment_batches_2024_2026.csv"),
+        ["batch_id", "employer_ytunnus", "pool_code", "employer_sector", "remittance_month", "garnished_employee_count", "batch_remitted_eur"],
+        garn_batch_rows,
+    )
+    _write_csv(
+        os.path.join(out_dir, "ulosotto_creditor_docket_2024_2026.csv"),
+        [
+            "docket_row_id", "borrower_id", "employer_ytunnus", "pool_code", "employer_sector",
+            "orig_monthly_net_wage_eur", "docket_quarter", "snapshot_date", "record_scope",
+            "savo_claim_eur_k", "other_ordinary_claims_eur_k", "super_priority_monthly_eur",
+        ],
+        docket_rows,
+    )
+    _write_csv(
+        os.path.join(out_dir, "district_court_monthly_dockets_2022_2026.csv"),
+        ["month_ym", "court_district_code", "new_writs_filed", "final_auctions_settled", "month_end_total_pending_dockets"],
+        court_docket_rows,
+    )
+    _write_csv(
+        os.path.join(out_dir, "court_statutory_fee_ledger_2022_2026.tsv"),
+        ["fee_invoice_id", "court_district_code", "invoice_date", "fee_type", "case_count", "unit_fee_eur", "invoice_total_eur"],
+        fee_ledger_rows,
+        delimiter="\t",
+    )
+
+    # ------------------------------------------------------------------
+    # 5. REGIONAL CREDIT POOL MASTER WORKBOOK (3 visible tabs, strictly alphabetical)
+    # ------------------------------------------------------------------
+    wb = openpyxl.Workbook()
     ws1 = wb.active
     ws1.title = "Credit_Pool_Register"
-    hdr1 = [
-        "pool_code", "pool_name", "court_district_code", "region", "register_status",
-        "effective_year", "pool_ead_eur_m", "gross_book_recovery_pct",
-        "garnishment_base_share_pct", "court_enforcement_share_pct",
-    ]
-    ws1.append(hdr1)
-    for ci in range(1, len(hdr1) + 1):
-        ws1.cell(1, ci).font = hf
-        ws1.cell(1, ci).fill = hfill
-        ws1.cell(1, ci).alignment = Alignment(horizontal="center")
+    hdr_fill = PatternFill("solid", fgColor="1E3A5F")
+    hdr_font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+    body_font = Font(name="Calibri", size=10)
+    thin = Side(style="thin", color="CBD5E1")
+    bdr = Border(left=thin, right=thin, top=thin, bottom=thin)
 
-    for p in DISPLAY_POOLS:
-        pp = core.POOL_PARAMS[p]
-        ws1.append([
-            p, pp["pool_name"], pp["court_code"], pp["region"], "ACTIVE", 2027,
-            pp["pool_ead_eur_m"], pp["gross_book_pct"], pp["garn_base_pct"], pp["court_share_pct"],
-        ])
-    draft_deltas = [
-        ("JOEN-KARJ", (2.4, 3.0, -4.5, 1.5)),
-        ("JYVA-KESK", (1.9, -2.0, 1.5, -2.5)),
-        ("KUOP-SAVO", (-3.1, 4.5, -2.0, -3.5)),
-        ("TAMP-PIRK", (-4.8, 1.5, 2.0, -5.0)),
+    h1 = [
+        "pool_code", "pool_name", "region", "court_district_code",
+        "register_status", "effective_year", "active_accounts_oct2026",
+        "active_ead_eur_m", "monthly_discount_rate",
     ]
-    for p, (dead, dg, dgarn, dcrt) in draft_deltas:
-        pp = core.POOL_PARAMS[p]
+    ws1.append(h1)
+    for p in core.POOLS:
+        pm = core.POOL_META[p]
+        am = active_meta_for_excel[p]
         ws1.append([
-            p, pp["pool_name"], pp["court_code"], pp["region"], "DRAFT_2026", 2026,
-            round(pp["pool_ead_eur_m"] + dead, 1), round(pp["gross_book_pct"] + dg, 1),
-            round(pp["garn_base_pct"] + dgarn, 1), round(pp["court_share_pct"] + dcrt, 1),
+            p, pm["name"], pm["region"], pm["court"],
+            "ACTIVE", 2027, am["n_active"], am["ead_eur_m"], core.MONTHLY_R,
+        ])
+    # 4 superseded DRAFT_2026 rows (explicitly excluded by SKO-2027-03 Sec 1.1)
+    for p in ["JOEN-KARJ", "KUOP-SAVO", "PORI-SATA", "TAMP-PIRK"]:
+        pm = core.POOL_META[p]
+        am = active_meta_for_excel[p]
+        ws1.append([
+            p, pm["name"], pm["region"], pm["court"],
+            "DRAFT_2026", 2026, am["n_active"] - 22, round(am["ead_eur_m"] * 0.94, 4), 0.004,
         ])
 
     ws2 = wb.create_sheet("Pool_Court_Crosswalk")
-    hdr2 = ["legacy_pool_code", "canonical_pool_code", "legacy_court_code", "canonical_court_code", "cutover_date"]
-    ws2.append(hdr2)
-    for ci in range(1, len(hdr2) + 1):
-        ws2.cell(1, ci).font = hf
-        ws2.cell(1, ci).fill = hfill
-    for p in DISPLAY_POOLS:
-        pp = core.POOL_PARAMS[p]
-        ws2.append([pp["legacy_code"], p, pp["legacy_court"], pp["court_code"], "2024-01-01"])
+    ws2.append(["legacy_pool_code", "canonical_pool_code", "legacy_court_code", "canonical_court_code", "cutover_date"])
+    for p in core.POOLS:
+        pm = core.POOL_META[p]
+        ws2.append([pm["legacy"], p, pm["legacy_court"], pm["court"], "2024-01-01"])
 
-    ws3 = wb.create_sheet("District_Court_Directory")
-    hdr3 = ["court_district_code", "court_name", "pool_code", "region", "monthly_discount_rate"]
-    ws3.append(hdr3)
-    for ci in range(1, len(hdr3) + 1):
-        ws3.cell(1, ci).font = hf
-        ws3.cell(1, ci).fill = hfill
-    court_names = {
-        "JOEN-KARJ": "Pohjois-Karjalan Karajaoikeus",
-        "JYVA-KESK": "Keski-Suomen Karajaoikeus",
-        "KOUV-KYMI": "Kymenlaakson Karajaoikeus",
-        "KUOP-SAVO": "Pohjois-Savon Karajaoikeus",
-        "PORI-SATA": "Satakunnan Karajaoikeus",
-        "TAMP-PIRK": "Pirkanmaan Karajaoikeus",
-        "VAAS-POHJ": "Pohjanmaan Karajaoikeus",
-    }
-    for p in DISPLAY_POOLS:
-        pp = core.POOL_PARAMS[p]
-        ws3.append([pp["court_code"], court_names[p], p, pp["region"], core.MONTHLY_DISCOUNT_R])
+    ws3 = wb.create_sheet("District_Court_Census_2021")
+    ws3.append([
+        "court_district_code", "court_name", "census_date",
+        "stage_a_pending_cases", "stage_b_pending_cases", "total_pending_cases",
+        "writ_intake_fee_eur", "auction_order_fee_eur",
+    ])
+    for p in core.POOLS:
+        pm = core.POOL_META[p]
+        c = world["courts"][p]
+        ws3.append([
+            pm["court"], pm["court_name"], "2021-12-31",
+            int(c["qa_init"]), int(c["qb_init"]), int(c["qa_init"] + c["qb_init"]),
+            270, 540,
+        ])
 
-    for ws in (ws1, ws2, ws3):
-        for r_i in range(2, ws.max_row + 1):
-            for c_i in range(1, ws.max_column + 1):
-                ws.cell(r_i, c_i).font = bf
+    for ws in wb.worksheets:
+        for ci in range(1, ws.max_column + 1):
+            cell = ws.cell(1, ci)
+            cell.fill = hdr_fill
+            cell.font = hdr_font
+            cell.alignment = Alignment(horizontal="center")
+        for r in range(2, ws.max_row + 1):
+            for ci in range(1, ws.max_column + 1):
+                c_obj = ws.cell(r, ci)
+                c_obj.font = body_font
+                c_obj.border = bdr
         for col in ws.columns:
-            mx = max(len(str(c.value or "")) for c in col)
-            ws.column_dimensions[col[0].column_letter].width = min(34, mx + 4)
+            w = max(len(str(x.value or "")) for x in col) + 3
+            ws.column_dimensions[col[0].column_letter].width = min(max(w, 12), 34)
 
-    reg_path = os.path.join(TARGET_DIR, "regional_credit_pool_master.xlsx")
-    wb.save(reg_path)
+    xlsx_path = os.path.join(out_dir, "regional_credit_pool_master.xlsx")
+    wb.save(xlsx_path)
     postprocess.normalize_ooxml(
-        reg_path, "Sanna Virtanen", "Sanna Virtanen",
-        "2026-10-20T09:15:00Z", "2026-10-29T13:10:00Z",
-        title="Savo-Karjala Osuusluotto Regional Credit Pool Master 2027",
+        xlsx_path, "Sanna Virtanen", "Laura Heikkinen",
+        "2026-10-20T09:15:00Z", "2026-10-28T14:40:00Z",
+        title="Savo-Karjala Osuusluotto Regional Credit Pool Master",
         excel=True, company="Savo-Karjala Osuusluotto",
     )
 
     # ------------------------------------------------------------------
-    # 3 Authentic Finnish Cooperative Bank Unlabelled Distractors (weekday dates, correlated costs, <= 2026-10-24)
+    # 6. THREE REALISTIC NON-CREDIT COOPERATIVE DISTRACTORS (Finnish bizdays only)
     # ------------------------------------------------------------------
-    branches = ["Joensuu_Keskus", "Jyvaskyla_Kauppakatu", "Kuopio_Tori", "Tampere_Hameenkatu", "Vaasa_Hovioikeus"]
-    atm_raw = []
-    for _ in range(95):
-        dt_a = _weekday_on_or_before(dt.date(2026, 1, 7) + dt.timedelta(days=int(rng.integers(0, 290))), dt.date(2026, 10, 23))
-        br = branches[int(rng.integers(0, len(branches)))]
-        cash = int(rng.integers(90, 440)) * 500
-        fee = round(165.0 + 0.0018 * cash + float(rng.normal(0.0, 18.0)), 2)
-        atm_raw.append((dt_a, br, cash, max(145.0, fee)))
-    atm_raw.sort(key=lambda r: (r[0], r[1]))
-    with open(os.path.join(TARGET_DIR, "branch_atm_cash_servicing_2026.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["service_id", "branch_name", "service_date", "cash_replenished_eur", "courier_fee_eur", "status"])
-        for idx_a, (dt_a, br, cash, fee) in enumerate(atm_raw, start=1):
-            w.writerow([f"ATM-2026-{idx_a:04d}", br, dt_a.isoformat(), cash, f"{fee:.2f}", "COMPLETED"])
+    atm_rows = []
+    branches = ["Kuopio Kauppakatu", "Joensuu Torikatu", "Tampere Hameenkatu", "Jyvaskyla Kauppakatu", "Pori Yrjonkatu", "Vaasa Hovioikeudenpuistikko", "Kouvola Manski"]
+    for i in range(95):
+        sd = _bizday(dt.date(2026, 1, 8) + dt.timedelta(days=int(rng.integers(0, 290))))
+        amt = int(rng.choice([25000, 35000, 45000, 60000, 80000]))
+        fee = round(145.0 + 0.0018 * amt + float(rng.normal(0, 12.0)), 2)
+        atm_rows.append([f"ATM-2026-{i+1:04d}", branches[i % len(branches)], sd.strftime("%Y-%m-%d"), amt, f"{fee:.2f}", "COMPLETED"])
+    _write_csv(
+        os.path.join(out_dir, "branch_atm_cash_servicing_2026.csv"),
+        ["service_id", "branch_name", "service_date", "cash_replenished_eur", "courier_fee_eur", "status"],
+        atm_rows,
+    )
 
-    asm_rows = []
-    for ai, br in enumerate(branches, start=1):
-        for mtg, base_m in (("Spring_Assembly", dt.date(2026, 4, 14)), ("Autumn_Member_Forum", dt.date(2026, 9, 15))):
-            dt_m = _weekday_on_or_before(base_m + dt.timedelta(days=ai * 2))
-            att = int(rng.integers(72, 235))
-            cost = round(950.0 + att * float(rng.uniform(16.5, 22.5)), 2)
-            asm_rows.append([f"MEM-2026-{ai:02d}-{mtg[:3].upper()}", br, mtg, dt_m.isoformat(), att, f"{cost:.2f}"])
-    with open(os.path.join(TARGET_DIR, "member_shareholder_meetings_2026.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["meeting_id", "branch_chapter", "event_name", "meeting_date", "members_present", "venue_cost_eur"])
-        w.writerows(asm_rows)
+    mtg_rows = []
+    for i in range(10):
+        md = _bizday(dt.date(2026, 2, 10) + dt.timedelta(days=i * 25))
+        att = int(rng.integers(38, 126))
+        cost = round(680.0 + 14.5 * att + float(rng.normal(0, 65.0)), 2)
+        mtg_rows.append([f"MTG-2026-{i+1:02d}", branches[i % len(branches)].split()[0], f"Regional Member Assembly Q{(md.month-1)//3+1}", md.strftime("%Y-%m-%d"), att, f"{cost:.2f}"])
+    _write_csv(
+        os.path.join(out_dir, "member_shareholder_meetings_2026.csv"),
+        ["meeting_id", "branch_chapter", "event_name", "meeting_date", "members_present", "venue_cost_eur"],
+        mtg_rows,
+    )
 
-    vendors = [
-        ("NordicCore_Office", 28.5), ("FinSign_DocSuite", 19.0),
-        ("SuomiMail_Cloud", 14.5), ("KantaBackup_Vault", 22.0),
-    ]
     it_payload = {
+        "reporting_entity": "Savo-Karjala Osuusluotto HQ IT Administration",
         "fiscal_year": 2026,
-        "extract_as_of": "2026-10-18",
-        "cost_center": "headquarters_corporate_it",
-        "renewals": [],
+        "as_of_date": "2026-10-28",
+        "software_subscriptions": [
+            {"license_id": "IT-2026-01", "vendor": "NordicOffice Suite Oy", "category": "Workplace Productivity", "seats": 340, "annual_fee_eur": 48960.0, "renewal_date": "2027-03-31"},
+            {"license_id": "IT-2026-02", "vendor": "SuomiSign Trust AB", "category": "Digital Signatures", "seats": 210, "annual_fee_eur": 19320.0, "renewal_date": "2027-06-30"},
+            {"license_id": "IT-2026-03", "vendor": "PohjolaNet Security Oy", "category": "Endpoint Firewall", "seats": 365, "annual_fee_eur": 31025.0, "renewal_date": "2027-01-31"},
+            {"license_id": "IT-2026-04", "vendor": "KeskusPrint Managed Services", "category": "Branch Multifunction Fleet", "seats": 48, "annual_fee_eur": 15840.0, "renewal_date": "2027-04-30"},
+        ],
     }
-    for vn, rate_seat in vendors:
-        base_seats = int(rng.integers(155, 420))
-        for q in (1, 2, 3):
-            seats = base_seats + int(rng.integers(-6, 12))
-            it_payload["renewals"].append({
-                "quarter": f"2026-Q{q}",
-                "vendor": vn,
-                "active_seats": seats,
-                "quarterly_license_eur": round(seats * rate_seat * float(rng.uniform(0.98, 1.03)), 2),
-            })
-    with open(os.path.join(TARGET_DIR, "headquarters_it_licenses_2026.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "headquarters_it_licenses_2026.json"), "w", encoding="utf-8") as f:
         json.dump(it_payload, f, indent=2)
 
     print(
-        f"Generated ag_task12 pack: D1={len(d1_rows)}, D2a={len(d2a_rows)}, D2b={len(d2b_rows)}, "
-        f"D3a={len(d3a_rows)}, D3b={len(d3b_rows)}, D5a={len(d5a_rows)}, D5b={len(d5b_rows)}, "
-        f"D6=3 tabs + 3 distractors."
+        f"Generated ag_task12 v2 pack: ledger={len(ledger_rows)}, deeds={len(deed_rows)}, "
+        f"bundles={len(bundle_rows)}, manifest={len(manifest_rows)}, garn_batches={len(garn_batch_rows)}, "
+        f"dockets={len(docket_rows)}, court_mo={len(court_docket_rows)}, fees={len(fee_ledger_rows)} + XLSX + 3 distractors."
     )
 
 
 if __name__ == "__main__":
-    generate_pack()
+    generate_pack(os.path.join(os.path.dirname(HERE), "target"))

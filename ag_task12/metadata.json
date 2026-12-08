@@ -1,144 +1,152 @@
 {
   "task": "ag_task12",
+  "architecture": "v2",
   "organization": "Savo-Karjala Osuusluotto",
-  "jurisdiction": "Finland",
-  "currency": "EUR / % of Pool EAD",
-  "timezone": "Europe/Helsinki",
+  "country": "Finland",
+  "currency": "EUR",
   "as_of": "2026-10-31",
-  "as_of_date": "2026-10-31",
-  "usable_file_count": 10,
-  "distractor_file_count": 3,
-  "total_file_count": 13,
+  "reporting_cutoff": "2026-10-31",
+  "file_count": 14,
   "files": [
     {
-      "filename": "SKO_Recovery_Valuation_Standard_2027.pdf",
-      "format": "pdf",
-      "role": "usable",
-      "size_bytes": 41809,
-      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
-      "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (in-house synthetic)",
-      "description": "Savo-Karjala Osuusluotto Credit Risk Standard SKO-2027-03 defining 24-month discounted recovery accounting, channel hurdles, and deliverable schemas."
-    },
-    {
       "filename": "Core_Banking_Migration_Note_2024.pdf",
-      "format": "pdf",
-      "role": "usable",
-      "size_bytes": 45250,
-      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "role": "systems_note",
+      "size_bytes": 50484,
+      "sha256": "865bf799a0d49639f9e363012d66f192d434cfb692e328323c6d2cf47d83d491",
+      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
       "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (in-house synthetic)",
-      "description": "Systems Note IT-2024-06 documenting the 2024 identifier cutover across regional credit accounts, collateral, registry, and judicial feeds."
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Enterprise Data & Core Systems cutover note IT-2024-06 documenting pre-2024 legacy pool and court identifiers, date formats, and archive extracts."
     },
     {
-      "filename": "regional_credit_pool_master.xlsx",
-      "format": "xlsx",
-      "role": "usable",
-      "size_bytes": 9356,
-      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "filename": "SKO_Recovery_Valuation_Standard_2027.pdf",
+      "role": "policy_standard",
+      "size_bytes": 42780,
+      "sha256": "9e05bc8b490b03d362c19209c5274c831425862ae103dfb77f65cd756b560366",
+      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
       "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (in-house synthetic)",
-      "description": "Master regional credit pool register, identifier crosswalk, and Finnish district court directory."
-    },
-    {
-      "filename": "delinquent_account_ledger_2021_2026.csv",
-      "format": "csv",
-      "role": "usable",
-      "size_bytes": 3202214,
-      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
-      "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (in-house synthetic)",
-      "description": "Delinquent loan account balance and historical snapshot ledger across Finnish regional portfolios (2022-2026)."
-    },
-    {
-      "filename": "collateral_lien_registry_2024_2026.csv",
-      "format": "csv",
-      "role": "usable",
-      "size_bytes": 691741,
-      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
-      "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (in-house synthetic)",
-      "description": "Pledged collateral asset registry recording Savo-Karjala and third-party facility security registrations by pledged asset."
-    },
-    {
-      "filename": "foreclosure_liquidation_log_2024_2026.tsv",
-      "format": "tsv",
-      "role": "usable",
-      "size_bytes": 91402,
-      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
-      "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (in-house synthetic)",
-      "description": "Closed 2024-2025 judicial foreclosure auction log recording gross collateral appraisals and net realized proceeds."
-    },
-    {
-      "filename": "prh_employer_insolvency_register_2026.csv",
-      "format": "csv",
-      "role": "usable",
-      "size_bytes": 34120,
-      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
-      "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (in-house synthetic)",
-      "description": "Finnish Patent and Registration Office (PRH) corporate Y-tunnus standing extract across regional employers."
-    },
-    {
-      "filename": "payroll_garnishment_remittances_2025_2026.csv",
-      "format": "csv",
-      "role": "usable",
-      "size_bytes": 78617,
-      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
-      "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (in-house synthetic)",
-      "description": "National Enforcement Authority (Ulosottolaitos) 2025-2026 payroll-garnishment remittance advices by employer business ID."
-    },
-    {
-      "filename": "enforcement_remittance_ledger_2021_2026.csv",
-      "format": "csv",
-      "role": "usable",
-      "size_bytes": 1275384,
-      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
-      "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (in-house synthetic)",
-      "description": "Monthly Finnish district-office docket balance and remittance ledger spanning January 2021 through October 2026."
-    },
-    {
-      "filename": "district_court_case_intake_2021_2026.csv",
-      "format": "csv",
-      "role": "usable",
-      "size_bytes": 5346,
-      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
-      "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (in-house synthetic)",
-      "description": "Quarterly Finnish district-court enforcement case intake, closed dockets, pending backlog, and median disposition times (2021-Q1 to 2026-Q3)."
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Savo-Karjala Osuusluotto Credit Risk Valuation Standard SKO-2027-03 governing 2027 24-month net discounted cash recovery accounting definitions and workout channel hurdles."
     },
     {
       "filename": "branch_atm_cash_servicing_2026.csv",
-      "format": "csv",
       "role": "distractor",
-      "size_bytes": 6433,
-      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "size_bytes": 6540,
+      "sha256": "a1480e7235fb499a1ae31dc1c1aa6130d7543c137a2fbd7a302a9582ffee1135",
+      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
       "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (in-house synthetic)",
-      "description": "Regional cooperative branch ATM cash replenishment and armored courier fee log (2026)."
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "2026 branch ATM cash replenishment and armoured-courier service log across cooperative branches."
     },
     {
-      "filename": "member_shareholder_meetings_2026.csv",
-      "format": "csv",
-      "role": "distractor",
-      "size_bytes": 829,
-      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "filename": "closed_bundle_loan_schedule_2022_2026.csv",
+      "role": "settlement_schedule",
+      "size_bytes": 2016338,
+      "sha256": "de1c8a5a093768a0bc5eb23260f3004ef6d176655bfc8a4db98ef0fcefcffdb6",
+      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
       "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (in-house synthetic)",
-      "description": "Regional chapter spring and autumn cooperative member assembly attendance and venue costs (2026)."
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Constituent closed loan records mapped to workout packages, pledged parcels, asset classes, deed ranks, and EAD."
+    },
+    {
+      "filename": "court_statutory_fee_ledger_2022_2026.tsv",
+      "role": "judicial_fees",
+      "size_bytes": 197142,
+      "sha256": "d2d7b63483f983eff75f08163fd9b72922ce2f9ff42594a903f5a15ca64841b7",
+      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
+      "pull_date": "2026-10-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Periodic district-court statutory tariff fee invoices by court office, billing date, and tariff fee category from 2022 through October 2026."
+    },
+    {
+      "filename": "delinquent_account_ledger_2022_2026.csv",
+      "role": "primary_ledger",
+      "size_bytes": 3988658,
+      "sha256": "cded0419bec1809f369af71613ec38c5ba154e1029661e8049ac1ddc45f1dbdd",
+      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
+      "pull_date": "2026-10-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Semi-annual 2022-2026 delinquent loan snapshots and active distressed accounts as of 2026-10-31 with parcel, wage, employer, and EAD attributes."
+    },
+    {
+      "filename": "district_court_monthly_dockets_2022_2026.csv",
+      "role": "judicial_docket",
+      "size_bytes": 11190,
+      "sha256": "b13ada301f32df1427bca8b2e27f8f55470ac014bb7e78c297e37bd1250dc231",
+      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
+      "pull_date": "2026-10-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Regional district-court civil enforcement filings, finalized foreclosure sales, and month-end pending caseloads from 2022 through October 2026."
+    },
+    {
+      "filename": "employer_garnishment_batches_2024_2026.csv",
+      "role": "remittance_archive",
+      "size_bytes": 1266055,
+      "sha256": "c3674775073be00de04160bac8935422be62cbf24ff832cade7e79aa06489b0a",
+      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
+      "pull_date": "2026-10-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "National Enforcement Authority payroll-deduction cash transfers received by business identifier from 2024 through October 2026."
     },
     {
       "filename": "headquarters_it_licenses_2026.json",
-      "format": "json",
       "role": "distractor",
-      "size_bytes": 1845,
-      "source": "Synthetic Finnish cooperative banking credit simulator (ag_task12/generator, Seed 1237)",
+      "size_bytes": 1039,
+      "sha256": "91828ef07ade1db4fc8b7099b6137d8daa38885e338d92120e48d80c7e636519",
+      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
       "pull_date": "2026-10-31",
-      "license": "CC0-1.0 (in-house synthetic)",
-      "description": "Quarterly headquarters corporate software seat counts and license renewal invoices (2026)."
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "2026 Kuopio headquarters workplace software and managed-print license schedule."
+    },
+    {
+      "filename": "kiinteistorekisteri_mortgage_deeds_2021_2026.csv",
+      "role": "collateral_registry",
+      "size_bytes": 2790843,
+      "sha256": "004ef61be0f673e95beb74a221c24c79feab3623607822d9321e111c727f575e",
+      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
+      "pull_date": "2026-10-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Finnish Land Registry bearer mortgage deed filings by parcel with priority ranks, face amounts, registration dates, and parcel appraisals."
+    },
+    {
+      "filename": "member_shareholder_meetings_2026.csv",
+      "role": "distractor",
+      "size_bytes": 792,
+      "sha256": "bb33f00613cdbe682de5daf604368bc8befb14ff9f0b5a8bf55e41fd68137217",
+      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
+      "pull_date": "2026-10-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "2026 regional cooperative member-assembly attendance and venue expense records."
+    },
+    {
+      "filename": "regional_credit_pool_master.xlsx",
+      "role": "reference_register",
+      "size_bytes": 9510,
+      "sha256": "c661f0ec5333e261b934780128f51ad3a7956207db26fb92e538da7df77ee114",
+      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
+      "pull_date": "2026-10-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Regional credit pool master workbook holding active 2027 and draft 2026 pool registers, legacy code crosswalk, and 2021 Ministry of Justice baseline court census."
+    },
+    {
+      "filename": "settlement_bundle_ledger_2022_2026.csv",
+      "role": "settlement_archive",
+      "size_bytes": 194409,
+      "sha256": "d576c64bc842cc439b65c26c8c86fe92d57e57b8cb0137473e5bb62227d499ad",
+      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
+      "pull_date": "2026-10-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Closed distressed workout package cash receipts and total EAD recorded across 2022 to 2026."
+    },
+    {
+      "filename": "ulosotto_creditor_docket_2024_2026.csv",
+      "role": "creditor_docket",
+      "size_bytes": 7290044,
+      "sha256": "2582d374546f5745358fb0672f55ac9f3643aebc13eb21c9225ed04dd1abc0cc",
+      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
+      "pull_date": "2026-10-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Quarterly National Enforcement Authority debtor claim extracts listing cooperative claims, competing ordinary claims, and statutory priority orders."
     }
   ]
 }

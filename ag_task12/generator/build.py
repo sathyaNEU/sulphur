@@ -1,58 +1,51 @@
 #!/usr/bin/env python3
-"""Build ag_task12/target/ (13 files) and zip ag_task12/target.zip with distinct Europe/Helsinki EET mtimes."""
-import argparse
+"""Build ag_task12 v2 target/ directory and deterministic target.zip with distinct timestamps."""
 import datetime as dt
 import os
 import sys
+from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-ROOT = os.path.dirname(TASK_DIR)
+REPO = os.path.dirname(TASK_DIR)
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
 
 import docs  # noqa: E402
 import pack  # noqa: E402
 import postprocess  # noqa: E402
 
-TARGET_DIR = os.path.join(TASK_DIR, "target")
-TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
-EET = dt.timezone(dt.timedelta(hours=2))
+EET = ZoneInfo("Europe/Helsinki")
 
-FILE_MTIMES = {
-    "headquarters_it_licenses_2026.json": dt.datetime(2026, 10, 18, 16, 10, 22, tzinfo=EET),
-    "member_shareholder_meetings_2026.csv": dt.datetime(2026, 10, 20, 11, 28, 14, tzinfo=EET),
-    "branch_atm_cash_servicing_2026.csv": dt.datetime(2026, 10, 23, 14, 42, 36, tzinfo=EET),
-    "foreclosure_liquidation_log_2024_2026.tsv": dt.datetime(2026, 10, 25, 10, 14, 18, tzinfo=EET),
-    "district_court_case_intake_2021_2026.csv": dt.datetime(2026, 10, 26, 15, 22, 40, tzinfo=EET),
-    "prh_employer_insolvency_register_2026.csv": dt.datetime(2026, 10, 27, 13, 36, 12, tzinfo=EET),
-    "collateral_lien_registry_2024_2026.csv": dt.datetime(2026, 10, 28, 11, 18, 28, tzinfo=EET),
-    "payroll_garnishment_remittances_2025_2026.csv": dt.datetime(2026, 10, 28, 16, 44, 52, tzinfo=EET),
-    "regional_credit_pool_master.xlsx": dt.datetime(2026, 10, 29, 13, 25, 16, tzinfo=EET),
-    "Core_Banking_Migration_Note_2024.pdf": dt.datetime(2026, 10, 29, 15, 44, 10, tzinfo=EET),
-    "enforcement_remittance_ledger_2021_2026.csv": dt.datetime(2026, 10, 30, 10, 50, 34, tzinfo=EET),
-    "delinquent_account_ledger_2021_2026.csv": dt.datetime(2026, 10, 30, 15, 12, 46, tzinfo=EET),
-    "SKO_Recovery_Valuation_Standard_2027.pdf": dt.datetime(2026, 10, 31, 9, 18, 24, tzinfo=EET),
+MTIMES = {
+    "Core_Banking_Migration_Note_2024.pdf": dt.datetime(2026, 10, 26, 11, 20, 14, tzinfo=EET),
+    "SKO_Recovery_Valuation_Standard_2027.pdf": dt.datetime(2026, 10, 22, 14, 30, 8, tzinfo=EET),
+    "regional_credit_pool_master.xlsx": dt.datetime(2026, 10, 28, 14, 40, 22, tzinfo=EET),
+    "delinquent_account_ledger_2022_2026.csv": dt.datetime(2026, 10, 31, 6, 12, 18, tzinfo=EET),
+    "kiinteistorekisteri_mortgage_deeds_2021_2026.csv": dt.datetime(2026, 10, 30, 18, 5, 44, tzinfo=EET),
+    "settlement_bundle_ledger_2022_2026.csv": dt.datetime(2026, 10, 30, 17, 14, 30, tzinfo=EET),
+    "closed_bundle_loan_schedule_2022_2026.csv": dt.datetime(2026, 10, 30, 17, 16, 42, tzinfo=EET),
+    "employer_garnishment_batches_2024_2026.csv": dt.datetime(2026, 10, 31, 7, 8, 10, tzinfo=EET),
+    "ulosotto_creditor_docket_2024_2026.csv": dt.datetime(2026, 10, 31, 7, 22, 54, tzinfo=EET),
+    "district_court_monthly_dockets_2022_2026.csv": dt.datetime(2026, 10, 31, 8, 4, 16, tzinfo=EET),
+    "court_statutory_fee_ledger_2022_2026.tsv": dt.datetime(2026, 10, 31, 8, 19, 32, tzinfo=EET),
+    "branch_atm_cash_servicing_2026.csv": dt.datetime(2026, 10, 29, 15, 22, 40, tzinfo=EET),
+    "member_shareholder_meetings_2026.csv": dt.datetime(2026, 10, 27, 13, 10, 12, tzinfo=EET),
+    "headquarters_it_licenses_2026.json": dt.datetime(2026, 10, 28, 10, 48, 26, tzinfo=EET),
 }
 
 
-def build_target(out_dir=None):
-    dest = out_dir or TARGET_DIR
-    os.makedirs(dest, exist_ok=True)
-    pack.TARGET_DIR = dest
-    docs.TARGET_DIR = dest
-    pack.generate_pack()
-    docs.generate_docs()
-    postprocess.own_mtimes(dest, FILE_MTIMES)
-    if out_dir is None:
-        postprocess.zip_folder(dest, TARGET_ZIP, zone="Europe/Helsinki")
-        print(f"Built {TARGET_ZIP} with {len(os.listdir(dest))} files.")
+def build_pack(out_dir=None, zip_path=None):
+    target_dir = out_dir or os.path.join(TASK_DIR, "target")
+    pack.generate_pack(target_dir)
+    docs.generate_docs(target_dir)
+    postprocess.own_mtimes(target_dir, MTIMES)
+    if zip_path:
+        postprocess.zip_folder(target_dir, zip_path, zone="Europe/Helsinki")
+        print(f"Built {zip_path} with {len(MTIMES)} files.")
     else:
-        print(f"Built scratch pack in {dest} with {len(os.listdir(dest))} files.")
+        print(f"Built scratch pack in {target_dir} with {len(MTIMES)} files.")
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=None)
-    args = ap.parse_args()
-    build_target(out_dir=args.out)
+    build_pack(os.path.join(TASK_DIR, "target"), os.path.join(TASK_DIR, "target.zip"))

@@ -1,43 +1,43 @@
 {
   "task": "ag_task12",
   "project": "sulfur",
-  "architecture": "v1",
+  "architecture": "v2",
   "drawn": "2026-12-06",
-  "slot_note": "v4-hardened Level 5 banking collections & recovery 2027 distressed-loan portfolio valuation & workout allocation across 6 interlinked zero-pin production datasets",
+  "slot_note": "v4-hardened Level 5 unobserved-process banking collections & recovery build (multi-loan bundle mortgage-deed waterfall deconvolution, pooled employer-batch super-priority garnishment deconvolution, and two-stage court queue stock-flow conservation from statutory fees)",
   "domain": "banking-credit-financial-risk",
   "client_domain": "banking-credit-financial-risk",
   "subdomain": "collections-recovery",
-  "niche": "projected 2027 24-month net discounted cash recovery rate (% of pool EAD) and legal-workout vs external-sale allocation across seven Finnish regional cooperative-bank distressed-credit pools unwinding cross-collateralized co-obligor lien inheritance, linked employer-insolvency wage-garnishment priority loss, and post-reform district-court enforcement velocity drift",
+  "niche": "projected 2027 24-month net discounted cash recovery rate (% EAD) and workout channel allocation across seven Finnish cooperative-bank distressed-credit pools where no loan-level liquidation proceeds, worker-level garnishments, or case-level court stage durations are observed",
   "objective": "opportunity-sizing-decision",
   "shape": "10",
   "decision_type": "designation_set",
   "answer_unit": "rate_or_share",
-  "answer": "Internal Legal (>=58%): 1. KOUV-KYMI 74.42%, 2. VAAS-POHJ 65.39%; Hybrid Agency (35% to <58%): 3. PORI-SATA 51.45%, 4. JYVA-KESK 39.70%; External Sale (<35%): 5. TAMP-PIRK 30.24%, 6. JOEN-KARJ 21.07%, 7. KUOP-SAVO 10.73% (portfolio mean 41.86%, shortfall below 58% target 136.81 pp)",
+  "answer": "Internal Legal (>=52%): 1. KOUV-KYMI 65.09%, 2. VAAS-POHJ 57.02%; Hybrid Agency (32% to <52%): 3. PORI-SATA 42.40%, 4. JYVA-KESK 38.98%; External Sale (<32%): 5. TAMP-PIRK 25.36%, 6. JOEN-KARJ 24.15%, 7. KUOP-SAVO 21.86% (portfolio mean 39.27%, shortfall below 52% hurdle 107.24 pp)",
   "answer_source": "ag_task12/generator/figures.json",
   "gap": [
-    "time",
-    "rule"
+    "objective",
+    "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
     "G11",
-    "G12",
-    "G9"
+    "G9",
+    "G16"
   ],
-  "gate_g": "method_or_model_selection",
-  "calibration_form": "closed_decision_corpus",
+  "gate_g": "binding_constraint",
+  "calibration_form": "none",
   "stump_strategy": "decomposition_attribution",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "context_artifact": "planning_thread",
   "stump_class": "analytical",
-  "analyst_test": "Unwinding six linked delinquent account-ledger, collateral-lien, employer-insolvency, district-court enforcement remittance, liquidation/garnishment audit, and credit-pool master tables, a hurried analyst values collateral recovery from standalone loan LTVs rather than tracing cross-collateralized co-obligor senior liens on shared pledged assets, forecasts wage-garnishment cash flows without linking active municipal employer bankruptcy (KONKURSSI) and restructuring (SANEERAUS) filings, and projects court collection timelines from 6-year pooled averages rather than exponentially recency-weighted post-reform enforcement velocity.",
-  "domain_test": "Every decisive calculation is banking collections and workout credit risk: cross-collateralized master-facility senior lien waterfall inheritance validated on 2025-2026 liquidated pool haircuts, linked employer-insolvency wage-garnishment priority loss validated on 2026 payroll garnishment audits, and recency-weighted district-court enforcement remittance velocity discounting 24-month PV recovery validated on Q2-Q3 2026 closed court velocity audits.",
+  "analyst_test": "With zero loan-level auction prices, zero worker-level garnishments, and zero individual court case durations shipped, a solver must deconvolve nonlinear parcel-level mortgage-deed waterfalls from multi-loan settlement bundles, deconvolve super-priority ETUOIK first-cut garnishment shares from pooled employer remittance batches, and reconstruct hidden Stage-A vs Stage-B district-court queue backlogs via mass conservation on statutory auction-order fees.",
+  "domain_test": "Every decisive calculation is distressed-credit recovery valuation in EUR and % EAD: Finnish Kiinteistorekisteri bearer mortgage deed waterfall clipping inside bundled loan settlements, Finnish Enforcement Code (Ulosottokaari) super-priority maintenance/tax garnishment sharing inside employer payroll remittance batches, and sequential two-stage district-court writ-and-auction PV discounting.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:coobligor_lien_inheritance_employer_insolvency_link_court_velocity_drift",
+  "layer2_pattern": "own:bundle_deed_waterfall_employer_etuoik_deconvolution_two_stage_court_stockflow",
   "layer1": [
     "re_keyed_identifiers",
     "mixed_date_formats",
@@ -47,10 +47,10 @@
   "role_family": "procurement_lead",
   "scoring_unit": "per resolved case",
   "spine": {
-    "file": "delinquent_account_ledger_2021_2026.csv",
-    "rows": 25200,
-    "entity": "distressed loan account & payment history record",
-    "grain": "ledger_row_id",
+    "file": "ulosotto_creditor_docket_2024_2026.csv",
+    "rows": 55000,
+    "entity": "debtor quarterly enforcement creditor-docket snapshot",
+    "grain": "docket_row_id",
     "source": "synthetic"
   },
   "forum": "auditor",
@@ -85,9 +85,9 @@
   ],
   "opening_move": "question-first",
   "question_form": "what",
-  "driver": "Book recovery ratios across seven Finnish regional distressed-credit pools misstate projected 2027 24-month net discounted cash recoveries and workout-channel allocation across six interlinked account, collateral, employer-insolvency, court-docket, audit, and pool feeds: standalone loan valuations ignore senior cross-collateralized co-obligor liens encumbering shared pledges, wage-garnishment flows collapse where a borrowers linked employer entered bankruptcy or court restructuring, and statutory debt-restructuring reforms slowed district-court enforcement remittance velocity well below multi-year historical averages.",
-  "driver_concrete": "Each Savo-Karjala Osuusluotto distressed-credit pools projected 2027 24-month net discounted cash recovery rate (% of pool EAD) unwinds six interlinked datasets through (1) cross-collateralized co-obligor senior lien inheritance validated on 2025-2026 liquidated pool haircuts, (2) linked employer-insolvency wage-garnishment loss validated on 2026 payroll garnishment audits, and (3) recency-weighted district-court enforcement velocity discounting validated on Q2-Q3 2026 closed court remittance audits.",
-  "stump": "Hurried analysts price collateral from standalone borrower liens, forecast wage garnishments without linking employer bankruptcy and restructuring filings, and extrapolate 2021-2026 pooled court speeds, misclassifying Kuopio, Joensuu, and Tampere out of External Sale.",
+  "driver": "Pooled distressed-loan settlements, employer payroll remittance batches, and aggregate district-court dockets mask three unobserved legal-priority and queueing mechanisms across seven Finnish regional credit pools: nonlinear parcel-level prior mortgage-deed waterfall clipping inside multi-loan settlement bundles, super-priority ETUOIK first-cut garnishment clipping inside pooled employer remittance batches, and an upstream Stage-A writ bottleneck hidden behind brisk Stage-B auction settlements until Stage A->B statutory fees close the two-compartment queue balance.",
+  "driver_concrete": "Each Savo-Karjala Osuusluotto pool's projected 2027 24-month net discounted cash recovery rate (% EAD) equals Collateral_Realization_Pct * Court_PV_24m + Garnishment_PV_24m_Pct, requiring (1) nonlinear parcel-deed waterfall deconvolution across 4,200 multi-loan settlement bundles, (2) nonlinear super-priority ETUOIK first-cut deconvolution across 19,040 pooled employer remittance batches, and (3) exact two-stage stock-flow queue reconstruction from statutory AUCTION_ORDER court fees.",
+  "stump": "Hurried and linear standard routes fit pool bundle averages or linear net-equity regressions (alpha*(V - P_prior)), regress employer batches without super-priority ETUOIK first-cut clipping, and apply single-stage recent court settlement velocity (out / Q_tot), misclassifying Kuopio, Joensuu, and Tampere above External Sale.",
   "answer_shape": "reconciled-table",
   "weight": "synthesis",
   "chain_signature": [
@@ -97,36 +97,38 @@
     "validation",
     "synthesis"
   ],
-  "results": "R1 six-table account/lien/employer/court/audit/pool conformance; R2 KUOP-SAVO co-obligor collateral lien haircut (C1); R3 JOEN-KARJ linked employer-insolvency garnishment loss (C2); R4 TAMP-PIRK recency-weighted court velocity discount (C3); R5 native-unit 2025-2026 liquidation/garnishment/court falsification F1-F3; R6 seven-pool 2027 24-month net discounted cash recovery rates; R7 External-Sale/Internal-Legal group averages, portfolio mean recovery, and total recovery shortfall below 58% target; R8 2027 distressed-pool workout allocation slate.",
-  "one_fact_test": "Applying same-borrower liens without tracing cross-collateralized co-obligors (S1), flagging only employer bankruptcies while missing court restructurings (S2), or dropping only 2021-2022 court records rather than estimating recency-weighted velocity drift (S3) all still misclassify the open pools and miss C1, C2, and C3.",
-  "strategy_label": "WORKS IN FORM",
+  "results": "R1 multi-table ledger/deed/bundle/batch/docket/court/fee conformance; R2 KUOP-SAVO nonlinear bundle waterfall collateral realization rate (C1); R3 JOEN-KARJ nonlinear employer-batch ETUOIK garnishment PV recovery (C2); R4 TAMP-PIRK two-stage court stock-flow 24m PV realization factor (C3); R5 indirect bundle, employer-batch, and court-throughput falsification F1-F3; R6 seven-pool projected 2027 net discounted cash recovery rates; R7 portfolio mean recovery and total shortfall below 52% hurdle; R8 2027 workout-channel allocation slate.",
+  "one_fact_test": "Deconvolving bundle alphas without prior bearer deeds (S1), treating ETUOIK pro-rata instead of super-priority first-cut (S2), or using recent 12-month single-stage settlements/backlog (S3) each still misses both the call and its critical component.",
+  "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
-  "differentiation": {},
+  "differentiation": {
+    "conservation_residual_attribution": "Nonlinear parcel-level bearer-deed waterfall clipping inverted inside multi-loan settlement bundles with zero loan-level sale prices.",
+    "stock_flow_accounting": "Two-compartment sequential judicial queue (Q_A, Q_B) reconstructed from statutory AUCTION_ORDER transition fees while Stage B drains an old buffer.",
+    "unmetered_component": "Super-priority ETUOIK first-cut garnishment clipping deconvolved from pooled multi-worker employer remittance batches with zero worker-level payout records."
+  },
   "lineage": [],
-  "notes": "Stage 2 registered card for ag_task12",
+  "notes": "ag_task12 v2 unobserved-process hardening (Seed 1239, CORE PASS level 5 v4_hardened)",
   "skeleton": {
     "decision_form": "ranked_list_under_cap",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "inherited_attribute_from_other_unit",
-      "exposure_seen_only_in_linked_record",
-      "recency_weighted_training_turnover"
+      "conservation_residual_attribution",
+      "stock_flow_accounting",
+      "unmetered_component"
     ],
     "mechanisms": [
-      "cross_collateral_coobligor_lien_waterfall",
-      "linked_employer_insolvency_garnishment_loss",
-      "recency_weighted_court_enforcement_velocity"
+      "nonlinear_bundle_deed_waterfall_deconvolution",
+      "employer_batch_etuoik_priority_deconvolution",
+      "two_stage_court_fee_stock_flow_queue"
     ],
     "detection": [
       "second_source_at_other_grain",
-      "conflict_marker_in_linked_pairs",
-      "record_time_against_event_time",
-      "back_test_on_held_out_period"
+      "residual_by_subgroup",
+      "conservation_residual_sign"
     ],
     "moves": [
-      "link_records_by_parsed_key",
+      "source_rates_fitted_to_pool_totals",
       "weighted_balance_reconciliation",
-      "recency_decay_inverted_from_seasonal_resamples",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
@@ -140,7 +142,7 @@
   },
   "shell": {
     "question form": "what",
-    "second-sentence opener": "prepare",
+    "second-sentence opener": "load",
     "deliverable set": "csv+xlsx"
   }
 }
