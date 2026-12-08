@@ -3,12 +3,12 @@
  "status": "DESIGN",
  "domain": "physical-environmental-sciences",
  "subdomain": "reliability-life-data",
- "objective": "root-cause",
+ "objective": "data-quality-monitoring",
  "stage": 2,
  "stage_name": "design",
- "updated": "2026-12-07",
+ "updated": "2026-12-08",
  "doctrine": "throughout",
- "architecture": 1,
+ "architecture": 2,
  "loops": 0,
  "resume": "/build task33 from 3",
  "history": [
@@ -23,43 +23,44 @@
   {
    "date": "2026-12-07",
    "event": "hardening round on the core: lines moved to 11 and 32 with A, B and D in the middle band (a line each side of both components), the truck-side defect made fast, the rebuild interval 9,000 from 2024, a second-order repeat check, the cut-off family priced setting by setting with two lagged fits and the comparison with new struts added; seed 14 CORE PASS level 4, precut exit 0, card re-registered (WARN, no BLOCK), prompt unchanged; the seed sweep stands at 5 of 8 on every row and 8 of 8 on the battery row"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "architecture 2: re-rooted to the Corran Harbour Authority's lantern retrofit (Data Quality, Monitoring & Alerting in reliability-life-data); architecture 1 (strut workshops) spent at design; core proved (generator/core.py, seed 12, CORE PASS level 4, every K row), card re-registered (WARN, no BLOCK), design note rewritten to precut exit 0, prompt to voice-check PASS; handed to /build from stage 3"
   }
  ],
- "analysis_type": "Root-Cause Analysis",
+ "analysis_type": "Data Quality, Monitoring & Alerting",
  "level": 4,
- "call": "A (Voss-Hadley exchange centre), B (Redbank Cylinder Works) and D (Kestrel Field Hydraulics) on an improvement plan at 24.8, 20.1 and 22.5 workmanship returns per 100 jobs fitted; C (Brolga site workshop) standard met at 1.3; no workshop in step-in (lines at 11 and 32)",
+ "call": "East Passage (1.37 percentage points over its Category 2 target, band 1.11 to 1.66) and North Arm (3.71 over its Category 3 target, band 3.06 to 4.39) take the 2027-28 lantern retrofit; C1 North Arm's unmonitored dark hours 52,326 (band 47,310 to 57,460); C2 East Passage's monitored unavailable hours 2,927 (band 2,623 to 3,293)",
  "core": {
   "file": "generator/core.py",
-  "seed": 14,
+  "seed": 12,
   "exit": 0,
   "last_line": "CORE PASS level 4  task33",
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "seconds": 68,
-  "sweep": "seeds 11 to 18: every corelib row passes on 5 of 8 (11, 12, 14, 16, 17); the battery row holds on 8 of 8"
+  "sweep": "seeds 11 to 18: every corelib and K row on 3 of 8 (11, 12, 16); every row but K halfway on 6 of 8 (11 to 14, 16, 17); seed 15 fails K6 (Marina Approach) and seed 18 K3 and K5"
  },
  "precut": {
   "exit": 0,
-  "date": "2026-12-07",
-  "last_line": "PASS  task33: 118 checks, 0 FAIL, 5 WARN"
+  "date": "2026-12-08",
+  "last_line": "PASS  task33: 119 checks, 0 FAIL, 5 WARN"
  },
  "guard": {
-  "check": "WARN, no BLOCK (repeat.gate_g, skeleton.house_lesson twice, skeleton.house_shell)",
-  "date": "2026-12-07"
+  "check": "WARN, no BLOCK (overuse.weight, overuse.forum, repeat.deliverables, repeat.question_form, skeleton.house_lesson), each answered in the note's Draw",
+  "date": "2026-12-08"
  },
  "voice_check": {
   "exit": 0,
-  "date": "2026-12-07"
+  "date": "2026-12-08"
  },
  "thin": [
-  "every corelib row passes on 5 of 8 seeds (11, 12, 14, 16, 17), one short of the six asked; 13 and 15 fail because the comparison with new struts with the cut-off's gross figure files the golden's call (the cut at 2,000 hours reads D at 11.2 and 11.6 against the line of 11); 18 fails on S1 fixed alone at 43 and on the coupled matrix at 4 of 9; the battery row holds on 8 of 8",
-  "the lower line of 11 sits between two figures on seed 14: the cut at 2,000 hours gross reads D at 10.2 (0.8 under) and the hedge at 75 per cent reads C at 11.7 (0.7 over); either crossing files the golden's call on that setting",
-  "no cut-off setting earns both components, but the dearest earns 43 on the house rubric and 44 on v4 (the comparison with new struts, net of the base rate, which lands A's component), over the 40 asked on the house rubric; the cuts and the lagged fits top out at 31 and 34",
-  "the halfway average-share routes earn 48 on the house rubric and 49 on v4 on seed 14 (target 50) and 60 on seeds 12, 15 and 18",
-  "D's two-sided row fails on seeds 12 and 17, where D's band is wide and a cut at 1,500 or 2,000 hours sits inside its earned range; on seed 14 the nearest miss is 6.6 points",
-  "S1's one-fact shortcut reads D at 37.2, 5.2 over the upper line; on seed 17 it reads 31.0 and files the golden's call while missing its component",
-  "the golden runs about 2 points under the simulated truth on A, B and D across seeds; on seed 14 the truth is outside the golden's band for B (23.1 against 18.0 to 21.7), the middle and south pit counts and three claim counts: the answer key is the estimator's figure",
-  "C's rate and C's and D's claim counts are landed by the cut at 1,500 and 2,000 hours, so the cut-off route's 21 to 27 rests on those asks",
-  "the coupled matrix holds at 5 of 9 ask figures, one figure of room",
-  "level 4, two stumps of one family (a standing state on the serial, a standing state on the position)"
+  "the K halfway row passes on 3 of 8 seeds (11, 12, 16): on 13, 14, 15, 17 and 18 an S1 halfway route (prevalence over incidence, or a constant report chance per district, with S2 won) lands a sixth district figure and earns 54 to 60; without that row every row holds on 6 of 8",
+  "on seed 12 every halfway route earns 48 on the house rubric and 49 on v4 (each lands C2 or C1 plus five of nine district figures): 2 points under 50, against a quantum of 5.9 points per ask",
+  "S1 won with S2's pairs right but the record's battery-save level carried forward (no replay over 62 seasons) earns 43 on seed 12 (Main Channel with North Arm) and 54 to 100 on the other seven seeds; the replay is a supporting step next to a closed card, so its omission alone may keep the call",
+  "the call's nearest approach under the admitted family is 0.218 points on seed 12 (East Passage 1.37 against Main Channel 1.05 on the golden), 0.073 on seed 15",
+  "K5's best simple estimator earns 27 on seed 12 and 44 on seed 11, 60 on seed 18",
+  "the prompt names North Arm and East Passage for the two component figures, so the components stay independent; a reader learns which districts carry a component, not that they are the call",
+  "level 4: two stumps on two axes (when, what); no third stump"
  ]
 }

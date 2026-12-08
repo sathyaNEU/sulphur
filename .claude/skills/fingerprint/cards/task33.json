@@ -1,148 +1,193 @@
 {
   "task": "task33",
   "project": "sulfur",
-  "architecture": "v1",
-  "drawn": "2026-12-07",
-  "slot_note": "new slot; Root-Cause Analysis in reliability-life-data, core proved in generator/core.py (CORE PASS level 4, seed 14), hardened once: both components in the middle band with a line each side",
+  "architecture": "v2",
+  "drawn": "2026-12-08",
+  "slot_note": "re-root of task33 (architecture 1, strut workshops, spent at design); Data Quality, Monitoring & Alerting in reliability-life-data; core proved in generator/core.py (CORE PASS level 4 on seed 12; every row on seeds 11, 12 and 16, every row but the K halfway row on 6 of 8 seeds)",
   "domain": "physical-environmental-sciences",
   "subdomain": "reliability-life-data",
-  "niche": "repair-shop workmanship returns on rotable haul-truck suspension struts, separated from defects the strut and the truck position carry between fitments",
-  "objective": "root-cause",
-  "shape": "10",
-  "decision_type": "designation_set",
-  "answer_unit": "rate_or_share",
-  "answer": "An improvement plan for the Voss-Hadley exchange centre (24.8 workmanship returns per 100 jobs fitted, band 19.2 to 26.7), Redbank Cylinder Works (20.1, band 18.0 to 21.7) and Kestrel Field Hydraulics (22.5, band 19.6 to 24.7), standard met for the Brolga site workshop (1.3, band 0.0 to 3.2), and no workshop in step-in; it rejects the booked warranty measure, which puts all four in step-in (62.9, 56.1, 40.1 and 63.8), and the cut at the warranty window, which puts all four under the standard.",
-  "answer_source": "generator/core.py, seed 14, the golden row of the core table",
+  "niche": "availability of a harbour authority's aids to navigation against IALA categories, where unmonitored lights stay dark until a mariner reports them or an inspection finds them and solar lanterns report LIT while dimmed in battery-save",
+  "objective": "data-quality-monitoring",
+  "shape": "01",
+  "decision_type": "ranked_slate_under_cap",
+  "answer_unit": "set_of_items",
+  "answer": "East Passage (1.37 percentage points over its Category 2 target, band 1.11 to 1.66) and North Arm (3.71 over its Category 3 target, band 3.06 to 4.39) get the 2027-28 lantern retrofit; it rejects Harbour Entrance and Main Channel, which the logged record ranks first (0.25 and 0.38 over), Main Channel with North Arm, which the record's LIT status files, and Harbour Entrance with North Arm, which the maker's battery-save setting on every lantern files.",
+  "answer_source": "generator/core.py, seed 12, the golden row of the core table",
   "gap": [
-    "population"
+    "time",
+    "rule"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G4",
-    "G18",
-    "G3"
+    "G3",
+    "G12",
+    "G13"
   ],
-  "gate_g": "decomposition_attribution",
+  "gate_g": "forecasting",
   "calibration_form": "none",
-  "stump_strategy": "decomposition_attribution",
+  "stump_strategy": "informative_censoring",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "operations_log",
+  "context_artifact": "monitoring_export",
   "stump_class": "analytical",
-  "analyst_test": "The careful but hurried pass fits the field's recurrent-event model with shared frailties on the serial and the position, regresses an early return on lagged outcomes, compares a workshop's units with new struts, or cuts repeat offenders out at the warranty window, and files three or four workshops in step-in or all four clear, because a frailty is a level for the whole record, a lag is one step of memory and a cut-off is a rule, while the defects come on and are put right at changeouts and the refit rule sends each workshop's units to positions of different condition.",
-  "domain_test": "The deciding analysis is life data with competing failure causes on a repairable rotable: a hazard by hours since the job, a rod-wear hazard by hours since full rebuild, and two standing defects that persist across fitments on the serial and on the truck position; with another field's nouns there is no unit that moves between positions and is renewed imperfectly by the repair, so the two histories that identify the two defects do not exist.",
+  "analyst_test": "The careful but hurried pass dates each unmonitored outage from the report or the find and counts every LIT night as lit, or applies the maker's battery-save setting to every lantern, or fits a constant report chance per district and carries the record's battery-save level forward, and names Harbour Entrance with Main Channel, Main Channel with North Arm or Harbour Entrance with North Arm, because the fault log never holds the night a light went dark and the telemetry logs LIT at 40 per cent of rated intensity, while the ferry's withdrawal cut North Arm's report chance and the Swanwick depot's raised pair keeps its low lanterns dimmed for days at a time.",
+  "domain_test": "The deciding analysis is aid-to-navigation availability under IALA categories: outage onset recovered from mariner reports and inspections against the logged traffic that could have reported it, and solar-lantern battery-save hours recovered from overnight voltage drops with capacity fade and panel yield, replayed over the climate record; with another field's nouns there is no light that stays dark until a passing vessel reports it and no lantern that reports lit while it runs dimmed.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:two_standing_defects_on_serial_and_position",
+  "layer2_pattern": "own:latent_outage_onset_and_unrecorded_battery_save_setting",
   "layer1": [
-    "duplicate and late-booked work orders",
-    "serial numbers re-keyed across systems",
-    "hour-meter resets and replaced meters",
-    "weeks against operating hours",
-    "job cards missing a workscope code"
+    "duplicate mariner reports of one outage",
+    "telemetry nights with no report (modem dropouts)",
+    "AIS passage counts with missing nights",
+    "aid numbers keyed in two formats across the registers",
+    "fault times in local time across daylight-saving changes"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "procurement_lead",
-  "scoring_unit": "other",
+  "role_family": "operations_director",
+  "scoring_unit": "per active unit per period",
   "spine": {
-    "file": "strut_fitment_history.csv",
-    "rows": 13085,
-    "entity": "one row is one fitment of a serial-numbered strut at a truck position",
-    "grain": "serial x truck position x fitment",
+    "file": "lantern_telemetry_nightly.csv",
+    "rows": 730500,
+    "entity": "one row is one monitored lantern's night: status, dusk volts and dawn volts",
+    "grain": "lantern x night",
     "source": "synthetic"
   },
-  "forum": "customer_or_counterparty",
-  "forcing_event": "period_close",
-  "org_family": "other",
+  "forum": "executive_team",
+  "forcing_event": "launch_or_rollout",
+  "org_family": "utility_or_infrastructure",
   "world": {
-    "geography": "Western Australia (Pilbara)",
+    "geography": "Tasmania, Australia (an invented harbour at 42.1 S)",
     "currency": "AUD",
-    "org_type": "iron ore mine operator, three pits, 600 haul trucks",
+    "org_type": "regional harbour authority, nine navigation districts, 836 aids to navigation",
     "invented_names": [
-      "Tarnup Ridge Iron",
-      "Voss-Hadley",
-      "Redbank Cylinder Works",
-      "Kestrel Field Hydraulics",
-      "Brolga",
-      "Corella",
-      "Jabiru"
+      "Corran Harbour Authority",
+      "Ketch Point depot",
+      "Swanwick depot",
+      "Halcyon SL-40 lantern"
     ],
     "people": [
-      "Denise Macdonald",
-      "Wesley Burch",
-      "Regina Lopez"
+      "Lisa Ramirez",
+      "Sherry Reid",
+      "Kevin Parker"
     ]
   },
   "deliverables": [
-    "strut_workshop_review_2026.xlsx",
-    "strut_agreement_review_2026.pptx",
-    "fitted_positions_2026-12-31.csv"
+    "aids_availability_2027-28.xlsx",
+    "aids_availability_board_2027-28.pptx"
   ],
   "opening_move": "question-first",
-  "question_form": "what",
-  "driver": "The rate each provider is judged on has to leave out the events caused by two persistent unrecorded conditions, one carried by the serviced item from placement to placement and one carried by the place it is installed in, each coming on and being put right only at a change of item; both are inferred from the order of outcomes along the item's own history and along the place's history and fitted together with the providers' own rates, because the rule that picks the next item sends each provider's output to places of different condition.",
-  "driver_concrete": "Each workshop's workmanship returns per 100 jobs fitted come from a competing-hazards fit on fitment rows with two hidden two-state defects, the strut's own (carried by the serial, cleared by a full rebuild and almost never by a reseal) and the truck side's (carried by the position, repaired at some later changeouts and services), fitted together because exchange units are the only units fitted after an early return.",
-  "stump": "All four workshops in step-in (the booked measure and the plain competing-hazards fit; the shared-frailty model and the lagged-outcome regression put three there), or the maker's exchange centre in step-in with the truck side left out, or Kestrel in step-in with the strut's own defect left out, or all four meeting the standard on a cut at the warranty window: each route drops one history, reads a defect as a level for the whole record, or gives every repeat to the defect.",
-  "answer_shape": "ranked-causes",
-  "weight": "attribution",
+  "question_form": "where",
+  "driver": "The decisive quantities are two durations no record holds: how long each unwatched unit stays failed before a passer-by reports it or a visit finds it, recovered by fitting the failure rate and a per-passer report chance jointly to the spells between known-good points against the logged passing traffic and carried to next year's lower traffic, and how long each watched unit runs degraded while its status reads normal, recovered from its overnight voltage drops as an unrecorded save-and-restore setting per depot and replayed with fitted capacity and charging over a long weather record.",
+  "driver_concrete": "North Arm's unmonitored dark hours come from a joint likelihood of the outage rate by type with a winter excess and a report chance per general and pilot passage over the spells between known-good points, projected on last season's AIS traffic after the ferry's withdrawal and the 2027-28 inspection plan; East Passage's battery-save hours come from each lantern's battery-save and restore pair fitted on its overnight drops at its fitted capacity, replayed with capacity fade and panel yield over the 62 climate seasons the standard names.",
+  "stump": "A competent solver names Harbour Entrance and Main Channel (outages from the report or the find, LIT as lit; or a constant report chance per district with the record's battery-save level), Main Channel and North Arm (outages right, LIT as lit), Harbour Entrance and North Arm (the maker's battery-save setting, or one fitted pair, on every lantern), or Harbour Entrance and Inner Basin (the dark share at inspection visits with one pair for the fleet).",
+  "answer_shape": "ranked-list-cap",
+  "weight": "modeling",
   "chain_signature": [
     "assembly-reconciliation",
+    "missingness-measurement",
+    "forecasting",
+    "missingness-measurement",
     "modeling",
-    "causal-reasoning",
-    "modeling",
-    "decomposition-attribution",
-    "uncertainty",
     "validation",
     "synthesis"
   ],
-  "results": "R1 the fitment histories on two keys (13,085 fitments, 8,427 jobs fitted); R2 D's workmanship returns per 100 jobs fitted (22.5); R3 A's (24.8); R4 B's and C's (20.1, 1.3); R5 the 2026 warranty claims under the exclusions by workshop (85, 237, 132, 66); R6 fitted positions expected to carry an excluded condition at 31 December 2026 by pit (13.8, 8.3, 5.4); R7 the repeat-return check from the past alone on two early returns in a row (miss 28 against 453 to 845 for the rivals); R8 the banded call (1, 1, 0, 1)",
-  "one_fact_test": "The most useful sentence is that a strut's early return can be the fault of the truck position it was fitted to and that exchange units are the only units fitted after an early return; it rescues R3 in full and part of R5, 2 of 8 results, and leaves the call wrong; the coded one-step fix for each stump misses the call and its own component (D read at 37.2 against 18.2 to 25.8, A at 0.0 against 16.4 to 27.6).",
+  "results": "R1 the spells between known-good points of each unmonitored light (fault, inspection and repair logs on one key); R2 the outage rate and the report chance per passage fitted jointly on the traffic; R3 North Arm's unmonitored dark hours in 2027-28 (52,326, band 47,310 to 57,460) and every district's on last season's traffic and the 2027-28 inspection plan; R4 each low lantern's battery-save and restore pair from its overnight drops at its fitted capacity; R5 East Passage's monitored lanterns' unavailable hours in 2027-28 (2,927, band 2,623 to 3,293) and every district's, replayed over 62 climate seasons; R6 the overnight drop ratio by depot on the falsification slice (golden off 0.0115, rivals off 0.167 to 0.168); R7 the nine districts against their targets, ranked, the top two (East Passage, North Arm)",
+  "one_fact_test": "The most useful sentence is that the Swanwick depot's lanterns switch to battery-save at a higher voltage than the maker's; it rescues C2 and the S2 part of every district (2 of 7 results) once a run fits each lantern's pair, and leaves the call wrong while the outages are dated from the report (S1 lost alone files Harbour Entrance and Main Channel and earns 31); the coded one-step fix for each stump misses the call and its component (half way reads C1 at 75,332 against 47,310 to 57,460; the maker's setting reads C2 at 1,381 against 2,623 to 3,293).",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
-  "differentiation": {
-    "task10": "task10 sizes a winter reinforcement from load a primary record does not hold; here a banded standing for four repair workshops turns on two unrecorded conditions that persist across fitments, one on the serial and one on the truck position, fitted together from the order of early returns along the two histories."
-  },
-  "lineage": [],
-  "notes": "Level 4 (two stumps). Decision form banded_call_on_figure and a workbook with slides, chosen off the six live set_over_threshold builds and the CSV with workbook set. Hardened 2026-12-07: lines at 11 and 32, A, B and D in the middle band.",
+  "differentiation": {},
+  "lineage": [
+    {
+      "architecture": "v1",
+      "fate": "spent 2026-12-07 after two cuts at design, never built: the strut workshops' workmanship returns (two standing defects, one carried by the serial and one by the truck position, fitted together; a banded call at 11 and 32 returns per 100 jobs). Every corelib row held on 5 of 8 seeds only, the halfway average-share routes earned 60 on three seeds, the lower line sat between two route figures on the shipped seed, the golden ran about 2 points under the truth with the truth outside its band for one workshop, and both deciding lessons are spent; re-rooted to a new world.",
+      "driver": "The rate each provider is judged on has to leave out the events caused by two persistent unrecorded conditions, one carried by the serviced item from placement to placement and one carried by the place it is installed in, each coming on and being put right only at a change of item; both are inferred from the order of outcomes along the item's own history and along the place's history and fitted together with the providers' own rates, because the rule that picks the next item sends each provider's output to places of different condition.",
+      "stump": "All four workshops in step-in (the booked measure and the plain competing-hazards fit; the shared-frailty model and the lagged-outcome regression put three there), or the maker's exchange centre in step-in with the truck side left out, or Kestrel in step-in with the strut's own defect left out, or all four meeting the standard on a cut at the warranty window: each route drops one history, reads a defect as a level for the whole record, or gives every repeat to the defect.",
+      "skeleton": {
+        "decision_form": "banded_call_on_figure",
+        "answer_pattern": "no_single_correction_clears",
+        "lessons": [
+          "inherited_attribute_from_other_unit",
+          "rival_process_by_state_dependence"
+        ],
+        "mechanisms": [
+          "rod_scoring_carried_by_the_serial",
+          "mounting_damage_carried_by_the_truck_position",
+          "exchange_stock_refit_after_an_early_return",
+          "reseal_leaves_the_rod_as_it_was"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "em_latent_fit",
+          "compute_on_joint_path",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "event_timeline",
+          "schedule_or_plan",
+          "quotes_or_costs",
+          "unused_distractor"
+        ]
+      }
+    }
+  ],
+  "lineage_shells": [
+    {
+      "question form": "what",
+      "second-sentence opener": "the",
+      "deliverable set": "csv+pptx+xlsx"
+    }
+  ],
+  "notes": "Level 4 (two stumps on two axes: when an unmonitored light went dark, what LIT means on a lantern in battery-save). Decision form ranked_list_under_cap, off set_over_threshold and banded_call_on_figure; a workbook with slides, no CSV.",
   "skeleton": {
-    "decision_form": "banded_call_on_figure",
-    "answer_pattern": "no_single_correction_clears",
+    "decision_form": "ranked_list_under_cap",
+    "answer_pattern": "naive_set_swaps_members",
     "lessons": [
-      "inherited_attribute_from_other_unit",
-      "rival_process_by_state_dependence"
+      "device_setting_replay",
+      "detection_rate_changes_outcome"
     ],
     "mechanisms": [
-      "rod_scoring_carried_by_the_serial",
-      "mounting_damage_carried_by_the_truck_position",
-      "exchange_stock_refit_after_an_early_return",
-      "reseal_leaves_the_rod_as_it_was"
+      "outage_dark_from_failure_until_mariner_report_or_inspection_find",
+      "report_chance_per_passage_falling_with_ferry_withdrawal",
+      "solar_lantern_logs_lit_in_battery_save_at_40_per_cent",
+      "depot_battery_save_and_restore_pair_unrecorded",
+      "capacity_fade_and_panel_yield_replayed_over_climate_seasons"
     ],
     "detection": [
-      "naive_depends_on_what_it_should_not",
-      "residual_by_subgroup"
+      "record_time_against_event_time",
+      "second_source_at_other_grain",
+      "naive_ignores_what_it_should_depend_on"
     ],
     "moves": [
-      "em_latent_fit",
-      "compute_on_joint_path",
-      "variant_sweep_holds_call"
+      "censored_survival_model",
+      "rate_on_driver_exposure",
+      "replay_event_by_event",
+      "simulate_with_fitted_inputs",
+      "long_record_normalisation"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
+      "event_timeline",
       "second_grain_source",
       "reference_register",
-      "event_timeline",
       "schedule_or_plan",
-      "quotes_or_costs",
+      "exogenous_long_record",
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-07T07:49:50Z",
+  "registered": "2026-12-08T06:36:44Z",
   "shell": {
-    "question form": "what",
-    "second-sentence opener": "the",
-    "deliverable set": "csv+pptx+xlsx"
+    "question form": "where",
+    "second-sentence opener": "our",
+    "deliverable set": "pptx+xlsx"
   }
 }
