@@ -59,3 +59,22 @@ One isolated reader (`leak-reader`, Sonnet, medium) on a fresh scratch copy of `
 - File stamps listed without a year: a directory listing prints a time, not a year, for a file saved within six months of the reading machine's clock; every stamp falls before the pull on 8 January 2027 and `audit_containers.py` passes. Harmless.
 
 **To fix:** the allowance policy's 6.3 now reads "The sale proceeds are the price the security fetches at the mortgagee sale, with dwelling prices held at their levels at the reporting date up to the sale. Where a valuation is used, the security's latest valuation is indexed to the reporting date on the dwelling price index for its region (metropolitan or regional)." The literal reading is then the golden's estimand (SF6), the region's index stays filed (SF13), and nothing says how the price is estimated; no graded figure moves. A document under `target/` changed, so the reader runs once more on the re-cut.
+
+### Second read, 2026-12-08, after the policy's 6.3 was reworded
+
+One isolated reader (`leak-reader`, Sonnet, medium) on a fresh scratch copy of the re-cut `prompt.txt` and `target/`. It solved nothing and computed no figure.
+
+1. **A sentence or file that says how the analysis is done:** none that names an estimator. It quoted the policy's 5.2 (the default rate on balance), 6.1 (balance weighting), 6.2 and 6.3 (the loss elements, 6.3 now read as "with the dwelling price indices held at their levels at the reporting date up to the sale... the security's latest valuation is indexed to the reporting date on the dwelling price index for its region") and 7.1 (the reporting-date settings), and the prompt's "the 2027 figures have to be estimated from the records to date": "definitions and the pinned business basis. They say nothing about how to estimate the 2027 defaults or the LGD price". Ruled harmless: the filed WHAT of each result.
+2. **A file that ranks or scores the books:** none.
+3. **A helper-only file:** none; the code table is a code table, and the labour-market workbook and the broker commissions read as distractors.
+4. **A figure or name that reads as the answer:** none.
+5. **Filed sentences read literally:** 5.2 (a forward default rate on the reporting-date performing balance, which the tape cannot hold, so it is estimated), 5.1 (the interest-only line by product, for life), 3.2 (reinstated defaults counted), 4.1 (the scheduled balance) and 2.1 (loans in default at the reporting date out) each execute to the golden's estimand. 6.3 is no longer read as a sale at the indexed valuation: the first read's step 3 fork is closed.
+6. **One thing:** none ("No one file or column hands over a 2027 default rate or a stressed LGD ... That estimation is open"). It reads the default rates and the loss given default as analysis, the call as the policy's tolerance applied to the estimates, the CSV as the schedule's layout, and the legacy codes, re-keys and mixed date formats as "ordinary hygiene texture, not a planted decider". Ruled harmless: the tolerance and the schedule are the filed WHAT, applied the same way by every route.
+
+**The REVIEW line handed over:** `loan_register.csv`, 7,686 dates after 2027-01-08: harmless, every one an `io_expiry_date`; no settlement or closed date passes 31 December 2026.
+
+**Realism notes, each checked in the main thread:**
+- `payment_exceptions_ledger.csv` holds 26 rows posted 1 to 6 January 2027, 16 of them value-dated 1 or 4 January (the reader measured them against the session's calendar, not the fiction's pull on 8 January 2027). Harmless: the year end's posting lag in an extract pulled on 8 January; every January value date is a re-presented debit dishonoured (RPD) whose `related_txn_id` is a December dishonour (DDD); a stop is read off the dishonour itself, so no re-presentment enters a fit, and a dishonour in the first week of January cannot be a 2027 default (three instalments unmet).
+- The labour-market monitor's release calendar, the policy's approval date and the register's closures against the recovery cases: consistent, as the reader found.
+
+**To fix:** nothing.
