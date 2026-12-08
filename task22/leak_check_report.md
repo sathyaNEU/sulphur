@@ -43,3 +43,20 @@ Stump terms swept: ledger, record, cienega, turkey, opened, service, behind, tic
 ## 9 dates after the setting (clean)
 
 ## 11 prompt gate (clean)
+
+## Solver's-eye read
+
+One isolated leak reader on a fresh copy of prompt.txt and the 14 files of target.zip (2026-12-08, the stage 3 cut). It read and answered; it computed no figure.
+
+1. A step, comparison, adjustment, grouping, population or window announced: none in the prompt. The policy and OP-07 state definitions in the organisation's voice (Policy 412 3.2 the normal-feed charge, 4.1 the year-end count of customers, 5.2 the year by the ticket's opened time, 6 the exclusions; OP-07 3.3 the ticket's circuit, 5.1 retired locations on the model).
+2. A file that ranks the candidates on the question: none (the register's Circuits sheet carries kV, breaker, sections and miles only).
+3. A file that exists only to help the analyst: none; the code lists read as the system's own; the weather, the pole inspections and the trim cycle read as possible distractors.
+4. A figure or name that reads as the answer: none.
+5. Filed sentences that fix a graded figure's computation or population, read literally: Policy 412 3.2, 4.1, 5.2, 6.3, 1.1 and 3.1; OP-07 3.3, 3.4, 3.6, 5.3, 4.3 and 6.1. Definitions of fields and the measure; none dictates an estimator. Possible wrinkle named: the calendar's adopted_on beside med_date.
+6. One thing that makes most of it routine: the per-phase lockout (OP-07 5.3 with 5.2 and the register's bank rows) would turn the recloser part into a single-phase-fraction question; each such fact settles one part, and no single sentence settles the three asked figures.
+
+REVIEW lines handed over, ruled by the reader: OP-07 "the model", harmless (the connectivity model, a defined term); device_register.xlsx beside numbers, harmless (no ranking, no SAIDI); temp_f, harmless (a weather export's header); Device, harmless (a dispatch log column); device_type and device_id, harmless (ordinary outage system fields, coded in the register); OP-07 naming columns, harmless (the cooperative's procedure, owner and revision table, written for dispatch and crews).
+
+Realism notes: switching steps entered out of their order and a station-work tie order spanning days (by design); the ledger's UNK cause on exactly 2,000 tickets, read as a possible generator setting (changed at stage 4, below).
+
+Main thread: the design-note vocabulary lines (policy, OP-07, prompt) ruled harmless in the design note's Leak rulings; the adopted_on wrinkle ruled harmless (Policy 412 6.3 excludes tickets opened on the declared day, med_date; adopted_on is the meeting that declared it); question 6's fraction is the one-step shortcut that lands 2 of step 2's 12 figures and files another list (checks.py R6). Fix: the ledger's cause weights moved so no cause sits on a round count (UNK 1,942; 58 cause cells; no step reads the cause). Verdict: no leak.

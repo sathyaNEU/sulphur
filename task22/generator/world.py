@@ -455,7 +455,7 @@ for tk in TICKETS:
         tk["cause"] = str(_r.choice(["WIND", "LTNG", "TREE", "EQUIP", "UNK"], p=[0.34, 0.28, 0.22, 0.08, 0.08]))
     else:
         month = to_dt(tk["opened"]).month
-        p = np.array([0.17, 0.17, 0.05 + (0.12 if month in (7, 8, 9) else 0.0), 0.21, 0.16, 0.08, 0.03, 0.05, 0.03])
+        p = np.array([0.17, 0.17, 0.05 + (0.12 if month in (7, 8, 9) else 0.0), 0.215, 0.155, 0.08, 0.03, 0.05, 0.03])
         tk["cause"] = str(_r.choice(CAUSES, p=p / p.sum()))
     tk["crew"] = "" if tk["tclass"] == "MBR" and _r.uniform() < 0.3 else "LN%d" % int(_r.choice([1, 2, 3, 5, 6, 8, 9]))
 
