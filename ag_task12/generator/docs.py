@@ -186,8 +186,9 @@ def generate_docs(out_dir):
         Paragraph(
             "2.2 Following the core-ledger harmonization completed in early 2024, internal reporting standardized "
             "regional portfolio identifiers across Belgium while retaining historical regional code mappings for "
-            "audit traceability. Enforcement actions follow Belgian civil procedure through accredited local "
-            "gerechtsdeurwaarders (judicial bailiffs) operating under regional service panels.",
+            "audit traceability. Enforcement actions follow Belgian civil procedure through twenty accredited "
+            "regional servicing and judicial bailiff panels (PNL-*) per center; moving an active case dossier from "
+            "one assigned panel to another constitutes a panel transfer.",
             body,
         ),
     ]

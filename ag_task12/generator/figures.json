@@ -48,7 +48,7 @@
     "LEUV-BRAB"
   ],
   "min_margin_book": "BRUG-KUST",
-  "min_margin_pp": 1.08,
+  "min_margin_pp": 1.48,
   "hurdle_buffer_pp": 2.5,
   "days_per_month": 30.4375,
   "controls": {
@@ -130,7 +130,7 @@
       "mean_filing_lag_mo": 5.6
     }
   },
-  "n_variants": 28,
+  "n_variants": 32,
   "step1_all_pct": {
     "LUIK-MAAS": 14.4,
     "CHAR-SAMB": 14.46,
@@ -221,31 +221,31 @@
   "s3_bands": {
     "LUIK-MAAS": [
       2.99,
-      3.23
+      3.33
     ],
     "CHAR-SAMB": [
       2.82,
-      3.03
+      3.12
     ],
     "GENT-LEIE": [
       4.72,
-      5.04
+      5.15
     ],
     "ANTW-NOORD": [
       5.83,
-      6.44
+      6.83
     ],
     "LEUV-BRAB": [
       7.13,
-      7.8
+      8.2
     ],
     "BRUG-KUST": [
       3.48,
-      4.4
+      4.62
     ],
     "NAMU-ARDE": [
       2.86,
-      3.99
+      4.44
     ]
   },
   "net_bands": {
@@ -263,19 +263,19 @@
     ],
     "ANTW-NOORD": [
       8.37,
-      9.06
+      9.45
     ],
     "LEUV-BRAB": [
       6.23,
-      6.87
+      7.27
     ],
     "BRUG-KUST": [
       9.9,
-      10.85
+      11.06
     ],
     "NAMU-ARDE": [
       8.83,
-      9.96
+      10.4
     ]
   },
   "books": {
@@ -312,7 +312,7 @@
       "s3_guar_exact": 3.083154364349495,
       "s3_band": [
         2.99,
-        3.23
+        3.33
       ],
       "s3_eur": 146612.05,
       "s3_active_share_pct": 25.74,
@@ -371,7 +371,7 @@
       "s3_guar_exact": 2.915511144990066,
       "s3_band": [
         2.82,
-        3.03
+        3.12
       ],
       "s3_eur": 129345.78,
       "s3_active_share_pct": 24.58,
@@ -430,7 +430,7 @@
       "s3_guar_exact": 4.868980069860427,
       "s3_band": [
         4.72,
-        5.04
+        5.15
       ],
       "s3_eur": 205313.6,
       "s3_active_share_pct": 34.72,
@@ -489,7 +489,7 @@
       "s3_guar_exact": 3.7706742860527322,
       "s3_band": [
         3.48,
-        4.4
+        4.62
       ],
       "s3_eur": 175181.75,
       "s3_active_share_pct": 78.17,
@@ -499,12 +499,12 @@
       "net_recovery_exact": 10.215707052761477,
       "net_band": [
         9.9,
-        10.85
+        11.06
       ],
       "net_eur": 474611.5,
-      "external_bid_pct": 8.8,
-      "retain_hurdle_pct": 11.3,
-      "margin_vs_hurdle_pp": -1.08,
+      "external_bid_pct": 9.2,
+      "retain_hurdle_pct": 11.7,
+      "margin_vs_hurdle_pp": -1.48,
       "disposition": "Sell",
       "direct_net_pct": 24.36,
       "rigorous_net_pct": 12.05,
@@ -548,7 +548,7 @@
       "s3_guar_exact": 3.1967187107987085,
       "s3_band": [
         2.86,
-        3.99
+        4.44
       ],
       "s3_eur": 137331.69,
       "s3_active_share_pct": 76.67,
@@ -558,12 +558,12 @@
       "net_recovery_exact": 9.166005217863729,
       "net_band": [
         8.83,
-        9.96
+        10.4
       ],
       "net_eur": 393773.46,
-      "external_bid_pct": 7.9,
-      "retain_hurdle_pct": 10.4,
-      "margin_vs_hurdle_pp": -1.23,
+      "external_bid_pct": 8.55,
+      "retain_hurdle_pct": 11.05,
+      "margin_vs_hurdle_pp": -1.88,
       "disposition": "Sell",
       "direct_net_pct": 22.73,
       "rigorous_net_pct": 11.33,
@@ -607,7 +607,7 @@
       "s3_guar_exact": 6.015922748824748,
       "s3_band": [
         5.83,
-        6.44
+        6.83
       ],
       "s3_eur": 308574.19,
       "s3_active_share_pct": 58.71,
@@ -617,7 +617,7 @@
       "net_recovery_exact": 8.636556964668111,
       "net_band": [
         8.37,
-        9.06
+        9.45
       ],
       "net_eur": 442994.14,
       "external_bid_pct": 9.8,
@@ -666,7 +666,7 @@
       "s3_guar_exact": 7.357469454336191,
       "s3_band": [
         7.13,
-        7.8
+        8.2
       ],
       "s3_eur": 343782.52,
       "s3_active_share_pct": 63.21,
@@ -676,7 +676,7 @@
       "net_recovery_exact": 6.430308718099322,
       "net_band": [
         6.23,
-        6.87
+        7.27
       ],
       "net_eur": 300460.33,
       "external_bid_pct": 6.1,
@@ -1499,17 +1499,17 @@
         "GENT-LEIE": "Sell",
         "ANTW-NOORD": "Sell",
         "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Retain",
-        "NAMU-ARDE": "Retain"
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
       },
       "slate": [
         "ANTW-NOORD: Sell",
-        "BRUG-KUST: Retain",
+        "BRUG-KUST: Sell",
         "CHAR-SAMB: Sell",
         "GENT-LEIE: Sell",
         "LEUV-BRAB: Sell",
         "LUIK-MAAS: Sell",
-        "NAMU-ARDE: Retain"
+        "NAMU-ARDE: Sell"
       ]
     },
     "hedge45": {
@@ -3364,6 +3364,230 @@
         "NAMU-ARDE: Sell"
       ]
     },
+    "V_S3_claims_logit_2026": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
+      },
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
+      },
+      "s3": {
+        "LUIK-MAAS": 3.32,
+        "CHAR-SAMB": 3.11,
+        "GENT-LEIE": 5.15,
+        "ANTW-NOORD": 6.82,
+        "LEUV-BRAB": 8.19,
+        "BRUG-KUST": 4.54,
+        "NAMU-ARDE": 4.24
+      },
+      "net": {
+        "LUIK-MAAS": 14.02,
+        "CHAR-SAMB": 13.51,
+        "GENT-LEIE": 12.78,
+        "ANTW-NOORD": 9.44,
+        "LEUV-BRAB": 7.26,
+        "BRUG-KUST": 10.99,
+        "NAMU-ARDE": 10.21
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "V_S3_reviews_logit_2026": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
+      },
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
+      },
+      "s3": {
+        "LUIK-MAAS": 3.25,
+        "CHAR-SAMB": 3.04,
+        "GENT-LEIE": 5.03,
+        "ANTW-NOORD": 6.62,
+        "LEUV-BRAB": 7.99,
+        "BRUG-KUST": 4.11,
+        "NAMU-ARDE": 4.43
+      },
+      "net": {
+        "LUIK-MAAS": 13.94,
+        "CHAR-SAMB": 13.44,
+        "GENT-LEIE": 12.66,
+        "ANTW-NOORD": 9.24,
+        "LEUV-BRAB": 7.07,
+        "BRUG-KUST": 10.56,
+        "NAMU-ARDE": 10.4
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "V_S3_reviews_exp_2026": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
+      },
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
+      },
+      "s3": {
+        "LUIK-MAAS": 3.21,
+        "CHAR-SAMB": 2.99,
+        "GENT-LEIE": 4.97,
+        "ANTW-NOORD": 6.43,
+        "LEUV-BRAB": 7.8,
+        "BRUG-KUST": 4.61,
+        "NAMU-ARDE": 4.4
+      },
+      "net": {
+        "LUIK-MAAS": 13.9,
+        "CHAR-SAMB": 13.39,
+        "GENT-LEIE": 12.6,
+        "ANTW-NOORD": 9.05,
+        "LEUV-BRAB": 6.87,
+        "BRUG-KUST": 11.06,
+        "NAMU-ARDE": 10.37
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "V_S3_claims_exp_2026": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
+      },
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
+      },
+      "s3": {
+        "LUIK-MAAS": 3.24,
+        "CHAR-SAMB": 3.05,
+        "GENT-LEIE": 5.06,
+        "ANTW-NOORD": 6.5,
+        "LEUV-BRAB": 7.86,
+        "BRUG-KUST": 4.49,
+        "NAMU-ARDE": 4.1
+      },
+      "net": {
+        "LUIK-MAAS": 13.94,
+        "CHAR-SAMB": 13.45,
+        "GENT-LEIE": 12.7,
+        "ANTW-NOORD": 9.12,
+        "LEUV-BRAB": 6.93,
+        "BRUG-KUST": 10.94,
+        "NAMU-ARDE": 10.07
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
+    },
     "V_J1_bins_huber_joint": {
       "s1": {
         "LUIK-MAAS": 14.4,
@@ -3590,7 +3814,7 @@
     }
   },
   "cartesian": {
-    "n_combos": 693,
+    "n_combos": 945,
     "n_flips": 0
   },
   "perturbations": {
@@ -3725,7 +3949,7 @@
       "golden": 3.77,
       "band": [
         3.48,
-        4.4
+        4.62
       ]
     },
     {
@@ -3734,7 +3958,7 @@
       "golden": 3.2,
       "band": [
         2.86,
-        3.99
+        4.44
       ]
     }
   ]

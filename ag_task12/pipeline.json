@@ -1,8 +1,8 @@
 {
   "task": "ag_task12",
   "architecture": "v3",
-  "stage": "RUNS",
-  "status": "RUNS",
+  "stage": "READY",
+  "status": "READY",
   "ready_date": "2026-12-08",
   "domain": "banking-credit-financial-risk",
   "subdomain": "collections-recovery",
@@ -18,95 +18,50 @@
   "card": ".claude/skills/fingerprint/cards/ag_task12.json",
   "core": "ag_task12/generator/core.py",
   "stage4": {
-    "gates": "14/14 PASS (0 FAIL; precut, effort, tells, voice, leak [0 LEAK], figures, stump, steps, containers [0 FAIL/0 WARN], heart, surface, checks [246 Calc formulas], verify, byte-identical rebuild)",
-    "leak_reader_pass2": "CLEAR (0 leaks across Q1-Q6, all 4 REVIEW lines harmless, realistic Belgian retail banking distractors)",
-    "determinism_judge_pass2": {
-      "report": "ag_task12/determinism_check_report_pass2.md",
+    "gates": "14/14 PASS (0 FAIL; precut [118/118, 0 WARN], effort, tells, voice, leak [0 LEAK], figures, stump, steps, containers [0 FAIL/0 WARN], heart [0 BLOCK], surface, checks [0/945 Cartesian, 246 Calc formulas], verify, byte-identical rebuild)",
+    "leak_reader_reship": "CLEAR (0 leaks, 0 spoon-feeding across Q1-Q6; Charter Sec 2.2 confirmed pure operational WHAT with zero workflow/method/2025-break hints)",
+    "determinism_judge_reship": {
+      "report": "ag_task12/determinism_check_report.md",
       "verdict": "DETERMINISTIC",
-      "disposition": "FIX_NOW (applied cleanly: added exact LP LAD/L1 modes lad_rel/lad_mae widening GENT-LEIE Step 2 band to 1.31%-1.68% + optional Step 1/3 precision clauses; prompt.txt and target.zip untouched)",
+      "disposition": "APPROVE",
       "correctness": "correct",
-      "figures_checked": "28/28 agree",
+      "figures_checked": "28/28 primary portfolio rates, 7 Retain/Sell calls, 4/4 Step 2 unit cost rates exact to EUR 0.00, 6/6 Step 3 hazard params exact, 21 stated bands, 6 valid routes, 2 wrong approaches, F1-F3 holdout checks, 6 +/-10% perturbations",
       "decision_reproduces": "yes",
-      "determinism": "pinned (0/693 Cartesian call flips across 28 blind variants)",
-      "giveaway_check": "pass"
+      "determinism": "pinned (0/1,224 independent judge Cartesian flips; 0/945 generator Cartesian flips; worst-case clearance +0.59 pp BRUG-KUST and +0.58 pp NAMU-ARDE; all 28 survival + 2026-dated regime-aware estimators 7/7 in band with 0 flips)",
+      "giveaway_check": "clean"
     },
     "manifest_md5": {
       "prompt.txt": "97b2865740c965068c39b0aabdd73490",
-      "target.zip": "7afaa08d8ae657def9d2c63c5b80cd72",
-      "golden.zip": "d234809475e8e23c2183d4070a99ad79",
-      "submission.md": "27811362fb054aa6495bafd55cf6cf3a"
+      "target.zip": "a120d46a7b5ef0459e13e27644ebd839",
+      "golden.zip": "be8c13c4e6d133c767ee0fed35611ce7",
+      "submission.md": "02292c962af8768a3f865d27b6702668"
     }
   },
   "runs": {
-    "files": [
-      "runs/run1.md",
-      "runs/run2.md"
-    ],
-    "recorded": "2026-12-08",
-    "scores_owed": true,
-    "history": [
-      {
-        "date": "2026-12-08",
-        "files": [
-          "runs/run1.md",
-          "runs/run2.md"
-        ],
-        "triage": "runs/triage.md",
-        "platform_scores": "owed",
-        "estimated_v6_scores": {
-          "run1": 10,
-          "run2": 10,
-          "average": 10.0,
-          "generous_upper_bound": {
-            "run1": 20,
-            "run2": 28,
-            "average": 24.0
-          }
-        },
-        "counterfactual_average": 10.0,
-        "spread": "run 1 lost 5 results (R2, R3, R4, R5, R6) to 2 deep classes (method_shortcut, self_confirming_check); run 2 lost 5 results (R2, R3, R4, R5, R6) to 2 deep classes (method_shortcut, dismissed_own_evidence); hard steps missed: run 1 3/3, run 2 3/3 quantitatively; catches: 0",
-        "classes": {
-          "run1": "method_shortcut (v6: method_shortcut)",
-          "run2": "method_shortcut (v6: method_shortcut)"
-        },
-        "verdict": "SUBMIT",
-        "route": "SUBMIT (pending platform rubric scores)"
-      }
-    ]
+    "files": []
   },
-  "holistic": [
+  "returned": [
     {
       "date": "2026-12-08",
-      "mode": "holistic",
-      "report": "runs/holistic_check_v6.md",
-      "verdict": "passed",
-      "score": 5,
-      "failed_checks": [],
-      "rubric": {
-        "run1": 0.2,
-        "run2": 0.1,
-        "mean": 0.15,
-        "stumped": true
+      "source": "client Holistic Audit v6",
+      "repair": "determinism",
+      "runs": [
+        "runs/arch3_run1.md",
+        "runs/arch3_run2.md"
+      ],
+      "triage": "runs/arch3_triage.md",
+      "holistic": "runs/arch3_holistic_check_v6.md",
+      "client_scores": {
+        "run1": 0.34,
+        "run2": 0.59,
+        "mean": 0.465,
+        "strict_file_missing": 0.04
       },
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "labels": "present",
-        "heaviest_share": 25,
-        "largest_item": 15
-      },
-      "first_break": {
-        "run1": "method_shortcut",
-        "run2": "method_shortcut"
-      },
-      "must_fix": [],
-      "md5s": {
-        "prompt.txt": "97b2865740c965068c39b0aabdd73490",
-        "target.zip": "7afaa08d8ae657def9d2c63c5b80cd72",
-        "submission.md_audited": "27811362fb054aa6495bafd55cf6cf3a"
-      }
+      "findings": [
+        "SF13: handler_id split HND vs BPN left panel transfers unpinned (C1 converged to uniform PNL-* regional panels + neutral Charter Sec 2.2 definition)",
+        "SF14: 2026-dated regime-aware guarantee estimators pushed NAMU-ARDE over 10.40% hurdle when paired with upper S1 band (closed without method spoon-feeding by widening BRUG-KUST 8.80->9.20 and NAMU-ARDE 7.90->8.55 binding bids; 0/945 generator and 0/1,224 judge Cartesian flips, every lattice/shortcut route stays flipped, and all 4 2026-dated routes listed in Alternative Answers / Paths)"
+      ],
+      "reshipped_date": "2026-12-08"
     }
   ],
   "v2_archived": {

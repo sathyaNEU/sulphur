@@ -206,6 +206,8 @@ Forward window: Every open book moves past its 2026 trailing mean in 2027: `LUIK
 | SF10 | Step 3 post-break shape: exponential vs Weibull hazard & individual vs mean 2027 filing lag | Convergent: moves BRUG/NAMU by < 0.35 pp, same 7/7 calls |
 | SF11 | Duplicate extract rows in payment tape & workflow log: deduplicate on primary key (`tape_id` / `event_id`) | Standard primary-key deduplication; leaving duplicates does not flip any call |
 | SF12 | Non-collections banking distractors (`retail_branch_atm_uptime_2026.csv`, `mortgage_escrow_tax_disbursements_2026.xlsx`, `BSK_Branch_Cash_Vault_Audit_2026.pdf`) | Excluded by scope (`BSK_Credit_Recovery_Valuation_Policy_2027.pdf` Sec 1.1) |
+| SF13 | What counts as a panel transfer in `workflow_event_log_2024_2026.csv` (all handler changes vs moves to `BPN-*`) | C1 converged + pinned in `BSK_Collections_Operations_Charter_2026.pdf` Sec 2.2: every center operates 20 accredited regional panels (`PNL-*`), so all handler changes are panel transfers (`5,826 == 5,826`, zero `HND->HND` ambiguity) |
+| SF14 | Step 3 regime-aware 2026-dated guarantee estimators (`claims_logit_2026`, `reviews_logit_2026`, `reviews_exp_2026`, `claims_exp_2026`) vs calendar-split piecewise survival | Convergent on call with zero method spoon-feeding: updated `BRUG-KUST` (9.20% bid / 11.70% hurdle) and `NAMU-ARDE` (8.55% bid / 11.05% hurdle) keep all 4 2026-dated routes strictly Sell even at worst-case S1/S2 corners (`0/945` Cartesian flips) while preserving every lattice and shortcut failure |
 
 ## Closure table
 
@@ -214,7 +216,7 @@ Forward window: Every open book moves past its 2026 trailing mean in 2027: `LUIK
 | 1. Population | Closed | 4,270 active delinquent accounts across 7 `BINDING_2027` regional books as of 2026-12-31 (`BSK_Credit_Recovery_Valuation_Policy_2027.pdf` Sec 1.1) |
 | 2. Outcome definition | Closed | `Net_2027 = Unsecured_Cash_2027 + Guarantee_Recovery_2027 - Servicing_Cost_2027` in `% of Dec-2026 face` (Sec 1.2) |
 | 3. Forecast horizon | Closed | Jan-Dec 2027 (12 calendar months, undiscounted 12-month cash flow per Sec 1.2) |
-| 4. Hurdle & tie-break | Closed | Retain iff `Net_2027 >= External_Bid_Pct + 2.50 pp` (Sec 1.2); min clearance 1.08 pp |
+| 4. Hurdle & tie-break | Closed | Retain iff `Net_2027 >= External_Bid_Pct + 2.50 pp` (Sec 1.2); min clearance 1.48 pp |
 | 5. Currency & scale | Closed | EUR and percentage points of 31 Dec 2026 face balance (`% face`) |
 | 6. Date convention | Closed | Uniform ISO `YYYY-MM-DD` across every file (zero mixed date formats) |
 | 7. Legacy IDs | Closed | Q1-2024 `BSK-R1..R7` mapped via `book_code_crosswalk.csv` |
@@ -225,10 +227,10 @@ Forward window: Every open book moves past its 2026 trailing mean in 2027: `LUIK
 | 12. Step 1 estimator family | Closed | 6 blind specifications convergent within 0.25 pp, all 7/7 calls identical |
 | 13. Step 1 rollout determinism | Closed | Exact Markov expectation rollout (zero Monte Carlo seed variance) |
 | 14. Step 2 center mapping | Closed | 4 shared regional centers mapped to 8 books (7 active + `RUNOFF-KEM`) in `collections_budget_allocation_2026.xlsx` and `BSK_Collections_Operations_Charter_2026.pdf` |
-| 15. Step 2 handoff detection | Closed | Chronological `handler_id` transition per account in `workflow_event_log_2024_2026.csv` |
-| 16. Step 2 estimator family | Closed | 6 blind non-negative regression specs convergent within 0.19 pp, all 7/7 calls identical |
+| 15. Step 2 handoff detection | Closed | Chronological `handler_id` transition across uniform `PNL-*` regional panel desks in `workflow_event_log_2024_2026.csv` (C1 converged with charter Sec 2.2) |
+| 16. Step 2 estimator family | Closed | 9 blind non-negative regression specs convergent within 0.19 pp, all 7/7 calls identical |
 | 17. Step 3 interval definition | Closed | `Delta_t = (review_date - prev_refresh_date) / 30.4375` months; continuous survival |
-| 18. Step 3 break detection | Closed | Profile log-likelihood over months 17-21 selects July 2025 break blindly (`post_break_only` agrees within 0.35 pp) |
+| 18. Step 3 break detection | Closed | Profile log-likelihood over months 17-21 selects July 2025 break blindly; all 15 S3 routes (incl. 4 2026-dated logit/exp routes) preserve 7/7 calls |
 | 19. Step 3 2027 filing lag | Closed | Account-level expected 2027 claim filing date in `loan_guarantee_register_2026.csv` (mean-lag variant agrees within 0.22 pp) |
 | 20. Step 3 severity | Closed | Historical settled payout ratio `settled_payout_eur / claimed_amount_eur` on `PAID` claims (trimmed variant agrees) |
 | 21. Deliverable scope | Closed | Single linked workbook `bsk_recovery_valuation_2027.xlsx` with live Excel formulas |
@@ -236,7 +238,7 @@ Forward window: Every open book moves past its 2026 trailing mean in 2027: `LUIK
 
 ## Literal reader
 
-A literal reader who cleans all 13 operational files, drops the 3 `DRAFT_2026` rows and 3 banking distractors, and reads `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` word for word finds every accounting term (`Unsecured Cash Recovery`, `Direct Servicing & Legal Cost`, `Third-Party Guarantee Recovery`, `Net Economic Recovery`, and `Bid + 2.50 pp`) pinned with zero ambiguity and zero method hints. Taking the official trailing-12m cash table, Finance's stock-allocated center budget, and cached `ACTIVE` guarantee caps produces 6/7 wrong Retain-vs-Sell calls (`direct` F1-F3 error 6.14x); upgrading to an active-only absorbing Markov chain, stock-only GL regression, and raw review-lapse discount still produces 6/7 wrong calls (`rigorous` F1-F3 error 7.45x); only reconstructing silence-duration reactivation, shared-center workflow-turnover costs, and interval-censored certificate staleness closes all three 2026 checks and lands the uniquely forced Retain-vs-Sell slate across all 21 honest variants.
+A literal reader who cleans all 13 operational files, drops the 3 `DRAFT_2026` rows and 3 banking distractors, and reads `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` word for word finds every accounting term (`Unsecured Cash Recovery`, `Direct Servicing & Legal Cost`, `Third-Party Guarantee Recovery`, `Net Economic Recovery`, and `Bid + 2.50 pp`) pinned with zero ambiguity and zero method hints. Taking the official trailing-12m cash table, Finance's stock-allocated center budget, and cached `ACTIVE` guarantee caps produces 6/7 wrong Retain-vs-Sell calls (`direct` F1-F3 error 6.14x); upgrading to an active-only absorbing Markov chain, stock-only GL regression, and raw review-lapse discount still produces 6/7 wrong calls (`rigorous` F1-F3 error 7.45x); only reconstructing silence-duration reactivation, shared-center workflow-turnover costs, and interval-censored certificate staleness closes all three 2026 checks and lands the uniquely forced Retain-vs-Sell slate across all 945 Cartesian combinations.
 
 ## Prompt contract
 
@@ -250,15 +252,17 @@ One plain paragraph, 429 characters (61 words), question-first (`whether`), zero
 | Forecast horizon | 12 calendar months (Jan-Dec 2027, undiscounted) | Filed in `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` Sec 1.2 |
 | Evaluation denominator | 31 Dec 2026 active face balance per book | Filed in `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` Sec 1.1 |
 | Active bid schedule scope | `schedule_status = BINDING_2027` (7 regional books) | Filed in `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` Sec 1.1 & `portfolio_bids_and_schedules_2027.xlsx` |
-| Step 1 reactivation hazard & seasonality | Fitted blindly on 2024-2026 payment tape | Estimated blindly (6-variant family spread <= 0.25 pp) |
-| Step 2 shared-center unit cost rates | Fitted blindly on 144 center-month GL rows | Estimated blindly (6-variant family spread <= 0.19 pp) |
-| Step 3 two-regime interval-censored lapse hazards & severity | Fitted blindly on 6,800 review checks & 2,400 claims | Estimated blindly (6-variant family spread <= 0.55 pp) |
+| Panel transfer definition | Reassignment across the 20 accredited regional panels (`PNL-*`) per center | Filed in `BSK_Collections_Operations_Charter_2026.pdf` Sec 2.2 (C1 converged on `workflow_event_log_2024_2026.csv`) |
+| Step 1 reactivation hazard & seasonality | Fitted blindly on 2024-2026 payment tape | Estimated blindly (7-variant family spread <= 0.25 pp) |
+| Step 2 shared-center unit cost rates | Fitted blindly on 144 center-month GL rows | Estimated blindly (9-variant family spread <= 0.19 pp) |
+| Step 3 two-regime interval-censored lapse hazards & severity | Fitted blindly on 6,800 review checks & 2,400 claims | Estimated blindly (15-variant family spread <= 1.25 pp, 0/945 Cartesian flips) |
 
-Variant battery: 21 variants across all three modelled subsystems (6 S1 duration/season/severity estimators, 5 S2 GL loss/window estimators, 6 S3 review/claim/Weibull/lag estimators, plus 4 joint cross-combinations) run blindly; every variant files one answer (`RETAIN`: `LUIK-MAAS`, `CHAR-SAMB`, `GENT-LEIE`; `SELL`: `ANTW-NOORD`, `LEUV-BRAB`, `BRUG-KUST`, `NAMU-ARDE`) with >= 1.08 pp boundary clearance.
+Variant battery: 32 variants across all three modelled subsystems (7 S1 duration/season/severity estimators, 9 S2 GL loss/window estimators, 15 S3 review/claim/Weibull/lag/2026-dated estimators, plus 4 joint cross-combinations; 945 Cartesian combinations) run blindly; every variant files one answer (`RETAIN`: `LUIK-MAAS`, `CHAR-SAMB`, `GENT-LEIE`; `SELL`: `ANTW-NOORD`, `LEUV-BRAB`, `BRUG-KUST`, `NAMU-ARDE`) with >= 1.48 pp golden boundary clearance.
 
 ## Tried and rejected
 
 - `ag_task12 v2` (Savo-Karjala Osuusluotto Finnish distressed-credit recovery: parcel-deed waterfall NLS, employer-batch super-priority `ETUOIK` NLS, and two-stage district-court stock-flow conservation; archived under `runs/arch2_*`): both platform runs nailed 7/7 exact workout channels (Holistic Audit v6 mean `0.68`, Run 1 `0.50`, Run 2 `0.86`, triage counterfactual `0.875`). Root causes eliminated in v3: v2 disclosed exact structural waterfall equations verbatim in the governing PDF, placed `stage_a_pending`/`stage_b_pending` beside statutory fee columns in the census sheet, used ultra-high SNR (`SE ~ 0.0025`) around exact 2-decimal constants, and mixed `DD-MM-YYYY`/`YYYY-MM-DD` date strings in an edge-window file. All three v2 mechanisms are logged as reflexes `R107-R109` in `precedents.json`.
+- `ag_task12 v3` (initial upload returned by client Holistic Audit v6 for determinism only; archived under `runs/arch3_*`, substantive run scores 0.34 / 0.59, mean 0.465, 3/3 hard independent steps passed): closed two unpinned forks without spoon-feeding any method: (1) SF13: replaced the mixed `HND`/`BPN` handler prefix split with uniform accredited regional panel desks `PNL-*` plus one pure-WHAT sentence in `BSK_Collections_Operations_Charter_2026.pdf` Sec 2.2 so every handler move is literally a panel transfer (`5,826 == 5,826`); (2) SF14: widened `BRUG-KUST` (8.80% -> 9.20% bid / 11.70% hurdle) and `NAMU-ARDE` (7.90% -> 8.55% bid / 11.05% hurdle) boundary clearance rather than disclosing the 2025 break or calendar-time exposure method, so all 4 regime-aware 2026-dated guarantee routes (`claims_logit_2026`, `reviews_logit_2026`, `reviews_exp_2026`, `claims_exp_2026`) hold 7/7 Sell calls even at worst-case S1/S2 corners (`0/945` Cartesian flips) while every shortcut and lattice route stays flipped, and documented those routes in `Alternative Answers / Paths`.
 
 ## Build brief
 

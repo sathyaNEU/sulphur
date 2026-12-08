@@ -106,7 +106,7 @@ BOOK_META = {
     ),
     "BRUG-KUST": dict(
         name="Bruges & West Coast", legacy="BSK-R6", n_accts=600, mean_face=7910.0,
-        bid_pct=8.80, salaried_share=0.63,
+        bid_pct=9.20, salaried_share=0.63,
         s1_wave_profile="steady_balanced",
         s2_2027_legal_rate=0.47, s2_2027_break_rate=0.73, s2_2027_xfer_rate=0.39,
         # S3: high nominal ACTIVE share (0.79) + heavy VLAIO-KMO + VERY STALE certificates (11..19 mo) -> collapses!
@@ -115,7 +115,7 @@ BOOK_META = {
     ),
     "NAMU-ARDE": dict(
         name="Namur & Ardennes", legacy="BSK-R7", n_accts=570, mean_face=7540.0,
-        bid_pct=7.90, salaried_share=0.61,
+        bid_pct=8.55, salaried_share=0.61,
         s1_wave_profile="steady_balanced",
         s2_2027_legal_rate=0.45, s2_2027_break_rate=0.70, s2_2027_xfer_rate=0.37,
         # S3: high nominal ACTIVE share (0.76) + heavy SOWALFIN-REG + VERY STALE certificates (10.5..18.2 mo) -> collapses!

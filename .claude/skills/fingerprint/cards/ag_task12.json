@@ -135,7 +135,7 @@
       "interval_censored_stale_certificate_lapse_survival_integration"
     ]
   },
-  "answer": "RETAIN: LUIK-MAAS (13.78% vs 11.30%), CHAR-SAMB (13.31% vs 10.90%), GENT-LEIE (12.50% vs 10.60%); SELL: ANTW-NOORD (8.64% vs 12.30%), LEUV-BRAB (6.43% vs 8.60%), BRUG-KUST (10.22% vs 11.30%), NAMU-ARDE (9.17% vs 10.40%)",
+  "answer": "RETAIN: LUIK-MAAS (13.78% vs 11.30%), CHAR-SAMB (13.31% vs 10.90%), GENT-LEIE (12.50% vs 10.60%); SELL: ANTW-NOORD (8.64% vs 12.30%), LEUV-BRAB (6.43% vs 8.60%), BRUG-KUST (10.22% vs 11.70%), NAMU-ARDE (9.17% vs 11.05%)",
   "answer_source": "ag_task12/generator/figures.json",
   "results": "R1 multi-table payment/GL/workflow/guarantee conformance; R2 2027 unsecured cash recovery via silence-duration reactivation (Step 1); R3 2027 direct servicing cost via shared-center workflow turnover (Step 2); R4 2027 third-party guarantee recovery via interval-censored staleness survival (Step 3); R5 native-unit 2026 out-of-time and staleness falsification F1-F3; R6 seven-book retain-or-sell valuation call.",
   "one_fact_test": "Flat duration-blind silent return (ofs_S1), total-event GL regression including routine statements (ofs_S2), and post-Jul-2025 raw scheme lapse without exposure-duration integration (ofs_S3) each keep 0% of their step and miss the call.",

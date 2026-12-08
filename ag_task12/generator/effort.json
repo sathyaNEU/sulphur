@@ -152,11 +152,11 @@
       "bands": {
         "BRUG-KUST": [
           3.48,
-          4.4
+          4.62
         ],
         "NAMU-ARDE": [
           2.86,
-          3.99
+          4.44
         ]
       },
       "passes": {
@@ -644,6 +644,54 @@
         ]
       },
       {
+        "name": "V_S3_claims_logit_2026",
+        "answer": [
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
+        ]
+      },
+      {
+        "name": "V_S3_reviews_logit_2026",
+        "answer": [
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
+        ]
+      },
+      {
+        "name": "V_S3_reviews_exp_2026",
+        "answer": [
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
+        ]
+      },
+      {
+        "name": "V_S3_claims_exp_2026",
+        "answer": [
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
+        ]
+      },
+      {
         "name": "V_J1_bins_huber_joint",
         "answer": [
           "ANTW-NOORD: Sell",
@@ -757,12 +805,12 @@
         "name": "hedge",
         "answer": [
           "ANTW-NOORD: Sell",
-          "BRUG-KUST: Retain",
+          "BRUG-KUST: Sell",
           "CHAR-SAMB: Sell",
           "GENT-LEIE: Sell",
           "LEUV-BRAB: Sell",
           "LUIK-MAAS: Sell",
-          "NAMU-ARDE: Retain"
+          "NAMU-ARDE: Sell"
         ]
       }
     ],

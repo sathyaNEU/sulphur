@@ -791,6 +791,51 @@ def fit_s3(data, mode="golden"):
                     best = (r.fun, float(np.exp(r.x[0])), float(np.exp(r.x[1])), bm_f)
             lam_pre_hat[sc], lam_post_hat[sc], weib_k[sc], bm_sel[sc] = best[1], best[2], 1.0, best[3]
 
+    if mode in ("claims_logit_2026", "reviews_logit_2026", "reviews_exp_2026", "claims_exp_2026"):
+        def _fit_logit26(dt_a, surv_a):
+            Xl = np.column_stack([np.ones_like(dt_a), dt_a])
+            def _nll(b):
+                z = np.clip(Xl @ b, -20.0, 20.0)
+                p = 1.0 / (1.0 + np.exp(-z))
+                return -float(np.sum(surv_a * np.log(p + 1e-12) + (1.0 - surv_a) * np.log(1.0 - p + 1e-12)))
+            return minimize(_nll, [2.0, -0.1], method="BFGS").x
+
+        def _fit_exp26(dt_a, surv_a):
+            def _nll(z):
+                lam = np.exp(z[0])
+                p = np.clip(np.exp(-lam * dt_a), 1e-12, 1.0 - 1e-12)
+                return -float(np.sum(surv_a * np.log(p) + (1.0 - surv_a) * np.log(1.0 - p)))
+            return float(np.exp(minimize(_nll, [np.log(0.05)], method="BFGS").x[0]))
+
+        params26 = {}
+        for si, sc in enumerate(SCHEMES):
+            if mode.startswith("claims"):
+                mk = (cl["sch_idx"] == si) & (cl["month"] >= 24.0)
+                dt_a, surv_a = cl["dt"][mk], cl["paid"][mk].astype(float)
+            else:
+                mk = (rv["sch_idx"] == si) & (rv["month"] >= 24.0)
+                dt_a, surv_a = rv["dt"][mk], (~rv["lapsed"][mk]).astype(float)
+            params26[sc] = _fit_logit26(dt_a, surv_a) if "logit" in mode else _fit_exp26(dt_a, surv_a)
+
+        mean_lag = float(np.mean(np.concatenate([sb["filing_offset"][sb["is_act"]] for sb in data["s3_books"].values()])))
+        preds = {}
+        for b in data["books"]:
+            sb = data["s3_books"][b]
+            tot = 0.0
+            for i in range(sb["n"]):
+                if not sb["is_act"][i]:
+                    continue
+                sc = SCHEMES[sb["sch_idx"][i]]
+                dt_tot = sb["stale_dec26"][i] + sb["filing_offset"][i]
+                if "logit" in mode:
+                    b0, b1 = params26[sc]
+                    p_surv = 1.0 / (1.0 + np.exp(-np.clip(b0 + b1 * dt_tot, -20.0, 20.0)))
+                else:
+                    p_surv = float(np.exp(-params26[sc] * dt_tot))
+                tot += sb["cap_eur"][i] * p_surv * sev_hat
+            preds[b] = 100.0 * tot / sb["face_tot"]
+        return preds, dict(sev=sev_hat, mean_lag=mean_lag, mode26=mode)
+
     mean_lag = float(np.mean(np.concatenate([sb["filing_offset"][sb["is_act"]] for sb in data["s3_books"].values()])))
     preds = {}
     for b in data["books"]:
@@ -940,6 +985,7 @@ def solve_all(target_dir=None, dedup=True):
         "golden", "joint_rev_clm", "claims_only", "post_break_only", "post_2026_only",
         "common_jul25", "joint_common_jul25", "claims_common_jul25",
         "weibull_post", "trimmed_sev", "mean_lag",
+        "claims_logit_2026", "reviews_logit_2026", "reviews_exp_2026", "claims_exp_2026",
     ]
 
     s1_vars = {m: (s1_gold if m == "golden" else fit_s1(data, m)[0]) for m in s1_modes}

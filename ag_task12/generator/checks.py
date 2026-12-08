@@ -58,11 +58,16 @@ def run_checks():
         assert abs(res["variants"][vk]["s2"]["LEUV-BRAB"] - res["s2_gold"]["LEUV-BRAB"]) < 0.25  # SF7
     # SF8: RUNOFF-KEM included in CC-ANTWERP shared center and excluded from 7 bid books
     assert "RUNOFF-KEM" in res["data"]["cc_to_books"]["CC-ANTWERP"] and "RUNOFF-KEM" not in res["data"]["books"]  # SF8
-    # SF9-SF10: Step 3 variants convergent and 0 flips (incl. common Jul-2025 break & post-2026)
+    # SF9-SF10 & SF14: Step 3 variants convergent and 0 flips (incl. common Jul-2025 break, post-2026, and all 4 2026-dated regime-aware routes)
     for vk in ("V_S3_joint_rev_clm", "V_S3_claims_only", "V_S3_post_break_only", "V_S3_post_2026_only",
                "V_S3_common_jul25", "V_S3_joint_common_jul25", "V_S3_claims_common_jul25",
-               "V_S3_weibull_post", "V_S3_trimmed_sev", "V_S3_mean_lag"):
-        assert res["variants"][vk]["calls"] == res["gold_calls"], f"SF9-SF10 flip in {vk}"  # SF9, SF10
+               "V_S3_weibull_post", "V_S3_trimmed_sev", "V_S3_mean_lag",
+               "V_S3_claims_logit_2026", "V_S3_reviews_logit_2026", "V_S3_reviews_exp_2026", "V_S3_claims_exp_2026"):
+        assert res["variants"][vk]["calls"] == res["gold_calls"], f"SF9/SF10/SF14 flip in {vk}"  # SF9, SF10, SF14
+    # SF13: C1 convergence on panel transfers: 100% of workflow handler IDs are regional panel desks PNL-* (zero HND->HND ambiguity)
+    with open(os.path.join(TARGET_DIR, "workflow_event_log_2024_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            assert r["handler_id"].startswith("PNL-"), f"SF13 non-panel handler_id: {r['handler_id']}"
     # SF11: Leaving exact duplicates in payment tape & workflow log does NOT flip any retain/sell call
     res_raw = analysis.solve_all(TARGET_DIR, dedup=False)
     assert res_raw["gold_calls"] == res["gold_calls"], "SF11 failed: duplicates flipped a call"  # SF11
@@ -76,8 +81,8 @@ def run_checks():
     target_files = set(os.listdir(TARGET_DIR))
     assert distractors.issubset(target_files) and len(target_files) == 16  # SF12
 
-    # 3. Full Cartesian (539 combos) and +/-10% perturbations have zero flips
-    assert res["cart_n"] >= 294 and res["cart_flips"] == 0
+    # 3. Full Cartesian (945 combos incl. all 4 2026-dated guarantee routes) and +/-10% perturbations have zero flips
+    assert res["cart_n"] == 945 and res["cart_flips"] == 0
     for pk, pv in fig["perturbations"].items():
         assert pv["n_flips"] == 0, f"Perturbation {pk} flipped {pv['flips']}"
 
