@@ -1,8 +1,8 @@
 {
   "task": "ag_task12",
   "architecture": "v3",
-  "stage": "READY",
-  "status": "READY",
+  "stage": "RUNS",
+  "status": "RUNS",
   "ready_date": "2026-12-08",
   "domain": "banking-credit-financial-risk",
   "subdomain": "collections-recovery",
@@ -38,12 +38,77 @@
     }
   },
   "runs": {
-    "files": [],
-    "void": [
-      "runs/arch2_run1.md",
-      "runs/arch2_run2.md"
+    "files": [
+      "runs/run1.md",
+      "runs/run2.md"
+    ],
+    "recorded": "2026-12-08",
+    "scores_owed": true,
+    "history": [
+      {
+        "date": "2026-12-08",
+        "files": [
+          "runs/run1.md",
+          "runs/run2.md"
+        ],
+        "triage": "runs/triage.md",
+        "platform_scores": "owed",
+        "estimated_v6_scores": {
+          "run1": 10,
+          "run2": 10,
+          "average": 10.0,
+          "generous_upper_bound": {
+            "run1": 20,
+            "run2": 28,
+            "average": 24.0
+          }
+        },
+        "counterfactual_average": 10.0,
+        "spread": "run 1 lost 5 results (R2, R3, R4, R5, R6) to 2 deep classes (method_shortcut, self_confirming_check); run 2 lost 5 results (R2, R3, R4, R5, R6) to 2 deep classes (method_shortcut, dismissed_own_evidence); hard steps missed: run 1 3/3, run 2 3/3 quantitatively; catches: 0",
+        "classes": {
+          "run1": "method_shortcut (v6: method_shortcut)",
+          "run2": "method_shortcut (v6: method_shortcut)"
+        },
+        "verdict": "SUBMIT",
+        "route": "SUBMIT (pending platform rubric scores)"
+      }
     ]
   },
+  "holistic": [
+    {
+      "date": "2026-12-08",
+      "mode": "holistic",
+      "report": "runs/holistic_check_v6.md",
+      "verdict": "passed",
+      "score": 5,
+      "failed_checks": [],
+      "rubric": {
+        "run1": 0.2,
+        "run2": 0.1,
+        "mean": 0.15,
+        "stumped": true
+      },
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 25,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "method_shortcut",
+        "run2": "method_shortcut"
+      },
+      "must_fix": [],
+      "md5s": {
+        "prompt.txt": "97b2865740c965068c39b0aabdd73490",
+        "target.zip": "7afaa08d8ae657def9d2c63c5b80cd72",
+        "submission.md_audited": "27811362fb054aa6495bafd55cf6cf3a"
+      }
+    }
+  ],
   "v2_archived": {
     "date": "2026-12-08",
     "runs": [

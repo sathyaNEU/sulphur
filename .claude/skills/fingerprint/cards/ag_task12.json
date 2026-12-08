@@ -52,7 +52,7 @@
     "source": "synthetic"
   },
   "forum": "operations_desk",
-  "forcing_event": "budget_or_appropriation",
+  "forcing_event": "other",
   "org_family": "financial_institution",
   "world": {
     "geography": "Belgium (Antwerp, Ghent, Bruges, Leuven, Liege, Charleroi, Namur; fictional Brabant-Schelde Kredietbank NV)",

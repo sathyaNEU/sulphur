@@ -43,6 +43,7 @@ Stump terms swept: luik-maas, leuv-brab, brug-kust, char-samb, gent-leie, namu-a
 
 ## 11 prompt gate (clean)
 
+
 ## Solver's-eye read (Pass 2, isolated /tmp/leak-ag_task12_p2/)
 
 ### Questions 1 to 6
