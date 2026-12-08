@@ -89,42 +89,10 @@
     "step": "2"
    },
    {
-    "alone": {
-     "answer": [
-      "Variable owner-occupier: top up",
-      "First home: top up",
-      "Construction and land: top up",
-      "Investor: release",
-      "Rural and lifestyle: release",
-      "Eastlake legacy: hold"
-     ],
-     "results_rescued": [
-      "R4"
-     ]
-    },
-    "dropped": {
-     "answer": [
-      "Variable owner-occupier: hold",
-      "First home: top up",
-      "Construction and land: top up",
-      "Investor: hold",
-      "Rural and lifestyle: release",
-      "Eastlake legacy: release"
-     ],
-     "results_moved": [
-      "R4",
-      "R6"
-     ]
-    },
-    "id": "S3",
-    "kind": "stump",
-    "name": "the expected shortfall under a spread that grows with each valuation's age, measured on repeat valuations",
-    "precedent": [
-     "L57",
-     "N35",
-     "L56"
-    ],
-    "step": "3"
+    "id": "J3",
+    "kind": "reflex",
+    "name": "loss given default as the expected shortfall of the sale price about each security's indexed valuation, the basis CR-POL-14 6.4 files, its spread measured on the repeat valuations and the sales (one sale spread per class is the hurried form, refused by the stray table)",
+    "precedent": []
    },
    {
     "id": "J4",
@@ -788,7 +756,18 @@
      "Rural and lifestyle: release",
      "Eastlake legacy: hold"
     ],
-    "name": "all 3192 crossings of the three families"
+    "name": "step 3: the cure share on every case closed by the balance date"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "all 3420 crossings of the three families"
    }
   ],
   "kind": "set",
@@ -1310,7 +1289,7 @@
   {
    "bands": {
     "Construction and land": [
-     2.533,
+     2.517,
      2.861
     ],
     "Eastlake legacy": [
@@ -1322,7 +1301,7 @@
      3.769
     ],
     "Investor": [
-     2.245,
+     2.231,
      2.44
     ],
     "Rural and lifestyle": [
@@ -1330,7 +1309,7 @@
      2.553
     ],
     "Variable owner-occupier": [
-     1.297,
+     1.289,
      1.429
     ]
    },
@@ -1379,7 +1358,8 @@
    },
    "precedent": [
     "L57",
-    "N35"
+    "N35",
+    "L56"
    ],
    "step": "3"
   },
@@ -1504,7 +1484,7 @@
     "Construction and land: top up",
     "Investor: release",
     "Rural and lifestyle: release",
-    "Eastlake legacy: top up"
+    "Eastlake legacy: hold"
    ],
    "name": "whole route: direct"
   },
@@ -1514,30 +1494,30 @@
     "First home: top up",
     "Construction and land: top up",
     "Investor: release",
-    "Rural and lifestyle: hold",
-    "Eastlake legacy: release"
+    "Rural and lifestyle: release",
+    "Eastlake legacy: hold"
    ],
    "name": "whole route: rigorous"
   },
   {
    "answer": [
-    "Variable owner-occupier: hold",
+    "Variable owner-occupier: release",
     "First home: top up",
     "Construction and land: top up",
     "Investor: top up",
-    "Rural and lifestyle: hold",
-    "Eastlake legacy: top up"
+    "Rural and lifestyle: release",
+    "Eastlake legacy: hold"
    ],
    "name": "whole route: generous"
   },
   {
    "answer": [
-    "Variable owner-occupier: hold",
+    "Variable owner-occupier: top up",
     "First home: top up",
     "Construction and land: top up",
     "Investor: release",
     "Rural and lifestyle: release",
-    "Eastlake legacy: release"
+    "Eastlake legacy: hold"
    ],
    "name": "whole route: calibrated"
   },
@@ -1547,19 +1527,19 @@
     "First home: top up",
     "Construction and land: top up",
     "Investor: release",
-    "Rural and lifestyle: hold",
-    "Eastlake legacy: release"
+    "Rural and lifestyle: release",
+    "Eastlake legacy: hold"
    ],
    "name": "whole route: hedge"
   },
   {
    "answer": [
-    "Variable owner-occupier: release",
-    "First home: hold",
-    "Construction and land: hold",
+    "Variable owner-occupier: top up",
+    "First home: top up",
+    "Construction and land: top up",
     "Investor: release",
     "Rural and lifestyle: release",
-    "Eastlake legacy: release"
+    "Eastlake legacy: hold"
    ],
    "name": "whole route: cutoff"
   },
@@ -1570,7 +1550,7 @@
     "Construction and land: top up",
     "Investor: hold",
     "Rural and lifestyle: release",
-    "Eastlake legacy: release"
+    "Eastlake legacy: hold"
    ],
    "name": "whole route: hedge:half the signal taken"
   },
@@ -1581,27 +1561,115 @@
     "Construction and land: top up",
     "Investor: release",
     "Rural and lifestyle: release",
-    "Eastlake legacy: release"
+    "Eastlake legacy: hold"
    ],
    "name": "whole route: cutoff:the shortcut tables"
+  },
+  {
+   "answer": [
+    "Variable owner-occupier: top up",
+    "First home: top up",
+    "Construction and land: top up",
+    "Investor: release",
+    "Rural and lifestyle: release",
+    "Eastlake legacy: top up"
+   ],
+   "name": "whole route, step 3 off the filed basis: direct"
+  },
+  {
+   "answer": [
+    "Variable owner-occupier: top up",
+    "First home: top up",
+    "Construction and land: top up",
+    "Investor: release",
+    "Rural and lifestyle: hold",
+    "Eastlake legacy: release"
+   ],
+   "name": "whole route, step 3 off the filed basis: rigorous"
+  },
+  {
+   "answer": [
+    "Variable owner-occupier: hold",
+    "First home: top up",
+    "Construction and land: top up",
+    "Investor: top up",
+    "Rural and lifestyle: hold",
+    "Eastlake legacy: top up"
+   ],
+   "name": "whole route, step 3 off the filed basis: generous"
+  },
+  {
+   "answer": [
+    "Variable owner-occupier: hold",
+    "First home: top up",
+    "Construction and land: top up",
+    "Investor: release",
+    "Rural and lifestyle: release",
+    "Eastlake legacy: release"
+   ],
+   "name": "whole route, step 3 off the filed basis: calibrated"
+  },
+  {
+   "answer": [
+    "Variable owner-occupier: top up",
+    "First home: top up",
+    "Construction and land: top up",
+    "Investor: release",
+    "Rural and lifestyle: hold",
+    "Eastlake legacy: release"
+   ],
+   "name": "whole route, step 3 off the filed basis: hedge"
+  },
+  {
+   "answer": [
+    "Variable owner-occupier: release",
+    "First home: hold",
+    "Construction and land: hold",
+    "Investor: release",
+    "Rural and lifestyle: release",
+    "Eastlake legacy: release"
+   ],
+   "name": "whole route, step 3 off the filed basis: cutoff"
+  },
+  {
+   "answer": [
+    "Variable owner-occupier: top up",
+    "First home: top up",
+    "Construction and land: top up",
+    "Investor: hold",
+    "Rural and lifestyle: release",
+    "Eastlake legacy: release"
+   ],
+   "name": "whole route, step 3 off the filed basis: hedge:half the signal taken"
+  },
+  {
+   "answer": [
+    "Variable owner-occupier: top up",
+    "First home: top up",
+    "Construction and land: top up",
+    "Investor: release",
+    "Rural and lifestyle: release",
+    "Eastlake legacy: release"
+   ],
+   "name": "whole route, step 3 off the filed basis: cutoff:the shortcut tables"
   }
  ],
  "rubric": "v6",
  "steps": {
   "1": {
    "hard": true,
-   "share": 25,
+   "share": 27.5,
    "title": "the 2027 default rate of principal-and-interest loans, by book"
   },
   "2": {
    "hard": true,
-   "share": 25,
+   "share": 27.5,
    "title": "the 2027 default rate of interest-only loans, by book"
   },
   "3": {
-   "hard": true,
-   "share": 25,
-   "title": "the loss given default, by book"
+   "hard": false,
+   "share": 20,
+   "title": "the loss given default, by book, on the basis the policy files (CR-POL-14 6.4)"
   }
  }
 }

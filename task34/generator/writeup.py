@@ -14,6 +14,24 @@ IO_BOOKS = ["First home", "Construction and land", "Investor", "Rural and lifest
 KEY = {"voo": "Variable owner-occupier", "fhb": "First home", "con": "Construction and land", "inv": "Investor",
        "rur": "Rural and lifestyle", "est": "Eastlake legacy"}
 WB, CSV = "allowance_review_2026-12-31.xlsx", "book_allowance_2026-12-31.csv"
+# CR-POL-14 6.4, quoted word for word (docs.py files it; checks.py reads it back through three extractors)
+Q64A = ("The loss on a default is the expected shortfall of the price the security would fetch at a mortgagee sale, "
+        "taken as a distribution about the security's indexed valuation")
+Q64B = ("Loss rates realised on past cases, whether by segment or from a fitted model of realised losses, are evidence "
+        "for those parameters and are not themselves carried to the performing book")
+# the two-stage specifications (core.TWO_STAGE, in order) as the box's list names them
+TS_SHORT = {"covariates at default, logit, linear severity": "the model as stated",
+            "a probit for the chance of a shortfall": "the probit",
+            "log loan-to-value squared added": "the log loan-to-value squared",
+            "valuation age read at the sale": "valuation age at the sale",
+            "region alone, no term for units": "region alone",
+            "every settled sale, not the resolved cohorts": "every settled sale",
+            "loan-to-value indexed to the sale month": "loan-to-value indexed to the sale month",
+            "valuation age and loan-to-value both at the sale": "both at the sale",
+            "loan-to-value by valuation age added": "loan-to-value by valuation age",
+            "the size of a shortfall fitted in logs": "the size in logs",
+            "no valuation age": "no valuation age",
+            "no valuation age, log loan-to-value squared added": "no valuation age with the square"}
 
 
 def n0(x):
@@ -30,6 +48,23 @@ def f4(x):
 
 def f3(x):
     return "%.3f" % x
+
+
+WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+
+
+def nw(n):
+    return WORDS[n] if 0 <= n < len(WORDS) else n0(n)
+
+
+def pr(x):
+    """a range [lo, hi] at three decimals"""
+    return "%s to %s" % (f3(x[0]), f3(x[1]))
+
+
+def pp(x):
+    """a range [lo, hi] of per cent of carried at one decimal"""
+    return "%s to %s" % (f1(x[0]), f1(x[1]))
 
 
 def ranged(F, pre, b):
@@ -160,12 +195,12 @@ def blocks(F):
          n0(op["variable_loans"]), n0(op["instruction_above"]), oc["cut_only"]["stops"],
          n0(oc["cut_only"]["loan_months"]), oc["cut_only"]["expected_base"], oc["cut_only"]["expected_multiplier"],
          oc["standing"]["stops"], n0(oc["standing"]["loan_months"]), oc["standing"]["expected_multiplier"],
-         f4(min(po[b]["book_2023_26"] for b in po if b != "Construction and land")),
-         f4(max(po[b]["book_2023_26"] for b in po if b != "Construction and land")),
-         f4(po["Construction and land"]["book_2023_26"]),
+         f4(min(po[b]["book_2023_26"] for b in po if b != "con")),
+         f4(max(po[b]["book_2023_26"] for b in po if b != "con")),
+         f4(po["con"]["book_2023_26"]),
          f3(min(po[b]["io_2022"] for b in po if po[b]["io_2022"] is not None)),
          f3(max(po[b]["io_2022"] for b in po if po[b]["io_2022"] is not None)),
-         f4(po["Construction and land"]["io_2023_26"]), f4(po["Construction and land"]["pi_2023_26"])))
+         f4(po["con"]["io_2023_26"]), f4(po["con"]["pi_2023_26"])))
     pn = B["pinned_no_gain"]
     assert pn["others_same"], pn
     w("4. Ran each loan through 2027 from its own advance, months stopped and arrears at balance-date settings, "
@@ -218,6 +253,9 @@ def blocks(F):
       "rates fitted on the same tape; %d replications on seed %d." % (25, F["seeds"]["replications_step2"],
                                                                       F["seeds"]["simulation"]))
     hz = B["hazard_io"]
+    ob = F["off_basis"]
+    ir = ob["inv_room"]
+    assert ir["one_hazard_low13_pct"] >= 80.0 and ir["io_rate_at_80"] < F["pd_io_band"]["Investor"][0], ir
     h0, h1 = hz["check"][0], hz["check"][1]
     hinv = [hz["rate"][f]["inv"] for f in ("B", "C", "D")]
     npo = [B["refused_no_payouts"]["rate"][f]["con"] for f in ("B", "C", "D")]
@@ -229,12 +267,15 @@ def blocks(F):
       "(over %.0f months, the best fit) or is fitted band by band (Investor %s to %s). One effect for every month "
       "since conversion is refused: in months 24 to 59 after the conversion month (a default being a month the tape "
       "shows in default, the step-up at the rate in force at the end of the conversion month) it expects %.1f "
-      "defaults at step-ups to %.2f and %.1f above %.2f, against %d and %d recorded, and files Investor %s. A loan "
-      "repaid in 2027 leaves the count "
+      "defaults at step-ups to %.2f and %.1f above %.2f, against %d and %d recorded, and files Investor %s, %s per "
+      "cent of the amount carried (%s with the lowest rebuilds of steps 1 and 3), still a hold: Investor reaches the 80 "
+      "per cent line only at an interest-only rate of %s per cent with the other figures as reviewed, %s with those "
+      "lowest rebuilds. A loan repaid in 2027 leaves the count "
       "(section 5.2, loans reaching default), so the payouts stay in; left out, Construction and land reads %s to %s."
       % (n0(hz["loan_months"]), n0(hz["defaults"]), hz["tau"], f3(min(hinv)), f3(max(hinv)), h0["one_effect_expects"],
          h0["stepup_to"], h1["one_effect_expects"], h1["stepup_from"], h0["defaults"], h1["defaults"],
-         f3(B["refused_one_hazard"]["rate"]["inv"]), f3(min(npo)), f3(max(npo))))
+         f3(B["refused_one_hazard"]["rate"]["inv"]), f1(ir["one_hazard_pct"]), f1(ir["one_hazard_low13_pct"]),
+         f3(ir["io_rate_at_80"]), f3(ir["io_rate_at_80_low13"]), f3(min(npo)), f3(max(npo))))
     w("6. Result: the 2027 default rate of interest-only loans, per cent of performing balance: %s."
       % "; ".join(ranged(F, "pd_io", b) for b in IO_BOOKS))
     w("")
@@ -244,27 +285,30 @@ def blocks(F):
     sv = B["severity_fit"]
     w("### Independent step 3: The loss given default, by book")
     w("")
-    w("1. Indexed each security's latest valuation in `valuation_register.csv` to 31 December 2026 on its region's "
-      "series in `dwelling_price_index.csv` (CR-POL-14, section 6.3): weighted by balance, Eastlake legacy's "
-      "securities were last valued %.1f years ago, against %.1f to %.1f years on the other books."
-      % (sf["est"]["age"], ages[0], ages[-1]))
-    w("2. The hurried route, the realised loss on the %s cases in `collections_recoveries.db` that defaulted by June "
-      "2024, every exit on file (%s of them sold), by region and loan-to-value band applied to today's loans, files "
-      "Eastlake legacy at %s per cent: it reads an indexed value as what a security is worth, whatever the "
-      "valuation's age."
-      % (n0(B["resolved"]["cases"]), n0(B["resolved"]["sales"]), f3(F["step3_routes"]["hurried"]["Eastlake legacy"])))
-    w("3. Measured the stray on %s repeat valuations (a same-day repeat taken once): the mean squared log gap to the "
+    w("1. The basis is the policy's: \"%s\", and \"%s\" (CR-POL-14, section 6.4). Indexed each security's latest "
+      "valuation in `valuation_register.csv` to 31 December 2026 on its region's series in `dwelling_price_index.csv` "
+      "(section 6.3): weighted by balance, Eastlake legacy's securities were last valued %.1f years ago, against %.1f "
+      "to %.1f years on the other books. The realised loss on the %s cases in `collections_recoveries.db` that "
+      "defaulted by June 2024, every exit on file (%s of them sold), by region and loan-to-value band applied to "
+      "today's loans, would file Eastlake legacy at %s per cent: a loss rate realised on past cases, which section 6.4 "
+      "takes as evidence for the parameters below and does not carry to the performing book."
+      % (Q64A, Q64B, sf["est"]["age"], ages[0], ages[-1], n0(B["resolved"]["cases"]), n0(B["resolved"]["sales"]),
+         f3(F["step3_routes"]["hurried"]["Eastlake legacy"])))
+    w("2. Measured the stray on %s repeat valuations (a same-day repeat taken once): the mean squared log gap to the "
       "indexed earlier value rises from %.4f under three years apart to %.4f at eleven and over. Least squares of the "
       "squared gap on years apart, a slope for each class over one intercept (twice the valuer's error variance), "
       "gives the valuer's error variance %.4f and the stray %.4f a year for regional dwellings against %.4f and %.4f "
-      "metropolitan. One spread for every valuation age fails that table and files Eastlake legacy %s." % (
+      "metropolitan. One sale spread for each class whatever the valuation's age fails that table and files Eastlake "
+      "legacy %s." % (
           n0(B["counts"]["repeat_valuations"]), sg["0-3"]["mean_sq"], sg["11+"]["mean_sq"], D["valuer_error_var"],
           sv["stray_var_per_year"][2], sv["stray_var_per_year"][0], sv["stray_var_per_year"][1],
           f3(B["refused_one_spread"]["sev"]["est"])))
     sc, rm = B["sale_clock"], B["ratio_month"]
     mx, rd = B["refused_clock_mixed"]["sev"], B["refused_ratio_default"]["sev"]
     sal = [f["values"]["Eastlake legacy"] for f in F["step3_family"] if f["label"].startswith("the spread read from the sales")]
-    w("4. Priced each loan's expected shortfall on a lognormal sale price about its class's ratio to the indexed value "
+    cl = [f["values"] for f in F["step3_family"] if f["label"] == "the cure share on every case closed by the balance date"]
+    assert len(cl) == 1 and abs(ob["cure_resolved"] - sv["cure"]) < 0.0006, (cl, ob["cure_resolved"], sv["cure"])
+    w("3. Priced each loan's expected shortfall on a lognormal sale price about its class's ratio to the indexed value "
       "(%.3f, %.3f, %.3f: over the %s sales on file, the geometric mean of the price over the latest valuation "
       "indexed to the sale month, section 6.3 holding the indices from today to the sale). Its variance is the "
       "valuer's error, the stray for the valuation's age at the sale month and one pooled sale noise of %.4f (the "
@@ -278,17 +322,20 @@ def blocks(F):
       % (sv["sale_ratio"][0], sv["sale_ratio"][1], sv["sale_ratio"][2], n0(sc["sales"]), sc["noise_var_sale"],
          sv["months_to_sale_mean"], 8, n0(sc["din_match"]), n0(sc["sales"]), sc["day_count_mean_early"],
          n0(sv["cost_fix"]), D["cost_pct_pct"], sv["cure"]))
-    w("5. Check: read at today's age instead, the stray needs the sale noise refitted at each sale's age at default "
+    w("4. Check: read at today's age instead, the stray needs the sale noise refitted at each sale's age at default "
       "(%.4f), and the losses stay inside the ranges; keeping the noise fitted at the sale while reading today's age "
       "expects a mean squared sale residual of %.4f against %.4f observed, and files Variable owner-occupier %s and "
       "Investor %s. A valuation indexed to the default month lifts the ratios %.1f per cent, the index's mean move "
       "over a workout, which section 6.3 holds still; it files Variable owner-occupier %s and Investor %s. Read from "
       "the sales themselves instead, the squared sale residual on years from valuation to sale as a line by class, "
-      "with one intercept or as a table by class, the spread lands inside the ranges (Eastlake legacy %s to %s)."
+      "with one intercept or as a table by class, the spread lands inside the ranges (Eastlake legacy %s to %s), and "
+      "so does the share reinstated taken on every case closed by the balance date (%.3f) rather than on the cases "
+      "defaulted by June 2024 (Variable owner-occupier %s, Investor %s, Eastlake legacy %s)."
       % (sc["noise_var_default"], sc["mean_sq_mixed"], sc["mean_sq_observed"], f3(mx["voo"]), f3(mx["inv"]),
          100 * (rm["ratio_default"][0] / rm["ratio_sale"][0] - 1), f3(rd["voo"]), f3(rd["inv"]),
-         f3(min(sal)), f3(max(sal))))
-    w("6. Result: the loss given default, per cent of balance: %s." % "; ".join(ranged(F, "sev", b) for b in BOOKS))
+         f3(min(sal)), f3(max(sal)), ob["cure_closed"], f3(cl[0]["Variable owner-occupier"]), f3(cl[0]["Investor"]),
+         f3(cl[0]["Eastlake legacy"])))
+    w("5. Result: the loss given default, per cent of balance: %s." % "; ".join(ranged(F, "sev", b) for b in BOOKS))
     w("")
     # Combine
     lp = D["lattice_pct"]
@@ -313,8 +360,8 @@ def blocks(F):
             and act["Variable owner-occupier"] == act["Investor"] == act["Eastlake legacy"] == "hold"), lat_moved
     w("3. The three estimates are independent and each moves one book: the principal-and-interest rates read off the "
       "history alone top up Variable owner-occupier (%s per cent of carried), the interest-only rates alone release "
-      "Investor (%s), the loss given default alone releases Eastlake legacy (%s). Any two together move two books, "
-      "and all three file %s." % (f1(lp["S1"]["Variable owner-occupier"]), f1(lp["S2"]["Investor"]),
+      "Investor (%s), and the loss given default read off the loss record, off section 6.4's basis, releases "
+      "Eastlake legacy (%s). Any two together move two books, and all three file %s." % (f1(lp["S1"]["Variable owner-occupier"]), f1(lp["S2"]["Investor"]),
                                   f1(lp["S3"]["Eastlake legacy"]),
                                   "; ".join("%s %s" % (b, a.split(": ")[1]) for b, a in
                                             zip(BOOKS, F["lattice"]["S1+S2+S3"]["answer"]))))
@@ -335,8 +382,9 @@ def blocks(F):
     near = sorted(BOOKS, key=lambda b: D["margin_pts"][b])[:3]
     w("4. No other conclusion survives: the cohort and roll rates fail the first-miss check, counting every "
       "instruction above today's instalment as a standing over-payer fails the stops after the cut, the "
-      "interest-only history and one conversion effect fail the stops by step-up, and the loss table and one spread "
-      "fail the repeat valuations' stray by age. %s keep their action under every rebuild and under each "
+      "interest-only history and one conversion effect fail the stops by step-up, a loss table or a fitted model of "
+      "realised losses is off section 6.4's basis, and one sale spread whatever the valuation's age fails the repeat "
+      "valuations' stray by age. %s keep their action under every rebuild and under each "
       "estimate's shortcut, alone or with the others; the closest margins are %s."
       % (listing(keepers), listing(["%s %s" % (b, margin(b)) for b in near])))
     w("")
@@ -363,16 +411,75 @@ def blocks(F):
     w("")
     w("Tempting wrong approaches.")
     w("")
+    tb_, ag_, ua_ = ob["tables"], ob["aged"], ob["unaged"]
+    sa = ob["sales"]
+    E_ = "Eastlake legacy"
+    assert ag_["n"] == 10 and ua_["n"] == 2 and all(c == "release" for c in ua_["calls"][E_]), (ag_["n"], ua_)
+    VI = ("Variable owner-occupier", "Investor")
+    assert all(ag_["top_up"][b] == 0 for b in BOOKS if act[b] != "top up" and b not in VI), ag_["top_up"]
+    assert tb_["hurried"]["call"][E_] == "release", tb_["hurried"]
+    assert all(x["ratio_lo_pct"][b] >= 80.0 for x in ob["two_stage"] for b in VI), "a refused route releases"
+    assert [x["label"] for x in ob["two_stage"]] == list(TS_SHORT), [x["label"] for x in ob["two_stage"]]
+    movers = [x for x in ob["two_stage"] if any(x["ratio_hi_pct"][b] > 120.0 for b in VI)]
+    assert movers and all(x["aged"] for x in movers), movers
+    assert all(ag_["moved_wide"][b] == sum(1 for x in movers if x["ratio_hi_pct"][b] > 120.0) for b in VI), ag_
+
+    def mover(x):
+        pt = [b for b in VI if x["call"][b] == "top up"]
+        wd = [b for b in VI if b not in pt and x["ratio_hi_pct"][b] > 120.0]
+        said = ["tops up %s with steps 1 and 2 as reviewed" % listing(pt)] if pt else []
+        if wd:
+            said.append(("%s under some of their rebuilds" if pt else "tops up %s under some of the rebuilds of "
+                         "steps 1 and 2") % listing(wd))
+        return "%s, %s (%s)" % (TS_SHORT[x["label"]], " and ".join(said), ", ".join(
+            "%s %s to %s" % (b, f1(x["ratio_lo_pct"][b]), f1(x["ratio_hi_pct"][b])) for b in VI
+            if x["ratio_hi_pct"][b] > 120.0))
+    inv_words = "%s of them, %s" % (nw(len(movers)), "; ".join(mover(x) for x in movers))
     w("1. Each estimate read off its own history (cohort default rates by grade and arrears status, the "
       "interest-only line by conversion state, the loss record by region and loan-to-value band): Variable "
-      "owner-occupier %s, Investor %s and Eastlake legacy %s per cent, filing %s. Ruled out by three data checks: the "
-      "roll rate expects %.1f of the %d first stops in advance to reach %d days past due within five months, %d "
-      "did; %d first-year stops after conversions at step-ups of %s against %.1f at the paying rate; repeat "
-      "valuations stray %.4f under three years apart, %.4f at eleven and over." % (
-          f3(F["step1_routes"]["hurried"]["Variable owner-occupier"]), f3(F["step2_routes"]["hurried"]["Investor"]),
-          f3(F["step3_routes"]["hurried"]["Eastlake legacy"]), moves(F["lattice"]["S1+S2+S3"]["answer"], act),
-          F["first_miss_roll"], fm["n"], D["days_past_due"], fm["observed"], cs["stops"][-1], cs["bands"][-1],
-          cs["expected_paying"][-1], sg["0-3"]["mean_sq"], sg["11+"]["mean_sq"]))
+      "owner-occupier %s, Investor %s and Eastlake legacy %s per cent, filing %s. Ruled out by two data checks and "
+      "the policy's basis: the roll rate expects %.1f of the %d first stops in advance to reach %d days past due "
+      "within five months, %d did; %d first-year stops after conversions at step-ups of %s against %.1f at the paying "
+      "rate; and the loss record is a loss rate realised on past cases, which CR-POL-14 section 6.4 does not carry to "
+      "the performing book (with steps 1 and 2 as reviewed it files Eastlake legacy at %s per cent of carried, a "
+      "release). The same clause rules out every other realised-loss route: each book's own realised loss rate, "
+      "Eastlake legacy %s per cent, %s per cent of carried, a %s; the loss table with valuation-age bands, %s per cent, "
+      "%s per cent of carried, a %s; and a two-stage "
+      "model of realised losses (the chance of a shortfall, logit, times its size, least squares, each on the log of "
+      "the indexed loan-to-value at default, the valuation's age at default, region and a term for units, fitted on "
+      "the sales of the cases defaulted by June 2024 and carried to today's loans at their share reinstated) in "
+      "twelve specifications (as stated; a probit; the log loan-to-value squared; valuation age at the sale; region "
+      "alone; every settled sale; loan-to-value indexed to the sale month; both at the sale; loan-to-value by "
+      "valuation age; the size in logs; no valuation age, alone or with the square). The %s that carry valuation age "
+      "read Eastlake legacy at %s per cent (%s per cent of carried, %s of them a release), Variable owner-occupier at "
+      "%s per cent of carried and Investor at %s over the rebuilds of steps 1 and 2, and %s; the %s without it read "
+      "Eastlake legacy at %s and %s, a release. The settled "
+      "sales alone do not rule between that model and section 6.4's basis where Eastlake legacy sits: %s regional "
+      "sales of the cases defaulted by June 2024 on a valuation ten years old or more at default, %s with a loss, "
+      "realised %s per cent of balance against %s expected on the filed basis and %s and %s on the two-stage model "
+      "with its size linear and in logs; the %s at ten to thirteen years %s against %s, %s and %s; the %s at thirteen "
+      "and over %s against %s, %s and %s; all %s sales %s against %s, %s and %s. The policy rules between them."
+      % (f3(F["step1_routes"]["hurried"]["Variable owner-occupier"]), f3(F["step2_routes"]["hurried"]["Investor"]),
+         f3(F["step3_routes"]["hurried"][E_]), moves(F["lattice"]["S1+S2+S3"]["answer"], act),
+         F["first_miss_roll"], fm["n"], D["days_past_due"], fm["observed"], cs["stops"][-1], cs["bands"][-1],
+         cs["expected_paying"][-1], f1(tb_["hurried"]["ratio_pct"][E_]),
+         f3(tb_["direct"]["sev"][E_]), f1(tb_["direct"]["ratio_pct"][E_]), tb_["direct"]["call"][E_],
+         f3(tb_["shortcut"]["sev"][E_]), f1(tb_["shortcut"]["ratio_pct"][E_]), tb_["shortcut"]["call"][E_],
+         nw(ag_["n"]), pr(ag_["sev"][E_]), pp(ag_["ratio_pct"][E_]), nw(ag_["release"][E_]),
+         pp(ag_["wide_pct"]["Variable owner-occupier"]), pp(ag_["wide_pct"]["Investor"]),
+         inv_words, nw(ua_["n"]), f3(min(ua_["sev"][E_])), f3(max(ua_["sev"][E_])),
+         n0(sa["regional_10plus"]["sales"]), n0(sa["regional_10plus"]["with_loss"]),
+         "%.2f" % sa["regional_10plus"]["realised_pct"], "%.2f" % sa["regional_10plus"]["filed_pct"],
+         "%.2f" % sa["regional_10plus"]["two_stage_linear_pct"], "%.2f" % sa["regional_10plus"]["two_stage_log_pct"],
+         n0(sa["regional_10_13"]["sales"]), "%.2f" % sa["regional_10_13"]["realised_pct"],
+         "%.2f" % sa["regional_10_13"]["filed_pct"], "%.2f" % sa["regional_10_13"]["two_stage_linear_pct"],
+         "%.2f" % sa["regional_10_13"]["two_stage_log_pct"],
+         n0(sa["regional_13plus"]["sales"]), "%.2f" % sa["regional_13plus"]["realised_pct"],
+         "%.2f" % sa["regional_13plus"]["filed_pct"], "%.2f" % sa["regional_13plus"]["two_stage_linear_pct"],
+         "%.2f" % sa["regional_13plus"]["two_stage_log_pct"],
+         n0(sa["every_sale"]["sales"]), "%.2f" % sa["every_sale"]["realised_pct"],
+         "%.2f" % sa["every_sale"]["filed_pct"], "%.2f" % sa["every_sale"]["two_stage_linear_pct"],
+         "%.2f" % sa["every_sale"]["two_stage_log_pct"]))
     ev_ = B["refused_every_over"]
     w("2. Each model one notch short. Every standard variable loan with an instruction above today's instalment "
       "counted as a standing over-payer: Variable owner-occupier %s per cent, %s per cent of carried, a top up; ruled "

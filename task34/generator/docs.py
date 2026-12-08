@@ -113,6 +113,14 @@ def policy(out):
            "indices held at their levels at the reporting date up to the sale. Where a valuation is used, the "
            "security's latest valuation is indexed to the reporting date on the dwelling price index for its "
            "region (metropolitan or regional).", body),
+        _p("6.4 Measurement basis. Loss given default is measured security by security. The loss on a default is the "
+           "expected shortfall of the price the security would fetch at a mortgagee sale, taken as a distribution "
+           "about the security's indexed valuation, against the balance, default interest to the sale and the "
+           "recovery costs (6.2 and 6.3), with the share of defaults that are reinstated taken at nil. The "
+           "parameters of that distribution, the recovery costs, the time a sale takes and the share of defaults "
+           "reinstated are estimated from the bank's own records at each review. Loss rates realised on past "
+           "cases, whether by segment or from a fitted model of realised losses, are evidence for those "
+           "parameters and are not themselves carried to the performing book.", body),
         _p("7. Forward-looking information", h2),
         _p("7.1 No economic forecast has been approved for 2027. The twelve-month measure is therefore taken at "
            "reporting-date settings: the standard variable rate, the dwelling price indices and each customer's "

@@ -4,11 +4,11 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: interest-only, missed, advance, balance, months, investor, variable, step-up, register, result, owner-occupier, conversion, valuation, eastlake, cohort, arrears, history, spread, severity, sentence, graded, principal-and-interest, borrower, payments, stopped
+Stump terms swept: interest-only, missed, advance, balance, months, investor, valuation, variable, owner-occupier, step-up, register, result, conversion, eastlake, cohort, arrears, spread, record, history, shortfall, severity, sentence, performing, graded, principal-and-interest
 
 ## 4 design-note vocabulary (REVIEW 3)
-- **REVIEW** `collections_and_recoveries_standard.pdf`: 5 of 25 stump-paragraph terms appear (advance, balance, valuation, arrears, payments); read whether the document names the move
-- **REVIEW** `ecl_allowance_policy_home_lending.pdf`: 13 of 25 stump-paragraph terms appear (interest-only, advance, balance, months, investor, variable); read whether the document names the move
+- **REVIEW** `collections_and_recoveries_standard.pdf`: 6 of 25 stump-paragraph terms appear (advance, balance, valuation, arrears, record, shortfall); read whether the document names the move
+- **REVIEW** `ecl_allowance_policy_home_lending.pdf`: 15 of 25 stump-paragraph terms appear (interest-only, advance, balance, months, investor, valuation); read whether the document names the move
 - **REVIEW** `home_loan_product_terms.pdf`: 7 of 25 stump-paragraph terms appear (interest-only, advance, balance, variable, eastlake, arrears); read whether the document names the move
 
 ## 9 dates after the setting (REVIEW 1)
