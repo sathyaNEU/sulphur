@@ -53,7 +53,7 @@ def write(path):
     meta = {
         "task": "task33",
         "as_of": AS_OF,
-        "organisation": "Corran Harbour Authority (fictional port authority in Tasmania keeping 836 aids to "
+        "organisation": "Corran Harbour Authority (fictional port authority in Tasmania keeping the aids to "
                         "navigation in nine districts)",
         "decision": "which two navigation districts take the 2027-28 lantern retrofit",
         "deliverables": ["a workbook", "a few slides"],

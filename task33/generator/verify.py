@@ -129,6 +129,66 @@ def main():
         abs(yr[k] - mine[k]) <= max(2.0, 0.001 * mine[k]) for k in mine),
        "North Arm %.1f against %.1f" % (yr["North Arm"], mine["North Arm"]))
 
+    # ---------------------------------------------------------------- the fork table's rows from SF20, on the pack
+    RP = FIG["repair"]
+    two = ["Harbour Entrance", "Main Channel"]
+    v2 = fr[fr["desk"] == "VTS Corran"].merge(reg[["aid_no", "district"]], on="aid_no")
+    v2 = v2[v2["district"].isin(two)]
+    code = {"Harbour Entrance": "HEN", "Main Channel": "MCH"}
+    a2 = ais[ais["district"].isin([code[n] for n in two])]
+    pc = RP["pooled report chance"]["pilot check"]
+    ok("V17 SF10 and SF21: pilots' share of the desk reports and of the passages in Harbour Entrance and Main Channel",
+       len(v2) == pc["desk reports"] and (v2["source"] == "pilot report").sum() == pc["pilot reports"]
+       and a2.loc[a2["class"] == "pilot", "passages"].sum() == pc["pilot passages"]
+       and a2["passages"].sum() == pc["passages"],
+       "%d of %d reports, %d of %d passages" % ((v2["source"] == "pilot report").sum(), len(v2),
+                                                 a2.loc[a2["class"] == "pilot", "passages"].sum(), a2["passages"].sum()))
+    fl = lf[~lv]
+    tl = reg[reg["monitoring"] == "telemetry"].groupby("district").size()
+    den = alm.loc[(alm["date"] >= FWD0) & (alm["date"] < FWD0 + pd.Timedelta(days=366)), "darkness_hours"].sum()
+    fh = fl.groupby("district")["h"].sum()
+    mo = {n: fh.get(n, 0.0) / (tl[n] * 8.0) * 366 / 365.25 for n in tl.index}
+    once = {n: tl[n] * mo[n] + RP["2027-28 save and disconnect hours"][n] * (1 - mo[n] / den) for n in tl.index}
+    S2 = FIG["steps"]["mon"]
+    ok("V18 SF20: 2027-28 monitored hours are the expected fault hours plus the save and disconnect hours outside them",
+       all(abs(once[n] - S2[n]["golden"]) <= 1.0 for n in tl.index),
+       "East Passage %.1f against %d" % (once["East Passage"], S2["East Passage"]["golden"]))
+    s, r = night(fl["night_of"]), night(fl["cleared_date"])
+    a, b = np.maximum(s, T0), np.minimum(r, T)
+    fn_h = pd.Series(np.where(b > a, cum[np.clip(b, 0, None)] - cum[np.clip(a, 0, None)], 0.0),
+                     index=fl.index).groupby(fl["district"]).sum()
+    yj = {n: FIG["steps"]["monw"][n]["golden"] for n in tl.index}
+    fs = RP["year just ended with FAULT-night save hours"]
+    ok("V19 SF25: the save hours a FAULT night would add sit inside the year's FAULT-night darkness",
+       all(-1.0 <= fs[n] - yj[n] <= fn_h.get(n, 0.0) + 1.0 for n in tl.index),
+       "Inner Basin %.1f added, %.1f FAULT-night hours" % (fs["Inner Basin"] - yj["Inner Basin"], fn_h.get("Inner Basin", 0.0)))
+    lvd = lf[lv].copy()
+    t = night(lvd["night_of"])
+    lvd = lvd[(t >= T0) & (t < T)]
+    room = ((cum[night(lvd["night_of"]) + 1] - cum[night(lvd["night_of"])]) - lvd["dark_hours"]).groupby(lvd["district"]).sum()
+    nl = RP["year just ended without LVD-night save hours"]
+    ok("V20 SF26: the save hours before a disconnect sit inside the LVD nights' lit hours of the year just ended",
+       all(-1.0 <= yj[n] - nl[n] <= room.get(n, 0.0) + 1.0 for n in tl.index) and yj["Kelp Bay"] - nl["Kelp Bay"] > 100,
+       "Kelp Bay %.1f kept, %.1f lit hours on LVD nights" % (yj["Kelp Bay"] - nl["Kelp Bay"], room.get("Kelp Bay", 0.0)))
+    con = sqlite3.connect(os.path.join(TGT, "lantern_telemetry.sqlite"))
+    nt = pd.read_sql("SELECT unit_serial, night_of, dusk_v, dawn_v, status, fw FROM nightly", con)
+    con.close()
+    sw = nt["fw"] == "3.2.0"
+    nt.loc[sw, ["dusk_v", "dawn_v"]] = nt.loc[sw, ["dawn_v", "dusk_v"]].values
+    full = nt[(nt["dusk_v"] >= 12.70) & (nt["dawn_v"] >= 12.32) & (nt["status"] == "LIT")]
+    ok("V21 SF22: full nights whose recorded drop is nil or negative, which a fit in the log of the drop must drop",
+       ((full["dusk_v"] - full["dawn_v"]) <= 0).sum() > 0,
+       "%d of %d full nights" % (((full["dusk_v"] - full["dawn_v"]) <= 0).sum(), len(full)))
+    tlr = reg[reg["monitoring"] == "telemetry"]
+    ok("V22 SF23: the register rates every lantern's panel to the nearest 5 W",
+       (tlr["panel_w"] % 5 == 0).all(), "%d lanterns" % len(tlr))
+    lowu = nt.groupby("unit_serial")["dawn_v"].min()
+    lowu = set(lowu[lowu < 12.30].index)
+    drop = nt[nt["unit_serial"].isin(lowu) & (nt["dusk_v"] < 12.75) & (nt["status"] != "LIT")]
+    ok("V23 SF24: the low lanterns' fitting nights include FAULT and LVD nights, which the LIT-only fit drops",
+       len(lowu) == FIG["step 2 fit"]["lanterns whose dawn volts went under 12.30"] and len(drop) > 0,
+       "%d low lanterns, %d such nights" % (len(lowu), len(drop)))
+
     # ---------------------------------------------------------------- the golden workbook
     gw = load_workbook(os.path.join(GOLD, "aton_availability_2027-28_by_district.xlsx"), data_only=True)
     first = gw.worksheets[0]

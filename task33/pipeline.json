@@ -1,16 +1,16 @@
 {
  "task": "task33",
- "status": "DESIGN",
+ "status": "BUILD",
  "domain": "physical-environmental-sciences",
  "subdomain": "reliability-life-data",
  "objective": "data-quality-monitoring",
- "stage": 2,
- "stage_name": "design",
+ "stage": 3,
+ "stage_name": "build",
  "updated": "2026-12-08",
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 0,
- "resume": "/build task33 from 3: the generator, figures, goldens and blocks re-derived on the core repaired after the determinism judge's pass 1 (the step 1 district factor in the bands, step 2's hours counted once, the step 2 conventions and the slice rule restated in the blocks per the Build brief), then stage 4 (the judge's determinism pass again)",
+ "resume": "/build task33 from 4: re-judge (determinism, pass 2) after the repair of pass 1",
  "history": [
   {
    "date": "2026-12-07",
@@ -63,6 +63,10 @@
   {
    "date": "2026-12-08",
    "event": "send-back repair of the core after the determinism judge's pass 1 (DETERMINISTIC, SOLUTION_WRONG, FIX_NOW): the general-traffic report chance fitted within each district admitted to the S1 battery (likelihood ratio 3.54 on 8 df) and step 1's bands; step 2 counts an hour of darkness once (no battery-save hours on FAULT nights, the save hours before a disconnect kept on LVD nights; in 2027-28 the save hours scaled by one less the expected fault share; the truth night by night); the LIT-only pair (12.75 and 12.70 V) and the median-ratio yield admitted, one yield per watt, the outcome-selected yield and the log-drop capacity refused by printed tests; goldens moved: the year just ended Inner Basin 3,355.6 to 3,312.3 and Marina Approach 4,220.1 to 4,191.4, 2027-28 by under 1 per cent in every district (East Passage 3,081.4 to 3,073.3); seed 12 CORE PASS level 4 with every K row, prices unchanged, nearest approach 0.140; persistence lands 6 of 9; precut exit 0; pack, prompt, card and call unchanged"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "stage 3 rebuilt on the core repaired after the judge's pass 1, the pack unchanged (target.zip adc3073b): results.py re-derives every figure and band from core.py (no battery-save hours on FAULT nights, the save hours before a disconnect kept, the 2027-28 save and disconnect hours counted once; step 1's bands widened for the district factor); Step-by-step 2 restates the capacity, yield, crossing, LVD and FAULT, charge-cap, climate and count-once conventions and the slice rule (0.3636 observed, 0.3335 fitted, 0 maker's, 3,036 nights); the box carries six valid routes (the district factor, the LIT-only pair and the median-ratio yield among them) and two wrong approaches (the pooled report chance, the maker's pair), the outcome-selected yield and the log-drop capacity in step 2's sub-steps; fork rows SF20 to SF26 split out of SF1, SF10, SF12, SF13 and SF15 and asserted in checks.py and verify.py; metadata.json's organisation line drops the fleet count (836 collided with a band edge, leak.py LEAK); gates.py --full 0 FAIL, 2 WARN (leak REVIEW and heart, as before), precut exit 0, two byte-identical builds, audit_containers PASS; freeze.py determinism FAIL on the moved ask block and 19 valid-route keys --allow cannot name (commas in the key), every move the repair's"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",

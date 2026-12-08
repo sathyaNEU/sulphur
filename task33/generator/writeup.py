@@ -119,33 +119,65 @@ def main():
     w("**Independent step 2: hours the monitored lanterns are unavailable**")
     w("1. Read `lantern_telemetry.sqlite` (%s lantern-nights): the %s lanterns on the firmware batch of March 2023 write "
       "dusk volts in the dawn column on %s nights, put back; %s nights read LIT. `lantern_faults.csv` holds %s lamp and controller "
-      "faults and %s low-voltage disconnects." % (
+      "faults and %s low-voltage disconnects. The hurried read counts every LIT night available: %s %s hours in 2027-28 "
+      "and %s in the year just ended. But the SL-40 datasheet runs the lamp at %d per cent in battery-save, under its "
+      "nominal range, and MS-04 counts any hour short of the nominal range as unavailable." % (
           n0(A["telemetry nights"]), A["lanterns on firmware 3.2.0"], n0(A["telemetry nights on firmware 3.2.0"]),
-          n0(A["telemetry nights logged LIT"]), n0(A["lamp and controller faults"]), n0(A["low-voltage disconnects"])))
-    w("2. The hurried read counts every LIT night available: %s %s hours in 2027-28 and %s in the year just ended. "
-      "But the SL-40 datasheet runs the lamp at %d per cent in battery-save, under its nominal range, and MS-04 counts "
-      "any hour short of the nominal range as unavailable." % (
+          n0(A["telemetry nights logged LIT"]), n0(A["lamp and controller faults"]), n0(A["low-voltage disconnects"]),
           ep, n0(raw["mon"][ep]), n0(raw["monw"][ep]), cv["battery-save intensity per cent"]))
-    w("3. Fitted each lantern's capacity on its full-intensity nights (dusk %.2f V or over, dawn %.2f V or over) with "
-      "an exponential fade (a straight line refused, %.2f). For the %d lanterns whose dawn volts went under %.2f V, "
-      "fitted the battery-save and restore pair from the overnight drops on a %.2f V grid: Swanwick's medians %.2f and "
-      "%.2f V, Ketch Point's %.2f and %.2f V." % (
-          cv["full nights dusk"], cv["full nights dawn"], t2["capacity falling in a straight line"],
-          f2["lanterns whose dawn volts went under 12.30"], cv["low lantern dawn"], cv["pair grid"],
-          f2["Swanwick battery-save median"], f2["Swanwick restore median"], f2["Ketch Point battery-save median"],
-          f2["Ketch Point restore median"]))
-    w("4. Checked on %s lantern-nights with dusk volts %.2f to %.2f V since a dawn under %.2f V: the depots' mean "
-      "overnight drop over the full-intensity drop differs by %.4f; the fitted pairs predict %.4f, the maker's %.2f "
-      "and %.2f V on every lantern %.4f." % (
-          n0(fal["golden"]["nights"]), cv["check slice dusk"][0], cv["check slice dusk"][1], cv["check slice dawn"],
-          fal["golden"]["observed spread"], fal["golden"]["predicted spread"], cv["factory pair"][0],
-          cv["factory pair"][1], fal["the maker's setting"]["predicted spread"]))
-    w("5. Replayed each lantern's charge, battery-save and disconnect hours for 2027-28 from its last recorded "
-      "night over the %d climate seasons of `solar_exposure_daily.csv` from %d (the standard's rule for solar aids), "
-      "with its capacity faded to that year, and added lamp and controller faults at the record's rate per "
-      "lantern-year. The year just ended replays the pairs on the recorded dusk volts and adds the logged faults and "
-      "disconnects." % (f2["climate seasons"], cv["climate first season"]))
-    w("6. Result: monitored unavailable hours in 2027-28, %s; from October 2026 to September 2027, %s." % (
+    w("2. Capacity: fitted each lantern's capacity as an exponential fade in age, by least squares on the overnight "
+      "drop of its full-intensity nights (dusk %.2f V or over, dawn %.2f V or over), the drop being %.2f V times the "
+      "night's full-intensity draw (the lamp plus %.2f Ah per 12 hours for the controller and AIS) over the capacity. "
+      "A straight line in age is refused (likelihood ratio %.2f), and so is a line in the log of the drop, by its own "
+      "residuals (%.2f standard errors on the worst low lantern)." % (
+          cv["full nights dusk"], cv["full nights dawn"], cv["volts per unit charge"], cv["controller and AIS draw"],
+          t2["capacity falling in a straight line"], t2["capacity from a straight line in the log of the overnight drop"]))
+    w("3. Panel yield: regressed each lantern's daily charge (the next dusk's rest volts less the dawn's, times the "
+      "capacity over %.2f V, plus the controller's daytime draw) on the day's exposure through the origin, on days over "
+      "%.1f kWh/m2 that could not have filled (judged before the day: the previous dusk less the night's battery-save "
+      "draw, plus a panel at %.1f times the lamp on the day's exposure, under %.2f V). Fleet median %s Ah per kWh/m2, "
+      "%.4f per W of rated panel. The median ratio of charge to exposure on the same days agrees (mean ratio %.4f to "
+      "this yield); one yield per watt for the fleet is refused (F %.2f), and so is a yield fitted on days picked by "
+      "their own next dusk under %.2f V, which selects on the charge it measures (mean ratio %.3f, t %.2f; Harbour "
+      "Entrance %s hours in 2027-28)." % (
+          cv["volts per unit charge"], cv["yield exposure floor"], cv["yield panel factor"], cv["yield ceiling"][0],
+          F["repair"]["yield"]["fleet median Ah per kWh/m2"], F["repair"]["yield"]["fleet median Ah per kWh/m2 per W"],
+          F["repair"]["median-ratio yield over the golden's"]["mean"], t2["one yield per watt of panel rating for the fleet"],
+          cv["yield ceiling"][1], F["repair"]["outcome-selected yield over the golden's"]["mean"],
+          t2["yield on days chosen by their own next dusk under 12.65 V"],
+          n0(F["repair"]["step 2 rivals"]["outcome-selected yield, 2027-28"]["Harbour Entrance"])))
+    w("4. Pairs: for the %d lanterns whose dawn volts went under %.2f V, fitted the battery-save and restore pair on a "
+      "%.2f V grid over the datasheet's adjustable range, by least squares on the overnight drops of nights with dusk "
+      "under %.2f V. Crossing rule: a lantern not in battery-save at dusk falls at the full-intensity rate from the "
+      "dusk reading, at the fitted capacity, until it reaches its battery-save voltage, then runs the rest of the "
+      "night at %d per cent; once in battery-save it stays there until a dusk at or over its restore. Swanwick's "
+      "medians %.2f and %.2f V, Ketch Point's %.2f and %.2f V." % (
+          f2["lanterns whose dawn volts went under 12.30"], cv["low lantern dawn"], cv["pair grid"], cv["pair fit dusk"],
+          cv["battery-save intensity per cent"], f2["Swanwick battery-save median"], f2["Swanwick restore median"],
+          f2["Ketch Point battery-save median"], f2["Ketch Point restore median"]))
+    sl = F["slice"]
+    w("5. Check: a low lantern is in the check slice from a dawn reading under %.2f V until a dusk reading of %.2f V or "
+      "over, on nights whose dusk reads %.2f to %.2f V, every status (%s lantern-nights). The two depots' mean "
+      "overnight drop over the full-intensity drop at the fitted capacity differ by %.4f; the fitted pairs give %.4f, "
+      "the maker's %.2f and %.2f V on every lantern %.4f." % (
+          cv["check slice dawn"], cv["check slice reset"], cv["check slice dusk"][0], cv["check slice dusk"][1],
+          n0(sl["nights"]), sl["observed difference"], sl["fitted difference"], cv["factory pair"][0],
+          cv["factory pair"][1], sl["maker difference"]))
+    w("6. October 2026 to September 2027: replayed each pair on the recorded dusk volts by the crossing rule. On an LVD "
+      "night the battery-save hours run from the crossing to the disconnect (the replayed hours less the disconnect's "
+      "logged hours) and the disconnect's own hours count as logged; on a FAULT night none, since the fault's logged "
+      "hours (every hour of darkness from the fault night to the cleared night) already cover the night.")
+    w("7. 2027-28: ran each lantern's charge from its last recorded night through each of the %d seasons of "
+      "`solar_exposure_daily.csv` from %d (the standard's rule for solar aids), capacity faded to that year: each day adds the yield times the "
+      "exposure less the controller's daytime draw, with the charge capped at full (rest volts %.2f V plus %.2f V "
+      "times the charge, %.2f V full); each night runs by the crossing rule and disconnects at %.2f V. Expected lamp "
+      "and controller faults at the record's hours per lantern-year by district (%s %s hours); each lantern's "
+      "battery-save and disconnect hours are counted once, times one less its expected fault share of the year's "
+      "%s hours of darkness, and added to them." % (
+          f2["climate seasons"], cv["climate first season"], cv["rest volts empty"], cv["volts per unit charge"],
+          cv["rest volts empty"] + cv["volts per unit charge"], cv["disconnect volts"], ep,
+          n1(F["repair"]["2027-28 expected fault hours"][ep]), n1(F["darkness hours 2027-28"])))
+    w("8. Result: monitored unavailable hours in 2027-28, %s; from October 2026 to September 2027, %s." % (
         "; ".join("%s %s (band %s)" % (n, n0(S["mon"][n]["golden"]), band(S["mon"][n]["band"], n0)) for n in D),
         "; ".join("%s %s (band %s)" % (n, n0(S["monw"][n]["golden"]), band(S["monw"][n]["band"], n0)) for n in D)))
     w("")
@@ -188,41 +220,51 @@ def main():
     w("")
     w("## Alternative Answers / Paths")
     w("")
-    w("Valid routes")
+    w("Valid routes:")
+    rp = F["repair"]
+    fe, po, rv = rp["district factor"], rp["pooled report chance"], rp["step 2 rivals"]
     m1 = vr["mdt"]["the joint fit on 2021-10 to 2027-09 only, traffic 12 months"]["figures"][na]
     w1 = vr["win"]["the joint fit on 2021-10 to 2027-09 only"]["figures"][na]
-    m2 = vr["mdt"]["the golden's joint fit, traffic 12 months, waits from 3 years"]["figures"][na]
     c3 = vr["cnt"]["simple, lit nights, whole record"]["figures"][na]
     r3 = vr["rates"]["simple, lit nights, whole record"]
-    c4 = vr["cnt"]["the count on the nights a light is lit"]["figures"][na]
-    e5 = F["valid routes"]["mon"]
+    e5 = vr["mon"]
     k5 = next(k for k in e5 if "12.75" in k)
-    k6 = next(k for k in e5 if "12.65" in k)
     w5 = next(v for k, v in vr["monw"].items() if "12.75" in k)["figures"][ep]
     w("1. Hours dark fitted on October 2021 to September 2027 only: %s %s hours an outage and %s in the year just "
       "ended, all nine districts inside both bands." % (na, n1(m1), n0(w1)))
-    w("2. Repair waits from the last three years: %s %s hours an outage, nine inside." % (na, n1(m2)))
+    w("2. The general report chance fitted within each district (likelihood ratio %.2f on 8 degrees of freedom, not "
+      "refused): %s %s hours an outage and %s in the year just ended, Inner Basin %s and %s, Kelp Bay %s and %s, all "
+      "inside their bands; %s %.3f points over target against %s's %.3f." % (
+          F["tests"]["S1"]["the chance per passage with a district factor (fitted within each district)"],
+          ep, n1(fe["hours an outage"][ep]), n0(fe["year just ended"][ep]), n1(fe["hours an outage"]["Inner Basin"]),
+          n0(fe["year just ended"]["Inner Basin"]), n1(fe["hours an outage"]["Kelp Bay"]),
+          n0(fe["year just ended"]["Kelp Bay"]), ep, fe["combine"][ep], fe["third"], fe["combine"][fe["third"]]))
     w("3. Outages as a plain count over lit light-nights by structure: beacon %.3f and buoy %.3f per lit year, %s "
       "%s outages, nine inside." % (r3[0], r3[1], na, n1(c3)))
-    w("4. Outages counted only on the nights a light is lit: %s %s, nine inside." % (na, n1(c4)))
-    w("5. Full nights cut at %.2f and %.2f V: %s %s hours in 2027-28 and %s in the year just ended, nine inside both." % (
+    w("4. Full nights cut at %.2f and %.2f V: %s %s hours in 2027-28 and %s in the year just ended, nine inside both." % (
         cv["full nights strict"][0], cv["full nights strict"][1], ep, n0(e5[k5]["figures"][ep]), n0(w5)))
-    w("6. Panel yield from days that could not have passed %.2f V: %s %s hours in 2027-28, nine inside." % (
-        cv["yield ceiling"][1], ep, n0(e5[k6]["figures"][ep])))
+    w("5. Each pair fitted on LIT nights only (FAULT and LVD nights left out, dusk under %.2f V): %d lanterns change "
+      "pair; %s %s hours in 2027-28 and %s in the year just ended, inside." % (
+          cv["full nights dusk"], rp["LIT-only pairs changed"]["12.70"], ep, n0(rv["LIT-only pair 12.70, 2027-28"][ep]),
+          n0(rv["LIT-only pair 12.70, year just ended"][ep])))
+    w("6. Panel yield as the median ratio of each day's charge to its exposure: %s %s hours in 2027-28, inside." % (
+        ep, n0(rv["median-ratio yield, 2027-28"][ep])))
     w("")
-    w("Tempting wrong approaches")
-    w("1. The monthly return read as it stands (outages from report or find, LIT as available): %s %s hours an outage "
-      "and %s dark in the year just ended, %s %s monitored hours in 2027-28; it files %s. Ruled out by a data check: "
-      "rounds found lights unlit on %s visits after nights of logged traffic, which the fitted report chance of %.4f "
-      "per passage explains, and the overnight drops fall to the battery-save draw on nights the status reads LIT." % (
-          na, n1(raw["mdt"][na]), n0(raw["win"][na]), ep, n0(raw["mon"][ep]), F["routes"]["S1+S2"]["call"],
-          n0(A["visits found unlit"]), f1["report chance per general passage"]))
+    w("Tempting wrong approaches:")
+    pk = po["pilot check"]
+    w("1. One report chance for pilot and general passages alike: Harbour Entrance %s and Main Channel %s hours an "
+      "outage, outside their bands, and the call no longer separates %s (%.3f points over target) from Main Channel "
+      "(%.3f). Ruled out by its likelihood ratio (%.2f against two chances) and by a data check: in Harbour Entrance "
+      "and Main Channel pilots log %d of the %d desk reports on %s of the %s passages." % (
+          n1(po["hours an outage"]["Harbour Entrance"]), n1(po["hours an outage"]["Main Channel"]), ep,
+          po["combine"][ep], po["combine"]["Main Channel"], t1["one report chance for pilots and other traffic (pooled)"],
+          pk["pilot reports"], pk["desk reports"], n0(pk["pilot passages"]), n0(pk["passages"])))
     w("2. The maker's %.2f and %.2f V on every lantern: %s %s hours in 2027-28, %d and %d of 9 districts inside "
-      "the two bands; it files %s. Ruled out by the data check on the slice nights, where the maker's pair predicts no "
-      "difference between the depots (%.4f) against the %.4f observed, and the fitted pairs miss by %.4f." % (
+      "the two bands; it files %s. Ruled out by the data check on the slice nights: the maker's pair gives no "
+      "difference between the depots (%.4f) against %.4f observed, where the fitted pairs give %.4f." % (
           cv["factory pair"][0], cv["factory pair"][1], ep, n0(maker["figures"]["mon"][ep]), maker["inside"]["mon"],
-          maker["inside"]["monw"], maker["call"], fal["the maker's setting"]["predicted spread"],
-          fal["golden"]["observed spread"], fal["golden"]["miss"]))
+          maker["inside"]["monw"], maker["call"], F["slice"]["maker difference"], F["slice"]["observed difference"],
+          F["slice"]["fitted difference"]))
     w("")
     text = "\n".join(L)
     assert "\u2014" not in text and "\u2013" not in text

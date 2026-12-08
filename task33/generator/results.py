@@ -95,7 +95,7 @@ def pack_counts(target):
     return out
 
 
-def figures(o, spec, counts):
+def figures(o, spec, counts, target=TARGET):
     W = o["W"]
     R, F = o["R"], o["F"]
     rg = C.ranges(o)
@@ -202,6 +202,10 @@ def figures(o, spec, counts):
     fal = o["fal"]
     fig["falsification"] = {k: {"observed spread": round(v[0], 4), "predicted spread": round(v[1], 4),
                                 "miss": round(abs(v[0] - v[1]), 4), "nights": int(v[2])} for k, v in fal.items()}
+    fm = fal["the maker's setting"]
+    fig["slice"] = {"observed difference": round(2 * fal["golden"][0], 4), "fitted difference": round(2 * fal["golden"][1], 4),
+                    "maker difference": round(2 * fm[1], 4), "nights": int(fal["golden"][2])}
+    fig["repair"] = repair(o, W, P, target)
     fig["assembly"] = counts
     fig["unmonitored lights"] = int((~W["mon"]).sum())
     fig["monitored lanterns"] = int(W["mon"].sum())
@@ -215,10 +219,121 @@ def figures(o, spec, counts):
                           "check slice dusk": [12.30, 12.44], "check slice dawn": 12.20, "check slice reset": 12.62,
                           "full nights strict": [12.75, 12.40], "yield ceiling": [12.72, 12.65],
                           "low lantern dawn": C.RANGE[0][1], "cut-off dawn": 12.10, "traffic windows months": [6, 24, 36, 96], "climate first season": 1965,
-                          "works in service": "1 December 2027", "piled buoys": C.WORKS[1]}
+                          "works in service": "1 December 2027", "piled buoys": C.WORKS[1],
+                          "volts per unit charge": C.VS, "controller and AIS draw": C.A_AIS, "rest volts empty": C.V0,
+                          "rest volts full": round(C.V0 + C.VS, 2), "disconnect volts": C.VLVD, "pair fit dusk": 12.75,
+                          "yield exposure floor": 0.3, "yield panel factor": 1.6}
     fig["v6"] = {"golden": 100, "one hard step lost": int(round(C.price(spec, o, "S1")[0])),
                  "both hard steps lost": int(round(C.price(spec, o, "S1+S2")[0]))}
     return fig
+
+
+def _window_variant(W, P, thd, thr, fault_save=False, lvd_save=True):
+    """core.s2_window's replay of the year just ended, with the two readings the fork table refuses as switches:
+    battery-save hours added on FAULT nights as well (fault_save, SF25 b) and none on LVD nights (lvd_save False,
+    SF26 b). With neither switch it is core.s2_window."""
+    Vd = W["Vd_obs"]; M = Vd.shape[0]; H = C.HD[:C.T]
+    fn = C.fault_nights(W)
+    if fault_save:
+        fn = np.zeros_like(fn)
+    rf = C.VS * (W["L"] + C.A_AIS)[:, None] / (12 * P["Crec"])
+    st = np.zeros(M, int); tot = np.zeros(M)
+    for t in range(C.T):
+        v = Vd[:, t]
+        st = np.where(v >= thr, 0, np.where(v < thd, 1, st))
+        fh = np.where(st == 0, np.minimum(H[t], np.maximum(0.0, v - thd) / rf[:, t]), 0.0)
+        dh = H[t] - fh
+        if t >= C.T0:
+            skip = fn[:, t] | (np.zeros(M, bool) if lvd_save else W["off"][:, t] > 0)
+            tot += np.where(skip, 0.0, np.maximum(dh - W["off"][:, t], 0.0))
+        st = np.where(dh > 1e-9, 1, st)
+    return tot
+
+
+def _fixed_unmasked(W):
+    """core.mon_window_fixed with no FAULT night masked (the disconnect hours of a FAULT night counted again)."""
+    saved = C.fault_nights(W)
+    W["_fault"] = np.zeros_like(saved)
+    try:
+        return C.mon_window_fixed(W)
+    finally:
+        W["_fault"] = saved
+
+
+def pilot_check(target):
+    """in Harbour Entrance and Main Channel: the VTS desk's reports by source, and pilot passages over all passages."""
+    with open(os.path.join(target, WD.FILES["register"]), newline="") as f:
+        dist = {int(r["aid_no"]): r["district"] for r in csv.DictReader(f)}
+    two = ("Harbour Entrance", "Main Channel")
+    with open(os.path.join(target, WD.FILES["faults"]), newline="") as f:
+        rr = [r for r in csv.DictReader(f) if r["desk"] == "VTS Corran"
+              and dist[int(r["aid"].split("/")[-1])] in two]
+    codes = {WD.CODE[n] for n in two}
+    pas = {"general": 0, "pilot": 0}
+    with open(os.path.join(target, WD.FILES["ais"]), newline="") as f:
+        for r in csv.DictReader(f):
+            if r["district"] in codes:
+                pas[r["class"]] += int(r["passages"])
+    return {"desk reports": len(rr), "pilot reports": sum(r["source"] == "pilot report" for r in rr),
+            "pilot passages": pas["pilot"], "passages": pas["general"] + pas["pilot"],
+            "pilot share of passages": round(pas["pilot"] / (pas["general"] + pas["pilot"]), 4)}
+
+
+def repair(o, W, P, target):
+    """the figures the judge's pass 1 repair adds to the blocks and the fork table (SF20 to SF26)."""
+    mon, ga, mk = W["mon"], W["ga"], W["mk"]
+    dsum = lambda v: np.array([v[(ga == g) & mon].sum() for g in range(C.ND)])
+    per = lambda v: C.per_aid(W, v)
+    mp = lambda v, dp=1: {n: rnd(v[j], dp) for j, n in enumerate(NAMES)}
+    rg = C.ranges(o)
+    lv = lambda key, v: int(((v >= rg[key][2]) & (v <= rg[key][3])).sum())
+    R = o["R"]
+    out = {}
+
+    def third(v):
+        j = np.argsort(-np.asarray(v))[:3]
+        return {"call": " and ".join(sorted(NAMES[i] for i in j[:2])), "third": NAMES[j[2]],
+                "margin": rnd(v[j[1]] - v[j[2]], 3)}
+    fe = o["fe"]
+    lg = lambda a: 1 / (1 + np.exp(-np.asarray(a, float)))
+    out["district factor"] = dict(third(fe["F"]), **{
+        "general chance": mp(lg(fe["x"][5:5 + C.ND]), 4), "pilot chance": round(float(lg(fe["x"][4])), 4),
+        "hours an outage": mp(fe["mdt"]), "year just ended": mp(fe["win"]), "combine": mp(fe["F"], 3),
+        "inside": {"mdt": lv("mdt", fe["mdt"]), "win": lv("win", fe["win"])}})
+    po = o["pooled"]
+    out["pooled report chance"] = dict(third(po["F"]), **{
+        "hours an outage": mp(po["mdt"]), "combine": mp(po["F"], 3), "inside": {"mdt": lv("mdt", po["mdt"])},
+        "pilot check": pilot_check(target)})
+    out["step 2 rivals"] = {k: mp(v) for k, v in o["rx_fig"].items()}
+    out["step 2 rival calls"] = {k: third(v) for k, v in o["rx_F"].items()}
+    rx = o["rx"]
+    out["LIT-only pairs changed"] = {"12.75": int(rx["lit pairs changed 12.75"]), "12.70": int(rx["lit pairs changed 12.70"])}
+    out["median-ratio yield over the golden's"] = {"median": round(rx["median ratio"][0], 4), "mean": round(rx["median ratio"][3], 4)}
+    out["one yield per watt"] = {"yield": round(rx["per W"][0], 4), "F": round(rx["per W"][1], 2), "df": [rx["per W"][2], rx["per W"][3]]}
+    out["outcome-selected yield over the golden's"] = {"median": round(rx["outcome"][0], 3), "5th": round(rx["outcome"][1], 3),
+                                                       "mean": round(rx["outcome"][3], 3)}
+    out["log-drop capacity over the golden's"] = round(rx["logcap"][0], 4)
+    # the yield the golden fits: each lantern's, in Ah per kWh/m2, and per W of the register's panel rating
+    with open(os.path.join(target, WD.FILES["register"]), newline="") as f:
+        reg = sorted(csv.DictReader(f), key=lambda x: int(x["aid_no"]))       # the reader's row order
+    panel = np.array([float(reg[int(k)]["panel_w"]) for k in mk])
+    out["yield"] = {"fleet median Ah per kWh/m2": rnd(np.median(P["Y"]), 2),
+                    "fleet median Ah per kWh/m2 per W": rnd(np.median(P["Y"] / panel), 4)}
+    # SF20: 2027-28 counted once against the expected fault hours added whole
+    mo, s2g = o["parts"]["mo"], o["parts"]["s2g"]
+    out["2027-28 save and disconnect hours"] = mp(dsum(per(s2g)))
+    out["2027-28 expected fault hours"] = mp(dsum(mo))
+    out["2027-28 added whole"] = mp(dsum(mo + per(s2g)))
+    # SF25 and SF26: the year just ended under the two refused readings, and the golden replayed here as a check
+    d, r = P["thd"], P["thr"]
+    gold = dsum(C.mon_window_fixed(W) + per(_window_variant(W, P, d, r)))
+    assert np.allclose(gold, R["golden"]["monw"], atol=1e-6), "the replay does not reproduce core's year just ended"
+    fsave = dsum(_fixed_unmasked(W) + per(_window_variant(W, P, d, r, fault_save=True)))
+    nolvd = dsum(C.mon_window_fixed(W) + per(_window_variant(W, P, d, r, lvd_save=False)))
+    out["year just ended with FAULT-night save hours"] = mp(fsave)
+    out["year just ended without LVD-night save hours"] = mp(nolvd)
+    out["year just ended inside"] = {"FAULT-night save hours": lv("monw", fsave), "no LVD-night save hours": lv("monw", nolvd)}
+    return out
 
 
 def effort(o, spec, fig):
@@ -367,7 +482,7 @@ def main():
         bad = identical(o, o0)
         assert not bad, "figures from the pack differ from core.py on the world: %s" % bad
         print("the pack's figures equal core.py's on the world")
-    fig = figures(o, spec, pack_counts(target))
+    fig = figures(o, spec, pack_counts(target), target)
     E = effort(o, spec, fig)
     with open(os.path.join(HERE, "figures.json"), "w") as f:
         json.dump(fig, f, indent=1, sort_keys=True)

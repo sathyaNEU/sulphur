@@ -164,13 +164,12 @@ def workbook(F, path):
                           f2["Ketch Point restore median"]], [None, None, "0.00", "0.00"])
             _row(ws, 18, ["Swanwick", f2["Swanwick low lanterns"], f2["Swanwick battery-save median"],
                           f2["Swanwick restore median"]], [None, None, "0.00", "0.00"])
-            ws["A20"] = ("Check on nights with dusk volts 12.30 to 12.44 V since a dawn under 12.20 V (%s lantern-nights): "
-                         "the depots' mean overnight drop over the full-intensity drop differs by %.4f; the fitted pairs "
-                         "predict %.4f, the maker's setting on every lantern %.4f." % (
-                             format(F["falsification"]["golden"]["nights"], ","),
-                             F["falsification"]["golden"]["observed spread"],
-                             F["falsification"]["golden"]["predicted spread"],
-                             F["falsification"]["the maker's setting"]["predicted spread"]))
+            sl = F["slice"]
+            ws["A20"] = ("Check: a low lantern is in the slice from a dawn under 12.20 V until a dusk of 12.62 V or over, "
+                         "on nights whose dusk reads 12.30 to 12.44 V (%s lantern-nights). The depots' mean overnight "
+                         "drop over the full-intensity drop differs by %.4f; the fitted pairs give %.4f, the maker's "
+                         "setting on every lantern %.4f." % (format(sl["nights"], ","), sl["observed difference"],
+                                                             sl["fitted difference"], sl["maker difference"]))
             ws["A20"].font = NOTE
     ws = wb.create_sheet("Unmonitored outages")
     _title(ws, "Unmonitored lights: expected outages in 2027-28, with the works programme",
@@ -194,8 +193,13 @@ def workbook(F, path):
     rows = [("This estimate", F["call"], F["combine"])]
     rows += [(LEFT_LABEL[k], F["steps left out"][k]["call"], F["steps left out"][k]["combine"]) for k in LEFT]
     rows += [(ROUTE_LABEL[k], F["routes"][k]["call"], F["routes"][k]["combine"]) for k in ROUTE_LABEL if k != "S1+S2"]
+    po, fe = F["repair"]["pooled report chance"], F["repair"]["district factor"]
+    rows += [("One report chance for pilot and general passages alike (East Passage and Main Channel level)",
+              "North Arm, then East Passage and Main Channel level", po["combine"]),
+             ("General report chance fitted within each district (admitted)", fe["call"], fe["combine"])]
     for i, (lab, call, v) in enumerate(rows, 5):
-        _row(ws, i, [lab, call] + [v[n] for n in D], [None, None] + ["0.00"] * len(D))
+        f3 = "0.000" if lab.startswith(("One report chance", "General report chance")) else "0.00"
+        _row(ws, i, [lab, call] + [v[n] for n in D], [None, None] + [f3] * len(D))
     r0 = 6 + len(rows)
     _hdr(ws, r0, ["Test on the record", "Statistic", "Admitted"])
     for i, (k, v) in enumerate(list(F["tests"]["S1"].items()) + list(F["tests"]["S2"].items()), r0 + 1):
@@ -315,8 +319,9 @@ def deck(F, path):
         "Swanwick's low lanterns drop to battery-save at a median %.2f V and restore at %.2f V; Ketch Point's at "
         "%.2f and %.2f V." % (f2["Swanwick battery-save median"], f2["Swanwick restore median"],
                               f2["Ketch Point battery-save median"], f2["Ketch Point restore median"]),
-        "The fitted pairs reproduce the depots' overnight drops on the check nights to %.4f; the maker's setting "
-        "misses by %.4f." % (F["falsification"]["golden"]["miss"], F["falsification"]["the maker's setting"]["miss"])],
+        "On the check nights the depots' drop ratios differ by %.4f; the fitted pairs give %.4f, the maker's "
+        "setting %.4f." % (F["slice"]["observed difference"], F["slice"]["fitted difference"],
+                           F["slice"]["maker difference"])],
         14, False, INK2)
     _footer(s, 3)
     # 4 outages and the works

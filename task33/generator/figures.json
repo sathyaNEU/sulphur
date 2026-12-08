@@ -31,19 +31,19 @@
  },
  "call": "East Passage and North Arm",
  "combine": {
-  "East Passage": 1.44,
+  "East Passage": 1.43,
   "Harbour Entrance": 0.93,
-  "Inner Basin": 0.71,
+  "Inner Basin": 0.7,
   "Kelp Bay": -0.05,
   "Main Channel": 1.12,
   "Marina Approach": -0.4,
   "North Arm": 3.71,
   "Outer Banks": -0.33,
-  "Southern Reach": 0.38
+  "Southern Reach": 0.37
  },
  "combine family": {
   "East Passage": [
-   1.29,
+   1.24,
    1.62
   ],
   "Harbour Entrance": [
@@ -51,32 +51,32 @@
    1.04
   ],
   "Inner Basin": [
-   0.53,
-   0.96
+   0.52,
+   1.03
   ],
   "Kelp Bay": [
-   -0.23,
+   -0.6,
    0.15
   ],
   "Main Channel": [
-   0.99,
+   0.98,
    1.28
   ],
   "Marina Approach": [
    -0.53,
-   -0.24
+   -0.25
   ],
   "North Arm": [
    3.19,
    4.17
   ],
   "Outer Banks": [
-   -0.42,
-   -0.22
+   -0.43,
+   -0.18
   ],
   "Southern Reach": [
-   0.23,
-   0.58
+   0.22,
+   0.57
   ]
  },
  "conventions": {
@@ -92,7 +92,9 @@
   ],
   "check slice reset": 12.62,
   "climate first season": 1965,
+  "controller and AIS draw": 1.15,
   "cut-off dawn": 12.1,
+  "disconnect volts": 11.8,
   "factory pair": [
    11.85,
    12.15
@@ -104,8 +106,11 @@
    12.4
   ],
   "low lantern dawn": 12.3,
+  "pair fit dusk": 12.75,
   "pair grid": 0.01,
   "piled buoys": 18,
+  "rest volts empty": 11.75,
+  "rest volts full": 12.8,
   "restore margin": 0.1,
   "restore range": [
    11.9,
@@ -117,11 +122,14 @@
    36,
    96
   ],
+  "volts per unit charge": 1.05,
   "works in service": "1 December 2027",
   "yield ceiling": [
    12.72,
    12.65
-  ]
+  ],
+  "yield exposure floor": 0.3,
+  "yield panel factor": 1.6
  },
  "darkness hours 2027-28": 4331.9,
  "districts": [
@@ -171,23 +179,23 @@
   "Swanwick restore median": 12.57
  },
  "effort R5": {
-  "East Passage mon": 3081.401092021836,
+  "East Passage mon": 3073.2502724447777,
   "East Passage monw": 2324.233159883288,
-  "Harbour Entrance mon": 1217.4443203003282,
+  "Harbour Entrance mon": 1213.9363026285598,
   "Harbour Entrance monw": 1058.1001299201157,
-  "Inner Basin mon": 3924.8053685327777,
-  "Inner Basin monw": 3355.594135825494,
-  "Kelp Bay mon": 4254.4868370411405,
+  "Inner Basin mon": 3913.3736334423147,
+  "Inner Basin monw": 3312.344135825494,
+  "Kelp Bay mon": 4238.482657870847,
   "Kelp Bay monw": 4311.143047226423,
-  "Main Channel mon": 1461.8275074417736,
+  "Main Channel mon": 1456.1364364838073,
   "Main Channel monw": 1156.9283382289073,
-  "Marina Approach mon": 4939.341637046742,
-  "Marina Approach monw": 4220.061722738357,
-  "North Arm mon": 540.2977660172398,
+  "Marina Approach mon": 4924.693632013605,
+  "Marina Approach monw": 4191.351722738356,
+  "North Arm mon": 539.5917372881414,
   "North Arm monw": 354.3811841585099,
-  "Outer Banks mon": 5812.373761089896,
+  "Outer Banks mon": 5790.445978652981,
   "Outer Banks monw": 5442.752515478023,
-  "Southern Reach mon": 5422.480379842484,
+  "Southern Reach mon": 5407.118321214887,
   "Southern Reach monw": 5090.963081660733
  },
  "effort R6": {
@@ -243,7 +251,7 @@
   }
  },
  "monitored lanterns": 250,
- "nearest approach": 0.239,
+ "nearest approach": 0.14,
  "outages found": 267,
  "outages logged": 2563,
  "outages reported": 2296,
@@ -267,6 +275,290 @@
   }
  },
  "rejected": "Harbour Entrance and Main Channel",
+ "repair": {
+  "2027-28 added whole": {
+   "East Passage": 3081.4,
+   "Harbour Entrance": 1217.4,
+   "Inner Basin": 3924.8,
+   "Kelp Bay": 4254.5,
+   "Main Channel": 1461.8,
+   "Marina Approach": 4939.3,
+   "North Arm": 540.3,
+   "Outer Banks": 5812.4,
+   "Southern Reach": 5422.5
+  },
+  "2027-28 expected fault hours": {
+   "East Passage": 524.8,
+   "Harbour Entrance": 350.6,
+   "Inner Basin": 213.5,
+   "Kelp Bay": 205.5,
+   "Main Channel": 528.0,
+   "Marina Approach": 616.5,
+   "North Arm": 345.6,
+   "Outer Banks": 664.2,
+   "Southern Reach": 608.2
+  },
+  "2027-28 save and disconnect hours": {
+   "East Passage": 2556.6,
+   "Harbour Entrance": 866.8,
+   "Inner Basin": 3711.3,
+   "Kelp Bay": 4049.0,
+   "Main Channel": 933.8,
+   "Marina Approach": 4322.8,
+   "North Arm": 194.7,
+   "Outer Banks": 5148.1,
+   "Southern Reach": 4814.3
+  },
+  "LIT-only pairs changed": {
+   "12.70": 2,
+   "12.75": 2
+  },
+  "district factor": {
+   "call": "East Passage and North Arm",
+   "combine": {
+    "East Passage": 1.323,
+    "Harbour Entrance": 0.941,
+    "Inner Basin": 0.841,
+    "Kelp Bay": -0.569,
+    "Main Channel": 1.148,
+    "Marina Approach": -0.379,
+    "North Arm": 3.796,
+    "Outer Banks": -0.322,
+    "Southern Reach": 0.264
+   },
+   "general chance": {
+    "East Passage": 0.0256,
+    "Harbour Entrance": 0.0219,
+    "Inner Basin": 0.0188,
+    "Kelp Bay": 0.0313,
+    "Main Channel": 0.0176,
+    "Marina Approach": 0.0219,
+    "North Arm": 0.0218,
+    "Outer Banks": 0.0217,
+    "Southern Reach": 0.0246
+   },
+   "hours an outage": {
+    "East Passage": 280.0,
+    "Harbour Entrance": 64.7,
+    "Inner Basin": 202.2,
+    "Kelp Bay": 144.7,
+    "Main Channel": 73.4,
+    "Marina Approach": 195.4,
+    "North Arm": 594.5,
+    "Outer Banks": 126.6,
+    "Southern Reach": 261.7
+   },
+   "inside": {
+    "mdt": 9,
+    "win": 9
+   },
+   "margin": 0.175,
+   "pilot chance": 0.2267,
+   "third": "Main Channel",
+   "year just ended": {
+    "East Passage": 886.9,
+    "Harbour Entrance": 830.5,
+    "Inner Basin": 1955.5,
+    "Kelp Bay": 9363.3,
+    "Main Channel": 937.0,
+    "Marina Approach": 14619.0,
+    "North Arm": 48867.7,
+    "Outer Banks": 2278.3,
+    "Southern Reach": 7646.0
+   }
+  },
+  "log-drop capacity over the golden's": 1.0773,
+  "median-ratio yield over the golden's": {
+   "mean": 0.9996,
+   "median": 0.9982
+  },
+  "one yield per watt": {
+   "F": 3.55,
+   "df": [
+    218,
+    54849
+   ],
+   "yield": 0.0499
+  },
+  "outcome-selected yield over the golden's": {
+   "5th": 0.546,
+   "mean": 0.908,
+   "median": 0.955
+  },
+  "pooled report chance": {
+   "call": "East Passage and North Arm",
+   "combine": {
+    "East Passage": 1.411,
+    "Harbour Entrance": 1.139,
+    "Inner Basin": 0.679,
+    "Kelp Bay": -0.106,
+    "Main Channel": 1.411,
+    "Marina Approach": -0.43,
+    "North Arm": 3.576,
+    "Outer Banks": -0.344,
+    "Southern Reach": 0.342
+   },
+   "hours an outage": {
+    "East Passage": 308.6,
+    "Harbour Entrance": 93.7,
+    "Inner Basin": 177.5,
+    "Kelp Bay": 184.3,
+    "Main Channel": 111.3,
+    "Marina Approach": 190.3,
+    "North Arm": 574.8,
+    "Outer Banks": 123.2,
+    "Southern Reach": 271.6
+   },
+   "inside": {
+    "mdt": 7
+   },
+   "margin": 0.0,
+   "pilot check": {
+    "desk reports": 187,
+    "passages": 46891,
+    "pilot passages": 5867,
+    "pilot reports": 114,
+    "pilot share of passages": 0.1251
+   },
+   "third": "Main Channel"
+  },
+  "step 2 rival calls": {
+   "LIT-only pair 12.70, 2027-28": {
+    "call": "East Passage and North Arm",
+    "margin": 0.307,
+    "third": "Main Channel"
+   },
+   "log capacity, 2027-28": {
+    "call": "East Passage and North Arm",
+    "margin": 0.286,
+    "third": "Main Channel"
+   },
+   "median-ratio yield, 2027-28": {
+    "call": "East Passage and North Arm",
+    "margin": 0.301,
+    "third": "Main Channel"
+   },
+   "one yield per watt, 2027-28": {
+    "call": "East Passage and North Arm",
+    "margin": 0.169,
+    "third": "Main Channel"
+   },
+   "outcome-selected yield, 2027-28": {
+    "call": "East Passage and North Arm",
+    "margin": 0.336,
+    "third": "Harbour Entrance"
+   }
+  },
+  "step 2 rivals": {
+   "LIT-only pair 12.70, 2027-28": {
+    "East Passage": 3056.3,
+    "Harbour Entrance": 1213.9,
+    "Inner Basin": 3913.4,
+    "Kelp Bay": 4238.5,
+    "Main Channel": 1456.1,
+    "Marina Approach": 4924.7,
+    "North Arm": 539.6,
+    "Outer Banks": 5790.4,
+    "Southern Reach": 5399.1
+   },
+   "LIT-only pair 12.70, year just ended": {
+    "East Passage": 2243.4,
+    "Harbour Entrance": 1058.1,
+    "Inner Basin": 3312.3,
+    "Kelp Bay": 4311.1,
+    "Main Channel": 1156.9,
+    "Marina Approach": 4191.4,
+    "North Arm": 354.4,
+    "Outer Banks": 5442.8,
+    "Southern Reach": 5076.9
+   },
+   "log capacity, 2027-28": {
+    "East Passage": 2913.4,
+    "Harbour Entrance": 1080.0,
+    "Inner Basin": 3572.2,
+    "Kelp Bay": 3912.2,
+    "Main Channel": 1374.1,
+    "Marina Approach": 4564.3,
+    "North Arm": 496.8,
+    "Outer Banks": 5688.2,
+    "Southern Reach": 5254.7
+   },
+   "log capacity, year just ended": {
+    "East Passage": 2318.5,
+    "Harbour Entrance": 1054.9,
+    "Inner Basin": 3266.0,
+    "Kelp Bay": 4199.6,
+    "Main Channel": 1026.4,
+    "Marina Approach": 4186.2,
+    "North Arm": 339.3,
+    "Outer Banks": 5425.1,
+    "Southern Reach": 5041.5
+   },
+   "median-ratio yield, 2027-28": {
+    "East Passage": 3053.8,
+    "Harbour Entrance": 1203.3,
+    "Inner Basin": 4066.7,
+    "Kelp Bay": 4248.4,
+    "Main Channel": 1465.5,
+    "Marina Approach": 4925.2,
+    "North Arm": 526.7,
+    "Outer Banks": 5946.8,
+    "Southern Reach": 5390.6
+   },
+   "one yield per watt, 2027-28": {
+    "East Passage": 2834.5,
+    "Harbour Entrance": 1379.0,
+    "Inner Basin": 4177.1,
+    "Kelp Bay": 4523.0,
+    "Main Channel": 1510.3,
+    "Marina Approach": 5038.1,
+    "North Arm": 503.2,
+    "Outer Banks": 5227.4,
+    "Southern Reach": 5234.2
+   },
+   "outcome-selected yield, 2027-28": {
+    "East Passage": 3382.8,
+    "Harbour Entrance": 1760.9,
+    "Inner Basin": 4060.7,
+    "Kelp Bay": 4433.3,
+    "Main Channel": 1604.0,
+    "Marina Approach": 5623.2,
+    "North Arm": 614.7,
+    "Outer Banks": 6155.1,
+    "Southern Reach": 5759.4
+   }
+  },
+  "year just ended inside": {
+   "FAULT-night save hours": 9,
+   "no LVD-night save hours": 6
+  },
+  "year just ended with FAULT-night save hours": {
+   "East Passage": 2324.2,
+   "Harbour Entrance": 1058.1,
+   "Inner Basin": 3355.6,
+   "Kelp Bay": 4311.1,
+   "Main Channel": 1156.9,
+   "Marina Approach": 4220.1,
+   "North Arm": 354.4,
+   "Outer Banks": 5442.8,
+   "Southern Reach": 5091.0
+  },
+  "year just ended without LVD-night save hours": {
+   "East Passage": 2324.2,
+   "Harbour Entrance": 1058.1,
+   "Inner Basin": 2993.7,
+   "Kelp Bay": 3840.5,
+   "Main Channel": 1156.9,
+   "Marina Approach": 3841.9,
+   "North Arm": 354.4,
+   "Outer Banks": 5442.8,
+   "Southern Reach": 5091.0
+  },
+  "yield": {
+   "fleet median Ah per kWh/m2": 3.43,
+   "fleet median Ah per kWh/m2 per W": 0.0501
+  }
+ },
  "repair waits": {
   "East Passage": 1.13,
   "Harbour Entrance": 2.01,
@@ -368,12 +660,12 @@
    "combine": {
     "East Passage": -0.22,
     "Harbour Entrance": 0.9,
-    "Inner Basin": 0.98,
+    "Inner Basin": 0.97,
     "Kelp Bay": -1.58,
     "Main Channel": 0.59,
     "Marina Approach": 0.3,
     "North Arm": -0.49,
-    "Outer Banks": -1.06,
+    "Outer Banks": -1.07,
     "Southern Reach": 0.42
    },
    "figures": {
@@ -400,23 +692,23 @@
      "Southern Reach": 345.8
     },
     "mon": {
-     "East Passage": 1450,
-     "Harbour Entrance": 1143,
-     "Inner Basin": 3817,
-     "Kelp Bay": 4098,
-     "Main Channel": 892,
-     "Marina Approach": 4837,
+     "East Passage": 1447,
+     "Harbour Entrance": 1140,
+     "Inner Basin": 3806,
+     "Kelp Bay": 4083,
+     "Main Channel": 890,
+     "Marina Approach": 4823,
      "North Arm": 502,
-     "Outer Banks": 3504,
-     "Southern Reach": 3254
+     "Outer Banks": 3492,
+     "Southern Reach": 3245
     },
     "monw": {
      "East Passage": 587,
      "Harbour Entrance": 851,
-     "Inner Basin": 3057,
+     "Inner Basin": 3042,
      "Kelp Bay": 4197,
      "Main Channel": 519,
-     "Marina Approach": 4071,
+     "Marina Approach": 4038,
      "North Arm": 339,
      "Outer Banks": 628,
      "Southern Reach": 561
@@ -438,7 +730,7 @@
     "mdt": 2,
     "mon": 5,
     "monw": 3,
-    "win": 1
+    "win": 2
    },
    "rates": [
     0.456,
@@ -450,11 +742,11 @@
    "call": "Harbour Entrance and Inner Basin",
    "combine": {
     "East Passage": -0.67,
-    "Harbour Entrance": 1.11,
-    "Inner Basin": 1.59,
+    "Harbour Entrance": 1.1,
+    "Inner Basin": 1.58,
     "Kelp Bay": -1.55,
     "Main Channel": 0.38,
-    "Marina Approach": 0.96,
+    "Marina Approach": 0.95,
     "North Arm": -1.26,
     "Outer Banks": -1.63,
     "Southern Reach": -0.94
@@ -484,14 +776,14 @@
     },
     "mon": {
      "East Passage": 525,
-     "Harbour Entrance": 1370,
-     "Inner Basin": 4949,
-     "Kelp Bay": 5590,
+     "Harbour Entrance": 1366,
+     "Inner Basin": 4935,
+     "Kelp Bay": 5568,
      "Main Channel": 528,
-     "Marina Approach": 6468,
+     "Marina Approach": 6448,
      "North Arm": 346,
-     "Outer Banks": 813,
-     "Southern Reach": 680
+     "Outer Banks": 812,
+     "Southern Reach": 679
     },
     "monw": {
      "East Passage": 587,
@@ -518,7 +810,7 @@
    },
    "inside": {
     "cnt": 9,
-    "mdt": 1,
+    "mdt": 3,
     "mon": 2,
     "monw": 1,
     "win": 1
@@ -534,12 +826,12 @@
    "combine": {
     "East Passage": 7.54,
     "Harbour Entrance": 5.94,
-    "Inner Basin": 6.75,
-    "Kelp Bay": 19.62,
-    "Main Channel": 5.05,
+    "Inner Basin": 6.73,
+    "Kelp Bay": 19.61,
+    "Main Channel": 5.04,
     "Marina Approach": 6.39,
     "North Arm": 16.76,
-    "Outer Banks": 3.86,
+    "Outer Banks": 3.85,
     "Southern Reach": 4.43
    },
    "figures": {
@@ -566,26 +858,26 @@
      "Southern Reach": 742.7
     },
     "mon": {
-     "East Passage": 5134,
-     "Harbour Entrance": 3146,
-     "Inner Basin": 8056,
-     "Kelp Bay": 8361,
-     "Main Channel": 2558,
-     "Marina Approach": 10413,
-     "North Arm": 1645,
-     "Outer Banks": 7570,
-     "Southern Reach": 7382
+     "East Passage": 5120,
+     "Harbour Entrance": 3134,
+     "Inner Basin": 8032,
+     "Kelp Bay": 8329,
+     "Main Channel": 2546,
+     "Marina Approach": 10380,
+     "North Arm": 1640,
+     "Outer Banks": 7540,
+     "Southern Reach": 7360
     },
     "monw": {
-     "East Passage": 6359,
-     "Harbour Entrance": 4872,
-     "Inner Basin": 14339,
-     "Kelp Bay": 14895,
-     "Main Channel": 2965,
-     "Marina Approach": 18029,
+     "East Passage": 6332,
+     "Harbour Entrance": 4820,
+     "Inner Basin": 14238,
+     "Kelp Bay": 14767,
+     "Main Channel": 2911,
+     "Marina Approach": 17877,
      "North Arm": 1759,
-     "Outer Banks": 9879,
-     "Southern Reach": 9712
+     "Outer Banks": 9802,
+     "Southern Reach": 9672
     },
     "win": {
      "East Passage": 3824,
@@ -732,23 +1024,23 @@
      "Southern Reach": 226.1
     },
     "mon": {
-     "East Passage": 1253,
-     "Harbour Entrance": 492,
-     "Inner Basin": 1715,
-     "Kelp Bay": 2394,
-     "Main Channel": 856,
-     "Marina Approach": 2610,
+     "East Passage": 1251,
+     "Harbour Entrance": 491,
+     "Inner Basin": 1711,
+     "Kelp Bay": 2385,
+     "Main Channel": 854,
+     "Marina Approach": 2604,
      "North Arm": 347,
-     "Outer Banks": 4393,
-     "Southern Reach": 4117
+     "Outer Banks": 4377,
+     "Southern Reach": 4106
     },
     "monw": {
      "East Passage": 2324,
      "Harbour Entrance": 1058,
-     "Inner Basin": 3356,
+     "Inner Basin": 3312,
      "Kelp Bay": 4311,
      "Main Channel": 1157,
-     "Marina Approach": 4220,
+     "Marina Approach": 4191,
      "North Arm": 354,
      "Outer Banks": 5443,
      "Southern Reach": 5091
@@ -767,10 +1059,10 @@
    },
    "inside": {
     "cnt": 9,
-    "mdt": 1,
+    "mdt": 2,
     "mon": 1,
     "monw": 9,
-    "win": 1
+    "win": 2
    },
    "rates": [
     0.456,
@@ -783,12 +1075,12 @@
    "combine": {
     "East Passage": 3.8,
     "Harbour Entrance": 2.83,
-    "Inner Basin": 1.92,
+    "Inner Basin": 1.91,
     "Kelp Bay": 9.47,
-    "Main Channel": 2.69,
+    "Main Channel": 2.68,
     "Marina Approach": 1.86,
     "North Arm": 7.44,
-    "Outer Banks": 1.31,
+    "Outer Banks": 1.3,
     "Southern Reach": 1.34
    },
    "figures": {
@@ -815,23 +1107,23 @@
      "Southern Reach": 401.0
     },
     "mon": {
-     "East Passage": 3081,
-     "Harbour Entrance": 1217,
-     "Inner Basin": 3925,
-     "Kelp Bay": 4254,
-     "Main Channel": 1462,
-     "Marina Approach": 4939,
+     "East Passage": 3073,
+     "Harbour Entrance": 1214,
+     "Inner Basin": 3913,
+     "Kelp Bay": 4238,
+     "Main Channel": 1456,
+     "Marina Approach": 4925,
      "North Arm": 540,
-     "Outer Banks": 5812,
-     "Southern Reach": 5422
+     "Outer Banks": 5790,
+     "Southern Reach": 5407
     },
     "monw": {
      "East Passage": 2324,
      "Harbour Entrance": 1058,
-     "Inner Basin": 3356,
+     "Inner Basin": 3312,
      "Kelp Bay": 4311,
      "Main Channel": 1157,
-     "Marina Approach": 4220,
+     "Marina Approach": 4191,
      "North Arm": 354,
      "Outer Banks": 5443,
      "Southern Reach": 5091
@@ -866,13 +1158,13 @@
    "combine": {
     "East Passage": 0.67,
     "Harbour Entrance": 0.91,
-    "Inner Basin": 0.7,
+    "Inner Basin": 0.69,
     "Kelp Bay": -0.06,
     "Main Channel": 0.8,
-    "Marina Approach": -0.39,
+    "Marina Approach": -0.4,
     "North Arm": 3.7,
     "Outer Banks": -1.04,
-    "Southern Reach": -0.1
+    "Southern Reach": -0.11
    },
    "figures": {
     "cnt": {
@@ -898,23 +1190,23 @@
      "Southern Reach": 275.8
     },
     "mon": {
-     "East Passage": 1488,
-     "Harbour Entrance": 1179,
-     "Inner Basin": 3906,
-     "Kelp Bay": 4204,
-     "Main Channel": 903,
-     "Marina Approach": 4950,
-     "North Arm": 505,
-     "Outer Banks": 3595,
-     "Southern Reach": 3332
+     "East Passage": 1485,
+     "Harbour Entrance": 1176,
+     "Inner Basin": 3894,
+     "Kelp Bay": 4188,
+     "Main Channel": 901,
+     "Marina Approach": 4936,
+     "North Arm": 504,
+     "Outer Banks": 3582,
+     "Southern Reach": 3323
     },
     "monw": {
      "East Passage": 587,
      "Harbour Entrance": 915,
-     "Inner Basin": 3555,
+     "Inner Basin": 3512,
      "Kelp Bay": 4566,
      "Main Channel": 519,
-     "Marina Approach": 4552,
+     "Marina Approach": 4522,
      "North Arm": 339,
      "Outer Banks": 628,
      "Southern Reach": 561
@@ -949,10 +1241,10 @@
    "combine": {
     "East Passage": -0.2,
     "Harbour Entrance": 0.87,
-    "Inner Basin": 0.3,
+    "Inner Basin": 0.29,
     "Kelp Bay": -1.8,
     "Main Channel": 0.6,
-    "Marina Approach": -0.64,
+    "Marina Approach": -0.65,
     "North Arm": -1.84,
     "Outer Banks": -1.1,
     "Southern Reach": -1.08
@@ -981,23 +1273,23 @@
      "Southern Reach": 149.1
     },
     "mon": {
-     "East Passage": 1488,
-     "Harbour Entrance": 1179,
-     "Inner Basin": 3906,
-     "Kelp Bay": 4204,
-     "Main Channel": 903,
-     "Marina Approach": 4950,
-     "North Arm": 505,
-     "Outer Banks": 3595,
-     "Southern Reach": 3332
+     "East Passage": 1485,
+     "Harbour Entrance": 1176,
+     "Inner Basin": 3894,
+     "Kelp Bay": 4188,
+     "Main Channel": 901,
+     "Marina Approach": 4936,
+     "North Arm": 504,
+     "Outer Banks": 3582,
+     "Southern Reach": 3323
     },
     "monw": {
      "East Passage": 587,
      "Harbour Entrance": 915,
-     "Inner Basin": 3555,
+     "Inner Basin": 3512,
      "Kelp Bay": 4566,
      "Main Channel": 519,
-     "Marina Approach": 4552,
+     "Marina Approach": 4522,
      "North Arm": 339,
      "Outer Banks": 628,
      "Southern Reach": 561
@@ -1027,6 +1319,12 @@
    ],
    "score": 30
   }
+ },
+ "slice": {
+  "fitted difference": 0.3335,
+  "maker difference": 0.0,
+  "nights": 3036,
+  "observed difference": 0.3636
  },
  "spells": 15896,
  "step 1 fit": {
@@ -1160,12 +1458,12 @@
   "mdt": {
    "East Passage": {
     "band": [
-     285.2,
-     349.0
+     264.9,
+     353.1
     ],
     "earned": [
-     269.56071105482755,
-     365.176393329279
+     239.13750424611231,
+     371.261034691022
     ],
     "golden": 316.6,
     "raw": 316.58440249411717
@@ -1184,24 +1482,24 @@
    },
    "Inner Basin": {
     "band": [
-     166.8,
-     194.8
+     163.8,
+     209.9
     ],
     "earned": [
-     159.78707085231184,
-     201.633193654371
+     155.24891256843387,
+     224.32398507376087
     ],
     "golden": 180.9,
     "raw": 180.9293626883775
    },
    "Kelp Bay": {
     "band": [
-     171.7,
-     206.4
+     130.6,
+     214.6
     ],
     "earned": [
-     163.29504369388206,
-     215.14800842159718
+     101.64577138916307,
+     227.47786288254093
     ],
     "golden": 188.6,
     "raw": 188.6402191364385
@@ -1256,12 +1554,12 @@
    },
    "Southern Reach": {
     "band": [
-     259.0,
-     294.6
+     254.8,
+     295.5
     ],
     "earned": [
-     250.70893446331297,
-     304.0015838784997
+     244.46671958075473,
+     305.25002685501124
     ],
     "golden": 275.8,
     "raw": 275.7564626142897
@@ -1270,111 +1568,111 @@
   "mon": {
    "East Passage": {
     "band": [
-     2842,
-     3389
+     2813,
+     3384
     ],
     "earned": [
-     2722.5842263639206,
-     3542.1913430474574
+     2683.8047431245964,
+     3538.9259751332165
     ],
-    "golden": 3081,
-    "raw": 3081.401092021836
+    "golden": 3073,
+    "raw": 3073.2502724447777
    },
    "Harbour Entrance": {
     "band": [
-     1022,
-     1368
+     1019,
+     1364
     ],
     "earned": [
-     925.2946668565963,
-     1442.826675269811
+     922.968980151104,
+     1438.406534190085
     ],
-    "golden": 1217,
-    "raw": 1217.4443203003282
+    "golden": 1214,
+    "raw": 1213.9363026285598
    },
    "Inner Basin": {
     "band": [
-     3665,
-     4287
+     3645,
+     4322
     ],
     "earned": [
-     3535.319131174701,
-     4466.869306504209
+     3510.875911694554,
+     4524.823863500027
     ],
-    "golden": 3925,
-    "raw": 3924.8053685327777
+    "golden": 3913,
+    "raw": 3913.3736334423147
    },
    "Kelp Bay": {
     "band": [
-     4011,
-     4569
+     3996,
+     4552
     ],
     "earned": [
-     3889.514661992357,
-     4725.729799135389
+     3874.953074496434,
+     4707.862981604705
     ],
-    "golden": 4254,
-    "raw": 4254.4868370411405
+    "golden": 4238,
+    "raw": 4238.482657870847
    },
    "Main Channel": {
     "band": [
-     1245,
-     1699
+     1241,
+     1692
     ],
     "earned": [
-     1137.2819790429585,
-     1816.9892186004865
+     1133.5688246250052,
+     1809.1336432466462
     ],
-    "golden": 1462,
-    "raw": 1461.8275074417736
+    "golden": 1456,
+    "raw": 1456.1364364838073
    },
    "Marina Approach": {
     "band": [
-     4667,
-     5308
+     4653,
+     5292
     ],
     "earned": [
-     4531.558252506875,
-     5491.102072987867
+     4518.292029833825,
+     5474.584416403728
     ],
-    "golden": 4939,
-    "raw": 4939.341637046742
+    "golden": 4925,
+    "raw": 4924.693632013605
    },
    "North Arm": {
     "band": [
      276,
-     870
+     868
     ],
     "earned": [
-     144.96970503916128,
-     1033.609055063383
+     145.69731648574526,
+     1031.1140542047967
     ],
     "golden": 540,
-    "raw": 540.2977660172398
+    "raw": 539.5917372881414
    },
    "Outer Banks": {
     "band": [
-     5544,
-     6094
+     5490,
+     6236
     ],
     "earned": [
-     5410.126409970599,
-     6234.368587724495
+     5340.5283757846355,
+     6457.5612324529775
     ],
-    "golden": 5812,
-    "raw": 5812.373761089896
+    "golden": 5790,
+    "raw": 5790.445978652981
    },
    "Southern Reach": {
     "band": [
-     5134,
-     5823
+     5099,
+     5811
     ],
     "earned": [
-     4990.8719143995895,
-     6023.203746513183
+     4946.025119547987,
+     6012.0972099367345
     ],
-    "golden": 5422,
-    "raw": 5422.480379842484
+    "golden": 5407,
+    "raw": 5407.118321214887
    }
   },
   "monw": {
@@ -1404,15 +1702,15 @@
    },
    "Inner Basin": {
     "band": [
-     3235,
-     3457
+     3191,
+     3412
     ],
     "earned": [
-     3175.0115408679717,
-     3487.7899937862926
+     3131.7615408679703,
+     3444.539993786293
     ],
-    "golden": 3356,
-    "raw": 3355.594135825494
+    "golden": 3312,
+    "raw": 3312.344135825494
    },
    "Kelp Bay": {
     "band": [
@@ -1440,15 +1738,15 @@
    },
    "Marina Approach": {
     "band": [
-     3995,
-     4439
+     3966,
+     4410
     ],
     "earned": [
-     3883.1989692687275,
-     4547.510153488196
+     3854.488969268729,
+     4518.800153488199
     ],
-    "golden": 4220,
-    "raw": 4220.061722738357
+    "golden": 4191,
+    "raw": 4191.351722738356
    },
    "North Arm": {
     "band": [
@@ -1490,12 +1788,12 @@
   "win": {
    "East Passage": {
     "band": [
-     906,
-     1124
+     836,
+     1138
     ],
     "earned": [
-     853.7683827857571,
-     1179.15085096528
+     748.872501841198,
+     1200.1300271541916
     ],
     "golden": 1013,
     "raw": 1012.6316134846554
@@ -1514,24 +1812,24 @@
    },
    "Inner Basin": {
     "band": [
-     1643,
-     1886
+     1615,
+     2024
     ],
     "earned": [
-     1583.0171731076484,
-     1946.8528576864082
+     1541.6359329478241,
+     2153.759058485529
     ],
     "golden": 1763,
     "raw": 1763.1129794890855
    },
    "Kelp Bay": {
     "band": [
-     11074,
-     13183
+     8496,
+     13699
     ],
     "earned": [
-     10560.200390239355,
-     13721.3704852798
+     6692.398674441971,
+     14494.930828439276
     ],
     "golden": 12104,
     "raw": 12104.382625851562
@@ -1586,12 +1884,12 @@
    },
    "Southern Reach": {
     "band": [
-     7602,
-     8378
+     7495,
+     8399
     ],
     "earned": [
-     7407.065844904303,
-     8570.400405098257
+     7247.216059262851,
+     8602.370362226546
     ],
     "golden": 7992,
     "raw": 7991.912350645551
@@ -1619,8 +1917,8 @@
    "combine": {
     "East Passage": 0.56,
     "Harbour Entrance": 0.75,
-    "Inner Basin": -0.32,
-    "Kelp Bay": -1.79,
+    "Inner Basin": -0.33,
+    "Kelp Bay": -1.8,
     "Main Channel": 0.92,
     "Marina Approach": -2.1,
     "North Arm": -2.39,
@@ -1647,9 +1945,9 @@
   "step 3 left out": {
    "call": "Main Channel and North Arm",
    "combine": {
-    "East Passage": 0.94,
+    "East Passage": 0.93,
     "Harbour Entrance": 1.01,
-    "Inner Basin": 0.68,
+    "Inner Basin": 0.67,
     "Kelp Bay": -0.11,
     "Main Channel": 1.16,
     "Marina Approach": -0.68,
@@ -1684,7 +1982,7 @@
     "Main Channel": 0.94,
     "Marina Approach": -2.14,
     "North Arm": -2.43,
-    "Outer Banks": -0.81,
+    "Outer Banks": -0.82,
     "Southern Reach": -1.4
    },
    "score": 38
@@ -1726,6 +2024,7 @@
    "outage rate with a Category 3 factor (freer)": 0.01,
    "repair waits from the last 3 years": 1.59,
    "repaired-on-the-spot share from the last 3 years": 0.01,
+   "the chance per passage with a district factor (fitted within each district)": 3.54,
    "traffic from the last 24 months": 3.1,
    "traffic from the last 36 months": 4.2,
    "traffic from the last 6 months": 15.14,
@@ -1734,17 +2033,26 @@
    "winter excess peaking 15 nights later": 32.64
   },
   "S2": {
+   "battery-save pair fitted on LIT nights only, dusk under 12.70 V": 1.11,
+   "battery-save pair fitted on LIT nights only, dusk under 12.75 V": 1.08,
    "battery-save pair on a 0.02 V grid": 31.17,
    "capacity falling in a straight line": 4.04,
+   "capacity from a straight line in the log of the overnight drop": 7.09,
    "climate seasons other than the station's full record": null,
    "each district's battery-save hours at either end of its 90 per cent interval": 2.71,
    "full nights cut at 12.75 and 12.40 V": 0.66,
+   "one yield per watt of panel rating for the fleet": 3.55,
    "the record's own level of battery-save hours carried forward": 13.85,
-   "yield from days that could not have passed 12.65 V": 0.9
+   "yield as the median ratio of the day's charge to its exposure": 0.21,
+   "yield from days that could not have passed 12.65 V": 0.9,
+   "yield on days chosen by their own next dusk under 12.65 V": 9.19
   },
   "admitted": {
+   "battery-save pair fitted on LIT nights only, dusk under 12.70 V": true,
+   "battery-save pair fitted on LIT nights only, dusk under 12.75 V": true,
    "battery-save pair on a 0.02 V grid": false,
    "capacity falling in a straight line": false,
+   "capacity from a straight line in the log of the overnight drop": false,
    "climate seasons other than the station's full record": false,
    "each district's battery-save hours at either end of its 90 per cent interval": true,
    "each fitted rate at either end of its 90 per cent interval": true,
@@ -1753,9 +2061,11 @@
    "full nights cut at 12.75 and 12.40 V": true,
    "no winter excess (pooled)": false,
    "one report chance for pilots and other traffic (pooled)": false,
+   "one yield per watt of panel rating for the fleet": false,
    "outage rate with a Category 3 factor (freer)": true,
    "repair waits from the last 3 years": true,
    "repaired-on-the-spot share from the last 3 years": true,
+   "the chance per passage with a district factor (fitted within each district)": true,
    "the record's own level of battery-save hours carried forward": false,
    "traffic from the last 24 months": false,
    "traffic from the last 36 months": false,
@@ -1763,7 +2073,9 @@
    "traffic from the last 96 months": false,
    "winter excess peaking 15 nights earlier": false,
    "winter excess peaking 15 nights later": false,
-   "yield from days that could not have passed 12.65 V": true
+   "yield as the median ratio of the day's charge to its exposure": true,
+   "yield from days that could not have passed 12.65 V": true,
+   "yield on days chosen by their own next dusk under 12.65 V": false
   }
  },
  "unmonitored lights": 586,
@@ -1850,29 +2162,29 @@
   "mon": {
    "cut (12.7, 12.32), exp, yield ceiling 12.65, step 0.01, fitted": {
     "figures": {
-     "East Passage": 3081,
-     "Harbour Entrance": 1167,
-     "Inner Basin": 3910,
-     "Kelp Bay": 4277,
-     "Main Channel": 1407,
-     "Marina Approach": 4969,
+     "East Passage": 3073,
+     "Harbour Entrance": 1163,
+     "Inner Basin": 3899,
+     "Kelp Bay": 4261,
+     "Main Channel": 1401,
+     "Marina Approach": 4954,
      "North Arm": 523,
-     "Outer Banks": 5801,
-     "Southern Reach": 5517
+     "Outer Banks": 5779,
+     "Southern Reach": 5501
     },
     "inside": 9
    },
    "cut (12.75, 12.4), exp, yield ceiling 12.72, step 0.01, fitted": {
     "figures": {
-     "East Passage": 3097,
-     "Harbour Entrance": 1218,
-     "Inner Basin": 4041,
-     "Kelp Bay": 4299,
-     "Main Channel": 1474,
-     "Marina Approach": 5014,
-     "North Arm": 547,
-     "Outer Banks": 5837,
-     "Southern Reach": 5440
+     "East Passage": 3089,
+     "Harbour Entrance": 1215,
+     "Inner Basin": 4029,
+     "Kelp Bay": 4283,
+     "Main Channel": 1468,
+     "Marina Approach": 4999,
+     "North Arm": 546,
+     "Outer Banks": 5815,
+     "Southern Reach": 5425
     },
     "inside": 9
    }
@@ -1882,10 +2194,10 @@
     "figures": {
      "East Passage": 2353,
      "Harbour Entrance": 1058,
-     "Inner Basin": 3361,
+     "Inner Basin": 3318,
      "Kelp Bay": 4311,
      "Main Channel": 1157,
-     "Marina Approach": 4220,
+     "Marina Approach": 4191,
      "North Arm": 354,
      "Outer Banks": 5443,
      "Southern Reach": 5091
@@ -1938,7 +2250,7 @@
    }
   }
  },
- "variants": 1541,
+ "variants": 2777,
  "wrong counts": {
   "last year's logged outages": {
    "East Passage": 3.0,
