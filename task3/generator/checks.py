@@ -495,7 +495,7 @@ def main():
            "%s %s against %s" % (n, "%.1f" % F["lost_2027"][n], "%.1f" % F["line"][n]) in SUB,
            "submission.md states %s's three figures with their bands and its lost revenue against the line" % n)
     PJ = json.load(open(os.path.join(TASK, "pipeline.json"), encoding="utf-8"))
-    ok("—" not in SUB and not re.search(r"\$\d", SUB) and "—" not in gtext_, "no em dash, no dollar sign "
+    ok("\u2014" not in SUB and not re.search(r"\$\d", SUB) and "\u2014" not in gtext_, "no em dash, no dollar sign "
        "before a digit")
     ok("\n|" not in SUB and "| --- |" not in SUB and "|---|" not in SUB, "no markdown table in submission.md")
     proc_ = re.compile(r"re-judge|judge|addendum|core\.py|precut|stump|architect|fork table|leak|rubric|run route|"
