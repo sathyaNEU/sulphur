@@ -37,9 +37,31 @@
  },
  "leak": {
   "mechanical": "REVIEW (leak.py exit 1): 9 REVIEW lines (author vocabulary 1, design-note vocabulary 3, ranking artifact 1, column names 3, describing content 1)",
-  "reader": null
+  "reader": "no leak (2026-12-08, one leak-reader on the stage 3 cut): question 1 none beyond Policy 412's and OP-07's definitions; 2 to 4 none; 5 definitions only, each the golden's reading; 6 the per-phase lockout, one part of step 2 only (ruled: the one-step shortcut that lands 2 of 12, checks.py R6). Realism note acted on: the ledger's cause weights moved off a round count (UNK 1,942 rows)"
  },
- "judge": null,
+ "judge": {
+  "pass1": {
+   "date": "2026-12-08",
+   "mode": "determinism (Holistic Audit v6, Step 0, Part A, Part B)",
+   "verdict": "DETERMINISTIC",
+   "disposition": "FIX_NOW",
+   "correctness": "correct",
+   "decision_reproduces": "yes",
+   "determinism": "pinned, no unpinned forks; 28 forks run",
+   "findings": [
+    "step 3 rebuilt 1.0 to 2.2 per cent high: an unstated grid phase (the golden's candidate starts run back from 1.99 minutes before the first call, that point included; the judge's from the call); reproduced in the house at 1.5 to 2.4 per cent; closed by naming the phase, with step 3's upper band edges at seven per cent and ten or more of the twelve inside",
+    "step 2 bands widened to the judge's rebuilds (Ash Creek 1 485, Mesquite Flat 2 1,185, Pinnacle 1 2,700, Turkey Creek 2 277, Cienega 1 from 1,450, Sand Tank 1 565)",
+    "step 2 sentences added: the prior's one update (most likely sizes on lockouts with ten calls or more, the start counted as three lockouts), the restart kept by likelihood, a lateral's active services, each share split over its out-sets; the rate behind 642.3 named",
+    "box: the summed posterior median or most likely start replaces the one-step fixes, which stay pinned in the steps and the Combine (median 289.9, most likely 197.4 on Turkey Creek 2; the year drawn jointly, seed 22401 stream 900: median 329.7, over 300 in 0.993)",
+    "gaps route: none where one service called"
+   ],
+   "notes": [
+    "Cienega 1's margin thin against the step 2 variants (a note only)",
+    "the first-report clock quoted beside the gaps pin (done in the Combine)"
+   ]
+  },
+  "pass2": null
+ },
  "paper_pair": 30.0,
  "effort": {
   "quick": 10.0,
@@ -181,7 +203,7 @@
    "note": "architecture 4 drawn on a new world (a rural electric cooperative's outage records conformed to SAIDI by circuit): CORE PASS level 4 and AUDIT PASS at seed 22401; DESIGN_NOTE.md rewritten, card v4 registered, prompt.txt drafted"
   }
  ],
- "resume": "stage 4: target.zip and golden.zip cut from the final rebuild (build.py --zip, deliver.py --zip); spawn the leak reader and the determinism judge (determinism mode, holistic.py task22 --mode determinism) together in the background, fix every finding in one generator pass, re-run gates.py task22 --full; then stage 5 (the pre-ship check in the note, READY)",
+ "resume": "stage 4: the judge's FIX_NOW made in one pass (blocks, bands, the box, the golden workbook's method sheet) with the pack rebuilt for the cause-code change; gates.py --full 0 FAIL; one re-judge licensed because the pack moved (the ledger's cause column), then stage 5",
  "approved": null,
  "submitted": null,
  "portal": {

@@ -447,11 +447,11 @@ gaps = [first_out[n] - MINS(r["opened_mst"]) for n, r in last.items() if r["devi
         and r["ticket_class"] == "UNPL" and n in first_out
         and dt.date.fromisoformat(r["opened_mst"][:10]) not in G["DECLARED"]]
 check("P7 the minutes to the phone, 1.99, measured from SCADA and the call log on the breaker lockouts and stated in "
-      "the method sheet", abs(float(np.median(gaps)) - G["S_LAG"]) < 0.005 and finds(r"plus the 1\.99 minutes", method),
+      "the method sheet", abs(float(np.median(gaps)) - G["S_LAG"]) < 0.005 and finds(r"from 1\.99 minutes before the first call", method),
       "median %.3f on %d lockouts" % (float(np.median(gaps)), len(gaps)))
 check("P8 the faults' clock: 755 breaker operations that reclosed and held outside declared days, smoothing and the "
-      "look-back stated", len(G["MOMENT"]) == 755 and finds(r"three-hour smoothing", method)
-      and finds(r"36 hours back on a 5-minute grid", method))
+      "look-back stated", len(G["MOMENT"]) == 755 and finds(r"each hour averaged with its two neighbours", method)
+      and finds(r"candidate starts every 5 minutes for 36 hours back", method))
 g_model = G["B_MODEL"]["golden"]
 check("P9 the share of calling left after confirmation is fitted from the pack, not the world's",
       abs(g_model["delta"] - C.DELTA) > 1e-6 and abs(g_model["delta"] / C.DELTA - 1.0) < 0.2,

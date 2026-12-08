@@ -365,19 +365,23 @@ def workbook(F, cm, ci_tot, n_int, path):
         ("Recloser lockouts", "Each circuit's laterals behind its banks put in three classes and each lockout given the "
                               "units that opened, by likelihood on the calls of every lockout in the archive (a lateral "
                               "that was out calls at the lockout's own rate, one that was not at %s a service; prior on "
-                              "one, two and three units %s, updated on lockouts with %d calls or more). %d starts from "
-                              "seed %d, stream 700 plus the circuit's place in alphabetical order. Customers "
-                              "interrupted: the expected services on the units that opened." % (
-                                  cv["stray rate"], ", ".join("%g" % x for x in cv["prior on units"]),
-                                  cv["prior updated on lockouts with calls"], cv["restarts"], cv["seed"])),
-        ("Calling", "Calls an hour from one household that has lost supply, by clock hour (00:00 to 05:00 pooled), "
-                    "weekday and weekend apart, with the share of it left once the outage is confirmed, fitted "
-                    "together on the later calls of the archive's fuse and transformer outages."),
+                              "one, two and three units %s, each split evenly over its sets of units). %d starts from "
+                              "seed %d, stream 700 plus the circuit's place in alphabetical order, the one kept with the "
+                              "highest likelihood; the prior then re-estimated once from the most likely number of units "
+                              "on lockouts with %d calls or more, the starting shares counted as three lockouts. "
+                              "Customers interrupted: the expected services on the units that opened, each lateral at "
+                              "its class probabilities." % (
+                                  cv["stray rate"], ", ".join("%g" % x for x in cv["prior on units"]), cv["restarts"],
+                                  cv["seed"], cv["prior updated on lockouts with calls"])),
+        ("Calling", "Calls an hour from one household that has lost supply, by clock hour, weekday and weekend apart "
+                    "from 05:00 and one rate for 00:00 to 05:00, with the share of it left once the outage is "
+                    "confirmed, fitted together on the later calls of the archive's fuse and transformer outages."),
         ("Starts", "For each recloser, fuse and transformer interruption, the expected minutes from the loss of supply "
                    "to the first call given the households behind the device: faults by hour of day from the breaker "
-                   "operations SCADA recorded (three-hour smoothing), %d hours back on a %d-minute grid, plus the "
-                   "%.2f minutes from a SCADA trip to its first call." % (
-                       cv["look back hours"], cv["grid minutes"], F["minutes to the phone where SCADA timed the trip"])),
+                   "operations SCADA recorded (each hour averaged with its two neighbours), candidate starts every %d "
+                   "minutes for %d hours back from %.2f minutes before the first call (the minutes from a SCADA trip "
+                   "to its first call), that point included." % (
+                       cv["grid minutes"], cv["look back hours"], F["minutes to the phone where SCADA timed the trip"])),
         ("Rounding", "Figures are carried unrounded; customer-minutes are shown to the minute and SAIDI to a tenth."),
     ]
     _hdr(ws, 4, ["Item", "Convention"], [18, 120], 20)

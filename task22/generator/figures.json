@@ -1254,7 +1254,7 @@
    ]
   },
   "step 2: calls to thirds": {
-   "inside": 3,
+   "inside": 4,
    "list": [
     "Ash Creek 1",
     "Mesquite Flat 2",
@@ -1457,7 +1457,7 @@
    ]
   },
   "step 2: third": {
-   "inside": 2,
+   "inside": 3,
    "list": [
     "Ash Creek 1",
     "Mesquite Flat 2",
@@ -1648,7 +1648,7 @@
    ]
   },
   "step 3: cut 5-8 from 22": {
-   "inside": 0,
+   "inside": 2,
    "list": [
     "Ash Creek 1",
     "Cienega 1",
@@ -1756,7 +1756,7 @@
    ]
   },
   "step 3: cut 5-9 from 0": {
-   "inside": 1,
+   "inside": 2,
    "list": [
     "Ash Creek 1",
     "Cienega 1",
@@ -2017,7 +2017,7 @@
    ]
   },
   "step 3: rate at the call's hour, cap 24h": {
-   "inside": 4,
+   "inside": 5,
    "list": [
     "Ash Creek 1",
     "Mesquite Flat 2",
@@ -2051,7 +2051,7 @@
    ]
   },
   "step 3: rate at the call's hour, cap 36h": {
-   "inside": 4,
+   "inside": 5,
    "list": [
     "Ash Creek 1",
     "Mesquite Flat 2",
@@ -3116,6 +3116,99 @@
   }
  },
  "share left after confirmation": 0.342,
+ "starts at a point of the posterior": {
+  "median": {
+   "fuse and transformer customer-minutes": {
+    "Ash Creek 1": 167793,
+    "Ash Creek 2": 118071,
+    "Cienega 1": 115314,
+    "Cienega 2": 112217,
+    "Mesquite Flat 1": 99882,
+    "Mesquite Flat 2": 111181,
+    "Pinnacle 1": 116060,
+    "Pinnacle 2": 90229,
+    "Sand Tank 1": 185244,
+    "Sand Tank 2": 113375,
+    "Turkey Creek 1": 118717,
+    "Turkey Creek 2": 198253
+   },
+   "inside": 0,
+   "list": [
+    "Ash Creek 1",
+    "Mesquite Flat 2",
+    "Pinnacle 1"
+   ],
+   "saidi": {
+    "Ash Creek 1": 454.9,
+    "Ash Creek 2": 230.1,
+    "Cienega 1": 244.1,
+    "Cienega 2": 248.4,
+    "Mesquite Flat 1": 163.3,
+    "Mesquite Flat 2": 441.2,
+    "Pinnacle 1": 325.5,
+    "Pinnacle 2": 108.5,
+    "Sand Tank 1": 185.0,
+    "Sand Tank 2": 225.9,
+    "Turkey Creek 1": 180.3,
+    "Turkey Creek 2": 289.9
+   }
+  },
+  "most likely": {
+   "fuse and transformer customer-minutes": {
+    "Ash Creek 1": 119768,
+    "Ash Creek 2": 74001,
+    "Cienega 1": 76924,
+    "Cienega 2": 81157,
+    "Mesquite Flat 1": 73197,
+    "Mesquite Flat 2": 71521,
+    "Pinnacle 1": 80440,
+    "Pinnacle 2": 60179,
+    "Sand Tank 1": 136669,
+    "Sand Tank 2": 75050,
+    "Turkey Creek 1": 80172,
+    "Turkey Creek 2": 129578
+   },
+   "inside": 0,
+   "list": [
+    "Ash Creek 1",
+    "Mesquite Flat 2"
+   ],
+   "saidi": {
+    "Ash Creek 1": 419.6,
+    "Ash Creek 2": 190.8,
+    "Cienega 1": 204.5,
+    "Cienega 2": 220.0,
+    "Mesquite Flat 1": 144.0,
+    "Mesquite Flat 2": 388.1,
+    "Pinnacle 1": 292.3,
+    "Pinnacle 2": 76.5,
+    "Sand Tank 1": 147.9,
+    "Sand Tank 2": 189.1,
+    "Turkey Creek 1": 148.4,
+    "Turkey Creek 2": 197.4
+   }
+  }
+ },
+ "starts drawn jointly": {
+  "5th and 95th percentiles": [
+   309.1,
+   352.4
+  ],
+  "circuit": "Turkey Creek 2",
+  "draws": 4000,
+  "lists on the draws' medians": [
+   "Ash Creek 1",
+   "Mesquite Flat 2",
+   "Pinnacle 1",
+   "Turkey Creek 2"
+  ],
+  "median": 329.7,
+  "over the line": 0.993,
+  "seed": [
+   22401,
+   900
+  ]
+ },
  "step 1 none": [
   "Cienega 1",
   "Mesquite Flat 1",
@@ -3187,7 +3280,7 @@
    "Ash Creek 1": {
     "band": [
      443,
-     471
+     485
     ],
     "golden": 457,
     "id": "banks_AshCreek1",
@@ -3208,7 +3301,7 @@
    },
    "Cienega 1": {
     "band": [
-     1460,
+     1450,
      1817
     ],
     "golden": 1557,
@@ -3242,7 +3335,7 @@
    "Mesquite Flat 2": {
     "band": [
      1067,
-     1164
+     1185
     ],
     "golden": 1100,
     "id": "banks_MesquiteFlat2",
@@ -3253,7 +3346,7 @@
    "Pinnacle 1": {
     "band": [
      2307,
-     2589
+     2700
     ],
     "golden": 2402,
     "id": "banks_Pinnacle1",
@@ -3275,7 +3368,7 @@
    "Sand Tank 1": {
     "band": [
      520,
-     554
+     565
     ],
     "golden": 537,
     "id": "banks_SandTank1",
@@ -3308,7 +3401,7 @@
    "Turkey Creek 2": {
     "band": [
      252,
-     275
+     277
     ],
     "golden": 260,
     "id": "banks_TurkeyCreek2",
@@ -3321,7 +3414,7 @@
    "Ash Creek 1": {
     "band": [
      181668,
-     192906
+     200397
     ],
     "golden": 187287,
     "id": "fuses_AshCreek1",
@@ -3332,7 +3425,7 @@
    "Ash Creek 2": {
     "band": [
      125898,
-     134512
+     139736
     ],
     "golden": 130594,
     "id": "fuses_AshCreek2",
@@ -3343,7 +3436,7 @@
    "Cienega 1": {
     "band": [
      124756,
-     132474
+     137618
     ],
     "golden": 128615,
     "id": "fuses_Cienega1",
@@ -3354,7 +3447,7 @@
    "Cienega 2": {
     "band": [
      119729,
-     129464
+     132074
     ],
     "golden": 123433,
     "id": "fuses_Cienega2",
@@ -3365,7 +3458,7 @@
    "Mesquite Flat 1": {
     "band": [
      108086,
-     118558
+     119230
     ],
     "golden": 111429,
     "id": "fuses_MesquiteFlat1",
@@ -3376,7 +3469,7 @@
    "Mesquite Flat 2": {
     "band": [
      122028,
-     130563
+     134609
     ],
     "golden": 125802,
     "id": "fuses_MesquiteFlat2",
@@ -3387,7 +3480,7 @@
    "Pinnacle 1": {
     "band": [
      123199,
-     133920
+     135901
     ],
     "golden": 127010,
     "id": "fuses_Pinnacle1",
@@ -3398,7 +3491,7 @@
    "Pinnacle 2": {
     "band": [
      96240,
-     102194
+     106162
     ],
     "golden": 99217,
     "id": "fuses_Pinnacle2",
@@ -3409,7 +3502,7 @@
    "Sand Tank 1": {
     "band": [
      194740,
-     206787
+     214818
     ],
     "golden": 200764,
     "id": "fuses_SandTank1",
@@ -3420,7 +3513,7 @@
    "Sand Tank 2": {
     "band": [
      123894,
-     131558
+     136667
     ],
     "golden": 127726,
     "id": "fuses_SandTank2",
@@ -3431,7 +3524,7 @@
    "Turkey Creek 1": {
     "band": [
      127420,
-     135441
+     140700
     ],
     "golden": 131495,
     "id": "fuses_TurkeyCreek1",
@@ -3442,7 +3535,7 @@
    "Turkey Creek 2": {
     "band": [
      220643,
-     234292
+     243391
     ],
     "golden": 227468,
     "id": "fuses_TurkeyCreek2",

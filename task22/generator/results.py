@@ -79,10 +79,30 @@ def says(names):
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
-def stated_band(g, lo, hi):
+def stated_band(g, lo, hi, up=0.03):
     """The band the answer blocks state: the battery's span and every rival the step's own record admits, never under
-    three per cent of the figure each side, rounded outward to whole units."""
-    return [int(math.floor(min(lo, g - 0.03 * abs(g)))), int(math.ceil(max(hi, g + 0.03 * abs(g))))]
+    three per cent of the figure below it and `up` above it, rounded outward to whole units."""
+    return [int(math.floor(min(lo, g - 0.03 * abs(g)))), int(math.ceil(max(hi, g + up * abs(g))))]
+
+
+# The stated bands' edges beyond the battery, from the determinism judge's rebuilds at stage 4 (2026-12-08).
+# Step 3's upper edge carries seven per cent: the golden's 5-minute grid starts on the point 1.99 minutes before the
+# first call, and a grid started at the call itself or a finer one runs 1.5 to 2.4 per cent higher, on top of the valid
+# routes' own spread (up to 6.4 per cent above). Step 2's edges carry the judge's rebuilds of readings a run may take:
+# the prior held at its starting shares (Ash Creek 1 480), the stray rate at 0.005 and an even prior in another rebuild
+# (Mesquite Flat 2 1,182; Pinnacle 1 2,637 and 2,697), repeat outage reports counted (Turkey Creek 2 277), and a
+# margin under the most likely out-set (Cienega 1) and over the stray rate at 0.005 (Sand Tank 1).
+UPPER_FLOOR = {"1": 0.03, "2": 0.03, "3": 0.07}
+EDGES = {"2": {"Ash Creek 1": (None, 485), "Mesquite Flat 2": (None, 1185), "Pinnacle 1": (None, 2700),
+               "Turkey Creek 2": (None, 277), "Cienega 1": (1450, None), "Sand Tank 1": (None, 565)}}
+
+
+def band_of(st, name, g, lo, hi):
+    b = stated_band(g, lo, hi, UPPER_FLOOR[st])
+    e = EDGES.get(st, {}).get(name)
+    if e:
+        b = [b[0] if e[0] is None else min(b[0], e[0]), b[1] if e[1] is None else max(b[1], e[1])]
+    return b
 
 
 def rows(path):
@@ -225,7 +245,7 @@ def main():
     stepfig = {"1": {}, "2": {}, "3": {}}
     for fid, (st, c, f) in by_id.items():
         g = f["golden"]
-        stepfig[st][NAMES[c]] = {"golden": r0(g), "raw": r3(g), "band": stated_band(g, f["band"][0], f["band"][1]),
+        stepfig[st][NAMES[c]] = {"golden": r0(g), "raw": r3(g), "band": band_of(st, NAMES[c], g, f["band"][0], f["band"][1]),
                                  "ledger": r0(ledger_of[st][c]), "id": fid,
                                  "sentence": "on the list" if NAMES[c] in gcall else "off the list"}
     fig["steps"] = stepfig
@@ -422,6 +442,62 @@ def main():
         j = int(np.argmin(np.abs(x - LINE)))
         pert.append({"input": name, "answer": listed(G, x), "nearest": NAMES[j], "saidi": r1(x[j])})
     fig["perturbations"] = pert
+
+    # ------------------------------------------------------------------ each start at its posterior median or mode
+    # The box's second tempting wrong approach: each outage dated at the median or the most likely point of its start's
+    # posterior instead of the mean, summed. The posterior is core.py's lag_posterior for the golden model, rebuilt here
+    # with its weights (its mean is asserted to be the golden's start); the bank lockouts' starts are dated the same way
+    # at their expected customers interrupted. Against it, the year's total drawn jointly from every outage's posterior.
+    g0 = G["B_MODEL"]["golden"]
+    cum0 = np.concatenate([[0.0], np.cumsum(g0["h"][g0["hb"]])])
+    kk = np.arange(0, int(g0["horizon"] / 5.0) + 1) * 5.0
+    rl0 = G["r_lag"]("golden", "golden")
+
+    def posterior(i, n):
+        t1 = G["EV"][i]["created"] - g0["react"]
+        s = t1 - kk
+        s = s[s >= 0]
+        hs = np.interp(s, G["HGRID"], cum0)
+        w = g0["prior"][((s / 60.0) % 24).astype(int)] * np.exp(-n * (hs[0] - hs))
+        return g0["react"] + kk[:len(s)], w / w.sum()
+
+    post = {}
+    for i in G["F_RY"]:
+        post[i] = (G["N_F"][i],) + posterior(i, G["N_F"][i])
+        assert abs(float((post[i][1] * post[i][2]).sum()) - G["F_LAG"]["golden"][i]) < 1e-6, i
+    for i in G["R_RY"]:
+        n = max(G["P_ALL"]["golden"][i], 1.0)
+        post[i] = (G["P_ALL"]["golden"][i],) + posterior(i, n)
+        assert abs(float((post[i][1] * post[i][2]).sum()) - rl0[i]) < 1e-6, i
+
+    def at(pick):
+        lag = {i: pick(l, w) for i, (_, l, w) in post.items()}
+        fcm = G["by_circuit"](G["F_RY"], lambda i: G["N_F"][i] * (G["EV"][i]["dur"] + lag[i]))
+        bcm = G["by_circuit"](G["R_RY"], lambda i: G["P_ALL"]["golden"][i] * (G["EV"][i]["dur"] + lag[i]))
+        x = (S_GOLD + bcm + fcm) / G["NCUST"]
+        return {"saidi": {NAMES[c]: r1(x[c]) for c in range(NC)}, "list": listed(G, x),
+                "fuse and transformer customer-minutes": {NAMES[c]: r0(fcm[c]) for c in range(NC)},
+                "inside": bandcount("3", fcm)}
+
+    fig["starts at a point of the posterior"] = {
+        "median": at(lambda l, w: float(l[int(np.searchsorted(np.cumsum(w), 0.5))])),
+        "most likely": at(lambda l, w: float(l[int(np.argmax(w))]))}
+    DRAW_SEED, DRAWS = [int(G["SEED"]), 900], 4000
+    rng = np.random.default_rng(DRAW_SEED)
+    tot = np.zeros((DRAWS, NC))
+    for c in range(NC):
+        tot[:, c] = S_GOLD[c]
+    for i, (n, l, w) in sorted(post.items()):
+        c = G["EV"][i]["c"]
+        tot[:, c] += n * (G["EV"][i]["dur"] + l[rng.choice(len(w), size=DRAWS, p=w)])
+    tot = tot / G["NCUST"][None, :]
+    tk = NAMES.index("Turkey Creek 2")
+    fig["starts drawn jointly"] = {"seed": DRAW_SEED, "draws": DRAWS, "circuit": "Turkey Creek 2",
+                                   "median": r1(np.median(tot[:, tk])),
+                                   "5th and 95th percentiles": [r1(np.percentile(tot[:, tk], 5)),
+                                                                r1(np.percentile(tot[:, tk], 95))],
+                                   "over the line": r3(float((tot[:, tk] > LINE).mean())),
+                                   "lists on the draws' medians": listed(G, np.median(tot, 0))}
 
     # ------------------------------------------------------------------ v6 prices on the pack
     prices = {"golden": price("golden", "golden"), "S1": price("face", "golden"), "S2": price("golden", "recorded"),
