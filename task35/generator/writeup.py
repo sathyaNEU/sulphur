@@ -12,6 +12,7 @@ G, S1, S2, S3, B, RM = F["graded"], F["step 1"], F["step 2"], F["step 3"], F["br
 M = ["s104", "s117", "s122", "s131", "s140", "s153"]
 PLAIN = {"2025-26, calendar-month levels beside the chain series": "the 2025-26 calendar-month levels",
          "reverse-order baseline, 20 min, any value": "the reverse-order baseline at 20 minutes and any value",
+         "a week either side, 20 min, any value": "a week either side at 20 minutes and any value",
          "chain total as booked in (placed back 0 days)": "and the chain total as booked in"}
 BAT, A = F["battery"], F["assembly"]
 
@@ -64,7 +65,7 @@ def main():
     for c, s in zip("abc", ("s104", "s122", "s131")):
         w("   %s. %s %s per cent (%s)." % (c, s, n(G["q_" + s]["golden"], 3), bnd("q_" + s, 3)))
     w("2. Value of the exchange refunds paid in 2026, thousands of pounds:")
-    for c, s in zip("abc", ("s117", "s122", "s153")):
+    for c, s in zip("ab", ("s117", "s153")):
         w("   %s. %s %s (%s)." % (c, s, n(G["x_" + s]["golden"]), bnd("x_" + s)))
     w("3. Deposits paid back on cancelled special orders in 2026, thousands of pounds:")
     for c, s in zip("ab", ("s117", "s140")):
@@ -133,16 +134,20 @@ def main():
     rv30 = rf2["reverse-order baseline, 30 min, any value"]
     rv30v = rf2["reverse-order baseline, 30 min, any value, value cells only"]
     stt = S2["strict stretches"]
-    XG = ("s117", "s122", "s153")
+    XG = ("s117", "s153")
+    vco = [v["day-part chance"] for v in rf2.values() if v.get("parted")]
+    ot20 = rf2["other till, 20 min, 0.8 of value, value cells only"]["day-part chance"]
+    ch = {k: rf2["chance model, %d min, any value" % k]["chance"] for k in (25, 30, 40)}
+    c406 = rf2["chance model, 40 min, 0.6 of value"]["chance"]
     w("**Independent step 2: the value of the exchange refunds each listed store paid in 2026**")
     w("1. From `refund_till_journal_2026.csv`, the %s SALE lines at the six stores' refund tills; from the refund "
       "log, their %s no-receipt refund lines of 2026 (receipt, void and training lines out)." % (
           n(A["journal sales"], 0), n(A["no-receipt lines 2026 at the six"], 0)))
-    w("2. The quick read counts every refund followed by a sale at the same till within 10 minutes: s117 %s, s122 "
-      "%s, s153 %s. Run backwards, the same rule finds %s thousand pounds of sale-then-refund pairs at s131 (a sale in "
+    w("2. The quick read counts every refund followed by a sale at the same till within 10 minutes: s117 %s and "
+      "s153 %s. Run backwards, the same rule finds %s thousand pounds of sale-then-refund pairs at s131 (a sale in "
       "the same second counted; %s with a sale of 0.8 of the refund), which no exchange makes: a busy refund till "
       "rings unrelated sales minutes after any refund." % (
-          n(G["x_s117"]["hurried"], 1), n(G["x_s122"]["hurried"], 1), n(G["x_s153"]["hurried"], 1),
+          n(G["x_s117"]["hurried"], 1), n(G["x_s153"]["hurried"], 1),
           n(S2["reverse 10 minutes s131, same-second sales counted"], 1), n(fal["raw10v"], 1)))
     w("3. Counted refund-then-sale pairs at one till within 20 minutes with a sale of at least 0.8 of the refund "
       "(LP-07 5.1: one visit, one till). Each refund's chance of such a sale anyway is 1 - (1 - f)^k. Here k is the "
@@ -152,12 +157,12 @@ def main():
       "by chance (0 to 0.1 up to 0.9 to 1). A cell's chance is the refund-value-weighted mean of its refunds' "
       "chances, and its exchange value is its matched refund value less the cell's chance times its refund value, "
       "over 1 less the cell's chance. The cells are then summed. Over the six stores the value-weighted chance is %s. "
-      "Taking the cell chance as a plain mean instead gives s117 %s, s122 %s, s153 %s." % (
-          n(S2["golden chance"]), n(pm["s117"]), n(pm["s122"]), n(pm["s153"])))
+      "Taking the cell chance as a plain mean instead gives s117 %s and s153 %s." % (
+          n(S2["golden chance"]), n(pm["s117"]), n(pm["s153"])))
     w("4. Checks: run backwards, the netting finds %s at s131, where zero is right. A chance pair is as likely "
       "before a refund as after it, so the journal shows what a window leaves out. The 10 minutes past 20 hold %s "
       "forward against %s reverse pairs (%s standard errors), and the fifth of value under 0.8 holds %s against %s "
-      "(%s). In all, %d nettings give s117 %s, s122 %s, s153 %s (the forms are listed under Alternative Answers). Other forms "
+      "(%s). In all, %d nettings give s117 %s and s153 %s (the forms are listed under Alternative Answers). Other forms "
       "fail on the journal. A 10-minute window leaves out %s forward against %s reverse pairs in the next 10 minutes "
       "(%s standard errors), all of it from 10 to 15 minutes (%s against %s). Full value or more leaves out %s "
       "against %s refund-to-sale pairs, counted over the 2026 refund lines at the six stores with a sale at the same "
@@ -165,29 +170,36 @@ def main():
       "value (%s standard errors). One pooled other-till rate fails because the other refund till's chance of a sale "
       "of 0.8 of the refund within 25 minutes, pooled over the six stores, runs from %s to %s across six refund-value "
       "cells (under 15, 15 to 25, 25 to 35, 35 to 50, 50 to 75, and 75 pounds and over), a chi-square of equal chance "
-      "of %s on %d degrees of freedom. %s forms are left out because chance alone would pair most of the refund "
-      "value there (a value-weighted chance of one half or more over the six stores, against %s at most among the "
-      "forms kept): the chance model at 25, 30 and 40 minutes with any value and at 40 minutes at 0.6 of value, the "
-      "other till at 40 minutes with any value, and the reverse-order baseline with any value at 30 minutes (in both "
-      "cell schemes) and 40 minutes. At 40 minutes and any value the "
-      "chance is %s with %s per cent of refund value at a chance of 0.9 or more, and the netting puts s117 at %s. A "
-      "strict match, 3 minutes and within 5 per cent, finds s122 %s and s153 %s. LP-07 5.2 lets the replacement cost "
+      "of %s on %d degrees of freedom. A netting in value cells only, without the parts of the day, assumes a "
+      "refund's chance is the same at opening as at lunchtime; each basis's own placebo moments say otherwise. Within "
+      "the six value cells their chance across the three parts of the day gives a chi-square of equal chance of %s to "
+      "%s on 12 degrees of freedom over the %d such forms (at 20 minutes and 0.8 of value the other till runs from %s "
+      "to %s), so none is used. Nor is a netting where chance alone would pair most of the refund value: this "
+      "analysis's convention is to set aside any window and floor with a value-weighted chance of a qualifying sale "
+      "of one half or more over the six stores, because there the excess is the small difference of two large "
+      "counts. That sets aside any value at 25, 30 and 40 minutes (chance %s, %s and %s) and 0.6 of value at 40 "
+      "minutes (%s), for every basis; the settings kept reach %s at most. At 40 minutes and any value %s per cent "
+      "of refund value has a chance of 0.9 or more, and the chance model, in ten cells of chance each at its "
+      "value-weighted mean with k counting every sale at the till that day, puts s117 at %s. A "
+      "strict match, 3 minutes and within 5 per cent, finds s117 %s and s153 %s. LP-07 5.2 lets the replacement cost "
       "more or less, and the journal holds %s forward against %s reverse pairs within 5 per cent from 3 to 20 "
       "minutes, and %s against %s at 1.05 to 2 times the refund within 20 minutes." % (
           n(fal["golden"]), n(gc[0]["forward"], 0), n(gc[0]["reverse"], 0), n(gc[0]["se"], 1),
           n(gc[1]["forward"], 0), n(gc[1]["reverse"], 0), n(gc[1]["se"], 1), len(ad2),
-          rng([v["s117"] for v in ad2.values()]), rng([v["s122"] for v in ad2.values()]),
+          rng([v["s117"] for v in ad2.values()]),
           rng([v["s153"] for v in ad2.values()]), n(rfn["forward"], 0), n(rfn["reverse"], 0), n(rfn["se"], 1),
           n(ten["10 to 15 minutes"][0], 0), n(ten["10 to 15 minutes"][1], 0), n(rff["forward"], 0),
-          n(rff["reverse"], 0), n(rff["se"], 1), n(pl["lo"]), n(pl["hi"]), n(pl["chi"], 0), pl["df"], ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][len(sw)],
-          n(S2["largest kept chance"]), n(c40["chance"]), n(c40["chance 0.9 or more pct"], 1), n(c40["s117"]),
-          n(S2["strict 3 minutes 5 pct"]["s122"], 1), n(S2["strict 3 minutes 5 pct"]["s153"], 1),
+          n(rff["reverse"], 0), n(rff["se"], 1), n(pl["lo"]), n(pl["hi"]), n(pl["chi"], 0), pl["df"],
+          n(min(v["chi"] for v in vco), 0), n(max(v["chi"] for v in vco), 0), len(vco), n(ot20["lo"]), n(ot20["hi"]),
+          n(ch[25]), n(ch[30]), n(ch[40]), n(c406), n(S2["largest kept chance"]),
+          n(c40["chance 0.9 or more pct"], 1), n(c40["s117"]),
+          n(S2["strict 3 minutes 5 pct"]["s117"], 1), n(S2["strict 3 minutes 5 pct"]["s153"], 1),
           n(stt["3 to 20 minutes within 5 per cent"][0], 0), n(stt["3 to 20 minutes within 5 per cent"][1], 0),
           n(stt["within 20 minutes, 1.05 to 2 of value"][0], 0), n(stt["within 20 minutes, 1.05 to 2 of value"][1], 0)))
-    w("5. Result: exchange refunds paid in 2026, s117 %s thousand pounds (%s), s122 %s (%s), s153 %s (%s); at the "
-      "other listed stores s104 %s, s131 %s, s140 %s. No step draws at random." % (
-          n(G["x_s117"]["golden"]), bnd("x_s117"), n(G["x_s122"]["golden"]), bnd("x_s122"),
-          n(G["x_s153"]["golden"]), bnd("x_s153"), n(B["s104"]["exchange refunds"]),
+    w("5. Result: exchange refunds paid in 2026, s117 %s thousand pounds (%s) and s153 %s (%s); at the other listed "
+      "stores s104 %s, s122 %s, s131 %s, s140 %s. No step draws at random." % (
+          n(G["x_s117"]["golden"]), bnd("x_s117"),
+          n(G["x_s153"]["golden"]), bnd("x_s153"), n(B["s104"]["exchange refunds"]), n(B["s122"]["exchange refunds"]),
           n(B["s131"]["exchange refunds"]), n(B["s140"]["exchange refunds"])))
     w("")
     # ---------------------------------------------------------------- step 3
@@ -234,7 +246,9 @@ def main():
     c40 = rf2["chance model, 40 min, any value"]
     rv30 = rf2["reverse-order baseline, 30 min, any value"]
     rv30v = rf2["reverse-order baseline, 30 min, any value, value cells only"]
-    rb = [v for k, v in ad2.items() if k.startswith("reverse-order")]
+    vco = [v["day-part chance"] for v in rf2.values() if v.get("parted")]
+    ch = {k: rf2["chance model, %d min, any value" % k]["chance"] for k in (25, 30, 40)}
+    c406 = rf2["chance model, 40 min, 0.6 of value"]["chance"]
     gmv = [v for k, v in ad2.items() if k.startswith("gap mixture")]
     VM = F["value match"]
     vq, vu = VM["equal split shares pct"], VM["unique match shares pct"]
@@ -243,27 +257,40 @@ def main():
     w("1. Any of the %d share fits in step 1, sub-step 4: s122 %s per cent, s104 %s, s131 %s; same review set." % (
         len(a1), rng([v["s122"] for v in a1.values()], 3), rng([v["s104"] for v in a1.values()], 3),
         rng([v["s131"] for v in a1.values()], 3)))
-    w("2. The chance model at 15 to 40 minutes at 0.8 of value, at 25 minutes at 0.6 or 0.7 of value, at 30 minutes "
-      "at 0.6, at 20 minutes at 0.7 or any value, and at 40 minutes at 0.7, with the cell chance as a plain mean "
-      "or in twenty cells: s117 %s, s122 %s, s153 %s. Forms where chance alone would pair most of the refund value "
-      "are left out, for example 40 minutes and any value (chance %s, s117 %s)." % (
-          rng([v["s117"] for v in cmv]), rng([v["s122"] for v in cmv]), rng([v["s153"] for v in cmv]),
-          n(c40["chance"]), n(c40["s117"])))
-    w("3. The other refund till at the same moment, the same clock time a week either side, or 45 minutes either "
-      "side as the chance, netted within cells of refund value (under 15, 15 to 25, 25 to 35, 35 to 50, 50 to 75, and "
-      "75 pounds and over) by three parts of the trading day (opening to 11:00, 11:00 to 15:00, 15:00 to close): "
-      "s117 %s, s122 %s, s153 %s. Pooled into one cell, the other till gives s153 %s, which the value gradient in "
-      "step 2, sub-step 4 rules out." % (rng([v["s117"] for v in otv]), rng([v["s122"] for v in otv]),
-                                         rng([v["s153"] for v in otv]), n(rf2["other till, 25 min, 0.8, one pooled rate"]["s153"])))
-    w("4. The reverse-order pairs as the baseline, in the same value and day-part cells, at 15 to 30 minutes and 0.6 "
-      "to 0.8 of value, and at 20 minutes with any value: s117 %s, s122 %s, s153 %s. At 30 minutes and any value the chance is %s and the "
-      "baseline puts s153 at %s (%s in value cells only), so that form is left out." % (
-          rng([v["s117"] for v in rb]), rng([v["s122"] for v in rb]), rng([v["s153"] for v in rb]),
-          n(rv30["chance"]), n(rv30["s153"]), n(rv30v["s153"])))
-    w("5. The gap mixture (a short exchange component over a flat floor read from the 30 to 45 minute tail): s117 "
-      "%s, s122 %s, s153 %s." % (rng([v["s117"] for v in gmv]), rng([v["s122"] for v in gmv]),
-                                 rng([v["s153"] for v in gmv])))
-    w("6. The chain total placed back one or three days, spread over both, or taken as booked: %s thousand pounds. "
+    w("2. The chance model of step 2, sub-step 3, on the grid every basis here is run on: windows of 15, 20, 25, 30 "
+      "and 40 minutes by value floors of any value, 0.6, 0.7 and 0.8 of the refund. Kept: 15 and 20 minutes at every "
+      "floor, 25 and 30 minutes at 0.6 to 0.8, and 40 minutes at 0.7 and 0.8, sixteen settings, plus the cell "
+      "chance as a plain mean or in twenty cells at 20 minutes and 0.8: s117 %s, s153 %s. Set aside by the one-half "
+      "convention of sub-step 4: any value at 25, 30 and 40 minutes (chance %s, %s, %s; at 40 minutes s117 %s) and "
+      "0.6 at 40 minutes (%s; s117 %s). Set aside by completeness: 10 minutes at 0.8 and full value or more at 25 "
+      "minutes (sub-step 4). The review set is the same under every kept setting." % (
+          rng([v["s117"] for v in cmv]), rng([v["s153"] for v in cmv]), n(ch[25]), n(ch[30]), n(ch[40]),
+          n(c40["s117"]), n(c406), n(rf2["chance model, 40 min, 0.6 of value"]["s117"])))
+    w("3. A placebo as the chance, on the same sixteen settings, netted within the six refund-value cells (under 15, "
+      "15 to 25, 25 to 35, 35 to 50, 50 to 75, and 75 pounds and over) by three parts of the trading day (opening to "
+      "11:00, 11:00 to 15:00, 15:00 to close), each cell's chance the value-weighted share of its refunds whose "
+      "placebo moment has a qualifying sale in the window after it (for the reverse-order pairs, before it). (a) The "
+      "other refund till at the same moment: s117 %s, s153 %s. (b) The reverse-order pairs, at the refund's own till "
+      "and moment with the window running back from the refund: s117 "
+      "%s, s153 %s. (c) A week either side: the same till at the same clock time seven days before and seven days "
+      "after the refund, a moment counting only on a 2026 day the store traded and within its opening hours; a "
+      "refund with one such moment uses it, and one with none takes its cell's chance: s117 %s, s153 %s. (d) 45 "
+      "minutes either side: the same till on the same day at the moments 45 minutes before and 45 minutes after "
+      "the refund, each within opening hours, the window running forward from each moment: s117 %s, s153 %s. The "
+      "review set is the same under every one. Set aside: the four any-value and 0.6-at-40-minute settings above "
+      "(at 30 minutes and any value the reverse-order baseline puts s153 at %s, %s in value cells only); every "
+      "netting in value cells only (sub-step 4: chi-square %s to %s on 12 degrees of freedom); and the other till "
+      "pooled into one rate at 25 minutes and 0.8 of value, s153 %s, which the value gradient rules out." % (
+          rng(adm2("other till", "s117")), rng(adm2("other till", "s153")),
+          rng(adm2("reverse-order", "s117")), rng(adm2("reverse-order", "s153")),
+          rng(adm2("a week either", "s117")), rng(adm2("a week either", "s153")),
+          rng(adm2("45 minutes", "s117")), rng(adm2("45 minutes", "s153")),
+          n(rv30["s153"]), n(rv30v["s153"]), n(min(v["chi"] for v in vco), 0), n(max(v["chi"] for v in vco), 0),
+          n(rf2["other till, 25 min, 0.8, one pooled rate"]["s153"])))
+    w("4. The gap mixture (a short exchange component over a flat floor read from the 30 to 45 minute tail, at 15 "
+      "and 20 minutes and 0.8 and at 25 minutes and 0.7): s117 %s, s153 %s." % (
+          rng([v["s117"] for v in gmv]), rng([v["s153"] for v in gmv])))
+    w("5. The chain total placed back one or three days, spread over both, or taken as booked: %s thousand pounds. "
       "The deposits are forced: the open-book identity on the ledger has one answer." % rng(
           list(F["chain total readings"].values()), 1))
     w("")

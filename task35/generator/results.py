@@ -26,7 +26,7 @@ import reader  # noqa: E402
 import world as WD  # noqa: E402
 
 M = C.MEMBERS
-GRADED = {"q": ["s104", "s122", "s131"], "x": ["s117", "s122", "s153"], "d": ["s117", "s140"]}
+GRADED = {"q": ["s104", "s122", "s131"], "x": ["s117", "s153"], "d": ["s117", "s140"]}
 
 
 def r2(x):
@@ -366,11 +366,16 @@ def figures(o, counts, prices, spec):
                              "chance": round(o["dom2"][(o["s2_kw"][l]["window"], o["s2_kw"][l]["floor"])][1], 2),
                              "chance 0.9 or more pct": round(100 * o["dom2"][(o["s2_kw"][l]["window"],
                                                                                o["s2_kw"][l]["floor"])][0], 1),
-                             "swamped": l in o["swamped2"]}, **{s: r2(allx[l][s]) for s in M})
+                             "swamped": l in o["swamped2"], "parted": l in o["parted2"],
+                             "day-part chance": ({"lo": round(o["part_chance"][l][0], 2),
+                                                  "hi": round(o["part_chance"][l][1], 2),
+                                                  "chi": round(o["part_chance"][l][2], 0), "df": o["part_chance"][l][3]}
+                                                 if l in o["part_chance"] else None)}, **{s: r2(allx[l][s]) for s in M})
                     for l in c2 if l not in adm2},
         "largest kept chance": round(max(o["dom2"][(o["s2_kw"][l]["window"], o["s2_kw"][l]["floor"])][1]
                                          for l in adm2), 2),
         "golden chance": round(o["dom2"][(20.0, 0.8)][1], 2),
+        "value cells only, forms refused": sum(1 for l in c2 if l not in adm2 and l in o["parted2"]),
         "golden completeness": compl(gl2),
         "raw 10 minutes any value": {s: round(o["x_route"]["hurried"][s], 1) for s in M},
         "raw 10 minutes 0.8": {s: round(o["x_route"]["raw10v"][s], 1) for s in M},
@@ -450,7 +455,7 @@ def effort(o, fig, spec):
          "passes": {"quick": {s: round(100 * o["own_share"][s], 3) for s in GRADED["q"]},
                     "careful": {s: round(100 * o["own_share"][s], 3) for s in GRADED["q"]},
                     "thorough": dict(fig["effort R2"])}, "precedent": ["L85", "L24"]},
-        {"id": "R3", "name": "the exchange refunds at s117, s122 and s153", "graded_as": "Step 2 result",
+        {"id": "R3", "name": "the exchange refunds at s117 and s153", "graded_as": "Step 2 result",
          "step": "step2", "figure": "effort R3", "depends": [], "independent": "", "golden": fig["effort R3"],
          "bands": {s: gq["x_" + s]["band"] for s in GRADED["x"]},
          "passes": {"quick": {s: r2(o["x_route"]["hurried"][s]) for s in GRADED["x"]},

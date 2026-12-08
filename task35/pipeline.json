@@ -42,6 +42,10 @@
   {
    "date": "2026-12-08",
    "event": "final cut: core 5ab1f12 carried through (step 2 graded at s117, s122 and s153; nettings refused at a value-weighted chance of one half or more, eight forms; raw pairing gate PASS, none lands two; R5 stays at s131), judge pass 2 fixes 2 to 6 in the blocks (cells named, 3,287 against 2,096 defined, q_s104 band to 5.10, s131 reverse 71.3, Christmas weeks named, surge refutation led by the estimand with the full fit's held-out loading and the pooled winters), docs.py and world.py of 36826a0 rebuilt; 2,610 readings all filing the golden set, nearest 18.74 at s140; checks.py 77 assertions; precut 0; gates.py --full 0 FAIL, 1 WARN (heart); target.zip 3b00f9b1f63bbabc644bc2e17913a475, task35_golden.zip ef446753eb181e84f729eb93cceec691"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "judge pass 3 FIX_NOW on core 62b9891: step 2 graded at s117 and s153 (x_s122 dropped from grading); the S2 battery is the full grid (five chance bases, windows 15 to 40, floors any to 0.8), value-cells-only nettings refused by their placebo's chance across the day (80 forms, chi-square 357 to 2,228 on 12 df on the pack); pack bands x_s117 26.51 to 45.43 (core 26.45 to 45.22), x_s153 55.35 to 63.86 (core 55.34 to 63.96); 7,650 readings all filing the golden set, nearest 18.08 at s140; the blocks give each basis its grid, define a week either side and 45 minutes either side, state the cells and windows behind the route figures and the one-half cut as the analysis's convention; checks.py 79 assertions; precut 0; gates.py --full 0 FAIL, 1 WARN (heart); target.zip 3b00f9b1f63bbabc644bc2e17913a475 (byte-identical), task35_golden.zip 64e6d1d5fb139a4c505291d4c55bd690"
   }
  ],
  "analysis_type": "Anomaly Detection",
@@ -80,7 +84,7 @@
   "date": "2026-12-08",
   "warns": "domain.house (Batch 5 client domain accounting-audit-compliance, not in the guard's client_domains enum), repeat.deliverables, skeleton.house_shell; each answered in the card's notes; re-registered after the step-3 repair"
  },
- "resume": "judge pass 3 on the final cut, then READY",
+ "resume": "judge pass 4 on the final cut, then READY",
  "effort": {
   "date": "2026-12-08",
   "pair_estimate": 10.0,

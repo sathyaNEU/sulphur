@@ -148,21 +148,24 @@ def write_xlsx():
     def left_out(c):
         return "; ".join("%s %d forward, %d reverse (%.1f se)" % (x["stretch"], x["forward"], x["reverse"], x["se"])
                          for x in c)
-    rows = [[l, v["s117"], v["s122"], v["s153"], "kept"] for l, v in s2["admitted"].items()]
+    rows = [[l, v["s117"], v["s153"], "kept"] for l, v in s2["admitted"].items()]
     for l, v in s2["refused"].items():
         why = ("one rate: the other till's chance by refund value runs %.2f to %.2f (chi-square %d on %d df)" % (
             v["pooled"]["lo"], v["pooled"]["hi"], v["pooled"]["chi"], v["pooled"]["df"]) if v["pooled"] else
             "chance alone pairs most of the refund value (value-weighted chance %.2f; %.1f%% of it at 0.9 or more)" % (
                 v["chance"], v["chance 0.9 or more pct"]) if v["swamped"] else
+            "one rate across the day: its placebo's chance by part of the day within the value cells runs %.2f to "
+            "%.2f (chi-square %d on %d df)" % (v["day-part chance"]["lo"], v["day-part chance"]["hi"],
+                                               v["day-part chance"]["chi"], v["day-part chance"]["df"]) if v["parted"] else
             "leaves out pairs the journal shows: " + left_out(v["completeness"]))
-        rows.append([l, v["s117"], v["s122"], v["s153"], "ruled out, " + why])
+        rows.append([l, v["s117"], v["s153"], "ruled out, " + why])
     st = s2["strict stretches"]
     rows.append(["strict match, 3 minutes, value within 5%", s2["strict 3 minutes 5 pct"]["s117"],
-                 s2["strict 3 minutes 5 pct"]["s122"], s2["strict 3 minutes 5 pct"]["s153"],
+                 s2["strict 3 minutes 5 pct"]["s153"],
                  "ruled out, LP-07 5.2; the journal holds %d forward against %d reverse pairs within 5%% from 3 to 20 "
                  "minutes" % tuple(st["3 to 20 minutes within 5 per cent"])])
-    r = table(ws, r + 2, ["Exchange refunds: netting", "s117", "s122", "s153", ""], rows,
-              [None, "#,##0.00", "#,##0.00", "#,##0.00", None])
+    r = table(ws, r + 2, ["Exchange refunds: netting", "s117", "s153", ""], rows,
+              [None, "#,##0.00", "#,##0.00", None])
     rows = []
     for s in C.STUDIO_MEMBERS:
         d = FIG["step 3"][s]

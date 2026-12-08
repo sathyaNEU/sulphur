@@ -28,9 +28,8 @@ refund policy's 30 (30,000 pounds):
 | q_s104 | step1 | 4.917 | 4.697 to 5.165 | moves | - | lost |
 | q_s122 | step1 | 1.734 | 1.253 to 2.208 | moves | - | lost |
 | q_s131 | step1 | 4.466 | 3.845 to 4.929 | moves | - | lost |
-| x_s117 | step2 | 36.14 | 28.46 to 39.73 | - | moves | lost |
-| x_s122 | step2 | 30.34 | 26.78 to 32.54 | - | moves | lost |
-| x_s153 | step2 | 58.95 | 56.5 to 63.1 | - | moves | lost |
+| x_s117 | step2 | 36.14 | 26.45 to 45.22 | - | moves | lost |
+| x_s153 | step2 | 58.95 | 55.34 to 63.96 | - | moves | lost |
 | d_s117 | step3 | 16.02 | 15.54 to 16.50 (3 per cent) | - | - | earned |
 | d_s140 | step3 | 6.61 | 6.41 to 6.81 (3 per cent) | - | - | earned |
 
@@ -51,16 +50,16 @@ refund policy's 30 (30,000 pounds):
 
 The golden call: covert reviews at s117, s122 and s131; none at s104, s140 or s153 (truth: s117 85.9, s122 58.2, s131
 78.6 against s104 5.9, s140 0.0, s153 0.0). The margin, measured as the judge measures it: every admitted reading of
-the three steps stacked at once, 2,610 readings a store (18 share forms, 29 nettings, 5 readings of the chain total;
+the three steps stacked at once, 7,650 readings a store (18 share forms, 85 nettings, 5 readings of the chain total;
 step 3 is an identity on the ledger, one answer), and every one files the golden call. Worst case per store (core.py's
-stacked table): s104 -12.7 to 3.5, s117 69.3 to 96.6, s122 51.1 to 71.1, s131 51.5 to 82.3, s140 -14.4 to 11.3, s153
--12.1 to 10.0. The nearest approach is 18.71 at s140 (the 2025-26 calendar-month levels, the reverse-order baseline at
-20 minutes and any value, the chain total as booked in). Twice the largest step range is 41.98 (step 1 at s140, 20.99),
+stacked table): s104 -11.6 to 4.2, s117 65.0 to 97.4, s122 49.8 to 73.9, s131 51.5 to 87.2, s140 -14.4 to 12.0, s153
+-12.6 to 10.8. The nearest approach is 18.04 at s140 (the 2025-26 calendar-month levels, a week either side at 20
+minutes and any value, the chain total as booked in). Twice the largest step range is 41.98 (step 1 at s140, 20.99),
 so the rule "nearest approach beyond twice the largest step spread" is NOT MET; per store the nearest approach against
-twice its own largest range: s104 26.5 against 15.86 (held), s117 39.3 against 38.68 (held), s122 21.1 against 31.95,
-s131 21.5 against 36.26, s140 18.7 against 41.98, s153 20.0 against 34.82. No store and no step can meet it here: a
+twice its own largest range: s104 25.8 against 15.65 (held), s117 35.0 against 38.68, s122 19.8 against 31.95, s131
+21.5 against 36.26, s140 18.0 against 41.98, s153 19.2 against 34.82. No store and no step can meet it here: a
 clean store's remainder sits near zero, 30 from the line, and the defensible share forms alone span 21 at s140. First
-differences, refused on their residuals, file the golden set too if admitted (s122 72.5 to 76.5, s140 -2.0 to 2.7).
+differences, refused on their residuals, file the golden set too if admitted (s122 71.2 to 79.3, s140 -2.0 to 3.4).
 CORE PASS level 4 task35.
 
 Unobserved part: which no-receipt refunds are register disbursements. No record marks one. The till cannot read a web
@@ -104,7 +103,7 @@ unrelated sales minutes after any refund, so a pairing rule finds chance pairs":
 floor that capture the exchanges, model each refund's chance of a qualifying sale from the till's trade that day and
 its clock profile, net within cells of chance, check the netting on reverse-order pairs).
 Worth: S1 at s122 41.9 over a family spread of 10.8 (3.9 times), band on q_s122 1.253 to 2.208 per cent; S2 at s131
-59.0 over 16.2 (3.6 times); step 2 is graded at x_s117, x_s122 and x_s153 (band on x_s122 26.78 to 32.54), and of
+59 over 19.6 (3.0 times); step 2 is graded at x_s117 and x_s153 (bands 26.45 to 45.22 and 55.34 to 63.96), and of
 130 raw pairing rules (windows 2 to 30 minutes, any value to full value or more, value within 0 to 20 per cent) none
 lands two graded exchange figures (core.py's `raw pairing grid`).
 Regimes: every refusal rests on a figure from the files, never a house cut. S1's assumption (a store's web hand-backs
@@ -127,8 +126,12 @@ against 2,496 (0.4), so the golden window is complete; the 10-minute window leav
 reverse (4.9 standard errors, all of it from 10 to 15 minutes) and full value or more leaves out 3,288 against 2,096
 (16.2), both refused; the pooled other-till rate is refused because the other till's chance of a qualifying sale runs
 from 0.10 to 0.51 across refund values (chi-square of equal chance 2,300 on 5 degrees of freedom); and where chance alone would pair most of the refund
-value, a value-weighted chance of one half or more (eight forms, 0.51 to 0.70; the kept forms sit at 0.48 at most), the
-excess a netting reads is the small difference of two large counts, so those forms are refused. The gap mixture
+value, a value-weighted chance of one half or more (any value at 25, 30 and 40 minutes and 0.6 at 40 minutes, 0.51
+to 0.70 for every basis; the kept settings sit at 0.48 at most), the excess a netting reads is the small difference of
+two large counts, so those forms are refused; and a netting in value cells only assumes a refund's chance is the same
+at opening as at lunchtime, which its own placebo moments refute (within the six value cells, chance across the three
+parts of the day: chi-square 360 to 1,816 on 12 degrees of freedom, against a cut of 3 df + 6 sqrt(2 df) = 65), so all
+64 such forms not already refused on chance are refused. The gap mixture
 passes and overshoots at s131 (46.7 at 25 minutes and 0.7 of value against 37.6): the chance floor falls through the
 hour after a refund (non-exchange pairs at s131 from 3.47 to 3.23 thousand pounds a minute between the first and the
 last five minutes of the 45), so it is banded.
@@ -192,7 +195,11 @@ a figure from the files (S1: shares that miss the chain's hand-backs by a quarte
 errors or more on the chain series in the weeks a form did not fit on, first-difference residuals at -0.5; S2: a
 forward excess of three standard errors or more in the stretch a netting leaves out, ten minutes past its window or a
 fifth of value under its floor; a pooled rate against the other till's chance by refund value; a value-weighted
-chance of a qualifying sale of one half or more over the listed stores in a netting's window at its floor) and every route in
+chance of a qualifying sale of one half or more over the listed stores in a netting's window at its floor; a netting in
+value cells only whose own placebo's chance differs across the parts of the day within the value cells, by the test the
+pooled rate fails; the battery runs each of five chance bases, the chance model, the other till, the reverse-order
+baseline, a week either side and 45 minutes either side, at windows of 15, 20, 25, 30 and 40 minutes and floors of any
+value, 0.6, 0.7 and 0.8, the placebo bases also in value cells only) and every route in
 core.py. The cell chance is the refund-value-weighted mean of its refunds' chances; the chance model's clock profile
 counts transactions.
 Files: (1) `no_receipt_refunds_2024_2026.csv`, the point-of-sale refund log, one row per refund line (store, till,
@@ -232,7 +239,7 @@ distractors, the policy's genre and length.
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
 | Independent step 1: each listed store's share of the chain's 2026 web hand-backs | hard | S1 | q_s104 4.917, q_s122 1.734, q_s131 4.466 per cent | 27.5 |
-| Independent step 2: the value of exchange refunds each listed store paid in 2026 | hard | S2 | x_s117 36.14, x_s122 30.34, x_s153 58.95 thousand pounds | 27.5 |
+| Independent step 2: the value of exchange refunds each listed store paid in 2026 | hard | S2 | x_s117 36.14, x_s153 58.95 thousand pounds | 27.5 |
 | Independent step 3: the deposits each listed studio store paid back on cancelled special orders in 2026 | demanding | none | d_s117 16.02, d_s140 6.61 thousand pounds | 20 |
 
 Pair test: core.py's lattice moves step 1's figures only with S1 and step 2's only with S2; step 3's figures move with
@@ -247,14 +254,14 @@ stores and keep their own clock, 6.9 per cent of 2026's by value in the post-Chr
 deposit to a refund line of its value does not carry step 3 either: the first match files s117 at 40.87 and s140 at
 6.24, unique matches 0.91 and 0.00.
 Step 3 against step 2: step 2 reads the refund-till journal and the refund log; a deposit paid back has no replacement
-sale, so it pairs with a sale only by chance and nets out (x_s117 36.14 with the deposit refunds, 36.16 without; x_s122
-30.34 and x_s153 58.95 both ways). A run that nets exchanges right can leave the balances out, and a run that rolls the
+sale, so it pairs with a sale only by chance and nets out (x_s117 36.14 with the deposit refunds, 36.16 without; x_s153
+58.95 both ways). A run that nets exchanges right can leave the balances out, and a run that rolls the
 deposits forward can count every refund followed by a sale.
 Combine: what is left at a store = its 2026 no-receipt refunds less step 1's share times the chain's 2026 hand-backs
 (2,509.6) less step 2's exchange refunds less step 3's deposits paid back; a store is reviewed above 30. The remainders
 (s104 -2.0, s117 81.8, s122 60.3, s131 67.6, s140 -2.7, s153 3.8) need all three steps and are not graded; with step 3
 lost alone (taken less applied) s117 files 70.4 and s140 4.0, the same call.
-Points shape: step 1 27.5, step 2 27.5, step 3 20 (75 in all), largest item 10.0; one hard step lost 58, two lost 30,
+Points shape: step 1 27.5, step 2 27.5, step 3 20 (75 in all), largest item 13.75 (step 2's two items); one hard step lost 58, two lost 30,
 the reflex route 30.
 
 ## Alternative paths
@@ -263,13 +270,13 @@ Valid routes: step 1, eighteen forms of the share admitted (2025 and 2026 with a
 own sales, 2024 to 2026 with and without a constant, 2026 alone, 2025 alone, arrivals placed back 0, 1 or 3 days,
 the Christmas and hand-back weeks left out, Huber weights, lines rather than value, a daily fit with arrivals placed
 back 1, 2 or 3 days, calendar-month levels on 2025-26 and on 2024-26) file s122 at 1.41 to 2.05 per cent, s104 at 4.78
-to 5.09 and s131 at 4.03 to 4.75; step 2, twenty-nine nettings admitted (the chance model at 15 to 40 minutes and from
-any value to 0.8 of value, with the cell chance as a plain mean or in twenty cells; the other refund till at the same
-moment; the same clock time a week either side; 45 minutes either side; the reverse-order pairs as the baseline at 15 to
-30 minutes and any value to 0.8; the gap mixture at 15 to 25 minutes) file s122 at 27.7 to 31.6, s131 at 34.4 to 46.7, s153 at 57.6 to 62.0
-and s117 at 30.3 to 37.9; step 3, one answer: the roll-forward is an identity on the ledger (taken less applied plus the
+to 5.09 and s131 at 4.03 to 4.75; step 2, eighty-five nettings admitted (each of five chance bases, the chance model, the
+other refund till at the same moment, the reverse-order pairs, the same clock time a week either side and 45 minutes
+either side, at sixteen settings: 15 and 20 minutes at any value to 0.8, 25 and 30 minutes at 0.6 to 0.8, 40 minutes at
+0.7 and 0.8, the placebo bases in value and day-part cells; the chance model's cell chance as a plain mean or in twenty
+cells; the gap mixture at 15 to 25 minutes) file s117 at 29.58 to 42.10 and s153 at 56.78 to 62.52; step 3, one answer: the roll-forward is an identity on the ledger (taken less applied plus the
 fall in open deposits), so every correct route files d_s117 16.02 and d_s140 6.61; the chain total, arrivals placed
-back 0 to 3 days or spread over 1 to 3, 2,500.1 to 2,509.6. Every one of the 2,610 stacked readings files the golden
+back 0 to 3 days or spread over 1 to 3, 2,500.1 to 2,509.6. Every one of the 7,650 stacked readings files the golden
 review set.
 Wrong approaches: (1) web hand-backs allocated by till-sales share with every refund followed by a sale within ten
 minutes counted an exchange (the exception list's own reading made careful) files s104 19.2, s117 52.0, s122 -6.7,
@@ -292,12 +299,12 @@ median of 37 candidate lines and one in 2,500 has a single one.
 |---|---|---|---|---|---|---|---|
 | R1 | each listed store's 2026 no-receipt refunds, voids and with-receipt lines out | assembly-reconciliation | the refund log's receipt and void fields | exact | narrow look at broad data: void re-keys and training lines left in (a careful run files it right) | - | not graded (rebuilt by every run) |
 | R2 | each store's share of the chain's 2026 web hand-backs (q_s104 4.917, q_s122 1.734, q_s131 4.466 per cent) | modeling | the policy's definition and the returns log | the eighteen admitted forms | method shortcut: the chain's hand-backs allocated by till-sales share (2.81, 3.40, 5.63) | - | Step 1 result |
-| R3 | the value of exchange refunds at s117, s122, s153 (36.14, 30.34, 58.95) | decomposition-attribution | the policy's definition of an exchange | the twenty-nine admitted nettings | method shortcut: every refund followed by a sale within ten minutes counted (102.2, 55.5, 79.3) | - | Step 2 result |
+| R3 | the value of exchange refunds at s117 and s153 (36.14, 58.95) | decomposition-attribution | the policy's definition of an exchange | the eighty-five admitted nettings | method shortcut: every refund followed by a sale within ten minutes counted (102.2, 79.3) | - | Step 2 result |
 | R4 | the deposits paid back on cancelled special orders at s117 and s140 (16.02, 6.61) | assembly-reconciliation | the policy's third kind and the ledger's field definitions | exact (3 per cent floor) | unfinished chain: deposits taken less applied, the change in open deposits left out (27.38, -0.12) | - | Step 3 result |
 | R5 | reverse-order pairs at s131 hold no exchange value (-2.02 on the golden netting) | self-verification | the till journal | -2.5 to 2.5 | self-confirming check: the pairing judged by how many exchanges it finds, never run backwards | R3 | not graded (referee) |
 | R6 | the review set: s117, s122, s131 | synthesis | the policy's 30,000 pound threshold | every admitted crossing | stopped at the first story: the exception list's ratio read as the answer | R1, R2, R3, R4 | Recommendation |
 
-Carry-forward: R2's three figures belong to step 1 and move with S1 only; R3's three to step 2 and move with S2 only;
+Carry-forward: R2's three figures belong to step 1 and move with S1 only; R3's two to step 2 and move with S2 only;
 R4's two to step 3 and move with no stump; the chain's 2026 hand-backs (2,509.6) are a small ask under instruction
 following; R6 is the call.
 
@@ -333,6 +340,7 @@ deposit roll-forward, 45 or under either way
 | SF8 | deposits paid back in 2026 | deposits leaving the open book other than by collection in 2026; cancellations of orders placed in 2026 | the 2026 movement of the open book | the prompt's "paid back ... in 2026" and the policy's third kind (paid back on cancellation, in full) |
 | SF9 | a cancelled order's deposit | paid back in full; kept in part as a cancellation charge | in full | the policy's special-order clause (refundable in full before collection) |
 | SF11 | netting window and value floor where chance pairs most refunds | any window and floor; only where the value-weighted chance of a qualifying sale is under one half | under one half (the golden at 0.27) | the till journal's own chance figures: 40 minutes and any value 0.70 (12.3 per cent of refund value at 0.9 or more), 30 minutes and any value 0.61; the excess there is the small difference of two large counts; same call |
+| SF12 | a netting in value cells only | value cells only; value cells by three parts of the day | value cells by parts of the day | each basis's own placebo moments: chance within the six value cells differs across the parts of the day (chi-square 360 to 1,816 on 12 degrees of freedom); same call |
 | SF10 | open deposits at the year end | at 31 December; at the last trading day | at 31 December | the month-end file's field definition (calendar month ends); same call |
 
 ## Pinning list
@@ -348,9 +356,10 @@ deposit roll-forward, 45 or under either way
 | opening hours, refund-enabled tills, home studio | per store | stores.csv |
 | fit window for the shares | 2025 and 2026 | estimator family spread: eighteen forms, shares summing to 0.986 to 1.113 |
 | the cell chance in the netting | the refund-value-weighted mean of the cell's chances, ten cells | estimator family spread: a plain mean, twenty cells (s131 37.1 to 37.8) |
-| netting window and value floor where chance pairs most refunds | refused at a value-weighted chance of one half or more | the till journal: 40 minutes and any value at 0.70, 30 minutes and any value at 0.61, 25 minutes and any value at 0.55, 40 minutes at 0.6 at 0.51; the kept forms at 0.48 at most, the golden's 0.27 inside the estimator family spread of the kept forms |
+| netting window and value floor where chance pairs most refunds | refused at a value-weighted chance of one half or more | the till journal: 40 minutes and any value at 0.70, 30 minutes and any value at 0.61, 25 minutes and any value at 0.55, 40 minutes at 0.6 at 0.51; the kept forms at 0.48 at most, the golden's 0.27 inside the estimator family spread of the kept forms; the blocks state the one-half cut as the analysis's convention |
+| cells of a placebo netting | six refund-value cells by three parts of the day | the till journal: each basis's placebo chance across the parts of the day within the value cells, chi-square 360 to 1,816 on 12 degrees of freedom; estimator family spread of the kept bases s117 29.58 to 42.10 |
 
-Variant battery: 2,610 variants a store, stacked (18 admitted share forms crossed with 29 admitted nettings and 5
+Variant battery: 7,650 variants a store, stacked (18 admitted share forms crossed with 85 admitted nettings and 5
 readings of the web hand-back total; step 3 is an identity on the ledger, one answer), every variant filing one answer,
 the golden review set. Refused, each on a figure from the files: the fit without own trade (shares sum to 1.504); the surge
 differences over the chain's hand-backs (shares sum to 0.416 on the 2025-26 winter and 0.440 on 2024-25); the surge
@@ -361,12 +370,13 @@ differences (residual lag-one autocorrelation -0.60 to -0.42, white level errors
 all the same); the 10-minute netting (9,826 forward against 9,150 reverse pairs in the ten minutes past its window,
 4.9 standard errors); full value or more (3,288 against 2,096 in the fifth of value under its floor, 16.2); the pooled
 other-till rate (the other till's chance by refund value 0.10 to 0.51 over six value cells, under 15, 15 to 25, 25 to
-35, 35 to 50, 50 to 75 and 75 pounds and over, chi-square 2,300 on 5 degrees of freedom); eight nettings where chance
-alone pairs most of the refund value (a value-weighted chance of one half or more over the six stores: the chance model
-at 25, 30 and 40 minutes with any value and at 40 minutes at 0.6, the other till at 40 minutes with any value, the
-reverse-order baseline with any value at 30 minutes in both cell schemes and at 40 minutes; 40 minutes and any value
-sits at 0.70 with 12.3 per cent of refund value at a chance of 0.9 or more and would put s117 at 46.4; the reverse-order
-baseline at 30 minutes and any value sits at 0.61 and would put s153 at 63.25, 64.0 in value cells only).
+35, 35 to 50, 50 to 75 and 75 pounds and over, chi-square 2,300 on 5 degrees of freedom); the nettings where chance
+alone pairs most of the refund value (a value-weighted chance of one half or more over the six stores: any value at 25,
+30 and 40 minutes and 0.6 at 40 minutes, for every basis, chance 0.51 to 0.70; 40 minutes and any value sits at 0.70
+with 12.3 per cent of refund value at a chance of 0.9 or more and would put s117 at 46.4; the reverse-order baseline at
+30 minutes and any value sits at 0.61 and would put s153 at 63.25, 64.0 in value cells only); every netting in value
+cells only (its placebo's chance across the parts of the day within the value cells, chi-square 360 to 1,816 on 12
+degrees of freedom).
 
 ## Tried and rejected
 
@@ -380,6 +390,7 @@ baseline at 30 minutes and any value sits at 0.61 and would put s153 at 63.25, 6
 - Continuous values (lognormal refund, sale and web line values, deposits at 30 per cent of an order to the penny) as the price model: refused after the stage 3 cut because a value match attributed returns and deposits to stores, bypassing S1 and step 3; every value now sits on the chain's price points and deposits are round, so a return has a median of 37 candidate lines and an unapplied deposit almost never one.
 - Admission cuts as the battery's test (shares summing within 0.90 to 1.10, a 10 per cent year-on-year change, a 4 per cent reverse residue, an 8 per cent shortfall): refused at the determinism check as house constants; every refusal now rests on a figure from the files and the rest are banded.
 - Step 2 was graded at x_s117, x_s131 and x_s153: a five-minute full-value raw pairing landed x_s117 and x_s131 together, so a wrong-call run kept 48; s122 crosses its netting at a different setting, and of 130 raw pairing rules (windows 2 to 30 minutes, value floors any to full or more, value within 0 to 20 per cent) none lands two graded exchange figures with x_s122 in place of x_s131.
+- Step 2 graded at x_s117, x_s122 and x_s153: the judge's grid of chance bases, windows and floors widened s117 and s122 so that five raw pairing rules landed both; graded at s117 and s153, which no raw rule lands together.
 - Placing s140 so the 2025-26 surge-excess form keeps the set: not possible, because s140 is clean (its remainder sits at zero) and that form moves it by 40.2; the form is refuted on its outside-weeks loading instead.
 
 ## Frontier check
