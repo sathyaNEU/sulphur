@@ -68,6 +68,32 @@ MEMBER_SET = {
     "s153": (12000.0, 0.030, 0.0050, 0.00050, 2, 11.0),   # busy service desk, many exchanges, clean
 }
 N_STORES = 36
+
+# the chain's price architecture: every till and web line sits on a price point. A value is placed on its nearest
+# tier (log scale); a tier that takes a round price is priced round or at a penny under, the choice read off the
+# value's own trailing digits (no draw), round prices commoner up the ladder
+TIERS = np.array([2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15, 17, 18, 20, 23, 25, 28, 30, 35, 40, 45, 50, 60, 70, 75, 80, 90,
+                  100, 150], dtype=float)
+ROUND_OK = {10, 12, 15, 18, 20, 25, 30, 35, 40, 45, 50, 60, 70, 75, 80, 90, 100, 150}
+_EDGES = np.sqrt(TIERS[:-1] * TIERS[1:])
+
+
+def price_point(v):
+    """The price point a value sits on (pounds): its nearest tier, round or a penny under."""
+    v = np.asarray(v, dtype=float)
+    t = TIERS[np.searchsorted(_EDGES, v)]
+    u = np.modf(v * 7919.0)[0]
+    p_round = np.where(t >= 60, 1.0, np.where(t >= 20, 0.5, 0.3))     # big-ticket lines in round pounds
+    rnd = np.array([x in ROUND_OK for x in t.ravel()]).reshape(t.shape) & (u < p_round)
+    return np.where(rnd, t, t - 0.01)
+
+
+# store numbers: the thirty unlisted stores are drawn and computed under working labels s101 upward (so no stream
+# depends on a label) and numbered as the chain writes them, across s101 to s160 with gaps
+def store_numbers(working):
+    free = [n for n in range(101, 161) if "s%03d" % n not in MEMBERS]
+    pick = sorted(np.random.default_rng([SEED, 17]).choice(free, size=len(working), replace=False))
+    return {w: "s%03d" % n for w, n in zip(sorted(working), pick)}
 MU_W, MU_X, MU_F = 26.0, 19.0, 30.0      # mean refund line value by kind (pounds)
 # each member's fictitious rate after the move (per pound of own sales); the base rates above keep the main
 # stream's draws, and a member is moved on its own stream (a thinned or topped-up Poisson stream is again Poisson)
@@ -79,8 +105,10 @@ F_FINAL = {"s104": 0.00060, "s117": 0.00640, "s122": 0.00483, "s131": 0.00390, "
 STUDIO_MEMBERS = ["s117", "s140"]
 N_STUDIOS = 12
 DEP_RATE = 0.008                  # deposits taken a year per pound of own sales
-DEP_SHARE = 0.30                  # deposit as a share of the order value
-ORDER_MU, ORDER_SD = 1400.0, 0.45 # order value (pounds), lognormal
+DEP_SHARE = 0.25                  # curtains and blinds: a quarter of the order, to the nearest ten pounds (30 to 100)
+ORDER_MU, ORDER_SD = 320.0, 0.45  # curtain and blind order value (pounds), lognormal
+SOFA_SHARE, SOFA_DEPOSIT = 0.30, 100.0   # sofa orders take a flat 100 pound deposit
+MEAN_DEP = 0.7 * 80.0 + 0.3 * SOFA_DEPOSIT
 LEAD_MU, LEAD_SD = 56.0, 0.25     # days from order to collection, lognormal
 DELAY_FROM, DELAY_DAYS = dt.date(2026, 9, 1), 35   # the sofa maker's factory move lengthens lead times
 P_CANCEL = 0.16
@@ -250,7 +278,7 @@ def build_world(seed=SEED):
                 v = rng.gamma(shape, mu / shape, size=k)
                 mins = minutes_of_day(rng, cal[i], k, flat=(kind == "F"))
                 for j in range(k):
-                    rows.append((s, i, mins[j], round(float(v[j]), 2), kind))
+                    rows.append((s, i, mins[j], float(price_point(v[j])), kind))
     ref = {"store": np.array([r[0] for r in rows]), "day": np.array([r[1] for r in rows]),
            "min": np.array([r[2] for r in rows]), "val": np.array([r[3] for r in rows]),
            "kind": np.array([r[4] for r in rows])}
@@ -277,7 +305,7 @@ def build_world(seed=SEED):
                 if n:
                     sd.append(np.full(n, i)); st.append(np.full(n, t))
                     sm.append(minutes_of_day(rng, cal[i], n))
-                    sv.append(np.round(np.exp(rng.normal(np.log(28.0), 0.8, size=n)), 2))
+                    sv.append(price_point(np.exp(rng.normal(np.log(28.0), 0.8, size=n))))
         # exchange replacement sales: same till, a few minutes after the refund leg, like for like or dearer
         x = idx[(ref["kind"][idx] == "X") & (year[ref["day"][idx]] == 2026)]
         gap = np.exp(rng.normal(np.log(4.0), 0.6, size=len(x)))
@@ -285,7 +313,7 @@ def build_world(seed=SEED):
         ratio = np.where(u < 0.6, 1.0, np.where(u < 0.85, 1.0 + 0.8 * rng.random(len(x)),
                                                 0.85 + 0.15 * rng.random(len(x))))
         sd.append(ref["day"][x]); st.append(till[x]); sm.append(ref["min"][x] + gap)
-        sv.append(np.round(ref["val"][x] * ratio, 2))
+        sv.append(np.where(ratio == 1.0, ref["val"][x], price_point(ref["val"][x] * ratio)))
         journal[s] = {"day": np.concatenate(sd), "till": np.concatenate(st), "min": np.concatenate(sm),
                       "val": np.concatenate(sv)}
     ref["till"] = till
@@ -307,7 +335,7 @@ def build_world(seed=SEED):
                 mins = minutes_of_day(rs, cal[i], k, flat=True)
                 tl = rs.integers(1, tills[st] + 1, size=k)
                 for j in range(k):
-                    add.append((st, i, mins[j], round(float(v[j]), 2), "F", int(tl[j])))
+                    add.append((st, i, mins[j], float(price_point(v[j])), "F", int(tl[j])))
         f[st] = ff
 
     # special orders and the deposit ledger, on their own stream
@@ -326,7 +354,7 @@ def build_world(seed=SEED):
     orders = []
     on = 0
     for st in studios:
-        mean_dep = DEP_SHARE * ORDER_MU * np.exp(ORDER_SD ** 2 / 2.0)
+        mean_dep = MEAN_DEP
         per_day = DEP_RATE * sales26[st] * 1000.0 / mean_dep / 365.0
         stop = STUDIO_STOP.get(st)
         for k, d in enumerate(lcal):
@@ -337,7 +365,10 @@ def build_world(seed=SEED):
             n = rd.poisson(per_day * sea * (1.45 if d.weekday() == 5 else 0.92))
             for _ in range(n):
                 val = float(np.exp(rd.normal(np.log(ORDER_MU), ORDER_SD)))
-                dep = float(round(DEP_SHARE * val))
+                if rd.random() < SOFA_SHARE:
+                    dep = SOFA_DEPOSIT
+                else:
+                    dep = float(min(100.0, max(30.0, 10.0 * round(DEP_SHARE * val / 10.0))))
                 lead = float(np.exp(rd.normal(np.log(LEAD_MU), LEAD_SD))) + (DELAY_DAYS if d >= DELAY_FROM else 0)
                 on += 1
                 oid = "SO%06d" % on
@@ -375,6 +406,18 @@ def build_world(seed=SEED):
     for key, col in (("store", 0), ("day", 1), ("min", 2), ("val", 3), ("kind", 4), ("till", 5)):
         ref[key] = np.concatenate([ref[key][keep], np.array([a[col] for a in add], dtype=ref[key].dtype)])
     ledger = {"studios": studios, "taken": taken, "applied": applied, "cancels": cancels, "balance": bal}
+
+    # the chain's store numbers (labels only: every draw above ran under the working labels)
+    num = store_numbers(others)
+    lab = lambda x: num.get(x, x)
+    ref["store"] = np.array([lab(x) for x in ref["store"]])
+    stores = sorted(lab(x) for x in stores)
+    own, q, e, f, sales26, tills = ({lab(k): v for k, v in dct.items()} for dct in (own, q, e, f, sales26, tills))
+    ledger = {"studios": sorted(lab(x) for x in studios),
+              "taken": [(o, lab(st), k, dep) for o, st, k, dep in taken],
+              "applied": [(o, lab(st), k, dep) for o, st, k, dep in applied],
+              "cancels": [(o, lab(st), k, dep) for o, st, k, dep in cancels],
+              "balance": {lab(st): b for st, b in bal.items()}}
     return {"cal": cal, "open": open_, "year": year, "stores": stores, "own": own, "q": q, "e": e, "f": f,
             "sales26": sales26, "ref": ref, "dc": dc, "journal": journal, "wd": wd, "wexp": wexp, "tills": tills,
             "ledger": ledger}
@@ -387,6 +430,66 @@ def without_deposits(W):
     W2 = dict(W)
     W2["ref"] = {k: v[m] for k, v in W["ref"].items()}
     return W2
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# value matching, the route the pack's values invite: a web return to the refund lines of its value, an unapplied
+# deposit to the refund lines of its value at its store
+# ---------------------------------------------------------------------------------------------------------------
+def web_match(W):
+    """Each 2026 store-route web return (hand-back day in 2026, the arrival placed back two days) against every
+    no-receipt refund line of its value at any store one to three days before it was booked in. Returns the shares
+    by equal split over the candidates, the shares from returns with exactly one candidate, and the candidate counts."""
+    ref, dc, year = W["ref"], W["dc"], W["year"]
+    i26 = np.nonzero(year == 2026)[0]
+    key = ref["day"].astype(np.int64) * 1000000 + np.round(ref["val"] * 100).astype(np.int64)
+    o = np.argsort(key, kind="stable")
+    ks, st = key[o], ref["store"][o]
+    a = dc["arrive"].astype(np.int64)
+    sel = (a - 2 >= i26[0]) & (a - 2 <= i26[-1])
+    eq = {x: 0.0 for x in W["stores"]}
+    un = {x: 0.0 for x in W["stores"]}
+    counts = []
+    for ai, vi in zip(a[sel], dc["val"][sel]):
+        c = []
+        for lag in (1, 2, 3):
+            k = (ai - lag) * 1000000 + int(round(vi * 100))
+            c.extend(st[np.searchsorted(ks, k):np.searchsorted(ks, k, side="right")])
+        counts.append(len(c))
+        for x in c:
+            eq[x] += vi / len(c)
+        if len(c) == 1:
+            un[c[0]] += vi
+    te, tu = sum(eq.values()), sum(un.values())
+    return ({x: v / te for x, v in eq.items()}, {x: (v / tu if tu else 0.0) for x, v in un.items()},
+            np.array(counts))
+
+
+def deposit_match(W, st):
+    """Every order at the store with a deposit taken and never applied, against the no-receipt refund lines of the
+    deposit's value at the store after the deposit. Returns (orders, exactly one candidate, none, more than one,
+    thousand pounds paid back in 2026 by the first match, the same from orders with exactly one candidate)."""
+    L, ref, year = W["ledger"], W["ref"], W["year"]
+    got = {oid for oid, s_, k, dep in L["applied"] if s_ == st}
+    un = [(k, dep) for oid, s_, k, dep in L["taken"] if s_ == st and oid not in got]
+    m = ref["store"] == st
+    rd_, rv = ref["day"][m], ref["val"][m]
+    one = none = more = 0
+    first_sum = uniq_sum = 0.0
+    for k, dep in un:
+        c = np.sort(rd_[(np.abs(rv - dep) < 0.005) & (rd_ > k)])
+        if len(c) == 0:
+            none += 1
+            continue
+        if len(c) == 1:
+            one += 1
+            if year[c[0]] == 2026:
+                uniq_sum += dep
+        else:
+            more += 1
+        if year[c[0]] == 2026:
+            first_sum += dep
+    return len(un), one, none, more, first_sum / 1000.0, uniq_sum / 1000.0
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -414,7 +517,8 @@ def deposits_back(W, st, route="rollforward"):
 # ---------------------------------------------------------------------------------------------------------------
 def step3(W, back=2.0, rule="shift"):
     """Thousand pounds of web returns handed back in stores in 2026. back: the days an arrival is placed back by
-    (the filed collection note says one to three days); rule 'calendar' takes arrivals dated 2026 as they stand."""
+    (no file states the booking-in lag; the battery reads 0 to 3 days); rule 'calendar' takes arrivals dated 2026 as
+    they stand (placed back 0 days)."""
     dc, year = W["dc"], W["year"]
     ndays = len(year)
     a = dc["arrive"].astype(float)
@@ -458,15 +562,45 @@ def dc_series(W, back=2, rule="shift"):
     return out[:len(W["cal"])]
 
 
-def step1_fit(W, s, years=(2025, 2026), intercept=False, own_lag=False, back=2, control=True, month=False):
+def week_thursdays(W):
+    cal = W["cal"]
+    return [cal[7 * i + 3] for i in range(len(cal) // 7)]
+
+
+def christmas_weeks(W):
+    """The Christmas weeks and the post-Christmas hand-back weeks (a week's Thursday from 20 December to 24 January)."""
+    return np.array([(d.month == 12 and d.day >= 20) or (d.month == 1 and d.day <= 24) for d in week_thursdays(W)])
+
+
+def step1_design(W, s, back=2, basis="value"):
+    """Weekly no-receipt refunds at the store, the chain's weekly in-store web returns (arrivals placed back `back`
+    days) and the store's own weekly till sales; basis "count" counts refund lines and returned lines instead."""
+    if basis == "value":
+        y = weekly(W, refunds_daily(W, s))
+        z = weekly(W, dc_series(W, back))
+    else:
+        ref = W["ref"]
+        m = ref["store"] == s
+        yd = np.zeros(len(W["cal"]))
+        np.add.at(yd, ref["day"][m], 1.0)
+        zd = np.zeros(len(W["cal"]) + 5)
+        np.add.at(zd, W["dc"]["arrive"] - back, 1.0)
+        y, z = weekly(W, yd), weekly(W, zd[:len(W["cal"])])
+    return y, z, weekly(W, W["own"][s])
+
+
+def step1_fit(W, s, years=(2025, 2026), intercept=False, own_lag=False, back=2, control=True, month=False,
+              diff=False, drop=None, huber=False, basis="value"):
     """OLS of the store's weekly no-receipt refunds on its own weekly sales and the chain's weekly in-store web
-    returns; the coefficient on the chain series is the store's intake share."""
-    y = weekly(W, refunds_daily(W, s))
-    own = weekly(W, W["own"][s])
-    z = weekly(W, dc_series(W, back))
-    wk_year = np.array([W["cal"][7 * i + 3].year for i in range(len(y))])
+    returns; the coefficient on the chain series is the store's intake share. diff: in first differences; drop
+    "christmas": the Christmas and post-Christmas hand-back weeks left out; huber: Huber weights (1.345 robust
+    scales); basis "count": lines rather than value."""
+    y, z, own = step1_design(W, s, back, basis)
+    wk_year = np.array([d.year for d in week_thursdays(W)])
     keep = np.isin(wk_year, years)
     keep[-1] = False        # the part week at the end
+    if drop == "christmas":
+        keep &= ~christmas_weeks(W)
     cols = [z]
     if control:
         cols.append(own)
@@ -475,12 +609,67 @@ def step1_fit(W, s, years=(2025, 2026), intercept=False, own_lag=False, back=2, 
     if intercept and not month:
         cols.append(np.ones_like(z))
     if month:               # a level for each calendar month beside the chain series (the months span a constant)
-        wk_month = np.array([W["cal"][7 * i + 3].month for i in range(len(y))])
+        wk_month = np.array([d.month for d in week_thursdays(W)])
         for mo in range(1, 13):
             cols.append((wk_month == mo).astype(float))
-    X = np.column_stack(cols)[keep]
-    b = np.linalg.lstsq(X, y[keep], rcond=None)[0]
+    X = np.column_stack(cols)
+    if diff:                # week-on-week changes, both weeks inside the window
+        k = keep[1:] & keep[:-1]
+        return float(np.linalg.lstsq(np.diff(X, axis=0)[k], np.diff(y)[k], rcond=None)[0][0])
+    X, yy = X[keep], y[keep]
+    w = np.ones(len(yy))
+    for _ in range(60 if huber else 1):
+        sw = np.sqrt(w)
+        b = np.linalg.lstsq(X * sw[:, None], yy * sw, rcond=None)[0]
+        if huber:
+            r = yy - X @ b
+            u = np.abs(r) / (1.345 * np.median(np.abs(r - np.median(r))) / 0.6745)
+            w = np.where(u <= 1.0, 1.0, 1.0 / np.maximum(u, 1e-12))
     return float(b[0])
+
+
+def step1_daily(W, s, back=2, years=(2025, 2026)):
+    """The same fit on trading days: daily refunds on the chain's daily web returns placed back `back` days and the
+    store's daily till sales, no constant."""
+    yr = np.array([d.year for d in W["cal"]])
+    keep = np.isin(yr, years) & W["open"]
+    X = np.column_stack([dc_series(W, back), W["own"][s]])[keep]
+    return float(np.linalg.lstsq(X, refunds_daily(W, s)[keep], rcond=None)[0][0])
+
+
+def residual_lag1(W, s, diff=False):
+    """The lag-one autocorrelation of the weekly fit's residuals (2025-26), in levels or in first differences. White
+    level errors give about 0 in levels and -0.5 once differenced; errors that wander give about 0 once differenced."""
+    y, z, own = step1_design(W, s)
+    wk_year = np.array([d.year for d in week_thursdays(W)])
+    keep = np.isin(wk_year, (2025, 2026))
+    keep[-1] = False
+    X = np.column_stack([z, own])
+    if diff:
+        k = keep[1:] & keep[:-1]
+        X, yy = np.diff(X, axis=0)[k], np.diff(y)[k]
+    else:
+        X, yy = X[keep], y[keep]
+    e = yy - X @ np.linalg.lstsq(X, yy, rcond=None)[0]
+    return float(np.corrcoef(e[1:], e[:-1])[0, 1])
+
+
+def outside_loading(W, s, qf, fit_weeks):
+    """The weeks a form did not fit on (inside 2025 and 2026): the store's refunds less the form's share of the chain
+    series, regressed on the chain series and own trade; the loading left on the chain series (share points) and its
+    t. A share is the catchment's, so a right form leaves none."""
+    y, z, own = step1_design(W, s)
+    wk_year = np.array([d.year for d in week_thursdays(W)])
+    keep = np.isin(wk_year, (2025, 2026)) & ~fit_weeks
+    keep[-1] = False
+    if keep.sum() < 8:
+        return 0.0, 0.0
+    X = np.column_stack([z, own])[keep]
+    yy = (y - qf * z)[keep]
+    b = np.linalg.lstsq(X, yy, rcond=None)[0]
+    e = yy - X @ b
+    se = float(np.sqrt(e @ e / (len(yy) - 2) * np.linalg.inv(X.T @ X)[0, 0]))
+    return 100.0 * float(b[0]), float(b[0]) / se
 
 
 S1_VARIANTS = [
@@ -496,19 +685,64 @@ S1_VARIANTS = [
 ]
 
 
+# the further forms a reviewer fits (the judge's rivals among them): each is admitted unless a figure from the files
+# shows it wrong (its shares miss the chain's total, or its share leaves a loading on the chain series in the weeks
+# it did not fit on)
+S1_MORE = [
+    ("2025 only, no constant", dict(years=(2025,))),
+    ("2025-26, arrivals placed back 0 days", dict(years=(2025, 2026), back=0)),
+    ("2025-26, first differences", dict(years=(2025, 2026), diff=True)),
+    ("2025-26, Christmas and hand-back weeks left out", dict(years=(2025, 2026), drop="christmas")),
+    ("2025-26, Huber weights", dict(years=(2025, 2026), huber=True)),
+    ("2025-26, lines rather than value", dict(years=(2025, 2026), basis="count")),
+    ("2025-26, daily, arrivals placed back 1 day", dict(daily=True, back=1)),
+    ("2025-26, daily, arrivals placed back 2 days", dict(daily=True, back=2)),
+    ("2025-26, daily, arrivals placed back 3 days", dict(daily=True, back=3)),
+    ("2025-26, calendar-month levels beside the chain series", dict(years=(2025, 2026), month=True)),
+    ("2024-26, calendar-month levels beside the chain series", dict(years=(2024, 2025, 2026), month=True)),
+]
+
+
 def step1_all(W, kw):
+    if kw.get("daily"):
+        return {s: step1_daily(W, s, back=kw.get("back", 2)) for s in W["stores"]}
     return {s: step1_fit(W, s, **kw) for s in W["stores"]}
+
+
+def fit_weeks(W, kw):
+    """The 2025 and 2026 weeks a form fits on."""
+    wk_year = np.array([d.year for d in week_thursdays(W)])
+    k = np.isin(wk_year, kw.get("years", (2025, 2026)))
+    if kw.get("drop") == "christmas":
+        k &= ~christmas_weeks(W)
+    return k
 
 
 SURGE = ((2025, 12, 27), (2026, 1, 24))      # the post-Christmas hand-back weeks (a week's Thursday inside)
 CALM = ((2026, 1, 25), (2026, 3, 7))         # the six weeks after them, before the March web event
+WINTERS = {2026: (SURGE, CALM), 2025: (((2024, 12, 27), (2025, 1, 24)), ((2025, 1, 25), (2025, 3, 7)))}
 
 
-def step1_surge(W, denom="chain"):
+def surge_weeks(W, winter=2026):
+    """The surge and calm weeks a surge difference reads (its fit weeks)."""
+    (s0, s1), (c0, c1) = WINTERS[winter]
+    thu = week_thursdays(W)
+    return np.array([dt.date(*s0) <= d <= dt.date(*s1) or dt.date(*c0) <= d <= dt.date(*c1) for d in thu])
+
+
+def step1_surge(W, denom="chain", winter=None):
     """A surge-difference share: the store's no-receipt refunds in the post-Christmas hand-back weeks less what its
     own trade predicts (its refunds per pound of till sales in the calm weeks after), over the chain's hand-backs in
     those weeks (denom "chain") or over the chain's own surge excess, its hand-backs less its calm-week rate on trade
-    (denom "excess")."""
+    (denom "excess"). winter: 2026 (the 2025-26 winter, the default) or 2025."""
+    global SURGE, CALM
+    if winter is not None:
+        keep = SURGE, CALM
+        SURGE, CALM = WINTERS[winter]
+        try:
+            return step1_surge(W, denom)
+        finally:
+            SURGE, CALM = keep
     cal = W["cal"]
     n = len(cal) // 7
     thu = [cal[7 * i + 3] for i in range(n)]
@@ -631,7 +865,7 @@ VALUE_BINS = (0.0, 15.0, 25.0, 35.0, 50.0, 75.0, 1e9)
 DAY_PARTS = (0.0, 660.0, 900.0, 1e9)      # opening to 11:00, 11:00 to 15:00, 15:00 to close
 
 
-def exchange_netted(pt, window, floor, chance="model", direction="fwd", strata=True):
+def exchange_netted(pt, window, floor, chance="model", direction="fwd", strata=True, cell_mean="value", cells=10):
     """Value (thousand pounds) of exchange legs: refund-then-sale pairs net of the pairs chance makes. chance="model"
     gives each refund its own chance from the till's sales that day and its trade by clock time and nets refund by
     refund; a placebo ("d7": the same clock time a week either side, "m45": the same day 45 minutes either side,
@@ -642,11 +876,12 @@ def exchange_netted(pt, window, floor, chance="model", direction="fwd", strata=T
         # each refund's own chance, netted within tenths of the chance scale so that no refund carries a weight
         # of its own: matched value less the chance value, over one less the cell's chance
         p = chance_model(pt, window, floor, direction)
-        cell = np.minimum((p * 10).astype(int), 9)
+        cell = np.minimum((p * cells).astype(int), cells - 1)
         tot = 0.0
         for c in np.unique(cell):
             k = cell == c
-            ph = float((v[k] * p[k]).sum() / v[k].sum())
+            # the cell's chance: the refund-value-weighted mean of its refunds' chances (or their plain mean)
+            ph = float((v[k] * p[k]).sum() / v[k].sum()) if cell_mean == "value" else float(p[k].mean())
             tot += (float((v[k] * m0[k]).sum()) - ph * float(v[k].sum())) / (1.0 - ph)
         return tot / 1000.0, float((v * p).sum() / v.sum())
     places = {"d7": ("d-7", "d+7"), "m45": ("m-45", "m+45"), "other": ("other",), "rev": ("own",)}[chance]
@@ -720,21 +955,58 @@ S2_SCREENED = [
     ("chance model, 10 min, 0.8 of value", dict(window=10.0, floor=0.8)),
     ("chance model, 25 min, full value or more", dict(window=25.0, floor=1.0)),
 ]
-# the judge's further rivals, each put through its own printed test in main(): S1's calendar-month levels and the
-# surge differences take the chain-sum and year-on-year tests; the reverse-order baseline cannot take the
-# reverse-order residue test (it nets those pairs by construction), so it takes the equal-chance test; the gap mixture
-# takes the residue and shortfall tests like every netting
-S1_PENDING = [("2025-26, calendar-month levels beside the chain series", dict(years=(2025, 2026), month=True)),
-              ("2024-26, calendar-month levels beside the chain series", dict(years=(2024, 2025, 2026), month=True))]
 S2_REVERSE_BASE = [("reverse-order baseline, 20 min, 0.8 of value", dict(window=20.0, floor=0.8, chance="rev")),
-                   ("reverse-order baseline, 25 min, 0.8 of value", dict(window=25.0, floor=0.8, chance="rev"))]
+                   ("reverse-order baseline, 25 min, 0.8 of value", dict(window=25.0, floor=0.8, chance="rev")),
+                   ("reverse-order baseline, 15 min, 0.8 of value", dict(window=15.0, floor=0.8, chance="rev")),
+                   ("reverse-order baseline, 30 min, 0.8 of value", dict(window=30.0, floor=0.8, chance="rev")),
+                   ("reverse-order baseline, 30 min, 0.7 of value", dict(window=30.0, floor=0.7, chance="rev")),
+                   ("reverse-order baseline, 20 min, 0.7 of value", dict(window=20.0, floor=0.7, chance="rev")),
+                   ("reverse-order baseline, 20 min, 0.6 of value", dict(window=20.0, floor=0.6, chance="rev")),
+                   ("reverse-order baseline, 20 min, any value", dict(window=20.0, floor=0.0, chance="rev"))]
+# the judge's further nettings: no value floor (the policy allows a cheaper replacement), the cell chance as a plain
+# mean, twenty cells of chance
+S2_MORE = [("chance model, 20 min, any value", dict(window=20.0, floor=0.0)),
+           ("chance model, 25 min, any value", dict(window=25.0, floor=0.0)),
+           ("chance model, 20 min, 0.8, cell chance a plain mean", dict(window=20.0, floor=0.8, cell_mean="plain")),
+           ("chance model, 20 min, 0.8, twenty cells of chance", dict(window=20.0, floor=0.8, cells=20))]
+
+
+def stretch_pairs(pt, g0, g1, f0, f1):
+    """Refund-to-sale pairs at the till with a gap in (g0, g1] minutes and a sale of f0 to f1 of the refund's value:
+    forward (the sale after the refund) and reverse (the sale before it) counts."""
+    out = []
+    for d in ("fwd", "rev"):
+        gaps, vals = pt["own"][d]
+        v = pt["val"][:, None]
+        h = (gaps > g0) & (gaps <= g1) & (vals >= f0 * v - 1e-9) & (vals < f1 * v - 1e-9)
+        out.append(int(h.sum()))
+    return out
+
+
+def completeness(pts, window, floor):
+    """What a netting leaves out, read off the till journal: the ten minutes past its window (at its value floor) and
+    the fifth of value under its floor (inside its window), pooled over the listed stores. A chance pair is as likely
+    before a refund as after it, so forward pairs over reverse ones in a stretch are exchanges; a netting is
+    incomplete when a stretch it leaves out holds an excess of three of its standard errors or more."""
+    res = []
+    for g0, g1, f0, f1, what in ((window, window + 10.0, floor, 1e9, "the 10 minutes past the window"),
+                                 (window, window, 0.0, 0.0, None) if floor <= 0.0 else
+                                 (0.0, window, max(floor - 0.2, 0.0), floor, "the fifth of value under the floor")):
+        if what is None:
+            continue
+        f = r = 0
+        for pt in pts.values():
+            a, b = stretch_pairs(pt, g0, g1, f0, f1)
+            f, r = f + a, r + b
+        res.append((what, f, r, (f - r) / max(np.sqrt(f + r), 1.0)))
+    return res
 S2_MIXTURE = [("gap mixture, 20 min, 0.8, tail 30 to 45", dict(window=20.0, floor=0.8)),
               ("gap mixture, 15 min, 0.8, tail 30 to 45", dict(window=15.0, floor=0.8)),
               ("gap mixture, 25 min, 0.7, tail 30 to 45", dict(window=25.0, floor=0.7))]
 
 S3_VARIANTS = [("placed back 2 days", dict(back=2.0)), ("placed back 1 day", dict(back=1.0)),
                ("placed back 3 days", dict(back=3.0)), ("spread over 1 to 3 days", dict(rule="spread")),
-               ("calendar arrivals", dict(rule="calendar"))]
+               ("as booked in (placed back 0 days)", dict(rule="calendar"))]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -769,32 +1041,53 @@ def main():
     d_flow = {s: (deposits_back(W, s, "flow") if s in STUDIO_MEMBERS else 0.0) for s in MEMBERS}
     d_unap = {s: (deposits_back(W, s, "unapplied") if s in STUDIO_MEMBERS else 0.0) for s in MEMBERS}
     d_true = {s: comp[s]["D"] for s in MEMBERS}
+    dm = {s: deposit_match(W, s) for s in STUDIO_MEMBERS}
+    d_first = {s: (dm[s][4] if s in dm else 0.0) for s in MEMBERS}
+    d_uniq = {s: (dm[s][5] if s in dm else 0.0) for s in MEMBERS}
+    q_eq, q_un, cand = web_match(W)
 
     # step 1
     sales_tot = sum(W["own"][s][year == 2026].sum() for s in stores)
     own_share = {s: W["own"][s][year == 2026].sum() / sales_tot for s in stores}
-    S1_FORMS = S1_VARIANTS + S1_PENDING
+    S1_FORMS = S1_VARIANTS + S1_MORE
     q_fits = {lab: step1_all(W, kw) for lab, kw in S1_FORMS}
     q_gold = q_fits[S1_VARIANTS[0][0]]
-
-    def retest(fa, fb, fc):
-        return float(np.median([abs(fa[st] - fb[st]) / abs(fc[st]) for st in stores]))
-    rep = {}
-    for lab, kw in S1_FORMS:
-        k2 = {a: b for a, b in kw.items() if a != "years"}
-        rep[lab] = retest(step1_all(W, dict(years=(2025,), **k2)), step1_all(W, dict(years=(2026,), **k2)),
-                          q_fits[lab])
-    for den, lab in (("chain", "surge difference over the chain's hand-backs"),
-                     ("excess", "surge difference over the chain's own surge excess")):
-        q_fits[lab] = step1_surge(W, den)
-        global SURGE, CALM
-        keep_s, keep_c = SURGE, CALM
-        SURGE, CALM = ((2024, 12, 27), (2025, 1, 24)), ((2025, 1, 25), (2025, 3, 7))
-        q25 = step1_surge(W, den)
-        SURGE, CALM = keep_s, keep_c
-        rep[lab] = retest(q25, q_fits[lab], q_fits[lab])
+    fweeks = {lab: fit_weeks(W, kw) for lab, kw in S1_FORMS}
+    surge_forms = []
+    for winter in (2026, 2025):
+        for den, lab in (("chain", "surge difference over the chain's hand-backs"),
+                         ("excess", "surge difference over the chain's own surge excess")):
+            lw = "%s, %d-%02d winter" % (lab, winter - 1, winter % 100)
+            q_fits[lw] = step1_surge(W, den, winter)
+            fweeks[lw] = surge_weeks(W, winter)
+            surge_forms.append(lw)
     sumq = {lab: sum(v.values()) for lab, v in q_fits.items()}
     q_noctl = step1_all(W, dict(years=(2025, 2026), control=False))
+    weeks2526 = fit_weeks(W, {})
+    load1 = {lab: {s: outside_loading(W, s, q_fits[lab][s], fweeks[lab]) for s in MEMBERS}
+             for lab in q_fits if (weeks2526 & ~fweeks[lab]).sum() >= 8}
+
+    ac_lev = {s: residual_lag1(W, s) for s in MEMBERS}
+    ac_fd = {s: residual_lag1(W, s, diff=True) for s in MEMBERS}
+
+    def s1_refusal(lab):
+        """A figure from the files that shows the form wrong, or None (admitted)."""
+        if dict(S1_FORMS).get(lab, {}).get("diff") and all(ac_fd[m] < -0.25 for m in MEMBERS):
+            # first differences suit level errors that wander; their residuals sit nearer -0.5 than 0 at every
+            # listed store, the mark of white level errors differenced, which the levels' own residuals confirm
+            return ("its residuals' lag-one autocorrelation is %.2f to %.2f at the listed stores (white level errors "
+                    "differenced give -0.5; the levels fit's own residuals sit at %.2f to %.2f)" % (
+                        min(ac_fd.values()), max(ac_fd.values()), min(ac_lev.values()), max(ac_lev.values())))
+        if abs(sumq[lab] - 1.0) >= 0.25:
+            return "its shares sum to %.3f of the chain's hand-backs" % sumq[lab]
+        if lab in load1:
+            st = max(MEMBERS, key=lambda m: abs(load1[lab][m][1]))
+            if abs(load1[lab][st][1]) >= 3.0:
+                return ("in the weeks it did not fit on, %s's refunds less its share still load %+.2f share points "
+                        "of the chain series (t %.1f)" % (st, load1[lab][st][0], load1[lab][st][1]))
+        return None
+    refused1 = {lab: s1_refusal(lab) for lab in q_fits}
+    adm1 = [lab for lab in q_fits if refused1[lab] is None]
     refund_tot = sum(refunds_daily(W, s)[year == 2026].sum() for s in stores)
     refund_share = {s: refunds_daily(W, s)[year == 2026].sum() / refund_tot for s in stores}
     jan = np.array([(d.month == 1) or (d.month == 12 and d.day >= 27) for d in W["cal"]]) & (year == 2026)
@@ -807,24 +1100,38 @@ def main():
     # step 2
     pts = {s: pair_table(W, s) for s in MEMBERS}
     x_fam = {lab: {s: exchange_netted(pts[s], **kw)[0] for s in MEMBERS} for lab, kw in S2_VARIANTS}
-    x_ref = {lab: {s: exchange_netted(pts[s], **kw)[0] for s in MEMBERS} for lab, kw in S2_SCREENED}
-    for lab, kw in S2_REVERSE_BASE:
-        x_ref[lab] = {s: exchange_netted(pts[s], **kw)[0] for s in MEMBERS}
+    x_ref = {lab: {s: exchange_netted(pts[s], **kw)[0] for s in MEMBERS}
+             for lab, kw in S2_SCREENED + S2_REVERSE_BASE + S2_MORE}
     for lab, kw in S2_MIXTURE:
         x_ref[lab] = {s: exchange_mixture(pts[s], **kw) for s in MEMBERS}
-    # the reverse baseline holds only where chance is as likely before a refund as after it: the chance model's
-    # value-weighted chance of a qualifying sale in the window before over after, at every member
-    rb_ratio = {}
-    for lab, kw in S2_REVERSE_BASE:
-        rb_ratio[lab] = [float((pts[s]["val"] * chance_model(pts[s], kw["window"], kw["floor"], "rev")).sum() /
-                               (pts[s]["val"] * chance_model(pts[s], kw["window"], kw["floor"], "fwd")).sum())
-                         for s in MEMBERS]
+    s2_kw = dict(S2_VARIANTS + S2_SCREENED + S2_REVERSE_BASE + S2_MIXTURE + S2_MORE)
+    comp2 = {lab: completeness(pts, kw["window"], kw["floor"]) for lab, kw in s2_kw.items()}
+    # a netting with one pooled rate assumes chance is the same for a cheap refund as for a dear one; the other
+    # till's chance of a qualifying sale by refund value tests it (a chi-square of equal chance across the value
+    # cells, pooled over the listed stores)
+    pool_chance = {}
+    for lab, kw in s2_kw.items():
+        if kw.get("strata", True) is False:
+            hits, oks, cells = [], [], []
+            for st in MEMBERS:
+                pt = pts[st]
+                ok = pt[kw.get("chance", "other")]["ok"] if kw.get("chance", "other") in pt else np.ones(len(pt["val"]), bool)
+                h = _hit(pt, kw.get("chance", "other"), "fwd", kw["window"], kw["floor"])
+                hits.append(h[ok])
+                cells.append(np.digitize(pt["val"][ok], VALUE_BINS) - 1)
+            hh, cc = np.concatenate(hits), np.concatenate(cells)
+            rates = [float(hh[cc == c].mean()) for c in np.unique(cc)]
+            pbar_ = float(hh.mean())
+            chi = sum(((hh[cc == c].sum() - pbar_ * (cc == c).sum()) ** 2) / (pbar_ * (1 - pbar_) * (cc == c).sum())
+                      for c in np.unique(cc))
+            pool_chance[lab] = (min(rates), max(rates), chi, len(rates) - 1)
+    adm2 = [lab for lab in s2_kw if all(t[3] < 3.0 for t in comp2[lab]) and
+            not (lab in pool_chance and pool_chance[lab][2] > 3 * pool_chance[lab][3] + 6 * np.sqrt(2 * pool_chance[lab][3]))]
+    for lab in adm2:
+        x_fam.setdefault(lab, x_ref.get(lab))
     x_gold = x_fam[S2_VARIANTS[0][0]]
     pbar = {s: exchange_netted(pts[s], 20.0, 0.8)[1] for s in MEMBERS}
-    rev = {lab: {s: exchange_netted(pts[s], direction="rev", **kw)[0] for s in MEMBERS}
-           for lab, kw in S2_VARIANTS + S2_SCREENED}
-    for lab, kw in S2_MIXTURE:
-        rev[lab] = {s: exchange_mixture(pts[s], direction="rev", **kw) for s in MEMBERS}
+    rev_gold = {s: exchange_netted(pts[s], 20.0, 0.8, direction="rev")[0] for s in MEMBERS}
     x_route = {
         "golden": x_gold,
         "hurried": {s: exchange_raw(pts[s], 10.0, 0.0) for s in MEMBERS},            # raw pairing, 10 min, any value
@@ -835,6 +1142,7 @@ def main():
         "raw5": {s: exchange_raw(pts[s], 5.0, 1.0) for s in MEMBERS},                # 5 min, full value or more
         "raw20": {s: exchange_raw(pts[s], 20.0, 0.8) for s in MEMBERS},
         "raw15": {s: exchange_raw(pts[s], 15.0, 0.8) for s in MEMBERS},
+        "exact10": {s: exchange_raw(pts[s], 10.0, band=0.0) for s in MEMBERS},       # same value, 10 min
     }
     x_route["hedge"] = {s: 0.5 * (x_route["hurried"][s] + x_route["raw15"][s]) for s in MEMBERS}
 
@@ -869,57 +1177,60 @@ def main():
         print("refund lines %d (2026 %d); journal rows %d" % (len(ref["val"]), int(m26.sum()),
                                                               sum(len(j["val"]) for j in W["journal"].values())))
 
-    # --- the variant battery: every S1 fit crossed with every S2 netting (step 3 at its filed reading) ---
-    adm1 = [l for l in q_fits if 0.90 <= sumq[l] <= 1.10 and rep[l] <= 0.10]
-    wide = {s: exchange_netted(pts[s], 30.0, 0.7)[0] for s in MEMBERS}
-    s2_test = {}
-    for lab in list(x_fam) + list(x_ref):
-        xm = x_fam.get(lab) or x_ref.get(lab)
-        short = max((wide[s] - xm[s]) / wide[s] for s in MEMBERS)
-        if lab in rb_ratio:
-            # the reverse baseline nets the reverse-order pairs by construction, so it takes its own test
-            ok = all(0.95 <= r <= 1.05 for r in rb_ratio[lab]) and abs(short) <= 0.08
-            s2_test[lab] = (None, short, ok)
-            continue
-        resid = max(abs(rev[lab][s]) / R[s] for s in MEMBERS)
-        s2_test[lab] = (resid, short, resid <= 0.04 and abs(short) <= 0.08)
-    adm2 = [l for l in list(x_fam) + list(x_ref) if s2_test[l][2]]
-    for l in adm2:
-        x_fam.setdefault(l, x_ref.get(l))
+    # --- the variant battery: every admitted S1 form, every admitted S2 netting and every reading of the chain's
+    # hand-backs stacked at once (step 3 is an identity on the ledger: one answer) ---
     family = {s: [] for s in MEMBERS}
     labels = []
-    for l1, l2 in itertools.product(adm1, adm2):
-        fm = fict(q_fits[l1], x_fam[l2])
-        labels.append("%s | %s" % (l1, l2))
-        for s in MEMBERS:
-            family[s].append(fm[s])
-    for l3, _ in S3_VARIANTS:
-        fm = fict(q_gold, x_gold, wt[l3])
-        labels.append("chain total %s" % l3)
+    for l1, l2, l3 in itertools.product(adm1, adm2, list(wt)):
+        fm = fict(q_fits[l1], x_fam[l2], wt[l3])
+        labels.append("%s | %s | chain total %s" % (l1, l2, l3))
         for s in MEMBERS:
             family[s].append(fm[s])
 
-    # admission tests, printed
+    # admission tests, printed: a form is refused only on a figure from the files that shows it wrong
     print("Variant battery admission tests")
-    print("  (S1: a store's share is a property of its catchment, so a form is admitted when its shares sum to the chain"
-          " within 0.90 to 1.10 and, fitted on 2025 alone and on 2026 alone, reproduce themselves within the same"
-          " tenth: the median store's change under 10%)")
+    print("  (S1: a share is the catchment's, so a form is refused when its shares miss the chain's hand-backs by a "
+          "quarter or more, or when, in the 2025-26 weeks it did not fit on, a listed store's refunds less the form's "
+          "share still load the chain series by three standard errors or more; every other form is admitted)")
     for lab in q_fits:
-        ok = lab in adm1
-        print("  S1 %-56s shares sum to %.3f; 2025 against 2026 median change %.1f%% (%s)" % (
-            lab, sumq[lab], 100 * rep[lab], "admitted" if ok else "REFUSED"))
-    print("  S1 %-56s shares sum to %.3f (REFUSED: outside 0.90 to 1.10)" % ("no own-sales control",
-                                                                           sum(q_noctl.values())))
-    for lab, (resid, short, ok) in s2_test.items():
-        if resid is None:
-            print("  S2 %-48s chance before over after the refund %s, short of the 30-minute 0.7 netting by %.1f%% (%s)" % (
-                lab, " ".join("%.3f" % r for r in rb_ratio[lab]), 100 * short,
-                "admitted: within 0.95 to 1.05 and 8%" if ok else "REFUSED"))
+        ld = load1.get(lab)
+        lt = ("; outside its weeks the largest loading %s %+.2f points (t %.1f)" % (
+            max(MEMBERS, key=lambda m: abs(ld[m][1])), *ld[max(MEMBERS, key=lambda m: abs(ld[m][1]))])
+              if ld else "; fits every 2025-26 week")
+        print("  S1 %-58s shares sum to %.3f%s (%s)" % (
+            lab, sumq[lab], lt, "admitted" if refused1[lab] is None else "REFUSED: " + refused1[lab]))
+    print("  S1 %-58s shares sum to %.3f (REFUSED: the shares put %.0f per cent more web returns in stores than the "
+          "chain handed back)" % ("2025-26, no own-sales control", sum(q_noctl.values()),
+                                  100 * (sum(q_noctl.values()) - 1)))
+    print("  surge forms against the fits (share %%): " + "; ".join(
+        "%s full %.2f, surge weeks left out %.2f, 2024-25 surge %.2f, 2025-26 surge %.2f" % (
+            s, 100 * q_gold[s], 100 * q_fits["2025-26, Christmas and hand-back weeks left out"][s],
+            100 * q_fits[surge_forms[3]][s], 100 * q_fits[surge_forms[1]][s]) for s in MEMBERS))
+    for lw in surge_forms:
+        if "excess" in lw:
+            fm = fict(q_fits[lw], x_gold)
+            print("  what is left under the %s: %s; the set %s" % (
+                lw, " ".join("%s %.1f" % (s, fm[s]) for s in MEMBERS),
+                "holds" if corelib._calls({"call": "lines", "members": {m: {"lines": [LINE]} for m in MEMBERS}}, fm) ==
+                corelib._calls({"call": "lines", "members": {m: {"lines": [LINE]} for m in MEMBERS}}, gold)
+                else "moves"))
+    print("  (S2: chance pairs are as likely before a refund as after it, so forward pairs over reverse ones in a "
+          "stretch of the till journal are exchanges; a netting is refused when a stretch it leaves out, the ten "
+          "minutes past its window or the fifth of value under its floor, holds an excess of three standard errors "
+          "or more over the six stores)")
+    for lab, (lo_, hi_, chi_, df_) in pool_chance.items():
+        print("  S2 %-52s the other till's chance of a qualifying sale by refund value runs from %.2f to %.2f "
+              "(chi-square of equal chance %.0f on %d degrees of freedom) (%s)" % (
+                  lab, lo_, hi_, chi_, df_, "admitted" if lab in adm2 else "REFUSED: one rate nets a dear refund's "
+                                                                          "chance from a cheap one's"))
+    for lab in s2_kw:
+        if lab in pool_chance and lab not in adm2:
             continue
-        print("  S2 %-48s reverse-order residue %.1f%% of refunds, short of the 30-minute 0.7 netting by %.1f%% (%s)" % (
-            lab, 100 * resid, 100 * short, "admitted: within 4% and 8%" if ok else "REFUSED"))
+        print("  S2 %-52s %s (%s)" % (lab, "; ".join(
+            "%s %d forward, %d reverse (%.1f se)" % (w_, f_, r_, z_) for w_, f_, r_, z_ in comp2[lab]),
+            "admitted" if lab in adm2 else "REFUSED: it leaves out exchanges the journal shows"))
     for l3, v in wt.items():
-        print("  chain total %-36s %.1f (%s)" % (l3, v, "admitted" if abs(v / WT - 1) <= 0.02 else "REFUSED"))
+        print("  chain total %-36s %.1f (admitted: no file holds the booking-in lag)" % (l3, v))
     print("  S3 roll-forward (an identity on the ledger: one answer)  " + "; ".join(
         "%s %.2f (paid back %.2f)" % (s, d_gold[s], d_true[s]) for s in STUDIO_MEMBERS))
 
@@ -941,7 +1252,11 @@ def main():
         "cutoff:5min-full": fict(own_share, x_route["raw5"]),
         "generous:20min": fict(own_share, x_route["raw20"]),
         "calibrated:own-share": fict(own_share, x_route["raw5"]),
+        # value matching: web returns, exchanges and deposits each matched on value
+        "cutoff:value-match-equal-split": fict(q_eq, x_route["exact10"], dmap=d_first),
+        "cutoff:value-match-unique": fict(q_un, x_route["exact10"], dmap=d_uniq),
     }
+    match_s2_right = {"equal split": fict(q_eq, x_gold), "unique matches": fict(q_un, x_gold)}
     ofs = {"S1": fict(jan_share, x_gold), "S2": fict(q_gold, x_route["strict"])}
 
     # --- step figures ---
@@ -978,6 +1293,18 @@ def main():
                         "family": [d_gold[s]] * 12, "lattice": {k: d_gold[s] for k in keys},
                         "routes": {r: d_gold[s] for r in ("rigorous", "generous", "calibrated", "hedge", "cutoff")}})
 
+    for f in figures:
+        sid = f["id"].split("_")[1]
+        if f["step"] == "step1":
+            f["routes"].update({"cutoff:value-match-equal-split": 100.0 * q_eq[sid],
+                                "cutoff:value-match-unique": 100.0 * q_un[sid]})
+        elif f["step"] == "step2":
+            f["routes"].update({"cutoff:value-match-equal-split": x_route["exact10"][sid],
+                                "cutoff:value-match-unique": x_route["exact10"][sid]})
+        else:
+            f["routes"].update({"cutoff:value-match-equal-split": d_first[sid],
+                                "cutoff:value-match-unique": d_uniq[sid]})
+
     members = {s: {"lines": [LINE], "truth": truth[s], "golden": gold[s], "family": family[s],
                    "routes": {"direct": direct[s], "rigorous": rigorous[s]}} for s in MEMBERS}
 
@@ -987,7 +1314,7 @@ def main():
     falsification = {"check": "reverse-order pairs at store s131 (a sale, then a no-receipt refund at the same till "
                               "within 20 minutes): no exchange makes one, so the exchange value the netted rule "
                               "finds there is zero",
-                     "observes_target": False, "truth": 0.0, "golden": rev[S2_VARIANTS[0][0]][fal_s],
+                     "observes_target": False, "truth": 0.0, "golden": rev_gold[fal_s],
                      "rivals": {"raw pairing, 10 minutes, any value": exchange_raw_rev(pts[fal_s], 10.0, 0.0),
                                 "raw pairing, 10 minutes, 0.8 of value": exchange_raw_rev(pts[fal_s], 10.0, 0.8),
                                 "raw pairing, 15 minutes, 0.7 of value": exchange_raw_rev(pts[fal_s], 15.0, 0.7)}}
@@ -1015,6 +1342,34 @@ def main():
             "lattice": lattice, "figures": figures, "falsification": falsification, "run_routes": run_routes,
             "steps": steps}
 
+    # --- value matching, printed and priced on the v6 rubric ---
+    figs_, _ = corelib._figures(spec, {})
+    shares_ = corelib._shares(corelib._steps(spec))
+    gcall_ = corelib._calls(spec, {m: members[m]["golden"] for m in members})
+    scorer_ = lambda fs, cr, vo: corelib._score_v6(fs, shares_, cr, vo)
+    print("Value matching (the route the pack's values invite)")
+    print("  2026 store-route web returns: %d; candidate refund lines of the return's value 1 to 3 days before "
+          "booking-in: median %d, mean %.1f, exactly one %.2f%%, none %.2f%%" % (
+              len(cand), int(np.median(cand)), cand.mean(), 100 * (cand == 1).mean(), 100 * (cand == 0).mean()))
+    print("  shares %%: equal split %s; unique matches %s; golden %s" % (
+        " ".join("%s %.3f" % (s, 100 * q_eq[s]) for s in MEMBERS), " ".join("%s %.3f" % (s, 100 * q_un[s]) for s in MEMBERS),
+        " ".join("%s %.3f" % (s, 100 * q_gold[s]) for s in MEMBERS)))
+    for s in STUDIO_MEMBERS:
+        n_, one, none, more, fs_, us_ = dm[s]
+        print("  deposits at %s: %d orders taken and never applied; exactly one refund line of the deposit's value at "
+              "the store after it %d (%.1f%%), none %d, more than one %d; paid back in 2026 by the first match %.2f, "
+              "by unique matches %.2f, golden %.2f" % (s, n_, one, 100.0 * one / max(n_, 1), none, more, fs_, us_,
+                                                         d_gold[s]))
+    for name in ("cutoff:value-match-equal-split", "cutoff:value-match-unique"):
+        mp = run_routes[name]
+        sc, _ = corelib._run_route_score(spec, figs_, name, mp, gcall_, scorer_)
+        print("  %s: %s; call %s; v6 rubric %.0f" % (name, " ".join("%s %.1f" % (s, mp[s]) for s in MEMBERS),
+                                                    "right" if corelib._calls(spec, mp) == gcall_ else "wrong", sc))
+    for lab, mp in match_s2_right.items():
+        print("  matching shares (%s) with step 2 and step 3 golden: %s; call %s" % (
+            lab, " ".join("%s %.1f" % (s, mp[s]) for s in MEMBERS),
+            "right" if corelib._calls(spec, mp) == gcall_ else "wrong"))
+
     # --- the margin, printed ---
     print()
     print("Member figures (thousand pounds of fictitious refunds a year; line %.0f)" % LINE)
@@ -1040,29 +1395,45 @@ def main():
     print("  step 3 hurried: taken less applied (balances left out) %s; deposits taken in 2026 on orders with no "
           "collection line %s" % ("; ".join("%s %.2f" % (s, d_flow[s]) for s in STUDIO_MEMBERS),
                                   "; ".join("%s %.2f" % (s, d_unap[s]) for s in STUDIO_MEMBERS)))
-    spread = {s: max(abs(v - gold[s]) for v in family[s]) for s in MEMBERS}
-    sp1 = {s: max(abs(fict(q_fits[l], x_gold)[s] - gold[s]) for l in adm1) for s in MEMBERS}
-    sp2 = {s: max(abs(fict(q_gold, x_fam[l])[s] - gold[s]) for l in adm2) for s in MEMBERS}
-    spw = {s: max(abs(fict(q_gold, x_gold, wt[l])[s] - gold[s]) for l in wt if abs(wt[l] / WT - 1) <= 0.02)
-           for s in MEMBERS}
+    c1 = {s: [fict(q_fits[l], x_gold)[s] - gold[s] for l in adm1] for s in MEMBERS}
+    c2 = {s: [fict(q_gold, x_fam[l])[s] - gold[s] for l in adm2] for s in MEMBERS}
+    cw = {s: [fict(q_gold, x_gold, wt[l])[s] - gold[s] for l in wt] for s in MEMBERS}
+    sp1 = {s: max(c1[s]) - min(c1[s]) for s in MEMBERS}
+    sp2 = {s: max(c2[s]) - min(c2[s]) for s in MEMBERS}
+    spw = {s: max(cw[s]) - min(cw[s]) for s in MEMBERS}
     near = {s: min(abs(v - LINE) for v in family[s] + [gold[s]]) for s in MEMBERS}
-    print("stacked pairs nearest the line (an S1 form crossed with an S2 netting):")
+    print("the stacked battery (%d readings a store: %d share forms x %d nettings x %d chain totals, step 3 one answer);"
+          " worst case at each store:" % (len(labels), len(adm1), len(adm2), len(wt)))
     for s in MEMBERS:
         j = int(np.argmin([abs(v - LINE) for v in family[s]]))
-        print("  %s %.1f  %s" % (s, family[s][j], labels[j]))
-    print("| member | golden | nearest admitted reading to the line | step 1 spread | step 2 spread | twice the larger | "
-          "S1 miss in step-1 spreads | S2 miss in step-2 spreads | held |")
+        print("  %s golden %.1f, readings %.1f to %.1f, nearest the line %.1f: %s" % (
+            s, gold[s], min(family[s]), max(family[s]), family[s][j], labels[j]))
+    print("| member | golden | readings low..high | nearest approach | step 1 range | step 2 range | chain total range |"
+          " twice the largest | S1 miss in step-1 ranges | S2 miss in step-2 ranges | held |")
     for s in MEMBERS:
-        tw = 2 * max(sp1[s], sp2[s])
-        print("| %s | %.1f | %.1f | %.2f | %.2f | %.2f | %.1f | %.1f | %s |" % (
-            s, gold[s], near[s], sp1[s], sp2[s], tw, abs(lattice["S1"][s] - gold[s]) / max(sp1[s], 1e-9),
-            abs(lattice["S2"][s] - gold[s]) / max(sp2[s], 1e-9), "yes" if near[s] > tw else "NO"))
+        tw = 2 * max(sp1[s], sp2[s], spw[s])
+        print("| %s | %.1f | %.1f..%.1f | %.1f | %.2f | %.2f | %.2f | %.2f | %.1f | %.1f | %s |" % (
+            s, gold[s], min(family[s]), max(family[s]), near[s], sp1[s], sp2[s], spw[s], tw,
+            abs(lattice["S1"][s] - gold[s]) / max(sp1[s], 1e-9), abs(lattice["S2"][s] - gold[s]) / max(sp2[s], 1e-9),
+            "yes" if near[s] > tw else "no"))
+    fd_lab = "2025-26, first differences"
+    fd_fam = {s: [fict(q_fits[fd_lab], x_fam[l2], wt[l3])[s] for l2 in adm2 for l3 in wt] for s in MEMBERS}
+    fd_ok = all(corelib._calls(spec, {m: fd_fam[m][i] for m in MEMBERS}) ==
+                corelib._calls(spec, {m: gold[m] for m in MEMBERS}) for i in range(len(fd_fam[MEMBERS[0]])))
+    print("first differences, if admitted beside them: shares %s; stacked readings %s; every one files the golden set: "
+          "%s" % (" ".join("%s %.3f" % (s, 100 * q_fits[fd_lab][s]) for s in MEMBERS),
+                  " ".join("%s %.1f..%.1f" % (s, min(fd_fam[s]), max(fd_fam[s])) for s in MEMBERS),
+                  "yes" if fd_ok else "NO"))
     gnear = min(near.values())
     gtw = 2 * max(max(sp1.values()), max(sp2.values()), max(spw.values()))
-    print("step spreads, largest over the members: step 1 %.2f, step 2 %.2f, step 3 0.00 (an identity), chain total %.2f"
+    print("step ranges, largest over the members: step 1 %.2f, step 2 %.2f, step 3 0.00 (an identity), chain total %.2f"
           % (max(sp1.values()), max(sp2.values()), max(spw.values())))
-    print("call: nearest approach of any admitted reading %.2f against twice the largest step spread %.2f: %s" % (
-        gnear, gtw, "PASS" if gnear > gtw else "FAIL"))
+    print("call: every one of the %d stacked readings files the golden set: %s; nearest approach %.2f (%s) against "
+          "twice the largest step range %.2f: %s" % (
+              len(labels), "yes" if all(corelib._calls(spec, {m: family[m][i] for m in MEMBERS}) ==
+                                        corelib._calls(spec, {m: gold[m] for m in MEMBERS})
+                                        for i in range(len(labels))) else "NO",
+              gnear, min(near, key=near.get), gtw, "met" if gnear > gtw else "NOT MET"))
     print("falsification: golden %.2f, rivals %s" % (falsification["golden"], falsification["rivals"]))
     print()
     return spec

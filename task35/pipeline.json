@@ -30,11 +30,15 @@
   {
    "date": "2026-12-08",
    "event": "build: generator around core.py (world, pack, docs, reader, results, deliver, writeup, metadata, checks, verify, build); 13-file pack, goldens, submission.md, figures.json and effort.json; core.py CORE PASS level 4 on the cut pack; gates.py --full green (heart WARN on the card's answered notes; leak CLEAN); target.zip 690fdf850d58bfb5a13947353f187062, task35_golden.zip 8fddfd9041da26d34e0051f2327f6a91"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "repair 3 (core pass): price points on every value and round special-order deposits so a value match no longer attributes returns or deposits (median 37 candidate lines a return, exactly one 0.04 per cent; value-matching routes wrong, v6 19 and 38); the thirty unlisted stores numbered across s101 to s160 (labels only); the judge's pass-1 rivals folded into the battery with every refusal on a figure from the files (first differences, month levels, 2025 only, lag 0, Christmas weeks out, Huber, lines, daily lags; no value floor, reverse baselines, plain and twenty-cell chance); the surge forms refuted on outside-weeks loadings; the stacked margin printed (18.71 at s140 against twice the largest step range 41.98, not met; every stacked reading files the golden set); seed, members, line and policy kept; CORE PASS level 4; note current; precut exit 0; prompt unchanged"
   }
  ],
  "analysis_type": "Anomaly Detection",
  "level": 4,
- "call": "covert refund review in 2027 for s117, s122 and s131; no review for s104, s140 and s153 (2026 no-receipt refunds left after in-store web hand-backs, exchange refunds and deposits paid back on cancelled special orders, against the 30 thousand pound line, generator/core.py: s117 90.9, s131 67.7, s122 60.3, s153 3.8, s104 -1.6, s140 -1.9)",
+ "call": "covert refund review in 2027 for s117, s122 and s131; no review for s104, s140 and s153 (2026 no-receipt refunds left after in-store web hand-backs, exchange refunds and deposits paid back on cancelled special orders, against the 30 thousand pound line, generator/core.py: s117 81.8, s131 67.6, s122 60.3, s153 3.8, s104 -2.0, s140 -2.7)",
  "steps": "step1 hard (S1: each store's share of the chain's in-store web hand-backs, fitted by regressing weekly no-receipt refunds on the chain's hand-back series with own sales, not a share of till sales); step2 hard (S2: exchange refunds as refund-then-sale pairs netted of chance sales by a fitted till-clock chance model, not raw pairing); step3 demanding (each studio store's 2026 deposits paid back on cancelled special orders, by the roll-forward of its open deposits, graded at s117 and s140); the chain's 2026 hand-back total a small ask",
  "core": {
   "file": "generator/core.py",
@@ -42,18 +46,20 @@
   "exit": 0,
   "last_line": "CORE PASS level 4  task35",
   "date": "2026-12-08",
-  "seconds": 11,
+  "seconds": 20,
   "rubric": "v6",
-  "prices": "golden 100; step1 lost alone 58; step2 lost alone 58; both hard steps lost 30; reflex 30; rigorous 30; calibrated 30; cut-off 30; generous 30; hedge 30; one-fact S1 and S2 each keep 0 per cent of their step",
-  "nearest_approach": "19.85 (s153, the 2026 fit crossed with the 15-minute gap mixture) against twice the largest step spread 18.37 (step 2 at s131, the gap mixture)",
-  "battery": "141 variants (8 share fits x 17 nettings + 5 chain-total readings); refused by printed tests: no own-trade control, calendar-month levels, both surge differences, 40-minute chance model, pooled other-till rate, 10-minute window, full value",
-  "falsification": "reverse-order pairs at s131: golden -1.23; raw 10 min any value 71.2, raw 10 min 0.8 of value 40.0, raw 15 min 0.7 of value 60.5",
-  "independence": "graded step-1 shares identical with and without the deposit refunds (s104 4.914, s122 1.741, s131 4.460); graded exchange figures within 0.06 (s117 36.54 against 36.60); step 3 reads the ledger only"
+  "prices": "golden 100; step1 lost alone 58; step2 lost alone 58; both hard steps lost 30; reflex 30; rigorous 30; calibrated 39; cut-off 30; generous 30; hedge 30; value match equal split 19; value match unique 38; one-fact S1 keeps 33 per cent of step 1, S2 0 per cent of step 2",
+  "nearest_approach": "judge's measure, every admitted reading of the three steps stacked: 18.71 (s140: 2025-26 calendar-month levels, reverse-order baseline at 20 minutes and any value, chain total as booked in) against twice the largest step range 41.98 (step 1 at s140): NOT MET; held per store at s104 (26.5 against 15.86) and s117 (39.3 against 38.68); every stacked reading files the golden set",
+  "battery": "2,520 stacked readings a store (18 share forms x 28 nettings x 5 chain totals; step 3 one answer); refused only on figures from the files: no own-trade control (shares sum 1.504), surge differences over the chain (0.416, 0.440), surge differences over the chain's surge excess (outside-weeks loading s140 t 9.1, s131 t -7.8), first differences (residual lag-one autocorrelation -0.60 to -0.42), 10-minute window (forward excess 4.9 se past it), full value (16.2 se under it), pooled other-till rate (chance by value 0.10 to 0.51, chi-square 2,300 on 5 df)",
+  "falsification": "reverse-order pairs at s131: golden -2.02; raw 10 min any value 71.3, raw 10 min 0.8 of value 39.5, raw 15 min 0.7 of value 60.6",
+  "independence": "graded step-1 shares identical with and without the deposit refunds (s104 4.917, s122 1.734, s131 4.466); graded exchange figures within 0.02 (s117 36.14 against 36.16); step 3 reads the ledger only",
+  "value_matching": "2026 store-route returns 96,287; candidate refund lines of the return's value in its 1-to-3-day window median 37, mean 41.7, exactly one 0.04 per cent; unapplied deposits with exactly one candidate s117 10 of 916, s140 0 of 261; deposits by first match s117 40.87, s140 6.24, by unique matches 0.91 and 0.00, golden 16.02 and 6.61",
+  "store_numbering": "labels only: core.py output byte-identical with the numbering switched off"
  },
  "precut": {
   "exit": 0,
   "date": "2026-12-08",
-  "last_line": "PASS  task35: 101 checks, 0 FAIL, 2 WARN (checks.py and effort.json not yet written: stage 3)"
+  "last_line": "PASS  task35: 101 checks, 0 FAIL, 0 WARN"
  },
  "voice_check": {
   "verdict": "PASS",
@@ -66,7 +72,7 @@
   "date": "2026-12-08",
   "warns": "domain.house (Batch 5 client domain accounting-audit-compliance, not in the guard's client_domains enum), repeat.deliverables, skeleton.house_shell; each answered in the card's notes; re-registered after the step-3 repair"
  },
- "resume": "/build task35 from 4: leak reader and determinism judge",
+ "resume": "/build task35 from 3: re-cut the pack, goldens, figures.json, checks.py and blocks on the repair-3 core (price points, round deposits, store numbering, the figure-refuted battery and its bands)",
  "effort": {
   "date": "2026-12-08",
   "pair_estimate": 10.0,

@@ -49,7 +49,7 @@
   "scoring_unit": "other",
   "spine": {
     "file": "no_receipt_refunds_2024_2026.csv",
-    "rows": 383254,
+    "rows": 387759,
     "entity": "one row is one no-receipt refund line keyed at a store till",
     "grain": "refund line",
     "source": "synthetic"
@@ -96,7 +96,7 @@
     "task19": "task19 rebuilds a population no list holds by dual-system linkage without a shared key and a coverage ratio; task35 measures register disbursements as recorded refunds less two fitted legitimate components (web hand-backs on another channel's clock, exchange legs netted of chance pairs at the till), with no linkage, coverage or capture-recapture step and a different call (stores over a review threshold)"
   },
   "lineage": [],
-  "notes": "WARN answers: client domain is the Batch 5 Accounting, Audit & Compliance domain, named in the note's Task type line (the guard does not read Batch 5 keys yet); csv+xlsx is the client's default deliverable set; set_over_threshold is the forensic call's own form (which stores get a review), varied in answer pattern and lessons. Repair 2026-12-08: step 3 is now the special-order deposit roll-forward (an exact reconciliation, no lesson key), replacing the chain's in-store web total, which stays a small ask.",
+  "notes": "WARN answers: client domain is the Batch 5 Accounting, Audit & Compliance domain, named in the note's Task type line (the guard does not read Batch 5 keys yet); csv+xlsx is the client's default deliverable set; set_over_threshold is the forensic call's own form (which stores get a review), varied in answer pattern and lessons. Repair 2026-12-08: step 3 is now the special-order deposit roll-forward (an exact reconciliation, no lesson key), replacing the chain's in-store web total, which stays a small ask. Repair 3 2026-12-08: every value sits on the chain's price points and special-order deposits are round (a quarter of the order to the nearest ten pounds, sofas a flat 100), so a value match no longer attributes web returns or deposits (texture of the world, no lesson key); the thirty unlisted stores are numbered across s101 to s160 with gaps (labels only).",
   "skeleton": {
     "decision_form": "set_over_threshold",
     "answer_pattern": "naive_set_swaps_members",
@@ -134,5 +134,5 @@
     "second-sentence opener": "our",
     "deliverable set": "csv"
   },
-  "registered": "2026-12-08T20:12:47Z"
+  "registered": "2026-12-08T21:19:45Z"
 }
