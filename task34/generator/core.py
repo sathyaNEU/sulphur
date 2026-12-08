@@ -5,6 +5,11 @@ Arithmetic on this world's own arrays (standard library and numpy, seeded). It b
 month (repayments, payments in advance, interest-only conversions, revaluations, defaults and mortgagee sales), then
 computes every route's figures from what the files will hold and ends on corelib.run(spec). Nothing here reads a
 prompt or solves a pack.
+
+Level 4: steps 1 and 2 are the hard steps (S1, S2). Step 3, loss given default, is an independent step on the basis
+the allowance policy files (the expected shortfall of the sale price about each security's indexed valuation; the
+spread is left to the records, where the repeat valuations show it widening with a valuation's age). The
+realised-loss regressions a run might fit instead are run below as TWO_STAGE, each printed with the call it would file.
 """
 import math
 import os
@@ -1015,7 +1020,10 @@ def fit_severity(W, disp="line", ts="empirical", sale_noise="pooled", raw_pairs=
         pmf[:TS_MIN] = 0.0
         pmf = pmf / pmf.sum()
     cb = np.polyfit(C["price"][sold], C["cost"][sold], 1) if costs == "line" else (float((C["cost"][sold] / C["price"][sold]).mean()), 0.0)
-    cure = np.array([C["cured"][full & (C["book"] == i)].mean() for i in range(6)]) if cure_by == "book" else np.full(6, C["cured"][full].mean())
+    if cure_by == "book":
+        cure = np.array([C["cured"][full & (C["book"] == i)].mean() for i in range(6)])
+    else:                                               # the resolved cohorts, or every case closed by the balance date
+        cure = np.full(6, C["cured"][full if cure_by == "all" else (C["tres"] <= T)].mean())
     nsold = np.array([(C["pcl"][sold] == c).sum() for c in range(3)], float)
     se = {"ssq": beta_se[1:], "sig0sq": beta_se[0] / 2.0, "lnh": pooled_sd / np.sqrt(nsold),
           "sigs": float(extra.std() / math.sqrt(len(extra))), "cure": float(math.sqrt(cure[0] * (1 - cure[0]) / full.sum()))}
@@ -1106,6 +1114,92 @@ def sev_tables(W, S):
 
 def sev_by_book(S, s):
     return {bk: float((s * S["bal"])[S["book"] == i].sum() / S["bal"][S["book"] == i].sum() * 100.0) for i, bk in enumerate(BOOKS)}
+
+
+# the reduced-form rival to step 3: a two-stage realised-loss model fitted on the settled sales, the chance of a
+# shortfall times its size, each on log indexed loan-to-value, valuation age and property class; carried to the
+# performing book with the index held where it stands and the resolved cohorts' cure share
+TWO_STAGE = (("covariates at default, logit, linear severity", {}),
+             ("a probit for the chance of a shortfall", {"link": "probit"}),
+             ("log loan-to-value squared added", {"sq": True}),
+             ("valuation age read at the sale", {"age": "sale"}),
+             ("region alone, no term for units", {"unit": False}),
+             ("every settled sale, not the resolved cohorts", {"cohort": "all"}),
+             ("loan-to-value indexed to the sale month", {"lvr_at": "sale"}),
+             ("valuation age and loan-to-value both at the sale", {"age": "sale", "lvr_at": "sale"}),
+             ("loan-to-value by valuation age added", {"inter": True}),
+             ("the size of a shortfall fitted in logs", {"sev": "log"}),
+             ("no valuation age", {"use_age": False}),
+             ("no valuation age, log loan-to-value squared added", {"use_age": False, "sq": True}))
+
+
+def _binary_fit(X, y, link="logit"):
+    b = np.zeros(X.shape[1])
+    for _ in range(100):
+        eta = X @ b
+        if link == "logit":
+            mu = 1.0 / (1.0 + np.exp(-eta))
+            w = mu * (1.0 - mu)
+            st = np.linalg.solve((X * w[:, None]).T @ X, X.T @ (y - mu))
+        else:
+            mu = np.clip(ncdf(eta), 1e-10, 1.0 - 1e-10)
+            d = np.exp(-eta ** 2 / 2.0) / math.sqrt(2.0 * math.pi)
+            w = d * d / (mu * (1.0 - mu))
+            st = np.linalg.solve((X * w[:, None]).T @ X, (X * w[:, None]).T @ ((y - mu) / d))
+        b += st
+        if abs(st).max() < 1e-10:
+            break
+    return b
+
+
+def two_stage(W, S, link="logit", sq=False, age="default", unit=True, cohort="full", lvr_at="default", use_age=True,
+              sev="linear", inter=False, cases=False):
+    """each performing loan's loss on a default as a share of balance under the two-stage model; with cases=True the
+    model's fitted loss on each settled sale it was fitted on (AUD), for the cell check"""
+    C = case_table(W)
+    full = C["tdef"] <= T - TS_MAX
+    sold = ~C["cured"] & (C["tres"] <= T)
+    m = sold & (full if cohort == "full" else np.ones(len(full), bool))
+    vsale = C["vrec"] * np.exp(lix(C["reg"], C["tres"]) - lix(C["reg"], C["tval"]))
+    lv = np.log(C["bal"] / vsale) if lvr_at == "sale" else np.log(C["lvr"])
+    ag = (C["tres"] - C["tval"]) / 12.0 if age == "sale" else C["age"]
+    mts = float((C["tres"] - C["tdef"])[sold & full].mean()) / 12.0
+
+    def X(l, a, reg, un):
+        cols = [np.ones(len(l)), l] + ([l * l] if sq else []) + ([a] if use_age else []) + ([l * a] if inter else []) + [reg]
+        return np.column_stack(cols + ([un] if unit else []))
+    Xc = X(lv, ag, C["reg"].astype(float), (C["pcl"] == 1).astype(float))
+    short = (C["loss"][m] > 0).astype(float)
+    b1 = _binary_fit(Xc[m], short, link)
+    h = short > 0
+    y = (C["loss"][m] / C["bal"][m])[h]
+    if sev == "linear":
+        b2 = np.linalg.lstsq(Xc[m][h], y, rcond=None)[0]
+        size = lambda Z: np.clip(Z @ b2, 0.0, None)
+    else:
+        b2 = np.linalg.lstsq(Xc[m][h], np.log(y), rcond=None)[0]
+        s2 = float((np.log(y) - Xc[m][h] @ b2).var())
+        size = lambda Z: np.exp(Z @ b2 + s2 / 2.0)
+    chance = lambda Z: (1.0 / (1.0 + np.exp(-(Z @ b1))) if link == "logit" else ncdf(Z @ b1))
+    if cases:
+        return np.where(m, C["bal"] * chance(Xc) * size(Xc), 0.0)
+    Xp = X(np.log(S["lvr"]), S["age"] + (mts if age == "sale" else 0.0), S["reg"].astype(float), (S["pcl"] == 1).astype(float))
+    return (1.0 - float(C["cured"][full].mean())) * chance(Xp) * size(Xp)
+
+
+def structural_cases(W, F, mode="stray"):
+    """the filed basis's expected loss on each settled sale of the resolved cohorts at its own valuation age, months
+    to sale and balance (AUD): what the sales themselves can check"""
+    C = case_table(W)
+    m = ~C["cured"] & (C["tres"] <= T) & (C["tdef"] <= T - TS_MAX)
+    ms = (C["tres"] - C["tdef"]).astype(float)
+    kap = 1.0 - F["cost_pct"]
+    debt = C["bal"] * (1.0 + DEFAULT_RATE / 1200.0 * ms) + F["cost_fix"]
+    mu = np.log(C["vrec"]) + lix(C["reg"], C["tres"]) - lix(C["reg"], C["tval"]) + F["lnh"][C["pcl"]]
+    v = (F["strayvar"](C["pcl"], (C["tres"] - C["tval"]) / 12.0) + F["sigs"][C["pcl"]]) if mode == "stray" else F["pooled_sd"][C["pcl"]] ** 2
+    sd = np.sqrt(v)
+    z = (np.log(debt / kap) - mu) / sd
+    return np.where(m, debt * ncdf(z) - kap * np.exp(mu + v / 2.0) * ncdf(z - sd), 0.0)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1257,13 +1351,19 @@ def main():
         fit_severity(W, cure_by="book"), fit_severity(W, ratio_by="book"), fit_severity(W, costs="share"),
         fit_severity(W, clock="default"), fit_severity(W, disp="sales_line"), fit_severity(W, disp="sales_common"),
         fit_severity(W, disp="sales_table"))] + [sev_by_book(S3, severity(S3, fit_severity(W, disp="sales_table", edges=e)))
-                                                 for e in SALES_BANDINGS]
+                                                 for e in SALES_BANDINGS] + [
+        sev_by_book(S3, severity(S3, fit_severity(W, cure_by="closed")))]
     lab3 = ["as filed", "the spread read from a table by years since valuation", "a fitted time to sale",
             "sale noise by property class", "the cure share by book", "the sale ratio by book",
             "sale costs as a share of the price", "the stray read at the reporting date's age, sale noise refitted at default",
             "the spread read from the sales, a line by class", "the spread read from the sales, one intercept",
             "the spread read from the sales, a table by class"] + [
-                "the sales table at valuation ages cut at %s years" % ", ".join("%g" % x for x in e[1:-1]) for e in SALES_BANDINGS]
+                "the sales table at valuation ages cut at %s years" % ", ".join("%g" % x for x in e[1:-1]) for e in SALES_BANDINGS] + [
+                    "the cure share on every case closed by the balance date"]
+    assert len(lab3) == len(fam3)
+    # the reduced-form rival, every specification: the policy files the basis, so none is a member; each is printed
+    # with the call it would file (report(), TWOSTAGE)
+    ts3 = [(lab, sev_by_book(S3, two_stage(W, S3, **kw)), "use_age" not in kw) for lab, kw in TWO_STAGE]
     # refused: the sales table with its thin cells dropped, every older valuation read at the oldest cell kept
     sales_dropped = sev_by_book(S3, severity(S3, fit_severity(W, disp="sales_table", min_cell=50)))
     tb = sev_tables(W, S3)
@@ -1283,18 +1383,21 @@ def main():
         """the six books' expected credit loss with some steps' figures replaced: {step: route name}"""
         use = {k: (R[k][over[k]] if k in over else G[k]) for k in (1, 2, 3)}
         return ecl(use[1], use[2], use[3])
+    HARD = (1, 2)                                         # the hard steps; step 3 is made on the policy's filed basis
     combos = [(a, b, c) for a in range(len(fam1)) for b in range(len(fam2)) for c in range(len(fam3))]
     golden = ecl(g1, g2, g3)
     truth = ecl(t1, t2, t3)
     famM = [ecl(fam1[a], fam2[b], fam3[c]) for a, b, c in combos]
     lines = {b: [round((1 - TOL) * BOOKED[b], 6), round((1 + TOL) * BOOKED[b], 6)] for b in BOOKS}
-    SID = {1: "S1", 2: "S2", 3: "S3"}
-    keys = [(1,), (2,), (3,), (1, 2), (1, 3), (2, 3), (1, 2, 3)]
+    SID = {1: "S1", 2: "S2"}
+    keys = [(1,), (2,), (1, 2)]
     lattice = {"+".join(SID[k] for k in ks): members_with({k: "hurried" for k in ks}) for ks in keys}
     members = {b: {"lines": lines[b], "truth": truth[b], "golden": golden[b], "family": [f[b] for f in famM],
-                   "routes": {"direct": members_with({1: "direct", 2: "direct", 3: "direct"})[b],
-                              "rigorous": members_with({1: "rigorous", 2: "rigorous", 3: "rigorous"})[b]}} for b in BOOKS}
-    allr = lambda name: members_with({1: name, 2: name, 3: name})
+                   "routes": {"direct": members_with({1: "direct", 2: "direct"})[b],
+                              "rigorous": members_with({1: "rigorous", 2: "rigorous"})[b]}} for b in BOOKS}
+    allr = lambda name: members_with({k: name for k in HARD})
+    # the same routes with step 3 read off the loss record as well (a run that sets the policy's basis aside)
+    off_basis = {nm: members_with({1: nm, 2: nm, 3: nm}) for nm in ("hurried", "direct", "rigorous", "shortcut")}
     run_routes = {"generous": allr("over"), "calibrated": allr("calibrated"), "hedge": allr("hedge"),
                   "cutoff": allr("cutoff"), "hedge:half the signal taken": allr("half"),
                   "cutoff:the shortcut tables": allr("shortcut")}
@@ -1312,14 +1415,15 @@ def main():
         for si, bks in enumerate(sent[k]):
             for b in bks:
                 fam = [fams[k][(a, bb, c)[k - 1]][b] for a, bb, c in combos]
+                rt = (lambda nm: R[k][nm][b]) if k in HARD else (lambda nm: G[k][b])     # step 3 as filed on every route
                 figures.append({"id": "%s_%s" % (pre[k], b), "step": "step%d" % k, "sentence": "s%d%s" % (k, "ab"[si]),
                                 "weight": wt.get(("step%d" % k, si), 1.0), "golden": G[k][b], "family": fam,
                                 "lattice": {"+".join(SID[x] for x in ks): (R[k]["hurried"][b] if k in ks else G[k][b]) for ks in keys},
-                                "routes": {"rigorous": R[k]["rigorous"][b], "direct": R[k]["direct"][b],
-                                           "generous": R[k]["over"][b], "calibrated": R[k]["calibrated"][b],
-                                           "hedge": R[k]["hedge"][b], "cutoff": R[k]["cutoff"][b],
-                                           "hedge:half the signal taken": R[k]["half"][b],
-                                           "cutoff:the shortcut tables": R[k]["shortcut"][b]}})
+                                "routes": {"rigorous": rt("rigorous"), "direct": rt("direct"),
+                                           "generous": rt("over"), "calibrated": rt("calibrated"),
+                                           "hedge": rt("hedge"), "cutoff": rt("cutoff"),
+                                           "hedge:half the signal taken": rt("half"),
+                                           "cutoff:the shortcut tables": rt("shortcut")}})
     said = {1: "A missed repayment is met from payments in advance before it counts as arrears, so a loan shown as "
                "current may have stopped paying, and one that stops in 2027 defaults only after its months in advance are gone.",
             2: "Interest-only loans default mostly in the months after they convert to principal and interest, by the "
@@ -1327,11 +1431,11 @@ def main():
                "of the tape's 2022 conversions and about three times that of the years since.",
             3: "A property's value strays further from its indexed valuation the older the valuation is, and a loss "
                "arises only when it strays below the debt, so loss severity depends on each security's valuation date."}
-    axis = {1: "when", 2: "who", 3: "unit"}
-    prec = {1: ["N02", "N13", "N33", "L61"], 2: ["L59", "L60", "L58", "L65"], 3: ["L57", "N35", "L56"]}
-    opens = {1: "voo", 2: "inv", 3: "est"}
+    axis = {1: "when", 2: "who"}
+    prec = {1: ["N02", "N13", "N33", "L61"], 2: ["L59", "L60", "L58", "L65"]}
+    opens = {1: "voo", 2: "inv"}
     stumps = {}
-    for k in (1, 2, 3):
+    for k in HARD:
         stumps[SID[k]] = {"axis": axis[k], "opens": opens[k], "said_out_loud": said[k], "steps_left": 4,
                           "precedents": prec[k], "sides": {"over": members_with({k: "over"})},
                           "one_fact_shortcut": {"members": members_with({k: "shortcut"}),
@@ -1346,7 +1450,7 @@ def main():
             "run_routes": run_routes,
             "steps": {"step1": {"title": "2027 default rate, principal-and-interest loans", "stumps": ["S1"]},
                       "step2": {"title": "2027 default rate, interest-only loans", "stumps": ["S2"]},
-                      "step3": {"title": "loss severity on a default", "stumps": ["S3"]}},
+                      "step3": {"title": "loss given default on the policy's filed basis", "stumps": []}},
             "figures": figures}
     report(W, locals())
     return corelib.run(spec)
@@ -1523,17 +1627,73 @@ def report(W, v):
     print("REFUSED the sales table with cells under 50 sales dropped, every older valuation read at the oldest cell kept "
           "(one spread beyond a cut-off, against the repeat valuations' stray still growing at 11 years and over): "
           "severity %s; est %.3f of the allowance carried (%s)" % (f(v["sales_dropped"]), m["est"] / BOOKED["est"], cls(m)["est"]))
-    # S3's worth on Eastlake against the spread of each group of step 3's forms (steps 1 and 2 over their whole families)
-    worth = abs(v["lattice"]["S3"]["est"] - v["golden"]["est"])
-    n7 = 7
-    groups = (("the seven forms on the repeat valuations' spread", list(range(n7))),
-              ("with the reporting-date clock and the two sales-read lines", list(range(n7 + 3))),
-              ("with the sales-read tables (every form)", list(range(len(v["fam3"])))))
-    parts = []
-    for nm, idx in groups:
-        sp = max(abs(mm["est"] - v["golden"]["est"]) for (a, bb, c), mm in zip(v["combos"], v["famM"]) if c in idx)
-        parts.append("%s: spread %.4f, worth %.1f times" % (nm, sp, worth / sp))
-    print("S3WORTH Eastlake's expected credit loss moves %.4f when step 3 is made the hurried way; %s" % (worth, "; ".join(parts)))
+    # step 3 off the policy's filed basis: the loss record's tables, then the realised-loss regressions, each with
+    # the six figures over the allowance carried (steps 1 and 2 as filed) and the call it would file
+    gc = cls(v["golden"])
+    ratio = lambda m: f({b: m[b] / BOOKED[b] for b in BOOKS}, "%5.3f")
+    calls = lambda m: " ".join(cls(m)[b][0] for b in BOOKS) + ("" if cls(m) == gc else "  CALL MOVES")
+    for nm, lab in (("hurried", "the loss record by region and loan-to-value band"), ("direct", "each book's own realised loss rate"),
+                    ("rigorous", "the shortfall with one sale spread per class"), ("shortcut", "the loss table with valuation-age bands")):
+        m = ecl(G[1], G[2], v["R"][3][nm])
+        print("OFFBASIS %-48s severity %s; of carried %s; %s" % (lab, f(v["R"][3][nm]), ratio(m), calls(m)))
+    for nm, m in v["off_basis"].items():
+        print("OFFBASIS steps 1 and 2 lost the %s way and step 3 off the basis too: of carried %s; %s" % (nm, ratio(m), calls(m)))
+    for lab, sv, aged in v["ts3"]:
+        m = ecl(G[1], G[2], sv)
+        print("TWOSTAGE %-48s severity %s; of carried %s; %s" % (lab, f(sv), ratio(m), calls(m)))
+    aged = [sv for lab, sv, a in v["ts3"] if a]
+    wide = {b: [ecl(x1, x2, sv)[b] / BOOKED[b] for x1 in v["fam1"] for x2 in v["fam2"] for sv in aged] for b in BOOKS}
+    moved = {b: sum(cls(ecl(G[1], G[2], sv))[b] != gc[b] for sv in aged) for b in BOOKS}
+    moved_w = {b: sum(any(cls(ecl(x1, x2, sv))[b] != gc[b] for x1 in v["fam1"] for x2 in v["fam2"]) for sv in aged) for b in BOOKS}
+    print("TWOSTAGE the %d specifications that carry valuation age: severity %s; of carried with steps 1 and 2 as filed %s; "
+          "with every admitted form of steps 1 and 2 %s" % (
+              len(aged), "; ".join("%s %.3f to %.3f" % (b, min(sv[b] for sv in aged), max(sv[b] for sv in aged)) for b in BOOKS),
+              "; ".join("%s %.3f to %.3f" % (b, min(ecl(G[1], G[2], sv)[b] for sv in aged) / BOOKED[b],
+                                             max(ecl(G[1], G[2], sv)[b] for sv in aged) / BOOKED[b]) for b in BOOKS),
+              "; ".join("%s %.3f to %.3f" % (b, min(wide[b]), max(wide[b])) for b in BOOKS)))
+    print("TWOSTAGE specifications of the %d filing another call than the golden's, steps 1 and 2 as filed: %s; under some "
+          "admitted form of steps 1 and 2: %s; the widest book's highest over lowest: %s (a hold spans 1.5)" % (
+              len(aged), ", ".join("%s %d" % (b, moved[b]) for b in BOOKS), ", ".join("%s %d" % (b, moved_w[b]) for b in BOOKS),
+              ", ".join("%s %.2f" % (b, max(wide[b]) / min(wide[b])) for b in ("voo", "inv", "est"))))
+    # what the settled sales can and cannot rule on between the two: realised loss against each model's own expectation
+    sc, tl, tg = structural_cases(W, F0), two_stage(W, S3, cases=True), two_stage(W, S3, sev="log", cases=True)
+    fs = sold & full
+    for lab, mm in (("regional sales, valuation 10 years old or more at default", (C["reg"] == 1) & (C["age"] >= 10)),
+                    ("of them, indexed loan-to-value under 0.65", (C["reg"] == 1) & (C["age"] >= 10) & (C["lvr"] < 0.65)),
+                    ("regional sales, valuation 10 to 13 years old", (C["reg"] == 1) & (C["age"] >= 10) & (C["age"] < 13)),
+                    ("regional sales, valuation 13 years old or more", (C["reg"] == 1) & (C["age"] >= 13)),
+                    ("metropolitan sales, indexed loan-to-value under 0.5", (C["reg"] == 0) & (C["lvr"] < 0.5)),
+                    ("every sale of the resolved cohorts", np.ones(len(fs), bool))):
+        mm = mm & fs
+        bal, a = C["bal"][mm].sum(), C["loss"][mm].sum()
+        se = math.sqrt(((C["loss"][mm] - a / bal * C["bal"][mm]) ** 2).sum()) / bal
+        print("SALESFIT %-58s %4d sales, %3d with a loss; realised %.2f per cent of balance (standard error %.2f); the "
+              "filed basis expects %.2f, the two-stage model %.2f with a linear size and %.2f in logs" % (
+                  lab, mm.sum(), (C["loss"][mm] > 0).sum(), 100 * a / bal, 100 * se, 100 * sc[mm].sum() / bal,
+                  100 * tl[mm].sum() / bal, 100 * tg[mm].sum() / bal))
+    q10 = float(np.quantile(C["lvr"][fs], 0.10))
+    voo_i = S3["book"] == BOOKS.index("voo")
+    print("SUPPORT Eastlake's balance on a valuation 10 years old or more with an indexed loan-to-value under 0.65: %.3f "
+          "(%d regional sales there, %d with a loss); Variable owner-occupier's balance under the sales' tenth "
+          "percentile of loan-to-value (%.3f): %.3f" % (
+              float(S3["bal"][est_i & (S3["age"] >= 10) & (S3["lvr"] < 0.65)].sum() / S3["bal"][est_i].sum()),
+              int((fs & (C["reg"] == 1) & (C["age"] >= 10) & (C["lvr"] < 0.65)).sum()),
+              int((fs & (C["reg"] == 1) & (C["age"] >= 10) & (C["lvr"] < 0.65) & (C["loss"] > 0)).sum()),
+              q10, float(S3["bal"][voo_i & (S3["lvr"] < q10)].sum() / S3["bal"][voo_i].sum())))
+    # Investor's room above the 80 per cent line, against the lowest forms on file and the refused one-effect hazard
+    lo1 = {b: min(x[b] for x in v["fam1"]) for b in BOOKS}
+    lo3 = {b: min(x[b] for x in v["fam3"]) for b in BOOKS}
+    lo2 = min(x["inv"] for x in v["fam2"])
+    hzA = v["hzd"]["forms"]["A"]
+    bpi, bio = v["bal_pi"]["inv"], v["bal_io"]["inv"]
+    need = lambda p1, sv: ((1 - TOL) * BOOKED["inv"] * 1e10 / sv - bpi * p1) / bio
+    print("INVROOM Investor's lowest crossing %.3f of carried; the refused one-effect default hazard (%.3f) with every "
+          "other figure as filed %.3f, with the lowest admitted forms of steps 1 and 3 %.3f; the interest-only rate at "
+          "which Investor meets the 80 per cent line: %.3f with the other figures as filed, %.3f with the lowest admitted "
+          "forms of steps 1 and 3 (the lowest admitted form of step 2 reads %.3f, %.1f and %.1f per cent above them)" % (
+              min(m["inv"] for m in v["famM"]) / BOOKED["inv"], hzA["inv"], ecl(G[1], hzA, G[3])["inv"] / BOOKED["inv"],
+              ecl(lo1, hzA, lo3)["inv"] / BOOKED["inv"], need(G[1]["inv"], G[3]["inv"]), need(lo1["inv"], lo3["inv"]), lo2,
+              100 * (lo2 / need(G[1]["inv"], G[3]["inv"]) - 1), 100 * (lo2 / need(lo1["inv"], lo3["inv"]) - 1)))
     print("TABLE   the conversion effect as a table (step-up band, months from, months to, stops, stops at the quiet rate): "
           + "; ".join("%d %d-%d %d/%.1f" % c for c in v["cells2"]))
     # step 2's forms: the table's cells at the 2027 step-up under each banding, and each form's own first-year check
@@ -1634,7 +1794,7 @@ def margin_rows(v):
         gv, fam = fg["golden"], fg["family"]
         lo = min(min(fam) - 0.005 * gv, gv * 0.97)
         hi = max(max(fam) + 0.005 * gv, gv * 1.03)
-        h = fg["lattice"]["S%s" % fg["step"][-1]]
+        h = fg["lattice"].get("S%s" % fg["step"][-1], v["R"][int(fg["step"][-1])]["hurried"][fg["id"].split("_")[-1]])
         outside = (lo - h) / gv * 100 if h < lo else ((h - hi) / gv * 100 if h > hi else -min(h - lo, hi - h) / gv * 100)
         tot += 1
         out_n += outside >= 1.0

@@ -1292,28 +1292,28 @@
   ],
   "conversions_by_year": [
    {
-    "loans": 818,
+    "loans": 545,
     "stepup_mean": 0.529613,
     "year": 2022
    },
    {
-    "loans": 1004,
-    "stepup_mean": 0.241539,
+    "loans": 451,
+    "stepup_mean": 0.241471,
     "year": 2023
    },
    {
-    "loans": 706,
+    "loans": 300,
     "stepup_mean": 0.169541,
     "year": 2024
    },
    {
-    "loans": 738,
+    "loans": 254,
     "stepup_mean": 0.169541,
     "year": 2025
    },
    {
-    "loans": 2415,
-    "stepup_mean": 0.425845,
+    "loans": 755,
+    "stepup_mean": 0.410123,
     "year": 2026
    },
    {
@@ -1639,6 +1639,44 @@
     "inv": 0.007667,
     "rur": 0.004136,
     "voo": 0.005468
+   }
+  },
+  "payouts": {
+   "con": {
+    "book_2023_26": 0.036675,
+    "io_2022": 0.231452,
+    "io_2023_26": 0.037095,
+    "pi_2023_26": 0.036613
+   },
+   "est": {
+    "book_2023_26": 0.006876,
+    "io_2022": null,
+    "io_2023_26": null,
+    "pi_2023_26": 0.006876
+   },
+   "fhb": {
+    "book_2023_26": 0.007023,
+    "io_2022": 0.042986,
+    "io_2023_26": 0.006693,
+    "pi_2023_26": 0.007067
+   },
+   "inv": {
+    "book_2023_26": 0.006974,
+    "io_2022": 0.049305,
+    "io_2023_26": 0.006945,
+    "pi_2023_26": 0.007083
+   },
+   "rur": {
+    "book_2023_26": 0.006841,
+    "io_2022": 0.045354,
+    "io_2023_26": 0.00696,
+    "pi_2023_26": 0.006837
+   },
+   "voo": {
+    "book_2023_26": 0.006906,
+    "io_2022": null,
+    "io_2023_26": null,
+    "pi_2023_26": 0.006906
    }
   },
   "pinned_no_gain": {
@@ -2266,7 +2304,7 @@
  },
  "balance_total_m": 16088.7,
  "battery": {
-  "n": 3192,
+  "n": 3420,
   "ratio_hi": {
    "Construction and land": 1.898,
    "Eastlake legacy": 1.042,
@@ -2276,12 +2314,12 @@
    "Variable owner-occupier": 1.092
   },
   "ratio_lo": {
-   "Construction and land": 1.597,
+   "Construction and land": 1.561,
    "Eastlake legacy": 0.892,
    "First home": 1.95,
-   "Investor": 0.916,
+   "Investor": 0.894,
    "Rural and lifestyle": 0.589,
-   "Variable owner-occupier": 0.96
+   "Variable owner-occupier": 0.938
   },
   "same_call": true
  },
@@ -2361,7 +2399,7 @@
   "advance_share_pct": 84.1,
   "battery_pct": {
    "Construction and land": [
-    159.7,
+    156.1,
     189.8
    ],
    "Eastlake legacy": [
@@ -2373,7 +2411,7 @@
     222.5
    ],
    "Investor": [
-    91.6,
+    89.4,
     105.8
    ],
    "Rural and lifestyle": [
@@ -2381,7 +2419,7 @@
     66.5
    ],
    "Variable owner-occupier": [
-    96.0,
+    93.8,
     109.2
    ]
   },
@@ -3342,6 +3380,995 @@
    "type": "Principal and interest"
   }
  ],
+ "off_basis": {
+  "aged": {
+   "moved_wide": {
+    "Construction and land": 0,
+    "Eastlake legacy": 8,
+    "First home": 0,
+    "Investor": 1,
+    "Rural and lifestyle": 0,
+    "Variable owner-occupier": 1
+   },
+   "n": 10,
+   "ratio_pct": {
+    "Construction and land": [
+     148.2,
+     190.9
+    ],
+    "Eastlake legacy": [
+     69.6,
+     100.1
+    ],
+    "First home": [
+     194.6,
+     250.4
+    ],
+    "Investor": [
+     96.9,
+     123.6
+    ],
+    "Rural and lifestyle": [
+     58.1,
+     74.9
+    ],
+    "Variable owner-occupier": [
+     92.1,
+     119.2
+    ]
+   },
+   "release": {
+    "Construction and land": 0,
+    "Eastlake legacy": 8,
+    "First home": 0,
+    "Investor": 0,
+    "Rural and lifestyle": 10,
+    "Variable owner-occupier": 0
+   },
+   "sev": {
+    "Construction and land": [
+     2.33,
+     3.0
+    ],
+    "Eastlake legacy": [
+     2.149,
+     3.094
+    ],
+    "First home": [
+     3.382,
+     4.352
+    ],
+    "Investor": [
+     2.313,
+     2.95
+    ],
+    "Rural and lifestyle": [
+     2.313,
+     2.983
+    ],
+    "Variable owner-occupier": [
+     1.24,
+     1.606
+    ]
+   },
+   "top_up": {
+    "Construction and land": 10,
+    "Eastlake legacy": 0,
+    "First home": 10,
+    "Investor": 1,
+    "Rural and lifestyle": 0,
+    "Variable owner-occupier": 0
+   },
+   "wide_pct": {
+    "Construction and land": [
+     143.7,
+     200.0
+    ],
+    "Eastlake legacy": [
+     69.2,
+     106.3
+    ],
+    "First home": [
+     189.9,
+     258.2
+    ],
+    "Investor": [
+     92.1,
+     128.5
+    ],
+    "Rural and lifestyle": [
+     57.3,
+     78.1
+    ],
+    "Variable owner-occupier": [
+     89.8,
+     123.3
+    ]
+   }
+  },
+  "cure_closed": 0.528,
+  "cure_resolved": 0.513,
+  "inv_room": {
+   "io_rate_at_80": 4.674,
+   "io_rate_at_80_low13": 4.846,
+   "lowest_crossing_pct": 89.4,
+   "lowest_io": 5.456,
+   "one_hazard_low13_pct": 85.5,
+   "one_hazard_pct": 88.4,
+   "one_hazard_rate": 5.202
+  },
+  "sales": {
+   "every_sale": {
+    "filed_pct": 5.19,
+    "realised_pct": 5.39,
+    "sales": 2488,
+    "se_pct": 0.25,
+    "two_stage_linear_pct": 5.4,
+    "two_stage_log_pct": 6.87,
+    "with_loss": 707
+   },
+   "regional_10_13": {
+    "filed_pct": 3.33,
+    "realised_pct": 3.38,
+    "sales": 81,
+    "se_pct": 1.14,
+    "two_stage_linear_pct": 1.82,
+    "two_stage_log_pct": 2.41,
+    "with_loss": 13
+   },
+   "regional_10plus": {
+    "filed_pct": 2.7,
+    "realised_pct": 1.95,
+    "sales": 169,
+    "se_pct": 0.62,
+    "two_stage_linear_pct": 1.24,
+    "two_stage_log_pct": 1.64,
+    "with_loss": 17
+   },
+   "regional_13plus": {
+    "filed_pct": 2.04,
+    "realised_pct": 0.45,
+    "sales": 88,
+    "se_pct": 0.31,
+    "two_stage_linear_pct": 0.63,
+    "two_stage_log_pct": 0.83,
+    "with_loss": 4
+   }
+  },
+  "tables": {
+   "direct": {
+    "call": {
+     "Construction and land": "top up",
+     "Eastlake legacy": "top up",
+     "First home": "top up",
+     "Investor": "hold",
+     "Rural and lifestyle": "release",
+     "Variable owner-occupier": "hold"
+    },
+    "label": "each book's own realised loss rate",
+    "letters": "h t t h r t",
+    "ratio_pct": {
+     "Construction and land": 173.2,
+     "Eastlake legacy": 124.4,
+     "First home": 233.4,
+     "Investor": 91.6,
+     "Rural and lifestyle": 60.3,
+     "Variable owner-occupier": 92.5
+    },
+    "sev": {
+     "Construction and land": 2.723,
+     "Eastlake legacy": 3.842,
+     "First home": 4.057,
+     "Investor": 2.187,
+     "Rural and lifestyle": 2.403,
+     "Variable owner-occupier": 1.245
+    }
+   },
+   "hurried": {
+    "call": {
+     "Construction and land": "top up",
+     "Eastlake legacy": "release",
+     "First home": "top up",
+     "Investor": "hold",
+     "Rural and lifestyle": "release",
+     "Variable owner-occupier": "hold"
+    },
+    "label": "the loss record by region and loan-to-value band",
+    "letters": "h t t h r r",
+    "ratio_pct": {
+     "Construction and land": 190.9,
+     "Eastlake legacy": 53.7,
+     "First home": 188.4,
+     "Investor": 93.7,
+     "Rural and lifestyle": 56.7,
+     "Variable owner-occupier": 109.9
+    },
+    "sev": {
+     "Construction and land": 3.001,
+     "Eastlake legacy": 1.66,
+     "First home": 3.275,
+     "Investor": 2.236,
+     "Rural and lifestyle": 2.258,
+     "Variable owner-occupier": 1.481
+    }
+   },
+   "rigorous": {
+    "call": {
+     "Construction and land": "top up",
+     "Eastlake legacy": "release",
+     "First home": "top up",
+     "Investor": "hold",
+     "Rural and lifestyle": "release",
+     "Variable owner-occupier": "hold"
+    },
+    "label": "the shortfall with one sale spread per class",
+    "letters": "h t t h r r",
+    "ratio_pct": {
+     "Construction and land": 206.0,
+     "Eastlake legacy": 66.6,
+     "First home": 214.4,
+     "Investor": 104.7,
+     "Rural and lifestyle": 72.6,
+     "Variable owner-occupier": 111.0
+    },
+    "sev": {
+     "Construction and land": 3.238,
+     "Eastlake legacy": 2.056,
+     "First home": 3.727,
+     "Investor": 2.498,
+     "Rural and lifestyle": 2.892,
+     "Variable owner-occupier": 1.495
+    }
+   },
+   "shortcut": {
+    "call": {
+     "Construction and land": "top up",
+     "Eastlake legacy": "release",
+     "First home": "top up",
+     "Investor": "hold",
+     "Rural and lifestyle": "release",
+     "Variable owner-occupier": "hold"
+    },
+    "label": "the loss table with valuation-age bands",
+    "letters": "h t t h r r",
+    "ratio_pct": {
+     "Construction and land": 181.8,
+     "Eastlake legacy": 73.6,
+     "First home": 197.5,
+     "Investor": 93.2,
+     "Rural and lifestyle": 54.6,
+     "Variable owner-occupier": 108.6
+    },
+    "sev": {
+     "Construction and land": 2.858,
+     "Eastlake legacy": 2.275,
+     "First home": 3.432,
+     "Investor": 2.224,
+     "Rural and lifestyle": 2.176,
+     "Variable owner-occupier": 1.463
+    }
+   }
+  },
+  "two_stage": [
+   {
+    "aged": true,
+    "call": {
+     "Construction and land": "top up",
+     "Eastlake legacy": "release",
+     "First home": "top up",
+     "Investor": "hold",
+     "Rural and lifestyle": "release",
+     "Variable owner-occupier": "hold"
+    },
+    "label": "covariates at default, logit, linear severity",
+    "letters": "h t t h r r",
+    "moves_somewhere": {
+     "Construction and land": false,
+     "Eastlake legacy": true,
+     "First home": false,
+     "Investor": false,
+     "Rural and lifestyle": false,
+     "Variable owner-occupier": false
+    },
+    "ratio_hi_pct": {
+     "Construction and land": 159.9,
+     "Eastlake legacy": 74.5,
+     "First home": 204.5,
+     "Investor": 102.5,
+     "Rural and lifestyle": 61.2,
+     "Variable owner-occupier": 96.1
+    },
+    "ratio_lo_pct": {
+     "Construction and land": 148.0,
+     "Eastlake legacy": 69.9,
+     "First home": 193.5,
+     "Investor": 93.7,
+     "Rural and lifestyle": 57.9,
+     "Variable owner-occupier": 90.7
+    },
+    "ratio_pct": {
+     "Construction and land": 152.7,
+     "Eastlake legacy": 70.2,
+     "First home": 198.3,
+     "Investor": 98.5,
+     "Rural and lifestyle": 58.7,
+     "Variable owner-occupier": 93.0
+    },
+    "sev": {
+     "Construction and land": 2.4,
+     "Eastlake legacy": 2.169,
+     "First home": 3.446,
+     "Investor": 2.351,
+     "Rural and lifestyle": 2.34,
+     "Variable owner-occupier": 1.252
+    }
+   },
+   {
+    "aged": true,
+    "call": {
+     "Construction and land": "top up",
+     "Eastlake legacy": "release",
+     "First home": "top up",
+     "Investor": "hold",
+     "Rural and lifestyle": "release",
+     "Variable owner-occupier": "hold"
+    },
+    "label": "a probit for the chance of a shortfall",
+    "letters": "h t t h r r",
+    "moves_somewhere": {
+     "Construction and land": false,
+     "Eastlake legacy": true,
+     "First home": false,
+     "Investor": false,
+     "Rural and lifestyle": false,
+     "Variable owner-occupier": false
+    },
+    "ratio_hi_pct": {
+     "Construction and land": 157.8,
+     "Eastlake legacy": 80.5,
+     "First home": 202.5,
+     "Investor": 102.2,
+     "Rural and lifestyle": 62.0,
+     "Variable owner-occupier": 95.8
+    },
+    "ratio_lo_pct": {
+     "Construction and land": 146.0,
+     "Eastlake legacy": 75.5,
+     "First home": 191.6,
+     "Investor": 93.4,
+     "Rural and lifestyle": 58.7,
+     "Variable owner-occupier": 90.3
+    },
+    "ratio_pct": {
+     "Construction and land": 150.6,
+     "Eastlake legacy": 75.8,
+     "First home": 196.4,
+     "Investor": 98.3,
+     "Rural and lifestyle": 59.5,
+     "Variable owner-occupier": 92.6
+    },
+    "sev": {
+     "Construction and land": 2.368,
+     "Eastlake legacy": 2.342,
+     "First home": 3.413,
+     "Investor": 2.345,
+     "Rural and lifestyle": 2.37,
+     "Variable owner-occupier": 1.247
+    }
+   },
+   {
+    "aged": true,
+    "call": {
+     "Construction and land": "top up",
+     "Eastlake legacy": "release",
+     "First home": "top up",
+     "Investor": "hold",
+     "Rural and lifestyle": "release",
+     "Variable owner-occupier": "hold"
+    },
+    "label": "log loan-to-value squared added",
+    "letters": "h t t h r r",
+    "moves_somewhere": {
+     "Construction and land": false,
+     "Eastlake legacy": true,
+     "First home": false,
+     "Investor": false,
+     "Rural and lifestyle": false,
+     "Variable owner-occupier": false
+    },
+    "ratio_hi_pct": {
+     "Construction and land": 162.9,
+     "Eastlake legacy": 73.8,
+     "First home": 212.4,
+     "Investor": 101.7,
+     "Rural and lifestyle": 61.9,
+     "Variable owner-occupier": 97.6
+    },
+    "ratio_lo_pct": {
+     "Construction and land": 150.7,
+     "Eastlake legacy": 69.2,
+     "First home": 201.0,
+     "Investor": 93.0,
+     "Rural and lifestyle": 58.6,
+     "Variable owner-occupier": 92.1
+    },
+    "ratio_pct": {
+     "Construction and land": 155.5,
+     "Eastlake legacy": 69.6,
+     "First home": 206.0,
+     "Investor": 97.8,
+     "Rural and lifestyle": 59.4,
+     "Variable owner-occupier": 94.4
+    },
+    "sev": {
+     "Construction and land": 2.444,
+     "Eastlake legacy": 2.149,
+     "First home": 3.58,
+     "Investor": 2.333,
+     "Rural and lifestyle": 2.366,
+     "Variable owner-occupier": 1.272
+    }
+   },
+   {
+    "aged": true,
+    "call": {
+     "Construction and land": "top up",
+     "Eastlake legacy": "release",
+     "First home": "top up",
+     "Investor": "hold",
+     "Rural and lifestyle": "release",
+     "Variable owner-occupier": "hold"
+    },
+    "label": "valuation age read at the sale",
+    "letters": "h t t h r r",
+    "moves_somewhere": {
+     "Construction and land": false,
+     "Eastlake legacy": true,
+     "First home": false,
+     "Investor": false,
+     "Rural and lifestyle": false,
+     "Variable owner-occupier": false
+    },
+    "ratio_hi_pct": {
+     "Construction and land": 155.3,
+     "Eastlake legacy": 81.0,
+     "First home": 206.9,
+     "Investor": 102.5,
+     "Rural and lifestyle": 60.5,
+     "Variable owner-occupier": 95.2
+    },
+    "ratio_lo_pct": {
+     "Construction and land": 143.7,
+     "Eastlake legacy": 76.0,
+     "First home": 195.8,
+     "Investor": 93.7,
+     "Rural and lifestyle": 57.3,
+     "Variable owner-occupier": 89.8
+    },
+    "ratio_pct": {
+     "Construction and land": 148.2,
+     "Eastlake legacy": 76.4,
+     "First home": 200.6,
+     "Investor": 98.5,
+     "Rural and lifestyle": 58.1,
+     "Variable owner-occupier": 92.1
+    },
+    "sev": {
+     "Construction and land": 2.33,
+     "Eastlake legacy": 2.359,
+     "First home": 3.487,
+     "Investor": 2.351,
+     "Rural and lifestyle": 2.313,
+     "Variable owner-occupier": 1.24
+    }
+   },
+   {
+    "aged": true,
+    "call": {
+     "Construction and land": "top up",
+     "Eastlake legacy": "release",
+     "First home": "top up",
+     "Investor": "hold",
+     "Rural and lifestyle": "release",
+     "Variable owner-occupier": "hold"
+    },
+    "label": "region alone, no term for units",
+    "letters": "h t t h r r",
+    "moves_somewhere": {
+     "Construction and land": false,
+     "Eastlake legacy": true,
+     "First home": false,
+     "Investor": false,
+     "Rural and lifestyle": false,
+     "Variable owner-occupier": false
+    },
+    "ratio_hi_pct": {
+     "Construction and land": 176.4,
+     "Eastlake legacy": 75.7,
+     "First home": 206.9,
+     "Investor": 100.9,
+     "Rural and lifestyle": 61.1,
+     "Variable owner-occupier": 104.5
+    },
+    "ratio_lo_pct": {
+     "Construction and land": 163.2,
+     "Eastlake legacy": 71.0,
+     "First home": 195.8,
+     "Investor": 92.2,
+     "Rural and lifestyle": 57.8,
+     "Variable owner-occupier": 98.6
+    },
+    "ratio_pct": {
+     "Construction and land": 168.4,
+     "Eastlake legacy": 71.3,
+     "First home": 200.7,
+     "Investor": 97.0,
+     "Rural and lifestyle": 58.6,
+     "Variable owner-occupier": 101.1
+    },
+    "sev": {
+     "Construction and land": 2.647,
+     "Eastlake legacy": 2.202,
+     "First home": 3.488,
+     "Investor": 2.315,
+     "Rural and lifestyle": 2.335,
+     "Variable owner-occupier": 1.361
+    }
+   },
+   {
+    "aged": true,
+    "call": {
+     "Construction and land": "top up",
+     "Eastlake legacy": "release",
+     "First home": "top up",
+     "Investor": "hold",
+     "Rural and lifestyle": "release",
+     "Variable owner-occupier": "hold"
+    },
+    "label": "every settled sale, not the resolved cohorts",
+    "letters": "h t t h r r",
+    "moves_somewhere": {
+     "Construction and land": false,
+     "Eastlake legacy": true,
+     "First home": false,
+     "Investor": false,
+     "Rural and lifestyle": false,
+     "Variable owner-occupier": false
+    },
+    "ratio_hi_pct": {
+     "Construction and land": 157.0,
+     "Eastlake legacy": 77.1,
+     "First home": 200.7,
+     "Investor": 100.8,
+     "Rural and lifestyle": 61.1,
+     "Variable owner-occupier": 95.8
+    },
+    "ratio_lo_pct": {
+     "Construction and land": 145.3,
+     "Eastlake legacy": 72.3,
+     "First home": 189.9,
+     "Investor": 92.1,
+     "Rural and lifestyle": 57.8,
+     "Variable owner-occupier": 90.3
+    },
+    "ratio_pct": {
+     "Construction and land": 149.9,
+     "Eastlake legacy": 72.7,
+     "First home": 194.6,
+     "Investor": 96.9,
+     "Rural and lifestyle": 58.6,
+     "Variable owner-occupier": 92.6
+    },
+    "sev": {
+     "Construction and land": 2.356,
+     "Eastlake legacy": 2.245,
+     "First home": 3.382,
+     "Investor": 2.313,
+     "Rural and lifestyle": 2.334,
+     "Variable owner-occupier": 1.248
+    }
+   },
+   {
+    "aged": true,
+    "call": {
+     "Construction and land": "top up",
+     "Eastlake legacy": "release",
+     "First home": "top up",
+     "Investor": "hold",
+     "Rural and lifestyle": "release",
+     "Variable owner-occupier": "hold"
+    },
+    "label": "loan-to-value indexed to the sale month",
+    "letters": "h t t h r r",
+    "moves_somewhere": {
+     "Construction and land": false,
+     "Eastlake legacy": true,
+     "First home": false,
+     "Investor": false,
+     "Rural and lifestyle": false,
+     "Variable owner-occupier": false
+    },
+    "ratio_hi_pct": {
+     "Construction and land": 171.4,
+     "Eastlake legacy": 78.5,
+     "First home": 214.6,
+     "Investor": 108.9,
+     "Rural and lifestyle": 64.6,
+     "Variable owner-occupier": 103.4
+    },
+    "ratio_lo_pct": {
+     "Construction and land": 158.6,
+     "Eastlake legacy": 73.6,
+     "First home": 203.1,
+     "Investor": 99.5,
+     "Rural and lifestyle": 61.1,
+     "Variable owner-occupier": 97.6
+    },
+    "ratio_pct": {
+     "Construction and land": 163.6,
+     "Eastlake legacy": 73.9,
+     "First home": 208.1,
+     "Investor": 104.7,
+     "Rural and lifestyle": 62.0,
+     "Variable owner-occupier": 100.1
+    },
+    "sev": {
+     "Construction and land": 2.572,
+     "Eastlake legacy": 2.283,
+     "First home": 3.617,
+     "Investor": 2.498,
+     "Rural and lifestyle": 2.469,
+     "Variable owner-occupier": 1.348
+    }
+   },
+   {
+    "aged": true,
+    "call": {
+     "Construction and land": "top up",
+     "Eastlake legacy": "hold",
+     "First home": "top up",
+     "Investor": "hold",
+     "Rural and lifestyle": "release",
+     "Variable owner-occupier": "hold"
+    },
+    "label": "valuation age and loan-to-value both at the sale",
+    "letters": "h t t h r h",
+    "moves_somewhere": {
+     "Construction and land": false,
+     "Eastlake legacy": false,
+     "First home": false,
+     "Investor": false,
+     "Rural and lifestyle": false,
+     "Variable owner-occupier": false
+    },
+    "ratio_hi_pct": {
+     "Construction and land": 166.5,
+     "Eastlake legacy": 86.4,
+     "First home": 218.2,
+     "Investor": 109.2,
+     "Rural and lifestyle": 63.9,
+     "Variable owner-occupier": 102.7
+    },
+    "ratio_lo_pct": {
+     "Construction and land": 154.1,
+     "Eastlake legacy": 81.0,
+     "First home": 206.5,
+     "Investor": 99.8,
+     "Rural and lifestyle": 60.5,
+     "Variable owner-occupier": 96.8
+    },
+    "ratio_pct": {
+     "Construction and land": 159.0,
+     "Eastlake legacy": 81.4,
+     "First home": 211.6,
+     "Investor": 105.0,
+     "Rural and lifestyle": 61.3,
+     "Variable owner-occupier": 99.3
+    },
+    "sev": {
+     "Construction and land": 2.499,
+     "Eastlake legacy": 2.514,
+     "First home": 3.678,
+     "Investor": 2.505,
+     "Rural and lifestyle": 2.443,
+     "Variable owner-occupier": 1.337
+    }
+   },
+   {
+    "aged": true,
+    "call": {
+     "Construction and land": "top up",
+     "Eastlake legacy": "release",
+     "First home": "top up",
+     "Investor": "hold",
+     "Rural and lifestyle": "release",
+     "Variable owner-occupier": "hold"
+    },
+    "label": "loan-to-value by valuation age added",
+    "letters": "h t t h r r",
+    "moves_somewhere": {
+     "Construction and land": false,
+     "Eastlake legacy": true,
+     "First home": false,
+     "Investor": false,
+     "Rural and lifestyle": false,
+     "Variable owner-occupier": false
+    },
+    "ratio_hi_pct": {
+     "Construction and land": 169.2,
+     "Eastlake legacy": 80.1,
+     "First home": 208.2,
+     "Investor": 100.9,
+     "Rural and lifestyle": 62.9,
+     "Variable owner-occupier": 98.4
+    },
+    "ratio_lo_pct": {
+     "Construction and land": 156.5,
+     "Eastlake legacy": 75.1,
+     "First home": 197.0,
+     "Investor": 92.2,
+     "Rural and lifestyle": 59.5,
+     "Variable owner-occupier": 92.8
+    },
+    "ratio_pct": {
+     "Construction and land": 161.5,
+     "Eastlake legacy": 75.5,
+     "First home": 201.9,
+     "Investor": 97.0,
+     "Rural and lifestyle": 60.3,
+     "Variable owner-occupier": 95.2
+    },
+    "sev": {
+     "Construction and land": 2.539,
+     "Eastlake legacy": 2.332,
+     "First home": 3.509,
+     "Investor": 2.315,
+     "Rural and lifestyle": 2.404,
+     "Variable owner-occupier": 1.282
+    }
+   },
+   {
+    "aged": true,
+    "call": {
+     "Construction and land": "top up",
+     "Eastlake legacy": "hold",
+     "First home": "top up",
+     "Investor": "top up",
+     "Rural and lifestyle": "release",
+     "Variable owner-occupier": "hold"
+    },
+    "label": "the size of a shortfall fitted in logs",
+    "letters": "h t t t r h",
+    "moves_somewhere": {
+     "Construction and land": false,
+     "Eastlake legacy": false,
+     "First home": false,
+     "Investor": true,
+     "Rural and lifestyle": false,
+     "Variable owner-occupier": true
+    },
+    "ratio_hi_pct": {
+     "Construction and land": 200.0,
+     "Eastlake legacy": 106.3,
+     "First home": 258.2,
+     "Investor": 128.5,
+     "Rural and lifestyle": 78.1,
+     "Variable owner-occupier": 123.3
+    },
+    "ratio_lo_pct": {
+     "Construction and land": 185.0,
+     "Eastlake legacy": 99.7,
+     "First home": 244.4,
+     "Investor": 117.5,
+     "Rural and lifestyle": 73.9,
+     "Variable owner-occupier": 116.3
+    },
+    "ratio_pct": {
+     "Construction and land": 190.9,
+     "Eastlake legacy": 100.1,
+     "First home": 250.4,
+     "Investor": 123.6,
+     "Rural and lifestyle": 74.9,
+     "Variable owner-occupier": 119.2
+    },
+    "sev": {
+     "Construction and land": 3.0,
+     "Eastlake legacy": 3.094,
+     "First home": 4.352,
+     "Investor": 2.95,
+     "Rural and lifestyle": 2.983,
+     "Variable owner-occupier": 1.606
+    }
+   },
+   {
+    "aged": false,
+    "call": {
+     "Construction and land": "top up",
+     "Eastlake legacy": "release",
+     "First home": "top up",
+     "Investor": "hold",
+     "Rural and lifestyle": "release",
+     "Variable owner-occupier": "hold"
+    },
+    "label": "no valuation age",
+    "letters": "h t t h r r",
+    "moves_somewhere": {
+     "Construction and land": false,
+     "Eastlake legacy": true,
+     "First home": false,
+     "Investor": false,
+     "Rural and lifestyle": false,
+     "Variable owner-occupier": false
+    },
+    "ratio_hi_pct": {
+     "Construction and land": 179.8,
+     "Eastlake legacy": 54.4,
+     "First home": 191.8,
+     "Investor": 100.7,
+     "Rural and lifestyle": 65.4,
+     "Variable owner-occupier": 99.9
+    },
+    "ratio_lo_pct": {
+     "Construction and land": 166.3,
+     "Eastlake legacy": 51.0,
+     "First home": 181.5,
+     "Investor": 92.1,
+     "Rural and lifestyle": 61.9,
+     "Variable owner-occupier": 94.2
+    },
+    "ratio_pct": {
+     "Construction and land": 171.6,
+     "Eastlake legacy": 51.2,
+     "First home": 186.0,
+     "Investor": 96.8,
+     "Rural and lifestyle": 62.8,
+     "Variable owner-occupier": 96.6
+    },
+    "sev": {
+     "Construction and land": 2.697,
+     "Eastlake legacy": 1.583,
+     "First home": 3.233,
+     "Investor": 2.311,
+     "Rural and lifestyle": 2.501,
+     "Variable owner-occupier": 1.301
+    }
+   },
+   {
+    "aged": false,
+    "call": {
+     "Construction and land": "top up",
+     "Eastlake legacy": "release",
+     "First home": "top up",
+     "Investor": "hold",
+     "Rural and lifestyle": "release",
+     "Variable owner-occupier": "hold"
+    },
+    "label": "no valuation age, log loan-to-value squared added",
+    "letters": "h t t h r r",
+    "moves_somewhere": {
+     "Construction and land": false,
+     "Eastlake legacy": true,
+     "First home": false,
+     "Investor": false,
+     "Rural and lifestyle": false,
+     "Variable owner-occupier": false
+    },
+    "ratio_hi_pct": {
+     "Construction and land": 180.7,
+     "Eastlake legacy": 56.3,
+     "First home": 202.4,
+     "Investor": 99.8,
+     "Rural and lifestyle": 65.9,
+     "Variable owner-occupier": 101.3
+    },
+    "ratio_lo_pct": {
+     "Construction and land": 167.2,
+     "Eastlake legacy": 52.8,
+     "First home": 191.5,
+     "Investor": 91.2,
+     "Rural and lifestyle": 62.4,
+     "Variable owner-occupier": 95.5
+    },
+    "ratio_pct": {
+     "Construction and land": 172.5,
+     "Eastlake legacy": 53.1,
+     "First home": 196.3,
+     "Investor": 95.9,
+     "Rural and lifestyle": 63.2,
+     "Variable owner-occupier": 98.0
+    },
+    "sev": {
+     "Construction and land": 2.711,
+     "Eastlake legacy": 1.64,
+     "First home": 3.411,
+     "Investor": 2.29,
+     "Rural and lifestyle": 2.518,
+     "Variable owner-occupier": 1.319
+    }
+   }
+  ],
+  "unaged": {
+   "calls": {
+    "Construction and land": [
+     "top up",
+     "top up"
+    ],
+    "Eastlake legacy": [
+     "release",
+     "release"
+    ],
+    "First home": [
+     "top up",
+     "top up"
+    ],
+    "Investor": [
+     "hold",
+     "hold"
+    ],
+    "Rural and lifestyle": [
+     "release",
+     "release"
+    ],
+    "Variable owner-occupier": [
+     "hold",
+     "hold"
+    ]
+   },
+   "n": 2,
+   "ratio_pct": {
+    "Construction and land": [
+     171.6,
+     172.5
+    ],
+    "Eastlake legacy": [
+     51.2,
+     53.1
+    ],
+    "First home": [
+     186.0,
+     196.3
+    ],
+    "Investor": [
+     96.8,
+     95.9
+    ],
+    "Rural and lifestyle": [
+     62.8,
+     63.2
+    ],
+    "Variable owner-occupier": [
+     96.6,
+     98.0
+    ]
+   },
+   "sev": {
+    "Construction and land": [
+     2.697,
+     2.711
+    ],
+    "Eastlake legacy": [
+     1.583,
+     1.64
+    ],
+    "First home": [
+     3.233,
+     3.411
+    ],
+    "Investor": [
+     2.311,
+     2.29
+    ],
+    "Rural and lifestyle": [
+     2.501,
+     2.518
+    ],
+    "Variable owner-occupier": [
+     1.301,
+     1.319
+    ]
+   }
+  }
+ },
  "pd_io": {
   "Construction and land": 2.906,
   "First home": 8.004,
@@ -3462,7 +4489,7 @@
  },
  "sev_band": {
   "Construction and land": [
-   2.533,
+   2.517,
    2.861
   ],
   "Eastlake legacy": [
@@ -3474,7 +4501,7 @@
    3.769
   ],
   "Investor": [
-   2.245,
+   2.231,
    2.44
   ],
   "Rural and lifestyle": [
@@ -3482,7 +4509,7 @@
    2.553
   ],
   "Variable owner-occupier": [
-   1.297,
+   1.289,
    1.429
   ]
  },
@@ -4085,6 +5112,17 @@
     "Rural and lifestyle": 2.473,
     "Variable owner-occupier": 1.417
    }
+  },
+  {
+   "label": "the cure share on every case closed by the balance date",
+   "values": {
+    "Construction and land": 2.531,
+    "Eastlake legacy": 2.816,
+    "First home": 3.539,
+    "Investor": 2.243,
+    "Rural and lifestyle": 2.393,
+    "Variable owner-occupier": 1.296
+   }
   }
  ],
  "step3_routes": {
@@ -4559,6 +5597,160 @@
     "Investor": 0.694,
     "Rural and lifestyle": 0.87,
     "Variable owner-occupier": 1.805
+   }
+  }
+ },
+ "whole_routes_basis": {
+  "calibrated": {
+   "answer": [
+    "Variable owner-occupier: top up",
+    "First home: top up",
+    "Construction and land: top up",
+    "Investor: release",
+    "Rural and lifestyle: release",
+    "Eastlake legacy: hold"
+   ],
+   "letters": "t t t r r h",
+   "ratio": {
+    "Construction and land": 2.311,
+    "Eastlake legacy": 0.903,
+    "First home": 2.345,
+    "Investor": 0.551,
+    "Rural and lifestyle": 0.706,
+    "Variable owner-occupier": 1.318
+   }
+  },
+  "cutoff": {
+   "answer": [
+    "Variable owner-occupier: top up",
+    "First home: top up",
+    "Construction and land: top up",
+    "Investor: release",
+    "Rural and lifestyle: release",
+    "Eastlake legacy: hold"
+   ],
+   "letters": "t t t r r h",
+   "ratio": {
+    "Construction and land": 1.977,
+    "Eastlake legacy": 0.908,
+    "First home": 1.967,
+    "Investor": 0.556,
+    "Rural and lifestyle": 0.706,
+    "Variable owner-occupier": 1.496
+   }
+  },
+  "cutoff:the shortcut tables": {
+   "answer": [
+    "Variable owner-occupier: top up",
+    "First home: top up",
+    "Construction and land: top up",
+    "Investor: release",
+    "Rural and lifestyle: release",
+    "Eastlake legacy: hold"
+   ],
+   "letters": "t t t r r h",
+   "ratio": {
+    "Construction and land": 2.027,
+    "Eastlake legacy": 0.919,
+    "First home": 2.066,
+    "Investor": 0.601,
+    "Rural and lifestyle": 0.73,
+    "Variable owner-occupier": 1.598
+   }
+  },
+  "direct": {
+   "answer": [
+    "Variable owner-occupier: top up",
+    "First home: top up",
+    "Construction and land: top up",
+    "Investor: release",
+    "Rural and lifestyle: release",
+    "Eastlake legacy: hold"
+   ],
+   "letters": "t t t r r h",
+   "ratio": {
+    "Construction and land": 2.326,
+    "Eastlake legacy": 0.951,
+    "First home": 2.127,
+    "Investor": 0.401,
+    "Rural and lifestyle": 0.69,
+    "Variable owner-occupier": 1.324
+   }
+  },
+  "generous": {
+   "answer": [
+    "Variable owner-occupier: release",
+    "First home: top up",
+    "Construction and land: top up",
+    "Investor: top up",
+    "Rural and lifestyle: release",
+    "Eastlake legacy: hold"
+   ],
+   "letters": "r t t t r h",
+   "ratio": {
+    "Construction and land": 1.594,
+    "Eastlake legacy": 0.935,
+    "First home": 2.37,
+    "Investor": 1.628,
+    "Rural and lifestyle": 0.564,
+    "Variable owner-occupier": 0.565
+   }
+  },
+  "hedge": {
+   "answer": [
+    "Variable owner-occupier: top up",
+    "First home: top up",
+    "Construction and land: top up",
+    "Investor: release",
+    "Rural and lifestyle: release",
+    "Eastlake legacy: hold"
+   ],
+   "letters": "t t t r r h",
+   "ratio": {
+    "Construction and land": 2.008,
+    "Eastlake legacy": 0.908,
+    "First home": 2.053,
+    "Investor": 0.643,
+    "Rural and lifestyle": 0.742,
+    "Variable owner-occupier": 1.615
+   }
+  },
+  "hedge:half the signal taken": {
+   "answer": [
+    "Variable owner-occupier: top up",
+    "First home: top up",
+    "Construction and land: top up",
+    "Investor: hold",
+    "Rural and lifestyle: release",
+    "Eastlake legacy: hold"
+   ],
+   "letters": "t t t h r h",
+   "ratio": {
+    "Construction and land": 1.835,
+    "Eastlake legacy": 0.924,
+    "First home": 2.077,
+    "Investor": 0.806,
+    "Rural and lifestyle": 0.681,
+    "Variable owner-occupier": 1.304
+   }
+  },
+  "rigorous": {
+   "answer": [
+    "Variable owner-occupier: top up",
+    "First home: top up",
+    "Construction and land: top up",
+    "Investor: release",
+    "Rural and lifestyle: release",
+    "Eastlake legacy: hold"
+   ],
+   "letters": "t t t r r h",
+   "ratio": {
+    "Construction and land": 2.008,
+    "Eastlake legacy": 0.908,
+    "First home": 2.053,
+    "Investor": 0.643,
+    "Rural and lifestyle": 0.742,
+    "Variable owner-occupier": 1.615
    }
   }
  }

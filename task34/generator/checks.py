@@ -464,6 +464,7 @@ def process(usable):
 
 
 def documents(usable):
+    import writeup
     pol = pdf_text("ecl_allowance_policy_home_lending.pdf")
     ter = pdf_text("home_loan_product_terms.pdf")
     col = pdf_text("collections_and_recoveries_standard.pdf")
@@ -485,6 +486,11 @@ def documents(usable):
         (pol, "SF6", "The sale proceeds are the price the security fetches at the mortgagee sale"),
         (pol, "SF6", "with the dwelling price indices held at their levels at the reporting date up to the sale"),
         (pol, "SF13", "dwelling price index for its region (metropolitan or regional)"),
+        (pol, "SF6", "Loss given default is measured security by security"),
+        (pol, "SF6", writeup.Q64A),
+        (pol, "SF6", writeup.Q64B),
+        (pol, "SF6", "and is nil on the share of defaults that are reinstated (6.2)"),
+        (pol, "SF6", "The loss on a default is nil where the default is reinstated"),
         (pol, "SF15", "held by loans reaching default in the twelve months after the reporting date"),
         (ter, "SF12", "Payments in advance are held up to 24 instalments"),
         (ter, "default interest", "Default interest is charged at 8 per cent a year"),
@@ -593,10 +599,35 @@ def forks(Wp, PP):
     bal = {b: float(SS["bal"][SS["book"] == i].sum()) for i, b in enumerate(BOOKS)}
     check("SF5 exposure is the scheduled balance at the reporting date, advances not deducted: the lines' balances are "
           "the tape's", all(abs(bal[b] - BAL_PI[b] - BAL_IO[b]) < 1.0 for b in BOOKS))
-    d3 = F["step3_routes"]["direct"]["Eastlake legacy"]
-    check("SF6 the realised loss rate on closed cases is a route, not the measure: on Eastlake it files %.3f, outside "
-          "the band, and the whole direct route tops Eastlake up" % d3,
-          not in_band("sev", "est", d3) and F["whole_routes"]["direct"]["letters"].split()[5] == "t")
+    import writeup
+    ob = F["off_basis"]
+    ts = ob["two_stage"]
+    est = NAME["est"]
+    fam3_labels = {x["label"] for x in F["step3_family"]}
+    aged = [x for x in ts if x["aged"]]
+    check("SF6 the basis is filed (CR-POL-14 6.4, read through three extractors above) and quoted in step 3's first "
+          "sub-step word for word", writeup.Q64A in SUB and writeup.Q64B in SUB
+          and "(CR-POL-14, section 6.4)" in SUB.split("### Independent step 3")[1].split("\n2. ")[0])
+    check("SF6 every rival the basis refuses is recomputed on the cut pack and filed as refused, none a member of step "
+          "3's family: the twelve two-stage specifications (%d carrying valuation age, Eastlake legacy %.3f to %.3f, %d "
+          "of them a release) and the loss tables (the loss record %.3f, each book's own rate %.3f, the age-banded table "
+          "%.3f on Eastlake legacy)" % (len(aged), min(x["sev"][est] for x in aged), max(x["sev"][est] for x in aged),
+                                         sum(x["call"][est] == "release" for x in aged), ob["tables"]["hurried"]["sev"][est],
+                                         ob["tables"]["direct"]["sev"][est], ob["tables"]["shortcut"]["sev"][est]),
+          [x["label"] for x in ts] == [lab for lab, _ in core.TWO_STAGE] and len(ts) == 12 and len(aged) == 10
+          and all(len(x["sev"]) == 6 and len(x["letters"].split()) == 6 for x in ts)
+          and not ({x["label"] for x in ts} & fam3_labels) and {"hurried", "shortcut", "direct"} <= set(ob["tables"])
+          and all(not in_band("sev", "est", ob["tables"][k]["sev"][est]) for k in ("hurried", "shortcut", "direct"))
+          and F["battery"]["n"] == len(F["step1_family"]) * len(F["step2_family"]) * len(F["step3_family"]))
+    check("SF6 the basis decides: off it the call moves on Eastlake legacy (the loss record and the age-banded table a "
+          "release, each book's own rate a top up, %d of the %d aged two-stage specifications a release)" % (
+              sum(x["call"][est] == "release" for x in aged), len(aged)),
+          ob["tables"]["hurried"]["call"][est] == "release" and ob["tables"]["shortcut"]["call"][est] == "release"
+          and ob["tables"]["direct"]["call"][est] == "top up" and any(x["call"][est] != F["call"][est] for x in aged))
+    check("SF6 the box states the refused family and says the sales do not rule between it and the basis",
+          "%.3f to %.3f" % (ob["aged"]["sev"][est][0], ob["aged"]["sev"][est][1]) in SUB
+          and "The settled sales alone do not rule between that model and section 6.4's basis" in SUB
+          and "The policy rules between them." in SUB)
     pn = F["backup"]["pinned_no_gain"]
     q71 = "repayment instruction are held at their levels at the reporting date for the twelve months"
     check("SF7 the 2027 scenario is the policy's 7.1, quoted in the blocks: every repayment instruction held where it "
@@ -623,6 +654,12 @@ def forks(Wp, PP):
     check("SF11 sale outcomes measured on cohorts whose exits are all on file: every open case is younger than 30 "
           "months (asserted above) and the resolved set excludes them", F["backup"]["resolved"]["cases"]
           + F["backup"]["counts"]["open_cases"] <= F["backup"]["counts"]["cases"])
+    cc = {x["label"]: x["values"] for x in F["step3_family"]}.get(results.LAB3_CLOSED)
+    check("SF11 same call: the share reinstated on every case closed by the balance date (%.3f, against %.3f on the "
+          "cases defaulted by June 2024) is step 3's fifteenth rebuild, every figure inside its band, crossed in the "
+          "battery" % (F["off_basis"]["cure_closed"], F["off_basis"]["cure_resolved"]),
+          cc is not None and all(in_band("sev", b, cc[NAME[b]]) for b in BOOKS) and len(F["step3_family"]) == 15
+          and F["battery"]["same_call"])
     check("SF12 instalments in advance read as the system's count (asserted above) and capped at 24 in the rule",
           reader.CAP == 24.0)
     ix = pd.read_csv(os.path.join(TARGET, reader.FILES["index"]))
@@ -744,11 +781,13 @@ def bar(usable):
               ", ".join("%s_%s %.1f per cent" % (p, b, 100 * g) for p, b, v, g in near) or "none"),
           all(g >= 0.03 for g in lost_c.values()) and not loose,
           ["%s_%s %.3f %.1f%%" % (p, b, v, 100 * g) for p, b, v, g in loose])
+    hard_pre = ("pd_pi", "pd_io")                         # steps 1 and 2; step 3 is made on the policy's basis
     wide = {pre: sum(1 for x in lost if x[0] == pre and x[3] >= 0.03) for pre in PRE}
-    check("R3 on every hard step most of the figures the pass loses miss their band by 3 per cent or more",
-          all(wide[pre] * 2 >= sum(1 for x in lost if x[0] == pre) for pre in PRE), wide)
-    check("R3 the careful but hurried pass misses each hard step: every step loses most of its figures",
-          all(sum(1 for x in lost if x[0] == pre) >= len(PRE[pre]) / 2 for pre in PRE))
+    check("R3 on each hard step (1 and 2) most of the figures the pass loses miss their band by 3 per cent or more",
+          all(wide[pre] * 2 >= sum(1 for x in lost if x[0] == pre) for pre in hard_pre), wide)
+    check("R3 the careful but hurried pass misses each hard step: steps 1 and 2 each lose most of their figures (and "
+          "step 3, read off the loss record, loses %d of 6)" % sum(1 for x in lost if x[0] == "sev"),
+          all(sum(1 for x in lost if x[0] == pre) >= len(PRE[pre]) / 2 for pre in hard_pre))
     check("R3 the careful but hurried pass files the wrong call", res_["R6"]["passes"]["careful"] != res_["R6"]["golden"])
     # R4 ------------------------------------------------------------------------------------------------------
     tp = pd.read_csv(os.path.join(TARGET, reader.FILES["tape"]), usecols=["loan_id", "month_end", "sched_balance"],
@@ -772,15 +811,15 @@ def bar(usable):
               "conversions_by_year"]), books27 == set(IO_BOOKS) and all(r["loans"] >= 200 for r in F["backup"][
               "conversions_by_year"]), sorted(books27))
     age = st["valuation_age"]
-    check("R5 S3's factor across the data: valuations aged from %.1f to %.1f years across the six books and repeat "
+    check("R5 step 3's valuation ages across the data: valuations aged from %.1f to %.1f years across the six books and repeat "
           "valuations in every class" % (min(age.values()), max(age.values())), min(age.values()) > 1.0
           and min(r["pairs"] for r in F["backup"]["stray_by_gap"]) > 100)
     gl = GOLD_LETTERS.split()
-    for s, opened in (("S1", "voo"), ("S2", "inv"), ("S3", "est")):
+    for s, opened, who in (("S1", "voo", "S1"), ("S2", "inv", "S2"), ("S3", "est", "step 3 read off the loss record")):
         lt = F["lattice"][s]["letters"].split()
         flips = [BOOKS[i] for i in range(6) if lt[i] != gl[i]]
         check("R5 %s misread alone moves figures on several books and flips the call on %s only (the misreading "
-              "decides nothing elsewhere)" % (s, NAME[opened]), flips == [opened], flips)
+              "decides nothing elsewhere)" % (who, NAME[opened]), flips == [opened], flips)
     lost_r = lost_results("careful")
     for j in [x for x in E["factorial"]["judgments"] if x.get("kind") == "stump"]:
         resc = j["alone"]["results_rescued"]
@@ -815,8 +854,16 @@ def bar(usable):
                     offs.append("%s %s_%s %.3f" % (m["label"], pre, b, m["values"][NAME[b]]))
     check("R7 every golden-family rebuild lands inside each figure's band (%d rebuilds)" % sum(
         len(F["step%d_family" % k]) for k in (1, 2, 3)), not offs, offs[:4])
-    check("R7 all %d crossed rebuilds file the golden call" % F["battery"]["n"], F["battery"]["same_call"]
-          and F["battery"]["n"] >= 12)
+    check("R7 all %d crossed rebuilds file the golden call (%d by %d by %d)" % (
+        F["battery"]["n"], len(F["step1_family"]), len(F["step2_family"]), len(F["step3_family"])),
+          F["battery"]["same_call"] and F["battery"]["n"] == 3420 == len(F["step1_family"]) * len(F["step2_family"])
+          * len(F["step3_family"]))
+    est_ = NAME["est"]
+    check("R7 Eastlake legacy's loss-given-default band excludes one sale spread per class (%.3f) and the loss record "
+          "by region and loan-to-value band (%.3f), and the audit's 2.057 and 1.737" % (
+              F["step3_routes"]["rigorous"][est_], F["step3_routes"]["hurried"][est_]),
+          not any(in_band("sev", "est", v) for v in (F["step3_routes"]["rigorous"][est_],
+                                                     F["step3_routes"]["hurried"][est_], 2.057, 1.737)))
     B = F["backup"]
     rg = B["refused_one_resume"]["groups"]
     r1, r7 = rg[0]["resumed"] / rg[0]["stopped"], rg[-1]["resumed"] / rg[-1]["stopped"]
@@ -964,16 +1011,23 @@ def figures():
     check("forcing: every fitted input moved by two standard errors either way files the golden call (%d moves)" %
           len(two), len(two) >= 12 and all(r["same"] for r in two) and F["forcing"]["two_se_all_same"])
     lat = {k: v["letters"] for k, v in F["lattice"].items()}
-    check("factorial: each stump lost alone moves the call", all(lat[s] != GOLD_LETTERS for s in ("S1", "S2", "S3")),
-          lat)
-    check("factorial: no stump fixed alone reaches the call (the other two lost)",
-          all(lat[k] != GOLD_LETTERS for k in ("S2+S3", "S1+S3", "S1+S2", "S1+S2+S3")))
+    check("factorial: each stump lost alone moves the call (S1, S2), and so does step 3 read off the loss record",
+          all(lat[s] != GOLD_LETTERS for s in ("S1", "S2", "S3")), lat)
+    check("factorial: no stump fixed alone reaches the call, with step 3 made on the basis or read off the record",
+          all(lat[k] != GOLD_LETTERS for k in ("S1", "S2", "S2+S3", "S1+S3", "S1+S2", "S1+S2+S3")))
+    stumps = sorted(j["id"] for j in E["factorial"]["judgments"] if j.get("kind") == "stump")
+    check("factorial: two stumps (level 4), steps 1 and 2 hard at 27.5 points each, step 3 at 20 on the policy's basis",
+          stumps == ["S1", "S2"] and E["steps"]["1"]["hard"] and E["steps"]["2"]["hard"] and not E["steps"]["3"]["hard"]
+          and [E["steps"][k]["share"] for k in ("1", "2", "3")] == [27.5, 27.5, 20], (stumps, E["steps"]))
+    wb_ = {k: v["letters"] for k, v in F["whole_routes_basis"].items()}
+    check("routes: every whole route with step 3 made on the basis files a wrong call (%d routes)" % len(wb_),
+          all(v != GOLD_LETTERS for v in wb_.values()), wb_)
     wr = {k: v["letters"] for k, v in F["whole_routes"].items()}
     check("routes: every whole route files a wrong call (%d routes)" % len(wr), all(v != GOLD_LETTERS for v in
                                                                                        wr.values()), wr)
-    for s in ("S1", "S2", "S3"):
+    for s, who in (("S1", "S1"), ("S2", "S2"), ("S3", "step 3 off the basis")):
         sh = F["stump_routes"][s]["shortcut"]["letters"]
-        check("routes: %s's coded one-fact shortcut, with the other steps right, misses the call" % s,
+        check("routes: %s's coded one-fact shortcut, with the other steps right, misses the call" % who,
               sh != GOLD_LETTERS, sh)
     fr = re.search(r"## Final Recommendation\n(.*?)\n## ", SUB, re.S).group(1)
     check("blocks: the Final Recommendation states no figure (a year names the window, nothing else)",

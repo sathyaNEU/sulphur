@@ -549,17 +549,38 @@ def routes(wb, F):
         ws.cell(row=r, column=1).alignment = Alignment(wrap_text=True, vertical="top")
         ws.row_dimensions[r].height = 26
     r += 2
+    ob = F["off_basis"]
+    r = _section(ws, r, "Loss given default off the policy's basis: loss rates realised on past cases are evidence for "
+                        "the parameters and are not carried to the performing book (CR-POL-14 6.4)")
+    _hdr(ws, r, ["Rival"] + BOOKS + ["Eastlake legacy, per cent of carried", "Actions filed (book order)"], 40)
+    rivals = [(ob["tables"][k]["label"].capitalize(), ob["tables"][k]) for k in ("hurried", "direct", "shortcut")] + [
+        ("Two-stage model of realised losses: %s" % x["label"], x) for x in ob["two_stage"]]
+    for lab, x in rivals:
+        r += 1
+        _row(ws, r, [lab] + [x["sev"][b] for b in BOOKS] + [x["ratio_pct"]["Eastlake legacy"],
+                                                           ", ".join(x["call"][b] for b in BOOKS)],
+             [None] + [PCT3] * len(BOOKS) + [PCT1])
+    sa = ob["sales"]["regional_10plus"]
+    r += 1
+    ws.cell(row=r, column=1, value=(
+        "The settled sales do not rule between the two-stage model and the policy's basis where Eastlake legacy sits: "
+        "%s regional sales of the cases defaulted by June 2024 on a valuation ten years old or more at default, %s with "
+        "a loss, realised %.2f per cent of balance against %.2f expected on the policy's basis and %.2f and %.2f on "
+        "the two-stage model with its size linear and in logs." % (
+            "{:,}".format(sa["sales"]), "{:,}".format(sa["with_loss"]), sa["realised_pct"], sa["filed_pct"],
+            sa["two_stage_linear_pct"], sa["two_stage_log_pct"]))).font = NOTE
+    r += 2
     r = _section(ws, r, "Each estimate left on its shortcut, alone and in pairs")
     _hdr(ws, r, ["Left on its shortcut"] + BOOKS, 28)
     names = {"S1": "Principal-and-interest default rate", "S2": "Interest-only default rate",
-             "S3": "Loss given default"}
+             "S3": "Loss given default read off the loss record"}
     for key in ("S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3", "S1+S2+S3"):
         r += 1
         parts = [names[s] for s in key.split("+")]
         lab = "All three estimates" if len(parts) == 3 else parts[0] + "".join(" and " + x[0].lower() + x[1:]
                                                                                 for x in parts[1:])
         _row(ws, r, [lab] + [a.split(": ")[1] for a in lt[key]["answer"]])
-    _widths(ws, [58, 30, 62, 16, 16, 16, 18])
+    _widths(ws, [58, 30, 62, 16, 16, 16, 18, 18, 44])
     _fit_rows(ws, 4, ws.max_row)
     ws.sheet_view.showGridLines = False
 
@@ -581,7 +602,10 @@ def notes(wb, F):
         ("Exposure", "Scheduled balance at the reporting date; payments held in advance not deducted (4.1)."),
         ("Default rate", "Per line, the share of performing balance held by loans reaching default in 2027 (5.2). "
                          "Interest-only loans stay in the interest-only line after conversion (5.1)."),
-        ("Loss given default", "Per book, balance-weighted expected loss on a default (6.1 to 6.3)."),
+        ("Loss given default", "Per book, balance-weighted expected loss on a default (6.1 to 6.3), measured "
+                               "security by security as the expected shortfall of the sale price about the indexed "
+                               "valuation; loss rates realised on past cases are evidence for its parameters and are "
+                               "not carried to the performing book (6.4)."),
         ("Expected credit loss", "Sum over a book's lines of balance times default rate, times the book's loss "
                                  "given default (5.3)."),
         ("Settings for 2027", "Standard variable rate, dwelling price indices and repayment instructions held at "
