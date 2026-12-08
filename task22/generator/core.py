@@ -1,32 +1,36 @@
 #!/usr/bin/env python3
-"""task22 architecture 3: the core, proved on the world's own arrays before any pack exists.
+"""task22 architecture 4: the core, proved on the world's own arrays before any pack exists.
 
-Brandvold Public Utilities, fourteen gas pressure districts, gas year October 2025 to September 2026. A district
-enters the 2027-2029 main replacement program when its continuing leak loss is over 1.0 per cent of the gas delivered
-into it. Continuing leak loss is the gas delivered in, less the recorded lines every route rebuilds the same way
-(billed use at base conditions, company use, damage losses), less three estimated lines, each one independent step
-on its own records and none using another's result:
+A rural electric cooperative in southeastern Arizona (every clock on Mountain Standard Time the year round), twelve
+distribution circuits out of six substations, the reporting year October 2025 to September 2026. A circuit goes on the 2027 worst-performing-circuit program when its SAIDI for the year, outside
+declared storm restoration, is over 300 minutes: customer-minutes of interruption from the loss of supply to the
+restoration of each service, over the services normally fed from the circuit. The outage system's own ledger does
+not hold that figure. The index adds over the three kinds of device that open, and each kind is one independent
+step on its own records, none using another's result:
 
-  step 1 (demanding)  the gas the outdoor non-compensating meters did not register: the gas temperature at the meter
-                      from the logger study (air and soil together), carried to every such meter's daily volume
-  step 2 (hard, S1)   the gas taken without authorization on active accounts: each premise whose use fell is a
-                      furnace tap, a meter bypass, a dual-fuel heat pump or a household away, told apart by fitting
-                      its own twelve months to each rival process; what a visit found stands on every route
-  step 3 (hard, S2)   the gas lost through leaks repaired in the gas year: each ran from the day it began, which the
-                      leak log does not hold; each is dated and sized as a pulse on its district's own daily balance
-                      over two gas years, jointly with the weather, season and meter-temperature parts and with
-                      the district's other leaks
+  step 1 (demanding)  breaker lockouts: who the breaker was feeding at the time (a sister circuit rides the same
+                      breaker while its own is out for station work) and each section's own restoration time, both
+                      replayed from the switching log; the ledger holds one count from the as-built model and one end
+  step 2 (hard, S1)   recloser bank lockouts: a bank is three single-phase units and a lockout opens the faulted
+                      phase's unit; the ledger counts every service behind the bank and the map holds no phase. Which
+                      laterals share a phase, and which phases each lockout opened, are read from who called together
+                      over seven years, the calls a lateral makes when it is out against the stray calls it makes
+                      when it is not
+  step 3 (hard, S2)   fuse and transformer outages: the ledger starts each one at its first call. How long the
+                      services had been dark is the wait for the first of the households behind the device to call,
+                      on the clock they live by: the calling hazard by hour is fitted from the later calls of the
+                      same events, jointly with the share of it left once the outage is confirmed and the recorded
+                      message goes up, and each start is then the posterior over when the fault fell
 
-WITHDRAWN 2026-12-08, not for build. corelib grades this core level 4, and audit() below, the architect's own
-reading of the v6 audit's Part D, fails it: step 3 is a catch. A plain walk-back from each repair on the same daily
-balance files the golden's call, the balance cannot tell its pulses from the joint fit's in three of the four graded
-districts, and with its figures inside step 3's bands a run that loses step 2 outright keeps 57.5. The file is kept as
-the record of the attempt and of the test; it exits 1.
-
-The district's share (the combine) is graded only as the call. Nothing here reads a prompt or solves a task: it
+The circuit's SAIDI (the combine) is graded only as the call. Nothing here reads a prompt or solves a task: it
 simulates the process that writes the files and runs named estimators on what the files will hold. Standard library
-and numpy only. It ends on corelib.run(spec); --detail prints the tables the design note and the build brief quote.
+and numpy only. It ends on corelib.run(spec) and then audit(), the architect's reading of the v6 audit's Part D:
+every rival of a hard step is laid on that step's own record, a rival the record cannot reject joins the band before
+any route is priced, and a simple rival that survives and files the golden's call makes the step a catch.
+--detail prints the tables the design note and the build brief quote.
 """
+import datetime as dt
+import itertools
 import os
 import sys
 
@@ -35,848 +39,1186 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
-SEED = 22083
-LINE = 1.0                                   # per cent of gas delivered in (Resolution 2026-11, Rule 1)
-DEEMED = {1: 2.4, 2: 0.6}                    # the filed leak loss factors, Mcf a day by grade (Schedule C)
-SIGMA = 0.08                                 # month-to-month scatter of a household's use about its own line
+SEED = 22401
+LINE = 300.0                                 # minutes a year (the board's reliability policy, after RUS 1730A-119)
+STREAMS = ("net", "house", "weather", "faults", "calls", "crew", "stray", "ties")
+RNG = {k: np.random.default_rng([SEED, i]) for i, k in enumerate(STREAMS)}
 
-# district: gas in (Mcf, gas year 2026, to the nearest thousand before the station totals are drawn), continuing leak (per cent of gas in), share of the leak that follows the
-# winter operating pressure, share of residential volume through outdoor non-compensating meters,
-# falls in use by kind (tap, part tap, bypass, dual fuel with a rebate, dual fuel without, away and back by April,
-# away past April), Grade 1 leaks and main breaks repaired in the year
-DIST = [
-    ("Airport",         78000, 0.33, 0.10, 0.30, (0, 0, 0, 1, 0, 1, 0), 0),
-    ("College Hill",   121000, 0.80, 0.20, 0.45, (2, 1, 1, 1, 0, 1, 0), 1),
-    ("Downtown",       198000, 1.36, 0.40, 0.35, (1, 0, 1, 1, 1, 2, 1), 2),
-    ("East Industrial", 262000, 0.62, 0.15, 0.20, (0, 1, 0, 0, 0, 1, 0), 1),
-    ("Elm Grove",      109000, 0.66, 0.15, 0.70, (0, 0, 0, 3, 2, 2, 1), 1),
-    ("Halvorsen",       96000, 0.78, 0.25, 0.65, (1, 0, 0, 2, 1, 1, 0), 2),
-    ("Heritage Park",   88000, 0.47, 0.20, 0.50, (0, 0, 0, 2, 1, 4, 2), 1),
-    ("Lakeview",       131000, 1.17, 0.30, 0.60, (1, 1, 0, 2, 5, 3, 5), 1),
-    ("North End",      142000, 0.76, 0.30, 0.55, (1, 1, 1, 1, 0, 1, 0), 2),
-    ("Old Town",       117000, 1.58, 0.50, 0.40, (1, 0, 1, 0, 1, 1, 1), 3),
-    ("Prairie Rose",    84000, 0.41, 0.10, 0.70, (0, 0, 0, 2, 2, 2, 1), 0),
-    ("Riverside",      152000, 1.14, 0.35, 0.60, (1, 0, 1, 1, 1, 1, 0), 3),
-    ("Sundquist",      126000, 1.15, 0.30, 0.65, (0, 1, 0, 3, 5, 2, 1), 1),
-    ("Westgate",       140000, 0.55, 0.15, 0.60, (0, 0, 0, 3, 2, 2, 1), 1),
+# ------------------------------------------------------------------------------------------------ calendar
+D0, D1 = dt.date(2019, 10, 1), dt.date(2026, 10, 1)            # the outage system's archive
+NDAY = (D1 - D0).days
+NH = NDAY * 24
+RY0 = (dt.date(2025, 10, 1) - D0).days * 1440.0               # the reporting year starts here (minutes)
+Y5 = (dt.date(2021, 10, 1) - D0).days * 1440.0                # the last five years, for the shorter-record variants
+_dates = [D0 + dt.timedelta(days=i) for i in range(NDAY)]
+DAY_WKEND = np.array([d.weekday() >= 5 for d in _dates])
+DAY_MONTH = np.array([d.month for d in _dates])
+HOD = np.tile(np.arange(24), NDAY)
+HWK = np.repeat(DAY_WKEND, 24)
+HGRID = np.arange(NH + 1) * 60.0
+YEARS = NDAY / 365.25
+
+# the world's calling hazard: calls an hour from one household that is dark and has not called, before the outage
+# is confirmed, by clock hour, weekday and weekend. Nothing downstream of the simulation reads these.
+H_WKDAY = np.array([.012, .012, .012, .012, .012, .05, .30, .45, .30, .12, .12, .12, .12, .12, .12, .12, .25, .50, .50,
+                    .50, .50, .35, .15, .04])
+H_WKEND = np.array([.012, .012, .012, .012, .012, .03, .12, .30, .40, .30, .30, .30, .30, .30, .30, .30, .35, .50, .50,
+                    .50, .50, .35, .15, .04])
+DELTA = 0.35                                 # the share of the hazard left once the recorded message is up
+H0_CUM = np.concatenate([[0.0], np.cumsum(np.where(HWK, H_WKEND[HOD], H_WKDAY[HOD]))])
+
+
+def Hc(t, cum=H0_CUM):
+    return np.interp(t, HGRID, cum)
+
+
+def Hinv(v, cum=H0_CUM):
+    return np.interp(v, cum, HGRID)
+
+
+# ------------------------------------------------------------------------------------------------ network
+# circuit: name, services, median lateral, mean services a transformer, service share by zone (zone 0 sits behind
+# the breaker only, zone k behind recloser bank k), breaker lockouts a year, lockouts a year per bank, and the
+# circuit's exposure (trees, age, miles of line a service) as a multiple of the system's fuse and transformer rates
+CIRC = [
+    ("Ash Creek 1",     1460, 12.0, 2.2, (0.50, 0.30, 0.20),       0.55, 2.2, 1.0),
+    ("Ash Creek 2",     1120,  9.0, 1.6, (0.40, 0.35, 0.25),       0.60, 2.4, 1.0),
+    ("Cienega 1",        980,  8.0, 1.5, (0.35, 0.30, 0.20, 0.15), 0.60, 2.0, 1.0),
+    ("Cienega 2",       1240, 10.0, 1.8, (0.45, 0.30, 0.25),       0.65, 2.2, 1.0),
+    ("Mesquite Flat 1", 1380, 13.0, 2.4, (0.45, 0.30, 0.25),       0.50, 2.2, 0.9),
+    ("Mesquite Flat 2",  860,  7.0, 1.4, (0.45, 0.30, 0.25),       0.60, 2.2, 1.4),
+    ("Pinnacle 1",      1180,  9.0, 1.6, (0.30, 0.30, 0.25, 0.15), 0.55, 2.0, 1.0),
+    ("Pinnacle 2",       940,  8.0, 1.5, (0.40, 0.35, 0.25),       0.65, 2.4, 1.0),
+    ("Sand Tank 1",     1320, 11.0, 2.0, (0.50, 0.30, 0.20),       0.60, 2.2, 1.0),
+    ("Sand Tank 2",     1040,  8.0, 1.5, (0.45, 0.30, 0.25),       0.55, 2.4, 1.0),
+    ("Turkey Creek 1",  1210, 10.0, 1.8, (0.50, 0.25, 0.25),       0.60, 2.2, 1.0),
+    ("Turkey Creek 2",   780,  7.0, 1.4, (0.70, 0.18, 0.12),       0.35, 1.6, 2.6),
 ]
-NAMES = [d[0] for d in DIST]
-_g = np.random.default_rng([SEED, 99])
-GAS = {d[0]: float(round(d[1] * (1.0 + _g.uniform(-0.012, 0.012)))) for d in DIST}   # Mcf delivered in, gas year 2026
-KINDS = ("tap", "part", "bypass", "dual_r", "dual_u", "away", "away_late")
-THEFT = ("tap", "part", "bypass")
+NAMES = [c[0] for c in CIRC]
+NC = len(CIRC)
+SISTER = [c + 1 if c % 2 == 0 else c - 1 for c in range(NC)]    # two circuits a substation
+F_LAT, F_TX = 0.45, 0.10                     # fuse and transformer faults a year, per lateral and per transformer
 
-# ---------------------------------------------------------------------------------------------- calendar, weather
-RNG = {k: np.random.default_rng([SEED, i]) for i, k in enumerate(("weather", "loggers", "premises", "past", "leaks", "noise", "reflex"))}
+rng = RNG["net"]
+LAT_C, LAT_Z, LAT_P, LAT_N, TX_L, TX_N = [], [], [], [], [], []
+for ci, (name, n, med, tmean, zones, s_rate, r_rate, f_mult) in enumerate(CIRC):
+    shares = rng.dirichlet([3.0, 3.0, 3.0])                     # the phases never carry equal numbers of services
+    left = n
+    while left > 0:
+        size = min(int(np.clip(round(rng.lognormal(np.log(med), 0.6)), 2, 120)), left)
+        if left - size == 1:
+            size += 1
+        LAT_C.append(ci)
+        LAT_Z.append(int(rng.choice(len(zones), p=zones)))
+        LAT_P.append(int(rng.choice(3, p=shares)))
+        LAT_N.append(size)
+        rem = size
+        while rem > 0:
+            t = min(rem, 1 + int(rng.poisson(tmean - 1.0)))
+            TX_L.append(len(LAT_C) - 1)
+            TX_N.append(t)
+            rem -= t
+        left -= size
+LAT_C, LAT_Z, LAT_P, LAT_N, TX_L, TX_N = (np.array(x) for x in (LAT_C, LAT_Z, LAT_P, LAT_N, TX_L, TX_N))
+NL, NT = len(LAT_C), len(TX_L)
+H_TX = np.repeat(np.arange(NT), TX_N)                           # one household a service
+H_LAT = TX_L[H_TX]
+H_C = LAT_C[H_LAT]
+NHH = len(H_TX)
+FRAIL = RNG["house"].gamma(6.0, 1.0 / 6.0, NHH)                 # a household's own readiness to call, mean 1
+NCUST = np.array([int((H_C == c).sum()) for c in range(NC)])
+LAT_HH = [np.flatnonzero(H_LAT == l) for l in range(NL)]
+TX_HH = [np.flatnonzero(H_TX == t) for t in range(NT)]
+CIRC_HH = [np.flatnonzero(H_C == c) for c in range(NC)]
+
+# station work: once a year each circuit's breaker is out for some weeks and the circuit rides its sister's breaker
+rng = RNG["ties"]
+TIED = [[] for _ in range(NC)]                                  # per circuit: (from, to) minutes fed by the sister
+for y in range(int(YEARS)):
+    for c in range(NC):
+        a = (y * 365 + float(rng.uniform(20, 330))) * 1440.0
+        b = a + float(rng.lognormal(np.log(18.0), 0.5)) * 1440.0
+        if not any(a < q and p < b for p, q in TIED[SISTER[c]]):
+            TIED[c].append((a, b))
+
+
+def breaker_of(c, t):
+    """The circuit whose breaker feeds circuit c at minute t."""
+    return SISTER[c] if any(a <= t < b for a, b in TIED[c]) else c
+
+
+# ------------------------------------------------------------------------------------------------ fault times
 rng = RNG["weather"]
-DAY0, DAYN = np.datetime64("2023-08-01"), np.datetime64("2026-11-02")       # the extract is cut on 2 November 2026
-DAYS = np.arange(DAY0, DAYN + np.timedelta64(1, "D"))
-ND = len(DAYS)
-DOY = (DAYS - DAYS.astype("datetime64[Y]")).astype(int)
-MONTH = DAYS.astype("datetime64[M]")
-ar = np.zeros(ND)
-e = rng.normal(0, 1, ND)
-for t in range(1, ND):
-    ar[t] = 0.72 * ar[t - 1] + e[t]
-TEMP = 40.5 + 31.5 * np.cos(2 * np.pi * (DOY - 203) / 365.25) + 5.6 * ar          # the airport's daily mean, F
-SOIL = np.zeros(ND)                                                               # the soil station at 40 inches
-SOIL[0] = 62.0
-for t in range(1, ND):
-    SOIL[t] = SOIL[t - 1] + (0.55 * TEMP[t] + 0.45 * 46.0 - SOIL[t - 1]) / 38.0
-SOIL = np.maximum(SOIL, 29.0)
-FY = (DAYS >= np.datetime64("2025-10-01")) & (DAYS <= np.datetime64("2026-09-30"))
-FYM = [np.datetime64("2025-10") + np.timedelta64(i, "M") for i in range(12)]                           # the gas year's months
-PREM = [np.datetime64("2023-10") + np.timedelta64(i, "M") for i in range(24)]                          # the two years before it
+DIURNAL = np.array([.7, .7, .7, .7, .7, .8, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.1, 1.5, 1.5, 1.5, 1.5, 1.5, 1.3,
+                    1.0, .9, .8])
+SEASON = np.array([0, .8, .8, .9, 1.0, 1.2, 1.4, 1.5, 1.4, 1.0, .9, .9, .8])      # by month
+DAYX = rng.gamma(0.6, 1.0 / 0.6, NDAY)                           # the day's weather: a few days carry many faults
+STORM = DAYX >= np.quantile(DAYX, 0.985)                         # worked under declared storm restoration: excluded
+WT = DIURNAL[HOD] * np.repeat(SEASON[DAY_MONTH] * DAYX * (~STORM), 24)
+WCUM = np.cumsum(WT / WT.sum())
 
 
-def hdd(base):
-    return np.maximum(0.0, base - TEMP)
+def fault_times(k, rng):
+    h = np.searchsorted(WCUM, rng.uniform(0, 1, k))
+    return (h + rng.uniform(0, 1, k)) * 60.0
 
 
-def by_month(x, months):
-    return np.array([x[MONTH == m].sum() for m in months])
+def night(t):
+    h = (t / 60.0) % 24
+    return (h >= 22) | (h < 6)
 
 
-H65 = hdd(65.0)
-H65_FY, H65_PRE = by_month(H65, FYM), by_month(H65, PREM)
-H50_FY = by_month(hdd(50.0), FYM)
-H55_FY = by_month(hdd(55.0), FYM)
-HTAU_FY = {float(t): by_month(hdd(t), FYM) for t in np.arange(6.0, 46.0, 1.0)}
-HDD_NORMAL = float(H65[(DAYS >= np.datetime64("2023-10-01")) & (DAYS <= np.datetime64("2025-09-30"))].sum() / 2.0)
+EV = []                                      # every sustained interruption outside declared storm restoration
+rng = RNG["faults"]
+crew = RNG["crew"]
+for ci, (name, n, med, tmean, zones, s_rate, r_rate, f_mult) in enumerate(CIRC):
+    lats = np.flatnonzero(LAT_C == ci)
+    for s in fault_times(rng.poisson(s_rate * YEARS), rng):      # a fault between the breaker and the first bank
+        EV.append({"cls": "S", "fault_c": ci, "onset": float(s), "tie": bool(rng.uniform() < 0.8),
+                   "t1": float(rng.uniform(20, 45)), "t_tie": float(rng.uniform(45, 80)),
+                   "t_all": float(max(crew.lognormal(np.log(110.0), 0.4) + (35.0 if night(s) else 0.0), 100.0))})
+    for b in range(1, len(zones)):
+        down = lats[LAT_Z[lats] >= b]
+        share = np.array([LAT_N[down][LAT_P[down] == p].sum() for p in range(3)], float)
+        share = share / share.sum()
+        for s in fault_times(rng.poisson(r_rate * YEARS), rng):
+            u = rng.uniform()
+            pw = (0.5 / 3 + 0.5 * share) * (share > 0)
+            if u < 0.88:
+                ph = [int(rng.choice(3, p=pw / pw.sum()))]
+            elif u < 0.96:
+                ph = sorted(rng.choice(3, 2, replace=False).tolist())
+                if share[ph].sum() == 0:
+                    ph = [int(np.argmax(share))]
+            else:
+                ph = [0, 1, 2]
+            EV.append({"cls": "R", "c": ci, "bank": b, "onset": float(s), "phases": ph})
+    for l in lats:
+        for s in fault_times(rng.poisson(f_mult * F_LAT * (LAT_N[l] / med) ** 0.5 * YEARS), rng):
+            EV.append({"cls": "F", "c": ci, "dev": "fuse", "lat": int(l), "onset": float(s)})
+    for t in np.flatnonzero(LAT_C[TX_L] == ci):
+        for s in fault_times(rng.poisson(f_mult * F_TX * YEARS), rng):
+            EV.append({"cls": "F", "c": ci, "dev": "tx", "tx": int(t), "onset": float(s)})
+EV.sort(key=lambda e: e["onset"])
+MOMENT = fault_times(rng.poisson(9.0 * NC * YEARS), rng)         # breaker operations that reclosed and held (SCADA)
 
-# ------------------------------------------------------------- step 1 (demanding): the non-compensating meters
-# An outdoor meter set holds its gas between the air and the buried service; the 2024-25 study logged 28 sets.
-TG_TRUE = lambda air, soil, n: 3.5 + 0.56 * air + 0.38 * soil + n
-rng = RNG["loggers"]
-LOGD = (DAYS >= np.datetime64("2024-11-04")) & (DAYS <= np.datetime64("2025-04-18"))
-site = rng.normal(0, 1.1, 28)
-LOG_Y = np.concatenate([TG_TRUE(TEMP[LOGD], SOIL[LOGD], rng.normal(0, 1.3, LOGD.sum())) + s for s in site])
-LOG_AIR, LOG_SOIL = np.tile(TEMP[LOGD], 28), np.tile(SOIL[LOGD], 28)
-LAG = np.concatenate([[TEMP[0]], TEMP[:-1]])
-LOG_LAG = np.tile(LAG[LOGD], 28)
-HEAT_SHARE = H65[FY] / H65[FY].sum()
-RES_SHARE = {"East Industrial": 0.35, "Downtown": 0.55, "Airport": 0.55}
-
-
-def nc_volume(d):
-    """The district's daily registered volume through outdoor non-compensating meters in the gas year, Mcf."""
-    row = DIST[NAMES.index(d)]
-    res = GAS[d] * RES_SHARE.get(d, 0.80) * row[4]
-    return res * (0.20 / FY.sum() + 0.80 * HEAT_SHARE)
-
-
-def underreg(d, coef, cols):
-    tg = coef[0] + sum(c * x[FY] for c, x in zip(coef[1:], cols))
-    return float((nc_volume(d) * (519.67 / (459.67 + tg) - 1.0)).sum())
-
-
-def fit_tg(use_lag, trim, months):
-    keep = np.ones(len(LOG_Y), bool)
-    if months == "core":                         # the months every logger ran whole
-        m = np.tile(MONTH[LOGD], 28)
-        keep &= (m >= np.datetime64("2024-12")) & (m <= np.datetime64("2025-03"))
-    X = [np.ones(len(LOG_Y)), LOG_AIR, LOG_SOIL] + ([LOG_LAG] if use_lag else [])
-    X = np.array(X).T
-    for _ in range(2 if trim else 1):
-        b = np.linalg.lstsq(X[keep], LOG_Y[keep], rcond=None)[0]
-        r = LOG_Y - X @ b
-        if trim:
-            keep &= np.abs(r) < 3.0 * r[keep].std()
-    return b, ([TEMP, SOIL] + ([LAG] if use_lag else []))
-
-
-M_TRUE = {d: float((nc_volume(d) * (519.67 / (459.67 + TG_TRUE(TEMP[FY], SOIL[FY], 0.0)) - 1.0)).sum()) for d in NAMES}
-M_VARIANTS = [fit_tg(a, b, c) for a in (False, True) for b in (False, True) for c in ("all", "core")]
-M_FAM = [{d: underreg(d, *v) for d in NAMES} for v in M_VARIANTS]
-M_GOLD = M_FAM[0]
-
-
-def fit_one(x):
-    X = np.array([np.ones(len(LOG_Y)), x]).T
-    return np.linalg.lstsq(X, LOG_Y, rcond=None)[0]
-
-
-M_AIR = {d: underreg(d, fit_one(LOG_AIR), [TEMP]) for d in NAMES}          # rivals the logger records rule out
-M_SOIL = {d: underreg(d, fit_one(LOG_SOIL), [SOIL]) for d in NAMES}
-_Xf = np.array([np.ones(len(LOG_Y)), LOG_AIR, LOG_SOIL]).T
-_bf = np.linalg.lstsq(_Xf, LOG_Y, rcond=None)[0]
-RMS_FULL = float(np.sqrt(np.mean((LOG_Y - _Xf @ _bf) ** 2)))
-RMS_AIR = float(np.sqrt(np.mean((LOG_Y - np.array([np.ones(len(LOG_Y)), LOG_AIR]).T @ fit_one(LOG_AIR)) ** 2)))
-RMS_SOIL = float(np.sqrt(np.mean((LOG_Y - np.array([np.ones(len(LOG_Y)), LOG_SOIL]).T @ fit_one(LOG_SOIL)) ** 2)))
-
-# ------------------------------------------------------------------- step 2 (hard, S1): the falls in use
-def household():
-    heat = float(np.exp(rng.normal(np.log(66.0), 0.25)))            # Mcf of heating in a normal year
-    return float(rng.normal(1.9, 0.35)), heat / HDD_NORMAL          # base Mcf a month, Mcf per degree-day
-
-
-def metered(kind, b, s):
-    """A fallen premise's twelve metered months in the gas year, the months it really burned, and its facts."""
-    normal = (b + s * H65_FY) * rng.normal(1.0, SIGMA, 12)
-    u, k = normal.copy(), 0
-    if kind in THEFT:
-        k = int(rng.choice([0, 0, 0, 1, 2, 3]))                      # most began before the gas year
-        if kind == "tap":
-            u[k:] = (b + rng.uniform(0.0, 0.08) * s * H65_FY[k:]) * rng.normal(1.0, SIGMA, 12 - k)
-        elif kind == "part":                                         # one of two furnaces, or a garage heater
-            u[k:] = (b + rng.uniform(0.2, 0.45) * s * H65_FY[k:]) * rng.normal(1.0, SIGMA, 12 - k)
-        else:
-            u[k:] = rng.uniform(0.02, 0.12) * normal[k:]
-        return u, normal, k
-    if kind in ("dual_r", "dual_u"):
-        tau = float(rng.integers(10, 39))                           # the switchover the installer set, F
-        k = int(rng.choice([0, 0, 0, 0, 1, 2]))
-        actual = normal.copy()
-        actual[k:] = (b + s * HTAU_FY[tau][k:]) * rng.normal(1.0, SIGMA, 12 - k)
-        return actual.copy(), actual, k
-    start = int(rng.choice([1, 2, 3]))
-    length = int(rng.integers(3, 6)) if kind == "away" else int(rng.integers(6, 12))
-    end = min(12, start + length) if kind == "away_late" else min(7, start + length)   # back by the end of April
-    actual = normal.copy()
-    if kind == "away" and rng.random() < 0.8:                        # a thermostat set back; a house shut for the
-        actual[start:end] = (0.25 * b + s * H50_FY[start:end]) * rng.normal(1.0, SIGMA, end - start)   # season is drained
+# ------------------------------------------------------------------------------------------------ calls, the ledger
+rng = RNG["calls"]
+stray = RNG["stray"]
+CALLS = []                                   # (event, household, minute)
+for i, e in enumerate(EV):
+    if e["cls"] == "S":
+        brk = breaker_of(e["fault_c"], e["onset"])
+        on = [c for c in (brk, SISTER[brk]) if breaker_of(c, e["onset"]) == brk]
+        hh = np.concatenate([CIRC_HH[c] for c in on])
+        z, home = LAT_Z[H_LAT[hh]], H_C[hh]
+        rest = np.where(home != e["fault_c"], e["t1"],
+                        np.where((z >= 1) & e["tie"], e["t_tie"], e["t_all"])) + e["onset"]
+        e.update(c=brk, on=on)
+        dur = None
+    elif e["cls"] == "R":
+        lats = np.flatnonzero((LAT_C == e["c"]) & (LAT_Z >= e["bank"]) & np.isin(LAT_P, e["phases"]))
+        hh = np.concatenate([LAT_HH[l] for l in lats])
+        dur = 75.0
     else:
-        actual[start:end] = 0.05 * b * rng.normal(1.0, SIGMA, end - start)
-    return actual.copy(), actual, start
+        hh = LAT_HH[e["lat"]] if e["dev"] == "fuse" else TX_HH[e["tx"]]
+        dur = 95.0
+    n = len(hh)
+    start = e["onset"] + rng.uniform(1.0, 3.5, n)                 # the minutes a household takes to reach the phone
+    c = rng.exponential(1.0, n) / FRAIL[hh]                      # its threshold on the clock's hazard
+    t_un = Hinv(Hc(start) + c)
+    if e["cls"] == "S":
+        created = e["onset"]                                     # SCADA times the trip
+        conf = created + float(rng.uniform(1.0, 2.5))
+    else:
+        created = float(t_un.min())                              # the first call opens the outage
+        conf = created + float(rng.lognormal(np.log(14.0), 0.5))
+        e["dur"] = float(crew.lognormal(np.log(dur), 0.45) + (35.0 if night(created) else 0.0))
+        rest = np.full(n, created + e["dur"])
+    spent = Hc(np.maximum(conf, start)) - Hc(start)              # hazard spent before the recorded message went up
+    t_call = np.where(t_un <= conf, t_un, Hinv(Hc(np.maximum(conf, start)) + (c - spent) / DELTA))
+    ok = t_call < rest
+    e.update(created=created, conf=conf, restored=float(rest.max()), n_out=n, hh=hh, rest=rest)
+    CALLS += [(i, int(h), float(t)) for h, t in zip(hh[ok], t_call[ok])]
+    if e["cls"] == "R":                      # a few calls from services that were not out, grouped into the event
+        behind = (H_C == e["c"]) & (LAT_Z[H_LAT] >= e["bank"])
+        e["n_model"] = int(behind.sum())     # what the ledger counts: every service behind the bank
+        scope = np.flatnonzero(behind & ~np.isin(LAT_P[H_LAT], e["phases"]))
+        k = min(int(stray.poisson(0.5)), len(scope))
+        for h in (stray.choice(scope, k, replace=False) if k else []):
+            CALLS.append((i, int(h), float(stray.uniform(created + 1.0, e["restored"]))))
+CALLS.sort(key=lambda r: (r[0], r[2]))
+C_EV, C_HH, C_T = (np.array([r[k] for r in CALLS]) for k in range(3))
+EV_CALLS = {}
+for k, i in enumerate(C_EV):
+    EV_CALLS.setdefault(int(i), []).append(k)
+IN_RY = np.array([e["created"] >= RY0 for e in EV])
+# The policy leaves out an interruption whose ticket was opened on a declared major event day. No fault here falls on
+# one, but a first call can come after midnight into one: those tickets are out of the index and out of every fit.
+MED_OPEN = np.array([bool(STORM[min(int(e["created"] // 1440), NDAY - 1)]) for e in EV])
+S_IDX = [i for i, e in enumerate(EV) if e["cls"] == "S" and not MED_OPEN[i]]
+R_IDX = [i for i, e in enumerate(EV) if e["cls"] == "R" and not MED_OPEN[i]]
+F_IDX = [i for i, e in enumerate(EV) if e["cls"] == "F" and not MED_OPEN[i]]
+R_RY = [i for i in R_IDX if IN_RY[i]]
+F_RY = [i for i in F_IDX if IN_RY[i]]
 
 
-def make_candidates(counts_by_district, past=False):
-    rows = []
-    for d, counts in counts_by_district:
-        for kind, n in zip(KINDS, counts):
-            for _ in range(n):
-                b, s = household()
-                pre = (b + s * H65_PRE) * rng.normal(1.0, SIGMA, 24)
-                X = np.array([np.ones(24), H65_PRE]).T
-                b0, s0 = np.linalg.lstsq(X, pre, rcond=None)[0]
-                u, actual, k = metered(kind, b, s)
-                rows.append({"d": d, "kind": kind, "b0": float(b0), "s0": float(s0), "u": u,
-                             "taken": float((actual - u).sum()) if kind in THEFT else 0.0,
-                             "rebate": kind == "dual_r" and not past})
-    return rows
-
-
-rng = RNG["premises"]
-CAND = make_candidates([(d[0], d[5]) for d in DIST])
-for c in CAND:
-    c["e"] = c["b0"] + c["s0"] * H65_FY
-    c["gap"] = float(max(0.0, (c["e"] - c["u"]).sum()))
-    heat = c["s0"] * H65_FY
-    c["jan"] = float((c["u"][3] - c["b0"]) / heat[3])                 # January's metered heating against its line
-    c["may_back"] = bool(c["u"][7] >= 0.8 * c["e"][7])
-    c["winter"] = float(c["u"][1:6].sum() / c["e"][1:6].sum())
-    c["summer"] = float(c["u"][8:12].sum() / c["e"][8:12].sum())
-# the premises revenue protection visited in spring 2026 (two routes worked in address order, outcome unknown before)
-# the 2021-2025 revenue protection cases: tips and tamper flags, before the heat pump rebates of 2024
-rng = RNG["past"]
-PAST = make_candidates([("past", (12, 2, 9, 0, 3, 22, 8))], past=True)
-for c in PAST:
-    c["e"] = c["b0"] + c["s0"] * H65_FY
-    c["winter"] = float(c["u"][1:6].sum() / c["e"][1:6].sum())
-    c["summer"] = float(c["u"][8:12].sum() / c["e"][8:12].sum())
-
-
-def class_fit(c, sigma, tau_step):
-    """The best fit of each rival process to a premise's twelve months. The scatter is a share of the level the
-    process predicts, with the meter's reading resolution (0.1 Mcf) as its floor."""
-    e_, u, b0, s0 = c["e"], c["u"], c["b0"], c["s0"]
-    heat = s0 * H65_FY
-    best = {"tap": -1e18, "bypass": -1e18, "dual": -1e18, "away": -1e18}
-
-    def ll(pred):
-        sd = np.sqrt((sigma * pred) ** 2 + 0.1 ** 2)
-        return float(-(0.5 * ((u - pred) / sd) ** 2 + np.log(sd)).sum())
-
-    best["as before"] = ll(e_)
-    for k in range(0, 7):
-        head = e_[:k]
-        for phi in np.arange(0.0, 0.61, 0.05):
-            best["tap"] = max(best["tap"], ll(np.concatenate([head, b0 + phi * heat[k:]])))
-        for psi in np.arange(0.0, 0.26, 0.025):
-            best["bypass"] = max(best["bypass"], ll(np.concatenate([head, psi * e_[k:]])))
-        for tau in np.arange(6.0, 45.0, tau_step):
-            best["dual"] = max(best["dual"], ll(np.concatenate([head, b0 + s0 * HTAU_FY[float(tau)][k:]])))
-    for start in (1, 2, 3):
-        for end in range(start + 2, 13):
-            for kb, hs in ((0.25, H50_FY), (0.05, 0.0 * H50_FY), (0.25, HTAU_FY[44.0]), (0.25, H55_FY)):
-                pred = e_.copy()
-                pred[start:end] = kb * b0 + s0 * hs[start:end]
-                best["away"] = max(best["away"], ll(pred))
-    return best
-
-
-def step2(sigma=SIGMA, prior="flat", tau_step=2.0, months="all"):
-    """Each fall's probability of being gas taken (a tap or a bypass) and the district totals, Mcf."""
-    fits = [class_fit(c, sigma, tau_step) for c in CAND]
-    pri = {k: 0.2 for k in ("tap", "bypass", "dual", "away", "as before")}
-    for _ in range(1 if prior == "flat" else 6):                    # "em": the class shares fitted to the falls
-        post = []
-        for f in fits:
-            m = max(f.values())
-            p = {k: pri[k] * np.exp(f[k] - m) for k in f}
-            z = sum(p.values())
-            post.append({k: p[k] / z for k in p})
-        if prior == "em":
-            pri = {k: max(0.02, float(np.mean([p[k] for p in post]))) for k in pri}
-    p_theft = np.array([p["tap"] + p["bypass"] for p in post])
-    gap = np.array([c["gap"] if months == "all" else max(0.0, (c["e"][:8] - c["u"][:8]).sum()) +
-                    max(0.0, (c["e"][8:] - c["u"][8:]).sum()) for c in CAND])
-    return p_theft, gap
-
-
-def by_district(weights, gap=None):
-    gap = np.array([c["gap"] for c in CAND]) if gap is None else gap
-    out = {d: 0.0 for d in NAMES}
-    for c, w, g in zip(CAND, weights, gap):
-        out[c["d"]] += float(w * g)
+def by_circuit(events, value):
+    out = np.zeros(NC)
+    for i in events:
+        out[EV[i]["c"]] += value(i)
     return out
 
 
-def logistic(X, y, iters=60):
-    b = np.zeros(X.shape[1])
-    for _ in range(iters):
-        p = 1.0 / (1.0 + np.exp(-(X @ b)))
-        W = p * (1 - p) + 1e-6
-        b = b + np.linalg.solve((X * W[:, None]).T @ X + 1e-3 * np.eye(X.shape[1]), X.T @ (y - p))
+# ------------------------------------------------------------------------------------------------ step 1
+# breaker lockouts: the services the breaker fed at the time, each to its own restoration, by home circuit
+S_TRUE = np.zeros(NC)
+S_FACE = np.zeros(NC)                         # the ledger: the as-built count, one end
+for i in S_IDX:
+    e = EV[i]
+    if not IN_RY[i]:
+        continue
+    np.add.at(S_TRUE, H_C[e["hh"]], e["rest"] - e["onset"])
+    S_FACE[e["c"]] += NCUST[e["c"]] * e["t_all"]
+S_GOLD = S_TRUE.copy()                        # the switching log holds every operation and its minute
+S_LAG = float(np.median([C_T[EV_CALLS[i]].min() - EV[i]["onset"] for i in S_IDX if i in EV_CALLS]))
+
+# ------------------------------------------------------------------------------------------------ step 2
+SUBSETS = [s for k in (1, 2, 3) for s in itertools.combinations(range(3), k)]
+SUB_HAS = np.array([[p in s for p in range(3)] for s in SUBSETS], float)
+SUB_SIZE = np.array([len(s) for s in SUBSETS])
+LOGFACT = np.cumsum(np.concatenate([[0.0], np.log(np.arange(1, 600))]))
+
+
+def lpois(y, mu):
+    mu = np.maximum(mu, 1e-9)
+    return y * np.log(mu) - mu - LOGFACT[np.minimum(y, 599)]
+
+
+def bank_record(ci, t_from=0.0, binary=False):
+    """One circuit's bank lockouts as the files hold them: calls by lateral, and which laterals sit behind the bank."""
+    lats = np.flatnonzero((LAT_C == ci) & (LAT_Z >= 1))
+    pos = {int(l): k for k, l in enumerate(lats)}
+    evs = [i for i in R_IDX if EV[i]["c"] == ci and EV[i]["created"] >= t_from]
+    Y = np.zeros((len(evs), len(lats)), int)
+    S = np.zeros((len(evs), len(lats)), bool)
+    for k, i in enumerate(evs):
+        S[k] = LAT_Z[lats] >= EV[i]["bank"]
+        for r in EV_CALLS.get(i, []):
+            Y[k, pos[int(H_LAT[C_HH[r]])]] += 1
+    return lats, evs, (np.minimum(Y, 1) if binary else Y), S
+
+
+def fit_phases(ci, eps=0.002, restarts=16, seed=0, t_from=0.0, binary=False, soft=True, prior0=(0.8, 0.12, 0.08),
+               mode="mean", well=10):
+    """Each lateral behind a bank sits on one of three phases and each lockout opened one, two or three of the
+    bank's units. Both are read from who called together over the whole record: laterals to classes, each event to
+    the classes that were out, the calls a lateral makes when it is out set against the stray calls it makes when
+    it is not. The share of lockouts that opened more than one unit is counted where the calls leave no doubt.
+    Returns the customers interrupted, event by event."""
+    lats, evs, Y, S = bank_record(ci, t_from, binary)
+    n = LAT_N[lats].astype(float)
+    E, L = Y.shape
+    Sf = S.astype(float)
+    rng = np.random.default_rng([SEED, 700 + ci, seed])
+    LPout = lpois(Y, n[None, :] * eps) * Sf
+    lp0 = np.log(np.array(prior0)[SUB_SIZE - 1] / np.where(SUB_SIZE < 3, 3.0, 1.0))
+
+    def e_step(z, lp):
+        inn = Sf[:, None, :] * SUB_HAS[:, z][None, :, :]
+        q = np.maximum((Y[:, None, :] * inn).sum(2) / np.maximum((n[None, None, :] * inn).sum(2), 1.0), 1e-4)
+        LPin = lpois(Y[:, None, :], n[None, None, :] * q[:, :, None]) * Sf[:, None, :]
+        ll = (LPin * inn).sum(2) + (LPout[:, None, :] * (1.0 - SUB_HAS[:, z][None, :, :])).sum(2) + lp[None, :]
+        m = ll.max(1, keepdims=True)
+        W = np.exp(ll - m)
+        return float((m[:, 0] + np.log(W.sum(1))).sum()), W / W.sum(1, keepdims=True), LPin
+
+    best = None
+    for r in range(restarts):
+        z = rng.integers(0, 3, L)
+        if r % 2 == 0:                          # seed the classes from the events with the most calling laterals
+            order = np.argsort(-(Y > 0).sum(1) + rng.uniform(0, 3.0, E) * (r > 0))
+            used = np.zeros(L, bool)
+            k = 0
+            for e in order:
+                c = (Y[e] > 0) & ~used
+                if c.sum() >= 2 and k < 3:
+                    z[c] = k
+                    used |= c
+                    k += 1
+        old = -np.inf
+        for _ in range(80):
+            obj, W, LPin = e_step(z, lp0)
+            post = np.zeros((L, 3))
+            for p in range(3):
+                post[:, p] = np.einsum("ej,ejl->l", W * SUB_HAS[:, p][None, :], LPin) + np.einsum(
+                    "e,el->l", (W * (1.0 - SUB_HAS[:, p])[None, :]).sum(1), LPout)
+            z = post.argmax(1)
+            if abs(obj - old) < 1e-7:
+                break
+            old = obj
+        if best is None or obj > best[0]:
+            pr = np.exp(post - post.max(1, keepdims=True))
+            best = (obj, z.copy(), pr / pr.sum(1, keepdims=True))
+    obj, z, pr = best
+    _, W, _ = e_step(z, lp0)
+    clear = Y.sum(1) >= well
+    size = np.array([(SUB_SIZE[W[clear].argmax(1)] == k).sum() for k in (1, 2, 3)], float) if clear.any() else np.zeros(3)
+    prior = (size + np.array(prior0) * 3.0) / (size.sum() + 3.0)
+    _, W, _ = e_step(z, np.log(prior[SUB_SIZE - 1] / np.where(SUB_SIZE < 3, 3.0, 1.0)))
+    memb = (pr if soft else np.eye(3)[z]) @ SUB_HAS.T                              # lateral inside each out-set
+    size = (Sf[:, :, None] * n[None, :, None] * memb[None, :, :]).sum(1)          # services out under each out-set
+    out = {}
+    for k, i in enumerate(evs):
+        out[i] = float(size[k, int(W[k].argmax())]) if mode == "map" else float((W[k] * size[k]).sum())
+    return out, {"z": z, "W": W, "lats": lats, "evs": evs, "Y": Y, "S": S, "prior": prior, "sizes": size}
+
+
+def phases(**kw):
+    out, info = {}, {}
+    for ci in range(NC):
+        o, f = fit_phases(ci, **kw)
+        out.update(o)
+        info[ci] = f
+    return out, info
+
+
+P_VARIANTS = [("golden", {}), ("most likely out-set", {"mode": "map"}), ("stray rate halved", {"eps": 0.001}),
+              ("stray rate 0.005", {"eps": 0.005}), ("even prior on units", {"prior0": (1 / 3.0, 1 / 3.0, 1 / 3.0)}),
+              ("called or not", {"binary": True}), ("each lateral to one class", {"soft": False}),
+              ("clear at 6 calls", {"well": 6}), ("last five years", {"t_from": Y5}), ("other starts", {"seed": 1})]
+P_FIT = {name: phases(**kw) for name, kw in P_VARIANTS}
+P_CI = {name: v[0] for name, v in P_FIT.items()}
+P_INFO = P_FIT["golden"][1]
+
+# the rivals of step 2, each a figure a run could file for the customers interrupted
+P_RIV = {"face": {}, "third": {}, "callers": {}, "grossup": {}}
+for ci in range(NC):
+    f = P_INFO[ci]
+    n = LAT_N[f["lats"]].astype(float)
+    for k, i in enumerate(f["evs"]):
+        e = EV[i]
+        c = f["Y"][k] > 0
+        P_RIV["face"][i] = float(e["n_model"])                  # the ledger's count
+        P_RIV["third"][i] = e["n_model"] / 3.0                  # one unit in three
+        P_RIV["callers"][i] = float(n[c].sum())                 # the laterals a call came from
+        q = max(f["Y"][k][c].sum() / n[c].sum(), 1e-3)          # the event's calling rate, zero-truncated, and each
+        for _ in range(60):                                     # calling lateral over its chance of having called
+            q = max(f["Y"][k][c].sum() / (n[c] / (1.0 - np.exp(-n[c] * q))).sum(), 1e-4)
+        P_RIV["grossup"][i] = float(min((n[c] / (1.0 - np.exp(-n[c] * q))).sum(), e["n_model"]))
+# and the calibrated rivals: how many were out from how many called. On a fuse outage every service behind the fuse is
+# out, so the share of them that call (after the first call, which is what opened the ticket) is read there, flat or
+# by the clock block the ticket opened in, and a bank lockout's calls are divided by it
+_FUSE = [i for i, e in enumerate(EV) if e["cls"] == "F" and e["dev"] == "fuse" and e["n_out"] >= 5 and not MED_OPEN[i]]
+_CLK = ((0, 5), (5, 8), (8, 17), (17, 24))
+
+
+def _blk(i):
+    h = (EV[i]["created"] / 60.0) % 24
+    return next(k for k, (lo, hi) in enumerate(_CLK) if lo <= h < hi)
+
+
+def _ncalls(i):
+    return len(EV_CALLS.get(i, []))
+
+
+SHARE_FLAT = sum(_ncalls(i) - 1 for i in _FUSE) / float(sum(EV[i]["n_out"] - 1 for i in _FUSE))
+SHARE_BLK = [sum(_ncalls(i) - 1 for i in _FUSE if _blk(i) == k) / float(max(sum(EV[i]["n_out"] - 1 for i in _FUSE
+             if _blk(i) == k), 1)) for k in range(4)]
+P_RIV.update({"calls over share": {}, "calls over share by block": {}, "calls floored": {}, "calls to thirds": {}})
+for i in R_IDX:
+    m = float(EV[i]["n_model"])
+    raw = _ncalls(i) / max(SHARE_BLK[_blk(i)], 1e-3)
+    P_RIV["calls over share"][i] = float(min(max(_ncalls(i) / SHARE_FLAT, 1.0), m))
+    P_RIV["calls over share by block"][i] = float(min(max(raw, 1.0), m))
+    P_RIV["calls floored"][i] = float(min(max(raw, P_RIV["callers"][i]), m))        # never under the laterals that called
+    P_RIV["calls to thirds"][i] = float(min((m / 3.0, 2.0 * m / 3.0, m), key=lambda v: abs(v - raw)))   # units from volume
+P_ALL = dict(P_CI, **P_RIV)
+P_TRUE = {i: float(EV[i]["n_out"]) for i in R_IDX}
+
+# ------------------------------------------------------------------------------------------------ step 3
+
+
+def bins_hourly(split=True, pool_night=True):
+    b = np.zeros((24, 2), int)
+    k = 0
+    for wk in (0, 1):
+        for h in range(24):
+            if pool_night and h < 5:
+                continue
+            if wk == 1 and not split:
+                b[h, wk] = b[h, 0]
+            else:
+                k += 1
+                b[h, wk] = k
     return b
 
 
-P_MODEL, GAP = step2()                                                   # the fit alone, before any visit is read
-VISITED = ("Downtown", "Old Town")                                       # the two districts' rounds worked in spring 2026
-VISIT = [i for i, c in enumerate(CAND) if c["d"] in VISITED]
-SEEN = np.array([1.0 if (i in VISIT and c["kind"] in THEFT) else 0.0 for i, c in enumerate(CAND)])
-
-
-def with_visits(p):
-    p = np.array(p, float)
-    p[VISIT] = SEEN[VISIT]
-    return p
-
-
-P_GOLD = with_visits(P_MODEL)
-U1_GOLD = by_district(P_GOLD)
-U1_TRUE = {d: sum(c["taken"] for c in CAND if c["d"] == d) for d in NAMES}
-ONES = np.ones(len(CAND))
-# the routes on step 2: each is a weight on every fallen premise
-confirmed = np.array([1.0 if (i in VISIT and c["kind"] in THEFT) else 0.0 for i, c in enumerate(CAND)])
-flag = lambda keep: np.array([1.0 if keep(c) else 0.0 for c in CAND])
-Xp = np.array([[1.0, c["winter"], c["summer"]] for c in PAST])
-yp = np.array([1.0 if c["kind"] in THEFT else 0.0 for c in PAST])
-XC = np.array([[1.0, c["winter"], c["summer"]] for c in CAND])
-p_cal = 1.0 / (1.0 + np.exp(-(XC @ logistic(Xp, yp))))                   # the 2021-2025 cases' classifier, carried over
-p_vis = 1.0 / (1.0 + np.exp(-(XC @ logistic(XC[VISIT], confirmed[VISIT]))))
-p_vis[VISIT] = confirmed[VISIT]                                          # the 2026 visits' classifier; a visit stands
-z = np.array([(c["e"][1:6].sum() - c["u"][1:6].sum()) / (SIGMA * c["e"][1:6].sum() / np.sqrt(5.0)) for c in CAND])
-S1W = {
-    "every fall": ONES,
-    "what a visit confirmed": confirmed,
-    "back by May or a rebate on file": flag(lambda c: not c["may_back"] and not c["rebate"]),
-    "back by May": flag(lambda c: not c["may_back"]),
-    "a rebate on file": flag(lambda c: not c["rebate"]),
-    "January heating under 15% of its line": flag(lambda c: c["jan"] < 0.15),
-    "January heating under 30% of its line": flag(lambda c: c["jan"] < 0.30),
-    "January heating under 45% of its line": flag(lambda c: c["jan"] < 0.45),
-    "under 30% in January, not back by May, no rebate": flag(lambda c: c["jan"] < 0.30 and not c["may_back"] and not c["rebate"]),
-    "winter use under 25% of its line": flag(lambda c: c["winter"] < 0.25),
-    "winter use under 40% of its line, no rebate": flag(lambda c: c["winter"] < 0.40 and not c["rebate"]),
-    "the 2021-2025 cases' classifier": p_cal,
-    "the 2026 visits' classifier": p_vis,
-    "falls significant on the premise's own history, no rebate": np.array([1.0 if (zi > 3.0 and not c["rebate"]) else 0.0 for zi, c in zip(z, CAND)]),
-    "half of every fall": 0.5 * ONES,
-}
-RAWW = {k: np.array(w, float) for k, w in S1W.items()}                   # each rule before any visit is read
-for k in S1W:                                                            # a visit's finding stands on every route
-    w = np.array(S1W[k], float)
-    w[VISIT] = confirmed[VISIT]
-    S1W[k] = w
-U1 = {k: by_district(w) for k, w in S1W.items()}
-U1_ALL, U1_CONF, U1_SHORT = U1["every fall"], U1["what a visit confirmed"], U1["back by May or a rebate on file"]
-S2_VARIANTS = [dict(sigma=s, prior=p, tau_step=t) for s in (0.06, 0.08, 0.10) for p in ("flat", "em") for t in (2.0, 1.0)]
-U1_FAM, PREM_FAM = [], []
-for v in S2_VARIANTS:
-    p, g = step2(**v)
-    U1_FAM.append(by_district(with_visits(p), g))
-    PREM_FAM.append(float(with_visits(p).sum()))
-
-# ---------------------------------------------- step 3 (hard, S2): the Grade 1 leaks and main breaks repaired
-W0, W1 = np.datetime64("2024-10-01"), np.datetime64("2026-09-30")       # two gas years of daily balance
-WIN = (DAYS >= W0) & (DAYS <= W1)
-WD = DAYS[WIN]
-NW = len(WD)
-FYW = FY[WIN]
-H65W = H65[WIN]
-WINTER = (((WD >= np.datetime64("2025-11-01")) & (WD <= np.datetime64("2026-04-15"))) |
-          ((WD >= np.datetime64("2024-11-01")) & (WD <= np.datetime64("2025-04-15")))).astype(float)   # the winter pressure setting
-FY0 = int(np.argmax(FYW))
-
-
-def flow_in(d):
-    return GAS[d] * (0.22 / 365.0 + 0.78 * H65W / H65[FY].sum())
-
-
-def wday(date):
-    return int(np.where(WD == np.datetime64(date))[0][0])
-
-
-rng = RNG["leaks"]
-LEAKS = []
-for row in DIST:
-    d, n = row[0], row[6]
-    for year in (0, 1):                                               # the year before, by the same process
-        for j in range(n):
-            q = float(np.clip(np.exp(rng.normal(np.log(3.6), 0.4)), 1.8, 9.0))
-            remote = rng.random() < 0.3                               # a crossing, a field, a vent into a sewer
-            if remote:                                                # found when the survey walks the main
-                lead = int(np.clip(np.exp(rng.normal(np.log(55.0), 0.5)), 10, 150))
-                found = int(rng.integers(wday("2026-07-01"), wday("2026-09-26")))    # the walking survey runs July to September
-            else:                                                     # an odor call
-                lead = int(np.clip(np.exp(rng.normal(np.log(4.0), 0.8)), 1, 20))
-                found = int(rng.integers(FY0 + lead + 2, wday("2026-09-24")))
-            found -= 365 * (1 - year)
-            LEAKS.append({"d": d, "q": q, "onset": found - lead, "found": found, "repair": found + int(rng.integers(0, 4)),
-                          "grade": 1, "survey": found - int(rng.integers(300, 1000)), "how": "survey" if remote else "odor call",
-                          "fy": year == 1})
-# the Halvorsen Creek crossing: found on the July survey, repaired three days later
-hv = next(l for l in LEAKS if l["d"] == "Halvorsen" and l["fy"])
-found = wday("2026-08-04")
-hv.update({"q": 5.2, "onset": wday("2026-05-11"), "found": found, "repair": found + 3, "how": "survey",
-           "survey": found - 731})
-for l in LEAKS:
-    if l["d"] == "Riverside" and l["fy"]:                                         # three breaks on streets where people smell gas
-        lead = int(rng.integers(3, 10))
-        l.update({"onset": l["found"] - lead, "how": "odor call"})
-
-
-def fy_days(a, b):
-    """Days of the gas year from window day a up to and including day b."""
-    return float(FYW[max(a, 0):b + 1].sum())
-
-
-R_TRUE = {d: sum(l["q"] * fy_days(l["onset"], l["repair"]) for l in LEAKS if l["d"] == d) for d in NAMES}
-N_LEAKS_FY = sum(1 for l in LEAKS if fy_days(l["found"], l["repair"]) > 0)
-R_LOG = {d: sum(DEEMED[l["grade"]] * fy_days(l["found"], l["repair"]) for l in LEAKS if l["d"] == d) for d in NAMES}
-# what every route's raw daily residual holds: the continuing leak, the unbilled gas that follows the weather,
-# the pulses of the leaks since repaired, and the day-to-day error of a modelled daily use
-rng = RNG["noise"]
-RESID, FLOW, UNDER = {}, {}, {}
-TGW = TG_TRUE(TEMP[WIN], SOIL[WIN], 0.0)
-SOILW, TEMPW = SOIL[WIN], TEMP[WIN]
-for row in DIST:
-    d = row[0]
-    FLOW[d] = flow_in(d)
-    cont = GAS[d] * row[2] / 100.0 / 365.0
-    seas = 1.0 + row[3] * (WINTER - WINTER[FYW].mean())
-    taken = U1_TRUE[d] * H65W / H65[FY].sum()
-    nc = GAS[d] * RES_SHARE.get(d, 0.80) * row[4] * (0.20 / 365.0 + 0.80 * H65W / H65[FY].sum())
-    under = nc * (519.67 / (459.67 + TGW) - 1.0)
-    noise = np.zeros(NW)
-    eps = rng.normal(0, 1, NW)
-    for t in range(1, NW):
-        noise[t] = 0.4 * noise[t - 1] + eps[t]
-    UNDER[d] = under
-    r = cont * seas + taken + under + 0.022 * FLOW[d] * noise
-    for l in LEAKS:
-        if l["d"] == d:
-            r[max(l["onset"], 0):l["repair"] + 1] += l["q"]
-    RESID[d] = r
-
-
-def step3(d, nuisance="hdd+season+soil", grid=2, gate=16.0, back=200, passes=2, power=1.0):
-    """Each repaired leak dated and sized on the district's own daily balance: a pulse that ends on the repair date,
-    its start searched day by day, beside the weather-shaped, seasonal and meter-temperature parts, every day
-    weighted by the gas delivered (the day-to-day error is a share of throughput). A pulse the balance cannot see
-    (t under the gate, the serial correlation allowed for) is carried from the day it was found at the filed factor."""
-    leaks = [l for l in LEAKS if l["d"] == d]
-    w = 1.0 / FLOW[d] ** power
-    r = RESID[d] * w
-    cols = [np.ones(NW), H65W]
-    if "season" in nuisance:
-        cols.append(WINTER)
-    if "soil" in nuisance:
-        cols.append(FLOW[d] * (60.0 - SOILW) / 520.0)
-    if "air" in nuisance:
-        cols.append(FLOW[d] * (60.0 - TEMPW) / 520.0)
-    cols = [c * w for c in cols]
-    onset = [l["found"] for l in leaks]
-
-    def fit(on):
-        P = [np.zeros(NW) for _ in leaks]
-        for p, l, o in zip(P, leaks, on):
-            p[max(o, 0):l["repair"] + 1] = 1.0
-        X = np.array(cols + [p * w for p in P]).T
-        b, *_ = np.linalg.lstsq(X, r, rcond=None)
-        res = r - X @ b
-        return b, float(res @ res), X, res
-
-    for _ in range(passes):
-        for i, l in enumerate(leaks):
-            best = (1e30, onset[i])
-            for o in range(l["found"], max(l["found"] - back, 1), -grid):
-                trial = list(onset)
-                trial[i] = o
-                sse = fit(trial)[1]
-                if sse < best[0]:
-                    best = (sse, o)
-            onset[i] = best[1]
-    total, detail = 0.0, []
-    if leaks:
-        b, sse, X, res = fit(onset)
-        rho = float(np.corrcoef(res[1:], res[:-1])[0, 1])
-        infl = (1 + rho) / (1 - rho)
-        s2 = sse / (NW - X.shape[1]) * infl
-        for i, l in enumerate(leaks):
-            q = float(b[len(cols) + i])
-            at_found = list(onset)
-            at_found[i] = l["found"]
-            lr = (fit(at_found)[1] - sse) / s2            # does the balance need the leak to start before it was found?
-            if q > 0 and lr >= gate:
-                v = q * fy_days(onset[i], l["repair"])
-            else:
-                v = DEEMED[l["grade"]] * fy_days(l["found"], l["repair"])
-            total += v
-            detail.append((l, onset[i], q, lr, v))
-    return total, detail
-
-
-R_GOLD, R_DETAIL = {}, {}
-for d in NAMES:
-    R_GOLD[d], R_DETAIL[d] = step3(d)
-S3_VARIANTS = [dict(nuisance=n, power=w, gate=t) for n in ("hdd+season+soil", "hdd+season+soil+air") for w in (1.0, 0.75)
-               for t in (12.0, 16.0, 20.0)]
-R_FAM, HV_FAM = [], []
-for v in S3_VARIANTS:
-    out = {d: step3(d, **v) for d in NAMES}
-    R_FAM.append({d: out[d][0] for d in NAMES})
-    HV_FAM.append(float(hv["repair"] - next(x for x in out["Halvorsen"][1] if x[0] is hv)[1] + 1))
-
-
-
-def step_down(l):
-    r = RESID[l["d"]]
-    a, b = l["repair"], min(NW - 1, l["repair"] + 14)
-    return max(0.0, float(r[max(a - 14, 0):a].mean() - r[a + 1:b + 1].mean()))
-
-
-# the routes on step 3: each gives every leak of the gas year a volume and a first day
-FYL = [l for l in LEAKS if l["fy"]]
-WM = WD.astype("datetime64[M]")
-ADJ = {}
-for d in NAMES:
-    cf = np.linalg.lstsq(np.array([np.ones(NW), H65W]).T, RESID[d], rcond=None)[0]
-    ADJ[d] = RESID[d] - cf[1] * H65W - cf[0]                          # the residual with its line on degree days out
-
-
-def per_log(l):
-    return DEEMED[l["grade"]] * fy_days(l["found"], l["repair"]), l["found"]
-
-
-def per_survey(l):
-    return DEEMED[l["grade"]] * fy_days(l["survey"], l["repair"]), l["survey"]
-
-
-def per_mid(l):
-    o = (l["survey"] + l["found"]) // 2
-    return DEEMED[l["grade"]] * fy_days(o, l["repair"]), o
-
-
-def per_gen(l):
-    return step_down(l) * fy_days(l["survey"], l["repair"]), l["survey"]
-
-
-def per_year(l):
-    return max(DEEMED[l["grade"]], step_down(l)) * fy_days(0, l["repair"]), FY0
-
-
-def per_walk(theta):
-    """The cut-off a strong run builds: the step seen at the repair, walked back a week at a time while the week
-    stands over the level after the repair by a share of that step."""
-    def f(l):
-        adj = ADJ[l["d"]]
-        after = float(adj[l["repair"] + 1:min(NW, l["repair"] + 29)].mean()) if l["repair"] + 8 < NW else float(adj[-28:].mean())
-        q = float(adj[max(l["found"] - 14, 0):l["found"] + 1].mean()) - after
-        if q < 1.0:
-            return per_log(l)
-        o = l["found"]
-        while o - 7 > 0 and l["found"] - (o - 7) <= 200 and float(adj[o - 7:o].mean()) - after > theta * q:
-            o -= 7
-        return q * fy_days(o, l["repair"]), o
-    return f
-
-
-def per_yoy(thresh):
-    """The month against the same month a year before, walked back while it stands over by the threshold."""
-    def f(l):
-        r = RESID[l["d"]]
-        m = WM[l["found"]]
-        vol, o = 0.0, l["found"]
-        while True:
-            now, then = WM == m, WM == m - np.timedelta64(12, "M")
-            if not then.any():
-                break
-            ex = float(r[now].mean() - r[then].mean())
-            if ex <= thresh:
-                break
-            first = int(np.argmax(now))
-            vol += ex * fy_days(first, min(l["repair"], int(np.where(now)[0][-1])))
-            o = first
-            m = m - np.timedelta64(1, "M")
-        return (vol, o) if vol > 0 else per_log(l)
-    return f
-
-
-def per_monthly(thresh):
-    """A month over the district's own summer level by the threshold, the leak sized by the step at its repair."""
-    def f(l):
-        adj = ADJ[l["d"]]
-        base = float(np.median(adj[(WM >= np.datetime64("2025-06")) & (WM <= np.datetime64("2025-09"))]))
-        o, m = l["found"], WM[l["found"]]
-        while m > WM[0] and float(adj[WM == m].mean()) - base > thresh:
-            o = int(np.argmax(WM == m))
-            m = m - np.timedelta64(1, "M")
-        return max(DEEMED[l["grade"]], step_down(l)) * fy_days(o, l["repair"]), o
-    return f
-
-
-S2M = {"the leak log as it stands": per_log, "from the last survey at the filed factor": per_survey,
-       "from the midpoint since the last survey": per_mid, "from the last survey at the step seen at the repair": per_gen,
-       "the whole gas year at the step seen at the repair": per_year}
-for th in (0.33, 0.5, 0.67):
-    S2M["walked back by weeks over %d%% of the step at the repair" % round(100 * th)] = per_walk(th)
-for th in (1.0, 2.0, 3.0):
-    S2M["months %.0f Mcf a day over the same month a year before" % th] = per_yoy(th)
-    S2M["months %.0f Mcf a day over the summer level" % th] = per_monthly(th)
-RS = {}
-for k, f in S2M.items():
-    per = {id(l): f(l) for l in FYL}
-    RS[k] = ({d: float(sum(per[id(l)][0] for l in FYL if l["d"] == d)) for d in NAMES}, float(hv["repair"] - per[id(hv)][1] + 1))
-R_LOG, R_SURVEY, R_YEAR = RS["the leak log as it stands"][0], RS["from the last survey at the filed factor"][0], RS["the whole gas year at the step seen at the repair"][0]
-
-# --------------------------------------------------------------------------------------------- the combine
-# the recorded lines carry the reflex layer's own error (station meters, calendarization), realised once
-rng = RNG["reflex"]
-REFLEX = {d: float(rng.normal(0.0, 0.012)) for d in NAMES}
-RAW = {d: GAS[d] * (DIST[NAMES.index(d)][2] + REFLEX[d]) / 100.0 + M_TRUE[d] + U1_TRUE[d] + R_TRUE[d] for d in NAMES}
-
-
-def shares(m, u1, r):
-    return {d: 100.0 * (RAW[d] - m[d] - u1[d] - r[d]) / GAS[d] for d in NAMES}
-
-
-TRUTH = {d: DIST[NAMES.index(d)][2] for d in NAMES}
-GOLD = shares(M_GOLD, U1_GOLD, R_GOLD)
-FAM = [shares(m, u, r) for m in M_FAM for u in U1_FAM for r in R_FAM]      # every rebuild of step 1 by step 2 by step 3
-LAT = {"S1": shares(M_GOLD, U1_ALL, R_GOLD), "S2": shares(M_GOLD, U1_GOLD, R_LOG), "S1+S2": shares(M_GOLD, U1_ALL, R_LOG)}
-hv_fit = next(x for x in R_DETAIL["Halvorsen"] if x[0] is hv)
-HV_GOLD = float(hv["repair"] - hv_fit[1] + 1)
-
-
-def sysm(x, ds=NAMES):
-    return float(sum(x[d] for d in ds))
-
-
-# the graded figures: each step's line for six districts, as two sentences of the answer (all of a sentence or none)
-FIGS = {"underreg": ("1", ("Elm Grove", "Lakeview", "Riverside"), ("North End", "Sundquist", "Westgate")),
-        "taken": ("2", ("Lakeview", "Sundquist", "Halvorsen"), ("College Hill", "North End", "Riverside")),
-        "repaired": ("3", ("Halvorsen", "Downtown"), ("Elm Grove", "Heritage Park"))}
-
-
-def setting(s1, s2):
-    """A route: a step 2 setting (None is the golden's) with a step 3 setting (None is the golden's)."""
-    u = U1_GOLD if s1 is None else U1[s1]
-    r = R_GOLD if s2 is None else RS[s2][0]
-    line = {"underreg": M_GOLD, "taken": u, "repaired": r}
-    vals = {"%s_%s" % (h, d): line[h][d] for h, (_, a_, b_) in FIGS.items() for d in a_ + b_}
-    return shares(M_GOLD, u, r), vals
-
-
-LOG, FALL = "the leak log as it stands", "every fall"
-BASE = {
-    "direct": (FALL, LOG),
-    "rigorous": ("falls significant on the premise's own history, no rebate", LOG),
-    "generous": (FALL, "from the last survey at the step seen at the repair"),
-    "calibrated": ("the 2026 visits' classifier", LOG),
-    "hedge": ("what a visit confirmed", LOG),
-    "cutoff": ("January heating under 15% of its line", "walked back by weeks over 50% of the step at the repair"),
-}
-ROUTES = {k: setting(*v) for k, v in BASE.items()}
-CUTS1 = [k for k in S1W if k not in (FALL, "what a visit confirmed", "the 2021-2025 cases' classifier", "the 2026 visits' classifier",
-                                     "falls significant on the premise's own history, no rebate", "half of every fall")]
-CUTS2 = [k for k in S2M if k.startswith(("walked", "months"))]
-FAMILY = {}
-for a in CUTS1:
-    for b in CUTS2 + [LOG]:
-        FAMILY["cutoff:%s; %s" % (a, b)] = (a, b)
-ONE_RIGHT = {"step 2 right; step 3 %s" % b: (None, b) for b in CUTS2}
-ONE_RIGHT.update({"step 3 right; step 2 %s" % a: (a, None) for a in S1W})
-FAMILY["calibrated:the 2021-2025 cases' classifier; the leak log as it stands"] = ("the 2021-2025 cases' classifier", LOG)
-FAMILY["hedge:half of every fall; the leak log as it stands"] = ("half of every fall", LOG)
-FAMILY["generous:every fall; from the midpoint since the last survey"] = (FALL, "from the midpoint since the last survey")
-FAMILY["generous:every fall; from the last survey at the filed factor"] = (FALL, "from the last survey at the filed factor")
-RUN = {k: ROUTES[k][0] for k in ("generous", "calibrated", "hedge", "cutoff")}
-RUN.update({k: setting(*v)[0] for k, v in FAMILY.items()})
-
-GV = setting(None, None)[1]
-LINEFAM = {"underreg": [M_FAM[i % len(M_FAM)] for i in range(12)], "taken": U1_FAM, "repaired": R_FAM}
-LATV = {"S1": setting(FALL, None)[1], "S2": setting(None, LOG)[1], "S1+S2": setting(FALL, LOG)[1]}
-figures = []
-for h, (step, a_, b_) in FIGS.items():
-    for tag, ds in (("A", a_), ("B", b_)):
-        for d in ds:
-            fid = "%s_%s" % (h, d)
-            figures.append({"id": fid, "step": step, "sentence": "%s_%s" % (h, tag), "golden": GV[fid],
-                            "family": [f[d] for f in LINEFAM[h]], "lattice": {k: v[fid] for k, v in LATV.items()},
-                            "routes": {k: ROUTES[k][1][fid] for k in ("rigorous", "generous", "calibrated", "hedge", "cutoff")}})
-
-members = {d: {"lines": [LINE], "truth": TRUTH[d], "golden": GOLD[d], "family": [f[d] for f in FAM],
-               "routes": {"direct": ROUTES["direct"][0][d], "rigorous": ROUTES["rigorous"][0][d]}} for d in NAMES}
-
-# the referee: the premises a visit settled (two districts' rounds); it reaches no other fall
-ref = lambda w: float(sum(w[i] * CAND[i]["gap"] for i in VISIT))
-referee = {"slice": "the %d fallen premises on the two districts' rounds revenue protection visited in spring 2026: gas taken, Mcf" % len(VISIT),
-           "covers_target": False, "truth": float(sum(CAND[i]["taken"] for i in VISIT)), "golden": ref(P_MODEL),
-           "rivals": {k: ref(RAWW[k]) for k in (FALL, "back by May or a rebate on file", "the 2021-2025 cases' classifier",
-                                                "falls significant on the premise's own history, no rebate",
-                                                "January heating under 30% of its line")}}
-SHORT2 = "from the last survey at the filed factor"
-spec = {
-    "task": "task22 architecture 3 (seed %d)" % SEED, "rubric": "v6", "call": "lines",
-    "members": members,
-    "stumps": {
-        "S1": {"axis": "what", "opens": "Lakeview",
-               "said_out_loud": "A fall in a premise's use is gas taken only when its own months fit a tap or a bypass better than a heat pump with a furnace behind it or a household away.",
-               "steps_left": 4, "precedents": ["L47", "N36", "L57"],
-               "sides": {"over": setting("what a visit confirmed", None)[0]},
-               "one_fact_shortcut": {"members": setting("back by May or a rebate on file", None)[0],
-                                     "figures": {k: v for k, v in setting("back by May or a rebate on file", None)[1].items() if k.startswith("taken")}}},
-        "S2": {"axis": "when", "opens": "Halvorsen",
-               "said_out_loud": "A repaired leak lost gas from the day it began, which the leak log does not hold and the district's own daily balance dates.",
-               "steps_left": 4, "precedents": ["L54", "L32", "L48"],
-               "sides": {"over": setting(None, "the whole gas year at the step seen at the repair")[0]},
-               "one_fact_shortcut": {"members": setting(None, SHORT2)[0],
-                                     "figures": {k: v for k, v in setting(None, SHORT2)[1].items() if k.startswith("repaired")}}},
-    },
-    "steps": {"1": {"title": "the gas the non-compensating meters did not register", "stumps": []},
-              "2": {"title": "the gas taken without authorization", "stumps": ["S1"]},
-              "3": {"title": "the gas lost through leaks repaired in the year", "stumps": ["S2"]}},
-    "lattice": LAT, "figures": figures, "referee": referee, "run_routes": RUN,
-}
-
-# the alternative that goes round the lines: the summer residual, the dated leaks taken out, carried to the year
-SUMMER = (WM >= np.datetime64("2026-06")) & (WM <= np.datetime64("2026-09"))
-ALT_SUMMER, ALT_SUMMER_M = {}, {}
-for d in NAMES:
-    r = RESID[d].copy()
-    for l, o, q, lr, v in R_DETAIL[d]:
-        if q > 0 and lr >= 16.0:
-            r[max(o, 0):l["repair"] + 1] -= q
-    ALT_SUMMER[d] = 100.0 * float(r[SUMMER].mean()) * 365.0 / GAS[d]
-    ALT_SUMMER_M[d] = 100.0 * float((r - UNDER[d])[SUMMER].mean()) * 365.0 / GAS[d]   # the meters' summer reading taken out
-
-
-def price(s1, s2):
-    """A setting priced the way corelib prices a route: (points on the v6 rubric, call right, criteria earned)."""
-    figs, _ = corelib._figures(spec, {})
-    sh = corelib._shares(corelib._steps(spec))
-    mp, vals = setting(s1, s2)
-    gcall = corelib._calls(spec, GOLD)
-    right = corelib._calls(spec, mp) == gcall
-    kept = {k: corelib._step_kept(figs, k, lambda f: vals[f["id"]]) for k in sh}
-    return corelib._score_v6(figs, sh, right, lambda f: vals[f["id"]]), right, kept
-
-
-WALK = "walked back by weeks over 50% of the step at the repair"
-CHI2_1PC = {1: 9.21, 2: 13.28, 3: 16.81}     # 1 per cent points for 2, 4 and 6 degrees of freedom (a first day and a size per leak)
-
-
-def imposed(d, route):
-    """A rival's pulses for the gas-year leaks laid on the district's daily balance, the other terms refitted: how
-    much worse the balance is fitted than by the joint fit, on the joint fit's own statistic."""
-    leaks = [l for l in LEAKS if l["d"] == d]
-    w = 1.0 / FLOW[d]
-    r = RESID[d] * w
-    cols = [c * w for c in (np.ones(NW), H65W, WINTER, FLOW[d] * (60.0 - SOILW) / 520.0)]
-    det = {id(x[0]): x for x in R_DETAIL[d]}
-
-    def pulse(l, o):
-        p = np.zeros(NW)
-        p[max(o, 0):l["repair"] + 1] = 1.0
-        return p
-
-    X = np.array(cols + [pulse(l, det[id(l)][1]) * w for l in leaks]).T
-    res = r - X @ np.linalg.lstsq(X, r, rcond=None)[0]
-    sse = float(res @ res)
-    rho = float(np.corrcoef(res[1:], res[:-1])[0, 1])
-    s2 = sse / (NW - X.shape[1]) * (1 + rho) / (1 - rho)
-    radj, free = r.copy(), []
-    for l in leaks:
-        if l["fy"]:
-            vol, o = S2M[route](l)
-            days = fy_days(o, l["repair"])
-            radj -= w * (vol / days if days > 0 else 0.0) * pulse(l, o)
+def bins_block(width=3):
+    return np.array([[h // width, h // width + 24 // width] for h in range(24)])
+
+
+def bin_tables(btab):
+    hb = btab[HOD, HWK.astype(int)]
+    nb = int(btab.max()) + 1
+    cum = np.zeros((nb, NH + 1))
+    for b in range(nb):
+        cum[b, 1:] = np.cumsum((hb == b) * 60.0)
+    return hb, nb, cum
+
+
+def bin_time(t, hb, nb, cum):
+    f = np.clip(t / 60.0, 0, NH - 1e-9)
+    i = f.astype(int)
+    out = cum[:, i].T.copy()
+    out[np.arange(len(t)), hb[i]] += (f - i) * 60.0
+    return out
+
+
+def exposure(events, btab, whole=False):
+    """Calls after an event's first, and the household-minutes at risk of one, by clock bin, before and after the
+    confirmation. whole: every household from the SCADA trip (the breaker lockouts, where the start is known)."""
+    hb, nb, cum = bin_tables(btab)
+    calls, expo = np.zeros((nb, 2)), np.zeros((nb, 2))
+    seg = ([], [], [], [])
+    for i in events:
+        e = EV[i]
+        t = C_T[EV_CALLS.get(i, [])] if i in EV_CALLS else np.zeros(0)
+        if whole:
+            who = C_HH[EV_CALLS.get(i, [])] if i in EV_CALLS else np.zeros(0, int)
+            end = e["rest"].copy()
+            pos = {int(h): k for k, h in enumerate(e["hh"])}
+            for h, tt in zip(who, t):
+                end[pos[int(h)]] = tt
+            later, a0 = t, e["onset"]
         else:
-            free.append(pulse(l, det[id(l)][1]) * w)
-    X2 = np.array(cols + free).T
-    res2 = radj - X2 @ np.linalg.lstsq(X2, radj, rcond=None)[0]
-    return (float(res2 @ res2) - sse) / s2
+            if e["n_out"] < 2:
+                continue
+            later = np.delete(t, int(np.argmin(t)))
+            end = np.concatenate([later, np.full(e["n_out"] - 1 - len(later), e["restored"])])
+            a0 = e["created"]
+        conf = min(e["conf"], e["restored"])
+        seg[0].append(np.full(len(end), a0))
+        seg[1].append(np.minimum(end, conf))
+        seg[2].append(np.full(len(end), conf))
+        seg[3].append(np.maximum(end, conf))
+        for tt in later:
+            calls[hb[int(tt // 60)], 0 if tt <= conf else 1] += 1
+    for k in (0, 1):
+        a, b = np.concatenate(seg[2 * k]), np.concatenate(seg[2 * k + 1])
+        expo[:, k] = (bin_time(b, hb, nb, cum) - bin_time(a, hb, nb, cum)).sum(0)
+    return calls, expo, hb
 
 
-def audit(rc):
-    """The architect's own reading of the v6 audit's Part D on step 3 (2026-12-08). corelib bands step 3 on the
-    twelve rebuilds of one estimator; here the simplest rival that dates a leak on the same balance is laid on that
-    balance, and the routes are priced again with its figures admitted wherever the balance cannot reject it."""
-    import copy
-    graded = FIGS["repaired"][1] + FIGS["repaired"][2]
-    n = {d: sum(1 for l in FYL if l["d"] == d and next(x for x in R_DETAIL[d] if x[0] is l)[3] >= 16.0) for d in graded}
-    stat = {d: imposed(d, WALK) for d in graded}
-    kept = [d for d in graded if stat[d] < CHI2_1PC[max(1, min(n[d], 3))]]
-    print()
-    print("ARCHITECT AUDIT  step 3 against the v6 audit's Part D (a simple variant that reproduces the answer; a rival the record cannot reject)")
-    print("  the walk-back's pulses on the district's own daily balance, against the joint fit, on the fit's own statistic:")
-    for d in graded:
-        print("    %-14s %6.1f against %5.2f for its %d dated leak(s): %s; golden %4.0f Mcf, walk-back %4.0f, truth %4.0f" % (
-            d, stat[d], CHI2_1PC[max(1, min(n[d], 3))], n[d], "cannot be rejected" if d in kept else "rejected",
-            R_GOLD[d], RS[WALK][0][d], R_TRUE[d]))
-    right = corelib._calls(spec, setting(None, WALK)[0]) == corelib._calls(spec, GOLD)
-    print("  step 2 right with step 3 by the walk-back files the golden's call: %s" % right)
-    wide = copy.deepcopy(spec)
-    wv = setting(None, WALK)[1]
-    for f in wide["figures"]:
-        if f["id"].startswith("repaired"):
-            f["family"] = list(f["family"]) + [wv[f["id"]]]
-    figs, _ = corelib._figures(wide, {})
-    sh = corelib._shares(corelib._steps(wide))
-    gcall = corelib._calls(spec, GOLD)
-    worst, pts_of = 0.0, {}
-    print("  the routes priced again with the walk-back's figures inside step 3's bands (a valid alternative has to sit inside them):")
-    for a in ("every fall", "back by May or a rebate on file", "January heating under 15% of its line", "the 2026 visits' classifier"):
-        mp, vals = setting(a, WALK)
-        ok = corelib._calls(spec, mp) == gcall
-        pts = corelib._score_v6(figs, sh, ok, lambda f: vals[f["id"]])
-        worst = max(worst, pts)
-        pts_of[a] = pts
-        print("    step 2 by %-40s step 3 by the walk-back: %5.1f, call %s" % (a + ",", pts, "right" if ok else "wrong"))
-    fail = bool(kept) and right and worst > 45.0
-    if fail:
-        print("CORE WITHDRAWN  corelib grades level 4 on bands from one estimator; on the audit step 3 is a catch (hard to notice,"
-              " not hard to solve), so the world carries one hard step (step 2): a run that deducts every fall keeps %.1f and"
-              " the strongest step 2 shortcut %.1f" % (pts_of["every fall"], worst))
-        return 1
-    return rc
+def fit_hazard(events, btab, joint=True, delta=None, whole=False):
+    """Calls an hour from one dark household by clock bin before the confirmation, and the share left after it."""
+    calls, expo, hb = exposure(events, btab, whole)
+    if not joint:                               # two stages: the minutes before the confirmation, then the share left
+        h = calls[:, 0] / np.maximum(expo[:, 0], 1e-9)
+        return h * 60.0, calls[:, 1].sum() / max((h * expo[:, 1]).sum(), 1e-9), hb, calls, expo
+    d = 0.5 if delta is None else delta
+    for _ in range(300):
+        h = calls.sum(1) / np.maximum(expo[:, 0] + d * expo[:, 1], 1e-9)
+        if delta is None:
+            d = calls[:, 1].sum() / max((h * expo[:, 1]).sum(), 1e-9)
+    return h * 60.0, d, hb, calls, expo
+
+
+def fault_clock(kind="smooth"):
+    """When faults fall on the clock: the breaker operations SCADA timed, by hour."""
+    if kind == "flat":
+        return np.ones(24)
+    cnt = np.bincount(((MOMENT / 60.0) % 24).astype(int), minlength=24).astype(float)
+    if kind == "smooth":
+        cnt = (np.roll(cnt, 1) + cnt + np.roll(cnt, -1)) / 3.0
+    return cnt / cnt.mean()
+
+
+def lag_posterior(events, n_of, h_bin, hb, prior, react, step=5.0, horizon=36 * 60.0, spread=None):
+    """Expected minutes from the loss of supply to the first call, event by event: the posterior over when the fault
+    fell, given that none of the n households behind the device called before the first one did. spread: households
+    differ in readiness to call (a gamma spread of that shape on the hazard), so the first of n is the readiest."""
+    cum = np.concatenate([[0.0], np.cumsum(h_bin[hb])])
+    k = np.arange(0, int(horizon / step) + 1) * step
+    out = {}
+    for i in events:
+        t1 = EV[i]["created"] - react
+        s = t1 - k
+        s = s[s >= 0]
+        Hs = np.interp(s, HGRID, cum)
+        if spread is None:
+            wgt = prior[((s / 60.0) % 24).astype(int)] * np.exp(-n_of[i] * (Hs[0] - Hs))
+        else:
+            wgt = prior[((s / 60.0) % 24).astype(int)] * np.exp(-(spread * n_of[i] + 1.0) * np.log1p((Hs[0] - Hs) / spread))
+        out[i] = react + float((k[:len(s)] * wgt).sum() / wgt.sum())
+    return out
+
+
+def fit_spread(model):
+    """How far households differ in readiness to call: the shape of a gamma spread on the hazard, by likelihood on the
+    breaker lockouts, where SCADA times the start and every household's hours at risk are known."""
+    cum = np.concatenate([[0.0], np.cumsum(model["h"][model["hb"]])])
+    A, called = [], []
+    for i in S_IDX:
+        e = EV[i]
+        end, got = e["rest"].copy(), np.zeros(len(e["rest"]), bool)
+        pos = {int(h): j for j, h in enumerate(e["hh"])}
+        for r in EV_CALLS.get(i, []):
+            end[pos[int(C_HH[r])]], got[pos[int(C_HH[r])]] = C_T[r], True
+        a0 = e["onset"] + model["react"]
+        end = np.maximum(end, a0)
+        c = np.clip(e["conf"], a0, None)
+        A.append(np.interp(np.minimum(end, c), HGRID, cum) - np.interp(a0, HGRID, cum)
+                 + model["delta"] * (np.interp(np.maximum(end, c), HGRID, cum) - np.interp(c, HGRID, cum)))
+        called.append(got)
+    A, called = np.concatenate(A), np.concatenate(called)
+    grid = (1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 15.0, 25.0, 50.0, 1e6)
+    ll = [float((-(k + called) * np.log1p(A / k)).sum()) for k in grid]
+    return grid[int(np.argmax(ll))]
+
+
+N_F = {i: float(EV[i]["n_out"]) for i in F_IDX}
+B_VARIANTS = [
+    ("golden", {}), ("hazard and share left in two stages", {"joint": False}), ("faults flat on the clock", {"clock": "flat"}),
+    ("fault clock unsmoothed", {"clock": "hourly"}), ("three-hour blocks", {"btab": bins_block(3)}),
+    ("two-hour blocks", {"btab": bins_block(2)}),
+    ("weekday and weekend together", {"btab": bins_hourly(split=False)}),
+    ("small hours hour by hour", {"btab": bins_hourly(pool_night=False)}), ("no minutes to the phone", {"react": 0.0}),
+    ("look back two days", {"horizon": 48 * 60.0}), ("last five years", {"t_from": Y5}),
+    ("households differ in readiness", {"spread": "fit"}),
+    ("mean wait by size, forward", {"forward": True}),
+]
+
+
+def b_model(btab=None, joint=True, clock="smooth", react=None, horizon=36 * 60.0, t_from=0.0, t_to=None, delta=None,
+            events=None, whole=False, spread=None, forward=False):
+    btab = bins_hourly() if btab is None else btab
+    ev = [i for i in (F_IDX if events is None else events)
+          if EV[i]["created"] >= t_from and (t_to is None or EV[i]["created"] < t_to)]
+    h, d, hb, calls, expo = fit_hazard(ev, btab, joint, delta, whole)
+    if whole or t_from > 0.0 or t_to is not None:   # the fuse and transformer events' own later calls on this model's bins
+        fcalls, fexpo, _ = exposure(F_IDX, btab)
+    else:
+        fcalls, fexpo = calls, expo
+    m = {"h": h, "delta": d, "hb": hb, "btab": btab, "prior": fault_clock(clock), "fcalls": fcalls, "fexpo": fexpo,
+         "react": S_LAG if react is None else react, "horizon": horizon, "calls": calls, "expo": expo, "spread": None,
+         "forward": forward, "fwd": {}}
+    if spread == "fit":
+        m["spread"] = fit_spread(m)
+    return m
+
+
+_FWD_STARTS = MOMENT[MOMENT < HGRID[-1] - 80 * 60.0]
+
+
+def forward_wait(model, n):
+    """The mean minutes from a fault to the first of n households calling, forward from every fault SCADA timed: the
+    same fitted calling as the golden's, each outage given the mean wait of its size and not read on its own first
+    call."""
+    key = round(float(n), 3)
+    if key not in model["fwd"]:
+        cum = np.concatenate([[0.0], np.cumsum(model["h"][model["hb"]])])
+        a = _FWD_STARTS + model["react"]
+        k = np.arange(0, 72 * 12 + 1) * 5.0
+        t = np.minimum(a[:, None] + k[None, :], HGRID[-1])
+        surv = np.exp(-key * (np.interp(t, HGRID, cum) - np.interp(a, HGRID, cum)[:, None]))
+        model["fwd"][key] = float(model["react"] + (surv.sum(1) * 5.0 - 2.5).mean())
+    return model["fwd"][key]
+
+
+def b_lag(model, events, n_of):
+    if model.get("forward"):
+        return {i: forward_wait(model, n_of[i]) for i in events}
+    return lag_posterior(events, n_of, model["h"], model["hb"], model["prior"], model["react"], horizon=model["horizon"],
+                         spread=model["spread"])
+
+
+B_MODEL = {name: b_model(**kw) for name, kw in B_VARIANTS}
+B_MODEL["nodefl"] = b_model(delta=1.0)                           # one hazard for every minute after the first call
+B_MODEL["scal"] = b_model(events=S_IDX, whole=True, delta=1.0)   # the hazard read where SCADA timed the start
+B_HELD = {"golden": b_model(t_to=RY0), "nodefl": b_model(t_to=RY0, delta=1.0), "scal": B_MODEL["scal"]}
+
+
+def held_out_ratio(name):
+    """The reporting year's later calls before the confirmation, fuse and transformer outages, over what a model of the
+    calling fitted on the six years before gives for them."""
+    m = B_HELD[name]
+    c, x, _ = exposure(F_RY, m["btab"])
+    return float(c[:, 0].sum() / max((m["h"] / 60.0 * x[:, 0]).sum(), 1e-9))
+_c, _e = B_MODEL["golden"]["calls"], B_MODEL["golden"]["expo"]
+H_CONST = float(_c[:, 0].sum() / _e[:, 0].sum())                 # calls a household-minute, no clock
+
+
+def own_gap(i):
+    t = np.sort(C_T[EV_CALLS[i]])
+    return float(np.mean(np.diff(t))) if len(t) > 1 else 0.0
+
+
+def cut_rule(window, hour):
+    """A threshold in place of the fit: a first call inside the morning window is an outage from the evening before."""
+    def lag(i, n):
+        t = EV[i]["created"]
+        h = (t / 60.0) % 24
+        return float((h - hour) % 24) * 60.0 if window[0] <= h < window[1] else 0.0
+    return lag
+
+
+B_RULES = {"recorded": lambda i, n: 0.0, "scada": lambda i, n: S_LAG, "gaps": lambda i, n: own_gap(i),
+           "const": lambda i, n: 1.0 / (max(n, 1.0) * H_CONST)}
+def local_rule(cap_h):
+    """One move short of the fit's last step: the wait for the first of n at the fitted calling rate of the hour the
+    first call came in, as if that hour's rate had held all the way back, capped."""
+    g = B_MODEL["golden"]
+
+    def lag(i, n):
+        rate = g["h"][g["hb"][int(EV[i]["created"] // 60)]] / 60.0
+        return S_LAG + min(1.0 / (max(n, 1.0) * max(rate, 1e-9)), cap_h * 60.0)
+    return lag
+
+
+for _cap in (6, 12, 24, 36):
+    B_RULES["rate at the call's hour, cap %dh" % _cap] = local_rule(_cap)
+CUTS = {"cut 5-8 from 23": ((5, 8), 23), "cut 5-8 from 22": ((5, 8), 22), "cut 5-9 from 0": ((5, 9), 0),
+        "cut 4-8 from 2": ((4, 8), 2), "cut 5-8 from 2": ((5, 8), 2), "cut 5-8 from 3": ((5, 8), 3),
+        "cut 5-7 from 1": ((5, 7), 1), "cut 6-8 from 3": ((6, 8), 3)}
+for _k, (_w, _h) in CUTS.items():
+    B_RULES[_k] = cut_rule(_w, _h)
+B_NAMES = list(B_MODEL) + list(B_RULES)
+
+
+def lags(bname, events, n_of):
+    if bname in B_MODEL:
+        return b_lag(B_MODEL[bname], events, n_of)
+    return {i: B_RULES[bname](i, n_of[i]) for i in events}
+
+
+F_LAG = {b: lags(b, F_RY, N_F) for b in B_NAMES}
+F_TRUE_LAG = {i: EV[i]["created"] - EV[i]["onset"] for i in F_IDX}
+
+# ------------------------------------------------------------------------------------------------ the record tests
+# Every rival of a hard step says something the files can be held against. Step 3's rivals each say when the services
+# went dark, and three statistics stand against that: the later calls of the fuse and transformer events themselves,
+# before and after the confirmation; the clock the first reports keep against the clock the faults keep (the breaker
+# operations SCADA timed); and, where SCADA timed a lockout, how many small laterals had called inside 90 minutes.
+# Step 2's rivals each say how many services a bank lockout took out, and three stand against that: the laterals that
+# called twice or more were out; a unit opens a whole phase; and were every lateral out, the large ones would call.
+BLOCKS = ((0, 5), (5, 8), (8, 17), (17, 24))
+SMALL = [i for i in F_IDX if EV[i]["n_out"] <= 3]
+SMALL_T = np.array([EV[i]["created"] for i in SMALL])
+SMALL_N = np.array([EV[i]["n_out"] for i in SMALL], float)
+
+
+def block_share(t):
+    h = (np.asarray(t) / 60.0) % 24
+    return np.array([float(((h >= a) & (h < b)).mean()) for a, b in BLOCKS])
+
+
+CLOCK_OBS = block_share(SMALL_T)             # the clock the first reports of one to three services keep
+CLOCK_FAULT = block_share(MOMENT)            # the clock the faults keep
+_CLOCK = {}
+
+
+def clock_pred(name, draws=60000):
+    """The first-report clock a rival predicts for outages of one to three services: faults drawn on the SCADA clock,
+    each waiting for the first of its households to call under the rival's model of the wait."""
+    if name not in _CLOCK:
+        if name in B_MODEL or name == "const":
+            rng = np.random.default_rng([SEED, 900])
+            s0 = rng.choice(MOMENT, draws)
+            e = rng.exponential(1.0, draws) / rng.choice(SMALL_N, draws)
+            if name == "const":
+                t = s0 + S_LAG + e / H_CONST
+            else:
+                m = B_MODEL[name]
+                cum = np.concatenate([[0.0], np.cumsum(m["h"][m["hb"]])])
+                t = np.interp(np.interp(s0 + m["react"], HGRID, cum) + e, cum, HGRID)
+            _CLOCK[name] = block_share(t)
+        else:                                 # a start inside minutes of the fault: the reports keep the faults' clock
+            _CLOCK[name] = CLOCK_FAULT
+    return _CLOCK[name]
+
+
+def small_group_share(name, minutes=90.0, lo=3, hi=10):
+    """Where SCADA timed the loss of supply: the share of small laterals (3 to 10 services), dark for 90 minutes or
+    more, that had called inside 90 minutes. Observed, and as a rival's model of the calling predicts it."""
+    model = B_MODEL.get(name)
+    cum = None if model is None else np.concatenate([[0.0], np.cumsum(model["h"][model["hb"]])])
+    obs, pred = [], []
+    for i in S_IDX:
+        e = EV[i]
+        who = set(H_LAT[C_HH[r]] for r in EV_CALLS.get(i, []) if C_T[r] <= e["onset"] + minutes)
+        dark = e["rest"] - e["onset"] >= minutes
+        for l in np.unique(H_LAT[e["hh"][dark]]):
+            if lo <= LAT_N[l] <= hi:
+                obs.append(1.0 if l in who else 0.0)
+                if model is not None:
+                    a, c, b = e["onset"] + model["react"], e["conf"], e["onset"] + minutes
+                    H = (np.interp(c, HGRID, cum) - np.interp(a, HGRID, cum)) + model["delta"] * (
+                        np.interp(b, HGRID, cum) - np.interp(c, HGRID, cum))
+                    pred.append(1.0 - np.exp(-LAT_N[l] * max(H, 0.0)))
+                elif name == "const":
+                    pred.append(1.0 - np.exp(-LAT_N[l] * H_CONST * minutes))
+                else:
+                    pred.append(1.0)          # a start inside minutes of the fault: every small group has called
+    return float(np.mean(obs)), float(np.mean(pred)), len(obs)
+
+
+Z_LIM, GAP_LIM, RATIO_LIM = 4.0, 0.03, 0.20      # a rival is rejected on a miss of four standard errors that is also
+                                                 # three points of share, or a fifth of a rate
+PHASE_LIM, FIRM_LIM, PAIR_LIM = 0.18, 0.05, 0.20  # and on the share of lockouts its figure cannot be squared with
+C48, X48, _ = exposure(F_IDX, np.array([[h, 24 + h] for h in range(24)]))   # later calls and exposure, hour by day type
+
+
+def worst_hour(model):
+    """Later calls before the confirmation, hour by hour of the clock, over what a model's rate gives: the worst hour."""
+    rate = np.array([[model["h"][model["btab"][h, wk]] / 60.0 for wk in (0, 1)] for h in range(24)])
+    exp = rate[:, 0] * X48[:24, 0] + rate[:, 1] * X48[24:, 0]
+    obs = C48[:24, 0] + C48[24:, 0]
+    z = np.where(exp >= 20.0, (obs - exp) / np.sqrt(np.maximum(exp, 1e-9)), 0.0)
+    j = int(np.argmax(np.abs(z)))
+    return j, float(obs[j] / max(exp[j], 1e-9)), float(z[j])
+
+
+def b_tests(name):
+    """A step 3 rival on the step's own record: rows of (statistic, the record, the rival, z, rejected)."""
+    out = []
+    model = B_MODEL.get(name)
+    if model is not None:
+        c, x, h = model["fcalls"], model["fexpo"], model["h"] / 60.0
+        for k, what in ((0, "later calls before the confirmation, over what the rival's rate gives"),
+                        (1, "later calls after the confirmation, over what the rival's rate gives")):
+            exp = float((h * x[:, k]).sum() * (1.0 if k == 0 else model["delta"]))
+            ratio = float(c[:, k].sum() / max(exp, 1e-9))
+            z = (c[:, k].sum() - exp) / np.sqrt(max(exp, 1e-9))
+            out.append((what, 1.0, ratio, z, abs(z) > Z_LIM and abs(ratio - 1.0) > RATIO_LIM))
+        j, ratio, z = worst_hour(model)
+        out.append(("later calls before the confirmation in the hour from %02d:00, over what the rival's rate gives" % j,
+                    1.0, ratio, z, abs(z) > Z_LIM and abs(ratio - 1.0) > RATIO_LIM))
+    if model is not None or name in ("const", "recorded", "scada"):
+        pred, k = clock_pred(name), len(SMALL)
+        z = (pred - CLOCK_OBS) / np.sqrt(CLOCK_OBS * (1 - CLOCK_OBS) / k)
+        j = int(np.argmax(np.abs(z)))
+        out.append(("first reports of one to three services, %02d:00 to %02d:00 (share)" % BLOCKS[j], float(CLOCK_OBS[j]),
+                    float(pred[j]), float(z[j]), abs(z[j]) > Z_LIM and abs(pred[j] - CLOCK_OBS[j]) > GAP_LIM))
+        o, p, k = small_group_share(name)
+        z = (p - o) / np.sqrt(max(o * (1 - o), 1e-6) / k)
+        out.append(("small laterals that had called inside 90 minutes of a SCADA-timed trip (share)", o, p, z,
+                    abs(z) > Z_LIM and abs(p - o) > GAP_LIM))
+    else:                                     # a rule that moves the start: the starts it implies, on the faults' clock
+        imp = block_share(SMALL_T - np.array([B_RULES[name](i, N_F[i]) for i in SMALL]))
+        z = (imp - CLOCK_FAULT) / np.sqrt(CLOCK_FAULT * (1 - CLOCK_FAULT) / len(SMALL))
+        j = int(np.argmax(np.abs(z)))
+        out.append(("starts the rule implies against the faults SCADA timed, %02d:00 to %02d:00 (share)" % BLOCKS[j],
+                    float(CLOCK_FAULT[j]), float(imp[j]), float(z[j]),
+                    abs(z[j]) > Z_LIM and abs(imp[j] - CLOCK_FAULT[j]) > GAP_LIM))
+    return out
+
+
+def p_tests(name):
+    """A step 2 rival on the step's own record: rows of (statistic, the limit, the rival, z or None, rejected)."""
+    low, n_ev, off, big_obs, big_exp, big_var = 0, 0, 0, 0.0, 0.0, 0.0
+    for ci in range(NC):
+        f = P_INFO[ci]
+        n = LAT_N[f["lats"]].astype(float)
+        for k, i in enumerate(f["evs"]):
+            x = P_ALL[name].get(i)
+            if x is None:                        # a rebuild on a shorter record says nothing of the earlier lockouts
+                continue
+            y = f["Y"][k]
+            n_ev += 1
+            low += x < float(n[y >= 2].sum()) - 0.5              # laterals with two calls or more were out
+            off += np.min(np.abs(f["sizes"][k] - x)) > 0.10 * max(x, 1.0)   # a unit opens a whole phase
+            if name == "face":                                   # were every lateral out, the large ones would call
+                c = y > 0
+                q = y[c].sum() / max(n[c].sum(), 1.0)
+                bigl = f["S"][k] & (n >= 12)
+                pz = np.exp(-n[bigl] * q)
+                big_obs += float((y[bigl] == 0).sum())
+                big_exp += float(pz.sum())
+                big_var += float((pz * (1 - pz)).sum())
+    same, differ = 0, 0                       # two lockouts of one bank with the same laterals calling: the same units
+    for ci in range(NC):                      # opened, so the figure should be the same (nothing here uses the fit)
+        f = P_INFO[ci]
+        sets = [(i, EV[i]["bank"], set(np.flatnonzero(f["Y"][k] > 0))) for k, i in enumerate(f["evs"])
+                if P_ALL[name].get(i) is not None]
+        sets = [x for x in sets if len(x[2]) >= 4]
+        for a in range(len(sets)):
+            for b in range(a + 1, len(sets)):
+                if sets[a][1] == sets[b][1] and len(sets[a][2] & sets[b][2]) >= 0.6 * len(sets[a][2] | sets[b][2]):
+                    xa, xb = P_ALL[name][sets[a][0]], P_ALL[name][sets[b][0]]
+                    same += 1
+                    differ += abs(xa - xb) > 0.15 * max(xa, xb)
+    out = [("pairs of lockouts with the same laterals calling whose figures differ by over 15 per cent (share of %d)" % same,
+            PAIR_LIM, differ / max(same, 1), None, differ / max(same, 1) > PAIR_LIM),
+           ("lockouts where the figure is under the laterals that called twice or more (share)", FIRM_LIM, low / n_ev,
+            None, low / n_ev > FIRM_LIM),
+           ("lockouts where the figure is no whole number of phases, over 10 per cent off (share)", PHASE_LIM, off / n_ev,
+            None, off / n_ev > PHASE_LIM)]
+    if name == "face":
+        z = (big_obs - big_exp) / np.sqrt(max(big_var, 1e-9))
+        out.append(("laterals of 12 services or more with no call, against what all-out predicts (count)", big_exp, big_obs,
+                    z, z > Z_LIM))
+    return out
+
+
+def rejected_b(name):
+    return any(t[4] for t in b_tests(name))
+
+
+def rejected_p(name):
+    return any(t[4] for t in p_tests(name))
+
+
+# the battery: every rebuild of the golden's conventions a rigorous auditor would run, admitted when it stands on the
+# step's own record and refused when the record rejects it
+PN = [p for p, _ in P_VARIANTS if not rejected_p(p)]
+BN = [b for b, _ in B_VARIANTS if not rejected_b(b)]
+REFUSED = {"2": [p for p, _ in P_VARIANTS if p not in PN], "3": [b for b, _ in B_VARIANTS if b not in BN]}
+
+
+# ------------------------------------------------------------------------------------------------ the combine
+_RLAG = {}
+
+
+def r_lag(pname, bname):
+    if (pname, bname) not in _RLAG:
+        _RLAG[(pname, bname)] = lags(bname, R_RY, {i: max(P_ALL[pname][i], 1.0) for i in R_RY})
+    return _RLAG[(pname, bname)]
+
+
+def figures_of(pname, bname):
+    """The three steps' own figures by circuit under one setting of steps 2 and 3."""
+    ci = by_circuit(R_RY, lambda i: P_ALL[pname][i])                               # customers interrupted, banks
+    fcm = by_circuit(F_RY, lambda i: N_F[i] * (EV[i]["dur"] + F_LAG[bname][i]))    # customer-minutes, fuses and transformers
+    return ci, fcm
+
+
+def saidi(pname, bname, s_cm=None):
+    rl = r_lag(pname, bname)
+    cm = (S_GOLD if s_cm is None else s_cm) + by_circuit(R_RY, lambda i: P_ALL[pname][i] * (EV[i]["dur"] + rl[i]))
+    cm = cm + by_circuit(F_RY, lambda i: N_F[i] * (EV[i]["dur"] + F_LAG[bname][i]))
+    return cm / NCUST
+
+
+TRUTH = (S_TRUE + by_circuit(R_RY, lambda i: EV[i]["n_out"] * (EV[i]["restored"] - EV[i]["onset"]))
+         + by_circuit(F_RY, lambda i: EV[i]["n_out"] * (EV[i]["restored"] - EV[i]["onset"]))) / NCUST
+GOLD = saidi("golden", "golden")
+FAMILY = [("golden", "golden")] + [(p, "golden") for p in PN[1:]] + [("golden", b) for b in BN[1:]]
+FAMILY += [(PN[1], BN[1]), (PN[3], BN[2]), (PN[5], BN[4]), (PN[8], BN[8]), (PN[2], BN[9]), (PN[4], BN[5]),
+           (PN[1], BN[-1])]
+FAM = [saidi(p, b) for p, b in FAMILY]
+
+# a route: step 2's setting, step 3's setting (step 1 is replayed the same way on every careful route)
+ROUTES = {
+    "reflex": ("face", "recorded"),          # the ledger's counts and starts: both stumps lost
+    "rigorous": ("face", "scada"),           # IEEE 1366 from the ledger, the start checked where SCADA timed it
+    "generous": ("third", "nodefl"),         # every correction at full strength: a unit in three, every later call
+    "calibrated": ("face", "scal"),          # the calling hazard read where SCADA holds the start, carried over
+    "hedge": ("face", "recorded"),           # both signals noticed and kept as sensitivities
+    "cutoff": ("callers", "cut 5-8 from 23"),  # filters in place of the two fits
+}
+SETTINGS = {"generous:gross-up": ("grossup", "nodefl"), "generous:no clock": ("third", "const"),
+            "calibrated:a unit in three": ("third", "scal"), "calibrated:own gaps": ("face", "gaps"),
+            "calibrated:calls over share": ("calls over share", "scal"),
+            "calibrated:calls over share by block": ("calls over share by block", "scal"),
+            "calibrated:calls floored": ("calls floored", "scal"),
+            "calibrated:calls to thirds": ("calls to thirds", "scal"),
+            "cutoff:from 22": ("callers", "cut 5-8 from 22"), "cutoff:5-9 from 0": ("callers", "cut 5-9 from 0"),
+            "cutoff:4-8 from 2": ("callers", "cut 4-8 from 2"), "cutoff:5-8 from 2": ("callers", "cut 5-8 from 2")}
+SAIDI_OF = {k: saidi(*v) for k, v in dict(ROUTES, **SETTINGS).items()}
+DIRECT = saidi("face", "recorded", S_FACE)   # the ledger read raw: its counts, its starts, one end a lockout
+LAT = {"S1": saidi("face", "golden"), "S2": saidi("golden", "recorded"), "S1+S2": SAIDI_OF["reflex"]}
+OVER = {"S1": saidi("callers", "golden"), "S2": saidi("golden", "nodefl")}
+SHORT = {"S1": ("third", "golden"), "S2": ("golden", "gaps")}   # the one-step fix once each mechanism is named
+
+
+def call_of(x):
+    return tuple(NAMES[c] for c in range(NC) if x[c] > LINE)
+
+
+# ------------------------------------------------------------------------------------------------ figures, the spec
+ON = [c for c in range(NC) if GOLD[c] > LINE]
+
+
+def two_sentences(x):
+    """A step's figure for every circuit that has one, stated in two sentences: the circuits the list names, and the
+    circuits it leaves off."""
+    live = [c for c in range(NC) if x[c] > 0]
+    a, b = [c for c in live if c in ON], [c for c in live if c not in ON]
+    if not a or not b:
+        order = sorted(live, key=lambda c: -x[c])
+        a, b = order[:len(order) // 2], order[len(order) // 2:]
+    return a, b
+
+
+CI_G, FCM_G = figures_of("golden", "golden")
+FIG_SETS = {"1": ("breaker", S_GOLD, two_sentences(S_GOLD)), "2": ("banks", CI_G, two_sentences(CI_G)),
+            "3": ("fuses", FCM_G, two_sentences(FCM_G))}
+
+
+def fig_values(pname, bname):
+    ci, fcm = figures_of(pname, bname)
+    return {"1": S_GOLD, "2": ci, "3": fcm}
+
+
+def fig_ids(v):
+    return {"%s_%s" % (tag, NAMES[c].replace(" ", "")): float(v[step][c])
+            for step, (tag, gold, (a, b)) in FIG_SETS.items() for c in a + b}
+
+
+def build_spec():
+    fam_fig = [fig_values(p, b) for p, b in FAMILY]
+    lat_fig = {"S1": fig_values("face", "golden"), "S2": fig_values("golden", "recorded"),
+               "S1+S2": fig_values("face", "recorded")}
+    route_fig = {k: fig_values(*ROUTES[k]) for k in ("rigorous", "generous", "calibrated", "hedge", "cutoff")}
+    short_fig = {s: fig_values(*SHORT[s]) for s in SHORT}
+    # the bands: the family, and every rival the step's own record cannot reject
+    admit = {"2": [p for p in P_RIV if not rejected_p(p)],
+             "3": [b for b in B_NAMES if b not in [x for x, _ in B_VARIANTS] and not rejected_b(b)]}
+    extra = {"2": [fig_values(p, "golden") for p in admit["2"]], "3": [fig_values("golden", b) for b in admit["3"]]}
+    figures, ofs = [], {s: {} for s in SHORT}
+    for step, (tag, gold, (a, b)) in FIG_SETS.items():
+        for sent, group in (("on the list", a), ("off the list", b)):
+            for c in group:
+                fid = "%s_%s" % (tag, NAMES[c].replace(" ", ""))
+                fam = [f[step][c] for f in fam_fig]
+                wide = fam + [f[step][c] for f in extra.get(step, [])]
+                lo, hi = min(wide + [gold[c]]), max(wide + [gold[c]])
+                figures.append({"id": fid, "step": step, "sentence": "%s, %s" % (tag, sent), "golden": float(gold[c]),
+                                "family": [float(v) for v in fam], "band": [float(lo), float(hi)],
+                                "lattice": {k: float(v[step][c]) for k, v in lat_fig.items()},
+                                "routes": {k: float(v[step][c]) for k, v in route_fig.items()}})
+                for s, st in (("S1", "2"), ("S2", "3")):
+                    if step == st:
+                        ofs[s][fid] = float(short_fig[s][step][c])
+    members = {NAMES[c]: {"lines": [LINE], "truth": float(TRUTH[c]), "golden": float(GOLD[c]),
+                          "family": [float(f[c]) for f in FAM],
+                          "routes": {"direct": float(DIRECT[c]), "rigorous": float(SAIDI_OF["rigorous"][c])}}
+               for c in range(NC)}
+    asmap = lambda x: {NAMES[c]: float(x[c]) for c in range(NC)}
+    opens = {}
+    for s in ("S1", "S2"):                   # the member each stump brings back: wrong on the reflex route, moved by
+        cand = [c for c in range(NC) if (GOLD[c] > LINE) != (LAT[s][c] > LINE)     # the stump alone
+                and (GOLD[c] > LINE) != (LAT["S1+S2"][c] > LINE)]
+        room = lambda c: min(abs(GOLD[c] - LINE), abs(LAT[s][c] - LINE), abs(LAT["S1+S2"][c] - LINE))
+        opens[s] = NAMES[max(cand, key=room)] if cand else NAMES[0]
+    o, p, _ = small_group_share("golden")
+    referee = {"slice": "the breaker lockouts, where SCADA times the loss of supply: the share of small laterals (3 to "
+                        "10 services), dark 90 minutes or more, that had called inside 90 minutes",
+               "covers_target": False, "truth": o, "golden": p,
+               "rivals": {"direct": small_group_share("recorded")[1], "rigorous": small_group_share("scada")[1],
+                          "no clock": small_group_share("const")[1]}}
+    fals = {"check": "the reporting year's fuse and transformer outages: the later calls before the confirmation, over "
+                     "what each model of the calling, fitted on the six years before, gives for them",
+            "observes_target": False, "truth": 1.0, "golden": held_out_ratio("golden"),
+            "rivals": {"generous": held_out_ratio("nodefl"), "calibrated": held_out_ratio("scal")}}
+    run = {k: asmap(SAIDI_OF[k]) for k in ("generous", "calibrated", "hedge", "cutoff")}
+    run.update({k: asmap(SAIDI_OF[k]) for k in SETTINGS})
+    spec = {
+        "task": "task22 architecture 4 (seed %d)" % SEED, "rubric": "v6", "call": "lines", "members": members,
+        "stumps": {
+            "S1": {"axis": "who", "opens": opens["S1"], "steps_left": 4, "precedents": ["L56", "L57", "L03"],
+                   "said_out_loud": "A bank lockout takes out only the phases whose units opened, and the ledger "
+                                    "counts every service behind the bank.",
+                   "sides": {"over": asmap(OVER["S1"])},
+                   "one_fact_shortcut": {"members": asmap(saidi(*SHORT["S1"])), "figures": ofs["S1"]}},
+            "S2": {"axis": "when", "opens": opens["S2"], "steps_left": 4, "precedents": ["L53", "L57", "L60"],
+                   "said_out_loud": "The ledger starts a fuse or transformer outage at its first call, and the "
+                                    "services had been dark before anyone called.",
+                   "sides": {"over": asmap(OVER["S2"])},
+                   "one_fact_shortcut": {"members": asmap(saidi(*SHORT["S2"])), "figures": ofs["S2"]}}},
+        "steps": {"1": {"title": "breaker lockouts: who the breaker fed, each section to its own restoration", "stumps": []},
+                  "2": {"title": "recloser bank lockouts: the customers on the phases that opened", "stumps": ["S1"]},
+                  "3": {"title": "fuse and transformer outages: from the loss of supply, not the first call", "stumps": ["S2"]}},
+        "lattice": {k: asmap(v) for k, v in LAT.items()}, "figures": figures, "referee": referee, "falsification": fals,
+        "run_routes": run}
+    return spec, admit
+
+
+def imposed(spec, admit, out=print):
+    """Each rival of a hard step laid on that step's own record. Returns the failures, and the rivals that file the
+    golden's call alone."""
+    bad, filed = [], []
+    gcall = call_of(GOLD)
+    figs, _ = corelib._figures(spec, {})
+    steps = corelib._steps(spec)
+    shares = corelib._shares(steps)
+
+    def priced(pname, bname, step):
+        val = fig_ids(fig_values(pname, bname))
+        call = call_of(saidi(pname, bname))
+        mine = [f for f in figs if f.get("step") == step]
+        each = sum(bool(corelib._earned_v6(f, val[f["id"]])) for f in mine)
+        return (call, corelib._step_kept(figs, step, lambda f: val[f["id"]]), each, len(mine),
+                corelib._score_v6(figs, shares, call == gcall, lambda f: val[f["id"]]))
+
+    def show(t):
+        return "%s: the record %.3f, the rival %.3f%s%s" % (t[0], t[1], t[2], "" if t[3] is None else ", z %+.1f" % t[3],
+                                                           "  REJECTS" if t[4] else "")
+
+    out("\nAUDIT  each rival of a hard step on that step's own record (a rival the record cannot reject joins the band)")
+    for step, names, tests, rej, fam in (("2", list(P_RIV), p_tests, rejected_p, PN),
+                                         ("3", [b for b in B_NAMES if b not in [x for x, _ in B_VARIANTS]], b_tests, rejected_b, BN)):
+        out("  step %s" % step)
+        for name in fam + REFUSED[step]:      # the battery: a rebuild stands on the record or is refused by it
+            r = rej(name)
+            out("    battery %-36s %s" % (name, "REFUSED by the record: not a variant" if r else "admitted"))
+            for t in tests(name):
+                if t[4] or name == "golden" or step == "2":
+                    out("            " + show(t))
+        if len(fam) < 6:
+            bad.append("step %s: fewer than six rebuilds of the golden's conventions stand on the record" % step)
+        for name in names:
+            r = rej(name)
+            call, kept, each, of, score = priced(name, "golden", step) if step == "2" else priced("golden", name, step)
+            landed = call == gcall
+            out("    rival   %-36s %s; alone it %s the call, lands %d of the step's %d figures (%.0f%% of its points), "
+                "earns %.1f" % (name, "rejected" if r else "NOT REJECTED: in the band", "FILES" if landed else "misses",
+                                each, of, 100 * kept, score))
+            for t in tests(name):
+                out("            " + show(t))
+            if landed:
+                filed.append("%s (step %s, %d of %d figures)" % (name, step, each, of))
+            if not r and landed:
+                bad.append("step %s: the rival '%s' stands on the record and files the golden's call: a catch" % (step, name))
+            if landed and (kept > 0.5 + 1e-9 or 2 * each > of):
+                bad.append("step %s: the rival '%s' lands the step's figures and files the call: a catch" % (step, name))
+            if 2 * each > of:
+                bad.append("step %s: the rival '%s' lands %d of the step's %d figures" % (step, name, each, of))
+    return bad, filed
+
+
+def audit(rc, spec, admit):
+    bad, filed = imposed(spec, admit)
+    for b in bad:
+        print("AUDIT FAIL  " + b)
+    if filed:
+        print("AUDIT NOTE  rivals the record rejects that still file the golden's call when the other hard step is the "
+              "golden's, each on half of its own step's figures or fewer: " + "; ".join(filed))
+    if rc == 0 and not bad:
+        print("AUDIT PASS  every rival of each hard step is rejected by that step's own record and lands half of its "
+              "step's figures or fewer; none that stands on the record files the call")
+    return 1 if (rc or bad) else 0
+
+
+def detail():
+    print("seed %d: %d laterals, %d transformers, %d services, %d tickets, %d of them opened on a declared major event "
+          "day and left out; in the index and the fits %d breaker, %d bank, %d fuse and transformer; %d calls" % (
+              SEED, NL, NT, NHH, len(EV), int(MED_OPEN.sum()), len(S_IDX), len(R_IDX), len(F_IDX), len(CALLS)))
+    print("the reporting year: %d breaker lockouts, %d bank lockouts, %d fuse and transformer outages; %d recloser banks; "
+          "%d breaker operations SCADA timed that reclosed and held" % (
+              sum(1 for i in S_IDX if IN_RY[i]), len(R_RY), len(F_RY), sum(len(c[4]) - 1 for c in CIRC), len(MOMENT)))
+    g = B_MODEL["golden"]
+    print("hazard fitted (weekday, calls an hour): " + " ".join("%.3f" % g["h"][g["btab"][x, 0]] for x in range(24)))
+    print("share left after confirmation: fitted %.3f (world %.2f); minutes to the first call where SCADA timed the "
+          "trip: median %.2f" % (g["delta"], DELTA, S_LAG))
+    print("clock blocks %s: first reports of one to three services %s; faults SCADA timed %s; the golden predicts %s" % (
+        BLOCKS, np.round(CLOCK_OBS, 3), np.round(CLOCK_FAULT, 3), np.round(clock_pred("golden"), 3)))
+    fw = B_MODEL["mean wait by size, forward"]
+    print("mean minutes from a fault to the first call, by households behind the device (forward, the golden's fitted "
+          "calling): " + ", ".join("%d: %.0f" % (n, forward_wait(fw, n)) for n in (1, 2, 3, 5, 12, 40)))
+    ci_t = by_circuit(R_RY, lambda i: P_TRUE[i])
+    f_t = by_circuit(F_RY, lambda i: N_F[i] * (EV[i]["restored"] - EV[i]["onset"]))
+    print("\n%-15s %5s | %9s | %6s %6s %6s %6s %6s %6s %6s | %8s %8s %8s %8s %8s %8s" % (
+        "circuit", "N", "S cm", "CI tru", "golden", "face", "third", "caller", "gross", "map", "F cm tru", "golden",
+        "recorded", "gaps", "nodefl", "scal"))
+    for c in range(NC):
+        ci = {p: by_circuit(R_RY, lambda i: P_ALL[p][i])[c] for p in ("golden", "face", "third", "callers", "grossup", PN[1])}
+        fc = {b: by_circuit(F_RY, lambda i: N_F[i] * (EV[i]["dur"] + F_LAG[b][i]))[c] for b in ("golden", "recorded", "gaps", "nodefl", "scal")}
+        print("%-15s %5d | %9.0f | %6.0f %6.0f %6.0f %6.0f %6.0f %6.0f %6.0f | %8.0f %8.0f %8.0f %8.0f %8.0f %8.0f" % (
+            NAMES[c], NCUST[c], S_GOLD[c], ci_t[c], ci["golden"], ci["face"], ci["third"], ci["callers"], ci["grossup"],
+            ci[PN[1]], f_t[c], fc["golden"], fc["recorded"], fc["gaps"], fc["nodefl"], fc["scal"]))
+    print("\nSAIDI, minutes (line %.0f)" % LINE)
+    cols = [("truth", TRUTH), ("golden", GOLD), ("fam lo", np.min(FAM, 0)), ("fam hi", np.max(FAM, 0)),
+            ("S1 lost", LAT["S1"]), ("S2 lost", LAT["S2"]), ("reflex", LAT["S1+S2"]), ("direct", DIRECT),
+            ("rigor", SAIDI_OF["rigorous"]), ("gener", SAIDI_OF["generous"]), ("calib", SAIDI_OF["calibrated"]),
+            ("cutoff", SAIDI_OF["cutoff"]), ("S1 over", OVER["S1"]), ("S2 over", OVER["S2"]),
+            ("S1 fix", saidi(*SHORT["S1"])), ("S2 fix", saidi(*SHORT["S2"]))]
+    print("%-15s " % "circuit" + " ".join("%7s" % k for k, _ in cols))
+    for c in range(NC):
+        print("%-15s " % NAMES[c] + " ".join("%7.1f" % v[c] for _, v in cols))
+    for k, v in cols:
+        print("  call %-8s %s" % (k, ", ".join(call_of(v))))
+    for k in SETTINGS:
+        print("  setting %-28s %s" % (k, ", ".join(call_of(SAIDI_OF[k]))))
+    print("\nthe steps left out alone and in pairs (a step left out takes the ledger's figure for it), SAIDI and the call")
+    left = [("step 1", saidi("golden", "golden", S_FACE)), ("step 2", LAT["S1"]), ("step 3", LAT["S2"]),
+            ("steps 1 and 2", saidi("face", "golden", S_FACE)), ("steps 1 and 3", saidi("golden", "recorded", S_FACE)),
+            ("steps 2 and 3", LAT["S1+S2"]), ("all three", DIRECT)]
+    for k, x in left:
+        print("  %-14s %s | %s" % (k, " ".join("%6.1f" % v for v in x), ", ".join(call_of(x))))
+    print("  breaker customer-minutes, the switching log replayed against the ledger's one count and one end: " + "; ".join(
+        "%s %.0f against %.0f" % (NAMES[c], S_GOLD[c], S_FACE[c]) for c in range(NC) if S_GOLD[c] > 0 or S_FACE[c] > 0))
+    ci_f, fc_r = figures_of("face", "recorded")
+    print("  the ledger's customers interrupted on bank lockouts over the golden's: %.2f to %.2f across the circuits; the "
+          "ledger's fuse and transformer customer-minutes over the golden's: %.2f to %.2f" % (
+              float(np.min(ci_f / CI_G)), float(np.max(ci_f / CI_G)), float(np.min(fc_r / FCM_G)), float(np.max(fc_r / FCM_G))))
+    print("\nthe rival matrix: step 2's figure (rows) with step 3's (columns), the circuits filed wrong; 0 is the golden's "
+          "call. Step 1 replayed throughout")
+    rows = ["golden"] + list(P_RIV)
+    colz = ["golden", "recorded", "scada", "gaps", "const", "nodefl", "scal", "mean wait by size, forward"] + [
+        b for b in B_RULES if b.startswith("rate at")] + ["cut 5-8 from 23", "cut 4-8 from 2"]
+    gset = set(call_of(GOLD))
+    print("  %-28s %s" % ("", " ".join("%8s" % c.replace("rate at the call's hour, cap ", "rate ").replace(
+        "mean wait by size, forward", "forward")[:8] for c in colz)))
+    hits = []
+    for r in rows:
+        cells = []
+        for c in colz:
+            k = len(gset ^ set(call_of(saidi(r, c))))
+            cells.append(k)
+            if k == 0 and (r, c) != ("golden", "golden") and not (r == "golden" and c in BN):
+                hits.append("%s with %s" % (r, c))
+        print("  %-28s %s" % (r, " ".join("%8d" % k for k in cells)))
+    print("  crude figures on a hard step that still file the golden's call (%d pairs; each earns the call, step 1 and "
+          "instruction following, 45 on the v6 shape where neither step's criteria are met): %s" % (len(hits), "; ".join(hits)))
+    print("\nthe battery, SAIDI by rebuild (step 2's convention, step 3's convention)")
+    for (pn, bn), x in zip(FAMILY, FAM):
+        print("  %-28s %-34s %s" % (pn, bn, " ".join("%6.1f" % v for v in x)))
+    print("readiness spread fitted where SCADA timed the trip: shape %s (world 6)" % B_MODEL["households differ in readiness"]["spread"])
+    size = np.zeros(3, int)                   # the archive's bank lockouts by the units the fit says opened
+    for ci in range(NC):
+        for k in P_INFO[ci]["W"].argmax(1):
+            size[SUB_SIZE[k] - 1] += 1
+    world = np.bincount([len(EV[i]["phases"]) for i in R_IDX], minlength=4)[1:]
+    print("bank lockouts by units opened, most likely out-set: one %d, two %d, three %d of %d (world %d, %d, %d)" % (
+        size[0], size[1], size[2], size.sum(), world[0], world[1], world[2]))
+    print("\nforcing: each fitted input of the golden moved by a fifth, the SAIDI nearest the line and the call")
+    g0 = B_MODEL["golden"]
+    moves = [("share left after confirmation x 0.8", b_model(delta=g0["delta"] * 0.8)),
+             ("share left after confirmation x 1.2", b_model(delta=g0["delta"] * 1.2))]
+    for f in (0.8, 1.2):
+        m = dict(g0)
+        m["h"] = g0["h"] * f
+        moves.append(("calling rate x %.1f" % f, m))
+        m = dict(g0)
+        m["react"] = g0["react"] * f
+        moves.append(("minutes to the phone x %.1f" % f, m))
+    for name, m in moves:
+        B_MODEL[name] = m
+        F_LAG[name] = lags(name, F_RY, N_F)
+        x = saidi("golden", name)
+        j = int(np.argmin(np.abs(x - LINE)))
+        print("  %-38s nearest %s %.1f; call %s" % (name, NAMES[j], x[j], "holds" if call_of(x) == call_of(GOLD) else
+                                                 "MOVES to " + ", ".join(call_of(x))))
+    for name in ("stray rate halved", "stray rate 0.005", "even prior on units"):
+        x = saidi(name, "golden")
+        j = int(np.argmin(np.abs(x - LINE)))
+        print("  %-38s nearest %s %.1f; call %s" % (name, NAMES[j], x[j], "holds" if call_of(x) == call_of(GOLD) else
+                                                 "MOVES to " + ", ".join(call_of(x))))
+    num = den = 0.0                           # the stray rate the golden carries (0.002), measured on its own fit
+    for ci in range(NC):
+        f = P_INFO[ci]
+        outside = (1.0 - f["W"] @ SUB_HAS[:, f["z"]]) * f["S"]
+        num += float((f["Y"] * outside).sum())
+        den += float((LAT_N[f["lats"]][None, :] * outside).sum())
+    print("stray calls a service a lockout, from the laterals the fit leaves outside each out-set: %.4f (%.0f calls over "
+          "%.0f services; the golden carries 0.002, the battery 0.001 and 0.005)" % (num / den, num, den))
 
 
 if __name__ == "__main__":
     if "--detail" in sys.argv:
-        rd = lambda x: {d: round(float(v), 1) for d, v in x.items()}
-        print("premises with a fall", len(CAND), "taken", sum(1 for c in CAND if c["kind"] in THEFT), "visited", len(VISIT),
-              "leaks repaired in the gas year", len(FYL))
-        print("U1 true", rd(U1_TRUE)); print("U1 gold", rd(U1_GOLD))
-        for k in S1W:
-            print("  U1 %-58s total %6.0f premises %5.1f" % (k, sysm(U1[k]), S1W[k].sum()), {d: round(U1[k][d]) for d in FIGS["taken"][1] + FIGS["taken"][2]})
-        print("R true", rd(R_TRUE)); print("R gold", rd(R_GOLD))
-        for k in RS:
-            print("  R %-58s total %6.0f crossing days %4.0f" % (k, sysm(RS[k][0]), RS[k][1]), {d: round(RS[k][0][d]) for d in FIGS["repaired"][1] + FIGS["repaired"][2]})
-        print("M true", rd(M_TRUE)); print("M gold", rd(M_GOLD))
-        call = lambda x: sorted(d for d in NAMES if x[d] >= LINE)
-        for nm, mm, rms in (("air alone", M_AIR, RMS_AIR), ("soil alone", M_SOIL, RMS_SOIL)):
-            sh = shares(mm, U1_GOLD, R_GOLD)
-            print("  step 1 rival, %s: total %.0f (golden %.0f), logger rms %.2f F against %.2f, call %s" % (
-                nm, sysm(mm), sysm(M_GOLD), rms, RMS_FULL, "the golden's" if call(sh) == call(GOLD) else call(sh)))
-        print("district table: gas in, step 1, step 2, step 3, share (golden), truth, reflex route share")
-        for d in NAMES:
-            print("  %-16s %7.0f %6.0f %6.1f %6.1f  %.3f  %.2f  %.3f" % (d, GAS[d], M_GOLD[d], U1_GOLD[d], R_GOLD[d], GOLD[d], TRUTH[d], ROUTES["direct"][0][d]))
-        print("  totals %.0f %.0f %.1f %.1f; log %.1f; every fall %.1f" % (sysm(GAS), sysm(M_GOLD), sysm(U1_GOLD), sysm(R_GOLD), sysm(R_LOG), sysm(U1_ALL)))
-        print("falls by kind and district:", {d: {k: sum(1 for c in CAND if c["d"] == d and c["kind"] == k) for k in KINDS} for d in NAMES})
-        print("leaks of the gas year (district, how found, found, repaired, last survey, true first day, true Mcf a day; fitted first day, Mcf a day, statistic, Mcf):")
-        for d in NAMES:
-            for l, o, q, lr, v in R_DETAIL[d]:
-                if l["fy"]:
-                    print("  %-15s %-9s %s %s %s | %s %.1f | %s %5.1f %6.1f %6.1f" % (d, l["how"], WD[l["found"]], WD[l["repair"]], WD[max(l["survey"], 0)] if l["survey"] >= 0 else "before 2024-10",
-                          WD[l["onset"]], l["q"], WD[o], q, lr, v))
-        for d in NAMES:
-            for l, o, q, lr, v in R_DETAIL[d]:
-                if l["fy"]:
-                    print("  leak %-15s q %.1f fit %.1f lr %6.1f lead %3d fit lead %3d %-9s vol %4.0f true %4.0f" % (
-                        d, l["q"], q, lr, l["found"] - l["onset"], l["found"] - o, l["how"], v, l["q"] * fy_days(l["onset"], l["repair"])))
-        print("summer route", {d: round(float(v), 2) for d, v in ALT_SUMMER.items()}, call(ALT_SUMMER))
-        print("summer route, meters out", {d: round(float(v), 2) for d, v in ALT_SUMMER_M.items()}, call(ALT_SUMMER_M))
-        print("truth", TRUTH); print("gold ", {d: round(v, 3) for d, v in GOLD.items()}, call(GOLD))
-        for k, v in ROUTES.items():
-            print("%-10s" % k, {d: round(x, 2) for d, x in v[0].items()}, call(v[0]))
-        print("every setting priced (points, call right, share of each step kept):")
-        rows = [(price(*v), k) for k, v in list(BASE.items()) + list(FAMILY.items())]
-        for (pts, right, kept), k in sorted(rows, key=lambda t: -t[0][0])[:12]:
-            print("  %5.1f %-5s %s  %s" % (pts, "right" if right else "wrong", {a: round(b, 2) for a, b in kept.items()}, k))
-        print("  settings", len(rows), "over 45:", sum(1 for r in rows if r[0][0] > 45), "call right:", sum(1 for r in rows if r[0][1]),
-              "highest", max(r[0][0] for r in rows))
-        print("one hard step right, the other by each setting:")
-        for k, v in ONE_RIGHT.items():
-            pts, right, kept = price(*v)
-            print("  %5.1f %-5s %s  %s" % (pts, "right" if right else "wrong", {a: round(b, 2) for a, b in kept.items()}, k))
-        fam_calls = {tuple(sorted(d for d in NAMES if f[d] >= LINE)) for f in FAM}
-        print("the full cross:", len(FAM), "rebuilds,", len(fam_calls), "call(s)")
-        post = {}
-        for c, pp in zip(CAND, P_GOLD):
-            post.setdefault(c["kind"], []).append(round(float(pp), 2))
-        print("probability of taken, by what the premise was", post)
+        detail()
+    spec, admit = build_spec()
     rc = corelib.run(spec)
-    sys.exit(audit(rc))
+    sys.exit(audit(rc, spec, admit))

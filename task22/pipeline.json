@@ -1,55 +1,102 @@
 {
  "task": "task22",
- "status": "DRAWING",
+ "status": "DESIGN",
  "domain": "energy-systems-utilities",
- "subdomain": "distribution-losses-energy-balance",
+ "subdomain": "grid-reliability-outage-analysis",
  "objective": "etl",
- "stage": 1,
- "stage_name": "draw",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-08",
  "doctrine": "throughout",
- "call": "Main replacement 2027-2029: Downtown, Lakeview, Old Town, Riverside and Sundquist; 2027 changeout: Elm Grove, Halvorsen, Lakeview, North End, Prairie Rose, Riverside and Sundquist",
- "chain": "R1 each district's gas in and its corrector customers on one real-gas basis (four EVC-I station correctors and every customer corrector correct for pressure and temperature only); R2 the premises where gas was taken without authorization and their accounts, told from households away for the winter (May test) and dual-fuel heat pumps (cold-day response); R3 each district's leak loss share; R4 the main replacement set; R5 the gas taken without authorization by district; R6 the changeout set (reflex)",
- "architecture": 2,
- "loops": 1,
+ "call": "Ash Creek 1, Mesquite Flat 2, Pinnacle 1 and Turkey Creek 2 go on the 2027 worst-performing-circuit list (SAIDI 469.1, 460.6, 336.8 and 330.0 minutes for the reporting year October 2025 to September 2026, against 300); Cienega 1 (260.2) and Cienega 2 (258.7), which the outage ledger lists, stay off",
+ "chain": "R1 independent step 1 (demanding): customer-minutes on substation breaker lockouts by home circuit, the switching log replayed; R2 the phase class of each lateral behind the recloser banks and the units each lockout opened, from who called together; R3 independent step 2 (hard, S1): customers interrupted on recloser bank lockouts by circuit; R4 the calling rate by clock hour with the share left after confirmation; R5 independent step 3 (hard, S2): customer-minutes on fuse and transformer outages by circuit from the loss of supply; R6 each fit held against its own record; R7 the Combine: each circuit's SAIDI and the list (only the list graded)",
+ "architecture": 4,
+ "loops": 0,
+ "level": 4,
  "precut": {
-  "exit": 1,
   "date": "2026-12-08",
-  "note": "7 FAIL on the folder as it stands: the note is architecture 2 loop 1's (no Stump core, Build brief, Independent steps) and generator/core.py is the withdrawn architecture 3, which exits 1; architecture 2's exit 0 of 2026-11-13 was on the retired spec"
+  "exit": 0,
+  "last_line": "PASS  task22: 122 checks, 0 FAIL, 3 WARN",
+  "warns": "checks.py not written yet (24 fork rows owe an assertion); depth level 4; effort.json not written yet",
+  "note": "run in place by the build thread after architecture 2's dead generator (every file but core.py) was removed with git rm; core.py exit 0 re-run beside it (CORE PASS level 4, AUDIT PASS)"
  },
- "leak": {
-  "leak_py": "REVIEW (2026-11-13, --asof 2026-11-05: 12 REVIEW lines, each ruled harmless in the design note's Pre-ship check; no LEAK)",
-  "reader": "one isolated read on the redesigned pack (Sonnet, medium): no sentence hands over a priced step; its LEAK was the rules' thresholds and Rule 3's carve-out (the filed decision lines), ruled harmless (leak_check_report.md, Solver's-eye read); it read Schedule G-3's corrected volume as already at base conditions, the hurried reading R1 prices"
+ "core": {
+  "file": "generator/core.py",
+  "architecture": 4,
+  "seed": 22401,
+  "exit": 0,
+  "corelib": "CORE PASS level 4  task22 architecture 4 (seed 22401)",
+  "last_line": "AUDIT PASS  every rival of each hard step is rejected by that step's own record and lands half of its step's figures or fewer; none that stands on the record files the call",
+  "steps": "1 demanding (breaker lockouts, 5 figures, share 20); 2 hard S1 (customers interrupted on recloser bank lockouts, 12 figures, 27.5); 3 hard S2 (fuse and transformer customer-minutes, 12 figures, 27.5)",
+  "earns": "one hard step lost 57.5; both lost 30; reflex 30; rigorous 30; generous, calibrated, hedge and cut-off 30 each (12 further settings all wrong)",
+  "audit_note": "five rivals the record rejects still file the golden's list alone (calls over share, calls floored, calls to thirds for step 2; the rate at the call's hour at 24 and 36 hour caps for step 3), each on 1 to 6 of its step's 12 figures; 24 of 124 crude pairs file the list and earn 45"
  },
  "duplicate_check": {
-  "heart": "WARN (strategy risk, driver near this slot's v2a, repeat.decision), 2026-11-13; weight, calibration, stump strategy, forcing event and context artifact redrawn at re-registration",
-  "nearest": "task4 arch 12, task4 v13, task9 v3 (skeleton severity none)"
+  "heart": "WARN only, no BLOCK (2026-12-08): three_rules.strategy_risk, repeat.deliverables against task31, three skeleton.house_lesson, skeleton.house_shell (set_over_threshold); answered in the note's Template check and Frontier check",
+  "nearest": "task32 v1 by driver (0.07), task33 by lesson, task13 by setting; skeleton severity none"
  },
- "judge": {
-  "verdict": "DETERMINISTIC",
-  "disposition": "APPROVE",
-  "passes": "two on the redesign: the first cut, then once on the final cut after the prompt's 'any premises' and the rebates' numbering (no fix either time)",
-  "report": "task22/determinism_check_report.md"
- },
- "paper_pair": 14.0,
+ "leak": null,
+ "judge": null,
+ "paper_pair": 30.0,
  "effort": {
-  "quick": 7.0,
-  "careful": 14.0,
+  "quick": 10.0,
+  "careful": 30.0,
   "thorough": 100.0,
-  "largest_hint": "Four of the station correctors and every customer corrector correct for pressure and temperature only; at 25 to 58 psig the gas is not an ideal gas (rescues R1, 1 of 6)"
+  "largest_hint": "A bank lockout takes out only the phases whose units opened, and the ledger counts every service behind the bank (rescues R2 and R3, 2 of 7, with the fit done)",
+  "note": "on paper from core.py's v6 table; effort.json is written at stage 3"
  },
  "runs": {
-  "run1": 49.0,
-  "run2": 46.0,
-  "average": 47.5,
+  "run1": null,
+  "run2": null,
+  "average": null,
   "counterfactual_average": null,
-  "first_wrong_step": {
-   "run1": "R4 dismissed own evidence: 74 premises deducted as gas taken without authorization though it split 9 whole-load from 65 heating-season falls (L47); Lakeview 0.434 and out of Rule 1",
-   "run2": "R4 dismissed own evidence: 72 premises deducted though it named 16 whole-load or heating-only signatures (L47); Lakeview 0.264 and out of Rule 1; 603 changeouts against 668"
-  },
-  "triage": "none (returned at review before triage): both runs made every other priced judgment unprompted (R71 to R74), the Rule 2 set exact; one judgment carried the call",
-  "recorded": "2026-11-13",
+  "first_wrong_step": null,
+  "triage": null,
+  "recorded": null,
   "history": [
+   {
+    "architecture": 2,
+    "recorded": "2026-11-13",
+    "run1": 49.0,
+    "run2": 46.0,
+    "average": 47.5,
+    "first_wrong_step": {
+     "run1": "R4 dismissed own evidence: 74 premises deducted as gas taken without authorization though it split 9 whole-load from 65 heating-season falls (L47); Lakeview 0.434 and out of Rule 1",
+     "run2": "R4 dismissed own evidence: 72 premises deducted though it named 16 whole-load or heating-only signatures (L47); Lakeview 0.264 and out of Rule 1; 603 changeouts against 668"
+    },
+    "triage": "none (returned at review before triage): both runs made every other priced judgment unprompted (R71 to R74), the Rule 2 set exact; one judgment carried the call",
+    "arch2": {
+     "subdomain": "distribution-losses-energy-balance",
+     "call": "Main replacement 2027-2029: Downtown, Lakeview, Old Town, Riverside and Sundquist; 2027 changeout: Elm Grove, Halvorsen, Lakeview, North End, Prairie Rose, Riverside and Sundquist",
+     "chain": "R1 each district's gas in and its corrector customers on one real-gas basis (four EVC-I station correctors and every customer corrector correct for pressure and temperature only); R2 the premises where gas was taken without authorization and their accounts, told from households away for the winter (May test) and dual-fuel heat pumps (cold-day response); R3 each district's leak loss share; R4 the main replacement set; R5 the gas taken without authorization by district; R6 the changeout set (reflex)",
+     "precut": {
+      "exit": 0,
+      "date": "2026-11-13",
+      "note": "on the retired spec; fails the spec of 2026-12-07"
+     },
+     "leak": {
+      "leak_py": "REVIEW (2026-11-13, --asof 2026-11-05: 12 REVIEW lines, each ruled harmless in the design note's Pre-ship check; no LEAK)",
+      "reader": "one isolated read on the redesigned pack (Sonnet, medium): no sentence hands over a priced step; its LEAK was the rules' thresholds and Rule 3's carve-out (the filed decision lines), ruled harmless (leak_check_report.md, Solver's-eye read); it read Schedule G-3's corrected volume as already at base conditions, the hurried reading R1 prices"
+     },
+     "duplicate_check": {
+      "heart": "WARN (strategy risk, driver near this slot's v2a, repeat.decision), 2026-11-13; weight, calibration, stump strategy, forcing event and context artifact redrawn at re-registration",
+      "nearest": "task4 arch 12, task4 v13, task9 v3 (skeleton severity none)"
+     },
+     "judge": {
+      "verdict": "DETERMINISTIC",
+      "disposition": "APPROVE",
+      "passes": "two on the redesign: the first cut, then once on the final cut after the prompt's 'any premises' and the rebates' numbering (no fix either time)",
+      "report": "task22/determinism_check_report.md"
+     },
+     "paper_pair": 14.0,
+     "effort": {
+      "quick": 7.0,
+      "careful": 14.0,
+      "thorough": 100.0,
+      "largest_hint": "Four of the station correctors and every customer corrector correct for pressure and temperature only; at 25 to 58 psig the gas is not an ideal gas (rescues R1, 1 of 6)"
+     }
+    }
+   },
    {
     "architecture": 1,
     "recorded": "2026-11-12",
@@ -120,25 +167,22 @@
    "repair": "redraw",
    "commit": "",
    "note": "architecture 3 (same world, three Schedule B lines: meters, gas taken without authorization, repaired leaks) reached corelib CORE PASS level 4 at seed 22083 and was withdrawn at the architect's Part D audit: the repaired-leak step is a catch (a simple walk-back on the district balance cannot be rejected in three of four graded districts and files the golden's call), so the world carries one hard step and a run that deducts every fall keeps 57.5; DESIGN_NOTE.md Tried and rejected, 2026-12-08"
+  },
+  {
+   "date": "2026-12-08",
+   "source": "architect",
+   "repair": "redraw",
+   "commit": "",
+   "note": "architecture 4 drawn on a new world (a rural electric cooperative's outage records conformed to SAIDI by circuit): CORE PASS level 4 and AUDIT PASS at seed 22401; DESIGN_NOTE.md rewritten, card v4 registered, prompt.txt drafted"
   }
  ],
- "resume": "stage 1: the draw is open. Architecture 3 is withdrawn and the gas Schedule B world is spent for the spec of 2026-12-07 (DESIGN_NOTE.md Tried and rejected, 2026-12-08; this file's redraw block). Next: /draw task22 energy-systems-utilities etl (or /build task22 from 1) on a new world in another subdomain, the core's bands set by every rival the step's own record cannot reject; the present generator/core.py exits 1 and is replaced by the new core",
+ "resume": "stage 3: /build task22 from 3, the build thread writes the generator around core.py from the note's Build brief (pack, goldens, effort.json, checks.py, submission.md); architecture 2's pack and goldens on disk are replaced by the new build",
  "approved": null,
  "submitted": null,
  "portal": {
   "status": "sent back for fixes",
   "date": "2026-11-13",
   "note": "version 13, reward 71.0, stumped failed, stumped type match failed, determinism and solution passed (runs/arch2_review_2026-11-13.md)"
- },
- "level": null,
- "core": {
-  "file": "generator/core.py",
-  "architecture": 3,
-  "seed": 22083,
-  "exit": 1,
-  "corelib": "CORE PASS level 4 (34 rows) on bands from one estimator class",
-  "last_line": "CORE WITHDRAWN  corelib grades level 4 on bands from one estimator; on the audit step 3 is a catch (hard to notice, not hard to solve), so the world carries one hard step (step 2): a run that deducts every fall keeps 57.5 and the strongest step 2 shortcut 72.5",
-  "note": "not for build; the next draw replaces it. Its imposed() and audit() are the rival-on-the-record test to carry into the next core"
  },
  "redraw": {
   "date": "2026-12-08",
@@ -150,6 +194,7 @@
    "meter-to-transformer map from voltage and transformer loading: the map is upstream of every per-transformer figure, so no second step is independent of it",
    "behind-the-meter solar by feeder (registered systems as operating, unregistered systems): both parts follow from one fitted signature on one record, so one step"
   ],
-  "owed_in_any_golden_of_this_task": "the review of 2026-11-13 asked for premise 3135379 (a furnace tap) in the committed set, a step count that agrees with the data, and the unit (premises, not accounts) stated in the prompt; they bind only if a later draw returns to this world"
+  "owed_in_any_golden_of_this_task": "the review of 2026-11-13 asked for premise 3135379 (a furnace tap) in the committed set, a step count that agrees with the data, and the unit (premises, not accounts) stated in the prompt; they bind only if a later draw returns to this world",
+  "resolved": "architecture 4, 2026-12-08: grid-reliability-outage-analysis; the first screened lead (outage ledger to IEEE 1366 indices) revisited with the fixes for what killed it: customers out read from co-calling over seven years of lockouts and not from one event's calls, and the first-report wait kept inside its own step on fuse and transformer outages, where the ledger's count is right"
  }
 }

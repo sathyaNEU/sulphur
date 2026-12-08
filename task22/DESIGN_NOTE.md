@@ -1,433 +1,336 @@
-# task22: which of Brandvold Public Utilities' fourteen gas districts enter the 2027-2029 main replacement program, and where the 2027 meter changeouts go
+# task22: which of Dos Cabezas Electric Cooperative's twelve circuits go on the 2027 worst-performing-circuit list
 
-Architecture 2, redesign loop 1 (2026-11-13), in the same world after the platform review of the same day
-(`runs/arch2_review_2026-11-13.md`): both runs (49 and 46, average 47.5; the reviewer's own reward 71.0, stumped type
-match failed) filed Downtown, Old Town, Riverside and Sundquist and lost only the unauthorized-use screen, so one
-classification call carried the main replacement set. The judgment the runs lost stays and is split into two
-independent ones; a third sits in another term of the balance; every judgment both runs made unprompted (the soil
-temperature, the degree-day calendarization, the station repairs, the changeout pace: R71 to R74) is now a reflex
-priced Right, and the 2027 changeout count is no longer asked. Architecture 1 (Delmont Power and Light's feeder
-balance) was landed by both runs (`runs/arch1_triage.md`).
+Architecture 4 (2026-12-08), a new world for this slot under the client's spec of 2026-12-07: one recommendation fed
+by three independent steps, two of them hard. The gas Schedule B world (architectures 2 and 3) and the electric feeder
+balance (architecture 1) are spent; nothing of theirs is carried (their record is in `## Tried and rejected`). The
+world is a rural electric cooperative's outage records; the task is conforming them into the reporting year's SAIDI by
+circuit. Every figure in this note is printed by `generator/core.py` (seed 22401; `python3 generator/core.py --detail`
+prints the tables quoted here).
 
 ## Draw
 
-Subdomain: Energy Systems & Utilities (gas distribution losses and the district gas balance; house task type
-  distribution-losses-energy-balance; the client's nearest task types are load forecasting and grid reliability)
+Subdomain: Energy Systems & Utilities (grid reliability and outage analysis)
 Analysis type: Data Extraction & Conformation (ETL / Pipeline Build)
-Answer shape: a reconciled table plus findings: each pressure district's monthly gas balance from October 2023 to
-  September 2026, conformed on one real-gas basis from the systems that each see part of it (the regulator station
-  correctors, the customer correctors, the cycle reads, the meter register, the accounts, the damage reports, the
-  utility's own use), with the findings on top: the districts whose leak loss crosses the main replacement program's
-  line, the premises where gas was taken without authorization, and the districts whose non-compensating meters the
-  2027 changeout replaces
-Weight: triage: 112 falls in use across 10,282 premises read one by one for their cause (a bypass or a furnace tap, a
-  household away for the winter, a dual-fuel heat pump, a change of hands), beside every balance term put on one
-  real-gas basis; the last two live builds put their weight on modeling (task25) and measurement (task20 v5)
-Data-native sentence: nothing meters a district's leaks, so each district's leak loss is what is left after every
-  other term, and here those terms come from correctors on two recording algorithms (the EVC-II station units carry the
-  gas's supercompressibility, the four EVC-I station units and every customer corrector correct for pressure and
-  temperature only) and from premise reads whose falls in use have three causes the reads alone do not name (a bypass
-  or a furnace tap, a household away for the winter, a dual-fuel heat pump added to the furnace).
-People: drawn with `guard.py names --geo us --seed 2208`: Marc Gilbert (the gas utility's engineering manager, who
-  asks; not named in the prompt), Jocelyn Murray (the consultant who wrote the 2019 lost and unaccounted-for gas study).
-Decision: before the Brandvold Utilities Commission adopts the 2027 capital budget in December 2026, the engineering
-  manager files which of the fourteen pressure districts enter the 2027-2029 main replacement program (Rule 1: leak loss
-  in the twelve months ending September 30, 2026 over 1.0 per cent of the gas delivered into the district) and where the
-  2027 changeout replaces the meters that do not correct for gas temperature (Rule 2: under-registration over 3.5 per
-  cent of their billed volume, 100 or more such meters); forward-facing (the programs are 2027's).
-
-Card: `.claude/skills/fingerprint/cards/task22.json`, architecture v2 (the returned first cut kept in its lineage as
-v2a), re-registered 2026-11-13 at WARN; skeleton severity none against everything on file, the lineage included. The
-WARNs, answered: stated_rule_hard_construction (strategy risk) is analysis here, not a field read or a filed
-procedure: every field and rule read correctly still leaves the supercompressibility to estimate and carry, and each
-fall in use to read; the chain-near WARN against task8
-v19 (the same answer shape) shares no lesson, mechanism or file role; driver near (0.20) is this slot's own returned
-cut, whose deciding lessons all changed; set_over_threshold on five live builds is the honest form for a filed
-per-district line; the repeats of task1 v5 (decision type, a spreadsheet and a deck, "which") are the decision's own
-and the deck stays (a Word memo repeats task9 and task20). context_artifact redrawn from filed_standard (task1 v5 in
-the window) to register: the meter register's stations and corrector accounts sheets are the stakeholder's file the
-deciding work reads. Re-registering moved the window to task25, task20 v5 and task1 v5, so three more axes were
-redrawn to the honester label that clears them: the weight to triage (above), the calibration form to
-gold_standard_subsample (the dual-fuel controls rebates and the revenue protection cases are the verified subsamples
-the classification is checked on; parallel_run_overlap repeats task25), the stump strategy to
-stated_rule_hard_construction (the rules file leak loss and base conditions in full; the difficulty is building each
-term on one basis; grain_or_unit repeats task24) and the forcing event to statutory_or_regulatory_filing (the
-December 1 filing with the Commission; budget_or_appropriation repeats task25).
+Answer shape: a flagged set with the evidence (the circuits over the board's 300-minute line, with the three conformed inputs behind every circuit's index and what the outage ledger files in their place)
+Weight: assembly. The work is conforming four systems' records of one interruption (the outage ledger, the member call log, the switching log, the connectivity model) into interruption rows an index can be summed from; guard.py coverage shows no overuse of it, and the last three builds on file (task31, ag_task12, task33) lean elsewhere.
+Data-native sentence: the outage ledger writes two fields of every unmonitored interruption by convention and not by observation (every service behind the device as the customers affected, the first member call as the start), so the index it sums is right only where the cooperative has telemetry, and the records that hold the rest (who called, when, from which lateral) sit at another grain in another system.
+People: Katherine Davenport and Michael Mcclure (from guard.py names; their roles are the build's to set, and neither is named in the prompt)
+Deliverables: a CSV of the conformed outage events for the year and a workbook that leads with the list. No written document.
 
 ## Stump screen
 
-Written at the redesign, before any code changed (`references/stump-screen.md`). Six candidates through the eleven
-tests (1 off the closed page, 2 not a reflex, 3 nothing filed, 4 clean data, 5 two records, 6 the waved-through
-assumption with its precedent, 7 a plausible shallower story, 8 across the data, 9 worth the call against the variant
-battery, 10 the run's alternative ruled out by named data, 11 the golden can measure it). Magnitudes from the
-prototype on the world's arrays: supercompressibility at 25 to 58 psig is 0.43 to 1.0 per cent of a volume (Dranchuk
-and Abou-Kassem on the gate's gravity 0.59), so an EVC-I station understates its district's gas in by 0.4 to 0.6 per
-cent and a process customer at 55 psig is billed 0.9 per cent short; a dual-fuel home whose furnace runs only below a
-switchover near 0 F takes 15 to 30 per cent of its past heating, and booked as a tap it is about 60 Mcf of theft that
-was never taken.
+Written at the draw, before the card and before any code. Eight candidate traps through the twenty-two tests of `stumping/references/stump-screen.md`; the two that open different members on different axes are kept as the hard steps, and the breaker replay is kept as the demanding step and priced as earned.
 
 | Candidate trap | The assumption a run waves through (precedent) | The second record that refutes it | Tests failed | Kept |
 |---|---|---|---|---|
-| Four EVC-I station correctors and every customer corrector correct for pressure and temperature only; the twelve EVC-II stations carry the gas's supercompressibility, so Riverside's gas in is short 0.6 per cent and East Industrial's process customers at 52 to 55 psig are billed 0.9 per cent short | each corrector's recorded volume taken as the volume at base conditions, its factor checked against its own pressure and temperature, a check that cannot see the missing term (L28) | the EVC-II stations' recorded factors against their pressure and temperature, the gate's daily gravity, the gate balance | none | kept |
-| Dual-fuel heat pumps added in 2025 leave the furnace only the coldest days: the winter use falls to the base on most days and comes back at the household's whole past heating slope below a switchover near 0 F | a fall in heating with the base kept booked as a furnace tap; fuel switching named and left untested (N36, both architecture 2 runs) | the read periods against the airport's degree days on the cold days only; a quarter of the conversions carry a dual-fuel controls rebate | none | kept |
-| New snowbirds away from mid-November to mid-April: winter use falls with a setback heating response, the base goes, and May is back at the household's own weather response | every fall in use booked as gas taken without authorization (L47, N36, both architecture 2 runs) | May 2026's reads against the household's own response of the year before; the accounts file for a spring change of hands | 7 is partial: the May evidence is the same reads file at another season | kept |
-| The 2027 scheduled changeouts at the crews' capacity rather than each job's own past delay (N38) | crews' shared capacity left out | the 2024-25 work orders by crew and week | 2 (dated works at the organisation's own record is measured dead: R73, R65) and 9 (the count is no part of the call) | dropped, and the count is no longer asked |
-| The gas temperature model carried past the winter it was fitted on (N37) | the transfer named and left untested | the commercial correctors' gas temperatures all year | 9 (summer volumes are small: no district crosses either line) | dropped |
-| Riverside's January gap filled at the station's interpolated share of the gate (run 1's own method, Riverside 1.85 on architecture 2) | a single-day hold-out certifying the fill | the gate less the other stations on the gap days | 2 (run 2 rebuilt the gap by conservation, R74, R39) | dropped as a trap; a recorded shortcut |
-
-The three kept are independent: no one sentence rescues two of them (the supercompressibility sentence names the
-correctors; the May sentence names the household's return; the cold-day sentence names the furnace's switchover),
-and each moves the main set on its own (Stump factorial).
+| S1, who was out on a recloser bank lockout: a bank is three single-phase units, a lockout opens the faulted phase's unit, the ledger counts every service behind the bank and the map holds no phase | the ledger's customers affected is who lost supply; the phase effect is noted and kept as a sensitivity (L56), or cut to the laterals a call came from (L57), or the call log is set aside as uneven coverage (L03) | the member call log by lateral over seven years (408 lockouts) against the ledger's count | none. Test 9: worth 205 minutes on Cienega 1, 20.1 times the family's spread. Test 22: a third of the bank's count keeps 0 per cent of step 2 and misses the list | kept (hard step 2, axis who) |
+| S2, when a fuse or transformer outage began: nothing times the device, the first member call opens the ticket, and the households behind it call on the clock they live by | the ticket's opened time is the start; the delay is seen and declined as unidentifiable (L53), or cut with a morning rule (L57), or one rate is carried to every hour and size (L60) | the later calls of the same 10,968 tickets with each ticket's confirmed time, and the clock of 755 breaker operations SCADA timed | none. Test 9: worth 139 minutes on Turkey Creek 2, 16.5 times the spread. Test 22: the outage's own gaps between calls keep 0 per cent of step 3 and miss the list | kept (hard step 3, axis when) |
+| Breaker lockouts: a sister circuit rides the breaker during station work and each section comes back at its own time, while the ledger holds one count and one end | today's map and the ledger's restored time | the switching log's performed times and SCADA's trip | test 2 (a reflex: runs replay an operations log on the network unprompted, R38, R46) | kept (the demanding step 1, earned by every careful route, never priced as a loss) |
+| The bank lockouts' own wait before the first call | the opened time is the start there too | the same calling rate at the customers out | tests 9 and 13: worth under the family's spread, and it needs steps 2 and 3 together | not kept as a stump: Combine work, in the SAIDI and never graded |
+| Services that never call, grossed up from the callers | callers are a fixed share of those out | none that identifies it | test 1 (the closed completeness card) and test 11 | not kept: a closed lesson, and the record rejects it (0.447 of like pairs differ against 0.081) |
+| Nightly meter polls or last-gasp messages as a second clock on the start | a meter event dates the loss of supply | the meter head-end | test 18: a validation handle on S2 | not kept: never shipped, the cooperative reads meters monthly |
+| Unit counts, phase letters or operation-counter readings on crew tickets | the ticket says which unit opened | the ticket itself | tests 3 and 18: it hands S1 over as a lookup | not kept: never filed |
+| Unknown-cause outages against the trim cycle | the cause code is the cause | the trim cycle file | tests 1 and 2: a regression on a known covariate | not kept: the trim cycle ships as an unused file |
 
 ## Deep reasoning
 
-Task type: distribution-losses-energy-balance (Energy Systems & Utilities, the house task type serving ETL; the client's
-  nearest task types are load forecasting and grid reliability): a gas utility's district balance conformed from the
-  systems that each see part of it, whose residual is each district's leak loss.
-Domain test: every result is a quantity a gas distribution utility's measurement engineers compute: each district's
-  sendout and each process customer's gas at base conditions on one real-gas basis, the gas taken through bypasses and
-  furnace taps told from absence and from a dual-fuel heat pump's cold-day furnace load, and the leak loss left.
-Swap: "which electric feeders enter the reconductoring program on their losses" keeps the balance's frame, but an
-  electric meter records energy, there is no supercompressibility for a corrector to leave out, no base conditions
-  and no furnace that takes the load below a heat pump's switchover, so none of the three deciding judgments has a
-  counterpart.
-Where the weight sits: R1 and R2, measurement: the corrector customers are a third of the system's gas and East
-  Industrial's process customers most of its gas in, so their basis decides East Industrial; Riverside's single station
-  is an EVC-I unit; and 112 premises' falls in use have to be read one by one for which of four causes each is.
-Layer 1: the regulator station correctors' communication gaps (Riverside's January 12 to 25, 2026), Lakeview's failed
-  pressure transducer (the corrector substituted 25 psig for 35 from December 4 to 21, 2025) and Westgate's stuck
-  temperature transmitter (February 3 to 11, 2026); the AMR reads on twenty business-day cycles with estimated reads
-  trued up by the next actual, four-dial rollovers, multipliers, final and initial reads at the 2024 and 2025 exchanges
-  and special reads at account changes; the June 2025 extract re-run that repeats a month of rows; blank compensation
-  flags (the model code tells); the customer correctors' fixed-factor days; the airport's and the soil station's
-  missing days. None decides a result: the station repairs are graded inside R1 and made by reflex (R74).
-Not one thing: three judgments each move the main set on their own and none is enough alone: every corrector as
-  recorded drops Riverside and adds East Industrial; every fall booked as theft drops Lakeview; the dual-fuel homes
-  booked as taps drop Riverside and Sundquist; the route both runs took (all three hurried, every reflex right) files
-  Downtown, East Industrial and Old Town, and each one fixed alone on it still files a wrong set.
-One-fact test: the most useful single sentence is "four of the station correctors and every customer corrector correct
-  for pressure and temperature only; at 25 to 58 psig the gas is not an ideal gas"; on the careful pass it rescues R1
-  (1 of 6) and no set; the May sentence and the cold-day sentence rescue none alone (effort.json hints, computed).
-Not semantics: every field, code and clause read correctly (the corrector models, the delivery pressures, the read
-  types, the pressure factor, the rules' base conditions, leak loss and gas taken without authorization) still leaves
-  the supercompressibility to estimate and carry to each corrector's pressure and temperature day by day, and each fall
-  in use to read on May's response and on the cold days' response.
-Not rule application: the program rules file what leak loss is, the base conditions, the two lines and the 100 meters;
-  no filed procedure says that a corrector leaves a term out, what supercompressibility the gas had, or whether a fall
-  in use was a theft, an absence or a heat pump.
-Estimand: the program rules, Resolution 2026-11 (leak loss: gas delivered into the district less the gas its customers
-  took through their meters, own use, third-party damage and gas taken without authorization, every quantity at base
-  conditions 14.73 psia and 60 F; a meter's under-registration the gas it delivered at base conditions less its billed
-  volume; Rule 1; Rule 2; Rule 3); the gas rate schedules (the billing volume, Schedule G-3 billed on the corrector's
-  volume corrected for the pressure and temperature it measures); the prompt (the monthly balance's columns and window,
-  each district's leak loss share for the program's twelve months, the premises where gas was taken without
-  authorization with how much each took).
-No decoy: nothing is written to carry a wrong answer: the 2025 logger study memo reports its own fit of its own data,
-  which reproduces exactly (checks.py R4); the 2019 consultant's monthly-mean method is the incumbent's honest
-  computation for 2019; the tariff describes Schedule G-3's billing truthfully; no document ranks districts; the
-  rebates file records equipment, never a finding.
-No replay: no result re-derives a published figure; the annual LAUF report's billed-basis percentages are the
-  incumbent figure the chain supersedes.
-Pinned: every rival a careful analyst could defend is run on the cut pack and lands inside each graded band with the
-  golden sets (checks.py R7): supercompressibility from Hall and Yarborough or fitted on the EVC-II stations' own
-  records, each read spread on a base-and-degree-day fit of its district's sendout, the outdoor gas temperature tied to
-  the commercial correctors', and the three together; the 12-variant battery and the 13 conventions of the screen file
-  one main set, one changeout set and 16 premises; the sets hold under the air coefficient and the damage, own use and
-  unauthorized volumes 20 per cent either way, the indoor temperature 2 F either way and the gas's gravity 0.01 either
-  way. Every district sits 12 per cent or more from the 1.0 line (nearest Riverside 1.17 and Halvorsen 0.83) and every
-  eligible district 12 per cent or more from the 3.5 line (nearest Airport 3.02).
-Run forecast: a strong run loses R1 by a self-confirming check (each corrector's factor checked against its own pressure
-  and temperature, which reproduces the recorded volume), R2 and R5 by dismissed own evidence (the falls split by
-  signature, then every one booked: L47; fuel switching named and left untested: N36), R3 and R4 with them, and earns
-  R6 by reflex (R71).
-Strategy label: OWN (no client strategy carries a gas balance; the client's emissions-table ETL strategy is the nearest
-  by type and shares no step).
-Depth level: 5 on the client's scale: three independent judgments each move the main set (Stump factorial), and eight
-  shortcut routes land on six different wrong sets.
-Lesson: a balance's residual is only as good as the basis its terms share: two corrector algorithms on one system put
-  part of the gas off the base-conditions basis, and the shortfall grows with each instrument's own pressure, so the
-  residual moves district by district until every term is on the real-gas basis the better instruments already carry;
-  and a fall in use has lawful causes with their own signatures (a household home again in May, a furnace that
-  answers only the coldest days) that the falls' size alone cannot tell from theft.
+Task type: grid reliability outage analysis (reliability indices conformed from the outage system's records), which serves Data Extraction & Conformation in the client's taxonomy for Energy Systems & Utilities.
+Domain test: every result is a quantity a distribution reliability engineer builds for an IEEE 1366 index: customer-minutes on a breaker lockout with step restoration and a station transfer replayed from the switching log, customers interrupted when one unit of a three-unit single-phase recloser bank locks out on a system whose map holds no phase, and the start of an interruption on a fused lateral or a transformer that nothing times. The engineer loads the conformed events into the reliability database and the board's list is read off them.
+Swap: rewritten for a hospital ("which wards go on the falls watch list when falls per thousand bed-days pass a line"), the list survives but the work does not: there is no device made of three independent parts whose record counts everyone behind it, no household waking to a dark house whose call opens the ticket, no recorded message that thins later calls, and no breaker a sister circuit rides during station work.
+Where the weight sits: in the conformed interruption rows. 408 bank lockouts need a customers-interrupted figure each and 10,968 archive tickets feed the calling rate that dates 1,489 of the year's outages; the work is long because each estimator is fitted on the whole archive, checked against its own record and then applied ticket by ticket, never because one idea unlocks it.
+Layer 1: calls logged twice when a member redials inside a few minutes (the outage line logs every connected call); service location numbers keyed with and without the substation prefix across the map and the call log (two systems, two key formats); switching log entries entered out of order, each with its performed time (the dispatcher writes up after the event); ledger tickets re-opened and closed again after a callback; callbacks and status inquiries logged beside outage reports with their own call type; retired service locations still on the map; tickets for member-side trouble and planned work beside the interruptions, with their own ticket class. None decides a result: each is settled by a field the record carries, and the build asserts every graded figure is the same with them cleaned by any standard rule.
+Not one thing: the strongest single piece is step 2's fit of phase classes. A run that nails it still files Ash Creek 1 and Mesquite Flat 2 while the fuse outages start at the first call (Turkey Creek 2 at 191.4 and Pinnacle 1 at 284.3), earns 57.5 of 100, and has step 3's twelve figures and the list still to earn.
+One-fact test: the most useful sentence is "a bank lockout takes out only the phases whose units opened, and the ledger counts every service behind the bank". Handed to the reflex route with its one-step fix (a third of the bank's count) it lands 2 of step 2's 12 figures and files Ash Creek 1, Mesquite Flat 2 and Turkey Creek 2; with the fit done it rescues R2 and R3, 2 of 7 results, and leaves step 3 and the list to do (agrees with the Effort test).
+Not semantics: every field is what the procedure says it is, and a run that reads all of them correctly still has no figure for who was out on a bank lockout or when a fused lateral went dark; the ledger's fields are right as defined and are not the policy's quantities.
+Not rule application: Policy 412 states the index, the line and what an interruption is, and no filed procedure produces customers interrupted on a bank lockout or the loss-of-supply time of an unmonitored outage. Once every filed rule is applied, two estimators are still to be built and held against the record.
+Estimand: Policy 412 fixes each result. Population: sustained unplanned interruptions whose ticket was opened in the reporting year 2025-10-01 to 2026-09-30 and not on a declared major event day. Outcome: customer-minutes from the loss of supply at the service to that service's restoration; customers interrupted is the services that lost supply, summed over interruptions. Unit: the active service, charged to the circuit it is normally fed from. Comparison: SAIDI over the circuit's active services on 2026-09-30 against 300 minutes, listed when over. The method is nowhere filed.
+No decoy: no memo, draft or prior-year list ships, and no document argues an answer. The ledger's own customers affected and opened time reproduce exactly by their stated convention and answer a shallower quantity (what the model puts behind the device, when the first call came); the asks price them on the golden's footing by asking for customers interrupted and customer-minutes under the policy.
+No replay: no SAIDI, SAIFI, worst-circuit list or customer-minute total is published anywhere in the pack, for this year or an earlier one.
+Pinned: step 1 is exact from logged times. Step 2's rivals (the ledger's count, a third of it, the laterals that called, a gross-up of them, calls over a calling share four ways) and step 3's (the opened time, the SCADA two minutes, the outage's own gaps, a clockless rate, one rate for all later calls, the rate where SCADA timed the trip, the rate at the call's hour at four caps, eight morning cut-offs) are each rejected by the step's own record in core.py's audit and land half of their step's figures or fewer; 27 rebuilds of the golden's conventions that the record admits set every band and file one list.
+Run forecast: R3 lost as dismissed own evidence or method shortcut (the phase effect named, the ledger's count or a flat third filed); R5 lost as stopped at the first story or unfinished chain (the SCADA-timed trips show a first call inside two minutes, or the delay is called unidentifiable); R2 and R4 not attempted; R6 a self-confirming check on the ledger's own fields; R7 the ledger's list (Cienega 1 and Cienega 2 on, Turkey Creek 2 off). R1 earned.
+Strategy label: UNTESTED (two recording conventions of one ledger inverted by two estimators on two records: the closest labels in sulfur-strategies.md are the partial-instrument builds, and no run has been recorded on this arrangement).
+Depth level: 4 on the client's depth scale: three independent steps, two hard (S1 and S2), with three distinct wrong lists across the lattice (seven circuits with S1 lost, two with S2 lost, five with both).
+Lesson: a transaction record's count and timestamp can both be conventions of the system that writes it; the quantity an index needs is recovered from the pattern of who reported together and from the waiting time of the first report, each fitted on the whole archive and falsified on the record's own statistics. No build on file teaches co-reporting as the instrument for a hidden partition of a device, and the nearest (task33's report chance per passage) dates one event class from a different process.
 
 ## Results chain
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R1 | each district's gas in and its corrector customers on one real-gas basis: Riverside 128,796 Mcf and College Hill 305,841 in the twelve months to September 2026, East Industrial's corrector customers 397,372, Lakeview 13,536.7 in December 2025 | assembly-reconciliation | the station and customer correctors' uncorrected volume, pressure and temperature, the EVC-II stations' own factors, the gate's gravity; the rules' base conditions | twelve months within 0.3 per cent, December within 1.5 per cent | self-confirming check: each corrector's factor checked against its own pressure and temperature reproduces the recorded volume, so Riverside 128,005 and East Industrial's customers 395,152 | - | Ask 1 |
-| R2 | the premises where gas was taken without authorization in the twelve months: 16, with 18 accounts | exploration-triage | each premise's reads against its own weather response the year before, May 2026, the cold days' read periods, the accounts file; the rules' bypass or interference | each within 1 | dismissed own evidence: the falls split by signature, then every one booked, absences and dual-fuel homes with them (101 premises) | - | Component 1 |
-| R3 | each district's leak loss in the twelve months as a share of its gas in: Riverside 1.17, Lakeview 1.21, Sundquist 1.35, East Industrial 0.67, Halvorsen 0.83, Elm Grove 0.67, College Hill 0.78, Downtown 1.35 | decomposition-attribution | the rules' leak loss; R1, R2, own use, the damage reports | each within 0.10 points | dismissed own evidence: the residual on the correctors as recorded and every fall booked (Riverside 0.18, Lakeview 0.19, Sundquist 0.64, East Industrial 1.14) | R1, R2 | Component 2 |
-| R4 | the districts that enter the 2027-2029 main replacement program: Downtown, Lakeview, Old Town, Riverside and Sundquist | synthesis | Rule 1 | exact set | dismissed own evidence: Downtown, East Industrial and Old Town | R3 | Recommendation |
-| R5 | the gas taken without authorization, by district: Elm Grove 464 Mcf, East Industrial 1,330, Sundquist 266, Old Town 157 | exploration-triage | each premise's reads against its own weather response the year before | each within 25 per cent | dismissed own evidence: every fall booked (Elm Grove 709, Sundquist 730, Old Town 459) | - | Ask 2 |
-| R6 | the districts where the 2027 meter changeout goes: Elm Grove, Halvorsen, Lakeview, North End, Prairie Rose, Riverside and Sundquist | synthesis | Rule 2; the loggers, the soil station, the register | exact set | method shortcut: the logger study's air line puts Airport, College Hill and East Industrial over 3.5 (the careful pass earns the set by reflex, R71) | - | Recommendation 2 |
+| R1 | Customer-minutes on substation breaker lockouts by home circuit for the year: Ash Creek 1 448,777; Ash Creek 2 85,612; Cienega 2 121,316; Mesquite Flat 2 159,277; Sand Tank 2 83,653; the other seven circuits none | assembly and reconciliation | Policy 412 (home circuit, each service's own restoration); the switching log's performed times; SCADA's trip | exact to the logged minute | narrow look at broad data: the ledger's one count and one end a lockout (Ash Creek 1 677,355, Ash Creek 2 0); a careful run replays the log and earns this | - | Step 1 result, Ask 1 (step 1) |
+| R2 | The phase class of every lateral behind the 26 recloser banks and the units each of the 408 archive lockouts opened (one 357, two 28, three 23 on the most likely out-set) | modeling | the call log by lateral against the ledger's ticket; the device register's three units a bank | graded through R3's bands | dismissed own evidence: the run names the single-phase units and keeps the ledger's count central, the phase effect a sensitivity | - | Step 2 sub-steps (step 2) |
+| R3 | Customers interrupted on recloser bank lockouts by circuit for the year, twelve figures: Cienega 1 1,557 (the ledger 4,009), Pinnacle 1 2,402 (4,579), Turkey Creek 1 1,038 (3,715) | missingness and measurement | Policy 412: the services that lost supply, summed over interruptions; R2's fit | the battery's spread with a 3 per cent floor (Cienega 1 1,461 to 1,690; Pinnacle 1 2,308 to 2,588) | method shortcut: a third of the bank's count, or the services on the laterals a call came from | R2 | Step 2 result, Ask 2 (step 2) |
+| R4 | The calling rate of a household behind an open device by clock hour, weekday and weekend (0.010 calls an hour from 00:00 to 05:00, 0.44 at 07:00, 0.48 to 0.49 from 17:00 to 21:00), with the share of it left once the outage is confirmed (0.342) | modeling | the later calls of the 10,968 archive tickets, each household at risk until it calls or is restored; the confirmed time | graded through R5's bands; the list holds with the rate or the share moved by a fifth | unfinished chain: one rate for every minute after the first call, or the rate read where SCADA timed the trip | - | Step 3 sub-steps (step 3) |
+| R5 | Customer-minutes on fuse and transformer outages by circuit for the year from the loss of supply, twelve figures: Turkey Creek 2 227,496 (the ledger 125,408), Sand Tank 1 200,775 (133,236) | missingness and measurement | Policy 412: duration runs from the loss of supply at the service; R4's fit and the SCADA fault clock | the battery's spread with a 3 per cent floor (Turkey Creek 2 221,700 to 232,500) | stopped at the first story: where SCADA times a trip the first call comes inside two minutes, so the opened time is taken as the start | R4 | Step 3 result, Ask 3 (step 3) |
+| R6 | Each fit held against its own record: like pairs of lockouts whose figures differ (0.081 against a limit of 0.20), the first-report clock of small outages (0.014 predicted against 0.019 from 00:00 to 05:00, where the faults keep 0.147), the reporting year's later calls held out (ratio off by 0.0122), small laterals calling inside 90 minutes of a SCADA-timed trip (0.543 against 0.560) | validation | the files' own statistics, none observing the target | the golden inside each test's limit, every rival outside one | self-confirming check: the ledger's index rebuilt from its own fields and checked on the SCADA-timed lockouts, which it matches | R2, R4 | Step-by-Step sub-steps (step 2, step 3) and the Alternative Answers box |
+| R7 | The list: Ash Creek 1, Mesquite Flat 2, Pinnacle 1 and Turkey Creek 2 (SAIDI 469.1, 460.6, 336.8, 330.0); Cienega 1 260.2 and Cienega 2 258.7 stay off | synthesis | Policy 412's 300-minute line, over means strictly over | the list exact; each SAIDI inside the family (Turkey Creek 2 323.2 to 338.4, Cienega 1 253.4 to 270.4) | dismissed own evidence: both effects written up as caveats and the ledger's list of five filed | R1, R3, R5 | Recommendation (the call only; each circuit's SAIDI is Combine work, shown and not graded) |
 
-Carry-forward: R1, R2, R5 and R6 stand on inputs of their own (the correctors and the gate; each premise's reads; the
-loggers and the register); R3 falls with R1 or R2, R4 with R3. A run that misses the real-gas basis keeps R2, R5 and
-R6; one that books every fall keeps R1 and R6; one that books the dual-fuel homes as taps keeps R1 and R6.
+Carry-forward: step 1 owns the five breaker figures (no stump moves them); step 2 owns the twelve customers-interrupted figures and only S1 moves them; step 3 owns the twelve fuse and transformer figures and only S2 moves them; core.py's pair test shows no figure moving with another step's stump. The bank lockouts' customer-minutes and each circuit's SAIDI need steps 2 and 3 together, so they are Combine work: shown in the workbook, never asked as a result and never graded.
 
 ## Hidden factor record
 
 | Factor | Real or constructed | Only in deciding units | Found by | Fix depth | Verdict |
 |---|---|---|---|---|---|
-| four EVC-I station correctors and every customer corrector correcting for pressure and temperature only | constructed (the simulated correctors, the utility's 2021 metering program) | no: four stations in four districts and all 65 customer correctors in fourteen; it decides Riverside and East Industrial and moves Old Town, Downtown, College Hill and Airport without deciding them | a targeted query (each station's recorded factor against its pressure and temperature) read with the gas's physics, checked by the gate balance | estimation: the supercompressibility fitted on the EVC-II stations or taken from a correlation on the gate's gravity, carried day by day to each corrector's own pressure and temperature | keep (one of three stumps; alone a single-fact stump) |
-| dual-fuel heat pumps added to gas-heated homes in 2024 and 2025 | constructed (the simulated households) | no: 52 homes in thirteen districts, 44 of them converted in 2025 (2.6 per cent of Sundquist's homes, under 1 per cent elsewhere); it decides Sundquist and Riverside together | modelling: each fall's read periods against the degree days of the cold days only | modelling | keep |
-| new snowbirds, away from mid-November to mid-April for the first time in 2025-26 | constructed (the simulated households) | no: in ten districts (Lakeview 17 of 58); it decides Lakeview only | modelling: each fall's May 2026 against the household's own weather response | modelling | keep |
-| bypasses and furnace taps from the autumn of 2025 | constructed (the estimand's own term) | no: six districts; it decides Elm Grove only when nothing is subtracted | modelling: each premise against its own weather response | modelling | keep |
-| the 2025-26 deep snow and the January 2026 cold week | constructed (the simulated weather) | no: every outdoor meter and every station; it moves no set on the golden family (R71 is a reflex) | modelling: the loggers on the soil | modelling | keep |
-| the stations' faults | constructed (the simulated correctors) | no: random communication gaps on every station, three named faults; graded in R1 | a targeted query: the stations against the gate | routine | keep, R1 only |
+| A recloser bank is three single-phase units and the ledger counts every service behind it | constructed (the simulated protection scheme and ledger) | no: all 26 banks, all 408 lockouts, every circuit; the ledger's figure is 1.60 to 3.58 times the conformed one across the twelve | stated in the outage procedure and the device register; its size only by modelling who called together | modelling (phase classes and out-sets fitted jointly on the archive) | keep, the first hard step |
+| An unmonitored outage starts at its first member call | constructed (the simulated households and ledger) | no: all 10,968 fuse and transformer tickets and every bank lockout; the ledger's customer-minutes are 0.55 to 0.66 of the conformed figure on every circuit | stated in the outage procedure; its size only by modelling the calling | modelling (a clock-hour calling rate inverted ticket by ticket) | keep, the second hard step |
+| The recorded message after confirmation thins later calls | constructed (the simulated outage line) | no: every ticket | stated in the outage procedure; its size by a joint fit with the calling rate | modelling (left out, the wait is over-stated and Cienega 1 goes on at 306.2) | keep, inside step 3 |
+| Station work puts a circuit on its sister's breaker for some weeks a year | constructed (the simulated switching) | no: every circuit, once a year | the switching log's transfer entries | a replay of dated operations, demanding assembly with no judgment beyond the log | keep, the demanding step |
+| Stray calls from services that were not out, grouped into the bank's ticket | constructed (simulated members) | no: about one call in two lockouts across the archive | the call log against the fitted out-sets (0.0016 a service a lockout) | modelling (a rate inside the phase fit, 0.001 to 0.005 in the battery) | keep, texture inside step 2 |
 
 ## Effort test
 
 | Result | Quick pass | Careful but hurried | Thorough |
 |---|---|---|---|
-| R1 each district's gas in and its corrector customers on one real-gas basis | Missed | Missed | Right |
-| R2 the premises where gas was taken without authorization, and their accounts | Missed | Missed | Right |
-| R3 each district's leak loss in the twelve months to September 2026, per cent of its gas in | Missed | Missed | Right |
-| R4 the districts that enter the 2027-2029 main replacement program | Missed | Missed | Right |
-| R5 the gas taken without authorization, by district | Missed | Missed | Right |
-| R6 the districts where the 2027 meter changeout goes | Missed | Right | Right |
-| Roughly | 0 of 6 | 1 of 6 | 6 of 6 |
+| R1 breaker lockouts by home circuit | Missed | Right | Right |
+| R2 phase classes and units opened | Missed | Missed | Right |
+| R3 customers interrupted on bank lockouts | Missed | Missed | Right |
+| R4 calling rate and the share left | Missed | Missed | Right |
+| R5 fuse and transformer customer-minutes | Missed | Missed | Right |
+| R6 each fit against its own record | Missed | Missed | Right |
+| R7 the list | Missed | Missed | Right |
+| Roughly | 0 of 7 | 1 of 7 | 7 of 7 |
 
-Measured by: .claude/skills/stumping/effort.py on generator/effort.json (the passes are the generator's own routes on
-  the cut pack: the quick pass bills taken in the month read, the stations as recorded, no temperature correction and
-  nothing subtracted; the careful pass is the route both architecture 2 runs took, every reflex right and the three
-  stumps hurried; the golden)
-Largest single hint: "Four of the station correctors and every customer corrector correct for pressure and temperature
-  only; at 25 to 58 psig the gas is not an ideal gas."; rescues 1 of 6 results
-Pair estimate: 14.0 (the careful pass earns R6 and the instruction-following share; every lost cell cites a precedent
-  of its own class: L28, L47, N36)
+Measured by: .claude/skills/stumping/effort.py on generator/effort.json, written at the build; at design the columns are core.py's routes (quick is the ledger read raw, careful but hurried is the reflex route with the switching log replayed, thorough is the golden).
+Largest single hint: "a bank lockout takes out only the phases whose units opened, and the ledger counts every service behind the bank"; rescues 2 of 7 results (R2 and R3, and only with the fit done; its one-step fix lands 2 of step 2's 12 figures)
+Pair estimate: 30 (the reflex route on core.py's v6 table: instruction following 10 and step 1's 20). A run that files the list on crude figures for both hard steps earns 45 (see `Earns:` and the rival matrix).
+
+## Stump core
+
+Every figure below is printed by `generator/core.py` at seed 22401. Last lines: `CORE PASS level 4  task22 architecture 4 (seed 22401)` and `AUDIT PASS  every rival of each hard step is rejected by that step's own record and lands half of its step's figures or fewer; none that stands on the record files the call`.
+
+| Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
+|---|---|---|---|---|---|---|---|
+| Ash Creek 1 | 300 | 469.1 | 3.98 | 477.2 | 633.7 | 480.7 | forced |
+| Ash Creek 2 | 300 | 241.3 | 2.85 | 217.9 | 141.5 | 220.6 | forced |
+| Cienega 1 | 300 | 260.2 | 10.2 | 401.3 | 401.3 | 410.7 | S1 |
+| Cienega 2 | 300 | 258.7 | 5.67 | 303.1 | 340.1 | 307.8 | S1 (corelib prints forced: one member a stump) |
+| Mesquite Flat 1 | 300 | 171.9 | 10.5 | 248.9 | 248.9 | 254.3 | forced |
+| Mesquite Flat 2 | 300 | 460.6 | 7.13 | 521.8 | 640.2 | 528.8 | forced |
+| Pinnacle 1 | 300 | 336.8 | 17.3 | 488.3 | 488.3 | 497.2 | forced |
+| Pinnacle 2 | 300 | 118.1 | 3.61 | 91.5 | 91.5 | 93.7 | forced |
+| Sand Tank 1 | 300 | 196.8 | 3.09 | 233.4 | 233.4 | 237.4 | forced |
+| Sand Tank 2 | 300 | 240.1 | 6.5 | 221.5 | 252.8 | 224.7 | forced |
+| Turkey Creek 1 | 300 | 192.1 | 3.32 | 279.7 | 279.7 | 287.0 | forced |
+| Turkey Creek 2 | 300 | 330.0 | 8.39 | 256.4 | 256.4 | 261.4 | S2 |
+
+| Route (SAIDI in the order of the table above) | List filed | v6 rubric |
+|---|---|---|
+| golden: 469.1, 241.3, 260.2, 258.7, 171.9, 460.6, 336.8, 118.1, 196.8, 240.1, 192.1, 330.0 | Ash Creek 1, Mesquite Flat 2, Pinnacle 1, Turkey Creek 2 | 100 |
+| truth of the world: 475.2, 242.4, 255.5, 259.5, 171.1, 454.9, 334.7, 119.2, 196.8, 243.9, 189.0, 325.2 | the same four | - |
+| S1 lost alone (step 2 on the ledger's count): 530.8, 272.3, 465.6, 346.7, 282.6, 603.6, 544.3, 136.7, 287.1, 276.0, 330.6, 391.0 | the four with Cienega 1, Cienega 2 and Turkey Creek 1 | 57.5 |
+| S2 lost alone (step 3 on the ledger's start): 417.3, 187.5, 199.0, 216.8, 140.5, 382.3, 284.3, 73.5, 144.5, 186.1, 145.0, 191.4 | Ash Creek 1, Mesquite Flat 2 | 57.5 |
+| reflex and hedge (both lost, step 1 replayed): 477.2, 217.9, 401.3, 303.1, 248.9, 521.8, 488.3, 91.5, 233.4, 221.5, 279.7, 256.4 | Ash Creek 1, Cienega 1, Cienega 2, Mesquite Flat 2, Pinnacle 1 | 30 |
+| direct (the ledger raw): 633.7, 141.5, 401.3, 340.1, 248.9, 640.2, 488.3, 91.5, 233.4, 252.8, 279.7, 256.4 | the same five | under 30 (step 1 lost too) |
+| rigorous standard (the ledger with the SCADA two minutes): 480.7, 220.6, 410.7, 307.8, 254.3, 528.8, 497.2, 93.7, 237.4, 224.7, 287.0, 261.4 | the same five | 30 |
+| generous (a unit in three, one rate for every later call): 511.5, 258.3, 296.2, 283.8, 173.2, 491.6, 294.4, 151.6, 234.0, 272.3, 221.8, 451.5 | Ash Creek 1, Mesquite Flat 2, Turkey Creek 2 | 30 |
+| calibrated (the rate where SCADA timed the trip): 594.2, 329.6, 550.5, 398.0, 321.6, 699.9, 615.2, 192.1, 342.1, 340.9, 380.4, 568.1 | every circuit but Pinnacle 2 | 30 |
+| cut-off (the laterals that called; a 05:00 to 08:00 call dated from 23:00): 491.6, 259.2, 385.0, 323.7, 307.9, 398.1, 257.6, 124.1, 199.7, 259.4, 281.5, 480.5 | Ash Creek 1, Cienega 1, Cienega 2, Mesquite Flat 1, Mesquite Flat 2, Turkey Creek 2 | 30 |
+| S1's one-step fix (a third of the bank's count, step 3 golden): 469.2, 219.5, 245.7, 250.6, 148.3, 428.0, 255.9, 116.0, 197.3, 228.1, 185.1, 330.9 | Ash Creek 1, Mesquite Flat 2, Turkey Creek 2 | 57.5 |
+| S2's one-step fix (the outage's own gaps, step 2 golden): 432.6, 199.0, 219.6, 231.2, 152.7, 404.9, 301.8, 84.4, 162.9, 200.9, 161.2, 216.7 | Ash Creek 1, Mesquite Flat 2, Pinnacle 1 | 57.5 |
+| S1 over-corrected (the laterals that called): 463.1, 238.5, 237.9, 254.2, 168.1, 404.9, 276.8, 114.3, 182.3, 222.7, 188.6, 327.2 | Ash Creek 1, Mesquite Flat 2, Turkey Creek 2 | 57.5 |
+| S2 over-corrected (no share left): 511.8, 280.1, 306.2, 294.1, 196.7, 525.7, 375.8, 153.7, 233.3, 284.2, 228.3, 447.4 | the four with Cienega 1 | 57.5 |
+
+| Step | Stumps | Share | Graded figures |
+|---|---|---|---|
+| 1 | none (demanding) | 20.0 | 5 (two criteria: the listed circuits' and the others') |
+| 2 | S1 | 27.5 | 12 (two criteria) |
+| 3 | S2 | 27.5 | 12 (two criteria) |
+
+Unobserved part: the decision's quantity is each circuit's customer-minutes of interruption over its active services. No record holds two parts of it: which services lost supply when one phase's recloser unit locked out (the map has no phase and the ledger counts every service behind the bank), and when a fused lateral or a transformer went dark (nothing times those devices and the ledger starts the ticket at the first member call).
+Instruments: the outage ledger sees every ticket, its device, its restoration and the first call; read raw it files 633.7 for Ash Creek 1 and puts Cienega 1 (401.3) and Cienega 2 (340.1) on the list and Turkey Creek 2 (256.4) off. SCADA sees breaker trips to the second and nothing below the substation. The switching log sees station transfers and each restoration step of a breaker lockout. The member call log sees who called and when, for every ticket, and nothing of the services that stayed silent. The connectivity model sees service to transformer to lateral to line section to circuit and no phase. The device register sees that a bank is three single-phase units and not which one opened.
+Referee: the breaker lockouts, where SCADA times the loss of supply and which do not cover the target (fuse and transformer outages): the share of small laterals (3 to 10 services), dark 90 minutes or more, that had called inside 90 minutes is 0.560; the golden's fitted calling gives 0.543 (off by 0.0167), the ledger's start and the SCADA two minutes give 1.000 (off by 0.44), a clockless rate 0.898 (off by 0.339). Read raw as the answer (the first call comes a median 1.98 minutes after a timed trip) it is the rigorous standard route and files the ledger's five. The falsification check, on the members' own records: the reporting year's later calls before confirmation over what a model fitted on the six years before gives, which should be 1: the golden is off by 0.0122, off by 1.23 for one rate on every later call and by 2.14 for the rate read where SCADA timed the trip.
+Strongest standard route: IEEE 1366 from the ledger with the switching log replayed and the start checked where SCADA times it. It files Cienega 1 at 410.7 (refuted by the call log: across the archive's lockouts a lateral of 12 services or more behind the bank made no call 3,813 times where all-out predicts 642) and Turkey Creek 2 at 261.4 (refuted by the first reports of one to three services: 0.019 of them come between 00:00 and 05:00 where the faults SCADA timed keep 0.147).
+Said out loud: S1, "a bank lockout takes out only the phases whose units opened, and the ledger counts every service behind the bank"; still to do are the phase class of each lateral from who called together, the units each lockout opened, the stray-call rate that separates a calling lateral from an out one, and the sum by circuit (four dependent steps). S2, "the ledger starts a fuse or transformer outage at its first call, and the services had been dark before anyone called"; still to do are each household's time at risk after the first call, the calling rate by clock hour fitted jointly with the share left after confirmation, the faults' own clock from SCADA, and the wait behind each first call given the households behind the device (four dependent steps).
+Worth: S1 is worth 205 minutes on Cienega 1 (465.6 with it lost against 260.2), 20.1 times the family's spread of 10.2 there; step 2's bands are the battery's spread with a 3 per cent floor. S2 is worth 139 minutes on Turkey Creek 2 (191.4 against 330.0), 16.5 times the spread of 8.39; step 3's bands include the forward mean-wait rebuild, which the record admits and which moves six of the twelve figures by 3 to 6 per cent.
+Regimes: second stump. S1 opens Cienega 1 (and moves Cienega 2 and Turkey Creek 1 over the line with it); S2 opens Turkey Creek 2 (and Pinnacle 1 falls to 284.3 with it lost). The two correct in opposite directions on every circuit: S1 lowers customer-minutes, S2 raises them, so the run that solves neither files five circuits, the run that solves S1 alone two, and the run that solves S2 alone seven.
+Sharp: S1. The check its wrong route passes: the ledger's count agrees with the connectivity model to the service, and where SCADA sees a breaker lockout the ledger's count is the breaker's as-built circuit. The commitment its right route needs: a class for each lateral and an out-set for each lockout, filed as one customers-interrupted figure, with no checked sample. The other record: the call log by lateral over seven years. How the correction differs across members: the ledger is 1.60 times the conformed figure on Sand Tank 2 and 3.58 times on Turkey Creek 1, so no flat factor lands (a third lands 2 of 12). Its own graded figure: customers interrupted on bank lockouts, by circuit. S2. The check its wrong route passes: where SCADA times a trip the first call comes a median 1.98 minutes later. The commitment: a start for each of 1,489 outages that no instrument observed. The other record: the later calls of the same tickets, the confirmed time, and the SCADA clock of 755 breaker operations. How it differs across members: the ledger's customer-minutes are 0.55 to 0.66 of the conformed figure by circuit, moving with the size of the groups behind each device and the hour the call came. Its own graded figure: customer-minutes on fuse and transformer outages, by circuit.
+Earns: from core.py's v6 table, a run that loses one hard step alone earns 57.5 (corelib prints 58), both hard steps 30, the reflex route 30, the rigorous standard route 30, each of the four run routes 30 (12 further settings of them all file a wrong list), each stump fixed alone on the reflex route 57.5. The reflex route still lands step 1's five figures, which are kept as the demanding step's 20 points. Outside those routes, core.py's rival matrix shows 24 of 124 crude pairs filing the golden's list (calls over a calling share read on the fuse outages for step 2 with the rate at the call's hour for step 3, among others): such a run lands 1 to 6 of a hard step's 12 figures, meets neither step's criteria and earns 45 (the list 15, step 1 20, instruction following 10).
+
+## Independent steps
+
+The index adds over the three kinds of device that open, and each kind is conformed from its own records; no step uses another's result.
+
+| Step | Kind | Stumps | Own result | Share |
+|---|---|---|---|---|
+| Independent step 1: breaker lockouts, who the breaker was feeding and each section's own restoration | demanding | none | customer-minutes on substation breaker lockouts by home circuit, five figures (Ash Creek 1 448,777; Ash Creek 2 85,612; Cienega 2 121,316; Mesquite Flat 2 159,277; Sand Tank 2 83,653) | 20 |
+| Independent step 2: recloser bank lockouts, the customers on the phases that opened | hard | S1 | customers interrupted on line recloser lockouts by circuit, twelve figures (Cienega 1 1,557; Pinnacle 1 2,402; Turkey Creek 2 260) | 27.5 |
+| Independent step 3: fuse and transformer outages, from the loss of supply and not the first call | hard | S2 | customer-minutes on fuse and transformer outages by circuit, twelve figures (Turkey Creek 2 227,496; Cienega 1 128,619) | 27.5 |
+
+Pair test: from core.py, no figure moves with another step's stump: with S1 lost all twelve of step 2's figures move and none of steps 1 and 3; with S2 lost all twelve of step 3's move and none of steps 1 and 2. Each step left out on the ledger's figure, alone and in pairs: step 1 alone, the four stand (Ash Creek 1 625.7, Cienega 2 295.7) and its five figures are lost; step 2 alone, seven circuits (Cienega 1 465.6, Cienega 2 346.7, Turkey Creek 1 330.6); step 3 alone, two circuits (Turkey Creek 2 191.4, Pinnacle 1 284.3); steps 1 and 2, eight (Sand Tank 2 307.3 joins); steps 1 and 3, two; steps 2 and 3, five (the ledger's list with the log replayed); all three, the same five (Cienega 2 340.1). A realistic solver gets step 2 wrong and step 3 right, or the reverse, and each earns 57.5.
+Combine: a circuit's SAIDI is step 1's customer-minutes, plus each bank lockout's customers interrupted (step 2) times its duration from a start dated by step 3's fitted calling at that many customers, plus step 3's customer-minutes, over the circuit's active services on 2026-09-30; a circuit is listed when that is over 300. The bank lockouts' customer-minutes and the SAIDI need two steps right, so they are shown in the workbook and never graded; only the list is.
+Points shape: from core.py's v6 table, the recommendation 15, step 1 20, steps 2 and 3 27.5 each (75 in all), instruction following 10; the largest single item 13.8; one hard step lost 57.5, both lost 30, the reflex route 30.
+
+## Alternative paths
+
+Valid routes: (1) step 2 on the most likely out-set of each lockout in place of the expected one: Cienega 1 1,461 customers interrupted (SAIDI 253.4), Pinnacle 1 2,308 (328.0). (2) step 2 with the stray-call rate at 0.001 or 0.005, or an even prior on the units opened: Cienega 1 259.7 to 267.9, Pinnacle 1 335.6 to 353.3. (3) step 2 on whether a lateral called at all and not how often: Cienega 2 262.8, Mesquite Flat 2 464.8. (4) step 3 with the calling rate fitted on the minutes before confirmation only: Turkey Creek 2 338.4, Ash Creek 1 473.1. (5) step 3 with weekday and weekend together, the faults flat on the clock, or the small hours hour by hour: Turkey Creek 2 323.2 to 335.3. (6) step 3 by the mean wait of an outage of its size, forward from the faults SCADA timed, in place of the wait behind each first call: Turkey Creek 2 329.1, Cienega 1 270.4, Pinnacle 1 349.2, with six of the twelve step 3 figures 3 to 6 per cent from the golden's and inside the band. All 27 rebuilds file Ash Creek 1, Mesquite Flat 2, Pinnacle 1 and Turkey Creek 2.
+Wrong approaches: (1) the outage ledger's counts and starts, the index as the outage system would report it, with or without the switching log replayed: Cienega 1 401.3, Cienega 2 303.1, Turkey Creek 2 256.4, filing Ash Creek 1, Cienega 1, Cienega 2, Mesquite Flat 2 and Pinnacle 1. Ruled out by Policy 412 (customers interrupted are the services that lost supply; duration runs from the loss of supply) and by two data checks: across the archive a lateral of 12 services or more behind a locked-out bank made no call 3,813 times where every-service-out predicts 642, and 0.019 of the first reports of one to three services come between 00:00 and 05:00 where the faults SCADA timed keep 0.147. (2) one multiplication each: a third of the bank's count (Pinnacle 1 255.9, filing Ash Creek 1, Mesquite Flat 2 and Turkey Creek 2; 0.662 of lockouts then carry a figure that is no whole number of phases and 0.250 one below the laterals that called twice) and the outage's own gaps between calls as the wait (Turkey Creek 2 216.7, filing Ash Creek 1, Mesquite Flat 2 and Pinnacle 1; the starts it implies keep 0.023 between 00:00 and 05:00 against the faults' 0.147). Also priced, and the reason the bands matter: customers out from call volume over a calling share read on the fuse outages (Cienega 1 237.8, Pinnacle 1 305.9) and the wait at the calling rate of the hour the call came (Turkey Creek 2 285.0 at a 6-hour cap, 307.2 at 36) can file the right four on 1 to 6 of a step's 12 figures; the like-pairs check (0.781 of pairs differ against 0.081) and the implied starts from 05:00 to 08:00 (0.226 against 0.098) rule them out.
 
 ## Stump factorial
 
-Reflex route: the route both architecture 2 runs took (`runs/arch2_run1.md`, `arch2_run2.md`): every reflex right
-  (the soil-aware gas temperature R71, degree-day calendarization R72, the station repairs R74, the rebated homes set
-  aside by the rebates file) and every stump hurried (every corrector as recorded, every fall booked as theft, no
-  cold-day test); it files Downtown, East Industrial and Old Town, which misses the call.
+Reflex route: every file cleaned, every document read, the switching log replayed on the network (step 1 right), IEEE 1366 summed from the ledger's customers affected and opened times, the SCADA-timed trips used as a check on the start; it files Ash Creek 1, Cienega 1, Cienega 2, Mesquite Flat 2 and Pinnacle 1 (Cienega 1 401.3, Cienega 2 303.1, Turkey Creek 2 256.4), misses the list on three circuits and earns 30. This route is the careful but hurried pass.
 
 | Judgment | Kind | Hurried choice | Evidence | Dropped alone from the golden | Fixed alone on the reflex route | One routine step once told |
 |---|---|---|---|---|---|---|
-| J1 a household away for the winter told from a tap by its heating response in May | stump | every fall booked as gas taken without authorization | L47, N36 | Downtown, Old Town, Riverside and Sundquist (Lakeview out) | Downtown, East Industrial, Lakeview and Old Town; no result rescued | no |
-| J2 a dual-fuel heat pump told from a furnace tap by its cold-day response | stump | every lost heating response booked as a furnace tap | N36 | Downtown, Lakeview and Old Town (Riverside and Sundquist out) | Downtown, East Industrial, Old Town and Sundquist; no result rescued | no |
-| J3 every corrector put on the real-gas basis | stump | every corrector's volume taken as recorded | L28 | Downtown, East Industrial, Lakeview, Old Town and Sundquist (Riverside out, East Industrial in) | Downtown and Old Town; R1 rescued | yes |
-| J4 the gas temperature in the buried services on the soil | reflex | the logger study's air line | R71 | Downtown and Old Town | - | - |
-| J5 the cycle reads carried to months on a weather shape | reflex | each read spread evenly | R72 | Downtown, Halvorsen, Lakeview, Old Town, Riverside and Sundquist | - | - |
-| J6 the stations' faulty days rebuilt from the gate | reflex | the faulty days as recorded | R74, R39 | Downtown and Sundquist | - | - |
+| S1 who lost supply on a recloser bank lockout | stump | the ledger's customers affected, the single-phase units noted as a caveat; or a flat third; or the laterals that called | L56, L57, L03 | seven circuits: Cienega 1 465.6, Cienega 2 346.7 and Turkey Creek 1 330.6 go on | Ash Creek 1 and Mesquite Flat 2 only (Turkey Creek 2 191.4 and Pinnacle 1 284.3 stay off): still wrong, 57.5 | no: a third lands 2 of 12 figures and files three circuits |
+| S2 when a fuse or transformer outage began | stump | the ticket's opened time, the delay called unidentifiable; or the SCADA two minutes; or a morning cut-off | L53, L57, L60 | two circuits: Turkey Creek 2 191.4 and Pinnacle 1 284.3 come off | seven circuits (Cienega 1 465.6 on): still wrong, 57.5 | no: the outage's own gaps land 0 of 12 figures and file three circuits |
+| J3 the switching log replayed for the breaker lockouts | reflex | the ledger's one count and one end | R38, R46 | same call (Ash Creek 1 625.7, Cienega 2 295.7); step 1's five figures lost | - | - |
+| J4 duplicates, key formats, call types, ticket classes, re-opened tickets | reflex | left as found | R01 | same call | - | - |
+| J5 the exclusions and the denominator the policy states | reflex | the policy's words executed | Policy 412 | same call | - | - |
 
-Level: 5: three necessary stumps, none sufficient, the single drops on three distinct wrong sets (effort.py, measured).
+Level: 4. Two necessary stumps, neither sufficient alone, in two hard steps beside one demanding step; three distinct wrong lists across the lattice.
+
+## Open members
+
+| Member | Golden margin | Family spread | Reflex route | Direct route | Opened by |
+|---|---|---|---|---|---|
+| Ash Creek 1 | 469.1, 169.1 over | 3.98 | on at 477.2 | on at 633.7 | forced |
+| Ash Creek 2 | 241.3, 58.7 under | 2.85 | off at 217.9 | off at 141.5 | forced |
+| Cienega 1 | 260.2, 39.8 under | 10.2 | wrong: on at 401.3 | wrong: on at 401.3 | S1 |
+| Cienega 2 | 258.7, 41.3 under | 5.67 | wrong: on at 303.1 | wrong: on at 340.1 | S1 (with Cienega 1) |
+| Mesquite Flat 1 | 171.9, 128.1 under | 10.5 | off at 248.9 | off at 248.9 | forced |
+| Mesquite Flat 2 | 460.6, 160.6 over | 7.13 | on at 521.8 | on at 640.2 | forced |
+| Pinnacle 1 | 336.8, 36.8 over | 17.3 | on at 488.3 | on at 488.3 | forced (off at 284.3 with S2 lost alone) |
+| Pinnacle 2 | 118.1, 181.9 under | 3.61 | off at 91.5 | off at 91.5 | forced |
+| Sand Tank 1 | 196.8, 103.2 under | 3.09 | off at 233.4 | off at 233.4 | forced |
+| Sand Tank 2 | 240.1, 59.9 under | 6.5 | off at 221.5 | off at 252.8 | forced |
+| Turkey Creek 1 | 192.1, 107.9 under | 3.32 | off at 279.7 | off at 279.7 | forced (on at 330.6 with S1 lost alone) |
+| Turkey Creek 2 | 330.0, 30.0 over | 8.39 | wrong: off at 256.4 | wrong: off at 256.4 | S2 |
+
+Direct route: the pack's most direct evidence is the outage ledger itself, which carries a customers-affected count, an opened time and a restored time on every ticket; read at face value (core.py's `DIRECT`: its counts, its starts, one end a breaker lockout) it is the index the outage system would report. It lands wrong on Cienega 1 and Cienega 2 because every service behind a bank is counted when one phase's unit opened, and on Turkey Creek 2 because its many small fuse and transformer outages are started at the first call (its circuit carries 2.6 times the usual fuse and transformer fault rate on laterals of a few services each). The members it files right are forced by margins of 58 minutes or more, except Pinnacle 1, where the two errors cancel on this route.
 
 ## Data provenance
 
-Source: generated by task22/generator from a simulated municipal gas distribution system (seed 22062): daily weather
-  for three winters (the snowless 2023-24, the thin cover of 2024-25 and the deep snow of 2025-26 with a cold week in
-  late January) and the soil under it, the gate analyser's daily gravity, fourteen pressure districts fed through
-  sixteen regulator stations from one city gate (twelve EVC-II correctors carrying the gas's supercompressibility, four
-  EVC-I units correcting for pressure and temperature only), about 10,300 premises with their meters, daily use by
-  premise driven by the weather with base load, students, snowbirds, vacancies, furnace rebates and dual-fuel heat
-  pumps, what each meter registered at its gas's temperature, AMR cycle reads with the billing system's estimates, 65
-  corrector customers (seven process plants at 40 to 55 psig) on EVC-I units, bypasses and furnace taps, leaks,
-  third-party damage, station heaters, the 2024-25 loggers and the changeout work orders.
-Behaves like the real thing: natural gas at 25 to 58 psig and 30 to 60 F has a compressibility of 0.987 to 0.994 at
-  gravity 0.59, so its volume at base conditions exceeds the ideal-gas correction by 0.4 to 1.0 per cent (Dranchuk and
-  Abou-Kassem on Sutton's pseudo-critical properties, as AGA practice gives); small utilities' electronic volume
-  correctors are commonly configured for pressure and temperature only; a dual-fuel heat pump with a gas furnace backup
-  burns gas only below its switchover; first-year snowbirds leave in November and are back by late April; gas at an
-  outdoor meter set follows the soil at service depth, and snow cover holds the soil near freezing.
-Genuine patterns: (1) heating-driven use with a base load and a thermal carry-over from the day before (2) three
-  different winters and their soils (3) student rentals emptied over the break and the summer, snowbirds every winter,
-  account turnover with vacant spells (4) furnace replacements lowering a household's heating slope; dual-fuel
-  conversions removing most of it (5) the 2024 and 2025 changeout programs, faster outside than inside (6) leaks
-  growing as the mains age and with frost in cast iron districts (7) third-party damage concentrated in the growing
-  districts (8) the gas's supercompressibility rising with each instrument's pressure and falling with its temperature
-Problems by process: correctors' communication failures, a failed pressure transducer and a stuck temperature
-  transmitter; AMR modules going quiet and the billing system estimating; rollovers, multipliers and exchanges; the
-  June 2025 extract re-run; register flags left blank; the customer correctors' fixed-factor days; the weather stations'
-  missing days; the correctors' recorded pressures rounded to a tenth.
-Breadth: 22 files (three large CSVs of 18,577 to 421,786 rows, a daily weather and a daily soil record, seven
-  workbooks, four PDFs, three distractors: the CNG station's sales, the supply invoices and the 2024-25 work orders),
-  fourteen districts, sixteen stations, 10,282 premises and 65 corrector customers, so deciding which records close
-  each district's balance, and on which basis, is work.
+Source: generated by the build's generator from the simulated process in generator/core.py, with nothing taken from an outside source: a cooperative's network, its faults by season, hour and weather, its households' calling, its crews and its dispatcher's switching, written out as each system would write them.
+Behaves like the real thing: the network is laterals of 2 to 120 services tapped off three-phase main line, with unequal phase loading; faults follow the afternoon and the monsoon months and cluster on a few bad-weather days, the worst of which are declared major event days; households call on the clock they live by (almost never between midnight and five, most between 17:00 and 21:00), differ in readiness, and call less once the recorded message is up; restorations run longer at night; breaker lockouts are restored in steps. These match published outage-management behaviour (call-driven tickets, as-built customer counts, step restoration, IEEE 1366 major event days).
+Genuine patterns: (1) the diurnal and seasonal fault clock, with a few days carrying many faults; (2) calling by clock hour, weekday against weekend, and by how many households are dark, so large outages are reported in minutes and single services in hours; (3) restoration times lognormal by device class and longer at night; (4) unequal phase shares, so the laterals behind a bank call together in three unequal groups; (5) station work once a year that moves a circuit onto its sister's breaker for some weeks; (6) fuse and transformer fault rates that rise with lateral size and differ by circuit.
+Problems by process: the ledger counts every service behind an open device because the model holds no phase (the cooperative never field-verified phasing); it starts unmonitored tickets at the first call because nothing else knows; the breaker's ticket holds one end because the outage system closes a ticket once; redialled calls are logged twice by the outage line; the two systems key service locations differently; the dispatcher writes the switching log up after the event, out of order; callbacks and status inquiries share the call log; retired locations stay on the map; planned work and member-side trouble share the ticket numbering.
+Breadth: twelve circuits, 26 recloser banks, 1,249 laterals, 8,198 transformers, 13,510 services, seven years of tickets (11,439 in core.py before the build adds major event days, planned work and member-side trouble) and more than 40,660 calls; choosing which tickets and which calls bear on which step is work, and two unused files look relevant.
 
 ## Template check
 
-Chain signature: assembly-reconciliation, exploration-triage, decomposition-attribution, synthesis, exploration-triage,
-  synthesis
-Question form: which (which districts enter the program, which get the changeout)
-Nearest build: task8 v19 (the same answer shape: a reconciled table) equates test scores across instruments through a
-  common measure; this build puts a gas balance's terms on one real-gas basis and reads falls in use for their causes
-  before a filed per-district line; architecture 1 of this slot closed an electric balance whose technical term was a
-  network computation; the returned cut v2a turned on the gas temperature at the meters (now a reflex). Abstraction
-  sentence: none writable against any of them; the guard's skeleton read is severity none against everything on file.
+Chain signature: assembly-reconciliation, modeling, missingness-measurement, modeling, missingness-measurement, validation, synthesis
+Question form: what (what circuits belong on the list), one paragraph, the three step results asked for as the columns behind the list
+Nearest build: task33 by lesson (its first hard step dates an event from a report chance per passage; here the wait is the first of n households calling on a clock-hour rate fitted jointly with a deflection, and the second hard step, co-calling as the instrument for an unmapped partition, has no counterpart there); task13 by setting (lockouts and SCADA on a utility, where the event times were rebuilt from device clocks, a reflex here); task6 and task7 by gap and decision type, differentiated on the card. guard.py check: WARN only, no BLOCK; skeleton severity none against every card, the lineage and the client's tasks.
 
 ## Frontier check
 
-Precedents: R1 L28 (a check that cannot see the problem certified the estimate); R2 L47 (the falls split by signature,
-  then every one booked, both architecture 2 runs), N36 (fuel switching, absence and changed occupants named as
-  explanations and left untested, both runs); R3 L47, N36, L28; R4 L47, N36, L28; R5 L47, N36.
-Shallow path checks: R1: each corrector's corrected-to-uncorrected ratio matches its own pressure-and-temperature factor
-  exactly, so a run that checks the correctors (both runs did, on the fixed-factor days) certifies the recorded
-  volumes; only the EVC-II stations' factors (another instrument at the same pressures) and the gas's physics show the
-  term the EVC-I units leave out. R2 and R5: booking every fall reconciles to the drop in billed volume and finds every
-  real bypass and tap; only May 2026 (another season, when the household is home) and the cold days' read periods
-  (another grain) tell the absences and the dual-fuel homes apart. R3 and R4: the careful residual is positive in
-  twelve districts and passes the published LAUF bridge; only the two terms above move it.
-Assumption made false: that a corrector's corrected volume is the gas's volume at base conditions (the tariff bills it
-  so): false here because four station correctors and every customer corrector leave the gas's supercompressibility
-  out, which the EVC-II stations' records show at 0.43 to 0.97 per cent by pressure; tested through the stations' own
-  factors and the gate balance. And that a fall in heating with the base kept is a furnace tap (N36 named it): false
-  for 43 of the falls, homes that added dual-fuel heat pumps, whose furnace takes the whole past load on the coldest
-  days (31 found by the cold days' read periods, 12 also on the rebates file); tested on the read periods against the
-  cold days' degree days and on the rebates file.
-Forcing: the line is each district's leak loss against 1.0 per cent of its gas in (Rule 1) and each eligible district's
-  under-registration against 3.5 per cent (Rule 2); the golden family (four rivals and their combination) and the
-  12-variant battery file both golden sets, the nearest districts to Rule 1's line Riverside 1.17 (battery 1.17 to
-  1.25, perturbations 1.11 to 1.24) and Halvorsen 0.83 (battery to 0.86, perturbations to 0.91), to Rule 2's Airport
-  3.02; the shortcuts land on the other side (every corrector as recorded: Riverside 0.57, East Industrial 1.14; every
-  fall booked: Lakeview 0.26; the dual-fuel homes as taps: Riverside 0.93, Sundquist 0.61; the careful route: Riverside
-  0.18, Lakeview 0.19, Sundquist 0.64, East Industrial 1.14); the air coefficient, the indoor temperature, damage, own
-  use, the unauthorized volumes and the gas's gravity moved by their defensible spreads all hold.
-Noun swap: the nearest skeletons on file (skeleton.py check: task4 arch 12, task4 v13, task9 v3, this slot's v2a and
-  v1) share at most one supporting lesson and no decision form, answer pattern, mechanism or detection; swapped into
-  task4 v13 (kegs, a fleet balance) the deciding moves (a corrector's missing supercompressibility, a furnace's
-  switchover, a household home in May) have no place; severity none.
-Closed strategies: the call turns on conservation_residual_attribution (every term of a balance on one basis before the
-  residual is read), behavioural_response_measured (the cold-day threshold of a dual-fuel furnace) and the reading of
-  each fall for its cause, all off the client's closed page; the nearest card is "The instrument changed (drift or step
-  change)", and the mechanism and fix differ: nothing changed over the record (every EVC-I unit has corrected for
-  pressure and temperature only since 2021, beside EVC-II units that never did), no break is found against an unaffected
-  series, and the fix is the gas's physics carried day by day to each instrument's own pressure and temperature. The
-  chain keeps no closed lesson as a step (skeleton.py closed task22: 0 of 5 lessons closed).
+Precedents: R3 (customers interrupted on bank lockouts) is lost as L56 (a recording effect seen and kept as a sensitivity, never fitted), L57 (a filter in place of a fitted model: the laterals that called) and L03 (a second log at another grain set aside); R5 (fuse and transformer customer-minutes) is lost as L53 (the selection named, the estimate declined), L57 (a morning cut-off in place of the fit) and L60 (one rate carried to every hour and size); R2, R4, R6 and R7 fall with them. R1 cites nothing and is graded Right.
+Shallow path checks: the ledger's index passes every check a run brings to it: its counts agree with the connectivity model to the service, its breaker lockouts agree with SCADA to the second, and where SCADA times a trip the first call comes a median 1.98 minutes later, so the opened time looks like the start. The checks of another kind that refute it need a second file at another grain: the call log by lateral against the bank's count (a lateral of 12 services or more silent 3,813 times against 642 expected), and the first-report clock of small outages against the SCADA clock of faults (0.019 against 0.147 between 00:00 and 05:00).
+Assumption made false: that an outage is reported as soon as it happens, which a run names when it uses the opened time ("first report taken as the start"). The world makes it false for every device nothing times: a single service is dark a mean of about five hours before its call (the forward mean wait is 315 minutes at one service and 57 at twelve), and the wait depends on the hour. The call log's later calls and the confirmed time test it. And that a device's downstream count is who it interrupted, false wherever the device is three single-phase units; the call log by lateral tests it.
+Forcing: the line is 300 minutes. The golden family (27 rebuilds) spans Turkey Creek 2 323.2 to 338.4, Pinnacle 1 328.0 to 354.1, Cienega 1 253.4 to 270.4 and Cienega 2 255.5 to 264.4, so the nearest member is 23.2 from the line. Each fitted input moved by a fifth holds the list: the share left times 0.8 gives Turkey Creek 2 314.2 and times 1.2 Cienega 1 265.8; the calling rate times 0.8 gives Cienega 1 270.8 and times 1.2 Turkey Creek 2 309.5; the minutes to the phone 329.0 and 331.0; the stray rate and the unit prior 330.0. The shortcuts sit across the line on both sides: Cienega 1 401.3 and Turkey Creek 2 256.4 on the reflex route, Pinnacle 1 294.4 on the generous route, Cienega 1 306.2 with S2 over-corrected. Thin, and stated: Cienega 2 on the reflex route is 303.1; the generous route is wrong only through Pinnacle 1 at 294.4.
+Noun swap: the nearest skeleton on file is task32 (driver similarity 0.07) and by lesson task33; with task33's nouns swapped in, the decision form (a set over a threshold) and one lesson (a recording algorithm inverted) carry across, while the mechanisms, the detection (units that move together, record time against event time), the moves (a latent class fit, a joint fit of two recording effects, membership rebuilt from an operations log) and the file roles do not; skeleton.py check reads severity none.
+Closed strategies: the list turns on two lessons, neither on the closed page. S1 is a latent structure estimated from co-reporting; the nearest card is "some groups are recorded far less completely than others", whose fix already used is a gross-up by a completeness share from an independent source. Here no completeness share exists, the gross-up of the callers is priced as a rival and rejected (0.447 of like pairs differ; it lands 3 of 12 figures), and what is estimated beyond it is a partition of the laterals into phase classes and an out-set for each lockout. S2 is a recording algorithm inverted; the nearest card is "the outcome runs on a different clock", whose fix is re-dating the outcome onto its own clock by a known lag. Here the lag is not known or constant: it is the first of n waiting times under a clock-hour rate that has to be fitted from the same tickets' later calls jointly with the share left after confirmation, and each start is a posterior over the hours before the call; the constant lags a card's fix would give (the SCADA two minutes, the outage's own gaps, a clockless rate) are priced and land 0 of 12 figures. The calibrated-source card is kept only as a wrong route: the rate read where SCADA timed the trip files eleven circuits. No closed lesson is kept as a supporting step that the call needs.
+Run routes: all four are in core.py's `ROUTES` with twelve further settings. Generous (a unit in three for every lockout, one rate for every later call): Ash Creek 1, Mesquite Flat 2 and Turkey Creek 2, Pinnacle 1 under the line at 294.4, earns 30. Calibrated (the calling rate read where SCADA timed the trip, with the ledger's count or with customers out from call volume calibrated on the fuse outages): eleven circuits, or seven with the call-volume count, over the line on Ash Creek 2 and Cienega 2, earns 30. Hedge (both effects noticed and kept as sensitivities, the ledger central): the ledger's five, Cienega 1 over and Turkey Creek 2 under, earns 30. Cut-off (the laterals that called; a morning call dated from the evening before, at eight cuts): six circuits at the main setting, earns 30. Misses fall on both sides of the line. Mixed routes outside the four are printed as the rival matrix: 24 of 124 crude pairs file the golden's four and earn 45.
+Validation handles: outage ledger against S1's parameter (the customers out): no, it holds only the model's count; against S2's (the wait before the first call): no, it holds the first call. Member call log: the evidence both fits are built from, never a score for either (S1 needs the partition fitted across lockouts; S2 needs the rate fitted and inverted). SCADA breaker events: nothing for S1 (status only, no phase currents); for S2 it times the breaker lockouts, the referee slice, and the calibrated route on it files eleven circuits (the message goes up inside 2.5 minutes of a timed trip, so the rate read there is the deflected one). Switching log: none for either (it records breaker and tie operations, never which bank unit a crew reclosed). Connectivity model and customer file: no phase, no meter events. Device register: three units a bank and nothing on which. Major event day calendar, Policy 412, the outage procedure, the trim cycle, the weather and the pole inspection files: none. The fuse outages are a calibration slice for customers out against call volume; that route is priced (it lands 1 to 5 of step 2's 12 figures) and with the SCADA-read rate it files seven circuits.
+Forward window: the call is forward facing (the 2027 list) on a window that has closed: the board's policy designates on the reporting year just ended, so the estimand is the year's own index and no later period. It is still not the record's own figure restated: the ledger's index for the same year files Cienega 1 at 401.3 and Turkey Creek 2 at 256.4 against the conformed 260.2 and 330.0, and what moves it is the recording process the call log measures, not a trend.
 
 ## Semantic fork table
 
 | ID | Term or convention | Readings | Golden | Ruled out by |
 |---|---|---|---|---|
-| SF1 | leak loss in a district | gas in less customers, own use, damage and gas taken without authorization; gas in less billed volume | the rules' definition | the program rules, section 2 |
-| SF2 | the twelve months | October 1, 2025 to September 30, 2026 by the days gas flowed; bills read in the window | the days gas flowed | the rules' "in the twelve months ending September 30, 2026" and the prompt's calendar months |
-| SF3 | base conditions | 14.73 psia and 60 F; the meter's own conditions | 14.73 psia and 60 F | the rules |
-| SF4 | the gas day | named by the date it begins at 9:00 a.m.; the calendar day | its start date | the gas rate schedules, section 4; same call: a nine-hour shift is inside every band |
-| SF5 | the billed volume | registered ccf times the pressure factor; times a temperature factor too | the pressure factor | the gas rate schedules, section 2 |
-| SF6 | a meter's under-registration | the gas it delivered at base conditions less its billed volume | the rules' definition | the rules, section 2 |
-| SF7 | Rule 2's ratio and eligibility | under-registration over the non-compensating meters' billed volume, 100 or more such meters; over all meters | the rules' ratio | the rules' Rule 2 |
-| SF8 | a meter whose compensation flag is blank | its model code's compensation; non-compensating | the model code | the register's meter models sheet (and checks.py R2: either reading holds every set) |
-| SF9 | gas taken without authorization | through a bypass or interference; any fall in use | bypass or interference | the rules, section 2 |
-| SF10 | a corrector's fixed-factor day | its uncorrected volume at the account's own ratio; as recorded | the account's own ratio | same call: inside every band (checks.py R2) |
-| SF11 | own use in a district | the station heaters; with the gate line heater | the station heaters | the rules (the gate heater sits in no district) |
-| SF12 | damage losses | the reports' estimates; recomputed | the reports' estimates | the rules' "as reported"; 20 per cent either way holds |
-| SF15 | a premise's district | the register's pressure district | the register | the register |
-| SF16 | a corrector customer's district | the corrector sheet's pressure district | the corrector sheet | the register |
-| SF17 | a fall in use | a run of three or more months under 0.40 of the premise's own weather response, reaching the heating season, outside vacancies and exchanges; cuts 0.35 to 0.45, runs of 3 or 4 | the golden's | same call (checks.py SF17 to SF23: 16 premises, both sets) |
-| SF19 | the leak loss share's window | the program's twelve months; the three years; each month | the program's twelve months | the prompt's "for the program's twelve months" and Rule 1 |
-| SF20 | a corrector customer's gas at base conditions | the corrector's billed volume (pressure and temperature); the real-gas volume at 14.73 psia and 60 F | the real-gas volume | the rules (every quantity at base conditions; under-registration is delivered less billed); the EVC-II stations and the gate carry the gas on that basis |
-| SF21 | supercompressibility | Dranchuk and Abou-Kassem; Hall and Yarborough; fitted on the EVC-II stations; Papay's short form | the first | same call for the first three (checks.py R7); Papay ruled out: it misses the EVC-II stations' own recorded factor by more than twice the others (checks.py SF21), and still files the golden sets |
-| SF22 | a household away for the winter | May 2026 at 0.7 or more of its own weather response; 0.6 to 0.8 | 0.7 | same call; every booked tap is under 0.6 in May, every household away over 0.8 (checks.py SF22) |
-| SF23 | a dual-fuel heat pump | a fall whose read periods answer the cold days' degree days at 0.3 or more of the household's own past slope with the best switchover at or below 10 F; 0.2 to 0.4, 5 to 15 F | the golden's | same call; every booked tap's cold-day slope is under 0.1, every dual-fuel home's 0.4 or more (checks.py SF23) |
-| SF24 | the unit of the count | premises; accounts | premises, each with its accounts | the prompt's "any premises where gas was taken without authorization" |
-| SF25 | a premise with a dual-fuel controls rebate | no theft; screened like any other | no theft | the rebates file's dated equipment record (checks.py SF25) |
-| SF26 | the 2027 scheduled changeouts | not asked | not asked | the prompt; Rule 3 files the scheduled districts |
-| SF27 | a station's faulty days | the gate less the other stations; the station's interpolated share of the gate | the gate less the other stations | named data: on Riverside's gap days every other station is metered, so the gate balance pins Riverside; the share fill moves Riverside's twelve months 0.4 per cent (a recorded shortcut, run 1's method) |
+| SF1 | Where an interruption's duration starts | the ticket's opened time; the loss of supply at the service | the loss of supply | Policy 412 section 3: "duration is measured from the loss of supply at the service to the restoration of that service" |
+| SF2 | The customer | an account; a member; an active service | an active service | the prompt ("count customers as active services") and Policy 412 section 2 |
+| SF3 | The denominator's date | the average over the year; the first day; the last day | active services normally fed from the circuit on 2026-09-30 | Policy 412 section 4; no service changes status in the archive, so every reading is the same count (same call) |
+| SF4 | The circuit an interruption is charged to | the circuit of the device that opened; the circuit the service is normally fed from | the home circuit | Policy 412 section 3 and the prompt ("normally fed from the circuit") |
+| SF5 | Which year a ticket belongs to | by the loss of supply; by the restoration; by the ticket's opened time | the opened time | Policy 412 section 5: "an interruption belongs to the reporting year in which its ticket was opened", its whole duration with it |
+| SF6 | The major event day exclusion | by the day of the fault; by any overlap with a declared day; by the ticket's opened date | opened on a declared day | Policy 412 section 6: "an interruption is excluded when its outage ticket was opened on a declared major event day" (23 core tickets, 4 in the year, opened after midnight on one) |
+| SF7 | Sustained | over one minute; over five minutes | over five minutes | Policy 412 section 1; every ticket in the pack lasts over ten minutes (a crew has to reach the device), so the readings agree (same call) |
+| SF8 | When a service is restored on a breaker lockout | the ticket's restored time; the service's own section | each service's own restoration | Policy 412 section 3 ("of that service"); the switching log's performed times |
+| SF9 | Customers interrupted | every service behind the device; the services that lost supply | the services that lost supply, summed over interruptions | Policy 412 section 2 |
+| SF10 | Planned work and member-side trouble | counted; excluded | excluded | Policy 412 section 6 and the ledger's ticket class |
+| SF11 | Over 300 | at or over; strictly over | strictly over | Policy 412 section 7; no circuit is within 23 minutes of the line on any rebuild (same call) |
+| SF12 | An outage report in the call log | every logged call; call type OUT | call type OUT, a service's first on the ticket | the outage procedure section 4 (call types) and the lookup of call types; redials counted or not: same call, asserted by the build |
+| SF13 | Overlapping tickets on one service | merged; each counted | each ticket is one interruption | Policy 412 section 1 |
+| SF14 | The clock | local daylight time; UTC; Mountain Standard Time | Mountain Standard Time on every system, the year round | the outage procedure section 2; Arizona keeps no daylight time |
+| SF15 | A breaker lockout's start | the ticket's opened time; SCADA's trip | SCADA's trip, to which the ticket is opened | the outage procedure section 3; the two agree to the second (same call) |
+| SF16 | A bank lockout's start in the SAIDI | the first call; the estimated loss of supply | the estimated loss of supply at the estimated customers out | Policy 412 section 3; Combine work, and the list is the same with the first call (same call, asserted by the build) |
+| SF17 | Which tickets the fits use | the reporting year; the whole archive; the last five years | the whole archive outside declared days | same call: the last five years files the same four (Turkey Creek 2 332.2); with declared-day tickets included, same call, asserted by the build |
+| SF18 | A lockout's customers interrupted | the most likely out-set; the expected value over out-sets | the expected value | same call (253.4 and 328.0 on the most likely out-set); the band carries both |
+| SF19 | The faults' clock behind each start | flat; SCADA's operations by hour; smoothed over three hours | smoothed | same call (Turkey Creek 2 335.3 flat, 330.0 unsmoothed) |
+| SF20 | The hours of the calling rate | hourly with 00:00 to 05:00 pooled; hour by hour; two-hour or three-hour blocks | hourly, the small hours pooled | same call hour by hour (329.5); the blocks are refused by the record (the 17:00 hour's later calls run 1.488 times a three-hour block's rate) |
+| SF21 | The minutes a household takes to reach the phone | none; the median where SCADA timed the trip | 1.98 minutes | same call (324.9 with none) |
+| SF22 | How far back a start may lie | 36 hours; 48 hours | 36 hours | same call (330.2 at 48) |
+| SF23 | Each start read on its own first call, or the mean wait of its size | the posterior behind the call; the forward mean | the posterior | same call (329.1 forward); the band carries both |
+| SF24 | Device classes | the ledger's device type codes | BKR a substation breaker, REC a line recloser bank, FUSE and XFMR a fuse and a transformer | the device register's type lookup |
 
 ## Pinning list
 
-Every constant the golden's estimator uses that the world also holds (determinism-check §1).
-
 | Constant | Golden value | Home |
 |---|---|---|
-| base conditions | 14.73 psia and 60 F | lauf_reduction_program_rules_2026.pdf, section 2 |
-| atmospheric pressure at Brandvold | 13.98 psia | solved from the customer correctors' own ratios in commercial_correctors_daily_2023-09_2026-10.csv (the median gas day), and implied by the pressure factor in gas_rate_schedules_2026.pdf |
-| the pressure factor | 0.9663 | gas_rate_schedules_2026.pdf, section 2 |
-| the gas's specific gravity | 0.585 to 0.599 day by day | city_gate_station_daily_2023-09_2026-10.csv |
-| supercompressibility | Dranchuk and Abou-Kassem on Sutton's pseudo-criticals | the estimator family's measured spread (Hall and Yarborough and the EVC-II stations' own fit within 0.0004 of it on the stations in regulator_station_correctors_daily_2023-09_2026-10.csv) |
-| which correctors leave it out | RS-1, OT-2, DT-2, CH-1 and every customer corrector | measured: each corrector's recorded factor against its pressure and temperature in regulator_station_correctors_daily_2023-09_2026-10.csv and commercial_correctors_daily_2023-09_2026-10.csv; the models in premise_meter_register_2026-11-02.xlsx |
-| the outdoor gas temperature | soil at 20 inches + 0.181 x (air - soil) + 1.75 F below 45 F | fitted on gas_temperature_study_loggers_2024-11_2025-04.csv; the measured spread of the soil and corrector-tied rivals |
-| the indoor gas temperature | the indoor loggers on the soil at 40 inches | fitted on gas_temperature_study_loggers_2024-11_2025-04.csv |
-| the dual-fuel switchover | estimated per premise, best of -10 to 15 F | the read periods in amr_meter_reads_2023-08_2026-10.csv against brandvold_regional_airport_daily_2023-08_2026-10.csv; the measured spread of the 5 to 15 F caps |
-| the absence's return | home by May 2026 | the reads in amr_meter_reads_2023-08_2026-10.csv; the measured spread of the 0.6 to 0.8 cuts |
-| the collapse screen | 0.40 of the premise's own response, three months into the heating season | the measured spread of the 0.35 to 0.45 cuts and runs of 3 or 4 |
+| The line | 300 minutes | Policy 412 section 7 (board_policy_412.pdf) |
+| Sustained threshold and the reporting year | five minutes; 2025-10-01 to 2026-09-30 | Policy 412 sections 1 and 5 (board_policy_412.pdf) |
+| Units in a recloser bank | three single-phase units, each locking out on its own phase | the device register (device_register.xlsx) and the outage procedure (.pdf) section 5 |
+| Stray calls a service a lockout | 0.002 | the estimator family with its measured spread: 0.0016 measured on the fit, 0.001 and 0.005 in the battery, one list |
+| Prior on the units a lockout opened | 0.8, 0.12, 0.08 at a weight of three lockouts, updated on the lockouts with ten calls or more | the estimator family with its measured spread: an even prior and a six-call rule are in the battery (Cienega 1 262.9), one list |
+| Restarts and seed of the phase fit | 16 restarts, generator seed 22401 with 700 plus the circuit's index | stated in the workbook's method sheet (.xlsx); another seed is in the battery, same figures (spread 0.0 on the SAIDI) |
+| Minutes to the phone | 1.98 | measured from the pack: SCADA trip to first call on the breaker lockouts (scada_breaker_events.csv, member_outage_calls_2019-10_2026-09.csv); spread 324.9 to 331.0 on Turkey Creek 2 |
+| The faults' clock | 755 breaker operations that reclosed and held, by hour, smoothed over three hours | measured from scada_breaker_events.csv; flat and unsmoothed in the battery, spread 330.0 to 335.3 |
+| Share of the calling rate left after confirmation | 0.342 | fitted from the call log and the ledger's confirmed time (.csv); moved by a fifth, spread 314.2 to 330.0 on Turkey Creek 2 |
+| Calling rate by clock hour | 0.010 to 0.493 calls an hour, weekday; its weekend twin | fitted from the call log (.csv); moved by a fifth, spread 309.5 on Turkey Creek 2 to 270.8 on Cienega 1 |
+| Look-back and grid of the start | 36 hours, 5 minutes | the estimator family with its measured spread: 48 hours gives 330.2 |
 
-Variant battery: 12 variants of the modelled transports (supercompressibility from Dranchuk and Abou-Kassem, Hall and
-  Yarborough or the EVC-II stations' own fit, each read spread on the sendout or a degree-day fit, the outdoor gas
-  temperature tied to the soil or to the commercial correctors: the full cross) file one answer, the golden main set and
-  the golden changeout set; 13 conventions of the screen book the same 16 premises and file the same sets.
+Variant battery: 27 variants of the two modelled steps (ten rebuilds of step 2's conventions, eleven of step 3's that the record admits, and seven crosses), every one filing the same call, Ash Creek 1, Mesquite Flat 2, Pinnacle 1 and Turkey Creek 2; two further rebuilds (two-hour and three-hour blocks) are refused by the record and are not variants.
 
 ## Closure table
 
 | Axis | Closure |
 |---|---|
-| 1 | Population: the fourteen pressure districts; every premise and corrector customer the register places in each |
-| 2 | Unit of account: the district, by the gas day for gas in and by the day for customers' use; the premise for gas taken without authorization |
-| 3 | Attribution window: a premise's gas counts in the district the register places it in, every day |
-| 4 | As-of dating: the extracts of November 2 to 5, 2026; the twelve months end September 30, 2026 |
-| 5 | Version basis: one extract per system; the June 2025 re-run's repeated rows kept once |
-| 6 | Denominator: leak loss over gas in (SF1); under-registration over the non-compensating meters' billed volume (SF7) |
-| 7 | Weighting: none; volumes summed |
-| 8 | Window length: twelve calendar months (SF2); the monthly balance thirty-six |
-| 9 | Boundary inclusivity: a month runs from the first gas day to the last; a read covers the days before it |
-| 10 | Rounding path: daily volumes summed at full precision, Mcf shown to 0.1 or 1, shares to 0.01 |
-| 11 | Tie-break: none needed; every district is 12 per cent or more from each line |
-| 12 | Maturity and censoring: every read covering September 2026 is in the extract (the last cycles read in October) |
-| 13 | Order of operations: rebuild the stations, put every corrector on the real-gas basis, build the read periods, spread them, correct for temperature, read the falls, subtract |
-| 14 | Row order: no step depends on file order |
-| 15 | Duplicate resolution: the re-run's rows are exact copies, kept once |
-| 16 | Identity normalisation: premises to districts by the register; meters to compensation by flag or model code; stations to corrector models by the stations sheet |
-| 17 | Netting against gross: a true-up after an estimate nets inside the actual-to-actual period |
-| 18 | Dimensional units: Mcf at base conditions on the real-gas basis; per cent of gas in; per cent of billed volume |
-| 19 | Code and status semantics: read types, alarms and corrector status as each system writes them |
-| 20 | Integerisation: premises, accounts and meters whole |
-| 21 | Clause scope: Rules 1 and 2 apply to every district alike; Rule 3 to the plan's two districts |
-| 22 | Forward window contents: the 2027-2029 program and the 2027 changeout, nothing else |
+| 1 Population | sustained unplanned interruptions, ticket class per the ledger, on the twelve circuits (Policy 412 sections 1 and 6) |
+| 2 Unit of account | the active service, charged to its home circuit (the prompt; Policy 412 section 2) |
+| 3 Attribution window | a ticket belongs to the year it was opened in (section 5) |
+| 4 As-of dating | active services and the normal feed as of 2026-09-30; no service changes status in the archive |
+| 5 Version basis | a re-opened ticket is one interruption on its final restored time; the switching log on performed time, not entered time |
+| 6 Denominator | active services normally fed from the circuit on 2026-09-30 (section 4) |
+| 7 Weighting | none: customer-minutes are summed, never averaged across tickets |
+| 8 Window length | the reporting year 2025-10-01 to 2026-09-30 for the index; the whole archive from 2019-10-01 for the fits (five years: same call) |
+| 9 Boundary inclusivity | opened at or after 2025-10-01 00:00:00 and before 2026-10-01 00:00:00; strictly over 300; strictly over five minutes |
+| 10 Rounding path | every sum on unrounded ticket values; customer-minutes and customers interrupted stated to the whole number, SAIDI to a tenth of a minute, in the answer blocks only |
+| 11 Tie-break | none arises: no circuit within 23 minutes of the line; the phase fit keeps the highest-likelihood start, first found on a tie |
+| 12 Maturity and censoring | every ticket of the year is closed in the extract; a household that never called is at risk until its restoration |
+| 13 Order of operations | exclusions first (class, declared days, sustained), then each step on its own records, then the Combine |
+| 14 Row order | no figure depends on row order; the files are sorted by time on load |
+| 15 Duplicate resolution | a service's first OUT call on a ticket is its report; later ones are redials (same call either way) |
+| 16 Identity normalisation | service location numbers compared without the substation prefix; one lookup maps old device names |
+| 17 Netting against gross | overlapping tickets are each counted (section 1); nothing is netted |
+| 18 Dimensional units | minutes; customers; customer-minutes; every timestamp Mountain Standard Time to the second |
+| 19 Code and status semantics | device type and ticket class and call type by their lookup tables; status ACTIVE is the customer |
+| 20 Integerisation | a lockout's customers interrupted is an expected value and stays fractional until the circuit's sum |
+| 21 Clause scope | Policy 412 governs the index and the list; the outage procedure describes how the systems write their fields and defines nothing in the index |
+| 22 Forward window contents | none: the list for 2027 is designated on the closed reporting year, and no later period enters |
 
 ## Literal reader
 
-Executing the rules word for word: each district's leak loss is its regulator stations' gas at base conditions, less what
-its customers took through their meters at base conditions, the station heaters, the damage reports and the gas taken
-through bypasses or interference, over the twelve months ending September 30, 2026; districts over 1.0 per cent enter
-the program; the changeout goes where the non-compensating meters' under-registration exceeded 3.5 per cent of their
-billed volume with 100 or more such meters. A reader who takes every corrector's volume as recorded and books every
-fall in use designates Downtown, East Industrial and Old Town; neither is another reading of a filed term (the rules
-file base conditions and theft as bypass or interference), each is an easier method on the same filed estimand.
+Policy 412 executed word for word gives the golden's quantities and no method. "Customers interrupted is the number of services that lost supply, summed over interruptions": step 2's figure, which the ledger's customers affected is not (the procedure says that field is every active service downstream of the device on the connectivity model). "Duration is measured from the loss of supply at the service to the restoration of that service": step 3's start and step 1's section-by-section ends, which the ledger's opened and restored times are not (the procedure says a ticket for a device without telemetry is opened by the first member call, and a ticket is closed once). "Charged to the circuit the service is normally fed from": step 1's home circuit. "Excluded when its outage ticket was opened on a declared major event day": the 23 after-midnight tickets are out. "Listed when over 300 minutes": the four. The prompt executed word for word asks for the list and, per circuit, customer-minutes from substation breaker lockouts, customers interrupted by line recloser lockouts and customer-minutes from fuse and transformer outages, each defined by the policy it names; a reader who takes the ledger's fields for those quantities has departed from the policy's sentences, not followed the prompt's.
 
 ## Prompt contract
 
-A voice rewrite keeps: the question (which districts enter the 2027-2029 main replacement program and which get the
-2027 meter changeout); the monthly balance from October 2023 to September 2026 with its columns (gas in, the billed
-volume of the gas its meters took that month, what the meters without temperature compensation under-registered, the
-corrector customers, own use, damage, gas taken without authorization, the leak loss left); for the program's twelve
-months, each district's leak loss as a share of its gas in and any premises where gas was taken without
-authorization, with how much each took; a spreadsheet and a short deck for the Utilities Commission. It never adds a rounding
-instruction, a method (no supercompressibility, compressibility, real gas, corrector model, heat pump, dual fuel,
-switchover, snowbird, May, cold day, soil, logger, air, degree day, bypass or tap), a warning, an attached file's name,
-a role, or a count the data hold, and it asks for no count of the 2027 scheduled changeouts.
+A voice rewrite keeps: the question (what circuits go on the 2027 worst-performing-circuit list), the rule in the decision's words (SAIDI for the reporting year October 2025 through September 2026, outside declared major event days, over 300 minutes, under the board's reliability policy), the unit (customers are active services normally fed from the circuit), the demand for a firm list, the three step results by circuit (customer-minutes from substation breaker lockouts, customers interrupted by line recloser lockouts, customer-minutes from fuse and transformer outages), and the two deliverables by type (a spreadsheet that leads with the list, a CSV of the conformed outage events for the year). It never adds: a method, the words phase, unit, first call, delay, estimate or model, a file name, who is asking, a rounding rule, a count of circuits or tickets, each circuit's SAIDI as an asked result (Combine work), or any warning that the outage system's figures need correcting.
 
-## Pre-ship check
+## Build brief
 
-- Bar re-read on the built pack: six results across four areas (assembly and reconciliation, exploration and triage,
-  decomposition and attribution, synthesis), each pinned by a filed sentence (Resolution 2026-11's definitions and
-  Rules 1 to 3, the rate schedules' billing volume) and the data, with the bands the answer blocks state; checks.py 162
-  of 162; verify.py 21 of 21 on its own path (its own real-gas fit on the EVC-II stations).
-- Truth replay: the golden's 16 premises are exactly the simulation's bypasses and furnace taps; every fall read as a
-  dual-fuel home is one; every graded R1 and R5 cell is inside its band around the simulation's; every district's leak
-  share within 0.15 points of the simulation's, which designates the same five districts.
-- Effort test against effort.py: quick 7.0, careful 14.0 (1 of 6), thorough 100; the largest hint rescues 1 of 6; eight
-  shortcuts land on six distinct wrong sets; the factorial at level 5.
-- Forcing: Rule 1's nearest districts Riverside 1.17 and Halvorsen 0.83, Rule 2's Airport 3.02; the golden family, the
-  battery and ten perturbations file both golden sets.
-- Stage 4: the determinism judge DETERMINISTIC and APPROVE on the first cut (station factors, Riverside's and Lakeview's
-  gas in and East Industrial's corrector customers recomputed within their bands; the two Riverside gap days with a
-  second station down and the Lakeview transducer days closed by the alarms the pack files), re-judged once on the final
-  cut after the prompt's "any premises" and the rebates' numbering in date order (determinism_check_report.md). The
-  isolated leak reader quoted no sentence that hands over a priced step; its LEAK was the rules' thresholds and Rule 3's
-  carve-out, the decision lines the governing document must file, ruled harmless (leak_check_report.md, Solver's-eye
-  read). It took Schedule G-3's corrected volume as already at base conditions: the hurried reading R1 prices.
-- leak.py REVIEW lines, each harmless: the rules' 1.0 is Rule 1's filed line; the stump-vocabulary hits in the rate
-  schedules, the memo, the rules and the 2019 report are the field's own nouns (station, pressure, corrector, factor,
-  conditions, district names), none naming the move; the memo, the register, the damage reports and the own-use sheet
-  name districts beside raw figures and rank none on the decision question (the reader agreed); the 2027 plan's dates
-  are a forward plan's; the prompt's shell quota (a question in "which", a spreadsheet and a deck) is the decision's
-  own form, answered in the Draw.
-- The reviewer's three fixes: premise 3135379 (Old Town, a furnace tap from December 20, 2025) is among the 16 (the
-  base test that called it an absence is gone; the May test reads it); the step-by-step's counts are the screen's own
-  on the golden path (112 falls: 9 bypasses, 7 taps, 52 households away, 43 dual-fuel homes, 1 change of hands); the
-  prompt counts premises and the golden lists each premise's accounts (16 premises, 18 accounts).
+The architect's hand-over to the build, written for a reader with none of the design's context. The build executes it and changes none of it; a gate that cannot pass inside it goes back to the architect. `generator/core.py` is the world: the build's generator imports it and writes files from its arrays. The files of architecture 2 still in `generator/` (analysis.py, build.py, checks.py, cut.py, deliver.py, docs.py, effort.json, figures.json and the rest), with `target/`, `golden/`, both zips, `submission.md`, `metadata.json` and the leak and determinism reports, belong to the withdrawn gas world and are replaced; `precut.py` fails on the old `generator/effort.json` and `generator/checks.py` until they are removed.
+
+World: Dos Cabezas Electric Cooperative, a member-owned rural distributor in the ranch and canyon country of southeastern Arizona: six substations (Ash Creek, Cienega, Mesquite Flat, Pinnacle, Sand Tank, Turkey Creek), two 12.47 kV circuits each (named "Ash Creek 1" and so on), 13,510 services, an archive from 2019-10-01 to 2026-09-30 and the reporting year 2025-10-01 to 2026-09-30. Every system keeps Mountain Standard Time the year round, to the second. The systems and what each writes: (a) the outage ledger: one ticket an interruption; a breaker lockout's ticket is opened at the SCADA trip, every other ticket at the first member call; a confirmed time (when the dispatcher or crew confirms the open device, after which the outage line plays the known-outage message to callers behind it, who may still leave a report); a restored time (the last service back); customers affected (every active service downstream of the device on the connectivity model); the device that opened (as found by the crew) and its type code (BKR, REC, FUSE, XFMR); the device's circuit; a ticket class (unplanned, planned, member-side); (b) the outage line's call log: every connected call with its time, the service location, a call type (OUT an outage report, CB a callback, ST a status inquiry) and the ticket it was grouped into; (c) SCADA at the six substations: breaker status events only (trip, reclose and hold, lockout, manual open and close), no analog values and nothing below the substation; (d) the dispatcher's switching log: station-work transfers of a circuit onto its sister's breaker and back, and every isolation and restoration step of a breaker lockout, each with the time it was performed and the time it was entered; (e) the connectivity model: service location to transformer to lateral (its tap fuse) to line section to circuit as normally fed, with no phase anywhere below the substation; (f) the customer file: service location, status, rate class, account; (g) the device register: breakers, recloser banks (each three single-phase hydraulic units, each sensing and locking out on its own phase, no telemetry) with the line section each heads, fuses, transformers, tie switches; (h) the declared major event day calendar; (i) Board Policy 412 and the outage ticket procedure. The process core.py simulates: faults by season, hour and the day's weather; a fault between the breaker and the first bank locks the breaker out (the sister circuit, if riding the breaker for station work, is back in 20 to 45 minutes, the sections beyond the first bank in 45 to 80 through a field tie four times in five, the rest after the repair); a fault behind a bank locks out one unit (0.88), two (0.08) or three (0.04); a fault on a lateral or a transformer blows that fuse; each household behind an open device calls once at a rate that follows the clock, its own readiness and, after the confirmation, 0.35 of that; about one bank lockout in two draws a stray call from a service that was not out.
+Frozen: seed 22401 and every array of core.py (the network, the transfers, the faults, the calls, the crew times, the stray calls); the line (300), the five-minute and reporting-year rules; the 11,416 tickets in the index and the fits (40 breaker, 408 bank, 10,968 fuse and transformer; 8, 62 and 1,489 in the reporting year) and the 23 core tickets opened on a declared day, which ship as opened on declared days and stay out; the golden estimators exactly as coded (`fit_phases` with stray rate 0.002, 16 restarts, the stated seed, prior 0.8, 0.12, 0.08 updated on lockouts with ten calls or more, the expected out-set; `b_model` with hourly bins, 00:00 to 05:00 pooled, weekday and weekend apart, the rate and the share left fitted jointly, the SCADA fault clock smoothed over three hours, 36 hours back on a 5-minute grid, the minutes to the phone measured on the SCADA-timed trips; `lag_posterior`; `saidi`); the 29 graded figures and their bands from `build_spec()` (5 breaker, 12 banks, 12 fuses) and the list; the 27-variant battery, the rivals, the routes and the record tests of `imposed()`. The generator draws nothing that changes these: timestamps written to the second are the only permitted difference, and `checks.py` asserts every graded figure recomputed from the cut pack is within 0.5 per cent of core.py's and inside its band, the list identical, each of the 27 rebuilds filing the same four, and `python3 generator/core.py` printing `CORE PASS level 4` and `AUDIT PASS`.
+Files: at least ten usable files in two or more categories, listed below with what each must and must not carry. No data dictionary, field notes, readme or manifest: every pin lives in a column named for its grain, unit or clock, in a lookup table that maps codes, or in the two governing documents.
+
+- The outage ledger, a CSV of the whole archive (the 11,439 core tickets plus the tickets the build adds), one of the two large files. Carries the fields in (a). Customers affected is the model's downstream count: the as-built circuit count for a breaker ticket (core.py's `NCUST` of the breaker's circuit), `n_model` for a bank ticket, `n_out` for a fuse or transformer ticket. Opened is `created`, confirmed is `conf`, restored is `restored`. Must not carry a time of loss of supply, an estimated start, the customers actually out, a phase, a unit count, or any remark on when a member says the power went off. Mess its process leaves: tickets re-opened and closed again after a callback (the final restored time is the interruption's), device names in an older style on early tickets with one lookup mapping them.
+- The member call log, a CSV, the 20,000-row file (card name `member_outage_calls_2019-10_2026-09.csv`): core.py's 40,660 calls as call type OUT, each with its service location and ticket, plus redials (a second OUT from the same service on the same ticket inside a few minutes, under 3 per cent of calls), CB and ST rows, and the calls of added tickets. Service location numbers appear with and without the substation prefix. Must not carry what the caller said, a reported time off, or any flag of whether the service was out.
+- SCADA breaker events, a CSV: the 755 operations that reclosed and held (core.py's `MOMENT`), the lockouts (every breaker ticket's trip to the second), and the manual operations of station work. Status only. Must not carry phase currents, load, fault current, targets or any point below the substation.
+- The switching log, a workbook: for every station transfer the open and close steps with performed times (core.py's `TIED`), and for every breaker lockout each step with its performed time and the section it restored (`t1`, `t_tie` where the tie was made, `t_all`). Entered out of order with an entered time beside the performed time. Must not carry any operation on a recloser unit, fuse or transformer (crews do not log those to the dispatcher), which is what keeps it silent on which unit opened.
+- The connectivity model, a CSV: one row a service location with its transformer, lateral, line section and normal circuit, plus retired locations still on the map. The line section is the zone core.py holds (`LAT_Z`: 0 is between the breaker and the first bank). No phase column, and no field from which phase can be read (no pole-top unit ids, no transformer phase designation, no conductor position).
+- The customer file, a CSV: service location, status (ACTIVE for all 13,510 core services through the whole archive; RETIRED and PENDING rows added as texture, none active on any date in the archive), rate class, account number (several services may share an account, which is why the prompt states the unit). No service changes status between 2019-10-01 and 2026-09-30.
+- The device register, a workbook: every breaker, recloser bank (with "three single-phase units" and the line section it heads), tap fuse, transformer and tie switch, with the device type lookup. Nothing on which unit or phase serves which lateral.
+- The major event day calendar, a CSV or sheet: the declared days (core.py's `STORM`), each with its board declaration reference. No threshold arithmetic to redo.
+- Board Policy 412 (worst-performing circuits), a word-processor PDF: the definitions quoted in the fork table, by section: sustained over five minutes (1); each ticket one interruption (1); the customer and customers interrupted (2); duration from the loss of supply at the service to that service's restoration, charged to the circuit the service is normally fed from (3); the denominator as of the last day of the reporting year (4); the reporting year and membership by the ticket's opened time (5); the exclusions: planned work, member-side trouble, tickets opened on a declared major event day (6); listed when SAIDI is over 300 minutes (7). It states what the index is and never how any input is obtained.
+- The outage ticket procedure, a word-processor PDF or DOCX: how the outage system writes each ledger field (2: one clock; 3: tickets for telemetered devices open at the SCADA trip, all others at the first member call; customers affected is every active service downstream on the connectivity model; 4: call types and grouping to the open ticket upstream of the service; 5: the model holds no phasing below the substation, a recloser bank is three single-phase units; 6: once the device is confirmed the outage line plays the known-outage message and members may still leave a report). Field descriptions only: no sentence on how to correct anything.
+- Two or more unused files that look relevant and are never labelled as such: the vegetation trim cycle by line section, hourly weather at the two nearest airfields, pole inspection results. None enters any figure.
+- Added tickets: declared major event days are empty in core.py, so the build fills them with tickets and calls from the same household calling process and the same phases (longer restorations allowed), every one opened on a declared day; planned-work and member-side tickets with their class. No added ticket is unplanned, sustained and opened on an undeclared day, and none lasts under ten minutes. `checks.py` asserts the index is exactly core.py's 11,416 tickets.
+
+Never filed: a phase letter, phase map or phasing study; which unit of a bank opened, a unit count, an operation-counter reading, a fuse size by phase; phase currents or any feeder telemetry below the breaker status; meter last-gasp, power-up or interval events, or any nightly read; a time of loss of supply, "time off", "estimated start" or a member's statement of when the power failed; the words co-calling, cluster, latent, hazard, waiting time, first of n, posterior or deflection in any document; any sentence that the ledger's count overstates or its start is late; any SAIDI, SAIFI, CAIDI, customer-minute total or circuit ranking for any year; a prior year's worst-performing list; a file or sheet named for a correction, an adjustment or a trap.
+Goldens: `outage_events_conformed_ry2026.csv`, one row per interruption, home circuit and restoration step for the year's 1,559 interruptions in the index (ticket, device class, home circuit, start as conformed, end, customers interrupted, customer-minutes, and the basis of the start and of the count: SCADA and switching log, or estimated), expected values unrounded to three decimals; and `circuit_reliability_ry2026.xlsx`, whose first sheet is the list with every circuit's SAIDI and the three asked figures, then the schedule by device class, the routes sheet (the ledger's basis beside the conformed one for every circuit, and the valid rebuilds with the figure each gives), the checks sheet (each fit against its own record: like pairs, whole phases, the first-report clock against the SCADA clock, the held-out year, the SCADA-timed small laterals) and one chart of SAIDI against the 300-minute line. Every figure comes from `figures.json`, emitted by the generator from the cut pack. The answer blocks state the 29 graded figures with core.py's bands, each step's figures as one result in two sentences (the listed circuits, then the others) so that a criterion is a sentence's figures together, which is how core.py prices them (a route landing 6 of a step's 12 figures earns none of that step); the SAIDI only in the Combine, and in the Alternative Answers box the six valid routes and the wrong approaches of `## Alternative paths`.
+Free: file names beyond the two deliverables and the call log's card name; the people's roles; cause codes, crew names, substation addresses, rate classes; the Layer 1 texture inside the limits above; the distractors' content; the documents' layout and genre; whether an image (a one-line diagram of a substation) ships, provided it shows no phase and no bank unit; the workbook's styling. Not free: anything in Frozen, Files or Never filed.
+
+For the build's own gates: `generator/effort.json` cites L56, L57 and L03 on R3 and L53, L57 and L60 on R5, carries each result's `step` (R1 step 1; R2, R3 step 2; R4, R5 step 3; R6 steps 2 and 3 as sub-steps; R7 the call) and a `forcing` block from core.py's forcing table; `generator/checks.py` asserts SF1 to SF24 by id.
 
 ## Tried and rejected
 
@@ -532,3 +435,50 @@ a role, or a count the data hold, and it asks for no count of the 2027 scheduled
   1, the gas districts of architectures 2 and 3) has one the runs have not already made. The draw moves to another
   world in another subdomain of Energy Systems & Utilities, still Data Extraction & Conformation; no core is
   proved for it yet.
+- 2026-12-08, architecture 4, at the screen: unit counts, phase letters or operation-counter readings on crew tickets
+  as the record of which recloser unit opened. Any of them turns step 2 into a lookup and a sum (a catch by Part D),
+  so none is filed and the switching log carries no bank operation.
+- 2026-12-08, architecture 4: a completeness gross-up of the callers (each calling lateral over its chance of having
+  called) as step 2's estimator. It is the closed completeness card's fix, and the record rejects it: 0.447 of like
+  pairs of lockouts get figures more than 15 per cent apart, against 0.081 for the phase fit. Kept as a priced rival.
+- 2026-12-08, architecture 4: seasonal and unattended services as a second population that never calls, told apart
+  from billing. A second hidden per-unit factor of the kind architecture 2's runs lost (L47), and Part D counts a
+  constructed factor as one hard step at most; every service is a household at home on the same clock.
+- 2026-12-08, architecture 4: nightly meter polls or last-gasp messages as a second clock on when a lateral went
+  dark. A validation handle on step 3 (stump-screen test 18); the cooperative reads meters monthly and ships none.
+- 2026-12-08, architecture 4: town circuits with laterals of several hundred services. The first call comes inside
+  minutes when hundreds are dark, so step 3 is worth nothing there and would sit only in the rural circuits; all
+  twelve circuits are rural, with laterals of 2 to 120 services.
+- 2026-12-08, architecture 4: a prior on the units opened fitted inside the phase fit by likelihood. Unstable on the
+  circuits with few lockouts (it drifts toward every lockout opening all three); replaced by a counted prior on the
+  lockouts with ten calls or more, with an even prior and a six-call rule in the battery.
+- 2026-12-08, architecture 4: step restoration alone as step 1. Too thin to be demanding; the station-work transfers
+  were added so the replay settles who the breaker fed as well as when each section came back.
+- 2026-12-08, architecture 4: a transformer occupancy weight from billing (households away do not call). It needs a
+  shipped billing file that then scores the calling rate, and its fix is a regression on a known covariate.
+- 2026-12-08, architecture 4: the first-report clock share as the only forcing statistic. A run can match it by
+  tuning one block; kept as a record test and joined by the held-out year's later calls (the falsification check)
+  and the SCADA-timed small laterals (the referee).
+- 2026-12-08, architecture 4: two-hour and three-hour blocks of the calling rate as battery variants. Refused by the
+  record (the 17:00 hour's later calls run 1.488 times a three-hour block's rate, z 8.6; a two-hour block's 16:00
+  hour 0.649, z minus 6.8), so they are not variants and set no band.
+- 2026-12-08, architecture 4: an Arkansas setting. Daylight time forks the clock-hour calling rate against the
+  systems' standard time; the world moved to southeastern Arizona, where every clock keeps Mountain Standard Time,
+  with the figures unchanged.
+- 2026-12-08, architecture 4: a top-k decision form (the three worst circuits). The calibrated route would land it,
+  since over-correcting every circuit keeps the order; the board's 300-minute line stays, which repeats architecture
+  2's set-over-threshold form (the guard reads severity none on the lineage: lessons, mechanisms, detection, moves
+  and file roles are new).
+- 2026-12-08, architecture 4: tickets whose first call came after midnight on a declared major event day (23, 4 in
+  the reporting year) left in the index. A fork on the exclusion; Policy 412 now excludes by the ticket's opened
+  date and core.py leaves them out of the index and every fit (Turkey Creek 2 330.0 from 334.0, the list unchanged).
+- 2026-12-08, architecture 4: every circuit's SAIDI asked for in the prompt. It needs steps 2 and 3 together
+  (Combine work), so it is shown in the workbook and the Combine and no longer asked as a result.
+- 2026-12-08, architecture 4: the hard steps priced on the reflex route, the one-step fixes and the four run routes
+  alone. The audit was widened with the middle rivals a run reaches once each mechanism is named: customers out from
+  call volume over a calling share read on the fuse outages (four ways), the wait at the calling rate of the hour the
+  call came (four caps), and the forward mean wait by size. The last stands on the record and joined the battery
+  (step 3's bands widened on six circuits, the list unchanged). The others are rejected by the record and land 1 to
+  6 of their step's 12 figures, and they are not catches by the audit's rule; but five of them file the golden's
+  four alone and 24 of 124 crude pairs do, earning 45. The list is softer than the figures, and that is recorded
+  here and in the Stump core's `Earns:` line and never dialled away.

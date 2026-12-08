@@ -1,157 +1,152 @@
 {
   "task": "task22",
   "project": "sulfur",
-  "architecture": "v2",
-  "drawn": "2026-11-13",
-  "slot_note": "",
+  "architecture": "v4",
+  "drawn": "2026-12-08",
+  "slot_note": "re-root of task22 after architecture 2 (a city gas utility's district gas balance) was returned at review and architecture 3 (the same world on the spec of 2026-12-07) was withdrawn at design; a new world inside Energy Systems & Utilities, still Data Extraction & Conformation; core proved in generator/core.py (CORE PASS level 4 and AUDIT PASS on seed 22401): one call fed by three independent steps, two hard and one demanding",
   "domain": "energy-systems-utilities",
-  "subdomain": "distribution-losses-energy-balance",
+  "subdomain": "grid-reliability-outage-analysis",
   "client_domain": "energy-systems-utilities",
-  "client_subdomain": "Energy Systems & Utilities (gas distribution losses and the district gas balance; closest client task types: load forecasting, grid reliability)",
-  "niche": "a city-owned gas utility's district gas balance put on one real-gas basis: each of fourteen pressure districts' leak loss in the twelve months to September 2026 against the 1.0 per cent line of the 2027-2029 main replacement program, the gas taken without authorization told from households away and dual-fuel heat pumps, and which districts' non-compensating meters the 2027 changeout replaces",
+  "client_subdomain": "Energy Systems & Utilities (grid reliability and outage analysis; closest client task type: grid reliability and outage analysis, with reliability indices conformed from the outage system's records)",
+  "niche": "a rural electric cooperative's reporting-year SAIDI by circuit conformed from the outage ledger, the member call log, the switching log and the connectivity map, where the ledger counts every service behind a three-unit recloser bank when one phase's unit locked out, and starts a fuse or transformer outage at the first member call",
   "objective": "etl",
   "shape": "10",
   "decision_type": "designation_set",
   "answer_unit": "set_of_items",
-  "answer": "Main replacement 2027-2029: Downtown, Lakeview, Old Town, Riverside and Sundquist (leak loss 1.35, 1.21, 1.57, 1.17 and 1.35 per cent of gas in, twelve months to September 2026); 2027 changeout: Elm Grove, Halvorsen, Lakeview, North End, Prairie Rose, Riverside and Sundquist; 16 premises (18 accounts) took gas without authorization",
-  "answer_source": "task22/submission.md block 1; generator/figures.json",
+  "answer": "Ash Creek 1, Mesquite Flat 2, Pinnacle 1 and Turkey Creek 2 go on the 2027 worst-performing-circuit list (SAIDI 469.1, 460.6, 336.8 and 330.0 minutes for the reporting year October 2025 to September 2026 outside declared major event days, against the 300-minute line; the Combine of three independent steps); it rejects Cienega 1 and Cienega 2, which the outage ledger puts on the list (401.3 and 303.1 on the ledger's counts and starts), and it keeps Turkey Creek 2, which the ledger leaves off (256.4)",
+  "answer_source": "generator/core.py, seed 22401, the golden column of the SAIDI table",
   "gap": [
-    "objective",
+    "population",
     "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G3",
     "G2",
-    "G16"
+    "G12",
+    "G3"
   ],
-  "gate_g": "method_or_model_selection",
-  "calibration_form": "gold_standard_subsample",
+  "gate_g": "etl_conformance",
+  "calibration_form": "parallel_run_overlap",
   "stump_strategy": "stated_rule_hard_construction",
   "decisive_rule_filed": true,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "register",
+  "context_artifact": "operations_log",
   "stump_class": "analytical",
-  "analyst_test": "The careful but hurried pass makes every move the platform runs made on this world (the soil-aware gas temperature, degree-day calendarization, the station repairs) and takes every corrector's volume as recorded, so the four EVC-I stations and every customer corrector stay short of the gas's supercompressibility (Riverside's gas in low, East Industrial's process customers low), and books every fall in use as gas taken without authorization, so the households away for the winter and the dual-fuel heat pumps are deducted as theft: it designates Downtown, East Industrial and Old Town and drops Lakeview, Riverside and Sundquist.",
-  "domain_test": "Every result is a quantity a gas utility's measurement engineers compute: each district's sendout and each process customer's gas at base conditions on one real-gas basis (a corrector that corrects for pressure and temperature alone is short of the supercompressibility at 25 to 58 psig), the gas taken through bypasses and furnace taps told from absence and from a dual-fuel heat pump's cold-day furnace load, and the leak loss left; swap gas districts for electric feeders and supercompressibility, the furnace's switchover and base conditions stop meaning anything.",
-  "layer2_family": "field_method",
-  "layer2_pattern": "own:a-district-gas-balance-whose-largest-correction-is-the-gas-temperature-at-meters-that-register-actual-volume",
+  "analyst_test": "The careful but hurried pass replays the breaker lockouts from the switching log, then takes the ledger's customers affected on every recloser lockout and the ledger's start on every fuse and transformer outage (or adds the two minutes a first call takes where SCADA timed a trip), and names Ash Creek 1, Cienega 1, Cienega 2, Mesquite Flat 2 and Pinnacle 1; a run that sees both and corrects with one multiplication each (a third of the bank's count, the outage's own gaps between calls) files Ash Creek 1 and Mesquite Flat 2 with Turkey Creek 2 or with Pinnacle 1 and lands neither step's figures",
+  "domain_test": "Every result is a quantity a distribution reliability engineer computes for an IEEE 1366 index: customer-minutes on a breaker lockout with step restoration and a station tie replayed from the switching log, customers interrupted when one unit of a three-unit single-phase recloser bank locks out on a system whose map holds no phase, and the interruption start on a fused lateral or a transformer that no device times, where the first member call opens the ticket; with another field's nouns there is no phase, no bank of three units, no household waking to a dark house and no recorded message after the crew confirms",
+  "layer2_family": "estimation_fit",
+  "layer2_pattern": "own:unmapped_phase_classes_from_co_calling_and_outage_start_from_a_clock_hour_calling_hazard",
   "layer1": [
-    "regulator station correctors daily with communication gaps, a stuck temperature transmitter and a corrector in fixed-factor mode for weeks",
-    "AMR cycle reads on twenty business-day cycles with estimated reads, register rollovers, meter exchanges with final and initial reads, and an extract re-run that repeats a month",
-    "accounts opened and closed on premises with move-in reads, vacant premises and owner billing",
-    "a meter register whose temperature-compensation flag and location are filled in for most meters and blank or stale for some",
-    "the airport's hourly weather with missing hours and a sensor swap",
-    "the soil station's daily file with frozen-probe days",
-    "commercial correctors' daily summaries with uncorrected and corrected volume, average gas temperature and pressure, and fixed-factor days",
-    "damage reports with estimated gas lost",
-    "work orders with planned and completed dates",
-    "the gate analyser's daily specific gravity beside the heating value",
-    "station and customer correctors reporting uncorrected volume, pressure and temperature",
-    "appliance rebates with dual-fuel controls rebates for a quarter of the conversions"
+    "calls logged twice when a member redials inside a few minutes",
+    "service location numbers keyed with and without the substation prefix across the map and the call log",
+    "switching log entries entered out of order, each with its performed time",
+    "ledger tickets re-opened and closed again after a callback",
+    "callbacks and status inquiries logged beside outage reports",
+    "retired service locations still on the map",
+    "tickets for member-side trouble and planned work beside the interruptions"
   ],
-  "stakeholder_role": "the city gas utility's engineering manager, preparing the 2027 LAUF reduction program's district designations and meter changeouts for the Utilities Commission",
+  "stakeholder_role": "not stated in the prompt",
   "role_family": "capacity_planner",
   "scoring_unit": "other",
   "spine": {
-    "file": "amr_meter_reads_2023-08_2026-10.csv",
-    "rows": 421786,
-    "entity": "one meter read on one premise (actual or estimated), with the index and the cubic feet registered since the previous read",
-    "grain": "meter x read",
+    "file": "member_outage_calls_2019-10_2026-09.csv",
+    "rows": 40660,
+    "entity": "one row is one logged member call to the outage line: the time, the service location and the ticket it was grouped into",
+    "grain": "call",
     "source": "synthetic"
   },
   "forum": "board_of_directors",
-  "forcing_event": "statutory_or_regulatory_filing",
-  "org_family": "local_government",
+  "forcing_event": "period_close",
+  "org_family": "cooperative_or_member_body",
   "world": {
-    "geography": "west-central Minnesota, United States (a fictional city's municipal gas utility)",
+    "geography": "southeastern Arizona, United States (an invented distribution cooperative in the ranch and canyon country; every system keeps Mountain Standard Time the year round)",
     "currency": "USD",
-    "org_type": "municipal gas utility (a city department governed by an appointed Utilities Commission) buying gas at one city gate",
+    "org_type": "rural electric distribution cooperative, six substations, twelve 12.47 kV circuits, about 13,500 services",
     "invented_names": [
-      "City of Brandvold",
-      "Brandvold Public Utilities",
-      "Brandvold Utilities Commission"
+      "Dos Cabezas Electric Cooperative",
+      "Ash Creek substation",
+      "Cienega substation",
+      "Mesquite Flat substation",
+      "Pinnacle substation",
+      "Sand Tank substation",
+      "Turkey Creek substation",
+      "Board Policy 412 (worst-performing circuits)"
     ],
     "people": [
-      "Marc Gilbert",
-      "Jocelyn Murray"
+      "Katherine Davenport",
+      "Michael Mcclure"
     ]
   },
   "deliverables": [
-    "bpu_district_gas_balance_2023-10_2026-09.xlsx",
-    "lauf_program_2027_commission.pptx"
+    "outage_events_conformed_ry2026.csv",
+    "circuit_reliability_ry2026.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "which",
-  "driver": "Each unit's wanted quantity is the residual of a balance whose terms come from instruments on two recording algorithms, one of which leaves out a physical correction that the other carries and that grows with each instrument's own operating state, so every term is put on one basis before the residual is read; the residual also needs unrecorded draws told from two lawful falls in use, one by the unit's response when it is home again and one by a response confined to the coldest days.",
-  "driver_concrete": "Each district's leak loss is its regulator stations' gas less what its customers took at base conditions, the station heaters, the damage reports and the gas taken without authorization; four EVC-I station correctors and every customer corrector correct for pressure and temperature only, so Riverside's gas in and East Industrial's process customers at 52 to 55 psig are short of the gas's supercompressibility until put on the EVC-II stations' real-gas basis; of the 112 premises whose use fell, 16 took gas (9 bypasses, 7 furnace taps), while the households back at their weather response in May were away and the homes whose furnace took its whole past load on the coldest days only had added dual-fuel heat pumps.",
-  "stump": "The careful but hurried pass takes every corrector's corrected volume as base volume and books every fall in use as theft, so it designates Downtown, East Industrial and Old Town: East Industrial rises over the line on its process customers' missing supercompressibility, Riverside falls under it on its EVC-I station's, and Lakeview and Sundquist fall under it on deducted absences and dual-fuel homes.",
-  "answer_shape": "reconciled-table",
-  "weight": "triage",
+  "question_form": "what",
+  "driver": "The decisive quantities are two fields a transaction ledger writes by convention and not by observation. How many units each event took out: the ledger writes every unit behind the device, though the device is three independent parts and an event usually opens one; the hidden part each branch hangs on and the parts each event opened are estimated together from which branches reported together across the whole record, set against the stray reports a branch makes when it is not out. When each event began: the ledger writes the first report; the wait before it is the first-of-n waiting time under a per-unit reporting rate that follows the clock, fitted on the later reports of the same events jointly with the share of it left once the event is confirmed, and each start is a posterior over the hours before the first report.",
+  "driver_concrete": "Cienega 1's customers interrupted on recloser bank lockouts come from phase classes of the laterals behind each bank and each lockout's out-set, fitted on seven years of calls by lateral (1,557 against the ledger's 4,009); Turkey Creek 2's fuse and transformer customer-minutes come from a calling hazard by clock hour, weekday and weekend, fitted with the share left after the crew confirms the outage (0.342), each start the posterior over when the fault fell given that none of the households behind the device had called (227,496 against the ledger's 125,408)",
+  "stump": "A competent solver names Ash Creek 1, Cienega 1, Cienega 2, Mesquite Flat 2 and Pinnacle 1 (the ledger's counts and starts, with or without the two minutes SCADA shows a first call takes), Ash Creek 1, Mesquite Flat 2 and Turkey Creek 2 (a third of each bank's count, or the laterals a call came from, with every later call read at one rate), eleven of the twelve circuits (the calling rate read on the breaker lockouts SCADA timed and carried to the fuses), or a set from a morning cut-off rule; the ledger never observes which phase unit opened or when a fused lateral went dark",
+  "answer_shape": "flagged-set",
+  "weight": "assembly",
   "chain_signature": [
     "assembly-reconciliation",
-    "exploration-triage",
-    "decomposition-attribution",
-    "synthesis",
-    "exploration-triage",
+    "modeling",
+    "missingness-measurement",
+    "modeling",
+    "missingness-measurement",
+    "validation",
     "synthesis"
   ],
-  "results": "R1 each district's gas in and its corrector customers on one real-gas basis; R2 the premises where gas was taken without authorization and their accounts; R3 each district's leak loss share; R4 the main replacement set; R5 the gas taken without authorization by district; R6 the changeout set",
-  "one_fact_test": "the supercompressibility sentence rescues R1 (1 of 6); the May-test and cold-day sentences rescue none alone; no sentence reaches the main set (effort.json hints, computed on the careful pass)",
-  "strategy_label": "OWN (no client strategy carries a gas balance; the client's emissions-table ETL strategy is the nearest by type and shares no step)",
-  "doctrine": "results-chain-2026-11-09",
-  "depth_level": 5,
+  "results": "R1 independent step 1: customer-minutes on substation breaker lockouts by circuit, the breaker's load and each section's restoration replayed from the switching log; R2 the phase classes of the laterals behind each recloser bank and the units each lockout opened, fitted on who called together; R3 independent step 2: customers interrupted on recloser bank lockouts by circuit; R4 the calling hazard by clock hour with the share left after confirmation; R5 independent step 3: customer-minutes on fuse and transformer outages by circuit, from the loss of supply; R6 each fit held against its own record (lockouts with the same laterals calling, whole phases, the first-report clock against the SCADA fault clock, the reporting year's calls held out); R7 the Combine: each circuit's SAIDI and the list (the call only is graded)",
+  "one_fact_test": "The most useful sentence is that a bank lockout takes out only the phases whose units opened; it rescues none of step 2's figures by its one-step fix (a third of the bank's count keeps 0 per cent of step 2 and files Ash Creek 1, Mesquite Flat 2 and Turkey Creek 2) and, with the fit done, it rescues R2 and R3 (2 of 7 results) and leaves the call wrong while the fuse outages start at the first call (S2 lost alone files Ash Creek 1 and Mesquite Flat 2 and earns 57.5 on the v6 rubric)",
+  "strategy_label": "UNTESTED",
+  "doctrine": "independent-steps-2026-12-07",
+  "depth_level": 4,
   "skeleton": {
     "decision_form": "set_over_threshold",
     "answer_pattern": "naive_set_swaps_members",
     "lessons": [
-      "conservation_residual_attribution",
-      "behavioural_response_measured",
-      "unmetered_component",
+      "latent_structure_estimation",
       "record_algorithm_inversion",
-      "exposure_basis_decoupled"
+      "time_varying_membership"
     ],
     "mechanisms": [
-      "pt_only_correctors_omit_supercompressibility",
-      "evc_ii_station_correctors_carry_supercompressibility",
-      "line_pressure_process_customers",
-      "dual_fuel_heat_pump_furnace_below_switchover",
-      "snowbird_winter_absence_home_in_may",
-      "bypassed_meter_takes_summer_base_load_too",
-      "furnace_tap_keeps_base_load",
-      "non_compensating_meter_registers_gas_at_service_temperature",
-      "cycle_reads_spread_on_district_daily_sendout"
+      "recloser_bank_of_three_single_phase_units_ledger_counts_every_service_behind_it",
+      "lateral_phase_unmapped_read_from_which_laterals_call_together",
+      "stray_calls_from_services_not_out_grouped_into_the_ticket",
+      "fuse_and_transformer_outage_started_at_the_first_member_call",
+      "calling_hazard_by_clock_hour_and_households_dark",
+      "recorded_message_after_confirmation_deflects_later_calls",
+      "breaker_lockout_step_restoration_and_station_tie_in_the_switching_log"
     ],
     "detection": [
-      "layout_or_physics",
-      "second_source_at_other_grain",
-      "measurement_at_another_network_point",
-      "conservation_residual_sign",
-      "naive_ignores_what_it_should_depend_on"
+      "units_move_together",
+      "record_time_against_event_time",
+      "flow_step_at_dated_operation",
+      "layout_or_physics"
     ],
     "moves": [
-      "weighted_balance_reconciliation",
+      "em_latent_fit",
       "invert_recording_algorithm",
-      "measure_response_shape_from_events",
-      "impute_by_model_at_own_drivers",
-      "rate_on_driver_exposure",
+      "joint_fit_of_recording_effects",
+      "rebuild_membership_from_operations_log",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
+      "governing_standard",
       "primary_record",
       "second_grain_source",
       "reference_register",
-      "incumbent_figure_or_method",
-      "governing_standard",
-      "schedule_or_plan",
+      "event_timeline",
+      "calendar_or_closures",
       "exogenous_long_record",
       "unused_distractor"
     ]
   },
-  "notes": "Architecture 2, re-rooted 2026-11-12 after architecture 1 (Delmont Power and Light's feeder energy balance) was landed by both platform runs (runs/arch1_triage.md). New world, dataset and shell (a city gas utility in Minnesota; which districts; a reconciled table; a workbook and a Word memo). The deciding lessons come from what the arch 1 runs named and waved through (N20 uniform calendarization, N22 scheduled starts) and from an exposure basis that decoupled in the target winter; arch 1's lessons (nonlinear path, network position, time-varying membership) are not reused, and the balance residual is a supporting frame only. Redesigned 2026-11-13 after the review (runs/arch2_review_2026-11-13.md): the unauthorized-use screen the runs lost stays, split into two independent judgments (absence by the May test, dual-fuel heat pumps by the cold-day response), beside a third in another term (the correctors' real-gas basis); the soil temperature, calendarization, station repairs and changeout pace both runs made unprompted are reflexes priced Right, the 2027 changeout count is no longer asked. conservation_residual_attribution leads because the call needs every balance term on one basis before the residual is read. context_artifact register (2026-11-13 redesign): the premise meter register's stations and corrector accounts sheets (each station's corrector model, each customer's delivery pressure, each meter's compensation and location) are the stakeholder's file the deciding work reads; filed_standard met task1 v5 inside the three-build window. Redrawn at re-registration (2026-11-13, the window moved to task25, task20 v5 and task1 v5): weight triage (112 falls in use across 10,282 premises read one by one for their cause; measurement and modeling are the last two builds'), calibration gold_standard_subsample (the dual-fuel controls rebates and the revenue protection cases are the verified subsamples the classification is checked on; parallel_run_overlap repeats task25), stump strategy stated_rule_hard_construction (the rules file leak loss and base conditions in full; the difficulty is building each term on one basis across files and grains; grain_or_unit repeats task24). forcing_event statutory_or_regulatory_filing: Resolution 2026-11 has the Engineering Manager file the districts with the Utilities Commission by December 1, 2026 (budget_or_appropriation repeats task25). Architecture 2's draw is dead and the slot has moved past it (2026-12-08): its READY cut failed the spec of 2026-12-07, the architect's architecture 3 in the same world was withdrawn at its own audit (lineage, v3 draft), and the gas Schedule B world carries one hard step; the next draw is a new world in another subdomain, so architecture_spent is true and this card holds no axis ban while its driver, stump and lineage stay screened against.",
+  "notes": "Level 4 on the spec of 2026-12-07: one call fed by three independent steps, two hard (S1, who was out on a recloser bank lockout; S2, when a fuse or transformer outage began) and one demanding (breaker lockouts replayed from the switching log); each step owns its own figures asked by circuit and the circuit's SAIDI that combines them is graded only as the call. Both hard steps are in plain sight: the outage procedure states that the ledger counts every service behind the device and starts an unmonitored outage at the first call, and that a bank is three single-phase units; the work is the two estimators. S1 is latent_structure_estimation (phase classes and out-sets from co-calling), S2 is record_algorithm_inversion (the first-call start inverted through a fitted calling hazard, beside the closed different-clock and completeness cards, answered in the note's Closed strategies line), step 1 is time_varying_membership. Stump strategy stated_rule_hard_construction: the index definition is filed in full and the difficulty is building two of its inputs.",
   "lineage": [
     {
       "architecture": "v1",
@@ -302,6 +297,101 @@
       "weight": "measurement"
     },
     {
+      "architecture": "v2",
+      "fate": "returned at review 2026-11-13 (one judgment carried the call; runs 49 and 46); spent. Architecture 3 (the same world re-rooted to the spec of 2026-12-07) was withdrawn at design on 2026-12-08 and never registered",
+      "driver": "Each unit's wanted quantity is the residual of a balance whose terms come from instruments on two recording algorithms, one of which leaves out a physical correction that the other carries and that grows with each instrument's own operating state, so every term is put on one basis before the residual is read; the residual also needs unrecorded draws told from two lawful falls in use, one by the unit's response when it is home again and one by a response confined to the coldest days.",
+      "stump": "The careful but hurried pass takes every corrector's corrected volume as base volume and books every fall in use as theft, so it designates Downtown, East Industrial and Old Town: East Industrial rises over the line on its process customers' missing supercompressibility, Riverside falls under it on its EVC-I station's, and Lakeview and Sundquist fall under it on deducted absences and dual-fuel homes.",
+      "answer": "Main replacement 2027-2029: Downtown, Lakeview, Old Town, Riverside and Sundquist (leak loss 1.35, 1.21, 1.57, 1.17 and 1.35 per cent of gas in, twelve months to September 2026); 2027 changeout: Elm Grove, Halvorsen, Lakeview, North End, Prairie Rose, Riverside and Sundquist; 16 premises (18 accounts) took gas without authorization",
+      "decision_type": "designation_set",
+      "question_form": "which",
+      "answer_shape": "reconciled-table",
+      "weight": "triage",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "exploration-triage",
+        "decomposition-attribution",
+        "synthesis",
+        "exploration-triage",
+        "synthesis"
+      ],
+      "gap": [
+        "objective",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "gate_g": "method_or_model_selection",
+      "skeleton": {
+        "decision_form": "set_over_threshold",
+        "answer_pattern": "naive_set_swaps_members",
+        "lessons": [
+          "conservation_residual_attribution",
+          "behavioural_response_measured",
+          "unmetered_component",
+          "record_algorithm_inversion",
+          "exposure_basis_decoupled"
+        ],
+        "mechanisms": [
+          "pt_only_correctors_omit_supercompressibility",
+          "evc_ii_station_correctors_carry_supercompressibility",
+          "line_pressure_process_customers",
+          "dual_fuel_heat_pump_furnace_below_switchover",
+          "snowbird_winter_absence_home_in_may",
+          "bypassed_meter_takes_summer_base_load_too",
+          "furnace_tap_keeps_base_load",
+          "non_compensating_meter_registers_gas_at_service_temperature",
+          "cycle_reads_spread_on_district_daily_sendout"
+        ],
+        "detection": [
+          "layout_or_physics",
+          "second_source_at_other_grain",
+          "measurement_at_another_network_point",
+          "conservation_residual_sign",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "weighted_balance_reconciliation",
+          "invert_recording_algorithm",
+          "measure_response_shape_from_events",
+          "impute_by_model_at_own_drivers",
+          "rate_on_driver_exposure",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "incumbent_figure_or_method",
+          "governing_standard",
+          "schedule_or_plan",
+          "exogenous_long_record",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "which",
+        "second-sentence opener": "i",
+        "deliverable set": "pptx+xlsx"
+      },
+      "world": {
+        "geography": "west-central Minnesota, United States (a fictional city's municipal gas utility)",
+        "currency": "USD",
+        "org_type": "municipal gas utility (a city department governed by an appointed Utilities Commission) buying gas at one city gate",
+        "invented_names": [
+          "City of Brandvold",
+          "Brandvold Public Utilities",
+          "Brandvold Utilities Commission"
+        ],
+        "people": [
+          "Marc Gilbert",
+          "Jocelyn Murray"
+        ]
+      },
+      "subdomain": "distribution-losses-energy-balance",
+      "niche": "a city-owned gas utility's district gas balance put on one real-gas basis: each of fourteen pressure districts' leak loss in the twelve months to September 2026 against the 1.0 per cent line of the 2027-2029 main replacement program, the gas taken without authorization told from households away and dual-fuel heat pumps, and which districts' non-compensating meters the 2027 changeout replaces"
+    },
+    {
       "architecture": "v3 (draft, never registered)",
       "fate": "withdrawn 2026-12-08 at the stump-architect's own Part D audit, before any card, note or pack: generator/core.py reached corelib CORE PASS level 4 at seed 22083 on three independent steps (meters, gas taken without authorization, repaired leaks), but a simple walk-back of each leak on the district's daily balance could not be rejected in three of the four graded districts and filed the golden's call, so the repaired-leak step is a catch and the world carries one hard step; a run that deducts every fall keeps 57.5 once that rival is admitted to the bands (task22/DESIGN_NOTE.md, Tried and rejected, 2026-12-08)",
       "driver": "Each unit's wanted quantity is what is left of a balance after three lines no meter holds are each estimated on their own records: an instrument's under-registration from a study of its operating state, unrecorded draws told from lawful falls in use by a per-unit likelihood over the rival processes' own profiles, and losses the log dates at their repair dated instead by when the unit's own daily balance stepped.",
@@ -363,16 +453,25 @@
       "question form": "whether",
       "second-sentence opener": "nothing",
       "deliverable set": "pdf+xlsx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "i",
+      "deliverable set": "pptx+xlsx"
     }
   ],
-  "architecture_spent": true,
+  "architecture_spent": false,
   "differentiation": {
-    "task5": "task5 v2 read each dwelling's occupancy from its own meter's departure from its typical day; this build converts registered gas volumes to base conditions with the gas temperature buried services actually carry (not the air temperature the incumbent tied it to), re-cuts cycle reads on each district's daily sendout and decides a residual against a filed per-district line"
+    "task13": "task13 v7 (the same subdomain and objective, a Texas coastal cooperative's 69 kV fault table) ranks line sections under a cap from member-minutes replayed through SCADA switching; this build flags distribution circuits over a SAIDI line, and its two deciding steps estimate what no log holds (which phase unit of a recloser bank opened, and when a fused lateral went dark), from the member call log; the switching replay is this build's demanding step only, on breaker lockouts, and no file role, decision form or answer shape of task13 is reused",
+    "task33": "task33 v2 dates an unwatched navigation light's outage from a report chance per passing vessel fitted on spells between known-good points and carries it to next year's traffic; this build's second hard step dates a fuse or transformer outage from the affected households' own calling hazard by clock hour, fitted on the later calls of the same events jointly with the share left after confirmation, inside a closed reporting year; the first hard step (phase classes from co-calling) has no counterpart there",
+    "task6": "task6 v7 reads service latency rates from a cluster sample of traces whose keep rate is set by stratum and whose detail no longer covers part of the period; this build has no sample and no weights: it estimates, for every outage in a full ledger, which of three phase units opened (from which laterals called together) and when an unmonitored device opened (from a calling hazard by clock hour), and adds customer-minutes to a reliability index",
+    "task7": "task7 v8 and v13 carry a randomised load-control trial's effect to a forward population and split non-delivery among three failure reasons from pooled SCADA steps; this build runs no trial and prices no remedy: it conforms a closed reporting year's outage record, estimating the customers interrupted on recloser bank lockouts and the start of fuse and transformer outages from the member call log",
+    "task30": "task30 shares the decision form and the lesson slug latent_structure_estimation; its latent quantity is a labour standard read from shift totals, this build's is the phase each lateral hangs on and the units each lockout opened, read from co-calling over seven years; no file role or chain order is shared"
   },
-  "registered": "2026-11-13T21:17:51Z",
+  "registered": "2026-12-08T11:14:17Z",
   "shell": {
-    "question form": "which",
-    "second-sentence opener": "i",
-    "deliverable set": "pptx+xlsx"
+    "question form": "what",
+    "second-sentence opener": "count",
+    "deliverable set": "csv"
   }
 }
