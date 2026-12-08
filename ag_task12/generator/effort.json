@@ -1,142 +1,212 @@
 {
+  "rubric": "v6",
   "weights": {
-    "recommendation": 18,
-    "components": 20,
-    "asks": 53,
-    "instruction": 9
+    "recommendation": 15,
+    "steps": 75,
+    "instruction": 10
+  },
+  "steps": {
+    "Step1": {
+      "title": "Projected 2027 external unsecured borrower cash recovery (% face) via silence-duration reactivation",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step2": {
+      "title": "Projected 2027 direct servicing and legal handling cost (% face) via shared-center workflow turnover",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step3": {
+      "title": "Projected 2027 third-party credit-guarantee recovery (% face) via interval-censored staleness survival",
+      "hard": true,
+      "share": 25.0
+    }
   },
   "results": [
     {
       "id": "R1",
-      "name": "Conformed 2021-2026 Savo-Karjala eight-table distressed-credit, deed, bundle, batch, docket, court, and fee mesh",
+      "name": "Conformed 2024-2026 BSK raw banking archive (deduplicated payment tape & workflow log, legacy codes mapped, draft bids & distractors dropped)",
       "graded_as": "Step-by-Step",
-      "figure": "r1_ledger_rows",
+      "figure": "r1_tape_clean_rows",
       "depends": [],
-      "golden": 26000,
+      "golden": 111543,
       "exact": true,
       "passes": {
-        "quick": 19000,
-        "careful": 26000,
-        "thorough": 26000
+        "quick": 111723,
+        "careful": 111543,
+        "thorough": 111543
       }
     },
     {
       "id": "R2",
-      "name": "Kuopio North Savo Nonlinear Parcel-Waterfall Collateral Realization Rate (C1)",
-      "graded_as": "Component 1",
-      "figure": "r2_c1_kuop_coll_pct",
+      "name": "Projected 2027 external unsecured borrower cash recovery (% face) via silence-duration x seasonal reactivation (Step 1)",
+      "graded_as": "Step 1 (Ask 1)",
+      "step": "Step1",
+      "figure": "r2_step1_cash_pct",
       "depends": [
         "R1"
       ],
       "precedent": [
-        "L02",
-        "L09",
-        "L58"
+        "N33",
+        "L60",
+        "L48"
       ],
-      "golden": 15.79,
-      "band": [
-        15.61,
-        15.81
-      ],
-      "partly": [
-        13.61,
-        17.81
-      ],
+      "golden": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "ANTW-NOORD": 5.96
+      },
+      "bands": {
+        "LUIK-MAAS": [
+          13.96,
+          14.83
+        ],
+        "CHAR-SAMB": [
+          14.02,
+          14.9
+        ],
+        "ANTW-NOORD": [
+          5.71,
+          6.15
+        ]
+      },
       "passes": {
-        "quick": 100.0,
-        "careful": 40.62,
-        "thorough": 15.79
+        "quick": {
+          "LUIK-MAAS": 8.43,
+          "CHAR-SAMB": 8.3,
+          "ANTW-NOORD": 6.66
+        },
+        "careful": {
+          "LUIK-MAAS": 4.7,
+          "CHAR-SAMB": 4.54,
+          "ANTW-NOORD": 3.19
+        },
+        "thorough": {
+          "LUIK-MAAS": 14.4,
+          "CHAR-SAMB": 14.46,
+          "ANTW-NOORD": 5.96
+        }
       }
     },
     {
       "id": "R3",
-      "name": "Joensuu North Karelia Nonlinear Super-Priority ETUOIK Payroll-Garnishment PV Recovery (C2)",
-      "graded_as": "Component 2",
-      "figure": "r3_c2_joen_garn_pct",
+      "name": "Projected 2027 direct servicing & legal handling cost (% face) via shared-center workflow turnover (Step 2)",
+      "graded_as": "Step 2 (Ask 2)",
+      "step": "Step2",
+      "figure": "r3_step2_cost_pct",
       "depends": [
         "R1"
       ],
       "precedent": [
+        "L22",
         "N03",
-        "L21",
-        "L57"
+        "L49"
       ],
-      "golden": 3.63,
-      "band": [
-        3.61,
-        3.64
-      ],
-      "partly": [
-        1.61,
-        5.64
-      ],
+      "golden": {
+        "LEUV-BRAB": 10.54,
+        "GENT-LEIE": 1.4
+      },
+      "bands": {
+        "LEUV-BRAB": [
+          10.22,
+          10.87
+        ],
+        "GENT-LEIE": [
+          1.31,
+          1.68
+        ]
+      },
       "passes": {
-        "quick": 48.32,
-        "careful": 30.98,
-        "thorough": 3.63
+        "quick": {
+          "LEUV-BRAB": 3.88,
+          "GENT-LEIE": 4.91
+        },
+        "careful": {
+          "LEUV-BRAB": 4.48,
+          "GENT-LEIE": 6.38
+        },
+        "thorough": {
+          "LEUV-BRAB": 10.54,
+          "GENT-LEIE": 1.4
+        }
       }
     },
     {
       "id": "R4",
-      "name": "Tampere Pirkanmaa Two-Stage District-Court Stock-Flow 24-Month PV Factor (C3)",
-      "graded_as": "Component 3",
-      "figure": "r4_c3_tamp_pv_pct",
+      "name": "Projected 2027 third-party credit-guarantee recovery (% face) via interval-censored staleness survival (Step 3)",
+      "graded_as": "Step 3 (Ask 3)",
+      "step": "Step3",
+      "figure": "r4_step3_guar_pct",
       "depends": [
         "R1"
       ],
       "precedent": [
-        "L34",
-        "L39",
-        "L48"
+        "N11",
+        "N13",
+        "L46"
       ],
-      "golden": 25.28,
-      "band": [
-        24.15,
-        25.28
-      ],
-      "partly": [
-        21.65,
-        27.78
-      ],
+      "golden": {
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "bands": {
+        "BRUG-KUST": [
+          3.48,
+          4.4
+        ],
+        "NAMU-ARDE": [
+          2.86,
+          3.99
+        ]
+      },
       "passes": {
-        "quick": 100.0,
-        "careful": 36.83,
-        "thorough": 25.28
+        "quick": {
+          "BRUG-KUST": 17.19,
+          "NAMU-ARDE": 16.57
+        },
+        "careful": {
+          "BRUG-KUST": 11.91,
+          "NAMU-ARDE": 11.64
+        },
+        "thorough": {
+          "BRUG-KUST": 3.77,
+          "NAMU-ARDE": 3.2
+        }
       }
     },
     {
       "id": "R5",
-      "name": "Indirect Stratified Bundle, Employer-Batch, and Stage-A->B Fee Conservation Falsification (F1-F3)",
+      "name": "Native-unit 2026 falsification diagnostics composite error ratio (F1 cash backtest, F2 center GL holdout, F3 staleness claims)",
       "graded_as": "Step-by-Step",
-      "figure": "r5_fal_sum",
+      "figure": "r5_fal_composite",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
       "precedent": [
-        "L28"
+        "L48"
       ],
-      "golden": 2.61,
+      "golden": 1.0,
       "band": [
         0.0,
-        8.0
+        1.8
       ],
       "partly": [
-        0.0,
-        18.0
+        1.8,
+        2.5
       ],
       "passes": {
-        "quick": 5214.46,
-        "careful": 71.59,
-        "thorough": 2.61
+        "quick": 5.04,
+        "careful": 6.95,
+        "thorough": 1.0
       }
     },
     {
       "id": "R6",
-      "name": "Seven-Pool Projected 2027 24-Month Net Discounted Cash Recovery Rates (% EAD)",
-      "graded_as": "Ask 1",
-      "figure": "r6_pool_recoveries",
+      "name": "Seven-portfolio 2027 Retain-vs-Sell recommendation against binding external bid + 2.50 pp hurdle",
+      "graded_as": "Recommendation",
+      "figure": "r6_retain_sell_call",
       "depends": [
         "R2",
         "R3",
@@ -144,194 +214,64 @@
         "R5"
       ],
       "precedent": [
-        "L11",
-        "L32",
-        "L63"
+        "L49"
       ],
-      "golden": {
-        "JOEN-KARJ": 24.15,
-        "JYVA-KESK": 38.98,
-        "KOUV-KYMI": 65.09,
-        "KUOP-SAVO": 21.86,
-        "PORI-SATA": 42.4,
-        "TAMP-PIRK": 25.36,
-        "VAAS-POHJ": 57.02
-      },
-      "bands": {
-        "JOEN-KARJ": [
-          23.62,
-          24.38
-        ],
-        "JYVA-KESK": [
-          38.56,
-          39.41
-        ],
-        "KOUV-KYMI": [
-          64.74,
-          65.2
-        ],
-        "KUOP-SAVO": [
-          21.52,
-          22.05
-        ],
-        "PORI-SATA": [
-          41.63,
-          42.97
-        ],
-        "TAMP-PIRK": [
-          24.46,
-          25.39
-        ],
-        "VAAS-POHJ": [
-          55.62,
-          58.29
-        ]
-      },
-      "passes": {
-        "quick": {
-          "JOEN-KARJ": 121.38,
-          "JYVA-KESK": 122.07,
-          "KOUV-KYMI": 118.88,
-          "KUOP-SAVO": 128.42,
-          "PORI-SATA": 118.11,
-          "TAMP-PIRK": 115.46,
-          "VAAS-POHJ": 119.36
-        },
-        "careful": {
-          "JOEN-KARJ": 44.32,
-          "JYVA-KESK": 47.5,
-          "KOUV-KYMI": 66.21,
-          "KUOP-SAVO": 41.14,
-          "PORI-SATA": 51.46,
-          "TAMP-PIRK": 36.94,
-          "VAAS-POHJ": 62.57
-        },
-        "thorough": {
-          "JOEN-KARJ": 24.15,
-          "JYVA-KESK": 38.98,
-          "KOUV-KYMI": 65.09,
-          "KUOP-SAVO": 21.86,
-          "PORI-SATA": 42.4,
-          "TAMP-PIRK": 25.36,
-          "VAAS-POHJ": 57.02
-        }
-      }
-    },
-    {
-      "id": "R7",
-      "name": "Full-Portfolio Mean Recovery and Total Shortfall Below 52% Hurdle",
-      "graded_as": "Ask 2",
-      "figure": "r7_portfolio_subtotals",
-      "depends": [
-        "R2",
-        "R3",
-        "R4",
-        "R6"
-      ],
-      "precedent": [
-        "L11",
-        "L32",
-        "L63"
-      ],
-      "golden": {
-        "portfolio_mean_recovery_pct": 39.27,
-        "total_shortfall_pp": 107.24
-      },
-      "bands": {
-        "portfolio_mean_recovery_pct": [
-          38.89,
-          39.35
-        ],
-        "total_shortfall_pp": [
-          107.09,
-          108.67
-        ]
-      },
-      "passes": {
-        "quick": {
-          "portfolio_mean_recovery_pct": 120.53,
-          "total_shortfall_pp": 0.0
-        },
-        "careful": {
-          "portfolio_mean_recovery_pct": 50.02,
-          "total_shortfall_pp": 38.64
-        },
-        "thorough": {
-          "portfolio_mean_recovery_pct": 39.27,
-          "total_shortfall_pp": 107.24
-        }
-      }
-    },
-    {
-      "id": "R8",
-      "name": "2027 Distressed-Credit Pool Workout-Channel Allocation Table",
-      "graded_as": "Recommendation",
-      "figure": "r8_channel_call",
-      "depends": [
-        "R6",
-        "R7"
-      ],
-      "precedent": [
-        "L11",
-        "L32",
-        "L63"
-      ],
-      "ordered": true,
       "golden": [
-        "JOEN-KARJ: External Sale",
-        "JYVA-KESK: Hybrid Agency",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: External Sale",
-        "PORI-SATA: Hybrid Agency",
-        "TAMP-PIRK: External Sale",
-        "VAAS-POHJ: Internal Legal"
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
       ],
+      "exact": true,
       "passes": {
         "quick": [
-          "JOEN-KARJ: Internal Legal",
-          "JYVA-KESK: Internal Legal",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: Internal Legal",
-          "PORI-SATA: Internal Legal",
-          "TAMP-PIRK: Internal Legal",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Retain",
+          "CHAR-SAMB: Sell",
+          "GENT-LEIE: Sell",
+          "LEUV-BRAB: Retain",
+          "LUIK-MAAS: Sell",
+          "NAMU-ARDE: Retain"
         ],
         "careful": [
-          "JOEN-KARJ: Hybrid Agency",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: Hybrid Agency",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: Hybrid Agency",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Retain",
+          "CHAR-SAMB: Sell",
+          "GENT-LEIE: Sell",
+          "LEUV-BRAB: Retain",
+          "LUIK-MAAS: Sell",
+          "NAMU-ARDE: Retain"
         ],
         "thorough": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Multi-loan settlement bundles clip each parcel's gross auction value by prior bearer deeds before Savo-Karjala collects.",
+      "sentence": "Accounts labeled WRITTEN_OFF_INACTIVE reactivate on a non-monotonic silence-duration and Belgian seasonal sweep curve",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Employer payroll-garnishment batches pool workers whose surplus pays super-priority ETUOIK orders before ordinary creditors split the residual.",
+      "sentence": "Shared regional cost-center GL expense is driven by legal notices, broken promises, and handler handoffs rather than open stock",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "District-court enforcement runs as a two-stage queue whose Stage A->B flow is visible only through AUCTION_ORDER statutory fees.",
+      "sentence": "Cached ACTIVE guarantee flags decay silently between periodic credit reviews under post-July-2025 regional scheme tightening",
       "rescues": [
         "R4"
       ]
@@ -341,669 +281,622 @@
     {
       "name": "golden",
       "answer": [
-        "JOEN-KARJ: External Sale",
-        "JYVA-KESK: Hybrid Agency",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: External Sale",
-        "PORI-SATA: Hybrid Agency",
-        "TAMP-PIRK: External Sale",
-        "VAAS-POHJ: Internal Legal"
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
       ],
       "golden": true
     },
     {
-      "name": "S1 lost alone",
+      "name": "direct",
       "answer": [
-        "JOEN-KARJ: External Sale",
-        "JYVA-KESK: Hybrid Agency",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: Hybrid Agency",
-        "PORI-SATA: Hybrid Agency",
-        "TAMP-PIRK: External Sale",
-        "VAAS-POHJ: Internal Legal"
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Retain",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Retain"
       ]
     },
     {
-      "name": "S2 lost alone",
+      "name": "rigorous",
       "answer": [
-        "JOEN-KARJ: Hybrid Agency",
-        "JYVA-KESK: Hybrid Agency",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: External Sale",
-        "PORI-SATA: Hybrid Agency",
-        "TAMP-PIRK: External Sale",
-        "VAAS-POHJ: Internal Legal"
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Retain",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Retain"
       ]
     },
     {
-      "name": "S3 lost alone",
+      "name": "ofs_all",
       "answer": [
-        "JOEN-KARJ: External Sale",
-        "JYVA-KESK: Hybrid Agency",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: External Sale",
-        "PORI-SATA: Hybrid Agency",
-        "TAMP-PIRK: Hybrid Agency",
-        "VAAS-POHJ: Internal Legal"
+        "ANTW-NOORD: Retain",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Retain",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Retain"
       ]
     },
     {
-      "name": "S1+S2 lost",
+      "name": "cutoff",
       "answer": [
-        "JOEN-KARJ: Hybrid Agency",
-        "JYVA-KESK: Hybrid Agency",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: Hybrid Agency",
-        "PORI-SATA: Hybrid Agency",
-        "TAMP-PIRK: External Sale",
-        "VAAS-POHJ: Internal Legal"
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Retain",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Sell"
       ]
     },
     {
-      "name": "S1+S3 lost",
+      "name": "generous",
       "answer": [
-        "JOEN-KARJ: External Sale",
-        "JYVA-KESK: Hybrid Agency",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: Hybrid Agency",
-        "PORI-SATA: Hybrid Agency",
-        "TAMP-PIRK: Hybrid Agency",
-        "VAAS-POHJ: Internal Legal"
-      ]
-    },
-    {
-      "name": "S2+S3 lost",
-      "answer": [
-        "JOEN-KARJ: Internal Legal",
-        "JYVA-KESK: Hybrid Agency",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: External Sale",
-        "PORI-SATA: Hybrid Agency",
-        "TAMP-PIRK: Hybrid Agency",
-        "VAAS-POHJ: Internal Legal"
-      ]
-    },
-    {
-      "name": "rigorous linear route",
-      "answer": [
-        "JOEN-KARJ: Hybrid Agency",
-        "JYVA-KESK: Hybrid Agency",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: Hybrid Agency",
-        "PORI-SATA: Hybrid Agency",
-        "TAMP-PIRK: Hybrid Agency",
-        "VAAS-POHJ: Internal Legal"
-      ]
-    },
-    {
-      "name": "reflex pooled route",
-      "answer": [
-        "JOEN-KARJ: Hybrid Agency",
-        "JYVA-KESK: Hybrid Agency",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: Hybrid Agency",
-        "PORI-SATA: Hybrid Agency",
-        "TAMP-PIRK: Hybrid Agency",
-        "VAAS-POHJ: Hybrid Agency"
-      ]
-    },
-    {
-      "name": "direct face route",
-      "answer": [
-        "JOEN-KARJ: Internal Legal",
-        "JYVA-KESK: Internal Legal",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: Internal Legal",
-        "PORI-SATA: Internal Legal",
-        "TAMP-PIRK: Internal Legal",
-        "VAAS-POHJ: Internal Legal"
-      ]
-    },
-    {
-      "name": "run_cutoff",
-      "answer": [
-        "JOEN-KARJ: Internal Legal",
-        "JYVA-KESK: Hybrid Agency",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: Hybrid Agency",
-        "PORI-SATA: Internal Legal",
-        "TAMP-PIRK: External Sale",
-        "VAAS-POHJ: Internal Legal"
-      ]
-    },
-    {
-      "name": "run_hedge",
-      "answer": [
-        "JOEN-KARJ: Hybrid Agency",
-        "JYVA-KESK: Hybrid Agency",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: Hybrid Agency",
-        "PORI-SATA: Hybrid Agency",
-        "TAMP-PIRK: Hybrid Agency",
-        "VAAS-POHJ: Hybrid Agency"
-      ]
-    },
-    {
-      "name": "run_over",
-      "answer": [
-        "JOEN-KARJ: External Sale",
-        "JYVA-KESK: External Sale",
-        "KOUV-KYMI: Hybrid Agency",
-        "KUOP-SAVO: External Sale",
-        "PORI-SATA: External Sale",
-        "TAMP-PIRK: External Sale",
-        "VAAS-POHJ: Hybrid Agency"
-      ]
-    },
-    {
-      "name": "ofs_S1_no_prior",
-      "answer": [
-        "JOEN-KARJ: External Sale",
-        "JYVA-KESK: Hybrid Agency",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: Internal Legal",
-        "PORI-SATA: Hybrid Agency",
-        "TAMP-PIRK: External Sale",
-        "VAAS-POHJ: Internal Legal"
-      ]
-    },
-    {
-      "name": "ofs_S2_prorata_etuoik",
-      "answer": [
-        "JOEN-KARJ: Hybrid Agency",
-        "JYVA-KESK: Hybrid Agency",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: External Sale",
-        "PORI-SATA: Hybrid Agency",
-        "TAMP-PIRK: External Sale",
-        "VAAS-POHJ: Internal Legal"
-      ]
-    },
-    {
-      "name": "ofs_S3_recent_1stage",
-      "answer": [
-        "JOEN-KARJ: External Sale",
-        "JYVA-KESK: Hybrid Agency",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: External Sale",
-        "PORI-SATA: Hybrid Agency",
-        "TAMP-PIRK: Hybrid Agency",
-        "VAAS-POHJ: Internal Legal"
+        "ANTW-NOORD: Retain",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Retain"
       ]
     }
   ],
   "forcing": {
     "kind": "set",
-    "golden_answer": [
-      "JOEN-KARJ: External Sale",
-      "JYVA-KESK: Hybrid Agency",
-      "KOUV-KYMI: Internal Legal",
-      "KUOP-SAVO: External Sale",
-      "PORI-SATA: Hybrid Agency",
-      "TAMP-PIRK: External Sale",
-      "VAAS-POHJ: Internal Legal"
-    ],
     "golden_family": [
       {
-        "name": "S1_nls_rel",
+        "name": "V_S1_season_3tier",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S1_nls_unwt",
+        "name": "V_S1_empirical_bins",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S1_huber",
+        "name": "V_S1_gamma_kernel",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S1_lad_l1",
+        "name": "V_S1_poly_logit",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S1_recent_36m",
+        "name": "V_S1_recent_24m",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S1_trimmed_5pct",
+        "name": "V_S1_trimmed_sev",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S2_golden",
+        "name": "V_S2_ols_nnls",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S2_nls_eadwt",
+        "name": "V_S2_huber",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S2_huber",
+        "name": "V_S2_soft_l1",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S2_soft_l1",
+        "name": "V_S2_log_nls",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S2_recent_2025_2026",
+        "name": "V_S2_recent_24m",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S2_full_quarters_ex_q4",
+        "name": "V_S2_recent_12m",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S3_ewma_hl6",
+        "name": "V_S2_lad_rel",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S3_ewma_hl4",
+        "name": "V_S2_lad_mae",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S3_recent_12m_ratio",
+        "name": "V_S3_joint_rev_clm",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S3_recent_6m_ratio",
+        "name": "V_S3_claims_only",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S3_post_break_2024_2026",
+        "name": "V_S3_post_break_only",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "S3_post_break_2025_2026",
+        "name": "V_S3_post_2026_only",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
+        ]
+      },
+      {
+        "name": "V_S3_common_jul25",
+        "answer": [
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
+        ]
+      },
+      {
+        "name": "V_S3_joint_common_jul25",
+        "answer": [
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
+        ]
+      },
+      {
+        "name": "V_S3_claims_common_jul25",
+        "answer": [
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
+        ]
+      },
+      {
+        "name": "V_S3_weibull_post",
+        "answer": [
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
+        ]
+      },
+      {
+        "name": "V_S3_trimmed_sev",
+        "answer": [
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
+        ]
+      },
+      {
+        "name": "V_S3_mean_lag",
+        "answer": [
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
+        ]
+      },
+      {
+        "name": "V_J1_bins_huber_joint",
+        "answer": [
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
+        ]
+      },
+      {
+        "name": "V_J2_gamma_ols_post",
+        "answer": [
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
+        ]
+      },
+      {
+        "name": "V_J3_s3t_soft_weib",
+        "answer": [
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
+        ]
+      },
+      {
+        "name": "V_J4_poly_log_trim",
+        "answer": [
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       }
     ],
     "shortcuts": [
       {
-        "name": "S1 lost alone",
+        "name": "direct",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: Hybrid Agency",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Retain",
+          "CHAR-SAMB: Sell",
+          "GENT-LEIE: Sell",
+          "LEUV-BRAB: Retain",
+          "LUIK-MAAS: Sell",
+          "NAMU-ARDE: Retain"
         ]
       },
       {
-        "name": "S2 lost alone",
+        "name": "rigorous",
         "answer": [
-          "JOEN-KARJ: Hybrid Agency",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Retain",
+          "CHAR-SAMB: Sell",
+          "GENT-LEIE: Sell",
+          "LEUV-BRAB: Retain",
+          "LUIK-MAAS: Sell",
+          "NAMU-ARDE: Retain"
         ]
       },
       {
-        "name": "S3 lost alone",
+        "name": "ofs_all",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: Hybrid Agency",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Retain",
+          "BRUG-KUST: Retain",
+          "CHAR-SAMB: Sell",
+          "GENT-LEIE: Sell",
+          "LEUV-BRAB: Retain",
+          "LUIK-MAAS: Sell",
+          "NAMU-ARDE: Retain"
         ]
       },
       {
-        "name": "rigorous linear route",
+        "name": "cutoff",
         "answer": [
-          "JOEN-KARJ: Hybrid Agency",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: Hybrid Agency",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: Hybrid Agency",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Sell",
+          "GENT-LEIE: Sell",
+          "LEUV-BRAB: Retain",
+          "LUIK-MAAS: Sell",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "name": "reflex pooled route",
+        "name": "generous",
         "answer": [
-          "JOEN-KARJ: Hybrid Agency",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: Hybrid Agency",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: Hybrid Agency",
-          "VAAS-POHJ: Hybrid Agency"
+          "ANTW-NOORD: Retain",
+          "BRUG-KUST: Retain",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Retain"
         ]
       },
       {
-        "name": "direct face route",
+        "name": "hedge",
         "answer": [
-          "JOEN-KARJ: Internal Legal",
-          "JYVA-KESK: Internal Legal",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: Internal Legal",
-          "PORI-SATA: Internal Legal",
-          "TAMP-PIRK: Internal Legal",
-          "VAAS-POHJ: Internal Legal"
-        ]
-      },
-      {
-        "name": "run_cutoff",
-        "answer": [
-          "JOEN-KARJ: Internal Legal",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: Hybrid Agency",
-          "PORI-SATA: Internal Legal",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
-        ]
-      },
-      {
-        "name": "run_hedge",
-        "answer": [
-          "JOEN-KARJ: Hybrid Agency",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: Hybrid Agency",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: Hybrid Agency",
-          "VAAS-POHJ: Hybrid Agency"
-        ]
-      },
-      {
-        "name": "run_over",
-        "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: External Sale",
-          "KOUV-KYMI: Hybrid Agency",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: External Sale",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Hybrid Agency"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Retain",
+          "CHAR-SAMB: Sell",
+          "GENT-LEIE: Sell",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Sell",
+          "NAMU-ARDE: Retain"
         ]
       }
     ],
     "perturbations": [
       {
-        "input": "C1_-5",
+        "input": "S1_cash_-10pct",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "input": "C1_+5",
+        "input": "S1_cash_+10pct",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "input": "C2_-10",
+        "input": "S2_cost_-10pct",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "input": "C2_+10",
+        "input": "S2_cost_+10pct",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "input": "C3_-5",
+        "input": "S3_guar_-10pct",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       },
       {
-        "input": "C3_+5",
+        "input": "S3_guar_+10pct",
         "answer": [
-          "JOEN-KARJ: External Sale",
-          "JYVA-KESK: Hybrid Agency",
-          "KOUV-KYMI: Internal Legal",
-          "KUOP-SAVO: External Sale",
-          "PORI-SATA: Hybrid Agency",
-          "TAMP-PIRK: External Sale",
-          "VAAS-POHJ: Internal Legal"
+          "ANTW-NOORD: Sell",
+          "BRUG-KUST: Sell",
+          "CHAR-SAMB: Retain",
+          "GENT-LEIE: Retain",
+          "LEUV-BRAB: Sell",
+          "LUIK-MAAS: Retain",
+          "NAMU-ARDE: Sell"
         ]
       }
     ]
   },
   "factorial": {
     "golden_answer": [
-      "JOEN-KARJ: External Sale",
-      "JYVA-KESK: Hybrid Agency",
-      "KOUV-KYMI: Internal Legal",
-      "KUOP-SAVO: External Sale",
-      "PORI-SATA: Hybrid Agency",
-      "TAMP-PIRK: External Sale",
-      "VAAS-POHJ: Internal Legal"
+      "ANTW-NOORD: Sell",
+      "BRUG-KUST: Sell",
+      "CHAR-SAMB: Retain",
+      "GENT-LEIE: Retain",
+      "LEUV-BRAB: Sell",
+      "LUIK-MAAS: Retain",
+      "NAMU-ARDE: Sell"
     ],
     "reflex_route": {
       "answer": [
-        "JOEN-KARJ: Hybrid Agency",
-        "JYVA-KESK: Hybrid Agency",
-        "KOUV-KYMI: Internal Legal",
-        "KUOP-SAVO: Hybrid Agency",
-        "PORI-SATA: Hybrid Agency",
-        "TAMP-PIRK: Hybrid Agency",
-        "VAAS-POHJ: Internal Legal"
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Retain",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Retain"
       ]
     },
     "judgments": [
       {
         "id": "S1",
-        "name": "Nonlinear multi-loan bundle parcel mortgage-deed waterfall deconvolution",
+        "name": "Non-monotonic silence-duration x seasonal reactivation rollout",
         "kind": "stump",
+        "step": "Step1",
         "precedent": [
-          "L02",
-          "L09",
-          "L58"
+          "N33",
+          "L60",
+          "L48"
         ],
         "dropped": {
           "answer": [
-            "JOEN-KARJ: External Sale",
-            "JYVA-KESK: Hybrid Agency",
-            "KOUV-KYMI: Internal Legal",
-            "KUOP-SAVO: Hybrid Agency",
-            "PORI-SATA: Hybrid Agency",
-            "TAMP-PIRK: External Sale",
-            "VAAS-POHJ: Internal Legal"
+            "ANTW-NOORD: Sell",
+            "BRUG-KUST: Sell",
+            "CHAR-SAMB: Sell",
+            "GENT-LEIE: Sell",
+            "LEUV-BRAB: Sell",
+            "LUIK-MAAS: Sell",
+            "NAMU-ARDE: Sell"
           ],
           "results_moved": [
             "R2",
-            "R5",
-            "R6",
-            "R7",
-            "R8"
+            "R6"
           ]
         },
         "alone": {
           "answer": [
-            "JOEN-KARJ: Internal Legal",
-            "JYVA-KESK: Hybrid Agency",
-            "KOUV-KYMI: Internal Legal",
-            "KUOP-SAVO: External Sale",
-            "PORI-SATA: Hybrid Agency",
-            "TAMP-PIRK: Hybrid Agency",
-            "VAAS-POHJ: Internal Legal"
+            "ANTW-NOORD: Sell",
+            "BRUG-KUST: Retain",
+            "CHAR-SAMB: Retain",
+            "GENT-LEIE: Sell",
+            "LEUV-BRAB: Retain",
+            "LUIK-MAAS: Retain",
+            "NAMU-ARDE: Retain"
           ],
           "results_rescued": [
             "R2"
@@ -1012,40 +905,38 @@
       },
       {
         "id": "S2",
-        "name": "Nonlinear employer-batch super-priority ETUOIK garnishment deconvolution",
+        "name": "Shared-center workflow turnover & handler-handoff cost regression",
         "kind": "stump",
+        "step": "Step2",
         "precedent": [
+          "L22",
           "N03",
-          "L21",
-          "L57"
+          "L49"
         ],
         "dropped": {
           "answer": [
-            "JOEN-KARJ: Hybrid Agency",
-            "JYVA-KESK: Hybrid Agency",
-            "KOUV-KYMI: Internal Legal",
-            "KUOP-SAVO: External Sale",
-            "PORI-SATA: Hybrid Agency",
-            "TAMP-PIRK: External Sale",
-            "VAAS-POHJ: Internal Legal"
+            "ANTW-NOORD: Sell",
+            "BRUG-KUST: Sell",
+            "CHAR-SAMB: Retain",
+            "GENT-LEIE: Sell",
+            "LEUV-BRAB: Retain",
+            "LUIK-MAAS: Retain",
+            "NAMU-ARDE: Sell"
           ],
           "results_moved": [
             "R3",
-            "R5",
-            "R6",
-            "R7",
-            "R8"
+            "R6"
           ]
         },
         "alone": {
           "answer": [
-            "JOEN-KARJ: External Sale",
-            "JYVA-KESK: Hybrid Agency",
-            "KOUV-KYMI: Internal Legal",
-            "KUOP-SAVO: Hybrid Agency",
-            "PORI-SATA: Hybrid Agency",
-            "TAMP-PIRK: Hybrid Agency",
-            "VAAS-POHJ: Internal Legal"
+            "ANTW-NOORD: Sell",
+            "BRUG-KUST: Retain",
+            "CHAR-SAMB: Sell",
+            "GENT-LEIE: Sell",
+            "LEUV-BRAB: Sell",
+            "LUIK-MAAS: Sell",
+            "NAMU-ARDE: Retain"
           ],
           "results_rescued": [
             "R3"
@@ -1054,45 +945,52 @@
       },
       {
         "id": "S3",
-        "name": "Two-stage district-court queue stock-flow conservation from statutory AUCTION_ORDER fees",
+        "name": "Continuous two-regime interval-censored stale guarantee survival",
         "kind": "stump",
+        "step": "Step3",
         "precedent": [
-          "L34",
-          "L39",
-          "L48"
+          "N11",
+          "N13",
+          "L46"
         ],
         "dropped": {
           "answer": [
-            "JOEN-KARJ: External Sale",
-            "JYVA-KESK: Hybrid Agency",
-            "KOUV-KYMI: Internal Legal",
-            "KUOP-SAVO: External Sale",
-            "PORI-SATA: Hybrid Agency",
-            "TAMP-PIRK: Hybrid Agency",
-            "VAAS-POHJ: Internal Legal"
+            "ANTW-NOORD: Sell",
+            "BRUG-KUST: Retain",
+            "CHAR-SAMB: Retain",
+            "GENT-LEIE: Retain",
+            "LEUV-BRAB: Sell",
+            "LUIK-MAAS: Retain",
+            "NAMU-ARDE: Retain"
           ],
           "results_moved": [
             "R4",
-            "R5",
-            "R6",
-            "R7",
-            "R8"
+            "R6"
           ]
         },
         "alone": {
           "answer": [
-            "JOEN-KARJ: Hybrid Agency",
-            "JYVA-KESK: Hybrid Agency",
-            "KOUV-KYMI: Internal Legal",
-            "KUOP-SAVO: Hybrid Agency",
-            "PORI-SATA: Hybrid Agency",
-            "TAMP-PIRK: External Sale",
-            "VAAS-POHJ: Internal Legal"
+            "ANTW-NOORD: Sell",
+            "BRUG-KUST: Sell",
+            "CHAR-SAMB: Sell",
+            "GENT-LEIE: Sell",
+            "LEUV-BRAB: Sell",
+            "LUIK-MAAS: Sell",
+            "NAMU-ARDE: Sell"
           ],
           "results_rescued": [
             "R4"
           ]
         }
+      },
+      {
+        "id": "R1_clean",
+        "name": "Raw archive deduplication, legacy code crosswalk, and draft bid exclusion",
+        "kind": "reflex",
+        "precedent": [
+          "R01",
+          "R02"
+        ]
       }
     ]
   }

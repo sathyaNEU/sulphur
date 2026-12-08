@@ -1,19 +1,16 @@
 {
   "task": "ag_task12",
   "project": "sulfur",
-  "architecture": "v2",
-  "drawn": "2026-12-06",
-  "slot_note": "v4-hardened Level 5 unobserved-process banking collections & recovery build (multi-loan bundle mortgage-deed waterfall deconvolution, pooled employer-batch super-priority garnishment deconvolution, and two-stage court queue stock-flow conservation from statutory fees)",
+  "architecture": "v3",
+  "drawn": "2026-12-08",
   "domain": "banking-credit-financial-risk",
   "client_domain": "banking-credit-financial-risk",
   "subdomain": "collections-recovery",
-  "niche": "projected 2027 24-month net discounted cash recovery rate (% EAD) and workout channel allocation across seven Finnish cooperative-bank distressed-credit pools where no loan-level liquidation proceeds, worker-level garnishments, or case-level court stage durations are observed",
+  "niche": "2027 retain-versus-sell valuation across seven Belgian regional distressed installment-credit portfolios combining dormant-payer reactivation cash inflows, transition-turnover servicing costs, and interval-censored stale credit-guarantee coverage",
   "objective": "opportunity-sizing-decision",
-  "shape": "10",
-  "decision_type": "designation_set",
+  "shape": "14",
+  "decision_type": "ranked_slate_under_cap",
   "answer_unit": "rate_or_share",
-  "answer": "Internal Legal (>=52%): 1. KOUV-KYMI 65.09%, 2. VAAS-POHJ 57.02%; Hybrid Agency (32% to <52%): 3. PORI-SATA 42.40%, 4. JYVA-KESK 38.98%; External Sale (<32%): 5. TAMP-PIRK 25.36%, 6. JOEN-KARJ 24.15%, 7. KUOP-SAVO 21.86% (portfolio mean 39.27%, shortfall below 52% hurdle 107.24 pp)",
-  "answer_source": "ag_task12/generator/figures.json",
   "gap": [
     "objective",
     "time"
@@ -22,127 +19,137 @@
     "none"
   ],
   "generators": [
-    "G11",
-    "G9",
-    "G16"
+    "G13",
+    "G18",
+    "G15"
   ],
-  "gate_g": "binding_constraint",
-  "calibration_form": "none",
-  "stump_strategy": "decomposition_attribution",
+  "gate_g": "method_or_model_selection",
+  "calibration_form": "realised_outcome_roster",
+  "stump_strategy": "informative_censoring",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "planning_thread",
+  "context_artifact": "close_out_summary",
   "stump_class": "analytical",
-  "analyst_test": "With zero loan-level auction prices, zero worker-level garnishments, and zero individual court case durations shipped, a solver must deconvolve nonlinear parcel-level mortgage-deed waterfalls from multi-loan settlement bundles, deconvolve super-priority ETUOIK first-cut garnishment shares from pooled employer remittance batches, and reconstruct hidden Stage-A vs Stage-B district-court queue backlogs via mass conservation on statutory auction-order fees.",
-  "domain_test": "Every decisive calculation is distressed-credit recovery valuation in EUR and % EAD: Finnish Kiinteistorekisteri bearer mortgage deed waterfall clipping inside bundled loan settlements, Finnish Enforcement Code (Ulosottokaari) super-priority maintenance/tax garnishment sharing inside employer payroll remittance batches, and sequential two-stage district-court writ-and-auction PV discounting.",
+  "analyst_test": "After cleaning all operational logs and reading the valuation policy literally, a careful analyst computes trailing-12m active-payer cash recovery with silent accounts treated as absorbed, uses Finance stock-allocated center servicing cost, and multiplies nominal ACTIVE guarantee balances by settled claim payout rates, wrongly selling LUIK-MAAS, CHAR-SAMB, and GENT-LEIE while retaining ANTW-NOORD, LEUV-BRAB, BRUG-KUST, and NAMU-ARDE.",
+  "domain_test": "Every decisive quantity is distressed-credit recovery economics in EUR and % of face: Belgian seasonal bailiff-intercept reactivation of dormant delinquent borrowers, collections-center workflow transition and bailiff-handoff cost accounting, and interval-censored staleness decay of cached third-party credit-guarantee certificates; swapping nouns to retail or software breaks every banking and enforcement relationship.",
+  "stump": "The standard active-payer roll-rate, stock-allocated center expense, and nominal ACTIVE-guarantee valuation misclassifies all seven portfolios against their external debt-buyer bids.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:bundle_deed_waterfall_employer_etuoik_deconvolution_two_stage_court_stockflow",
+  "layer2_pattern": "own:dormant_return_hazard_workflow_turnover_cost_stale_guarantee_interval_censoring",
   "layer1": [
     "re_keyed_identifiers",
-    "mixed_date_formats",
+    "duplicate_rows",
     "superseded_versions"
   ],
-  "stakeholder_role": "Head of Distressed Debt & Credit Recovery",
-  "role_family": "procurement_lead",
-  "scoring_unit": "per resolved case",
+  "stakeholder_role": "Head of Credit Recovery Operations",
+  "role_family": "compliance_or_audit",
+  "scoring_unit": "per active unit per period",
   "spine": {
-    "file": "ulosotto_creditor_docket_2024_2026.csv",
-    "rows": 55000,
-    "entity": "debtor quarterly enforcement creditor-docket snapshot",
-    "grain": "docket_row_id",
+    "file": "account_monthly_payment_tape_2024_2026.csv",
+    "rows": 160000,
+    "entity": "distressed borrower monthly payment record",
+    "grain": "account_month_id",
     "source": "synthetic"
   },
-  "forum": "auditor",
-  "forcing_event": "audit_or_inspection",
-  "org_family": "cooperative_or_member_body",
+  "forum": "operations_desk",
+  "forcing_event": "budget_or_appropriation",
+  "org_family": "financial_institution",
   "world": {
-    "geography": "Finland (North Savo, North Karelia, Pirkanmaa, Central Finland, Satakunta, Ostrobothnia, Kymenlaakso; fictional Savo-Karjala Osuusluotto)",
+    "geography": "Belgium (Antwerp, Ghent, Bruges, Leuven, Liege, Charleroi, Namur; fictional Brabant-Schelde Kredietbank NV)",
     "currency": "EUR",
-    "org_type": "regional cooperative credit union and SME/retail lender",
+    "org_type": "regional retail and micro-SME commercial bank",
     "invented_names": [
-      "Savo-Karjala Osuusluotto",
-      "KUOP-SAVO",
-      "JOEN-KARJ",
-      "TAMP-PIRK",
-      "JYVA-KESK",
-      "PORI-SATA",
-      "VAAS-POHJ",
-      "KOUV-KYMI"
+      "Brabant-Schelde Kredietbank NV",
+      "ANTW-NOORD",
+      "GENT-LEIE",
+      "BRUG-KUST",
+      "LEUV-BRAB",
+      "LUIK-MAAS",
+      "CHAR-SAMB",
+      "NAMU-ARDE"
     ],
     "people": [
-      "Mikko Korhonen",
-      "Sanna Virtanen",
-      "Jari Makinen",
-      "Laura Heikkinen",
-      "Antti Laine",
-      "Kaisa Nieminen"
+      "Martine Martens",
+      "Anne Janssens",
+      "Wouter Maertens",
+      "Magda Verbist",
+      "Nathalie Deckers",
+      "Thomas Devos"
     ]
   },
   "deliverables": [
-    "savokarjala_recovery_review_2027.csv",
-    "savokarjala_recovery_model_2027.xlsx"
+    "bsk_recovery_valuation_2027.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "what",
-  "driver": "Pooled distressed-loan settlements, employer payroll remittance batches, and aggregate district-court dockets mask three unobserved legal-priority and queueing mechanisms across seven Finnish regional credit pools: nonlinear parcel-level prior mortgage-deed waterfall clipping inside multi-loan settlement bundles, super-priority ETUOIK first-cut garnishment clipping inside pooled employer remittance batches, and an upstream Stage-A writ bottleneck hidden behind brisk Stage-B auction settlements until Stage A->B statutory fees close the two-compartment queue balance.",
-  "driver_concrete": "Each Savo-Karjala Osuusluotto pool's projected 2027 24-month net discounted cash recovery rate (% EAD) equals Collateral_Realization_Pct * Court_PV_24m + Garnishment_PV_24m_Pct, requiring (1) nonlinear parcel-deed waterfall deconvolution across 4,200 multi-loan settlement bundles, (2) nonlinear super-priority ETUOIK first-cut deconvolution across 19,040 pooled employer remittance batches, and (3) exact two-stage stock-flow queue reconstruction from statutory AUCTION_ORDER court fees.",
-  "stump": "Hurried and linear standard routes fit pool bundle averages or linear net-equity regressions (alpha*(V - P_prior)), regress employer batches without super-priority ETUOIK first-cut clipping, and apply single-stage recent court settlement velocity (out / Q_tot), misclassifying Kuopio, Joensuu, and Tampere above External Sale.",
-  "answer_shape": "reconciled-table",
-  "weight": "synthesis",
+  "question_form": "whether",
+  "driver": "Official trailing cash tables, stock-allocated center costs, and cached ACTIVE guarantee registers misprice seven distressed credit portfolios because silent accounts reactivate on seasonal bailiff-intercept cycles, servicing expense scales with legal-entry and handler-handoff turnover rather than open account stock, and unrefreshed guarantee certificates decay silently between periodic credit reviews.",
+  "answer_shape": "allocation-sensitivity",
+  "weight": "validation",
   "chain_signature": [
     "assembly-reconciliation",
-    "decomposition-attribution",
     "modeling",
+    "missingness-measurement",
     "validation",
     "synthesis"
   ],
-  "results": "R1 multi-table ledger/deed/bundle/batch/docket/court/fee conformance; R2 KUOP-SAVO nonlinear bundle waterfall collateral realization rate (C1); R3 JOEN-KARJ nonlinear employer-batch ETUOIK garnishment PV recovery (C2); R4 TAMP-PIRK two-stage court stock-flow 24m PV realization factor (C3); R5 indirect bundle, employer-batch, and court-throughput falsification F1-F3; R6 seven-pool projected 2027 net discounted cash recovery rates; R7 portfolio mean recovery and total shortfall below 52% hurdle; R8 2027 workout-channel allocation slate.",
-  "one_fact_test": "Deconvolving bundle alphas without prior bearer deeds (S1), treating ETUOIK pro-rata instead of super-priority first-cut (S2), or using recent 12-month single-stage settlements/backlog (S3) each still misses both the call and its critical component.",
-  "strategy_label": "UNTESTED",
-  "mechanism_source": "design_note",
   "differentiation": {
-    "conservation_residual_attribution": "Nonlinear parcel-level bearer-deed waterfall clipping inverted inside multi-loan settlement bundles with zero loan-level sale prices.",
-    "stock_flow_accounting": "Two-compartment sequential judicial queue (Q_A, Q_B) reconstructed from statutory AUCTION_ORDER transition fees while Stage B drains an old buffer.",
-    "unmetered_component": "Super-priority ETUOIK first-cut garnishment clipping deconvolved from pooled multi-worker employer remittance batches with zero worker-level payout records."
+    "task2": "Evaluates three independent banking recovery/cost/guarantee streams on a retain-versus-sell bid decision rather than speech-correction deployment ceilings across hospitals.",
+    "ag_task12": "Replaces v2 parcel-deed waterfall, employer garnishment, and two-stage court queue deconvolutions (all cracked by frontier runs as R107-R109) with dormant-payer reactivation hazards, workflow-turnover shared-center GL cost modeling, and interval-censored stale guarantee survival."
   },
-  "lineage": [],
-  "notes": "ag_task12 v2 unobserved-process hardening (Seed 1239, CORE PASS level 5 v4_hardened)",
   "skeleton": {
-    "decision_form": "ranked_list_under_cap",
+    "decision_form": "allocation_under_budget",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "conservation_residual_attribution",
-      "stock_flow_accounting",
-      "unmetered_component"
+      "stopped_units_return",
+      "turnover_not_stock_driver",
+      "served_state_outlives_source_failure"
     ],
-    "mechanisms": [
-      "nonlinear_bundle_deed_waterfall_deconvolution",
-      "employer_batch_etuoik_priority_deconvolution",
-      "two_stage_court_fee_stock_flow_queue"
-    ],
-    "detection": [
-      "second_source_at_other_grain",
-      "residual_by_subgroup",
-      "conservation_residual_sign"
+    "deciding_lessons": [
+      "stopped_units_return",
+      "turnover_not_stock_driver",
+      "served_state_outlives_source_failure"
     ],
     "moves": [
-      "source_rates_fitted_to_pool_totals",
-      "weighted_balance_reconciliation",
-      "variant_sweep_holds_call"
+      "censored_survival_model",
+      "rate_on_driver_exposure",
+      "fit_on_producing_state_read_at_target"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
       "second_grain_source",
-      "reference_register",
       "event_timeline",
+      "reference_register",
+      "schedule_or_plan",
+      "incumbent_figure_or_method",
       "unused_distractor"
+    ],
+    "detection": [
+      "second_source_at_other_grain",
+      "back_test_on_held_out_period",
+      "residual_by_subgroup"
+    ],
+    "mechanisms": [
+      "non_monotonic_silence_duration_seasonal_reactivation_hazard",
+      "shared_center_gl_workflow_turnover_and_handoff_cost_deconvolution",
+      "interval_censored_stale_certificate_lapse_survival_integration"
     ]
   },
+  "answer": "RETAIN: LUIK-MAAS (13.78% vs 11.30%), CHAR-SAMB (13.31% vs 10.90%), GENT-LEIE (12.50% vs 10.60%); SELL: ANTW-NOORD (8.64% vs 12.30%), LEUV-BRAB (6.43% vs 8.60%), BRUG-KUST (10.22% vs 11.30%), NAMU-ARDE (9.17% vs 10.40%)",
+  "answer_source": "ag_task12/generator/figures.json",
+  "results": "R1 multi-table payment/GL/workflow/guarantee conformance; R2 2027 unsecured cash recovery via silence-duration reactivation (Step 1); R3 2027 direct servicing cost via shared-center workflow turnover (Step 2); R4 2027 third-party guarantee recovery via interval-censored staleness survival (Step 3); R5 native-unit 2026 out-of-time and staleness falsification F1-F3; R6 seven-book retain-or-sell valuation call.",
+  "one_fact_test": "Flat duration-blind silent return (ofs_S1), total-event GL regression including routine statements (ofs_S2), and post-Jul-2025 raw scheme lapse without exposure-duration integration (ofs_S3) each keep 0% of their step and miss the call.",
+  "registered": "2026-12-08T06:11:22Z",
   "shell": {
-    "question form": "what",
-    "second-sentence opener": "load",
-    "deliverable set": "csv+xlsx"
-  }
+    "question form": "whether",
+    "second-sentence opener": "back",
+    "deliverable set": "xlsx"
+  },
+  "lineage_shells": [
+    {
+      "question form": "what",
+      "second-sentence opener": "load",
+      "deliverable set": "csv+xlsx"
+    }
+  ]
 }

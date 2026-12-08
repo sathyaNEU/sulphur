@@ -1,152 +1,174 @@
 {
   "task": "ag_task12",
-  "architecture": "v2",
-  "organization": "Savo-Karjala Osuusluotto",
-  "country": "Finland",
+  "architecture": "v3",
+  "organization": "Brabant-Schelde Kredietbank NV",
+  "country": "Belgium",
   "currency": "EUR",
-  "as_of": "2026-10-31",
-  "reporting_cutoff": "2026-10-31",
-  "file_count": 14,
+  "as_of": "2026-12-31",
+  "reporting_cutoff": "2026-12-31",
+  "file_count": 16,
+  "usable_file_count": 13,
+  "distractor_count": 3,
   "files": [
     {
-      "filename": "Core_Banking_Migration_Note_2024.pdf",
-      "role": "systems_note",
-      "size_bytes": 50484,
-      "sha256": "865bf799a0d49639f9e363012d66f192d434cfb692e328323c6d2cf47d83d491",
-      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
-      "pull_date": "2026-10-31",
+      "filename": "BSK_Branch_Cash_Vault_Audit_2026.pdf",
+      "role": "unused_distractor",
+      "size_bytes": 37569,
+      "sha256": "b16a8a2bd06ab7d06ffacbb136fa9e0cb534358bf1caea5ce459088de987769a",
+      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Enterprise Data & Core Systems cutover note IT-2024-06 documenting pre-2024 legacy pool and court identifiers, date formats, and archive extracts."
+      "description": "2026 retail branch physical cash-vault count audit summary across eighteen Belgian retail branches."
     },
     {
-      "filename": "SKO_Recovery_Valuation_Standard_2027.pdf",
-      "role": "policy_standard",
-      "size_bytes": 42780,
-      "sha256": "9e05bc8b490b03d362c19209c5274c831425862ae103dfb77f65cd756b560366",
-      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
-      "pull_date": "2026-10-31",
+      "filename": "BSK_Collections_Operations_Charter_2026.pdf",
+      "role": "governing_standard",
+      "size_bytes": 41541,
+      "sha256": "4a42a70a54fd2b7fbba3fa056b6de8687bb72af3f5fbb77ecc5aeffaf3f2d655",
+      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Savo-Karjala Osuusluotto Credit Risk Valuation Standard SKO-2027-03 governing 2027 24-month net discounted cash recovery accounting definitions and workout channel hurdles."
+      "description": "Operations Charter BSK-OPS-2026-11 setting regional collections center portfolio assignments (including RUNOFF-KEM in CC-ANTWERP) and Belgian public credit-guarantee partners."
     },
     {
-      "filename": "branch_atm_cash_servicing_2026.csv",
-      "role": "distractor",
-      "size_bytes": 6540,
-      "sha256": "a1480e7235fb499a1ae31dc1c1aa6130d7543c137a2fbd7a302a9582ffee1135",
-      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
-      "pull_date": "2026-10-31",
+      "filename": "BSK_Credit_Recovery_Valuation_Policy_2027.pdf",
+      "role": "governing_standard",
+      "size_bytes": 39041,
+      "sha256": "fb6335122c5942063ab7317737abd679437f881ef9aff11ad038428fda0fe81e",
+      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "2026 branch ATM cash replenishment and armoured-courier service log across cooperative branches."
+      "description": "Credit Risk Standard BSK-CRV-2027 setting 2027 portfolio valuation scope, accounting recovery identity, 2.50 pp retain hurdle buffer, and workbook requirements."
     },
     {
-      "filename": "closed_bundle_loan_schedule_2022_2026.csv",
-      "role": "settlement_schedule",
-      "size_bytes": 2016338,
-      "sha256": "de1c8a5a093768a0bc5eb23260f3004ef6d176655bfc8a4db98ef0fcefcffdb6",
-      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
-      "pull_date": "2026-10-31",
+      "filename": "account_monthly_payment_tape_2024_2026.csv",
+      "role": "primary_record",
+      "size_bytes": 9056643,
+      "sha256": "038049c05e6a5ac5d283cd3e3ae1f9371f4e15543820da16390fc1861681b3d3",
+      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Constituent closed loan records mapped to workout packages, pledged parcels, asset classes, deed ranks, and EAD."
+      "description": "Monthly account-level borrower payment tape from January 2024 through December 2026 with face balance, cash received, and core ledger status."
     },
     {
-      "filename": "court_statutory_fee_ledger_2022_2026.tsv",
-      "role": "judicial_fees",
-      "size_bytes": 197142,
-      "sha256": "d2d7b63483f983eff75f08163fd9b72922ce2f9ff42594a903f5a15ca64841b7",
-      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
-      "pull_date": "2026-10-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Periodic district-court statutory tariff fee invoices by court office, billing date, and tariff fee category from 2022 through October 2026."
-    },
-    {
-      "filename": "delinquent_account_ledger_2022_2026.csv",
-      "role": "primary_ledger",
-      "size_bytes": 3988658,
-      "sha256": "cded0419bec1809f369af71613ec38c5ba154e1029661e8049ac1ddc45f1dbdd",
-      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
-      "pull_date": "2026-10-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Semi-annual 2022-2026 delinquent loan snapshots and active distressed accounts as of 2026-10-31 with parcel, wage, employer, and EAD attributes."
-    },
-    {
-      "filename": "district_court_monthly_dockets_2022_2026.csv",
-      "role": "judicial_docket",
-      "size_bytes": 11190,
-      "sha256": "b13ada301f32df1427bca8b2e27f8f55470ac014bb7e78c297e37bd1250dc231",
-      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
-      "pull_date": "2026-10-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Regional district-court civil enforcement filings, finalized foreclosure sales, and month-end pending caseloads from 2022 through October 2026."
-    },
-    {
-      "filename": "employer_garnishment_batches_2024_2026.csv",
-      "role": "remittance_archive",
-      "size_bytes": 1266055,
-      "sha256": "c3674775073be00de04160bac8935422be62cbf24ff832cade7e79aa06489b0a",
-      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
-      "pull_date": "2026-10-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "National Enforcement Authority payroll-deduction cash transfers received by business identifier from 2024 through October 2026."
-    },
-    {
-      "filename": "headquarters_it_licenses_2026.json",
-      "role": "distractor",
-      "size_bytes": 1039,
-      "sha256": "91828ef07ade1db4fc8b7099b6137d8daa38885e338d92120e48d80c7e636519",
-      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
-      "pull_date": "2026-10-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "2026 Kuopio headquarters workplace software and managed-print license schedule."
-    },
-    {
-      "filename": "kiinteistorekisteri_mortgage_deeds_2021_2026.csv",
-      "role": "collateral_registry",
-      "size_bytes": 2790843,
-      "sha256": "004ef61be0f673e95beb74a221c24c79feab3623607822d9321e111c727f575e",
-      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
-      "pull_date": "2026-10-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Finnish Land Registry bearer mortgage deed filings by parcel with priority ranks, face amounts, registration dates, and parcel appraisals."
-    },
-    {
-      "filename": "member_shareholder_meetings_2026.csv",
-      "role": "distractor",
-      "size_bytes": 792,
-      "sha256": "bb33f00613cdbe682de5daf604368bc8befb14ff9f0b5a8bf55e41fd68137217",
-      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
-      "pull_date": "2026-10-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "2026 regional cooperative member-assembly attendance and venue expense records."
-    },
-    {
-      "filename": "regional_credit_pool_master.xlsx",
+      "filename": "book_code_crosswalk.csv",
       "role": "reference_register",
-      "size_bytes": 9510,
-      "sha256": "c661f0ec5333e261b934780128f51ad3a7956207db26fb92e538da7df77ee114",
-      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
-      "pull_date": "2026-10-31",
+      "size_bytes": 728,
+      "sha256": "8173c500797fa96d326f475d7bb4ad80440a22692637e3b674624a1bac62a45f",
+      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Regional credit pool master workbook holding active 2027 and draft 2026 pool registers, legacy code crosswalk, and 2021 Ministry of Justice baseline court census."
+      "description": "Legacy Q1-2024 regional portfolio code crosswalk mapping BSK-R1 through BSK-R8 to canonical portfolio identifiers and cost centers."
     },
     {
-      "filename": "settlement_bundle_ledger_2022_2026.csv",
-      "role": "settlement_archive",
-      "size_bytes": 194409,
-      "sha256": "d576c64bc842cc439b65c26c8c86fe92d57e57b8cb0137473e5bb62227d499ad",
-      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
-      "pull_date": "2026-10-31",
+      "filename": "borrower_credit_master_2026.csv",
+      "role": "reference_register",
+      "size_bytes": 413900,
+      "sha256": "b5d285243b79f0abc2fa71e6c3f001a4016ff0e70520b602da9b354fb15048da",
+      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Closed distressed workout package cash receipts and total EAD recorded across 2022 to 2026."
+      "description": "Active distressed installment-credit account master as of 2026-12-31 across seven Belgian regional portfolios with origination, default, prior-transfer payment date, segment, and face balance."
     },
     {
-      "filename": "ulosotto_creditor_docket_2024_2026.csv",
-      "role": "creditor_docket",
-      "size_bytes": 7290044,
-      "sha256": "2582d374546f5745358fb0672f55ac9f3643aebc13eb21c9225ed04dd1abc0cc",
-      "source": "Synthetic deterministic simulation (ag_task12 v2 generator, seed 1239)",
-      "pull_date": "2026-10-31",
+      "filename": "collections_budget_allocation_2026.xlsx",
+      "role": "incumbent_figure_or_method",
+      "size_bytes": 16444,
+      "sha256": "9d98fc7325cc3ea1ac353f0e79bf2fa7d32a8bbb2fb3ef55a50ec0d71c7a972f",
+      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Quarterly National Enforcement Authority debtor claim extracts listing cooperative claims, competing ordinary claims, and statutory priority orders."
+      "description": "Regional collections center mapping, monthly open account stock (2024-2026), Finance 2026 stock-allocated budget reconciliation, and 2027 planned servicing workload schedule."
+    },
+    {
+      "filename": "facility_review_refresh_log_2024_2026.csv",
+      "role": "event_timeline",
+      "size_bytes": 603391,
+      "sha256": "bbd0ff50c76ae282436ea4989688af8e0088277d95cd02bb4636910241b8231d",
+      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "pull_date": "2026-12-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Periodic credit-guarantee compliance review log from 2024 through 2026 recording previous certificate refresh date, review date, and status before and after review."
+    },
+    {
+      "filename": "gl_collections_expense_2024_2026.csv",
+      "role": "second_grain_source",
+      "size_bytes": 9883,
+      "sha256": "af5a9914dce8a4cad3ae369ead86ad8ec6930393f32d6a96ba78bf3362db1ce1",
+      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "pull_date": "2026-12-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Monthly shared regional cost-center general ledger direct servicing and legal handling expense from January 2024 through December 2026."
+    },
+    {
+      "filename": "guarantee_claims_settled_2024_2026.csv",
+      "role": "second_grain_source",
+      "size_bytes": 232193,
+      "sha256": "f72207e9ce2201919e69d4d267280627f225080645fb865511e0cca72c5f42d0",
+      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "pull_date": "2026-12-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Formal credit-guarantee claim submissions and settlements from 2024 through 2026 recording certificate refresh date at filing, filing date, claimed cap, status, and settled payout."
+    },
+    {
+      "filename": "loan_guarantee_register_2026.csv",
+      "role": "reference_register",
+      "size_bytes": 313893,
+      "sha256": "ff538201381bb9290f56761f6f81816ae97dacd30e898edacc241b20d2fba4a0",
+      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "pull_date": "2026-12-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Year-end 2026 credit-guarantee register recording cached guarantee status, public guarantee agency, last certificate refresh date, cover cap, and scheduled 2027 claim filing date."
+    },
+    {
+      "filename": "monthly_book_cash_collections_2023_2026.csv",
+      "role": "incumbent_figure_or_method",
+      "size_bytes": 17905,
+      "sha256": "53edeeacd14b7c25eae80e546a0fbbcd7bfc5e58f73c210693d030e37a6fdcd4",
+      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "pull_date": "2026-12-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Monthly portfolio-level cash collection summary from January 2023 through December 2026 reconciling to deduplicated payment tape receipts."
+    },
+    {
+      "filename": "mortgage_escrow_tax_disbursements_2026.xlsx",
+      "role": "unused_distractor",
+      "size_bytes": 8113,
+      "sha256": "6b4e19ae56433b54009a30412efac93acebdfd1daa36ef1345923d3a1ffbbc48",
+      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "pull_date": "2026-12-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "2026 quarterly property-tax and insurance escrow disbursements for performing Belgian residential mortgages."
+    },
+    {
+      "filename": "portfolio_bids_and_schedules_2027.xlsx",
+      "role": "schedule_or_plan",
+      "size_bytes": 7115,
+      "sha256": "ff6027c442d46a36fe951bb0fdd64291e86d1507639000422c6265ff77e2f1e9",
+      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "pull_date": "2026-12-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "External debt-buyer offer schedule holding seven BINDING_2027 portfolio bids and three superseded DRAFT_2026 indicative rows."
+    },
+    {
+      "filename": "retail_branch_atm_uptime_2026.csv",
+      "role": "unused_distractor",
+      "size_bytes": 8911,
+      "sha256": "a407e9dc546d0a0b6d16e3964740a33be650a4426f011f725115b4d30180b873",
+      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "pull_date": "2026-12-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "2026 Belgian retail branch ATM uptime, cassette refill count, and cash dispensed log (non-collections retail operations)."
+    },
+    {
+      "filename": "workflow_event_log_2024_2026.csv",
+      "role": "event_timeline",
+      "size_bytes": 19374252,
+      "sha256": "bd077919d4675d6e6ef64f6120cf85ee06bce8f0bc65d7225bc0e698a3d522d0",
+      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "pull_date": "2026-12-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Chronological case-workflow event log across eight serviced portfolios from January 2024 through December 2026 recording statement postings, legal notices, promise follow-ups, case reviews, and handler assignments."
     }
   ]
 }

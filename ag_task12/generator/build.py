@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build ag_task12 v2 target/ directory and deterministic target.zip with distinct timestamps."""
+"""Build ag_task12 v3 target/ directory and deterministic target.zip with distinct CET timestamps."""
+import argparse
 import datetime as dt
 import os
 import sys
@@ -15,23 +16,25 @@ import docs  # noqa: E402
 import pack  # noqa: E402
 import postprocess  # noqa: E402
 
-EET = ZoneInfo("Europe/Helsinki")
+CET = ZoneInfo("Europe/Brussels")
 
 MTIMES = {
-    "Core_Banking_Migration_Note_2024.pdf": dt.datetime(2026, 10, 26, 11, 20, 14, tzinfo=EET),
-    "SKO_Recovery_Valuation_Standard_2027.pdf": dt.datetime(2026, 10, 22, 14, 30, 8, tzinfo=EET),
-    "regional_credit_pool_master.xlsx": dt.datetime(2026, 10, 28, 14, 40, 22, tzinfo=EET),
-    "delinquent_account_ledger_2022_2026.csv": dt.datetime(2026, 10, 31, 6, 12, 18, tzinfo=EET),
-    "kiinteistorekisteri_mortgage_deeds_2021_2026.csv": dt.datetime(2026, 10, 30, 18, 5, 44, tzinfo=EET),
-    "settlement_bundle_ledger_2022_2026.csv": dt.datetime(2026, 10, 30, 17, 14, 30, tzinfo=EET),
-    "closed_bundle_loan_schedule_2022_2026.csv": dt.datetime(2026, 10, 30, 17, 16, 42, tzinfo=EET),
-    "employer_garnishment_batches_2024_2026.csv": dt.datetime(2026, 10, 31, 7, 8, 10, tzinfo=EET),
-    "ulosotto_creditor_docket_2024_2026.csv": dt.datetime(2026, 10, 31, 7, 22, 54, tzinfo=EET),
-    "district_court_monthly_dockets_2022_2026.csv": dt.datetime(2026, 10, 31, 8, 4, 16, tzinfo=EET),
-    "court_statutory_fee_ledger_2022_2026.tsv": dt.datetime(2026, 10, 31, 8, 19, 32, tzinfo=EET),
-    "branch_atm_cash_servicing_2026.csv": dt.datetime(2026, 10, 29, 15, 22, 40, tzinfo=EET),
-    "member_shareholder_meetings_2026.csv": dt.datetime(2026, 10, 27, 13, 10, 12, tzinfo=EET),
-    "headquarters_it_licenses_2026.json": dt.datetime(2026, 10, 28, 10, 48, 26, tzinfo=EET),
+    "BSK_Collections_Operations_Charter_2026.pdf": dt.datetime(2026, 12, 14, 16, 48, 12, tzinfo=CET),
+    "BSK_Credit_Recovery_Valuation_Policy_2027.pdf": dt.datetime(2026, 12, 18, 14, 26, 20, tzinfo=CET),
+    "BSK_Branch_Cash_Vault_Audit_2026.pdf": dt.datetime(2026, 12, 21, 13, 15, 8, tzinfo=CET),
+    "portfolio_bids_and_schedules_2027.xlsx": dt.datetime(2026, 12, 22, 15, 10, 34, tzinfo=CET),
+    "book_code_crosswalk.csv": dt.datetime(2026, 12, 23, 9, 22, 40, tzinfo=CET),
+    "collections_budget_allocation_2026.xlsx": dt.datetime(2026, 12, 28, 16, 42, 18, tzinfo=CET),
+    "mortgage_escrow_tax_disbursements_2026.xlsx": dt.datetime(2026, 12, 29, 11, 18, 44, tzinfo=CET),
+    "retail_branch_atm_uptime_2026.csv": dt.datetime(2026, 12, 30, 14, 5, 16, tzinfo=CET),
+    "borrower_credit_master_2026.csv": dt.datetime(2026, 12, 31, 6, 14, 22, tzinfo=CET),
+    "account_monthly_payment_tape_2024_2026.csv": dt.datetime(2026, 12, 31, 6, 48, 10, tzinfo=CET),
+    "monthly_book_cash_collections_2023_2026.csv": dt.datetime(2026, 12, 31, 7, 12, 36, tzinfo=CET),
+    "gl_collections_expense_2024_2026.csv": dt.datetime(2026, 12, 31, 7, 38, 50, tzinfo=CET),
+    "workflow_event_log_2024_2026.csv": dt.datetime(2026, 12, 31, 8, 6, 14, tzinfo=CET),
+    "loan_guarantee_register_2026.csv": dt.datetime(2026, 12, 31, 8, 29, 42, tzinfo=CET),
+    "facility_review_refresh_log_2024_2026.csv": dt.datetime(2026, 12, 31, 8, 51, 28, tzinfo=CET),
+    "guarantee_claims_settled_2024_2026.csv": dt.datetime(2026, 12, 31, 9, 17, 4, tzinfo=CET),
 }
 
 
@@ -41,11 +44,17 @@ def build_pack(out_dir=None, zip_path=None):
     docs.generate_docs(target_dir)
     postprocess.own_mtimes(target_dir, MTIMES)
     if zip_path:
-        postprocess.zip_folder(target_dir, zip_path, zone="Europe/Helsinki")
+        postprocess.zip_folder(target_dir, zip_path, zone="Europe/Brussels")
         print(f"Built {zip_path} with {len(MTIMES)} files.")
     else:
         print(f"Built scratch pack in {target_dir} with {len(MTIMES)} files.")
 
 
 if __name__ == "__main__":
-    build_pack(os.path.join(TASK_DIR, "target"), os.path.join(TASK_DIR, "target.zip"))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=None, help="Optional scratch directory for deterministic rebuild tests")
+    args = ap.parse_args()
+    if args.out:
+        build_pack(args.out, None)
+    else:
+        build_pack(os.path.join(TASK_DIR, "target"), os.path.join(TASK_DIR, "target.zip"))

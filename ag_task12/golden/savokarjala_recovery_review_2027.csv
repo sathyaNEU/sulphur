@@ -1,8 +1,0 @@
-pool_code,pool_name,recovery_rank,gross_collateral_realization_pct,judicial_pv_24m_factor_pct,garnishment_pv_24m_pct,projected_net_recovery_pct,range_low_pct,range_high_pct,shortfall_below_52_pp,workout_channel
-KOUV-KYMI,Kouvola Kymenlaakso Pool,1,83.39,67.00,9.22,65.09,64.74,65.20,0.00,Internal Legal
-VAAS-POHJ,Vaasa Ostrobothnia Pool,2,76.29,63.71,8.42,57.02,55.62,58.29,0.00,Internal Legal
-PORI-SATA,Pori Satakunta Pool,3,62.16,57.77,6.50,42.40,41.63,42.97,9.60,Hybrid Agency
-JYVA-KESK,Jyvaskyla Central Finland Pool,4,54.45,54.80,9.14,38.98,38.56,39.41,13.02,Hybrid Agency
-TAMP-PIRK,Tampere Pirkanmaa Pool,5,77.48,25.28,5.78,25.36,24.46,25.39,26.64,External Sale
-JOEN-KARJ,Joensuu North Karelia Pool,6,35.18,58.35,3.63,24.15,23.62,24.38,27.85,External Sale
-KUOP-SAVO,Kuopio North Savo Pool,7,15.79,59.15,12.52,21.86,21.52,22.05,30.14,External Sale

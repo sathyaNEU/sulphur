@@ -1,1981 +1,3740 @@
 {
   "task": "ag_task12",
-  "architecture": "v2",
-  "r1_ledger_rows": 26000,
-  "r2_c1_kuop_coll_pct": 15.79,
-  "r3_c2_joen_garn_pct": 3.63,
-  "r4_c3_tamp_pv_pct": 25.28,
-  "r5_fal_sum": 2.61,
-  "r6_pool_recoveries": {
-    "JOEN-KARJ": 24.15,
-    "JYVA-KESK": 38.98,
-    "KOUV-KYMI": 65.09,
-    "KUOP-SAVO": 21.86,
-    "PORI-SATA": 42.4,
-    "TAMP-PIRK": 25.36,
-    "VAAS-POHJ": 57.02
+  "architecture": "v3",
+  "organization": "Brabant-Schelde Kredietbank NV",
+  "as_of": "2026-12-31",
+  "r1_tape_clean_rows": 111543,
+  "r2_step1_cash_pct": {
+    "LUIK-MAAS": 14.4,
+    "CHAR-SAMB": 14.46,
+    "ANTW-NOORD": 5.96
   },
-  "r7_portfolio_subtotals": {
-    "portfolio_mean_recovery_pct": 39.27,
-    "total_shortfall_pp": 107.24
+  "r3_step2_cost_pct": {
+    "LEUV-BRAB": 10.54,
+    "GENT-LEIE": 1.4
   },
-  "r8_channel_call": [
-    "JOEN-KARJ: External Sale",
-    "JYVA-KESK: Hybrid Agency",
-    "KOUV-KYMI: Internal Legal",
-    "KUOP-SAVO: External Sale",
-    "PORI-SATA: Hybrid Agency",
-    "TAMP-PIRK: External Sale",
-    "VAAS-POHJ: Internal Legal"
+  "r4_step3_guar_pct": {
+    "BRUG-KUST": 3.77,
+    "NAMU-ARDE": 3.2
+  },
+  "r5_fal_composite": 1.0,
+  "r6_retain_sell_call": [
+    "ANTW-NOORD: Sell",
+    "BRUG-KUST: Sell",
+    "CHAR-SAMB: Retain",
+    "GENT-LEIE: Retain",
+    "LEUV-BRAB: Sell",
+    "LUIK-MAAS: Retain",
+    "NAMU-ARDE: Sell"
   ],
   "desc_order": [
-    "KOUV-KYMI",
-    "VAAS-POHJ",
-    "PORI-SATA",
-    "JYVA-KESK",
-    "TAMP-PIRK",
-    "JOEN-KARJ",
-    "KUOP-SAVO"
+    "LUIK-MAAS",
+    "CHAR-SAMB",
+    "GENT-LEIE",
+    "BRUG-KUST",
+    "NAMU-ARDE",
+    "ANTW-NOORD",
+    "LEUV-BRAB"
   ],
-  "conformance": {
-    "d6_active_pools": 7,
-    "d6_draft_rows_excluded": 4,
-    "ledger_rows": 26000,
-    "ledger_active_accounts": 2600,
-    "ledger_legacy_rows": 10400,
-    "deed_rows": 40619,
-    "deed_legacy_dates": 40376,
-    "bundle_rows": 4200,
-    "bundle_legacy_rows": 1748,
-    "manifest_rows": 25122,
-    "garn_batch_rows": 19040,
-    "docket_rows": 60320,
-    "court_mo_rows": 406,
-    "court_legacy_rows": 168,
-    "fee_rows": 3654,
-    "fee_legacy_rows": 1512
+  "retain_books": [
+    "LUIK-MAAS",
+    "CHAR-SAMB",
+    "GENT-LEIE"
+  ],
+  "sell_books": [
+    "BRUG-KUST",
+    "NAMU-ARDE",
+    "ANTW-NOORD",
+    "LEUV-BRAB"
+  ],
+  "min_margin_book": "BRUG-KUST",
+  "min_margin_pp": 1.08,
+  "hurdle_buffer_pp": 2.5,
+  "days_per_month": 30.4375,
+  "controls": {
+    "active_books": 7,
+    "active_accounts": 4270,
+    "total_face_eur": 32152275.22,
+    "draft_bids_dropped": 3,
+    "tape_raw_rows": 111723,
+    "tape_dups_dropped": 180,
+    "tape_clean_rows": 111543,
+    "tape_legacy_mapped": 7059,
+    "max_cash_recon_diff_eur": 0.0,
+    "wf_raw_rows": 226773,
+    "wf_dups_dropped": 140,
+    "wf_clean_rows": 226633,
+    "wf_legacy_mapped": 18683,
+    "max_stock_wf_diff": 0,
+    "gl_rows": 144,
+    "review_rows": 6800,
+    "claim_rows": 2400
   },
   "fitted_params": {
-    "alpha_by_class": {
-      "RESIDENTIAL_APT": 0.739,
-      "COMMERCIAL_RETAIL": 0.5782,
-      "LIGHT_INDUSTRIAL": 0.4826,
-      "TIMBERLAND": 0.6594
+    "s1": {
+      "act_p": [
+        0.6788966014603804,
+        0.4495063469675599,
+        0.28860759493670884,
+        0.1748211731044349,
+        0.11699910687704675,
+        0.07323395981853532
+      ],
+      "act_mu": 0.023856545635361843,
+      "react_mu": 0.20595639569568663,
+      "season_vec": [
+        0.5717132554543711,
+        0.6241476481161582,
+        0.6137173268653616,
+        0.6862219279794339,
+        2.0237534486975193,
+        1.7934826049357935,
+        0.5855180107638878,
+        0.42874967500568023,
+        0.6285292210863948,
+        0.6835449075935756,
+        1.8074472884828308,
+        1.5531746850189951
+      ],
+      "b_self": 0.027031900300302926,
+      "b_sal": 0.1210832993028256,
+      "peak_d": 12.592788824343922,
+      "log_w": 0.40532225830818636,
+      "floor": 0.002187615614018652,
+      "act_mu_pct": 2.39,
+      "react_mu_pct": 20.6
     },
-    "unsec_rate": 0.0604,
-    "gamma_by_sector": {
-      "MANUFACTURING": 0.2401,
-      "TIMBER_FORESTRY": 0.1896,
-      "RETAIL_HOSPITALITY": 0.1598,
-      "PUBLIC_SERVICES": 0.301
+    "s2_eur_per_unit": {
+      "open_account_month": 2.11,
+      "legal_notice": 194.16,
+      "broken_promise": 143.41,
+      "handler_handoff": 178.2
+    },
+    "s3": {
+      "lam_pre": {
+        "VLAIO-KMO": 0.0213,
+        "SOWALFIN-REG": 0.0173,
+        "FED-GARANTIE": 0.0139
+      },
+      "lam_post": {
+        "VLAIO-KMO": 0.095,
+        "SOWALFIN-REG": 0.1016,
+        "FED-GARANTIE": 0.015
+      },
+      "bm_sel": {
+        "VLAIO-KMO": 19,
+        "SOWALFIN-REG": 20,
+        "FED-GARANTIE": 17
+      },
+      "payout_severity_pct": 83.0,
+      "mean_filing_lag_mo": 5.6
     }
   },
-  "writeup_metrics": {
-    "hurdle_sale": 32.0,
-    "hurdle_legal": 52.0,
-    "monthly_discount_r": 0.005,
-    "annuity_24m": 22.615912656568504,
-    "horizon_months": 24,
-    "n_pools": 7,
-    "n_variants": 18,
-    "n_cart_combos": 216,
-    "n_cart_flips": 0,
-    "n_cart_rank_swaps": 0,
-    "n_perturbations": 6,
-    "n_pert_flips": 0,
-    "kuop_rig_c1_pct": 40.61601639313576,
-    "kuop_ref_c1_pct": 59.40487044064617,
-    "kuop_ofs_c1_pct": 72.46467838004178,
-    "joen_rig_c2_pct": 30.9836587058444,
-    "joen_ref_c2_pct": 11.58380068772575,
-    "joen_ofs_c2_pct": 22.52733145266678,
-    "tamp_rig_c3_pct": 36.8300553974733,
-    "tamp_ref_c3_pct": 53.953630433072554,
-    "tamp_ofs_c3_pct": 34.67828693689881,
-    "fee_writ_eur": 270,
-    "fee_auction_eur": 540,
-    "fee_admin_eur": 45,
-    "snapshot_year": 2026
+  "n_variants": 28,
+  "step1_all_pct": {
+    "LUIK-MAAS": 14.4,
+    "CHAR-SAMB": 14.46,
+    "GENT-LEIE": 9.03,
+    "ANTW-NOORD": 5.96,
+    "LEUV-BRAB": 9.62,
+    "BRUG-KUST": 10.2,
+    "NAMU-ARDE": 9.67
   },
-  "pools": {
-    "JOEN-KARJ": {
-      "rank": 6,
-      "pool_name": "Joensuu North Karelia Pool",
-      "court_code": "CAR-JOE",
-      "court_name": "North Karelia District Court",
-      "region": "North Karelia",
-      "active_accounts": 370,
-      "active_ead_eur_m": 17.9843,
-      "coll_realization_pct": 35.17500801634036,
-      "court_pv_24m_pct": 58.349445447472036,
-      "court_pv_24m_factor": 0.5834944544747204,
-      "discounted_coll_pct": 20.524422113638433,
-      "garn_pv_24m_pct": 3.625834704820212,
-      "net_recovery_pct": 24.150256818458644,
-      "band_low_pct": 23.622955725116107,
-      "band_high_pct": 24.375770547796392,
-      "shortfall_below_52_pp": 27.849743181541356,
-      "workout_channel": "External Sale",
-      "min_margin_pp": 7.849743181541356,
-      "rigorous_recovery_pct": 44.31778027177075,
-      "reflex_recovery_pct": 50.971305091797326,
-      "direct_recovery_pct": 121.3761669096425,
-      "prior_encumbered_ead_pct": 46.79595714264268,
-      "mean_ltv": 0.7331757515300839,
-      "mean_prior_to_appraised_pct": 18.175123581223847,
-      "etuoik_active_pct": 94.5945945945946,
-      "mean_savo_ord_share_pct": 85.60987527082567,
-      "mean_monthly_remit_eur": 77.92663789365056,
-      "mu_a": 0.07965134054325146,
-      "mu_b": 0.09739905944475555,
-      "qa_init": 500,
-      "qb_init": 720,
-      "qa_oct2026": 733,
-      "qb_oct2026": 572,
-      "qtot_oct2026": 1305,
-      "mean_a2b_2026": 57.6,
-      "mean_bout_2026": 56.1
-    },
-    "JYVA-KESK": {
-      "rank": 4,
-      "pool_name": "Jyvaskyla Central Finland Pool",
-      "court_code": "CAR-JYV",
-      "court_name": "Central Finland District Court",
-      "region": "Central Finland",
-      "active_accounts": 360,
-      "active_ead_eur_m": 32.7684,
-      "coll_realization_pct": 54.45200204829727,
-      "court_pv_24m_pct": 54.8019344575996,
-      "court_pv_24m_factor": 0.548019344575996,
-      "discounted_coll_pct": 29.84075047335866,
-      "garn_pv_24m_pct": 9.138925406138295,
-      "net_recovery_pct": 38.97967587949695,
-      "band_low_pct": 38.55730842085114,
-      "band_high_pct": 39.40748333559105,
-      "shortfall_below_52_pp": 13.020324120503048,
-      "workout_channel": "Hybrid Agency",
-      "min_margin_pp": 6.979675879496952,
-      "rigorous_recovery_pct": 47.49723009010299,
-      "reflex_recovery_pct": 45.16107023874915,
-      "direct_recovery_pct": 122.06873454934245,
-      "prior_encumbered_ead_pct": 53.66173345263541,
-      "mean_ltv": 1.3812665632335581,
-      "mean_prior_to_appraised_pct": 22.617772498864387,
-      "etuoik_active_pct": 55.833333333333336,
-      "mean_savo_ord_share_pct": 76.1135217865293,
-      "mean_monthly_remit_eur": 367.81820426496785,
-      "mu_a": 0.07243879955337018,
-      "mu_b": 0.09368322192791546,
-      "qa_init": 560,
-      "qb_init": 820,
-      "qa_oct2026": 855,
-      "qb_oct2026": 673,
-      "qtot_oct2026": 1528,
-      "mean_a2b_2026": 65.8,
-      "mean_bout_2026": 59.8
-    },
-    "KOUV-KYMI": {
+  "step2_all_pct": {
+    "LUIK-MAAS": 3.7,
+    "CHAR-SAMB": 4.06,
+    "GENT-LEIE": 1.4,
+    "ANTW-NOORD": 3.34,
+    "LEUV-BRAB": 10.54,
+    "BRUG-KUST": 3.75,
+    "NAMU-ARDE": 3.7
+  },
+  "step3_all_pct": {
+    "LUIK-MAAS": 3.08,
+    "CHAR-SAMB": 2.92,
+    "GENT-LEIE": 4.87,
+    "ANTW-NOORD": 6.02,
+    "LEUV-BRAB": 7.36,
+    "BRUG-KUST": 3.77,
+    "NAMU-ARDE": 3.2
+  },
+  "s1_bands": {
+    "LUIK-MAAS": [
+      13.96,
+      14.83
+    ],
+    "CHAR-SAMB": [
+      14.02,
+      14.9
+    ],
+    "GENT-LEIE": [
+      8.76,
+      9.31
+    ],
+    "ANTW-NOORD": [
+      5.71,
+      6.15
+    ],
+    "LEUV-BRAB": [
+      9.32,
+      9.91
+    ],
+    "BRUG-KUST": [
+      9.89,
+      10.51
+    ],
+    "NAMU-ARDE": [
+      9.37,
+      9.96
+    ]
+  },
+  "s2_bands": {
+    "LUIK-MAAS": [
+      3.59,
+      3.82
+    ],
+    "CHAR-SAMB": [
+      3.93,
+      4.19
+    ],
+    "GENT-LEIE": [
+      1.31,
+      1.68
+    ],
+    "ANTW-NOORD": [
+      3.24,
+      3.45
+    ],
+    "LEUV-BRAB": [
+      10.22,
+      10.87
+    ],
+    "BRUG-KUST": [
+      3.64,
+      3.87
+    ],
+    "NAMU-ARDE": [
+      3.58,
+      3.82
+    ]
+  },
+  "s3_bands": {
+    "LUIK-MAAS": [
+      2.99,
+      3.23
+    ],
+    "CHAR-SAMB": [
+      2.82,
+      3.03
+    ],
+    "GENT-LEIE": [
+      4.72,
+      5.04
+    ],
+    "ANTW-NOORD": [
+      5.83,
+      6.44
+    ],
+    "LEUV-BRAB": [
+      7.13,
+      7.8
+    ],
+    "BRUG-KUST": [
+      3.48,
+      4.4
+    ],
+    "NAMU-ARDE": [
+      2.86,
+      3.99
+    ]
+  },
+  "net_bands": {
+    "LUIK-MAAS": [
+      13.36,
+      14.2
+    ],
+    "CHAR-SAMB": [
+      12.91,
+      13.72
+    ],
+    "GENT-LEIE": [
+      12.12,
+      12.88
+    ],
+    "ANTW-NOORD": [
+      8.37,
+      9.06
+    ],
+    "LEUV-BRAB": [
+      6.23,
+      6.87
+    ],
+    "BRUG-KUST": [
+      9.9,
+      10.85
+    ],
+    "NAMU-ARDE": [
+      8.83,
+      9.96
+    ]
+  },
+  "books": {
+    "LUIK-MAAS": {
       "rank": 1,
-      "pool_name": "Kouvola Kymenlaakso Pool",
-      "court_code": "CAR-KOU",
-      "court_name": "Kymenlaakso District Court",
-      "region": "Kymenlaakso",
-      "active_accounts": 380,
-      "active_ead_eur_m": 35.9933,
-      "coll_realization_pct": 83.3863755657134,
-      "court_pv_24m_pct": 66.99505114064151,
-      "court_pv_24m_factor": 0.669950511406415,
-      "discounted_coll_pct": 55.86474495457708,
-      "garn_pv_24m_pct": 9.221384653308302,
-      "net_recovery_pct": 65.08612960788538,
-      "band_low_pct": 64.73730515918913,
-      "band_high_pct": 65.20437560255672,
-      "shortfall_below_52_pp": 0.0,
-      "workout_channel": "Internal Legal",
-      "min_margin_pp": 13.086129607885383,
-      "rigorous_recovery_pct": 66.21224948083466,
-      "reflex_recovery_pct": 52.35030927483778,
-      "direct_recovery_pct": 118.88188075778336,
-      "prior_encumbered_ead_pct": 35.63714236736903,
-      "mean_ltv": 1.6168808130626569,
-      "mean_prior_to_appraised_pct": 11.106887897388278,
-      "etuoik_active_pct": 58.94736842105262,
-      "mean_savo_ord_share_pct": 81.5878779140341,
-      "mean_monthly_remit_eur": 386.2068468853718,
-      "mu_a": 0.0963078415911658,
-      "mu_b": 0.11298049969581361,
-      "qa_init": 420,
-      "qb_init": 620,
-      "qa_oct2026": 595,
-      "qb_oct2026": 522,
-      "qtot_oct2026": 1117,
-      "mean_a2b_2026": 60.5,
-      "mean_bout_2026": 55.2
+      "book_name": "Liege & Meuse Valley",
+      "cost_center": "CC-WALLONIA",
+      "active_accounts": 610,
+      "face_balance_eur": 4755261.33,
+      "salaried_share_pct": 79.18,
+      "dormant_share_dec26_pct": 60.49,
+      "fresh_dormant_6_15_pct": 49.18,
+      "trailing_2026_cash_pct": 8.43,
+      "s1_cash_pct": 14.4,
+      "s1_cash_exact": 14.395409336673607,
+      "s1_band": [
+        13.96,
+        14.83
+      ],
+      "s1_eur": 684539.33,
+      "s2_cost_pct": 3.7,
+      "s2_cost_exact": 3.7014767880226573,
+      "s2_band": [
+        3.59,
+        3.82
+      ],
+      "s2_eur": 176014.89,
+      "s2_stock_2027": 7320,
+      "s2_legal_2027": 281,
+      "s2_break_2027": 451,
+      "s2_xfer_2027": 232,
+      "finance_alloc_2026_eur": 235369.57,
+      "s3_guar_pct": 3.08,
+      "s3_guar_exact": 3.083154364349495,
+      "s3_band": [
+        2.99,
+        3.23
+      ],
+      "s3_eur": 146612.05,
+      "s3_active_share_pct": 25.74,
+      "s3_mean_staleness_mo": 1.97,
+      "s3_nom_cap_pct": 4.96,
+      "net_recovery_pct": 13.78,
+      "net_recovery_exact": 13.777086913000446,
+      "net_band": [
+        13.36,
+        14.2
+      ],
+      "net_eur": 655136.49,
+      "external_bid_pct": 8.8,
+      "retain_hurdle_pct": 11.3,
+      "margin_vs_hurdle_pp": 2.48,
+      "disposition": "Retain",
+      "direct_net_pct": 7.57,
+      "rigorous_net_pct": 3.18,
+      "direct_s1_pct": 8.43,
+      "rigorous_s1_pct": 4.7,
+      "direct_s2_pct": 4.98,
+      "rigorous_s2_pct": 4.79,
+      "direct_s3_pct": 4.12,
+      "rigorous_s3_pct": 3.28
     },
-    "KUOP-SAVO": {
-      "rank": 7,
-      "pool_name": "Kuopio North Savo Pool",
-      "court_code": "CAR-KUO",
-      "court_name": "North Savo District Court",
-      "region": "North Savo",
-      "active_accounts": 380,
-      "active_ead_eur_m": 36.4123,
-      "coll_realization_pct": 15.791363050348028,
-      "court_pv_24m_pct": 59.147207624242206,
-      "court_pv_24m_factor": 0.591472076242422,
-      "discounted_coll_pct": 9.340150290087216,
-      "garn_pv_24m_pct": 12.523705983155866,
-      "net_recovery_pct": 21.86385627324308,
-      "band_low_pct": 21.521065873132034,
-      "band_high_pct": 22.050508124890854,
-      "shortfall_below_52_pp": 30.13614372675692,
-      "workout_channel": "External Sale",
-      "min_margin_pp": 10.13614372675692,
-      "rigorous_recovery_pct": 41.144414342713965,
-      "reflex_recovery_pct": 48.740627537050116,
-      "direct_recovery_pct": 128.4181548525996,
-      "prior_encumbered_ead_pct": 93.93315396185852,
-      "mean_ltv": 1.8195300877477487,
-      "mean_prior_to_appraised_pct": 54.810090300366795,
-      "etuoik_active_pct": 54.736842105263165,
-      "mean_savo_ord_share_pct": 80.04303942526654,
-      "mean_monthly_remit_eur": 530.6200038121358,
-      "mu_a": 0.08078716581717418,
-      "mu_b": 0.09907845412478322,
-      "qa_init": 500,
-      "qb_init": 720,
-      "qa_oct2026": 715,
-      "qb_oct2026": 557,
-      "qtot_oct2026": 1272,
-      "mean_a2b_2026": 54.6,
-      "mean_bout_2026": 57.0
-    },
-    "PORI-SATA": {
-      "rank": 3,
-      "pool_name": "Pori Satakunta Pool",
-      "court_code": "CAR-POR",
-      "court_name": "Satakunta District Court",
-      "region": "Satakunta",
-      "active_accounts": 360,
-      "active_ead_eur_m": 34.0463,
-      "coll_realization_pct": 62.155280467403095,
-      "court_pv_24m_pct": 57.7698933374488,
-      "court_pv_24m_factor": 0.577698933374488,
-      "discounted_coll_pct": 35.907039229610916,
-      "garn_pv_24m_pct": 6.497490668277223,
-      "net_recovery_pct": 42.40452989788814,
-      "band_low_pct": 41.628169401598626,
-      "band_high_pct": 42.96720612076146,
-      "shortfall_below_52_pp": 9.595470102111861,
-      "workout_channel": "Hybrid Agency",
-      "min_margin_pp": 9.595470102111861,
-      "rigorous_recovery_pct": 51.4562331308011,
-      "reflex_recovery_pct": 47.43425347106354,
-      "direct_recovery_pct": 118.11427005446174,
-      "prior_encumbered_ead_pct": 49.033081421476055,
-      "mean_ltv": 1.4780149384808337,
-      "mean_prior_to_appraised_pct": 19.62284488326331,
-      "etuoik_active_pct": 67.5,
-      "mean_savo_ord_share_pct": 75.92314740158542,
-      "mean_monthly_remit_eur": 271.7058361844245,
-      "mu_a": 0.07568620830714533,
-      "mu_b": 0.100942670288337,
-      "qa_init": 520,
-      "qb_init": 760,
-      "qa_oct2026": 739,
-      "qb_oct2026": 560,
-      "qtot_oct2026": 1299,
-      "mean_a2b_2026": 55.1,
-      "mean_bout_2026": 58.0
-    },
-    "TAMP-PIRK": {
-      "rank": 5,
-      "pool_name": "Tampere Pirkanmaa Pool",
-      "court_code": "CAR-TMP",
-      "court_name": "Pirkanmaa District Court",
-      "region": "Pirkanmaa",
-      "active_accounts": 380,
-      "active_ead_eur_m": 36.0822,
-      "coll_realization_pct": 77.4783344258188,
-      "court_pv_24m_pct": 25.27508123225013,
-      "court_pv_24m_factor": 0.2527508123225013,
-      "discounted_coll_pct": 19.58271196352012,
-      "garn_pv_24m_pct": 5.775794926653124,
-      "net_recovery_pct": 25.358506890173242,
-      "band_low_pct": 24.46200148574655,
-      "band_high_pct": 25.385365499041228,
-      "shortfall_below_52_pp": 26.641493109826758,
-      "workout_channel": "External Sale",
-      "min_margin_pp": 6.641493109826758,
-      "rigorous_recovery_pct": 36.94178003430559,
-      "reflex_recovery_pct": 42.00403312930744,
-      "direct_recovery_pct": 115.4628742625736,
-      "prior_encumbered_ead_pct": 40.93104581702567,
-      "mean_ltv": 1.5140005243579802,
-      "mean_prior_to_appraised_pct": 12.668533823919748,
-      "etuoik_active_pct": 63.1578947368421,
-      "mean_savo_ord_share_pct": 74.40577885850863,
-      "mean_monthly_remit_eur": 242.4975193154702,
-      "mu_a": 0.027751318449851112,
-      "mu_b": 0.07012756427187303,
-      "qa_init": 420,
-      "qb_init": 4800,
-      "qa_oct2026": 3169,
-      "qb_oct2026": 1103,
-      "qtot_oct2026": 4272,
-      "mean_a2b_2026": 81.0,
-      "mean_bout_2026": 76.6
-    },
-    "VAAS-POHJ": {
+    "CHAR-SAMB": {
       "rank": 2,
-      "pool_name": "Vaasa Ostrobothnia Pool",
-      "court_code": "CAR-VAA",
-      "court_name": "Ostrobothnia District Court",
-      "region": "Ostrobothnia",
-      "active_accounts": 370,
-      "active_ead_eur_m": 34.4829,
-      "coll_realization_pct": 76.28514836762919,
-      "court_pv_24m_pct": 63.708694472847284,
-      "court_pv_24m_factor": 0.6370869447284728,
-      "discounted_coll_pct": 48.600272101691125,
-      "garn_pv_24m_pct": 8.421325542611893,
-      "net_recovery_pct": 57.021597644303014,
-      "band_low_pct": 55.62068941638367,
-      "band_high_pct": 58.287259087592716,
-      "shortfall_below_52_pp": 0.0,
-      "workout_channel": "Internal Legal",
-      "min_margin_pp": 5.021597644303014,
-      "rigorous_recovery_pct": 62.57094958926025,
-      "reflex_recovery_pct": 48.425255826216095,
-      "direct_recovery_pct": 119.35915480860707,
-      "prior_encumbered_ead_pct": 42.56425217383236,
-      "mean_ltv": 1.6166509293887286,
-      "mean_prior_to_appraised_pct": 15.560809072739271,
-      "etuoik_active_pct": 63.51351351351351,
-      "mean_savo_ord_share_pct": 78.88728628764667,
-      "mean_monthly_remit_eur": 347.0308985136004,
-      "mu_a": 0.08886810687437537,
-      "mu_b": 0.1076035939070185,
-      "qa_init": 460,
-      "qb_init": 680,
-      "qa_oct2026": 658,
-      "qb_oct2026": 553,
-      "qtot_oct2026": 1211,
-      "mean_a2b_2026": 61.5,
-      "mean_bout_2026": 57.9
+      "book_name": "Charleroi & Sambre Basin",
+      "cost_center": "CC-WALLONIA",
+      "active_accounts": 590,
+      "face_balance_eur": 4436469.94,
+      "salaried_share_pct": 82.03,
+      "dormant_share_dec26_pct": 60.0,
+      "fresh_dormant_6_15_pct": 50.34,
+      "trailing_2026_cash_pct": 8.3,
+      "s1_cash_pct": 14.46,
+      "s1_cash_exact": 14.45905108322851,
+      "s1_band": [
+        14.02,
+        14.9
+      ],
+      "s1_eur": 641471.45,
+      "s2_cost_pct": 4.06,
+      "s2_cost_exact": 4.060317109775333,
+      "s2_band": [
+        3.93,
+        4.19
+      ],
+      "s2_eur": 180134.75,
+      "s2_stock_2027": 7080,
+      "s2_legal_2027": 289,
+      "s2_break_2027": 460,
+      "s2_xfer_2027": 242,
+      "finance_alloc_2026_eur": 228870.15,
+      "s3_guar_pct": 2.92,
+      "s3_guar_exact": 2.915511144990066,
+      "s3_band": [
+        2.82,
+        3.03
+      ],
+      "s3_eur": 129345.78,
+      "s3_active_share_pct": 24.58,
+      "s3_mean_staleness_mo": 2.18,
+      "s3_nom_cap_pct": 4.4,
+      "net_recovery_pct": 13.31,
+      "net_recovery_exact": 13.314245118443242,
+      "net_band": [
+        12.91,
+        13.72
+      ],
+      "net_eur": 590682.48,
+      "external_bid_pct": 8.4,
+      "retain_hurdle_pct": 10.9,
+      "margin_vs_hurdle_pp": 2.41,
+      "disposition": "Retain",
+      "direct_net_pct": 6.79,
+      "rigorous_net_pct": 2.57,
+      "direct_s1_pct": 8.3,
+      "rigorous_s1_pct": 4.54,
+      "direct_s2_pct": 5.16,
+      "rigorous_s2_pct": 4.97,
+      "direct_s3_pct": 3.65,
+      "rigorous_s3_pct": 3.0
+    },
+    "GENT-LEIE": {
+      "rank": 3,
+      "book_name": "Ghent & Lys Corridor",
+      "cost_center": "CC-FLANDERS-W",
+      "active_accounts": 720,
+      "face_balance_eur": 4216768.08,
+      "salaried_share_pct": 60.42,
+      "dormant_share_dec26_pct": 58.19,
+      "fresh_dormant_6_15_pct": 13.75,
+      "trailing_2026_cash_pct": 9.47,
+      "s1_cash_pct": 9.03,
+      "s1_cash_exact": 9.032869947156815,
+      "s1_band": [
+        8.76,
+        9.31
+      ],
+      "s1_eur": 380895.18,
+      "s2_cost_pct": 1.4,
+      "s2_cost_exact": 1.3998142593525655,
+      "s2_band": [
+        1.31,
+        1.68
+      ],
+      "s2_eur": 59026.92,
+      "s2_stock_2027": 8640,
+      "s2_legal_2027": 72,
+      "s2_break_2027": 115,
+      "s2_xfer_2027": 58,
+      "finance_alloc_2026_eur": 207909.68,
+      "s3_guar_pct": 4.87,
+      "s3_guar_exact": 4.868980069860427,
+      "s3_band": [
+        4.72,
+        5.04
+      ],
+      "s3_eur": 205313.6,
+      "s3_active_share_pct": 34.72,
+      "s3_mean_staleness_mo": 1.7,
+      "s3_nom_cap_pct": 7.12,
+      "net_recovery_pct": 12.5,
+      "net_recovery_exact": 12.502035757664677,
+      "net_band": [
+        12.12,
+        12.88
+      ],
+      "net_eur": 527181.85,
+      "external_bid_pct": 8.1,
+      "retain_hurdle_pct": 10.6,
+      "margin_vs_hurdle_pp": 1.9,
+      "disposition": "Retain",
+      "direct_net_pct": 10.47,
+      "rigorous_net_pct": 3.07,
+      "direct_s1_pct": 9.47,
+      "rigorous_s1_pct": 4.57,
+      "direct_s2_pct": 4.91,
+      "rigorous_s2_pct": 6.38,
+      "direct_s3_pct": 5.91,
+      "rigorous_s3_pct": 4.89
+    },
+    "BRUG-KUST": {
+      "rank": 4,
+      "book_name": "Bruges & West Coast",
+      "cost_center": "CC-FLANDERS-W",
+      "active_accounts": 600,
+      "face_balance_eur": 4645899.71,
+      "salaried_share_pct": 65.0,
+      "dormant_share_dec26_pct": 54.5,
+      "fresh_dormant_6_15_pct": 17.0,
+      "trailing_2026_cash_pct": 10.89,
+      "s1_cash_pct": 10.2,
+      "s1_cash_exact": 10.199915691782289,
+      "s1_band": [
+        9.89,
+        10.51
+      ],
+      "s1_eur": 473877.85,
+      "s2_cost_pct": 3.75,
+      "s2_cost_exact": 3.754882925073545,
+      "s2_band": [
+        3.64,
+        3.87
+      ],
+      "s2_eur": 174448.09,
+      "s2_stock_2027": 7200,
+      "s2_legal_2027": 282,
+      "s2_break_2027": 438,
+      "s2_xfer_2027": 234,
+      "finance_alloc_2026_eur": 172770.35,
+      "s3_guar_pct": 3.77,
+      "s3_guar_exact": 3.7706742860527322,
+      "s3_band": [
+        3.48,
+        4.4
+      ],
+      "s3_eur": 175181.75,
+      "s3_active_share_pct": 78.17,
+      "s3_mean_staleness_mo": 14.96,
+      "s3_nom_cap_pct": 20.71,
+      "net_recovery_pct": 10.22,
+      "net_recovery_exact": 10.215707052761477,
+      "net_band": [
+        9.9,
+        10.85
+      ],
+      "net_eur": 474611.5,
+      "external_bid_pct": 8.8,
+      "retain_hurdle_pct": 11.3,
+      "margin_vs_hurdle_pp": -1.08,
+      "disposition": "Sell",
+      "direct_net_pct": 24.36,
+      "rigorous_net_pct": 12.05,
+      "direct_s1_pct": 10.89,
+      "rigorous_s1_pct": 4.96,
+      "direct_s2_pct": 3.72,
+      "rigorous_s2_pct": 4.83,
+      "direct_s3_pct": 17.19,
+      "rigorous_s3_pct": 11.91
+    },
+    "NAMU-ARDE": {
+      "rank": 5,
+      "book_name": "Namur & Ardennes",
+      "cost_center": "CC-BRABANT",
+      "active_accounts": 570,
+      "face_balance_eur": 4296020.49,
+      "salaried_share_pct": 59.82,
+      "dormant_share_dec26_pct": 56.67,
+      "fresh_dormant_6_15_pct": 16.67,
+      "trailing_2026_cash_pct": 10.46,
+      "s1_cash_pct": 9.67,
+      "s1_cash_exact": 9.66920454780733,
+      "s1_band": [
+        9.37,
+        9.96
+      ],
+      "s1_eur": 415391.01,
+      "s2_cost_pct": 3.7,
+      "s2_cost_exact": 3.6999180407423093,
+      "s2_band": [
+        3.58,
+        3.82
+      ],
+      "s2_eur": 158949.24,
+      "s2_stock_2027": 6840,
+      "s2_legal_2027": 256,
+      "s2_break_2027": 399,
+      "s2_xfer_2027": 211,
+      "finance_alloc_2026_eur": 186184.13,
+      "s3_guar_pct": 3.2,
+      "s3_guar_exact": 3.1967187107987085,
+      "s3_band": [
+        2.86,
+        3.99
+      ],
+      "s3_eur": 137331.69,
+      "s3_active_share_pct": 76.67,
+      "s3_mean_staleness_mo": 14.34,
+      "s3_nom_cap_pct": 19.97,
+      "net_recovery_pct": 9.17,
+      "net_recovery_exact": 9.166005217863729,
+      "net_band": [
+        8.83,
+        9.96
+      ],
+      "net_eur": 393773.46,
+      "external_bid_pct": 7.9,
+      "retain_hurdle_pct": 10.4,
+      "margin_vs_hurdle_pp": -1.23,
+      "disposition": "Sell",
+      "direct_net_pct": 22.73,
+      "rigorous_net_pct": 11.33,
+      "direct_s1_pct": 10.46,
+      "rigorous_s1_pct": 4.65,
+      "direct_s2_pct": 4.3,
+      "rigorous_s2_pct": 4.96,
+      "direct_s3_pct": 16.57,
+      "rigorous_s3_pct": 11.64
+    },
+    "ANTW-NOORD": {
+      "rank": 6,
+      "book_name": "Antwerp North & Port",
+      "cost_center": "CC-ANTWERP",
+      "active_accounts": 620,
+      "face_balance_eur": 5129291.04,
+      "salaried_share_pct": 66.29,
+      "dormant_share_dec26_pct": 71.45,
+      "fresh_dormant_6_15_pct": 6.29,
+      "trailing_2026_cash_pct": 6.66,
+      "s1_cash_pct": 5.96,
+      "s1_cash_exact": 5.964826812407417,
+      "s1_band": [
+        5.71,
+        6.15
+      ],
+      "s1_eur": 305953.33,
+      "s2_cost_pct": 3.34,
+      "s2_cost_exact": 3.344192596564055,
+      "s2_band": [
+        3.24,
+        3.45
+      ],
+      "s2_eur": 171533.37,
+      "s2_stock_2027": 7440,
+      "s2_legal_2027": 273,
+      "s2_break_2027": 440,
+      "s2_xfer_2027": 223,
+      "finance_alloc_2026_eur": 238679.71,
+      "s3_guar_pct": 6.02,
+      "s3_guar_exact": 6.015922748824748,
+      "s3_band": [
+        5.83,
+        6.44
+      ],
+      "s3_eur": 308574.19,
+      "s3_active_share_pct": 58.71,
+      "s3_mean_staleness_mo": 5.55,
+      "s3_nom_cap_pct": 12.09,
+      "net_recovery_pct": 8.64,
+      "net_recovery_exact": 8.636556964668111,
+      "net_band": [
+        8.37,
+        9.06
+      ],
+      "net_eur": 442994.14,
+      "external_bid_pct": 9.8,
+      "retain_hurdle_pct": 12.3,
+      "margin_vs_hurdle_pp": -3.66,
+      "disposition": "Sell",
+      "direct_net_pct": 12.02,
+      "rigorous_net_pct": 6.39,
+      "direct_s1_pct": 6.66,
+      "rigorous_s1_pct": 3.19,
+      "direct_s2_pct": 4.66,
+      "rigorous_s2_pct": 4.52,
+      "direct_s3_pct": 10.03,
+      "rigorous_s3_pct": 7.71
+    },
+    "LEUV-BRAB": {
+      "rank": 7,
+      "book_name": "Leuven & Flemish Brabant",
+      "cost_center": "CC-BRABANT",
+      "active_accounts": 560,
+      "face_balance_eur": 4672564.63,
+      "salaried_share_pct": 65.89,
+      "dormant_share_dec26_pct": 55.0,
+      "fresh_dormant_6_15_pct": 14.29,
+      "trailing_2026_cash_pct": 10.23,
+      "s1_cash_pct": 9.62,
+      "s1_cash_exact": 9.617641489558451,
+      "s1_band": [
+        9.32,
+        9.91
+      ],
+      "s1_eur": 449390.51,
+      "s2_cost_pct": 10.54,
+      "s2_cost_exact": 10.54480222579532,
+      "s2_band": [
+        10.22,
+        10.87
+      ],
+      "s2_eur": 492712.7,
+      "s2_stock_2027": 6720,
+      "s2_legal_2027": 829,
+      "s2_break_2027": 1254,
+      "s2_xfer_2027": 773,
+      "finance_alloc_2026_eur": 179189.39,
+      "s3_guar_pct": 7.36,
+      "s3_guar_exact": 7.357469454336191,
+      "s3_band": [
+        7.13,
+        7.8
+      ],
+      "s3_eur": 343782.52,
+      "s3_active_share_pct": 63.21,
+      "s3_mean_staleness_mo": 3.47,
+      "s3_nom_cap_pct": 13.45,
+      "net_recovery_pct": 6.43,
+      "net_recovery_exact": 6.430308718099322,
+      "net_band": [
+        6.23,
+        6.87
+      ],
+      "net_eur": 300460.33,
+      "external_bid_pct": 6.1,
+      "retain_hurdle_pct": 8.6,
+      "margin_vs_hurdle_pp": -2.17,
+      "disposition": "Sell",
+      "direct_net_pct": 17.5,
+      "rigorous_net_pct": 9.13,
+      "direct_s1_pct": 10.23,
+      "rigorous_s1_pct": 4.96,
+      "direct_s2_pct": 3.88,
+      "rigorous_s2_pct": 4.48,
+      "direct_s3_pct": 11.16,
+      "rigorous_s3_pct": 8.64
     }
   },
-  "golden": {
-    "C1_kuop_coll_realization_pct": 15.791363050348028,
-    "C2_joen_garn_pv_pct": 3.625834704820212,
-    "C3_tamp_court_pv_pct": 25.27508123225013,
-    "A_JOEN_KARJ": 24.150256818458644,
-    "A_JYVA_KESK": 38.97967587949695,
-    "A_KOUV_KYMI": 65.08612960788538,
-    "A_KUOP_SAVO": 21.86385627324308,
-    "A_PORI_SATA": 42.40452989788814,
-    "A_TAMP_PIRK": 25.358506890173242,
-    "A_VAAS_POHJ": 57.021597644303014,
-    "A_portfolio_mean_recovery_pct": 39.266364715921206,
-    "A_total_shortfall_pp": 107.24317424073995
-  },
-  "bands": {
-    "C1_kuop_coll_realization_pct": [
-      15.614940002685064,
-      15.805064478889665
-    ],
-    "C2_joen_garn_pv_pct": [
-      3.605864528231967,
-      3.6378883778015703
-    ],
-    "C3_tamp_court_pv_pct": [
-      24.149543049153145,
-      25.27508123225013
-    ],
-    "A_JOEN_KARJ": [
-      23.622955725116107,
-      24.375770547796392
-    ],
-    "A_JYVA_KESK": [
-      38.55730842085114,
-      39.40748333559105
-    ],
-    "A_KOUV_KYMI": [
-      64.73730515918913,
-      65.20437560255672
-    ],
-    "A_KUOP_SAVO": [
-      21.521065873132034,
-      22.050508124890854
-    ],
-    "A_PORI_SATA": [
-      41.628169401598626,
-      42.96720612076146
-    ],
-    "A_TAMP_PIRK": [
-      24.46200148574655,
-      25.385365499041228
-    ],
-    "A_VAAS_POHJ": [
-      55.62068941638367,
-      58.287259087592716
-    ],
-    "A_portfolio_mean_recovery_pct": [
-      38.892356510732796,
-      39.35244322656318
-    ],
-    "A_total_shortfall_pp": [
-      107.09350065947241,
-      108.67485959964151
-    ]
-  },
-  "vbands": {
-    "C1_kuop_coll_realization_pct": [
-      15.614940002685064,
-      15.805064478889665
-    ],
-    "C2_joen_garn_pv_pct": [
-      3.605864528231967,
-      3.6378883778015703
-    ],
-    "C3_tamp_court_pv_pct": [
-      24.149543049153145,
-      25.27508123225013
-    ],
-    "A_JOEN_KARJ": [
-      23.705521119712536,
-      24.337892751342487
-    ],
-    "A_JYVA_KESK": [
-      38.595821552659565,
-      39.366618939046035
-    ],
-    "A_KOUV_KYMI": [
-      64.78024781649084,
-      65.1467330131038
-    ],
-    "A_KUOP_SAVO": [
-      21.643174748166928,
-      22.031796543070115
-    ],
-    "A_PORI_SATA": [
-      41.67956057825255,
-      42.91742818447273
-    ],
-    "A_TAMP_PIRK": [
-      24.486458652583075,
-      25.37937950804011
-    ],
-    "A_VAAS_POHJ": [
-      55.660580243692635,
-      58.22869655117056
-    ],
-    "A_portfolio_mean_recovery_pct": [
-      38.930033036922495,
-      39.32207020699951
-    ],
-    "A_total_shortfall_pp": [
-      107.13800264191968,
-      108.49225680449463
-    ]
-  },
-  "tiers": {
-    "JOEN-KARJ": "External Sale",
-    "JYVA-KESK": "Hybrid Agency",
-    "KOUV-KYMI": "Internal Legal",
-    "KUOP-SAVO": "External Sale",
-    "PORI-SATA": "Hybrid Agency",
-    "TAMP-PIRK": "External Sale",
-    "VAAS-POHJ": "Internal Legal"
-  },
-  "min_margin_pool": "VAAS-POHJ",
-  "min_margin_pp": 5.021597644303014,
   "falsification": {
-    "F1_gold_bias_pp": 0.10964235409153518,
-    "F1_rig_bias_pp": 0.6468141110791047,
-    "F1_ref_bias_pp": 36.83576737014987,
-    "F1_ofs_bias_pp": 36.67116123166953,
-    "F1_gold_rmse_pp": 4.3093362422459975,
-    "F1_rig_rmse_pp": 7.13602148762588,
-    "F2_gold_bias_pct": 0.19751467729244104,
-    "F2_rig_bias_pct": 67.75967799899885,
-    "F2_ref_bias_pct": 64.45448458376788,
-    "F2_ofs_bias_pct": 61.2681227357045,
-    "F3_gold_err_pct": 2.2995824190252385,
-    "F3_rig_err_pct": 3.1786538792060015,
-    "F3_ref_err_pct": 75.74561807314201,
-    "F3_ofs_err_pct": 4.426346619841599,
-    "sum_golden": 2.606739450409215,
-    "sum_rigorous": 71.58514598928396,
-    "sum_reflex": 177.03587002705976,
-    "sum_ofs": 102.36563058721562,
-    "sum_cutoff": 206.92155826576607,
-    "sum_direct": 5214.463205720454,
-    "sum_over": 85.98561069446116
+    "f1_mae_pp": {
+      "golden": 0.38,
+      "direct": 0.93,
+      "rigorous": 4.9,
+      "ofs": 1.39,
+      "cutoff": 2.35,
+      "over": 8.37
+    },
+    "f2_mape_pct": {
+      "golden": 6.27,
+      "direct": 22.44,
+      "rigorous": 22.63,
+      "ofs": 20.11,
+      "cutoff": 39.8,
+      "over": 62.02
+    },
+    "f3_rmse_pp": {
+      "golden": 4.84,
+      "direct": 43.77,
+      "rigorous": 20.26,
+      "ofs": 14.07,
+      "cutoff": 35.53,
+      "over": 54.12
+    },
+    "composite_ratio": {
+      "golden": 1.0,
+      "direct": 5.04,
+      "rigorous": 6.95,
+      "ofs": 3.27,
+      "cutoff": 6.65,
+      "over": 14.45
+    }
   },
   "routes": {
     "golden": {
-      "members": {
-        "JOEN-KARJ": 24.150256818458644,
-        "JYVA-KESK": 38.97967587949695,
-        "KOUV-KYMI": 65.08612960788538,
-        "KUOP-SAVO": 21.86385627324308,
-        "PORI-SATA": 42.40452989788814,
-        "TAMP-PIRK": 25.358506890173242,
-        "VAAS-POHJ": 57.021597644303014
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 24.150256818458644,
-        "A_JYVA_KESK": 38.97967587949695,
-        "A_KOUV_KYMI": 65.08612960788538,
-        "A_KUOP_SAVO": 21.86385627324308,
-        "A_PORI_SATA": 42.40452989788814,
-        "A_TAMP_PIRK": 25.358506890173242,
-        "A_VAAS_POHJ": 57.021597644303014,
-        "A_portfolio_mean_recovery_pct": 39.266364715921206,
-        "A_total_shortfall_pp": 107.24317424073995
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
-    },
-    "rigorous": {
-      "members": {
-        "JOEN-KARJ": 44.31778027177075,
-        "JYVA-KESK": 47.49723009010299,
-        "KOUV-KYMI": 66.21224948083466,
-        "KUOP-SAVO": 41.144414342713965,
-        "PORI-SATA": 51.4562331308011,
-        "TAMP-PIRK": 36.94178003430559,
-        "VAAS-POHJ": 62.57094958926025
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 40.61601639313576,
-        "C2_joen_garn_pv_pct": 30.9836587058444,
-        "C3_tamp_court_pv_pct": 36.8300553974733,
-        "A_JOEN_KARJ": 44.31778027177075,
-        "A_JYVA_KESK": 47.49723009010299,
-        "A_KOUV_KYMI": 66.21224948083466,
-        "A_KUOP_SAVO": 41.144414342713965,
-        "A_PORI_SATA": 51.4562331308011,
-        "A_TAMP_PIRK": 36.94178003430559,
-        "A_VAAS_POHJ": 62.57094958926025,
-        "A_portfolio_mean_recovery_pct": 50.02009099139847,
-        "A_total_shortfall_pp": 38.642562130305606
+      "net": {
+        "LUIK-MAAS": 13.78,
+        "CHAR-SAMB": 13.31,
+        "GENT-LEIE": 12.5,
+        "ANTW-NOORD": 8.64,
+        "LEUV-BRAB": 6.43,
+        "BRUG-KUST": 10.22,
+        "NAMU-ARDE": 9.17
       },
-      "tiers": {
-        "JOEN-KARJ": "Hybrid Agency",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "Hybrid Agency",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "Hybrid Agency",
-        "VAAS-POHJ": "Internal Legal"
-      }
-    },
-    "reflex": {
-      "members": {
-        "JOEN-KARJ": 50.971305091797326,
-        "JYVA-KESK": 45.16107023874915,
-        "KOUV-KYMI": 52.35030927483778,
-        "KUOP-SAVO": 48.740627537050116,
-        "PORI-SATA": 47.43425347106354,
-        "TAMP-PIRK": 42.00403312930744,
-        "VAAS-POHJ": 48.425255826216095
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 59.40487044064617,
-        "C2_joen_garn_pv_pct": 11.58380068772575,
-        "C3_tamp_court_pv_pct": 53.953630433072554,
-        "A_JOEN_KARJ": 50.971305091797326,
-        "A_JYVA_KESK": 45.16107023874915,
-        "A_KOUV_KYMI": 52.35030927483778,
-        "A_KUOP_SAVO": 48.740627537050116,
-        "A_PORI_SATA": 47.43425347106354,
-        "A_TAMP_PIRK": 42.00403312930744,
-        "A_VAAS_POHJ": 48.425255826216095,
-        "A_portfolio_mean_recovery_pct": 47.869550652717344,
-        "A_total_shortfall_pp": 29.263454705816336
-      },
-      "tiers": {
-        "JOEN-KARJ": "Hybrid Agency",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "Hybrid Agency",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "Hybrid Agency",
-        "VAAS-POHJ": "Hybrid Agency"
-      }
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
     "direct": {
-      "members": {
-        "JOEN-KARJ": 121.3761669096425,
-        "JYVA-KESK": 122.06873454934245,
-        "KOUV-KYMI": 118.88188075778336,
-        "KUOP-SAVO": 128.4181548525996,
-        "PORI-SATA": 118.11427005446174,
-        "TAMP-PIRK": 115.4628742625736,
-        "VAAS-POHJ": 119.35915480860707
+      "s1": {
+        "LUIK-MAAS": 8.43,
+        "CHAR-SAMB": 8.3,
+        "GENT-LEIE": 9.47,
+        "ANTW-NOORD": 6.66,
+        "LEUV-BRAB": 10.23,
+        "BRUG-KUST": 10.89,
+        "NAMU-ARDE": 10.46
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 100.0,
-        "C2_joen_garn_pv_pct": 48.32031989632922,
-        "C3_tamp_court_pv_pct": 100.0,
-        "A_JOEN_KARJ": 121.3761669096425,
-        "A_JYVA_KESK": 122.06873454934245,
-        "A_KOUV_KYMI": 118.88188075778336,
-        "A_KUOP_SAVO": 128.4181548525996,
-        "A_PORI_SATA": 118.11427005446174,
-        "A_TAMP_PIRK": 115.4628742625736,
-        "A_VAAS_POHJ": 119.35915480860707,
-        "A_portfolio_mean_recovery_pct": 120.52589088500146,
-        "A_total_shortfall_pp": 0.0
+      "s2": {
+        "LUIK-MAAS": 4.98,
+        "CHAR-SAMB": 5.16,
+        "GENT-LEIE": 4.91,
+        "ANTW-NOORD": 4.66,
+        "LEUV-BRAB": 3.88,
+        "BRUG-KUST": 3.72,
+        "NAMU-ARDE": 4.3
       },
-      "tiers": {
-        "JOEN-KARJ": "Internal Legal",
-        "JYVA-KESK": "Internal Legal",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "Internal Legal",
-        "PORI-SATA": "Internal Legal",
-        "TAMP-PIRK": "Internal Legal",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 4.12,
+        "CHAR-SAMB": 3.65,
+        "GENT-LEIE": 5.91,
+        "ANTW-NOORD": 10.03,
+        "LEUV-BRAB": 11.16,
+        "BRUG-KUST": 17.19,
+        "NAMU-ARDE": 16.57
+      },
+      "net": {
+        "LUIK-MAAS": 7.57,
+        "CHAR-SAMB": 6.79,
+        "GENT-LEIE": 10.47,
+        "ANTW-NOORD": 12.02,
+        "LEUV-BRAB": 17.5,
+        "BRUG-KUST": 24.36,
+        "NAMU-ARDE": 22.73
+      },
+      "calls": {
+        "LUIK-MAAS": "Sell",
+        "CHAR-SAMB": "Sell",
+        "GENT-LEIE": "Sell",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Retain",
+        "BRUG-KUST": "Retain",
+        "NAMU-ARDE": "Retain"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Retain",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Retain"
+      ]
     },
-    "ofs_s1": {
-      "members": {
-        "JOEN-KARJ": 26.013424675960025,
-        "JYVA-KESK": 43.60727784515713,
-        "KOUV-KYMI": 62.95925927303054,
-        "KUOP-SAVO": 55.38453975883853,
-        "PORI-SATA": 45.42460294627632,
-        "TAMP-PIRK": 24.356776134769362,
-        "VAAS-POHJ": 58.204880027826235
+    "rigorous": {
+      "s1": {
+        "LUIK-MAAS": 4.7,
+        "CHAR-SAMB": 4.54,
+        "GENT-LEIE": 4.57,
+        "ANTW-NOORD": 3.19,
+        "LEUV-BRAB": 4.96,
+        "BRUG-KUST": 4.96,
+        "NAMU-ARDE": 4.65
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 72.46467838004178,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 26.013424675960025,
-        "A_JYVA_KESK": 43.60727784515713,
-        "A_KOUV_KYMI": 62.95925927303054,
-        "A_KUOP_SAVO": 55.38453975883853,
-        "A_PORI_SATA": 45.42460294627632,
-        "A_TAMP_PIRK": 24.356776134769362,
-        "A_VAAS_POHJ": 58.204880027826235,
-        "A_portfolio_mean_recovery_pct": 45.13582295169402,
-        "A_total_shortfall_pp": 68.59791839783716
+      "s2": {
+        "LUIK-MAAS": 4.79,
+        "CHAR-SAMB": 4.97,
+        "GENT-LEIE": 6.38,
+        "ANTW-NOORD": 4.52,
+        "LEUV-BRAB": 4.48,
+        "BRUG-KUST": 4.83,
+        "NAMU-ARDE": 4.96
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "Internal Legal",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.28,
+        "CHAR-SAMB": 3.0,
+        "GENT-LEIE": 4.89,
+        "ANTW-NOORD": 7.71,
+        "LEUV-BRAB": 8.64,
+        "BRUG-KUST": 11.91,
+        "NAMU-ARDE": 11.64
+      },
+      "net": {
+        "LUIK-MAAS": 3.18,
+        "CHAR-SAMB": 2.57,
+        "GENT-LEIE": 3.07,
+        "ANTW-NOORD": 6.39,
+        "LEUV-BRAB": 9.13,
+        "BRUG-KUST": 12.05,
+        "NAMU-ARDE": 11.33
+      },
+      "calls": {
+        "LUIK-MAAS": "Sell",
+        "CHAR-SAMB": "Sell",
+        "GENT-LEIE": "Sell",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Retain",
+        "BRUG-KUST": "Retain",
+        "NAMU-ARDE": "Retain"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Retain",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Retain"
+      ]
     },
-    "ofs_s2": {
-      "members": {
-        "JOEN-KARJ": 43.05175356630521,
-        "JYVA-KESK": 41.41998667641295,
-        "KOUV-KYMI": 67.69767868087422,
-        "KUOP-SAVO": 24.252950220501752,
-        "PORI-SATA": 45.39191797904101,
-        "TAMP-PIRK": 27.555325080674045,
-        "VAAS-POHJ": 59.978091303757196
+    "reflex": {
+      "s1": {
+        "LUIK-MAAS": 4.7,
+        "CHAR-SAMB": 4.54,
+        "GENT-LEIE": 4.57,
+        "ANTW-NOORD": 3.19,
+        "LEUV-BRAB": 4.96,
+        "BRUG-KUST": 4.96,
+        "NAMU-ARDE": 4.65
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 22.52733145266678,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 43.05175356630521,
-        "A_JYVA_KESK": 41.41998667641295,
-        "A_KOUV_KYMI": 67.69767868087422,
-        "A_KUOP_SAVO": 24.252950220501752,
-        "A_PORI_SATA": 45.39191797904101,
-        "A_TAMP_PIRK": 27.555325080674045,
-        "A_VAAS_POHJ": 59.978091303757196,
-        "A_portfolio_mean_recovery_pct": 44.19252907250949,
-        "A_total_shortfall_pp": 78.32806647706504
+      "s2": {
+        "LUIK-MAAS": 4.79,
+        "CHAR-SAMB": 4.97,
+        "GENT-LEIE": 6.38,
+        "ANTW-NOORD": 4.52,
+        "LEUV-BRAB": 4.48,
+        "BRUG-KUST": 4.83,
+        "NAMU-ARDE": 4.96
       },
-      "tiers": {
-        "JOEN-KARJ": "Hybrid Agency",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.28,
+        "CHAR-SAMB": 3.0,
+        "GENT-LEIE": 4.89,
+        "ANTW-NOORD": 7.71,
+        "LEUV-BRAB": 8.64,
+        "BRUG-KUST": 11.91,
+        "NAMU-ARDE": 11.64
+      },
+      "net": {
+        "LUIK-MAAS": 3.18,
+        "CHAR-SAMB": 2.57,
+        "GENT-LEIE": 3.07,
+        "ANTW-NOORD": 6.39,
+        "LEUV-BRAB": 9.13,
+        "BRUG-KUST": 12.05,
+        "NAMU-ARDE": 11.33
+      },
+      "calls": {
+        "LUIK-MAAS": "Sell",
+        "CHAR-SAMB": "Sell",
+        "GENT-LEIE": "Sell",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Retain",
+        "BRUG-KUST": "Retain",
+        "NAMU-ARDE": "Retain"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Retain",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Retain"
+      ]
     },
-    "ofs_s3": {
-      "members": {
-        "JOEN-KARJ": 25.13371728387144,
-        "JYVA-KESK": 40.50094872636595,
-        "KOUV-KYMI": 64.68874702098617,
-        "KUOP-SAVO": 22.463496931546437,
-        "PORI-SATA": 44.72595087170874,
-        "TAMP-PIRK": 32.64395405276861,
-        "VAAS-POHJ": 57.958918224430406
+    "ofs_S1": {
+      "s1": {
+        "LUIK-MAAS": 11.85,
+        "CHAR-SAMB": 11.85,
+        "GENT-LEIE": 10.34,
+        "ANTW-NOORD": 10.38,
+        "LEUV-BRAB": 10.67,
+        "BRUG-KUST": 10.7,
+        "NAMU-ARDE": 10.39
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 34.67828693689881,
-        "A_JOEN_KARJ": 25.13371728387144,
-        "A_JYVA_KESK": 40.50094872636595,
-        "A_KOUV_KYMI": 64.68874702098617,
-        "A_KUOP_SAVO": 22.463496931546437,
-        "A_PORI_SATA": 44.72595087170874,
-        "A_TAMP_PIRK": 32.64395405276861,
-        "A_VAAS_POHJ": 57.958918224430406,
-        "A_portfolio_mean_recovery_pct": 41.15939044452539,
-        "A_total_shortfall_pp": 94.53193213373882
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "Hybrid Agency",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 11.23,
+        "CHAR-SAMB": 10.7,
+        "GENT-LEIE": 13.81,
+        "ANTW-NOORD": 13.05,
+        "LEUV-BRAB": 7.49,
+        "BRUG-KUST": 10.72,
+        "NAMU-ARDE": 9.89
+      },
+      "calls": {
+        "LUIK-MAAS": "Sell",
+        "CHAR-SAMB": "Sell",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Retain",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Retain",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "ofs_S2": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
+      },
+      "s2": {
+        "LUIK-MAAS": 4.81,
+        "CHAR-SAMB": 5.08,
+        "GENT-LEIE": 5.84,
+        "ANTW-NOORD": 4.6,
+        "LEUV-BRAB": 5.47,
+        "BRUG-KUST": 4.99,
+        "NAMU-ARDE": 5.05
+      },
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 12.67,
+        "CHAR-SAMB": 12.29,
+        "GENT-LEIE": 8.07,
+        "ANTW-NOORD": 7.38,
+        "LEUV-BRAB": 11.5,
+        "BRUG-KUST": 8.98,
+        "NAMU-ARDE": 7.81
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Sell",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Retain",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Retain",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "ofs_S3": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
+      },
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
+      },
+      "s3": {
+        "LUIK-MAAS": 3.06,
+        "CHAR-SAMB": 2.88,
+        "GENT-LEIE": 4.72,
+        "ANTW-NOORD": 6.97,
+        "LEUV-BRAB": 7.87,
+        "BRUG-KUST": 9.7,
+        "NAMU-ARDE": 9.44
+      },
+      "net": {
+        "LUIK-MAAS": 13.75,
+        "CHAR-SAMB": 13.28,
+        "GENT-LEIE": 12.35,
+        "ANTW-NOORD": 9.59,
+        "LEUV-BRAB": 6.94,
+        "BRUG-KUST": 16.14,
+        "NAMU-ARDE": 15.41
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Retain",
+        "NAMU-ARDE": "Retain"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Retain"
+      ]
     },
     "ofs_all": {
-      "members": {
-        "JOEN-KARJ": 45.987658552802664,
-        "JYVA-KESK": 47.804775301591064,
-        "KOUV-KYMI": 65.18855482193699,
-        "KUOP-SAVO": 60.52531304555685,
-        "PORI-SATA": 50.92866232172783,
-        "TAMP-PIRK": 33.4663629485888,
-        "VAAS-POHJ": 62.12151543449629
+      "s1": {
+        "LUIK-MAAS": 11.85,
+        "CHAR-SAMB": 11.85,
+        "GENT-LEIE": 10.34,
+        "ANTW-NOORD": 10.38,
+        "LEUV-BRAB": 10.67,
+        "BRUG-KUST": 10.7,
+        "NAMU-ARDE": 10.39
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 72.46467838004178,
-        "C2_joen_garn_pv_pct": 22.52733145266678,
-        "C3_tamp_court_pv_pct": 34.67828693689881,
-        "A_JOEN_KARJ": 45.987658552802664,
-        "A_JYVA_KESK": 47.804775301591064,
-        "A_KOUV_KYMI": 65.18855482193699,
-        "A_KUOP_SAVO": 60.52531304555685,
-        "A_PORI_SATA": 50.92866232172783,
-        "A_TAMP_PIRK": 33.4663629485888,
-        "A_VAAS_POHJ": 62.12151543449629,
-        "A_portfolio_mean_recovery_pct": 52.28897748952864,
-        "A_total_shortfall_pp": 29.812540875289642
+      "s2": {
+        "LUIK-MAAS": 4.81,
+        "CHAR-SAMB": 5.08,
+        "GENT-LEIE": 5.84,
+        "ANTW-NOORD": 4.6,
+        "LEUV-BRAB": 5.47,
+        "BRUG-KUST": 4.99,
+        "NAMU-ARDE": 5.05
       },
-      "tiers": {
-        "JOEN-KARJ": "Hybrid Agency",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "Internal Legal",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "Hybrid Agency",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.06,
+        "CHAR-SAMB": 2.88,
+        "GENT-LEIE": 4.72,
+        "ANTW-NOORD": 6.97,
+        "LEUV-BRAB": 7.87,
+        "BRUG-KUST": 9.7,
+        "NAMU-ARDE": 9.44
+      },
+      "net": {
+        "LUIK-MAAS": 10.1,
+        "CHAR-SAMB": 9.64,
+        "GENT-LEIE": 9.22,
+        "ANTW-NOORD": 12.75,
+        "LEUV-BRAB": 13.07,
+        "BRUG-KUST": 15.41,
+        "NAMU-ARDE": 14.78
+      },
+      "calls": {
+        "LUIK-MAAS": "Sell",
+        "CHAR-SAMB": "Sell",
+        "GENT-LEIE": "Sell",
+        "ANTW-NOORD": "Retain",
+        "LEUV-BRAB": "Retain",
+        "BRUG-KUST": "Retain",
+        "NAMU-ARDE": "Retain"
+      },
+      "slate": [
+        "ANTW-NOORD: Retain",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Retain",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Retain"
+      ]
     },
     "cutoff": {
-      "members": {
-        "JOEN-KARJ": 57.72685086315525,
-        "JYVA-KESK": 47.697666151803496,
-        "KOUV-KYMI": 72.04489270900103,
-        "KUOP-SAVO": 45.73609829493489,
-        "PORI-SATA": 52.689447923898506,
-        "TAMP-PIRK": 27.517058295237398,
-        "VAAS-POHJ": 66.37488004401101
+      "s1": {
+        "LUIK-MAAS": 10.05,
+        "CHAR-SAMB": 10.04,
+        "GENT-LEIE": 7.04,
+        "ANTW-NOORD": 4.51,
+        "LEUV-BRAB": 7.47,
+        "BRUG-KUST": 7.82,
+        "NAMU-ARDE": 7.43
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 45.82539837732086,
-        "C2_joen_garn_pv_pct": 36.877654961374525,
-        "C3_tamp_court_pv_pct": 21.57196872611264,
-        "A_JOEN_KARJ": 57.72685086315525,
-        "A_JYVA_KESK": 47.697666151803496,
-        "A_KOUV_KYMI": 72.04489270900103,
-        "A_KUOP_SAVO": 45.73609829493489,
-        "A_PORI_SATA": 52.689447923898506,
-        "A_TAMP_PIRK": 27.517058295237398,
-        "A_VAAS_POHJ": 66.37488004401101,
-        "A_portfolio_mean_recovery_pct": 52.82669918314879,
-        "A_total_shortfall_pp": 35.049177258024216
+      "s2": {
+        "LUIK-MAAS": 6.72,
+        "CHAR-SAMB": 6.97,
+        "GENT-LEIE": 4.42,
+        "ANTW-NOORD": 6.3,
+        "LEUV-BRAB": 3.5,
+        "BRUG-KUST": 3.35,
+        "NAMU-ARDE": 3.87
       },
-      "tiers": {
-        "JOEN-KARJ": "Internal Legal",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "Hybrid Agency",
-        "PORI-SATA": "Internal Legal",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.24,
+        "CHAR-SAMB": 2.87,
+        "GENT-LEIE": 4.65,
+        "ANTW-NOORD": 7.89,
+        "LEUV-BRAB": 8.77,
+        "BRUG-KUST": 2.0,
+        "NAMU-ARDE": 2.37
+      },
+      "net": {
+        "LUIK-MAAS": 6.56,
+        "CHAR-SAMB": 5.95,
+        "GENT-LEIE": 7.27,
+        "ANTW-NOORD": 6.1,
+        "LEUV-BRAB": 12.75,
+        "BRUG-KUST": 6.48,
+        "NAMU-ARDE": 5.93
+      },
+      "calls": {
+        "LUIK-MAAS": "Sell",
+        "CHAR-SAMB": "Sell",
+        "GENT-LEIE": "Sell",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Retain",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Retain",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "over_all": {
-      "members": {
-        "JOEN-KARJ": 13.261556658290349,
-        "JYVA-KESK": 21.94648851998108,
-        "KOUV-KYMI": 41.98476867822348,
-        "KUOP-SAVO": 9.440674512086353,
-        "PORI-SATA": 24.344482711187318,
-        "TAMP-PIRK": 9.89072530150933,
-        "VAAS-POHJ": 34.77762281665428
+    "over_S1": {
+      "s1": {
+        "LUIK-MAAS": 20.14,
+        "CHAR-SAMB": 20.3,
+        "GENT-LEIE": 17.56,
+        "ANTW-NOORD": 18.97,
+        "LEUV-BRAB": 17.8,
+        "BRUG-KUST": 17.84,
+        "NAMU-ARDE": 17.57
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 5.33503833581195,
-        "C2_joen_garn_pv_pct": 1.495659387391741,
-        "C3_tamp_court_pv_pct": 13.368401260590842,
-        "A_JOEN_KARJ": 13.261556658290349,
-        "A_JYVA_KESK": 21.94648851998108,
-        "A_KOUV_KYMI": 41.98476867822348,
-        "A_KUOP_SAVO": 9.440674512086353,
-        "A_PORI_SATA": 24.344482711187318,
-        "A_TAMP_PIRK": 9.89072530150933,
-        "A_VAAS_POHJ": 34.77762281665428,
-        "A_portfolio_mean_recovery_pct": 22.235188456847457,
-        "A_total_shortfall_pp": 208.3536808020678
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "External Sale",
-        "KOUV-KYMI": "Hybrid Agency",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "External Sale",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Hybrid Agency"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 19.52,
+        "CHAR-SAMB": 19.15,
+        "GENT-LEIE": 21.03,
+        "ANTW-NOORD": 21.64,
+        "LEUV-BRAB": 14.61,
+        "BRUG-KUST": 17.86,
+        "NAMU-ARDE": 17.07
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Retain",
+        "LEUV-BRAB": "Retain",
+        "BRUG-KUST": "Retain",
+        "NAMU-ARDE": "Retain"
+      },
+      "slate": [
+        "ANTW-NOORD: Retain",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Retain",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Retain"
+      ]
+    },
+    "over_S2": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
+      },
+      "s2": {
+        "LUIK-MAAS": 6.27,
+        "CHAR-SAMB": 6.85,
+        "GENT-LEIE": 2.88,
+        "ANTW-NOORD": 5.69,
+        "LEUV-BRAB": 16.84,
+        "BRUG-KUST": 6.36,
+        "NAMU-ARDE": 6.29
+      },
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 11.21,
+        "CHAR-SAMB": 10.53,
+        "GENT-LEIE": 11.02,
+        "ANTW-NOORD": 6.29,
+        "LEUV-BRAB": 0.13,
+        "BRUG-KUST": 7.61,
+        "NAMU-ARDE": 6.58
+      },
+      "calls": {
+        "LUIK-MAAS": "Sell",
+        "CHAR-SAMB": "Sell",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "over_S3": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
+      },
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
+      },
+      "s3": {
+        "LUIK-MAAS": 0.58,
+        "CHAR-SAMB": 0.51,
+        "GENT-LEIE": 0.83,
+        "ANTW-NOORD": 1.4,
+        "LEUV-BRAB": 1.56,
+        "BRUG-KUST": 2.41,
+        "NAMU-ARDE": 2.32
+      },
+      "net": {
+        "LUIK-MAAS": 11.27,
+        "CHAR-SAMB": 10.91,
+        "GENT-LEIE": 8.46,
+        "ANTW-NOORD": 4.03,
+        "LEUV-BRAB": 0.64,
+        "BRUG-KUST": 8.85,
+        "NAMU-ARDE": 8.29
+      },
+      "calls": {
+        "LUIK-MAAS": "Sell",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Sell",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "generous": {
+      "s1": {
+        "LUIK-MAAS": 20.14,
+        "CHAR-SAMB": 20.3,
+        "GENT-LEIE": 17.56,
+        "ANTW-NOORD": 18.97,
+        "LEUV-BRAB": 17.8,
+        "BRUG-KUST": 17.84,
+        "NAMU-ARDE": 17.57
+      },
+      "s2": {
+        "LUIK-MAAS": 6.27,
+        "CHAR-SAMB": 6.85,
+        "GENT-LEIE": 2.88,
+        "ANTW-NOORD": 5.69,
+        "LEUV-BRAB": 16.84,
+        "BRUG-KUST": 6.36,
+        "NAMU-ARDE": 6.29
+      },
+      "s3": {
+        "LUIK-MAAS": 0.58,
+        "CHAR-SAMB": 0.51,
+        "GENT-LEIE": 0.83,
+        "ANTW-NOORD": 1.4,
+        "LEUV-BRAB": 1.56,
+        "BRUG-KUST": 2.41,
+        "NAMU-ARDE": 2.32
+      },
+      "net": {
+        "LUIK-MAAS": 14.44,
+        "CHAR-SAMB": 13.96,
+        "GENT-LEIE": 15.51,
+        "ANTW-NOORD": 14.69,
+        "LEUV-BRAB": 2.52,
+        "BRUG-KUST": 13.89,
+        "NAMU-ARDE": 13.6
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Retain",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Retain",
+        "NAMU-ARDE": "Retain"
+      },
+      "slate": [
+        "ANTW-NOORD: Retain",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Retain"
+      ]
     },
     "hedge": {
-      "members": {
-        "JOEN-KARJ": 41.19659288909232,
-        "JYVA-KESK": 42.92494958810298,
-        "KOUV-KYMI": 56.961076472257815,
-        "KUOP-SAVO": 38.66616397058681,
-        "PORI-SATA": 45.70824502080773,
-        "TAMP-PIRK": 37.300279691493614,
-        "VAAS-POHJ": 51.56163222787781
+      "s1": {
+        "LUIK-MAAS": 6.64,
+        "CHAR-SAMB": 6.52,
+        "GENT-LEIE": 5.46,
+        "ANTW-NOORD": 3.75,
+        "LEUV-BRAB": 5.89,
+        "BRUG-KUST": 6.01,
+        "NAMU-ARDE": 5.66
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 44.14014285404182,
-        "C2_joen_garn_pv_pct": 8.798512593708812,
-        "C3_tamp_court_pv_pct": 43.9161382127847,
-        "A_JOEN_KARJ": 41.19659288909232,
-        "A_JYVA_KESK": 42.92494958810298,
-        "A_KOUV_KYMI": 56.961076472257815,
-        "A_KUOP_SAVO": 38.66616397058681,
-        "A_PORI_SATA": 45.70824502080773,
-        "A_TAMP_PIRK": 37.300279691493614,
-        "A_VAAS_POHJ": 51.56163222787781,
-        "A_portfolio_mean_recovery_pct": 44.902705694317014,
-        "A_total_shortfall_pp": 54.64213661203873
+      "s2": {
+        "LUIK-MAAS": 4.58,
+        "CHAR-SAMB": 4.79,
+        "GENT-LEIE": 5.39,
+        "ANTW-NOORD": 4.28,
+        "LEUV-BRAB": 5.69,
+        "BRUG-KUST": 4.61,
+        "NAMU-ARDE": 4.71
       },
-      "tiers": {
-        "JOEN-KARJ": "Hybrid Agency",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "Hybrid Agency",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "Hybrid Agency",
-        "VAAS-POHJ": "Hybrid Agency"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.24,
+        "CHAR-SAMB": 2.98,
+        "GENT-LEIE": 4.88,
+        "ANTW-NOORD": 7.37,
+        "LEUV-BRAB": 8.39,
+        "BRUG-KUST": 10.29,
+        "NAMU-ARDE": 9.95
+      },
+      "net": {
+        "LUIK-MAAS": 5.3,
+        "CHAR-SAMB": 4.72,
+        "GENT-LEIE": 4.96,
+        "ANTW-NOORD": 6.84,
+        "LEUV-BRAB": 8.59,
+        "BRUG-KUST": 11.68,
+        "NAMU-ARDE": 10.9
+      },
+      "calls": {
+        "LUIK-MAAS": "Sell",
+        "CHAR-SAMB": "Sell",
+        "GENT-LEIE": "Sell",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Retain",
+        "NAMU-ARDE": "Retain"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Retain"
+      ]
+    },
+    "hedge45": {
+      "s1": {
+        "LUIK-MAAS": 9.06,
+        "CHAR-SAMB": 9.0,
+        "GENT-LEIE": 6.58,
+        "ANTW-NOORD": 4.44,
+        "LEUV-BRAB": 7.06,
+        "BRUG-KUST": 7.32,
+        "NAMU-ARDE": 6.91
+      },
+      "s2": {
+        "LUIK-MAAS": 4.3,
+        "CHAR-SAMB": 4.56,
+        "GENT-LEIE": 4.14,
+        "ANTW-NOORD": 3.99,
+        "LEUV-BRAB": 7.21,
+        "BRUG-KUST": 4.34,
+        "NAMU-ARDE": 4.39
+      },
+      "s3": {
+        "LUIK-MAAS": 3.19,
+        "CHAR-SAMB": 2.96,
+        "GENT-LEIE": 4.88,
+        "ANTW-NOORD": 6.95,
+        "LEUV-BRAB": 8.06,
+        "BRUG-KUST": 8.25,
+        "NAMU-ARDE": 7.84
+      },
+      "net": {
+        "LUIK-MAAS": 7.95,
+        "CHAR-SAMB": 7.41,
+        "GENT-LEIE": 7.31,
+        "ANTW-NOORD": 7.4,
+        "LEUV-BRAB": 7.91,
+        "BRUG-KUST": 11.22,
+        "NAMU-ARDE": 10.36
+      },
+      "calls": {
+        "LUIK-MAAS": "Sell",
+        "CHAR-SAMB": "Sell",
+        "GENT-LEIE": "Sell",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Sell"
+      ]
     }
   },
   "lattice": {
     "none": {
-      "members": {
-        "JOEN-KARJ": 24.150256818458644,
-        "JYVA-KESK": 38.97967587949695,
-        "KOUV-KYMI": 65.08612960788538,
-        "KUOP-SAVO": 21.86385627324308,
-        "PORI-SATA": 42.40452989788814,
-        "TAMP-PIRK": 25.358506890173242,
-        "VAAS-POHJ": 57.021597644303014
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 24.150256818458644,
-        "A_JYVA_KESK": 38.97967587949695,
-        "A_KOUV_KYMI": 65.08612960788538,
-        "A_KUOP_SAVO": 21.86385627324308,
-        "A_PORI_SATA": 42.40452989788814,
-        "A_TAMP_PIRK": 25.358506890173242,
-        "A_VAAS_POHJ": 57.021597644303014,
-        "A_portfolio_mean_recovery_pct": 39.266364715921206,
-        "A_total_shortfall_pp": 107.24317424073995
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 13.78,
+        "CHAR-SAMB": 13.31,
+        "GENT-LEIE": 12.5,
+        "ANTW-NOORD": 8.64,
+        "LEUV-BRAB": 6.43,
+        "BRUG-KUST": 10.22,
+        "NAMU-ARDE": 9.17
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
     "S1": {
-      "members": {
-        "JOEN-KARJ": 16.315940917993846,
-        "JYVA-KESK": 42.470440642282725,
-        "KOUV-KYMI": 63.53815222781347,
-        "KUOP-SAVO": 36.54694552790012,
-        "PORI-SATA": 45.27663978214676,
-        "TAMP-PIRK": 25.54927817269704,
-        "VAAS-POHJ": 58.22413536277027
+      "s1": {
+        "LUIK-MAAS": 4.7,
+        "CHAR-SAMB": 4.54,
+        "GENT-LEIE": 4.57,
+        "ANTW-NOORD": 3.19,
+        "LEUV-BRAB": 4.96,
+        "BRUG-KUST": 4.96,
+        "NAMU-ARDE": 4.65
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 40.61601639313576,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 16.315940917993846,
-        "A_JYVA_KESK": 42.470440642282725,
-        "A_KOUV_KYMI": 63.53815222781347,
-        "A_KUOP_SAVO": 36.54694552790012,
-        "A_PORI_SATA": 45.27663978214676,
-        "A_TAMP_PIRK": 25.54927817269704,
-        "A_VAAS_POHJ": 58.22413536277027,
-        "A_portfolio_mean_recovery_pct": 41.131647519086314,
-        "A_total_shortfall_pp": 93.84075495697951
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "Hybrid Agency",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 4.08,
+        "CHAR-SAMB": 3.39,
+        "GENT-LEIE": 8.03,
+        "ANTW-NOORD": 5.86,
+        "LEUV-BRAB": 1.78,
+        "BRUG-KUST": 4.98,
+        "NAMU-ARDE": 4.15
+      },
+      "calls": {
+        "LUIK-MAAS": "Sell",
+        "CHAR-SAMB": "Sell",
+        "GENT-LEIE": "Sell",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Sell"
+      ]
     },
     "S2": {
-      "members": {
-        "JOEN-KARJ": 51.508080819482835,
-        "JYVA-KESK": 41.86273004772436,
-        "KOUV-KYMI": 68.08890388647302,
-        "KUOP-SAVO": 24.85956191647749,
-        "PORI-SATA": 45.7307959702308,
-        "TAMP-PIRK": 27.711192580074474,
-        "VAAS-POHJ": 60.38692035404058
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 30.9836587058444,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 51.508080819482835,
-        "A_JYVA_KESK": 41.86273004772436,
-        "A_KOUV_KYMI": 68.08890388647302,
-        "A_KUOP_SAVO": 24.85956191647749,
-        "A_PORI_SATA": 45.7307959702308,
-        "A_TAMP_PIRK": 27.711192580074474,
-        "A_VAAS_POHJ": 60.38692035404058,
-        "A_portfolio_mean_recovery_pct": 45.73545508207194,
-        "A_total_shortfall_pp": 68.32763866601005
+      "s2": {
+        "LUIK-MAAS": 4.79,
+        "CHAR-SAMB": 4.97,
+        "GENT-LEIE": 6.38,
+        "ANTW-NOORD": 4.52,
+        "LEUV-BRAB": 4.48,
+        "BRUG-KUST": 4.83,
+        "NAMU-ARDE": 4.96
       },
-      "tiers": {
-        "JOEN-KARJ": "Hybrid Agency",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 12.68,
+        "CHAR-SAMB": 12.4,
+        "GENT-LEIE": 7.52,
+        "ANTW-NOORD": 7.46,
+        "LEUV-BRAB": 12.5,
+        "BRUG-KUST": 9.14,
+        "NAMU-ARDE": 7.91
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Sell",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Retain",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Retain",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
     "S3": {
-      "members": {
-        "JOEN-KARJ": 25.191859049796854,
-        "JYVA-KESK": 40.89890064638955,
-        "KOUV-KYMI": 64.74808559264622,
-        "KUOP-SAVO": 22.48661611060031,
-        "PORI-SATA": 45.046530477751276,
-        "TAMP-PIRK": 34.31110841672182,
-        "VAAS-POHJ": 57.97939008516971
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 36.8300553974733,
-        "A_JOEN_KARJ": 25.191859049796854,
-        "A_JYVA_KESK": 40.89890064638955,
-        "A_KOUV_KYMI": 64.74808559264622,
-        "A_KUOP_SAVO": 22.48661611060031,
-        "A_PORI_SATA": 45.046530477751276,
-        "A_TAMP_PIRK": 34.31110841672182,
-        "A_VAAS_POHJ": 57.97939008516971,
-        "A_portfolio_mean_recovery_pct": 41.52321291129653,
-        "A_total_shortfall_pp": 92.0649852987402
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "Hybrid Agency",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.28,
+        "CHAR-SAMB": 3.0,
+        "GENT-LEIE": 4.89,
+        "ANTW-NOORD": 7.71,
+        "LEUV-BRAB": 8.64,
+        "BRUG-KUST": 11.91,
+        "NAMU-ARDE": 11.64
+      },
+      "net": {
+        "LUIK-MAAS": 13.97,
+        "CHAR-SAMB": 13.4,
+        "GENT-LEIE": 12.52,
+        "ANTW-NOORD": 10.33,
+        "LEUV-BRAB": 7.72,
+        "BRUG-KUST": 18.36,
+        "NAMU-ARDE": 17.6
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Retain",
+        "NAMU-ARDE": "Retain"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Retain"
+      ]
     },
     "S1+S2": {
-      "members": {
-        "JOEN-KARJ": 43.67376491901803,
-        "JYVA-KESK": 45.353494810510135,
-        "KOUV-KYMI": 66.5409265064011,
-        "KUOP-SAVO": 39.54265117113453,
-        "PORI-SATA": 48.60290585448942,
-        "TAMP-PIRK": 27.901963862598272,
-        "VAAS-POHJ": 61.58945807250784
+      "s1": {
+        "LUIK-MAAS": 4.7,
+        "CHAR-SAMB": 4.54,
+        "GENT-LEIE": 4.57,
+        "ANTW-NOORD": 3.19,
+        "LEUV-BRAB": 4.96,
+        "BRUG-KUST": 4.96,
+        "NAMU-ARDE": 4.65
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 40.61601639313576,
-        "C2_joen_garn_pv_pct": 30.9836587058444,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 43.67376491901803,
-        "A_JYVA_KESK": 45.353494810510135,
-        "A_KOUV_KYMI": 66.5409265064011,
-        "A_KUOP_SAVO": 39.54265117113453,
-        "A_PORI_SATA": 48.60290585448942,
-        "A_TAMP_PIRK": 27.901963862598272,
-        "A_VAAS_POHJ": 61.58945807250784,
-        "A_portfolio_mean_recovery_pct": 47.600737885237045,
-        "A_total_shortfall_pp": 54.92521938224961
+      "s2": {
+        "LUIK-MAAS": 4.79,
+        "CHAR-SAMB": 4.97,
+        "GENT-LEIE": 6.38,
+        "ANTW-NOORD": 4.52,
+        "LEUV-BRAB": 4.48,
+        "BRUG-KUST": 4.83,
+        "NAMU-ARDE": 4.96
       },
-      "tiers": {
-        "JOEN-KARJ": "Hybrid Agency",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "Hybrid Agency",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 2.99,
+        "CHAR-SAMB": 2.48,
+        "GENT-LEIE": 3.05,
+        "ANTW-NOORD": 4.69,
+        "LEUV-BRAB": 7.84,
+        "BRUG-KUST": 3.91,
+        "NAMU-ARDE": 2.89
+      },
+      "calls": {
+        "LUIK-MAAS": "Sell",
+        "CHAR-SAMB": "Sell",
+        "GENT-LEIE": "Sell",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Sell"
+      ]
     },
     "S1+S3": {
-      "members": {
-        "JOEN-KARJ": 16.959956270746563,
-        "JYVA-KESK": 44.614175921875585,
-        "KOUV-KYMI": 63.20947520224702,
-        "KUOP-SAVO": 38.14870869947956,
-        "PORI-SATA": 48.12996705845844,
-        "TAMP-PIRK": 34.58909434440436,
-        "VAAS-POHJ": 59.20562687952268
+      "s1": {
+        "LUIK-MAAS": 4.7,
+        "CHAR-SAMB": 4.54,
+        "GENT-LEIE": 4.57,
+        "ANTW-NOORD": 3.19,
+        "LEUV-BRAB": 4.96,
+        "BRUG-KUST": 4.96,
+        "NAMU-ARDE": 4.65
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 40.61601639313576,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 36.8300553974733,
-        "A_JOEN_KARJ": 16.959956270746563,
-        "A_JYVA_KESK": 44.614175921875585,
-        "A_KOUV_KYMI": 63.20947520224702,
-        "A_KUOP_SAVO": 38.14870869947956,
-        "A_PORI_SATA": 48.12996705845844,
-        "A_TAMP_PIRK": 34.58909434440436,
-        "A_VAAS_POHJ": 59.20562687952268,
-        "A_portfolio_mean_recovery_pct": 43.551000625247745,
-        "A_total_shortfall_pp": 77.5580977050355
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "Hybrid Agency",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "Hybrid Agency",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.28,
+        "CHAR-SAMB": 3.0,
+        "GENT-LEIE": 4.89,
+        "ANTW-NOORD": 7.71,
+        "LEUV-BRAB": 8.64,
+        "BRUG-KUST": 11.91,
+        "NAMU-ARDE": 11.64
+      },
+      "net": {
+        "LUIK-MAAS": 4.27,
+        "CHAR-SAMB": 3.48,
+        "GENT-LEIE": 8.05,
+        "ANTW-NOORD": 7.56,
+        "LEUV-BRAB": 3.06,
+        "BRUG-KUST": 13.12,
+        "NAMU-ARDE": 12.59
+      },
+      "calls": {
+        "LUIK-MAAS": "Sell",
+        "CHAR-SAMB": "Sell",
+        "GENT-LEIE": "Sell",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Retain",
+        "NAMU-ARDE": "Retain"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Retain"
+      ]
     },
     "S2+S3": {
-      "members": {
-        "JOEN-KARJ": 52.549683050821045,
-        "JYVA-KESK": 43.78195481461695,
-        "KOUV-KYMI": 67.75085987123386,
-        "KUOP-SAVO": 25.482321753834718,
-        "PORI-SATA": 48.37279655009394,
-        "TAMP-PIRK": 36.66379410662305,
-        "VAAS-POHJ": 61.34471279490728
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 30.9836587058444,
-        "C3_tamp_court_pv_pct": 36.8300553974733,
-        "A_JOEN_KARJ": 52.549683050821045,
-        "A_JYVA_KESK": 43.78195481461695,
-        "A_KOUV_KYMI": 67.75085987123386,
-        "A_KUOP_SAVO": 25.482321753834718,
-        "A_PORI_SATA": 48.37279655009394,
-        "A_TAMP_PIRK": 36.66379410662305,
-        "A_VAAS_POHJ": 61.34471279490728,
-        "A_portfolio_mean_recovery_pct": 47.99230327744726,
-        "A_total_shortfall_pp": 53.69913277483134
+      "s2": {
+        "LUIK-MAAS": 4.79,
+        "CHAR-SAMB": 4.97,
+        "GENT-LEIE": 6.38,
+        "ANTW-NOORD": 4.52,
+        "LEUV-BRAB": 4.48,
+        "BRUG-KUST": 4.83,
+        "NAMU-ARDE": 4.96
       },
-      "tiers": {
-        "JOEN-KARJ": "Internal Legal",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "Hybrid Agency",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.28,
+        "CHAR-SAMB": 3.0,
+        "GENT-LEIE": 4.89,
+        "ANTW-NOORD": 7.71,
+        "LEUV-BRAB": 8.64,
+        "BRUG-KUST": 11.91,
+        "NAMU-ARDE": 11.64
+      },
+      "net": {
+        "LUIK-MAAS": 12.88,
+        "CHAR-SAMB": 12.49,
+        "GENT-LEIE": 7.54,
+        "ANTW-NOORD": 9.16,
+        "LEUV-BRAB": 13.78,
+        "BRUG-KUST": 17.29,
+        "NAMU-ARDE": 16.35
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Sell",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Retain",
+        "BRUG-KUST": "Retain",
+        "NAMU-ARDE": "Retain"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Retain",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Retain"
+      ]
     },
     "S1+S2+S3": {
-      "members": {
-        "JOEN-KARJ": 44.31778027177075,
-        "JYVA-KESK": 47.49723009010299,
-        "KOUV-KYMI": 66.21224948083466,
-        "KUOP-SAVO": 41.144414342713965,
-        "PORI-SATA": 51.4562331308011,
-        "TAMP-PIRK": 36.94178003430559,
-        "VAAS-POHJ": 62.57094958926025
+      "s1": {
+        "LUIK-MAAS": 4.7,
+        "CHAR-SAMB": 4.54,
+        "GENT-LEIE": 4.57,
+        "ANTW-NOORD": 3.19,
+        "LEUV-BRAB": 4.96,
+        "BRUG-KUST": 4.96,
+        "NAMU-ARDE": 4.65
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 40.61601639313576,
-        "C2_joen_garn_pv_pct": 30.9836587058444,
-        "C3_tamp_court_pv_pct": 36.8300553974733,
-        "A_JOEN_KARJ": 44.31778027177075,
-        "A_JYVA_KESK": 47.49723009010299,
-        "A_KOUV_KYMI": 66.21224948083466,
-        "A_KUOP_SAVO": 41.144414342713965,
-        "A_PORI_SATA": 51.4562331308011,
-        "A_TAMP_PIRK": 36.94178003430559,
-        "A_VAAS_POHJ": 62.57094958926025,
-        "A_portfolio_mean_recovery_pct": 50.02009099139847,
-        "A_total_shortfall_pp": 38.642562130305606
+      "s2": {
+        "LUIK-MAAS": 4.79,
+        "CHAR-SAMB": 4.97,
+        "GENT-LEIE": 6.38,
+        "ANTW-NOORD": 4.52,
+        "LEUV-BRAB": 4.48,
+        "BRUG-KUST": 4.83,
+        "NAMU-ARDE": 4.96
       },
-      "tiers": {
-        "JOEN-KARJ": "Hybrid Agency",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "Hybrid Agency",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "Hybrid Agency",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.28,
+        "CHAR-SAMB": 3.0,
+        "GENT-LEIE": 4.89,
+        "ANTW-NOORD": 7.71,
+        "LEUV-BRAB": 8.64,
+        "BRUG-KUST": 11.91,
+        "NAMU-ARDE": 11.64
+      },
+      "net": {
+        "LUIK-MAAS": 3.18,
+        "CHAR-SAMB": 2.57,
+        "GENT-LEIE": 3.07,
+        "ANTW-NOORD": 6.39,
+        "LEUV-BRAB": 9.13,
+        "BRUG-KUST": 12.05,
+        "NAMU-ARDE": 11.33
+      },
+      "calls": {
+        "LUIK-MAAS": "Sell",
+        "CHAR-SAMB": "Sell",
+        "GENT-LEIE": "Sell",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Retain",
+        "BRUG-KUST": "Retain",
+        "NAMU-ARDE": "Retain"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Retain",
+        "CHAR-SAMB: Sell",
+        "GENT-LEIE: Sell",
+        "LEUV-BRAB: Retain",
+        "LUIK-MAAS: Sell",
+        "NAMU-ARDE: Retain"
+      ]
     }
   },
   "variants": {
-    "S1_nls_rel": {
-      "vals": {
-        "JOEN-KARJ": 24.150256818458644,
-        "JYVA-KESK": 38.97967587949695,
-        "KOUV-KYMI": 65.08612960788538,
-        "KUOP-SAVO": 21.86385627324308,
-        "PORI-SATA": 42.40452989788814,
-        "TAMP-PIRK": 25.358506890173242,
-        "VAAS-POHJ": 57.021597644303014
+    "V_S1_season_3tier": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.47,
+        "GENT-LEIE": 9.04,
+        "ANTW-NOORD": 5.97,
+        "LEUV-BRAB": 9.63,
+        "BRUG-KUST": 10.21,
+        "NAMU-ARDE": 9.68
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 24.150256818458644,
-        "A_JYVA_KESK": 38.97967587949695,
-        "A_KOUV_KYMI": 65.08612960788538,
-        "A_KUOP_SAVO": 21.86385627324308,
-        "A_PORI_SATA": 42.40452989788814,
-        "A_TAMP_PIRK": 25.358506890173242,
-        "A_VAAS_POHJ": 57.021597644303014,
-        "A_portfolio_mean_recovery_pct": 39.266364715921206,
-        "A_total_shortfall_pp": 107.24317424073995
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 13.78,
+        "CHAR-SAMB": 13.32,
+        "GENT-LEIE": 12.51,
+        "ANTW-NOORD": 8.64,
+        "LEUV-BRAB": 6.44,
+        "BRUG-KUST": 10.23,
+        "NAMU-ARDE": 9.18
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S1_nls_unwt": {
-      "vals": {
-        "JOEN-KARJ": 24.17584699446504,
-        "JYVA-KESK": 39.01109454828752,
-        "KOUV-KYMI": 65.10765056674724,
-        "KUOP-SAVO": 21.871960285630088,
-        "PORI-SATA": 42.433394854201744,
-        "TAMP-PIRK": 25.369700675495928,
-        "VAAS-POHJ": 57.04803623903827
+    "V_S1_empirical_bins": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.43,
+        "GENT-LEIE": 9.09,
+        "ANTW-NOORD": 6.1,
+        "LEUV-BRAB": 9.67,
+        "BRUG-KUST": 10.25,
+        "NAMU-ARDE": 9.73
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.805064478889665,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 24.17584699446504,
-        "A_JYVA_KESK": 39.01109454828752,
-        "A_KOUV_KYMI": 65.10765056674724,
-        "A_KUOP_SAVO": 21.871960285630088,
-        "A_PORI_SATA": 42.433394854201744,
-        "A_TAMP_PIRK": 25.369700675495928,
-        "A_VAAS_POHJ": 57.04803623903827,
-        "A_portfolio_mean_recovery_pct": 39.28824059483797,
-        "A_total_shortfall_pp": 107.13800264191968
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 13.78,
+        "CHAR-SAMB": 13.28,
+        "GENT-LEIE": 12.56,
+        "ANTW-NOORD": 8.77,
+        "LEUV-BRAB": 6.48,
+        "BRUG-KUST": 10.26,
+        "NAMU-ARDE": 9.23
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S1_huber": {
-      "vals": {
-        "JOEN-KARJ": 24.11817257591528,
-        "JYVA-KESK": 38.99171336967805,
-        "KOUV-KYMI": 65.10811663709657,
-        "KUOP-SAVO": 21.806702713019913,
-        "PORI-SATA": 42.42542813472204,
-        "TAMP-PIRK": 25.368655399593234,
-        "VAAS-POHJ": 57.043654908161386
+    "V_S1_gamma_kernel": {
+      "s1": {
+        "LUIK-MAAS": 14.52,
+        "CHAR-SAMB": 14.56,
+        "GENT-LEIE": 9.12,
+        "ANTW-NOORD": 6.12,
+        "LEUV-BRAB": 9.69,
+        "BRUG-KUST": 10.28,
+        "NAMU-ARDE": 9.75
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.694733703809371,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 24.11817257591528,
-        "A_JYVA_KESK": 38.99171336967805,
-        "A_KOUV_KYMI": 65.10811663709657,
-        "A_KUOP_SAVO": 21.806702713019913,
-        "A_PORI_SATA": 42.42542813472204,
-        "A_TAMP_PIRK": 25.368655399593234,
-        "A_VAAS_POHJ": 57.043654908161386,
-        "A_portfolio_mean_recovery_pct": 39.266063391169496,
-        "A_total_shortfall_pp": 107.28932780707149
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 13.9,
+        "CHAR-SAMB": 13.42,
+        "GENT-LEIE": 12.59,
+        "ANTW-NOORD": 8.79,
+        "LEUV-BRAB": 6.5,
+        "BRUG-KUST": 10.3,
+        "NAMU-ARDE": 9.25
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S1_lad_l1": {
-      "vals": {
-        "JOEN-KARJ": 24.08627520788218,
-        "JYVA-KESK": 38.99861565920064,
-        "KOUV-KYMI": 65.1362728888861,
-        "KUOP-SAVO": 21.75950696694485,
-        "PORI-SATA": 42.43325162447056,
-        "TAMP-PIRK": 25.37937950804011,
-        "VAAS-POHJ": 57.0715491867867
+    "V_S1_poly_logit": {
+      "s1": {
+        "LUIK-MAAS": 14.34,
+        "CHAR-SAMB": 14.41,
+        "GENT-LEIE": 8.94,
+        "ANTW-NOORD": 5.71,
+        "LEUV-BRAB": 9.54,
+        "BRUG-KUST": 10.12,
+        "NAMU-ARDE": 9.59
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.614940002685064,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 24.08627520788218,
-        "A_JYVA_KESK": 38.99861565920064,
-        "A_KOUV_KYMI": 65.1362728888861,
-        "A_KUOP_SAVO": 21.75950696694485,
-        "A_PORI_SATA": 42.43325162447056,
-        "A_TAMP_PIRK": 25.37937950804011,
-        "A_VAAS_POHJ": 57.0715491867867,
-        "A_portfolio_mean_recovery_pct": 39.26640729174444,
-        "A_total_shortfall_pp": 107.34297103346167
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 13.72,
+        "CHAR-SAMB": 13.27,
+        "GENT-LEIE": 12.41,
+        "ANTW-NOORD": 8.39,
+        "LEUV-BRAB": 6.35,
+        "BRUG-KUST": 10.13,
+        "NAMU-ARDE": 9.09
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S1_recent_36m": {
-      "vals": {
-        "JOEN-KARJ": 24.138267365735096,
-        "JYVA-KESK": 38.95555932496093,
-        "KOUV-KYMI": 65.05576189106833,
-        "KUOP-SAVO": 21.84839121114061,
-        "PORI-SATA": 42.36416344111536,
-        "TAMP-PIRK": 25.343372794926964,
-        "VAAS-POHJ": 56.991776118001084
+    "V_S1_recent_24m": {
+      "s1": {
+        "LUIK-MAAS": 14.41,
+        "CHAR-SAMB": 14.48,
+        "GENT-LEIE": 9.08,
+        "ANTW-NOORD": 6.0,
+        "LEUV-BRAB": 9.66,
+        "BRUG-KUST": 10.24,
+        "NAMU-ARDE": 9.71
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.765216317943146,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 24.138267365735096,
-        "A_JYVA_KESK": 38.95555932496093,
-        "A_KOUV_KYMI": 65.05576189106833,
-        "A_KUOP_SAVO": 21.84839121114061,
-        "A_PORI_SATA": 42.36416344111536,
-        "A_TAMP_PIRK": 25.343372794926964,
-        "A_VAAS_POHJ": 56.991776118001084,
-        "A_portfolio_mean_recovery_pct": 39.24247030670691,
-        "A_total_shortfall_pp": 107.35024586212104
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 13.8,
+        "CHAR-SAMB": 13.33,
+        "GENT-LEIE": 12.54,
+        "ANTW-NOORD": 8.67,
+        "LEUV-BRAB": 6.47,
+        "BRUG-KUST": 10.26,
+        "NAMU-ARDE": 9.21
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S1_trimmed_5pct": {
-      "vals": {
-        "JOEN-KARJ": 24.101018782725035,
-        "JYVA-KESK": 38.99710663076331,
-        "KOUV-KYMI": 65.1282711941092,
-        "KUOP-SAVO": 21.777377201941704,
-        "PORI-SATA": 42.44674272461412,
-        "TAMP-PIRK": 25.378770593286188,
-        "VAAS-POHJ": 57.06088583090663
+    "V_S1_trimmed_sev": {
+      "s1": {
+        "LUIK-MAAS": 14.18,
+        "CHAR-SAMB": 14.24,
+        "GENT-LEIE": 8.93,
+        "ANTW-NOORD": 5.9,
+        "LEUV-BRAB": 9.51,
+        "BRUG-KUST": 10.08,
+        "NAMU-ARDE": 9.55
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.645153153423097,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 24.101018782725035,
-        "A_JYVA_KESK": 38.99710663076331,
-        "A_KOUV_KYMI": 65.1282711941092,
-        "A_KUOP_SAVO": 21.777377201941704,
-        "A_PORI_SATA": 42.44674272461412,
-        "A_TAMP_PIRK": 25.378770593286188,
-        "A_VAAS_POHJ": 57.06088583090663,
-        "A_portfolio_mean_recovery_pct": 39.27002470833518,
-        "A_total_shortfall_pp": 107.29898406666965
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 13.57,
+        "CHAR-SAMB": 13.1,
+        "GENT-LEIE": 12.4,
+        "ANTW-NOORD": 8.57,
+        "LEUV-BRAB": 6.32,
+        "BRUG-KUST": 10.1,
+        "NAMU-ARDE": 9.05
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S2_golden": {
-      "vals": {
-        "JOEN-KARJ": 24.150256818458644,
-        "JYVA-KESK": 38.97967587949695,
-        "KOUV-KYMI": 65.08612960788538,
-        "KUOP-SAVO": 21.86385627324308,
-        "PORI-SATA": 42.40452989788814,
-        "TAMP-PIRK": 25.358506890173242,
-        "VAAS-POHJ": 57.021597644303014
+    "V_S2_ols_nnls": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 24.150256818458644,
-        "A_JYVA_KESK": 38.97967587949695,
-        "A_KOUV_KYMI": 65.08612960788538,
-        "A_KUOP_SAVO": 21.86385627324308,
-        "A_PORI_SATA": 42.40452989788814,
-        "A_TAMP_PIRK": 25.358506890173242,
-        "A_VAAS_POHJ": 57.021597644303014,
-        "A_portfolio_mean_recovery_pct": 39.266364715921206,
-        "A_total_shortfall_pp": 107.24317424073995
+      "s2": {
+        "LUIK-MAAS": 3.75,
+        "CHAR-SAMB": 4.12,
+        "GENT-LEIE": 1.45,
+        "ANTW-NOORD": 3.39,
+        "LEUV-BRAB": 10.66,
+        "BRUG-KUST": 3.81,
+        "NAMU-ARDE": 3.75
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 13.72,
+        "CHAR-SAMB": 13.26,
+        "GENT-LEIE": 12.46,
+        "ANTW-NOORD": 8.59,
+        "LEUV-BRAB": 6.32,
+        "BRUG-KUST": 10.16,
+        "NAMU-ARDE": 9.11
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S2_nls_eadwt": {
-      "vals": {
-        "JOEN-KARJ": 24.14088010972509,
-        "JYVA-KESK": 38.974800442397836,
-        "KOUV-KYMI": 65.07971111145284,
-        "KUOP-SAVO": 21.85993197472186,
-        "PORI-SATA": 42.40141602896024,
-        "TAMP-PIRK": 25.354392079998494,
-        "VAAS-POHJ": 57.01542182654596
+    "V_S2_huber": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.6164579960866545,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 24.14088010972509,
-        "A_JYVA_KESK": 38.974800442397836,
-        "A_KOUV_KYMI": 65.07971111145284,
-        "A_KUOP_SAVO": 21.85993197472186,
-        "A_PORI_SATA": 42.40141602896024,
-        "A_TAMP_PIRK": 25.354392079998494,
-        "A_VAAS_POHJ": 57.01542182654596,
-        "A_portfolio_mean_recovery_pct": 39.2609362248289,
-        "A_total_shortfall_pp": 107.26857936419648
+      "s2": {
+        "LUIK-MAAS": 3.72,
+        "CHAR-SAMB": 4.07,
+        "GENT-LEIE": 1.51,
+        "ANTW-NOORD": 3.36,
+        "LEUV-BRAB": 10.41,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.72
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 13.76,
+        "CHAR-SAMB": 13.3,
+        "GENT-LEIE": 12.39,
+        "ANTW-NOORD": 8.62,
+        "LEUV-BRAB": 6.57,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.15
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S2_huber": {
-      "vals": {
-        "JOEN-KARJ": 24.133426604583967,
-        "JYVA-KESK": 38.97494804322538,
-        "KOUV-KYMI": 65.07338839202208,
-        "KUOP-SAVO": 21.859571661112042,
-        "PORI-SATA": 42.40041673415843,
-        "TAMP-PIRK": 25.355128218679205,
-        "VAAS-POHJ": 57.01076449678474
+    "V_S2_soft_l1": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.609004490945534,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 24.133426604583967,
-        "A_JYVA_KESK": 38.97494804322538,
-        "A_KOUV_KYMI": 65.07338839202208,
-        "A_KUOP_SAVO": 21.859571661112042,
-        "A_PORI_SATA": 42.40041673415843,
-        "A_TAMP_PIRK": 25.355128218679205,
-        "A_VAAS_POHJ": 57.01076449678474,
-        "A_portfolio_mean_recovery_pct": 39.25823487865227,
-        "A_total_shortfall_pp": 107.27650873824098
+      "s2": {
+        "LUIK-MAAS": 3.72,
+        "CHAR-SAMB": 4.07,
+        "GENT-LEIE": 1.5,
+        "ANTW-NOORD": 3.36,
+        "LEUV-BRAB": 10.42,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.72
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 13.76,
+        "CHAR-SAMB": 13.3,
+        "GENT-LEIE": 12.4,
+        "ANTW-NOORD": 8.62,
+        "LEUV-BRAB": 6.55,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.15
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S2_soft_l1": {
-      "vals": {
-        "JOEN-KARJ": 24.133974994823006,
-        "JYVA-KESK": 38.97500959959903,
-        "KOUV-KYMI": 65.073956176812,
-        "KUOP-SAVO": 21.859522825232865,
-        "PORI-SATA": 42.40052141426303,
-        "TAMP-PIRK": 25.35509861095123,
-        "VAAS-POHJ": 57.01118021481806
+    "V_S2_log_nls": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.609552881184575,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 24.133974994823006,
-        "A_JYVA_KESK": 38.97500959959903,
-        "A_KOUV_KYMI": 65.073956176812,
-        "A_KUOP_SAVO": 21.859522825232865,
-        "A_PORI_SATA": 42.40052141426303,
-        "A_TAMP_PIRK": 25.35509861095123,
-        "A_VAAS_POHJ": 57.01118021481806,
-        "A_portfolio_mean_recovery_pct": 39.25846626235703,
-        "A_total_shortfall_pp": 107.27587255513083
+      "s2": {
+        "LUIK-MAAS": 3.74,
+        "CHAR-SAMB": 4.1,
+        "GENT-LEIE": 1.46,
+        "ANTW-NOORD": 3.38,
+        "LEUV-BRAB": 10.58,
+        "BRUG-KUST": 3.8,
+        "NAMU-ARDE": 3.74
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 13.74,
+        "CHAR-SAMB": 13.27,
+        "GENT-LEIE": 12.44,
+        "ANTW-NOORD": 8.6,
+        "LEUV-BRAB": 6.4,
+        "BRUG-KUST": 10.17,
+        "NAMU-ARDE": 9.12
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S2_recent_2025_2026": {
-      "vals": {
-        "JOEN-KARJ": 24.1302866418704,
-        "JYVA-KESK": 38.9649690806765,
-        "KOUV-KYMI": 65.07578205400272,
-        "KUOP-SAVO": 21.8436312234018,
-        "PORI-SATA": 42.39269017227747,
-        "TAMP-PIRK": 25.34850987407972,
-        "VAAS-POHJ": 57.01069321183573
+    "V_S2_recent_24m": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.605864528231967,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 24.1302866418704,
-        "A_JYVA_KESK": 38.9649690806765,
-        "A_KOUV_KYMI": 65.07578205400272,
-        "A_KUOP_SAVO": 21.8436312234018,
-        "A_PORI_SATA": 42.39269017227747,
-        "A_TAMP_PIRK": 25.34850987407972,
-        "A_VAAS_POHJ": 57.01069321183573,
-        "A_portfolio_mean_recovery_pct": 39.25236603687777,
-        "A_total_shortfall_pp": 107.31991300769411
+      "s2": {
+        "LUIK-MAAS": 3.69,
+        "CHAR-SAMB": 4.05,
+        "GENT-LEIE": 1.32,
+        "ANTW-NOORD": 3.33,
+        "LEUV-BRAB": 10.66,
+        "BRUG-KUST": 3.74,
+        "NAMU-ARDE": 3.68
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 13.79,
+        "CHAR-SAMB": 13.33,
+        "GENT-LEIE": 12.59,
+        "ANTW-NOORD": 8.65,
+        "LEUV-BRAB": 6.31,
+        "BRUG-KUST": 10.23,
+        "NAMU-ARDE": 9.18
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S2_full_quarters_ex_q4": {
-      "vals": {
-        "JOEN-KARJ": 24.162310491440003,
-        "JYVA-KESK": 38.98871420342825,
-        "KOUV-KYMI": 65.09357451971266,
-        "KUOP-SAVO": 21.87431812874452,
-        "PORI-SATA": 42.411492036920194,
-        "TAMP-PIRK": 25.36449288117436,
-        "VAAS-POHJ": 57.02896797744434
+    "V_S2_recent_12m": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.6378883778015703,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 24.162310491440003,
-        "A_JYVA_KESK": 38.98871420342825,
-        "A_KOUV_KYMI": 65.09357451971266,
-        "A_KUOP_SAVO": 21.87431812874452,
-        "A_PORI_SATA": 42.411492036920194,
-        "A_TAMP_PIRK": 25.36449288117436,
-        "A_VAAS_POHJ": 57.02896797744434,
-        "A_portfolio_mean_recovery_pct": 39.274838605552056,
-        "A_total_shortfall_pp": 107.19867225829267
+      "s2": {
+        "LUIK-MAAS": 3.71,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.57,
+        "ANTW-NOORD": 3.36,
+        "LEUV-BRAB": 10.25,
+        "BRUG-KUST": 3.76,
+        "NAMU-ARDE": 3.72
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 13.77,
+        "CHAR-SAMB": 13.32,
+        "GENT-LEIE": 12.33,
+        "ANTW-NOORD": 8.63,
+        "LEUV-BRAB": 6.72,
+        "BRUG-KUST": 10.21,
+        "NAMU-ARDE": 9.15
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S3_ewma_hl6": {
-      "vals": {
-        "JOEN-KARJ": 24.150256818458644,
-        "JYVA-KESK": 38.97967587949695,
-        "KOUV-KYMI": 65.08612960788538,
-        "KUOP-SAVO": 21.86385627324308,
-        "PORI-SATA": 42.40452989788814,
-        "TAMP-PIRK": 25.358506890173242,
-        "VAAS-POHJ": 57.021597644303014
+    "V_S2_lad_rel": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 25.27508123225013,
-        "A_JOEN_KARJ": 24.150256818458644,
-        "A_JYVA_KESK": 38.97967587949695,
-        "A_KOUV_KYMI": 65.08612960788538,
-        "A_KUOP_SAVO": 21.86385627324308,
-        "A_PORI_SATA": 42.40452989788814,
-        "A_TAMP_PIRK": 25.358506890173242,
-        "A_VAAS_POHJ": 57.021597644303014,
-        "A_portfolio_mean_recovery_pct": 39.266364715921206,
-        "A_total_shortfall_pp": 107.24317424073995
+      "s2": {
+        "LUIK-MAAS": 3.74,
+        "CHAR-SAMB": 4.1,
+        "GENT-LEIE": 1.63,
+        "ANTW-NOORD": 3.39,
+        "LEUV-BRAB": 10.29,
+        "BRUG-KUST": 3.8,
+        "NAMU-ARDE": 3.76
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 13.73,
+        "CHAR-SAMB": 13.28,
+        "GENT-LEIE": 12.28,
+        "ANTW-NOORD": 8.59,
+        "LEUV-BRAB": 6.69,
+        "BRUG-KUST": 10.17,
+        "NAMU-ARDE": 9.11
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S3_ewma_hl4": {
-      "vals": {
-        "JOEN-KARJ": 24.12874367569573,
-        "JYVA-KESK": 39.12029819726482,
-        "KOUV-KYMI": 65.1467330131038,
-        "KUOP-SAVO": 21.755570872780897,
-        "PORI-SATA": 42.420515384470185,
-        "TAMP-PIRK": 24.898200579011945,
-        "VAAS-POHJ": 57.46200537274041
+    "V_S2_lad_mae": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 24.680971518131255,
-        "A_JOEN_KARJ": 24.12874367569573,
-        "A_JYVA_KESK": 39.12029819726482,
-        "A_KOUV_KYMI": 65.1467330131038,
-        "A_KUOP_SAVO": 21.755570872780897,
-        "A_PORI_SATA": 42.420515384470185,
-        "A_TAMP_PIRK": 24.898200579011945,
-        "A_VAAS_POHJ": 57.46200537274041,
-        "A_portfolio_mean_recovery_pct": 39.27600958500968,
-        "A_total_shortfall_pp": 107.67667129077643
+      "s2": {
+        "LUIK-MAAS": 3.78,
+        "CHAR-SAMB": 4.13,
+        "GENT-LEIE": 1.67,
+        "ANTW-NOORD": 3.42,
+        "LEUV-BRAB": 10.3,
+        "BRUG-KUST": 3.83,
+        "NAMU-ARDE": 3.79
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.08,
+        "CHAR-SAMB": 2.92,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.02,
+        "LEUV-BRAB": 7.36,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.2
+      },
+      "net": {
+        "LUIK-MAAS": 13.7,
+        "CHAR-SAMB": 13.25,
+        "GENT-LEIE": 12.23,
+        "ANTW-NOORD": 8.56,
+        "LEUV-BRAB": 6.68,
+        "BRUG-KUST": 10.14,
+        "NAMU-ARDE": 9.08
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S3_recent_12m_ratio": {
-      "vals": {
-        "JOEN-KARJ": 24.337892751342487,
-        "JYVA-KESK": 38.68936571031618,
-        "KOUV-KYMI": 64.96863837368205,
-        "KUOP-SAVO": 21.929689096709414,
-        "PORI-SATA": 41.67956057825255,
-        "TAMP-PIRK": 24.87123505888474,
-        "VAAS-POHJ": 56.93120678662258
+    "V_S3_joint_rev_clm": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 24.646167568966572,
-        "A_JOEN_KARJ": 24.337892751342487,
-        "A_JYVA_KESK": 38.68936571031618,
-        "A_KOUV_KYMI": 64.96863837368205,
-        "A_KUOP_SAVO": 21.929689096709414,
-        "A_PORI_SATA": 41.67956057825255,
-        "A_TAMP_PIRK": 24.87123505888474,
-        "A_VAAS_POHJ": 56.93120678662258,
-        "A_portfolio_mean_recovery_pct": 39.05822690797286,
-        "A_total_shortfall_pp": 108.49225680449463
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.12,
+        "CHAR-SAMB": 2.95,
+        "GENT-LEIE": 4.92,
+        "ANTW-NOORD": 6.11,
+        "LEUV-BRAB": 7.46,
+        "BRUG-KUST": 3.89,
+        "NAMU-ARDE": 3.29
+      },
+      "net": {
+        "LUIK-MAAS": 13.81,
+        "CHAR-SAMB": 13.35,
+        "GENT-LEIE": 12.55,
+        "ANTW-NOORD": 8.73,
+        "LEUV-BRAB": 6.53,
+        "BRUG-KUST": 10.33,
+        "NAMU-ARDE": 9.26
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S3_recent_6m_ratio": {
-      "vals": {
-        "JOEN-KARJ": 23.705521119712536,
-        "JYVA-KESK": 39.366618939046035,
-        "KOUV-KYMI": 64.90659325384473,
-        "KUOP-SAVO": 21.643174748166928,
-        "PORI-SATA": 42.91742818447273,
-        "TAMP-PIRK": 24.486458652583075,
-        "VAAS-POHJ": 58.22869655117056
+    "V_S3_claims_only": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 24.149543049153145,
-        "A_JOEN_KARJ": 23.705521119712536,
-        "A_JYVA_KESK": 39.366618939046035,
-        "A_KOUV_KYMI": 64.90659325384473,
-        "A_KUOP_SAVO": 21.643174748166928,
-        "A_PORI_SATA": 42.91742818447273,
-        "A_TAMP_PIRK": 24.486458652583075,
-        "A_VAAS_POHJ": 58.22869655117056,
-        "A_portfolio_mean_recovery_pct": 39.32207020699951,
-        "A_total_shortfall_pp": 107.88079835601869
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.19,
+        "CHAR-SAMB": 3.01,
+        "GENT-LEIE": 5.01,
+        "ANTW-NOORD": 6.33,
+        "LEUV-BRAB": 7.68,
+        "BRUG-KUST": 4.19,
+        "NAMU-ARDE": 3.69
+      },
+      "net": {
+        "LUIK-MAAS": 13.88,
+        "CHAR-SAMB": 13.41,
+        "GENT-LEIE": 12.64,
+        "ANTW-NOORD": 8.95,
+        "LEUV-BRAB": 6.75,
+        "BRUG-KUST": 10.63,
+        "NAMU-ARDE": 9.66
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S3_post_break_2024_2026": {
-      "vals": {
-        "JOEN-KARJ": 24.148031798144473,
-        "JYVA-KESK": 38.98630030161785,
-        "KOUV-KYMI": 64.78024781649084,
-        "KUOP-SAVO": 21.97052598343792,
-        "PORI-SATA": 42.1822437533948,
-        "TAMP-PIRK": 24.782301361678936,
-        "VAAS-POHJ": 55.660580243692635
+    "V_S3_post_break_only": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 24.531382322400702,
-        "A_JOEN_KARJ": 24.148031798144473,
-        "A_JYVA_KESK": 38.98630030161785,
-        "A_KOUV_KYMI": 64.78024781649084,
-        "A_KUOP_SAVO": 21.97052598343792,
-        "A_PORI_SATA": 42.1822437533948,
-        "A_TAMP_PIRK": 24.782301361678936,
-        "A_VAAS_POHJ": 55.660580243692635,
-        "A_portfolio_mean_recovery_pct": 38.930033036922495,
-        "A_total_shortfall_pp": 107.93059680172601
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.17,
+        "CHAR-SAMB": 2.99,
+        "GENT-LEIE": 4.98,
+        "ANTW-NOORD": 6.27,
+        "LEUV-BRAB": 7.62,
+        "BRUG-KUST": 4.17,
+        "NAMU-ARDE": 3.53
+      },
+      "net": {
+        "LUIK-MAAS": 13.86,
+        "CHAR-SAMB": 13.39,
+        "GENT-LEIE": 12.61,
+        "ANTW-NOORD": 8.89,
+        "LEUV-BRAB": 6.69,
+        "BRUG-KUST": 10.62,
+        "NAMU-ARDE": 9.5
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     },
-    "S3_post_break_2025_2026": {
-      "vals": {
-        "JOEN-KARJ": 23.898488246759186,
-        "JYVA-KESK": 38.595821552659565,
-        "KOUV-KYMI": 64.86043225463531,
-        "KUOP-SAVO": 22.031796543070115,
-        "PORI-SATA": 42.558850969337904,
-        "TAMP-PIRK": 25.000594628046276,
-        "VAAS-POHJ": 55.99917310957744
+    "V_S3_post_2026_only": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
       },
-      "figs": {
-        "C1_kuop_coll_realization_pct": 15.791363050348028,
-        "C2_joen_garn_pv_pct": 3.625834704820212,
-        "C3_tamp_court_pv_pct": 24.81312981734246,
-        "A_JOEN_KARJ": 23.898488246759186,
-        "A_JYVA_KESK": 38.595821552659565,
-        "A_KOUV_KYMI": 64.86043225463531,
-        "A_KUOP_SAVO": 22.031796543070115,
-        "A_PORI_SATA": 42.558850969337904,
-        "A_TAMP_PIRK": 25.000594628046276,
-        "A_VAAS_POHJ": 55.99917310957744,
-        "A_portfolio_mean_recovery_pct": 38.992165329155114,
-        "A_total_shortfall_pp": 107.91444806012696
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
       },
-      "tiers": {
-        "JOEN-KARJ": "External Sale",
-        "JYVA-KESK": "Hybrid Agency",
-        "KOUV-KYMI": "Internal Legal",
-        "KUOP-SAVO": "External Sale",
-        "PORI-SATA": "Hybrid Agency",
-        "TAMP-PIRK": "External Sale",
-        "VAAS-POHJ": "Internal Legal"
-      }
+      "s3": {
+        "LUIK-MAAS": 3.03,
+        "CHAR-SAMB": 2.87,
+        "GENT-LEIE": 4.81,
+        "ANTW-NOORD": 5.9,
+        "LEUV-BRAB": 7.23,
+        "BRUG-KUST": 3.69,
+        "NAMU-ARDE": 2.87
+      },
+      "net": {
+        "LUIK-MAAS": 13.73,
+        "CHAR-SAMB": 13.27,
+        "GENT-LEIE": 12.45,
+        "ANTW-NOORD": 8.52,
+        "LEUV-BRAB": 6.3,
+        "BRUG-KUST": 10.14,
+        "NAMU-ARDE": 8.84
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "V_S3_common_jul25": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
+      },
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
+      },
+      "s3": {
+        "LUIK-MAAS": 3.14,
+        "CHAR-SAMB": 2.95,
+        "GENT-LEIE": 4.9,
+        "ANTW-NOORD": 6.19,
+        "LEUV-BRAB": 7.54,
+        "BRUG-KUST": 4.06,
+        "NAMU-ARDE": 3.78
+      },
+      "net": {
+        "LUIK-MAAS": 13.83,
+        "CHAR-SAMB": 13.35,
+        "GENT-LEIE": 12.54,
+        "ANTW-NOORD": 8.81,
+        "LEUV-BRAB": 6.62,
+        "BRUG-KUST": 10.5,
+        "NAMU-ARDE": 9.75
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "V_S3_joint_common_jul25": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
+      },
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
+      },
+      "s3": {
+        "LUIK-MAAS": 3.16,
+        "CHAR-SAMB": 2.97,
+        "GENT-LEIE": 4.94,
+        "ANTW-NOORD": 6.25,
+        "LEUV-BRAB": 7.6,
+        "BRUG-KUST": 4.14,
+        "NAMU-ARDE": 3.83
+      },
+      "net": {
+        "LUIK-MAAS": 13.85,
+        "CHAR-SAMB": 13.37,
+        "GENT-LEIE": 12.57,
+        "ANTW-NOORD": 8.87,
+        "LEUV-BRAB": 6.68,
+        "BRUG-KUST": 10.58,
+        "NAMU-ARDE": 9.8
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "V_S3_claims_common_jul25": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
+      },
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
+      },
+      "s3": {
+        "LUIK-MAAS": 3.22,
+        "CHAR-SAMB": 3.03,
+        "GENT-LEIE": 5.03,
+        "ANTW-NOORD": 6.43,
+        "LEUV-BRAB": 7.79,
+        "BRUG-KUST": 4.4,
+        "NAMU-ARDE": 3.98
+      },
+      "net": {
+        "LUIK-MAAS": 13.92,
+        "CHAR-SAMB": 13.43,
+        "GENT-LEIE": 12.67,
+        "ANTW-NOORD": 9.05,
+        "LEUV-BRAB": 6.86,
+        "BRUG-KUST": 10.84,
+        "NAMU-ARDE": 9.95
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "V_S3_weibull_post": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
+      },
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
+      },
+      "s3": {
+        "LUIK-MAAS": 3.11,
+        "CHAR-SAMB": 2.93,
+        "GENT-LEIE": 4.9,
+        "ANTW-NOORD": 5.99,
+        "LEUV-BRAB": 7.39,
+        "BRUG-KUST": 3.49,
+        "NAMU-ARDE": 3.01
+      },
+      "net": {
+        "LUIK-MAAS": 13.81,
+        "CHAR-SAMB": 13.33,
+        "GENT-LEIE": 12.53,
+        "ANTW-NOORD": 8.61,
+        "LEUV-BRAB": 6.47,
+        "BRUG-KUST": 9.93,
+        "NAMU-ARDE": 8.98
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "V_S3_trimmed_sev": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
+      },
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
+      },
+      "s3": {
+        "LUIK-MAAS": 3.1,
+        "CHAR-SAMB": 2.93,
+        "GENT-LEIE": 4.89,
+        "ANTW-NOORD": 6.05,
+        "LEUV-BRAB": 7.4,
+        "BRUG-KUST": 3.79,
+        "NAMU-ARDE": 3.21
+      },
+      "net": {
+        "LUIK-MAAS": 13.79,
+        "CHAR-SAMB": 13.33,
+        "GENT-LEIE": 12.53,
+        "ANTW-NOORD": 8.67,
+        "LEUV-BRAB": 6.47,
+        "BRUG-KUST": 10.24,
+        "NAMU-ARDE": 9.18
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "V_S3_mean_lag": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.46,
+        "GENT-LEIE": 9.03,
+        "ANTW-NOORD": 5.96,
+        "LEUV-BRAB": 9.62,
+        "BRUG-KUST": 10.2,
+        "NAMU-ARDE": 9.67
+      },
+      "s2": {
+        "LUIK-MAAS": 3.7,
+        "CHAR-SAMB": 4.06,
+        "GENT-LEIE": 1.4,
+        "ANTW-NOORD": 3.34,
+        "LEUV-BRAB": 10.54,
+        "BRUG-KUST": 3.75,
+        "NAMU-ARDE": 3.7
+      },
+      "s3": {
+        "LUIK-MAAS": 3.09,
+        "CHAR-SAMB": 2.93,
+        "GENT-LEIE": 4.87,
+        "ANTW-NOORD": 6.03,
+        "LEUV-BRAB": 7.41,
+        "BRUG-KUST": 3.82,
+        "NAMU-ARDE": 3.44
+      },
+      "net": {
+        "LUIK-MAAS": 13.78,
+        "CHAR-SAMB": 13.32,
+        "GENT-LEIE": 12.5,
+        "ANTW-NOORD": 8.65,
+        "LEUV-BRAB": 6.49,
+        "BRUG-KUST": 10.27,
+        "NAMU-ARDE": 9.41
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "V_J1_bins_huber_joint": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.43,
+        "GENT-LEIE": 9.09,
+        "ANTW-NOORD": 6.1,
+        "LEUV-BRAB": 9.67,
+        "BRUG-KUST": 10.25,
+        "NAMU-ARDE": 9.73
+      },
+      "s2": {
+        "LUIK-MAAS": 3.72,
+        "CHAR-SAMB": 4.07,
+        "GENT-LEIE": 1.51,
+        "ANTW-NOORD": 3.36,
+        "LEUV-BRAB": 10.41,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.72
+      },
+      "s3": {
+        "LUIK-MAAS": 3.12,
+        "CHAR-SAMB": 2.95,
+        "GENT-LEIE": 4.92,
+        "ANTW-NOORD": 6.11,
+        "LEUV-BRAB": 7.46,
+        "BRUG-KUST": 3.89,
+        "NAMU-ARDE": 3.29
+      },
+      "net": {
+        "LUIK-MAAS": 13.8,
+        "CHAR-SAMB": 13.3,
+        "GENT-LEIE": 12.5,
+        "ANTW-NOORD": 8.85,
+        "LEUV-BRAB": 6.72,
+        "BRUG-KUST": 10.36,
+        "NAMU-ARDE": 9.3
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "V_J2_gamma_ols_post": {
+      "s1": {
+        "LUIK-MAAS": 14.52,
+        "CHAR-SAMB": 14.56,
+        "GENT-LEIE": 9.12,
+        "ANTW-NOORD": 6.12,
+        "LEUV-BRAB": 9.69,
+        "BRUG-KUST": 10.28,
+        "NAMU-ARDE": 9.75
+      },
+      "s2": {
+        "LUIK-MAAS": 3.75,
+        "CHAR-SAMB": 4.12,
+        "GENT-LEIE": 1.45,
+        "ANTW-NOORD": 3.39,
+        "LEUV-BRAB": 10.66,
+        "BRUG-KUST": 3.81,
+        "NAMU-ARDE": 3.75
+      },
+      "s3": {
+        "LUIK-MAAS": 3.17,
+        "CHAR-SAMB": 2.99,
+        "GENT-LEIE": 4.98,
+        "ANTW-NOORD": 6.27,
+        "LEUV-BRAB": 7.62,
+        "BRUG-KUST": 4.17,
+        "NAMU-ARDE": 3.53
+      },
+      "net": {
+        "LUIK-MAAS": 13.93,
+        "CHAR-SAMB": 13.43,
+        "GENT-LEIE": 12.65,
+        "ANTW-NOORD": 9.0,
+        "LEUV-BRAB": 6.65,
+        "BRUG-KUST": 10.64,
+        "NAMU-ARDE": 9.53
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "V_J3_s3t_soft_weib": {
+      "s1": {
+        "LUIK-MAAS": 14.4,
+        "CHAR-SAMB": 14.47,
+        "GENT-LEIE": 9.04,
+        "ANTW-NOORD": 5.97,
+        "LEUV-BRAB": 9.63,
+        "BRUG-KUST": 10.21,
+        "NAMU-ARDE": 9.68
+      },
+      "s2": {
+        "LUIK-MAAS": 3.72,
+        "CHAR-SAMB": 4.07,
+        "GENT-LEIE": 1.5,
+        "ANTW-NOORD": 3.36,
+        "LEUV-BRAB": 10.42,
+        "BRUG-KUST": 3.77,
+        "NAMU-ARDE": 3.72
+      },
+      "s3": {
+        "LUIK-MAAS": 3.11,
+        "CHAR-SAMB": 2.93,
+        "GENT-LEIE": 4.9,
+        "ANTW-NOORD": 5.99,
+        "LEUV-BRAB": 7.39,
+        "BRUG-KUST": 3.49,
+        "NAMU-ARDE": 3.01
+      },
+      "net": {
+        "LUIK-MAAS": 13.8,
+        "CHAR-SAMB": 13.33,
+        "GENT-LEIE": 12.44,
+        "ANTW-NOORD": 8.61,
+        "LEUV-BRAB": 6.6,
+        "BRUG-KUST": 9.93,
+        "NAMU-ARDE": 8.97
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
+    },
+    "V_J4_poly_log_trim": {
+      "s1": {
+        "LUIK-MAAS": 14.34,
+        "CHAR-SAMB": 14.41,
+        "GENT-LEIE": 8.94,
+        "ANTW-NOORD": 5.71,
+        "LEUV-BRAB": 9.54,
+        "BRUG-KUST": 10.12,
+        "NAMU-ARDE": 9.59
+      },
+      "s2": {
+        "LUIK-MAAS": 3.74,
+        "CHAR-SAMB": 4.1,
+        "GENT-LEIE": 1.46,
+        "ANTW-NOORD": 3.38,
+        "LEUV-BRAB": 10.58,
+        "BRUG-KUST": 3.8,
+        "NAMU-ARDE": 3.74
+      },
+      "s3": {
+        "LUIK-MAAS": 3.1,
+        "CHAR-SAMB": 2.93,
+        "GENT-LEIE": 4.89,
+        "ANTW-NOORD": 6.05,
+        "LEUV-BRAB": 7.4,
+        "BRUG-KUST": 3.79,
+        "NAMU-ARDE": 3.21
+      },
+      "net": {
+        "LUIK-MAAS": 13.7,
+        "CHAR-SAMB": 13.24,
+        "GENT-LEIE": 12.37,
+        "ANTW-NOORD": 8.38,
+        "LEUV-BRAB": 6.36,
+        "BRUG-KUST": 10.11,
+        "NAMU-ARDE": 9.06
+      },
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
+      },
+      "slate": [
+        "ANTW-NOORD: Sell",
+        "BRUG-KUST: Sell",
+        "CHAR-SAMB: Retain",
+        "GENT-LEIE: Retain",
+        "LEUV-BRAB: Sell",
+        "LUIK-MAAS: Retain",
+        "NAMU-ARDE: Sell"
+      ]
     }
   },
+  "cartesian": {
+    "n_combos": 693,
+    "n_flips": 0
+  },
   "perturbations": {
-    "C1_-5": {
-      "flips": [],
+    "S1_cash_-10pct": {
       "n_flips": 0,
-      "port_mean_pct": 37.69736406501776,
-      "shortfall_pp": 113.0029279442507,
-      "members": {
-        "JOEN-KARJ": 23.124035712776724,
-        "JYVA-KESK": 37.48763835582902,
-        "KOUV-KYMI": 62.29289236015653,
-        "KUOP-SAVO": 21.39684875873872,
-        "PORI-SATA": 40.60917793640759,
-        "TAMP-PIRK": 24.379371291997238,
-        "VAAS-POHJ": 54.59158403921846
+      "flips": [],
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
       }
     },
-    "C1_+5": {
-      "flips": [],
+    "S1_cash_+10pct": {
       "n_flips": 0,
-      "port_mean_pct": 40.83536536682466,
-      "shortfall_pp": 101.48342053722916,
-      "members": {
-        "JOEN-KARJ": 25.17647792414057,
-        "JYVA-KESK": 40.471713403164884,
-        "KOUV-KYMI": 67.87936685561424,
-        "KUOP-SAVO": 22.33086378774744,
-        "PORI-SATA": 44.19988185936869,
-        "TAMP-PIRK": 26.33764248834925,
-        "VAAS-POHJ": 59.45161124938758
+      "flips": [],
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
       }
     },
-    "C2_-10": {
-      "flips": [],
+    "S2_cost_-10pct": {
       "n_flips": 0,
-      "port_mean_pct": 38.477729546136,
-      "shortfall_pp": 110.99934940964441,
-      "members": {
-        "JOEN-KARJ": 23.787673347976625,
-        "JYVA-KESK": 38.06578333888312,
-        "KOUV-KYMI": 64.16399114255455,
-        "KUOP-SAVO": 20.611485674927494,
-        "PORI-SATA": 41.754780831060415,
-        "TAMP-PIRK": 24.78092739750793,
-        "VAAS-POHJ": 56.17946509004183
+      "flips": [],
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
       }
     },
-    "C2_+10": {
-      "flips": [],
+    "S2_cost_+10pct": {
       "n_flips": 0,
-      "port_mean_pct": 40.05499988570642,
-      "shortfall_pp": 103.48699907183547,
-      "members": {
-        "JOEN-KARJ": 24.512840288940666,
-        "JYVA-KESK": 39.89356842011078,
-        "KOUV-KYMI": 66.00826807321621,
-        "KUOP-SAVO": 23.11622687155867,
-        "PORI-SATA": 43.05427896471586,
-        "TAMP-PIRK": 25.936086382838557,
-        "VAAS-POHJ": 57.863730198564205
+      "flips": [],
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
       }
     },
-    "C3_-5": {
-      "flips": [],
+    "S3_guar_-10pct": {
       "n_flips": 0,
-      "port_mean_pct": 37.69736406501776,
-      "shortfall_pp": 113.00292794425071,
-      "members": {
-        "JOEN-KARJ": 23.124035712776724,
-        "JYVA-KESK": 37.48763835582902,
-        "KOUV-KYMI": 62.29289236015653,
-        "KUOP-SAVO": 21.39684875873872,
-        "PORI-SATA": 40.60917793640759,
-        "TAMP-PIRK": 24.379371291997234,
-        "VAAS-POHJ": 54.59158403921846
+      "flips": [],
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
       }
     },
-    "C3_+5": {
-      "flips": [],
+    "S3_guar_+10pct": {
       "n_flips": 0,
-      "port_mean_pct": 40.83536536682466,
-      "shortfall_pp": 101.48342053722916,
-      "members": {
-        "JOEN-KARJ": 25.176477924140563,
-        "JYVA-KESK": 40.471713403164884,
-        "KOUV-KYMI": 67.87936685561424,
-        "KUOP-SAVO": 22.330863787747443,
-        "PORI-SATA": 44.19988185936869,
-        "TAMP-PIRK": 26.33764248834925,
-        "VAAS-POHJ": 59.45161124938758
+      "flips": [],
+      "calls": {
+        "LUIK-MAAS": "Retain",
+        "CHAR-SAMB": "Retain",
+        "GENT-LEIE": "Retain",
+        "ANTW-NOORD": "Sell",
+        "LEUV-BRAB": "Sell",
+        "BRUG-KUST": "Sell",
+        "NAMU-ARDE": "Sell"
       }
     }
   },
   "figures": [
     {
-      "id": "C1_kuop_coll_realization_pct",
-      "golden": 15.79,
-      "exact": 15.791363050348028,
+      "id": "S1_LUIK_cash_pct",
+      "step": "Step1",
+      "golden": 14.4,
       "band": [
-        15.614940002685064,
-        15.805064478889665
+        13.96,
+        14.83
       ]
     },
     {
-      "id": "C2_joen_garn_pv_pct",
-      "golden": 3.63,
-      "exact": 3.625834704820212,
+      "id": "S1_CHAR_cash_pct",
+      "step": "Step1",
+      "golden": 14.46,
       "band": [
-        3.605864528231967,
-        3.6378883778015703
+        14.02,
+        14.9
       ]
     },
     {
-      "id": "C3_tamp_court_pv_pct",
-      "golden": 25.28,
-      "exact": 25.27508123225013,
+      "id": "S1_ANTW_cash_pct",
+      "step": "Step1",
+      "golden": 5.96,
       "band": [
-        24.149543049153145,
-        25.27508123225013
+        5.71,
+        6.15
       ]
     },
     {
-      "id": "A_JOEN_KARJ",
-      "golden": 24.15,
-      "exact": 24.150256818458644,
+      "id": "S2_LEUV_cost_pct",
+      "step": "Step2",
+      "golden": 10.54,
       "band": [
-        23.622955725116107,
-        24.375770547796392
+        10.22,
+        10.87
       ]
     },
     {
-      "id": "A_JYVA_KESK",
-      "golden": 38.98,
-      "exact": 38.97967587949695,
+      "id": "S2_GENT_cost_pct",
+      "step": "Step2",
+      "golden": 1.4,
       "band": [
-        38.55730842085114,
-        39.40748333559105
+        1.31,
+        1.68
       ]
     },
     {
-      "id": "A_KOUV_KYMI",
-      "golden": 65.09,
-      "exact": 65.08612960788538,
+      "id": "S3_BRUG_guar_pct",
+      "step": "Step3",
+      "golden": 3.77,
       "band": [
-        64.73730515918913,
-        65.20437560255672
+        3.48,
+        4.4
       ]
     },
     {
-      "id": "A_KUOP_SAVO",
-      "golden": 21.86,
-      "exact": 21.86385627324308,
+      "id": "S3_NAMU_guar_pct",
+      "step": "Step3",
+      "golden": 3.2,
       "band": [
-        21.521065873132034,
-        22.050508124890854
-      ]
-    },
-    {
-      "id": "A_PORI_SATA",
-      "golden": 42.4,
-      "exact": 42.40452989788814,
-      "band": [
-        41.628169401598626,
-        42.96720612076146
-      ]
-    },
-    {
-      "id": "A_TAMP_PIRK",
-      "golden": 25.36,
-      "exact": 25.358506890173242,
-      "band": [
-        24.46200148574655,
-        25.385365499041228
-      ]
-    },
-    {
-      "id": "A_VAAS_POHJ",
-      "golden": 57.02,
-      "exact": 57.021597644303014,
-      "band": [
-        55.62068941638367,
-        58.287259087592716
-      ]
-    },
-    {
-      "id": "A_portfolio_mean_recovery_pct",
-      "golden": 39.27,
-      "exact": 39.266364715921206,
-      "band": [
-        38.892356510732796,
-        39.35244322656318
-      ]
-    },
-    {
-      "id": "A_total_shortfall_pp",
-      "golden": 107.24,
-      "exact": 107.24317424073995,
-      "band": [
-        107.09350065947241,
-        108.67485959964151
+        2.86,
+        3.99
       ]
     }
   ]

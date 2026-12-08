@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
-"""Generate authentic LibreOffice-exported PDFs for ag_task12 v2 via officepdf.build (pure WHAT, zero coaching, zero em/en dashes)."""
+"""Generate 3 authentic LibreOffice-exported PDFs for ag_task12 v3 via officepdf.build.
+
+Strict rules:
+- Pure operational and accounting WHAT only; ZERO structural equations, ZERO estimation hints.
+- ZERO data dictionary / extract note / file-list descriptions (H9 compliant).
+- ZERO em/en dashes; distinct Belgium CET timestamps before 2026-12-31.
+"""
 import datetime as dt
 import os
 import sys
+from zoneinfo import ZoneInfo
 
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -14,19 +21,19 @@ sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes",
 
 import officepdf  # noqa: E402
 
-EET = dt.timezone(dt.timedelta(hours=2))
+CET = ZoneInfo("Europe/Brussels")
 
 
 def _styles():
     ss = getSampleStyleSheet()
-    body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=8.7, leading=11.4, spaceAfter=3.6)
-    h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=11.8, leading=14.4, spaceAfter=2.8)
+    body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=8.8, leading=11.6, spaceAfter=4.0)
+    h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=11.8, leading=14.6, spaceAfter=3.2)
     h2 = ParagraphStyle(
-        "h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=9.6, leading=12.0,
-        spaceBefore=5.5, spaceAfter=2.0, keepWithNext=1,
+        "h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=9.6, leading=12.2,
+        spaceBefore=6.0, spaceAfter=2.2, keepWithNext=1,
     )
-    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.0, leading=10.0)
-    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.0, leading=10.0)
+    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.0, leading=10.2)
+    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.0, leading=10.2)
     return body, h1, h2, cell, hdr
 
 
@@ -45,170 +52,196 @@ def generate_docs(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     body, h1, h2, cell, hdr = _styles()
 
-    # 1. Governing Credit Policy Standard SKO-2027-03 (pure accounting & statutory WHAT, zero estimation hints)
+    # 1. Governing Credit Valuation Policy (pure accounting identity & retain hurdle, ZERO estimation methods)
     story1 = [
-        Paragraph("SAVO-KARJALA OSUUSLUOTTO | CREDIT RISK STANDARD SKO-2027-03", h2),
-        Paragraph("2027 Distressed-Credit 24-Month Net Discounted Cash Recovery and Workout Channel Mandate", h1),
+        Paragraph("BRABANT-SCHELDE KREDIETBANK NV | CREDIT RISK STANDARD BSK-CRV-2027", h2),
+        Paragraph("2027 Distressed Installment-Credit Portfolio Retain-or-Sell Valuation Policy", h1),
         Paragraph(
-            "Issued: 2026-10-22 | Authority: Mikko Korhonen, Head of Distressed Debt and Credit Recovery | Kuopio, Finland",
+            "Issued: 2026-12-18 | Authority: Martine Martens, Head of Credit Risk Valuation | Brussels, Belgium",
+            body,
+        ),
+        Spacer(1, 3.0),
+        Paragraph("1. Valuation Scope and Economic Recovery Identity", h2),
+        Paragraph(
+            "1.1 Ahead of the 2027 distressed-debt disposition review, Credit Risk evaluates all active regional "
+            "distressed installment-credit portfolios holding binding external purchase offers (schedule_status = "
+            "BINDING_2027) as of the 31 December 2026 valuation date. Indicative earlier bid drafts (DRAFT_2026), "
+            "closed legacy runoff portfolios excluded from external sale, performing residential mortgage escrow "
+            "programs, and retail branch cash operations are outside the scope of the 2027 retain-or-sell review.",
+            body,
+        ),
+        Paragraph(
+            "1.2 Every portfolio rate is expressed as a percentage of the portfolio's total active distressed face "
+            "balance as of 31 December 2026 (% of 31 Dec 2026 face) over the twelve calendar months from 1 January "
+            "2027 through 31 December 2027 on an undiscounted cash-flow basis. For each regional portfolio p, "
+            "projected 2027 Net Economic Recovery Rate combines three economic cash-flow streams:",
+            body,
+        ),
+        Paragraph(
+            "<b>Net Economic Recovery Rate (p) = Unsecured Cash Collection Rate (p) + Third-Party Credit-Guarantee "
+            "Recovery Rate (p) - Direct Servicing &amp; Legal Cost Rate (p)</b>",
+            body,
+        ),
+        Paragraph(
+            "<b>(a) Unsecured Cash Collection Rate (% face):</b> Total expected Jan-Dec 2027 external borrower cash "
+            "collections across all active distressed accounts in portfolio p, divided by 31 December 2026 portfolio "
+            "face balance.",
+            body,
+        ),
+        Paragraph(
+            "<b>(b) Direct Servicing &amp; Legal Cost Rate (% face):</b> Total expected Jan-Dec 2027 direct "
+            "collections operating, enforcement, and external legal handling expense attributable to portfolio p, "
+            "divided by 31 December 2026 portfolio face balance.",
+            body,
+        ),
+        Paragraph(
+            "<b>(c) Third-Party Credit-Guarantee Recovery Rate (% face):</b> Total expected Jan-Dec 2027 cash "
+            "settlements paid by third-party public credit-guarantee agencies on covered accounts in portfolio p, "
+            "divided by 31 December 2026 portfolio face balance.",
             body,
         ),
         Spacer(1, 2.5),
-        Paragraph("1. Scope and 24-Month Recovery Valuation Definition", h2),
-        Paragraph(
-            "1.1 Ahead of the 2027 distressed-credit workout and portfolio-sale cycle, Credit Risk evaluates projected "
-            "2027 24-month net discounted cash recovery rates (expressed as a percentage of active pool Exposure at "
-            "Default, % EAD) across all active 2027 regional distressed-credit pools and active distressed loan "
-            "accounts as of the 2026-10-31 reporting date. Superseded 2026 draft pool register rows and earlier "
-            "historical account snapshots are excluded from the active 2027 valuation base.",
-            body,
-        ),
-        Paragraph(
-            "1.2 For each active regional credit pool p, the projected 2027 24-month net discounted cash recovery rate "
-            "(% EAD) combines discounted judicial collateral settlement cash flows and discounted 24-month "
-            "payroll-garnishment receipts at the statutory monthly funding discount rate r = 0.005 per month (0.5% per "
-            "month) over the H = 24 month workout horizon:",
-            body,
-        ),
-        Paragraph(
-            "<b>Net Discounted Recovery Rate (p) = [Gross Collateral Realization Rate (p) * 24-Month Judicial PV "
-            "Realization Factor (p)] + 24-Month Discounted Payroll-Garnishment Recovery Rate (p)</b>",
-            body,
-        ),
-        Paragraph(
-            "<b>(a) Gross Collateral Realization Rate (% EAD):</b> Expected EAD-weighted undiscounted settlement "
-            "realization across active distressed accounts in pool p, combining collateral liquidation proceeds and "
-            "unsecured deficiency recoveries. Under Finnish land-registry mortgage priority, prior-ranking bearer "
-            "mortgage deeds registered on a pledged parcel ahead of Savo-Karjala's deed rank are satisfied in full "
-            "from gross parcel auction proceeds before Savo-Karjala collects up to its loan EAD; any remaining unpaid "
-            "loan deficiency participates in unsecured deficiency realization.",
-            body,
-        ),
-        Paragraph(
-            "<b>(b) 24-Month Judicial PV Realization Factor:</b> Expected continuous-time present value of 1 EUR of "
-            "judicial collateral proceeds realized within H = 24 months of judicial writ filing, discounted at "
-            "r = 0.005 per month: E[exp(-r * T) * 1{T &lt;= 24}], where T denotes enforcement duration in months from "
-            "writ filing to final auction settlement (zero terminal credit past month 24).",
-            body,
-        ),
-        Paragraph(
-            "<b>(c) 24-Month Discounted Payroll-Garnishment Recovery Rate (% EAD):</b> Total expected continuous-time "
-            "present value of monthly Savo-Karjala payroll-garnishment receipts over 24 months at monthly discount "
-            "rate r = 0.005 (continuous 24-month annuity factor (1 - exp(-24 * 0.005)) / 0.005 = 22.615913 months), "
-            "divided by total active pool EAD and stated in % EAD. Under the Finnish Enforcement Code "
-            "(Ulosottokaari), statutory super-priority monthly maintenance and tax orders are satisfied first out of "
-            "each debtor's monthly garnishable wage surplus before ordinary creditors share any remaining monthly "
-            "surplus pro rata by active claim balance.",
-            body,
-        ),
-        Spacer(1, 2.0),
         KeepTogether([
-            Paragraph("1.3 2027 Workout-Channel Designation Hurdles", h2),
+            Paragraph("1.3 Retain-or-Sell Disposition Rule", h2),
             _grid([
-                ["Workout Channel", "Projected 24-Month Net Recovery Rate", "Portfolio Execution Mandate"],
-                ["Internal Legal", "52.0% or higher", "Retain pool for in-house legal foreclosure and enforcement"],
-                ["Hybrid Agency", "32.0% to under 52.0%", "Co-service with external Finnish debt-collection agencies"],
-                ["External Sale", "Below 32.0%", "Package pool for immediate 2027 third-party debt portfolio sale"],
-            ], [40, 56, 80], cell, hdr),
+                ["Disposition", "Valuation Criterion (% of 31 Dec 2026 Face)", "Execution Mandate"],
+                ["Retain", "Net Economic Recovery Rate >= External Binding Bid + 2.50 pp", "Keep portfolio in BSK in-house 2027 collections"],
+                ["Sell", "Net Economic Recovery Rate < External Binding Bid + 2.50 pp", "Execute binding external portfolio sale to buyer"],
+            ], [28, 74, 74], cell, hdr),
         ]),
         Spacer(1, 3.0),
-        Paragraph("2. Portfolio Aggregates and Filing Requirements", h2),
+        Paragraph("2. Required Valuation Workbook Reporting", h2),
         Paragraph(
-            "2.1 Full-portfolio mean recovery equals the unweighted arithmetic mean of projected 24-month net "
-            "discounted cash recovery rates across all seven active regional credit pools. Total recovery shortfall "
-            "against the internal-legal hurdle equals the sum across all active pools of max(0, 52.0 - Net Discounted "
-            "Recovery Rate), reported in percentage points (pp).",
-            body,
-        ),
-        Paragraph(
-            "2.2 The recovery review CSV and linked Excel workbook shall order all seven active pools in descending "
-            "projected net recovery rate order. The CSV shall carry pool code, pool name, recovery rank, gross "
-            "collateral realization rate (% EAD), 24-month judicial PV realization factor (%), 24-month discounted "
-            "payroll-garnishment recovery rate (% EAD), projected net recovery rate (% EAD), cross-specification range "
-            "low and high, shortfall below 52% (pp), and workout channel. The Excel workbook shall present the "
-            "executive summary, pool recovery model, collateral settlement schedule, payroll-garnishment schedule, "
-            "district-court enforcement schedule, and sensitivity diagnostics with live linked formulas.",
+            "2.1 Credit Operations shall present the 2027 retain-or-sell valuation in a single linked Excel workbook "
+            "carrying live formulas across every regional portfolio. For each portfolio, the workbook shall show 31 "
+            "December 2026 active face balance, projected 2027 unsecured cash collections (% face), projected 2027 "
+            "direct servicing and legal cost (% face), projected 2027 credit-guarantee recovery (% face), projected "
+            "2027 net economic recovery (% face), external binding bid (% face), retain hurdle (bid + 2.50 pp), net "
+            "margin versus hurdle (pp), and final Retain or Sell disposition, together with supporting estimation "
+            "schedules.",
             body,
         ),
     ]
     officepdf.build(
-        os.path.join(out_dir, "SKO_Recovery_Valuation_Standard_2027.pdf"),
+        os.path.join(out_dir, "BSK_Credit_Recovery_Valuation_Policy_2027.pdf"),
         story1,
-        title="Savo-Karjala Osuusluotto Credit Risk Valuation Standard SKO-2027-03",
-        author="Mikko Korhonen",
-        subject="2027 Distressed-Credit 24-Month Net Discounted Cash Recovery and Workout Channel Mandate",
-        created=dt.datetime(2026, 10, 22, 9, 15, 0, tzinfo=EET),
-        modified=dt.datetime(2026, 10, 22, 14, 30, 0, tzinfo=EET),
-        header="Savo-Karjala Osuusluotto | Credit Risk Standard SKO-2027-03",
-        footer="Distressed Debt & Credit Recovery | Kuopio, Finland | 2026-10-22",
+        title="BSK Credit Risk Standard BSK-CRV-2027: 2027 Portfolio Retain-or-Sell Valuation Policy",
+        author="Martine Martens",
+        subject="2027 Distressed Installment-Credit Retain-or-Sell Valuation Policy",
+        created=dt.datetime(2026, 12, 18, 9, 12, 0, tzinfo=CET),
+        modified=dt.datetime(2026, 12, 18, 14, 26, 0, tzinfo=CET),
+        header="Brabant-Schelde Kredietbank NV | Credit Risk Standard BSK-CRV-2027",
+        footer="Credit Risk Valuation Committee | Brussels, Belgium | 2026-12-18",
         producer="LibreOffice 24.2",
     )
 
-    # 2. Core Banking Systems Cutover Note IT-2024-06 (pure IT crosswalk & operational systems note, zero coaching)
+    # 2. Operational Charter (pure organizational governance; ZERO file/column descriptions per H9)
     story2 = [
-        Paragraph("SAVO-KARJALA OSUUSLUOTTO | SYSTEMS NOTE IT-2024-06", h2),
-        Paragraph("Core Banking Ledger, Land Registry, Enforcement Docket, and Court Fee Archive Migration", h1),
+        Paragraph("BRABANT-SCHELDE KREDIETBANK NV | OPERATIONS CHARTER BSK-OPS-2026-11", h2),
+        Paragraph("Regional Collections Centers, External Bailiff Panels, and Credit-Guarantee Governance", h1),
         Paragraph(
-            "Originally Issued: 2024-01-12 | Updated: 2026-10-26 | Authority: Jari Makinen, Enterprise Data and Core Systems",
+            "Issued: 2026-12-14 | Authority: Wouter Maertens, Director of Credit Recovery Operations | Antwerp, Belgium",
             body,
         ),
-        Spacer(1, 2.5),
-        Paragraph("1. Core Ledger Identifier and Date Format Migration", h2),
+        Spacer(1, 3.0),
+        Paragraph("1. Regional Collections Center Structure", h2),
         Paragraph(
-            "1.1 Effective 1 January 2024, Savo-Karjala Osuusluotto transitioned its regional distressed-loan ledgers, "
-            "bundled settlement archives, and district-court enforcement records from legacy numeric pool codes "
-            "(SK-P1 through SK-P7) and legacy district court office codes (KO-01 through KO-07) to regional canonical "
-            "identifiers. Date entries posted prior to 1 January 2024 retain European DD-MM-YYYY formatting, whereas "
-            "entries posted from 1 January 2024 onward use ISO YYYY-MM-DD formatting.",
+            "1.1 Brabant-Schelde Kredietbank NV services its Belgian distressed retail and micro-SME installment-credit "
+            "portfolios through four shared regional collections centers. Each regional center shares back-office "
+            "administration, case-management staff, judicial bailiff panels, and general ledger expense reporting "
+            "across its assigned regional portfolios.",
+            body,
+        ),
+        Paragraph(
+            "1.2 During the 2024 through 2026 operating period, the Antwerp regional center (CC-ANTWERP) serviced both "
+            "the active Antwerp North &amp; Port portfolio (ANTW-NOORD) and the closed Kempen legacy runoff portfolio "
+            "(RUNOFF-KEM). Because RUNOFF-KEM is held to maturity in run-off, it is excluded from external debt-buyer "
+            "bidding for 2027 while remaining part of CC-ANTWERP's historical shared operating base.",
             body,
         ),
         Spacer(1, 2.0),
         KeepTogether([
-            Paragraph("1.2 Regional Credit Pool and District Court Directory (Alphabetical)", h2),
+            Paragraph("1.3 Regional Center Portfolio Assignments", h2),
             _grid([
-                ["Legacy Pool", "Canonical Pool", "Regional Credit Pool", "Legacy Court", "Canonical Court", "District Court Office"],
-                ["SK-P1", "JOEN-KARJ", "Joensuu North Karelia Pool", "KO-01", "CAR-JOE", "North Karelia District Court"],
-                ["SK-P2", "JYVA-KESK", "Jyvaskyla Central Finland Pool", "KO-02", "CAR-JYV", "Central Finland District Court"],
-                ["SK-P3", "KOUV-KYMI", "Kouvola Kymenlaakso Pool", "KO-03", "CAR-KOU", "Kymenlaakso District Court"],
-                ["SK-P4", "KUOP-SAVO", "Kuopio North Savo Pool", "KO-04", "CAR-KUO", "North Savo District Court"],
-                ["SK-P5", "PORI-SATA", "Pori Satakunta Pool", "KO-05", "CAR-POR", "Satakunta District Court"],
-                ["SK-P6", "TAMP-PIRK", "Tampere Pirkanmaa Pool", "KO-06", "CAR-TMP", "Pirkanmaa District Court"],
-                ["SK-P7", "VAAS-POHJ", "Vaasa Ostrobothnia Pool", "KO-07", "CAR-VAA", "Ostrobothnia District Court"],
-            ], [20, 24, 44, 20, 22, 46], cell, hdr),
+                ["Cost Center", "Operating Hub", "Operations Lead", "Assigned Portfolios", "2027 Sale Scope"],
+                ["CC-WALLONIA", "Liege", "Nathalie Deckers", "LUIK-MAAS, CHAR-SAMB", "Both Active"],
+                ["CC-FLANDERS-W", "Ghent", "Magda Verbist", "GENT-LEIE, BRUG-KUST", "Both Active"],
+                ["CC-BRABANT", "Leuven", "Thomas Devos", "LEUV-BRAB, NAMU-ARDE", "Both Active"],
+                ["CC-ANTWERP", "Antwerp", "Wouter Maertens", "ANTW-NOORD, RUNOFF-KEM", "ANTW-NOORD Only"],
+            ], [30, 22, 32, 54, 38], cell, hdr),
         ]),
         Spacer(1, 3.0),
-        Paragraph("2. Operational Data Feeds in the October 2026 Archive", h2),
+        Paragraph("2. Public Credit-Guarantee Partners and Servicing Administration", h2),
         Paragraph(
-            "2.1 The distressed-account ledger contains semi-annual historical snapshots from 2022 through June 2026 "
-            "alongside active delinquent accounts as of 2026-10-31. Closed multi-loan workout settlement packages are "
-            "recorded at the settlement-bundle level alongside their constituent loan schedules and Land Registry "
-            "(Kiinteistorekisteri) bearer mortgage deed extracts.",
+            "2.1 Eligible micro-SME and commercial installment facilities across Brabant-Schelde Kredietbank's "
+            "Belgian regions may carry partial third-party credit guarantees issued by three public guarantee bodies: "
+            "VLAIO-KMO (Flanders regional guarantee agency), SOWALFIN-REG (Wallonia regional guarantee agency), and "
+            "FED-GARANTIE (federal participation fund). Because regional guarantee eligibility follows the borrower's "
+            "registered enterprise seat rather than the originating branch cluster, multi-region commercial accounts "
+            "in any portfolio may hold certificates from any of the three agencies. Under each agency's framework "
+            "agreement, covered facilities undergo periodic administrative compliance refreshes and formal claim "
+            "submission prior to guarantee payout.",
             body,
         ),
         Paragraph(
-            "2.2 National Enforcement Authority (Ulosottolaitos) payroll-garnishment receipts are remitted and "
-            "archived by employer business identifier (Y-tunnus) and calendar month alongside quarterly debtor "
-            "creditor-docket extracts. District-court monthly docket summaries track filings, final auction "
-            "settlements, and combined pending inventory, while the court statutory fee ledger logs periodic billing "
-            "invoices by statutory tariff category alongside the 2021 baseline court census. General banking "
-            "administration exports (branch ATM cash servicing, cooperative member shareholder meetings, and "
-            "headquarters software license inventories) are archived separately under corporate operations.",
+            "2.2 Following the core-ledger harmonization completed in early 2024, internal reporting standardized "
+            "regional portfolio identifiers across Belgium while retaining historical regional code mappings for "
+            "audit traceability. Enforcement actions follow Belgian civil procedure through accredited local "
+            "gerechtsdeurwaarders (judicial bailiffs) operating under regional service panels.",
             body,
         ),
     ]
     officepdf.build(
-        os.path.join(out_dir, "Core_Banking_Migration_Note_2024.pdf"),
+        os.path.join(out_dir, "BSK_Collections_Operations_Charter_2026.pdf"),
         story2,
-        title="Savo-Karjala Osuusluotto Systems Cutover Note IT-2024-06",
-        author="Jari Makinen",
-        subject="Legacy Pool and Court Crosswalk, Land Registry, Enforcement Docket, and Court Fee Archive",
-        created=dt.datetime(2026, 10, 20, 10, 0, 0, tzinfo=EET),
-        modified=dt.datetime(2026, 10, 26, 11, 20, 0, tzinfo=EET),
-        header="Savo-Karjala Osuusluotto | Systems Note IT-2024-06",
-        footer="Enterprise Data & Core Systems | Updated 2026-10-26",
+        title="BSK Operations Charter BSK-OPS-2026-11: Regional Collections Centers and Guarantee Governance",
+        author="Wouter Maertens",
+        subject="Regional Collections Center Governance and Credit-Guarantee Partners",
+        created=dt.datetime(2026, 12, 14, 10, 5, 0, tzinfo=CET),
+        modified=dt.datetime(2026, 12, 14, 16, 48, 0, tzinfo=CET),
+        header="Brabant-Schelde Kredietbank NV | Operations Charter BSK-OPS-2026-11",
+        footer="Credit Recovery Operations | Antwerp, Belgium | 2026-12-14",
         producer="LibreOffice 24.2",
     )
-    print("Generated 2 ag_task12 v2 PDFs via officepdf.build.")
+
+    # 3. Banking Distractor #3: Retail Branch Cash Vault Audit Summary (clearly out of scope)
+    story3 = [
+        Paragraph("BRABANT-SCHELDE KREDIETBANK NV | RETAIL OPERATIONS CONTROL", h2),
+        Paragraph("2026 Retail Branch Physical Cash-Vault Count Summary", h1),
+        Paragraph(
+            "Issued: 2026-12-21 | Authority: Anne Janssens, Retail Branch Operations Control | Ghent, Belgium",
+            body,
+        ),
+        Spacer(1, 3.0),
+        Paragraph(
+            "Annual physical cash-vault count audits were completed across all eighteen Belgian retail branches during "
+            "Q4 2026 in accordance with National Bank of Belgium retail cash-handling controls. All eighteen branches "
+            "closed within the EUR 500 physical variance tolerance.",
+            body,
+        ),
+        Spacer(1, 2.0),
+        _grid([
+            ["Regional Retail Cluster", "Branches Audited", "Mean Vault Balance (EUR)", "Count Variance (EUR)", "Audit Status"],
+            ["Antwerp & Campine", "5", "412,800", "+40.00", "Closed - Clean"],
+            ["East & West Flanders", "5", "386,450", "-20.00", "Closed - Clean"],
+            ["Brussels & Brabant", "4", "498,200", "0.00", "Closed - Clean"],
+            ["Liege, Hainaut & Namur", "4", "341,900", "+15.00", "Closed - Clean"],
+        ], [48, 28, 40, 32, 28], cell, hdr),
+    ]
+    officepdf.build(
+        os.path.join(out_dir, "BSK_Branch_Cash_Vault_Audit_2026.pdf"),
+        story3,
+        title="2026 Retail Branch Physical Cash-Vault Count Summary",
+        author="Anne Janssens",
+        subject="Retail Branch Physical Cash-Vault Audit 2026",
+        created=dt.datetime(2026, 12, 21, 8, 40, 0, tzinfo=CET),
+        modified=dt.datetime(2026, 12, 21, 13, 15, 0, tzinfo=CET),
+        header="Brabant-Schelde Kredietbank NV | Retail Operations Control",
+        footer="Retail Branch Control | Ghent, Belgium | 2026-12-21",
+        producer="LibreOffice 24.2",
+    )
+
+    print("Generated 3 ag_task12 v3 PDFs via officepdf.build.")
 
 
 if __name__ == "__main__":

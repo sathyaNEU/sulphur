@@ -1,816 +1,1056 @@
 #!/usr/bin/env python3
-"""Blind end-to-end statistical solver reading ONLY shipped files under ag_task12/target/."""
+"""Independent blind solver for ag_task12 v3 reading strictly from target/ (zero imports from core.py)."""
 import csv
 import datetime as dt
-import math
 import os
 from collections import defaultdict
 
 import numpy as np
 import openpyxl
-from scipy.optimize import least_squares
+from scipy.optimize import least_squares, linprog, minimize
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-TARGET_DIR = os.path.join(TASK_DIR, "target")
 
-POOLS = [
-    "JOEN-KARJ", "JYVA-KESK", "KOUV-KYMI", "KUOP-SAVO",
-    "PORI-SATA", "TAMP-PIRK", "VAAS-POHJ",
-]
-ASSET_CLASSES = ["RESIDENTIAL_APT", "COMMERCIAL_RETAIL", "LIGHT_INDUSTRIAL", "TIMBERLAND"]
-CLS_IDX = {c: i for i, c in enumerate(ASSET_CLASSES)}
-SECTORS = ["MANUFACTURING", "TIMBER_FORESTRY", "RETAIL_HOSPITALITY", "PUBLIC_SERVICES"]
-SEC_IDX = {s: i for i, s in enumerate(SECTORS)}
-
-HURDLE_SALE = 32.0
-HURDLE_LEGAL = 52.0
-HORIZON_M = 24
+BASE_DATE = dt.date(2023, 12, 31)
+DAYS_PER_MO = 30.4375
+HURDLE_BUFFER_PP = 2.50
+SCHEMES = ["VLAIO-KMO", "SOWALFIN-REG", "FED-GARANTIE"]
+SCHEME_IDX = {s: i for i, s in enumerate(SCHEMES)}
 
 
-def tier_of(val):
-    if val >= HURDLE_LEGAL:
-        return "Internal Legal"
-    if val >= HURDLE_SALE:
-        return "Hybrid Agency"
-    return "External Sale"
+def _parse_iso(s):
+    y, m, d = s.split("-")
+    return dt.date(int(y), int(m), int(d))
 
 
-def parse_date(s):
-    s = s.strip()
-    if len(s) == 10 and s[4] == "-":
-        return dt.date(int(s[:4]), int(s[5:7]), int(s[8:10]))
-    if len(s) == 10 and s[2] == "-":
-        return dt.date(int(s[6:10]), int(s[3:5]), int(s[:2]))
-    raise ValueError(f"Unrecognized date format: {s}")
+def _ym_idx(s):
+    y, m, _ = s.split("-")
+    return (int(y) - 2024) * 12 + (int(m) - 1)
 
 
-def pv_two_stage(mu_a, mu_b, r=0.005, h=HORIZON_M):
-    mu_a = max(1e-5, float(mu_a))
-    mu_b = max(1e-5, float(mu_b))
-    if abs(mu_a - mu_b) < 1e-6:
-        m = 0.5 * (mu_a + mu_b)
-        x = m + r
-        return float((m / x) ** 2 * (1.0 - math.exp(-h * x) * (1.0 + h * x)))
-    t1 = (1.0 - math.exp(-h * (mu_a + r))) / (mu_a + r)
-    t2 = (1.0 - math.exp(-h * (mu_b + r))) / (mu_b + r)
-    return float((mu_a * mu_b / (mu_b - mu_a)) * (t1 - t2))
+def _cont_m(s):
+    return (_parse_iso(s) - BASE_DATE).days / DAYS_PER_MO
 
 
-def pv_one_stage(v, r=0.005, h=HORIZON_M):
-    v = max(1e-5, float(v))
-    return float((v / (v + r)) * (1.0 - math.exp(-h * (v + r))))
+def load_pack(target_dir=None, dedup=True):
+    """Load and conform all 13 operational files strictly from target_dir."""
+    tdir = target_dir or os.path.join(TASK_DIR, "target")
 
-
-def waterfall_payout(ead, v_app, p_prior, cls_idx, alpha, unsec):
-    gross = alpha[cls_idx] * v_app
-    avail = np.maximum(0.0, gross - p_prior)
-    coll = np.minimum(ead, avail)
-    defic = np.maximum(0.0, ead - coll)
-    return coll + unsec * defic
-
-
-def garn_monthly(wage, etuoik, savo_claim, other_ord, sec_idx, gamma):
-    surplus = np.maximum(0.0, gamma[sec_idx] * wage - etuoik)
-    share = savo_claim / np.maximum(1e-9, savo_claim + other_ord)
-    return surplus * share
-
-
-def load_pack(target_dir=TARGET_DIR):
-    # 1. Master workbook (Credit_Pool_Register, Pool_Court_Crosswalk, District_Court_Census_2021)
-    wb = openpyxl.load_workbook(os.path.join(target_dir, "regional_credit_pool_master.xlsx"), data_only=True)
-    ws_reg = wb["Credit_Pool_Register"]
-    hdr1 = [c.value for c in ws_reg[1]]
-    pools = {}
-    draft_excl = 0
-    for row in ws_reg.iter_rows(min_row=2, values_only=True):
-        if not any(row):
-            continue
-        rec = dict(zip(hdr1, row))
-        if rec["register_status"] != "ACTIVE":
-            draft_excl += 1
-            continue
-        p = rec["pool_code"]
-        pools[p] = {
-            "pool_code": p,
-            "pool_name": rec["pool_name"],
-            "region": rec["region"],
-            "court_code": rec["court_district_code"],
-            "active_accounts": int(rec["active_accounts_oct2026"]),
-            "active_ead_eur_m": float(rec["active_ead_eur_m"]),
-            "monthly_r": float(rec["monthly_discount_rate"]),
-        }
-
-    ws_cw = wb["Pool_Court_Crosswalk"]
-    hdr2 = [c.value for c in ws_cw[1]]
-    pool_map = {}
-    court_map = {}
-    for row in ws_cw.iter_rows(min_row=2, values_only=True):
-        if not any(row):
-            continue
-        rec = dict(zip(hdr2, row))
-        pool_map[rec["legacy_pool_code"]] = rec["canonical_pool_code"]
-        pool_map[rec["canonical_pool_code"]] = rec["canonical_pool_code"]
-        court_map[rec["legacy_court_code"]] = rec["canonical_court_code"]
-        court_map[rec["canonical_court_code"]] = rec["canonical_court_code"]
-
-    ws_cen = wb["District_Court_Census_2021"]
-    hdr3 = [c.value for c in ws_cen[1]]
-    court_census = {}
-    court_to_pool = {pools[p]["court_code"]: p for p in pools}
-    for row in ws_cen.iter_rows(min_row=2, values_only=True):
-        if not any(row):
-            continue
-        rec = dict(zip(hdr3, row))
-        cc = rec["court_district_code"]
-        p = court_to_pool[cc]
-        pools[p]["court_name"] = rec["court_name"]
-        court_census[p] = {
-            "court_code": cc,
-            "court_name": rec["court_name"],
-            "qa_init": int(rec["stage_a_pending_cases"]),
-            "qb_init": int(rec["stage_b_pending_cases"]),
-            "writ_fee": int(rec["writ_intake_fee_eur"]),
-            "auction_fee": int(rec["auction_order_fee_eur"]),
-        }
-
-    monthly_r = pools[POOLS[0]]["monthly_r"]
-    annuity_24m = (1.0 - math.exp(-monthly_r * HORIZON_M)) / monthly_r
-
-    # 2. Land Registry bearer mortgage deeds: group by parcel_id -> (appraised_value, list of (rank, face))
-    parcel_val = {}
-    parcel_deeds = defaultdict(list)
-    deed_rows = 0
-    deed_legacy_dates = 0
-    with open(os.path.join(target_dir, "kiinteistorekisteri_mortgage_deeds_2021_2026.csv"), newline="", encoding="utf-8") as f:
+    # 1. Crosswalk
+    legacy_map = {}
+    book_to_cc = {}
+    book_names = {}
+    active_books = []
+    all_books = []
+    with open(os.path.join(tdir, "book_code_crosswalk.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            deed_rows += 1
-            if r["registration_date"][2] == "-":
-                deed_legacy_dates += 1
-            par = r["parcel_id"]
-            parcel_val[par] = float(r["appraised_parcel_value_eur_k"])
-            parcel_deeds[par].append((int(r["deed_rank"]), float(r["deed_face_eur_k"]), r["deed_holder_type"]))
+            cb = r["canonical_book_code"]
+            legacy_map[r["legacy_book_code"]] = cb
+            legacy_map[cb] = cb
+            book_to_cc[cb] = r["cost_center_id"]
+            book_names[cb] = r["book_name"]
+            all_books.append(cb)
+            if r["portfolio_status"] == "ACTIVE_2027":
+                active_books.append(cb)
 
-    def _prior_deeds(par, savo_rank):
-        return sum(face for rk, face, _ in parcel_deeds[par] if rk < savo_rank)
+    cc_to_books = defaultdict(list)
+    for b in all_books:
+        cc_to_books[book_to_cc[b]].append(b)
 
-    # 3. Delinquent Account Ledger (filter ACTIVE_DISTRESSED as of 2026-10-31)
-    active_by_bor = {}
-    active_by_pool = {p: {"ead": [], "v_app": [], "p_prior": [], "cls": [], "sec": [], "wage": [], "other_ord": [], "etuoik": [], "bor": []} for p in POOLS}
-    ledger_rows = 0
-    ledger_legacy_rows = 0
-    active_count = 0
-    with open(os.path.join(target_dir, "delinquent_account_ledger_2022_2026.csv"), newline="", encoding="utf-8") as f:
+    # 2. Binding external bids (drop DRAFT_2026)
+    wb_bid = openpyxl.load_workbook(os.path.join(tdir, "portfolio_bids_and_schedules_2027.xlsx"), data_only=True)
+    ws_bid = wb_bid["External_Bid_Schedule"]
+    hdr_b = [c.value for c in ws_bid[1]]
+    bids = {}
+    draft_bids_dropped = 0
+    for row in ws_bid.iter_rows(min_row=2, values_only=True):
+        rec = dict(zip(hdr_b, row))
+        if rec["schedule_status"] == "BINDING_2027":
+            bids[rec["book_code"]] = float(rec["external_bid_pct_face"])
+        else:
+            draft_bids_dropped += 1
+    hurdles = {b: bids[b] + HURDLE_BUFFER_PP for b in active_books}
+
+    # 3. Borrower credit master (Dec-2026 active accounts)
+    acct_meta = {}
+    accts_by_book = defaultdict(list)
+    with open(os.path.join(tdir, "borrower_credit_master_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            ledger_rows += 1
-            if r["pool_code"].startswith("SK-P"):
-                ledger_legacy_rows += 1
-            if r["account_status"] != "ACTIVE_DISTRESSED":
-                continue
-            active_count += 1
-            p = pool_map[r["pool_code"]]
-            par = r["parcel_id"]
-            srk = int(r["savo_deed_rank"])
-            rec = {
-                "pool": p, "bor": r["borrower_id"], "ead": float(r["ead_eur_k"]),
-                "v_app": parcel_val[par], "p_prior": _prior_deeds(par, srk),
-                "cls": CLS_IDX[r["asset_class"]], "sec": SEC_IDX[r["employer_sector"]],
-                "wage": float(r["orig_monthly_net_wage_eur"]),
-            }
-            active_by_bor[r["borrower_id"]] = rec
+            aid = r["account_id"]
+            b = r["book_code"]
+            rec = dict(
+                account_id=aid,
+                book=b,
+                lp_ym=_ym_idx(r["last_payment_date_prior_transfer"]),
+                is_sal=(r["employment_segment"] == "SALARIED"),
+                face=float(r["face_balance_eur"]),
+            )
+            acct_meta[aid] = rec
+            accts_by_book[b].append(aid)
 
-    # 4. Ulosottolaitos Creditor Docket (2024-Q1..2026-Q4 GARNISHMENT_PANEL + ACTIVE_BOOK 2026-10-31)
-    q_to_idx = {f"{y}-Q{q}": (y - 2024) * 4 + (q - 1) for y in (2024, 2025, 2026) for q in (1, 2, 3, 4)}
-    docket_rows = 0
-    panel_workers = {}
-    panel_other = defaultdict(dict)
-    panel_etuoik = defaultdict(dict)
-    with open(os.path.join(target_dir, "ulosotto_creditor_docket_2024_2026.csv"), newline="", encoding="utf-8") as f:
+    # 4. Raw 36-month payment tape (dedup on tape_id, map Q1-2024 legacy codes)
+    seen_tape = set()
+    tape_raw = 0
+    tape_dups = 0
+    tape_legacy_mapped = 0
+    paid_lookup = {}
+    first_t_by_acct = {}
+    with open(os.path.join(tdir, "account_monthly_payment_tape_2024_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            docket_rows += 1
-            if r["record_scope"] == "ACTIVE_BOOK":
-                rec = active_by_bor[r["borrower_id"]]
-                p = rec["pool"]
-                ap = active_by_pool[p]
-                ap["bor"].append(rec["bor"])
-                ap["ead"].append(rec["ead"])
-                ap["v_app"].append(rec["v_app"])
-                ap["p_prior"].append(rec["p_prior"])
-                ap["cls"].append(rec["cls"])
-                ap["sec"].append(rec["sec"])
-                ap["wage"].append(rec["wage"])
-                ap["other_ord"].append(float(r["other_ordinary_claims_eur_k"]))
-                ap["etuoik"].append(float(r["super_priority_monthly_eur"]))
-            else:
-                wid = r["borrower_id"]
-                qi = q_to_idx[r["docket_quarter"]]
-                if wid not in panel_workers:
-                    panel_workers[wid] = (
-                        r["employer_ytunnus"],
-                        POOLS.index(pool_map[r["pool_code"]]),
-                        SEC_IDX[r["employer_sector"]],
-                        float(r["orig_monthly_net_wage_eur"]),
-                        float(r["savo_claim_eur_k"]),
-                    )
-                panel_other[qi][wid] = float(r["other_ordinary_claims_eur_k"])
-                panel_etuoik[qi][wid] = float(r["super_priority_monthly_eur"])
+            tape_raw += 1
+            tid = r["tape_id"]
+            if dedup:
+                if tid in seen_tape:
+                    tape_dups += 1
+                    continue
+                seen_tape.add(tid)
+            raw_b = r["book_code"]
+            if raw_b.startswith("BSK-R"):
+                tape_legacy_mapped += 1
+            aid = r["account_id"]
+            t = _ym_idx(r["month_end_date"])
+            cash = float(r["cash_received_eur"])
+            paid_lookup[(aid, t)] = paid_lookup.get((aid, t), 0.0) + cash
+            if aid not in first_t_by_acct or t < first_t_by_acct[aid]:
+                first_t_by_acct[aid] = t
 
-    for p in POOLS:
-        ap = active_by_pool[p]
-        for k in ("ead", "v_app", "p_prior", "wage", "other_ord", "etuoik"):
-            ap[k] = np.array(ap[k], dtype=float)
-        for k in ("cls", "sec"):
-            ap[k] = np.array(ap[k], dtype=int)
+    # Reconstruct exact account-month silence spells d_mat and paid_mat strictly from dates + tape
+    s1_accounts = []
+    for b in active_books:
+        aids = accts_by_book[b]
+        n = len(aids)
+        faces = np.array([acct_meta[aid]["face"] for aid in aids], dtype=float)
+        is_sal = np.array([acct_meta[aid]["is_sal"] for aid in aids], dtype=bool)
+        paid_mat = np.zeros((n, 36), dtype=float)
+        d_mat = np.full((n, 36), -1, dtype=int)
+        d_dec26 = np.zeros(n, dtype=int)
 
-    # 5. Settlement Bundles & Manifest (S1)
-    bundle_idx = {}
-    b_pool_idx, b_month, b_ead, b_cash = [], [], [], []
-    bundle_legacy_rows = 0
-    with open(os.path.join(target_dir, "settlement_bundle_ledger_2022_2026.csv"), newline="", encoding="utf-8") as f:
+        for i, aid in enumerate(aids):
+            t0 = first_t_by_acct[aid]
+            lp_ym = acct_meta[aid]["lp_ym"]
+            d_cur = max(0, (t0 - lp_ym) - 1)
+            for t in range(t0, 36):
+                d_mat[i, t] = d_cur
+                amt = paid_lookup.get((aid, t), 0.0)
+                paid_mat[i, t] = amt
+                d_cur = 0 if amt > 0.0 else d_cur + 1
+            d_dec26[i] = min(d_cur, 60)
+
+        s1_accounts.append(dict(
+            book=b, n=n, aids=aids, faces=faces, is_sal=is_sal,
+            paid_mat=paid_mat, d_mat=d_mat, d_dec26=d_dec26,
+            face_tot=float(faces.sum()),
+            cash_2026_pct=100.0 * float(paid_mat[:, 24:36].sum()) / float(faces.sum()),
+        ))
+
+    # Reconcile official monthly cash summary against deduplicated tape (2024-2026)
+    max_cash_recon_diff = 0.0
+    s1_by_book = {a["book"]: a for a in s1_accounts}
+    with open(os.path.join(tdir, "monthly_book_cash_collections_2023_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            bid = r["bundle_id"]
-            bundle_idx[bid] = len(b_cash)
-            if r["pool_code"].startswith("SK-P"):
-                bundle_legacy_rows += 1
-            cd = parse_date(r["close_date"])
-            b_pool_idx.append(POOLS.index(pool_map[r["pool_code"]]))
-            b_month.append((cd.year - 2022) * 12 + (cd.month - 1))
-            b_ead.append(float(r["bundle_gross_ead_eur_k"]))
-            b_cash.append(float(r["bundle_net_cash_eur_k"]))
+            t = _ym_idx(r["month_end_date"])
+            if 0 <= t < 36:
+                b = r["book_code"]
+                a = s1_by_book[b]
+                tape_sum = float(a["paid_mat"][a["d_mat"][:, t] >= 0, t].sum())
+                diff = abs(tape_sum - float(r["total_cash_collected_eur"]))
+                if diff > max_cash_recon_diff:
+                    max_cash_recon_diff = diff
 
-    bl_bid, bl_cls, bl_ead, bl_v, bl_prior = [], [], [], [], []
-    with open(os.path.join(target_dir, "closed_bundle_loan_schedule_2022_2026.csv"), newline="", encoding="utf-8") as f:
+    # 5. Shared-center GL expense & budget workbook
+    s2_cc_gl_obs = {cc: np.zeros(36, dtype=float) for cc in cc_to_books}
+    with open(os.path.join(tdir, "gl_collections_expense_2024_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            par = r["parcel_id"]
-            srk = int(r["savo_deed_rank"])
-            bl_bid.append(bundle_idx[r["bundle_id"]])
-            bl_cls.append(CLS_IDX[r["asset_class"]])
-            bl_ead.append(float(r["ead_eur_k"]))
-            bl_v.append(parcel_val[par])
-            bl_prior.append(_prior_deeds(par, srk))
+            t = _ym_idx(r["month_end_date"])
+            s2_cc_gl_obs[r["cost_center_id"]][t] = float(r["direct_servicing_and_legal_eur"])
 
-    n_b = len(b_cash)
-    bl_bid = np.array(bl_bid, dtype=int)
-    bl_cls = np.array(bl_cls, dtype=int)
-    bl_ead = np.array(bl_ead, dtype=float)
-    bl_v = np.array(bl_v, dtype=float)
-    bl_prior = np.array(bl_prior, dtype=float)
-    b_total_v = np.bincount(bl_bid, weights=bl_v, minlength=n_b)
-    b_total_prior = np.bincount(bl_bid, weights=bl_prior, minlength=n_b)
+    wb_b = openpyxl.load_workbook(os.path.join(tdir, "collections_budget_allocation_2026.xlsx"), data_only=True)
+    ws_st = wb_b["Monthly_Open_Stock_2024_2026"]
+    hdr_st = [c.value for c in ws_st[1]]
+    stock_sheet = {b: np.zeros(36, dtype=int) for b in all_books}
+    for row in ws_st.iter_rows(min_row=2, values_only=True):
+        rec = dict(zip(hdr_st, row))
+        stock_sheet[rec["book_code"]][_ym_idx(rec["month_end_date"])] = int(rec["open_account_stock"])
 
-    bundles = {
-        "n_bundles": n_b, "n_manifest": len(bl_ead),
-        "b_pool_idx": np.array(b_pool_idx, dtype=int),
-        "b_month": np.array(b_month, dtype=int),
-        "b_total_ead": np.array(b_ead, dtype=float),
-        "b_obs_cash": np.array(b_cash, dtype=float),
-        "b_total_v": b_total_v, "b_total_prior": b_total_prior,
-        "b_id": bl_bid, "bl_cls": bl_cls, "bl_ead": bl_ead, "bl_v": bl_v, "bl_p_prior": bl_prior,
-    }
-
-    # 6. Employer Garnishment Batches (S2)
-    emp_list = sorted({v[0] for v in panel_workers.values()})
-    emp_to_idx = {e: i for i, e in enumerate(emp_list)}
-    n_emp = len(emp_list)
-    w_ids = sorted(panel_workers.keys())
-    n_w = len(w_ids)
-    w_emp = np.array([emp_to_idx[panel_workers[w][0]] for w in w_ids], dtype=int)
-    w_pool = np.array([panel_workers[w][1] for w in w_ids], dtype=int)
-    w_sec = np.array([panel_workers[w][2] for w in w_ids], dtype=int)
-    w_wage = np.array([panel_workers[w][3] for w in w_ids], dtype=float)
-    w_ead = np.array([panel_workers[w][4] for w in w_ids], dtype=float)
-
-    n_q = 12
-    w_other_q = np.zeros((n_q, n_w))
-    w_etuoik_q = np.zeros((n_q, n_w))
-    for q in range(n_q):
-        for i, wid in enumerate(w_ids):
-            w_other_q[q, i] = panel_other[q][wid]
-            w_etuoik_q[q, i] = panel_etuoik[q][wid]
-
-    n_gm = 34
-    batch_remit = np.zeros((n_gm, n_emp))
-    emp_pool_idx = np.zeros(n_emp, dtype=int)
-    garn_batch_rows = 0
-    with open(os.path.join(target_dir, "employer_garnishment_batches_2024_2026.csv"), newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            garn_batch_rows += 1
-            ei = emp_to_idx[r["employer_ytunnus"]]
-            y, mo = int(r["remittance_month"][:4]), int(r["remittance_month"][5:7])
-            mi = (y - 2024) * 12 + (mo - 1)
-            batch_remit[mi, ei] = float(r["batch_remitted_eur"])
-            emp_pool_idx[ei] = POOLS.index(pool_map[r["pool_code"]])
-
-    batch_savo_ead = np.bincount(w_emp, weights=w_ead, minlength=n_emp)
-    # Empirical employer ETUOIK intensity (mean worker ETUOIK share across quarters -> purely observable!)
-    w_et_flag_mean = np.mean((w_etuoik_q > 0.0).astype(float), axis=0)
-    emp_et_share = np.bincount(w_emp, weights=w_et_flag_mean, minlength=n_emp) / np.maximum(1.0, np.bincount(w_emp, minlength=n_emp))
-
-    garn = {
-        "n_emp": n_emp, "n_gmonths": n_gm, "n_q": n_q, "n_workers": n_w,
-        "emp_pool_idx": emp_pool_idx, "emp_et_share": emp_et_share,
-        "w_emp": w_emp, "w_pool": w_pool, "w_sec": w_sec, "w_ead": w_ead, "w_wage": w_wage,
-        "w_other_q": w_other_q, "w_etuoik_q": w_etuoik_q,
-        "batch_remit": batch_remit, "batch_savo_ead": batch_savo_ead,
-    }
-
-    # 7. District-Court Monthly Dockets & Statutory Fee Ledger (S3)
-    court_mo = {p: {} for p in POOLS}
-    court_mo_rows = 0
-    court_legacy_rows = 0
-    with open(os.path.join(target_dir, "district_court_monthly_dockets_2022_2026.csv"), newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            court_mo_rows += 1
-            if r["court_district_code"].startswith("KO-"):
-                court_legacy_rows += 1
-            cc = court_map[r["court_district_code"]]
-            p = court_to_pool[cc]
-            court_mo[p][r["month_ym"]] = {
-                "arr": int(r["new_writs_filed"]),
-                "bout": int(r["final_auctions_settled"]),
-                "qtot": int(r["month_end_total_pending_dockets"]),
-            }
-
-    fee_a2b = {p: defaultdict(int) for p in POOLS}
-    fee_writ = {p: defaultdict(int) for p in POOLS}
-    fee_rows = 0
-    fee_legacy_rows = 0
-    with open(os.path.join(target_dir, "court_statutory_fee_ledger_2022_2026.tsv"), newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f, delimiter="\t"):
-            fee_rows += 1
-            if r["court_district_code"].startswith("KO-"):
-                fee_legacy_rows += 1
-            cc = court_map[r["court_district_code"]]
-            p = court_to_pool[cc]
-            id_dt = parse_date(r["invoice_date"])
-            ym = f"{id_dt.year:04d}-{id_dt.month:02d}"
-            cnt = int(r["case_count"])
-            if r["fee_type"] == "AUCTION_ORDER":
-                fee_a2b[p][ym] += cnt
-            elif r["fee_type"] == "WRIT_INTAKE":
-                fee_writ[p][ym] += cnt
-
-    courts = {}
-    yms = sorted(court_mo[POOLS[0]].keys())
-    for p in POOLS:
-        cen = court_census[p]
-        arr = np.array([court_mo[p][ym]["arr"] for ym in yms], dtype=int)
-        bout = np.array([court_mo[p][ym]["bout"] for ym in yms], dtype=int)
-        qtot = np.array([court_mo[p][ym]["qtot"] for ym in yms], dtype=int)
-        a2b = np.array([fee_a2b[p][ym] for ym in yms], dtype=int)
-        wchk = np.array([fee_writ[p][ym] for ym in yms], dtype=int)
-        assert np.array_equal(arr, wchk), f"WRIT_INTAKE fee mismatch on {p}"
-        qa = np.empty(len(yms), dtype=int)
-        qb = np.empty(len(yms), dtype=int)
-        qa_p, qb_p = cen["qa_init"], cen["qb_init"]
-        for t in range(len(yms)):
-            qa_p = qa_p + int(arr[t]) - int(a2b[t])
-            qb_p = qb_p + int(a2b[t]) - int(bout[t])
-            qa[t], qb[t] = qa_p, qb_p
-        assert np.array_equal(qa + qb, qtot), f"Two-stage conservation failure on {p}"
-        courts[p] = {
-            "yms": yms, "qa_init": cen["qa_init"], "qb_init": cen["qb_init"],
-            "arr": arr, "a2b": a2b, "bout": bout, "qa": qa, "qb": qb, "qtot": qtot,
-        }
-
-    controls = {
-        "d6_active_pools": len(pools),
-        "d6_draft_rows_excluded": draft_excl,
-        "ledger_rows": ledger_rows,
-        "ledger_active_accounts": active_count,
-        "ledger_legacy_rows": ledger_legacy_rows,
-        "deed_rows": deed_rows,
-        "deed_legacy_dates": deed_legacy_dates,
-        "bundle_rows": n_b,
-        "bundle_legacy_rows": bundle_legacy_rows,
-        "manifest_rows": len(bl_ead),
-        "garn_batch_rows": garn_batch_rows,
-        "docket_rows": docket_rows,
-        "court_mo_rows": court_mo_rows,
-        "court_legacy_rows": court_legacy_rows,
-        "fee_rows": fee_rows,
-        "fee_legacy_rows": fee_legacy_rows,
-    }
-
-    return {
-        "pools": pools, "active": active_by_pool, "bundles": bundles, "garn": garn,
-        "courts": courts, "monthly_r": monthly_r, "annuity_24m": annuity_24m, "controls": controls,
-    }
-
-
-def estimate_s1(data, mode="golden"):
-    b = data["bundles"]
-    b_id = b["b_id"]
-    n_b = b["n_bundles"]
-    obs = b["b_obs_cash"]
-    b_ead = b["b_total_ead"]
-
-    def _pred_b(theta):
-        lp = waterfall_payout(b["bl_ead"], b["bl_v"], b["bl_p_prior"], b["bl_cls"], theta[:4], theta[4])
-        return np.bincount(b_id, weights=lp, minlength=n_b)
-
-    if mode in ("golden", "nls_rel", "nls_unwt", "huber", "soft_l1", "lad_l1", "recent_36m", "trimmed_5pct"):
-        bmask = (b["b_month"] >= 22) if mode == "recent_36m" else np.ones(n_b, dtype=bool)
-        w_scale = np.ones(n_b) if mode == "nls_unwt" else b_ead
-        loss_fn = "huber" if mode == "huber" else ("soft_l1" if mode in ("soft_l1", "lad_l1") else "linear")
-        fsc = 0.003 if mode == "lad_l1" else 0.05
-
-        def _res(theta):
-            r = (_pred_b(theta)[bmask] - obs[bmask]) / w_scale[bmask]
-            if mode == "trimmed_5pct":
-                q95 = np.quantile(np.abs(r), 0.95)
-                r = np.where(np.abs(r) <= q95, r, 0.0)
-            return r
-
-        opt = least_squares(
-            _res, x0=np.array([0.65, 0.65, 0.65, 0.65, 0.05]),
-            bounds=([0.10, 0.10, 0.10, 0.10, 0.0], [1.0, 1.0, 1.0, 1.0, 0.40]),
-            loss=loss_fn, f_scale=fsc,
+    ws_fin = wb_b["Finance_Budget_Allocation_2026"]
+    hdr_fin = [c.value for c in ws_fin[1]]
+    finance_alloc_2026 = {}
+    for row in ws_fin.iter_rows(min_row=2, values_only=True):
+        rec = dict(zip(hdr_fin, row))
+        finance_alloc_2026[rec["book_code"]] = dict(
+            alloc_eur=float(rec["finance_allocated_expense_2026_eur"]),
+            per_am=float(rec["allocated_eur_per_account_month"]),
+            center_gl=float(rec["center_gl_expense_2026_eur"]),
         )
-        alpha_h, unsec_h = opt.x[:4], float(opt.x[4])
-        pred_b = _pred_b(opt.x)
-        out, det = {}, {}
-        for p in POOLS:
-            ap = data["active"][p]
-            lp = waterfall_payout(ap["ead"], ap["v_app"], ap["p_prior"], ap["cls"], alpha_h, unsec_h)
-            out[p] = 100.0 * float(np.sum(lp) / np.sum(ap["ead"]))
-            det[p] = {
-                "n_active": len(ap["ead"]),
-                "total_ead_eur_m": float(np.sum(ap["ead"]) / 1000.0),
-                "prior_encumbered_ead_pct": 100.0 * float(np.sum(ap["ead"][ap["p_prior"] > 0.0]) / np.sum(ap["ead"])),
-                "mean_ltv": float(np.sum(ap["v_app"]) / np.sum(ap["ead"])),
-                "mean_prior_to_appraised_pct": 100.0 * float(np.sum(ap["p_prior"]) / np.sum(ap["v_app"])),
-            }
-        meta = {"alpha": alpha_h.tolist(), "unsec": unsec_h, "detail": det}
-    elif mode == "direct":
-        out = {p: 100.0 * float(np.sum(np.minimum(data["active"][p]["ead"], data["active"][p]["v_app"])) / np.sum(data["active"][p]["ead"])) for p in POOLS}
-        pred_b = np.bincount(b_id, weights=np.minimum(b["bl_ead"], b["bl_v"]), minlength=n_b)
-        meta = {}
-    elif mode == "reflex":
-        out, pred_b = {}, np.zeros(n_b)
-        for pi, p in enumerate(POOLS):
-            m = b["b_pool_idx"] == pi
-            r = float(np.sum(obs[m]) / np.sum(b_ead[m]))
-            out[p] = 100.0 * r
-            pred_b[m] = r * b_ead[m]
-        meta = {}
-    elif mode == "rigorous_linear_equity":
-        ne = np.minimum(b["bl_ead"], np.maximum(0.0, b["bl_v"] - b["bl_p_prior"]))
-        X = np.column_stack([np.bincount(b_id, weights=np.where(b["bl_cls"] == c, ne, 0.0), minlength=n_b) for c in range(4)] + [b_ead])
-        beta = np.linalg.lstsq(X / b_ead[:, None], obs / b_ead, rcond=None)[0]
-        pred_b = X @ beta
-        out = {}
-        for p in POOLS:
-            ap = data["active"][p]
-            ne_a = np.minimum(ap["ead"], np.maximum(0.0, ap["v_app"] - ap["p_prior"]))
-            tot = sum(beta[c] * float(np.sum(ne_a[ap["cls"] == c])) for c in range(4)) + beta[4] * float(np.sum(ap["ead"]))
-            out[p] = 100.0 * float(np.clip(tot / np.sum(ap["ead"]), 0.0, 1.0))
-        meta = {"beta": beta.tolist()}
-    elif mode == "ofs_single_alpha_no_prior":
-        def _res0(theta):
-            lp = waterfall_payout(b["bl_ead"], b["bl_v"], np.zeros_like(b["bl_p_prior"]), b["bl_cls"], theta[:4], theta[4])
-            return (np.bincount(b_id, weights=lp, minlength=n_b) - obs) / b_ead
-        opt = least_squares(_res0, x0=np.array([0.6]*4+[0.05]), bounds=([0.1]*4+[0.0], [1.0]*4+[0.4]))
-        pred_b = np.bincount(b_id, weights=waterfall_payout(b["bl_ead"], b["bl_v"], np.zeros_like(b["bl_p_prior"]), b["bl_cls"], opt.x[:4], opt.x[4]), minlength=n_b)
-        out = {p: 100.0 * float(np.sum(waterfall_payout(data["active"][p]["ead"], data["active"][p]["v_app"], np.zeros_like(data["active"][p]["p_prior"]), data["active"][p]["cls"], opt.x[:4], opt.x[4])) / np.sum(data["active"][p]["ead"])) for p in POOLS}
-        meta = {}
-    elif mode == "cutoff_clean_bundles_only":
-        clean_b = (b["b_total_prior"] / np.maximum(1.0, b["b_total_v"])) < 0.05
-        def _resc(theta):
-            lp = waterfall_payout(b["bl_ead"], b["bl_v"], b["bl_p_prior"], b["bl_cls"], theta[:4], theta[4])
-            return (np.bincount(b_id, weights=lp, minlength=n_b)[clean_b] - obs[clean_b]) / b_ead[clean_b]
-        opt = least_squares(_resc, x0=np.array([0.65]*4+[0.05]), bounds=([0.1]*4+[0.0], [1.0]*4+[0.4]))
-        pred_b = np.bincount(b_id, weights=np.minimum(b["bl_ead"], opt.x[:4][b["bl_cls"]] * np.maximum(0.0, b["bl_v"] - b["bl_p_prior"])), minlength=n_b)
-        out = {p: 100.0 * float(np.sum(np.minimum(data["active"][p]["ead"], opt.x[:4][data["active"][p]["cls"]] * np.maximum(0.0, data["active"][p]["v_app"] - data["active"][p]["p_prior"]))) / np.sum(data["active"][p]["ead"])) for p in POOLS}
-        meta = {}
-    elif mode == "over_s1":
-        # Pure empirical worst-case stress: lowest fitted asset-class realization applied to all loans with 0% unsecured recovery
-        _, _, _, gmeta = estimate_s1(data, "golden")
-        a_ov = np.full(4, float(np.min(gmeta["alpha"])))
-        pred_b = np.bincount(b_id, weights=waterfall_payout(b["bl_ead"], b["bl_v"], b["bl_p_prior"], b["bl_cls"], a_ov, 0.0), minlength=n_b)
-        out = {p: 100.0 * float(np.sum(waterfall_payout(data["active"][p]["ead"], data["active"][p]["v_app"], data["active"][p]["p_prior"], data["active"][p]["cls"], a_ov, 0.0)) / np.sum(data["active"][p]["ead"])) for p in POOLS}
-        meta = {}
+
+    ws_op = wb_b["Operations_Schedule_2027"]
+    hdr_op = [c.value for c in ws_op[1]]
+    sched_2027 = {}
+    for row in ws_op.iter_rows(min_row=2, values_only=True):
+        rec = dict(zip(hdr_op, row))
+        sched_2027[rec["book_code"]] = dict(
+            stock_2027=int(rec["planned_open_account_months_2027"]),
+            legal_2027=int(rec["scheduled_legal_notices_2027"]),
+            break_2027=int(rec["projected_forbearance_broken_promises_2027"]),
+            xfer_2027=int(rec["scheduled_panel_transfers_2027"]),
+            stmt_2027=int(rec["planned_monthly_statements_2027"]),
+        )
+
+    # 6. Raw workflow event log: deduplicate on event_id, map Q1-2024 legacy codes, reconstruct chronological handler_id handoffs!
+    wf_raw = 0
+    wf_dups = 0
+    wf_legacy_mapped = 0
+    seen_evt = set()
+    legal_cnt = {b: np.zeros(36, dtype=int) for b in all_books}
+    break_cnt = {b: np.zeros(36, dtype=int) for b in all_books}
+    stmt_cnt = {b: np.zeros(36, dtype=int) for b in all_books}
+    review_cnt = {b: np.zeros(36, dtype=int) for b in all_books}
+    tot_ev_cnt = {b: np.zeros(36, dtype=int) for b in all_books}
+    xfer_cnt = {b: np.zeros(36, dtype=int) for b in all_books}
+    stmt_accts = {(b, t): set() for b in all_books for t in range(36)}
+
+    # Store compact per-account events to sort chronologically by (event_date, event_id)
+    acct_events = defaultdict(list)
+    with open(os.path.join(tdir, "workflow_event_log_2024_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            wf_raw += 1
+            eid = r["event_id"]
+            if dedup:
+                if eid in seen_evt:
+                    wf_dups += 1
+                    continue
+                seen_evt.add(eid)
+            raw_b = r["book_code"]
+            if raw_b.startswith("BSK-R"):
+                wf_legacy_mapped += 1
+            b = legacy_map[raw_b]
+            ev_dt = r["event_date"]
+            t = _ym_idx(ev_dt)
+            act = r["action_code"]
+            aid = r["account_id"]
+            hid = r["handler_id"]
+
+            tot_ev_cnt[b][t] += 1
+            if act == "NEW_LEGAL_NOTICE":
+                legal_cnt[b][t] += 1
+            elif act == "PROMISE_BROKEN_FOLLOWUP":
+                break_cnt[b][t] += 1
+            elif act == "MONTHLY_STATEMENT_POST":
+                stmt_cnt[b][t] += 1
+                stmt_accts[(b, t)].add(aid)
+            elif act == "CASE_REVIEW_UPDATE":
+                review_cnt[b][t] += 1
+            acct_events[aid].append((ev_dt, eid, b, t, hid))
+
+    for aid, evs in acct_events.items():
+        evs.sort(key=lambda x: (x[0], x[1]))
+        prev_h = None
+        for _dt, _eid, b, t, hid in evs:
+            if prev_h is not None and hid != prev_h:
+                xfer_cnt[b][t] += 1
+            prev_h = hid
+
+    max_stock_wf_diff = max(
+        abs(len(stmt_accts[(b, t)]) - int(stock_sheet[b][t]))
+        for b in all_books for t in range(36)
+    )
+
+    s2_book_monthly = {}
+    for b in all_books:
+        sc27 = sched_2027.get(b, {})
+        face_tot = s1_by_book[b]["face_tot"] if b in s1_by_book else 0.0
+        s2_book_monthly[b] = dict(
+            book=b, cc=book_to_cc[b], face_tot=face_tot,
+            stock=stock_sheet[b], legal=legal_cnt[b], brk=break_cnt[b],
+            xfer=xfer_cnt[b], stmt=stmt_cnt[b], review=review_cnt[b], tot_ev=tot_ev_cnt[b],
+            **sc27,
+        )
+
+    s2_cc_gl = {}
+    for cc, bs in cc_to_books.items():
+        s2_cc_gl[cc] = dict(
+            cc=cc, books=bs,
+            stock=sum(s2_book_monthly[b]["stock"] for b in bs),
+            legal=sum(s2_book_monthly[b]["legal"] for b in bs),
+            brk=sum(s2_book_monthly[b]["brk"] for b in bs),
+            xfer=sum(s2_book_monthly[b]["xfer"] for b in bs),
+            stmt=sum(s2_book_monthly[b]["stmt"] for b in bs),
+            tot_ev=sum(s2_book_monthly[b]["tot_ev"] for b in bs),
+            obs_cost=s2_cc_gl_obs[cc],
+        )
+
+    # 7. Guarantee register, periodic reviews, and settled claims
+    s3_books = {}
+    reg_by_book = defaultdict(list)
+    with open(os.path.join(tdir, "loan_guarantee_register_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            reg_by_book[r["book_code"]].append(r)
+
+    for b in active_books:
+        rows = reg_by_book[b]
+        n = len(rows)
+        is_act = np.zeros(n, dtype=bool)
+        sch_idx = np.zeros(n, dtype=int)
+        stale_dec26 = np.zeros(n, dtype=float)
+        cap_eur = np.zeros(n, dtype=float)
+        filing_offset = np.zeros(n, dtype=float)
+        faces_reg = np.zeros(n, dtype=float)
+        for i, r in enumerate(rows):
+            faces_reg[i] = float(r["face_balance_eur"])
+            if r["guarantee_status"] == "ACTIVE":
+                is_act[i] = True
+                sch_idx[i] = SCHEME_IDX[r["guarantor_scheme"]]
+                stale_dec26[i] = max(0.0, 36.0 - _cont_m(r["last_cert_refresh_date"]))
+                cap_eur[i] = float(r["guaranteed_cover_cap_eur"])
+                filing_offset[i] = max(0.1, _cont_m(r["scheduled_claim_filing_date_2027"]) - 36.0)
+        s3_books[b] = dict(
+            book=b, n=n, face_tot=float(faces_reg.sum()), is_act=is_act, sch_idx=sch_idx,
+            stale_dec26=stale_dec26, cap_eur=cap_eur, filing_offset=filing_offset,
+        )
+
+    rev_sch, rev_m0, rev_m1, rev_dt, rev_lap = [], [], [], [], []
+    with open(os.path.join(tdir, "facility_review_refresh_log_2024_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            m0 = _cont_m(r["prev_refresh_date"])
+            m1 = _cont_m(r["review_date"])
+            rev_sch.append(SCHEME_IDX[r["guarantor_scheme"]])
+            rev_m0.append(m0)
+            rev_m1.append(m1)
+            rev_dt.append(max(0.05, m1 - m0))
+            rev_lap.append(r["status_after_review"] == "LAPSED_ON_REVIEW")
+    s3_reviews = dict(
+        sch_idx=np.array(rev_sch, dtype=int),
+        prev_m=np.array(rev_m0, dtype=float),
+        month=np.array(rev_m1, dtype=float),
+        dt=np.array(rev_dt, dtype=float),
+        lapsed=np.array(rev_lap, dtype=bool),
+    )
+
+    clm_sch, clm_m0, clm_m1, clm_dt, clm_cap, clm_paid, clm_pay = [], [], [], [], [], [], []
+    with open(os.path.join(tdir, "guarantee_claims_settled_2024_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            m0 = _cont_m(r["cert_refresh_date_at_filing"])
+            m1 = _cont_m(r["claim_filing_date"])
+            clm_sch.append(SCHEME_IDX[r["guarantor_scheme"]])
+            clm_m0.append(m0)
+            clm_m1.append(m1)
+            clm_dt.append(max(0.05, m1 - m0))
+            clm_cap.append(float(r["claimed_amount_eur"]))
+            clm_paid.append(r["payout_status"] == "PAID")
+            clm_pay.append(float(r["settled_payout_eur"]))
+    s3_claims = dict(
+        sch_idx=np.array(clm_sch, dtype=int),
+        prev_m=np.array(clm_m0, dtype=float),
+        month=np.array(clm_m1, dtype=float),
+        dt=np.array(clm_dt, dtype=float),
+        cap=np.array(clm_cap, dtype=float),
+        paid=np.array(clm_paid, dtype=bool),
+        payout=np.array(clm_pay, dtype=float),
+    )
+
+    controls = dict(
+        active_books=len(active_books),
+        active_accounts=len(acct_meta),
+        total_face_eur=round(sum(a["face_tot"] for a in s1_accounts), 2),
+        draft_bids_dropped=draft_bids_dropped,
+        tape_raw_rows=tape_raw,
+        tape_dups_dropped=tape_dups,
+        tape_clean_rows=tape_raw - tape_dups,
+        tape_legacy_mapped=tape_legacy_mapped,
+        max_cash_recon_diff_eur=round(max_cash_recon_diff, 4),
+        wf_raw_rows=wf_raw,
+        wf_dups_dropped=wf_dups,
+        wf_clean_rows=wf_raw - wf_dups,
+        wf_legacy_mapped=wf_legacy_mapped,
+        max_stock_wf_diff=int(max_stock_wf_diff),
+        gl_rows=144,
+        review_rows=len(rev_sch),
+        claim_rows=len(clm_sch),
+    )
+
+    return dict(
+        books=active_books,
+        all_books=all_books,
+        book_names=book_names,
+        book_to_cc=book_to_cc,
+        cc_to_books=dict(cc_to_books),
+        bids=bids,
+        hurdles=hurdles,
+        finance_alloc_2026=finance_alloc_2026,
+        s1_accounts=s1_accounts,
+        s2_book_monthly=s2_book_monthly,
+        s2_cc_gl=s2_cc_gl,
+        s3_books=s3_books,
+        s3_reviews=s3_reviews,
+        s3_claims=s3_claims,
+        controls=controls,
+    )
+
+
+def _s1_rollout(faces, is_sal, d_start, act_p, act_mu, dorm_grid, season_vec, react_mu, n_months=12, start_m=36):
+    max_d = 60
+    tot_eur = 0.0
+    for sal_i in (0, 1):
+        mask = is_sal == bool(sal_i)
+        if not np.any(mask):
+            continue
+        w_d = np.zeros(max_d + 1, dtype=float)
+        np.add.at(w_d, np.clip(d_start[mask], 0, max_d), faces[mask])
+        for step in range(n_months):
+            m_idx = (start_m + step) % 12
+            p_pay = np.zeros(max_d + 1, dtype=float)
+            s_mod = 1.0 + 0.08 * (season_vec[m_idx] - 1.0)
+            p_pay[:6] = np.clip(act_p[:6] * s_mod, 0.01, 0.92)
+            p_pay[6:] = np.clip(dorm_grid[sal_i, 6:] * season_vec[m_idx], 0.0003, 0.70)
+            amt_mult = np.where(np.arange(max_d + 1) >= 6, react_mu, act_mu)
+            tot_eur += float(np.sum(w_d * p_pay * amt_mult))
+            w_next = np.zeros(max_d + 1, dtype=float)
+            w_next[0] = float(np.sum(w_d * p_pay))
+            stay = w_d * (1.0 - p_pay)
+            w_next[1:max_d] = stay[0:max_d - 1]
+            w_next[max_d] = stay[max_d - 1] + stay[max_d]
+            w_d = w_next
+    return tot_eur
+
+
+def fit_s1(data, mode="golden", t_end=36):
+    d_list, sal_list, mo_list, pay_list, frac_list, mfull_list = [], [], [], [], [], []
+    for a in data["s1_accounts"]:
+        dm = a["d_mat"][:, :t_end]
+        pm = a["paid_mat"][:, :t_end]
+        rows, cols = np.where(dm >= 0)
+        d_list.append(dm[rows, cols])
+        sal_list.append(a["is_sal"][rows])
+        mo_list.append(cols % 12)
+        mfull_list.append(cols)
+        amt = pm[rows, cols]
+        pay_list.append(amt > 0)
+        frac_list.append(amt / a["faces"][rows])
+
+    d_all = np.concatenate(d_list)
+    sal_all = np.concatenate(sal_list)
+    mo_all = np.concatenate(mo_list)
+    m_full = np.concatenate(mfull_list)
+    did_pay = np.concatenate(pay_list)
+    frac = np.concatenate(frac_list)
+
+    act_p = np.array([float(did_pay[d_all == k].mean()) if np.any(d_all == k) else 0.05 for k in range(6)])
+    act_mu = float(frac[(d_all < 6) & did_pay].mean())
+    react_mu = float(frac[(d_all >= 6) & did_pay].mean())
+
+    dorm_mask = d_all >= 6
+    mean_dorm_p = float(did_pay[dorm_mask].mean())
+    season_raw = np.array([float(did_pay[dorm_mask & (mo_all == m)].mean()) / max(mean_dorm_p, 1e-6) for m in range(12)])
+    season_raw /= season_raw.mean()
+
+    if mode == "season_3tier":
+        sv = np.ones(12)
+        mj = dorm_mask & np.isin(mo_all, [4, 5])
+        nd = dorm_mask & np.isin(mo_all, [10, 11])
+        ot = dorm_mask & ~np.isin(mo_all, [4, 5, 10, 11])
+        sv[[4, 5]] = did_pay[mj].mean() / mean_dorm_p
+        sv[[10, 11]] = did_pay[nd].mean() / mean_dorm_p
+        sv[[0, 1, 2, 3, 6, 7, 8, 9]] = did_pay[ot].mean() / mean_dorm_p
+        sv /= sv.mean()
+        season_vec = sv
+    else:
+        season_vec = season_raw
+
+    max_d = 60
+    dorm_grid = np.zeros((2, max_d + 1))
+    meta = dict(act_p=act_p.tolist(), act_mu=act_mu, react_mu=react_mu, season_vec=season_vec.tolist())
+
+    if mode in ("golden", "season_3tier", "recent_24m", "trimmed_sev"):
+        use_mask = dorm_mask.copy()
+        if mode == "recent_24m" and t_end >= 24:
+            use_mask = use_mask & (m_full >= t_end - 24)
+        if mode == "trimmed_sev":
+            r_vals = frac[(d_all >= 6) & did_pay]
+            lo, hi = np.percentile(r_vals, [2, 98])
+            react_mu = float(r_vals[(r_vals >= lo) & (r_vals <= hi)].mean())
+            meta["react_mu"] = react_mu
+
+        obs_sal, obs_d, obs_n, obs_k, obs_s = [], [], [], [], []
+        for sal_i in (0, 1):
+            for dv in range(6, 46):
+                mk = use_mask & (sal_all == bool(sal_i)) & (d_all == dv)
+                cnt = int(mk.sum())
+                if cnt >= 15:
+                    obs_sal.append(sal_i)
+                    obs_d.append(dv)
+                    obs_n.append(cnt)
+                    obs_k.append(int(did_pay[mk].sum()))
+                    obs_s.append(float(season_vec[mo_all[mk]].mean()))
+        obs_sal = np.array(obs_sal)
+        obs_d = np.array(obs_d, dtype=float)
+        obs_n = np.array(obs_n, dtype=float)
+        obs_k = np.array(obs_k, dtype=float)
+        obs_s = np.array(obs_s, dtype=float)
+
+        def nll(theta):
+            b0, b1, lp, lw, fl = theta
+            if b0 <= 0.001 or b1 <= 0.001 or lw <= 0.12 or fl < 0.0001:
+                return 1e12
+            sh = np.exp(-0.5 * ((np.log(obs_d) - lp) / lw) ** 2)
+            base = np.where(obs_sal == 1, b1, b0)
+            p = np.clip((base * sh + fl) * obs_s, 1e-5, 0.85)
+            return -float(np.sum(obs_k * np.log(p) + (obs_n - obs_k) * np.log(1.0 - p)))
+
+        res = minimize(nll, [0.02, 0.05, np.log(13.0), 0.45, 0.003], method="Nelder-Mead", options={"maxiter": 3000})
+        b0, b1, lp, lw, fl = res.x
+        dv_grid = np.arange(max_d + 1, dtype=float)
+        sh_grid = np.exp(-0.5 * ((np.log(np.maximum(dv_grid, 1.0)) - lp) / lw) ** 2)
+        dorm_grid[0, 6:] = b0 * sh_grid[6:] + fl
+        dorm_grid[1, 6:] = b1 * sh_grid[6:] + fl
+        meta.update(b_self=float(b0), b_sal=float(b1), peak_d=float(np.exp(lp)), log_w=float(lw), floor=float(fl))
+
+    elif mode == "empirical_bins":
+        bins = [(6, 8), (9, 11), (12, 14), (15, 17), (18, 21), (22, 26), (27, 34), (35, 60)]
+        for sal_i in (0, 1):
+            for lo, hi in bins:
+                mk = dorm_mask & (sal_all == bool(sal_i)) & (d_all >= lo) & (d_all <= hi)
+                rate = float(did_pay[mk].mean() / max(season_vec[mo_all[mk]].mean(), 0.2)) if mk.sum() > 20 else 0.003
+                dorm_grid[sal_i, lo:hi + 1] = rate
+
+    elif mode == "gamma_kernel":
+        obs_sal, obs_d, obs_n, obs_k, obs_s = [], [], [], [], []
+        for sal_i in (0, 1):
+            for dv in range(6, 46):
+                mk = dorm_mask & (sal_all == bool(sal_i)) & (d_all == dv)
+                if mk.sum() >= 15:
+                    obs_sal.append(sal_i); obs_d.append(dv); obs_n.append(mk.sum())
+                    obs_k.append(did_pay[mk].sum()); obs_s.append(season_vec[mo_all[mk]].mean())
+        obs_sal, obs_d, obs_n, obs_k, obs_s = map(np.array, (obs_sal, obs_d, obs_n, obs_k, obs_s))
+        obs_d = obs_d.astype(float)
+
+        def nll_g(th):
+            b0, b1, k_sh, scale, fl = th
+            if b0 <= 0.001 or b1 <= 0.001 or k_sh <= 1.2 or scale <= 1.0 or fl < 0.0001:
+                return 1e12
+            mode_d = (k_sh - 1.0) * scale
+            sh = ((obs_d / mode_d) ** (k_sh - 1.0)) * np.exp(-(obs_d - mode_d) / scale)
+            base = np.where(obs_sal == 1, b1, b0)
+            p = np.clip((base * sh + fl) * obs_s, 1e-5, 0.85)
+            return -float(np.sum(obs_k * np.log(p) + (obs_n - obs_k) * np.log(1.0 - p)))
+
+        res = minimize(nll_g, [0.02, 0.055, 6.0, 2.5, 0.003], method="Nelder-Mead", options={"maxiter": 3000})
+        b0, b1, k_sh, scale, fl = res.x
+        mode_d = (k_sh - 1.0) * scale
+        dv_grid = np.arange(max_d + 1, dtype=float)
+        sh_grid = ((np.maximum(dv_grid, 1.0) / mode_d) ** (k_sh - 1.0)) * np.exp(-(np.maximum(dv_grid, 1.0) - mode_d) / scale)
+        dorm_grid[0, 6:] = b0 * sh_grid[6:] + fl
+        dorm_grid[1, 6:] = b1 * sh_grid[6:] + fl
+
+    elif mode == "poly_logit":
+        mk = dorm_mask
+        ld = np.log(d_all[mk].astype(float))
+        X = np.column_stack([
+            np.ones(mk.sum()), ld, ld**2, ld**3,
+            sal_all[mk].astype(float),
+            np.log(np.maximum(season_vec[mo_all[mk]], 0.1)),
+        ])
+        y = did_pay[mk].astype(float)
+
+        def loss_l(beta):
+            z = np.clip(X @ beta, -15, 15)
+            p = 1.0 / (1.0 + np.exp(-z))
+            return -float(np.sum(y * np.log(p + 1e-9) + (1.0 - y) * np.log(1.0 - p + 1e-9))) + 1e-3 * float(np.sum(beta**2))
+
+        res = minimize(loss_l, [-5.0, 2.0, -0.5, 0.02, 1.0, 1.0], method="BFGS")
+        beta = res.x
+        dv = np.arange(6, max_d + 1, dtype=float)
+        ldv = np.log(dv)
+        for sal_i in (0, 1):
+            Xg = np.column_stack([np.ones_like(dv), ldv, ldv**2, ldv**3, np.full_like(dv, float(sal_i)), np.zeros_like(dv)])
+            dorm_grid[sal_i, 6:] = 1.0 / (1.0 + np.exp(-np.clip(Xg @ beta, -15, 15)))
+
+    preds = {}
+    for a in data["s1_accounts"]:
+        if t_end == 36:
+            d_st = a["d_dec26"]
+            ok = np.ones(a["n"], dtype=bool)
+            start_m = 36
+        else:
+            d_prev = a["d_mat"][:, t_end - 1]
+            p_prev = a["paid_mat"][:, t_end - 1] > 0
+            d_st = np.where(d_prev < 0, 0, np.where(p_prev, 0, d_prev + 1))
+            ok = d_prev >= 0
+            start_m = t_end
+        eur = _s1_rollout(a["faces"][ok], a["is_sal"][ok], d_st[ok], act_p, act_mu, dorm_grid, season_vec, react_mu, 12, start_m)
+        preds[a["book"]] = 100.0 * eur / float(a["faces"][ok].sum())
+    return preds, meta
+
+
+def eval_s1_shortcuts(data, t_end=36):
+    d_list, sal_list, pay_list, frac_list = [], [], [], []
+    for a in data["s1_accounts"]:
+        dm = a["d_mat"][:, :t_end]
+        pm = a["paid_mat"][:, :t_end]
+        rows, cols = np.where(dm >= 0)
+        d_list.append(dm[rows, cols])
+        sal_list.append(a["is_sal"][rows])
+        amt = pm[rows, cols]
+        pay_list.append(amt > 0)
+        frac_list.append(amt / a["faces"][rows])
+    d_all = np.concatenate(d_list)
+    sal_all = np.concatenate(sal_list)
+    did_pay = np.concatenate(pay_list)
+    frac = np.concatenate(frac_list)
+
+    act_p = np.array([float(did_pay[d_all == k].mean()) for k in range(6)])
+    act_mu = float(frac[(d_all < 6) & did_pay].mean())
+    react_mu = float(frac[(d_all >= 6) & did_pay].mean())
+    flat_sal_p = float(did_pay[(d_all >= 6) & sal_all].mean())
+    flat_self_p = float(did_pay[(d_all >= 6) & (~sal_all)].mean())
+    peak_sal_p = float(did_pay[(d_all >= 10) & (d_all <= 15) & sal_all].mean())
+    peak_self_p = float(did_pay[(d_all >= 10) & (d_all <= 15) & (~sal_all)].mean())
+    cut_p = float(did_pay[(d_all >= 6) & (d_all <= 18)].mean())
+    ones_s = np.ones(12)
+
+    out = {k: {} for k in ("direct", "rigorous", "over", "ofs", "cutoff")}
+    for a in data["s1_accounts"]:
+        b = a["book"]
+        if t_end == 36:
+            d_st = a["d_dec26"]
+            ok = np.ones(a["n"], dtype=bool)
+            out["direct"][b] = 100.0 * float(a["paid_mat"][:, 24:36].sum()) / float(a["faces"].sum())
+        else:
+            d_prev = a["d_mat"][:, t_end - 1]
+            p_prev = a["paid_mat"][:, t_end - 1] > 0
+            d_st = np.where(d_prev < 0, 0, np.where(p_prev, 0, d_prev + 1))
+            ok = d_prev >= 0
+            out["direct"][b] = 100.0 * float(a["paid_mat"][ok, t_end - 12:t_end].sum()) / float(a["faces"][ok].sum())
+
+        f_ok, s_ok, d_ok = a["faces"][ok], a["is_sal"][ok], d_st[ok]
+        ft = float(f_ok.sum())
+        g_zero = np.zeros((2, 61))
+        out["rigorous"][b] = 100.0 * _s1_rollout(f_ok, s_ok, d_ok, act_p, act_mu, g_zero, ones_s, react_mu, 12, t_end) / ft
+        g_flat = np.zeros((2, 61)); g_flat[0, 6:] = flat_self_p; g_flat[1, 6:] = flat_sal_p
+        out["ofs"][b] = 100.0 * _s1_rollout(f_ok, s_ok, d_ok, act_p, act_mu, g_flat, ones_s, react_mu, 12, t_end) / ft
+        g_over = np.zeros((2, 61)); g_over[0, 6:] = peak_self_p * 1.35; g_over[1, 6:] = peak_sal_p * 1.35
+        out["over"][b] = 100.0 * _s1_rollout(f_ok, s_ok, d_ok, act_p, act_mu, g_over, ones_s, react_mu, 12, t_end) / ft
+        g_cut = np.zeros((2, 61)); g_cut[:, 6:19] = cut_p * 0.65
+        out["cutoff"][b] = 100.0 * _s1_rollout(f_ok, s_ok, d_ok, act_p, act_mu, g_cut, ones_s, react_mu, 12, t_end) / ft
+    return out
+
+
+def fit_s2(data, mode="golden", t_end=36):
+    rows_X, rows_y = [], []
+    for cc in sorted(data["s2_cc_gl"]):
+        rec = data["s2_cc_gl"][cc]
+        if mode == "recent_24m" and t_end >= 24:
+            sl = slice(12, t_end)
+        elif mode == "recent_12m" and t_end >= 24:
+            sl = slice(24, t_end)
+        else:
+            sl = slice(0, t_end)
+        rows_X.append(np.column_stack([rec["stock"][sl], rec["legal"][sl], rec["brk"][sl], rec["xfer"][sl]]))
+        rows_y.append(rec["obs_cost"][sl])
+    X = np.vstack(rows_X)
+    y = np.concatenate(rows_y)
+
+    if mode in ("golden", "recent_24m", "recent_12m"):
+        coef = least_squares(lambda p: (X @ p - y) / y, [3.0, 200.0, 120.0, 150.0], bounds=(0.0, np.inf)).x
+    elif mode == "ols_nnls":
+        coef = least_squares(lambda p: (X @ p - y), [3.0, 200.0, 120.0, 150.0], bounds=(0.0, np.inf)).x
+    elif mode == "huber":
+        coef = least_squares(lambda p: (X @ p - y) / y, [3.0, 200.0, 120.0, 150.0], bounds=(0.0, np.inf), loss="huber", f_scale=0.08).x
+    elif mode == "soft_l1":
+        coef = least_squares(lambda p: (X @ p - y) / y, [3.0, 200.0, 120.0, 150.0], bounds=(0.0, np.inf), loss="soft_l1", f_scale=0.08).x
+    elif mode == "log_nls":
+        coef = least_squares(lambda p: np.log(np.maximum(X @ p, 1.0)) - np.log(y), [3.0, 200.0, 120.0, 150.0], bounds=(0.0, np.inf)).x
+    elif mode in ("lad_rel", "lad_mae"):
+        # Exact non-negative L1/LAD LP: min sum w_i*(u+_i + u-_i) s.t. X*beta - u+ + u- = y, beta,u+,u- >= 0
+        n_obs, k_p = X.shape
+        w = (1.0 / y) if mode == "lad_rel" else np.ones(n_obs)
+        c_obj = np.concatenate([np.zeros(k_p), w, w])
+        A_eq = np.hstack([X, -np.eye(n_obs), np.eye(n_obs)])
+        res_lp = linprog(c_obj, A_eq=A_eq, b_eq=y, bounds=(0.0, None), method="highs")
+        coef = res_lp.x[:k_p]
     else:
         raise ValueError(mode)
 
-    # Indirect F1 falsification (observable bundle encumbrance ratio >= 0.35 -> high-encumbrance closed bundles)
-    hi_enc = (b["b_total_prior"] / np.maximum(1.0, b["b_total_v"])) >= 0.35
-    f1_bias = 100.0 * abs(float(np.mean((pred_b[hi_enc] - obs[hi_enc]) / b_ead[hi_enc])))
-    f1_rmse = 100.0 * float(np.sqrt(np.mean(((pred_b[hi_enc] - obs[hi_enc]) / b_ead[hi_enc]) ** 2)))
-    return out, f1_bias, f1_rmse, meta
+    preds = {}
+    for b in data["books"]:
+        bm = data["s2_book_monthly"][b]
+        x27 = np.array([bm["stock_2027"], bm["legal_2027"], bm["break_2027"], bm["xfer_2027"]], dtype=float)
+        preds[b] = 100.0 * float(x27 @ coef) / bm["face_tot"]
+    return preds, coef
 
 
-def estimate_s2(data, mode="golden"):
-    g = data["garn"]
-    n_emp, n_m, n_q = g["n_emp"], g["n_gmonths"], g["n_q"]
-    w_emp, w_sec, w_ead, w_wage = g["w_emp"], g["w_sec"], g["w_ead"], g["w_wage"]
-    obs_m = g["batch_remit"]
-    ann = data["annuity_24m"]
+def eval_s2_shortcuts(data, t_end=36):
+    direct_cc_rate = {}
+    for cc, rec in data["s2_cc_gl"].items():
+        sl = slice(max(0, t_end - 12), t_end)
+        direct_cc_rate[cc] = float(rec["obs_cost"][sl].sum() / rec["stock"][sl].sum())
 
-    q_obs = np.zeros((n_q, n_emp))
-    q_cnt = np.zeros(n_q)
-    for m in range(n_m):
-        q = min(n_q - 1, m // 3)
-        q_obs[q] += obs_m[m]
-        q_cnt[q] += 1
-    q_obs /= q_cnt[:, None]
+    X_st = np.concatenate([rec["stock"][:t_end] for rec in data["s2_cc_gl"].values()])
+    y_gl = np.concatenate([rec["obs_cost"][:t_end] for rec in data["s2_cc_gl"].values()])
+    b_st = float(np.sum(X_st * y_gl) / np.sum(X_st**2))
 
-    def _pred_q(gamma, use_et=True, prorata_et=False):
-        pq = np.zeros((n_q, n_emp))
-        for q in range(n_q):
-            if prorata_et:
-                eq_ead = g["w_etuoik_q"][q] * HORIZON_M / 1000.0
-                wc = gamma[w_sec] * w_wage * (w_ead / np.maximum(1e-9, w_ead + g["w_other_q"][q] + eq_ead))
-            elif use_et:
-                wc = garn_monthly(w_wage, g["w_etuoik_q"][q], w_ead, g["w_other_q"][q], w_sec, gamma)
-            else:
-                wc = garn_monthly(w_wage, np.zeros_like(w_wage), w_ead, g["w_other_q"][q], w_sec, gamma)
-            pq[q] = np.bincount(w_emp, weights=wc, minlength=n_emp)
-        return pq
+    # One-fact shortcut (ofs_S2): regresses on total raw workflow events (dominated by routine statements & reviews)
+    X_ev = np.concatenate([rec["tot_ev"][:t_end] for rec in data["s2_cc_gl"].values()])
+    b_ev = float(np.sum(X_ev * y_gl) / np.sum(X_ev**2))
 
-    if mode in ("golden", "nls_unwt", "nls_eadwt", "huber", "soft_l1", "recent_2025_2026", "full_quarters_ex_q4", "trimmed_5pct"):
-        if mode == "recent_2025_2026":
-            q_idx = np.arange(4, n_q)
-        elif mode == "full_quarters_ex_q4":
-            q_idx = np.arange(0, n_q - 1)
-        else:
-            q_idx = np.arange(n_q)
-        w_sc = g["batch_savo_ead"] if mode == "nls_eadwt" else np.ones(n_emp)
-        loss_fn = "huber" if mode == "huber" else ("soft_l1" if mode == "soft_l1" else "linear")
+    _, coef_g = fit_s2(data, "golden", t_end=t_end)
+    med_rate = float(np.median(list(direct_cc_rate.values())))
 
-        def _res(gamma):
-            r = ((_pred_q(gamma, use_et=True)[q_idx] - q_obs[q_idx]) / w_sc[None, :]).ravel()
-            if mode == "trimmed_5pct":
-                q95 = np.quantile(np.abs(r), 0.95)
-                r = np.where(np.abs(r) <= q95, r, 0.0)
-            return r
+    out = {k: {} for k in ("direct", "rigorous", "over", "ofs", "cutoff")}
+    for b in data["books"]:
+        bm = data["s2_book_monthly"][b]
+        ft = bm["face_tot"]
+        out["direct"][b] = 100.0 * (direct_cc_rate[bm["cc"]] * bm["stock_2027"]) / ft
+        out["rigorous"][b] = 100.0 * (b_st * bm["stock_2027"]) / ft
+        # Planned 2027 total raw events incl. routine statement & file-review volume
+        avg_rt_ratio = float(bm["review"].sum() / max(bm["stock"].sum(), 1))
+        tot_ev_27 = bm["stmt_2027"] + bm["legal_2027"] + bm["break_2027"] + bm["xfer_2027"] + avg_rt_ratio * bm["stock_2027"]
+        out["ofs"][b] = 100.0 * (b_ev * tot_ev_27) / ft
+        x27 = np.array([bm["stock_2027"], bm["legal_2027"], bm["break_2027"], bm["xfer_2027"]], dtype=float)
+        out["over"][b] = 100.0 * (3.2 * coef_g[0] * x27[0] + 1.55 * float(x27[1:] @ coef_g[1:])) / ft
+        hi_r = direct_cc_rate[bm["cc"]] * (1.35 if direct_cc_rate[bm["cc"]] > med_rate else 0.90)
+        out["cutoff"][b] = 100.0 * (hi_r * bm["stock_2027"]) / ft
+    return out, (direct_cc_rate, b_st, b_ev)
 
-        opt = least_squares(_res, x0=np.full(4, 0.20), bounds=(0.02, 0.60), loss=loss_fn, f_scale=40.0)
-        gh = opt.x
-        pq_h = _pred_q(gh, use_et=True)
-        out, det = {}, {}
-        for p in POOLS:
-            ap = data["active"][p]
-            m_eur = garn_monthly(ap["wage"], ap["etuoik"], ap["ead"], ap["other_ord"], ap["sec"], gh)
-            out[p] = 100.0 * float(np.sum(m_eur) * ann / 1000.0) / float(np.sum(ap["ead"]))
-            det[p] = {
-                "etuoik_active_pct": 100.0 * float(np.mean(ap["etuoik"] > 0.0)),
-                "mean_savo_ord_share_pct": 100.0 * float(np.mean(ap["ead"] / (ap["ead"] + ap["other_ord"]))),
-                "mean_monthly_remit_eur": float(np.mean(m_eur)),
-            }
-        meta = {"gamma": gh.tolist(), "detail": det}
-    elif mode == "direct":
-        out = {p: 100.0 * float(np.sum(0.25 * data["active"][p]["wage"]) * ann / 1000.0) / float(np.sum(data["active"][p]["ead"])) for p in POOLS}
-        pq_h = np.zeros_like(q_obs)
-        for q in range(n_q):
-            pq_h[q] = np.bincount(w_emp, weights=0.25 * w_wage, minlength=n_emp)
-        meta = {}
-    elif mode == "reflex":
-        out, pq_h = {}, np.zeros_like(q_obs)
-        for pi, p in enumerate(POOLS):
-            em = g["emp_pool_idx"] == pi
-            rate = float(np.mean(obs_m[:, em].sum(axis=1)) / np.sum(g["batch_savo_ead"][em]))
-            out[p] = 100.0 * (rate * ann / 1000.0)
-            pq_h[:, em] = rate * g["batch_savo_ead"][None, em]
-        meta = {}
-    elif mode == "rigorous_no_etuoik_firstcut":
-        opt = least_squares(lambda gm: (_pred_q(gm, use_et=False) - q_obs).ravel(), x0=np.full(4, 0.20), bounds=(0.02, 0.60))
-        gh = opt.x
-        pq_h = _pred_q(gh, use_et=False)
-        out = {p: 100.0 * float(np.sum(garn_monthly(data["active"][p]["wage"], np.zeros_like(data["active"][p]["etuoik"]), data["active"][p]["ead"], data["active"][p]["other_ord"], data["active"][p]["sec"], gh)) * ann / 1000.0) / float(np.sum(data["active"][p]["ead"])) for p in POOLS}
-        meta = {}
-    elif mode == "ofs_prorata_etuoik":
-        opt = least_squares(lambda gm: (_pred_q(gm, use_et=True, prorata_et=True) - q_obs).ravel(), x0=np.full(4, 0.20), bounds=(0.02, 0.60))
-        gh = opt.x
-        pq_h = _pred_q(gh, use_et=True, prorata_et=True)
-        out = {}
-        for p in POOLS:
-            ap = data["active"][p]
-            eq_ead = ap["etuoik"] * HORIZON_M / 1000.0
-            m_eur = gh[ap["sec"]] * ap["wage"] * (ap["ead"] / np.maximum(1e-9, ap["ead"] + ap["other_ord"] + eq_ead))
-            out[p] = 100.0 * float(np.sum(m_eur) * ann / 1000.0) / float(np.sum(ap["ead"]))
-        meta = {}
-    elif mode == "cutoff_zero_etuoik_employers":
-        clean_e = g["emp_et_share"] < 0.15
-        opt = least_squares(lambda gm: (_pred_q(gm, use_et=False)[:, clean_e] - q_obs[:, clean_e]).ravel(), x0=np.full(4, 0.20), bounds=(0.02, 0.60))
-        gh = opt.x
-        pq_h = _pred_q(gh, use_et=False)
-        out = {p: 100.0 * float(np.sum(garn_monthly(data["active"][p]["wage"], np.zeros_like(data["active"][p]["etuoik"]), data["active"][p]["ead"], data["active"][p]["other_ord"], data["active"][p]["sec"], gh)) * ann / 1000.0) / float(np.sum(data["active"][p]["ead"])) for p in POOLS}
-        meta = {}
-    elif mode == "over_s2":
-        # Pure empirical worst-case stress: any debtor with ETUOIK > 0 yields 0, remaining at lowest fitted sector gamma
-        _, _, _, gmeta = estimate_s2(data, "golden")
-        g_min = np.full(4, float(np.min(gmeta["gamma"])))
-        out = {}
-        for p in POOLS:
-            ap = data["active"][p]
-            m_eur = np.where(ap["etuoik"] > 0.0, 0.0, g_min[ap["sec"]] * ap["wage"] * (ap["ead"] / np.maximum(1e-9, ap["ead"] + ap["other_ord"])))
-            out[p] = 100.0 * float(np.sum(m_eur) * ann / 1000.0) / float(np.sum(ap["ead"]))
-        pq_h = np.zeros_like(q_obs)
-        for q in range(n_q):
-            wc = np.where(g["w_etuoik_q"][q] > 0.0, 0.0, g_min[w_sec] * w_wage * (w_ead / np.maximum(1e-9, w_ead + g["w_other_q"][q])))
-            pq_h[q] = np.bincount(w_emp, weights=wc, minlength=n_emp)
-        meta = {}
+
+def fit_s3(data, mode="golden"):
+    rv = data["s3_reviews"]
+    cl = data["s3_claims"]
+    sev_vals = cl["payout"][cl["paid"]] / cl["cap"][cl["paid"]]
+    if mode == "trimmed_sev":
+        lo, hi = np.percentile(sev_vals, [5, 95])
+        sev_hat = float(sev_vals[(sev_vals >= lo) & (sev_vals <= hi)].mean())
     else:
-        raise ValueError(mode)
+        sev_hat = float(sev_vals.mean())
 
-    # Indirect F2 falsification on heavy-ETUOIK employer batches (observable emp_et_share >= 0.60)
-    hi_et = g["emp_et_share"] >= 0.60
-    f2_bias = 100.0 * abs(float(np.mean(pq_h[:, hi_et] - q_obs[:, hi_et]) / np.mean(q_obs[:, hi_et])))
-    f2_rmse = 100.0 * float(np.sqrt(np.mean(((pq_h[:, hi_et] - q_obs[:, hi_et]) / np.maximum(1.0, np.mean(q_obs[:, hi_et]))) ** 2)))
-    return out, f2_bias, f2_rmse, meta
-
-
-def estimate_s3(data, mode="golden"):
-    r_mo = data["monthly_r"]
-    pv_map, det = {}, {}
-    for p in POOLS:
-        c = data["courts"][p]
-        qa_start = np.concatenate([[c["qa_init"]], c["qa"][:-1]]).astype(float)
-        qb_start = np.concatenate([[c["qb_init"]], c["qb"][:-1]]).astype(float)
-        qtot_start = qa_start + qb_start
-        ha = c["a2b"] / np.maximum(1.0, qa_start)
-        hb = c["bout"] / np.maximum(1.0, qb_start)
-        h1 = c["bout"] / np.maximum(1.0, qtot_start)
-        m_idx = np.arange(len(ha), dtype=float)
-        m_max = float(m_idx[-1])
-
-        if mode in ("golden", "ewma_hl6"):
-            w = 0.5 ** ((m_max - m_idx) / 6.0)
-            ma, mb = float(np.average(ha, weights=w)), float(np.average(hb, weights=w))
-            pv = pv_two_stage(ma, mb, r_mo)
-        elif mode == "ewma_hl4":
-            w = 0.5 ** ((m_max - m_idx) / 4.0)
-            ma, mb = float(np.average(ha, weights=w)), float(np.average(hb, weights=w))
-            pv = pv_two_stage(ma, mb, r_mo)
-        elif mode == "ewma_hl8":
-            w = 0.5 ** ((m_max - m_idx) / 8.0)
-            ma, mb = float(np.average(ha, weights=w)), float(np.average(hb, weights=w))
-            pv = pv_two_stage(ma, mb, r_mo)
-        elif mode == "recent_12m_ratio":
-            ma = float(np.sum(c["a2b"][-12:]) / np.sum(qa_start[-12:]))
-            mb = float(np.sum(c["bout"][-12:]) / np.sum(qb_start[-12:]))
-            pv = pv_two_stage(ma, mb, r_mo)
-        elif mode == "recent_6m_ratio":
-            ma = float(np.sum(c["a2b"][-6:]) / np.sum(qa_start[-6:]))
-            mb = float(np.sum(c["bout"][-6:]) / np.sum(qb_start[-6:]))
-            pv = pv_two_stage(ma, mb, r_mo)
-        elif mode == "recent_10m_2026":
-            ma = float(np.sum(c["a2b"][-10:]) / np.sum(qa_start[-10:]))
-            mb = float(np.sum(c["bout"][-10:]) / np.sum(qb_start[-10:]))
-            pv = pv_two_stage(ma, mb, r_mo)
-        elif mode == "post_break_2024_2026":
-            ma = float(np.sum(c["a2b"][-34:]) / np.sum(qa_start[-34:]))
-            mb = float(np.sum(c["bout"][-34:]) / np.sum(qb_start[-34:]))
-            pv = pv_two_stage(ma, mb, r_mo)
-        elif mode == "post_break_2025_2026":
-            ma = float(np.sum(c["a2b"][-22:]) / np.sum(qa_start[-22:]))
-            mb = float(np.sum(c["bout"][-22:]) / np.sum(qb_start[-22:]))
-            pv = pv_two_stage(ma, mb, r_mo)
-        elif mode == "direct":
-            ma, mb, pv = 1.0, 1.0, 1.0
-        elif mode == "reflex":
-            v = float(np.sum(c["bout"]) / np.sum(qtot_start))
-            ma, mb, pv = v, v, pv_one_stage(v, r_mo)
-        elif mode == "rigorous_recent_1stage":
-            w = 0.5 ** ((m_max - m_idx) / 6.0)
-            v = float(np.average(h1, weights=w))
-            ma, mb, pv = v, v, pv_one_stage(v, r_mo)
-        elif mode == "ofs_recent_12m_1stage":
-            v = float(np.sum(c["bout"][-12:]) / np.sum(qtot_start[-12:]))
-            ma, mb, pv = v, v, pv_one_stage(v, r_mo)
-        elif mode == "cutoff_min_stage_1stage":
-            v = float(np.sum(c["bout"][-12:]) / np.sum(qtot_start[-12:]))
-            ma, mb, pv = 2.0 * v, 2.0 * v, pv_two_stage(2.0 * v, 2.0 * v, r_mo)
-        elif mode == "over_s3":
-            # Pure empirical worst-case stress: slowest observed stage clearing rate applied to both stages
-            w = 0.5 ** ((m_max - m_idx) / 6.0)
-            ma_g, mb_g = float(np.average(ha, weights=w)), float(np.average(hb, weights=w))
-            m_low = min(ma_g, mb_g)
-            ma, mb, pv = m_low, m_low, pv_two_stage(m_low, m_low, r_mo)
-        else:
-            raise ValueError(mode)
-
-        pv_map[p] = pv
-        det[p] = {
-            "mu_a": ma, "mu_b": mb, "pv_24m": pv, "pv_24m_pct": 100.0 * pv,
-            "qa_init": int(c["qa_init"]), "qb_init": int(c["qb_init"]),
-            "qa_oct2026": int(c["qa"][-1]), "qb_oct2026": int(c["qb"][-1]),
-            "qtot_oct2026": int(c["qtot"][-1]),
-            "mean_a2b_2026": float(np.mean(c["a2b"][-10:])),
-            "mean_bout_2026": float(np.mean(c["bout"][-10:])),
-        }
-
-    # Indirect F3 falsification on TAMP-PIRK 2026 Stage A->B transition throughput vs implied monthly transition flow
-    ct = data["courts"]["TAMP-PIRK"]
-    obs_a2b = float(np.mean(ct["a2b"][-10:]))
-    qa_26 = float(np.mean(ct["qa"][-10:]))
-    qtot_26 = float(np.mean(ct["qtot"][-10:]))
-    if mode in ("golden", "ewma_hl6", "ewma_hl4", "ewma_hl8", "recent_12m_ratio", "recent_6m_ratio", "recent_10m_2026", "post_break_2024_2026", "post_break_2025_2026", "over_s3"):
-        pred_a2b = det["TAMP-PIRK"]["mu_a"] * qa_26
-    elif mode == "direct":
-        pred_a2b = qtot_26
+    # Single common July 1 2025 break = 18.0 continuous months since 2023-12-31
+    if mode in ("common_jul25", "joint_common_jul25", "claims_common_jul25"):
+        bm_grid = [18.0]
+    elif mode in ("golden", "joint_rev_clm", "weibull_post", "trimmed_sev"):
+        bm_grid = [17.0, 18.0, 19.0, 20.0, 21.0]
     else:
-        pred_a2b = det["TAMP-PIRK"]["mu_a"] * qtot_26
-    f3_err_pct = 100.0 * abs(pred_a2b - obs_a2b) / obs_a2b
-    return pv_map, f3_err_pct, det
+        bm_grid = [19.0]
+    lam_pre_hat, lam_post_hat, weib_k, bm_sel = {}, {}, {}, {}
+
+    for si, sc in enumerate(SCHEMES):
+        m_r = rv["sch_idx"] == si
+        m0_r, m1_r, y_r = rv["prev_m"][m_r], rv["month"][m_r], rv["lapsed"][m_r].astype(float)
+        if mode in ("joint_rev_clm", "joint_common_jul25"):
+            m_c = cl["sch_idx"] == si
+            m0 = np.concatenate([m0_r, cl["prev_m"][m_c]])
+            m1 = np.concatenate([m1_r, cl["month"][m_c]])
+            y = np.concatenate([y_r, (~cl["paid"][m_c]).astype(float)])
+        elif mode in ("claims_only", "claims_common_jul25"):
+            m_c = cl["sch_idx"] == si
+            m0, m1, y = cl["prev_m"][m_c], cl["month"][m_c], (~cl["paid"][m_c]).astype(float)
+        elif mode == "post_break_only":
+            sel = m0_r >= 18.0
+            m0, m1, y = m0_r[sel], m1_r[sel], y_r[sel]
+        elif mode == "post_2026_only":
+            sel = m0_r >= 24.0
+            m0, m1, y = m0_r[sel], m1_r[sel], y_r[sel]
+        else:
+            m0, m1, y = m0_r, m1_r, y_r
+
+        if mode in ("post_break_only", "post_2026_only"):
+            dt_v = np.maximum(m1 - m0, 0.1)
+            res = minimize(
+                lambda z: -float(np.sum(y * np.log(1.0 - np.exp(-np.exp(z[0]) * dt_v) + 1e-12)
+                                        + (1.0 - y) * (-np.exp(z[0]) * dt_v))),
+                [np.log(0.05)], method="BFGS",
+            )
+            lp = float(np.exp(res.x[0]))
+            lam_pre_hat[sc], lam_post_hat[sc], weib_k[sc], bm_sel[sc] = lp, lp, 1.0, 19.0
+        elif mode == "weibull_post":
+            bm_f = 19.0
+            dt1 = np.maximum(0.0, np.minimum(m1, bm_f) - m0)
+            dt2 = np.maximum(0.0, m1 - np.maximum(m0, bm_f))
+            def nll_w(th):
+                l1, l2, kw = np.exp(th[0]), np.exp(th[1]), np.clip(th[2], 0.75, 1.35)
+                ch = l1 * dt1 + (l2 * dt2) ** kw
+                p_l = np.clip(1.0 - np.exp(-ch), 1e-9, 1.0 - 1e-9)
+                return -float(np.sum(y * np.log(p_l) + (1.0 - y) * np.log(1.0 - p_l))) + 2.0 * (kw - 1.0)**2
+            r = minimize(nll_w, [np.log(0.02), np.log(0.06), 1.0], method="Nelder-Mead")
+            lam_pre_hat[sc] = float(np.exp(r.x[0]))
+            lam_post_hat[sc] = float(np.exp(r.x[1]))
+            weib_k[sc] = float(np.clip(r.x[2], 0.75, 1.35))
+            bm_sel[sc] = bm_f
+        else:
+            best = (1e18, 0.02, 0.06, 19.0)
+            for bm in bm_grid:
+                bm_f = float(bm)
+                dt1 = np.maximum(0.0, np.minimum(m1, bm_f) - m0)
+                dt2 = np.maximum(0.0, m1 - np.maximum(m0, bm_f))
+                def nll_2(th):
+                    l1, l2 = np.exp(th[0]), np.exp(th[1])
+                    ch = l1 * dt1 + l2 * dt2
+                    p_l = np.clip(1.0 - np.exp(-ch), 1e-9, 1.0 - 1e-9)
+                    return -float(np.sum(y * np.log(p_l) + (1.0 - y) * np.log(1.0 - p_l)))
+                r = minimize(nll_2, [np.log(0.02), np.log(0.05)], method="BFGS")
+                if r.fun < best[0]:
+                    best = (r.fun, float(np.exp(r.x[0])), float(np.exp(r.x[1])), bm_f)
+            lam_pre_hat[sc], lam_post_hat[sc], weib_k[sc], bm_sel[sc] = best[1], best[2], 1.0, best[3]
+
+    mean_lag = float(np.mean(np.concatenate([sb["filing_offset"][sb["is_act"]] for sb in data["s3_books"].values()])))
+    preds = {}
+    for b in data["books"]:
+        sb = data["s3_books"][b]
+        tot = 0.0
+        for i in range(sb["n"]):
+            if not sb["is_act"][i]:
+                continue
+            sc = SCHEMES[sb["sch_idx"][i]]
+            bm_use = bm_sel[sc] if mode in ("common_jul25", "joint_common_jul25", "claims_common_jul25") else 19.0
+            m0 = 36.0 - sb["stale_dec26"][i]
+            m1 = 36.0 + (mean_lag if mode == "mean_lag" else sb["filing_offset"][i])
+            dt1 = max(0.0, min(m1, bm_use) - m0)
+            dt2 = max(0.0, m1 - max(m0, bm_use))
+            ch = lam_pre_hat[sc] * dt1 + (lam_post_hat[sc] * dt2) ** weib_k[sc]
+            tot += sb["cap_eur"][i] * np.exp(-ch) * sev_hat
+        preds[b] = 100.0 * tot / sb["face_tot"]
+    return preds, dict(lam_pre=lam_pre_hat, lam_post=lam_post_hat, sev=sev_hat, bm_sel=bm_sel, mean_lag=mean_lag)
 
 
-def assemble(c1, c2, c3):
-    net = {p: float(c1[p] * c3[p] + c2[p]) for p in POOLS}
-    figs = {
-        "C1_kuop_coll_realization_pct": float(c1["KUOP-SAVO"]),
-        "C2_joen_garn_pv_pct": float(c2["JOEN-KARJ"]),
-        "C3_tamp_court_pv_pct": float(100.0 * c3["TAMP-PIRK"]),
-    }
-    for p in POOLS:
-        figs[f"A_{p.replace('-', '_')}"] = net[p]
-    figs["A_portfolio_mean_recovery_pct"] = float(np.mean([net[p] for p in POOLS]))
-    figs["A_total_shortfall_pp"] = float(sum(max(0.0, HURDLE_LEGAL - net[p]) for p in POOLS))
-    return net, figs
+def eval_s3_shortcuts(data):
+    rv = data["s3_reviews"]
+    cl = data["s3_claims"]
+    sev_paid = float((cl["payout"][cl["paid"]] / cl["cap"][cl["paid"]]).mean())
+    overall_appr = float(cl["paid"].mean())
+    scheme_raw_surv = {sc: float(1.0 - rv["lapsed"][rv["sch_idx"] == i].mean()) for i, sc in enumerate(SCHEMES)}
+    post_m = rv["month"] >= 19.0
+    scheme_post_surv = {sc: float(1.0 - rv["lapsed"][(rv["sch_idx"] == i) & post_m].mean()) for i, sc in enumerate(SCHEMES)}
+
+    out = {k: {} for k in ("direct", "rigorous", "over", "ofs", "cutoff")}
+    for b in data["books"]:
+        sb = data["s3_books"][b]
+        ft = sb["face_tot"]
+        cap = sb["cap_eur"]
+        act = sb["is_act"]
+        out["direct"][b] = 100.0 * float(cap[act].sum() * sev_paid) / ft
+        tot_rig = tot_ofs = tot_over = tot_cut = 0.0
+        for i in range(sb["n"]):
+            if not act[i]:
+                continue
+            sc = SCHEMES[sb["sch_idx"][i]]
+            tot_rig += cap[i] * scheme_raw_surv[sc] * sev_paid
+            tot_ofs += cap[i] * scheme_post_surv[sc] * sev_paid
+            tot_over += cap[i] * 0.14 * sev_paid
+            tot_cut += cap[i] * (overall_appr if sb["stale_dec26"][i] < 12.0 else 0.0) * sev_paid
+        out["rigorous"][b] = 100.0 * tot_rig / ft
+        out["ofs"][b] = 100.0 * tot_ofs / ft
+        out["over"][b] = 100.0 * tot_over / ft
+        out["cutoff"][b] = 100.0 * tot_cut / ft
+    return out
 
 
-def solve_all(target_dir=TARGET_DIR):
-    data = load_pack(target_dir)
-    c1_g, f1_b, f1_r, s1_meta = estimate_s1(data, "golden")
-    c2_g, f2_b, f2_r, s2_meta = estimate_s2(data, "golden")
-    c3_g, f3_e, s3_det = estimate_s3(data, "golden")
-    gold_m, gold_f = assemble(c1_g, c2_g, c3_g)
-    gold_tiers = {p: tier_of(gold_m[p]) for p in POOLS}
-    gold_rank = sorted(POOLS, key=lambda p: gold_m[p], reverse=True)
+def compute_falsification(data):
+    books = data["books"]
+    actual_2026 = {}
+    for a in data["s1_accounts"]:
+        ok = a["d_mat"][:, 23] >= 0
+        actual_2026[a["book"]] = 100.0 * float(a["paid_mat"][ok, 24:36].sum()) / float(a["faces"][ok].sum())
+    p1_g, _ = fit_s1(data, "golden", t_end=24)
+    p1_sh = eval_s1_shortcuts(data, t_end=24)
 
-    s1_vars = ["nls_rel", "nls_unwt", "huber", "lad_l1", "recent_36m", "trimmed_5pct"]
-    s2_vars = ["golden", "nls_eadwt", "huber", "soft_l1", "recent_2025_2026", "full_quarters_ex_q4"]
-    s3_vars = ["ewma_hl6", "ewma_hl4", "recent_12m_ratio", "recent_6m_ratio", "post_break_2024_2026", "post_break_2025_2026"]
+    def mae_b(pred):
+        return float(np.mean([abs(pred[b] - actual_2026[b]) for b in books]))
 
-    s1_c = {m: estimate_s1(data, m)[0] for m in s1_vars}
-    s2_c = {m: estimate_s2(data, m)[0] for m in s2_vars}
-    s3_c = {m: estimate_s3(data, m)[0] for m in s3_vars}
+    f1 = dict(golden=mae_b(p1_g), **{k: mae_b(p1_sh[k]) for k in ("direct", "rigorous", "ofs", "cutoff", "over")})
 
-    oat_variants = {}
-    for m in s1_vars:
-        oat_variants[f"S1_{m}"] = assemble(s1_c[m], c2_g, c3_g)[1]
-    for m in s2_vars:
-        oat_variants[f"S2_{m}"] = assemble(c1_g, s2_c[m], c3_g)[1]
-    for m in s3_vars:
-        oat_variants[f"S3_{m}"] = assemble(c1_g, c2_g, s3_c[m])[1]
+    _, coef24 = fit_s2(data, "golden", t_end=24)
+    _, (dir_r24, b_st24, b_ev24) = eval_s2_shortcuts(data, t_end=24)
+    med_r24 = float(np.median(list(dir_r24.values())))
+    e_map = {k: [] for k in ("golden", "direct", "rigorous", "ofs", "cutoff", "over")}
+    for cc, rec in data["s2_cc_gl"].items():
+        y26 = rec["obs_cost"][24:36]
+        X26 = np.column_stack([rec["stock"][24:36], rec["legal"][24:36], rec["brk"][24:36], rec["xfer"][24:36]])
+        ev26 = rec["tot_ev"][24:36]
+        e_map["golden"].append(np.abs(X26 @ coef24 - y26) / y26 * 100.0)
+        e_map["direct"].append(np.abs(dir_r24[cc] * rec["stock"][24:36] - y26) / y26 * 100.0)
+        e_map["rigorous"].append(np.abs(b_st24 * rec["stock"][24:36] - y26) / y26 * 100.0)
+        e_map["ofs"].append(np.abs(b_ev24 * ev26 - y26) / y26 * 100.0)
+        hi_r = dir_r24[cc] * (1.35 if dir_r24[cc] > med_r24 else 0.90)
+        e_map["cutoff"].append(np.abs(hi_r * rec["stock"][24:36] - y26) / y26 * 100.0)
+        ov_p = 3.2 * coef24[0] * X26[:, 0] + 1.55 * (X26[:, 1:] @ coef24[1:])
+        e_map["over"].append(np.abs(ov_p - y26) / y26 * 100.0)
+    f2 = {k: float(np.mean(np.concatenate(v))) for k, v in e_map.items()}
 
-    cart_min = {fid: float("inf") for fid in gold_f}
-    cart_max = {fid: float("-inf") for fid in gold_f}
+    _, p3 = fit_s3(data, "golden")
+    cl = data["s3_claims"]
+    rv = data["s3_reviews"]
+    m26 = cl["month"] >= 24.0
+    bins = [(0.0, 5.0), (5.0, 10.0), (10.0, 15.0), (15.0, 25.0)]
+    scheme_raw_surv = {sc: float(1.0 - rv["lapsed"][rv["sch_idx"] == i].mean()) for i, sc in enumerate(SCHEMES)}
+    post_m = rv["month"] >= 19.0
+    scheme_post_surv = {sc: float(1.0 - rv["lapsed"][(rv["sch_idx"] == i) & post_m].mean()) for i, sc in enumerate(SCHEMES)}
+    overall_appr = float(cl["paid"].mean())
+
+    sq = {k: [] for k in ("golden", "direct", "rigorous", "ofs", "cutoff", "over")}
+    bm_use = 19.0
+    for si, sc in enumerate(SCHEMES):
+        for lo, hi in bins:
+            mk = m26 & (cl["sch_idx"] == si) & (cl["dt"] >= lo) & (cl["dt"] < hi)
+            if mk.sum() < 8:
+                continue
+            obs_r = 100.0 * float(cl["paid"][mk].mean())
+            m0 = cl["prev_m"][mk]
+            m1 = cl["month"][mk]
+            dt1 = np.maximum(0.0, np.minimum(m1, bm_use) - m0)
+            dt2 = np.maximum(0.0, m1 - np.maximum(m0, bm_use))
+            pg = 100.0 * float(np.mean(np.exp(-(p3["lam_pre"][sc] * dt1 + p3["lam_post"][sc] * dt2))))
+            sq["golden"].append((pg - obs_r) ** 2)
+            sq["direct"].append((100.0 - obs_r) ** 2)
+            sq["rigorous"].append((100.0 * scheme_raw_surv[sc] - obs_r) ** 2)
+            sq["ofs"].append((100.0 * scheme_post_surv[sc] - obs_r) ** 2)
+            pc = 100.0 * float(np.mean(np.where(cl["dt"][mk] < 12.0, overall_appr, 0.0)))
+            sq["cutoff"].append((pc - obs_r) ** 2)
+            sq["over"].append((14.0 - obs_r) ** 2)
+    f3 = {k: float(np.sqrt(np.mean(v))) for k, v in sq.items()}
+
+    def comp(k):
+        return (f1[k] / f1["golden"] + f2[k] / f2["golden"] + f3[k] / f3["golden"]) / 3.0
+
+    return dict(f1=f1, f2=f2, f3=f3, composite={k: comp(k) for k in f1}, actual_2026=actual_2026)
+
+
+def combine_books(books, c1, c2, c3):
+    return {b: float(c1[b] + c3[b] - c2[b]) for b in books}
+
+
+def call_of(books, net_map, hurdles):
+    return {b: ("Retain" if net_map[b] >= hurdles[b] else "Sell") for b in books}
+
+
+def solve_all(target_dir=None, dedup=True):
+    data = load_pack(target_dir, dedup=dedup)
+    books = data["books"]
+    hurdles = data["hurdles"]
+
+    s1_gold, s1_meta = fit_s1(data, "golden")
+    s2_gold, s2_coef = fit_s2(data, "golden")
+    s3_gold, s3_meta = fit_s3(data, "golden")
+
+    s1_sh = eval_s1_shortcuts(data)
+    s2_sh, s2_sh_meta = eval_s2_shortcuts(data)
+    s3_sh = eval_s3_shortcuts(data)
+
+    s1_modes = ["golden", "season_3tier", "empirical_bins", "gamma_kernel", "poly_logit", "recent_24m", "trimmed_sev"]
+    s2_modes = ["golden", "ols_nnls", "huber", "soft_l1", "log_nls", "recent_24m", "recent_12m", "lad_rel", "lad_mae"]
+    s3_modes = [
+        "golden", "joint_rev_clm", "claims_only", "post_break_only", "post_2026_only",
+        "common_jul25", "joint_common_jul25", "claims_common_jul25",
+        "weibull_post", "trimmed_sev", "mean_lag",
+    ]
+
+    s1_vars = {m: (s1_gold if m == "golden" else fit_s1(data, m)[0]) for m in s1_modes}
+    s2_vars = {m: (s2_gold if m == "golden" else fit_s2(data, m)[0]) for m in s2_modes}
+    s3_vars = {m: (s3_gold if m == "golden" else fit_s3(data, m)[0]) for m in s3_modes}
+
+    # 21 blind variants (golden + 6 S1 + 5 S2 + 6 S3 + 4 joint combinations = 22 incl golden, 21 non-golden variants)
+    variants = {}
+    for m in s1_modes[1:]:
+        variants[f"V_S1_{m}"] = (s1_vars[m], s2_gold, s3_gold)
+    for m in s2_modes[1:]:
+        variants[f"V_S2_{m}"] = (s1_gold, s2_vars[m], s3_gold)
+    for m in s3_modes[1:]:
+        variants[f"V_S3_{m}"] = (s1_gold, s2_gold, s3_vars[m])
+    variants["V_J1_bins_huber_joint"] = (s1_vars["empirical_bins"], s2_vars["huber"], s3_vars["joint_rev_clm"])
+    variants["V_J2_gamma_ols_post"] = (s1_vars["gamma_kernel"], s2_vars["ols_nnls"], s3_vars["post_break_only"])
+    variants["V_J3_s3t_soft_weib"] = (s1_vars["season_3tier"], s2_vars["soft_l1"], s3_vars["weibull_post"])
+    variants["V_J4_poly_log_trim"] = (s1_vars["poly_logit"], s2_vars["log_nls"], s3_vars["trimmed_sev"])
+
+    gold_net = combine_books(books, s1_gold, s2_gold, s3_gold)
+    gold_calls = call_of(books, gold_net, hurdles)
+
+    # Full 7*6*7 = 294 Cartesian combination envelope check
+    cart_min = {f"S1_{b}": min(s1_vars[m][b] for m in s1_modes) for b in books}
+    cart_max = {f"S1_{b}": max(s1_vars[m][b] for m in s1_modes) for b in books}
+    for b in books:
+        cart_min[f"S2_{b}"] = min(s2_vars[m][b] for m in s2_modes)
+        cart_max[f"S2_{b}"] = max(s2_vars[m][b] for m in s2_modes)
+        cart_min[f"S3_{b}"] = min(s3_vars[m][b] for m in s3_modes)
+        cart_max[f"S3_{b}"] = max(s3_vars[m][b] for m in s3_modes)
+        cart_min[f"NET_{b}"] = cart_min[f"S1_{b}"] + cart_min[f"S3_{b}"] - cart_max[f"S2_{b}"]
+        cart_max[f"NET_{b}"] = cart_max[f"S1_{b}"] + cart_max[f"S3_{b}"] - cart_min[f"S2_{b}"]
+
     cart_flips = 0
-    cart_rank_swaps = 0
-    cart_n = 0
-    for m1 in s1_vars:
-        for m2 in s2_vars:
-            for m3 in s3_vars:
-                mv, fv = assemble(s1_c[m1], s2_c[m2], s3_c[m3])
-                cart_n += 1
-                if {p: tier_of(mv[p]) for p in POOLS} != gold_tiers:
+    for m1 in s1_modes:
+        for m2 in s2_modes:
+            for m3 in s3_modes:
+                c_net = combine_books(books, s1_vars[m1], s2_vars[m2], s3_vars[m3])
+                if call_of(books, c_net, hurdles) != gold_calls:
                     cart_flips += 1
-                if sorted(POOLS, key=lambda p: mv[p], reverse=True) != gold_rank:
-                    cart_rank_swaps += 1
-                for fid, val in fv.items():
-                    cart_min[fid] = min(cart_min[fid], val)
-                    cart_max[fid] = max(cart_max[fid], val)
 
-    def _pack_route(m1, m2, m3):
-        a1, e1b, e1r, _ = estimate_s1(data, m1)
-        a2, e2b, e2r, _ = estimate_s2(data, m2)
-        a3, e3, _ = estimate_s3(data, m3)
-        mv, fv = assemble(a1, a2, a3)
-        return {
-            "c1": a1, "c2": a2, "c3": a3, "margins": mv, "figures": fv,
-            "tiers": {p: tier_of(mv[p]) for p in POOLS},
-            "f1_bias": e1b, "f1_rmse": e1r, "f2_bias": e2b, "f2_rmse": e2r, "f3_err": e3,
-            "fal_sum": e1b + e2b + e3,
-        }
+    # Named routes & lattice
+    r1, r2, r3 = s1_sh["rigorous"], s2_sh["rigorous"], s3_sh["rigorous"]
+    d1, d2, d3 = s1_sh["direct"], s2_sh["direct"], s3_sh["direct"]
 
-    routes = {
-        "golden": _pack_route("golden", "golden", "golden"),
-        "rigorous": _pack_route("rigorous_linear_equity", "rigorous_no_etuoik_firstcut", "rigorous_recent_1stage"),
-        "reflex": _pack_route("reflex", "reflex", "reflex"),
-        "direct": _pack_route("direct", "direct", "direct"),
-        "ofs_s1": _pack_route("ofs_single_alpha_no_prior", "golden", "golden"),
-        "ofs_s2": _pack_route("golden", "ofs_prorata_etuoik", "golden"),
-        "ofs_s3": _pack_route("golden", "golden", "ofs_recent_12m_1stage"),
-        "ofs_all": _pack_route("ofs_single_alpha_no_prior", "ofs_prorata_etuoik", "ofs_recent_12m_1stage"),
-        "cutoff": _pack_route("cutoff_clean_bundles_only", "cutoff_zero_etuoik_employers", "cutoff_min_stage_1stage"),
-        "over_all": _pack_route("over_s1", "over_s2", "over_s3"),
+    def _blend(a_d, b_d, w):
+        return {b: w * a_d[b] + (1.0 - w) * b_d[b] for b in books}
+
+    routes_raw = {
+        "golden": (s1_gold, s2_gold, s3_gold),
+        "direct": (d1, d2, d3),
+        "rigorous": (r1, r2, r3),
+        "reflex": (r1, r2, r3),
+        "ofs_S1": (s1_sh["ofs"], s2_gold, s3_gold),
+        "ofs_S2": (s1_gold, s2_sh["ofs"], s3_gold),
+        "ofs_S3": (s1_gold, s2_gold, s3_sh["ofs"]),
+        "ofs_all": (s1_sh["ofs"], s2_sh["ofs"], s3_sh["ofs"]),
+        "cutoff": (s1_sh["cutoff"], s2_sh["cutoff"], s3_sh["cutoff"]),
+        "over_S1": (s1_sh["over"], s2_gold, s3_gold),
+        "over_S2": (s1_gold, s2_sh["over"], s3_gold),
+        "over_S3": (s1_gold, s2_gold, s3_sh["over"]),
+        "generous": (s1_sh["over"], s2_sh["over"], s3_sh["over"]),
+        "hedge": (_blend(s1_gold, r1, 0.20), _blend(s2_gold, r2, 0.20), _blend(s3_gold, r3, 0.20)),
+        "hedge45": (_blend(s1_gold, r1, 0.45), _blend(s2_gold, r2, 0.45), _blend(s3_gold, r3, 0.45)),
     }
+    routes = {}
+    for k, (v1, v2, v3) in routes_raw.items():
+        nm = combine_books(books, v1, v2, v3)
+        routes[k] = dict(s1=v1, s2=v2, s3=v3, net=nm, calls=call_of(books, nm, hurdles))
 
-    return {
-        "data": data, "c1": c1_g, "c2": c2_g, "c3": c3_g,
-        "margins": gold_m, "figures": gold_f, "tiers": gold_tiers,
-        "s1_meta": s1_meta, "s2_meta": s2_meta, "s3_det": s3_det,
-        "oat_variants": oat_variants, "cart_min": cart_min, "cart_max": cart_max,
-        "cart_n": cart_n, "cart_flips": cart_flips, "cart_rank_swaps": cart_rank_swaps,
-        "routes": routes,
-    }
+    lattice = {}
+    for lk, l1, l2, l3 in [
+        ("none", 0, 0, 0), ("S1", 1, 0, 0), ("S2", 0, 1, 0), ("S3", 0, 0, 1),
+        ("S1+S2", 1, 1, 0), ("S1+S3", 1, 0, 1), ("S2+S3", 0, 1, 1), ("S1+S2+S3", 1, 1, 1),
+    ]:
+        v1 = r1 if l1 else s1_gold
+        v2 = r2 if l2 else s2_gold
+        v3 = r3 if l3 else s3_gold
+        nm = combine_books(books, v1, v2, v3)
+        lattice[lk] = dict(s1=v1, s2=v2, s3=v3, net=nm, calls=call_of(books, nm, hurdles))
+
+    fal = compute_falsification(data)
+
+    return dict(
+        data=data,
+        s1_gold=s1_gold, s2_gold=s2_gold, s3_gold=s3_gold,
+        s1_meta=s1_meta, s2_coef=s2_coef.tolist(), s3_meta=s3_meta,
+        s2_sh_meta=s2_sh_meta,
+        gold_net=gold_net, gold_calls=gold_calls,
+        variants={
+            k: dict(s1=v[0], s2=v[1], s3=v[2], net=combine_books(books, *v), calls=call_of(books, combine_books(books, *v), hurdles))
+            for k, v in variants.items()
+        },
+        cart_min=cart_min, cart_max=cart_max,
+        cart_n=len(s1_modes) * len(s2_modes) * len(s3_modes),
+        cart_flips=cart_flips,
+        routes=routes,
+        lattice=lattice,
+        fal=fal,
+    )
 
 
 if __name__ == "__main__":
-    r = solve_all()
-    print("Golden recoveries:", {p: round(r["margins"][p], 2) for p in sorted(POOLS, key=lambda x: r["margins"][x], reverse=True)})
-    print(f"C1={r['figures']['C1_kuop_coll_realization_pct']:.2f}%, C2={r['figures']['C2_joen_garn_pv_pct']:.2f}%, C3={r['figures']['C3_tamp_court_pv_pct']:.2f}%")
-    print(f"Cart flips: {r['cart_flips']}/{r['cart_n']} | rank swaps: {r['cart_rank_swaps']}/{r['cart_n']}")
-    print(f"Falsification sum: gold={r['routes']['golden']['fal_sum']:.2f}, rig={r['routes']['rigorous']['fal_sum']:.2f}, ref={r['routes']['reflex']['fal_sum']:.2f}, ofs={r['routes']['ofs_all']['fal_sum']:.2f}")
+    res = solve_all()
+    d = res["data"]
+    print("Controls:", d["controls"])
+    for b in d["books"]:
+        ln = d["hurdles"][b]
+        print(
+            f"  {b:10s}: S1={res['s1_gold'][b]:5.2f} | S2={res['s2_gold'][b]:5.2f} | S3={res['s3_gold'][b]:5.2f} "
+            f"| Net={res['gold_net'][b]:5.2f} vs {ln:5.2f} ({res['gold_calls'][b]})"
+        )
+    print(f"Cartesian {res['cart_n']} combos, flips={res['cart_flips']}")
+    print("Falsification composite:", {k: round(v, 3) for k, v in res["fal"]["composite"].items()})

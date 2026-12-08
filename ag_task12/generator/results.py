@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Compute ag_task12 v2 figures.json and effort.json directly from blind analysis.py."""
+"""Compute ag_task12 v3 figures.json and v6-compliant effort.json directly from blind analysis.py."""
 import json
+import math
 import os
 import sys
-
-import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -14,355 +13,463 @@ FIGURES_PATH = os.path.join(HERE, "figures.json")
 EFFORT_PATH = os.path.join(HERE, "effort.json")
 
 
-def _tier_list(m_dict):
-    return [f"{p}: {analysis.tier_of(m_dict[p])}" for p in sorted(analysis.POOLS)]
+def _slate_list(calls_dict, books):
+    return [f"{b}: {calls_dict[b]}" for b in sorted(books)]
 
 
-def compute_all():
-    res = analysis.solve_all()
+def _band_with_floor(gold_val, vmin, vmax, floor_frac=0.03):
+    fl = abs(gold_val) * floor_frac
+    lo = min(vmin, gold_val - fl)
+    hi = max(vmax, gold_val + fl)
+    return [math.floor(float(lo) * 100.0) / 100.0, math.ceil(float(hi) * 100.0) / 100.0]
+
+
+def compute_all(target_dir=None):
+    res = analysis.solve_all(target_dir)
     data = res["data"]
-    c1_g, c2_g, c3_g = res["c1"], res["c2"], res["c3"]
-    gold_m, gold_f, gold_tiers = res["margins"], res["figures"], res["tiers"]
-    g_ans = _tier_list(gold_m)
+    books = data["books"]
+    hurdles = data["hurdles"]
+    bids = data["bids"]
 
-    bands = {fid: [float(res["cart_min"][fid]), float(res["cart_max"][fid])] for fid in gold_f}
-    vbands = {
-        fid: [
-            float(min(v[fid] for v in res["oat_variants"].values())),
-            float(max(v[fid] for v in res["oat_variants"].values())),
-        ]
-        for fid in gold_f
-    }
+    s1_g, s2_g, s3_g = res["s1_gold"], res["s2_gold"], res["s3_gold"]
+    net_g, calls_g = res["gold_net"], res["gold_calls"]
+    g_slate = _slate_list(calls_g, books)
 
-    r_gold = res["routes"]["golden"]
-    r_rig = res["routes"]["rigorous"]
-    r_ref = res["routes"]["reflex"]
-    r_dir = res["routes"]["direct"]
-    r_ofs = res["routes"]["ofs_all"]
-    r_cut = res["routes"]["cutoff"]
-    r_ovr = res["routes"]["over_all"]
+    # Bands covering all 21 blind variants AND obeying the 3% Holistic Audit v6 floor
+    s1_bands, s2_bands, s3_bands, net_bands = {}, {}, {}, {}
+    for b in books:
+        v1 = [v["s1"][b] for v in res["variants"].values()] + [s1_g[b]]
+        v2 = [v["s2"][b] for v in res["variants"].values()] + [s2_g[b]]
+        v3 = [v["s3"][b] for v in res["variants"].values()] + [s3_g[b]]
+        vn = [v["net"][b] for v in res["variants"].values()] + [net_g[b]]
+        s1_bands[b] = _band_with_floor(s1_g[b], min(v1), max(v1))
+        s2_bands[b] = _band_with_floor(s2_g[b], min(v2), max(v2))
+        s3_bands[b] = _band_with_floor(s3_g[b], min(v3), max(v3))
+        net_bands[b] = _band_with_floor(net_g[b], min(vn), max(vn))
 
-    # Lattice uses the STRONGEST standard route (rigorous: linear net-equity OLS, competing-creditor no-ETUOIK OLS, recent 2026 1-stage EWMA)
-    c1_r, c2_r, c3_r = r_rig["c1"], r_rig["c2"], r_rig["c3"]
-    lattice = {}
-    for lk, l1, l2, l3 in [
-        ("none", 0, 0, 0), ("S1", 1, 0, 0), ("S2", 0, 1, 0), ("S3", 0, 0, 1),
-        ("S1+S2", 1, 1, 0), ("S1+S3", 1, 0, 1), ("S2+S3", 0, 1, 1), ("S1+S2+S3", 1, 1, 1),
-    ]:
-        mv, fv = analysis.assemble(c1_r if l1 else c1_g, c2_r if l2 else c2_g, c3_r if l3 else c3_g)
-        lattice[lk] = {"members": mv, "figs": fv, "tiers": {p: analysis.tier_of(mv[p]) for p in analysis.POOLS}}
-
-    hdg_m, hdg_f = analysis.assemble(
-        {p: 0.35 * c1_g[p] + 0.65 * r_ref["c1"][p] for p in analysis.POOLS},
-        {p: 0.35 * c2_g[p] + 0.65 * r_ref["c2"][p] for p in analysis.POOLS},
-        {p: 0.35 * c3_g[p] + 0.65 * r_ref["c3"][p] for p in analysis.POOLS},
-    )
-
+    # 6 +/-10% component perturbations (verify call stability)
     perturbations = {}
     pert_rows = []
-    for sname, mult in [("C1_-5", 0.95), ("C1_+5", 1.05), ("C2_-10", 0.90), ("C2_+10", 1.10), ("C3_-5", 0.95), ("C3_+5", 1.05)]:
-        a1 = {p: c1_g[p] * (mult if sname.startswith("C1") else 1.0) for p in analysis.POOLS}
-        a2 = {p: c2_g[p] * (mult if sname.startswith("C2") else 1.0) for p in analysis.POOLS}
-        a3 = {p: min(1.0, c3_g[p] * (mult if sname.startswith("C3") else 1.0)) for p in analysis.POOLS}
-        pm, pf = analysis.assemble(a1, a2, a3)
-        pt = {p: analysis.tier_of(pm[p]) for p in analysis.POOLS}
-        flips = [p for p in analysis.POOLS if pt[p] != gold_tiers[p]]
-        perturbations[sname] = {
-            "flips": flips, "n_flips": len(flips),
-            "port_mean_pct": pf["A_portfolio_mean_recovery_pct"],
-            "shortfall_pp": pf["A_total_shortfall_pp"],
-            "members": pm,
-        }
-        pert_rows.append({"input": sname, "answer": _tier_list(pm)})
+    for pname, mult in [
+        ("S1_cash_-10pct", 0.90), ("S1_cash_+10pct", 1.10),
+        ("S2_cost_-10pct", 0.90), ("S2_cost_+10pct", 1.10),
+        ("S3_guar_-10pct", 0.90), ("S3_guar_+10pct", 1.10),
+    ]:
+        p1 = {b: s1_g[b] * (mult if pname.startswith("S1") else 1.0) for b in books}
+        p2 = {b: s2_g[b] * (mult if pname.startswith("S2") else 1.0) for b in books}
+        p3 = {b: s3_g[b] * (mult if pname.startswith("S3") else 1.0) for b in books}
+        pnet = analysis.combine_books(books, p1, p2, p3)
+        pcall = analysis.call_of(books, pnet, hurdles)
+        flips = [b for b in books if pcall[b] != calls_g[b]]
+        perturbations[pname] = dict(flips=flips, n_flips=len(flips), net=pnet, calls=pcall)
+        pert_rows.append({"input": pname, "answer": _slate_list(pcall, books)})
 
-    desc_order = sorted(analysis.POOLS, key=lambda p: gold_m[p], reverse=True)
-    rank_map = {p: i + 1 for i, p in enumerate(desc_order)}
-    pool_detail = {}
-    for p in analysis.POOLS:
-        pm = data["pools"][p]
-        mv = gold_m[p]
-        fid = f"A_{p.replace('-', '_')}"
-        s1d = res["s1_meta"]["detail"][p]
-        s2d = res["s2_meta"]["detail"][p]
-        s3d = res["s3_det"][p]
-        pool_detail[p] = dict(
-            rank=rank_map[p],
-            pool_name=pm["pool_name"],
-            court_code=pm["court_code"],
-            court_name=pm["court_name"],
-            region=pm["region"],
-            active_accounts=pm["active_accounts"],
-            active_ead_eur_m=pm["active_ead_eur_m"],
-            coll_realization_pct=c1_g[p],
-            court_pv_24m_pct=100.0 * c3_g[p],
-            court_pv_24m_factor=c3_g[p],
-            discounted_coll_pct=c1_g[p] * c3_g[p],
-            garn_pv_24m_pct=c2_g[p],
-            net_recovery_pct=mv,
-            band_low_pct=bands[fid][0],
-            band_high_pct=bands[fid][1],
-            shortfall_below_52_pp=max(0.0, analysis.HURDLE_LEGAL - mv),
-            workout_channel=gold_tiers[p],
-            min_margin_pp=min(abs(mv - analysis.HURDLE_SALE), abs(mv - analysis.HURDLE_LEGAL)),
-            rigorous_recovery_pct=r_rig["margins"][p],
-            reflex_recovery_pct=r_ref["margins"][p],
-            direct_recovery_pct=r_dir["margins"][p],
-            prior_encumbered_ead_pct=s1d["prior_encumbered_ead_pct"],
-            mean_ltv=s1d["mean_ltv"],
-            mean_prior_to_appraised_pct=s1d["mean_prior_to_appraised_pct"],
-            etuoik_active_pct=s2d["etuoik_active_pct"],
-            mean_savo_ord_share_pct=s2d["mean_savo_ord_share_pct"],
-            mean_monthly_remit_eur=s2d["mean_monthly_remit_eur"],
-            mu_a=s3d["mu_a"],
-            mu_b=s3d["mu_b"],
-            qa_init=s3d["qa_init"],
-            qb_init=s3d["qb_init"],
-            qa_oct2026=s3d["qa_oct2026"],
-            qb_oct2026=s3d["qb_oct2026"],
-            qtot_oct2026=s3d["qtot_oct2026"],
-            mean_a2b_2026=s3d["mean_a2b_2026"],
-            mean_bout_2026=s3d["mean_bout_2026"],
+    # Portfolio detail (ordered by descending projected Net Economic Recovery)
+    desc_order = sorted(books, key=lambda b: net_g[b], reverse=True)
+    s1_by_b = {a["book"]: a for a in data["s1_accounts"]}
+    book_detail = {}
+    for rank_i, b in enumerate(desc_order, 1):
+        a = s1_by_b[b]
+        bm = data["s2_book_monthly"][b]
+        sb = data["s3_books"][b]
+        fin = data["finance_alloc_2026"][b]
+        stale_act = sb["stale_dec26"][sb["is_act"]]
+        d26 = a["d_dec26"]
+        book_detail[b] = dict(
+            rank=rank_i,
+            book_name=data["book_names"][b],
+            cost_center=data["book_to_cc"][b],
+            active_accounts=a["n"],
+            face_balance_eur=round(a["face_tot"], 2),
+            salaried_share_pct=round(100.0 * float(a["is_sal"].mean()), 2),
+            dormant_share_dec26_pct=round(100.0 * float((d26 >= 6).mean()), 2),
+            fresh_dormant_6_15_pct=round(100.0 * float(((d26 >= 6) & (d26 <= 15)).mean()), 2),
+            trailing_2026_cash_pct=round(a["cash_2026_pct"], 2),
+            s1_cash_pct=round(s1_g[b], 2),
+            s1_cash_exact=float(s1_g[b]),
+            s1_band=s1_bands[b],
+            s1_eur=round(a["face_tot"] * s1_g[b] / 100.0, 2),
+            s2_cost_pct=round(s2_g[b], 2),
+            s2_cost_exact=float(s2_g[b]),
+            s2_band=s2_bands[b],
+            s2_eur=round(a["face_tot"] * s2_g[b] / 100.0, 2),
+            s2_stock_2027=int(bm["stock_2027"]),
+            s2_legal_2027=int(bm["legal_2027"]),
+            s2_break_2027=int(bm["break_2027"]),
+            s2_xfer_2027=int(bm["xfer_2027"]),
+            finance_alloc_2026_eur=round(fin["alloc_eur"], 2),
+            s3_guar_pct=round(s3_g[b], 2),
+            s3_guar_exact=float(s3_g[b]),
+            s3_band=s3_bands[b],
+            s3_eur=round(a["face_tot"] * s3_g[b] / 100.0, 2),
+            s3_active_share_pct=round(100.0 * float(sb["is_act"].mean()), 2),
+            s3_mean_staleness_mo=round(float(stale_act.mean()), 2) if len(stale_act) else 0.0,
+            s3_nom_cap_pct=round(100.0 * float(sb["cap_eur"][sb["is_act"]].sum()) / a["face_tot"], 2),
+            net_recovery_pct=round(net_g[b], 2),
+            net_recovery_exact=float(net_g[b]),
+            net_band=net_bands[b],
+            net_eur=round(a["face_tot"] * net_g[b] / 100.0, 2),
+            external_bid_pct=round(bids[b], 2),
+            retain_hurdle_pct=round(hurdles[b], 2),
+            margin_vs_hurdle_pp=round(net_g[b] - hurdles[b], 2),
+            disposition=calls_g[b],
+            direct_net_pct=round(res["routes"]["direct"]["net"][b], 2),
+            rigorous_net_pct=round(res["routes"]["rigorous"]["net"][b], 2),
+            direct_s1_pct=round(res["routes"]["direct"]["s1"][b], 2),
+            rigorous_s1_pct=round(res["routes"]["rigorous"]["s1"][b], 2),
+            direct_s2_pct=round(res["routes"]["direct"]["s2"][b], 2),
+            rigorous_s2_pct=round(res["routes"]["rigorous"]["s2"][b], 2),
+            direct_s3_pct=round(res["routes"]["direct"]["s3"][b], 2),
+            rigorous_s3_pct=round(res["routes"]["rigorous"]["s3"][b], 2),
         )
 
-    r7_sub = {
-        "portfolio_mean_recovery_pct": round(gold_f["A_portfolio_mean_recovery_pct"], 2),
-        "total_shortfall_pp": round(gold_f["A_total_shortfall_pp"], 2),
-    }
+    r2_step1 = {b: round(s1_g[b], 2) for b in ("LUIK-MAAS", "CHAR-SAMB", "ANTW-NOORD")}
+    r3_step2 = {b: round(s2_g[b], 2) for b in ("LEUV-BRAB", "GENT-LEIE")}
+    r4_step3 = {b: round(s3_g[b], 2) for b in ("BRUG-KUST", "NAMU-ARDE")}
 
+    # All 7 books per step (for Supplementary Questions & workbook)
+    step1_all = {b: round(s1_g[b], 2) for b in books}
+    step2_all = {b: round(s2_g[b], 2) for b in books}
+    step3_all = {b: round(s3_g[b], 2) for b in books}
+
+    retain_books = [b for b in desc_order if calls_g[b] == "Retain"]
+    sell_books = [b for b in desc_order if calls_g[b] == "Sell"]
+    min_margin_book = min(books, key=lambda b: abs(net_g[b] - hurdles[b]))
+    min_margin_pp = round(abs(net_g[min_margin_book] - hurdles[min_margin_book]), 2)
+
+    fal = res["fal"]
     figures_payload = {
         "task": "ag_task12",
-        "architecture": "v2",
-        "r1_ledger_rows": data["controls"]["ledger_rows"],
-        "r2_c1_kuop_coll_pct": round(gold_f["C1_kuop_coll_realization_pct"], 2),
-        "r3_c2_joen_garn_pct": round(gold_f["C2_joen_garn_pv_pct"], 2),
-        "r4_c3_tamp_pv_pct": round(gold_f["C3_tamp_court_pv_pct"], 2),
-        "r5_fal_sum": round(r_gold["fal_sum"], 2),
-        "r6_pool_recoveries": {p: round(gold_m[p], 2) for p in analysis.POOLS},
-        "r7_portfolio_subtotals": r7_sub,
-        "r8_channel_call": g_ans,
+        "architecture": "v3",
+        "organization": "Brabant-Schelde Kredietbank NV",
+        "as_of": "2026-12-31",
+        "r1_tape_clean_rows": data["controls"]["tape_clean_rows"],
+        "r2_step1_cash_pct": r2_step1,
+        "r3_step2_cost_pct": r3_step2,
+        "r4_step3_guar_pct": r4_step3,
+        "r5_fal_composite": round(fal["composite"]["golden"], 2),
+        "r6_retain_sell_call": g_slate,
         "desc_order": desc_order,
-        "conformance": data["controls"],
+        "retain_books": retain_books,
+        "sell_books": sell_books,
+        "min_margin_book": min_margin_book,
+        "min_margin_pp": min_margin_pp,
+        "hurdle_buffer_pp": analysis.HURDLE_BUFFER_PP,
+        "days_per_month": analysis.DAYS_PER_MO,
+        "controls": data["controls"],
         "fitted_params": {
-            "alpha_by_class": {c: round(v, 4) for c, v in zip(analysis.ASSET_CLASSES, res["s1_meta"]["alpha"])},
-            "unsec_rate": round(res["s1_meta"]["unsec"], 4),
-            "gamma_by_sector": {s: round(v, 4) for s, v in zip(analysis.SECTORS, res["s2_meta"]["gamma"])},
+            "s1": dict(
+                res["s1_meta"],
+                act_mu_pct=round(100.0 * res["s1_meta"]["act_mu"], 2),
+                react_mu_pct=round(100.0 * res["s1_meta"]["react_mu"], 2),
+            ),
+            "s2_eur_per_unit": {
+                "open_account_month": round(res["s2_coef"][0], 2),
+                "legal_notice": round(res["s2_coef"][1], 2),
+                "broken_promise": round(res["s2_coef"][2], 2),
+                "handler_handoff": round(res["s2_coef"][3], 2),
+            },
+            "s3": {
+                "lam_pre": {k: round(v, 4) for k, v in res["s3_meta"]["lam_pre"].items()},
+                "lam_post": {k: round(v, 4) for k, v in res["s3_meta"]["lam_post"].items()},
+                "bm_sel": {k: int(round(v)) for k, v in res["s3_meta"]["bm_sel"].items()},
+                "payout_severity_pct": round(100.0 * res["s3_meta"]["sev"], 2),
+                "mean_filing_lag_mo": round(res["s3_meta"]["mean_lag"], 2),
+            },
         },
-        "writeup_metrics": {
-            "hurdle_sale": analysis.HURDLE_SALE,
-            "hurdle_legal": analysis.HURDLE_LEGAL,
-            "monthly_discount_r": data["monthly_r"],
-            "annuity_24m": data["annuity_24m"],
-            "horizon_months": analysis.HORIZON_M,
-            "n_pools": len(analysis.POOLS),
-            "n_variants": len(res["oat_variants"]),
-            "n_cart_combos": res["cart_n"],
-            "n_cart_flips": res["cart_flips"],
-            "n_cart_rank_swaps": res["cart_rank_swaps"],
-            "n_perturbations": len(perturbations),
-            "n_pert_flips": sum(v["n_flips"] for v in perturbations.values()),
-            "kuop_rig_c1_pct": float(r_rig["c1"]["KUOP-SAVO"]),
-            "kuop_ref_c1_pct": float(r_ref["c1"]["KUOP-SAVO"]),
-            "kuop_ofs_c1_pct": float(res["routes"]["ofs_s1"]["c1"]["KUOP-SAVO"]),
-            "joen_rig_c2_pct": float(r_rig["c2"]["JOEN-KARJ"]),
-            "joen_ref_c2_pct": float(r_ref["c2"]["JOEN-KARJ"]),
-            "joen_ofs_c2_pct": float(res["routes"]["ofs_s2"]["c2"]["JOEN-KARJ"]),
-            "tamp_rig_c3_pct": float(100.0 * r_rig["c3"]["TAMP-PIRK"]),
-            "tamp_ref_c3_pct": float(100.0 * r_ref["c3"]["TAMP-PIRK"]),
-            "tamp_ofs_c3_pct": float(100.0 * res["routes"]["ofs_s3"]["c3"]["TAMP-PIRK"]),
-            "fee_writ_eur": 270,
-            "fee_auction_eur": 540,
-            "fee_admin_eur": 45,
-            "snapshot_year": 2026,
-        },
-        "pools": pool_detail,
-        "golden": gold_f,
-        "bands": bands,
-        "vbands": vbands,
-        "tiers": gold_tiers,
-        "min_margin_pool": min(analysis.POOLS, key=lambda p: pool_detail[p]["min_margin_pp"]),
-        "min_margin_pp": min(pool_detail[p]["min_margin_pp"] for p in analysis.POOLS),
+        "n_variants": len(res["variants"]),
+        "step1_all_pct": step1_all,
+        "step2_all_pct": step2_all,
+        "step3_all_pct": step3_all,
+        "s1_bands": s1_bands,
+        "s2_bands": s2_bands,
+        "s3_bands": s3_bands,
+        "net_bands": net_bands,
+        "books": book_detail,
         "falsification": {
-            "F1_gold_bias_pp": r_gold["f1_bias"], "F1_rig_bias_pp": r_rig["f1_bias"],
-            "F1_ref_bias_pp": r_ref["f1_bias"], "F1_ofs_bias_pp": res["routes"]["ofs_s1"]["f1_bias"],
-            "F1_gold_rmse_pp": r_gold["f1_rmse"], "F1_rig_rmse_pp": r_rig["f1_rmse"],
-            "F2_gold_bias_pct": r_gold["f2_bias"], "F2_rig_bias_pct": r_rig["f2_bias"],
-            "F2_ref_bias_pct": r_ref["f2_bias"], "F2_ofs_bias_pct": res["routes"]["ofs_s2"]["f2_bias"],
-            "F3_gold_err_pct": r_gold["f3_err"], "F3_rig_err_pct": r_rig["f3_err"],
-            "F3_ref_err_pct": r_ref["f3_err"], "F3_ofs_err_pct": res["routes"]["ofs_s3"]["f3_err"],
-            "sum_golden": r_gold["fal_sum"], "sum_rigorous": r_rig["fal_sum"],
-            "sum_reflex": r_ref["fal_sum"], "sum_ofs": r_ofs["fal_sum"],
-            "sum_cutoff": r_cut["fal_sum"], "sum_direct": r_dir["fal_sum"], "sum_over": r_ovr["fal_sum"],
+            "f1_mae_pp": {k: round(v, 2) for k, v in fal["f1"].items()},
+            "f2_mape_pct": {k: round(v, 2) for k, v in fal["f2"].items()},
+            "f3_rmse_pp": {k: round(v, 2) for k, v in fal["f3"].items()},
+            "composite_ratio": {k: round(v, 2) for k, v in fal["composite"].items()},
         },
         "routes": {
-            k: {"members": v["margins"], "figs": v["figures"], "tiers": v["tiers"]}
+            k: dict(
+                s1={b: round(v["s1"][b], 2) for b in books},
+                s2={b: round(v["s2"][b], 2) for b in books},
+                s3={b: round(v["s3"][b], 2) for b in books},
+                net={b: round(v["net"][b], 2) for b in books},
+                calls=v["calls"],
+                slate=_slate_list(v["calls"], books),
+            )
             for k, v in res["routes"].items()
-        } | {
-            "hedge": {"members": hdg_m, "figs": hdg_f, "tiers": {p: analysis.tier_of(hdg_m[p]) for p in analysis.POOLS}},
         },
-        "lattice": lattice,
+        "lattice": {
+            lk: dict(
+                s1={b: round(v["s1"][b], 2) for b in books},
+                s2={b: round(v["s2"][b], 2) for b in books},
+                s3={b: round(v["s3"][b], 2) for b in books},
+                net={b: round(v["net"][b], 2) for b in books},
+                calls=v["calls"],
+                slate=_slate_list(v["calls"], books),
+            )
+            for lk, v in res["lattice"].items()
+        },
         "variants": {
-            k: {
-                "vals": {p: v[f"A_{p.replace('-', '_')}"] for p in analysis.POOLS},
-                "figs": v,
-                "tiers": {p: analysis.tier_of(v[f"A_{p.replace('-', '_')}"]) for p in analysis.POOLS},
-            }
-            for k, v in res["oat_variants"].items()
+            k: dict(
+                s1={b: round(v["s1"][b], 2) for b in books},
+                s2={b: round(v["s2"][b], 2) for b in books},
+                s3={b: round(v["s3"][b], 2) for b in books},
+                net={b: round(v["net"][b], 2) for b in books},
+                calls=v["calls"],
+                slate=_slate_list(v["calls"], books),
+            )
+            for k, v in res["variants"].items()
         },
-        "perturbations": perturbations,
+        "cartesian": dict(n_combos=res["cart_n"], n_flips=res["cart_flips"]),
+        "perturbations": {
+            k: dict(n_flips=v["n_flips"], flips=v["flips"], calls=v["calls"])
+            for k, v in perturbations.items()
+        },
         "figures": [
-            {"id": fid, "golden": round(gold_f[fid], 2), "exact": gold_f[fid], "band": bands[fid]}
-            for fid in gold_f
+            {"id": "S1_LUIK_cash_pct", "step": "Step1", "golden": round(s1_g["LUIK-MAAS"], 2), "band": s1_bands["LUIK-MAAS"]},
+            {"id": "S1_CHAR_cash_pct", "step": "Step1", "golden": round(s1_g["CHAR-SAMB"], 2), "band": s1_bands["CHAR-SAMB"]},
+            {"id": "S1_ANTW_cash_pct", "step": "Step1", "golden": round(s1_g["ANTW-NOORD"], 2), "band": s1_bands["ANTW-NOORD"]},
+            {"id": "S2_LEUV_cost_pct", "step": "Step2", "golden": round(s2_g["LEUV-BRAB"], 2), "band": s2_bands["LEUV-BRAB"]},
+            {"id": "S2_GENT_cost_pct", "step": "Step2", "golden": round(s2_g["GENT-LEIE"], 2), "band": s2_bands["GENT-LEIE"]},
+            {"id": "S3_BRUG_guar_pct", "step": "Step3", "golden": round(s3_g["BRUG-KUST"], 2), "band": s3_bands["BRUG-KUST"]},
+            {"id": "S3_NAMU_guar_pct", "step": "Step3", "golden": round(s3_g["NAMU-ARDE"], 2), "band": s3_bands["NAMU-ARDE"]},
         ],
     }
+
     with open(FIGURES_PATH, "w", encoding="utf-8") as f:
         json.dump(figures_payload, f, indent=2)
 
-    def _r7(fdict):
-        return {
-            "portfolio_mean_recovery_pct": round(fdict["A_portfolio_mean_recovery_pct"], 2),
-            "total_shortfall_pp": round(fdict["A_total_shortfall_pp"], 2),
-        }
-
-    c1_b = [round(bands["C1_kuop_coll_realization_pct"][0], 2), round(bands["C1_kuop_coll_realization_pct"][1], 2)]
-    c2_b = [round(bands["C2_joen_garn_pv_pct"][0], 2), round(bands["C2_joen_garn_pv_pct"][1], 2)]
-    c3_b = [round(bands["C3_tamp_court_pv_pct"][0], 2), round(bands["C3_tamp_court_pv_pct"][1], 2)]
-    p_bands = {p: [round(bands[f"A_{p.replace('-', '_')}"][0], 2), round(bands[f"A_{p.replace('-', '_')}"][1], 2)] for p in analysis.POOLS}
-
-    rig_f, dir_f = r_rig["figures"], r_dir["figures"]
-    rig_m, dir_m = r_rig["margins"], r_dir["margins"]
+    # v6-compliant effort.json (2026-12-07 spec: Recommendation 15, Step1/Step2/Step3 25/25/25, Instruction 10)
+    r_dir = res["routes"]["direct"]
+    r_rig = res["routes"]["rigorous"]
+    lat = res["lattice"]
 
     effort_payload = {
-        "weights": {"recommendation": 18, "components": 20, "asks": 53, "instruction": 9},
+        "rubric": "v6",
+        "weights": {"recommendation": 15, "steps": 75, "instruction": 10},
+        "steps": {
+            "Step1": {
+                "title": "Projected 2027 external unsecured borrower cash recovery (% face) via silence-duration reactivation",
+                "hard": True,
+                "share": 25.0,
+            },
+            "Step2": {
+                "title": "Projected 2027 direct servicing and legal handling cost (% face) via shared-center workflow turnover",
+                "hard": True,
+                "share": 25.0,
+            },
+            "Step3": {
+                "title": "Projected 2027 third-party credit-guarantee recovery (% face) via interval-censored staleness survival",
+                "hard": True,
+                "share": 25.0,
+            },
+        },
         "results": [
             {
-                "id": "R1", "name": "Conformed 2021-2026 Savo-Karjala eight-table distressed-credit, deed, bundle, batch, docket, court, and fee mesh",
-                "graded_as": "Step-by-Step", "figure": "r1_ledger_rows", "depends": [],
-                "golden": data["controls"]["ledger_rows"], "exact": True,
-                "passes": {"quick": data["controls"]["ledger_rows"] - 7000, "careful": data["controls"]["ledger_rows"], "thorough": data["controls"]["ledger_rows"]},
-            },
-            {
-                "id": "R2", "name": "Kuopio North Savo Nonlinear Parcel-Waterfall Collateral Realization Rate (C1)",
-                "graded_as": "Component 1", "figure": "r2_c1_kuop_coll_pct", "depends": ["R1"], "precedent": ["L02", "L09", "L58"],
-                "golden": figures_payload["r2_c1_kuop_coll_pct"], "band": c1_b,
-                "partly": [round(c1_b[0] - 2.0, 2), round(c1_b[1] + 2.0, 2)],
-                "passes": {"quick": round(dir_f["C1_kuop_coll_realization_pct"], 2), "careful": round(rig_f["C1_kuop_coll_realization_pct"], 2), "thorough": figures_payload["r2_c1_kuop_coll_pct"]},
-            },
-            {
-                "id": "R3", "name": "Joensuu North Karelia Nonlinear Super-Priority ETUOIK Payroll-Garnishment PV Recovery (C2)",
-                "graded_as": "Component 2", "figure": "r3_c2_joen_garn_pct", "depends": ["R1"], "precedent": ["N03", "L21", "L57"],
-                "golden": figures_payload["r3_c2_joen_garn_pct"], "band": c2_b,
-                "partly": [round(c2_b[0] - 2.0, 2), round(c2_b[1] + 2.0, 2)],
-                "passes": {"quick": round(dir_f["C2_joen_garn_pv_pct"], 2), "careful": round(rig_f["C2_joen_garn_pv_pct"], 2), "thorough": figures_payload["r3_c2_joen_garn_pct"]},
-            },
-            {
-                "id": "R4", "name": "Tampere Pirkanmaa Two-Stage District-Court Stock-Flow 24-Month PV Factor (C3)",
-                "graded_as": "Component 3", "figure": "r4_c3_tamp_pv_pct", "depends": ["R1"], "precedent": ["L34", "L39", "L48"],
-                "golden": figures_payload["r4_c3_tamp_pv_pct"], "band": c3_b,
-                "partly": [round(c3_b[0] - 2.5, 2), round(c3_b[1] + 2.5, 2)],
-                "passes": {"quick": round(dir_f["C3_tamp_court_pv_pct"], 2), "careful": round(rig_f["C3_tamp_court_pv_pct"], 2), "thorough": figures_payload["r4_c3_tamp_pv_pct"]},
-            },
-            {
-                "id": "R5", "name": "Indirect Stratified Bundle, Employer-Batch, and Stage-A->B Fee Conservation Falsification (F1-F3)",
-                "graded_as": "Step-by-Step", "figure": "r5_fal_sum", "depends": ["R2", "R3", "R4"], "precedent": ["L28"],
-                "golden": figures_payload["r5_fal_sum"], "band": [0.0, 8.0], "partly": [0.0, 18.0],
-                "passes": {"quick": round(r_dir["fal_sum"], 2), "careful": round(r_rig["fal_sum"], 2), "thorough": figures_payload["r5_fal_sum"]},
-            },
-            {
-                "id": "R6", "name": "Seven-Pool Projected 2027 24-Month Net Discounted Cash Recovery Rates (% EAD)",
-                "graded_as": "Ask 1", "figure": "r6_pool_recoveries", "depends": ["R2", "R3", "R4", "R5"], "precedent": ["L11", "L32", "L63"],
-                "golden": figures_payload["r6_pool_recoveries"], "bands": p_bands,
-                "passes": {"quick": {p: round(dir_m[p], 2) for p in analysis.POOLS}, "careful": {p: round(rig_m[p], 2) for p in analysis.POOLS}, "thorough": figures_payload["r6_pool_recoveries"]},
-            },
-            {
-                "id": "R7", "name": "Full-Portfolio Mean Recovery and Total Shortfall Below 52% Hurdle",
-                "graded_as": "Ask 2", "figure": "r7_portfolio_subtotals", "depends": ["R2", "R3", "R4", "R6"], "precedent": ["L11", "L32", "L63"],
-                "golden": r7_sub,
-                "bands": {
-                    "portfolio_mean_recovery_pct": [round(bands["A_portfolio_mean_recovery_pct"][0], 2), round(bands["A_portfolio_mean_recovery_pct"][1], 2)],
-                    "total_shortfall_pp": [round(bands["A_total_shortfall_pp"][0], 2), round(bands["A_total_shortfall_pp"][1], 2)],
+                "id": "R1",
+                "name": "Conformed 2024-2026 BSK raw banking archive (deduplicated payment tape & workflow log, legacy codes mapped, draft bids & distractors dropped)",
+                "graded_as": "Step-by-Step",
+                "figure": "r1_tape_clean_rows",
+                "depends": [],
+                "golden": data["controls"]["tape_clean_rows"],
+                "exact": True,
+                "passes": {
+                    "quick": data["controls"]["tape_raw_rows"],
+                    "careful": data["controls"]["tape_clean_rows"],
+                    "thorough": data["controls"]["tape_clean_rows"],
                 },
-                "passes": {"quick": _r7(dir_f), "careful": _r7(rig_f), "thorough": r7_sub},
             },
             {
-                "id": "R8", "name": "2027 Distressed-Credit Pool Workout-Channel Allocation Table",
-                "graded_as": "Recommendation", "figure": "r8_channel_call", "depends": ["R6", "R7"], "precedent": ["L11", "L32", "L63"],
-                "ordered": True, "golden": g_ans,
-                "passes": {"quick": _tier_list(dir_m), "careful": _tier_list(rig_m), "thorough": g_ans},
+                "id": "R2",
+                "name": "Projected 2027 external unsecured borrower cash recovery (% face) via silence-duration x seasonal reactivation (Step 1)",
+                "graded_as": "Step 1 (Ask 1)",
+                "step": "Step1",
+                "figure": "r2_step1_cash_pct",
+                "depends": ["R1"],
+                "precedent": ["N33", "L60", "L48"],
+                "golden": r2_step1,
+                "bands": {b: s1_bands[b] for b in r2_step1},
+                "passes": {
+                    "quick": {b: round(r_dir["s1"][b], 2) for b in r2_step1},
+                    "careful": {b: round(r_rig["s1"][b], 2) for b in r2_step1},
+                    "thorough": r2_step1,
+                },
+            },
+            {
+                "id": "R3",
+                "name": "Projected 2027 direct servicing & legal handling cost (% face) via shared-center workflow turnover (Step 2)",
+                "graded_as": "Step 2 (Ask 2)",
+                "step": "Step2",
+                "figure": "r3_step2_cost_pct",
+                "depends": ["R1"],
+                "precedent": ["L22", "N03", "L49"],
+                "golden": r3_step2,
+                "bands": {b: s2_bands[b] for b in r3_step2},
+                "passes": {
+                    "quick": {b: round(r_dir["s2"][b], 2) for b in r3_step2},
+                    "careful": {b: round(r_rig["s2"][b], 2) for b in r3_step2},
+                    "thorough": r3_step2,
+                },
+            },
+            {
+                "id": "R4",
+                "name": "Projected 2027 third-party credit-guarantee recovery (% face) via interval-censored staleness survival (Step 3)",
+                "graded_as": "Step 3 (Ask 3)",
+                "step": "Step3",
+                "figure": "r4_step3_guar_pct",
+                "depends": ["R1"],
+                "precedent": ["N11", "N13", "L46"],
+                "golden": r4_step3,
+                "bands": {b: s3_bands[b] for b in r4_step3},
+                "passes": {
+                    "quick": {b: round(r_dir["s3"][b], 2) for b in r4_step3},
+                    "careful": {b: round(r_rig["s3"][b], 2) for b in r4_step3},
+                    "thorough": r4_step3,
+                },
+            },
+            {
+                "id": "R5",
+                "name": "Native-unit 2026 falsification diagnostics composite error ratio (F1 cash backtest, F2 center GL holdout, F3 staleness claims)",
+                "graded_as": "Step-by-Step",
+                "figure": "r5_fal_composite",
+                "depends": ["R2", "R3", "R4"],
+                "precedent": ["L48"],
+                "golden": round(fal["composite"]["golden"], 2),
+                "band": [0.0, 1.80],
+                "partly": [1.80, 2.50],
+                "passes": {
+                    "quick": round(fal["composite"]["direct"], 2),
+                    "careful": round(fal["composite"]["rigorous"], 2),
+                    "thorough": round(fal["composite"]["golden"], 2),
+                },
+            },
+            {
+                "id": "R6",
+                "name": "Seven-portfolio 2027 Retain-vs-Sell recommendation against binding external bid + 2.50 pp hurdle",
+                "graded_as": "Recommendation",
+                "figure": "r6_retain_sell_call",
+                "depends": ["R2", "R3", "R4", "R5"],
+                "precedent": ["L49"],
+                "golden": g_slate,
+                "exact": True,
+                "passes": {
+                    "quick": _slate_list(r_dir["calls"], books),
+                    "careful": _slate_list(r_rig["calls"], books),
+                    "thorough": g_slate,
+                },
             },
         ],
         "hints": [
-            {"sentence": "Multi-loan settlement bundles clip each parcel's gross auction value by prior bearer deeds before Savo-Karjala collects.", "rescues": ["R2"]},
-            {"sentence": "Employer payroll-garnishment batches pool workers whose surplus pays super-priority ETUOIK orders before ordinary creditors split the residual.", "rescues": ["R3"]},
-            {"sentence": "District-court enforcement runs as a two-stage queue whose Stage A->B flow is visible only through AUCTION_ORDER statutory fees.", "rescues": ["R4"]},
+            {
+                "sentence": "Accounts labeled WRITTEN_OFF_INACTIVE reactivate on a non-monotonic silence-duration and Belgian seasonal sweep curve",
+                "rescues": ["R2"],
+            },
+            {
+                "sentence": "Shared regional cost-center GL expense is driven by legal notices, broken promises, and handler handoffs rather than open stock",
+                "rescues": ["R3"],
+            },
+            {
+                "sentence": "Cached ACTIVE guarantee flags decay silently between periodic credit reviews under post-July-2025 regional scheme tightening",
+                "rescues": ["R4"],
+            },
         ],
         "routes": [
-            {"name": "golden", "answer": g_ans, "golden": True},
-            {"name": "S1 lost alone", "answer": _tier_list(lattice["S1"]["members"])},
-            {"name": "S2 lost alone", "answer": _tier_list(lattice["S2"]["members"])},
-            {"name": "S3 lost alone", "answer": _tier_list(lattice["S3"]["members"])},
-            {"name": "S1+S2 lost", "answer": _tier_list(lattice["S1+S2"]["members"])},
-            {"name": "S1+S3 lost", "answer": _tier_list(lattice["S1+S3"]["members"])},
-            {"name": "S2+S3 lost", "answer": _tier_list(lattice["S2+S3"]["members"])},
-            {"name": "rigorous linear route", "answer": _tier_list(rig_m)},
-            {"name": "reflex pooled route", "answer": _tier_list(r_ref["margins"])},
-            {"name": "direct face route", "answer": _tier_list(dir_m)},
-            {"name": "run_cutoff", "answer": _tier_list(r_cut["margins"])},
-            {"name": "run_hedge", "answer": _tier_list(hdg_m)},
-            {"name": "run_over", "answer": _tier_list(r_ovr["margins"])},
-            {"name": "ofs_S1_no_prior", "answer": _tier_list(res["routes"]["ofs_s1"]["margins"])},
-            {"name": "ofs_S2_prorata_etuoik", "answer": _tier_list(res["routes"]["ofs_s2"]["margins"])},
-            {"name": "ofs_S3_recent_1stage", "answer": _tier_list(res["routes"]["ofs_s3"]["margins"])},
+            {"name": "golden", "answer": g_slate, "golden": True},
+            {"name": "direct", "answer": _slate_list(r_dir["calls"], books)},
+            {"name": "rigorous", "answer": _slate_list(r_rig["calls"], books)},
+            {"name": "ofs_all", "answer": _slate_list(res["routes"]["ofs_all"]["calls"], books)},
+            {"name": "cutoff", "answer": _slate_list(res["routes"]["cutoff"]["calls"], books)},
+            {"name": "generous", "answer": _slate_list(res["routes"]["generous"]["calls"], books)},
         ],
         "forcing": {
-            "kind": "set", "golden_answer": g_ans,
+            "kind": "set",
             "golden_family": [
-                {"name": k, "answer": _tier_list({p: v[f"A_{p.replace('-', '_')}"] for p in analysis.POOLS})}
-                for k, v in res["oat_variants"].items()
+                {"name": k, "answer": _slate_list(v["calls"], books)}
+                for k, v in res["variants"].items()
             ],
             "shortcuts": [
-                {"name": "S1 lost alone", "answer": _tier_list(lattice["S1"]["members"])},
-                {"name": "S2 lost alone", "answer": _tier_list(lattice["S2"]["members"])},
-                {"name": "S3 lost alone", "answer": _tier_list(lattice["S3"]["members"])},
-                {"name": "rigorous linear route", "answer": _tier_list(rig_m)},
-                {"name": "reflex pooled route", "answer": _tier_list(r_ref["margins"])},
-                {"name": "direct face route", "answer": _tier_list(dir_m)},
-                {"name": "run_cutoff", "answer": _tier_list(r_cut["margins"])},
-                {"name": "run_hedge", "answer": _tier_list(hdg_m)},
-                {"name": "run_over", "answer": _tier_list(r_ovr["margins"])},
+                {"name": "direct", "answer": _slate_list(r_dir["calls"], books)},
+                {"name": "rigorous", "answer": _slate_list(r_rig["calls"], books)},
+                {"name": "ofs_all", "answer": _slate_list(res["routes"]["ofs_all"]["calls"], books)},
+                {"name": "cutoff", "answer": _slate_list(res["routes"]["cutoff"]["calls"], books)},
+                {"name": "generous", "answer": _slate_list(res["routes"]["generous"]["calls"], books)},
+                {"name": "hedge", "answer": _slate_list(res["routes"]["hedge"]["calls"], books)},
             ],
             "perturbations": pert_rows,
         },
         "factorial": {
-            "golden_answer": g_ans,
-            "reflex_route": {"answer": _tier_list(rig_m)},
+            "golden_answer": g_slate,
+            "reflex_route": {"answer": _slate_list(r_rig["calls"], books)},
             "judgments": [
                 {
-                    "id": "S1", "name": "Nonlinear multi-loan bundle parcel mortgage-deed waterfall deconvolution",
-                    "kind": "stump", "precedent": ["L02", "L09", "L58"],
-                    "dropped": {"answer": _tier_list(lattice["S1"]["members"]), "results_moved": ["R2", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lattice["S2+S3"]["members"]), "results_rescued": ["R2"]},
+                    "id": "S1",
+                    "name": "Non-monotonic silence-duration x seasonal reactivation rollout",
+                    "kind": "stump",
+                    "step": "Step1",
+                    "precedent": ["N33", "L60", "L48"],
+                    "dropped": {
+                        "answer": _slate_list(lat["S1"]["calls"], books),
+                        "results_moved": ["R2", "R6"],
+                    },
+                    "alone": {
+                        "answer": _slate_list(lat["S2+S3"]["calls"], books),
+                        "results_rescued": ["R2"],
+                    },
                 },
                 {
-                    "id": "S2", "name": "Nonlinear employer-batch super-priority ETUOIK garnishment deconvolution",
-                    "kind": "stump", "precedent": ["N03", "L21", "L57"],
-                    "dropped": {"answer": _tier_list(lattice["S2"]["members"]), "results_moved": ["R3", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lattice["S1+S3"]["members"]), "results_rescued": ["R3"]},
+                    "id": "S2",
+                    "name": "Shared-center workflow turnover & handler-handoff cost regression",
+                    "kind": "stump",
+                    "step": "Step2",
+                    "precedent": ["L22", "N03", "L49"],
+                    "dropped": {
+                        "answer": _slate_list(lat["S2"]["calls"], books),
+                        "results_moved": ["R3", "R6"],
+                    },
+                    "alone": {
+                        "answer": _slate_list(lat["S1+S3"]["calls"], books),
+                        "results_rescued": ["R3"],
+                    },
                 },
                 {
-                    "id": "S3", "name": "Two-stage district-court queue stock-flow conservation from statutory AUCTION_ORDER fees",
-                    "kind": "stump", "precedent": ["L34", "L39", "L48"],
-                    "dropped": {"answer": _tier_list(lattice["S3"]["members"]), "results_moved": ["R4", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lattice["S1+S2"]["members"]), "results_rescued": ["R4"]},
+                    "id": "S3",
+                    "name": "Continuous two-regime interval-censored stale guarantee survival",
+                    "kind": "stump",
+                    "step": "Step3",
+                    "precedent": ["N11", "N13", "L46"],
+                    "dropped": {
+                        "answer": _slate_list(lat["S3"]["calls"], books),
+                        "results_moved": ["R4", "R6"],
+                    },
+                    "alone": {
+                        "answer": _slate_list(lat["S1+S2"]["calls"], books),
+                        "results_rescued": ["R4"],
+                    },
+                },
+                {
+                    "id": "R1_clean",
+                    "name": "Raw archive deduplication, legacy code crosswalk, and draft bid exclusion",
+                    "kind": "reflex",
+                    "precedent": ["R01", "R02"],
                 },
             ],
         },
     }
+
     with open(EFFORT_PATH, "w", encoding="utf-8") as f:
         json.dump(effort_payload, f, indent=2)
-    print(f"Wrote {FIGURES_PATH} and {EFFORT_PATH}.")
-    print("Golden:", {p: round(gold_m[p], 2) for p in desc_order})
-    print("Min margin:", figures_payload["min_margin_pool"], round(figures_payload["min_margin_pp"], 2))
-    print("Pert flips:", {k: v["n_flips"] for k, v in perturbations.items()})
+
+    print(
+        f"Wrote {FIGURES_PATH} and {EFFORT_PATH} "
+        f"(RETAIN={retain_books}, SELL={sell_books}, min_margin={min_margin_book} {min_margin_pp:.2f} pp, "
+        f"cart_flips={res['cart_flips']}/{res['cart_n']})."
+    )
+    return figures_payload, effort_payload
 
 
 if __name__ == "__main__":

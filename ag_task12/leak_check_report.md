@@ -1,44 +1,39 @@
 # leak check, ag_task12
 
-**Verdict: REVIEW.** 14 files read, 60 golden figures and 12 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 16 files read, 61 golden figures and 7 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: tamp-pirk, bundle, joen-karj, kuop-savo, nonlinear, deconvolution, missed, etuoik, auction, employer, statutory, valuation, conservation, reflex, bundles, batches, settlement, active, pooled, standard, linear, bearer, monthly, ledger, historical
-
-## 3 answer figures in the pack (REVIEW 9)
-- **REVIEW** `SKO_Recovery_Valuation_Standard_2027.pdf`: golden figure 52.0 appears: ...y Rate Portfolio Execution Mandate Internal Legal 52.0% or higher Retain pool for in-house legal foreclo...
-- **REVIEW** `closed_bundle_loan_schedule_2022_2026.csv`: golden figure 108.67 appears: ...,CLD-004677,VAAS-POHJ,PAR-CLD-004677,TIMBERLAND,2,108.67 MAN-004678,BND-00787,CLD-004678,VAAS-POHJ,PAR-CLD...
-- **REVIEW** `closed_bundle_loan_schedule_2022_2026.csv`: golden figure 107.09 appears: ...D-024162,SK-P3,PAR-CLD-024162,COMMERCIAL_RETAIL,2,107.09 MAN-024163,BND-04044,CLD-024163,SK-P3,PAR-CLD-024...
-- **REVIEW** `delinquent_account_ledger_2022_2026.csv`: golden figure 108.67 appears: ...RY_SNAPSHOT,2696.40,1822484-6,PUBLIC_SERVICES,116,108.67 LDG-004105,ACC-JYV-0041,BOR-JYV-0041,JYVA-KESK,PA...
-- **REVIEW** `delinquent_account_ledger_2022_2026.csv`: golden figure 107.09 appears: ...ORY_SNAPSHOT,3806.81,1826374-9,TIMBER_FORESTRY,67,107.09 LDG-008829,ACC-KOU-0153,BOR-KOU-0153,KOUV-KYMI,PA...
-- **REVIEW** `kiinteistorekisteri_mortgage_deeds_2021_2026.csv`: golden figure 108.67 appears: ...66.55 DEED-002758,PAR-ACT-POR-0102,1,SAVO_KARJALA,108.67,10-06-2022,155.15 DEED-002759,PAR-ACT-POR-0103,1,...
-- **REVIEW** `kiinteistorekisteri_mortgage_deeds_2021_2026.csv`: golden figure 107.09 appears: ...05.05 DEED-004242,PAR-ACT-VAA-0310,1,SAVO_KARJALA,107.09,2024-02-21,143.73 DEED-004243,PAR-ACT-VAA-0311,1,...
-- **REVIEW** `kiinteistorekisteri_mortgage_deeds_2021_2026.csv`: golden figure 107.24 appears: ...8,PAR-CLD-003776,1,SAVO_KARJALA,101.48,22-11-2021,107.24 DEED-009759,PAR-CLD-003777,1,EXTERNAL_CREDITOR,19...
-- **REVIEW** `ulosotto_creditor_docket_2024_2026.csv`: golden figure 107.09 appears: ...RING,3475.25,2024-Q1,2024-02-15,GARNISHMENT_PANEL,107.09,22.53,0.00 DKT-004704,WRK-02104,1830211-1,KUOP-SA...
+Stump terms swept: luik-maas, leuv-brab, brug-kust, char-samb, gent-leie, namu-arde, missed, staleness, shortcut, active, policy, interval-censored, workflow, cached, antw-noord, reflex, portfolios, native-unit, reactivation, guarantee, regression, checks, spread, rigorous, belgian
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `Core_Banking_Migration_Note_2024.pdf`: 13 of 25 stump-paragraph terms appear (tamp-pirk, bundle, joen-karj, kuop-savo, auction, employer); read whether the document names the move
-- **REVIEW** `SKO_Recovery_Valuation_Standard_2027.pdf`: 9 of 25 stump-paragraph terms appear (auction, statutory, valuation, settlement, active, standard); read whether the document names the move
+- **REVIEW** `BSK_Collections_Operations_Charter_2026.pdf`: 11 of 25 stump-paragraph terms appear (luik-maas, leuv-brab, brug-kust, char-samb, gent-leie, namu-arde); read whether the document names the move
+- **REVIEW** `BSK_Credit_Recovery_Valuation_Policy_2027.pdf`: 4 of 25 stump-paragraph terms appear (active, policy, portfolios, guarantee); read whether the document names the move
 
 ## 6 ranking artifacts (REVIEW 2, INFO 1)
-- **REVIEW** `SKO_Recovery_Valuation_Standard_2027.pdf`: names 3 of 12 answer-set candidates beside numbers; confirm it does not rank them on the decision question
-- **REVIEW** `regional_credit_pool_master.xlsx`: names 7 of 12 answer-set candidates beside numbers; confirm it does not rank them on the decision question
-- **INFO** `Core_Banking_Migration_Note_2024.pdf`: names 7 of 12 answer-set candidates; confirm it does not rank them on the decision question
+- **REVIEW** `collections_budget_allocation_2026.xlsx`: names 6 of 7 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **REVIEW** `portfolio_bids_and_schedules_2027.xlsx`: names 6 of 7 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **INFO** `book_code_crosswalk.csv`: names 6 of 7 answer-set candidates; confirm it does not rank them on the decision question
 
-## 9 dates after the setting (INFO 1)
-- **INFO** `-`: no --asof given, sweep skipped (pass the fiction's as-of date)
+## 9 dates after the setting (REVIEW 2)
+- **REVIEW** `loan_guarantee_register_2026.csv`: 2176 ISO dates after 2026-12-31, e.g. 2027-03-20, 2027-03-21, 2027-03-22, 2027-03-23, 2027-03-24
+- **REVIEW** `portfolio_bids_and_schedules_2027.xlsx`: 7 ISO dates after 2026-12-31, e.g. 2027-01-31
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
 ## 12 client quality check (INFO 2)
-- **INFO** `-`: 14 usable files (10 or more required)
-- **INFO** `-`: 3 file categories: document, spreadsheet, structured (2 or more required)
+- **INFO** `-`: 16 usable files (10 or more required)
+- **INFO** `-`: 2 file categories: document, spreadsheet (2 or more required)
+
+## 13 task metadata (REVIEW 1)
+- **REVIEW** `metadata.json`: files[5].description shares the design note's stump vocabulary (active, portfolios, belgian): say what the task decides, not how
 
 ## 1 file names (clean)
 
 ## 2 author vocabulary (clean)
+
+## 3 answer figures in the pack (clean)
 
 ## 5 announcements (clean)
 
@@ -48,8 +43,22 @@ Stump terms swept: tamp-pirk, bundle, joen-karj, kuop-savo, nonlinear, deconvolu
 
 ## 11 prompt gate (clean)
 
+## Solver's-eye read (Pass 2, isolated /tmp/leak-ag_task12_p2/)
 
-## Solver's-eye read (v2 isolated leak-reader)
+### Questions 1 to 6
 
-- **Verdict:** `CLEAR`
-- **Summary:** Zero answer leaks, zero Gate G ranking artifacts, zero helper-only files, zero modeling-method announcements, and zero post-cutoff realized dates. All 9 mechanical `REVIEW` lines confirmed `harmless`.
+1. **A method or step announced.** None; no analytical estimation method, modeling step, or adjustment procedure is announced in `prompt.txt` or any shipped file. `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` states only the evaluation scope (`schedule_status = BINDING_2027`), horizon (Jan-Dec 2027 undiscounted), denominator (31 Dec 2026 active distressed face balance), net economic recovery identity, and `>= External Binding Bid + 2.50 pp` Retain hurdle.
+2. **Candidates already ranked (Gate G).** none.
+3. **A helper-only artifact.** none.
+4. **An answer leak.** none.
+5. **A filed sentence read literally.** `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` Sec 1.1-1.3 and 2.1 literally pin the 7 `BINDING_2027` portfolios, 31 Dec 2026 active face denominator, undiscounted Jan-Dec 2027 net identity, `>= Bid + 2.50 pp` Retain cutoff, and workbook columns; `BSK_Collections_Operations_Charter_2026.pdf` Sec 1.2 pins `RUNOFF-KEM` as excluded from 2027 external sale while sharing `CC-ANTWERP` historical expense.
+6. **One thing, and realism.** No single file, sentence, field, or code settles most of the prompt; all three 2027 streams require independent empirical modeling across distinct raw logs. Distractors (`BSK_Branch_Cash_Vault_Audit_2026.pdf`, `retail_branch_atm_uptime_2026.csv`, `mortgage_escrow_tax_disbursements_2026.xlsx`) are realistic and coherent across Belgian retail operations and provinces.
+
+### REVIEW verdicts
+
+- `collections_budget_allocation_2026.xlsx` (regional portfolio codes beside numbers): **harmless** - Finance 2026 stock allocation and 2027 operational driver schedule; does not project 2027 net recovery or rank portfolios.
+- `portfolio_bids_and_schedules_2027.xlsx` (regional portfolio codes beside numbers): **harmless** - external debt-buyer bid schedule supplying binding market benchmarks rather than valuation answers.
+- `loan_guarantee_register_2026.csv` (2027 ISO dates after 2026-12-31): **harmless** - forward `scheduled_claim_filing_date_2027` values scheduled as of 2026-12-31.
+- `portfolio_bids_and_schedules_2027.xlsx` (2027-01-31 ISO dates after 2026-12-31): **harmless** - contractual `bid_expiry_date` for `BINDING_2027` offers submitted 2026-12-15.
+
+**Verdict: CLEAR** (0 answer leaks, 0 method announcements, 0 Gate G rankings, all REVIEW items harmless).

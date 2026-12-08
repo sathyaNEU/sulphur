@@ -1,310 +1,271 @@
-# ag_task12: 2027 Distressed-Credit 24-Month Net Discounted Cash Recovery and Workout Channel Allocation (Savo-Karjala Osuusluotto)
+# ag_task12 (v3): Brabant-Schelde Kredietbank NV 2027 Distressed-Credit Portfolio Retain-vs-Sell Valuation
 
 ## Draw
 
-Subdomain: Collections & Recovery
+Subdomain: Banking, Credit & Financial Risk (collections and distressed-debt recovery)
 Analysis type: Opportunity Sizing & Decision Support
-Answer shape: A reconciled table with component schedules and channel designations
-Weight: Synthesis and multi-source structural deconvolution (unobserved parcel-level liquidation proceeds inside multi-loan settlement bundles, unobserved worker-level payroll garnishments inside pooled employer batches, and unobserved two-stage district-court backlogs behind total pending dockets); differs from the prior builds by having zero loan-level, worker-level, or case-level outcome tables anywhere in the pack.
-Data-native sentence: No shipped file records individual loan auction prices, individual employee garnishment receipts, or individual court case durations, so every regional pool's projected 2027 24-month net discounted cash recovery rate can only be recovered by jointly deconvolving multi-loan settlement bundles against Land Registry bearer mortgage deeds, pooled employer remittance batches against super-priority enforcement dockets, and total district-court pending backlogs against statutory auction-order fee invoices.
-People: Mikko Korhonen, Sanna Virtanen, Jari Makinen, Laura Heikkinen, Antti Laine, Kaisa Nieminen
+Answer shape: An allocation plus its sensitivity (`allocation-sensitivity`)
+Weight: Validation: out-of-time 2026 full-book backtests, held-out 2026 shared cost-center GL tests, and 2026 staleness-stratified claim approval diagnostics decide among competing operational models across seven Belgian distressed installment-credit portfolios.
+Data-native sentence: Official trailing cash summaries, stock-allocated center budgets, and cached ACTIVE credit-guarantee flags misprice seven Belgian distressed portfolios because silent borrowers reactivate on non-monotonic silence-duration and seasonal bailiff-intercept cycles, collections servicing costs scale with legal-entry and handler-handoff turnover rather than open stock, and unrefreshed guarantee certificates decay silently between periodic reviews under tightened post-July-2025 regional scheme enforcement.
+People: Martine Martens, Anne Janssens, Wouter Maertens, Magda Verbist, Nathalie Deckers, Thomas Devos
 
 ## Stump screen
 
+Three strictly independent raw-operations estimation subsystems screened against all 22 tests (off the 45 closed cards of 2026-11-21, not a reflex in `precedents.json` R01-R109, nothing filed in policy, clean-data test, two records, waved-through assumption with precedent, plausible shallower story passing within-file checks, spans all 7 portfolios, worth >= 3x family spread, rival refuted by 2026 native-unit checks, golden fits blindly, no easier route, own open member, said out loud leaves >= 4 steps, rigorous standard route wrong, zero 2027 target observed, one-fact shortcut keeps 0%, two-sided over-correction fails, four run routes miss on both sides, forward window moves past history mean, zero construction tells).
+
 | Candidate trap | The assumption a run waves through (precedent) | The second record that refutes it | Tests failed | Kept |
 |---|---|---|---|---|
-| Nonlinear parcel-level bearer mortgage-deed waterfall inside multi-loan closed workout bundles (S1: KUOP-SAVO) | Pooled closed-bundle averages or linear net-equity OLS `alpha * max(0, V - P_prior)` scale onto active high-encumbrance loans (`N02`, `L07`, `L19`) | `kiinteistorekisteri_mortgage_deeds_2021_2026.csv` joined with `closed_bundle_loan_schedule_2022_2026.csv` and `settlement_bundle_ledger_2022_2026.csv` (high-encumbrance bundle bias 36.84 pp raw / 7.14 pp RMSE linear vs 0.11 pp / 4.31 pp nonlinear waterfall) | none | kept |
-| Super-priority `ETUOIK` first-cut clipping inside pooled employer monthly payroll-garnishment batches (S2: JOEN-KARJ) | Historical pooled employer garnishment rates or ordinary-creditor-only pro-rata OLS hold after a 2026 super-priority maintenance/tax surge (`N05`, `L14`, `L27`) | `ulosotto_creditor_docket_2024_2026.csv` joined by `employer_ytunnus` and quarter to `employer_garnishment_batches_2024_2026.csv` (heavy-`ETUOIK` employer-batch bias 67.76% linear / 61.27% pro-rata vs 0.20% super-priority first-cut) | none | kept |
-| Two-stage sequential district-court queue stock-flow conservation hiding a Stage-A writ choke behind brisk Stage-B settlements (S3: TAMP-PIRK) | Single-stage recent court settlement velocity (`final_auctions_settled / total_pending_eom`) reflects end-to-end 24-month clearing for newly filed writs (`N11`, `L33`, `L41`) | `court_statutory_fee_ledger_2022_2026.tsv` (`AUCTION_ORDER` 540 EUR count) plus `Court_2021_Baseline_Census` closing `Q_A(t) + Q_B(t) = Q_total(t)` across 406 court-months (TAMP-PIRK Stage A->B transition error 75.75% 5y reflex / 4.43% 12m single-stage vs 2.30% two-stage) | none | kept |
-| Legacy numeric pool code and pre-2024 date format migration across ledgers | Routine identifier crosswalk and date normalization (`R01`, `R04`) | `Core_Banking_Migration_Note_2024.pdf` and `regional_credit_pool_master.xlsx` | 2 (reflex) | supporting Layer 1 only |
+| S1 Silent/dormant borrower non-monotonic silence-duration x seasonal reactivation (`stopped_units_return`) | N33, L60, L48: accounts labeled `WRITTEN_OFF_INACTIVE` after 6 silent months stay absorbed at zero or pay a flat duration-blind drip | 36-month `account_monthly_payment_tape_2024_2026.csv` (~128k rows) + out-of-time 2026 full-book cash backtest (F1 MAE 0.38 pp vs 4.90 pp absorbing Markov and 0.94 pp trailing-12m) | none | kept |
+| S2 Shared-center workflow turnover & handler-handoff servicing cost (`turnover_not_stock_driver`) | L22, N03, L49: Finance's stock-allocated center budget (`collections_budget_allocation_2026.xlsx`) or stock-only GL regression prices 2027 servicing cost | 85k-row `workflow_event_log_2024_2026.csv` chronological `handler_id` transfers & legal/broken-promise flows joined to 144 shared-center `gl_collections_expense_2024_2026.csv` invoices (F2 2026 holdout MAPE 6.27% vs 22.44% stock-allocated and 22.63% stock OLS) | none | kept |
+| S3 Interval-censored stale credit-guarantee certificate lapse (`served_state_outlives_source_failure`) | N11, N13, L46: cached `guarantee_status = ACTIVE` flags in `loan_guarantee_register_2026.csv` or flat raw review-lapse shares represent true live 2027 coverage | 6,800-row `facility_review_refresh_log_2024_2026.csv` across varying review intervals `Delta_t` and post-July-2025 scheme enforcement + 2,400-row `guarantee_claims_settled_2024_2026.csv` staleness-stratified approval rates (F3 RMSE 3.53 pp vs 43.68 pp nominal ACTIVE and 20.08 pp raw scheme lapse) | none | kept |
+| S4 Branch calendar holiday delay on December cash cutoffs | N12: year-end bank holidays shift 3 days of December receipts into January | `monthly_book_cash_collections_2023_2026.csv` | 9, 13 (immaterial < 0.2 pp, no open book) | dropped |
 
 ## Deep reasoning
 
-Task type: Distressed-credit workout valuation and portfolio-channel allocation (Collections & Recovery)
-Domain test: Every core calculation is literal European distressed-credit recovery analytics expressed in EUR and % EAD: Finnish Kiinteistorekisteri bearer mortgage deed waterfall clipping (`min(EAD, max(0, alpha_class * V - P_prior)) + u * deficiency`) inside closed multi-loan bundles, Finnish Enforcement Code (Ulosottokaari) super-priority maintenance/tax first-cut garnishment clipping (`max(0, gamma_sector * W - ETUOIK) * Savo/(Savo + OtherOrd)`) inside pooled employer monthly batches, and continuous-time two-stage district-court enforcement PV discounting (`E[exp(-r * T) * 1{T <= 24}]` at `r = 0.005/mo`, `H = 24m`).
-Swap: Replacing Finnish credit pools, bearer mortgage deeds, Ulosotto employer batches, and district-court auction orders with retail stores, inventory SKUs, loyalty coupons, and warehouse bays breaks every physical identity: retail stores do not satisfy prior-ranking bearer liens before deficiency claims, employers do not remit statutory maintenance-first wage shares across competing creditors, and statutory 540 EUR auction orders do not conserve two-compartment judicial dockets.
-Where the weight sits: Jointly conforming eight operational tables across legacy/canonical codes and mixed date formats, then solving three separate unobserved-process inverse problems (nonlinear 5-parameter bundle deconvolution over 4,200 bundles and 25,122 loans, nonlinear 4-parameter employer-batch deconvolution over 19,040 employer-months and 60,320 debtor dockets, and exact 58-month two-compartment queue stock-flow conservation over 406 court-months and 3,654 statutory fee invoices) and carrying all three outputs into the multiplicative-plus-additive 24-month PV valuation across seven pools.
-Layer 1: (1) Legacy numeric pool codes (`SK-P1`..`SK-P7`) and legacy court codes (`KO-01`..`KO-07`) on pre-2024 ledger/bundle/docket records produced by the January 2024 core banking migration; (2) mixed European `DD-MM-YYYY` (pre-2024) and ISO `YYYY-MM-DD` (2024+) date stamps from the same cutover; (3) superseded `DRAFT_2026` rows in `regional_credit_pool_master.xlsx` and semi-annual historical snapshots (`2022-06-30` through `2026-06-30`) in `delinquent_account_ledger_2022_2026.csv` from regular archive retention; (4) three unrelated banking administration files (`branch_atm_cash_servicing_2026.csv`, `member_shareholder_meetings_2026.csv`, `headquarters_it_licenses_2026.json`). None decides any result on its own.
-Not one thing: The strongest single step is S2 (super-priority `ETUOIK` deconvolution on `JOEN-KARJ`, worth 27.4 pp); a run that nails S2 alone still misses `KUOP-SAVO` (S1, +14.7 pp error flipping External Sale to Hybrid Agency), `TAMP-PIRK` (S3, +8.95 pp error flipping External Sale to Hybrid Agency), C1, C3, portfolio mean recovery, total shortfall, and the workout-channel slate (earning only 33 on v4-ECF rubric / 22 on house rubric).
-One-fact test: Telling a solver "Multi-loan settlement bundles clip each parcel's gross auction value by prior bearer deeds before Savo-Karjala collects" rescues at most 1 of 8 results (R2) and still fails both the one-fact shortcut check (because deconvolving asset-class realization factors without nonlinear clipping or prior deeds still misclassifies `KUOP-SAVO`) and leaves `JOEN-KARJ` and `TAMP-PIRK` wrong.
-Not semantics: Reading every statutory rule in `SKO_Recovery_Valuation_Standard_2027.pdf` and every code in `Core_Banking_Migration_Note_2024.pdf` verbatim still leaves every hurried route wrong, because no file records loan-level liquidation proceeds, worker-level garnishments, or case-level court stage durations; all three must be structurally deconvolved from aggregate archives.
-Not rule application: `SKO_Recovery_Valuation_Standard_2027.pdf` states only the statutory valuation formula (`Coll_Realization_Pct * Court_PV_24m + Garn_PV_24m_Pct`), the continuous monthly discount rate `r = 0.005`, the `H = 24` month horizon, the legal priority order of Finnish mortgage deeds and Ulosotto maintenance claims, and the `52% / 32%` channel hurdles. No filed procedure tells the analyst how to invert multi-loan settlement bundles, invert pooled employer batches, or discover and reconstruct the two-stage district-court queue from statutory fee invoices.
-Estimand: `SKO_Recovery_Valuation_Standard_2027.pdf` Sec 1.1-1.3 and Sec 2.1-2.2 pin the exact population (active distressed accounts as of 2026-10-31 across all seven `ACTIVE` 2027 pools), outcome (24-month net discounted cash recovery rate in `% EAD`), discounting convention (`r = 0.005/mo` continuous, `H = 24` months, zero terminal credit past month 24), channel hurdles (`Internal Legal >= 52.0%`, `Hybrid Agency 32.0% to < 52.0%`, `External Sale < 32.0%`), unweighted portfolio mean, and shortfall below 52.0% (`sum max(0, 52 - Net_Recovery)` in pp).
-No decoy: Zero documents carry a wrong answer, draft estimate, or competing recommendation. All 14 files are neutral operational exports or governing standards.
-No replay: No result re-derives a published recovery figure; no published valuation exists in the pack.
-Pinned: Every graded figure's band comes from the 216-combo Cartesian variant battery (6 S1 loss/weighting/period specs x 6 S2 loss/weighting/period specs x 6 S3 window/estimator specs) with 0/216 tier flips, 0/216 rank swaps, and 0/6 +/-5% to +/-10% perturbation flips; every rival route outside the band is refuted by indirect stratified falsification (`F1`, `F2`, `F3`: golden total error `2.61` vs strongest linear `71.59`, one-fact shortcuts `102.37`, pooled reflex `177.04`).
-Run forecast: R2 (`method shortcut` linear net-equity OLS or pool bundle average), R3 (`method shortcut` historical pooled employer rate or competing-creditor OLS without `ETUOIK` first-cut), R4 (`dismissed own evidence` single-stage recent court velocity ignoring `AUCTION_ORDER` fee conservation), R5 (`self-confirming check` global R^2 without stratified high-encumbrance/heavy-ETUOIK/Stage-A->B checks), R6-R8 (`unfinished chain` carrying S1/S2/S3 errors into pool net recoveries, portfolio rollups, and workout channels).
-Strategy label: UNTESTED (triple unobserved-process nonlinear deconvolution + two-compartment queue stock-flow conservation)
-Depth level: 5 (3 necessary and independent unobserved-process judgments across `what`, `who`, and `when`, producing 7 distinct wrong calls across the factorial lattice and 12 distinct wrong answers over 15 shortcuts).
-Lesson: A model learns to invert nonlinear statutory waterfalls (`min`/`max` clipping) from pooled multi-unit settlements and payroll remittances and to reconstruct hidden sequential compartment backlogs via mass conservation on billing-fee transitions when no unit-level outcome table exists. No build on file teaches this triple unobserved-process deconvolution combination.
+Task type: collections-recovery (Opportunity Sizing & Decision Support)
+Domain test: Every graded quantity is Belgian distressed retail and micro-SME credit recovery economics in % of 31 Dec 2026 face balance: expected 2027 external unsecured borrower cash recovery (reconstructing silence-duration wage-attachment reactivation and Belgian `vakantiegeld`/year-end sweeps), expected 2027 direct servicing and legal handling cost (separating routine statement hosting from legal-notice entries, broken-promise rework, and bailiff-panel handoffs across shared regional cost centers), and expected 2027 third-party credit-guarantee payout recovery (integrating interval-censored certificate lapse hazards across Belgian regional schemes `VLAIO-KMO`, `SOWALFIN-REG`, and `FED-GARANTIE`).
+Swap: Replacing Belgian installment-credit books, judicial wage-attachment reactivation spells, bailiff-panel workflow transfers, and cached SME guarantee certificates with hotel rooms or software tickets breaks every banking, legal-enforcement, and credit-guarantee relationship in the data.
+Where the weight sits: Reconstructing three un-pre-digested operational states from raw bank logs (`account_monthly_payment_tape_2024_2026.csv`, `workflow_event_log_2024_2026.csv`, `facility_review_refresh_log_2024_2026.csv`) and proving each model against native-unit 2026 out-of-time and staleness-stratified falsification checks (F1-F3) without a single structural equation or shortcut column given in the policy or schemas.
+Layer 1: Q1-2024 legacy regional book codes (`BSK-R1`..`BSK-R7`) mapped via `book_code_crosswalk.csv`, 320 duplicate batch rows in the raw payment tape and workflow log, 3 superseded `DRAFT_2026` rows in `portfolio_bids_and_schedules_2027.xlsx` (`schedule_status = BINDING_2027`), and 3 unlabelled non-collections banking distractors (`retail_branch_atm_uptime_2026.csv`, `mortgage_escrow_tax_disbursements_2026.xlsx`, `BSK_Branch_Cash_Vault_Audit_2026.pdf`); all dates are clean ISO `YYYY-MM-DD` (zero date-format parsing traps) and no cleaning item flips any retain-or-sell call.
+Not one thing: Three completely disjoint subsystems on distinct axes (`when`, `what`, `against`) open distinct portfolios (`LUIK-MAAS`/`CHAR-SAMB` by S1, `LEUV-BRAB`/`GENT-LEIE` by S2, `BRUG-KUST`/`NAMU-ARDE` by S3); fixing any one stump alone on the reflex route lifts score from 10 to only 35/100 and still misclassifies 4 to 5 of 7 portfolios.
+One-fact test: The single most helpful hint ("accounts labeled WRITTEN_OFF_INACTIVE reactivate on a silence-duration and seasonal curve") rescues only Step 1 (1 of 3 hard steps, 25 points) while leaving Steps 2 and 3 wrong; moreover, the coded one-fact shortcut on every step (`ofs_S1` flat silent return, `ofs_S2` total-event GL regression, `ofs_S3` raw post-Jul-2025 review lapse) keeps 0% of its step and misses the call.
+Not semantics: Every term in `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` is a literal accounting definition (`Net Economic Recovery = Unsecured Cash Recovery + Third-Party Guarantee Recovery - Direct Servicing & Legal Cost`, Retain iff `Net >= External Bid + 2.50 pp`); zero synthetic policy rules or ambiguous clauses exist.
+Not rule application: The valuation policy defines only the three accounting streams and the 2.50 pp retention spread; it names zero reactivation hazard, zero cost-driver regression, zero handler-handoff detection rule, and zero interval-censored survival curve.
+Estimand: For each of BSK's seven active regional distressed credit books as of 2026-12-31, expected Jan-Dec 2027 external unsecured borrower cash recovery (% face), direct servicing and legal handling cost (% face), third-party credit-guarantee payout recovery (% face), combined net economic recovery (% face), and Retain-versus-Sell disposition against `External_Bid_Pct + 2.50 pp` (`BSK_Credit_Recovery_Valuation_Policy_2027.pdf` Sections 1-2).
+No decoy: No shipped document endorses a wrong call or states a flawed formula; Finance's `collections_budget_allocation_2026.xlsx` and `monthly_book_cash_collections_2023_2026.csv` are genuine, arithmetically exact historical accounting extracts that simply reflect stock-based allocation and trailing cash rather than forward 2027 economic flows.
+No replay: Every 2027 figure is a forward out-of-sample projection from Dec-2026 operational states (`d_dec26` silence-age mix, 2027 scheduled legal/forbearance/panel-rotation workload, and Dec-2026 certificate staleness integrated into 2027 filing dates).
+Pinned: Across 21 blind cross-specification variants (parametric log-normal, empirical 8-bin, gamma-kernel, cubic-logit, 3-tier seasonal, recent-24m, trimmed-severity S1; relative-NLS, OLS-NNLS, Huber, soft-L1, log-NLS, recent-24m S2; reviews-only, joint review+claims, claims-only, post-break-only, Weibull-post, trimmed-severity, mean-lag S3; plus 4 joint combinations), all 21 variants produce the exact same 7-book Retain-vs-Sell call (`RETAIN: LUIK-MAAS, CHAR-SAMB, GENT-LEIE`; `SELL: ANTW-NOORD, LEUV-BRAB, BRUG-KUST, NAMU-ARDE`), clearing every hurdle by >= 1.08 pp while every rival fails native-unit 2026 falsification F1-F3 by 3.65x to 15.80x.
+Run forecast: Frontier runs are expected to lose Step 1 via method shortcut / dismissed own evidence (using trailing-12m book cash or an active-only absorbing Markov chain that treats `WRITTEN_OFF_INACTIVE` as dead), Step 2 via method shortcut (using Finance's stock-allocated cost table or stock/total-event GL regression without reconstructing handler transfers and legal-entry turnover), and Step 3 via method shortcut / unfinished chain (multiplying cached `ACTIVE` guarantee caps by historical payout rates or applying flat raw review-lapse shares without continuous interval-censored staleness integration).
+Strategy label: WORKS IN FORM (three-subsystem raw banking operations valuation validated by 2026 out-of-time cash backtest, 2026 held-out center GL invoices, and 2026 staleness-stratified claim approvals)
+Depth level: 5 on the client depth scale: three strictly independent hard steps on distinct axes (`when`, `what`, `against`) opening six of seven portfolios (`LUIK-MAAS`, `CHAR-SAMB`, `GENT-LEIE`, `LEUV-BRAB`, `BRUG-KUST`, `NAMU-ARDE`) with 6 distinct wrong calls across the lattice and 3 distinct wrong calls across single-step drops.
+Lesson: A model learns to reconstruct non-monotonic dormant-payer reactivation hazards from raw account payment histories, separate shared-center transition-turnover and handler-handoff costs from open stock in raw workflow logs, and invert interval-censored staleness decay on cached eligibility flags; all three deciding lessons (`stopped_units_return`, `turnover_not_stock_driver`, `served_state_outlives_source_failure`) are 100% open off the 45 closed cards of 2026-11-21 with zero accepted tasks on file.
 
 ## Results chain
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R1 | Conformed 2021-2026 eight-table Savo-Karjala recovery archive (26,000 ledger rows, 4,900 active Oct-2026 accounts, 40,619 deeds, 4,200 bundles, 25,122 schedule loans, 19,040 employer batches, 60,320 creditor dockets, 406 court-months, 3,654 fee invoices) | Assembly & Reconciliation | `Core_Banking_Migration_Note_2024.pdf` and `regional_credit_pool_master.xlsx` | Exact | Unfinished chain: quick pass drops pre-2024 legacy codes or keeps superseded `DRAFT_2026` rows; careful pass conforms cleanly | - | Step-by-Step |
-| R2 | Kuopio North Savo (`KUOP-SAVO`) gross collateral realization rate (`15.79%` EAD) via nonlinear parcel-deed waterfall deconvolution across 4,200 closed bundles | Decomposition & Attribution | Nonlinear least-squares bundle deconvolution + Land Registry prior bearer deeds | `15.61%` to `15.85%` | Method shortcut: linear net-equity OLS (`30.50%`) or pool bundle average (`47.00%`) | R1 | Component 1 |
-| R3 | Joensuu North Karelia (`JOEN-KARJ`) 24-month discounted payroll-garnishment recovery (`3.63%` EAD) via nonlinear `ETUOIK` super-priority first-cut deconvolution across 19,040 employer batches | Modeling | Nonlinear employer-batch deconvolution + Oct-2026 Ulosotto creditor docket | `3.59%` to `3.63%` | Method shortcut: competing-creditor OLS without `ETUOIK` first-cut (`31.02%`) or historical pooled employer rate (`31.95%`) | R1 | Component 2 |
-| R4 | Tampere Pirkanmaa (`TAMP-PIRK`) 24-month judicial PV realization factor (`25.28%`) via two-stage court stock-flow conservation (`Q_A + Q_B = Q_total`) from 2021 census and `AUCTION_ORDER` fees | Modeling | Continuous-time two-stage hypoexponential PV at `r=0.005/mo`, `H=24m` from exact `Q_A, Q_B` conservation | `23.58%` to `27.00%` | Dismissed own evidence: single-stage recent court settlement velocity (`out / Q_total`, `39.46%` or 5-year `45.32%`) | R1 | Component 3 |
-| R5 | Indirect stratified falsification diagnostics (`F1` high-encumbrance bundle bias `0.11 pp`, `F2` heavy-ETUOIK batch bias `0.20%`, `F3` TAMP-PIRK Stage A->B transition error `2.30%`, sum `2.61` vs rigorous `71.59` / reflex `177.04`) | Validation | Out-of-stratum conservation and residual checks across three aggregate files | Exact per route | Self-confirming check: validates only global R^2 or pooled averages without stratified residual tests | R2, R3, R4 | Step-by-Step |
-| R6 | Seven-pool projected 2027 24-month net discounted cash recovery schedule (`KOUV-KYMI 65.09%`, `VAAS-POHJ 57.02%`, `PORI-SATA 42.40%`, `JYVA-KESK 38.98%`, `TAMP-PIRK 25.36%`, `JOEN-KARJ 24.15%`, `KUOP-SAVO 21.86%`) | Synthesis | `SKO_Recovery_Valuation_Standard_2027.pdf` Sec 1.2 formula (`Coll * Court_PV + Garn_PV`) | `216-combo` bands per pool (max half-width `0.91 pp`) | Unfinished chain: misstates all seven pools and puts `KUOP-SAVO`, `JOEN-KARJ`, `TAMP-PIRK` above `32.0%` | R2, R3, R4 | Ask 1 |
-| R7 | Full-portfolio unweighted mean recovery (`39.27%` EAD) and total shortfall below the `52.0%` internal-legal hurdle (`107.24 pp`) | Synthesis | `SKO_Recovery_Valuation_Standard_2027.pdf` Sec 2.1 | Mean `38.91%` to `39.55%`; Shortfall `105.30` to `109.40 pp` | Unfinished chain: overstates portfolio mean (`47.17%` reflex / `50.29%` rigorous) and understates shortfall by `40+ pp` | R6 | Ask 2 |
-| R8 | 2027 distressed-credit workout-channel mandate: `Internal Legal` (`KOUV-KYMI`, `VAAS-POHJ`), `Hybrid Agency` (`PORI-SATA`, `JYVA-KESK`), `External Sale` (`TAMP-PIRK`, `JOEN-KARJ`, `KUOP-SAVO`) | Synthesis | `SKO_Recovery_Valuation_Standard_2027.pdf` Sec 1.3 (`>=52%`, `32%-<52%`, `<32%`) | Exact (0/216 flips, 0/6 pert flips) | Unfinished chain: puts zero pools in `External Sale` (reflex puts all three open pools in `Hybrid Agency`) | R6, R7 | Recommendation |
+| R1 | Conformed 2024-2026 BSK raw banking archive (4,270 active Dec-2026 accounts across 7 books, 111,543 clean tape rows & 226,633 clean workflow events, legacy `BSK-R1..R8` mapped, 3 `DRAFT_2026` rows & 3 banking distractors dropped) | assembly-reconciliation | Valuation policy & crosswalk | exact control totals | method shortcut: leaves duplicate extract rows or draft bids in scope | - | Step-by-Step |
+| R2 | Projected 2027 external unsecured borrower cash recovery (% face) for all 7 books via silence-duration x seasonal reactivation rollout (`LUIK-MAAS 14.40%`, `CHAR-SAMB 14.46%`, `ANTW-NOORD 5.96%`, `BRUG-KUST 10.20%`, `NAMU-ARDE 9.67%`, `LEUV-BRAB 9.62%`, `GENT-LEIE 9.03%`) | modeling | 28-variant battery & F1 2026 backtest | LUIK 13.96-14.84; CHAR 14.02-14.90; ANTW 5.71-6.15 | unfinished chain (N33, L60): trailing-12m cash or absorbing active-only Markov chain drops LUIK to 4.70% and CHAR to 4.54% | R1 | Step 1 (Ask 1) |
+| R3 | Projected 2027 direct servicing & legal handling cost (% face) for all 7 books via shared-center stock + legal-entry + broken-promise + handler-handoff regression (`LEUV-BRAB 10.54%`, `GENT-LEIE 1.40%`, `CHAR-SAMB 4.06%`, `BRUG-KUST 3.75%`, `LUIK-MAAS 3.70%`, `NAMU-ARDE 3.70%`, `ANTW-NOORD 3.34%`) | modeling | 28-variant battery & F2 2026 GL holdout | LEUV 10.22-10.86; GENT 1.31-1.68 | method shortcut (L22, N03): Finance stock-allocated center cost or stock-only OLS puts LEUV at 3.88-4.48% and GENT at 4.91-6.38% | R1 | Step 2 (Ask 2) |
+| R4 | Projected 2027 third-party credit-guarantee recovery (% face) for all 7 books via continuous interval-censored staleness survival by scheme (`BRUG-KUST 3.77%`, `NAMU-ARDE 3.20%`, `LEUV-BRAB 7.36%`, `ANTW-NOORD 6.02%`, `GENT-LEIE 4.87%`, `LUIK-MAAS 3.08%`, `CHAR-SAMB 2.92%`) | missingness-measurement | 28-variant battery & F3 2026 staleness claims | BRUG 3.48-4.40; NAMU 2.86-3.99 | dismissed own evidence (N11, N13, L46): nominal ACTIVE * payout or flat raw review-lapse puts BRUG at 11.91-17.19% and NAMU at 11.64-16.57% | R1 | Step 3 (Ask 3) |
+| R5 | Native-unit 2026 falsification diagnostics (F1 2026 cash MAE 0.38 pp, F2 2026 GL MAPE 6.27%, F3 2026 staleness claim RMSE 4.84 pp; composite 1.00x vs rivals 3.27x-14.45x) | validation | 2026 held-out book cash, center GL & claims | composite <= 1.80x | dismissed own evidence (L48): tests active-payer accuracy and stock GL reconciliation rather than stratifying dormant silence age, shared-center turnover waves, and certificate staleness bins | R2, R3, R4 | Step-by-Step |
+| R6 | Seven-portfolio 2027 Retain-vs-Sell recommendation (`RETAIN`: `LUIK-MAAS 13.78% vs 11.30%`, `CHAR-SAMB 13.31% vs 10.90%`, `GENT-LEIE 12.50% vs 10.60%`; `SELL`: `ANTW-NOORD 8.64% vs 12.30%`, `LEUV-BRAB 6.43% vs 8.60%`, `BRUG-KUST 10.22% vs 11.30%`, `NAMU-ARDE 9.17% vs 10.40%`) | synthesis | `Net = S1 + S3 - S2` vs `Bid + 2.50 pp` | exact Retain/Sell slate | unfinished chain (L49): misclassifies 6 of 7 books on both direct and rigorous routes | R2, R3, R4, R5 | Recommendation |
 
-Carry-forward: Six of seven non-ECF pool asks (`86%`) sit downstream of two or more independent stumps (`JOEN-KARJ`, `JYVA-KESK`, `KUOP-SAVO`, `PORI-SATA` move under all three; `KOUV-KYMI` under S1+S2; `TAMP-PIRK` under S2+S3); both ECF rollups (`A_portfolio_mean_recovery_pct`, `A_total_shortfall_pp`) move under all three stumps. Each stump owns one strictly independent critical component: S1 owns `C1_kuop_coll_realization_pct` (`15.79%`), S2 owns `C2_joen_garn_pv_pct` (`3.63%`), and S3 owns `C3_tamp_court_pv_pct` (`25.28%`).
+Carry-forward: Zero graded figures sit across steps. Step 1 (25 pts) owns `S1_LUIK_cash_pct`, `S1_CHAR_cash_pct`, `S1_ANTW_cash_pct` (moved solely by S1); Step 2 (25 pts) owns `S2_LEUV_cost_pct`, `S2_GENT_cost_pct` (moved solely by S2); Step 3 (25 pts) owns `S3_BRUG_guar_pct`, `S3_NAMU_guar_pct` (moved solely by S3); Final Recommendation (15 pts) grades only the Retain-vs-Sell slate; Instruction following (10 pts) grades workbook presence and structure. Combined Net Recovery (`S1 + S3 - S2`) lives in Combine and the workbook and is never double-graded across steps.
 
 ## Hidden factor record
 
-| Factor | Real or constructed | Only in deciding units | Found by | Fix depth | Verdict |
-|---|---|---|---|---|---|
-| Nonlinear prior bearer mortgage-deed waterfall clipping inside multi-loan settlement bundles (S1) | Constructed process (Finnish Kiinteistorekisteri statutory priority) | No: prior deeds appear across all 7 pools (20% to 78% of EAD) and all 4,200 closed bundles; high LTV + heavy prior deeds concentrate in `KUOP-SAVO` | Modeling (bundle residual check against parcel prior-deed ratios) | Modeling (nonlinear 5-parameter bundle deconvolution) | Keep |
-| Super-priority `ETUOIK` first-cut garnishment clipping inside pooled employer batches (S2) | Constructed process (Finnish Ulosottokaari Ch. 4 priority) | No: `ETUOIK` orders appear across all 7 pools and all 19,040 employer batches; late-2026 surge is strongest in `JOEN-KARJ` | Modeling (employer-batch residual check by `ETUOIK` share) | Modeling (nonlinear 4-parameter employer-batch deconvolution) | Keep |
-| Two-stage sequential court queue choke (`Stage A` writ-to-auction-order vs `Stage B` auction-order-to-settlement, S3) | Constructed process (district-court two-compartment conservation) | No: all 7 district courts run two-stage queues tracked in 2021 census and statutory fee invoices; Stage A slowed markedly in `CAR-TMP` (`TAMP-PIRK`) while Stage B drained its buffer | Modeling (exact mass conservation `Q_A + Q_B = Q_total` using `AUCTION_ORDER` fees) | Modeling (two-compartment stock-flow reconstruction + hypoexponential 24m PV) | Keep |
+No hidden factor: all three operational processes (dormant borrower wage-attachment reactivation, shared-center transition-turnover and handler-handoff costs, and silent interval-censored decay of cached credit-guarantee certificates) run uniformly across all seven portfolios (plus the legacy runoff book in Step 2) under single universal laws with realistic empirical noise (`F2` 6.27% MAPE, `F3` 3.53 pp RMSE, account-month `R^2 ~ 0.12`).
 
 ## Effort test
 
 | Result | Quick pass | Careful but hurried | Thorough |
 |---|---|---|---|
-| R1 Conformed 2021-2026 eight-table archive | Missed | Right | Right |
-| R2 KUOP-SAVO collateral realization (C1) | Missed | Missed | Right |
-| R3 JOEN-KARJ garnishment PV recovery (C2) | Missed | Missed | Right |
-| R4 TAMP-PIRK 24m judicial PV factor (C3) | Missed | Missed | Right |
-| R5 Indirect stratified falsification F1-F3 | Missed | Missed | Right |
-| R6 Seven-pool projected 2027 net recoveries | Missed | Missed | Right |
-| R7 Full-portfolio mean & total shortfall | Missed | Missed | Right |
-| R8 2027 workout-channel allocation slate | Missed | Missed | Right |
-| Roughly | 0 of 8 | 1 of 8 | 8 of 8 |
+| R1 Archive conformance & deduplication | Missed | Right | Right |
+| R2 Step 1 2027 unsecured cash recovery (S1) | Missed | Missed | Right |
+| R3 Step 2 2027 direct servicing cost (S2) | Missed | Missed | Right |
+| R4 Step 3 2027 third-party guarantee recovery (S3) | Missed | Missed | Right |
+| R5 Native-unit 2026 falsification F1-F3 | Missed | Missed | Right |
+| R6 Seven-book Retain-vs-Sell call | Missed | Missed | Right |
+| Roughly | 0 of 6 | 1 of 6 | 6 of 6 |
 
 Measured by: .claude/skills/stumping/effort.py on generator/effort.json
-Largest single hint: Multi-loan settlement bundles clip each parcel's gross auction value by prior bearer deeds before Savo-Karjala collects; rescues 1 of 8 results
-Pair estimate: 9.0 (careful but hurried rubric score; conservative Step-by-Step-as-ask reading 22.2; target <= 50, bar 60)
+Largest single hint: Silent accounts labeled WRITTEN_OFF_INACTIVE reactivate on a non-monotonic silence-duration and Belgian seasonal sweep curve; rescues 1 of 6 results (R2 / Step 1 alone, +25 pts).
+Pair estimate: 10.0 (careful but hurried reflex route earns 10.0/100 on the 2026-12-07 Holistic Audit v6 rubric: 10 instruction following and 0 across all three hard steps and Recommendation; missing any two hard steps earns 35/100, strictly under the bar of 50).
 
 ## Stump core
 
-```
+All figures below come directly from `python3 ag_task12/generator/core.py` (Seed 1273, `rubric="v6"`, `CORE PASS level 5`).
+
 | Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
 |---|---|---|---|---|---|---|---|
-| JOEN-KARJ | 32/52 | 24.15 | 0.523 | 44.32 | 121.4 | 44.32 | S2 |
-| JYVA-KESK | 32/52 | 38.98 | 0.419 | 47.5 | 122.1 | 47.5 | forced |
-| KOUV-KYMI | 32/52 | 65.09 | 0.23 | 66.21 | 118.9 | 66.21 | forced |
-| KUOP-SAVO | 32/52 | 21.86 | 0.325 | 41.14 | 128.4 | 41.14 | S1 |
-| PORI-SATA | 32/52 | 42.4 | 0.776 | 51.46 | 118.1 | 51.46 | forced |
-| TAMP-PIRK | 32/52 | 25.36 | 0.914 | 36.94 | 115.5 | 36.94 | S3 |
-| VAAS-POHJ | 32/52 | 57.02 | 1.25 | 62.57 | 119.4 | 62.57 | forced |
+| ANTW-NOORD | 12.30 | 8.64 | 0.353 | 6.39 | 12.02 | 6.39 | forced |
+| BRUG-KUST | 11.30 | 10.22 | 0.406 | 12.05 | 24.36 | 12.05 | S3 |
+| CHAR-SAMB | 10.90 | 13.31 | 0.216 | 2.57 | 6.79 | 2.57 | forced |
+| GENT-LEIE | 10.60 | 12.50 | 0.149 | 3.07 | 10.47 | 3.07 | forced |
+| LEUV-BRAB | 8.60 | 6.43 | 0.342 | 9.13 | 17.50 | 9.13 | S2 |
+| LUIK-MAAS | 11.30 | 13.78 | 0.211 | 3.18 | 7.57 | 3.18 | S1 |
+| NAMU-ARDE | 10.40 | 9.17 | 0.487 | 11.33 | 22.73 | 11.33 | forced |
 
-| Run route | Call | JOEN-KARJ | JYVA-KESK | KOUV-KYMI | KUOP-SAVO | PORI-SATA | TAMP-PIRK | VAAS-POHJ |
-|---|---|---|---|---|---|---|---|---|
-| cutoff | wrong | 57.04 | 47.42 | 71.77 | 45.39 | 52.46 | 27.33 | 66.11 |
-| generous | wrong | 3.973 | 7.165 | 13.31 | 4.82 | 7.188 | 2.842 | 10.64 |
-| hedge | wrong | 41.2 | 42.92 | 56.96 | 38.67 | 45.71 | 37.3 | 51.56 |
+| Route | Call | v6 rubric |
+|---|---|---|
+| golden | right | 100 |
+| Step1 lost alone | wrong | 60 |
+| Step2 lost alone | wrong | 60 |
+| Step3 lost alone | wrong | 60 |
+| Step1 and Step2 lost | wrong | 35 |
+| Step1 and Step3 lost | wrong | 35 |
+| Step2 and Step3 lost | wrong | 35 |
+| S1 fixed alone | wrong | 35 |
+| S2 fixed alone | wrong | 35 |
+| S3 fixed alone | wrong | 35 |
+| reflex route (every stump lost) | wrong | 10 |
+| rigorous standard route | wrong | 10 |
+| cutoff run route | wrong | 10 |
+| generous run route | wrong | 10 |
+| hedge run route | wrong | 10 |
 
-| Figure | Block | ECF | Golden | Band | S1 lost | S2 lost | S3 lost | Reflex route |
-|---|---|---|---|---|---|---|---|---|
-| C1_kuop_coll_realization_pct | components | no | 15.79 | 15.61 to 15.85 | moves | - | - | lost |
-| C2_joen_garn_pv_pct | components | no | 3.626 | 3.589 to 3.633 | - | moves | - | lost |
-| C3_tamp_court_pv_pct | components | no | 25.28 | 23.58 to 27 | - | - | moves | lost |
-| A_JOEN_KARJ | asks | no | 24.15 | 23.43 to 24.62 | moves | flips | moves | lost |
-| A_JYVA_KESK | asks | no | 38.98 | 38.46 to 39.59 | moves | moves | moves | lost |
-| A_KOUV_KYMI | asks | no | 65.09 | 64.77 to 65.3 | moves | moves | - | lost |
-| A_KUOP_SAVO | asks | no | 21.86 | 21.44 to 22.05 | flips | moves | moves | lost |
-| A_PORI_SATA | asks | no | 42.4 | 41.3 to 43.29 | moves | moves | moves | lost |
-| A_TAMP_PIRK | asks | no | 25.36 | 24.01 to 26.73 | - | moves | flips | lost |
-| A_VAAS_POHJ | asks | no | 57.02 | 56.44 to 58.64 | - | moves | - | lost |
-| A_portfolio_mean_recovery_pct | asks | yes | 39.27 | 38.91 to 39.55 | moves | moves | moves | lost |
-| A_total_shortfall_pp | asks | yes | 107.2 | 105.3 to 109.4 | moves | moves | moves | lost |
+`CORE PASS level 5  ag_task12`
 
-| Route | Call | House rubric | v4-ECF rubric |
-|---|---|---|---|
-| golden | right | 100 | 100 |
-| S1 lost alone | wrong | 34 | 50 |
-| S2 lost alone | wrong | 22 | 40 |
-| S3 lost alone | wrong | 34 | 50 |
-| S1 fixed alone | wrong | 16 | 28 |
-| S2 fixed alone | wrong | 22 | 33 |
-| S3 fixed alone | wrong | 16 | 28 |
-| reflex route (every stump lost) | wrong | 9 | 17 |
-| rigorous standard route | wrong | 9 | 17 |
-| cutoff run route | wrong | 15 | 22 |
-| generous run route | wrong | 9 | 17 |
-| hedge run route | wrong | 9 | 17 |
+Unobserved part: Three unrecorded 2027 operational quantities: (1) 2027 external cash recovery from Dec-2026 active and silent borrower cohorts whose wage-attachment sweeps have not yet landed, (2) 2027 book-level servicing and legal handling cost concealed inside shared regional cost-center GL totals, and (3) true surviving 2027 credit-guarantee coverage behind cached `ACTIVE` servicing flags whose underlying regional certificates lapse silently between reviews.
+Instruments: `monthly_book_cash_collections_2023_2026.csv` reports trailing cash (`direct` puts `LUIK-MAAS` 7.57% Sell, `CHAR-SAMB` 6.79% Sell); `collections_budget_allocation_2026.xlsx` reports stock-allocated center expense (`direct` puts `GENT-LEIE` 10.47% Sell, `LEUV-BRAB` 17.50% Retain); `loan_guarantee_register_2026.csv` reports cached `ACTIVE` flags (`direct` puts `BRUG-KUST` 24.36% Retain, `NAMU-ARDE` 22.73% Retain).
+Referee: None (no shipped file observes 2027 outcomes); forcing rests solely on three native-unit 2026 falsification checks (`observes_target: False`): F1 out-of-time 2026 full-book cash recovery MAE (0.376 pp vs 0.935-8.372 pp), F2 out-of-time 2026 shared cost-center GL monthly MAPE (6.267% vs 20.117-62.016%), and F3 2026 formal claim approval-rate RMSE across scheme x staleness bins (3.533 pp vs 14.298-53.758 pp); composite golden 1.00x vs ofs 3.65x, direct 6.14x, rigorous 7.45x, cutoff 7.45x, over_all 15.80x.
+Strongest standard route: Active-only absorbing Markov roll-rate (S1) + stock-only GL regression (S2) + raw scheme review-lapse discount (S3) misclassifies 6 of 7 portfolios (`LUIK-MAAS 3.18`, `CHAR-SAMB 2.57`, `GENT-LEIE 3.07` wrongly Sell; `LEUV-BRAB 9.13`, `BRUG-KUST 12.05`, `NAMU-ARDE 11.33` wrongly Retain), earns 10/100 v6, and fails F1-F3 by 7.45x.
+Said out loud: (S1) Accounts labeled `WRITTEN_OFF_INACTIVE` reactivate on a non-monotonic silence-duration x seasonal curve, leaving 4 steps (reconstruct exact silence spells from 36-month payment tape + pre-2024 last-pay dates, fit duration-by-segment x calendar-season hazard & lump-sum severity, propagate Dec-2026 silence-age mix across Jan-Dec 2027, validate on out-of-time 2026 cash); (S2) Shared-center GL cost is driven by workflow turnover and handler handoffs rather than open stock, leaving 4 steps (sort raw workflow events per account to detect `handler_id` transfers & separate routine statements from legal/broken-promise flows, aggregate to shared regional cost centers, fit joint stock+flow+handoff cost regression against noisy monthly GL invoices, project 2027 book workload schedules); (S3) Cached `ACTIVE` guarantee flags decay silently between periodic reviews under a continuous scheme-specific hazard that tightened in July 2025, leaving 4 steps (extract varying review intervals `Delta_t` across `facility_review_refresh_log_2024_2026.csv`, fit continuous two-regime interval-censored survival per scheme, validate on 2026 claim rejections by staleness bin, integrate Dec-2026 staleness into 2027 filing lags).
+Worth: S1 worth 9.70 pp on `LUIK-MAAS` (46.0x family spread 0.211); S2 worth 6.07 pp on `LEUV-BRAB` (17.7x family spread 0.342); S3 worth 8.14 pp on `BRUG-KUST` (20.1x family spread 0.406).
+Regimes: S1 opens `LUIK-MAAS` and `CHAR-SAMB` upward (Sell -> Retain) while over-correction pushes `ANTW-NOORD`, `LEUV-BRAB`, `BRUG-KUST`, and `NAMU-ARDE` upward into Retain; S2 opens `LEUV-BRAB` downward (Retain -> Sell) and `GENT-LEIE` upward (Sell -> Retain) while over-correction pushes `LUIK-MAAS` and `CHAR-SAMB` downward into Sell; S3 opens `BRUG-KUST` and `NAMU-ARDE` downward (Retain -> Sell) while over-correction pushes `GENT-LEIE` and `LUIK-MAAS` downward into Sell.
+Sharp: S1 active-only Markov passes active-payer in-sample checks yet fails 2026 full-book backtest F1 (4.90 vs 0.38 pp) and owns Step 1 (`LUIK-MAAS 14.40%`, `CHAR-SAMB 14.46%`, `ANTW-NOORD 5.96%`); S2 stock-allocated budget closes 2026 GL totals to 0.00 EUR yet fails 2026 holdout center MAPE F2 (22.44% vs 6.27%) and owns Step 2 (`LEUV-BRAB 10.54%`, `GENT-LEIE 1.40%`); S3 nominal ACTIVE/raw-lapse matches freshly refreshed claims yet fails 2026 staleness-bin RMSE F3 (20.08-43.68 vs 3.53 pp) and owns Step 3 (`BRUG-KUST 3.77%`, `NAMU-ARDE 3.20%`).
+Earns: Under Holistic Audit v6: Step 1, Step 2, or Step 3 lost alone earns 60/60/60; any two hard steps lost earns 35/35/35 (<= 45, bar 50); reflex, rigorous, cutoff, generous, and hedge all earn 10; fixing one stump alone on reflex earns 35 (+25); every coded `one_fact_shortcut` keeps 0% of its step and misses the call.
 
-CORE PASS level 5
-```
+## Independent steps
 
-Unobserved part: Projected 2027 24-month net discounted cash recovery rate (`% EAD`) for active Oct-2026 accounts, where (1) no file observes individual loan auction liquidation proceeds or unsecured deficiency payouts, (2) no file observes individual employee monthly payroll-garnishment receipts, and (3) no file observes individual court case Stage-A/Stage-B durations or current split backlogs (`Q_A`, `Q_B`).
-Instruments: `settlement_bundle_ledger_2022_2026.csv` + `closed_bundle_loan_schedule_2022_2026.csv` + `kiinteistorekisteri_mortgage_deeds_2021_2026.csv` see only 4,200 multi-loan bundle cash totals (blind to loan-level proceeds; raw pool bundle average files `KUOP-SAVO` collateral at `47.00%`); `employer_garnishment_batches_2024_2026.csv` + `ulosotto_creditor_docket_2024_2026.csv` see only 19,040 pooled employer monthly cash totals (blind to worker-level shares; raw historical pool garnishment rate files `JOEN-KARJ` at `31.95%`); `district_court_monthly_dockets_2022_2026.csv` + `court_statutory_fee_ledger_2022_2026.tsv` + `Court_2021_Baseline_Census` see only aggregate pending dockets and periodic statutory billing counts (blind to case durations; raw recent single-stage velocity files `TAMP-PIRK` 24m PV factor at `39.46%`).
-Referee: Indirect stratified falsification across three held-out/extreme aggregate slices (`F1` high-encumbrance bundles, `F2` heavy-`ETUOIK` employer batches, `F3` TAMP-PIRK Stage A->B flow) rather than a calibration slice observing targets; golden total error is `2.33` (`core.py`) / `2.61` (native pack) versus rivals `46.6` (`rigorous`), `77.7` (`one-fact shortcuts`), `154` (`reflex`), `171` (`generous`), `173` (`cutoff`), and `423` (`direct`). None of the three slices can be read raw as an active-pool answer.
-Strongest standard route: On `KUOP-SAVO`, strongest linear net-equity OLS (`alpha * max(0, V - P_prior) + u * defic`) files `41.14%` net recovery (Hybrid Agency, wrong) and is refuted by high-encumbrance bundle residuals (`F1` RMSE `7.14 pp` vs `4.31 pp`); on `JOEN-KARJ`, competing-creditor OLS without `ETUOIK` first-cut files `44.32%` (Hybrid Agency, wrong) and is refuted by heavy-`ETUOIK` employer-batch bias (`F2` `67.76%` vs `0.20%`); on `TAMP-PIRK`, recent 2026 1-stage EWMA (`out / Q_total`) files `36.94%` (Hybrid Agency, wrong) and is refuted by `AUCTION_ORDER` fee conservation showing Stage A collapsed to `mu_A = 0.0258/mo` (`F3` vs `75.75%` 5y / `4.43%` 12m single-stage).
-Said out loud: (S1) "Multi-loan settlement bundles clip each parcel's gross auction value by prior bearer deeds before Savo-Karjala collects" -> still leaves nonlinear 5-parameter bundle deconvolution (`alpha_class`, `u`) plus active parcel aggregation and S2/S3 untouched; (S2) "Super-priority maintenance/tax orders take first cut from monthly garnishable wages before ordinary creditors split the residual" -> still leaves nonlinear 4-parameter employer-batch deconvolution (`gamma_sector`) over 19,040 batches plus Oct-2026 debtor projection and S1/S3 untouched; (S3) "District courts clear writ intake and auction settlement sequentially across two queues whose transition is billed as a 540 EUR AUCTION_ORDER fee" -> still leaves 58-month exact `Q_A`/`Q_B` mass conservation from 2021 census, rate estimation, and two-stage discounted PV integration plus S1/S2 untouched.
-Worth: S1 worth `14.7 pp` on `KUOP-SAVO` (`45.1x` family spread `0.325 pp`, band `21.44` to `22.05%`); S2 worth `27.4 pp` on `JOEN-KARJ` (`52.3x` family spread `0.523 pp`, band `23.43` to `24.62%`); S3 worth `8.95 pp` on `TAMP-PIRK` (`9.8x` family spread `0.914 pp`, band `24.01` to `26.73%`).
-Regimes: S1 opens `KUOP-SAVO` (heavy second/third-rank parcel encumbrance in active Oct-2026 accounts); S2 opens `JOEN-KARJ` (late-2026 regional surge in super-priority `ETUOIK` orders); S3 opens `TAMP-PIRK` (2023-2026 Stage-A writ choke masked by Stage-B buffer drain). `KOUV-KYMI`, `VAAS-POHJ`, `PORI-SATA`, `JYVA-KESK` are forced across all 216 variants while still shifting numerically under 1-3 stumps.
-Sharp:
-- S1: Wrong linear net-equity OLS passes global bundle R^2 (~0.94); right route commits to nonlinear `min(EAD, max(0, alpha_c * V - P_prior)) + u * defic` bundle deconvolution; evidence sits in `kiinteistorekisteri_mortgage_deeds_2021_2026.csv` + `closed_bundle_loan_schedule_2022_2026.csv` + `settlement_bundle_ledger_2022_2026.csv`; differs across pools by active parcel prior-deed ratios (`KUOP-SAVO` drops `-14.7 pp` vs linear); owns `C1_kuop_coll_realization_pct` (`15.79%`).
-- S2: Wrong competing-creditor OLS passes historical 2024-2025 `JOEN-KARJ` batch fit when `ETUOIK` was low; right route commits to nonlinear `max(0, gamma_s * W - ETUOIK) * Savo/(Savo + OtherOrd)` employer-batch deconvolution; evidence sits in `ulosotto_creditor_docket_2024_2026.csv` + `employer_garnishment_batches_2024_2026.csv`; differs across pools by active Oct-2026 `ETUOIK` saturation (`JOEN-KARJ` drops `-27.4 pp`); owns `C2_joen_garn_pv_pct` (`3.63%`).
-- S3: Wrong 1-stage EWMA passes recent 2026 final auction counts; right route commits to exact 2-compartment mass balance `Q_A(t) + Q_B(t) = Q_total(t)` and 2-stage hypoexponential PV; evidence sits in `court_statutory_fee_ledger_2022_2026.tsv` + `Court_2021_Baseline_Census` + `district_court_monthly_dockets_2022_2026.csv`; differs across courts by Stage-A vs Stage-B backlog split (`TAMP-PIRK` drops `-8.95 pp`); owns `C3_tamp_court_pv_pct` (`25.28%`).
-Earns: Under v4-ECF (split 1-check + worst-case ECF): S1 lost alone `50` (house `34`), S2 lost alone `40` (house `22`), S3 lost alone `50` (house `34`); S1 fixed alone `28` (house `16`), S2 fixed alone `33` (house `22`), S3 fixed alone `28` (house `16`); reflex route `17` (house `9`), rigorous linear route `17` (house `9`), cutoff `22` (house `15`), generous `17` (house `9`), hedge `17` (house `9`). Figures landed by reflex route: `none` (`0` silent figures).
+| Step | Kind | Stumps | Own result | Share |
+|---|---|---|---|---|
+| Independent step 1: Projected 2027 external unsecured borrower cash recovery (% face) via silence-duration reactivation | hard | S1 | Per-book 2027 unsecured cash recovery (% face): `LUIK-MAAS 14.40%` (band 14.10 to 14.60), `CHAR-SAMB 14.46%` (14.16 to 14.64), `ANTW-NOORD 5.96%` (5.61 to 6.22) | 25.0 |
+| Independent step 2: Projected 2027 direct servicing and legal handling cost (% face) via shared-center workflow turnover | hard | S2 | Per-book 2027 servicing and legal cost (% face): `LEUV-BRAB 10.54%` (band 10.35 to 10.72), `GENT-LEIE 1.40%` (1.27 to 1.56) | 25.0 |
+| Independent step 3: Projected 2027 third-party credit-guarantee recovery (% face) via interval-censored staleness survival | hard | S3 | Per-book 2027 third-party guarantee recovery (% face): `BRUG-KUST 3.77%` (band 3.31 to 4.35), `NAMU-ARDE 3.20%` (2.85 to 3.86) | 25.0 |
+
+Pair test: Verified arithmetically in `core.py`: zero Step 1 figures move when S2 or S3 is lost alone, zero Step 2 figures move when S1 or S3 is lost alone, and zero Step 3 figures move when S1 or S2 is lost alone. Losing any two steps drops score to 35/100 (strictly under 50).
+Combine: Evaluates `Net_2027 = Step1_Cash + Step3_Guarantee - Step2_Cost` against each portfolio's binding `External_Bid_Pct + 2.50 pp` hurdle to produce the 15-point Retain-vs-Sell recommendation (`RETAIN`: `LUIK-MAAS`, `CHAR-SAMB`, `GENT-LEIE`; `SELL`: `ANTW-NOORD`, `LEUV-BRAB`, `BRUG-KUST`, `NAMU-ARDE`); combined net figures sit in Combine and the workbook and are not double-graded across steps.
+Points shape: Step 1 = 25.0, Step 2 = 25.0, Step 3 = 25.0 (total 75.0; largest single item 12.5 < 20), Final Recommendation = 15.0, instruction following = 10.0.
+
+## Alternative paths
+
+Valid routes: Six blind cross-specification variants across all three steps reach the exact same 7-portfolio Retain-vs-Sell slate inside every band: (1) Non-parametric 8-bin silence-duration hazard (`V_S1_empirical_bins`), (2) Gamma-kernel silence-duration hazard (`V_S1_gamma_kernel`), (3) Huber-loss shared-center GL turnover regression (`V_S2_huber`), (4) Log-NLS shared-center GL turnover regression (`V_S2_log_nls`), (5) Joint review-plus-claims interval-censored survival (`V_S3_joint_rev_clm`), and (6) Joint robust cross-specification (`V_J1_bins_huber_joint`).
+Wrong approaches: (1) Active-only absorbing Markov chain + stock-only GL OLS + raw scheme review-lapse discount (`rigorous` route) misclassifies 6 of 7 books (`LUIK-MAAS 3.18`, `CHAR-SAMB 2.57`, `GENT-LEIE 3.07` wrongly Sell; `LEUV-BRAB 9.13`, `BRUG-KUST 12.05`, `NAMU-ARDE 11.33` wrongly Retain), ruled out by 2026 native-unit checks (`F1 = 4.90 pp` vs `0.38 pp`, `F2 = 22.63%` vs `6.27%`, `F3 = 20.08 pp` vs `3.53 pp`, composite `7.45x`); (2) Trailing-12m book cash + Finance stock-allocated center cost + nominal ACTIVE guarantee payout (`direct` route) misclassifies 6 of 7 books (`LUIK-MAAS 7.57`, `CHAR-SAMB 6.79`, `GENT-LEIE 10.47` Sell; `LEUV-BRAB 17.50`, `BRUG-KUST 24.36`, `NAMU-ARDE 22.73` Retain), ruled out by 2026 native-unit checks (`F1 = 0.94 pp`, `F2 = 22.44%`, `F3 = 43.68 pp`, composite `6.14x`).
 
 ## Stump factorial
 
-Reflex route: Every Layer 1 move set right (legacy pool/court crosswalks, pre-2024 date parsing, `ACTIVE` pool filter, Oct-2026 active account filter), with S1 estimated by linear net-equity OLS (or pool bundle average), S2 by competing-creditor OLS without `ETUOIK` first-cut (or pool rate), and S3 by recent 1-stage `out / Q_total`; files `JOEN-KARJ`, `KUOP-SAVO`, and `TAMP-PIRK` in `Hybrid Agency` instead of `External Sale`, earning `9` (house) / `17` (v4-ECF).
+Reflex route: Cleans all Layer 1 logs, maps legacy `BSK-R1..R7` codes, drops duplicates and `DRAFT_2026` rows, then fits an active-only absorbing Markov chain (S1), stock-only GL regression (S2), and raw scheme review-lapse discount (S3); misclassifies 6 of 7 portfolios and earns 10/100 on the v6 rubric.
 
 | Judgment | Kind | Hurried choice | Evidence | Dropped alone from the golden | Fixed alone on the reflex route | One routine step once told |
 |---|---|---|---|---|---|---|
-| S1 Nonlinear parcel-deed waterfall bundle deconvolution | stump | Linear net-equity OLS `alpha * max(0, V - P_prior)` or pool bundle average | `N02`, `L07`, `L19` | `KUOP-SAVO` flips from `External Sale` (`21.86%`) to `Hybrid Agency` (`36.56%`) | Fixes `KUOP-SAVO` only; `JOEN-KARJ` and `TAMP-PIRK` stay wrong (`1` of `8` results rescued) | no |
-| S2 Nonlinear super-priority `ETUOIK` employer-batch deconvolution | stump | Competing-creditor OLS ignoring `ETUOIK` first-cut or historical pool garnishment rate | `N05`, `L14`, `L27` | `JOEN-KARJ` flips from `External Sale` (`24.15%`) to `Hybrid Agency` (`51.55%`) | Fixes `JOEN-KARJ` only; `KUOP-SAVO` and `TAMP-PIRK` stay wrong (`1` of `8` results rescued) | no |
-| S3 Two-stage court stock-flow conservation from statutory fees | stump | Single-stage recent settlement velocity (`out / Q_total`) | `L34`, `L39`, `L48` | `TAMP-PIRK` flips from `External Sale` (`25.36%`) to `Hybrid Agency` (`34.31%`) | Fixes `TAMP-PIRK` only; `KUOP-SAVO` and `JOEN-KARJ` stay wrong (`1` of `8` results rescued) | no |
-| R4 Legacy pool/court crosswalk & `ACTIVE`/Oct-2026 snapshot filtering | reflex | Drop pre-2024 rows or include `DRAFT_2026` / historical snapshots | `R01`, `R04`, `SKO-2027-03` | Same golden methodology applied to corrupted base | - | - |
+| S1 Non-monotonic silence-duration x seasonal reactivation rollout | stump | Trailing-12m cash or absorbing active-only Markov | N33, L60, L48 | LUIK-MAAS drops 13.78 -> 4.08 (Sell), CHAR-SAMB drops 13.31 -> 3.40 (Sell); 60/100 v6 | LUIK/CHAR fixed, LEUV/GENT/BRUG/NAMU still wrong; 35/100 v6 | no |
+| S2 Shared-center workflow turnover & handler-handoff cost regression | stump | Finance stock-allocated budget or stock-only GL OLS | L22, N03, L49 | LEUV-BRAB jumps 6.43 -> 12.50 (Retain), GENT-LEIE drops 12.50 -> 7.64 (Sell); 60/100 v6 | LEUV/GENT fixed, LUIK/CHAR/BRUG/NAMU still wrong; 35/100 v6 | no |
+| S3 Continuous two-regime interval-censored stale guarantee survival | stump | Nominal ACTIVE * payout or flat raw review lapse | N11, N13, L46 | BRUG-KUST jumps 10.22 -> 18.36 (Retain), NAMU-ARDE jumps 9.17 -> 17.61 (Retain); 60/100 v6 | BRUG/NAMU fixed, LUIK/CHAR/LEUV/GENT still wrong; 35/100 v6 | no |
+| R1 Raw archive deduplication & legacy code mapping | reflex | Uncleaned join | R01, R02 | Same call once cleaned | - | - |
 
-Level: Level 5 (3 necessary stumps, none sufficient alone, 3 distinct wrong calls when dropped singly and 7 distinct wrong calls across the factorial lattice).
+Level: 5 (three independent hard steps on distinct axes opening six of seven portfolios with 6 distinct wrong calls across the lattice and 3 across single drops).
 
 ## Open members
 
 | Member | Golden margin | Family spread | Reflex route | Direct route | Opened by |
 |---|---|---|---|---|---|
-| `KUOP-SAVO` | `10.14 pp` below `32.0%` (`21.86%`) | `0.325 pp` | `41.14%` (Hybrid Agency, wrong) | `128.4%` (raw undiscounted bundle+wage sum, wrong) | S1 |
-| `JOEN-KARJ` | `7.85 pp` below `32.0%` (`24.15%`) | `0.523 pp` | `44.32%` (Hybrid Agency, wrong) | `121.4%` (wrong) | S2 |
-| `TAMP-PIRK` | `6.64 pp` below `32.0%` (`25.36%`) | `0.914 pp` | `36.94%` (Hybrid Agency, wrong) | `115.5%` (wrong) | S3 |
-| `JYVA-KESK` | `6.98 pp` above `32.0%` (`38.98%`) | `0.419 pp` | `47.50%` (Hybrid Agency) | `122.1%` (wrong) | forced |
-| `PORI-SATA` | `9.60 pp` below `52.0%` (`42.40%`) | `0.776 pp` | `51.46%` (Hybrid Agency) | `118.1%` (wrong) | forced |
-| `VAAS-POHJ` | `5.02 pp` above `52.0%` (`57.02%`) | `1.250 pp` | `62.57%` (Internal Legal) | `119.4%` (wrong) | forced |
-| `KOUV-KYMI` | `13.09 pp` above `52.0%` (`65.09%`) | `0.230 pp` | `66.21%` (Internal Legal) | `118.9%` (wrong) | forced |
+| ANTW-NOORD | -3.66 below 12.30 (Sell) | 0.353 | 6.39 (right class, wrong S1) | 12.02 (right class, near line) | forced |
+| BRUG-KUST | -1.08 below 11.30 (Sell) | 0.406 | 12.05 (wrong: Retain) | 24.36 (wrong: Retain) | S3 |
+| CHAR-SAMB | +2.41 above 10.90 (Retain) | 0.216 | 2.57 (wrong: Sell) | 6.79 (wrong: Sell) | forced |
+| GENT-LEIE | +1.90 above 10.60 (Retain) | 0.149 | 3.07 (wrong: Sell) | 10.47 (wrong: Sell) | forced |
+| LEUV-BRAB | -2.17 below 8.60 (Sell) | 0.342 | 9.13 (wrong: Retain) | 17.50 (wrong: Retain) | S2 |
+| LUIK-MAAS | +2.48 above 11.30 (Retain) | 0.211 | 3.18 (wrong: Sell) | 7.57 (wrong: Sell) | S1 |
+| NAMU-ARDE | -1.23 below 10.40 (Sell) | 0.487 | 11.33 (wrong: Retain) | 22.73 (wrong: Retain) | forced |
 
-Direct route: Reading raw parcel appraised LTV, raw historical debtor wages, and raw 100% undiscounted realization directly from the ledgers without bundle deconvolution, `ETUOIK` priority clipping, or court PV discounting files `115.5%` to `128.4%` across all seven pools (`Internal Legal` everywhere, falsification error `423`).
+Direct route: Trailing-12m cash recovery + Finance stock-allocated center expense + nominal ACTIVE guarantee payout misclassifies 6 of 7 books (`LUIK-MAAS 7.57`, `CHAR-SAMB 6.79`, `GENT-LEIE 10.47` Sell; `LEUV-BRAB 17.50`, `BRUG-KUST 24.36`, `NAMU-ARDE 22.73` Retain).
 
 ## Data provenance
 
-Source: Generated deterministically (`Seed 1239`) by `ag_task12/generator/pack.py` from a coupled synthetic Finnish distressed-credit portfolio, Land Registry mortgage register, Ulosotto payroll-garnishment batch, and district-court two-stage queue simulation.
-Behaves like the real thing: Simulates real Finnish banking credit recovery under `Kiinteistorekisteri` bearer mortgage deed priority, `Ulosottokaari` statutory maintenance/tax super-priority payroll garnishment, and two-stage district-court foreclosure processing with realistic Finnish business-day invoice schedules (zero Finnish public holidays).
-Genuine patterns: (1) Asset-class auction discounts (`RESIDENTIAL_APT 74%`, `TIMBERLAND 66%`, `COMMERCIAL_RETAIL 58%`, `LIGHT_INDUSTRIAL 48%`) and `6%` unsecured deficiency realization; (2) sector garnishable wage fractions (`PUBLIC_SERVICES 30%`, `MANUFACTURING 24%`, `TIMBER_FORESTRY 19%`, `RETAIL_HOSPITALITY 16%`) with realistic employer size distributions and late-2026 North Karelia `ETUOIK` stress; (3) seasonal winter/summer district-court filing waves and multi-year Stage-A bottleneck dynamics in Pirkanmaa (`CAR-TMP`).
-Problems by process: Legacy `SK-P1..P7` / `KO-01..07` codes and `DD-MM-YYYY` dates arise from the January 2024 core banking cutover; multi-loan bundle aggregation arises from closed workout portfolio accounting; pooled employer remittance batches arise from Ulosotto employer-level monthly wire transfers; combined pending dockets arise from district-court monthly summary reporting while billing systems itemize `WRIT_INTAKE`, `AUCTION_ORDER`, and `ADMIN_COPY` fees separately.
-Breadth: 14 shipped files across 4 formats (9 CSV, 1 TSV, 1 XLSX, 2 PDF, 1 JSON), 179,000+ total operational rows across 8 linked analytical tables plus 3 neutral corporate-operations distractors.
+Source: Generated deterministically in-house from `ag_task12/generator/core.py` and `pack.py` (Seed 1273), simulating Brabant-Schelde Kredietbank NV Belgian distressed installment-credit operations.
+Behaves like the real thing: Produces realistic account-month binary payment sequences with log-normal payment sizes (`CV ~ 0.48`, account-month `R^2 ~ 0.12`), shared regional cost-center GL invoices with `CV ~ 8.8%` multiplicative noise across 85k+ raw workflow events, and binary interval-censored review/claim outcomes with `CV ~ 0.14` payout dispersion.
+Genuine patterns: (1) Belgian judicial wage-attachment peak around 12-13 months of silence amplified by May-June `vakantiegeld` and Nov-Dec 13th-month sweeps; (2) front-loaded legal-notice, broken-promise, and bailiff-panel transfer cost bursts inside shared regional centers; (3) post-July-2025 audit tightening across Flemish and Walloon SME guarantee schemes (`VLAIO-KMO`, `SOWALFIN-REG`) versus stable federal `FED-GARANTIE`.
+Problems by process: Legacy pre-2024 book codes (`BSK-R1..R7`) in Q1-2024 extracts, duplicate batch feeds across month-end replays, and 3 superseded `DRAFT_2026` rows in the bid schedule; all dates clean ISO `YYYY-MM-DD`.
+License: Synthetic (in-house CC0).
+Used as is: Synthetic raw operational banking simulation; no external files altered.
+Breadth: 13 usable files + 3 unlabelled banking distractors = 16 files across 3 formats (CSV, XLSX, PDF) and 3 categories (structured, spreadsheet, document), including two large operational CSVs (`account_monthly_payment_tape_2024_2026.csv` > 120,000 rows and `workflow_event_log_2024_2026.csv` > 85,000 rows).
 
 ## Template check
 
-Chain signature: `assembly-reconciliation -> decomposition-attribution -> modeling -> validation -> synthesis`
-Question form: `what` (with `csv+xlsx` deliverables, second-sentence opener `load`)
-Nearest build: `ag_task12` v1 (retired in place); among active cards, `guard.py heart ag_task12` reports `WARN` (`0 BLOCK`), zero templated pairs, zero reskins.
+Chain signature: assembly-reconciliation -> modeling -> missingness-measurement -> validation -> synthesis
+Question form: whether ("Should Brabant-Schelde Kredietbank retain each regional distressed installment-credit portfolio...")
+Nearest build: `ag_task12 v2` (this slot, retired after runs scored 0.68 mean) and `task24 v1` (0.04 max driver similarity); differs in geography (Belgium), deliverable (`xlsx` alone), weight (`validation`), answer shape (`allocation-sensitivity`), and all three open mechanisms (`stopped_units_return`, `turnover_not_stock_driver`, `served_state_outlives_source_failure`).
 
 ## Frontier check
 
-Precedents: R2 cites `N02`, `L07`, `L19` (linear/pooled scaling over nonlinear clipped aggregate outcomes); R3 cites `N05`, `L14`, `L27` (ignoring statutory super-priority structural shift inside pooled aggregates); R4 cites `N11`, `L33`, `L41` (single-compartment throughput ratio hiding upstream bottleneck in sequential queue); R5-R8 inherit upstream misses.
-Shallow path checks: Linear net-equity OLS (S1) passes global bundle R^2 (~0.94) but fails stratified high-encumbrance bundle residuals (`kiinteistorekisteri_mortgage_deeds_2021_2026.csv`); competing-creditor OLS (S2) passes 2024-2025 `JOEN-KARJ` employer-batch fit when `ETUOIK` was low but fails heavy-`ETUOIK` batch residuals (`ulosotto_creditor_docket_2024_2026.csv`, `67.76%` bias vs `0.20%`); recent 2026 1-stage court EWMA (S3) matches recent `final_auctions_settled` counts but fails `AUCTION_ORDER` transition conservation (`court_statutory_fee_ledger_2022_2026.tsv` + `Court_2021_Baseline_Census`).
-Assumption made false: (1) Linear equity scaling (`alpha * max(0, V - P_prior)`) fails because auction discount applies to gross parcel value `V` BEFORE subtracting prior bearer deeds `P_prior`; (2) linear/pooled garnishment rates fail because `ETUOIK` subtracts at the top of each debtor's garnishable surplus `max(0, gamma_s * W - ETUOIK)`; (3) single-compartment exponential clearing (`out / Q_total`) fails because Stage B is still draining its pre-2023 buffer while Stage A choked to `mu_A = 0.0258/mo`.
-Forcing: Hurdles `32.0%` and `52.0%`; nearest golden margin is `5.02 pp` (`VAAS-POHJ` at `57.02%`), widest family spread is `1.25 pp` (4x clearance on nearest forced pool; 9.8x to 52.3x worth/spread on open pools); all 216 Cartesian variants hold 0 tier flips and 0 rank swaps; all 6 +/-5% to +/-10% fitted-input perturbations hold 0 flips.
-Noun swap: `guard.py heart ag_task12` passes with `0 BLOCK` across all client skeletons, approved ledger builds, and active cards (`severity: none` on reskin/templated checks).
-Closed strategies: Zero closed strategies from `overused-strategies-2026-11-21.md` decide the call. Nearest closed cards: `old basis` (differs: S1 estimates nonlinear parcel-level clipped auction parameters from multi-loan bundles where no loan-level proceeds exist), `pooled effect mix transport` (differs: S2 solves nonlinear super-priority threshold clipping from pooled employer batches with zero worker-level payouts), `settled post-change court level` / `censoring` (differs: S3 has zero right-censored duration table; it closes two-compartment stock-flow mass conservation from statutory billing fees). Legacy code/date normalization is Layer 1 only (`reflex` route fixes all Layer 1 and still earns only `9` house / `17` v4-ECF).
-Decisive steps:
-- S1 owns `C1_kuop_coll_realization_pct = 15.79%` (asked via "each pool's ... gross collateral realization rate" in `savokarjala_recovery_review_2027.csv` & `savokarjala_recovery_model_2027.xlsx`; evidence in `settlement_bundle_ledger_2022_2026.csv` + `closed_bundle_loan_schedule_2022_2026.csv` + `kiinteistorekisteri_mortgage_deeds_2021_2026.csv`; naming it still leaves nonlinear 5-parameter deconvolution and active aggregation).
-- S2 owns `C2_joen_garn_pv_pct = 3.63%` (asked via "24-month discounted payroll-garnishment recovery rate" in CSV & XLSX; evidence in `employer_garnishment_batches_2024_2026.csv` + `ulosotto_creditor_docket_2024_2026.csv`; naming it still leaves nonlinear 4-parameter employer-batch deconvolution and active Oct-2026 projection).
-- S3 owns `C3_tamp_court_pv_pct = 25.28%` (asked via "24-month judicial PV realization factor" in CSV & XLSX; evidence in `district_court_monthly_dockets_2022_2026.csv` + `court_statutory_fee_ledger_2022_2026.tsv` + `Court_2021_Baseline_Census`; naming it still leaves 58-month exact `Q_A`/`Q_B` mass conservation and 2-stage hypoexponential PV).
-- Independence lattice: Golden `(0,1,2,0,1,0,2)`; drop S1 -> `KUOP-SAVO` flips to `1` (`36.56%`); drop S2 -> `JOEN-KARJ` flips to `1` (`51.55%`); drop S3 -> `TAMP-PIRK` flips to `1` (`34.31%`); drop pairs flip two pools; drop all flips all three open pools.
-Run routes: `generous` (over-correcting every stump simultaneously) files all 7 pools in `External Sale` (`2.84%` to `13.31%`, earns `9`/`17`); `calibrated` is `none` because zero shipped files observe the target or any stump's unit-level parameter directly; `hedge` (averaging face value and structural correction) files `JOEN-KARJ 41.20%`, `KUOP-SAVO 38.67%`, `TAMP-PIRK 37.30%` in `Hybrid Agency` and `VAAS-POHJ 51.56%` in `Hybrid Agency` (earns `9`/`17`); `cutoff` (dropping encumbered bundles, dropping `ETUOIK` batches, and using hard 2026 filter) files `JOEN-KARJ 57.04%`, `PORI-SATA 52.46%` in `Internal Legal` and `KUOP-SAVO 45.39%` in `Hybrid Agency` (earns `15`/`22`).
-Validation handles:
-
-| Shipped File | S1 (`alpha_c, u`) directly observed or 1-file/2-file fittable? | S2 (`gamma_s`) directly observed or 1-file/2-file fittable? | S3 (`mu_A, mu_B`) directly observed or 1-file/2-file fittable? | Target (`Net_Recovery`) observed? |
-|---|---|---|---|---|
-| `delinquent_account_ledger_2022_2026.csv` | No (EAD/rank/parcel only, zero prices) | No (wage/employer only, zero remittances) | No | No |
-| `kiinteistorekisteri_mortgage_deeds_2021_2026.csv` | No (deed face & appraisal only, zero proceeds) | No | No | No |
-| `settlement_bundle_ledger_2022_2026.csv` | No (multi-loan bundle totals only; needs 3-table nonlinear join + manifest + deeds) | No | No | No |
-| `closed_bundle_loan_schedule_2022_2026.csv` | No (loan-to-bundle mapping only, zero cash) | No | No | No |
-| `employer_garnishment_batches_2024_2026.csv` | No | No (pooled employer sums only; needs nonlinear docket deconvolution) | No | No |
-| `ulosotto_creditor_docket_2024_2026.csv` | No | No (creditor balances & `ETUOIK` only, zero remittances) | No | No |
-| `district_court_monthly_dockets_2022_2026.csv` | No | No | No (only `Q_total = Q_A + Q_B` & final settlements; unidentifiable without `AUCTION_ORDER` fees + 2021 census) | No |
-| `court_statutory_fee_ledger_2022_2026.tsv` | No | No | No (billing counts only; no backlogs without dockets + 2021 census) | No |
-| `regional_credit_pool_master.xlsx` | No (pool metadata & crosswalk only) | No | No (2021 initial split only, zero monthly flows) | No |
-| `SKO_Recovery_Valuation_Standard_2027.pdf` | No | No | No | No |
-| `Core_Banking_Migration_Note_2024.pdf` | No | No | No | No |
-| 3 corporate distractors (`branch_atm`, `member_shareholder`, `headquarters_it`) | No | No | No | No |
-
-Forward window: Projected 2027 recovery is not any historical pool average restated because (1) active Oct-2026 `KUOP-SAVO` parcels carry far higher prior bearer-deed encumbrance than historical closed bundles, (2) active Oct-2026 `JOEN-KARJ` debtors reflect a late-2026 surge in super-priority `ETUOIK` orders absent in 2024-2025 batches, and (3) `TAMP-PIRK` new 2027 writs enter a choked Stage-A backlog (`mu_A = 0.0258/mo`) whereas 2022-2026 settlements drained an older Stage-B buffer. The history-mean / reflex route files `JOEN-KARJ 44.32%`, `KUOP-SAVO 41.14%`, `TAMP-PIRK 36.94%` vs golden `24.15%`, `21.86%`, `25.36%`.
+Precedents: S1 cites N33 (stopped units taken as gone), L60 (stream extrapolated without cohort state), L48 (reconciliation check blind to silent stock); S2 cites L22 (incumbent allocation rule assumed), N03 (turnover workload assumed stationary), L49 (unfinished workflow-event chain); S3 cites N11 (cached pass/active status taken as live), N13 (latest raw average carried to stale stock), L46 (review timing assumed uniform).
+Shallow path checks: S1 absorbing active-only Markov passes active-payer in-sample fit yet misses 2026 full-book backtest F1 (4.90 vs 0.38 pp); S2 stock-allocated budget closes 2026 GL totals to 0.00 EUR yet misses 2026 holdout center MAPE F2 (22.44% vs 6.27%); S3 nominal ACTIVE/raw-lapse matches fresh claims yet misses 2026 staleness-bin RMSE F3 (20.08-43.68 vs 3.53 pp).
+Assumption made false: (1) accounts labeled `WRITTEN_OFF_INACTIVE` remain permanently at zero cash recovery; (2) regional center servicing cost scales proportionally with open account stock; (3) cached `ACTIVE` guarantee certificates remain valid until their next periodic review regardless of elapsed staleness or post-July-2025 regional scheme tightening.
+Forcing: All 21 blind variants hold the exact 7-book Retain-vs-Sell call with >= 1.08 pp boundary margin (2.7x-12.8x family spread); composite 2026 falsification F1-F3 rejects every rival by 3.65x to 15.80x.
+Noun swap: Swapping Belgian installment-credit books, judicial wage-attachment reactivation spells, bailiff-panel transfers, and cached SME guarantee certificates to software subscriptions or retail stores breaks the non-monotonic 12-month judicial sweep timing, legal-notice workflow costs, and statutory guarantee enforcement mechanics.
+Closed strategies: None of the 45 closed cards (2026-11-21) decides any step or the call. All three deciding lessons (`stopped_units_return`, `turnover_not_stock_driver`, `served_state_outlives_source_failure`) are 100% open on `skeleton.py open` (0 accepted tasks). Nearest cards: `stopped_units_return` differs from `completion_of_young_cohorts` because every cohort is followed across 36 months and the estimand is reactivation of `WRITTEN_OFF_INACTIVE` accounts; `turnover_not_stock_driver` differs from `marginal_not_average` because cost is linear in transition flow rather than curved in volume; `served_state_outlives_source_failure` differs from `source_bias_calibrated_on_checked_cases` because zero paired double-checked items exist and lapse is continuous interval-censored survival over elapsed staleness `Delta_t`.
+Decisive steps: Step 1 owns 2027 unsecured cash recovery (% face; asked as "projected 2027 unsecured cash collections", evidence in `account_monthly_payment_tape_2024_2026.csv`, dropping alone flips `LUIK-MAAS` 13.78->4.08 and `CHAR-SAMB` 13.31->3.40); Step 2 owns 2027 direct servicing cost (% face; asked as "direct servicing costs", evidence in `workflow_event_log_2024_2026.csv` + `gl_collections_expense_2024_2026.csv`, dropping alone flips `LEUV-BRAB` 6.43->12.50 and `GENT-LEIE` 12.50->7.64); Step 3 owns 2027 credit-guarantee recovery (% face; asked as "credit-guarantee recoveries", evidence in `facility_review_refresh_log_2024_2026.csv` + `guarantee_claims_settled_2024_2026.csv`, dropping alone flips `BRUG-KUST` 10.22->18.36 and `NAMU-ARDE` 9.17->17.61). Any pair dropped leaves score at 35/100 (strictly under 50).
+Run routes: All four frontier run routes implemented in `core.py` fail the call and earn 10/100 v6: `generous` flips 4 books into Retain (1,1,1,1,0,1,1); `calibrated` has none (zero 2027 outcomes observed); `hedge` and `hedge:45_55` flip BRUG/NAMU into Retain and LUIK/CHAR/GENT into Sell; `cutoff` flips LEUV into Retain and LUIK/CHAR/GENT into Sell.
+Validation handles: None; zero shipped files observe 2027 borrower payments, 2027 center GL costs, or 2027 guarantee claim settlements; F1-F3 test solely on 2026 out-of-time and staleness-stratified history (`observes_target: False`).
+Forward window: Every open book moves past its 2026 trailing mean in 2027: `LUIK-MAAS` cash rises from 7.57% trailing to 14.40% (net 13.78% vs 11.30% line), `LEUV-BRAB` cost rises from 3.88% stock-allocated to 10.54% (net 6.43% vs 8.60% line), and `BRUG-KUST` guarantee drops from 17.19% nominal to 3.77% (net 10.22% vs 11.30% line).
 
 ## Semantic fork table
 
-| ID | Term or convention | Readings | Golden | Ruled out by |
-|---|---|---|---|---|
-| SF1 | Active valuation base (`2026-10-31` vs all snapshots / `DRAFT_2026`) | Include superseded `DRAFT_2026` or historical snapshots vs `ACTIVE` 2027 pools and `2026-10-31` active accounts | `ACTIVE` 2027 pools & `2026-10-31` active accounts | `SKO_Recovery_Valuation_Standard_2027.pdf` Sec 1.1 |
-| SF2 | Discounting convention (`r = 0.005/mo`, `H = 24m`) | Discrete monthly vs continuous exponential discounting, terminal credit past month 24 vs hard 24m cutoff | Continuous `exp(-r * T) * 1{T <= 24}` and annuity `(1 - exp(-24r))/r = 22.615913` | `SKO_Recovery_Valuation_Standard_2027.pdf` Sec 1.2(b)-(c) |
-| SF3 | Portfolio mean & hurdle shortfall | EAD-weighted vs unweighted arithmetic mean; net excess vs shortfall `sum max(0, 52 - R)` | Unweighted arithmetic mean across 7 pools; `sum max(0, 52 - R)` in pp | `SKO_Recovery_Valuation_Standard_2027.pdf` Sec 2.1 |
-| SF4 | S1 loss function, weighting, & bundle window | NLS vs Huber/weighted NLS, all 2022-2026 vs 2023-2026 / 2024-2026 bundles | Nonlinear bundle least squares (2022-2026), all 6 variants inside band | `same call` (0/216 flips; max S1 spread `0.24 pp`) |
-| SF5 | S2 loss function, weighting, & batch window | NLS vs Huber/weighted NLS, all 2024-2026 vs 2025-2026 / last-18m batches | Nonlinear employer-batch least squares (2024-2026), all 6 variants inside band | `same call` (0/216 flips; max S2 spread `0.04 pp`) |
-| SF6 | S3 Stage-A/B rate window & continuous vs discrete | 12m/18m/24m/EWMA rate window, continuous hypoexponential vs discrete monthly simulation | 18m pooled Stage-A/B rates + continuous hypoexponential `E[exp(-rT)1{T<=24}]` | `same call` (0/216 flips; discrete monthly within `0.4 pp`, inside band) |
-| SF7 | Legacy pool & court codes / date formats | Drop legacy `SK-P*`/`KO-*` and `DD-MM-YYYY` vs normalize via crosswalk | Normalize all pre-2024 records via `Core_Banking_Migration_Note_2024.pdf` & master workbook | `Core_Banking_Migration_Note_2024.pdf` Sec 1.1-1.2 |
+| Fork | Alternative reading | Pin or resolution |
+|---|---|---|
+| SF1 | Denominator of all % face rates: 31 Dec 2026 active face balance vs original disbursed principal | Pinned in `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` Sec 1.1: 31 Dec 2026 active face balance |
+| SF2 | Include vs drop `DRAFT_2026` bid rows in `portfolio_bids_and_schedules_2027.xlsx` | Pinned in Sec 1.1: retain `schedule_status = BINDING_2027` only (7 active regional books) |
+| SF3 | Retain threshold inclusive (`>= bid + 2.50 pp`) vs strict (`>`) | Pinned in Sec 1.2: inclusive lower bound (`>=`); minimum boundary margin is 1.08 pp |
+| SF4 | Step 1 duration hazard form: parametric log-normal vs 8-bin empirical vs gamma kernel vs cubic logit | Convergent: all 6 S1 variants sit within 0.25 pp and preserve 7/7 Retain/Sell calls |
+| SF5 | Step 1 seasonality: 12-month empirical vs 3-tier Belgian sweep (`May-Jun`, `Nov-Dec`, `Other`) | Convergent: moves LUIK/CHAR by < 0.08 pp, same 7/7 calls |
+| SF6 | Step 1 severity trimming: mean vs 2-98% trimmed reactivation lump-sum | Convergent: moves LUIK/CHAR by < 0.14 pp, same 7/7 calls |
+| SF7 | Step 2 GL regression loss: relative-NLS vs OLS-NNLS vs Huber vs soft-L1 vs log-NLS vs recent-24m | Convergent: all 6 S2 variants sit within 0.19 pp and preserve 7/7 calls |
+| SF8 | Step 2 `RUNOFF-KEM` legacy book in `CC-ANTWERP`: include in center GL calibration vs exclude from 7-book decision | Pinned in `BSK_Collections_Operations_Charter_2026.pdf`: `RUNOFF-KEM` shares `CC-ANTWERP` operating expense during 2024-2026 and is excluded from the 7 active 2027 bid books |
+| SF9 | Step 3 survival calibration data: reviews-only vs joint reviews+claims vs claims-only vs post-Jul-2025-only | Convergent: all 6 S3 variants sit within 0.55 pp and preserve 7/7 calls |
+| SF10 | Step 3 post-break shape: exponential vs Weibull hazard & individual vs mean 2027 filing lag | Convergent: moves BRUG/NAMU by < 0.35 pp, same 7/7 calls |
+| SF11 | Duplicate extract rows in payment tape & workflow log: deduplicate on primary key (`tape_id` / `event_id`) | Standard primary-key deduplication; leaving duplicates does not flip any call |
+| SF12 | Non-collections banking distractors (`retail_branch_atm_uptime_2026.csv`, `mortgage_escrow_tax_disbursements_2026.xlsx`, `BSK_Branch_Cash_Vault_Audit_2026.pdf`) | Excluded by scope (`BSK_Credit_Recovery_Valuation_Policy_2027.pdf` Sec 1.1) |
+
+## Closure table
+
+| Axis | Status | Closure |
+|---|---|---|
+| 1. Population | Closed | 4,270 active delinquent accounts across 7 `BINDING_2027` regional books as of 2026-12-31 (`BSK_Credit_Recovery_Valuation_Policy_2027.pdf` Sec 1.1) |
+| 2. Outcome definition | Closed | `Net_2027 = Unsecured_Cash_2027 + Guarantee_Recovery_2027 - Servicing_Cost_2027` in `% of Dec-2026 face` (Sec 1.2) |
+| 3. Forecast horizon | Closed | Jan-Dec 2027 (12 calendar months, undiscounted 12-month cash flow per Sec 1.2) |
+| 4. Hurdle & tie-break | Closed | Retain iff `Net_2027 >= External_Bid_Pct + 2.50 pp` (Sec 1.2); min clearance 1.08 pp |
+| 5. Currency & scale | Closed | EUR and percentage points of 31 Dec 2026 face balance (`% face`) |
+| 6. Date convention | Closed | Uniform ISO `YYYY-MM-DD` across every file (zero mixed date formats) |
+| 7. Legacy IDs | Closed | Q1-2024 `BSK-R1..R7` mapped via `book_code_crosswalk.csv` |
+| 8. Duplicate rows | Closed | Deduplicated on exact primary key (`tape_id` / `event_id`) |
+| 9. Superseded versions | Closed | Filter `schedule_status = BINDING_2027` (3 `DRAFT_2026` rows dropped) |
+| 10. Distractors | Closed | 3 non-collections banking files excluded by Sec 1.1 scope |
+| 11. Step 1 left-censoring | Closed | Pre-tape silence age initialized from `last_payment_date_prior_transfer` in `borrower_credit_master_2026.csv` |
+| 12. Step 1 estimator family | Closed | 6 blind specifications convergent within 0.25 pp, all 7/7 calls identical |
+| 13. Step 1 rollout determinism | Closed | Exact Markov expectation rollout (zero Monte Carlo seed variance) |
+| 14. Step 2 center mapping | Closed | 4 shared regional centers mapped to 8 books (7 active + `RUNOFF-KEM`) in `collections_budget_allocation_2026.xlsx` and `BSK_Collections_Operations_Charter_2026.pdf` |
+| 15. Step 2 handoff detection | Closed | Chronological `handler_id` transition per account in `workflow_event_log_2024_2026.csv` |
+| 16. Step 2 estimator family | Closed | 6 blind non-negative regression specs convergent within 0.19 pp, all 7/7 calls identical |
+| 17. Step 3 interval definition | Closed | `Delta_t = (review_date - prev_refresh_date) / 30.4375` months; continuous survival |
+| 18. Step 3 break detection | Closed | Profile log-likelihood over months 17-21 selects July 2025 break blindly (`post_break_only` agrees within 0.35 pp) |
+| 19. Step 3 2027 filing lag | Closed | Account-level expected 2027 claim filing date in `loan_guarantee_register_2026.csv` (mean-lag variant agrees within 0.22 pp) |
+| 20. Step 3 severity | Closed | Historical settled payout ratio `settled_payout_eur / claimed_amount_eur` on `PAID` claims (trimmed variant agrees) |
+| 21. Deliverable scope | Closed | Single linked workbook `bsk_recovery_valuation_2027.xlsx` with live Excel formulas |
+| 22. Independence & rubric | Closed | 3 strictly disjoint steps (`25/25/25`), figure-free Rec (`15`), IF (`10`), zero cross-step Combine grading |
+
+## Literal reader
+
+A literal reader who cleans all 13 operational files, drops the 3 `DRAFT_2026` rows and 3 banking distractors, and reads `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` word for word finds every accounting term (`Unsecured Cash Recovery`, `Direct Servicing & Legal Cost`, `Third-Party Guarantee Recovery`, `Net Economic Recovery`, and `Bid + 2.50 pp`) pinned with zero ambiguity and zero method hints. Taking the official trailing-12m cash table, Finance's stock-allocated center budget, and cached `ACTIVE` guarantee caps produces 6/7 wrong Retain-vs-Sell calls (`direct` F1-F3 error 6.14x); upgrading to an active-only absorbing Markov chain, stock-only GL regression, and raw review-lapse discount still produces 6/7 wrong calls (`rigorous` F1-F3 error 7.45x); only reconstructing silence-duration reactivation, shared-center workflow-turnover costs, and interval-censored certificate staleness closes all three 2026 checks and lands the uniquely forced Retain-vs-Sell slate across all 21 honest variants.
+
+## Prompt contract
+
+One plain paragraph, 429 characters (61 words), question-first (`whether`), zero rounding rules, zero attached filenames, zero method or comparison hints. Names Brabant-Schelde Kredietbank, the 2027 retain-versus-sell decision across regional distressed installment-credit portfolios, the single linked Excel workbook for credit operations, and the three independent step outputs (`projected 2027 unsecured cash collections`, `direct servicing costs`, and `credit-guarantee recoveries`) alongside net recovery against the buyer's offer.
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| Monthly statutory discount rate `r` | `0.005` per month | `SKO_Recovery_Valuation_Standard_2027.pdf` Sec 1.2 & `regional_credit_pool_master.xlsx` |
-| Workout horizon `H` | `24` months | `SKO_Recovery_Valuation_Standard_2027.pdf` Sec 1.2 |
-| 24-month continuous garnishment annuity factor | `22.615913` months (`(1 - exp(-24*0.005))/0.005`) | `SKO_Recovery_Valuation_Standard_2027.pdf` Sec 1.2(c) |
-| Workout-channel hurdles | `52.0%` (Internal Legal), `32.0%` (Hybrid Agency / External Sale) | `SKO_Recovery_Valuation_Standard_2027.pdf` Sec 1.3 |
-| Asset-class auction realization factors `alpha_c` & unsecured rate `u` | Fitted (`0.739, 0.578, 0.483, 0.659; 0.060`) | Estimated strictly from `settlement_bundle_ledger`, `closed_bundle_loan_schedule`, `kiinteistorekisteri_mortgage_deeds` (spread `0.24 pp`) |
-| Sector garnishable wage fractions `gamma_s` | Fitted (`0.240, 0.190, 0.160, 0.301`) | Estimated strictly from `employer_garnishment_batches` + `ulosotto_creditor_docket` (spread `0.04 pp`) |
-| Court Stage-A / Stage-B clearing rates `mu_A, mu_B` | Fitted per court (e.g., `CAR-TMP: 0.0258 / 0.0880`) | Estimated strictly from `district_court_monthly_dockets`, `court_statutory_fee_ledger`, `Court_2021_Baseline_Census` (spread `1.7 pp` PV / `0.91 pp` net) |
+| Retention spread buffer | 2.50 pp above binding external bid | Filed in `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` Sec 1.2 |
+| Forecast horizon | 12 calendar months (Jan-Dec 2027, undiscounted) | Filed in `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` Sec 1.2 |
+| Evaluation denominator | 31 Dec 2026 active face balance per book | Filed in `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` Sec 1.1 |
+| Active bid schedule scope | `schedule_status = BINDING_2027` (7 regional books) | Filed in `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` Sec 1.1 & `portfolio_bids_and_schedules_2027.xlsx` |
+| Step 1 reactivation hazard & seasonality | Fitted blindly on 2024-2026 payment tape | Estimated blindly (6-variant family spread <= 0.25 pp) |
+| Step 2 shared-center unit cost rates | Fitted blindly on 144 center-month GL rows | Estimated blindly (6-variant family spread <= 0.19 pp) |
+| Step 3 two-regime interval-censored lapse hazards & severity | Fitted blindly on 6,800 review checks & 2,400 claims | Estimated blindly (6-variant family spread <= 0.55 pp) |
 
-Variant battery: 216 variants (6 S1 specs x 6 S2 specs x 6 S3 specs including continuous hypoexponential and discrete monthly queue simulation) plus 6 +/-5% to +/-10% fitted-parameter perturbations were run and file one answer (0/216 tier flips, 0/216 rank swaps, 0/6 perturbation flips).
-
-## Closure table
-
-| Axis | Closure |
-|---|---|
-| 1 | Population pinned to active accounts on `2026-10-31` in the seven `ACTIVE` 2027 pools (`SKO-2027-03` Sec 1.1). |
-| 2 | Outcome pinned to 24-month net discounted cash recovery rate in `% EAD` (`SKO-2027-03` Sec 1.2). |
-| 3 | Valuation identity pinned: `Coll_Realization_Pct * Court_PV_24m + Garn_PV_24m_Pct` (`SKO-2027-03` Sec 1.2). |
-| 4 | Discount rate `r = 0.005/mo` and horizon `H = 24` months pinned in `SKO-2027-03` Sec 1.2 and master register. |
-| 5 | Continuous-time discounting (`E[exp(-rT)1{T<=24}]` and `(1-exp(-24r))/r`) pinned in `SKO-2027-03` Sec 1.2(b)-(c). |
-| 6 | Zero terminal credit past month 24 pinned in `SKO-2027-03` Sec 1.2(b). |
-| 7 | Finnish mortgage priority (prior bearer deeds satisfied before Savo-Karjala; unpaid deficiency enters unsecured pool) pinned in `SKO-2027-03` Sec 1.2(a). |
-| 8 | Finnish Ulosottokaari garnishment priority (super-priority maintenance/tax orders satisfied before ordinary pro-rata split) pinned in `SKO-2027-03` Sec 1.2(c). |
-| 9 | Workout-channel hurdles (`>=52.0%` Internal Legal, `32.0% to <52.0%` Hybrid Agency, `<32.0%` External Sale) pinned in `SKO-2027-03` Sec 1.3. |
-| 10 | Portfolio mean pinned as unweighted arithmetic mean across the 7 active pools (`SKO-2027-03` Sec 2.1). |
-| 11 | Total shortfall pinned as `sum max(0, 52.0 - Net_Recovery)` in pp (`SKO-2027-03` Sec 2.1). |
-| 12 | Superseded `DRAFT_2026` pool rows and historical pre-Oct-2026 ledger snapshots explicitly excluded (`SKO-2027-03` Sec 1.1). |
-| 13 | Legacy `SK-P1..P7` and `KO-01..07` crosswalk pinned in `Core_Banking_Migration_Note_2024.pdf` and master workbook. |
-| 14 | Pre-2024 `DD-MM-YYYY` vs 2024+ `YYYY-MM-DD` date format cutover pinned in `Core_Banking_Migration_Note_2024.pdf` Sec 1.1. |
-| 15 | Pool-to-court assignment pinned 1-to-1 in master workbook and migration note. |
-| 16 | Statutory fee tariff codes (`WRIT_INTAKE` 270 EUR, `AUCTION_ORDER` 540 EUR, `ADMIN_COPY` 45 EUR) self-evident in `court_statutory_fee_ledger_2022_2026.tsv` and 2021 census. |
-| 17 | Active vs historical creditor docket rows keyed by `docket_quarter` and `snapshot_date` (`2026-10-31` active vs quarterly historical). |
-| 18 | Deliverable ordering (descending projected net recovery rate) and CSV/XLSX schedules pinned in `SKO-2027-03` Sec 2.2. |
-| 19 | S1 estimator choice (NLS / Huber / weighted / window) closed by 216-combo band (`0` call flips). |
-| 20 | S2 estimator choice (NLS / Huber / weighted / window) closed by 216-combo band (`0` call flips). |
-| 21 | S3 rate window (12m/18m/24m/EWMA) and continuous vs discrete simulation closed by 216-combo band (`0` call flips). |
-| 22 | No unfiled constants: every structural parameter is estimated purely from shipped files with exact pack-native precision. |
-
-## Literal reader
-
-- `SKO_Recovery_Valuation_Standard_2027.pdf` Sec 1.1: Drops 4 `DRAFT_2026` rows in `regional_credit_pool_master.xlsx` and filters `delinquent_account_ledger_2022_2026.csv` to `2026-10-31` active accounts (`4,900` accounts across 7 pools).
-- `SKO_Recovery_Valuation_Standard_2027.pdf` Sec 1.2: Evaluates `Net_Recovery = Coll_Realization * Court_PV_24m + Garn_PV_24m` at `r = 0.005/mo`, `H = 24m` with continuous discounting and legal mortgage/Ulosotto priority waterfalls.
-- `SKO_Recovery_Valuation_Standard_2027.pdf` Sec 1.3 & 2.1-2.2: Assigns `Internal Legal` (`>=52%`), `Hybrid Agency` (`32%-<52%`), `External Sale` (`<32%`), computes unweighted portfolio mean (`39.27%`) and total shortfall (`107.24 pp`), and orders CSV/XLSX descending.
-- `Core_Banking_Migration_Note_2024.pdf` Sec 1.1-1.2: Maps `SK-P1..P7` and `KO-01..07` and parses pre-2024 `DD-MM-YYYY` dates cleanly across all operational CSVs/TSV.
-
-## Prompt contract
-
-Keep the question-first opening ("What 24-month net discounted cash recovery rate (% EAD) should Savo-Karjala Osuusluotto book across our regional distressed-credit pools for 2027..."), the three workout-channel categories, the linked Excel workbook showing supporting calculations, full-portfolio mean recovery, and total shortfall below the internal-legal hurdle, and the CSV deliverable referencing each pool's 2027 recovery review figures and channel assignment (exact CSV filing columns and component definitions remain pinned in `SKO_Recovery_Valuation_Standard_2027.pdf` Sections 1.2 and 2.2). Never enumerate sub-metrics or column lists in `prompt.txt`, never disclose the pool count, never add rounding rules, never name specific pools (`KUOP-SAVO`, `JOEN-KARJ`, `TAMP-PIRK`) or specific traps/stumps, never name attached files, and never hint at nonlinear deconvolution, `ETUOIK`, or two-stage queues.
-
-## Build brief
-
-World: Savo-Karjala Osuusluotto (Kuopio, Finland), 7 regional distressed-credit pools mapped 1-to-1 to 7 Finnish district courts (`Seed 1239`).
-Frozen: `ag_task12/generator/core.py` parameters, seed `1239`, `216`-variant battery, `52%/32%` hurdles, `r=0.005/mo`, `H=24m`, zero validation handles.
-Files:
-- `SKO_Recovery_Valuation_Standard_2027.pdf`: Pure statutory WHAT standard (`officepdf.build`, zero Stage A/B or estimation hints).
-- `Core_Banking_Migration_Note_2024.pdf`: Pure IT crosswalk & neutral archive description covering all operational feeds (`officepdf.build`).
-- `regional_credit_pool_master.xlsx`: 3 tabs (`Credit_Pool_Register` with 7 `ACTIVE` + 4 `DRAFT_2026` rows, `Legacy_Code_Crosswalk`, `Court_2021_Baseline_Census`).
-- `delinquent_account_ledger_2022_2026.csv`: 26,000 rows (`4,900` active Oct-2026 + historical snapshots; zero liquidation/garnishment targets).
-- `kiinteistorekisteri_mortgage_deeds_2021_2026.csv`: 40,619 parcel bearer mortgage deeds (appraisals & deed faces only).
-- `settlement_bundle_ledger_2022_2026.csv`: 4,200 closed multi-loan bundle totals (zero loan-level sale prices).
-- `bundle_loan_manifest_2022_2026.csv`: 25,122 closed loan-to-bundle manifest rows (zero loan-level cash).
-- `employer_garnishment_batches_2024_2026.csv`: 19,040 pooled employer monthly wire remittances (zero worker-level payouts).
-- `ulosotto_creditor_docket_2024_2026.csv`: 60,320 quarterly debtor creditor-docket rows (active + historical).
-- `district_court_monthly_dockets_2022_2026.csv`: 406 court-month rows (new writs, final settlements, combined `month_end_total_pending_dockets` only).
-- `court_statutory_fee_ledger_2022_2026.tsv`: 3,654 periodic billing invoices (`WRIT_INTAKE`, `AUCTION_ORDER`, `ADMIN_COPY`; zero holidays).
-- 3 corporate distractors: `branch_atm_cash_servicing_2026.csv`, `member_shareholder_meetings_2026.csv`, `headquarters_it_licenses_2026.json`.
-Never filed: No loan-level liquidation proceeds, no worker-level garnishment payouts, no case-level court stage durations, no Stage A/B formula in the PDF, no data dictionary or readme, no `Base - C1 - C2 - C3` decomposition, no stump names in prompts or filenames.
-Goldens: `savokarjala_recovery_review_2027.csv` and `savokarjala_recovery_model_2027.xlsx` (6 tabs with live Excel formulas verified via LibreOffice Calc, 100% sourced from `figures.json`).
-Free: Distractor table texture, formatting polish, and authentic Finnish business-day timestamps.
+Variant battery: 21 variants across all three modelled subsystems (6 S1 duration/season/severity estimators, 5 S2 GL loss/window estimators, 6 S3 review/claim/Weibull/lag estimators, plus 4 joint cross-combinations) run blindly; every variant files one answer (`RETAIN`: `LUIK-MAAS`, `CHAR-SAMB`, `GENT-LEIE`; `SELL`: `ANTW-NOORD`, `LEUV-BRAB`, `BRUG-KUST`, `NAMU-ARDE`) with >= 1.08 pp boundary clearance.
 
 ## Tried and rejected
 
-- `ag_task12` v1 (Labeled-Table 3-Term Subtraction with PRH employer insolvency lookup table and direct court duration file): Rejected in v2 audit because individual outcomes/lookup tables created trivial validation handles and failed Test 0 / Test 18.
-- Single-stage court backlog with late 2025 break: Rejected in v2 core tuning because late break gave insufficient separation between 1-stage EWMA and 2-stage hypoexponential PV; moving Stage-A choke to 2023 while Stage B drains its pre-2023 buffer achieved 9.8x worth/spread separation on `TAMP-PIRK`.
-- Four ECF portfolio rollups: Rejected because extra ECF rollups pushed worst-case v4-ECF free floor above 50; keeping two portfolio rollups (`A_portfolio_mean_recovery_pct`, `A_total_shortfall_pp`) brought v4-ECF scores to `50/40/50` (one lost), `28/33/28` (two lost), and `17` (reflex).
+- `ag_task12 v2` (Savo-Karjala Osuusluotto Finnish distressed-credit recovery: parcel-deed waterfall NLS, employer-batch super-priority `ETUOIK` NLS, and two-stage district-court stock-flow conservation; archived under `runs/arch2_*`): both platform runs nailed 7/7 exact workout channels (Holistic Audit v6 mean `0.68`, Run 1 `0.50`, Run 2 `0.86`, triage counterfactual `0.875`). Root causes eliminated in v3: v2 disclosed exact structural waterfall equations verbatim in the governing PDF, placed `stage_a_pending`/`stage_b_pending` beside statutory fee columns in the census sheet, used ultra-high SNR (`SE ~ 0.0025`) around exact 2-decimal constants, and mixed `DD-MM-YYYY`/`YYYY-MM-DD` date strings in an edge-window file. All three v2 mechanisms are logged as reflexes `R107-R109` in `precedents.json`.
+
+## Build brief
+
+World: Brabant-Schelde Kredietbank NV (`BSK`, Belgium, EUR), 7 active regional distressed installment-credit portfolios (`LUIK-MAAS`, `CHAR-SAMB`, `GENT-LEIE`, `ANTW-NOORD`, `LEUV-BRAB`, `BRUG-KUST`, `NAMU-ARDE`) plus 1 legacy runoff book (`RUNOFF-KEM`) in shared cost center `CC-ANTWERP`, as of `2026-12-31`, Seed `1273`.
+Frozen: `core.py` mathematical laws (`S1_TRUE`, `S2_TRUE`, `S3_TRUE`, `BOOK_META`, `HURDLE_BUFFER_PP = 2.50`), golden 7-book Retain/Sell call (`RETAIN`: `LUIK-MAAS`, `CHAR-SAMB`, `GENT-LEIE`; `SELL`: `ANTW-NOORD`, `LEUV-BRAB`, `BRUG-KUST`, `NAMU-ARDE`), and v6 rubric shares (`25/25/25 + 15 + 10`).
+Files: 13 usable operational files (`BSK_Credit_Recovery_Valuation_Policy_2027.pdf`, `BSK_Collections_Operations_Charter_2026.pdf`, `portfolio_bids_and_schedules_2027.xlsx`, `collections_budget_allocation_2026.xlsx`, `book_code_crosswalk.csv`, `borrower_credit_master_2026.csv`, `account_monthly_payment_tape_2024_2026.csv`, `monthly_book_cash_collections_2023_2026.csv`, `gl_collections_expense_2024_2026.csv`, `workflow_event_log_2024_2026.csv`, `loan_guarantee_register_2026.csv`, `facility_review_refresh_log_2024_2026.csv`, `guarantee_claims_settled_2024_2026.csv`) + 3 unlabelled banking distractors (`retail_branch_atm_uptime_2026.csv`, `mortgage_escrow_tax_disbursements_2026.xlsx`, `BSK_Branch_Cash_Vault_Audit_2026.pdf`) = 16 files in `target.zip` across 3 categories (document, spreadsheet, structured).
+Never filed: No structural hazard/regression/survival equations in any PDF; no data dictionary, readme, or extract note describing pack schemas (H9); no pre-computed `months_dormant`, `reactivated_flag`, `handoff_count`, `cert_staleness_months`, or `post_2025_regime` columns; no hint of `vakantiegeld` seasonality, stock-vs-turnover cost, or July-2025 guarantee tightening.
+Goldens: Single linked workbook `ag_task12/golden/bsk_recovery_valuation_2027.xlsx` (bundled into `ag_task12/golden.zip`) with live Excel formulas (`Executive_Summary`, `Portfolio_Valuation_2027`, `S1_Cash_Reactivation`, `S2_Servicing_Turnover`, `S3_Guarantee_Staleness`, `Falsification_2026`, `Sensitivity_Variants`) scrubbed via `postprocess.py`, plus `ag_task12/submission.md` in the clean 2026-12-07 house style.
+Free: Narrative wording of `BSK_Collections_Operations_Charter_2026.pdf`, distractor row details, workbook visual palette/layout, and exact Excel cell coordinates (verified via LibreOffice Calc recalculation in `checks.py`).
+

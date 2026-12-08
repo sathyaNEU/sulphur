@@ -1,100 +1,58 @@
 {
   "task": "ag_task12",
-  "architecture": "v2",
-  "stage": "RUNS",
-  "status": "RUNS",
+  "architecture": "v3",
+  "stage": "READY",
+  "status": "READY",
+  "ready_date": "2026-12-08",
   "domain": "banking-credit-financial-risk",
   "subdomain": "collections-recovery",
   "analysis_type": "opportunity-sizing-decision",
-  "answer_shape": "10 (go-hold-tiered)",
-  "seed": 1239,
+  "answer_shape": "14 (allocation-sensitivity)",
+  "seed": 1273,
   "core_pass": true,
   "v4_hardened": true,
+  "rubric": "v6",
   "deliverables": [
-    "savokarjala_recovery_review_2027.csv",
-    "savokarjala_recovery_model_2027.xlsx"
+    "bsk_recovery_valuation_2027.xlsx"
   ],
   "card": ".claude/skills/fingerprint/cards/ag_task12.json",
   "core": "ag_task12/generator/core.py",
+  "stage4": {
+    "gates": "14/14 PASS (0 FAIL; precut, effort, tells, voice, leak [0 LEAK], figures, stump, steps, containers [0 FAIL/0 WARN], heart, surface, checks [246 Calc formulas], verify, byte-identical rebuild)",
+    "leak_reader_pass2": "CLEAR (0 leaks across Q1-Q6, all 4 REVIEW lines harmless, realistic Belgian retail banking distractors)",
+    "determinism_judge_pass2": {
+      "report": "ag_task12/determinism_check_report_pass2.md",
+      "verdict": "DETERMINISTIC",
+      "disposition": "FIX_NOW (applied cleanly: added exact LP LAD/L1 modes lad_rel/lad_mae widening GENT-LEIE Step 2 band to 1.31%-1.68% + optional Step 1/3 precision clauses; prompt.txt and target.zip untouched)",
+      "correctness": "correct",
+      "figures_checked": "28/28 agree",
+      "decision_reproduces": "yes",
+      "determinism": "pinned (0/693 Cartesian call flips across 28 blind variants)",
+      "giveaway_check": "pass"
+    },
+    "manifest_md5": {
+      "prompt.txt": "97b2865740c965068c39b0aabdd73490",
+      "target.zip": "7afaa08d8ae657def9d2c63c5b80cd72",
+      "golden.zip": "d234809475e8e23c2183d4070a99ad79",
+      "submission.md": "27811362fb054aa6495bafd55cf6cf3a"
+    }
+  },
   "runs": {
-    "files": [
-      "runs/run1.md",
-      "runs/run2.md"
-    ],
-    "recorded": "2026-12-07",
-    "scores_owed": true,
-    "history": [
-      {
-        "date": "2026-12-08",
-        "files": [
-          "runs/run1.md",
-          "runs/run2.md"
-        ],
-        "triage": "runs/triage.md",
-        "platform_scores": "owed",
-        "estimated_v6_scores": {
-          "run1": 0.5,
-          "run2": 0.86,
-          "average": 0.68,
-          "triage_estimate": {
-            "run1": 0.6,
-            "run2": 0.85,
-            "average": 0.725
-          }
-        },
-        "counterfactual_average": 0.875,
-        "spread": "run1 lost 1 deep result (Step 2 method_shortcut, still External Sale) + Step 3 dayfirst bug/Q_end fork; run2 lost 0 deep results (only Step 3 dayfirst bug/Q_end fork); both nailed 7/7 exact channels",
-        "classes": {
-          "run1": "method_shortcut (v6: method_shortcut)",
-          "run2": "misread_rule_or_definition + defensible_alternative (v6: misread_or_declined_on_reading + defensible_alternative)"
-        },
-        "verdict": "REDESIGN",
-        "route": "/build ag_task12 from 2"
-      }
+    "files": [],
+    "void": [
+      "runs/arch2_run1.md",
+      "runs/arch2_run2.md"
     ]
   },
-  "holistic": [
-    {
-      "date": "2026-12-08",
-      "mode": "holistic",
-      "report": "runs/holistic_check_v6.md",
-      "verdict": "failed",
-      "score": 2,
-      "correctness": "passed",
-      "determinism": "pinned",
-      "run_scores": {
-        "run1": 0.5,
-        "run2": 0.86,
-        "mean": 0.68
-      },
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "heaviest_share": 25,
-        "largest_item": 15
-      },
-      "first_break_labels": {
-        "run1": "method_shortcut",
-        "run2": "misread_or_declined_on_reading"
-      },
-      "failed_checks": [
-        "too easy: usable runs averaged 0.68 (Run 1: 0.50, Run 2: 0.86), at or above the 0.50 bar"
-      ],
-      "must_fix": [
-        "(blocking) Redesign the analytical core of Steps 1, 2, and 3 so direct nonlinear least squares from prose waterfall rules in SKO_Recovery_Valuation_Standard_2027.pdf no longer yields the channel calls and component figures across strong frontier runs, and re-run to achieve mean < 0.50",
-        "(required) Update Alternatives Box and Step 3 sensitivity bands for continuous-time hazard conversion mu=-ln(1-h) and discrete-time monthly Markov chain, and fix Step 2 label to super-priority-omitted OLS"
-      ]
-    }
-  ],
-  "v2_stage4_pass2": {
-    "gates": "13/13 PASS (0 FAIL, 3 WARN)",
-    "leak_reader": "CLEAR (all 9 mechanical REVIEW lines harmless; 0 answer leaks, 0 method announcements, 0 Gate G rankings)",
-    "determinism_judge": "DETERMINISTIC / APPROVE (0 mismatches, 0 unpinned forks across 28 forks and 216 Cartesian variants, 0 FIX_NOW, giveaway_check PASS)",
-    "prompt_polish": "Tightened prompt.txt to cut Signal 1 (explicit sub-metrics), Signal 4 (5-column CSV list), and AI scan C ('underlying schedules'); re-gated 13/13 PASS (0 FAIL, 3 WARN) with target.zip, golden.zip, and submission.md unchanged",
-    "manifest_md5": {
-      "prompt.txt": "7bc55327a998302a077ba84eea7e9d7b",
-      "target.zip": "8f8741307275d9cb33ddd03b8d8cf869",
-      "submission.md": "847baca9d1202d0789fde53e0dcca86f"
-    }
+  "v2_archived": {
+    "date": "2026-12-08",
+    "runs": [
+      "runs/arch2_run1.md",
+      "runs/arch2_run2.md"
+    ],
+    "triage": "runs/arch2_triage.md",
+    "holistic": "runs/arch2_holistic_check_v6.md",
+    "holistic_mean": 0.68,
+    "verdict": "REDESIGN"
   }
 }

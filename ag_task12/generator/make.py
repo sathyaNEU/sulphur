@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Master end-to-end build & byte-identical rebuild script for ag_task12 v2."""
+"""Master end-to-end build & byte-identical rebuild script for ag_task12 v3."""
 import hashlib
 import os
 import sys
@@ -28,7 +28,6 @@ def _dir_hashes(d):
 
 
 def main():
-    # Double scratch build to prove 100% byte-identical determinism across all 14 shipped files
     with tempfile.TemporaryDirectory(prefix="rb1_ag12_") as d1, tempfile.TemporaryDirectory(prefix="rb2_ag12_") as d2:
         build.build_pack(d1, None)
         build.build_pack(d2, None)
