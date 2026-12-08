@@ -22,22 +22,29 @@
   {
    "date": "2026-12-08",
    "event": "send-back from the coordinator (step 3 not a step; four rivals): rivals coded in generator/core.py (step1_surge, month levels, the reverse-order baseline, exchange_mixture; S2_REFUSED renamed S2_SCREENED) and measured, left out of the battery until their tests and the margin are re-proved; core output unchanged (CORE PASS level 4); repair past the 60-minute box, handed back with the best option"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "repair: step 3 replaced by the special-order deposit roll-forward (graded at s117 and s140; the chain's hand-back total kept as a small ask); the four judge rivals wired with printed tests (reverse-order baseline and gap mixture admitted, calendar-month levels and both surge differences refused by the chain-sum or year-on-year tests); members moved on their own streams (s122 and s131 fictitious rates up, s153 to clean); margin re-proved 19.85 against 18.37; CORE PASS level 4; note, prompt (785 characters, voice-check PASS), card (re-registered, WARN only) current; precut exit 0"
   }
  ],
  "analysis_type": "Anomaly Detection",
  "level": 4,
- "call": "covert refund review in 2027 for s117, s122 and s131; no review for s104, s140 and s153 (2026 no-receipt refunds left after in-store web hand-backs and exchange refunds against the 30 thousand pound line, generator/core.py: s117 87.7, s131 57.8, s122 50.6, s153 9.1, s140 1.0, s104 -1.6)",
- "steps": "step1 hard (S1: each store's share of the chain's in-store web hand-backs, fitted by regressing weekly no-receipt refunds on the chain's hand-back series with own sales, not a share of own till sales); step2 hard (S2: exchange refunds as refund-then-sale pairs netted of chance sales by a fitted till-clock chance model, not raw pairing); step3 demanding (the chain's 2026 in-store web hand-backs and that per 100 pounds of web sales)",
+ "call": "covert refund review in 2027 for s117, s122 and s131; no review for s104, s140 and s153 (2026 no-receipt refunds left after in-store web hand-backs, exchange refunds and deposits paid back on cancelled special orders, against the 30 thousand pound line, generator/core.py: s117 90.9, s131 67.7, s122 60.3, s153 3.8, s104 -1.6, s140 -1.9)",
+ "steps": "step1 hard (S1: each store's share of the chain's in-store web hand-backs, fitted by regressing weekly no-receipt refunds on the chain's hand-back series with own sales, not a share of till sales); step2 hard (S2: exchange refunds as refund-then-sale pairs netted of chance sales by a fitted till-clock chance model, not raw pairing); step3 demanding (each studio store's 2026 deposits paid back on cancelled special orders, by the roll-forward of its open deposits, graded at s117 and s140); the chain's 2026 hand-back total a small ask",
  "core": {
   "file": "generator/core.py",
   "seed": 3535,
   "exit": 0,
   "last_line": "CORE PASS level 4  task35",
   "date": "2026-12-08",
+  "seconds": 11,
   "rubric": "v6",
-  "prices": "golden 100; step1 lost alone 58; step2 lost alone 58; both hard steps lost 30; reflex 30; rigorous 30; calibrated 39; cut-off 30; generous 30; hedge 30; one-fact S1 keeps 33 per cent of step1, S2 keeps 0",
-  "nearest_approach": "15.50 against twice the largest step spread 13.31",
-  "falsification": "reverse-order pairs at s131: golden -2.04; raw 10 min any value 68.2, raw 10 min 0.8 of value 38.1, raw 15 min 0.7 of value 57.4"
+  "prices": "golden 100; step1 lost alone 58; step2 lost alone 58; both hard steps lost 30; reflex 30; rigorous 30; calibrated 30; cut-off 30; generous 30; hedge 30; one-fact S1 and S2 each keep 0 per cent of their step",
+  "nearest_approach": "19.85 (s153, the 2026 fit crossed with the 15-minute gap mixture) against twice the largest step spread 18.37 (step 2 at s131, the gap mixture)",
+  "battery": "141 variants (8 share fits x 17 nettings + 5 chain-total readings); refused by printed tests: no own-trade control, calendar-month levels, both surge differences, 40-minute chance model, pooled other-till rate, 10-minute window, full value",
+  "falsification": "reverse-order pairs at s131: golden -1.23; raw 10 min any value 71.2, raw 10 min 0.8 of value 40.0, raw 15 min 0.7 of value 60.5",
+  "independence": "graded step-1 shares identical with and without the deposit refunds (s104 4.914, s122 1.741, s131 4.460); graded exchange figures within 0.06 (s117 36.54 against 36.60); step 3 reads the ledger only"
  },
  "precut": {
   "exit": 0,
@@ -47,18 +54,13 @@
  "voice_check": {
   "verdict": "PASS",
   "date": "2026-12-08",
-  "chars": 712,
-  "md5": "0664ee0a4c8e7df8292b33622723b520"
+  "chars": 785,
+  "md5": "a95941f8d4d0b8c2efd7f1ca1569e8ff"
  },
  "guard": {
   "verdict": "WARN",
   "date": "2026-12-08",
-  "warns": "domain.house (Batch 5 client domain accounting-audit-compliance, not in the guard's client_domains enum), repeat.deliverables, skeleton.house_shell; each answered in the card's notes"
+  "warns": "domain.house (Batch 5 client domain accounting-audit-compliance, not in the guard's client_domains enum), repeat.deliverables, skeleton.house_shell; each answered in the card's notes; re-registered after the step-3 repair"
  },
- "resume": "stump-architect repair of task35's core before any build: a third independent step in place of the chain total (best option: faulty goods under the guarantee, a fitted failure-by-age hazard on each store's sales cohorts), the four judge rivals wired with their printed tests, the margin re-proved; then /build task35 from 3",
- "must_fix": [
-  "step 3 (the chain's in-store web hand-backs and that per 100 pounds of web sales) is a filtered sum and a ratio every route earns, and shares the placed-back series with step 1's regressor: replace it with an independent step on its own record",
-  "rivals measured, not yet in the battery: S2 reverse-order baseline (within 1.3 of the golden on every member, admitted); S2 gap mixture (s131 -8.1 to -10.4, flat-floor ratio 1.03 to 1.04, no honest refusal); S1 calendar-month levels (s140 +10.2, s131 +11.7; year-on-year stability 14.1 per cent against the golden's 6.8); S1 surge difference (over the chain's hand-backs: sums to 0.442, refused; over the chain's excess: sums to 1.043, s117 -50.0, s140 +24.2, s153 -24.3, stability 13.6 per cent)",
-  "with the gap mixture or the month levels admitted the margin fails: twice the largest step spread 20.8 to 23.4 against the nearest approach 15.5 (s153); per member s131 and s140 fail too"
- ]
+ "resume": "/build task35 from 3"
 }

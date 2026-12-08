@@ -6,7 +6,7 @@
   "slot_note": "",
   "domain": "accounting-audit-forensic",
   "subdomain": "forensic-investigation",
-  "niche": "register disbursement review: which stores on the year-end no-receipt refund exception list carry fictitious refunds above the covert-review threshold once web hand-backs and exchange legs are taken out",
+  "niche": "register disbursement review: which stores on the year-end no-receipt refund exception list carry fictitious refunds above the covert-review threshold once web hand-backs, exchange legs and deposits paid back on cancelled special orders are taken out",
   "objective": "anomaly-detection",
   "shape": "03",
   "decision_type": "designation_set",
@@ -33,8 +33,8 @@
   "validated_decoy": false,
   "context_artifact": "monitoring_export",
   "stump_class": "analytical",
-  "analyst_test": "The careful but hurried pass files each store's web hand-backs at its share of till sales and every refund followed by a sale at the till as an exchange leg, so it clears the two stores whose fictitious refunds sit behind a busy refund desk or a thin web intake and keeps a web-heavy clean store on the list.",
-  "domain_test": "The field's own analysis is the forensic expectation of legitimate no-receipt refunds (web hand-backs and exchange legs) against which register disbursements are measured; swap the nouns and neither the till's chance pairing nor the web channel's return clock has a counterpart.",
+  "analyst_test": "The careful but hurried pass files each store's web hand-backs at its share of till sales, every refund followed by a sale at the till as an exchange leg, and deposits paid back as deposits taken less applied, so it clears the two stores whose fictitious refunds sit behind a busy refund desk or a thin web intake and keeps a web-heavy clean store on the list.",
+  "domain_test": "The field's own analysis is the forensic expectation of legitimate no-receipt refunds (web hand-backs, exchange legs and deposits paid back, the last by the roll-forward of the special-order ledger's open deposits) against which register disbursements are measured; swap the nouns and neither the till's chance pairing nor the web channel's return clock has a counterpart.",
   "layer2_family": "estimation_fit",
   "layer2_pattern": "own:exposure_on_another_channels_clock_and_chance_netted_till_pairs",
   "layer1": [
@@ -49,7 +49,7 @@
   "scoring_unit": "other",
   "spine": {
     "file": "no_receipt_refunds_2024_2026.csv",
-    "rows": 380868,
+    "rows": 383254,
     "entity": "one row is one no-receipt refund line keyed at a store till",
     "grain": "refund line",
     "source": "synthetic"
@@ -76,7 +76,7 @@
   "opening_move": "question-first",
   "question_form": "which",
   "driver": "The decisive quantities are an exposure that follows another channel's calendar rather than the unit's own activity, fitted unit by unit, and a count of linked pairs netted of the pairs chance makes at each unit's activity level; the naive answer allocates by own activity and counts every pair, so the set over the line swaps members.",
-  "driver_concrete": "Web orders handed back in a store post as no-receipt refunds and follow the web channel's dispatch and return clock in proportion to the store's catchment, and refund-then-sale pairs at a busy refund till include unrelated sales; fitting the first and netting the second decides which flagged stores carry fictitious refunds above the review threshold.",
+  "driver_concrete": "Web orders handed back in a store post as no-receipt refunds and follow the web channel's dispatch and return clock in proportion to the store's catchment, and refund-then-sale pairs at a busy refund till include unrelated sales; fitting the first and netting the second, with cancelled special orders' deposits rolled forward from the ledger's open balances, decides which flagged stores carry fictitious refunds above the review threshold.",
   "stump": "A competent analyst allocates the chain's in-store web returns by till-sales share and counts every refund followed by a sale within ten minutes as an exchange leg, which clears s122 and s131, the stores with fictitious refunds, and files the wrong review set.",
   "answer_shape": "flagged-set",
   "weight": "attribution",
@@ -88,7 +88,7 @@
     "self-verification",
     "synthesis"
   ],
-  "results": "R1 2026 no-receipt refunds by store (reflex); R2 each store's share of the chain's in-store web returns, fitted on the web clock against own trade (step 1, hard, S1); R3 the value of exchange legs at each store, refund-then-sale pairs netted of chance (step 2, hard, S2); R4 the chain's 2026 web returns handed back in stores from the distribution centre's arrivals (step 3, demanding); R5 the reverse-order pair check that rules between step 2's routes; R6 each store's fictitious refunds against the 30,000 pound review threshold",
+  "results": "R1 2026 no-receipt refunds by store (reflex); R2 each store's share of the chain's in-store web returns, fitted on the web clock against own trade (step 1, hard, S1); R3 the value of exchange legs at each store, refund-then-sale pairs netted of chance (step 2, hard, S2); R4 each studio store's deposits paid back on cancelled special orders, by the roll-forward of its open deposits (step 3, demanding); R5 the reverse-order pair check that rules between step 2's routes; R6 each store's fictitious refunds against the 30,000 pound review threshold",
   "one_fact_test": "The most useful sentence is that a busy refund till rings unrelated sales minutes after any refund; the coded one-step fix (a three-minute value-matched rule) misses the call and keeps none of step 2, so it rescues one of six results at most.",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
@@ -96,7 +96,7 @@
     "task19": "task19 rebuilds a population no list holds by dual-system linkage without a shared key and a coverage ratio; task35 measures register disbursements as recorded refunds less two fitted legitimate components (web hand-backs on another channel's clock, exchange legs netted of chance pairs at the till), with no linkage, coverage or capture-recapture step and a different call (stores over a review threshold)"
   },
   "lineage": [],
-  "notes": "WARN answers: client domain is the Batch 5 Accounting, Audit & Compliance domain, named in the note's Task type line (the guard does not read Batch 5 keys yet); csv+xlsx is the client's default deliverable set; set_over_threshold is the forensic call's own form (which stores get a review), varied in answer pattern and lessons.",
+  "notes": "WARN answers: client domain is the Batch 5 Accounting, Audit & Compliance domain, named in the note's Task type line (the guard does not read Batch 5 keys yet); csv+xlsx is the client's default deliverable set; set_over_threshold is the forensic call's own form (which stores get a review), varied in answer pattern and lessons. Repair 2026-12-08: step 3 is now the special-order deposit roll-forward (an exact reconciliation, no lesson key), replacing the chain's in-store web total, which stays a small ask.",
   "skeleton": {
     "decision_form": "set_over_threshold",
     "answer_pattern": "naive_set_swaps_members",
@@ -108,7 +108,8 @@
     "mechanisms": [
       "busy_refund_till_rings_unrelated_sales_after_a_refund",
       "web_orders_handed_back_in_store_post_as_no_receipt_refunds",
-      "web_gift_returns_held_until_after_christmas"
+      "web_gift_returns_held_until_after_christmas",
+      "cancelled_special_order_deposit_paid_back_unlinked"
     ],
     "detection": [
       "conflict_marker_in_linked_pairs",
@@ -128,10 +129,10 @@
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-08T19:35:49Z",
   "shell": {
     "question form": "which",
     "second-sentence opener": "our",
     "deliverable set": "csv"
-  }
+  },
+  "registered": "2026-12-08T20:12:47Z"
 }
