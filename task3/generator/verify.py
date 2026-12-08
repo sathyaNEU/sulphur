@@ -396,10 +396,10 @@ fr = re.search(r"## Final Recommendation\n\n(.+?)\n", SUB).group(1)
 fs_ = fund(golden)
 say(fr.startswith("Fund next year's fare inspection program on %s and %s, and not on" % (", ".join(fs_[:-1]), fs_[-1])),
     "the recommendation names the set re-derived")
-say(S["variants"] == 971, "the battery is 971 pairs beside the golden")
+say(S["variants"] == 1187, "the battery is 1,187 pairs beside the golden")
 eb_, cb_ = S["condition_rebuilds"], S["counter_rebuilds"]
-say((eb_["admitted"], eb_["banded"], eb_["refused"]) == (5, 22, 43) and (cb_["admitted"], cb_["refused"]) == (36, 34),
-    "share rebuilds 5 admitted, 22 banded, 43 refused; counter rebuilds 36 admitted, 34 refused")
+say((eb_["admitted"], eb_["banded"], eb_["refused"]) == (6, 27, 49) and (cb_["admitted"], cb_["refused"]) == (36, 34),
+    "share rebuilds 6 admitted, 27 banded, 49 refused; counter rebuilds 36 admitted, 34 refused")
 shipped = SUB + " " + open(os.path.join(GD, "corridor_lost_fares_2027.csv"), encoding="utf-8").read() + " " + " ".join(
     str(v) for ws_ in openpyxl.load_workbook(os.path.join(GD, "inspection_program_2027.xlsx"), data_only=True)
     for row in ws_.iter_rows(values_only=True) for v in row if v is not None)

@@ -183,8 +183,8 @@ def sweeps():
         cov = r.random(ns) < dep["covert"][i]
         for u in (1, 0):
             idx = np.arange(ns) if u else np.flatnonzero(cov)
-            t0 = np.zeros(len(idx)) if u else r.uniform(1.0, 2.5, len(idx))
-            gaps = r.uniform(0.2, 0.45, (len(idx), 36))
+            t0 = np.zeros(len(idx)) if u else r.uniform(core.PC_JOIN[0], core.PC_JOIN[1], len(idx))
+            gaps = r.uniform(0.2, 0.45, (len(idx), 36)) if u else r.uniform(core.PC_GAP[0], core.PC_GAP[1], (len(idx), 36))
             t = t0[:, None] + np.cumsum(gaps, 1) - gaps
             ok = t < dur[idx][:, None]
             sh = t[ok]

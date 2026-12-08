@@ -162,7 +162,8 @@ def plan_factor(plan, how="golden", rnd=True):
     timetable and the plan's changes. how: golden (a change counted for the twelfths of 2027 from its month on),
     weekdays (the months weighted by their weekdays in 2027), full_year (every change for the whole year),
     trips_only (weekday trips for weekday service hours), route_avg (an added or withdrawn trip at the route's average
-    running time), unweighted (the two routes' changes averaged plainly), no_trend (the growth left out)."""
+    running time), unweighted (the two routes' changes averaged plainly), no_trend (the growth left out), additive (the
+    growth and the service change added rather than compounded)."""
     tt, changes, corr = plan["timetable"], plan["changes"], plan["corr"]
     wd = _weekdays_2027()
     hrs = {r_: sum(x["n"][g] * x["rt"][g] for g in x["n"]) / 60.0 for r_, x in tt.items() if r_ in corr}
@@ -198,7 +199,7 @@ def plan_factor(plan, how="golden", rnd=True):
             s[c] = np.mean([dh[r_] / hrs[r_] for r_ in rs])
         else:
             s[c] = sum(dh[r_] for r_ in rs) / sum(hrs[r_] for r_ in rs)
-    f = (1.0 if how == "no_trend" else 1 + PLAN_TREND) * (1 + PLAN_ELAST * s)
+    f = 1 + PLAN_TREND + PLAN_ELAST * s if how == "additive" else (1.0 if how == "no_trend" else 1 + PLAN_TREND) * (1 + PLAN_ELAST * s)
     return np.round(f, 3) if rnd else f
 
 

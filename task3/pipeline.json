@@ -166,6 +166,10 @@
   {
    "date": "2026-12-08",
    "event": "core re-drawn by the architect on the judge's SEND_BACK of the re-cut (step 2's reading at hour 0 extrapolated across an hour with no plain-clothes row; a quadratic for each dress admitted at p 0.021 put Ashby at 202.6 against 204.8): plain-clothes pairs join from half an hour and board every 9 to 21 minutes, Ashby placed at 1.095 of its line; the hours-form family (13 rebuilds) added to REB_E, 8 banded inside step 2's bands and 7 refused by the printed likelihood ratio; step 2's figures moved (Ashby 8.05, Garrow 11.16), steps 1 and 3 and the call did not; 1,187 variants, Ashby 5.8 per cent over its line at the nearest; v6: two hard steps lost 30, reflex 30, rigorous 30, generous 44, calibrated 30, hedge 30, cutoff 30 (generous by checks 47); CORE PASS level 4 (core md5 4ae131a8b3b4f76a7f82c678a7c92124); precut exit 0 (123 checks, 0 FAIL, 2 WARN), heart WARN, voice-check PASS; Addendum 37 with the Build brief for the re-cut"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "stage 3 re-cut to Addendum 37 on core.py 4ae131a8 (seed 3301, CORE PASS level 4): inspection_checks_2024_2026.csv from the new arrays (234,007 rows, 2,855,430 riders, 4,493 paper rows in 140 sweeps, earliest plain-clothes check 30 minutes in); step 2 at 8.05, 21.03, 21.83, 5.96, 7.11, 3.24, 11.16, 5.15 with bands rounded outward (Elm 7.11, Dunmore to 6.15, Fenner to 3.39 from core's unrounded spec); battery 1,188 pairs; SF27 added with its assertions, SF1, SF16, SF18, SF20 re-derived; the box adds the hours forms free by dress, refuses log(1 + h) with its figure and states step 3's tolerance; gates --full 0 FAIL, 2 WARN; checks 184, verify PASS, rebuild byte-identical"
   }
  ],
  "build": {

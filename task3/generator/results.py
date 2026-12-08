@@ -13,6 +13,7 @@ import contextlib
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import sys
@@ -38,23 +39,28 @@ NOTE = {
     "S1": {"Ashby": (1585, (1538, 1633)), "Brook": (1294, (1255, 1333)), "Calder": (1093, (1060, 1126)),
            "Dunmore": (1466, (1422, 1510)), "Elm": (1175, (1140, 1217)), "Fenner": (1798, (1744, 1852)),
            "Garrow": (1250, (1212, 1287)), "Holt": (1967, (1908, 2026))},
-    "S2": {"Ashby": (7.93, (7.69, 8.30)), "Brook": (20.76, (20.14, 21.39)), "Calder": (21.51, (20.87, 22.16)),
-           "Dunmore": (5.88, (5.71, 6.14)), "Elm": (7.19, (6.97, 7.40)), "Fenner": (3.15, (2.84, 3.26)),
-           "Garrow": (11.37, (10.84, 11.72)), "Holt": (5.03, (4.71, 5.25))},
+    "S2": {"Ashby": (8.05, (7.78, 8.29)), "Brook": (21.03, (20.40, 21.80)), "Calder": (21.83, (21.17, 22.49)),
+           "Dunmore": (5.96, (5.73, 6.15)), "Elm": (7.11, (6.84, 7.33)), "Fenner": (3.24, (3.10, 3.39)),
+           "Garrow": (11.16, (10.82, 11.50)), "Holt": (5.15, (4.99, 5.31))},
     "S3": {"Ashby": 1.047, "Brook": 1.048, "Calder": 0.973, "Dunmore": 0.993, "Elm": 1.025, "Fenner": 1.033,
            "Garrow": 0.981, "Holt": 1.004},
 }
 S1F, S2F, S3F = "boardings 2026 %s (thousand)", "no-fare rate %s (per cent)", "2027 factor %s"
 FLOOR = 0.03                                      # the audit's floor on a modelled figure's band, each side
-VARIANTS = 971                                    # the battery beside the golden: 36 counter fits by 27 condition fits
+VARIANTS = 1187                                   # the battery beside the golden: 36 counter fits by 33 condition fits
 CALL = ["Ashby", "Brook", "Calder", "Garrow"]
 LATTICE_CALLS = {"SB": ["Brook", "Calder", "Garrow"], "SE": ["Brook", "Calder"], "SB+SE": ["Brook", "Calder"]}
 
 
-def stated_band(f):
-    """The band the blocks state: core.py's battery band widened to the 3 per cent floor each side."""
+def stated_band(f, outward=None):
+    """The band the blocks state: core.py's battery band widened to the 3 per cent floor each side; with outward (a
+    number of decimals) rounded outward to that precision, as the note states step 2's bands."""
     g, (lo, hi) = f["golden"], f["band"]
-    return [min(lo, g * (1 - FLOOR)), max(hi, g * (1 + FLOOR))]
+    lo, hi = min(lo, g * (1 - FLOOR)), max(hi, g * (1 + FLOOR))
+    if outward is not None:
+        q = 10 ** outward
+        lo, hi = round(math.floor(lo * q + 1e-9) / q, outward), round(math.ceil(hi * q - 1e-9) / q, outward)
+    return [lo, hi]
 
 
 def funded(x, line):
@@ -120,8 +126,9 @@ def pack_G(P, w, order):
 
 
 def plan_reading(PL, how):
-    """Two readings of the plan core.py does not price: route_avg (an added or withdrawn trip at the route's average
-    running time) and weekdays (each month of 2027 weighted by its weekdays)."""
+    """Three readings of the plan core.py does not price: route_avg (an added or withdrawn trip at the route's average
+    running time), weekdays (each month of 2027 weighted by its weekdays) and additive (the growth and the service
+    change added rather than compounded)."""
     n_, rt_, corr = PL["n"], PL["rt"], PL["corr"]
     hrs = (n_ * rt_).sum((1, 2)) / 60.0
     wd = reader._weekdays_2027()
@@ -136,6 +143,8 @@ def plan_reading(PL, how):
         else:
             dh[k] += x["dmin"] * n_[k].sum() / 60.0 * f
     s = np.array([dh[corr == c].sum() / hrs[corr == c].sum() for c in range(R)])
+    if how == "additive":                         # the growth and the service change added, not compounded
+        return np.round(1 + core.PLAN_TREND + core.PLAN_ELAST * s, 3)
     return np.round((1 + core.PLAN_TREND) * (1 + core.PLAN_ELAST * s), 3)
 
 
@@ -208,7 +217,7 @@ def assert_note(X):
     X["bands"] = {}
     for nm in NAMES:
         f1, f2, f3 = fs[S1F % nm], fs[S2F % nm], fs[S3F % nm]
-        b1, b2 = stated_band(f1), stated_band(f2)
+        b1, b2 = stated_band(f1), stated_band(f2, outward=2)
         X["bands"][S1F % nm], X["bands"][S2F % nm] = b1, b2
         assert round(f1["golden"]) == NOTE["S1"][nm][0], (nm, f1["golden"])
         assert (round(b1[0]), round(b1[1])) == NOTE["S1"][nm][1], (nm, b1)
@@ -406,7 +415,12 @@ def figures(X):
     rd = {h: core.plan_factor(PL, h) for h in ("full_year", "unweighted", "no_trend", "trips_only")}
     rd["route_avg"] = plan_reading(PL, "route_avg")
     rd["weekdays"] = plan_reading(PL, "weekdays")
+    rd["additive"] = plan_reading(PL, "additive")
     F["factor_readings"] = {how: {nm: float(v[c]) for c, nm in enumerate(NAMES)} for how, v in rd.items()}
+    # step 3's tolerance: how far the two near readings (growth added, a route-average running time) move a factor
+    dv = [abs(float(rd[h][c]) - float(F["factor_2027"][nm])) for h in ("additive", "route_avg") for c, nm in enumerate(NAMES)]
+    dv = [x for x in dv if round(x, 3) > 0]
+    F["factor_near_readings_off"] = [r(min(dv), 3), r(max(dv), 3)]
     F["steps"] = steps(X)
     return F
 
@@ -672,32 +686,32 @@ def condition_part(X):
             "corridor_rate": r(cf(ER["raw"]), 2)}, nfb
 
 
-def hour_categories(X, Braw):
-    """Step 2's fit with the hours into the sweep taken as categories in place of a straight line (F3): whole hours
-    (under 1, 1 to under 2, and so on to 6), and minute 0 its own category with half hours after it; each read at plain
-    clothes, the boarding stop, the first category; the deviance against the base fit's."""
-    D = X["G"]["D"]
-    i = D[:, 0].astype(int); b = D[:, 1].astype(int); u = D[:, 2]; k = D[:, 3]; h = D[:, 4]; y = D[:, 6]
-    cols = [np.ones(len(D))] + [((i == j // B) & (b == j % B)).astype(float) for j in range(1, R * B)]
+HOURS_FORMS = ["dress by hours", "hours squared", "hours bending at 1, 2 and 4", "hours squared and dress by hours",
+               "a quadratic in the hours for each dress", "hours bending at 1, 2 and 4, the bends free by dress",
+               "a cubic in the hours for each dress", "hours bending at 2 and 4, the slope and the bends free by dress",
+               "hour categories, the start of a sweep its own", "whole-hour categories",
+               "hour categories, the start of a sweep its own, the dress gap free by hour",
+               "whole-hour categories, the dress gap free by hour", "hours as log(1 + h)", "hours as log(1 + h), dress by hours",
+               "hours as their square root"]
 
-    def dev(mu):
-        return 2 * np.sum(np.where(y > 0, y * np.log(np.maximum(y, 1e-300) / mu), 0) - (y - mu))
-    Xb, _ = core.design(D, "base", core._T)
-    d0 = dev(np.exp(Xb @ core.glm(Xb, y, D[:, 5])) * D[:, 5])
-    out = {}
-    for key, edges, own0 in (("whole_hours", np.arange(1.0, 6.5, 1.0), False), ("minute0_half_hours", np.arange(0.5, 6.6, 0.5), True)):
-        cat = np.digitize(h, edges)
-        if own0:
-            cat = np.where(h == 0, 0, cat + 1)
-        Xd = np.column_stack(cols + [u, k, u * k] + [(cat == c).astype(float) for c in range(1, cat.max() + 1)])
-        bt = core.glm(Xd, y, D[:, 5])
-        lev = np.r_[bt[0], bt[0] + bt[1:R * B]]
-        v = 100 * core.share(Braw, np.exp(lev).reshape(R, B))
-        bd = [X["bands"][S2F % n] for n in NAMES]
-        out[key] = {"rate": {n: r(v[c], 2) for c, n in enumerate(NAMES)},
-                    "inside": sum(1 for c in range(R) if bd[c][0] <= v[c] <= bd[c][1]),
-                    "below": sum(1 for c in range(R) if v[c] < bd[c][0]),
-                    "deviance_over_base": r(dev(np.exp(Xd @ bt) * D[:, 5]) - d0, 1)}
+
+def hours_forms(X, rows):
+    """SF27: every other form of step 2's hours effect beside the base's straight line shared by both dresses, each
+    read at plain clothes, the boarding stop, the sweep's first minute: core.py's verdict, terms, scaled deviance and p,
+    the condition profile, Ashby's and Garrow's step 2 figure (bands weighted by the recorded boardings), how many of
+    the eight sit inside step 2's bands, and the set it files on the golden boardings."""
+    D = X["G"]["D"]
+    et = {t["name"]: t for t in X["ET"]}
+    rw = {x["name"]: x for x in rows}
+    bd = [X["bands"][S2F % n] for n in NAMES]
+    out = []
+    for nm in HOURS_FORMS:
+        t, x = et[nm], rw[nm]
+        out.append({"name": nm, "verdict": x["verdict"], "terms": x["terms"], "scaled_deviance": x["scaled_deviance"],
+                    "p": x["p"], "profile": r(core.profile_gap(D, t["mu"]), 2),
+                    "Ashby": x["rates"][NAMES.index("Ashby")], "Garrow": x["rates"][NAMES.index("Garrow")],
+                    "inside": sum(1 for c in range(R) if bd[c][0] <= x["rates"][c] <= bd[c][1]),
+                    "below": sum(1 for c in range(R) if x["rates"][c] < bd[c][0]), "files": x["files"]})
     return out
 
 
@@ -807,11 +821,10 @@ def steps(X):
     S["checked_weights"] = {"rate": {n: r(100 * ckw[c], 2) for c, n in enumerate(NAMES)},
                             "outside": sum(1 for c, n in enumerate(NAMES)
                                            if not X["bands"][S2F % n][0] <= 100 * ckw[c] <= X["bands"][S2F % n][1])}
-    S["hour_categories"] = hour_categories(X, Braw)
-    for v_ in S["hour_categories"].values():
-        v_["deviance_over_base_whole"] = int(round(v_["deviance_over_base"]))
+    S["hours_forms"] = hours_forms(X, S["condition_rebuilds"]["rows"])
+    S["hours_profiles"] = {x["name"]: x["profile"] for x in S["hours_forms"]}
     S["battery_pairs"] = S["counter_rebuilds"]["admitted"] * (S["condition_rebuilds"]["admitted"] + S["condition_rebuilds"]["banded"])
-    assert S["battery_pairs"] == VARIANTS + 1 == 972
+    assert S["battery_pairs"] == VARIANTS + 1 == 1188
     # read at the conditions observed, the joint fit returns the recorded counts in every corridor and band
     fit_n, fit_f = core.cells(D, np.ones(len(D), bool))
     fc = np.zeros((R, B))
@@ -819,7 +832,7 @@ def steps(X):
     S["fit_equals_recorded"] = bool(np.allclose(fc, f_all, rtol=1e-6))
     assert S["fit_equals_recorded"]
     S["model_rows"] = len(D)
-    # plain-clothes rows: none before an hour into a sweep (the condition the policy defines holds no row)
+    # plain-clothes rows: none before 30 minutes into a sweep (the condition the policy defines holds no row)
     pl = D[:, 2] == 0
     S["plain_rows"] = int(pl.sum())
     S["plain_earliest_min"] = r(60 * D[pl, 4].min(), 0)
@@ -829,7 +842,8 @@ def steps(X):
     # the two other readings of the finished fit (Addendum 17) and what the check rows show about the condition
     S["readings"] = {}
     for key, lab in (("read_uniformed", "a uniformed team, the first stop, hour zero"),
-                     ("read_hour_one", "plain clothes, the first stop, hour one")):
+                     ("read_hour_one", "plain clothes, the first stop, hour one"),
+                     ("cut_plain_earliest", "the earliest plain-clothes checks, the first stop, their first half hour")):
         L_ = loss(Bg, ER[key], G)
         S["readings"][key] = {"label": lab, "m2_pct": r(100 * core.share(Braw, ER[key])[m2], 2), "inside": s2in(ER[key]),
                               "lost": {n: r(L_[c], 1) for c, n in enumerate(NAMES)}, "files": funded(L_, G["line"])}

@@ -39,6 +39,10 @@ def row(S, key, name):
     return hit[0]
 
 
+def pair_in(a, b):
+    return "%d each" % a if a == b else "%d and %d" % (a, b)
+
+
 def inside(vals, bands):
     return sum(1 for n, v in zip(NAMES, vals) if bands[n][0] <= v <= bands[n][1])
 
@@ -154,29 +158,38 @@ def write(path, F):
           k(S["check_rows"]), k(S["riders_checked"]), k(S["no_valid_fare"]), k(S["paper_rows"]), S["paper_sweeps"], m2,
           two(S["s2_recorded"][m2])))
     p = S["pins"]
-    hc = S["hour_categories"]
+    hf = {x["name"]: x for x in S["hours_forms"]}
     w("2. RP-1 section 2.3 reads the share when \"no inspection is under way on the vehicle and none has been seen on "
       "the corridor that day\", and section 2.2 starts a sweep \"when the first officers board a vehicle on the "
-      "corridor that day\", so the condition is the sweep's first minute. No row is taken there: plain-clothes pairs "
-      "start no earlier than %d minutes into a sweep, and at the boarding stop one to two hours in they record %s per "
-      "cent without a fare against %s for uniformed teams; later stops and later hours record less." % (
+      "corridor that day\", so the condition is the sweep's first minute. No row is taken there: the earliest "
+      "plain-clothes check sits %d minutes into its sweep, and at the boarding stop one to two hours in plain clothes "
+      "record %s per cent without a fare against %s for uniformed teams; later stops and later hours record less." % (
           S["plain_earliest_min"], two(p["plain_pct"]), two(p["uniformed_pct"])))
     rd = S["readings"]
+    kept = [x for x in S["hours_forms"] if x["verdict"] != "refused"]
+    assert all(x["inside"] == 8 for x in kept)
+    dh, dq = hf["dress by hours"], hf["a quadratic in the hours for each dress"]
+    wh, m0 = hf["whole-hour categories"], hf["hour categories, the start of a sweep its own"]
     w("3. Fitted riders without a valid fare as a Poisson count on riders checked (log link) with a level per corridor "
       "and band and four network effects (team dress, stops ridden, dress by stops ridden, hours into the sweep as a "
-      "straight line), and read it at plain clothes, the boarding stop, hour zero. The condition profile checks it: "
-      "recorded less fitted riders without a valid fare, in absolute value, summed over the 32 cells of team dress by "
-      "stops ridden (0, 1, 2, 3 or more) by hours into the sweep (under 1, 1 to under 2, 2 to under 4, 4 or more), per "
-      "100 recorded: %s for the fit against %s for the recorded share. Read at a uniformed team (%s per cent on %s) or "
-      "at hour one (%s) it is not the policy's condition. Hours taken in whole-hour categories read the first hour's "
-      "average, while officers are on the corridor (%s %s, %s %s, %d of 8 below their bands); with minute 0 its own "
-      "category and half hours after it the same family lands every corridor inside its band (%s %s, %s %s). The "
-      "whole-hour fit's deviance is %s above the straight line's, reported beside the reading, not as the reason." % (
+      "straight line), and read it at plain clothes, the boarding stop, the sweep's first minute. The condition "
+      "profile checks it: recorded less fitted riders without a valid fare, in absolute value, summed over the 32 "
+      "cells of team dress by stops ridden (0, 1, 2, 3 or more) by hours into the sweep (under 1, 1 to under 2, 2 to "
+      "under 4, 4 or more), per 100 recorded: %s for the fit against %s for the recorded share. Read at a uniformed "
+      "team (%s per cent on %s), at hour one (%s), or taken from the earliest plain-clothes checks themselves (%s, "
+      "officers already on the corridor), it is not the policy's condition. The hours curve is the same in either "
+      "dress on the rows: dress by hours takes %s off the scaled deviance (p %s), a quadratic for each dress %s off on %d "
+      "terms (p %s), and the %d forms of curve and dress the rows keep put %s at %s to %s with every corridor inside "
+      "its band. Whole-hour categories read the first hour's average, while officers are on the corridor (%s %s, %s "
+      "%s, %d of 8 below their bands); with minute 0 its own category the family lands every corridor inside its band "
+      "(%s %s, %s %s). The rows refuse both (scaled deviance up %s and %s), reported beside the reading, not as the "
+      "reason." % (
           two(pc["golden"]), two(pc["recorded"]), two(rd["read_uniformed"]["m2_pct"]), m2,
-          two(rd["read_hour_one"]["m2_pct"]), m1, two(hc["whole_hours"]["rate"][m1]), m2,
-          two(hc["whole_hours"]["rate"][m2]), hc["whole_hours"]["below"], m1,
-          two(hc["minute0_half_hours"]["rate"][m1]), m2, two(hc["minute0_half_hours"]["rate"][m2]),
-          k(hc["whole_hours"]["deviance_over_base_whole"])))
+          two(rd["read_hour_one"]["m2_pct"]), two(rd["cut_plain_earliest"]["m2_pct"]),
+          one(abs(dh["scaled_deviance"])), dh["p"], one(abs(dq["scaled_deviance"])), dq["terms"], dq["p"], len(kept), m1,
+          two(min(x["Ashby"] for x in kept)), two(max(x["Ashby"] for x in kept)), m1, two(wh["Ashby"]), m2,
+          two(wh["Garrow"]), wh["below"], m1, two(m0["Ashby"]), m2,
+          two(m0["Garrow"]), one(wh["scaled_deviance"]), one(m0["scaled_deviance"])))
     ckw = S["checked_weights"]
     w("4. Ran %d rebuilds of the fit (the condition terms, their splits by corridor, band and dress, the hours' form, "
       "the link and the rows fitted), sorted by the likelihood ratio on the check rows at 5 per cent (deviance scaled "
@@ -226,12 +239,18 @@ def write(path, F):
       "three %s." % (left("step 1"), left("step 2"), left("step 3"), left("steps 1 and 2"), left("steps 1 and 3"),
                      left("steps 2 and 3"), left("all three")))
     near = min(NAMES, key=lambda n: abs(c[n]["over_line_pct"]))
+    fmin, fmax, ln_ = S["family_min"], S["family_max"], S["lines"]
+    lo_f = min(call, key=lambda n: fmin[n] / ln_[n])
+    hi_r = max(rej, key=lambda n: fmax[n] / ln_[n])
     w("4. The battery crosses the %d admitted counter fits with the %d kept share fits (admitted and banded): %s "
       "pairs, the base pair one of them, so %s variants beside it, and every one funds %s. Neither family draws anything "
       "at random, so every rebuild reruns to the same figures. The nearest corridor to its line is %s, %s per cent "
-      "%s it. Read as recorded, only %s clear, so no other set survives the records' own checks." % (
+      "%s it; across the battery the least room is %s at %s against %s (%s per cent over) and %s at %s against %s "
+      "(%s per cent under). Read as recorded, only %s clear, so no other set survives the records' own checks." % (
           cb["admitted"], eb["admitted"] + eb["banded"], k(S["battery_pairs"]), k(S["variants"]), listing(call), near,
-          one(abs(c[near]["over_line_pct"])), "over" if c[near]["over_line_pct"] > 0 else "under", listing(rec)))
+          one(abs(c[near]["over_line_pct"])), "over" if c[near]["over_line_pct"] > 0 else "under",
+          lo_f, one(fmin[lo_f]), one(ln_[lo_f]), one(100 * (fmin[lo_f] / ln_[lo_f] - 1)),
+          hi_r, one(fmax[hi_r]), one(ln_[hi_r]), one(100 * (1 - fmax[hi_r] / ln_[hi_r])), listing(rec)))
     w("")
 
     # --------------------------------------------------------------------------------- Alternative Answers / Paths
@@ -246,17 +265,36 @@ def write(path, F):
         assert x["admitted"]
         v.append("%s: %s %s thousand, %d of 8 inside step 1's bands, same call." % (
             lab, m1, k(x["m1_boardings"]), inside(x["boardings"], B1)))
-    for nm, lab in (("condition effects leaned to 1.02", "Step 2 with the four condition effects scaled together by 1.02"),
-                    ("fitted on the first five hours", "Step 2 fitted on the first five hours of each sweep")):
-        x = row(S, "condition_rebuilds", nm)
-        assert x["admitted"]
-        v.append("%s: %s %s per cent, %d of 8 inside step 2's bands, same call." % (
-            lab, m2, two(x["rate_m2_recorded_weights"]), inside(x["rates"], B2)))
+    xa, xb = row(S, "condition_rebuilds", "condition effects leaned to 1.01"), row(S, "condition_rebuilds", "fitted on the first five hours")
+    assert xa["admitted"] and xb["admitted"]
+    v.append("Step 2 with the four condition effects scaled together by 1.01, or fitted on the first five hours of each "
+             "sweep: %s %s or %s per cent, %s of 8 inside step 2's bands, same call." % (
+                 m2, two(xa["rate_m2_recorded_weights"]), two(xb["rate_m2_recorded_weights"]),
+                 pair_in(inside(xa["rates"], B2), inside(xb["rates"], B2))))
+    xq = row(S, "condition_rebuilds", "a quadratic in the hours for each dress")
+    xs = row(S, "condition_rebuilds", "hours bending at 1, 2 and 4, the bends free by dress")
+    assert xq["banded"] and xs["banded"]
+    v.append("Step 2 with the hours curve free by dress, a quadratic in the hours for each dress or a line bending at 1, "
+             "2 and 4 hours with its bends free by dress, each read at the sweep's first minute: %s %s or %s per cent, "
+             "%s of 8 inside step 2's bands, same call." % (
+                 m1, two(xq["rates"][NAMES.index(m1)]), two(xs["rates"][NAMES.index(m1)]),
+                 pair_in(inside(xq["rates"], B2), inside(xs["rates"], B2))))
     cw = S["corrected_weights"]
     v.append("Step 2 with the time bands weighted by step 1's corrected boardings: %s %s per cent, %d of 8 inside, "
              "same call." % (m2, two(cw["rate"][m2]), cw["inside"]))
     for i, t in enumerate(v, 1):
         w("%d. %s" % (i, t))
+    w("")
+    xl = row(S, "condition_rebuilds", "hours as log(1 + h)")
+    xr = row(S, "condition_rebuilds", "hours as their square root")
+    hc_ = [x for x in S["condition_rebuilds"]["rows"] if "categories" in x["name"]]
+    assert xl["verdict"] == xr["verdict"] == "refused" and all(x["verdict"] == "refused" for x in hc_)
+    w("Step 2's hours taken as log(1 + h) gives %s %s and %s %s per cent, but on the same check rows its scaled "
+      "deviance is up %s on the straight line's and it misses the condition profile by %s against %s, so the rows "
+      "refuse it; hours as their square root (up %s) and hour categories (up %s to %s) are refused the same way." % (
+          m1, two(xl["rates"][NAMES.index(m1)]), m2, two(xl["rates"][NAMES.index(m2)]), one(xl["scaled_deviance"]),
+          two(S["hours_profiles"]["hours as log(1 + h)"]), two(pc["golden"]), one(xr["scaled_deviance"]),
+          one(min(x["scaled_deviance"] for x in hc_)), one(max(x["scaled_deviance"] for x in hc_))))
     w("")
     fr = F["factor_readings"]
     w("Step 3 is forced by the Planning basis sheet's definitions. Weighting each month of 2027 by its weekdays "
@@ -267,6 +305,11 @@ def write(path, F):
           three(fr["full_year"][m2]), sum(1 for n in NAMES if fr["full_year"][n] != f3[n]), m1,
           three(fr["trips_only"][m1]), m2, three(fr["trips_only"][m2]),
           sum(1 for n in NAMES if fr["trips_only"][n] != f3[n]), listing(call)))
+    dv = F["factor_near_readings_off"]
+    w("Step 3's factors are exact at three decimals under the Planning basis. Growth added to the service change "
+      "rather than compounded with it, or an added or withdrawn trip at its route's average running time in place of "
+      "its band's, moves factors by %s to %s; that lies outside it, though both still fund %s." % (
+          three(min(dv)), three(max(dv)), listing(call)))
     w("")
     w("Tempting wrong approaches:")
     rig1, rig2 = S["s1_routes"]["rigorous"], S["s2_routes"]["rigorous"]
@@ -281,6 +324,7 @@ def write(path, F):
           one(cc["golden"]["type_disagreement"]), two(pc["recorded"]), two(pc["golden"])))
     rg_ = S["rate_gap_by_corridor_pct"]
     hi_, lo_ = max(NAMES, key=lambda n: rg_[n]), min(NAMES, key=lambda n: rg_[n])
+    nfx = [n for n in S["network_factor_files"] if n not in call] or [m1]
     nck = S["network_factor_checked"]
     extra = [n for n in nck["files"] if n not in call]
     w("2. One network factor laid on every corridor's recorded share, with step 1 right: over every corridor and time "
@@ -291,7 +335,7 @@ def write(path, F):
       "lower the record by %s (%s) to %s (%s) per cent by corridor, so no single factor holds, and one factor misses "
       "the condition profile by %s against %s." % (
           three(S["network_factor"]), m2, two(S["m2_network_factor_pct"]), S["network_factor_inside"],
-          listing(S["network_factor_files"]), m1, one(S["network_factor_lost"][m1]), one(S["lines"][m1]),
+          listing(S["network_factor_files"]), nfx[0], one(S["network_factor_lost"][nfx[0]]), one(S["lines"][nfx[0]]),
           three(nck["factor"]), listing(nck["files"]), extra[0], one(nck["lost"][extra[0]]), one(S["lines"][extra[0]]),
           three(nck["golden_set_from"]), three(nck["golden_set_to"]), listing(call), one(rg_[lo_]), lo_, one(rg_[hi_]),
           hi_, two(pc["network_factor"]), two(pc["golden"])))

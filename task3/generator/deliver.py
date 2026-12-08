@@ -227,6 +227,7 @@ def sheet_rate(wb, F, X):
         _row(ws, row, [nm, "Year, by boardings", int(n[c].sum()), int(f[c].sum()), cc["recorded_no_fare_pct"],
                        cc["no_fare_pct"], bb[0], bb[1]], [None, None, K0, K0, P2, P2, P2, P2], BOLD, SUB)
         row += 1
+    hf_ = {x["name"]: x for x in F["steps"]["hours_forms"]}
     Xd, nc = core.design(D, "base", ("u", "k", "uk", "h"))
     beta = core.glm(Xd, D[:, 6], D[:, 5], "log")
     eff = X.get("perturb_info") or {}
@@ -248,9 +249,11 @@ def sheet_rate(wb, F, X):
         row += 1
     _note(ws, "A%d" % (row + 1),
           "No check is keyed at the reference condition itself: plain-clothes pairs in the log start no earlier than "
-          "%d minutes into a sweep. The share there is read from the fit of all %s checks, in which the three "
-          "conditions and each corridor and band's level are estimated together." % (
-              F["steps"]["plain_earliest_min"], "{:,}".format(F["steps"]["check_rows"])), "H%d" % (row + 1), 42)
+          "%d minutes into a sweep. The share there is read at the sweep's first minute from the fit of all %s "
+          "checks, in which the three conditions and each corridor and band's level are estimated together. The hours "
+          "curve is the same in either dress on the rows: dress by hours takes %.1f off the scaled deviance (p %.2f)." % (
+              F["steps"]["plain_earliest_min"], "{:,}".format(F["steps"]["check_rows"]),
+              abs(hf_["dress by hours"]["scaled_deviance"]), hf_["dress by hours"]["p"]), "H%d" % (row + 1), 42)
     ws.freeze_panes = "C5"
 
 
@@ -406,10 +409,13 @@ def sheet_rivals(wb, F, X):
     for key in ("read_uniformed", "read_hour_one"):
         rd = S["readings"][key]
         extra.append(("Boardings restored, the joint fit read at %s" % rd["label"], rd["lost"], "golden", "golden"))
+    lg = [x for x in S["condition_rebuilds"]["rows"] if x["name"] == "hours as log(1 + h)"][0]
+    extra.append(("Boardings restored, the hours into the sweep taken as log(1 + h) (the check rows refuse it)",
+                  dict(zip(NAMES, lg["lost"])), "golden", S["hours_profiles"]["hours as log(1 + h)"]))
     for lab, v, hb, he in extra:
         fund = [n for n in NAMES if v[n] >= lines[n]]
         _row(ws, row, [lab, None] + [v[n] for n in NAMES] + [", ".join(fund) or "none", cc[hb]["closing_gap"],
-                                                             cc[hb]["type_disagreement"], pc.get(he)],
+                                                             cc[hb]["type_disagreement"], he if isinstance(he, float) else pc.get(he)],
              [None, None] + [K1] * 8 + [None, "0.00", "0.0", "0.00"], BODY, None)
         ws.merge_cells("A%d:B%d" % (row, row))
         ws.cell(row=row, column=1).alignment = Alignment(wrap_text=True, vertical="center")

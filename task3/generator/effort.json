@@ -14,7 +14,7 @@
   },
   "calibrated run route": {
    "call": "wrong",
-   "v6": 37
+   "v6": 30
   },
   "cutoff run route": {
    "call": "wrong",
@@ -22,7 +22,7 @@
   },
   "generous run route": {
    "call": "wrong",
-   "v6": 37
+   "v6": 44
   },
   "golden": {
    "call": "right",
@@ -122,17 +122,17 @@
  },
  "falsification": {
   "condition_profile": {
-   "cleanest_cell_factor": 37.98,
-   "corridor_rate": 18.24,
-   "dress_only": 16.58,
-   "first_stop": 20.98,
-   "golden": 0.83,
-   "hours_only": 16.34,
-   "network_factor": 70.75,
-   "own_cleanest_cell": 40.74,
-   "plain_only": 23.06,
-   "recorded": 18.7,
-   "stop_order_only": 12.85
+   "cleanest_cell_factor": 40.75,
+   "corridor_rate": 18.38,
+   "dress_only": 16.12,
+   "first_stop": 21.5,
+   "golden": 0.65,
+   "hours_only": 16.55,
+   "network_factor": 68.01,
+   "own_cleanest_cell": 43.81,
+   "plain_only": 23.77,
+   "recorded": 19.09,
+   "stop_order_only": 14.01
   },
   "counters": {
    "crowd_flat": {
@@ -180,6 +180,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: base; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: base; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: base; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -190,15 +208,6 @@
      "Garrow"
     ],
     "name": "counter fit: base; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: base; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -253,6 +262,51 @@
      "Garrow"
     ],
     "name": "counter fit: base; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: base; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: base; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: base; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: base; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: base; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -423,6 +477,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: rows unscaled; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows unscaled; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: rows unscaled; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -433,15 +505,6 @@
      "Garrow"
     ],
     "name": "counter fit: rows unscaled; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: rows unscaled; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -496,6 +559,51 @@
      "Garrow"
     ],
     "name": "counter fit: rows unscaled; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows unscaled; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows unscaled; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows unscaled; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows unscaled; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows unscaled; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -666,6 +774,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: rows scaled by one over passages; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over passages; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: rows scaled by one over passages; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -676,15 +802,6 @@
      "Garrow"
     ],
     "name": "counter fit: rows scaled by one over passages; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: rows scaled by one over passages; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -739,6 +856,51 @@
      "Garrow"
     ],
     "name": "counter fit: rows scaled by one over passages; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over passages; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over passages; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over passages; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over passages; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over passages; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -909,6 +1071,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: rows scaled by one over trips; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over trips; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: rows scaled by one over trips; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -919,15 +1099,6 @@
      "Garrow"
     ],
     "name": "counter fit: rows scaled by one over trips; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: rows scaled by one over trips; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -982,6 +1153,51 @@
      "Garrow"
     ],
     "name": "counter fit: rows scaled by one over trips; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over trips; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over trips; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over trips; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over trips; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over trips; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -1152,6 +1368,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: rows scaled by one over root trips; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over root trips; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: rows scaled by one over root trips; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -1162,15 +1396,6 @@
      "Garrow"
     ],
     "name": "counter fit: rows scaled by one over root trips; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: rows scaled by one over root trips; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -1225,6 +1450,51 @@
      "Garrow"
     ],
     "name": "counter fit: rows scaled by one over root trips; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over root trips; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over root trips; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over root trips; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over root trips; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: rows scaled by one over root trips; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -1395,6 +1665,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: month groups; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: month groups; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: month groups; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -1405,15 +1693,6 @@
      "Garrow"
     ],
     "name": "counter fit: month groups; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: month groups; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -1468,6 +1747,51 @@
      "Garrow"
     ],
     "name": "counter fit: month groups; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: month groups; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: month groups; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: month groups; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: month groups; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: month groups; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -1638,6 +1962,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: month groups, rows scaled by one over trips; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: month groups, rows scaled by one over trips; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: month groups, rows scaled by one over trips; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -1648,15 +1990,6 @@
      "Garrow"
     ],
     "name": "counter fit: month groups, rows scaled by one over trips; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: month groups, rows scaled by one over trips; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -1711,6 +2044,51 @@
      "Garrow"
     ],
     "name": "counter fit: month groups, rows scaled by one over trips; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: month groups, rows scaled by one over trips; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: month groups, rows scaled by one over trips; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: month groups, rows scaled by one over trips; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: month groups, rows scaled by one over trips; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: month groups, rows scaled by one over trips; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -1881,6 +2259,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: load by month; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: load by month; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -1891,15 +2287,6 @@
      "Garrow"
     ],
     "name": "counter fit: load by month; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: load by month; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -1954,6 +2341,51 @@
      "Garrow"
     ],
     "name": "counter fit: load by month; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -2124,6 +2556,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: load by month, month groups; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: load by month, month groups; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -2134,15 +2584,6 @@
      "Garrow"
     ],
     "name": "counter fit: load by month, month groups; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: load by month, month groups; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -2197,6 +2638,51 @@
      "Garrow"
     ],
     "name": "counter fit: load by month, month groups; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month, month groups; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -2367,6 +2853,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: load by month, month groups, rows scaled by one over trips; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month, month groups, rows scaled by one over trips; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: load by month, month groups, rows scaled by one over trips; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -2377,15 +2881,6 @@
      "Garrow"
     ],
     "name": "counter fit: load by month, month groups, rows scaled by one over trips; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: load by month, month groups, rows scaled by one over trips; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -2440,6 +2935,51 @@
      "Garrow"
     ],
     "name": "counter fit: load by month, month groups, rows scaled by one over trips; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month, month groups, rows scaled by one over trips; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month, month groups, rows scaled by one over trips; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month, month groups, rows scaled by one over trips; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month, month groups, rows scaled by one over trips; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load by month, month groups, rows scaled by one over trips; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -2610,6 +3150,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: load over all sensor types; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: load over all sensor types; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -2620,15 +3178,6 @@
      "Garrow"
     ],
     "name": "counter fit: load over all sensor types; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: load over all sensor types; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -2683,6 +3232,51 @@
      "Garrow"
     ],
     "name": "counter fit: load over all sensor types; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: load over all sensor types; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -2853,6 +3447,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: first half year; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: first half year; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: first half year; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -2863,15 +3475,6 @@
      "Garrow"
     ],
     "name": "counter fit: first half year; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: first half year; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -2926,6 +3529,51 @@
      "Garrow"
     ],
     "name": "counter fit: first half year; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: first half year; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: first half year; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: first half year; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: first half year; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: first half year; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -3096,6 +3744,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: second half year; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: second half year; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: second half year; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -3106,15 +3772,6 @@
      "Garrow"
     ],
     "name": "counter fit: second half year; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: second half year; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -3169,6 +3826,51 @@
      "Garrow"
     ],
     "name": "counter fit: second half year; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: second half year; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: second half year; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: second half year; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: second half year; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: second half year; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -3339,6 +4041,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: light ridge; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: light ridge; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: light ridge; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -3349,15 +4069,6 @@
      "Garrow"
     ],
     "name": "counter fit: light ridge; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: light ridge; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -3412,6 +4123,51 @@
      "Garrow"
     ],
     "name": "counter fit: light ridge; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: light ridge; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: light ridge; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: light ridge; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: light ridge; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: light ridge; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -3582,6 +4338,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: miss as a share of true passages; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: miss as a share of true passages; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -3592,15 +4366,6 @@
      "Garrow"
     ],
     "name": "counter fit: miss as a share of true passages; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: miss as a share of true passages; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -3655,6 +4420,51 @@
      "Garrow"
     ],
     "name": "counter fit: miss as a share of true passages; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: miss as a share of true passages; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -3825,6 +4635,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: miss as a share, load by month; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: miss as a share, load by month; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -3835,15 +4663,6 @@
      "Garrow"
     ],
     "name": "counter fit: miss as a share, load by month; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: miss as a share, load by month; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -3898,6 +4717,51 @@
      "Garrow"
     ],
     "name": "counter fit: miss as a share, load by month; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: miss as a share, load by month; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -4068,6 +4932,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: curves leaned to 0.93; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -4078,15 +4960,6 @@
      "Garrow"
     ],
     "name": "counter fit: curves leaned to 0.93; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: curves leaned to 0.93; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -4141,6 +5014,51 @@
      "Garrow"
     ],
     "name": "counter fit: curves leaned to 0.93; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.93; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -4311,6 +5229,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: curves leaned to 0.95; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -4321,15 +5257,6 @@
      "Garrow"
     ],
     "name": "counter fit: curves leaned to 0.95; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: curves leaned to 0.95; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -4384,6 +5311,51 @@
      "Garrow"
     ],
     "name": "counter fit: curves leaned to 0.95; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.95; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -4554,6 +5526,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: curves leaned to 0.98; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -4564,15 +5554,6 @@
      "Garrow"
     ],
     "name": "counter fit: curves leaned to 0.98; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: curves leaned to 0.98; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -4627,6 +5608,51 @@
      "Garrow"
     ],
     "name": "counter fit: curves leaned to 0.98; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 0.98; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -4797,6 +5823,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: curves leaned to 1.02; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -4807,15 +5851,6 @@
      "Garrow"
     ],
     "name": "counter fit: curves leaned to 1.02; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: curves leaned to 1.02; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -4870,6 +5905,51 @@
      "Garrow"
     ],
     "name": "counter fit: curves leaned to 1.02; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 1.02; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -5040,6 +6120,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: curves leaned to 1.05; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -5050,15 +6148,6 @@
      "Garrow"
     ],
     "name": "counter fit: curves leaned to 1.05; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: curves leaned to 1.05; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -5113,6 +6202,51 @@
      "Garrow"
     ],
     "name": "counter fit: curves leaned to 1.05; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: curves leaned to 1.05; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -5283,6 +6417,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: corrected way in, no closing; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: corrected way in, no closing; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -5293,15 +6445,6 @@
      "Garrow"
     ],
     "name": "counter fit: corrected way in, no closing; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: corrected way in, no closing; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -5356,6 +6499,51 @@
      "Garrow"
     ],
     "name": "counter fit: corrected way in, no closing; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: corrected way in, no closing; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -5526,6 +6714,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: closed on the larger corrected side; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -5536,15 +6742,6 @@
      "Garrow"
     ],
     "name": "counter fit: closed on the larger corrected side; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: closed on the larger corrected side; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -5599,6 +6796,51 @@
      "Garrow"
     ],
     "name": "counter fit: closed on the larger corrected side; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: closed on the larger corrected side; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -5769,6 +7011,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: knots 2,5,9,14,24; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -5779,15 +7039,6 @@
      "Garrow"
     ],
     "name": "counter fit: knots 2,5,9,14,24; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: knots 2,5,9,14,24; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -5842,6 +7093,51 @@
      "Garrow"
     ],
     "name": "counter fit: knots 2,5,9,14,24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,5,9,14,24; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -6012,6 +7308,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -6022,15 +7336,6 @@
      "Garrow"
     ],
     "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -6085,6 +7390,51 @@
      "Garrow"
     ],
     "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1.5,3,5,8,12,24; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -6255,6 +7605,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -6265,15 +7633,6 @@
      "Garrow"
     ],
     "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -6328,6 +7687,51 @@
      "Garrow"
     ],
     "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2.5,4.5,7.5,11,16,24; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -6498,6 +7902,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -6508,15 +7930,6 @@
      "Garrow"
     ],
     "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -6571,6 +7984,51 @@
      "Garrow"
     ],
     "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,3.5,5.5,8,11,15,24; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -6741,6 +8199,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -6751,15 +8227,6 @@
      "Garrow"
     ],
     "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -6814,6 +8281,51 @@
      "Garrow"
     ],
     "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1,2,4,7,11,16,24; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -6984,6 +8496,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: knots 3,5,8,12,17,24; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -6994,15 +8524,6 @@
      "Garrow"
     ],
     "name": "counter fit: knots 3,5,8,12,17,24; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -7057,6 +8578,51 @@
      "Garrow"
     ],
     "name": "counter fit: knots 3,5,8,12,17,24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 3,5,8,12,17,24; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -7227,6 +8793,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: knots 3,6,10,15,24; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -7237,15 +8821,6 @@
      "Garrow"
     ],
     "name": "counter fit: knots 3,6,10,15,24; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: knots 3,6,10,15,24; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -7300,6 +8875,51 @@
      "Garrow"
     ],
     "name": "counter fit: knots 3,6,10,15,24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 3,6,10,15,24; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -7470,6 +9090,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -7480,15 +9118,6 @@
      "Garrow"
     ],
     "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -7543,6 +9172,51 @@
      "Garrow"
     ],
     "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16,24,40; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -7713,6 +9387,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: knots 2,4,7,11,16; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -7723,15 +9415,6 @@
      "Garrow"
     ],
     "name": "counter fit: knots 2,4,7,11,16; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: knots 2,4,7,11,16; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -7786,6 +9469,51 @@
      "Garrow"
     ],
     "name": "counter fit: knots 2,4,7,11,16; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 2,4,7,11,16; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -7956,6 +9684,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: knots every 2 from 2 to 24; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -7966,15 +9712,6 @@
      "Garrow"
     ],
     "name": "counter fit: knots every 2 from 2 to 24; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: knots every 2 from 2 to 24; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -8029,6 +9766,51 @@
      "Garrow"
     ],
     "name": "counter fit: knots every 2 from 2 to 24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots every 2 from 2 to 24; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -8199,6 +9981,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -8209,15 +10009,6 @@
      "Garrow"
     ],
     "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -8272,6 +10063,51 @@
      "Garrow"
     ],
     "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: knots 1,3,5,8,12,17,24; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -8442,6 +10278,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: cubic above 2; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: cubic above 2; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: cubic above 2; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -8452,15 +10306,6 @@
      "Garrow"
     ],
     "name": "counter fit: cubic above 2; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: cubic above 2; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -8515,6 +10360,51 @@
      "Garrow"
     ],
     "name": "counter fit: cubic above 2; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: cubic above 2; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: cubic above 2; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: cubic above 2; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: cubic above 2; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: cubic above 2; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -8685,6 +10575,24 @@
      "Calder",
      "Garrow"
     ],
+    "name": "counter fit: cubic above 1; condition fit: dress effect by corridor and time band"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: cubic above 1; condition fit: dress effect by corridor, peak and off-peak"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
     "name": "counter fit: cubic above 1; condition fit: condition effects leaned to 0.99"
    },
    {
@@ -8695,15 +10603,6 @@
      "Garrow"
     ],
     "name": "counter fit: cubic above 1; condition fit: condition effects leaned to 1.01"
-   },
-   {
-    "answer": [
-     "Ashby",
-     "Brook",
-     "Calder",
-     "Garrow"
-    ],
-    "name": "counter fit: cubic above 1; condition fit: condition effects leaned to 1.02"
    },
    {
     "answer": [
@@ -8758,6 +10657,51 @@
      "Garrow"
     ],
     "name": "counter fit: cubic above 1; condition fit: hours bending at 1, 2 and 4"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: cubic above 1; condition fit: hours squared and dress by hours"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: cubic above 1; condition fit: a quadratic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: cubic above 1; condition fit: hours bending at 1, 2 and 4, the bends free by dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: cubic above 1; condition fit: a cubic in the hours for each dress"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brook",
+     "Calder",
+     "Garrow"
+    ],
+    "name": "counter fit: cubic above 1; condition fit: hours bending at 2 and 4, the slope and the bends free by dress"
    },
    {
     "answer": [
@@ -8923,14 +10867,14 @@
      "Garrow"
     ],
     "figures": {
-     "Ashby": 218.32,
-     "Brook": 540.62,
-     "Calder": 424.78,
-     "Dunmore": 172.94,
-     "Elm": 157.1,
-     "Fenner": 106.93,
-     "Garrow": 246.46,
-     "Holt": 188.03
+     "Ashby": 222.58,
+     "Brook": 549.42,
+     "Calder": 432.36,
+     "Dunmore": 175.82,
+     "Elm": 156.18,
+     "Fenner": 110.4,
+     "Garrow": 242.87,
+     "Holt": 193.19
     },
     "input": "the condition fit's team dress effect at +2 standard errors (clustered by sweep), levels refitted"
    },
@@ -8942,14 +10886,14 @@
      "Garrow"
     ],
     "figures": {
-     "Ashby": 224.62,
-     "Brook": 556.3,
-     "Calder": 436.91,
-     "Dunmore": 177.88,
-     "Elm": 161.68,
-     "Fenner": 109.95,
-     "Garrow": 253.52,
-     "Holt": 193.39
+     "Ashby": 227.38,
+     "Brook": 561.28,
+     "Calder": 441.63,
+     "Dunmore": 179.58,
+     "Elm": 159.57,
+     "Fenner": 112.71,
+     "Garrow": 248.06,
+     "Holt": 197.21
     },
     "input": "the condition fit's team dress effect at -2 standard errors (clustered by sweep), levels refitted"
    },
@@ -8961,14 +10905,14 @@
      "Garrow"
     ],
     "figures": {
-     "Ashby": 219.76,
-     "Brook": 544.41,
-     "Calder": 427.89,
-     "Dunmore": 174.11,
-     "Elm": 158.22,
-     "Fenner": 107.72,
-     "Garrow": 248.22,
-     "Holt": 189.44
+     "Ashby": 223.6,
+     "Brook": 552.15,
+     "Calder": 434.74,
+     "Dunmore": 176.67,
+     "Elm": 156.98,
+     "Fenner": 111.01,
+     "Garrow": 244.15,
+     "Holt": 194.27
     },
     "input": "the condition fit's stop order effect at +2 standard errors (clustered by sweep), levels refitted"
    },
@@ -8980,14 +10924,14 @@
      "Garrow"
     ],
     "figures": {
-     "Ashby": 223.11,
-     "Brook": 552.37,
-     "Calder": 433.7,
-     "Dunmore": 176.67,
-     "Elm": 160.52,
-     "Fenner": 109.14,
-     "Garrow": 251.7,
-     "Holt": 191.93
+     "Ashby": 226.32,
+     "Brook": 558.48,
+     "Calder": 439.18,
+     "Dunmore": 178.71,
+     "Elm": 158.75,
+     "Fenner": 112.09,
+     "Garrow": 246.76,
+     "Holt": 196.11
     },
     "input": "the condition fit's stop order effect at -2 standard errors (clustered by sweep), levels refitted"
    },
@@ -8999,14 +10943,14 @@
      "Garrow"
     ],
     "figures": {
-     "Ashby": 222.94,
-     "Brook": 552.05,
-     "Calder": 433.62,
-     "Dunmore": 176.56,
-     "Elm": 160.44,
-     "Fenner": 109.15,
-     "Garrow": 251.61,
-     "Holt": 191.96
+     "Ashby": 226.12,
+     "Brook": 558.11,
+     "Calder": 439.1,
+     "Dunmore": 178.59,
+     "Elm": 158.65,
+     "Fenner": 112.1,
+     "Garrow": 246.66,
+     "Holt": 196.14
     },
     "input": "the condition fit's dress by stop order effect at +2 standard errors (clustered by sweep), levels refitted"
    },
@@ -9018,14 +10962,14 @@
      "Garrow"
     ],
     "figures": {
-     "Ashby": 219.94,
-     "Brook": 544.74,
-     "Calder": 427.97,
-     "Dunmore": 174.22,
-     "Elm": 158.31,
-     "Fenner": 107.71,
-     "Garrow": 248.31,
-     "Holt": 189.42
+     "Ashby": 223.81,
+     "Brook": 552.53,
+     "Calder": 434.84,
+     "Dunmore": 176.8,
+     "Elm": 157.08,
+     "Fenner": 111.0,
+     "Garrow": 244.25,
+     "Holt": 194.24
     },
     "input": "the condition fit's dress by stop order effect at -2 standard errors (clustered by sweep), levels refitted"
    },
@@ -9037,14 +10981,14 @@
      "Garrow"
     ],
     "figures": {
-     "Ashby": 218.99,
-     "Brook": 542.66,
-     "Calder": 426.85,
-     "Dunmore": 173.52,
-     "Elm": 157.69,
-     "Fenner": 107.54,
-     "Garrow": 247.51,
-     "Holt": 189.14
+     "Ashby": 222.76,
+     "Brook": 550.22,
+     "Calder": 433.44,
+     "Dunmore": 176.0,
+     "Elm": 156.44,
+     "Fenner": 110.78,
+     "Garrow": 243.36,
+     "Holt": 193.89
     },
     "input": "the condition fit's hours into the sweep effect at +2 standard errors (clustered by sweep), levels refitted"
    },
@@ -9056,14 +11000,14 @@
      "Garrow"
     ],
     "figures": {
-     "Ashby": 223.92,
-     "Brook": 554.21,
-     "Calder": 434.79,
-     "Dunmore": 177.28,
-     "Elm": 161.07,
-     "Fenner": 109.33,
-     "Garrow": 252.44,
-     "Holt": 192.26
+     "Ashby": 227.19,
+     "Brook": 560.47,
+     "Calder": 440.52,
+     "Dunmore": 179.4,
+     "Elm": 159.3,
+     "Fenner": 112.32,
+     "Garrow": 247.57,
+     "Holt": 196.5
     },
     "input": "the condition fit's hours into the sweep effect at -2 standard errors (clustered by sweep), levels refitted"
    },
@@ -9075,14 +11019,14 @@
      "Garrow"
     ],
     "figures": {
-     "Ashby": 223.14,
-     "Brook": 550.19,
-     "Calder": 431.93,
-     "Dunmore": 175.91,
-     "Elm": 159.95,
-     "Fenner": 108.55,
-     "Garrow": 250.62,
-     "Holt": 190.92
+     "Ashby": 226.7,
+     "Brook": 557.13,
+     "Calder": 438.11,
+     "Dunmore": 178.22,
+     "Elm": 158.43,
+     "Fenner": 111.67,
+     "Garrow": 246.1,
+     "Holt": 195.43
     },
     "input": "the counters' miss curve: every corridor's boardings at +2 route-jackknife standard errors"
    },
@@ -9094,14 +11038,14 @@
      "Garrow"
     ],
     "figures": {
-     "Ashby": 219.75,
-     "Brook": 546.63,
-     "Calder": 429.68,
-     "Dunmore": 174.87,
-     "Elm": 158.8,
-     "Fenner": 108.31,
-     "Garrow": 249.31,
-     "Holt": 190.46
+     "Ashby": 223.23,
+     "Brook": 553.52,
+     "Calder": 435.83,
+     "Dunmore": 177.17,
+     "Elm": 157.3,
+     "Fenner": 111.43,
+     "Garrow": 244.81,
+     "Holt": 194.95
     },
     "input": "the counters' miss curve: every corridor's boardings at -2 route-jackknife standard errors"
    },
@@ -9113,14 +11057,14 @@
      "Garrow"
     ],
     "figures": {
-     "Ashby": 216.64,
-     "Brook": 538.87,
-     "Calder": 423.67,
-     "Dunmore": 172.43,
-     "Elm": 156.54,
-     "Fenner": 106.81,
-     "Garrow": 245.81,
-     "Holt": 187.8
+     "Ashby": 220.86,
+     "Brook": 547.63,
+     "Calder": 431.23,
+     "Dunmore": 175.3,
+     "Elm": 155.62,
+     "Fenner": 110.28,
+     "Garrow": 242.24,
+     "Holt": 192.96
     },
     "input": "both fitted inputs at the ends that lower the counters member"
    },
@@ -9132,14 +11076,14 @@
      "Garrow"
     ],
     "figures": {
-     "Ashby": 226.34,
-     "Brook": 558.1,
-     "Calder": 438.05,
-     "Dunmore": 178.4,
-     "Elm": 162.26,
-     "Fenner": 110.08,
-     "Garrow": 254.18,
-     "Holt": 193.63
+     "Ashby": 229.13,
+     "Brook": 563.1,
+     "Calder": 442.78,
+     "Dunmore": 180.11,
+     "Elm": 160.14,
+     "Fenner": 112.84,
+     "Garrow": 248.72,
+     "Holt": 197.45
     },
     "input": "both fitted inputs at the ends that raise the counters member"
    }
@@ -9262,6 +11206,13 @@
      "Brook",
      "Calder"
     ],
+    "name": "run route cutoff:the earliest plain-clothes checks"
+   },
+   {
+    "answer": [
+     "Brook",
+     "Calder"
+    ],
     "name": "run route cutoff:larger side, first stop"
    },
    {
@@ -9328,15 +11279,18 @@
      "Brook",
      "Calder",
      "Dunmore",
-     "Garrow"
+     "Garrow",
+     "Holt"
     ],
     "name": "SB over-corrected"
    },
    {
     "answer": [
+     "Ashby",
      "Brook",
      "Calder",
-     "Garrow"
+     "Garrow",
+     "Holt"
     ],
     "name": "SE one-fact shortcut"
    },
@@ -9355,10 +11309,10 @@
   ],
   "spread": {
    "condition effects": {
-    "dress by stop order": -0.0966947638671266,
-    "hours into the sweep": -0.1304208019712711,
-    "stop order": -0.07582216672963929,
-    "team dress": -0.24525344819405206
+    "dress by stop order": -0.07810713823672805,
+    "hours into the sweep": -0.1349524842142678,
+    "stop order": -0.08906034368192398,
+    "team dress": -0.2527006648591712
    },
    "counter jackknife se by corridor (thousand)": {
     "Ashby": 6.273645209291516,
@@ -9371,10 +11325,10 @@
     "Holt": 1.1680708228840335
    },
    "their clustered standard errors": {
-    "dress by stop order": 0.007236819304062145,
-    "hours into the sweep": 0.001959967901651535,
-    "stop order": 0.006808476227507133,
-    "team dress": 0.007640962615116262
+    "dress by stop order": 0.006029524528092817,
+    "hours into the sweep": 0.0019463893217672918,
+    "stop order": 0.005458548133979319,
+    "team dress": 0.006412816128928717
    }
   }
  },
@@ -9391,10 +11345,10 @@
    "depends": [],
    "figure": "steps_r1",
    "golden": {
-    "check rows": 216257,
+    "check rows": 234007,
     "counter cells": 4360,
     "counter stop rows in revenue service, first upload": 88384,
-    "riders checked": 2615709
+    "riders checked": 2855430
    },
    "graded_as": "Step-by-Step only (no criterion)",
    "id": "R1",
@@ -9402,22 +11356,22 @@
    "name": "the conformed records",
    "passes": {
     "careful": {
-     "check rows": 216257,
+     "check rows": 234007,
      "counter cells": 4360,
      "counter stop rows in revenue service, first upload": 88384,
-     "riders checked": 2615709
+     "riders checked": 2855430
     },
     "quick": {
-     "check rows": 216257,
+     "check rows": 234007,
      "counter cells": null,
      "counter stop rows in revenue service, first upload": 91914,
-     "riders checked": 2615709
+     "riders checked": 2855430
     },
     "thorough": {
-     "check rows": 216257,
+     "check rows": 234007,
      "counter cells": 4360,
      "counter stop rows in revenue service, first upload": 88384,
-     "riders checked": 2615709
+     "riders checked": 2855430
     }
    }
   },
@@ -9516,36 +11470,36 @@
   {
    "bands": {
     "Ashby": [
-     7.69,
-     8.3
+     7.78,
+     8.29
     ],
     "Brook": [
-     20.14,
-     21.39
+     20.4,
+     21.8
     ],
     "Calder": [
-     20.87,
-     22.16
+     21.17,
+     22.49
     ],
     "Dunmore": [
-     5.71,
-     6.14
+     5.73,
+     6.15
     ],
     "Elm": [
-     6.97,
-     7.4
+     6.84,
+     7.33
     ],
     "Fenner": [
-     2.84,
-     3.26
+     3.1,
+     3.39
     ],
     "Garrow": [
-     10.84,
-     11.72
+     10.82,
+     11.5
     ],
     "Holt": [
-     4.71,
-     5.25
+     4.99,
+     5.31
     ]
    },
    "depends": [
@@ -9553,14 +11507,14 @@
    ],
    "figure": "no_fare_pct",
    "golden": {
-    "Ashby": 7.93,
-    "Brook": 20.76,
-    "Calder": 21.51,
-    "Dunmore": 5.88,
-    "Elm": 7.19,
-    "Fenner": 3.15,
-    "Garrow": 11.37,
-    "Holt": 5.03
+    "Ashby": 8.05,
+    "Brook": 21.03,
+    "Calder": 21.83,
+    "Dunmore": 5.96,
+    "Elm": 7.11,
+    "Fenner": 3.24,
+    "Garrow": 11.16,
+    "Holt": 5.15
    },
    "graded_as": "Supplementary 2",
    "id": "R3",
@@ -9568,34 +11522,34 @@
    "name": "the no-fare rate with no inspector about, by corridor",
    "passes": {
     "careful": {
-     "Ashby": 4.29,
-     "Brook": 11.65,
-     "Calder": 13.19,
-     "Dunmore": 3.29,
-     "Elm": 4.04,
-     "Fenner": 2.05,
-     "Garrow": 6.71,
-     "Holt": 3.29
+     "Ashby": 4.44,
+     "Brook": 12.03,
+     "Calder": 13.49,
+     "Dunmore": 3.37,
+     "Elm": 4.09,
+     "Fenner": 2.15,
+     "Garrow": 6.69,
+     "Holt": 3.45
     },
     "quick": {
-     "Ashby": 4.29,
-     "Brook": 11.65,
-     "Calder": 13.19,
-     "Dunmore": 3.29,
-     "Elm": 4.04,
-     "Fenner": 2.05,
-     "Garrow": 6.71,
-     "Holt": 3.29
+     "Ashby": 4.44,
+     "Brook": 12.03,
+     "Calder": 13.49,
+     "Dunmore": 3.37,
+     "Elm": 4.09,
+     "Fenner": 2.15,
+     "Garrow": 6.69,
+     "Holt": 3.45
     },
     "thorough": {
-     "Ashby": 7.93,
-     "Brook": 20.76,
-     "Calder": 21.51,
-     "Dunmore": 5.88,
-     "Elm": 7.19,
-     "Fenner": 3.15,
-     "Garrow": 11.37,
-     "Holt": 5.03
+     "Ashby": 8.05,
+     "Brook": 21.03,
+     "Calder": 21.83,
+     "Dunmore": 5.96,
+     "Elm": 7.11,
+     "Fenner": 3.24,
+     "Garrow": 11.16,
+     "Holt": 5.15
     }
    },
    "precedent": [
@@ -9659,36 +11613,36 @@
   {
    "bands": {
     "Ashby": [
-     215.2,
-     231.9
+     216.7,
+     229.1
     ],
     "Brook": [
-     533.8,
-     558.6
+     544.4,
+     574.7
     ],
     "Calder": [
-     419.9,
-     441.3
+     426.1,
+     442.7
     ],
     "Dunmore": [
-     170.4,
-     182.7
+     170.5,
+     180.5
     ],
     "Elm": [
-     155.0,
-     166.2
+     151.5,
+     163.1
     ],
     "Fenner": [
-     99.6,
-     110.5
+     107.8,
+     115.5
     ],
     "Garrow": [
-     239.1,
-     254.0
+     238.5,
+     249.8
     ],
     "Holt": [
-     180.5,
-     196.6
+     191.2,
+     197.6
     ]
    },
    "depends": [
@@ -9698,14 +11652,14 @@
    ],
    "figure": "lost_2027",
    "golden": {
-    "Ashby": 221.4,
-    "Brook": 548.4,
-    "Calder": 430.8,
-    "Dunmore": 175.4,
-    "Elm": 159.4,
-    "Fenner": 108.4,
-    "Garrow": 250.0,
-    "Holt": 190.7
+    "Ashby": 225.0,
+    "Brook": 555.3,
+    "Calder": 437.0,
+    "Dunmore": 177.7,
+    "Elm": 157.9,
+    "Fenner": 111.6,
+    "Garrow": 245.5,
+    "Holt": 195.2
    },
    "graded_as": "Combine (not graded)",
    "id": "R5",
@@ -9713,34 +11667,34 @@
    "name": "lost fare revenue 2027 against the line",
    "passes": {
     "careful": {
-     "Ashby": 101.1,
-     "Brook": 265.5,
-     "Calder": 233.0,
-     "Dunmore": 82.6,
-     "Elm": 76.1,
-     "Fenner": 65.1,
-     "Garrow": 130.8,
-     "Holt": 111.6
+     "Ashby": 104.5,
+     "Brook": 274.1,
+     "Calder": 238.4,
+     "Dunmore": 84.6,
+     "Elm": 77.1,
+     "Fenner": 68.0,
+     "Garrow": 130.4,
+     "Holt": 117.0
     },
     "quick": {
-     "Ashby": 108.3,
-     "Brook": 284.8,
-     "Calder": 238.9,
-     "Dunmore": 89.7,
-     "Elm": 81.8,
-     "Fenner": 68.0,
-     "Garrow": 136.3,
-     "Holt": 117.2
+     "Ashby": 111.9,
+     "Brook": 294.1,
+     "Calder": 243.1,
+     "Dunmore": 91.0,
+     "Elm": 82.7,
+     "Fenner": 68.2,
+     "Garrow": 133.7,
+     "Holt": 119.1
     },
     "thorough": {
-     "Ashby": 221.4,
-     "Brook": 548.4,
-     "Calder": 430.8,
-     "Dunmore": 175.4,
-     "Elm": 159.4,
-     "Fenner": 108.4,
-     "Garrow": 250.0,
-     "Holt": 190.7
+     "Ashby": 225.0,
+     "Brook": 555.3,
+     "Calder": 437.0,
+     "Dunmore": 177.7,
+     "Elm": 157.9,
+     "Fenner": 111.6,
+     "Garrow": 245.5,
+     "Holt": 195.2
     }
    },
    "precedent": [
@@ -9897,6 +11851,13 @@
     "Brook",
     "Calder"
    ],
+   "name": "run route cutoff:the earliest plain-clothes checks"
+  },
+  {
+   "answer": [
+    "Brook",
+    "Calder"
+   ],
    "name": "run route cutoff:larger side, first stop"
   },
   {
@@ -9963,15 +11924,18 @@
     "Brook",
     "Calder",
     "Dunmore",
-    "Garrow"
+    "Garrow",
+    "Holt"
    ],
    "name": "SB over-corrected"
   },
   {
    "answer": [
+    "Ashby",
     "Brook",
     "Calder",
-    "Garrow"
+    "Garrow",
+    "Holt"
    ],
    "name": "SE one-fact shortcut"
   },

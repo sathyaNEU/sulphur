@@ -228,11 +228,11 @@ def main():
     P = reader.read_all(T)
     D = P["D"]
     pl = D[:, 2] == 0
-    ok(pl.any() and 60 * D[pl, 4].min() >= 60 - 1e-9, "no plain-clothes check before an hour into a sweep (earliest "
+    ok(pl.any() and 60 * D[pl, 4].min() >= 30 - 1e-9, "no plain-clothes check before 30 minutes into a sweep (earliest "
        "%.2f minutes)" % (60 * D[pl, 4].min()))
-    ok(P["info"]["counters"]["stop_rows"] == 88384 and P["info"]["counters"]["cells"] == 4360 and len(D) == 216257
-       and int(D[:, 5].sum()) == 2615709, "the conformed records are core.py's: 88,384 stop rows in 4,360 trip groups, "
-       "216,257 checks, 2,615,709 riders")
+    ok(P["info"]["counters"]["stop_rows"] == 88384 and P["info"]["counters"]["cells"] == 4360 and len(D) == 234007
+       and int(D[:, 5].sum()) == 2855430, "the conformed records are core.py's: 88,384 stop rows in 4,360 trip groups, "
+       "234,007 checks, 2,855,430 riders")
     ok(np.array_equal(P["stops_register"], fl["stops"]), "the cost schedule's stops covered are the stop register's")
     # ------------------------------------------------------------------ the fork table (DESIGN_NOTE, semantic forks)
     pol, std = pdf_text(docs.FILES["policy"]), pdf_text(docs.FILES["standard"])
@@ -264,7 +264,7 @@ def main():
     cp = core.condition_pins(D)
     pn = S_["pins"]
     ok(round(cp["plain"], 2) == pn["plain_pct"] and round(cp["uniformed"], 2) == pn["uniformed_pct"] and
-       min(cp["by_corridor"]) > 1 and min(cp["by_stop"]) > 1 and round(cp["first_plain"], 2) == 1.0,
+       min(cp["by_corridor"]) > 1 and min(cp["by_stop"]) > 1 and round(cp["first_plain"], 2) == 0.5 and int(cp["early_uniformed"]) == 7800,
        "SF1 the rows' pins: at the boarding stop one to two hours in, plain clothes %.2f against uniformed %.2f, more on "
        "every corridor (%.2f to %.2f times) and at each stop ridden (%.2f to %.2f times)" % (
            cp["plain"], cp["uniformed"], min(cp["by_corridor"]), max(cp["by_corridor"]), min(cp["by_stop"]),
@@ -272,24 +272,59 @@ def main():
     LIT_SWEEP_OK = ("when the first officers board a vehicle on the corridor that day" in SUB and
                     "none has been seen on the corridor that day" in SUB)
     # SF1 (F3): whole-hour categories of the time since the sweep began read the first hour's average; minute 0 its
-    # own category lands every corridor inside its band (refitted here from the design's own columns)
+    # own category lands every corridor inside its band (refitted here from the design's own columns, core's cuts)
     ii = D[:, 0].astype(int); bb = D[:, 1].astype(int); hh = D[:, 4]
     base_cols = [np.ones(len(D))] + [((ii == j // core.B) & (bb == j % core.B)).astype(float) for j in range(1, R * core.B)]
-    def cat_fit(cat):
+    cuts = [(1.0, 2.0), (2.0, 3.0), (3.0, 4.0), (4.0, 99.0)]
+    def cat_fit(own0):
         Xd = np.column_stack(base_cols + [D[:, 2], D[:, 3], D[:, 2] * D[:, 3]] +
-                             [(cat == c_).astype(float) for c_ in range(1, cat.max() + 1)])
+                             [((hh >= a_) & (hh < z_)).astype(float) for a_, z_ in ([(1e-9, 1.0)] if own0 else []) + cuts])
         bt = core.glm(Xd, D[:, 6], D[:, 5])
         return 100 * core.share(Braw, np.exp(np.r_[bt[0], bt[0] + bt[1:R * core.B]]).reshape(R, core.B))
-    wh = cat_fit(np.floor(hh).astype(int))
-    m0 = cat_fit(np.where(hh == 0, 0, np.floor(hh / 0.5).astype(int) + 1))
-    hcs = S_["hour_categories"]
-    ok((round(wh[m1], 2), round(wh[m2], 2)) == (7.44, 10.70) and sum(1 for c_, n in enumerate(NAMES) if wh[c_] < B2[n][0]) == 6
-       and all(B2[n][0] <= m0[c_] <= B2[n][1] for c_, n in enumerate(NAMES)) and
-       abs(m0[m1] - hcs["minute0_half_hours"]["rate"]["Ashby"]) < 0.005 and abs(m0[m2] - hcs["minute0_half_hours"]["rate"]["Garrow"]) < 0.005
-       and hcs["whole_hours"]["deviance_over_base_whole"] == 265 and LIT_SWEEP_OK,
-       "SF1 (F3) whole-hour categories: Ashby %.2f, Garrow %.2f, 6 of 8 below their bands; minute 0 its own category with "
-       "half hours after it: Ashby %.2f, Garrow %.2f, all eight inside; RP-1 2.2 and 2.3 quoted in the blocks" % (
+    wh, m0 = cat_fit(False), cat_fit(True)
+    hf = {x["name"]: x for x in S_["hours_forms"]}
+    ok((round(wh[m1], 2), round(wh[m2], 2)) == (7.49, 10.43) and sum(1 for c_, n in enumerate(NAMES) if wh[c_] < B2[n][0]) == 8
+       and (round(m0[m1], 2), round(m0[m2], 2)) == (8.00, 11.14) and all(B2[n][0] <= m0[c_] <= B2[n][1] for c_, n in enumerate(NAMES))
+       and hf["whole-hour categories"]["scaled_deviance"] == 367.5 and hf["hour categories, the start of a sweep its own"]["scaled_deviance"] == 266.9
+       and abs(wh[m1] - hf["whole-hour categories"]["Ashby"]) < 0.005 and abs(m0[m2] - hf["hour categories, the start of a sweep its own"]["Garrow"]) < 0.005
+       and LIT_SWEEP_OK,
+       "SF1 (F3) whole-hour categories: Ashby %.2f, Garrow %.2f, 8 of 8 below their bands (up 367.5); minute 0 its own "
+       "category: Ashby %.2f, Garrow %.2f, all eight inside (up 266.9); RP-1 2.2 and 2.3 quoted in the blocks" % (
            wh[m1], wh[m2], m0[m1], m0[m2]))
+    rpe = S_["readings"]["cut_plain_earliest"]
+    pe = core.share(Braw, ER["cut_plain_earliest"])
+    ok(rpe["m2_pct"] == round(100 * pe[m2], 2) and in2(Braw, ER["cut_plain_earliest"]) == rpe["inside"] == 0 and
+       funds(core.loss(Bg, ER["cut_plain_earliest"], G)) == rpe["files"] == F["call"] and S_["plain_earliest_min"] == 30,
+       "SF1 the earliest plain-clothes checks (first stop, 30 to 60 minutes in): Garrow %.2f, %d of 8 inside, the golden's "
+       "set on the golden boardings; uniformed at hour zero %.2f; plain clothes at hour one %.2f" % (
+           rpe["m2_pct"], rpe["inside"], S_["readings"]["read_uniformed"]["m2_pct"], S_["readings"]["read_hour_one"]["m2_pct"]))
+    # SF27: the form of the hours effect, every row as core.py prints it (terms, scaled deviance, p, verdict, profile,
+    # Ashby and Garrow step 2 per cent)
+    SF27 = {"dress by hours": (1, -0.0, 0.85, "banded", 0.65, 8.06, 11.18),
+            "hours squared and dress by hours": (2, -0.4, 0.81, "banded", 0.68, 8.02, 11.13),
+            "a quadratic in the hours for each dress": (3, -0.9, 0.83, "banded", 0.68, 8.10, 11.24),
+            "a cubic in the hours for each dress": (5, -1.9, 0.86, "banded", 0.70, 7.97, 11.06),
+            "hours bending at 1, 2 and 4, the bends free by dress": (6, -2.3, 0.89, "banded", 0.71, 8.07, 11.20),
+            "hours bending at 2 and 4, the slope and the bends free by dress": (5, -1.7, 0.88, "banded", 0.69, 8.03, 11.14),
+            "hours squared": (1, -0.4, 0.52, "banded", 0.68, 8.03, 11.13),
+            "hours bending at 1, 2 and 4": (3, -1.1, 0.77, "banded", 0.69, 8.04, 11.16),
+            "hour categories, the start of a sweep its own": (4, 266.9, 5.5e-60, "refused", 0.72, 8.00, 11.14),
+            "hour categories, the start of a sweep its own, the dress gap free by hour": (7, 264.4, 1.9e-59, "refused", 0.66, 7.94, 11.05),
+            "whole-hour categories": (3, 367.5, 6.4e-82, "refused", 0.83, 7.49, 10.43),
+            "whole-hour categories, the dress gap free by hour": (6, 363.0, 6.2e-81, "refused", 0.74, 7.42, 10.33),
+            "hours as log(1 + h)": (0, 461.1, 2.7e-102, "refused", 2.89, 8.71, 12.16),
+            "hours as log(1 + h), dress by hours": (1, 454.1, 9.4e-101, "refused", 3.02, 8.47, 11.82),   # 8.46 in the note: 8.465 on the cut
+            "hours as their square root": (0, 637.4, 1.2e-140, "refused", 2.88, 8.96, 12.53)}
+    base_row = [x for x in S_["condition_rebuilds"]["rows"] if x["name"] == "base"][0]
+    ok(base_row["verdict"] == "admitted" and S_["condition_check"]["golden"] == 0.65 and len(SF27) + 1 == 16 and
+       set(SF27) == set(hf), "SF27 the golden: the straight line shared by both dresses, read at hour 0 (admitted, profile 0.65)")
+    for nm, (tm, sd, pv, vd, prof, a_, g_) in SF27.items():
+        x = hf[nm]
+        got = (x["terms"], abs(x["scaled_deviance"]) if sd == 0 else x["scaled_deviance"], x["p"], x["verdict"], x["profile"], x["Ashby"], x["Garrow"])
+        ok(got == (tm, abs(sd) if sd == 0 else sd, pv, vd, prof, a_, g_) and
+           (vd == "refused" or (x["files"] == F["call"] and x["inside"] == 8)),
+           "SF27 %s: %+d terms, scaled deviance %+.1f, p %.2g, %s, profile %.2f, Ashby %.2f, Garrow %.2f%s" % (
+               nm, tm, sd, pv, vd, prof, a_, g_, "" if vd == "refused" else ", files the call with step 2's eight figures inside"))
     ok(docs.LITERAL["boarding"] in std and Braw[m1].sum() < B1["Ashby"][0],
        "SF2 a boarding is a passage, not a recorded passage: Ashby recorded %.0f, restored %.0f" % (Braw[m1].sum(), Bg[m1].sum()))
     ok(docs.LITERAL["lost"] in pol and np.allclose(lost, (Bg * eg).sum(1) * fl["growth"] * fl["fare"]),
@@ -385,13 +420,14 @@ def main():
        "SF19 each side's own load is refused and, with the knots at 0.6, 0.7, 0.8 of the base's, refused again (%s); each "
        "files the call" % "; ".join("%.2f, %.1f, Ashby %.0f" % (x["ratio"], x["dev"], x["B"][m1].sum()) for x in sk_))
     cw = 100 * core.share(Bg, eg)
-    ok(round(cw[m2], 2) == S_["corrected_weights"]["rate"]["Garrow"] == 11.39 and in2(Bg, eg) == 8,
+    ok(round(cw[m2], 2) == S_["corrected_weights"]["rate"]["Garrow"] and in2(Bg, eg) == 8,
        "SF20 step 2 with the bands weighted by the corrected boardings: Garrow %.2f against %.2f, all eight inside" % (
            cw[m2], F["no_fare_pct"]["Garrow"]))
     n_ck, _ = core.cells(D, np.ones(len(D), bool))
     ck = 100 * (n_ck * eg).sum(1) / n_ck.sum(1)
     out_ck = sum(1 for c_, n in enumerate(NAMES) if not B2[n][0] <= ck[c_] <= B2[n][1])
-    ok((round(ck[m1], 2), round(ck[m2], 2)) == (8.66, 11.87) and out_ck == 7 and funds(core.loss(Bg, eg, G)) == F["call"]
+    ok((round(ck[m1], 2), round(ck[m2], 2)) == (S_["checked_weights"]["rate"]["Ashby"], S_["checked_weights"]["rate"]["Garrow"])
+       and out_ck == S_["checked_weights"]["outside"] >= 1 and funds(core.loss(Bg, eg, G)) == F["call"]
        and "never by the riders the officers checked" in SUB and "the share of its riders" in SUB,
        "SF20 (F3) weighted by the riders the officers checked: Ashby %.2f, Garrow %.2f, %d of 8 out of band, the same call "
        "(lost revenue sums band by band); the blocks pin the weighting by riders" % (ck[m1], ck[m2], out_ck))
@@ -424,11 +460,19 @@ def main():
        ra.tolist() == [F["factor_readings"]["route_avg"][n] for n in NAMES],
        "SF26 an added or withdrawn trip at the route's average running time moves %d of 8 factors by 0.001 to 0.003 and "
        "files the set; the basis gives it its band's running time" % int((ra != g3).sum()))
+    ad = reader.plan_factor(plan, "additive")
+    da = np.abs(ad - g3)
+    ok(funds(Lf(ad)) == F["call"] and da.max() <= 0.003 + 1e-9 and (da.max() == 0 or da[da > 0].min() >= 0.001 - 1e-9) and
+       ad.tolist() == [F["factor_readings"]["additive"][n] for n in NAMES] and
+       "exact at three decimals" in SUB and "lies outside it" in SUB,
+       "SF26 (tolerance) the growth and the service change added rather than compounded moves %d of 8 factors by up to "
+       "%.3f and files the set; the blocks state step 3 exact at three decimals, so it and the route-average running "
+       "time lie outside the tolerance" % (int((ad != g3).sum()), da.max()))
     gu = reader.plan_factor(plan, rnd=False)
     Lu = Lf(gu)
     near = min(abs(lost / line - 1))
-    ok(funds(Lu) == F["call"] and round(100 * near, 1) == 8.1 and NAMES[int(np.argmin(abs(lost / line - 1)))] == "Ashby",
-       "SF23 the factor unrounded files the same set; the nearest corridor, Ashby, is %.1f per cent from its line" % (100 * near))
+    ok(funds(Lu) == F["call"] and round(100 * near, 1) == 9.0 and NAMES[int(np.argmin(abs(lost / line - 1)))] == "Dunmore",
+       "SF23 the factor unrounded files the same set; the nearest corridor, Dunmore, is %.1f per cent from its line" % (100 * near))
     # ------------------------------------------------------------------ mess is neutral, item by item
     cdup, _ = reader.counters(T, reg, keep_dups=True)
     B_, _, l1 = golden_from(cdup, P["corr"], D, fl)
@@ -508,8 +552,8 @@ def main():
     prm_ = open(os.path.join(TASK, "prompt.txt"), encoding="utf-8").read()
     ok("when they see no inspector about" in prm_ and SUB.count("when they see no inspector about") >= 2,
        "the prompt's phrase, mirrored in the Supplementary Questions and the Step-by-Step")
-    ok(S_["variants"] == 971 and S_["battery_pairs"] == 972 and "972 pairs, the base pair one of them, so 971 variants" in SUB,
-       "the battery is 972 pairs, the golden one of them: 971 variants, one call")
+    ok(S_["variants"] == 1187 and S_["battery_pairs"] == 1188 and "1,188 pairs, the base pair one of them, so 1,187 variants" in SUB,
+       "the battery is 1,188 pairs, the golden one of them: 1,187 variants, one call")
     ttr = list(csv.DictReader(open(os.path.join(T, pack.FILES["timetable"]), encoding="utf-8")))
     hm_ = re.compile(r"^(?:[01]\d|2[0-4]):[0-5]\d$")
     ok(all(hm_.match(r_["departs"]) and hm_.match(r_["arrives"]) and r_["departs"] < "24:00" for r_ in ttr) and
