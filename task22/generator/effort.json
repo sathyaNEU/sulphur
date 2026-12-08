@@ -1,0 +1,1198 @@
+{
+ "core_prices": {
+  "S1": 57.5,
+  "S1+S2": 30.0,
+  "S2": 57.5,
+  "calibrated": 30.0,
+  "cutoff": 30.0,
+  "direct": 10.0,
+  "generous": 30.0,
+  "golden": 100.0,
+  "hedge": 30.0,
+  "rigorous": 30.0
+ },
+ "factorial": {
+  "golden_answer": [
+   "Ash Creek 1",
+   "Mesquite Flat 2",
+   "Pinnacle 1",
+   "Turkey Creek 2"
+  ],
+  "judgments": [
+   {
+    "alone": {
+     "answer": [
+      "Ash Creek 1",
+      "Mesquite Flat 2"
+     ],
+     "results_rescued": [
+      "R2",
+      "R3"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Ash Creek 1",
+      "Cienega 1",
+      "Cienega 2",
+      "Mesquite Flat 2",
+      "Pinnacle 1",
+      "Turkey Creek 1",
+      "Turkey Creek 2"
+     ],
+     "results_moved": [
+      "R2",
+      "R3"
+     ]
+    },
+    "id": "S1",
+    "kind": "stump",
+    "name": "who lost supply on a recloser bank lockout: the units that opened, from who called together",
+    "precedent": [
+     "L56",
+     "L57",
+     "L03"
+    ],
+    "step": "2"
+   },
+   {
+    "alone": {
+     "answer": [
+      "Ash Creek 1",
+      "Cienega 1",
+      "Cienega 2",
+      "Mesquite Flat 2",
+      "Pinnacle 1",
+      "Turkey Creek 1",
+      "Turkey Creek 2"
+     ],
+     "results_rescued": [
+      "R4",
+      "R5"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Ash Creek 1",
+      "Mesquite Flat 2"
+     ],
+     "results_moved": [
+      "R4",
+      "R5"
+     ]
+    },
+    "id": "S2",
+    "kind": "stump",
+    "name": "when a fuse or transformer outage began: the wait behind the first call from the fitted calling",
+    "precedent": [
+     "L53",
+     "L57",
+     "L60"
+    ],
+    "step": "3"
+   },
+   {
+    "id": "J3",
+    "kind": "reflex",
+    "name": "the switching log replayed for the breaker lockouts",
+    "precedent": [
+     "R38",
+     "R46"
+    ],
+    "step": "1"
+   },
+   {
+    "id": "J4",
+    "kind": "reflex",
+    "name": "duplicates, key formats, call types, ticket classes, re-opened tickets",
+    "precedent": [
+     "R01"
+    ]
+   },
+   {
+    "id": "J5",
+    "kind": "reflex",
+    "name": "the exclusions and the denominator the policy states",
+    "precedent": [
+     "R51"
+    ]
+   }
+  ],
+  "reflex_route": {
+   "answer": [
+    "Ash Creek 1",
+    "Cienega 1",
+    "Cienega 2",
+    "Mesquite Flat 2",
+    "Pinnacle 1"
+   ]
+  }
+ },
+ "forcing": {
+  "golden_answer": [
+   "Ash Creek 1",
+   "Mesquite Flat 2",
+   "Pinnacle 1",
+   "Turkey Creek 2"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: golden; step 3: golden"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: most likely out-set; step 3: golden"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: stray rate halved; step 3: golden"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: stray rate 0.005; step 3: golden"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: even prior on units; step 3: golden"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: called or not; step 3: golden"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: each lateral to one class; step 3: golden"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: clear at 6 calls; step 3: golden"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: last five years; step 3: golden"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: other starts; step 3: golden"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: golden; step 3: hazard and share left in two stages"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: golden; step 3: faults flat on the clock"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: golden; step 3: fault clock unsmoothed"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: golden; step 3: weekday and weekend together"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: golden; step 3: small hours hour by hour"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: golden; step 3: no minutes to the phone"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: golden; step 3: look back two days"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: golden; step 3: last five years"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: golden; step 3: households differ in readiness"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: golden; step 3: mean wait by size, forward"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: most likely out-set; step 3: hazard and share left in two stages"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: stray rate 0.005; step 3: faults flat on the clock"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: called or not; step 3: weekday and weekend together"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: last five years; step 3: last five years"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: stray rate halved; step 3: households differ in readiness"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: even prior on units; step 3: small hours hour by hour"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "step 2: most likely out-set; step 3: mean wait by size, forward"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "input": "share left after confirmation x 0.8"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "input": "share left after confirmation x 1.2"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "input": "calling rate x 0.8"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "input": "minutes to the phone x 0.8"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "input": "calling rate x 1.2"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "input": "minutes to the phone x 1.2"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "input": "stray rate halved"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "input": "stray rate 0.005"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "input": "even prior on units"
+   }
+  ],
+  "shortcuts": [
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Cienega 1",
+     "Cienega 2",
+     "Mesquite Flat 2",
+     "Pinnacle 1"
+    ],
+    "name": "reflex"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Cienega 1",
+     "Cienega 2",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 1",
+     "Turkey Creek 2"
+    ],
+    "name": "S1"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2"
+    ],
+    "name": "S2"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Cienega 1",
+     "Cienega 2",
+     "Mesquite Flat 2",
+     "Pinnacle 1"
+    ],
+    "name": "rigorous"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Turkey Creek 2"
+    ],
+    "name": "generous"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Ash Creek 2",
+     "Cienega 1",
+     "Cienega 2",
+     "Mesquite Flat 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Sand Tank 1",
+     "Sand Tank 2",
+     "Turkey Creek 1",
+     "Turkey Creek 2"
+    ],
+    "name": "calibrated"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Cienega 1",
+     "Cienega 2",
+     "Mesquite Flat 1",
+     "Mesquite Flat 2",
+     "Turkey Creek 2"
+    ],
+    "name": "cutoff"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Turkey Creek 2"
+    ],
+    "name": "one fact S1"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1"
+    ],
+    "name": "one fact S2"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Turkey Creek 2"
+    ],
+    "name": "S1 over"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Cienega 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ],
+    "name": "S2 over"
+   },
+   {
+    "answer": [
+     "Ash Creek 1",
+     "Cienega 1",
+     "Cienega 2",
+     "Mesquite Flat 2",
+     "Pinnacle 1"
+    ],
+    "name": "direct"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R2",
+    "R3"
+   ],
+   "sentence": "a bank lockout takes out only the phases whose units opened, and the ledger counts every service behind the bank"
+  },
+  {
+   "rescues": [
+    "R4",
+    "R5"
+   ],
+   "sentence": "the ledger starts a fuse or transformer outage at its first call, and the services had been dark before anyone called"
+  }
+ ],
+ "results": [
+  {
+   "bands": {
+    "Ash Creek 1": [
+     435290,
+     462217
+    ],
+    "Ash Creek 2": [
+     83040,
+     88178
+    ],
+    "Cienega 2": [
+     117669,
+     124949
+    ],
+    "Mesquite Flat 2": [
+     154495,
+     164053
+    ],
+    "Sand Tank 2": [
+     81138,
+     86158
+    ]
+   },
+   "depends": [],
+   "figure": "effort R1",
+   "golden": {
+    "Ash Creek 1": 448754,
+    "Ash Creek 2": 85609,
+    "Cienega 2": 121309,
+    "Mesquite Flat 2": 159274,
+    "Sand Tank 2": 83648
+   },
+   "graded_as": "Step 1 result; Ask 1",
+   "id": "R1",
+   "independent": "",
+   "name": "breaker lockouts by home circuit",
+   "passes": {
+    "careful": {
+     "Ash Creek 1": 448754,
+     "Ash Creek 2": 85609,
+     "Cienega 2": 121309,
+     "Mesquite Flat 2": 159274,
+     "Sand Tank 2": 83648
+    },
+    "quick": {
+     "Ash Creek 1": 677342.6666663494,
+     "Ash Creek 2": 0.0,
+     "Cienega 2": 167152.00000034645,
+     "Mesquite Flat 2": 261096.0000000801,
+     "Sand Tank 2": 116168.00000019372
+    },
+    "thorough": {
+     "Ash Creek 1": 448754,
+     "Ash Creek 2": 85609,
+     "Cienega 2": 121309,
+     "Mesquite Flat 2": 159274,
+     "Sand Tank 2": 83648
+    }
+   },
+   "step": "1"
+  },
+  {
+   "depends": [],
+   "figure": "effort R2",
+   "golden": {
+    "one": 357,
+    "three": 23,
+    "two": 28
+   },
+   "graded_as": "Step-by-Step sub-steps (Independent step 2)",
+   "id": "R2",
+   "independent": "",
+   "name": "phase classes and units opened",
+   "passes": {
+    "careful": null,
+    "quick": null,
+    "thorough": {
+     "one": 357,
+     "three": 23,
+     "two": 28
+    }
+   },
+   "precedent": [
+    "L56",
+    "L03"
+   ],
+   "step": "2"
+  },
+  {
+   "bands": {
+    "Ash Creek 1": [
+     443,
+     471
+    ],
+    "Ash Creek 2": [
+     485,
+     517
+    ],
+    "Cienega 1": [
+     1460,
+     1817
+    ],
+    "Cienega 2": [
+     898,
+     974
+    ],
+    "Mesquite Flat 1": [
+     1311,
+     1393
+    ],
+    "Mesquite Flat 2": [
+     1067,
+     1164
+    ],
+    "Pinnacle 1": [
+     2307,
+     2589
+    ],
+    "Pinnacle 2": [
+     212,
+     325
+    ],
+    "Sand Tank 1": [
+     520,
+     554
+    ],
+    "Sand Tank 2": [
+     557,
+     592
+    ],
+    "Turkey Creek 1": [
+     1006,
+     1069
+    ],
+    "Turkey Creek 2": [
+     252,
+     275
+    ]
+   },
+   "depends": [
+    "R2"
+   ],
+   "figure": "effort R3",
+   "golden": {
+    "Ash Creek 1": 457,
+    "Ash Creek 2": 501,
+    "Cienega 1": 1557,
+    "Cienega 2": 927,
+    "Mesquite Flat 1": 1352,
+    "Mesquite Flat 2": 1100,
+    "Pinnacle 1": 2402,
+    "Pinnacle 2": 219,
+    "Sand Tank 1": 537,
+    "Sand Tank 2": 574,
+    "Turkey Creek 1": 1038,
+    "Turkey Creek 2": 260
+   },
+   "graded_as": "Step 2 result; Ask 2",
+   "id": "R3",
+   "independent": "",
+   "name": "customers interrupted on bank lockouts",
+   "passes": {
+    "careful": {
+     "Ash Creek 1": 1434.0,
+     "Ash Creek 2": 823.0,
+     "Cienega 1": 4009.0,
+     "Cienega 2": 2210.0,
+     "Mesquite Flat 1": 3019.0,
+     "Mesquite Flat 2": 2385.0,
+     "Pinnacle 1": 4579.0,
+     "Pinnacle 2": 546.0,
+     "Sand Tank 1": 1658.0,
+     "Sand Tank 2": 918.0,
+     "Turkey Creek 1": 3715.0,
+     "Turkey Creek 2": 789.0
+    },
+    "quick": {
+     "Ash Creek 1": 1434.0,
+     "Ash Creek 2": 823.0,
+     "Cienega 1": 4009.0,
+     "Cienega 2": 2210.0,
+     "Mesquite Flat 1": 3019.0,
+     "Mesquite Flat 2": 2385.0,
+     "Pinnacle 1": 4579.0,
+     "Pinnacle 2": 546.0,
+     "Sand Tank 1": 1658.0,
+     "Sand Tank 2": 918.0,
+     "Turkey Creek 1": 3715.0,
+     "Turkey Creek 2": 789.0
+    },
+    "thorough": {
+     "Ash Creek 1": 457,
+     "Ash Creek 2": 501,
+     "Cienega 1": 1557,
+     "Cienega 2": 927,
+     "Mesquite Flat 1": 1352,
+     "Mesquite Flat 2": 1100,
+     "Pinnacle 1": 2402,
+     "Pinnacle 2": 219,
+     "Sand Tank 1": 537,
+     "Sand Tank 2": 574,
+     "Turkey Creek 1": 1038,
+     "Turkey Creek 2": 260
+    }
+   },
+   "precedent": [
+    "L56",
+    "L57",
+    "L03"
+   ],
+   "step": "2"
+  },
+  {
+   "depends": [],
+   "figure": "effort R4",
+   "golden": {
+    "calling, 00:00 to 05:00": 0.01,
+    "calling, 07:00": 0.443,
+    "share left after confirmation": 0.342
+   },
+   "graded_as": "Step-by-Step sub-steps (Independent step 3)",
+   "id": "R4",
+   "independent": "",
+   "name": "the calling rate and the share left",
+   "passes": {
+    "careful": null,
+    "quick": null,
+    "thorough": {
+     "calling, 00:00 to 05:00": 0.01,
+     "calling, 07:00": 0.443,
+     "share left after confirmation": 0.342
+    }
+   },
+   "precedent": [
+    "L60",
+    "L53"
+   ],
+   "step": "3"
+  },
+  {
+   "bands": {
+    "Ash Creek 1": [
+     181668,
+     192906
+    ],
+    "Ash Creek 2": [
+     125898,
+     134512
+    ],
+    "Cienega 1": [
+     124756,
+     132474
+    ],
+    "Cienega 2": [
+     119729,
+     129464
+    ],
+    "Mesquite Flat 1": [
+     108086,
+     118558
+    ],
+    "Mesquite Flat 2": [
+     122028,
+     130563
+    ],
+    "Pinnacle 1": [
+     123199,
+     133920
+    ],
+    "Pinnacle 2": [
+     96240,
+     102194
+    ],
+    "Sand Tank 1": [
+     194740,
+     206787
+    ],
+    "Sand Tank 2": [
+     123894,
+     131558
+    ],
+    "Turkey Creek 1": [
+     127420,
+     135441
+    ],
+    "Turkey Creek 2": [
+     220643,
+     234292
+    ]
+   },
+   "depends": [
+    "R4"
+   ],
+   "figure": "effort R5",
+   "golden": {
+    "Ash Creek 1": 187287,
+    "Ash Creek 2": 130594,
+    "Cienega 1": 128615,
+    "Cienega 2": 123433,
+    "Mesquite Flat 1": 111429,
+    "Mesquite Flat 2": 125802,
+    "Pinnacle 1": 127010,
+    "Pinnacle 2": 99217,
+    "Sand Tank 1": 200764,
+    "Sand Tank 2": 127726,
+    "Turkey Creek 1": 131495,
+    "Turkey Creek 2": 227468
+   },
+   "graded_as": "Step 3 result; Ask 3",
+   "id": "R5",
+   "independent": "",
+   "name": "fuse and transformer customer-minutes",
+   "passes": {
+    "careful": {
+     "Ash Creek 1": 117324.76666670665,
+     "Ash Creek 2": 71301.46666665236,
+     "Cienega 1": 74716.56666664686,
+     "Cienega 2": 79035.93333335035,
+     "Mesquite Flat 1": 71026.36666668672,
+     "Mesquite Flat 2": 68724.88333333284,
+     "Pinnacle 1": 75857.13333333656,
+     "Pinnacle 2": 57773.83333334606,
+     "Sand Tank 1": 133236.60000001406,
+     "Sand Tank 2": 73081.01666669175,
+     "Turkey Creek 1": 78020.05000000773,
+     "Turkey Creek 2": 125408.03333335696
+    },
+    "quick": {
+     "Ash Creek 1": 117324.76666670665,
+     "Ash Creek 2": 71301.46666665236,
+     "Cienega 1": 74716.56666664686,
+     "Cienega 2": 79035.93333335035,
+     "Mesquite Flat 1": 71026.36666668672,
+     "Mesquite Flat 2": 68724.88333333284,
+     "Pinnacle 1": 75857.13333333656,
+     "Pinnacle 2": 57773.83333334606,
+     "Sand Tank 1": 133236.60000001406,
+     "Sand Tank 2": 73081.01666669175,
+     "Turkey Creek 1": 78020.05000000773,
+     "Turkey Creek 2": 125408.03333335696
+    },
+    "thorough": {
+     "Ash Creek 1": 187287,
+     "Ash Creek 2": 130594,
+     "Cienega 1": 128615,
+     "Cienega 2": 123433,
+     "Mesquite Flat 1": 111429,
+     "Mesquite Flat 2": 125802,
+     "Pinnacle 1": 127010,
+     "Pinnacle 2": 99217,
+     "Sand Tank 1": 200764,
+     "Sand Tank 2": 127726,
+     "Turkey Creek 1": 131495,
+     "Turkey Creek 2": 227468
+    }
+   },
+   "precedent": [
+    "L53",
+    "L57",
+    "L60",
+    "L26"
+   ],
+   "step": "3"
+  },
+  {
+   "depends": [
+    "R2",
+    "R4"
+   ],
+   "figure": "effort R6",
+   "golden": {
+    "held-out year off by": 0.0115,
+    "like pairs that differ": 0.081,
+    "small laterals inside 90 minutes": 0.543
+   },
+   "graded_as": "Step-by-Step sub-steps (steps 2 and 3)",
+   "id": "R6",
+   "independent": "",
+   "name": "each fit against its own record",
+   "passes": {
+    "careful": null,
+    "quick": null,
+    "thorough": {
+     "held-out year off by": 0.0115,
+     "like pairs that differ": 0.081,
+     "small laterals inside 90 minutes": 0.543
+    }
+   },
+   "precedent": [
+    "L28"
+   ]
+  },
+  {
+   "depends": [
+    "R1",
+    "R3",
+    "R5"
+   ],
+   "figure": "effort R7",
+   "golden": [
+    "Ash Creek 1",
+    "Mesquite Flat 2",
+    "Pinnacle 1",
+    "Turkey Creek 2"
+   ],
+   "graded_as": "Recommendation",
+   "id": "R7",
+   "independent": "",
+   "name": "the list",
+   "passes": {
+    "careful": {
+     "grade": "missed",
+     "value": [
+      "Ash Creek 1",
+      "Cienega 1",
+      "Cienega 2",
+      "Mesquite Flat 2",
+      "Pinnacle 1"
+     ],
+     "why": "the call is graded whole: Ash Creek 1, Cienega 1, Cienega 2, Mesquite Flat 2 and Pinnacle 1 filed for Ash Creek 1, Mesquite Flat 2, Pinnacle 1 and Turkey Creek 2, and the recommendation item carries no partial credit"
+    },
+    "quick": {
+     "grade": "missed",
+     "value": [
+      "Ash Creek 1",
+      "Cienega 1",
+      "Cienega 2",
+      "Mesquite Flat 2",
+      "Pinnacle 1"
+     ],
+     "why": "the call is graded whole: Ash Creek 1, Cienega 1, Cienega 2, Mesquite Flat 2 and Pinnacle 1 filed for Ash Creek 1, Mesquite Flat 2, Pinnacle 1 and Turkey Creek 2, and the recommendation item carries no partial credit"
+    },
+    "thorough": [
+     "Ash Creek 1",
+     "Mesquite Flat 2",
+     "Pinnacle 1",
+     "Turkey Creek 2"
+    ]
+   },
+   "precedent": [
+    "L56",
+    "L03"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "Ash Creek 1",
+    "Mesquite Flat 2",
+    "Pinnacle 1",
+    "Turkey Creek 2"
+   ],
+   "golden": true,
+   "name": "the golden"
+  },
+  {
+   "answer": [
+    "Ash Creek 1",
+    "Cienega 1",
+    "Cienega 2",
+    "Mesquite Flat 2",
+    "Pinnacle 1"
+   ],
+   "name": "reflex"
+  },
+  {
+   "answer": [
+    "Ash Creek 1",
+    "Cienega 1",
+    "Cienega 2",
+    "Mesquite Flat 2",
+    "Pinnacle 1",
+    "Turkey Creek 1",
+    "Turkey Creek 2"
+   ],
+   "name": "S1"
+  },
+  {
+   "answer": [
+    "Ash Creek 1",
+    "Mesquite Flat 2"
+   ],
+   "name": "S2"
+  },
+  {
+   "answer": [
+    "Ash Creek 1",
+    "Cienega 1",
+    "Cienega 2",
+    "Mesquite Flat 2",
+    "Pinnacle 1"
+   ],
+   "name": "rigorous"
+  },
+  {
+   "answer": [
+    "Ash Creek 1",
+    "Mesquite Flat 2",
+    "Turkey Creek 2"
+   ],
+   "name": "generous"
+  },
+  {
+   "answer": [
+    "Ash Creek 1",
+    "Ash Creek 2",
+    "Cienega 1",
+    "Cienega 2",
+    "Mesquite Flat 1",
+    "Mesquite Flat 2",
+    "Pinnacle 1",
+    "Sand Tank 1",
+    "Sand Tank 2",
+    "Turkey Creek 1",
+    "Turkey Creek 2"
+   ],
+   "name": "calibrated"
+  },
+  {
+   "answer": [
+    "Ash Creek 1",
+    "Cienega 1",
+    "Cienega 2",
+    "Mesquite Flat 1",
+    "Mesquite Flat 2",
+    "Turkey Creek 2"
+   ],
+   "name": "cutoff"
+  },
+  {
+   "answer": [
+    "Ash Creek 1",
+    "Mesquite Flat 2",
+    "Turkey Creek 2"
+   ],
+   "name": "one fact S1"
+  },
+  {
+   "answer": [
+    "Ash Creek 1",
+    "Mesquite Flat 2",
+    "Pinnacle 1"
+   ],
+   "name": "one fact S2"
+  },
+  {
+   "answer": [
+    "Ash Creek 1",
+    "Mesquite Flat 2",
+    "Turkey Creek 2"
+   ],
+   "name": "S1 over"
+  },
+  {
+   "answer": [
+    "Ash Creek 1",
+    "Cienega 1",
+    "Mesquite Flat 2",
+    "Pinnacle 1",
+    "Turkey Creek 2"
+   ],
+   "name": "S2 over"
+  },
+  {
+   "answer": [
+    "Ash Creek 1",
+    "Cienega 1",
+    "Cienega 2",
+    "Mesquite Flat 2",
+    "Pinnacle 1"
+   ],
+   "name": "direct"
+  }
+ ],
+ "rubric": "v6",
+ "steps": {
+  "1": {
+   "hard": false,
+   "share": 20.0,
+   "title": "breaker lockouts: who the breaker fed, each section to its own restoration"
+  },
+  "2": {
+   "hard": true,
+   "share": 27.5,
+   "title": "recloser bank lockouts: the customers on the phases that opened"
+  },
+  "3": {
+   "hard": true,
+   "share": 27.5,
+   "title": "fuse and transformer outages: from the loss of supply, not the first call"
+  }
+ }
+}

@@ -1,11 +1,11 @@
 {
  "task": "task22",
- "status": "DESIGN",
+ "status": "BUILD",
  "domain": "energy-systems-utilities",
  "subdomain": "grid-reliability-outage-analysis",
  "objective": "etl",
- "stage": 2,
- "stage_name": "design",
+ "stage": 4,
+ "stage_name": "check",
  "updated": "2026-12-08",
  "doctrine": "throughout",
  "call": "Ash Creek 1, Mesquite Flat 2, Pinnacle 1 and Turkey Creek 2 go on the 2027 worst-performing-circuit list (SAIDI 469.1, 460.6, 336.8 and 330.0 minutes for the reporting year October 2025 to September 2026, against 300); Cienega 1 (260.2) and Cienega 2 (258.7), which the outage ledger lists, stay off",
@@ -16,8 +16,8 @@
  "precut": {
   "date": "2026-12-08",
   "exit": 0,
-  "last_line": "PASS  task22: 122 checks, 0 FAIL, 3 WARN",
-  "warns": "checks.py not written yet (24 fork rows owe an assertion); depth level 4; effort.json not written yet",
+  "last_line": "WARN  stump factorial: depth level on paper level 4 (2 necessary stumps)",
+  "warns": "depth level 4 (2 necessary stumps)",
   "note": "run in place by the build thread after architecture 2's dead generator (every file but core.py) was removed with git rm; core.py exit 0 re-run beside it (CORE PASS level 4, AUDIT PASS)"
  },
  "core": {
@@ -35,15 +35,20 @@
   "heart": "WARN only, no BLOCK (2026-12-08): three_rules.strategy_risk, repeat.deliverables against task31, three skeleton.house_lesson, skeleton.house_shell (set_over_threshold); answered in the note's Template check and Frontier check",
   "nearest": "task32 v1 by driver (0.07), task33 by lesson, task13 by setting; skeleton severity none"
  },
- "leak": null,
+ "leak": {
+  "mechanical": "REVIEW (leak.py exit 1): 9 REVIEW lines (author vocabulary 1, design-note vocabulary 3, ranking artifact 1, column names 3, describing content 1)",
+  "reader": null
+ },
  "judge": null,
  "paper_pair": 30.0,
  "effort": {
   "quick": 10.0,
   "careful": 30.0,
   "thorough": 100.0,
-  "largest_hint": "A bank lockout takes out only the phases whose units opened, and the ledger counts every service behind the bank (rescues R2 and R3, 2 of 7, with the fit done)",
-  "note": "on paper from core.py's v6 table; effort.json is written at stage 3"
+  "pair_estimate": 30.0,
+  "largest_hint": "the ledger starts a fuse or transformer outage at its first call, and the services out on a bank lockout are only the phases whose units opened (rescues 2 of 7 with the fits done)",
+  "distinct_wrong_answers": "8 over 12 shortcuts",
+  "note": "effort.py task22 --check-note on the cut pack, every gate PASS; note agrees (30.0)"
  },
  "runs": {
   "run1": null,
@@ -176,7 +181,7 @@
    "note": "architecture 4 drawn on a new world (a rural electric cooperative's outage records conformed to SAIDI by circuit): CORE PASS level 4 and AUDIT PASS at seed 22401; DESIGN_NOTE.md rewritten, card v4 registered, prompt.txt drafted"
   }
  ],
- "resume": "stage 3: /build task22 from 3, the build thread writes the generator around core.py from the note's Build brief (pack, goldens, effort.json, checks.py, submission.md); architecture 2's pack and goldens on disk are replaced by the new build",
+ "resume": "stage 4: target.zip and golden.zip cut from the final rebuild (build.py --zip, deliver.py --zip); spawn the leak reader and the determinism judge (determinism mode, holistic.py task22 --mode determinism) together in the background, fix every finding in one generator pass, re-run gates.py task22 --full; then stage 5 (the pre-ship check in the note, READY)",
  "approved": null,
  "submitted": null,
  "portal": {
@@ -196,5 +201,13 @@
   ],
   "owed_in_any_golden_of_this_task": "the review of 2026-11-13 asked for premise 3135379 (a furnace tap) in the committed set, a step count that agrees with the data, and the unit (premises, not accounts) stated in the prompt; they bind only if a later draw returns to this world",
   "resolved": "architecture 4, 2026-12-08: grid-reliability-outage-analysis; the first screened lead (outage ledger to IEEE 1366 indices) revisited with the fixes for what killed it: customers out read from co-calling over seven years of lockouts and not from one event's calls, and the first-report wait kept inside its own step on fuse and transformer outages, where the ledger's count is right"
+ },
+ "gates": {
+  "date": "2026-12-08",
+  "full": "PASS task22: 14 gates, 0 FAIL, 3 WARN (precut level 4; leak REVIEW 9 lines for the reader; heart WARN only: strategy risk, deliverables csv+xlsx against task34, house lesson)",
+  "checks": "130 assertions, 0 FAIL",
+  "verify": "35 checks, 0 FAIL",
+  "rebuild": "two builds byte-identical",
+  "containers": "PASS 0 FAIL 0 WARN on target/, golden/, target.zip and golden.zip"
  }
 }

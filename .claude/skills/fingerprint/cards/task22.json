@@ -53,7 +53,7 @@
   "scoring_unit": "other",
   "spine": {
     "file": "member_outage_calls_2019-10_2026-09.csv",
-    "rows": 40660,
+    "rows": 57443,
     "entity": "one row is one logged member call to the outage line: the time, the service location and the ticket it was grouped into",
     "grain": "call",
     "source": "synthetic"
@@ -77,7 +77,7 @@
     ],
     "people": [
       "Katherine Davenport",
-      "Michael Mcclure"
+      "Michael McClure"
     ]
   },
   "deliverables": [
@@ -87,7 +87,7 @@
   "opening_move": "question-first",
   "question_form": "what",
   "driver": "The decisive quantities are two fields a transaction ledger writes by convention and not by observation. How many units each event took out: the ledger writes every unit behind the device, though the device is three independent parts and an event usually opens one; the hidden part each branch hangs on and the parts each event opened are estimated together from which branches reported together across the whole record, set against the stray reports a branch makes when it is not out. When each event began: the ledger writes the first report; the wait before it is the first-of-n waiting time under a per-unit reporting rate that follows the clock, fitted on the later reports of the same events jointly with the share of it left once the event is confirmed, and each start is a posterior over the hours before the first report.",
-  "driver_concrete": "Cienega 1's customers interrupted on recloser bank lockouts come from phase classes of the laterals behind each bank and each lockout's out-set, fitted on seven years of calls by lateral (1,557 against the ledger's 4,009); Turkey Creek 2's fuse and transformer customer-minutes come from a calling hazard by clock hour, weekday and weekend, fitted with the share left after the crew confirms the outage (0.342), each start the posterior over when the fault fell given that none of the households behind the device had called (227,496 against the ledger's 125,408)",
+  "driver_concrete": "Cienega 1's customers interrupted on recloser bank lockouts come from phase classes of the laterals behind each bank and each lockout's out-set, fitted on seven years of calls by lateral (1,557 against the ledger's 4,009); Turkey Creek 2's fuse and transformer customer-minutes come from a calling hazard by clock hour, weekday and weekend, fitted with the share left after the crew confirms the outage (0.342), each start the posterior over when the fault fell given that none of the households behind the device had called (227,468 against the ledger's 125,408)",
   "stump": "A competent solver names Ash Creek 1, Cienega 1, Cienega 2, Mesquite Flat 2 and Pinnacle 1 (the ledger's counts and starts, with or without the two minutes SCADA shows a first call takes), Ash Creek 1, Mesquite Flat 2 and Turkey Creek 2 (a third of each bank's count, or the laterals a call came from, with every later call read at one rate), eleven of the twelve circuits (the calling rate read on the breaker lockouts SCADA timed and carried to the fuses), or a set from a morning cut-off rule; the ledger never observes which phase unit opened or when a fused lateral went dark",
   "answer_shape": "flagged-set",
   "weight": "assembly",
