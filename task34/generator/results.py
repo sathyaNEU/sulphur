@@ -829,7 +829,8 @@ def derive(F):
                          "one_ratio_est": round(100 * B["refused_one_ratio"]["est_ratio"], 1),
                          "one_stray_est": round(100 * B["refused_one_stray"]["est_ratio"], 1),
                          "one_resume_voo": round(100 * B["refused_one_resume"]["voo_ratio"], 1),
-                         "every_over_voo": round(100 * B["refused_every_over"]["ratio"]["voo"], 1)},
+                         "every_over_voo": round(100 * B["refused_every_over"]["ratio"]["voo"], 1),
+                         "reset_to_due_voo": round(100 * B["pinned_no_gain"]["voo_ratio"], 1)},
          "valuer_error_var": round(B["severity_fit"]["valuer_error"] ** 2, 4),
          "days_past_due": 90}
     return clean(D, 6)

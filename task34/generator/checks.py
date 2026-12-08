@@ -320,13 +320,16 @@ def process(usable):
     v["hi"] = v.groupby("j")["inst"].cummax()
     perf_svp = set(perf60.loc[perf60["prod"].values == "SVP", "j"])
     counts = []
-    for c in (0.015, 0.02, 2.0):
+    bl = F["backup"]["over_payers"]["by_line"]
+    for c in bl["dollars"]:
         habit = set(v.loc[(v["instr"] - v["inst"] > c) & ((v["instr"] - v["hi"]).abs() > c), "j"])
         counts.append(len(habit & perf_svp))
     check("SF21 the standing over-payers as worded, an instruction more than two cents above the instalment due and "
           "more than two cents from the highest instalment due the tape has shown for the loan, read off the tape: "
-          "%s among the standard variable loans performing today at 1.5 cents, 2 cents and 2 dollars, the reader's "
-          "count" % counts, counts == [F["backup"]["over_payers"]["standing"]] * 3, counts)
+          "%s among the standard variable loans performing today at %s dollars, the reader's count at every line and "
+          "the standing count at the rule's two cents" % (counts, ", ".join("%g" % d for d in bl["dollars"])),
+          counts == bl["standing"] and counts[1] == F["backup"]["over_payers"]["standing"] and bl["dollars"][1] == 0.02,
+          counts)
     del tp, k, k60, v
 
     lg = pd.read_csv(os.path.join(TARGET, reader.FILES["ledger"]), dtype=str, keep_default_na=False)
@@ -726,10 +729,21 @@ def bar(usable):
             rows.append((pre, b, v, gap))
     lost = [x for x in rows if x[3] > 0]
     near = [x for x in lost if x[3] < 0.01]
-    check("R3 the careful but hurried pass files each figure it loses outside its band by 1 per cent of the figure or "
-          "more (%d of %d lost, the nearest %.1f per cent; the rest inside)" % (
-              len(lost), len(rows), 100 * min(x[3] for x in lost)), not near,
-          ["%s_%s %.3f %.1f%%" % (p, b, v, 100 * g) for p, b, v, g in near])
+    # the rubric grades each step's figures in sentences (figures.json <pre>_sentence); a criterion the pass loses must
+    # be lost by a figure 3 per cent or more outside its band, so a figure it files under 1 per cent outside never
+    # decides a criterion
+    crit = {}
+    for pre, b, v, gap in rows:
+        crit.setdefault((pre, F[pre + "_sentence"][NAME[b]]), []).append(gap)
+    lost_c = {k: max(g) for k, g in crit.items() if max(g) > 0}
+    loose = [x for x in near if lost_c[(x[0], F[x[0] + "_sentence"][NAME[x[1]]])] < 0.03]
+    check("R3 the careful but hurried pass loses each graded sentence it loses by a figure 3 per cent or more outside "
+          "its band (%d of %d sentences lost, the nearest by %.1f per cent; the rest inside), and each figure it files "
+          "under 1 per cent outside sits in such a sentence (%s)" % (
+              len(lost_c), len(crit), 100 * min(lost_c.values()),
+              ", ".join("%s_%s %.1f per cent" % (p, b, 100 * g) for p, b, v, g in near) or "none"),
+          all(g >= 0.03 for g in lost_c.values()) and not loose,
+          ["%s_%s %.3f %.1f%%" % (p, b, v, 100 * g) for p, b, v, g in loose])
     wide = {pre: sum(1 for x in lost if x[0] == pre and x[3] >= 0.03) for pre in PRE}
     check("R3 on every hard step most of the figures the pass loses miss their band by 3 per cent or more",
           all(wide[pre] * 2 >= sum(1 for x in lost if x[0] == pre) for pre in PRE), wide)

@@ -185,10 +185,10 @@
      "Construction and land: top up",
      "Investor: hold",
      "Rural and lifestyle: release",
-     "Eastlake legacy: top up"
+     "Eastlake legacy: hold"
     ],
     "input": "step 1: stop hazards 20 per cent up",
-    "same": false
+    "same": true
    },
    {
     "answer": [
@@ -233,10 +233,10 @@
      "Construction and land: top up",
      "Investor: hold",
      "Rural and lifestyle: release",
-     "Eastlake legacy: hold"
+     "Eastlake legacy: release"
     ],
     "input": "step 1: stop hazards 20 per cent down",
-    "same": true
+    "same": false
    },
    {
     "answer": [
@@ -403,6 +403,17 @@
      "Rural and lifestyle: release",
      "Eastlake legacy: hold"
     ],
+    "name": "step 1: the habit split and one instalment or more held in advance fitted together"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
     "name": "step 1: another simulation seed (3409)"
    },
    {
@@ -458,7 +469,117 @@
      "Rural and lifestyle: release",
      "Eastlake legacy: hold"
     ],
-    "name": "step 2: a table of step-up band by months since conversion"
+    "name": "step 2: every rate fitted from July 2022"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 2: a table of step-up band (edges 0.25, 0.50) by months since conversion 0-3, 4-7, 8-13, 14-23 and 24-47, each cell the excess of its stops over the quiet rate, a cell under 30 stops pooled with the months after it"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 2: a table of step-up band (edges 0.40, 0.60) by months since conversion 0-3, 4-7, 8-13, 14-23 and 24-47, each cell the excess of its stops over the quiet rate, a cell under 30 stops pooled with the months after it"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 2: a table of step-up band (edges 0.40, 0.60) by months since conversion 0-3, 4-7, 8-13, 14-23 and 24-47, each cell the excess of its stops over the quiet rate, a cell under 15 stops pooled with the months after it"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 2: a table of step-up band (edges 0.45, 0.60) by months since conversion 0-3, 4-7, 8-13, 14-23 and 24-47, each cell the excess of its stops over the quiet rate, a cell under 30 stops pooled with the months after it"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 2: a table of step-up band (edges 0.45, 0.60) by months since conversion 0-3, 4-7, 8-13, 14-23 and 24-47, each cell the excess of its stops over the quiet rate, a cell under 15 stops pooled with the months after it"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 2: a table of step-up band (edges 0.15, 0.30, 0.45, 0.60) by months since conversion 0-3, 4-7, 8-13, 14-23 and 24-47, each cell the excess of its stops over the quiet rate, a cell under 30 stops pooled with the months after it"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 2: a table of step-up band (edges 0.15, 0.30, 0.45, 0.60) by months since conversion 0-3, 4-7, 8-13, 14-23 and 24-47, each cell the excess of its stops over the quiet rate, a cell under 15 stops pooled with the months after it"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 2: a table of step-up band (edges 0.20, 0.45) by months since conversion 0-3, 4-7, 8-13, 14-23 and 24-47, each cell the excess of its stops over the quiet rate, a cell under 30 stops pooled with the months after it"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 2: a table of step-up band (edges 0.20, 0.45) by months since conversion 0-3, 4-7, 8-13, 14-23 and 24-47, each cell the excess of its stops over the quiet rate, a cell under 15 stops pooled with the months after it"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 2: base, resume and payout rates fitted on interest-only loans alone, with a level for converted loans"
    },
    {
     "answer": [
@@ -634,7 +755,40 @@
      "Rural and lifestyle: release",
      "Eastlake legacy: hold"
     ],
-    "name": "all 1089 crossings of the three families"
+    "name": "step 3: the spread read from the sales themselves, a table by class with years since valuation cut at 5, 10"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 3: the spread read from the sales themselves, a table by class with years since valuation cut at 4, 8, 12"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "step 3: the spread read from the sales themselves, a table by class with years since valuation cut at 3, 6, 9, 12"
+   },
+   {
+    "answer": [
+     "Variable owner-occupier: hold",
+     "First home: top up",
+     "Construction and land: top up",
+     "Investor: hold",
+     "Rural and lifestyle: release",
+     "Eastlake legacy: hold"
+    ],
+    "name": "all 3192 crossings of the three families"
    }
   ],
   "kind": "set",
@@ -703,7 +857,7 @@
      "Rural and lifestyle: release",
      "Eastlake legacy: hold"
     ],
-    "input": "step 2: decay at the long end of its range (13.0 months)"
+    "input": "step 2: decay at the long end of its range (13.5 months)"
    },
    {
     "answer": [
@@ -824,7 +978,7 @@
      "Rural and lifestyle: release",
      "Eastlake legacy: hold"
     ],
-    "input": "step 2: decay at the short end of its range (10.0 months)"
+    "input": "step 2: decay at the short end of its range (10.5 months)"
    },
    {
     "answer": [
@@ -903,24 +1057,24 @@
   {
    "bands": {
     "io_con": [
-     202.3,
-     203.3
+     205.4,
+     206.4
     ],
     "io_fhb": [
-     191.5,
-     192.5
+     311.7,
+     312.7
     ],
     "io_inv": [
-     3404.7,
-     3405.7
+     3631.8,
+     3632.8
     ],
     "io_rur": [
-     112.7,
-     113.7
+     161.8,
+     162.8
     ],
     "performing_balance_m": [
-     12745.9,
-     12746.9
+     16088.2,
+     16089.2
     ],
     "pi_con": [
      1380.5,
@@ -939,8 +1093,8 @@
      789.5
     ],
     "pi_rur": [
-     854.9,
-     855.9
+     3797.6,
+     3798.6
     ],
     "pi_voo": [
      3174.4,
@@ -950,19 +1104,19 @@
    "depends": [],
    "figure": "r1_panel",
    "golden": {
-    "io_con": 202.8,
-    "io_fhb": 192.0,
-    "io_inv": 3405.2,
-    "io_rur": 113.2,
-    "performing_balance_m": 12746.4,
-    "performing_loans": 24832,
+    "io_con": 205.9,
+    "io_fhb": 312.2,
+    "io_inv": 3632.3,
+    "io_rur": 162.3,
+    "performing_balance_m": 16088.7,
+    "performing_loans": 34888,
     "pi_con": 1381.0,
     "pi_est": 670.3,
     "pi_fhb": 1962.6,
     "pi_inv": 789.0,
-    "pi_rur": 855.4,
+    "pi_rur": 3798.1,
     "pi_voo": 3174.9,
-    "stopped_loans": 177
+    "stopped_loans": 282
    },
    "graded_as": "Step-by-Step sub-steps (no criterion)",
    "id": "R1",
@@ -970,77 +1124,77 @@
    "name": "the loan-month panel",
    "passes": {
     "careful": {
-     "io_con": 202.8,
-     "io_fhb": 192.0,
-     "io_inv": 3405.2,
-     "io_rur": 113.2,
-     "performing_balance_m": 12746.4,
-     "performing_loans": 24832,
+     "io_con": 205.9,
+     "io_fhb": 312.2,
+     "io_inv": 3632.3,
+     "io_rur": 162.3,
+     "performing_balance_m": 16088.7,
+     "performing_loans": 34888,
      "pi_con": 1381.0,
      "pi_est": 670.3,
      "pi_fhb": 1962.6,
      "pi_inv": 789.0,
-     "pi_rur": 855.4,
+     "pi_rur": 3798.1,
      "pi_voo": 3174.9,
-     "stopped_loans": 177
+     "stopped_loans": 282
     },
     "quick": {
-     "io_con": 202.8,
-     "io_fhb": 192.0,
-     "io_inv": 3405.2,
-     "io_rur": 113.2,
-     "performing_balance_m": 12746.4,
-     "performing_loans": 24832,
+     "io_con": 205.9,
+     "io_fhb": 312.2,
+     "io_inv": 3632.3,
+     "io_rur": 162.3,
+     "performing_balance_m": 16088.7,
+     "performing_loans": 34888,
      "pi_con": 1381.0,
      "pi_est": 670.3,
      "pi_fhb": 1962.6,
      "pi_inv": 789.0,
-     "pi_rur": 855.4,
+     "pi_rur": 3798.1,
      "pi_voo": 3174.9,
-     "stopped_loans": 186
+     "stopped_loans": 279
     },
     "thorough": {
-     "io_con": 202.8,
-     "io_fhb": 192.0,
-     "io_inv": 3405.2,
-     "io_rur": 113.2,
-     "performing_balance_m": 12746.4,
-     "performing_loans": 24832,
+     "io_con": 205.9,
+     "io_fhb": 312.2,
+     "io_inv": 3632.3,
+     "io_rur": 162.3,
+     "performing_balance_m": 16088.7,
+     "performing_loans": 34888,
      "pi_con": 1381.0,
      "pi_est": 670.3,
      "pi_fhb": 1962.6,
      "pi_inv": 789.0,
-     "pi_rur": 855.4,
+     "pi_rur": 3798.1,
      "pi_voo": 3174.9,
-     "stopped_loans": 177
+     "stopped_loans": 282
     }
    }
   },
   {
    "bands": {
     "Construction and land": [
-     1.677,
-     1.84
+     1.678,
+     1.835
     ],
     "Eastlake legacy": [
-     1.792,
-     1.974
+     1.779,
+     1.957
     ],
     "First home": [
-     2.324,
-     2.493
+     2.319,
+     2.464
     ],
     "Investor": [
-     1.597,
-     1.697
+     1.636,
+     1.745
     ],
     "Rural and lifestyle": [
-     1.475,
-     1.62
+     1.789,
+     1.931
     ],
     "Variable owner-occupier": [
-     1.426,
-     1.558
+     1.451,
+     1.555
     ]
    },
    "depends": [
@@ -1048,12 +1202,12 @@
    ],
    "figure": "pd_pi",
    "golden": {
-    "Construction and land": 1.73,
-    "Eastlake legacy": 1.848,
-    "First home": 2.396,
-    "Investor": 1.647,
-    "Rural and lifestyle": 1.531,
-    "Variable owner-occupier": 1.47
+    "Construction and land": 1.732,
+    "Eastlake legacy": 1.835,
+    "First home": 2.391,
+    "Investor": 1.694,
+    "Rural and lifestyle": 1.844,
+    "Variable owner-occupier": 1.497
    },
    "graded_as": "Supplementary Questions 2",
    "id": "R2",
@@ -1066,7 +1220,7 @@
      "Eastlake legacy": 1.851,
      "First home": 2.702,
      "Investor": 1.909,
-     "Rural and lifestyle": 2.411,
+     "Rural and lifestyle": 2.319,
      "Variable owner-occupier": 2.488
     },
     "quick": {
@@ -1074,16 +1228,16 @@
      "Eastlake legacy": 1.855,
      "First home": 2.933,
      "Investor": 1.977,
-     "Rural and lifestyle": 2.294,
+     "Rural and lifestyle": 2.188,
      "Variable owner-occupier": 1.996
     },
     "thorough": {
-     "Construction and land": 1.73,
-     "Eastlake legacy": 1.848,
-     "First home": 2.396,
-     "Investor": 1.647,
-     "Rural and lifestyle": 1.531,
-     "Variable owner-occupier": 1.47
+     "Construction and land": 1.732,
+     "Eastlake legacy": 1.835,
+     "First home": 2.391,
+     "Investor": 1.694,
+     "Rural and lifestyle": 1.844,
+     "Variable owner-occupier": 1.497
     }
    },
    "precedent": [
@@ -1096,20 +1250,20 @@
   {
    "bands": {
     "Construction and land": [
-     1.964,
-     2.273
+     2.743,
+     2.993
     ],
     "First home": [
-     4.248,
-     4.892
+     7.541,
+     8.387
     ],
     "Investor": [
-     4.505,
-     5.362
+     5.427,
+     6.017
     ],
     "Rural and lifestyle": [
-     3.969,
-     4.59
+     6.014,
+     6.662
     ]
    },
    "depends": [
@@ -1117,10 +1271,10 @@
    ],
    "figure": "pd_io",
    "golden": {
-    "Construction and land": 2.192,
-    "First home": 4.573,
-    "Investor": 4.84,
-    "Rural and lifestyle": 4.264
+    "Construction and land": 2.906,
+    "First home": 8.004,
+    "Investor": 5.745,
+    "Rural and lifestyle": 6.328
    },
    "graded_as": "Supplementary Questions 3",
    "id": "R3",
@@ -1129,22 +1283,22 @@
    "partly_share": 0.5,
    "passes": {
     "careful": {
-     "Construction and land": 2.413,
-     "First home": 3.81,
-     "Investor": 2.503,
-     "Rural and lifestyle": 3.058
+     "Construction and land": 2.237,
+     "First home": 4.33,
+     "Investor": 2.59,
+     "Rural and lifestyle": 3.435
     },
     "quick": {
-     "Construction and land": 1.533,
-     "First home": 5.503,
-     "Investor": 2.341,
-     "Rural and lifestyle": 0.707
+     "Construction and land": 3.335,
+     "First home": 4.882,
+     "Investor": 2.1,
+     "Rural and lifestyle": 3.906
     },
     "thorough": {
-     "Construction and land": 2.192,
-     "First home": 4.573,
-     "Investor": 4.84,
-     "Rural and lifestyle": 4.264
+     "Construction and land": 2.906,
+     "First home": 8.004,
+     "Investor": 5.745,
+     "Rural and lifestyle": 6.328
     }
    },
    "precedent": [
@@ -1156,28 +1310,28 @@
   {
    "bands": {
     "Construction and land": [
-     2.496,
-     2.837
+     2.533,
+     2.861
     ],
     "Eastlake legacy": [
-     2.765,
-     3.314
+     2.754,
+     3.049
     ],
     "First home": [
-     3.385,
-     3.603
+     3.454,
+     3.769
     ],
     "Investor": [
-     2.176,
-     2.406
+     2.245,
+     2.44
     ],
     "Rural and lifestyle": [
-     2.691,
-     3.062
+     2.364,
+     2.553
     ],
     "Variable owner-occupier": [
-     1.274,
-     1.414
+     1.297,
+     1.429
     ]
    },
    "depends": [
@@ -1185,12 +1339,12 @@
    ],
    "figure": "sev",
    "golden": {
-    "Construction and land": 2.574,
-    "Eastlake legacy": 3.147,
-    "First home": 3.49,
-    "Investor": 2.278,
-    "Rural and lifestyle": 2.854,
-    "Variable owner-occupier": 1.314
+    "Construction and land": 2.612,
+    "Eastlake legacy": 2.906,
+    "First home": 3.652,
+    "Investor": 2.315,
+    "Rural and lifestyle": 2.469,
+    "Variable owner-occupier": 1.337
    },
    "graded_as": "Supplementary Questions 4",
    "id": "R4",
@@ -1199,28 +1353,28 @@
    "partly_share": 0.5,
    "passes": {
     "careful": {
-     "Construction and land": 2.935,
-     "Eastlake legacy": 1.941,
-     "First home": 3.214,
-     "Investor": 2.153,
-     "Rural and lifestyle": 2.457,
-     "Variable owner-occupier": 1.401
+     "Construction and land": 3.001,
+     "Eastlake legacy": 1.66,
+     "First home": 3.275,
+     "Investor": 2.236,
+     "Rural and lifestyle": 2.258,
+     "Variable owner-occupier": 1.481
     },
     "quick": {
-     "Construction and land": 2.489,
+     "Construction and land": 2.723,
      "Eastlake legacy": 3.842,
-     "First home": 4.293,
-     "Investor": 1.978,
-     "Rural and lifestyle": 2.89,
+     "First home": 4.057,
+     "Investor": 2.187,
+     "Rural and lifestyle": 2.403,
      "Variable owner-occupier": 1.245
     },
     "thorough": {
-     "Construction and land": 2.574,
-     "Eastlake legacy": 3.147,
-     "First home": 3.49,
-     "Investor": 2.278,
-     "Rural and lifestyle": 2.854,
-     "Variable owner-occupier": 1.314
+     "Construction and land": 2.612,
+     "Eastlake legacy": 2.906,
+     "First home": 3.652,
+     "Investor": 2.315,
+     "Rural and lifestyle": 2.469,
+     "Variable owner-occupier": 1.337
     }
    },
    "precedent": [
@@ -1232,8 +1386,8 @@
   {
    "bands": {
     "predicted": [
-     33,
-     43
+     55,
+     65
     ]
    },
    "depends": [
@@ -1241,9 +1395,9 @@
    ],
    "figure": "first_miss_check",
    "golden": {
-    "n": 148,
-    "observed": 38,
-    "predicted": 35.9
+    "n": 215,
+    "observed": 60,
+    "predicted": 56.1
    },
    "graded_as": "Step-by-Step sub-step (no criterion)",
    "id": "R5",
@@ -1251,15 +1405,15 @@
    "name": "the first-miss check",
    "passes": {
     "careful": {
-     "predicted": 90.7
+     "predicted": 130.7
     },
     "quick": {
-     "predicted": 90.7
+     "predicted": 130.7
     },
     "thorough": {
-     "n": 148,
-     "observed": 38,
-     "predicted": 35.9
+     "n": 215,
+     "observed": 60,
+     "predicted": 56.1
     }
    },
    "precedent": [
@@ -1360,7 +1514,7 @@
     "First home: top up",
     "Construction and land: top up",
     "Investor: release",
-    "Rural and lifestyle: release",
+    "Rural and lifestyle: hold",
     "Eastlake legacy: release"
    ],
    "name": "whole route: rigorous"
@@ -1371,7 +1525,7 @@
     "First home: top up",
     "Construction and land: top up",
     "Investor: top up",
-    "Rural and lifestyle: release",
+    "Rural and lifestyle: hold",
     "Eastlake legacy: top up"
    ],
    "name": "whole route: generous"
@@ -1393,7 +1547,7 @@
     "First home: top up",
     "Construction and land: top up",
     "Investor: release",
-    "Rural and lifestyle: release",
+    "Rural and lifestyle: hold",
     "Eastlake legacy: release"
    ],
    "name": "whole route: hedge"
@@ -1416,7 +1570,7 @@
     "Construction and land: top up",
     "Investor: hold",
     "Rural and lifestyle: release",
-    "Eastlake legacy: hold"
+    "Eastlake legacy: release"
    ],
    "name": "whole route: hedge:half the signal taken"
   },
