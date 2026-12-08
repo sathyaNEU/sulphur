@@ -930,6 +930,44 @@
   "Pinnacle 1",
   "Turkey Creek 2"
  ],
+ "entered times": {
+  "at the entered time": 0,
+  "at the performed time": 51,
+  "breaker customer-minutes": {
+   "Ash Creek 1": 597313,
+   "Ash Creek 2": 91676,
+   "Cienega 2": 123941,
+   "Mesquite Flat 2": 254165,
+   "Sand Tank 2": 168338
+  },
+  "entered later, median minutes": 8.8,
+  "list": [
+   "Ash Creek 1",
+   "Mesquite Flat 2",
+   "Pinnacle 1",
+   "Sand Tank 2",
+   "Turkey Creek 2"
+  ],
+  "lockouts' breaker closes": 51,
+  "saidi": {
+   "Ash Creek 1": 570.9,
+   "Ash Creek 2": 246.7,
+   "Cienega 1": 260.2,
+   "Cienega 2": 260.8,
+   "Mesquite Flat 1": 171.9,
+   "Mesquite Flat 2": 570.9,
+   "Pinnacle 1": 336.8,
+   "Pinnacle 2": 118.0,
+   "Sand Tank 1": 196.7,
+   "Sand Tank 2": 321.5,
+   "Turkey Creek 1": 192.1,
+   "Turkey Creek 2": 330.0
+  }
+ },
+ "gaps on the year": {
+  "outages": 1489,
+  "starts 00:00 to 05:00": 0.045
+ },
  "ledger list": [
   "Ash Creek 1",
   "Cienega 1",
@@ -1254,7 +1292,7 @@
    ]
   },
   "step 2: calls to thirds": {
-   "inside": 4,
+   "inside": 5,
    "list": [
     "Ash Creek 1",
     "Mesquite Flat 2",
@@ -3280,7 +3318,7 @@
    "Ash Creek 1": {
     "band": [
      443,
-     485
+     500
     ],
     "golden": 457,
     "id": "banks_AshCreek1",
@@ -3334,7 +3372,7 @@
    },
    "Mesquite Flat 2": {
     "band": [
-     1067,
+     1035,
      1185
     ],
     "golden": 1100,

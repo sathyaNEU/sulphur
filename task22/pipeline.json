@@ -1,11 +1,11 @@
 {
  "task": "task22",
- "status": "BUILD",
+ "status": "READY",
  "domain": "energy-systems-utilities",
  "subdomain": "grid-reliability-outage-analysis",
  "objective": "etl",
- "stage": 4,
- "stage_name": "check",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-08",
  "doctrine": "throughout",
  "call": "Ash Creek 1, Mesquite Flat 2, Pinnacle 1 and Turkey Creek 2 go on the 2027 worst-performing-circuit list (SAIDI 469.1, 460.6, 336.8 and 330.0 minutes for the reporting year October 2025 to September 2026, against 300); Cienega 1 (260.2) and Cienega 2 (258.7), which the outage ledger lists, stay off",
@@ -32,7 +32,7 @@
   "audit_note": "five rivals the record rejects still file the golden's list alone (calls over share, calls floored, calls to thirds for step 2; the rate at the call's hour at 24 and 36 hour caps for step 3), each on 1 to 6 of its step's 12 figures; 24 of 124 crude pairs file the list and earn 45"
  },
  "duplicate_check": {
-  "heart": "WARN only, no BLOCK (2026-12-08): three_rules.strategy_risk, repeat.deliverables against task31, three skeleton.house_lesson, skeleton.house_shell (set_over_threshold); answered in the note's Template check and Frontier check",
+  "heart": "WARN only, no BLOCK (2026-12-08, the final cut): three_rules.strategy_risk, repeat.deliverables against task34, skeleton.house_lesson (three lessons), skeleton.house_shell (set_over_threshold); answered in the note's Template check and Frontier check",
   "nearest": "task32 v1 by driver (0.07), task33 by lesson, task13 by setting; skeleton severity none"
  },
  "leak": {
@@ -60,7 +60,24 @@
     "the first-report clock quoted beside the gaps pin (done in the Combine)"
    ]
   },
-  "pass2": null
+  "pass2": {
+   "date": "2026-12-08",
+   "mode": "determinism (Holistic Audit v6, Step 0, Part A, Part B), licensed because the pack moved",
+   "verdict": "DETERMINISTIC",
+   "disposition": "FIX_NOW",
+   "correctness": "correct",
+   "decision_reproduces": "yes",
+   "determinism": "pinned, no unpinned forks; 24 forks run",
+   "findings": [
+    "step 2 bands: Ash Creek 1 widened to 443 to 500 and Mesquite Flat 2 to 1,035 to 1,185 (the judge's own fit 481 and 1,067; stray 0.001 gives Ash Creek 1 496; hard classes give Mesquite Flat 2 1,041 to 1,048); step 2 graded on ten or more of the twelve inside, as step 3 is; no wrong route gains (calls to thirds 5 of 12)",
+    "box: the switching log's entered times (Sand Tank 2 321.5, filing five; SCADA closes all 51 locked-out breakers at the performed times) and only the laterals that called (Pinnacle 1 276.8, filing three; 0.560 of 1,238 dark small laterals called by 90 minutes) folded into the first wrong approach, the form taking one or two; their pins also in steps 1 and 2",
+    "Combine 4: the mean-gap route's Pinnacle 1 at 301.8 (the judge's 299.8), within two minutes of the line, and its 00:00 to 05:00 share on both bases (0.045 of the year's 1,489 starts, 0.023 of the archive's 6,385 small outages)"
+   ],
+   "notes": [
+    "margins thin, a note only: Turkey Creek 2 322.4 to 342.6, Pinnacle 1 326.0 to 350.9 across the defensible variants",
+    "no third judge: answer-block edits only"
+   ]
+  }
  },
  "paper_pair": 30.0,
  "effort": {
@@ -203,7 +220,7 @@
    "note": "architecture 4 drawn on a new world (a rural electric cooperative's outage records conformed to SAIDI by circuit): CORE PASS level 4 and AUDIT PASS at seed 22401; DESIGN_NOTE.md rewritten, card v4 registered, prompt.txt drafted"
   }
  ],
- "resume": "stage 4: the judge's FIX_NOW made in one pass (blocks, bands, the box, the golden workbook's method sheet) with the pack rebuilt for the cause-code change; gates.py --full 0 FAIL; one re-judge licensed because the pack moved (the ledger's cause column), then stage 5",
+ "resume": "READY: the author rewrites the prompt in their own words (voice-check.py task22 --rewrite), uploads prompt.txt and target.zip, generates the two runs, and runs /triage-runs task22",
  "approved": null,
  "submitted": null,
  "portal": {
@@ -226,10 +243,15 @@
  },
  "gates": {
   "date": "2026-12-08",
-  "full": "PASS task22: 14 gates, 0 FAIL, 3 WARN (precut level 4; leak REVIEW 9 lines for the reader; heart WARN only: strategy risk, deliverables csv+xlsx against task34, house lesson)",
+  "full": "PASS task22: 14 gates, 0 FAIL, 3 WARN on the final cut (precut level 4; leak REVIEW, the same 9 lines ruled, 88 golden figures swept; heart WARN only: strategy risk, deliverables csv+xlsx against task34, house lessons)",
   "checks": "130 assertions, 0 FAIL",
   "verify": "35 checks, 0 FAIL",
-  "rebuild": "two builds byte-identical",
-  "containers": "PASS 0 FAIL 0 WARN on target/, golden/, target.zip and golden.zip"
+  "rebuild": "two builds byte-identical; target.zip re-cut from the final rebuild byte-identical to the one the judge's second pass audited",
+  "containers": "PASS 0 FAIL 0 WARN on target/, golden/, target.zip and golden.zip, the last command before the READY commit",
+  "zips": {
+   "target.zip": "e48db5d0f533a1e8da97b0fb6f049b5a",
+   "golden.zip": "6fc851202ca969e76c097454073a6497",
+   "prompt.txt": "bf290893c28acc3dc75e6a4d4b7f20f4"
+  }
  }
 }

@@ -93,7 +93,7 @@ def stated_band(g, lo, hi, up=0.03):
 # (Mesquite Flat 2 1,182; Pinnacle 1 2,637 and 2,697), repeat outage reports counted (Turkey Creek 2 277), and a
 # margin under the most likely out-set (Cienega 1) and over the stray rate at 0.005 (Sand Tank 1).
 UPPER_FLOOR = {"1": 0.03, "2": 0.03, "3": 0.07}
-EDGES = {"2": {"Ash Creek 1": (None, 485), "Mesquite Flat 2": (None, 1185), "Pinnacle 1": (None, 2700),
+EDGES = {"2": {"Ash Creek 1": (None, 500), "Mesquite Flat 2": (1035, 1185), "Pinnacle 1": (None, 2700),
                "Turkey Creek 2": (None, 277), "Cienega 1": (1450, None), "Sand Tank 1": (None, 565)}}
 
 
@@ -498,6 +498,43 @@ def main():
                                                                 r1(np.percentile(tot[:, tk], 95))],
                                    "over the line": r3(float((tot[:, tk] > LINE).mean())),
                                    "lists on the draws' medians": listed(G, np.median(tot, 0))}
+
+    # ------------------------------------------------------------------ step 1 on the switching log's entered times
+    # (the judge's second pass, 2026-12-08: a reading that moves the call, ruled out by SCADA's own close times)
+    A = reader.read(target, dict(FILES), mess=["entered"])
+    x = saidi("golden", "golden", A["S_GOLD"])
+    from openpyxl import load_workbook
+    sc = {}
+    for r in rows(os.path.join(target, FILES["scada"])):
+        if r["status"] == "CLOSE":
+            sc.setdefault(r["point"], set()).add(r["event_time_mst"])
+    steps_ = []
+    wb = load_workbook(os.path.join(target, FILES["switching"]), read_only=True)
+    for ws in wb.worksheets:
+        hdr = None
+        for r in ws.iter_rows(values_only=True):
+            if hdr is None:
+                hdr = list(r) if r and r[0] == "Order" else None
+                continue
+            if r[0] is not None:
+                steps_.append(dict(zip(hdr, r)))
+    wb.close()
+    stamp = lambda t: t.strftime("%Y-%m-%d %H:%M:%S")
+    lock = {d["Order"] for d in steps_ if d["Operation"] == "LOCKOUT"}
+    closes = [d for d in steps_ if d["Order"] in lock and str(d["Device"]).endswith("-CB") and d["Operation"] == "CLOSE"]
+    assert len(closes) == len(lock)
+    fig["entered times"] = {
+        "saidi": {NAMES[c]: r1(x[c]) for c in range(NC)}, "list": listed(G, x),
+        "breaker customer-minutes": {NAMES[c]: r0(A["S_GOLD"][c]) for c in range(NC) if A["S_GOLD"][c] > 0},
+        "lockouts' breaker closes": len(closes),
+        "at the performed time": sum(stamp(d["Performed (MST)"]) in sc.get(d["Device"], ()) for d in closes),
+        "at the entered time": sum(stamp(d["Entered (MST)"]) in sc.get(d["Device"], ()) for d in closes),
+        "entered later, median minutes": r1(float(np.median([(d["Entered (MST)"] - d["Performed (MST)"]).total_seconds()
+                                                             / 60.0 for d in closes])))}
+    og = G["own_gap"]
+    fig["gaps on the year"] = {"outages": len(G["F_RY"]),
+                               "starts 00:00 to 05:00": r3(G["block_share"](np.array(
+                                   [G["EV"][i]["created"] - og(i) for i in G["F_RY"]]))[0])}
 
     # ------------------------------------------------------------------ v6 prices on the pack
     prices = {"golden": price("golden", "golden"), "S1": price("face", "golden"), "S2": price("golden", "recorded"),

@@ -93,6 +93,9 @@ def main():
     gaps = test("rivals", "step 3: gaps", "starts the rule implies")
     hour36 = test("rivals", "step 3: rate at the call's hour, cap 36h", "starts the rule implies")
     small = tests["first reports of one to three services"]
+    sg_ = tests["small laterals inside 90 minutes"]
+    ent = FIG["entered times"]
+    gy = FIG["gaps on the year"]
     ratio = FIG["ledger over conformed, fuse and transformer customer-minutes"]
     lo = FIG["steps left out"]
     pert = {p["input"]: p for p in FIG["perturbations"]}
@@ -128,7 +131,7 @@ def main():
     w("1. Customer-minutes from substation breaker lockouts, %s, by home circuit (each figure inside its band):" % YEAR)
     w("   a. On the list: %s." % sentence("1", True))
     w("   b. Off the list: %s." % sentence("1", False))
-    w("2. Customers interrupted by line recloser lockouts, %s, by circuit (each figure inside its band):" % YEAR)
+    w("2. Customers interrupted by line recloser lockouts, %s, by circuit (ten or more of the twelve inside their bands):" % YEAR)
     w("   a. On the list: %s." % sentence("2", True))
     w("   b. Off the list: %s." % sentence("2", False))
     w("3. Customer-minutes from fuse and transformer outages, %s, by circuit (ten or more of the twelve inside their bands):" % YEAR)
@@ -152,8 +155,11 @@ def main():
           num(asm["fuse and transformer tickets in the reporting year"])))
     w("2. The ledger puts a breaker ticket's whole as-built count on the breaker's circuit until its restored time: "
       "Ash Creek 1 %s customer-minutes and Ash Creek 2 none. Replayed each lockout from its trip in `%s` on the "
-      "performed (not entered) times of `%s`: each line section's services are out until the step that restored "
-      "that section." % (num(st["1"]["Ash Creek 1"]["ledger"]), SCADA, SWITCH))
+      "performed (not entered) times of `%s`, the times SCADA's own breaker closes carry (on all %d of the "
+      "archive's lockouts the close is at the performed time, none at the entered, which runs a median %s minutes "
+      "later): each line section's services are out until the step that restored that section." % (
+          num(st["1"]["Ash Creek 1"]["ledger"]), SCADA, SWITCH, ent["lockouts' breaker closes"],
+          num(ent["entered later, median minutes"], 1)))
     w("3. Charged every service to the circuit it is normally fed from on `%s` (Policy %d section 3), so a circuit "
       "riding its sister's breaker for station work carries its own services' minutes, not the breaker's circuit." % (
           MODEL, FIG["policy"]))
@@ -170,9 +176,11 @@ def main():
       "without the substation prefix), by lateral, a lateral's services being its active services in the customer "
       "file. Every service out fails on that record: laterals of %d services or more behind a locked-out bank made no "
       "call %s times where all-out predicts %s at the rate the calling laterals show (their calls over their "
-      "services)." % (
+      "services). Counting only the laterals that called fails the other way: of small laterals (%d to %d services) dark %d "
+      "minutes or more after a SCADA-timed trip, %s of %s had called by then." % (
           FIG["bank lockouts in the archive"], CALLS, conv["big lateral"], num(face["rival"]),
-          num(face["record"], 1)))
+          num(face["record"], 1), conv["small laterals"][0], conv["small laterals"][1], conv["small lateral minutes"],
+          num(sg_["record"], 3), num(sg_["laterals"])))
     w("3. Fitted, circuit by circuit, each lateral's phase class and each lockout's out-set (the units that opened) from "
       "who called together: a lateral's calls Poisson in its services at the lockout's own rate when out (its calls "
       "over the services on the laterals the out-set puts out), stray calls at %s a service when not; a prior of %s, "
@@ -192,8 +200,8 @@ def main():
           u["one"], u["two"], u["three"], num(tests["like pairs"]["differ"], 3), tests["like pairs"]["pairs"],
           conv["pair overlap"], conv["pair differ per cent"], num(tests["like pairs"]["limit"], 2),
           num(third_phase["rival"], 3), num(third_twice["rival"], 3)))
-    w("5. Result: customers interrupted by line recloser lockouts, %s: on the list, %s; off the list, %s." % (
-        YEAR, sentence("2", True), sentence("2", False)))
+    w("5. Result: customers interrupted by line recloser lockouts, %s: on the list, %s; off the list, %s; at least "
+      "ten of the twelve inside their bands." % (YEAR, sentence("2", True), sentence("2", False)))
     w("")
     # ---------------------------------------------------------------- step 3
     w("**Independent step 3: customer-minutes from fuse and transformer outages, from the loss of supply**")
@@ -228,11 +236,12 @@ def main():
       "services) dark %d minutes or more after a SCADA-timed trip, the share that had called by then, %s predicted "
       "against %s (%s laterals). The "
       "outage's own mean gap between its services' first calls as the wait (none where one service called) put %s of "
-      "starts from %s against the faults' %s." % (
+      "those outages' starts from %s (%s of the year's %s) against the faults' %s." % (
           num(small["outages"]), num(small["golden"][0], 3), hr["small hours"], num(small["record"][0], 3),
           num(tests["held-out year"]["ratio"], 4), conv["small laterals"][0], conv["small laterals"][1],
           conv["small lateral minutes"], num(sg["golden"], 3), num(sg["record"], 3), num(sg["laterals"]),
-          num(gaps["rival"], 3), hr["small hours"], num(gaps["record"], 3)))
+          num(gaps["rival"], 3), hr["small hours"], num(gy["starts 00:00 to 05:00"], 3), num(gy["outages"]),
+          num(gaps["record"], 3)))
     w("5. Result: customer-minutes from fuse and transformer outages, %s: on the list, %s; off the list, %s; at least "
       "ten of the twelve inside their bands." % (YEAR, sentence("3", True), sentence("3", False)))
     w("")
@@ -264,12 +273,15 @@ def main():
     w("4. No other list survives. The ledger's index fails the checks in the steps, and so do the two one-step fixes: "
       "a third of the bank's count (Pinnacle 1 %s, filing %s) leaves %s of lockouts on no whole number of phases and "
       "%s below the laterals that called twice; the outage's own mean gap between calls as the wait (Turkey Creek 2 "
-      "%s, filing %s) puts %s of starts from %s against the faults' %s, where first reports of one to three services "
-      "fall %s." % (
+      "%s, with Ash Creek 1 and Mesquite Flat 2 over the line and Pinnacle 1 at %s, within two minutes of it) puts %s "
+      "of the year's %s "
+      "starts from %s (%s of the outages first reported by one to three services) against the faults' %s, where "
+      "those first reports fall %s." % (
           route_saidi("routes", "one fact S1", "Pinnacle 1"), says(FIG["routes"]["one fact S1"]["list"]),
           num(third_phase["rival"], 3), num(third_twice["rival"], 3),
-          route_saidi("routes", "one fact S2", "Turkey Creek 2"), says(FIG["routes"]["one fact S2"]["list"]),
-          num(gaps["rival"], 3), hr["small hours"], num(gaps["record"], 3), num(small["record"][0], 3)))
+          route_saidi("routes", "one fact S2", "Turkey Creek 2"), route_saidi("routes", "one fact S2", "Pinnacle 1"),
+          num(gy["starts 00:00 to 05:00"], 3), num(gy["outages"]), hr["small hours"], num(gaps["rival"], 3),
+          num(gaps["record"], 3), num(small["record"][0], 3)))
     w("5. Two cruder routes that land the four on figures outside their bands fail the checks too: customers out from "
       "call volume over a calling share (Cienega 1 %s; like pairs differ at %s) and the wait at the calling rate of "
       "the hour the call came (Turkey Creek 2 %s; starts from %s at %s against the faults' %s)." % (
@@ -319,16 +331,23 @@ def main():
           3, num(fw["largest per cent off"], 1)))
     w("")
     w("Tempting wrong approaches")
-    w("1. The outage ledger's counts and starts, the index as the outage system reports it (with or without the "
-      "switching log replayed): Cienega 1 SAIDI %s, Cienega 2 %s, Turkey Creek 2 %s, filing %s. Ruled out by Policy "
-      "%d, quoted: customers interrupted is \"the number of services that lost supply\" and duration is \"measured from "
-      "the loss of supply at the service\"; and by two data checks: laterals of %d services or more made no call %s "
-      "times where all-out, at the calling laterals' rate, predicts %s, and %s of first reports of one to three "
-      "services fall from %s against the faults' %s." % (
+    w("1. A record read at face value: the outage ledger's counts and starts, the index as the outage system reports "
+      "it (with or without the switching log replayed): Cienega 1 SAIDI %s, Cienega 2 %s, Turkey Creek 2 %s, filing "
+      "%s; the switching log's entered times in place of its performed times: Sand Tank 2 %s, filing %s; or only the "
+      "services on the laterals that called counted out on a bank lockout: Pinnacle 1 %s, filing %s. Ruled out by "
+      "Policy %d, quoted: customers interrupted is \"the number of services that lost supply\" and duration is "
+      "\"measured from the loss of supply at the service\"; and by the records' own checks: laterals of %d services or "
+      "more made no call %s times where all-out, at the calling laterals' rate, predicts %s; %s of first reports of "
+      "one to three services fall from %s against the faults' %s; SCADA closes all %d of the archive's locked-out "
+      "breakers at the log's performed times and none at its entered; and only %s of %s small laterals dark %d "
+      "minutes or more after a SCADA-timed trip had called by then." % (
           route_saidi("routes", "reflex", "Cienega 1"), route_saidi("routes", "reflex", "Cienega 2"),
-          route_saidi("routes", "reflex", "Turkey Creek 2"), says(FIG["ledger list"]), FIG["policy"],
-          conv["big lateral"], num(face["rival"]), num(face["record"], 1), num(small["record"][0], 3),
-          hr["small hours"], num(small["faults"][0], 3)))
+          route_saidi("routes", "reflex", "Turkey Creek 2"), says(FIG["ledger list"]),
+          num(ent["saidi"]["Sand Tank 2"], 1), says(ent["list"]),
+          route_saidi("rivals", "step 2: callers", "Pinnacle 1"), says(FIG["rivals"]["step 2: callers"]["list"]),
+          FIG["policy"], conv["big lateral"], num(face["rival"]), num(face["record"], 1), num(small["record"][0], 3),
+          hr["small hours"], num(small["faults"][0], 3), ent["lockouts' breaker closes"], num(sg_["record"], 3),
+          num(sg_["laterals"]), conv["small lateral minutes"]))
     pt_ = FIG["starts at a point of the posterior"]
     dj = FIG["starts drawn jointly"]
     w("2. Each outage dated at the median or the most likely point of its start's posterior instead of its mean, the "
@@ -347,7 +366,7 @@ def main():
           num(dj["median"], 1), num(dj["5th and 95th percentiles"][0], 1), num(dj["5th and 95th percentiles"][1], 1),
           FIG["line"], num(dj["over the line"], 3)))
     text = "\n".join(out) + "\n"
-    assert "—" not in text and "–" not in text
+    assert "\u2014" not in text and "\u2013" not in text
     with open(os.path.join(TASK, "submission.md"), "w", encoding="utf-8") as f:
         f.write(text)
     print("wrote submission.md, %d characters" % len(text))
