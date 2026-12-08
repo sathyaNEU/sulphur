@@ -39,7 +39,14 @@ SPEC_TOL = 0.01                 # the counters' filed bench tolerance: single-fi
 # ----------------------------------------------------------------------------------------------- counters world
 BANDS = [("am", 85, 0.234), ("mid", 40, 0.416), ("pm", 70, 0.234), ("eve", 16, 0.116)]
 MIRROR = {0: 2, 1: 1, 2: 0, 3: 3}
-TYPES = [dict(doors=2, sev=1.35), dict(doors=2, sev=1.0), dict(doors=3, sev=1.0), dict(doors=4, sev=0.7)]
+TYPES = [dict(doors=2, sev=1.35, seats=40, cap=75), dict(doors=2, sev=1.0, seats=40, cap=75),
+         dict(doors=3, sev=1.0, seats=36, cap=72), dict(doors=4, sev=0.7, seats=57, cap=108)]
+# the operator's planning load (mean peak load per trip the service plan schedules to): about 1.4 seats a place
+PLAN_LOAD = {"40ft": 55.0, "60ft": 80.0}
+ARTIC_ROUTES = 4                 # the heaviest routes run the articulated buses in the peaks; off-peak a 40 ft fills in
+ARTIC_OFF = 0.65                 # the articulated share of an articulated route's off-peak trips
+ARTIC_LOAN = 0.5                 # what is left of a lighter route's drawn articulated share (spare buses interlined)
+MIX_FLOOR = 0.06                 # a depot runs a type on a route at a real share or not at all
 KN = np.array([2.0, 4.0, 7.0, 11.0, 16.0, 24.0])
 
 
@@ -70,9 +77,11 @@ def counters_world(seed, trips_year=7000, months=12, off_ratio=1.25, sev_sd=0.25
     vtype = r.choice(4, V, p=[0.25, 0.3, 0.3, 0.15])
     vsev = np.array([TYPES[t]["sev"] for t in vtype]) * r.lognormal(0, sev_sd, V)
     vdoors = np.array([TYPES[t]["doors"] for t in vtype])
-    cells = []
+    vcap = np.array([TYPES[t]["cap"] for t in vtype])
+    # each route's origin-destination pattern by direction and band
+    ODP = {}
     for k, Rt in enumerate(routes):
-        S = Rt["S"]; w_res = Rt["base"]; w_hub = Rt["hub"] * 6.0 + 0.15 * Rt["base"]; sch = Rt["school"]
+        w_res = Rt["base"]; w_hub = Rt["hub"] * 6.0 + 0.15 * Rt["base"]; sch = Rt["school"]
         P0 = {}
         for b in range(4):
             if b == 0:
@@ -89,14 +98,56 @@ def counters_world(seed, trips_year=7000, months=12, off_ratio=1.25, sev_sd=0.25
                 else:
                     Pm = P0[MIRROR[b]] * np.outer(Rt["oneway"], 1 / Rt["oneway"]); P = Pm.T[::-1, ::-1]; P = P / P.sum()
                     mu_d = BANDS[MIRROR[b]][1]
-                T = int(trips_year * sh)
-                N = r.poisson(mu_d * Rt["mu"] * r.lognormal(0, 0.25, T))
+                prof = np.cumsum(P.sum(1) - P.sum(0)).max()    # the peak load as a share of a trip's riders
+                ODP[(k, d, b)] = (P, mu_d, sh, prof)
+    # the service plan: the heaviest routes run the articulated buses (a 3-door 40 ft fills in), the rest the 40 ft
+    # fleet in the mix each depot runs; each cell's trips are set so the mean peak load per trip stays under the
+    # planning load of the vehicle the route is planned on, the riders spread over the added trips
+    heavy = [max(ODP[(k, d, b)][1] * routes[k]["mu"] * ODP[(k, d, b)][3] for d in (0, 1) for b in range(4)) for k in range(16)]
+    artic = set(np.argsort(heavy)[::-1][:ARTIC_ROUTES].tolist())
+    for k, Rt in enumerate(routes):
+        Rt["tmix_drawn"] = Rt["tmix"]
+        Rt["artic"] = k in artic
+        small = np.r_[np.where(Rt["tmix"][:3] < MIX_FLOOR, 0.0, Rt["tmix"][:3]), 0.0]; small /= small.sum()
+        if k in artic:
+            off = ARTIC_OFF * np.eye(4)[3] + (1 - ARTIC_OFF) * small
+            Rt["tmix_band"] = [np.eye(4)[3] if b in (0, 2) else off for b in range(4)]
+        else:
+            m = Rt["tmix"] * np.r_[1.0, 1.0, 1.0, ARTIC_LOAN]; m = np.where(m < MIX_FLOOR, 0.0, m)
+            Rt["tmix_band"] = [m / m.sum()] * 4
+        Rt["tmix"] = sum(sh * Rt["tmix_band"][b] for b, (nm, mu, sh) in enumerate(BANDS))   # the year's mix of trips
+    plan_t = {}
+    cells = []
+    for k, Rt in enumerate(routes):
+        S = Rt["S"]; pl = PLAN_LOAD["60ft" if Rt["artic"] else "40ft"]
+        for d in (0, 1):
+            for b, (nm, mu, sh) in enumerate(BANDS):
+                P, mu_d, sh, prof = ODP[(k, d, b)]
+                T0 = int(trips_year * sh)
+                lam = mu_d * Rt["mu"] * np.exp(0.25 ** 2 / 2)        # riders a trip carries on average at the base trips
+                s = max(1.0, lam * prof / pl)
+                T = int(np.ceil(T0 * s)); plan_t[(k, d, b)] = (T0, T)
+                N = r.poisson(mu_d * Rt["mu"] * (T0 / T) * r.lognormal(0, 0.25, T))
                 OD = r.multinomial(N, P.ravel()).reshape(T, S, S)
-                bt = OD.sum(2); at = OD.sum(1)
-                tp = r.choice(4, T, p=Rt["tmix"])
+                tp = r.choice(4, T, p=Rt["tmix_band"][b])
                 veh = np.empty(T, int)
                 for t in range(4):
                     m = tp == t; pool = np.flatnonzero(vtype == t); veh[m] = r.choice(pool, m.sum())
+                # riders beyond the bus's capacity at a stop are left behind there and are not carried
+                cap = vcap[veh]; aboard = np.zeros(T)
+                for i in range(S):
+                    aboard = aboard - OD[:, :i, i].sum(1)
+                    on_i = OD[:, i, :].sum(1); room = np.maximum(cap - aboard, 0)
+                    over = on_i > room
+                    if over.any():
+                        keep = np.where(over, room / np.maximum(on_i, 1), 1.0)
+                        OD[over, i, :] = r.binomial(OD[over, i, :], keep[over][:, None])
+                        on_i = OD[:, i, :].sum(1)
+                        while (on_i > room).any():          # the thinning is drawn: trim the rare trip still over
+                            j = np.flatnonzero(on_i > room)[0]; dst = np.flatnonzero(OD[j, i, :])[0]
+                            OD[j, i, dst] -= 1; on_i[j] -= 1
+                    aboard = aboard + on_i
+                bt = OD.sum(2); at = OD.sum(1)
                 x = (at + bt) / vdoors[veh][:, None]
                 p_on = np.clip(vsev[veh][:, None] * phi(x), 0, 0.6)
                 p_off = np.clip(off_ratio * vsev[veh][:, None] * phi(x), 0, 0.7)
@@ -114,7 +165,7 @@ def counters_world(seed, trips_year=7000, months=12, off_ratio=1.25, sev_sd=0.25
                                           doors=TYPES[t]["doors"]))
     # a corridor is two routes; routes are paired by how heavily they load, and the pairs named in a fixed shuffle
     rank = np.argsort(np.argsort([Rt["mu"] for Rt in routes])); corr = r.permutation(R)[rank // 2]
-    return dict(cells=cells, routes=routes, corr=corr)
+    return dict(cells=cells, routes=routes, corr=corr, plan_trips=plan_t)
 
 
 def basis(x, kn=KN):

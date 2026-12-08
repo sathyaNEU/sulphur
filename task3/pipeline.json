@@ -12,23 +12,23 @@
  "loops": 0,
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the organisation's systems and the world's process",
  "resume": "/build task3 from 3",
- "call": "fund the 2027 fare inspection program on Ashby, Brook, Garrow and Holt; not on Dunmore, Calder, Elm or Fenner",
+ "call": "fund the 2027 fare inspection program on Ashby, Brook, Calder and Garrow; not on Dunmore, Elm, Fenner or Holt",
  "core": {
   "exit": 0,
   "last_line": "CORE PASS level 4  task3",
   "date": "2026-12-08",
   "seed": 3301,
   "rows": "corelib 34 PASS, 0 FAIL",
-  "md5": "c099e2f9a313948667c32e7bd838b416",
-  "output_md5": "c5dcfb679323a63ed03f6fdd4cce39ed",
+  "md5": "fd0becf8ea80b4ed19344ecf12e602ee",
+  "output_md5": "20709e8db70a7b95cc5f99bebb1d6012",
   "spec": "2026-12-07 (v6): three independent steps, two hard",
   "stumps": {
-   "SB": "door counters' miss by load on the door, closed on the trip balance; step 1 (hard); opens Holt",
+   "SB": "door counters' miss by load on the door, closed on the trip balance; step 1 (hard); opens Ashby",
    "SE": "the no-fare rate read with no inspector about, from a joint fit of dress, stop order and hours; step 2 (hard); opens Garrow"
   },
   "steps": {
-   "S1": "hard, SB, share 27.5: boardings 2026 by corridor, thousand (Ashby 1815, Brook 1483, Calder 1101, Dunmore 1604, Elm 1262, Fenner 1177, Garrow 1305, Holt 1982); one-fact shortcut (the larger side) keeps 0 of 8, files ABG",
-   "S2": "hard, SE, share 27.5: no-fare rate with no inspector about by corridor, per cent, bands weighted by recorded boardings (Ashby 16.43, Brook 14.65, Calder 8.37, Dunmore 5.57, Elm 6.29, Fenner 5.23, Garrow 11.09, Holt 6.07); one-fact shortcut (the network factor weighted by boardings) keeps 3 of 8, files ABCG",
+   "S1": "hard, SB, share 27.5: boardings 2026 by corridor, thousand (Ashby 1585, Brook 1294, Calder 1093, Dunmore 1466, Elm 1175, Fenner 1798, Garrow 1250, Holt 1967), bands at the 3 per cent floor or wider; one-fact shortcut keeps 12 per cent of the step",
+   "S2": "hard, SE, share 27.5: no-fare rate with no inspector about by corridor, per cent, bands weighted by recorded boardings (Ashby 7.93, Brook 20.76, Calder 21.51, Dunmore 5.88, Elm 7.19, Fenner 3.15, Garrow 11.37, Holt 5.03); one-fact shortcut (the network factor weighted by boardings) keeps 12 per cent of the step, lands Garrow and drops Ashby at 204.1 against 204.8",
    "S3": "demanding, no stump, share 20: the 2027 factor by corridor from the plan's timetable changes on its Planning basis, exact (1.047, 1.048, 0.973, 0.993, 1.025, 1.033, 0.981, 1.004)"
   },
   "v6": {
@@ -37,29 +37,35 @@
    "S1 and S2 lost": 30,
    "reflex": 30,
    "rigorous": 30,
-   "generous": 40,
-   "calibrated": 40,
-   "cutoff": 33,
+   "generous": 37,
+   "calibrated": 37,
+   "cutoff": 30,
    "hedge": 30,
    "S3 lost alone": 82,
-   "generous, the largest corridor correction everywhere": 44,
+   "S1 and S3 lost": 40,
+   "S2 and S3 lost": 40,
+   "all three lost": 12,
+   "generous, weighted by checks": 44,
+   "generous, each condition's ratio multiplied": 40,
+   "generous, the largest corridor correction everywhere (a setting, not a run route; an upper bound)": 54,
    "each stump fixed alone": 58
   },
-  "battery": "1007 variants, one call: the cross of 36 admitted fits of the counter step (of 70 rebuilds tried) with 28 kept fits of the condition step (7 admitted and 21 banded, of 70; 42 refused), each rebuild sorted by a printed test; nearest approaches Holt 224.0 against 217.5 and Calder 185.2 against 189.0 (175.8 on the admitted rebuilds alone)",
-  "falsification": "closing gap plus type disagreement of the counter rows plus the condition profile of the check rows: the golden off the world's value by 0.78 per 100, every rival by 13 or more",
-  "nearest": "Holt 231.7 against a line of 217.5 (6.5 per cent over); Calder 168.5 against 189.0; battery nearest Holt 224.0 and Calder 185.2",
-  "seed_sweep": "seed 3301 and 8 of the 12 seeds 3302 to 3313 pass the re-rooted core; 3303, 3304 and 3311 fail on the counters' stump worth 2.4 to 2.8 times the family's spread and 3313 on a variant that moves the call (its generous route also earns 47 on v6), the same four as before the re-root; a report, not a stop",
+  "battery": "971 variants, one call: the cross of 36 admitted fits of the counter step (of 70 rebuilds tried) with 27 kept fits of the condition step (5 admitted and 22 banded, of 70; 43 refused), each rebuild sorted by a printed test; nearest approaches Ashby 215.2 against 204.8 (+5.1 per cent), Dunmore 182.7 against 195.3 (-6.5) and Holt 196.6 against 217.5 (-9.6)",
+  "falsification": "closing gap plus type disagreement of the counter rows plus the condition profile of the check rows: the golden off the world's value by 0.81 per 100, every rival by 12.8 or more",
+  "nearest": "Ashby 221.4 against a line of 204.8 (8.1 per cent over); Dunmore 175.4 against 195.3 (10.2 under); battery nearest Ashby 215.2, Dunmore 182.7",
+  "seed_sweep": "on the capacity world, 2 of the 4 seeds 3302 to 3305 pass (3303, 3305); 3302 fails on a variant that moves the call and on the counters' stump worth 1.4 times the family's spread, 3304 on a variant that moves the call; a report, not a stop",
   "previous": {
-   "date": "2026-12-07",
-   "md5": "08968ed3d0f3fdb1dd726646ec987cfa",
-   "rows": "corelib 33 PASS, 0 FAIL",
-   "note": "the READY cut's core, before the re-root"
-  }
+   "date": "2026-12-08",
+   "md5": "c099e2f9a313948667c32e7bd838b416",
+   "rows": "corelib 34 PASS, 0 FAIL",
+   "note": "the re-rooted core committed in 38e67e4, before the capacity re-draw"
+  },
+  "capacity": "mean peak load per trip, largest cell, true and recorded against capacity: 40 ft 2-door 60.4 and 56.9 of 75; 40 ft 3-door 59.7 and 56.7 of 72; 60 ft articulated 82.7 and 82.7 of 108 (committed world: 145 true, 114 recorded on a 75-place bus); capacities and planning loads not filed in the pack (Addendum 33)"
  },
  "precut": {
   "exit": 1,
   "date": "2026-12-08",
-  "last_line": "FAIL  task3: 123 checks, 1 FAIL, 2 WARN (the one FAIL is the effort row on the READY cut's generator/effort.json, which the build rewrites at stage 3 by Addendum 28; on a scratch copy with effort.json re-keyed to the three steps every effort.py row passes but the figures.json key the build also writes)"
+  "last_line": "FAIL  task3: 123 checks, 1 FAIL, 2 WARN (the effort row on the READY cut's generator/effort.json, rewritten by the build at stage 3)"
  },
  "prompt": {
   "voice_check": 0,
@@ -70,7 +76,7 @@
  },
  "card": {
   "file": ".claude/skills/fingerprint/cards/task3.json",
-  "guard": "check WARN, heart WARN, no BLOCK on 2026-12-08 after re-registering (weight refiled from hard-to-measure to modeling and role from finance_controller to programme_officer against heart's recency bans on task31 and task30)",
+  "guard": "heart WARN, no BLOCK on 2026-12-08 after the capacity re-draw (answer, stump, results, one-fact test and driver figures refreshed)",
   "registered": "2026-12-08"
  },
  "history": [
@@ -133,6 +139,10 @@
   {
    "date": "2026-12-08",
    "event": "re-rooted to the spec of 2026-12-07 by the architect: world, seed 3301, SB, SE, the 1,007-variant battery and the call kept; three independent steps (S1 boardings 2026, hard, SB; S2 no-fare rate with no inspector about, hard, SE; S3 the 2027 factor from the plan's timetable changes, demanding), 24 graded figures, lost fares the ungraded Combine; v6: two hard steps lost 30, reflex 30, rigorous 30, run routes 30 to 40; CORE PASS level 4; prompt rewritten to ask each step's result; card re-registered (modeling, programme_officer); service_plan_2027.xlsx, figures.json, the goldens, submission.md, effort.json and the assertions to be re-cut at stage 3 (Build brief Addendum 23 to 32); FAIL  task3: 123 checks, 1 FAIL, 2 WARN (the one FAIL is the effort row on the READY cut's generator/effort.json, which the build rewrites at stage 3 by Addendum 28; on a scratch copy with effort.json re-keyed to the three steps every effort.py row passes but the figures.json key the build also writes)"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "capacity re-draw by the architect: the service plan sets each cell's trips under a planning load (55 on a 40 ft bus, 80 on a 60 ft articulated), the heaviest four routes run the articulated buses, riders over capacity are left behind (capacities 75, 72 and 108 places, not filed); the largest true and recorded mean peak loads 60.4 and 56.9 of 75 and 82.7 and 82.7 of 108; the corridor names moved with the stream: SB opens Ashby, SE Garrow, the call Ashby, Brook, Calder and Garrow; v6: two hard steps lost 30, reflex 30, rigorous 30, run routes 37, 37, 30, 30; CORE PASS level 4, 34 rows; the whole pack re-cut at stage 3 (Build brief Addendum 33); FAIL  task3: 123 checks, 1 FAIL, 2 WARN"
   }
  ],
  "build": {
