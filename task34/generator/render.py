@@ -35,7 +35,7 @@ PROD_NAME = ["Standard variable, principal and interest, payments in advance fac
 CLASS_NAME = ["Metropolitan house", "Metropolitan unit", "Regional dwelling"]
 STATUS_NEW = {"cur": "CURR", "arr": "ARRS", "dft": "DFLT", "out": "PDOF"}
 STATUS_OLD = {"cur": "A", "arr": "B", "dft": "R", "out": "X"}
-RATE_MONTHS = list(range(1, 13)) + list(range(55, 60))
+RATE_MONTHS = [t for t in range(1, T + 1) if core.RATE[t - T0] != core.RATE[t - 1 - T0]]   # the rate-change months
 
 FILES = {
     "tape": "servicing_tape_2022_2026.csv",
@@ -758,7 +758,7 @@ def write_recoveries(P, path):
 
 # ---------------------------------------------------------------------------------- rates, index, codes, broker
 def write_rates(P, path):
-    rows = [("2019-01-01", "3.25")]
+    rows = [("2019-01-01", "%g" % core.RATE[0])]
     for t in RATE_MONTHS:
         rows.append((str(P.rate_day[t]), "%g" % core.RATE[t - T0]))
     pd.DataFrame(rows, columns=["effective_date", "variable_rate_pct"]).to_csv(path, index=False)

@@ -36,6 +36,7 @@ T0, T, H = -35, 60, 12
 INDEX_FROM = (2006, 1)                                      # the price index's first month
 IX0 = 156                                                   # January 2019 (t = T0) counted from January 2006
 CAP, CATCH = 24.0, 0.5                                      # the product terms: the cap and the arrangement
+OVER_CENTS = 0.02                                           # an instruction this far off an instalment is a choice
 # checks.py's mess-neutrality test (dataset-generation section 7.1, R2) reads the pack with one Layer 1 item mishandled:
 # "repeats_earlier" keeps the earlier of a loan-month's two tape rows; "former_dropped" drops every row keyed by an
 # Eastlake building-society number; "reversals_kept" leaves reversed postings live; "represented_missed" counts a
@@ -295,7 +296,14 @@ def read_recoveries(target, R):
                              np.where(sold, tot["DIN"].values, 0.0), np.where(sold, loss, 0.0)]).astype(float)
     info = {"cases": len(cs), "sales_settled": int(sold.sum()), "reinstated": int(cured.sum()),
             "open": int((~cured & ~sold).sum()), "postings": len(ps)}
-    return cases, info
+    # the clock a sale is timed on: the default-interest postings a case carries, and the days from default to the
+    # sale proceeds' posting
+    din_n = ps[ps["code"] == "DIN"].groupby("case_id").size().reindex(cs["case_id"].values).fillna(0).values
+    slp = ps[ps["code"] == "SLP"].groupby("case_id")["posting_date"].max().reindex(cs["case_id"].values)
+    days = (pd.to_datetime(slp.values, format="%Y-%m-%d") - pd.to_datetime(cs["default_date"].values,
+                                                                           format="%Y-%m-%d")).days.values
+    extra = {"din_postings": din_n.astype(int), "sale_days": np.where(sold, days, np.nan)}
+    return cases, info, extra
 
 
 def read_carried(target):
@@ -334,7 +342,7 @@ def build(target):
     info.update(i2)
     tval, vrec, pairs, i3 = read_valuations(target, R)
     info.update(i3)
-    cases, i4 = read_recoveries(target, R)
+    cases, i4, case_extra = read_recoveries(target, R)
     info.update(i4)
     info["register_loans"] = n
 
@@ -401,22 +409,19 @@ def build(target):
         RSW[s] = TRANS[s] & ~STP[s] & PRE_S[s]
         ELG[s] = TRANS[s] & ~STP[s] & (PRE_B[s] >= 0) & (PRE_B[s].astype(float) + GAIN[s] > 1e-9)
 
-    # the standing over-payers: a repayment instruction above the instalment that the highest rate of the loan's
-    # life does not explain, in any month on the tape
-    RATE = P.RATE
-    o_i = np.clip(R.o, T0, T + H) - T0
-    over = np.zeros(n, bool)
-    for s in range(T + 1):
-        m = PRES[s] & (R.typ == 0)
-        if not m.any():
-            continue
-        jj = np.where(m)[0]
-        hi = np.array([RATE[a:s - T0 + 1].max() if a <= s - T0 else RATE[s - T0] for a in o_i[jj]])
-        kg = np.maximum(pmt(hi) / pmt(RATE[s - T0]) - 1.0, 0.0)
-        gg = GAIN[s][jj].astype(float)
-        over[jj] |= (gg > 1e-4) & (np.abs(gg - kg) > 1e-4)
+    # the standing over-payers: a variable loan whose repayment instruction, in some month on the tape, sat more than
+    # two cents above the instalment due and more than two cents from the highest instalment due the tape had shown
+    # for the loan up to that month (an instruction left where an earlier, higher instalment had set it is no habit)
+    INSTR = np.zeros(shape)
+    INSTR[t, j] = tp["repayment_instruction"].values
+    HI = np.maximum.accumulate(INST, axis=0)
+    gap = np.minimum(INSTR - INST, np.abs(INSTR - HI))
+    gap = np.where(PRES & (R.typ == 0)[None, :] & ~np.isnan(gap), gap, -np.inf)
+    over_gap = gap.max(axis=0)                              # the widest line at which the loan still over-pays
+    over = over_gap > OVER_CENTS
 
-    L = {"book": R.book, "typ": R.typ, "grade": R.grade, "vf": over, "vol": np.zeros(n), "keep": np.zeros(n, bool),
+    L = {"book": R.book, "typ": R.typ, "grade": R.grade, "vf": over, "over_gap": over_gap, "vol": np.zeros(n),
+         "keep": np.zeros(n, bool),
          "o": R.o, "ioend": R.ioend, "pcl": R.pcl, "L0": R.L0, "tval": tval, "vrec": vrec}
     L["dose"] = np.where(R.typ == 2, P.DOSE[np.clip(R.ioend, T0, T + H) - T0], 0.0)
     assert (tval[np.unique(np.r_[j, cases[:, 0].astype(int)])] > -9999).all(), "a loan with no valuation"
@@ -431,6 +436,7 @@ def build(target):
         W.GAIN, W.ELG, W.BAL = GAIN, ELG, BAL
         W.L = L
         W.cases = cases
+        W.case_extra = case_extra
         W.pairs = pairs
         W.ORIG = ORIG
         return W
