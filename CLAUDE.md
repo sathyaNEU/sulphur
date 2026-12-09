@@ -135,8 +135,8 @@ sits only in the deciding units); a replay of a published figure; a single-fact 
 - **Asks:** one to four hard, multi-faceted supplementary asks; each step's result asked for in the decision's words;
   never a count or total every run rebuilds, never a figure that needs two steps right.
 - **Answer blocks** (`submission-writeup`), in the paste's order: Final Recommendation (the call and what it rejects
-  first, the sentence the rubric grades alone, then its deciding figures as the steps state them, as every client
-  example does); How is each model stumped? (after the runs, mandatory: per hard step missed, Where it fails,
+  first, the sentence the rubric grades alone, then its deciding figures, each from one step's result line and never
+  a Combine figure, as every client example does); How is each model stumped? (after the runs, mandatory: per hard step missed, Where it fails,
   Why it's fair, Why it takes reasoning, from the runs' own text); Supplementary Questions; Step-by-Step ("Independent
   step 1" to "Independent step N", numbered sub-steps ending in the result, no step using another's result, an
   optional Combine); Alternative Answers / Paths (up to six valid routes with figures, or why the method is forced;

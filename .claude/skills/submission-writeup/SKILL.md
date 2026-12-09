@@ -17,9 +17,10 @@ step's result is stated plainly in its own section, and the prompt asks for it. 
   route in the box, the hurried pass's figures) and the blocks are drafted from it. Every figure recomputes from
   `target/`; `python3 .claude/skills/determinism-check/figures_check.py taskNN` fails any number absent from it.
 - The Supplementary Questions and the result lines state the core's graded figures (`generator/core.py`'s
-  `figures`) and no others; the Final Recommendation states only figures a result line or the Combine states, at the
-  same rounding. Counts, rebuilt totals and bases every route reaches sit in the numbered sub-steps, where no
-  criterion is generated.
+  `figures`) and no others. The Final Recommendation states only figures a single step's result line states, at the
+  same rounding, in the sentences after the call sentence and never inside it: every figure in the blocks becomes
+  rubric evidence, and a Combine figure (two steps) would invite a criterion graded across steps. Counts, rebuilt
+  totals and bases every route reaches sit in the numbered sub-steps, where no criterion is generated.
 - A step names the file and method behind each result, never walking arithmetic or narrating cleaning. An estimated
   clock time is never graded, only what the data force (the owner, the order); shared figures share one rounding.
 
@@ -31,10 +32,10 @@ the labels, the result lines and the box.
 0. `## Tags` (not pasted): the domain and subdomain in the client's wording (`guidelines/client/domains.txt`, or the
    Batch 5 domain's name), the task type and the analysis type, in two or three lines.
 1. `## Final Recommendation`: the first sentence is the call and the alternative it rejects, the sentence the
-   rubric's one recommendation item grades (the call only); then, as every client example and every approved build
-   does, one to three sentences giving the deciding figures, each as its step states it in `figures.json` (the guide's
-   FX: which portfolios move, to what, and what the cuts cost a year). No band, condition or "subject to"; a hold is
-   a call.
+   rubric's one recommendation item grades (the call only), with no figure in it; then, as every client example
+   does, one to three sentences giving the deciding figures, each from one step's result line as `figures.json`
+   states it (the guide's FX: which portfolios move, to what, and what the cuts cost a year), never a Combine figure.
+   No band, condition or "subject to"; a hold is a call.
 2. `## How is each model stumped?`: once both responses are saved, directly after the Final Recommendation (below).
 3. `## Supplementary Questions`: one numbered entry per ask, one to four, in the prompt's order.
 4. `## Step-by-Step`: `Independent step 1` to `Independent step N`, three or more, then an optional `Combine`.
