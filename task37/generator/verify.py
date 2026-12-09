@@ -97,7 +97,8 @@ def queue():
         start = np.concatenate([[x["pending_end_of_month"][0] - x["criminal_filings"][0] + x["dispositions"][0]],
                                 x["pending_end_of_month"].values[:-1]])
         out[c] = {"P": start, "F": x["criminal_filings"].values.astype(float), "D": x["dispositions"].values.astype(
-            float), "J": x["judges_sitting"].values.astype(float), "Pend": float(x["pending_end_of_month"].values[-1])}
+            float), "J": x["judges_sitting"].values.astype(float), "Pend": float(x["pending_end_of_month"].values[-1]),
+                  "Pe": x["pending_end_of_month"].values.astype(float)}
     return out
 
 
@@ -132,12 +133,15 @@ def step2(a, q):
             x = h[(h["court"] == c) & (h["m"] == m)]
             if len(x) < 5:
                 continue
-            rows.append((q[c]["P"][m] / (kap[c] * q[c]["J"][m]), x["days"].mean(), len(x)))
+            rows.append((q[c]["P"][m] / (kap[c] * q[c]["J"][m]), x["days"].mean(), len(x),
+                         q[c]["Pe"][m] / q[c]["D"][m], COURTS.index(c), m))
     r = np.array(rows)
     wls = sm.WLS(r[:, 1], sm.add_constant(r[:, 0]), weights=r[:, 2]).fit()
+    pdw = sm.WLS(r[:, 1], sm.add_constant(r[:, 3]), weights=r[:, 2]).fit()
     order = {"Calloway": (6, 6), "Fallowfield": (5, 6), "Brennock": (4, 4)}
-    out = {}
+    out, pd27 = {}, {}
     for c in COURTS:
+        PD = []
         J0 = q[c]["J"][-1]
         P = q[c]["Pend"]
         Fm = q[c]["F"][72:84].mean()
@@ -149,8 +153,14 @@ def step2(a, q):
             Qs.append(P / (kap[c] * J))
             D = min(kap[c] * J, P / w0)
             P = max(P + Fm - D, 0.0)
+            PD.append(P / D)
         out[c] = float(wls.params[0] + wls.params[1] * np.mean(Qs[12:]))
-    return out
+        pd27[c] = float(pdw.params[0] + pdw.params[1] * np.mean(PD[12:]))
+    k = (r[:, 4] == COURTS.index("Dunmore")) & (r[:, 5] >= 72)
+    back = {"recorded": float(np.average(r[k, 1], weights=r[k, 2])),
+            "line": float(np.average(wls.params[0] + wls.params[1] * r[k, 0], weights=r[k, 2])),
+            "pending over dispositions": float(np.average(pdw.params[0] + pdw.params[1] * r[k, 3], weights=r[k, 2]))}
+    return out, pd27, back
 
 
 def step3():
@@ -182,7 +192,7 @@ def main():
     a = load()
     s, g = step1(a)
     q = queue()
-    d = step2(a, q)
+    d, pd27, back = step2(a, q)
     n = step3()
     beds = {c: n[c] * s[c] / 100.0 * d[c] / 365.0 for c in COURTS}
     for c in ("Ashby", "Dunmore", "Brennock", "Greyhaven"):
@@ -198,6 +208,15 @@ def main():
     call = [c for c in COURTS if beds[c] >= 20.0]
     ok("the call recomputed", call == FIG["call"], ", ".join(call))
     ok("beds recomputed for every court", all(abs(beds[c] - FIG["courts"][c]["beds"]) < 0.02 for c in COURTS))
+    PDK = FIG["step 2 refuted"]["pending over dispositions, closing pending"]
+    ok("the closing-pending-over-dispositions route recomputed (Dunmore)", abs(pd27["Dunmore"] - PDK["2027"]["Dunmore"])
+       < 0.01, "%.3f against %.2f" % (pd27["Dunmore"], PDK["2027"]["Dunmore"]))
+    bk = FIG["back-check"]
+    ok("the back-check on Dunmore's January to June 2025 cohorts recomputed",
+       abs(back["recorded"] - bk["recorded"]["Dunmore"]) < 0.01 and abs(back["line"] - bk["golden"]["Dunmore"]) < 0.01
+       and abs(back["pending over dispositions"] - PDK["2025 fit"]["Dunmore"]) < 0.01,
+       "recorded %.2f, line %.2f, pending over dispositions %.2f" % (back["recorded"], back["line"],
+                                                                     back["pending over dispositions"]))
     plan = pdf("pretrial_plan_2027.pdf")
     ok("the plan's siting rule reads back from the PDF", "20 or more of its jail beds on an average day in 2027" in plan)
     ok("the schedule's cap rule reads back from the PDF",

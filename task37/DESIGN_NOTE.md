@@ -289,6 +289,10 @@ Pair estimate: the careful but hurried pass earns 30 on the v6 rubric (step 3 an
 | SF13 | class B and higher felonies | capped; uncapped | uncapped (class A held without bail) | bail_schedule_2027.pdf |
 | SF14 | arraignments with no risk score (weekend arraignments of 2021) | left out of the posting fit; kept at the class's mean score | left out of the fit | same call (every step 1 figure in band either way; checks.py SF14) |
 | SF15 | when cite-and-release took effect | 1 July 2025; the session's date | 1 July 2025 | legislative_bulletin_2025.pdf and pretrial_plan_2027.pdf |
+| SF16 | how the held share under the caps is read off the posting fit | the predicted change taken off the recorded outcome; the held probability predicted at the cap directly | the change off the recorded outcome | same call (every step 1 figure in the widened band either way; checks.py SF16) |
+| SF17 | the backlog a held defendant's days follow | opening pending over capacity times judges; pending (opening or closing) over the month's dispositions | opening pending over capacity times judges | the back-check: every pending-over-dispositions form misses Ashby's or Dunmore's January to June 2025 cohorts by more than a day (Dunmore 23.73 against 19.70 on the closing form, the only one across the line); the line within 0.32 |
+| SF18 | the shape of days on backlog | a straight line; a power curve; a line on the log of backlog | the straight line | same call; the power curve in band; the log-backlog line set aside on the same back-check |
+| SF19 | admitted variants combined across the steps | one step's variant at a time; the worst of each step together | both | same call (Dunmore at most 19.36 beds, Ashby at least 22.50) |
 
 ## Pinning list
 

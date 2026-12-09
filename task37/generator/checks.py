@@ -1,5 +1,5 @@
 """The build's assertions on the cut pack: the input gates, the pack read back to core.py's world, every row of the
-semantic fork table (SF1 to SF14), the pins in their homes, the never-filed list with a positive control, the bar block
+semantic fork table (SF1 to SF19), the pins in their homes, the never-filed list with a positive control, the bar block
 (R1 to R7), the distractors, the goldens against figures.json, and the realism sweep. Reads target/, golden/,
 figures.json and effort.json as results.py wrote them.
 
@@ -136,6 +136,12 @@ def main():
        ", ".join(call))
     ok("P6 core.py's verdict on the cut pack", FIG["core on the cut pack"].startswith("CORE PASS level 4"),
        FIG["core on the cut pack"])
+    h2 = FIG["h2 share pct"]
+    ok("P7 at Ashby, Brennock, Calloway and Dunmore July to December carries more than half of every year 2019 to 2024",
+       all(v > 50.0 for c in ("Ashby", "Brennock", "Calloway", "Dunmore") for v in h2[c]) and
+       FIG["h2 lowest at the graded courts"]["pct"] == min(v for c in ("Ashby", "Brennock", "Calloway", "Dunmore")
+                                                          for v in h2[c]),
+       "lowest %.2f" % FIG["h2 lowest at the graded courts"]["pct"])
     # ------------------------------------------------------------------ fork table
     plan = pdf_text(F["plan"])
     sched = pdf_text(F["sched"])
@@ -175,6 +181,27 @@ def main():
        all(inside(imp[c], G["held_" + c.lower()]["band"]) for c in ("Ashby", "Dunmore", "Brennock", "Greyhaven")),
        "Dunmore %.2f" % imp["Dunmore"])
     ok("SF15 the act in force on 1 July 2025 (filed)", L["cite"] in bull and "July 1, 2025" in plan)
+    d1 = FIG["step 1 direct"]
+    ok("SF16 the held share read straight at the cap, not as a change off the recorded outcome: same call, in band",
+       RC["step 1 the held probability predicted at the cap directly"] == call and
+       all(inside(d1[c], G["held_" + c.lower()]["band"]) for c in ("Ashby", "Dunmore", "Brennock", "Greyhaven")),
+       "Dunmore %.2f, Brennock %.2f" % (d1["Dunmore"], d1["Brennock"]))
+    gp, ref, bk = FIG["back-check gaps"], FIG["step 2 refuted"], FIG["back-check"]
+    pdk = "pending over dispositions, closing pending"
+    ok("SF17 backlog as pending over dispositions: the closing form moves the call, and every form misses Ashby's or "
+       "Dunmore's January to June 2025 cohorts by more than a day where the line and every valid fit stay within one",
+       RC["step 2 " + pdk] != call and gp["golden"] < 0.5 and gp["valid fits, largest"] < 1.0 and
+       gp["set aside, smallest"] > 1.2, "valid fits %.2f, set aside %.2f; Dunmore %.2f against %.2f recorded" % (
+           gp["valid fits, largest"], gp["set aside, smallest"], ref[pdk]["2025 fit"]["Dunmore"],
+           bk["recorded"]["Dunmore"]))
+    lg = ref["days on the log of the backlog"]
+    ok("SF18 days on the log of the backlog: same call, set aside on the same back-check",
+       RC["step 2 days on the log of the backlog"] == call and
+       abs(lg["2025 fit"]["Dunmore"] - bk["recorded"]["Dunmore"]) > 2.0,
+       "Dunmore %.2f against %.2f" % (lg["2025 fit"]["Dunmore"], bk["recorded"]["Dunmore"]))
+    wc = FIG["worst combination"]
+    ok("SF19 the worst combination of the valid routes across the three steps files the call",
+       wc["every court on its side"], "Dunmore %.2f, Ashby %.2f" % (wc["beds"]["Dunmore"], wc["beds"]["Ashby"]))
     # ------------------------------------------------------------------ never filed, with a positive control
     words = ["instrument", "leniency", "control function", "judge design", "queue", "backlog model",
              "length-of-stay model", "seasonal factor", "seasonal adjustment", "random", "ability to pay",

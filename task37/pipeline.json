@@ -1,13 +1,13 @@
 {
  "task": "task37",
- "status": "BUILD",
- "stage": 4,
+ "status": "READY",
+ "stage": 5,
  "doctrine": "throughout",
  "domain": "criminology-justice",
  "objective": "comparative-explanation",
  "architecture": 1,
  "loops": 0,
- "resume": "stage 4: the leak reader and the determinism judge (determinism mode) on the cut pack; fix every finding in one generator pass, then stage 5",
+ "resume": "stage 5 done: the author rewrites prompt.txt in their own voice (voice-check.py task37 --rewrite), uploads it with target.zip, generates the two runs and runs /triage-runs task37",
  "call": "Open pretrial release units at Ashby, Brennock, Fallowfield and Greyhaven in 2027; Calloway, Dunmore and Easterby stay under 20 held beds and get none",
  "runs": {
   "history": []
@@ -42,7 +42,7 @@
  },
  "client_domain": "Criminology & Justice",
  "analysis_type": "Comparative Explanation",
- "stage_name": "check",
+ "stage_name": "ready",
  "updated": "2026-12-09",
  "architect_model": "Opus 5.5 (author's choice: the Fable limit was spent until 11 December)",
  "history": [
@@ -53,6 +53,14 @@
   {
    "date": "2026-12-09",
    "event": "stage 3 green: gates.py --full 0 FAIL (checks 59 assertions, verify recomputes every graded figure and the call on its own code path, two byte-identical rebuilds, core on the cut pack CORE PASS level 4, 49 variants file the call), audit_containers 0 FAIL"
+  },
+  {
+   "date": "2026-12-09",
+   "event": "stage 4: leak reader CLEAN; determinism judge DETERMINISTIC, FIX_NOW block edits applied in one pass (no graded figure, prompt or pack moved); gates.py --full 0 FAIL, checks 64 assertions, 55 variants and their worst combination file the call"
+  },
+  {
+   "date": "2026-12-09",
+   "event": "READY: both zips re-cut, audit_containers 0 FAIL 0 WARN"
   }
  ],
  "effort": {
@@ -65,5 +73,26 @@
  "leak": {
   "script": "REVIEW (the plan names record column words in prose)",
   "reader": "CLEAN (leak_reader_verdict.md): the REVIEW line ruled CLEAR"
+ },
+ "judge": {
+  "mode": "determinism",
+  "date": "2026-12-09",
+  "verdict": "DETERMINISTIC",
+  "disposition": "FIX_NOW",
+  "report": "determinism_check_report.md",
+  "fixed": [
+   "the closing-pending-over-dispositions route (Dunmore 20.14 beds) added to Combine 3 and wrong approach 2 with its back-check (23.73 against 19.70 recorded)",
+   "step 1 bands widened over the direct read at the cap and the probit and two-stage fits from 2022 and 2023",
+   "step 2: the log-backlog line and pending over dispositions set aside on the January to June 2025 back-check, quoted in sub-step 4",
+   "step 2 fit stated (opening pending, defendant-weighted, the grid); Easterby's loose capacity noted",
+   "the 2025 level named as the Kaplan-Meier mean to 365 days",
+   "step 3.2 narrowed to the four graded courts (lowest 50.32 per cent)"
+  ],
+  "rejudged": false,
+  "why_not_rejudged": "no graded figure, prompt or pack moved (target.zip byte-identical)"
+ },
+ "zips": {
+  "target.zip": "69205f927472c38f86889abed537f159",
+  "task37_golden.zip": "c1550797221f7b93519e6ddfc5d1bade"
  }
 }

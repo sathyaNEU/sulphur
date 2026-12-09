@@ -21,6 +21,9 @@ CT = F["courts"]
 A = F["assembly"]
 Q = F["queue"]
 R1, R2, R3 = F["step 1 routes"], F["step 2 routes"], F["step 3 routes"]
+BC, REF, WC = F["back-check"], F["step 2 refuted"], F["worst combination"]
+PDK = "pending over dispositions, closing pending"
+PDS = [k for k in REF if k.startswith("pending over dispositions")]
 RT = F["routes"]
 FR = F["family ranges"]
 
@@ -105,7 +108,7 @@ w("2. The quick read fits posting within 72 hours on the log amount, class, inco
   "defendants and reprices each defendant at the cap: Ashby %s, Dunmore %s, Brennock %s and Greyhaven %s per cent "
   "still held (a response of %s per log unit of the amount). The calendar refutes it: across the twenty judges of "
   "`%s`, who sit in each court a quarter-month at a time, a judge's posting share net of class and court falls %s per "
-  "log unit of the judge's own amount level, where the cross-section predicts %s (%s with the interview's ties "
+  "log unit of the judge's own amount level (the rows with a risk score), where the cross-section predicts %s (%s with the interview's ties "
   "score added). Within each judge's defendants posting rises with the amount (%s), so a fixed effect per judge "
   "reads the wrong sign." % (f2(R1["cross-section"]["Ashby"]), f2(R1["cross-section"]["Dunmore"]),
                               f2(R1["cross-section"]["Brennock"]), f2(R1["cross-section"]["Greyhaven"]),
@@ -130,27 +133,41 @@ w("1. From `%s` (bookings with the case reference put in the clerk's form; the %
   "a sentence (`%s` 4.3); the %s stays still open on January 9, 2026 count to the extract. Mean days of each "
   "court-month's held defendants, January 2021 to June 2025: %s cohorts." % (
       FL["jail"], n0(A["transfers"]), FL["plan"], n0(A["open stays"]), n0(Q["cohorts"])))
-w("2. The quick read carries 2025's level into 2027 (the mean of 2025's held stays, the open ones censored): "
-  "Calloway %s, Dunmore %s, Brennock %s and Ashby %s days; scaled by the judges' ratio Calloway is %s. "
-  "`%s` and `%s` refute it: Calloway ended 2025 with %s cases pending, %s months of its disposition capacity, and "
-  "sits six judges from January 2026 (%s dispositions a month against %s filings); Brennock's vacant seat leaves "
-  "four judges (%s a month against %s filings). Across the cohorts a held defendant's days rise with the court's "
-  "backlog in months of capacity: %s plus %s days a month." % (
+w("2. The quick read carries 2025's level into 2027 (the Kaplan-Meier mean to 365 days of 2025's held stays, the "
+  "open ones censored at the extract): Calloway %s, Dunmore %s, Brennock %s and Ashby %s days; scaled by the judges' "
+  "ratio Calloway is %s. `%s` and `%s` refute it: Calloway ended 2025 with %s cases pending, %s months of its "
+  "disposition capacity, and sits six judges from January 2026 (%s dispositions a month against %s filings); "
+  "Brennock's vacant seat leaves four judges (%s a month against %s filings)." % (
       f2(R2["2025 level"]["Calloway"]), f2(R2["2025 level"]["Dunmore"]), f2(R2["2025 level"]["Brennock"]),
       f2(R2["2025 level"]["Ashby"]), f2(R2["2025 level scaled by the judges"]["Calloway"]), FL["case"], FL["order"],
       n0(Q["pending dec 2025"]["Calloway"]), f2(Q["backlog dec 2025 months"]["Calloway"]),
       "%.1f" % Q["capacity 2027 a month"]["Calloway"], "%.1f" % Q["filings 2025 a month"]["Calloway"],
-      "%.1f" % Q["capacity 2027 a month"]["Brennock"], "%.1f" % Q["filings 2025 a month"]["Brennock"],
-      f2(Q["days on backlog"][0]), f2(Q["days on backlog"][1])))
-w("3. Fitted each court's disposition capacity per judge-month and one working floor on the monthly dispositions, "
-  "2022 to 2025 (dispositions the lesser of capacity times judges sitting and pending cases over the floor: %s to %s "
-  "a judge-month, a floor of %s months); ran each court's pending stock month by month from December 2025 with its "
-  "2025 filings and the judges `%s` assigns (`%s` 5.2), and read the days fit at 2027's mean backlog: Calloway %s "
-  "months, Brennock %s." % (
+      "%.1f" % Q["capacity 2027 a month"]["Brennock"], "%.1f" % Q["filings 2025 a month"]["Brennock"]))
+w("3. Fitted each court's disposition capacity per judge-month and one working floor shared by the seven courts on "
+  "the monthly dispositions of 2022 to 2025, by least squares over a grid of a quarter case and a hundredth of a "
+  "month (dispositions the lesser of capacity times the judges sitting and the month's opening pending over the "
+  "floor): %s to %s a judge-month and a floor of %s months (Easterby seldom reaches its capacity, which a finer grid "
+  "puts at %s). A cohort's backlog is its month's opening pending (the prior month's closing count) over capacity "
+  "times the judges sitting; with each cohort weighted by its held defendants, days rise %s plus %s a month of "
+  "backlog." % (
       f2(min(Q["capacity per judge-month"].values())), f2(max(Q["capacity per judge-month"].values())),
-      f2(Q["working floor months"]), FL["order"], FL["plan"], f2(Q["backlog 2027 months"]["Calloway"]),
-      f2(Q["backlog 2027 months"]["Brennock"])))
-w("4. Result: average days in jail of a 2027 defendant held at 72 hours, Calloway %s, Dunmore %s, Brennock %s and "
+      f2(Q["working floor months"]), f2(Q["finer grid"]["capacity per judge-month"]["Easterby"]),
+      f2(Q["days on backlog"][0]), f2(Q["days on backlog"][1])))
+w("4. Check on the last cohorts the line reads, January to June 2025, at Ashby and Dunmore, whose benches and backlog "
+  "2027 repeats (%s and %s months then, %s and %s in 2027): the line gives %s and %s days against %s and %s recorded, "
+  "and every fitted form among the valid routes stays within a day of both; a line on the log of the backlog gives "
+  "%s and %s, and pending over the month's dispositions %s to %s and %s to %s, so neither measure is used. Ran each "
+  "court's pending stock month by month from December 2025 with its 2025 filings and the judges `%s` assigns (`%s` "
+  "5.2), and read the line at 2027's mean backlog: Calloway %s months, Brennock %s." % (
+      f2(BC["backlog jan to jun 2025"]["Ashby"]), f2(BC["backlog jan to jun 2025"]["Dunmore"]),
+      f2(Q["backlog 2027 months"]["Ashby"]), f2(Q["backlog 2027 months"]["Dunmore"]),
+      f2(BC["golden"]["Ashby"]), f2(BC["golden"]["Dunmore"]), f2(BC["recorded"]["Ashby"]),
+      f2(BC["recorded"]["Dunmore"]), f2(REF["days on the log of the backlog"]["2025 fit"]["Ashby"]),
+      f2(REF["days on the log of the backlog"]["2025 fit"]["Dunmore"]),
+      f2(min(REF[k]["2025 fit"]["Ashby"] for k in PDS)), f2(max(REF[k]["2025 fit"]["Ashby"] for k in PDS)),
+      f2(min(REF[k]["2025 fit"]["Dunmore"] for k in PDS)), f2(max(REF[k]["2025 fit"]["Dunmore"] for k in PDS)),
+      FL["order"], FL["plan"], f2(Q["backlog 2027 months"]["Calloway"]), f2(Q["backlog 2027 months"]["Brennock"])))
+w("5. Result: average days in jail of a 2027 defendant held at 72 hours, Calloway %s, Dunmore %s, Brennock %s and "
   "Ashby %s; at the other courts %s days." % (
       gb("days_calloway", " days"), gb("days_dunmore", " days"), gb("days_brennock", " days"),
       gb("days_ashby", " days"), others("days held", "", ["Calloway", "Dunmore", "Brennock", "Ashby"])))
@@ -163,12 +180,14 @@ w("1. `%s` (one sheet a year) gives money-bail custodial arraignments by court a
       n0(A["arraignments h2 2025"]["Calloway"]), n0(A["arraignments h2 2025"]["Dunmore"]),
       n0(A["arraignments h2 2025"]["Brennock"])))
 w("2. The quick read takes the 2025 calendar year (Ashby %s, Calloway %s, Dunmore %s, Brennock %s), half of it "
-  "before the act; doubling July to December gives %s, %s, %s and %s, but arrests run high in summer, and July to "
-  "December carries more than half a year's arraignments in every year from 2019." % (
+  "before the act; doubling July to December gives %s, %s, %s and %s, but arrests run high in summer: at these four "
+  "courts July to December carries more than half the year's arraignments in every year from 2019 to 2024 (the "
+  "lowest, Brennock's 2022, %s per cent)." % (
       n0(R3["2025 calendar year"]["Ashby"]), n0(R3["2025 calendar year"]["Calloway"]),
       n0(R3["2025 calendar year"]["Dunmore"]), n0(R3["2025 calendar year"]["Brennock"]),
       n0(R3["July to December 2025 doubled"]["Ashby"]), n0(R3["July to December 2025 doubled"]["Calloway"]),
-      n0(R3["July to December 2025 doubled"]["Dunmore"]), n0(R3["July to December 2025 doubled"]["Brennock"])))
+      n0(R3["July to December 2025 doubled"]["Dunmore"]), n0(R3["July to December 2025 doubled"]["Brennock"]),
+      f2(F["h2 lowest at the graded courts"]["pct"])))
 w("3. Each court's monthly pattern from 2021 to 2024 (each year's months over the year's mean, averaged); the July "
   "to December 2025 count over its months' share, carried to twelve months with no growth.")
 w("4. Result: 2027 money-bail arraignments, Ashby %s, Calloway %s, Dunmore %s and Brennock %s; at the other courts "
@@ -185,28 +204,38 @@ w("2. Each step left out: the cross-section's held shares put Dunmore at %s beds
       f2(RT["step 1 cross-section"]["Dunmore"]), f2(RT["step 2 2025 level"]["Calloway"]),
       f2(RT["step 2 2025 level"]["Brennock"]), f2(RT["step 3 2025 calendar year"]["Dunmore"]),
       f2(RT["step 3 2025 calendar year"]["Brennock"]), lst(F["route calls"]["both hard steps hurried"])))
-w("3. All %d variants run (the valid routes below) give the same units. The thinnest margin is %s, %s beds from the "
-  "line; the nearest any variant comes is %s at %s beds above it and %s at %s below it." % (
-      BAT["variants"], BAT["golden thinnest"], f2(BAT["golden thinnest gap"]), BAT["nearest above"]["court"],
-      f2(BAT["nearest above"]["beds"]), BAT["nearest below"]["court"], f2(BAT["nearest below"]["beds"])))
+w("3. All %d variants run (the valid routes below) give the same units, and so does the worst combination of them "
+  "across the three steps: Dunmore at most %s beds, Ashby at least %s. The thinnest margin is %s, %s beds from the "
+  "line; the nearest a single variant comes is %s at %s beds above it and %s at %s below it. The one route found "
+  "across it reads the backlog as closing pending over the month's dispositions, which puts Dunmore at %s beds; the "
+  "back-check rules it out (wrong approach 2)." % (
+      BAT["variants"], f2(WC["beds"]["Dunmore"]), f2(WC["beds"]["Ashby"]), BAT["golden thinnest"],
+      f2(BAT["golden thinnest gap"]), BAT["nearest above"]["court"], f2(BAT["nearest above"]["beds"]),
+      BAT["nearest below"]["court"], f2(BAT["nearest below"]["beds"]), f2(RT["step 2 " + PDK]["Dunmore"])))
 w("")
-fr1, fr2, fr3 = FR["step1"], FR["step2"], F["step 3 family"]
+fr1, fr2, fr3 = FR["step1 fits"], F["step 2 valid"], F["step 3 family"]
 w("## Alternative Answers / Paths\n")
 w("Valid routes:")
 w("1. Step 1 by a probit or a straight-line two-stage fit in place of the logit, the judge's level with or without "
-  "the defendant's own case, income in fifths, risk by level, or fitted from 2022 or 2023: Dunmore %s to %s, Ashby %s "
-  "to %s, Brennock %s to %s, Greyhaven %s to %s per cent; same units." % (
+  "the defendant's own case, income in fifths or risk by level, or any of the three fits from 2022 or 2023: Dunmore %s to "
+  "%s, Ashby %s to %s, Brennock %s to %s, Greyhaven %s to %s per cent; same units." % (
       f2(fr1["Dunmore"][0]), f2(fr1["Dunmore"][1]), f2(fr1["Ashby"][0]), f2(fr1["Ashby"][1]),
       f2(fr1["Brennock"][0]), f2(fr1["Brennock"][1]), f2(fr1["Greyhaven"][0]), f2(fr1["Greyhaven"][1])))
 w("2. Step 1 with the rows that have no risk score kept at their class's mean score: Dunmore %s, Ashby %s per cent; "
   "same units." % (f2(F["step 1 imputed"]["Dunmore"]), f2(F["step 1 imputed"]["Ashby"])))
-w("3. Step 2 with days logged on the backlog, court effects, cohorts from 2022 or 2023, capacity fitted from July "
-  "2021 or 2023 or a working floor per court, or filings at their 2024 to 2025 or late-2025 level: Calloway %s to %s, "
-  "Brennock %s to %s, Ashby %s to %s days; same units." % (
+w("3. Step 1 read straight at the cap, each defendant's held probability predicted there in place of the change "
+  "taken off the recorded outcome: Dunmore %s, Ashby %s, Brennock %s, Greyhaven %s per cent (the fit's own held "
+  "share at the recorded amounts runs off the record, Dunmore %s against %s, Brennock %s against %s); same units." % (
+      f2(F["step 1 direct"]["Dunmore"]), f2(F["step 1 direct"]["Ashby"]), f2(F["step 1 direct"]["Brennock"]),
+      f2(F["step 1 direct"]["Greyhaven"]), f2(F["step 1 fit at recorded"]["Dunmore"]),
+      f2(A["pool held recorded pct"]["Dunmore"]), f2(F["step 1 fit at recorded"]["Brennock"]),
+      f2(A["pool held recorded pct"]["Brennock"])))
+w("4. Step 2 with a power curve in place of the line (the log of days past three on the log of the backlog), court "
+  "effects, cohorts from 2022 or 2023, capacity fitted from July 2021 or 2023, a working floor per court or a finer "
+  "grid, filings at their 2024 to 2025 or late-2025 level, or the stays still open at the extract left out: Calloway "
+  "%s to %s, Brennock %s to %s, Ashby %s to %s, Dunmore %s to %s days; same units." % (
       f2(fr2["Calloway"][0]), f2(fr2["Calloway"][1]), f2(fr2["Brennock"][0]), f2(fr2["Brennock"][1]),
-      f2(fr2["Ashby"][0]), f2(fr2["Ashby"][1])))
-w("4. Step 2 with the stays still open at the extract left out of the cohorts: Calloway %s, Brennock %s days; same "
-  "units." % (f2(R2["open dropped"]["Calloway"]), f2(R2["open dropped"]["Brennock"])))
+      f2(fr2["Ashby"][0]), f2(fr2["Ashby"][1]), f2(fr2["Dunmore"][0]), f2(fr2["Dunmore"][1])))
 w("5. Step 3 with month shares pooled across courts, ratios to a centred twelve-month average, other base years, "
   "2024 scaled by the second halves' ratio, or a Poisson fit on month and the act's step: Ashby %s to %s, Brennock "
   "%s to %s; same units." % (n0(fr3["Ashby"][0]), n0(fr3["Ashby"][1]), n0(fr3["Brennock"][0]),
@@ -219,12 +248,18 @@ w("1. Posting fitted across defendants on the amount and the covariates at hand,
       f2(R1["cross-section"]["Dunmore"]), f2(R1["ties score added"]["Dunmore"]),
       f2(R1["judge fixed effects"]["Dunmore"]), f2(RT["step 1 cross-section"]["Dunmore"]), "%.3f" % RF["observed"],
       "%.3f" % RF["naive"], "%.3f" % RF["proxy"]))
-w("2. The days in jail of 2025 carried into 2027, scaled by the judges' ratio or trended: Calloway %s days and %s beds, "
-  "a unit; Brennock %s days and %s beds, none. Ruled out by the appointments order and the caseload statistics, "
-  "which put Calloway's 2027 backlog at %s months of capacity against %s in December 2025 and Brennock's at %s." % (
+w("2. Step 2 with the days in jail of 2025 carried into 2027, scaled by the judges' ratio or trended: Calloway %s days "
+  "and %s beds, a unit; Brennock %s days and %s beds, none. Ruled out by the appointments order and the caseload "
+  "statistics, which put Calloway's 2027 backlog at %s months of capacity against %s in December 2025 and Brennock's "
+  "at %s. Reading the backlog instead as closing pending over the month's dispositions gives Dunmore %s days and %s "
+  "beds, a unit: ruled out by Dunmore's own record, since below the working floor a court disposes of its pending "
+  "over the floor, so the ratio sits at %s at every such court whatever its stock, and the fit puts Dunmore's January "
+  "to June 2025 cohorts at %s days against %s recorded (the line on months of capacity, %s)." % (
       f2(R2["2025 level"]["Calloway"]), f2(RT["step 2 2025 level"]["Calloway"]), f2(R2["2025 level"]["Brennock"]),
       f2(RT["step 2 2025 level"]["Brennock"]), f2(Q["backlog 2027 months"]["Calloway"]),
-      f2(Q["backlog dec 2025 months"]["Calloway"]), f2(Q["backlog 2027 months"]["Brennock"])))
+      f2(Q["backlog dec 2025 months"]["Calloway"]), f2(Q["backlog 2027 months"]["Brennock"]),
+      f2(REF[PDK]["2027"]["Dunmore"]), f2(RT["step 2 " + PDK]["Dunmore"]), f2(REF[PDK]["2027 measure"]["Dunmore"]),
+      f2(REF[PDK]["2025 fit"]["Dunmore"]), f2(BC["recorded"]["Dunmore"]), f2(BC["golden"]["Dunmore"])))
 
 with open(os.path.join(TASK, "submission.md"), "w") as f:
     f.write("\n".join(TEXT) + "\n")

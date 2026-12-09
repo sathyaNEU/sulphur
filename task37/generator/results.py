@@ -154,6 +154,121 @@ def booking_clock(R):
     return A
 
 
+# ------------------------------------------------------------------ step 1 read at the cap directly
+def s1_direct(A):
+    """core.py's control-function logit read straight at the cap, not as a change off the recorded outcome; and
+    the fit's own held share at the recorded amounts (what the direct read carries on top of the change)."""
+    sel = (A["t"] >= C.ARR0) & (A["t"] < C.NM)
+    X = C.design(A, sel)
+    la = A["lamt"][sel] - math.log(1000.0)
+    X1 = np.column_stack([X, C.judge_severity(A, sel, True)])
+    pi = np.linalg.lstsq(X1, la, rcond=None)[0]
+    b = C.logit_fit(np.column_stack([X, la, la - X1 @ pi]), A["post"][sel])
+    g, bx, rho = b[-2], b[:X.shape[1]], b[-1]
+    at_cap, at_rec = {}, {}
+    for ci, c in enumerate(NAMES):
+        s = C.pool(A, ci)
+        Xs = C.design(A, s)
+        las = A["lamt"][s] - math.log(1000.0)
+        base = Xs @ bx + rho * (las - np.column_stack([Xs, C.judge_severity_pool(A, s, sel, True)]) @ pi)
+        at_cap[c] = float(np.mean(1.0 / (1.0 + np.exp(base + g * (C.capped_lamt(A, s) - math.log(1000.0))))))
+        at_rec[c] = float(np.mean(1.0 / (1.0 + np.exp(base + g * las))))
+    return at_cap, at_rec
+
+
+# ------------------------------------------------------------------ step 2: other backlog measures, the back-check
+def fit_queue_fine(W, window=(36, C.NM)):
+    """core.py's capacity and working-floor fit on a finer grid (a hundredth of a case a judge-month, half a
+    hundredth of a month): Easterby's dispositions seldom reach its capacity, so its figure is loose."""
+    q = W["q"]
+    t = np.arange(*window)
+    kg = np.arange(45.0, 80.0001, 0.01)
+    best = None
+    for w0 in np.arange(0.60, 1.2001, 0.005):
+        sse, kaps = 0.0, {}
+        for c in NAMES:
+            J = np.array([C.judges_at(c, k) for k in t], float)
+            P, D = q[c]["P"][t], q[c]["D"][t]
+            e = ((D[None, :] - np.minimum(kg[:, None] * J[None, :], P[None, :] / w0)) ** 2).sum(1)
+            kaps[c] = float(kg[int(np.argmin(e))])
+            sse += float(e.min())
+        if best is None or sse < best[0]:
+            best = (sse, float(w0), kaps)
+    return {c: (best[2][c], best[1]) for c in NAMES}
+
+
+def backlog_x(W, qf, c, t, xdef):
+    """A court-month's backlog: the month's opening pending over capacity times the judges sitting (the golden),
+    its log, or pending (opening or closing) over the month's dispositions."""
+    q = W["q"][c]
+    if xdef in ("capacity", "log capacity"):
+        x = q["P"][t] / (qf[c][0] * C.judges_at(c, t))
+        return math.log(x) if xdef == "log capacity" else x
+    return (q["P"][t] if xdef == "pd start" else q["P"][t + 1]) / q["D"][t]
+
+
+def backlog_2027(W, qf, c, xdef):
+    """The same measure along 2027, the stock run forward as core.py's project_queue runs it."""
+    kap, w0 = qf[c]
+    q = W["q"][c]
+    Fm = float(q["F"][72:C.NM].mean())
+    P = q["P"][C.NM]
+    out = []
+    for k in range(24):
+        J = C.judges_at(c, C.NM + k)
+        D = min(kap * J, P / w0)
+        Pn = max(P + Fm - D, 0.0)
+        if k >= 12:
+            x = P / (kap * J)
+            out.append({"capacity": x, "log capacity": math.log(x), "pd start": P / D, "pd end": Pn / D}[xdef])
+        P = Pn
+    return np.array(out)
+
+
+def days_on(W, qf, xdef, weighted=True):
+    """Days held fitted on a backlog measure across the cohorts (a straight line), read along 2027, with each
+    court's January to June 2025 cohorts as the fit puts them."""
+    rows = C.held_cohorts(W)
+    x = np.array([backlog_x(W, qf, NAMES[ci], t, xdef) for ci, t, d, n in rows])
+    y = np.array([d for ci, t, d, n in rows])
+    w = np.array([n if weighted else 1.0 for ci, t, d, n in rows])
+    sw = np.sqrt(w)
+    b = np.linalg.lstsq(np.column_stack([np.ones_like(x), x]) * sw[:, None], y * sw, rcond=None)[0]
+    d27 = {c: float(np.mean(b[0] + b[1] * backlog_2027(W, qf, c, xdef))) for c in NAMES}
+    fit25 = {}
+    for ci, c in enumerate(NAMES):
+        rr = [(t, n) for k, t, d, n in rows if k == ci and 72 <= t < 78]
+        n = np.array([n for _, n in rr], float)
+        fit25[c] = float(np.sum((b[0] + b[1] * np.array([backlog_x(W, qf, c, t, xdef) for t, _ in rr])) * n) / n.sum())
+    return d27, fit25, b
+
+
+def backcheck(W, qf, dfit):
+    """Each court's January to June 2025 cohorts (the last the fit reads) as a core.py days fit puts them."""
+    b, form, fx = dfit
+    rows = C.held_cohorts(W)
+    out = {}
+    for ci, c in enumerate(NAMES):
+        rr = [(t, n) for k, t, d, n in rows if k == ci and 72 <= t < 78]
+        n = np.array([n for _, n in rr], float)
+        x = np.array([backlog_x(W, qf, c, t, "capacity") for t, _ in rr])
+        add = b[1 + ci] if fx and ci > 0 else 0.0
+        v = 3.0 + np.exp(b[0] + b[1] * np.log(x) + add) if form == "log" else b[0] + b[1] * x + add
+        out[c] = float(np.sum(v * n) / n.sum())
+    return out
+
+
+def recorded_2025(W, qf):
+    rows = C.held_cohorts(W)
+    rec, xb = {}, {}
+    for ci, c in enumerate(NAMES):
+        rr = [(t, d, n) for k, t, d, n in rows if k == ci and 72 <= t < 78]
+        n = np.array([n for _, _, n in rr], float)
+        rec[c] = float(np.sum(np.array([d for _, d, _ in rr]) * n) / n.sum())
+        xb[c] = float(np.sum(np.array([backlog_x(W, qf, c, t, "capacity") for t, _, _ in rr]) * n) / n.sum())
+    return rec, xb
+
+
 # ------------------------------------------------------------------ the figures on the pack
 def compute(R):
     A = R["A"]
@@ -193,8 +308,12 @@ def compute(R):
                                                                    inc, risk)] = {c: h(ci) for ci, c in
                                                                                   enumerate(NAMES)}
     for lo_, lab in ((36, "2022"), (48, "2023")):
-        h, _ = C.fit_s1(A1, window=(lo_, C.NM))
-        s1["cf-logit fitted from %s" % lab] = {c: h(ci) for ci, c in enumerate(NAMES)}
+        for form in ("cf-logit", "cf-probit", "2sls-lpm"):
+            h, _ = C.fit_s1(A1, form=form, window=(lo_, C.NM))
+            s1["%s fitted from %s" % (form, lab)] = {c: h(ci) for ci, c in enumerate(NAMES)}
+    at_cap, at_rec = s1_direct(A1)
+    s1["cf-logit, the held probability predicted at the cap directly"] = at_cap
+    o["s1 direct"], o["s1 fit at recorded"] = at_cap, at_rec
     o["s1 forms"] = s1
     # rows with no risk score kept, the score filled with the class's mean (a fork: same call)
     Ai = dict(A)
@@ -223,23 +342,42 @@ def compute(R):
     hb, _ = C.fit_s1(sub(Ab, keep))
     o["s1 booking clock"] = {c: hb(ci) for ci, c in enumerate(NAMES)}
     o["pool held booking clock"] = {c: 100.0 * C.s1_observed(Ab, ci) for ci, c in enumerate(NAMES)}
-    # step 2 battery
-    s2 = {}
+    # step 2 battery, each form with its own back-check on the January to June 2025 cohorts
+    s2, bc = {}, {}
     for win, lab in (((24, 78), "2021"), ((36, 78), "2022"), ((48, 78), "2023")):
         for form in ("linear", "log"):
             for fx in (False, True):
                 if fx and form == "log":
                     continue
-                s2["days %s on backlog, cohorts from %s%s" % (form, lab, ", court effects" if fx else "")] = \
-                    C.days_2027(R, qf, C.fit_days(R, qf, form=form, window=win, court_fx=fx))
-    for qwin, lab in (((30, C.NM), "July 2021"), ((48, C.NM), "2023")):
-        qv = C.fit_queue(R, window=qwin)
-        s2["capacity fitted from %s" % lab] = C.days_2027(R, qv, C.fit_days(R, qv))
-    qv = C.fit_queue(R, per_court_w0=True)
-    s2["working floor per court"] = C.days_2027(R, qv, C.fit_days(R, qv))
+                k = "days %s on backlog, cohorts from %s%s" % (form, lab, ", court effects" if fx else "")
+                dv = C.fit_days(R, qf, form=form, window=win, court_fx=fx)
+                s2[k], bc[k] = C.days_2027(R, qf, dv), backcheck(R, qf, dv)
+    qvs = [(C.fit_queue(R, window=(30, C.NM)), "capacity fitted from July 2021"),
+           (C.fit_queue(R, window=(48, C.NM)), "capacity fitted from 2023"),
+           (C.fit_queue(R, per_court_w0=True), "working floor per court")]
+    qfine = fit_queue_fine(R)
+    qvs.append((qfine, "capacity and floor on a finer grid"))
+    for qv, k in qvs:
+        dv = C.fit_days(R, qv)
+        s2[k], bc[k] = C.days_2027(R, qv, dv), backcheck(R, qv, dv)
     for fw, lab in (((60, C.NM), "2024 to 2025"), ((78, C.NM), "July to December 2025")):
         s2["filings at the %s level" % lab] = C.days_2027(R, qf, df, fwin=fw)
     o["s2 forms"] = s2
+    o["s2 backcheck"] = bc
+    o["queue fine"] = qfine
+    o["s2 golden backcheck"] = backcheck(R, qf, df)
+    o["s2 recorded 2025"], o["s2 backlog 2025"] = recorded_2025(R, qf)
+    # backlog measures set aside: the straight line on log backlog, and pending over the month's dispositions
+    ref = {}
+    for xdef, wt, k in (("log capacity", True, "days on the log of the backlog"),
+                        ("pd start", False, "pending over dispositions, opening pending, cohorts unweighted"),
+                        ("pd start", True, "pending over dispositions, opening pending"),
+                        ("pd end", False, "pending over dispositions, closing pending, cohorts unweighted"),
+                        ("pd end", True, "pending over dispositions, closing pending")):
+        d27, f25, b = days_on(R, qf, xdef, wt)
+        ref[k] = {"2027": d27, "2025 fit": f25, "line": [float(b[0]), float(b[1])],
+                  "2027 measure": {c: float(np.mean(backlog_2027(R, qf, c, xdef))) for c in NAMES}}
+    o["s2 refuted"] = ref
     d_25 = km_2025(A)
     o["s2 routes"] = {
         "2025 level": d_25,
@@ -250,6 +388,10 @@ def compute(R):
         "every court at its working floor": C.days_floor(R, qf, df),
     }
     o["s2 open dropped"] = held_open_dropped(R, qf)
+    Ao = A
+    keep_o = ~Ao["open"] | (Ao["post"] > 0)
+    Ro = dict(R, A=sub(Ao, keep_o))
+    o["s2 backcheck"]["stays open at the extract left out"] = backcheck(Ro, qf, C.fit_days(Ro, qf))
     o["s2 per booking"] = per_booking(R, qf)
     o["s2 2025 judges"] = judges_2025(R, qf, df)
     o["s2 from 72 hours"] = {c: d_g[c] - 3.0 for c in NAMES}
@@ -266,6 +408,8 @@ def compute(R):
     o["s3 forms"] = s3
     o["s3 routes"] = {"2025 calendar year": C.n_short(R, "year"),
                       "July to December 2025 doubled": C.n_short(R, "half")}
+    o["h2 share"] = {c: [100.0 * R["cnt"][c][12 * y + 6:12 * y + 12].sum() / R["cnt"][c][12 * y:12 * y + 12].sum()
+                         for y in range(6)] for c in NAMES}
     # the queue fit, the stay fit and the backlog read in 2027
     o["backlog 2027"] = {}
     o["backlog dec 2025"] = {}
@@ -313,7 +457,15 @@ def figures(o, prices, core_line, L):
         g["arr_" + c.lower()] = {"golden": int(round(n_g[c])), "band": [int(round(bb[0])), int(round(bb[1]))],
                                  "step": "step3", "hurried": int(round(o["s3 routes"]["2025 calendar year"][c]))}
     fig["graded"] = g
+    fits1 = {c: [100 * v[c] for k, v in o["s1 forms"].items() if "directly" not in k] for c in NAMES}
+    v2 = {c: fam2[c] + [o["s2 open dropped"][c]] for c in NAMES}
+    fig["step 2 valid"] = {c: [r2(min(v2[c])), r2(max(v2[c]))] for c in NAMES}
+    gap = lambda f: max(abs(f[c] - o["s2 recorded 2025"][c]) for c in ("Ashby", "Dunmore"))
+    fig["back-check gaps"] = {"valid fits, largest": r2(max(gap(v) for v in o["s2 backcheck"].values())),
+                              "golden": r2(gap(o["s2 golden backcheck"])),
+                              "set aside, smallest": r2(min(gap(v["2025 fit"]) for v in o["s2 refuted"].values()))}
     fig["family ranges"] = {"step1": {c: [r2(min(fam1[c])), r2(max(fam1[c]))] for c in NAMES},
+                            "step1 fits": {c: [r2(min(fits1[c])), r2(max(fits1[c]))] for c in NAMES},
                             "step2": {c: [r2(min(fam2[c])), r2(max(fam2[c]))] for c in NAMES},
                             "step3": {c: [r2(min(fam3[c])), r2(max(fam3[c]))] for c in NAMES}}
     # the battery: every admitted form of each step with the other two golden
@@ -335,6 +487,17 @@ def figures(o, prices, core_line, L):
                       "golden thinnest": min(((abs(b[c] - C.LINE), c) for c in NAMES))[1]}
     fig["battery"]["golden thinnest gap"] = r2(abs(b[fig["battery"]["golden thinnest"]] - C.LINE))
     fig["battery ranges"] = {c: [r2(min(v[c] for _, v in var)), r2(max(v[c] for _, v in var))] for c in NAMES}
+    # the worst combination of admitted forms across the three steps (beds are a product of the three results)
+    x1 = {c: fam1[c] + [100 * o["s1 imputed"][c]] for c in NAMES}
+    x2 = {c: fam2[c] + [d_g[c], o["s2 open dropped"][c]] for c in NAMES}
+    x3 = {c: fam3[c] + [n_g[c]] for c in NAMES}
+    pick = {c: (min if c in fig["call"] else max) for c in NAMES}
+    worst = {c: pick[c](x1[c]) / 100.0 * pick[c](x2[c]) * pick[c](x3[c]) / 365.0 for c in NAMES}
+    fig["worst combination"] = {"beds": {c: r2(worst[c]) for c in NAMES},
+                                "every court on its side": call_of(worst) == fig["call"],
+                                "held pct": {c: r2(pick[c](x1[c])) for c in NAMES},
+                                "days": {c: r2(pick[c](x2[c])) for c in NAMES},
+                                "arraignments": {c: r2(pick[c](x3[c])) for c in NAMES}}
     # each step left out, and the routes
     s1r, s2r, s3r = o["s1 routes"], o["s2 routes"], o["s3 routes"]
     routes = {"golden": b}
@@ -350,11 +513,31 @@ def figures(o, prices, core_line, L):
     routes["step 2 2025's judges kept"] = beds(n_g, s_g, o["s2 2025 judges"])
     routes["step 2 each booking a stay"] = beds(n_g, s_g, o["s2 per booking"])
     routes["step 2 days from the 72-hour mark"] = beds(n_g, s_g, o["s2 from 72 hours"])
+    for k, v in o["s2 refuted"].items():
+        routes["step 2 " + k] = beds(n_g, s_g, v["2027"])
+    routes["step 1 the held probability predicted at the cap directly"] = beds(n_g, o["s1 direct"], d_g)
     fig["routes"] = {k: {c: r2(v[c]) for c in NAMES} for k, v in routes.items()}
     fig["route calls"] = {k: call_of(v) for k, v in routes.items()}
     fig["step 1 routes"] = {k: {c: r2(100 * v[c]) for c in NAMES} for k, v in s1r.items()}
     fig["step 1 routes"]["72 hours from booking"] = {c: r2(100 * o["s1 booking clock"][c]) for c in NAMES}
     fig["step 1 imputed"] = {c: r2(100 * o["s1 imputed"][c]) for c in NAMES}
+    fig["step 1 direct"] = {c: r2(100 * o["s1 direct"][c]) for c in NAMES}
+    fig["step 1 fit at recorded"] = {c: r2(100 * o["s1 fit at recorded"][c]) for c in NAMES}
+    fig["step 2 refuted"] = {k: {"2027": {c: r2(v["2027"][c]) for c in NAMES},
+                                 "2025 fit": {c: r2(v["2025 fit"][c]) for c in NAMES},
+                                 "line": [r2(x) for x in v["line"]],
+                                 "2027 measure": {c: r2(v["2027 measure"][c]) for c in NAMES}}
+                             for k, v in o["s2 refuted"].items()}
+    fig["back-check"] = {"recorded": {c: r2(o["s2 recorded 2025"][c]) for c in NAMES},
+                         "backlog jan to jun 2025": {c: r2(o["s2 backlog 2025"][c]) for c in NAMES},
+                         "golden": {c: r2(o["s2 golden backcheck"][c]) for c in NAMES},
+                         "battery": {k: {c: r2(v[c]) for c in NAMES} for k, v in o["s2 backcheck"].items()}}
+    h2 = o["h2 share"]
+    low = min((h2[c][y], c, 2019 + y) for c in S3_FIG for y in range(6))
+    fig["h2 share pct"] = {c: [r2(v) for v in h2[c]] for c in NAMES}
+    fig["h2 lowest at the graded courts"] = {"pct": r2(low[0]), "court": low[1], "year": low[2]}
+    fig["h2 under half elsewhere"] = sorted([[c, 2019 + y, r2(h2[c][y])] for c in NAMES for y in range(6)
+                                             if h2[c][y] < 50.0])
     fig["step 2 routes"] = {k: {c: r2(v[c]) for c in NAMES} for k, v in s2r.items()}
     for k in ("s2 open dropped", "s2 per booking", "s2 2025 judges", "s2 from 72 hours"):
         fig["step 2 routes"][k[3:]] = {c: r2(o[k][c]) for c in NAMES}
@@ -373,7 +556,9 @@ def figures(o, prices, core_line, L):
                     "filings 2025 a month": {c: r2(o["filings 2025"][c]) for c in NAMES},
                     "capacity 2027 a month": {c: r2(o["dispositions capacity 2027"][c]) for c in NAMES},
                     "pending dec 2025": {c: int(round(o["pending dec 2025"][c])) for c in NAMES},
-                    "cohorts": o["cohorts"]}
+                    "cohorts": o["cohorts"],
+                    "finer grid": {"floor months": round(o["queue fine"]["Ashby"][1], 3),
+                                   "capacity per judge-month": {c: r2(o["queue fine"][c][0]) for c in NAMES}}}
     fig["assembly"] = {"rows": o["rows"], "risk blank": o["risk blank"], "pool": o["pool"],
                        "pool held recorded pct": {c: r2(v) for c, v in o["pool held recorded"].items()},
                        "pool held booking clock pct": {c: r2(v) for c, v in o["pool held booking clock"].items()},

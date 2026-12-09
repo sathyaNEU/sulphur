@@ -125,8 +125,9 @@ def write_xlsx():
     ws["A1"].font = TITLE
     q = FIG["queue"]
     ws["A2"] = ("Monthly stock of pending cases run from December 2025 with 2025's filings and the appointments "
-                "order's judges; days held fitted on pending cases over disposition capacity (court-month cohorts, "
-                "January 2021 to June 2025): %.2f + %.2f days per month of backlog." % tuple(q["days on backlog"]))
+                "order's judges; days held fitted on each month's opening pending over disposition capacity (court-month "
+                "cohorts, January 2021 to June 2025, weighted by held defendants): %.2f + %.2f days per month of "
+                "backlog." % tuple(q["days on backlog"]))
     ws["A2"].font = SUB
     r2_ = FIG["step 2 routes"]
     rows = [[c, q["pending dec 2025"][c], q["filings 2025 a month"][c], q["capacity 2027 a month"][c],
@@ -168,6 +169,7 @@ def write_xlsx():
             ("step 1 judge fixed effects", "Posting fitted within each judge's defendants"),
             ("step 2 2025 level", "2025's days held carried into 2027"),
             ("step 2 2025 level scaled by the judges", "2025's days scaled by the judges' ratio"),
+            ("step 2 pending over dispositions, closing pending", "Backlog as closing pending over dispositions"),
             ("step 3 2025 calendar year", "2025 calendar year's arraignments"),
             ("both hard steps hurried", "Cross-section and 2025's days")]
     rows = [[lab] + [FIG["routes"][k][c] for c in NAMES] + [lst(FIG["route calls"][k])] for k, lab in keys]
