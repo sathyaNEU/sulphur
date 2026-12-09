@@ -31,7 +31,7 @@ COVERS = {
     "areas": ("the six lettings areas, their estates and their homes by heating", "2027-01-05"),
     "standard": ("the in-house heating service's standard from 1 January 2027", "2026-12-02"),
     "notice": ("the lessor's notice of expiry of the heat lease", "2026-12-14"),
-    "grant": ("the programme manager's letter closing the heat-pump grant round", "2026-12-18"),
+    "grant": ("the programme manager's letter closing the heat-pump grant round", "2027-01-05"),
     "kpi": ("the contractor's monthly performance figures for 2026", "2027-01-06"),
     "satisfaction": ("tenants' satisfaction survey responses after a repair, 2026", "2027-01-07"),
 }

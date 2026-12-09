@@ -19,9 +19,9 @@ sys.argv = _argv
 
 ORG = "Brynmor County Borough Council"
 SERVICE = "Housing Property Services"
-PEOPLE = {"head": "Lorraine Evans", "gas": "Dennis Cole", "hp": "Rosie Birch"}
+PEOPLE = {"head": "Lorraine Evans", "gas": "Dennis Cole", "hp": "Rosie Birch", "lessor": "Craig Davies"}
 ROLES = {"head": "Head of Housing Property Services", "gas": "Gas Safety and Compliance Manager",
-         "hp": "Low Carbon Heating Programme Manager"}
+         "hp": "Low Carbon Heating Programme Manager", "lessor": "Director of Asset Management"}
 LESSOR = "Tanllwyth Heat Lease Ltd"
 CONTRACTOR = "Corsfryn Gas Services Ltd"
 FILES = {

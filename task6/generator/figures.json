@@ -2,63 +2,63 @@
  "bands": {
   "1": {
    "Bryn Heulog": [
-    23.8,
+    22.8,
     27.2
    ],
    "Cwm Tawel": [
-    19.9,
+    19.3,
     22.9
    ],
    "Glan-y-Don": [
-    97.0,
-    110.7
+    92.4,
+    119.8
    ],
    "Maes Derw": [
-    38.5,
+    36.9,
     44.6
    ],
    "Pen-y-Bryn": [
-    17.5,
-    19.8
+    16.7,
+    19.9
    ],
    "Tan-y-Coed": [
-    21.1,
+    20.2,
     24.6
    ]
   },
   "2": {
    "Bryn Heulog": [
-    939.9,
+    901.9,
     1026.4
    ],
    "Cwm Tawel": [
-    753.4,
-    816.9
+    705.8,
+    843.5
    ],
    "Glan-y-Don": [
-    644.9,
+    630.7,
     699.7
    ],
    "Maes Derw": [
-    438.5,
+    431.4,
     474.7
    ],
    "Pen-y-Bryn": [
-    915.5,
-    1011.5
+    910.6,
+    1033.3
    ],
    "Tan-y-Coed": [
-    1181.3,
+    1154.0,
     1316.3
    ]
   },
   "3": {
    "Bryn Heulog": [
     157.2,
-    175.5
+    181.3
    ],
    "Cwm Tawel": [
-    200.4,
+    195.7,
     212.9
    ],
    "Glan-y-Don": [
@@ -67,7 +67,7 @@
    ],
    "Maes Derw": [
     508.1,
-    545.0
+    559.1
    ],
    "Pen-y-Bryn": [
     388.5,
@@ -75,7 +75,7 @@
    ],
    "Tan-y-Coed": [
     522.0,
-    567.5
+    574.4
    ]
   }
  },
@@ -522,12 +522,12 @@
   }
  },
  "hours": {
-  "Bryn Heulog": 2733.0,
-  "Cwm Tawel": 2374.0,
-  "Glan-y-Don": 3312.0,
-  "Maes Derw": 2797.0,
-  "Pen-y-Bryn": 3260.0,
-  "Tan-y-Coed": 4160.0
+  "Bryn Heulog": 2734,
+  "Cwm Tawel": 2374,
+  "Glan-y-Don": 3312,
+  "Maes Derw": 2797,
+  "Pen-y-Bryn": 3260,
+  "Tan-y-Coed": 4160
  },
  "hours exact": {
   "Bryn Heulog": 2733.5,
@@ -537,6 +537,7 @@
   "Pen-y-Bryn": 3259.7,
   "Tan-y-Coed": 4160.3
  },
+ "hours in all": 18637,
  "hours over 1,480": {
   "Bryn Heulog": 1.85,
   "Cwm Tawel": 1.6,
@@ -762,8 +763,31 @@
    "Tan-y-Coed": 280.0
   }
  },
+ "nearest line": {
+  "area": "Maes Derw",
+  "by step": [
+   18,
+   22,
+   47
+  ],
+  "each step's furthest together": 87,
+  "engineers at the line": 3,
+  "furthest one step": 47,
+  "furthest one step's form": "each area's own cohorts and profile",
+  "furthest one step's step": 3,
+  "line": 2960,
+  "room": 163
+ },
  "rivals": {
   "1": {
+   "a level for each area fitted jointly": {
+    "Bryn Heulog": 26.0,
+    "Cwm Tawel": 19.9,
+    "Glan-y-Don": 116.3,
+    "Maes Derw": 40.9,
+    "Pen-y-Bryn": 19.3,
+    "Tan-y-Coed": 22.6
+   },
    "continuous time on one-year age bands": {
     "Bryn Heulog": 26.3,
     "Cwm Tawel": 22.1,
@@ -771,10 +795,51 @@
     "Maes Derw": 42.9,
     "Pen-y-Bryn": 19.2,
     "Tan-y-Coed": 23.6
+   },
+   "the returning boilers' makes only": {
+    "Bryn Heulog": 23.6,
+    "Cwm Tawel": 19.9,
+    "Glan-y-Don": 95.3,
+    "Maes Derw": 38.1,
+    "Pen-y-Bryn": 17.3,
+    "Tan-y-Coed": 20.9
    }
   },
-  "2": {},
+  "2": {
+   "the 2024 to 2026 checks": {
+    "Bryn Heulog": 967.3,
+    "Cwm Tawel": 749.3,
+    "Glan-y-Don": 652.9,
+    "Maes Derw": 457.8,
+    "Pen-y-Bryn": 951.4,
+    "Tan-y-Coed": 1235.8
+   },
+   "the 2025 to 2026 checks": {
+    "Bryn Heulog": 929.9,
+    "Cwm Tawel": 727.7,
+    "Glan-y-Don": 643.8,
+    "Maes Derw": 444.8,
+    "Pen-y-Bryn": 938.8,
+    "Tan-y-Coed": 1189.7
+   },
+   "the 2026 checks only": {
+    "Bryn Heulog": 985.7,
+    "Cwm Tawel": 818.9,
+    "Glan-y-Don": 650.2,
+    "Maes Derw": 460.0,
+    "Pen-y-Bryn": 1003.1,
+    "Tan-y-Coed": 1261.9
+   }
+  },
   "3": {
+   "each area's own cohorts and profile": {
+    "Bryn Heulog": 176.0,
+    "Cwm Tawel": 201.8,
+    "Glan-y-Don": 199.7,
+    "Maes Derw": 542.7,
+    "Pen-y-Bryn": 405.8,
+    "Tan-y-Coed": 557.6
+   },
    "monthly cohorts, own level from six months": {
     "Bryn Heulog": 168.9,
     "Cwm Tawel": 207.0,
@@ -793,7 +858,55 @@
    }
   },
   "call under each": {
+   "1 a level for each area fitted jointly": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
    "1 continuous time on one-year age bands": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "1 the returning boilers' makes only": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "2 the 2024 to 2026 checks": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "2 the 2025 to 2026 checks": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "2 the 2026 checks only": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "3 each area's own cohorts and profile": {
     "Bryn Heulog": 2,
     "Cwm Tawel": 2,
     "Glan-y-Don": 3,
@@ -818,7 +931,22 @@
     "Tan-y-Coed": 3
    }
   },
-  "continuous theta": 2.017
+  "continuous theta": 2.017,
+  "continuous top band from": 46,
+  "taken in at 3 per cent": {
+   "1": [
+    "a level for each area fitted jointly",
+    "the returning boilers' makes only"
+   ],
+   "2": [
+    "the 2024 to 2026 checks",
+    "the 2025 to 2026 checks",
+    "the 2026 checks only"
+   ],
+   "3": [
+    "each area's own cohorts and profile"
+   ]
+  }
  },
  "routes": {
   "calibrated": {
@@ -1030,71 +1158,113 @@
   "Tan-y-Coed": 22.8
  },
  "step1 working": {
+  "age bands": {
+   "one-year to": 37,
+   "reference kWh": 11500,
+   "top band from": 38
+  },
   "boiler-years": 282236,
+  "chance at ages": [
+   [
+    14,
+    0.0133,
+    0.0226
+   ],
+   [
+    15,
+    0.015,
+    0.0255
+   ],
+   [
+    16,
+    0.0159,
+    0.027
+   ],
+   [
+    17,
+    0.0193,
+    0.0329
+   ],
+   [
+    18,
+    0.0196,
+    0.0332
+   ]
+  ],
   "fleet kWh": 12603,
+  "from the fitting year": {
+   "age table": {
+    "Bryn Heulog": 10.9,
+    "Cwm Tawel": 9.7,
+    "Glan-y-Don": 41.0,
+    "Maes Derw": 15.7,
+    "Pen-y-Bryn": 8.5,
+    "Tan-y-Coed": 8.4
+   },
+   "gas-use fit": {
+    "Bryn Heulog": 19.8,
+    "Cwm Tawel": 16.6,
+    "Glan-y-Don": 81.8,
+    "Maes Derw": 33.1,
+    "Pen-y-Bryn": 14.5,
+    "Tan-y-Coed": 18.3
+   }
+  },
   "homes with gas": 35350,
   "owned in service": 27550,
   "register rows": 35105,
   "removals 2016 to 2026": 7555,
   "removals by fifth chi-square": {
-   "age_only": 1741.4,
-   "band2": 2.1,
-   "band3": 2.1,
-   "deciles": 0.0,
-   "effective": 537.6,
-   "fitting": 5362.0,
-   "from2018": 3.3,
-   "from2018b2": 3.3,
-   "golden": 2.1,
-   "proportional": 339.7,
-   "quadratic": 2.1,
-   "twentieths": 0.0
+   "age_only": 1742.8,
+   "exponential": 65.7,
+   "golden": 1.9,
+   "proportional": 340.4
   },
   "removals by fifth of gas use": {
    "age_only": [
-    2257.2,
-    1772.8,
-    1486.4,
+    2261.8,
+    1768.6,
+    1485.9,
     1210.7,
     828.0
    ],
+   "exponential": [
+    1472.4,
+    1421.2,
+    1428.4,
+    1448.7,
+    1784.2
+   ],
    "golden": [
-    1215.8,
-    1426.0,
-    1539.5,
+    1219.7,
+    1422.5,
+    1539.1,
     1610.5,
     1763.2
    ],
    "observed": [
-    1217,
-    1431,
-    1565,
+    1219,
+    1430,
+    1564,
     1564,
     1778
    ],
+   "observed over the age table": [
+    0.54,
+    0.81,
+    1.05,
+    1.29,
+    2.15
+   ],
    "proportional": [
-    1647.4,
-    1618.1,
-    1557.9,
+    1651.6,
+    1614.2,
+    1557.5,
     1456.2,
     1275.4
    ]
   },
   "removals in the fit": 7555,
-  "removals in the top fifth chi-square": {
-   "age_only": 1347.6,
-   "band2": 1.2,
-   "band3": 1.2,
-   "deciles": 50.0,
-   "effective": 153.3,
-   "fitting": 4345.2,
-   "from2018": 1.1,
-   "from2018b2": 1.1,
-   "golden": 1.2,
-   "proportional": 236.4,
-   "quadratic": 1.2,
-   "twentieths": 0.0
-  },
   "returning boilers": 7800,
   "returning boilers by area": {
    "Bryn Heulog": 900,
@@ -1111,7 +1281,12 @@
   "returning homes' gas use over the fleet's": 1.21,
   "returning homes' gas use over the owned boilers' homes": 1.28,
   "returning kWh": 15232,
-  "theta": 1.887
+  "theta": 1.887,
+  "year factor": {
+   "degrees of freedom": 10,
+   "likelihood ratio": 12.8,
+   "p": 0.24
+  }
  },
  "step2 repairs": {
   "Bryn Heulog": 974.9,
@@ -1136,8 +1311,8 @@
   "duplicate rows": 634,
   "engineer-days": 17409,
   "flatness": {
-   "double": 1.25,
-   "face": 0.55,
+   "double": 1.167,
+   "face": 0.612,
    "golden": 1.028,
    "type_only": 0.883
   },
@@ -1148,6 +1323,34 @@
    "Maes Derw": 5.0,
    "Pen-y-Bryn": 0.0,
    "Tan-y-Coed": 0.0
+  },
+  "list length in logs": {
+   "5 per cent point": 23.7,
+   "calibration": {
+    "count form": {
+     "chi-square": 16.4,
+     "in-house, lists of eight or more": 1.002,
+     "in-house, lists of five or fewer": 1.019,
+     "p": 0.29
+    },
+    "logs": {
+     "chi-square": 26.9,
+     "in-house, lists of eight or more": 1.078,
+     "in-house, lists of five or fewer": 0.951,
+     "p": 0.02
+    }
+   },
+   "cells": 16,
+   "degrees of freedom": 14,
+   "per cent": 5,
+   "repairs": {
+    "Bryn Heulog": 902.1,
+    "Cwm Tawel": 719.0,
+    "Glan-y-Don": 615.6,
+    "Maes Derw": 418.7,
+    "Pen-y-Bryn": 887.6,
+    "Tan-y-Coed": 1153.5
+   }
   },
   "mean list": {
    "contractor": 11.06,

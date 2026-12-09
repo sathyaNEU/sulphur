@@ -76,11 +76,14 @@ for step, key, tab in (("1", "step1 replacements", s1), ("2", "step2 repairs", C
 g_eng = C.engineers(C.GOLD)
 ok("the call: engineers by area", [int(x) for x in g_eng] == [2, 2, 3, 2, 3, 3] and FIG["engineers in all"] == 15,
    str(FIG["call"]))
-ok("the hours reproduce from the three results at the standard times (to the results' rounding)",
-   all(abs(14 * FIG["step1 replacements"][a] + 2 * FIG["step2 repairs"][a] + 2.5 * FIG["step3 call-outs"][a]
-           - FIG["hours exact"][a]) < 0.95 for a in A)
-   and all(abs(14 * float(s1[i]) + 2 * float(C.S2["golden"][i]) + 2.5 * float(C.S3["golden"][i])
-               - FIG["hours exact"][a]) < 0.06 for i, a in enumerate(A)), str(FIG["hours"]))
+shown = {a: 14 * FIG["step1 replacements"][a] + 2 * FIG["step2 repairs"][a] + 2.5 * FIG["step3 call-outs"][a]
+         for a in A}
+ok("the hours printed are the three results as printed at the standard times, to the whole hour, and give the call",
+   all(FIG["hours"][a] == int(round(shown[a])) for a in A) and FIG["hours in all"] == sum(FIG["hours"].values())
+   and all(int(np.ceil(shown[a] / C.ENGINEER_HOURS)) == FIG["call"][a] for a in A), str(FIG["hours"]))
+ok("the unrounded hours agree with the printed ones and give the same call",
+   all(abs(14 * float(s1[i]) + 2 * float(C.S2["golden"][i]) + 2.5 * float(C.S3["golden"][i]) - shown[a]) < 0.95
+       and abs(FIG["hours exact"][a] - shown[a]) < 0.95 for i, a in enumerate(A)), str(FIG["hours exact"]))
 
 # ------------------------------------------------------------------------------------------------ R1 to R7
 BANNED_COLS = re.compile(r"hazard|surviv|censor|cohort|generation|model|batch|lag|profile|list_len|workload|"
@@ -227,7 +230,7 @@ for j in EFF["factorial"]["judgments"]:
 
 # R7: every rival inside its band and on the call
 for step, d in FIG["rivals"].items():
-    if not isinstance(d, dict) or step == "call under each":
+    if not isinstance(d, dict) or step in ("call under each", "taken in at 3 per cent"):
         continue
     for name, x in d.items():
         ok("R7 rivals: step %s's %s inside its bands" % (step, name),
@@ -242,7 +245,7 @@ for step, (tag, tab, pos, sid) in C.STEPS.items():
 
 # ------------------------------------------------------------------------------------------------ the fork table
 std = squash(text_of(F["standard"]))
-for key in ("scope", "owned", "repair", "checks", "year", "establishment"):
+for key in ("scope", "condemned", "owned", "repair", "checks", "year", "establishment"):
     ok("filed sentence (%s) read back from the standard's PDF" % key, squash(DOCS.LITERAL[key]) in std, "")
 ok("SF1 the work: the standard's scope keeps the checks and the owned boilers' replacements out",
    "compliance team" in std and "capital works programme" in std, "")
@@ -267,6 +270,45 @@ ok("SF10 an area's establishment: rounded up, pinned (nearest would give %d)" % 
    "rounded up to a whole engineer" in std and int(nearest.sum()) != FIG["engineers in all"], "")
 ok("SF11 gas use: every home's figure; actual reads only stays inside the bands (R2 above)", True, "")
 first_rem = min(R._date(r["removed_date"]) for r in reg_rows if r["removed_date"])
+by_home = {}
+for r in reg_rows:
+    by_home.setdefault(r["property_ref"], []).append(int(r["fitted_year"]))
+gone = [r for r in reg_rows if r["removed_date"]]
+followed = sum(any(fy >= R._date(r["removed_date"]).year for fy in by_home[r["property_ref"]]) for r in gone)
+reasons = sorted({r["removal_reason"] for r in gone})
+ok("SF13 a replacement: a condemned boiler taken out counts (standard 2.1); every removal reason on the register, "
+   "condemned included, is followed by a new boiler at the home", squash(DOCS.LITERAL["condemned"]) in std and
+   followed == len(gone) and sum("ondemned" in x for x in reasons) == 2, "%d of %d removals; %s" % (
+       followed, len(gone), reasons))
+same_year = sum(int(R._date(r["removed_date"]).year) == int(r["fitted_year"]) for r in gone)
+ff = FIG["step1 working"]["from the fitting year"]["gas-use fit"]
+ok("SF15 the boiler-years' first year: no boiler on the register was removed in its fitting year, and leaving in the "
+   "years before 2016 takes step 1 out of its bands", same_year == 0 and sum(inside([ff[a] for a in A], "1")) <= 1,
+   "%d removed in the fitting year; Glan-y-Don %.1f" % (same_year, ff["Glan-y-Don"]))
+more = FIG["rivals"]["taken in at 3 per cent"]
+ok("SF16 a level per area, the returning boilers' makes, fewer years of checks, each area's own cohorts: inside "
+   "their bands and on the call", all(all(inside([FIG["rivals"][st][k][a] for a in A], st))
+                                       and FIG["rivals"]["call under each"]["%s %s" % (st, k)] == FIG["call"]
+                                       for st, ks in more.items() for k in ks), str(more))
+ll = FIG["step2 working"]["list length in logs"]
+cal, sub = ll["calibration"], squash(open(os.path.join(R.TASK, "submission.md"), encoding="utf-8").read())
+ok("SF14 the list length's form: by employer and list length the count form's defects over expected sit under the "
+   "chi-square's 5 per cent point and the log form's past it, and the blocks quote both",
+   cal["count form"]["chi-square"] < ll["5 per cent point"] < cal["logs"]["chi-square"] and
+   abs(R.chi2_point(0.05, ll["degrees of freedom"]) - ll["5 per cent point"]) < 0.051 and
+   "chi-square of %.1f over the %d cells" % (cal["count form"]["chi-square"], ll["cells"]) in sub and
+   "the same check gives %.1f" % cal["logs"]["chi-square"] in sub,
+   "%.1f and %.1f against %.1f" % (cal["count form"]["chi-square"], cal["logs"]["chi-square"],
+                                   ll["5 per cent point"]))
+s1w = FIG["step1 working"]
+chi5, yf = s1w["removals by fifth chi-square"], s1w["year factor"]
+ok("SF17 step 1's gas-use link and the calendar year: the power passes the fifths check and an exponential in gas "
+   "use fails it (5 per cent point on four degrees of freedom); a level for each year is not supported (p over "
+   "0.05); the blocks quote both",
+   chi5["golden"] < R.chi2_point(0.05, 4) < chi5["exponential"] and yf["p"] > 0.05 and
+   "an exponential in gas use %.1f" % chi5["exponential"] in sub and
+   "likelihood ratio %.1f on %d degrees of freedom" % (yf["likelihood ratio"], yf["degrees of freedom"]) in sub,
+   "exponential %.1f against %.1f; year levels p %.2f" % (chi5["exponential"], chi5["golden"], yf["p"]))
 migr = {r["record_created"] for r in reg_rows if int(r["fitted_year"]) < 2016}
 ok("SF12 the go-live: migrated boilers created on the register on 1 January 2016, no removal before it",
    migr == {"2016-01-01"} and first_rem >= dt.date(2016, 1, 1), "first removal %s" % first_rem)

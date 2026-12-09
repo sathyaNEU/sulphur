@@ -71,6 +71,7 @@ def read(target=TARGET):
                           _date(r["removed_date"]).year if r["removed_date"] else 0] for r in reg])
     P["reg_removed"] = np.array([_yearfrac(_date(r["removed_date"])) if r["removed_date"] else np.nan for r in reg])
     P["reg_kwh"] = np.array([kwh[int(r["property_ref"])] for r in reg])
+    P["reg_make"] = np.array([r["serial_no"][:2] if r["serial_no"][:2].isalpha() else "" for r in reg])
     wb = load_workbook(os.path.join(target, F["schedule"]), read_only=True)
     sch = [row for row in wb.active.iter_rows(min_row=5, values_only=True) if row[0]]
     P["hand"] = np.array([[AREA[r[3]], int(r[4])] for r in sch])
@@ -89,17 +90,17 @@ def read(target=TARGET):
             n_noaccess += 1
             continue
         k = (r["engineer"], _date(r["visit_date"]))
-        d = days.setdefault(k, [AREA[r["area"]], 1 if r["employer"] == "Corsfryn" else 0, 0, 0])
+        d = days.setdefault(k, [AREA[r["area"]], 1 if r["employer"] == "Corsfryn" else 0, 0, 0, k[1].year])
         d[2] += 1
         d[3] += int(r["defects_recorded"])
     D = np.zeros((C.NA, 2, C.LOADS.size), int)
     N, Y = np.zeros_like(D), np.zeros_like(D)
-    for a, t, L, y in days.values():
+    for a, t, L, y, _ in days.values():
         D[a, t, L - C.LOADS[0]] += 1
         N[a, t, L - C.LOADS[0]] += L
         Y[a, t, L - C.LOADS[0]] += y
     P.update({"chk_d": D, "chk_n": N, "chk_y": Y, "visit_rows": n_rows, "visit_dups": n_dup,
-              "no_access": n_noaccess, "engineer_days": len(days)})
+              "no_access": n_noaccess, "engineer_days": len(days), "days": np.array(list(days.values()))})
     # the heat pumps and their call-outs
     units = {}
     INST = np.zeros((C.NA, C.NQ), int)
@@ -180,15 +181,36 @@ def per_area(x, k=1):
     return {a: r1(x[i], k) for i, a in enumerate(C.AREAS)}
 
 
+def chi2_sf(x, df):
+    """The chance that a chi-square on df degrees of freedom (an even number) exceeds x: exp(-x/2) times the sum of
+    (x/2)^k / k! for k below df/2."""
+    assert df % 2 == 0
+    h, term, s = x / 2.0, 1.0, 1.0
+    for k in range(1, df // 2):
+        term *= h / k
+        s += term
+    return math.exp(-h) * s
+
+
+def chi2_point(p, df):
+    """The chi-square on df degrees of freedom exceeded with chance p."""
+    lo, hi = 0.0, 1000.0
+    for _ in range(200):
+        mid = (lo + hi) / 2.0
+        lo, hi = (mid, hi) if chi2_sf(mid, df) > p else (lo, mid)
+    return (lo + hi) / 2.0
+
+
 def call_list(eng):
     """The call as effort.py grades it: engineers by area, right only when every area is."""
     return {a: int(eng[i]) for i, a in enumerate(C.AREAS)}
 
 
 def s1_continuous(P):
-    """Step 1's continuous-time rival: a piecewise-exponential hazard on one-year bands of age in years since a
-    mid-year fitting, the home's gas use as a power, each boiler at risk from the later of its fitting and the
-    go-live to its removal date or the end of 2026; read as the chance of failing in calendar 2027."""
+    """Step 1's continuous-time rival: a piecewise-exponential hazard with its own level for each year since a fitting
+    dated 1 July (one level for AMAX years and over), the home's gas use as a power fitted with it, each boiler at
+    risk from the later of its fitting and the go-live to its removal date or the end of 2026; read as each returning
+    boiler's chance of a removal over calendar 2027, one minus the exponential of its hazard summed over the year."""
     fit = P["reg"][:, 1] + 0.5
     entry = np.maximum(fit, float(C.GO_LIVE))
     rem = P["reg_removed"]
@@ -235,32 +257,259 @@ def s3_monthly(P, own_from=6, mature=(24, 59), recent=(60, 89), lags=36, reopens
     return np.array([(INST[a][:, None] * s[:, None] * prof[None, :] * win).sum() for a in range(C.NA)])
 
 
+def _hand(P):
+    return np.minimum(C.TARGET - P["hand"][:, 1], C.AMAX), P["hand_kwh"] / 11500.0, P["hand"][:, 0]
+
+
+def s1_area_level(by, P):
+    """Step 1's rival with a level for each area beside age and gas use, all three fitted jointly by Poisson
+    likelihood on the boiler-years and read at each returning boiler's 2027 age, its home's gas use and its area."""
+    A_, U_, E_, R_ = by
+    idx, nb = C.age_bands(1)
+    g, lu = idx[A_], np.log(U_)
+    th, gam = 1.9, np.zeros(C.NA)
+    for _ in range(400):
+        w = np.exp(th * lu + gam[R_])
+        base = np.bincount(g, weights=E_, minlength=nb) / np.maximum(np.bincount(g, weights=w, minlength=nb), 1e-12)
+        gam = np.log(np.bincount(R_, weights=E_, minlength=C.NA) /
+                     np.bincount(R_, weights=base[g] * np.exp(th * lu), minlength=C.NA))
+        mu = base[g] * np.exp(th * lu + gam[R_])
+        th += ((E_ - mu) * lu).sum() / (mu * lu * lu).sum()
+    w = np.exp(th * lu + gam[R_])
+    base = C._fill(np.bincount(g, weights=E_, minlength=nb) / np.maximum(np.bincount(g, weights=w, minlength=nb),
+                                                                            1e-12))
+    age, u, area = _hand(P)
+    return np.bincount(area, weights=np.minimum(base[idx[age]] * u ** th * np.exp(gam[area]), 0.9), minlength=C.NA)
+
+
+def s1_makes(P, makes=("VL", "WB")):
+    """Step 1 fitted only on the register's boilers whose serial carries one of the returning boilers' makes."""
+    keep = np.isin(P["reg_make"], makes)
+    f = C.fit_hazard(by=boiler_years(P["reg"][keep], P["reg_kwh"][keep] / 11500.0))
+    age, u, area = _hand(P)
+    return np.bincount(area, weights=f(age, u), minlength=C.NA)
+
+
+def boiler_years_from_fitting(reg, use):
+    """The survival reflex's risk set: each boiler at risk from the year after its fitting, the years before the
+    register's go-live included, with removals counted from 2016 (the register holds none before)."""
+    inst, rem, area = reg[:, 1], reg[:, 2], reg[:, 0]
+    A, U, E, R = [], [], [], []
+    for y in range(int(inst.min()) + 1, C.CUT + 1):
+        risk = (inst < y) & ((rem == 0) | (rem >= y))
+        A.append(np.minimum(y - inst[risk], C.AMAX))
+        U.append(use[risk])
+        E.append((rem[risk] == y) & (y >= C.GO_LIVE))
+        R.append(area[risk])
+    return np.concatenate(A), np.concatenate(U), np.concatenate(E).astype(float), np.concatenate(R)
+
+
+def s1_from_fitting(P):
+    """Step 1 with the risk set counted from the fitting year: (the age table alone, the gas-use fit)."""
+    byf = boiler_years_from_fitting(P["reg"], P["reg_kwh"] / 11500.0)
+    age, u, area = _hand(P)
+    return tuple(np.bincount(area, weights=f(age, u), minlength=C.NA)
+                 for f in (C.fit_hazard(by=byf, use="none"), C.fit_hazard(by=byf)))
+
+
+def fit_exp(by):
+    """Step 1 with gas use as an exponential in place of the power: a level for each year of age times
+    exp(beta times the home's gas use over 11,500 kWh), by Poisson likelihood on the boiler-years."""
+    A_, U_, E_, _ = by
+    idx, nb = C.age_bands(1)
+    g = idx[A_]
+    b = 0.5
+    for _ in range(100):
+        w = np.exp(b * U_)
+        base = np.bincount(g, weights=E_, minlength=nb) / np.maximum(np.bincount(g, weights=w, minlength=nb), 1e-12)
+        mu = base[g] * w
+        b += ((E_ - mu) * U_).sum() / (mu * U_ * U_).sum()
+    base = C._fill(np.bincount(g, weights=E_, minlength=nb) /
+                   np.maximum(np.bincount(g, weights=np.exp(b * U_), minlength=nb), 1e-12))
+    return lambda a, u: np.minimum(base[idx[a]] * np.exp(b * np.asarray(u, float)), 0.9)
+
+
+def s1_fifths(P, by):
+    """Step 1's check against the register: the register's boilers in fifths by their home's gas use; in each
+    fifth, the removals 2016 to 2026 against the sum of a fit's chances over that fifth's boiler-years; the
+    chi-square over the five fifths."""
+    A_, U_, E_, _ = by
+    cuts = np.quantile(P["reg_kwh"] / 11500.0, [0.2, 0.4, 0.6, 0.8])
+    q = np.searchsorted(cuts, U_)
+    o = np.bincount(q, weights=E_, minlength=5)
+    out, chi = {"observed": [int(x) for x in o]}, {}
+    for k, f in (("golden", C.fit_hazard(by=by)), ("age_only", C.fit_hazard(by=by, use="none")),
+                 ("proportional", C.fit_hazard(by=by, theta=1.0)), ("exponential", fit_exp(by))):
+        e = np.bincount(q, weights=f(A_, U_), minlength=5)
+        out[k] = [r1(x, 1) for x in e]
+        chi[k] = float(((o - e) ** 2 / e).sum())
+        if k == "age_only":
+            out["observed over the age table"] = [r1(x, 2) for x in o / e]
+    return out, chi
+
+
+def s1_year_factor(P, by):
+    """Step 1 with a level for each calendar year beside age and gas use, fitted jointly: (the likelihood ratio over
+    the golden's fit on the same boiler-years, its degrees of freedom, its p-value)."""
+    A_, U_, E_, _ = by
+    inst, rem = P["reg"][:, 1], P["reg"][:, 2]
+    ny = C.CUT + 1 - C.GO_LIVE
+    Y_ = np.concatenate([np.full(int(((inst < y) & ((rem == 0) | (rem >= y))).sum()), y - C.GO_LIVE)
+                         for y in range(C.GO_LIVE, C.CUT + 1)])
+    idx, nb = C.age_bands(1)
+    g, lu = idx[A_], np.log(U_)
+    th, gy = 1.9, np.zeros(ny)
+    for _ in range(400):
+        w = np.exp(th * lu + gy[Y_])
+        base = np.bincount(g, weights=E_, minlength=nb) / np.bincount(g, weights=w, minlength=nb)
+        gy = np.log(np.bincount(Y_, weights=E_, minlength=ny) /
+                    np.bincount(Y_, weights=base[g] * np.exp(th * lu), minlength=ny))
+        gy -= gy[0]
+        mu = base[g] * np.exp(th * lu + gy[Y_])
+        th += ((E_ - mu) * lu).sum() / (mu * lu * lu).sum()
+    base = C._fill(np.bincount(g, weights=E_, minlength=nb) /
+                   np.bincount(g, weights=np.exp(th * lu + gy[Y_]), minlength=nb))
+    ll = lambda m: float((E_ * np.log(m) - m).sum())
+    lr = 2.0 * (ll(base[g] * np.exp(th * lu + gy[Y_])) - ll(C.fit_hazard(by=by)(A_, U_)))
+    return lr, ny - 1, chi2_sf(lr, ny - 1)
+
+
+def s2_days(P, years=None, load="linear"):
+    """Step 2's joint fit on the rebuilt engineer-days (area, who checked and the day's list; Poisson, the checks as
+    exposure), on the days of the given years only or with the list length in logs: (repairs by area, deviance on
+    the cells of area, employer and list length)."""
+    D = P["days"] if years is None else P["days"][np.isin(P["days"][:, 4], years)]
+    key = D[:, 0] * 1000 + D[:, 1] * 100 + D[:, 2]
+    cells, inv = np.unique(key, return_inverse=True)
+    a, t, L = cells // 1000, (cells // 100) % 10, cells % 100
+    n = np.bincount(inv, weights=D[:, 2].astype(float))
+    y = np.bincount(inv, weights=D[:, 3].astype(float))
+    X = np.column_stack([(a == i).astype(float) for i in range(C.NA)] + [t.astype(float)] +
+                        [L - 9.0 if load == "linear" else np.log(L / 9.0)])
+    b = C.glm(X, y, n)
+    mu = n * np.exp(X @ b)
+    dev = 2.0 * np.sum(np.where(y > 0, y * np.log(np.where(y > 0, y, 1.0) / mu), 0.0) - (y - mu))
+    return np.exp(b[:C.NA]) * C.HOMES, float(dev)
+
+
+def s2_calibration(P, load="linear"):
+    """Step 2's calibration check on the days, in the manner of step 1's fifths: the joint fit's defects against its
+    expected in each cell of employer and list length (summed over the areas), the chi-square over those cells on
+    their number less the two terms that run along them, and the in-house checks' defects over expected on lists of
+    five or fewer and of eight or more."""
+    D = P["days"]
+    key = D[:, 0] * 1000 + D[:, 1] * 100 + D[:, 2]
+    cells, inv = np.unique(key, return_inverse=True)
+    a, t, L = cells // 1000, (cells // 100) % 10, cells % 100
+    n = np.bincount(inv, weights=D[:, 2].astype(float))
+    y = np.bincount(inv, weights=D[:, 3].astype(float))
+    X = np.column_stack([(a == i).astype(float) for i in range(C.NA)] + [t.astype(float)] +
+                        [L - 9.0 if load == "linear" else np.log(L / 9.0)])
+    mu = n * np.exp(X @ C.glm(X, y, n))
+    ks, ki = np.unique(t * 100 + L, return_inverse=True)
+    O, E = np.bincount(ki, weights=y), np.bincount(ki, weights=mu)
+    x2, df = float(((O - E) ** 2 / E).sum()), int(len(ks)) - 2
+    short, long_ = (t == 0) & (L <= 5), (t == 0) & (L >= 8)
+    return {"cells": int(len(ks)), "chi-square": x2, "degrees of freedom": df, "p": chi2_sf(x2, df),
+            "in-house, lists of five or fewer": float(y[short].sum() / mu[short].sum()),
+            "in-house, lists of eight or more": float(y[long_].sum() / mu[long_].sum())}
+
+
+def flatness(P, kind):
+    """Step 2's check on the checks' own record: in the two areas where both kinds of check are done, the defects
+    recorded over a form's own expected (its area levels and terms times the checks) on lists of twelve or more,
+    over the same on lists of nine or fewer (1 when the form has taken who checked and the day's list out)."""
+    N, Y = P["chk_n"].astype(float), P["chk_y"].astype(float)
+    both = [a for a in range(C.NA) if N[a, 0].sum() > 0 and N[a, 1].sum() > 0]
+    Lr = C.LOADS - C.LIST_STD
+    if kind == "face":
+        level, f = Y.sum(axis=(1, 2)) / N.sum(axis=(1, 2)), np.ones((2, C.LOADS.size))
+    elif kind == "golden":
+        b = C.fit_checks()[1]
+        level, f = np.exp(b[:C.NA]), np.exp(b[C.NA] * np.array([0, 1])[:, None] + b[C.NA + 1] * Lr[None, :])
+    elif kind == "type_only":
+        b = C.fit_checks(load="none")[1]
+        level, f = np.exp(b[:C.NA]), np.exp(b[C.NA] * np.array([0, 1])[:, None]) * np.ones((1, C.LOADS.size))
+    elif kind == "double":
+        level, _, _, f = C.marginal_double()
+    hi, lo = C.LOADS >= 12, C.LOADS <= 9
+    num = sum(Y[a][:, hi].sum() for a in both) / sum((N[a] * f)[:, hi].sum() * level[a] for a in both)
+    den = sum(Y[a][:, lo].sum() for a in both) / sum((N[a] * f)[:, lo].sum() * level[a] for a in both)
+    return float(num / den)
+
+
+def s3_own_cohorts(P, mature=(8, 19), own_from=2, recent=(20, 29)):
+    """Step 3 area by area: each area's own lag profile from its 2021 to 2023 cohorts, its own cohorts completed at
+    equal age, its youngest at its own level of the 2024 Q1 to 2026 Q2 cohorts."""
+    INST, CB = P["inst"].astype(float), P["cb"].astype(float)
+    win = np.array([[C.NQ <= c + l <= C.NQ + 3 for l in range(C.NL)] for c in range(C.NQ)])
+    out = np.zeros(C.NA)
+    for a in range(C.NA):
+        m = np.arange(mature[0], mature[1] + 1)
+        prof = CB[a, m, :].sum(axis=0)
+        prof = prof / prof.sum()
+        Fc = np.cumsum(prof)
+        last = lambda c: min(C.NQ - 1 - c, C.NL - 1)
+        s = np.array([CB[a, c, :last(c) + 1].sum() / max(INST[a, c] * Fc[last(c)], 1e-12) for c in range(C.NQ)])
+        rec = range(recent[0], recent[1] + 1)
+        level = sum(CB[a, c, :last(c) + 1].sum() for c in rec) / sum(INST[a, c] * Fc[last(c)] for c in rec)
+        s = np.where(C.NQ - np.arange(C.NQ) < own_from, level, s)
+        out[a] = (INST[a][:, None] * s[:, None] * prof[None, :] * win).sum()
+    return out
+
+
 def rivals(P):
-    """The defensible rivals the build runs on the pack beside core.py's battery: {step: {name: figures}}."""
+    """The defensible rivals the build runs on the pack beside core.py's battery: {step: {name: figures}}. The first
+    set re-specifies the golden's own fit and enters corelib's band rule with the battery; the second (the
+    determinism judge's: a level per area, the returning boilers' makes, fewer years of checks, each area alone)
+    is taken into each band with 3 per cent of its own value beyond it, short of the step's wrong forms."""
     cont, th = s1_continuous(P)
-    return {"1": {"continuous time on one-year age bands": cont},
-            "2": {},
-            "3": {"monthly cohorts, own level from six months": s3_monthly(P),
-                  "monthly cohorts, own level from three months": s3_monthly(P, own_from=3)}}, th
+    first = {"1": {"continuous time on one-year age bands": cont},
+             "2": {},
+             "3": {"monthly cohorts, own level from six months": s3_monthly(P),
+                   "monthly cohorts, own level from three months": s3_monthly(P, own_from=3)}}
+    more = {"1": {"a level for each area fitted jointly": s1_area_level(boiler_years(P["reg"], P["reg_kwh"] /
+                                                                                     11500.0), P),
+                  "the returning boilers' makes only": s1_makes(P)},
+            "2": {"the 2026 checks only": s2_days(P, years=[2026])[0],
+                  "the 2024 to 2026 checks": s2_days(P, years=[2024, 2025, 2026])[0],
+                  "the 2025 to 2026 checks": s2_days(P, years=[2025, 2026])[0]},
+            "3": {"each area's own cohorts and profile": s3_own_cohorts(P)}}
+    return first, more, th
 
 
-def bands(riv=None):
-    """Each graded figure's band: corelib's rule (core.band) over core.py's battery and the build's rivals."""
+COVER = 0.03                                          # a further rival's own reproduction room, each side
+
+
+def bands(riv=None, more=None):
+    """Each graded figure's band: corelib's rule (core.band) over core.py's battery and the build's first rivals,
+    then widened to take in each further rival with COVER of its own value beyond it, the room stopping halfway to
+    any of the step's wrong forms (core.WRONG) it would otherwise reach."""
     out = {}
     for step, (tag, tab, pos, sid) in C.STEPS.items():
         out[step] = {}
+        wrong = [tab[k] for k in C.WRONG[sid]]
         for i, a in enumerate(C.AREAS):
             fam = [float(tab[v[pos]][i]) for v in C.FAMILY]
             fam += [float(x[i]) for x in (riv or {}).get(step, {}).values()]
             lo, hi = C.band(float(tab["golden"][i]), fam)
+            for x in (more or {}).get(step, {}).values():
+                v = float(x[i])
+                l, h = (1.0 - COVER) * v, (1.0 + COVER) * v
+                below = [float(w[i]) for w in wrong if l <= float(w[i]) < v]
+                above = [float(w[i]) for w in wrong if v < float(w[i]) <= h]
+                l = (v + max(below)) / 2.0 if below else l
+                h = (v + min(above)) / 2.0 if above else h
+                lo, hi = min(lo, l), max(hi, h)
             out[step][a] = [r1(math.floor(lo * 10 + 1e-6) / 10), r1(math.ceil(hi * 10 - 1e-6) / 10)]
     return out
 
 
 def figures(P, s1, theta, by):
     g_eng = C.engineers(C.GOLD)
-    riv, th_c = rivals(P)
-    B = bands(riv)
+    first, more, th_c = rivals(P)
+    B = bands(first, more)
+    riv = {step: dict(list(first[step].items()) + list(more[step].items())) for step in first}
     fig = {"call": {a: int(g_eng[i]) for i, a in enumerate(C.AREAS)}, "engineers in all": int(g_eng.sum()),
            "call list": call_list(g_eng)}
     fig["step1 replacements"] = per_area(s1)
@@ -269,10 +518,17 @@ def figures(P, s1, theta, by):
     fig["bands"] = B
     fig["rivals"] = {step: {k: per_area(v) for k, v in d.items()} for step, d in riv.items()}
     fig["rivals"]["continuous theta"] = r1(th_c, 3)
+    fig["rivals"]["continuous top band from"] = int(C.AMAX)
+    fig["rivals"]["taken in at 3 per cent"] = {step: sorted(d) for step, d in more.items()}
     fig["rivals"]["call under each"] = {"%s %s" % (step, k): call_list(C.engineers(C.hours(
         *[v if int(step) - 1 == j else (C.S1["golden"], C.S2["golden"], C.S3["golden"])[j] for j in range(3)])))
         for step, d in riv.items() for k, v in d.items()}
-    fig["hours"] = per_area(C.GOLD, 0)
+    # the hours a reader rebuilds from the jobs as printed (one decimal), to the whole hour
+    jobs = [np.array([fig[k][a] for a in C.AREAS]) for k in ("step1 replacements", "step2 repairs", "step3 call-outs")]
+    shown = C.hours(*jobs)
+    assert (C.engineers(shown) == g_eng).all(), "the printed jobs give another call"
+    fig["hours"] = {a: int(round(float(shown[i]))) for i, a in enumerate(C.AREAS)}
+    fig["hours in all"] = int(round(float(shown.sum())))
     fig["hours exact"] = per_area(C.GOLD, 1)
     fig["hours over 1,480"] = per_area(C.GOLD / C.ENGINEER_HOURS, 2)
     fig["standard"] = {"replacement hours": 14, "repair hours": 2, "call-out hours": 2.5, "engineer year": 1480,
@@ -282,7 +538,15 @@ def figures(P, s1, theta, by):
     own_in = C.REG[:, 2] == 0
     fig["boiler-years"] = int(len(by[0]))
     fig["engineer-days"] = int(P["engineer_days"])
-    fig["flatness"] = r1(C.s2_flatness("golden"), 3)
+    fifths, chi = s1_fifths(P, by)
+    ylr, ydf, yp = s1_year_factor(P, by)
+    cal = {"count form": s2_calibration(P), "logs": s2_calibration(P, load="log")}
+    fit_age, fit_pow = s1_from_fitting(P)
+    flat = {k: flatness(P, k) for k in ("golden", "face", "type_only", "double")}
+    fig["flatness"] = r1(flat["golden"], 3)
+    lin, dev_lin = s2_days(P)
+    logl, dev_log = s2_days(P, load="log")
+    assert np.abs(lin - C.S2["golden"]).max() < 1e-6, "step 2 on the days differs from core.py's"
     fig["step1 working"] = {
         "register rows": int(len(P["reg"])), "removals 2016 to 2026": int((P["reg"][:, 2] > 0).sum()),
         "boiler-years": int(len(by[0])), "removals in the fit": int(by[2].sum()),
@@ -293,9 +557,15 @@ def figures(P, s1, theta, by):
         "fleet kWh": int(round(np.mean(list(P["kwh"].values())))),
         "returning kWh": int(round(P["hand_kwh"].mean())),
         "owned in service": int(own_in.sum()),
-        "removals by fifth chi-square": {k: r1(v, 1) for k, v in C.S1_CHI.items()},
-        "removals in the top fifth chi-square": {k: r1(v, 1) for k, v in C.S1_TOP.items()},
-        "removals by fifth of gas use": removals_by_fifth(by),
+        "removals by fifth chi-square": {k: r1(v, 1) for k, v in chi.items()},
+        "removals by fifth of gas use": fifths,
+        "year factor": {"likelihood ratio": r1(ylr, 1), "degrees of freedom": int(ydf), "p": r1(yp, 2)},
+        "from the fitting year": {"age table": per_area(fit_age), "gas-use fit": per_area(fit_pow)},
+        "age bands": {"one-year to": int(C.age_bands(1)[1] - 1), "top band from": 38, "reference kWh": 11500},
+        "chance at ages": [[k, r1(C.fit_hazard(by=by)(np.array([k]), np.array([1.0]))[0], 4),
+                            r1(C.fit_hazard(by=by)(np.array([k]), np.array([int(round(P["hand_kwh"].mean())) /
+                                                                            11500.0]))[0], 4)]
+                           for k in range(14, 19)],
         "returning boilers by area": {a: int((P["hand"][:, 0] == i).sum()) for i, a in enumerate(C.AREAS)},
         "returning boilers' 2027 age": {"min": int(C.TARGET - P["hand"][:, 1].max()),
                                          "max": int(C.TARGET - P["hand"][:, 1].min())},
@@ -305,7 +575,15 @@ def figures(P, s1, theta, by):
         "completed checks": int(C.CHK_N.sum()), "engineer-days": P["engineer_days"],
         "defects recorded": int(C.CHK_Y.sum()),
         "contractor": r1(C.S2_FIT["contractor"], 3), "per check on the day": r1(C.S2_FIT["per check on the day"], 4),
-        "flatness": {k: r1(C.s2_flatness(k), 3) for k in ("golden", "face", "type_only", "double")},
+        "flatness": {k: r1(v, 3) for k, v in flat.items()},
+        "list length in logs": {
+            "repairs": per_area(logl),
+            "calibration": {k: {"chi-square": r1(c["chi-square"], 1), "p": r1(c["p"], 2),
+                                "in-house, lists of five or fewer": r1(c["in-house, lists of five or fewer"], 3),
+                                "in-house, lists of eight or more": r1(c["in-house, lists of eight or more"], 3)}
+                            for k, c in cal.items()},
+            "cells": cal["count form"]["cells"], "degrees of freedom": cal["count form"]["degrees of freedom"],
+            "per cent": 5, "5 per cent point": r1(chi2_point(0.05, cal["count form"]["degrees of freedom"]), 1)},
         "checks in 2027": {a: int(C.HOMES[i]) for i, a in enumerate(C.AREAS)},
         "rate at the 2027 standard": per_area(C.S2R["golden"], 4),
         "recorded rate": per_area(C.S2R["face"], 4),
@@ -351,18 +629,33 @@ def figures(P, s1, theta, by):
                      for i in range(C.NA)])
     fig["margins"] = {"room to the line": per_area(room, 0), "battery spread": per_area(spread, 0),
                       "room over spread": per_area(room / spread, 1)}
+    # the nearest line, and how far the defensible forms move that area's hours toward it, one step at a time and
+    # with each step's furthest form together
+    up = np.array([C.ENGINEER_HOURS * g_eng[i] - C.GOLD[i] <= C.GOLD[i] - C.ENGINEER_HOURS * (g_eng[i] - 1)
+                   for i in range(C.NA)])
+    rate = (C.HOURS["replacement"], C.HOURS["repair"], C.HOURS["callout"])
+    near = int(np.argmin(room))
+    per_step, who = [], []
+    for step, (tag, tab, pos, sid) in C.STEPS.items():
+        forms = {k: tab[k] for k in sorted({v[pos] for v in C.FAMILY} - {"golden"})}
+        forms.update(riv[step])
+        best, name = 0.0, ""
+        for k, x in forms.items():
+            d = rate[pos] * (float(x[near]) - float(tab["golden"][near]))
+            d = d if up[near] else -d
+            if d > best:
+                best, name = d, k
+        per_step.append(best)
+        who.append(name)
+    fig["nearest line"] = {"area": C.AREAS[near], "room": int(round(float(room[near]))),
+                           "line": int(C.ENGINEER_HOURS * (g_eng[near] if up[near] else g_eng[near] - 1)),
+                           "engineers at the line": int(g_eng[near] + 1 if up[near] else g_eng[near] - 1),
+                           "furthest one step": int(round(max(per_step))),
+                           "furthest one step's form": who[int(np.argmax(per_step))],
+                           "furthest one step's step": int(np.argmax(per_step)) + 1,
+                           "each step's furthest together": int(round(sum(per_step))),
+                           "by step": [int(round(x)) for x in per_step]}
     return fig
-
-
-def removals_by_fifth(by):
-    A, U, E, _ = by
-    cuts = np.quantile(C.REG_USE, [0.2, 0.4, 0.6, 0.8])
-    q = np.searchsorted(cuts, U)
-    o = np.bincount(q, weights=E, minlength=5)
-    out = {"observed": [int(x) for x in o]}
-    for k in ("golden", "age_only", "proportional"):
-        out[k] = [r1(x, 1) for x in np.bincount(q, weights=C._forms[k](A, U), minlength=5)]
-    return out
 
 
 def effort(fig):
