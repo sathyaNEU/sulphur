@@ -173,6 +173,11 @@ def templating_signals(text):
         words = len(re.findall(r"[A-Za-z]+", FILE_TOKEN.sub(" ", last)))
         if nfiles >= 2 or deliv_types >= 2 or (nfiles + ndocs >= 3 and words <= 24):
             found.append("a closing list of documents (%r)" % last[:80])
+        elif len(sents) >= 2:
+            imp_re = re.compile(r"^(?:Build|Deliver|Provide|Produce|Submit|Prepare|Create|Generate|Send|Return|Write|Compile|Present|Include|Give|Attach)\b")
+            deliv_re = re.compile(r"\b(?:csv|spreadsheet|workbook|slide\s+deck|slides|deck|memo|report|pdf|docx)\b", re.I)
+            if imp_re.match(sents[-2]) and imp_re.match(last) and deliv_re.search(sents[-2]) and deliv_re.search(last):
+                found.append("back-to-back closing imperative deliverables (%r / %r)" % (sents[-2][:40], last[:40]))
     for pat in DICTATED:
         m = re.search(pat, text, re.I)
         if m:
@@ -190,10 +195,11 @@ def templating_signals(text):
 
 
 # Platform prompt-tester signals (9-signal templated check + AI-writing scan C/D):
-# 1. Spelling out the methodology via "how X drives Y" factor chaining (FAIL in both modes).
+# 1. Spelling out the methodology via "how X drives Y" factor chaining or formula walkthroughs (FAIL in both modes).
 METHOD_CHAIN = [
     r"\b(?:so (?:we|you) can see |showing |to show |show |illustrating |demonstrating )?how\b[^.?!]{1,140}\b(?:drives?|feeds?(?: into)?|determines?|shapes?|affects?|translates?(?: into)?|flows?(?: into)?|builds?(?: up to| into)?|adds? up to|leads? to)\b",
     r"\b(?:so (?:we|you) can see )how\s+(?:each|every|the|our|their)\b[^.?!]{1,100}\b(?:contributes? to|explains?|accounts? for|sets?|produces?)\b",
+    r"\b(?:that|this|the|each)\s+(?:[a-z0-9\-]+\s+){0,4}(?:burden|score|index|metric|rate|total|cost|figure|margin|return|bill|charge|loss)\s+(?:combines?|sums?|adds?\s+up|consists?\s+of|is\s+(?:the\s+)?sum\s+of|equals?|is\s+computed\s+(?:as|from)|is\s+calculated\s+(?:as|from))\b",
 ]
 # 2. Pre-diagnosing a data/metering gap in the prompt ("analysis done in the brief" / over-contextualized).
 DATA_GAP_EXPLAIN = [
@@ -216,6 +222,12 @@ FACTOR_TRIPLET = re.compile(
     r"[a-z0-9\-]+(?:\s+[a-z0-9\-]+){1,3}\b",
     re.I,
 )
+# 4b. Stacked formula-generated vocabulary coinages (AI-writing scan C cluster, portal 2026-12-09).
+COINAGE_CLUSTER = [
+    r"\bconformed\b", r"\befficiency screen\b", r"\bburden schedule\b",
+    r"\bmodernization slate\b", r"\bdecision slate\b", r"\badmission slate\b",
+    r"\bcanonical(?:ized|ised)?\b",
+]
 
 # 5. The AI-writing scan's signal 4 (excessively wordy) and signal 6 (stacked questions), portal of 2026-12-08 on
 #    task6: one sentence of about a hundred words carrying every report ask, and three asks set as noun clauses.
@@ -557,6 +569,15 @@ def _gate(text, task=None, legacy=False):
     rows.append(("no parallel factor triplet", "WARN" if triplets else "PASS",
                  ("uniform 3-factor inventory (%s): pin exact filing columns in a governing doc in target/ and refer by business name"
                   % "; ".join(dict.fromkeys(triplets))) if triplets else "none"))
+
+    coins = []
+    for pat in COINAGE_CLUSTER:
+        m = re.search(pat, masked, re.I)
+        if m:
+            coins.append(m.group(0))
+    rows.append(("no coinage cluster", "FAIL" if len(coins) >= 2 else ("WARN" if coins else "PASS"),
+                 ("stacked formulaic coinages (%s): replace with plain desk-spoken words" % ", ".join(dict.fromkeys(coins)))
+                 if coins else "none"))
 
     dash = len(re.findall("\u2014", text))
     rows.append(("no em dash", "FAIL" if dash else "PASS", "%d em dash(es)" % dash if dash else "none"))

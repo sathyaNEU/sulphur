@@ -56,16 +56,16 @@ def write_metadata(target_dir=None, out_path=None):
         "organisation": "Moravske Teplarenske Site a.s. (fictional regional district heating utility in Moravia, Czechia, eight secondary hot-water distribution loops)",
         "decision": "which three secondary distribution loops receive 2027 Schedule DH-7 thermal modernization slots and which loop stands next in line as runner-up",
         "deliverables": [
-            "a conformed loop-level CSV reporting projected 2027 trunk conductive heat loss in GJ, hydraulic pumping electricity in MWh, and control-valve bypass heat loss in GJ for every loop",
-            "a workbook opening on the recommended modernization slate and runner-up alongside the annual loop burden schedule",
+            "a CSV with one row per loop carrying 2027 buried trunk heat loss in GJ, circulation pump electricity in MWh, and heat loss from bypassing substation control valves in GJ",
+            "a spreadsheet opening on the awarded loops and runner-up with the slot decision and the numbers behind each loop",
         ],
         "stated_inputs": [
-            "three 2027 Schedule DH-7 thermal modernization slots",
+            "three 2027 Schedule DH-7 modernization slots",
+            "1,710 thousand CZK per route kilometer",
             "runner-up",
-            "1,710 thousand CZK per kilometer efficiency screen",
-            "normal regional climate",
-            "filed 2027 supply temperature schedule",
-            "substation primary control-valve bypass heat loss",
+            "2027 buried trunk heat loss in GJ",
+            "circulation pump electricity in MWh",
+            "2027 heat loss from bypassing substation control valves in GJ",
         ],
         "field_terms": [
             "district heating",

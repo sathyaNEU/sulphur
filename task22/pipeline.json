@@ -35,13 +35,13 @@
  },
  "leak": {
   "leak_py": "REVIEW (2026-12-09, --asof 2027-01-08: 0 LEAK, 7 REVIEW lines all ruled harmless in DESIGN_NOTE.md Leak rulings)",
-  "reader": "two isolated passes (Sonnet/inherit): Pass 1 found 0 answer leaks / 0 ranked candidates and surfaced helper/realism polish items fixed in world.py/pack.py/docs.py; Pass 2 returned 0 helper-only artifacts, 0 ranked candidates, 0 answer leaks, 0 post-as_of dates, all 5 handed REVIEW items harmless, and all 3 asked metrics confirmed genuine analysis (leak_check_report.md, Solver's-eye read)"
+  "reader": "three isolated passes (inherit): Pass 1 surfaced helper/realism polish items fixed in world.py/pack.py/docs.py; Pass 2 returned 0 helper-only artifacts / 0 ranked candidates / 0 answer leaks / 0 post-as_of dates; Pass 3 on the rewritten 537-char desk-spoken prompt.txt returned CLEAR, confirming stronger stumping (no climate/supply-schedule signposts in prompt.txt) and clean 1-to-1 mapping of all three asked loop quantities to schedule_dh7_capital_standard.pdf Sec 2-5"
  },
  "judge": {
   "verdict": "DETERMINISTIC",
-  "disposition": "FIX_NOW resolved in submission.md (no prompt/pack/golden-figure change)",
-  "passes": "Pass 1 (determinism_check_report.md): DETERMINISTIC (SOLUTION_WRONG) / FIX_NOW (4 submission.md items fixed); Pass 2 (determinism_check_report_pass2.md): DETERMINISTIC (determinism: pinned, Gates B/C/D/E PASS, 0/1,560 Cartesian flips, 100% of committed answers & Step-by-Step reproduced within 0.00-0.21%, localized FIX_NOW on Wrong Approach #2 Slatina scaling fixed in results.py & writeup.py)",
-  "report": "task22/determinism_check_report_pass2.md"
+  "disposition": "APPROVE",
+  "passes": "Pass 1 (determinism_check_report.md): DETERMINISTIC (SOLUTION_WRONG) / FIX_NOW (4 submission.md items fixed); Pass 2 (determinism_check_report_pass2.md): DETERMINISTIC / FIX_NOW (localized Wrong Approach #2 Slatina scaling fixed in results.py & writeup.py); Pass 3 (determinism_check_report_pass3.md): DETERMINISTIC / APPROVE (correctness: correct, determinism: pinned, Gates A-E ALL PASS, 0 must-fix items on rewritten 537-char prompt.txt + verified Pass 2 Slatina fix and Dolina Step 3 band, 0/343 independent Cartesian flips + 0 worst-case opposite-corner band flips)",
+  "report": "task22/determinism_check_report_pass3.md"
  },
  "paper_pair": 10.0,
  "effort": {
@@ -216,21 +216,21 @@
   "resolved": "architecture 4, 2026-12-08: grid-reliability-outage-analysis; the first screened lead (outage ledger to IEEE 1366 indices) revisited with the fixes for what killed it: customers out read from co-calling over seven years of lockouts and not from one event's calls, and the first-report wait kept inside its own step on fuse and transformer outages, where the ledger's count is right"
  },
  "gates": {
-  "date": "2026-12-08",
-  "full": "PASS task22: 14 gates, 0 FAIL, 3 WARN on the final cut (precut level 4; leak REVIEW, the same 9 lines ruled, 88 golden figures swept; heart WARN only: strategy risk, deliverables csv+xlsx against task34, house lessons)",
-  "checks": "130 assertions, 0 FAIL",
-  "verify": "35 checks, 0 FAIL",
-  "rebuild": "two builds byte-identical; target.zip re-cut from the final rebuild byte-identical to the one the judge's second pass audited",
+  "date": "2026-12-09",
+  "full": "PASS task22: 14 gates in 209s wall, 0 FAIL, 2 WARN (precut level 5; voice 29/29 PASS 0 WARN; leak REVIEW 0 LEAK; heart WARN repeat.deliverables only; containers 0 FAIL 0 WARN; rebuild byte-identical)",
+  "checks": "PASS (0 FAIL)",
+  "verify": "PASS (0 FAIL)",
+  "rebuild": "two builds byte-identical",
   "containers": "PASS 0 FAIL 0 WARN on target/, golden/, target.zip and golden.zip, the last command before the READY commit",
   "zips": {
-   "target.zip": "e48db5d0f533a1e8da97b0fb6f049b5a",
-   "golden.zip": "6fc851202ca969e76c097454073a6497",
-   "prompt.txt": "bf290893c28acc3dc75e6a4d4b7f20f4"
+   "target.zip": "9fc6f1c310df92c00840d880c4429af7",
+   "golden.zip": "a5c9b4501a871f3ca4fecddc094e906d",
+   "prompt.txt": "688da6961046983ce3b5e53698aa820c"
   }
  },
  "v4_hardened": true,
  "manifest": {
-  "prompt.txt": "11af6e1f85688a52b93a175db821c2bd",
+  "prompt.txt": "688da6961046983ce3b5e53698aa820c",
   "target.zip": "9fc6f1c310df92c00840d880c4429af7",
   "golden.zip": "a5c9b4501a871f3ca4fecddc094e906d",
   "submission.md": "898319fbbbea417021bf65c25822573e"

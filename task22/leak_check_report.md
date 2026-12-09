@@ -4,14 +4,14 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: kamenice, bystrice, dolina, hradiste, slatina, reflex, missed, conversion, golden, shortcut, skalka, independent, staggered, register, scaling, distinct, renewal, verified, telemetry, crosswalk, method, hurried, lagged, return-temperature, tariff
+Stump terms swept: kamenice, bystrice, dolina, hradiste, slatina, reflex, missed, conversion, pumping, golden, shortcut, skalka, independent, burden, staggered, register, scaling, distinct, thermal, hydraulic, renewal, verified, telemetry, supply, crosswalk
 
 ## 3 answer figures in the pack (REVIEW 1)
 - **REVIEW** `schedule_dh7_capital_standard.pdf`: candidate 'Schedule DH' sits beside decision vocabulary: ...e ranked in descending order of projected 2027 distribution energy burden B_i against the Schedule DH-7 modernization efficiency screen of 1,710.0 thousand CZK per route kilometer-year (incl...
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `mts_telemetry_and_dispatch_protocol.pdf`: 3 of 25 stump-paragraph terms appear (conversion, telemetry, tariff); read whether the document names the move
-- **REVIEW** `schedule_dh7_capital_standard.pdf`: 3 of 25 stump-paragraph terms appear (conversion, independent, tariff); read whether the document names the move
+- **REVIEW** `mts_telemetry_and_dispatch_protocol.pdf`: 5 of 25 stump-paragraph terms appear (conversion, thermal, hydraulic, telemetry, supply); read whether the document names the move
+- **REVIEW** `schedule_dh7_capital_standard.pdf`: 7 of 25 stump-paragraph terms appear (conversion, pumping, independent, burden, thermal, hydraulic); read whether the document names the move
 
 ## 8 column names (REVIEW 4)
 - **REVIEW** `chmi_moravia_hydro_1997_2026.csv`: columns a generator names and an organisation does not: air_temp_c, soil_temp_c
