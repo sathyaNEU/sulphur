@@ -1,0 +1,14 @@
+{
+ "task": "task37",
+ "status": "DRAWING",
+ "stage": 1,
+ "doctrine": "throughout",
+ "domain": "criminology-justice",
+ "objective": "comparative-explanation",
+ "architecture": 1,
+ "loops": 0,
+ "resume": "stump-architect drawing the core (stages 0 to 2); on its return run precut.py task37 and core.py, commit DRAWN",
+ "call": "",
+ "runs": {"history": []},
+ "returned": []
+}
