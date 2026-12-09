@@ -1,122 +1,207 @@
-# Determinism Check Report (Holistic Audit v6 - Determinism Mode): ag_task5
+# Holistic Audit v6 (Determinism Mode, Pass 2) - ag_task5
 
-- Audit scope: Pre-platform Holistic Audit v6 (Step 0, Part A, Part B only), run 2026-12-08 against workspace `/tmp/holistic-ag_task5/` (created 2026-12-08T08:18:44).
-- Manifest checksums: `prompt.txt` `6b7e8b798129198fd24077240e40f55b`, `target.zip` `8908f03e60c6c71af58f4b075bfd2bd4`, `submission.md` `520eaae8c932ca87a11653e5a695d4ef` (18 input files).
+Audit date: 2026-12-09
+Workspace: `/tmp/holistic-ag_task5/` (18 shipped input files, no model runs yet)
+Manifest MD5s:
+- `prompt.txt`: `3a8ccc6cf72726526e937197b245ffd9`
+- `target.zip`: `7f9914d1bd40e7c9dd3a89a28a234ad0`
+- `submission.md`: `a0d499269791e9a816c889158a26bbc3`
 
-## Verdict and Disposition
+## Summary Verdict and Audit Lines
 
-- **Verdict:** `NOT_DETERMINISTIC`
-- **Disposition:** `SEND_BACK`
+- **Verdict:** DETERMINISTIC
+- **Disposition:** FIX_NOW
+- `correctness: correct`
+- `figures_checked: 28`
+- `mismatches: 0`
+- `decision_reproduces: yes`
+- `determinism: pinned`
+- `unpinned_forks: 0`
+- `giveaway_check: clean`
 
-## Holistic Audit v6 Output Lines (Parts A and B)
+Notes on Disposition (`FIX_NOW`, answer-block polish only; zero prompt or input-pack changes required):
+1. The committed 7-cell call (Redesign: `SEAL-07`, `VALV-01`, `PUMP-02`, `ACTU-03`; Monitoring: `SENS-05`, `GEAR-04`, `HYDR-06`), all 28 deciding figures, all fitted parameters, all 3 held-out checks, the independence lattice, all 6 valid routes and both tempting wrong approaches in the Alternatives box, and the 448,480 planned-hours reconciliation reproduce cleanly with 0 mismatches, 0 designation flips across 616+ Cartesian cross-specification combinations and all 6 +/-5% perturbations, and 0 giveaways in the cleaned Pass 2 PDFs and data pack.
+2. Every standalone strong standard rival in Step 1 (16/16) and Step 3 (13/13) sits inside the stated 2-dp bands. In Step 2, 20/22 strong standard rivals sit inside every 2-dp band, while two genuinely standard, unpinned Step 2 variants clip a single cell's lower bound by 0.02 to 0.06 with zero impact on the call:
+   - Continuous exact-day joint exact-plus-interval survival MLE with EOM exit timing (`JointExact_EOM`) gives `GEAR-04 = 6.335` (rounds to `6.34` vs stated lower bound `6.36`; discrete monthly-interval `JointMonthlyInt_EOM` gives `6.365`).
+   - Natural cubic spline in raw cumulative shifts (`cr(s, df=4)` and `cr(s, df=5)`, Poisson log-link) gives `SENS-05 = 4.814` (`4.81`) and `4.847` (`4.85`) vs stated lower bound `4.87` (the bare -3% floor `5.02 * 0.97`; `cr(log(1+s), df=5)` sits on the exact `4.87` edge).
+   - Additionally, stacking canonical log-link `Log_LinF` with zero Jan-1 initialization in Step 1 nudges `SENS-05` to `7.23` vs `7.26` (-0.03), and F1/F2 prose labels the out-of-time 2025->2026 trailing-rate benchmark (`1.64` / `1.86`) as "trailing 2026" / "trailing 2025/2026" rather than "trailing 2025".
+3. Widening those two Step 2 lower bounds by 0.03-0.06 (`GEAR-04: 6.36 -> 6.33`, `SENS-05: 4.87 -> 4.81`, plus optional `SENS-05` S1 `7.26 -> 7.23`) and tightening the F1/F2 label in `submission.md` admits every strong standard rival while keeping every wrong approach excluded by 0.59 to 1.53+ points, with zero edits to `prompt.txt` or `target.zip`.
 
-- **correctness:** `correct` (all 21 cell-by-stream rates, 7 combined totals, 7 designations, fitted parameters, OOT validation metrics, independence lattice, and wrong-approach figures reproduce to rounding precision under the author's stated monthly-grain, all-severity-tiers specification; minor Rule 5 documentation omissions and cross-file realism notes recorded below)
-- **decision_reproduces:** `yes` (under the author's specification: Mandatory Workstation Redesign for `PUMP-02`, `VALV-01`, `SEAL-07`, `ACTU-03`; Routine Ergonomic Monitoring for `SENS-05`, `GEAR-04`, `HYDR-06`)
-- **determinism:** `not_pinned`
-- **giveaway_check:** `pass` (zero giveaways across all 18 files; no hidden Excel sheets, no formulas in input workbooks, no leaked 2027 projections or recommendations; Gate B vocabulary check passes with `Mandatory Workstation Redesign`, `Routine Ergonomic Monitoring`, `Lindholmen Precision Assembly`, and all 7 cell codes present verbatim in `LPA_Ergonomic_Safety_Standard_2027.pdf` and the data files)
-- **mismatches:** `none on headline figures` (0 of 35 headline rates/totals/designations disagree under the author's specification; 3 Rule 5 / structural notes: (1) Step-by-Step Step 2 omits that attrition is applied at the start of every month including Month 1 before January shifts begin and that pre-2024 shifts are imputed as integer calendar months before 2024-01 times 18.3712; (2) Step-by-Step Step 3 uses inclusive day-of-year `(planned_date - 2027-01-01).days + 1` rather than exact elapsed days, shifting `SEAL-07` from 7.69 to 7.72 and `SENS-05` from 2.34 to 2.36; (3) Supplementary Questions omits the 7 combined total risk rates and margins, which are stated only in Combine)
-- **unpinned_forks:**
-  1. **Stream 1 reportability scope (`FIRST_AID_MODIFIED` exclusion, `NO PIN FOUND`, `unstated`):** `LPA_Ergonomic_Safety_Standard_2027.pdf` Section 1.2(a) explicitly qualifies Stream 1 as `"Expected Jan-Dec 2027 reportable musculoskeletal overexertion incidents"` (a qualifier absent from Sections 1.2(b) and 1.2(c)), while `ehs_ergonomic_incident_log_2024_2026.csv` contains `severity_tier` with `FIRST_AID_MODIFIED` (3,727 of 6,934 rows, 53.7%, `lost_time_case = NO`), `MEDICAL_TREATMENT` (2,073 rows, 29.9%), and `RESTRICTED_DUTY` (1,134 rows, 16.4%, `lost_time_case = YES`). Zero shipped PDFs define `reportable` or mention `severity_tier` or `FIRST_AID_MODIFIED`. Under standard occupational safety practice (OSHA 29 CFR 1904 / AFS), excluding `FIRST_AID_MODIFIED` is a plausible literal reading and is NOT refuted by historical scale (`SENS-05` still exceeds 20.00 in 2024 at 21.64, 2025 at 20.46, and 2026 at 23.44). Computed 2027 MSD rates drop to `PUMP-02` 7.00, `VALV-01` 6.44, `SEAL-07` 3.13, `ACTU-03` 1.75, `SENS-05` 3.21, `GEAR-04` 3.61, `HYDR-06` 3.12; totals drop to `PUMP-02` 16.95, `VALV-01` 16.72, `SEAL-07` 17.95, `ACTU-03` 19.14, `SENS-05` 14.69, `GEAR-04` 14.28, `HYDR-06` 13.95. **Flips all 4 Mandatory Workstation Redesign cells to Routine Ergonomic Monitoring (0 Redesign, 7 Monitoring).**
-  2. **Stream 1 daily-grain join (`incident_date == work_date`, `NO PIN FOUND`, `unstated`, synthetic date-stamping artifact):** Both `mes_work_order_executions_2024_2026.csv` (`work_date`) and `ehs_ergonomic_incident_log_2024_2026.csv` (`incident_date`) are daily transaction logs with 6,934/6,934 exact `(cell_id, operator_id, date)` matches and 55,126 clean single-SKU operator-days (3,694 incidents). However, forensic regression on daily incident counts proves that EHS `incident_date` was simulated at the operator-month grain and scattered across worked days proportional to daily `order_hours` (`z = +20.81`) and **monthly** mean torque (`m_torq`, `z = +21.52`), with zero/negative partial association to that day's actual SKU torque (`torq_d coef = -0.0007, p = 0.095`; within-month `torq_within = -0.0033, z = -6.25`). No shipped file states that EHS `incident_date` reflects monthly cumulative reporting rather than same-day SKU attribution. A rigorous analyst joining the two daily tables on `(operator_id, date)` on clean single-SKU days (`SingleDay Log-Poisson full`) gets `PUMP-02` 10.12 (Total 20.07) and **`VALV-01` 9.36 (Total 19.64 < 20.00)**, **flipping `VALV-01` from Mandatory Workstation Redesign to Routine Ergonomic Monitoring** (`All-days Id-Poisson` on all 78,172 operator-days attenuates `b2` from 0.2149 to 0.1290, giving `PUMP-02` 11.90 and `VALV-01` 11.15, breaking 6 of 7 bands). Under Part B Step 4, better 2026 OOT MAE (`0.591` vs `1.586`) is not a pin because no shipped document specifies model-grain selection by OOT backtest.
-  3. **Band-breaking defensible rivals with 0 call flips (closable in answer blocks once forks 1 and 2 are fixed):** (a) Stream 3 Empirical Bayes cell vibration shrinkage (`F3.12`, which beats pooled on 2026 OOT MAE `0.411` vs `0.436`, where cell heterogeneity LRT is significant at `p = 0.0417`) puts `SEAL-07` at 7.40 (band 7.48-7.95), and Cell-FE Poisson GLM / unpooled cell rates put `SEAL-07` at 7.20-7.21, `ACTU-03` at 3.06-3.09 (band 3.12-3.32), `GEAR-04` at 4.23-4.26 (band 3.91-4.16), `SENS-05` at 2.47 (band 2.28-2.43); (b) Stream 2 end-of-month discrete attrition propagation (`F2.1`, 11 transitions) puts `SENS-05` at 8.80 (band 8.84-9.39), and Cubic Spline Poisson GLM puts `HYDR-06` at 5.66-5.67 (band 5.26-5.63); (c) Stream 1 simplified ExactOrderSum Log-Poisson (`mass+ov+ov2+ov*m`) and op-grain Poisson HistGBT (`OOT MAE14 = 0.603`) put `VALV-01` at 13.29-14.58 (band 13.52-14.37), `ACTU-03` at 3.70 (band 3.76-4.01), `SENS-05` at 7.29 (band 6.68-7.13), and `GEAR-04` at 7.93-8.02 (band 7.42-7.89). None of these flips any cell's designation across the 1,404-combination Cartesian grid.
+---
 
-## Part A: Independent Verification (`figures_checked`)
+## Step 0: Pre-flight
 
-Step 0 pre-flight passed: all four answer blocks are populated with computed figures, and all 18 input files match Gothenburg Lindholmen Precision Assembly AB (`VALV-01` through `SEAL-07`, legacy `LPA-C1` through `LPA-C7`). Deduplication matches exactly (`badge_shift_attendance_log`: 215 exact/ID duplicates removed -> 127,147 clean shifts; `mes_work_order_executions`: 190 exact/ID duplicates removed -> 103,809 clean executions; zero duplicates in all other CSVs; 3 `DRAFT_2026` rows dropped in `capital_ergonomics_plan_2027.xlsx` per `LPA-ERG-2027` Section 1.1).
+1. **Answer present:** PASS. Final recommendation, Supplementary answers (workbook layout, 21 step rates with 2-dp bands, combined totals/margins in Combine), Step-by-Step (`Independent step 1`, `Independent step 2`, `Independent step 3`, `Combine`), and Alternatives box (6 valid routes + 2 tempting wrong approaches) are all populated with explicit computed values.
+2. **Inputs belong to this task:** PASS. All 18 files in `/tmp/holistic-ag_task5/inputs/` belong to Lindholmen Precision Assembly AB (Hisingen plant, Gothenburg, Sweden), covering all 7 active cells (`VALV-01`, `PUMP-02`, `ACTU-03`, `GEAR-04`, `SENS-05`, `HYDR-06`, `SEAL-07`), Q1-2024 legacy codes (`LPA-C1` to `LPA-C7`), 2024-2026 operating logs, 2027 schedules/standards/capital plan, and 3 unlabelled Gothenburg plant distractors (`LPA_Facility_Energy_Audit_2026.pdf`, `plant_compressed_air_telemetry_2026.csv`, `gothenburg_warehouse_pallet_shipments_2026.xlsx`).
 
-### Headline 2027 Projected Rates, Totals, and Designations (events per 1,000 planned 2027 operator-hours)
+---
 
-| Cell | Stream | Derived Value (Author Basis) | Author Value | Author Band | Agreement |
-|---|---|---|---|---|---|
-| PUMP-02 | S1 MSD Overexertion | 15.13 (15.1272) | 15.13 | 14.67-15.59 | agree |
-| VALV-01 | S1 MSD Overexertion | 13.94 (13.9418) | 13.94 | 13.52-14.37 | agree |
-| SEAL-07 | S1 MSD Overexertion | 6.71 (6.7081) | 6.71 | 6.50-6.91 | agree |
-| ACTU-03 | S1 MSD Overexertion | 3.88 (3.8777) | 3.88 | 3.76-4.01 | agree |
-| SENS-05 | S1 MSD Overexertion | 6.89 (6.8901) | 6.89 | 6.68-7.13 | agree |
-| GEAR-04 | S1 MSD Overexertion | 7.65 (7.6524) | 7.65 | 7.42-7.89 | agree |
-| HYDR-06 | S1 MSD Overexertion | 6.68 (6.6823) | 6.68 | 6.48-6.89 | agree |
-| PUMP-02 | S2 Cognitive Error | 5.47 (5.473) | 5.47 | 5.26-5.64 | agree |
-| VALV-01 | S2 Cognitive Error | 5.58 (5.579) | 5.58 | 5.31-5.96 | agree |
-| SEAL-07 | S2 Cognitive Error | 7.11 (7.107) | 7.11 | 6.81-7.32 | agree |
-| ACTU-03 | S2 Cognitive Error | 14.17 (14.170) | 14.17 | 13.74-14.60 | agree |
-| SENS-05 | S2 Cognitive Error | 9.12 (9.118) | 9.12 | 8.84-9.39 | agree |
-| GEAR-04 | S2 Cognitive Error | 6.64 (6.640) | 6.64 | 6.42-6.84 | agree |
-| HYDR-06 | S2 Cognitive Error | 5.46 (5.458) | 5.46 | 5.26-5.63 | agree |
-| PUMP-02 | S3 Hand-Arm Tooling | 4.48 (4.4784) | 4.48 | 4.34-4.62 | agree |
-| VALV-01 | S3 Hand-Arm Tooling | 4.70 (4.7002) | 4.70 | 4.55-4.85 | agree |
-| SEAL-07 | S3 Hand-Arm Tooling | 7.72 (7.7151) | 7.72 | 7.48-7.95 | agree |
-| ACTU-03 | S3 Hand-Arm Tooling | 3.22 (3.2213) | 3.22 | 3.12-3.32 | agree |
-| SENS-05 | S3 Hand-Arm Tooling | 2.36 (2.3568) | 2.36 | 2.28-2.43 | agree |
-| GEAR-04 | S3 Hand-Arm Tooling | 4.03 (4.0347) | 4.03 | 3.91-4.16 | agree |
-| HYDR-06 | S3 Hand-Arm Tooling | 5.37 (5.3657) | 5.37 | 5.20-5.53 | agree |
-| PUMP-02 | Total Risk Rate & Call | 25.08 (Redesign) | 25.08 (Redesign) | >= 20.00 | agree |
-| VALV-01 | Total Risk Rate & Call | 24.22 (Redesign) | 24.22 (Redesign) | >= 20.00 | agree |
-| SEAL-07 | Total Risk Rate & Call | 21.53 (Redesign) | 21.53 (Redesign) | >= 20.00 | agree |
-| ACTU-03 | Total Risk Rate & Call | 21.27 (Redesign) | 21.27 (Redesign) | >= 20.00 | agree |
-| SENS-05 | Total Risk Rate & Call | 18.36 (Monitoring) | 18.36 (Monitoring) | < 20.00 | agree |
-| GEAR-04 | Total Risk Rate & Call | 18.33 (Monitoring) | 18.33 (Monitoring) | < 20.00 | agree |
-| HYDR-06 | Total Risk Rate & Call | 17.51 (Monitoring) | 17.51 (Monitoring) | < 20.00 | agree |
+## Part A: Solution Correctness
 
-### Key Intermediate Parameters, Validation Metrics, and Shortcut Checks
+### A.1 Data Integrity and Control Reconciliations
 
-- **Step 1 parameters & checks:** Non-negative additive Poisson MLE `base = 3.6197` (author `3.6198`), `load = 0.2274`, `torq = 0.2149` (Pearson chi2/df = `1.0434`). Trailing 2026 EHS rates reproduce exactly (`VALV-01` 3.94, `PUMP-02` 3.85, `GEAR-04` 15.02). Load-only additive Poisson reproduces `VALV-01` 7.13, `PUMP-02` 7.32, `GEAR-04` 9.14 (author 9.11). Out-of-time 2026 cell-by-stature MAE reproduces closely (`0.59-0.62` depending on stature cutoff).
-- **Step 2 parameters & checks:** Cert-register survival MLE (integer calendar months to 2026-12) reproduces `ACTU-03` 50.13%, `SENS-05` 34.28% (author 34.27%), `SEAL-07` 25.45%, `GEAR-04` 13.78%, `PUMP-02` 8.90%, `VALV-01` 6.46%, `HYDR-06` 2.08%, pooled 21.28%. Exponential learning curve MLE reproduces `err_asym = 3.3120`, `err_nov = 25.7450` (author `25.7451`), `tau = 149.39`. OOT 2026 MAE reproduces `0.369` (author `0.37`) vs zero-attrition `1.796` (`1.80`) and trailing 2025 `1.833` (`1.83`). Zero-attrition 2027 rates reproduce (`ACTU-03` 10.83 vs 10.82, `SENS-05` 6.24).
-- **Step 3 parameters & checks:** Empirical tooling rates reproduce `8.7671` (`8.77`) legacy pneumatic and `1.3728` (`1.37`) DC nutrunner per 1,000 hours. Retrofit OLS reproduces `intercept = 0.5444`, `interlock = 1.1150`, `plc = 0.0467`, `ix = 1.3764` (`R2 = 0.9655`; F-test adding all other covariates `p = 0.7315`). OOT 2026 handover RMSE reproduces `0.883` (`0.88`) vs scheduled `5.927` (`5.93`), plant mean `4.074` (`4.07`), work-type mean `3.938` (`3.94`). Scheduled (`SEAL-07` 2.30, `SENS-05` 2.02) and plant-mean delay (`SEAL-07` 4.22, `SENS-05` 3.93) reproduce exactly.
-- **Combine lattice & wrong approaches:** All 5 independence drops reproduce (`VALV-01` 17.41, `PUMP-02` 17.27, `ACTU-03` 17.92, `SEAL-07` 19.29 and 18.03). Wrong approach 1 (`VALV-01` 16.88, `PUMP-02` 16.52, `ACTU-03` 19.28/19.29, `SEAL-07` 16.72/16.71) and Wrong approach 2 (`VALV-01` 13.07, `PUMP-02` 12.24, `ACTU-03` 18.57, `SEAL-07` 16.79, `GEAR-04` 24.11, `HYDR-06` 23.75/23.74) reproduce. Planned 2027 hours total `397,760` (`alloc` sum `397,760.04`).
-- **Cross-file realism / integrity observations:**
-  1. `ehs_ergonomic_incident_log_2024_2026.csv` daily dates lack daily SKU-torque signal (see Unpinned Fork #2).
-  2. `cell_tooling_exposure_2024_2026.csv` annual total hours diverge from `badge` / `mes` hours in `ACTU-03` (70.9k-77.0k vs 45.8k) and 2024-2025 `HYDR-06` (57.4k-59.8k vs 28.1k), and 2025 tooling hours match `planned_hours_2027` to two decimal places across all 7 cells; this does not distort Stream 3 rates (since vibration counts scale with `cell_tooling_exposure`), but is a cross-file realism artifact.
+All reconciliations were derived independently from `/tmp/holistic-ag_task5/inputs/` in `/tmp/holistic-ag_task5/work/` with `python3 -I`:
+- Exact deduplication: `badge_shift_attendance_log_2024_2026.csv` has 119,068 raw rows, 215 exact duplicate replay rows (`pk_dups == exact_dups == 215`), 118,853 clean operator-shifts, 0 duplicate `(operator_id, shift_date)` keys, 950,898.28 total operator-hours. `mes_work_order_executions_2024_2026.csv` has 172,542 raw rows, 190 exact duplicate replay rows (`pk_dups == exact_dups == 190`), 172,352 clean executions across 42 SKUs. All other 10 CSVs have 0 exact or primary-key duplicates.
+- Q1-2024 code cutover (`2024-04-01`, `cell_code_crosswalk.csv` and `LPA_Plant_Operations_Charter_2026.pdf` Sec 1.2): 0 legacy codes on/after `2024-04-01` and 0 canonical codes before `2024-04-01` across all 7 longitudinal tables (`badge`, `mes`, `ehs`, `qa`, `vib`, `texp`, `overhaul`).
+- 2027 planned hours identity (`planned_hours_2027 == planned_seats_2027 * sum(2027_Crew_Shift_Calendar.planned_shift_hours)`): exact 0 diff on all 7 cells, total `448,480` hours:
+  - `VALV-01`: 30 seats * 266 shifts * 8 h = 63,840 (`ROT_3_1`)
+  - `PUMP-02`: 32 seats * 268 shifts * 8 h = 68,608 (`ROT_6_2`)
+  - `ACTU-03`: 50 seats * 237 shifts * 8 h = 94,800 (`ROT_4_2`)
+  - `GEAR-04`: 31 seats * 176 shifts * 8 h = 43,648 (`ROT_2_2`)
+  - `SENS-05`: 28 seats * 237 shifts * 8 h = 53,088 (`ROT_4_2`)
+  - `HYDR-06`: 34 seats * 251 shifts * 8 h = 68,272 (`ROT_5_2`)
+  - `SEAL-07`: 28 seats * 251 shifts * 8 h = 56,224 (`ROT_5_2`)
+- Event and exposure joins: `cell_tooling_exposure_2024_2026.csv` (252 rows) reconciles 1.000000 (`max_abs_diff = 0.000000`) to deduplicated badge hours; daily MES `sum(order_hours)` reconciles to all 118,853 badge shifts with 0 unmatched and `max_hr_diff = 0.000000`; all 6,062 EHS, 7,995 QA, and 5,935 vibration events match deduplicated badge shifts with 0 unmatched.
+- Workforce and fleet registers: `training_qualification_register_2026.csv` has 425 unique certified operators (0 cell transfers, 340 observed in 2024-2026 badge logs, 85 certified in 2022-2023 who exited before 2024); active Dec-2026 badge operators match `2027_Cell_Targets.active_seats_dec_2026` exactly on all 7 cells (`VALV-01` 28, `PUMP-02` 30, `ACTU-03` 26, `GEAR-04` 30, `SENS-05` 28, `HYDR-06` 34, `SEAL-07` 22). `cell_tool_fleet_register_2026.csv` (256 active legacy pneumatic + 304 active DC nutrunners = 560 tools, 0 overlap with 75 removed tools in `tool_overhaul_and_failure_log_2022_2026.csv`) matches `capital_ergonomics_plan_2027.xlsx` (`APPROVED_2027` rows) exactly on all 7 cells; 3 `DRAFT_2026` (`IMMEDIATE_JAN_2027_SCRAP`) rows are excluded per `LPA_Ergonomic_Safety_Standard_2027.pdf` Sec 1.1 and Charter Sec 3.1.
 
-## Part B: Evidence Fork Table (24 Computed Variants Across All Classes)
+### A.2 Independent Reproduction of All 28 Deciding Figures
 
-Every row below was executed in `python3 -I` inside `/tmp/holistic-ag_task5/work/`. Call column reports any cell designation flip relative to the committed call (`PUMP-02`, `VALV-01`, `SEAL-07`, `ACTU-03` = Redesign `R`; `SENS-05`, `GEAR-04`, `HYDR-06` = Monitoring `M`).
+| Cell | S1 Derived (Author) | S2 Derived (Author) | S3 Derived (Author) | Unrounded Total (Author) | Margin vs 20.00 | Designation | Match |
+|---|---:|---:|---:|---:|---:|---|---|
+| SEAL-07 | 4.2538 (4.25) | 12.3498 (12.35) | 6.4439 (6.44) | 23.0475 (23.05) | +3.05 | Mandatory Workstation Redesign | YES |
+| VALV-01 | 13.1007 (13.10) | 5.8344 (5.83) | 3.2600 (3.26) | 22.1951 (22.20) | +2.20 | Mandatory Workstation Redesign | YES |
+| PUMP-02 | 12.4736 (12.47) | 5.4510 (5.45) | 4.2256 (4.23) | 22.1501 (22.15) | +2.15 | Mandatory Workstation Redesign | YES |
+| ACTU-03 | 2.5084 (2.51) | 17.8231 (17.82) | 1.7587 (1.76) | 22.0902 (22.09) | +2.09 | Mandatory Workstation Redesign | YES |
+| SENS-05 | 7.4946 (7.49) | 5.0217 (5.02) | 5.1332 (5.13) | 17.6496 (17.65) | -2.35 | Routine Ergonomic Monitoring | YES |
+| GEAR-04 | 5.8709 (5.87) | 6.6733 (6.67) | 4.0532 (4.05) | 16.5973 (16.60) | -3.40 | Routine Ergonomic Monitoring | YES |
+| HYDR-06 | 3.4615 (3.46) | 6.2772 (6.28) | 4.7536 (4.75) | 14.4924 (14.49) | -5.51 | Routine Ergonomic Monitoring | YES |
 
-| # | Stream & Class | Alternative Specification | Source | Key Computed Rates | Leaves Band? | Flips Call? | Pin / Status |
-|---|---|---|---|---|---|---|---|
-| 1 | S1 Scope / Basis | Exclude `FIRST_AID_MODIFIED` (`MEDICAL_TREATMENT` + `RESTRICTED_DUTY` only as "reportable") | Choice point | PUMP 7.00, VALV 6.44, SEAL 3.13, ACTU 1.75 (Tot: 16.95, 16.72, 17.95, 19.14) | Yes (7/7) | **YES (all 4 R->M)** | **NO PIN FOUND** (`unstated`: `reportable` never defined in PDFs) |
-| 2 | S1 Grain / Attribution | Daily-grain single-SKU days (`SingleDay Log-Poisson full`, 55,126 clean 1-WO days) | You / Choice point | PUMP 10.12, VALV 9.36, SEAL 6.97, ACTU 4.92 (VALV Tot 19.64) | Yes (7/7) | **YES (VALV R->M)** | **NO PIN FOUND** (`unstated`: EHS daily date artifact) |
-| 3 | S1 Grain / Attribution | Daily-grain all operator-days (`All-days Id-Poisson`, 78,172 op-days, same `load+torq`) | You / Choice point | PUMP 11.90, VALV 11.15, ACTU 4.78, SEAL 6.90 (VALV Tot 21.43) | Yes (6/7) | No | **NO PIN FOUND** (`unstated`: EHS daily date artifact) |
-| 4 | S1 Strongest Standard Rival | Exact Order-Sum Log-Poisson MLE (`mass+ov+ov2+ov*m+ov2*m+reach+uph`, OOT MAE 0.589) | You / Strongest rival | PUMP 15.03, VALV 13.79, SEAL 6.79, ACTU 3.84, SENS 7.06, GEAR 7.85, HYDR 6.53 | No (0/7) | No | Valid route; 100% inside bands |
-| 5 | S1 Estimator Family | Exact Order-Sum Log-Poisson MLE simplified (`mass+ov+ov2+ov*m`, no `reach`/`uph`) | Choice point | PUMP 14.80, VALV 13.29, ACTU 3.70, SENS 7.29, GEAR 7.93 | Yes (4/7) | No | Band too tight (0 flips; widen band) |
-| 6 | S1 Estimator Family | Negative Binomial MLE identity link (`alpha = 0.0423`) | Box valid #1 | PUMP 15.13, VALV 13.94, GEAR 7.65 (all 7 identical to 0.01) | No (0/7) | No | Valid route; confirms Box #1 |
-| 7 | S1 Feature Specification | Id-Poisson without `reach_depth` or `uph` (`1 + mass + ov^2 * mass`) | Choice point | PUMP 15.24, VALV 13.71, SEAL 6.76, ACTU 3.86, SENS 6.96, GEAR 7.82 | No (0/7) | No | Valid route; 100% inside bands |
-| 8 | S1 Functional Form (ML) | Poisson HistGradientBoosting (engineered feats, matching op-grain, OOT MAE 0.603) | Strongest ML rival | PUMP 15.33, VALV 14.58, ACTU 3.70, GEAR 8.02 | Yes (3/7) | No | Band too tight (0 flips; widen band) |
-| 9 | S1 Functional Form | Linear overhang Id-Poisson (`1 + load + ov*mass`) | Choice point | PUMP 13.02, VALV 11.75, SENS 8.03, GEAR 8.72 | Yes (6/7) | No | Refuted by profile LL (`p=2.0` beats `p=1.0` by 71.3 LL pts, OOT MAE 0.749 vs 0.591) |
-| 10 | S1 Window & Denominator | 2025-2026 training window only / Badge `shift_hours` denominator / Operator-Year grain | Choice point | 25-26: PUMP 15.09, VALV 13.91; Badge hrs: 15.09, 13.91; Op-Yr: 15.12, 13.94 | No (0/7) | No | Valid routes; 100% inside bands |
-| 11 | S1 Cell FE & Cross-Stream | Id-Poisson + Cell FE (`dLL = 3.25`); S1 with 2027 attrition replacement (`SENS-05` 7.25) | Choice point | Cell FE: SEAL 6.32, GEAR 7.96; Attrition coupling: SENS 7.25 | Yes (1-2/7) | No | Cell FE not significant (`p=0.39`); `2027_Work_Allocations` pins 2027 operator-SKU schedule |
-| 12 | S2 Boundary / Exit Timing | End-of-month discrete attrition (`after_month`, 11 transitions instead of 12) | You / Choice point | ACTU 13.90, SENS 8.80, SEAL 6.84, PUMP 5.38, VALV 5.52 | Yes (1/7: SENS 8.80) | No | Band too tight by 0.04 on SENS-05 (0 flips; widen band & document timing) |
-| 13 | S2 Continuous Time & Calendar | Continuous-time ODE (daily substeps) + `220/12` sh/mo + Calendar-months tenure (no shift imputation) | Strongest rival | Cont ODE: ACTU 14.05, SENS 8.96, SEAL 6.98; Cal-mo: ACTU 14.01, SENS 8.95 | No (0/7) | No | Valid routes; 100% inside bands |
-| 14 | S2 Attrition Estimator | Pure badge-log KM exit (`V_S2_badge_exit_km`) & Combined exact+interval survival MLE + Cont ODE | Box valid #3 / You | Badge KM: ACTU 14.15-14.27, SENS 8.91-9.06; Combined: ACTU 14.05-14.17, SENS 8.95-9.10 | No (0/7) | No | Valid routes; 100% inside bands |
-| 15 | S2 Attrition Reference Date | Cert survival with continuous `days/365.25` to `2026-12-31` (`ACTU` 48.69%) | Choice point | ACTU 14.05 (before_mo) / 13.94 (Cont ODE), SENS 9.04 / 8.89 | No (0/7) | No | Valid route; 100% inside bands |
-| 16 | S2 Learning Curve Form | Shifted Wright power-law (`a + b*(1+s/c)^(-alpha)`, `alpha<=10`) & Cubic Spline Poisson GLM | Box valid #4 / You | Wright 4p: ACTU 14.15, SENS 9.08, VALV 5.35 (0 OOB); Spline: HYDR 5.66-5.67 (1 OOB) | 0 (Wright) / 1 (Spline) | No | Wright 4p confirms Box #4; widen HYDR-06 upper to 5.67 for Spline |
-| 17 | S2 Learning Curve Form | Zero-asymptote power-law (`a=0`) & Hyperbolic (`a + b/(1+s/k)`) | Choice point | Hyp: PUMP 4.89, VALV 4.86, GEAR 6.09 | Yes (4/7) | No | Refuted by data: AIC 66.8-73.5 worse than Exp LC; misses veteran plateau (`emp 3.41` at `s=997` vs `2.70-2.83`) |
-| 18 | S2 Stochastic Seeds | Monte Carlo agent simulation (2,000 trials x 3 seeds: 42, 101, 2027) | Reproducibility | ACTU 14.17-14.19, SENS 9.10-9.12, SEAL 7.09-7.11 across all 3 seeds | No (0/7) | No | Reproducible across seeds |
-| 19 | S3 Strongest Standard Rival | Empirical Bayes cell vibration shrinkage (`tau = 0.307`, OOT MAE `0.411` beats pooled `0.436`) | You / Strongest rival | SEAL 7.40, PUMP 4.48, VALV 4.72, GEAR 4.13, ACTU 3.21 | Yes (1/7: SEAL 7.40) | No | Band too tight on SEAL-07 (cell LRT `p=0.0417`, EB wins OOT; 0 flips; widen band) |
-| 20 | S3 Estimator Family | Unpooled cell-specific vibration rates & Poisson GLM `cell_id + tool_generation` | Choice point | Cell-FE GLM: SEAL 7.20, ACTU 3.09, GEAR 4.26, SENS 2.47 | Yes (3-4/7) | No | Band too tight (cell LRT `p=0.0417`; 0 flips; widen bands) |
-| 21 | S3 Delay Model & Subset | Log-OLS + Duan smearing; Gamma GLM; L1/LAD; OLS on `DC_NUTRUNNER_LINE` only (`n=82`); Exact `(il,plc)` group means (192 & DC 82); 2024-2026 handovers only | Box valid #5, #6 / Choice point | SEAL 7.66-7.88, SENS 2.35-2.37 across all 7 variants | No (0/7) | No | Valid routes; 100% inside bands |
-| 22 | S3 Calendar / Boundary / Clipping | Exact elapsed days (`day_offset=0`), Swedish working-day calendar (253 wd), Jensen clipping (`SD=1.23 mo`) | Choice point | `0d`: SEAL 7.69, SENS 2.34; Swed wd: SEAL 7.71, SENS 2.31; Jensen: SEAL 7.69, SENS 2.39 | No (0/7) | No | Valid routes; 100% inside bands |
-| 23 | S3 Window | 2026-only pooled vibration rates (`leg 9.04`, `dc 1.43`) | Choice point | PUMP 4.63, SEAL 7.96, GEAR 4.17, HYDR 5.54 (+0.01 above bands) | Yes (7/7 by 0.01) | No | Refuted as inferior estimator (year homogeneity `p=0.235` legacy, `p=0.658` DC; no trend `p=0.115`) |
-| 24 | S1 x S2 x S3 Cartesian Grid | All `12 x 9 x 13 = 1,404` combinations of defensible non-buggy rivals (excluding Forks #1 and #2) | Stability & Margin | Min Redesign: `SEAL-07` 20.36, `ACTU-03` 20.66; Max Monitoring: `GEAR-04` 18.95, `SENS-05` 18.88 | N/A | **No (0/1,404)** | Decision rock-solid once Forks #1 and #2 are closed; thin-margin note on 4 cells |
+All 28 deciding figures reproduce with 0 mismatches (`mismatches: 0`). Continuous optimization of Step 1 `tau` yields `tau = 2.8147` (`VALV-01 = 13.11`, `PUMP-02 = 12.48`, NLL `23103.794` vs `23103.797` at grid `tau = 2.80`), within 0.01 of the grid-profiled `tau = 2.80` solution.
 
-## Convention Check, Prompt-Instruction Replay, and Margin Analysis
+### A.3 Fitted Parameters, 2026 Held-Out Checks, Independence Lattice, and Alternatives Box
 
-- **Convention check (Part B Step 5):**
-  - `All severity tiers in ehs_ergonomic_incident_log_2024_2026.csv count as reportable` -> **`unstated`** (no line in `prompt.txt`, `LPA_Ergonomic_Safety_Standard_2027.pdf`, or `LPA_Plant_Operations_Charter_2026.pdf` defines `reportable` or mentions `FIRST_AID_MODIFIED`).
-  - `EHS incidents are modeled at the operator-month grain rather than daily incident_date == work_date` -> **`unstated`** (and driven by synthetic monthly date-stamping in `ehs_ergonomic_incident_log_2024_2026.csv`).
-  - `Only APPROVED_2027 projects enter 2027 baseline (DRAFT_2026 excluded)` -> **`stated`** (`LPA_Ergonomic_Safety_Standard_2027.pdf` Section 1.1).
-  - `Legacy Q1-2024 codes LPA-C1..LPA-C7 map 1-to-1 via crosswalk` -> **`stated`** (`LPA_Plant_Operations_Charter_2026.pdf` Section 1.2).
-  - `2027 fixture elevation offsets apply from 2027-01-01; 2024-2026 baseline is 0 cm` -> **`stated`** (`LPA_Plant_Operations_Charter_2026.pdf` Section 2.1 and `2027_Cell_Fixtures`).
-  - `Total risk rate is unweighted sum of the three streams; >= 20.00 inclusive lower bound` -> **`stated`** (`LPA_Ergonomic_Safety_Standard_2027.pdf` Sections 1.2 and 2.1).
-- **Prompt-instruction replay (Part B Step 6):** Both sentences in `prompt.txt` are followed literally by the author's solution. No prompt wording points away from the answer.
-- **Margin analysis (Part B Step 7):** Excluding the two `SEND_BACK` forks above, 0 of 1,404 defensible cross-specification combinations cross the `20.00` redesign line. Under Part B Step 7's `2 * spread` check, `PUMP-02` (gap `+5.08`, spread `0.80`), `VALV-01` (`+4.22`, spread `1.63`), and `HYDR-06` (`-2.49`, spread `0.71`) clear `2 * spread`, while four cells fall under thin-margin note (`SEAL-07` gap `+1.53` vs spread `1.42`, `ACTU-03` `+1.27` vs `0.64`, `SENS-05` `-1.64` vs `1.09`, `GEAR-04` `-1.67` vs `0.90`).
+- **Fitted parameters:**
+  - Step 1 (`tau = 2.80`): `b0 = 1.9795` (author `1.9795`), `b1(w) = 2.2877` (author `2.2877`), `b2(F^2) = 15.6980` (author `15.6981`).
+  - Step 2 vintage survival MLE attrition: `ACTU-03` 62.47%, `SEAL-07` 36.60%, `GEAR-04` 17.62%, `SENS-05` 9.96%, `VALV-01` 7.75%, `PUMP-02` 7.13%, `HYDR-06` 5.22%, plant pooled 21.70% (all 8 exact). Exp LC MLE: `err_asym = 3.3929` (author `3.3928`), `err_nov = 28.3784` (author `28.3793`), `tau = 158.67` shifts (author `158.67`).
+  - Step 3 pooled incident hazards: `10.0457` (`10.05`) per 1,000 legacy pneumatic hours and `1.2027` (`1.20`) per 1,000 DC nutrunner hours. Right-censored Weibull MLE (75 failures + 256 right-censored active tools): `k = 3.9201` (`3.920`), `eta = 3424.66` (`3424.7`); uncensored Weibull: `k = 2.8494` (`2.849`), `eta = 2705.12` (`2705.1`). Projected 2027 legacy tool exposure shares: `SENS-05` 44.45%, `SEAL-07` 59.27% (both exact).
+- **2026 held-out checks (F1, F2, F3):**
+  - `F1`: median 2026 rolling 5-day lifted mass = `0.8716` tonnes (exact); across the 11 cell-by-load strata with `n >= 100` (excluding `HYDR-06 hi=1 n=9` and `SEAL-07 hi=1 n=28`), MAE = `0.4368` (`0.44`) vs `1.9189` (`1.92`) static-mass additive GLM vs `1.6386` (`1.64`) trailing 2025 cell rate carried out-of-time into 2026 (note: in-sample trailing 2026 cell rate yields `1.4733`; Step 1 prose says "trailing 2026" and should say "trailing 2025" to match the out-of-time evaluation).
+  - `F2`: training on 2024-2025 and propagating Dec-2025 active rosters plus 2026 seat expansion (`HYDR-06` grew from 16 seats in Dec 2025 to 34 seats in 2026) yields 2026 cell QA MAE = `0.5433` (`0.54`) vs `2.1952` (`2.20`) zero-attrition vs `1.8571` (`1.86`) trailing 2025 (prose says "trailing 2025/2026"; tightening to "trailing 2025" is cleaner).
+  - `F3`: 2025-12-31 active legacy fleet = `192` tools (151 active through 2026 + 41 removed in 2026); quartile removal-fraction RMSE = `0.0934` (`0.094`) vs `0.1188` (`0.119`) constant-hazard exponential vs `0.1964` (`0.197`) uncensored Weibull vs `0.2405` (`0.240`) zero-removal.
+  - Composite error ratios (arithmetic mean of F1/F2/F3 ratios to golden): Golden `1.00x`, Wrong 1 `3.24x`, Wrong 2 `3.25x` (exact).
+- **Independence lattice (all exact):**
+  - Omit S1 alone (StaticAdd S1 + Golden S2 + Golden S3): `PUMP-02` drops to `18.25` (Monitoring) and `VALV-01` drops to `18.30` (Monitoring).
+  - Omit S2 alone (Golden S1 + ZeroAttr S2 + Golden S3): `ACTU-03` drops to `17.82` (Monitoring).
+  - Omit S3 alone (Golden S1 + Golden S2 + ExpConst S3): `SENS-05` rises to `21.11` (false Redesign).
+- **Alternatives box verification (all 6 valid routes and both wrong approaches reproduce to 2dp):**
+  - `V_S1_dist_lag_7d`: `PUMP-02` 12.18, `VALV-01` 12.98, `GEAR-04` 5.85 (exact).
+  - `V_S1_init_zero_2027`: `PUMP-02` 12.41, `VALV-01` 13.07, `GEAR-04` 5.87 (exact).
+  - `V_S2_badge_exit_km`: `ACTU-03` 17.80/17.81, `SEAL-07` 12.11, `GEAR-04` 7.01 (exact).
+  - `V_S2_badge_km_eom`: `ACTU-03` 17.54, `SEAL-07` 11.86 (exact).
+  - `V_S3_gamma_surv` / `V_S3_kaplan_meier`: `SEAL-07` 6.41 / 6.56, `SENS-05` 5.76 / 5.05 (exact).
+  - `V_J1_dlag_km_gamma`: `SEAL-07` 22.75, `PUMP-02` 21.91, `VALV-01` 22.22, `ACTU-03` 22.10, `SENS-05` 18.69 (exact).
+  - Wrong 1 (StaticAdd + ZeroAttr + ExpConst): `PUMP-02` 18.30, `VALV-01` 18.26, `ACTU-03` 17.92, `SENS-05` 19.79, composite `3.24x` (exact).
+  - Wrong 2 (Trailing 2026 flat): `PUMP-02` 17.64, `VALV-01` 17.67, `ACTU-03` 19.76, `GEAR-04` 23.92, `SENS-05` 22.98, composite `3.25x` (exact).
+
+---
+
+## Part B: Determinism
+
+### B.1 Committed Answer and Deciding Steps
+
+- **Committed answer:** Designate `SEAL-07` (23.05), `VALV-01` (22.20), `PUMP-02` (22.15), and `ACTU-03` (22.09) for Mandatory Workstation Redesign (`>= 20.00` per 1,000 planned 2027 operator-hours); retain `SENS-05` (17.65), `GEAR-04` (16.60), and `HYDR-06` (14.49) on Routine Ergonomic Monitoring.
+- **Deciding steps:** Three independent projection channels that each shift cells across the `20.00` redesign boundary:
+  1. Step 1 (MSD overexertion): capturing convex multi-day biomechanical fatigue carryover under 2027 shift-block compression (`PUMP-02` `ROT_6_2`, `VALV-01` `ROT_3_1`) and decompression (`GEAR-04` `ROT_2_2`).
+  2. Step 2 (Cognitive assembly error): capturing cell-specific operator attrition (`ACTU-03` 62.5%, `SEAL-07` 36.6%) and 2027 seat expansion (`ACTU-03` 26->50, `SEAL-07` 22->28) propagating along the novice-to-veteran learning curve.
+  3. Step 3 (Hand-arm tooling incident): capturing right-censored wear-out aging (`k = 3.92`, `eta = 3425h`) under `APPROVED_2027` `REPLACE_ON_REMOVAL` (`SENS-05` aged fleet at 3150h duty converts rapidly to 44.45% legacy share vs `SEAL-07` fresher fleet at 59.27%).
+
+### B.2 Evidence Fork Table (32 Rows Run in Code)
+
+Every row below was executed in Python (`python3 -I`) in `/tmp/holistic-ag_task5/work/`. Column `Band Check` compares all 7 cells at 2-dp display precision against the author's stated bands in `submission.md`.
+
+| # | Fork / Alternative | Category / Source | Computed Key Figures (per 1,000 h) | Band Check (7 cells) | Call Impact | Pin / Ruling |
+|---:|---|---|---|---|---|---|
+| 1 | S1 Continuous `tau = 2.815` (AddQuad) | Estimator / choice point | VALV 13.11, PUMP 12.48, GEAR 5.87, SENS 7.49 | 7/7 IN | No flip | Admitted inside band |
+| 2 | S1 Zero Jan-1 init (`V_S1_init_zero_2027`) | Boundary / box valid | VALV 13.07, PUMP 12.41, GEAR 5.87, SENS 7.45 | 7/7 IN | No flip | Admitted inside band |
+| 3 | S1 Actual Dec-2026 carryover init | Boundary / you | VALV 13.11, PUMP 12.44, GEAR 5.88, SENS 7.48 | 7/7 IN | No flip | Admitted inside band |
+| 4 | S1 Additive linear + quad (`Add_LinQuad`) | Fitted form / strong rival | SEAL 4.42, VALV 12.90, PUMP 12.30, SENS 7.60 | 7/7 IN | No flip | Admitted inside band |
+| 5 | S1 Canonical log-link GLM (`Log_LinF`) | Estimator / strongest rival | SEAL 4.26, VALV 13.44, PUMP 12.69, ACTU 2.63, SENS 7.28 | 7/7 IN | No flip | Admitted inside band |
+| 6 | S1 Canonical log-link GLM (`Log_LinQuad`) | Estimator / strong rival | SEAL 4.43, VALV 13.03, PUMP 12.32, SENS 7.59, HYDR 3.61 | 7/7 IN | No flip | Admitted inside band |
+| 7 | S1 7-day quad distributed lag (`V_S1_dist_lag_7d`) | Estimator / box valid | VALV 12.98, PUMP 12.18, GEAR 5.85, SENS 7.75 | 7/7 IN | No flip | Admitted inside band |
+| 8 | S1 7d/14d log-link dist lag (`Dlag7_LogLin` / `14d`) | Estimator / strong rival | Dlag7: VALV 13.37, PUMP 12.40, GEAR 5.76; Dlag14: 13.49/12.48 | 7/7 IN | No flip | Admitted inside band |
+| 9 | S1 7d log-link + roll7^2 (`Dlag7_LogQuad`) | Fitted form / you | SEAL 4.44 (4.442), VALV 12.56, PUMP 12.11, SENS 7.87 | 7/7 IN (2dp) | No flip | Admitted inside band |
+| 10 | S1 Natural cubic spline `cr(F, df=4)` & NegBin `Log_LinF` | Estimator / strong rival | Spline: VALV 12.94, PUMP 12.26, SENS 7.60; NB: 13.44/12.69/7.28 | 7/7 IN | No flip | Admitted inside band |
+| 11 | S1 Mass-per-8h & 2025-2026 post-cutover window | Unit & window / choice pt | Mass8h: VALV 13.11, PUMP 12.46; 25-26: VALV 13.47, PUMP 12.78 | 7/7 IN | No flip | Admitted inside band |
+| 12 | S1 Stacked `Log_LinF + InitZero2027` | Double fork / you | SEAL 4.25, VALV 13.41, PUMP 12.62, SENS 7.23 (-0.03 vs 7.26) | 6/7 IN (SENS -0.03) | No flip | Optional S1 band trim `7.26 -> 7.23` (FIX_NOW) |
+| 13 | S1 Additive linear-F only (`Add_LinF_Only`) | Fitted form / curvature | SEAL 5.10, VALV 11.56, PUMP 11.13, GEAR 6.30 | 0/7 IN | No flip | Rejected by curvature LRT (`2*dNLL = 60.6, p < 1e-14`) |
+| 14 | S1 Static single-shift GLM (Log / Add) & Trailing 2026 | Wrong / box wrong | StaticAdd: PUMP 8.57, VALV 9.20; Tr26: PUMP 6.64, GEAR 10.83 | 1-2/7 IN | FLIPS (PUMP, VALV, GEAR) | Standard practice (ignores scheduled shift-block compression) + F1 MAE 1.92/1.64 vs 0.44 |
+| 15 | S1 Exclude `FIRST_AID_MODIFIED` severity tier | Who counts / scope | Drops 3,360 of 6,062 EHS rows (-55.4% S1) | 0/7 IN | FLIPS (VALV, PUMP) | Ruled out: `LPA_Ergonomic_Safety_Standard_2027.pdf` Sec 1.2(a) ("all severity tiers") |
+| 16 | S2 Vintage survival exact-day & EOM/MOM/ExactCal | Timing & calendar / choice pt | VintDay EOM: SEAL 12.01, ACTU 17.38, GEAR 6.40; ExactCal: 12.33/17.83 | 7/7 IN | No flip | Admitted inside band |
+| 17 | S2 Badge monthly KM pooled (`badge_exit_km`) SOM & EOM | Estimator / box valid | SOM: ACTU 17.80, SEAL 12.11, GEAR 7.01; EOM: 17.54, 11.86, 6.73 | 7/7 IN | No flip | Admitted inside band |
+| 18 | S2 Badge product-limit KM (`badge_km35`) SOM & EOM | Estimator / strong rival | SOM: ACTU 17.86, SEAL 12.15, GEAR 7.04; EOM: 17.60, 11.90, HYDR 5.98 | 7/7 IN | No flip | Admitted inside band |
+| 19 | S2 Exact-day continuous badge hazard (`badge_cont`) SOM & EOM | Estimator / strong rival | SOM: SEAL 12.01, ACTU 17.60; EOM: SEAL 11.78, ACTU 17.34, GEAR 6.67 | 7/7 IN | No flip | Admitted inside band (with Dec-2026 active cutoff; max active gap = 11d) |
+| 20 | S2 Joint survival MLE: Monthly-Int (SOM/EOM) & Exact-Day SOM | Estimator / strong rival | MoInt EOM: SEAL 11.93, ACTU 17.45, GEAR 6.37, SENS 4.88; Exact SOM: GEAR 6.56 | 7/7 IN | No flip | Admitted inside band |
+| 21 | S2 Joint exact-day survival MLE + EOM (`JointExact_EOM`) | Estimator / strongest rival | SEAL 11.88, VALV 5.74, PUMP 5.38, ACTU 17.32, SENS 4.87, GEAR 6.34 (-0.02 vs 6.36) | 6/7 IN (GEAR -0.02) | No flip | **FIX_NOW**: widen `GEAR-04` S2 band `6.36 -> 6.33` in `submission.md` |
+| 22 | S2 LC forms: Shift-level, Cum-Hours, 2024+ hires, PowerLC, LogSpline | Fitted form / strong rivals | 2024+ LC: ACTU 17.67, SENS 4.88; PowerLC: 17.82/4.98; `cr(log(1+s),5)`: SENS 4.87 | 7/7 IN | No flip | Admitted inside band (Wright zero-floor power law rejected: `2*dNLL = 56.7`) |
+| 23 | S2 Natural cubic spline raw shifts `cr(s, df=4/5)` | Fitted form / strong rival | `df=5`: SENS 4.85 (-0.02); `df=4`: SENS 4.81 (-0.06); all other 6 cells IN | 6/7 IN (SENS -0.02/-0.06) | No flip | **FIX_NOW**: widen `SENS-05` S2 band `4.87 -> 4.81` in `submission.md` (cubic `bs(s)` rejected by boundary plunge to 2.39 at s=1300) |
+| 24 | S2 Zero-attrition aging, Plant-pooled attrition, Trailing 2026 | Wrong / box wrong | Zero: ACTU 13.55, SEAL 9.51; Pool: ACTU 14.81, VALV 7.12; Tr26: ACTU 15.60, HYDR 11.36 | 0/7 IN | FLIPS (ACTU, HYDR) | Standard practice (ignores 62%/37% observed turnover & seat expansion) + F2 MAE 2.20/1.86 vs 0.54 |
+| 25 | S3 Right-censored Gamma, Log-Normal, Log-Logistic MLE | Estimator / strong rivals | Gamma: SEAL 6.41, SENS 5.76; LogNorm: 6.43, 6.23; LogLog: 6.43, 5.74 | 7/7 IN | No flip | Admitted inside band |
+| 26 | S3 Non-parametric KM (step & linear-interp), Nelson-Aalen (flat/zero tail) | Estimator / strong rivals | KM: SEAL 6.56, SENS 5.05; KM-lin: 6.53, 4.97; NA: 6.57, 5.14/5.09 | 7/7 IN | No flip | Admitted inside band (`S_KM(4605.2h) = 0.000` exact) |
+| 27 | S3 Piecewise Exponential (fixed & quartile cuts) & Monthly 12-step quad | Estimator & quad / rivals | PWE-fix: SEAL 6.55, SENS 5.03; PWE-q: 6.63, 5.26; Monthly12: 6.45, 5.13 | 7/7 IN | No flip | Admitted inside band |
+| 28 | S3 Empirical Bayes cell rates, Cell-FE Poisson GLM, 2026-only rates | Weights & window / rivals | EB: SEAL 6.47, SENS 5.16, GEAR 4.02; CellFE: GEAR 3.83 (3.826); 2026r: 6.34, 5.05 | 7/7 IN (2dp) | No flip | Admitted inside band (CellFE LRT `2*dLL = 5.77, df=6, p=0.45`; Weibull cell-scale LRT `2*dLL = 2.23, df=6, p=0.90`) |
+| 29 | S3 Constant-hazard Exponential & Uncensored Weibull | Wrong / box wrong | Exp: SENS 8.60, SEAL 7.24; Uncens: SEAL 5.24, SENS 4.20 | 0/7 IN | FLIPS (SENS under Exp -> 21.11) | Standard practice (length-biased censoring omission; LRT `2*dLL = 150.6` rejects Exp) + F3 RMSE 0.119/0.197 vs 0.094 |
+| 30 | S3 Include `DRAFT_2026` immediate-scrap rows | Policy / scope | Drops SEAL, SENS, GEAR S3 to 1.20 | 4/7 IN (3 OOB) | FLIPS (SEAL -> 17.80) | Ruled out: `LPA_Ergonomic_Safety_Standard_2027.pdf` Sec 1.1 & Charter Sec 3.1 (`APPROVED_2027`, `REPLACE_ON_REMOVAL`) |
+| 31 | Rounding order: sum of 2-dp rounded steps vs unrounded sum | Rounding / order of ops | SEAL 23.04 vs 23.05, VALV 22.19 vs 22.20, SENS 17.64 vs 17.65, GEAR 16.59 vs 16.60 | Max diff 0.01 | No flip | Explicitly stated in `Combine` step 1; 0.01 display difference, zero threshold impact |
+| 32 | Data anomalies: un-deduped badge/MES or dropping Q1-2024 legacy rows | Data anomalies / hygiene | Undedup S1: VALV 12.93, PUMP 12.30; No-Q1 S1: VALV 13.09, PUMP 12.46 | 7/7 IN | No flip | Dedup forced by exact PK replay; crosswalk stated in Charter Sec 1.2 & `cell_code_crosswalk.csv` |
+
+### B.3 Cartesian Cross-Specification Stability, Perturbations, and Margin Check
+
+- **616-combination core Cartesian grid** (8 Step 1 x 11 Step 2 x 7 Step 3 strong rivals): **0 designation flips** across all 616 combinations.
+  - `SEAL-07`: `[22.42, 23.35]` (min distance to 20.00 = `+2.42`, dist/spread = `2.59x`)
+  - `VALV-01`: `[21.85, 22.75]` (min distance = `+1.85`, dist/spread = `2.07x`)
+  - `PUMP-02`: `[21.72, 22.54]` (min distance = `+1.72`, dist/spread = `2.11x`)
+  - `ACTU-03`: `[21.57, 22.31]` (min distance = `+1.57`, dist/spread = `2.12x`)
+  - `SENS-05`: `[17.19, 19.18]` (min distance = `-0.82`, dist/spread = `0.41x`)
+  - `GEAR-04`: `[16.18, 17.23]` (min distance = `-2.77`, dist/spread = `2.63x`)
+  - `HYDR-06`: `[14.18, 14.84]` (min distance = `-5.16`, dist/spread = `7.76x`)
+- **Full worst-case envelope across ALL strong standard rivals** (including `JointExact_EOM`, `cr(s, df=4/5)`, `Log_LinF + InitZero`, `S3_LogNorm`, `S3_CellFE`, `S3_EB`): **0 crossings of 20.00** (`SEAL-07` min 22.30, `VALV-01` min 21.47, `PUMP-02` min 21.54, `ACTU-03` min 21.54, `SENS-05` max 19.42, `GEAR-04` max 17.24, `HYDR-06` max 15.13).
+- **All 6 component +/-5% perturbations** (S1 +/-5%, S2 +/-5%, S3 +/-5%): **0 designation flips**; thinnest perturbed clearance is `ACTU-03 = 21.20` (`+1.20`) under `S2 * 0.95`.
+- **Margin note (Part B step 7):** Baseline thinnest boundary clearance is `ACTU-03` at `+2.09` (`SENS-05` at `-2.35`). On `SENS-05`, the worst-case Cartesian spread (`1.99`, driven solely by heavy-tailed `S3_LogNorm` `6.23` vs Weibull `5.13` / KM `5.05`, where `LogNorm` has `2*dLL = 25.4` worse fit than Weibull) gives a baseline gap-to-spread ratio of `1.18x` (`< 2x` rule-of-thumb note), with zero variants crossing `20.00` (worst corner `19.18`, still `0.82` below `20.00`). Note only; not a fail.
+
+### B.4 Prompt-Instruction Replay
+
+| Prompt Sentence | Literal Solver Requirement | Author Compliance | Status |
+|---|---|---|---|
+| "What 2027 ergonomic action does each Lindholmen Precision Assembly Gothenburg cell require, mandatory workstation redesign or routine ergonomic monitoring?" | Assign one of the two named tiers (`Mandatory Workstation Redesign` or `Routine Ergonomic Monitoring`) to each of the 7 Gothenburg cells for 2027. | Exact 7-cell committed call using exact vocabulary from `LPA_Ergonomic_Safety_Standard_2027.pdf` Sec 2.1. | PASS |
+| "Deliver the designations in a linked Excel workbook for the 2027 workplace ergonomics review." | Produce a formula-linked Excel workbook containing the designations and supporting sheets. | `lpa_ergonomic_redesign_2027.xlsx` with 7 formula-linked sheets documented in Supplementary answers. | PASS |
+| "Show each cell's projected 2027 musculoskeletal overexertion rate and cognitive assembly error rate." | Report projected 2027 S1 and S2 rates per 1,000 planned 2027 operator-hours for all 7 cells. | All 7 S1 and all 7 S2 rates reported with 2-dp bands in Supplementary answers 1 and 2. | PASS |
+| "Add each cell's projected 2027 hand-arm tooling incident rate and its combined total risk rate against the redesign threshold." | Report projected 2027 S3 rate, unweighted combined total (`S1 + S2 + S3`), and margin against `20.00` for all 7 cells. | All 7 S3 rates reported in Supplementary answer 3; combined totals and threshold margins reported in Combine and workbook summary sheets. | PASS |
+
+### B.5 Convention Check (Searched Both Ways)
+
+| Deciding Rule / Convention | Classification | Grounded Evidence (Quoted) | Conflicting Source? |
+|---|---|---|---|
+| Evaluation scope & period (7 cells, Jan 1 - Dec 31, 2027) | `stated` | `LPA_Ergonomic_Safety_Standard_2027.pdf` Sec 1.1: "all seven active precision electromechanical assembly cells (VALV-01, PUMP-02, ACTU-03, GEAR-04, SENS-05, HYDR-06, and SEAL-07) for the twelve-month period from 1 January 2027 through 31 December 2027 (365 calendar days)." | None |
+| Additive risk formula & denominator | `stated` + `forced` | Standard Sec 1.2: "expected 2027 events per thousand planned 2027 cell operator-hours ... unweighted sum of three mutually exclusive safety and human-reliability streams"; `planned_hours_2027 == planned_seats_2027 * sum(planned_shift_hours)` reconciles 0-diff (448,480 h). | None |
+| EHS severity inclusion (all 3 tiers) | `stated` | Standard Sec 1.2(a): "encompassing all logged musculoskeletal overexertion cases in the plant EHS ergonomic incident register across all severity tiers (first-aid modified duty, medical treatment, and restricted duty)." | None |
+| Redesign threshold & boundary inclusivity | `stated` | Standard Sec 2.1: "Mandatory Workstation Redesign if its projected 2027 Total Ergonomic Risk Rate is 20.00 or higher per thousand planned 2027 operator-hours (inclusive lower bound). Cells below 20.00 ... remain on Routine Ergonomic Monitoring." | None |
+| Capital plan version & replacement policy | `stated` | Standard Sec 1.1: "Only formally approved 2027 capital ergonomics schedules enter the 2027 operating baseline; superseded 2026 preliminary drafts are excluded." Charter Sec 3.1: "policy code REPLACE_ON_REMOVAL, effective 1 January 2027 ... upon individual tool wear-out failure or overhaul removal rather than scrapping serviceable legacy tools ahead of failure." | None |
+| Pre-Apr-2024 cell code cutover | `stated` + `forced` | Charter Sec 1.2 + `cell_code_crosswalk.csv`: 1-to-1 mapping `LPA-C1..C7 -> VALV-01..SEAL-07` on `2024-04-01`; verified 0 misplaced codes across all 7 tables. | None |
+| Effective date of 2027 schedules & headcount targets | `stated` | Charter Sec 2.1: "Approved 2027 cell shift calendars, headcount targets, and SKU build allocations take effect on 1 January 2027." | None |
+| Exact duplicate replay removal | `forced` | `badge` (215 exact dups) and `mes` (190 exact dups) have `exact_dups == pk_dups`; only deduplicated logs reconcile 1.000000 to `cell_tooling_exposure_2024_2026.csv` and `sum(order_hours) == shift_hours`. | None |
+| Dec-2026 exit classification (4 Nov 28-30 operators) | `forced` | Max inter-shift gap across all 118,853 shifts is 11 days; active Dec-2026 badge counts match `2027_Cell_Targets.active_seats_dec_2026` 100% only when those 4 operators (30-32d absent) are treated as exited. | None |
+
+Zero `unstated` or `contradicted` deciding rules found.
+
+### B.6 Reproducibility and Data Anomalies
+
+- **Reproducibility:** Zero stochastic steps (no Monte Carlo, bootstrap, or random splits). All MLEs, closed-form cohort propagations, and numerical integrals are strictly deterministic. Step 3 midpoint quadrature converges to `max_abs_diff = 2.6e-5` between `N = 100` and `N = 2000`.
+- **Data anomalies audited:** (1) 215 exact duplicate rows in `badge` and 190 in `mes` (forced deduplication via PK & exact exposure reconciliation; even un-deduped S1 stays inside all 7 bands); (2) Q1-2024 legacy cell codes `LPA-C1..C7` (mapped cleanly via Charter Sec 1.2 and `cell_code_crosswalk.csv`); (3) 3 superseded `DRAFT_2026` immediate-scrap rows in `capital_ergonomics_plan_2027.xlsx` (excluded by Standard Sec 1.1 & Charter Sec 3.1); (4) 85 pre-2024 certified operators absent from 2024-2026 badge logs (handled naturally by vintage survival and joint exact+interval MLE); (5) 4 operators certified in Dec 2026 (`age_mo = 0`, zero hazard weight in vintage MLE); (6) 3 unlabelled plant distractors (unrelated to ergonomic risk streams).
+
+### B.7 Giveaway and Vocabulary Grounding Check
+
+- **Giveaway scan (all 18 files, PDF text/tables/metadata, XLSX XML/comments/formulas/defined names):** CLEAN (`giveaway_check: clean`).
+  - `LPA_Ergonomic_Safety_Standard_2027.pdf` and `LPA_Plant_Operations_Charter_2026.pdf` (Pass 2 cleaned versions) contain ZERO golden figures, ZERO designation answers, ZERO statistical/modeling method hints (zero hits for `Weibull`, `Poisson`, `carryover`, `Kaplan`, `Nelson`, `attrition`, `learning curve`, `censored`, `Gamma`, `Log-Normal`, `Empirical Bayes`, `held-out`, `burn-in`, `distributed lag`, `tau`), while cleanly pinning all scope, denominator, severity, policy, cutover, and threshold rules.
+  - Zero comments, zero hidden sheets, zero formulas, and zero external toolchain giveaways in all 3 XLSX files.
+- **Gate B action vocabulary grounding:** Every distinctive term in Final Recommendation (`Mandatory Workstation Redesign`, `Routine Ergonomic Monitoring`, `SEAL-07`, `VALV-01`, `PUMP-02`, `ACTU-03`, `SENS-05`, `GEAR-04`, `HYDR-06`) appears verbatim in `LPA_Ergonomic_Safety_Standard_2027.pdf`.
+
+---
 
 ## Fix
 
-- **Where:** `input_files` (mandatory, drives `SEND_BACK`) and `solution` (answer-block band and documentation cleanup alongside the pack rebuild). No change required to `prompt.txt`.
-- **Exact changes in `input_files` (business definitions and data integrity, never stating any modeling method):**
-  1. **`LPA_Ergonomic_Safety_Standard_2027.pdf` Section 1.2(a):** Clarify the WHAT of Stream 1 in business terms: *"Expected Jan-Dec 2027 reportable musculoskeletal overexertion incidents on cell c per thousand planned 2027 operator-hours, comprising all logged ergonomic overexertion cases in the plant EHS ergonomic incident register across all severity tiers (first-aid modified-duty, medical treatment, and restricted-duty cases)."*
-  2. **`ehs_ergonomic_incident_log_2024_2026.csv` (generator data fix):** Generate EHS incident dates weighted by each work order's actual biomechanical hazard (`order_hours * lambda_order`) rather than scattering operator-month counts uniformly across worked days, so that daily-grain `(operator_id, work_date == incident_date)`, single-SKU-day, operator-month, and operator-year analyses all recover the same unbiased slope and designation call. (Alternatively, if monthly cumulative reporting is desired instead of regenerating daily dates, state explicitly in `LPA_Plant_Operations_Charter_2026.pdf` Section 2 that EHS intake dates reflect monthly occupational-health reporting of cumulative strain rather than single-work-order attribution; regenerating daily hazard-weighted incident dates is strongly preferred because it eliminates the artifact cleanly without adding any analytical hint.)
-  3. **Optional realism cleanup in `cell_tooling_exposure_2024_2026.csv`:** Reconcile 2024-2026 annual tooling exposure totals with `badge_shift_attendance_log` / `mes_work_order_executions` hours (especially `ACTU-03` and 2024-2025 `HYDR-06`) while keeping `legacy_pneumatic_hours` and `dc_nutrunner_hours` shares and vibration hazards consistent.
-- **Exact changes in `solution` (`submission.md`, after the pack fix):**
-  1. Widen component bands to cover defensible non-flipping standard rivals (re-computed on the rebuilt pack; on the current cut: S1 `VALV-01` `13.29-14.58`, `ACTU-03` `3.70-4.01`, `SENS-05` `6.68-7.29`, `GEAR-04` `7.42-8.02`; S2 `SENS-05` `8.80-9.39`, `HYDR-06` `5.26-5.67`; S3 `SEAL-07` `7.20-7.95`, `ACTU-03` `3.06-3.32`, `GEAR-04` `3.91-4.26`, `SENS-05` `2.28-2.47`).
-  2. Add the 7 combined total risk rates and margins explicitly to Supplementary Questions (in addition to Combine), and state the Step 2 exit-timing convention (preferring continuous-time or end-of-month propagation if rebuilt), pre-2024 shift imputation convention, and Step 3 day-of-year convention in Step-by-Step so the blocks rebuild verbatim with zero guessed boundary rules.
+- **Where:** `solution` (`submission.md` answer blocks only; `prompt`: none; `input_files`: none)
+- **Exact changes (micro-polish to make 100% of strong standard rivals sit inside every 2-dp band and tighten F1/F2 labels):**
+  1. In Supplementary Question 2 and Step 2 Result (`GEAR-04`): widen lower band bound by `0.03` from `6.36 to 7.05` to `6.33 to 7.05` so continuous exact-day `JointExact_EOM` (`6.335 -> 6.34`) sits cleanly inside alongside monthly-interval `JointMonthlyInt_EOM` (`6.365`), while staying `1.53` above `WRONG_ZeroAttrition` (`4.80`).
+  2. In Supplementary Question 2 and Step 2 Result (`SENS-05`): widen lower band bound by `0.06` from `4.87 to 5.40` to `4.81 to 5.40` so raw-shift natural cubic splines `cr(s, df=4/5)` (`4.81 / 4.85`) and exact-day `JointExact_EOM` (`4.869`) sit cleanly inside alongside `cr(log(1+s), df=5)` (`4.87`), while staying `0.75` above `WRONG_ZeroAttrition` (`4.06`).
+  3. Optional polish in Supplementary Question 1 and Step 1 Result (`SENS-05`): widen lower band bound by `0.03` from `7.26 to 7.93` to `7.23 to 7.93` so the stacked `Log_LinF + InitZero2027` variant (`7.23`) sits inside while staying `0.59` above `WRONG_StaticGLM_Log` (`6.64`).
+  4. In Step 1 step 3 and Step 2 step 3: change `"1.64 trailing 2026"` to `"1.64 trailing 2025"` and `"1.86 trailing 2025/2026"` to `"1.86 trailing 2025"` to accurately name the out-of-time prior-year rate benchmark evaluated on 2026.

@@ -1,18 +1,18 @@
 {
  "task": "task6",
- "status": "DRAWING",
+ "status": "DESIGN",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 1,
- "stage_name": "draw",
- "updated": "2026-12-08",
- "stump": "",
- "architecture": 7,
+ "stage": 2,
+ "stage_name": "design",
+ "updated": "2026-12-09",
+ "stump": "three fitted estimates on three records, all hard: S1 who (the returning heat-lease boilers' replacements, a hazard in age and gas use fitted under delayed entry on the 2016 register and read on a fleet selected for high use); S2 what (the repairs a check raises, detection tangled with list length and the contractor, fitted jointly and read in-house on a list of nine); S3 when (heat-pump call-outs from the cohorts commissioned to December 2026, each cohort at its own level by lag)",
+ "architecture": 8,
  "loops": 0,
  "precut": {
   "exit": 0,
-  "date": "2026-11-25",
-  "note": "118 checks, 0 FAIL, 4 WARN (no generator/core.py: the card predates the core rule; a near chain with task7; the exporter's re-sent batch as routine texture; R2 upstream of four results)"
+  "date": "2026-12-09",
+  "note": "102 checks, 0 FAIL, 2 WARN on architecture 8's design files (DESIGN_NOTE.md, generator/core.py, prompt.txt; WARN: checks.py and effort.json not written yet). Run in the task folder as it stands it exits 1 with 103 checks and 2 FAIL, both from architecture 7's generator/checks.py (SF13 to SF27) and generator/effort.json, which stage 3 replaces; precut runs again on the build's own files"
  },
  "leak": {
   "leak_py": "REVIEW (the standard's own budgets, section numbers and service names; ruled harmless in the note; re-run 2026-12-07 on the final cut, the same lines)",
@@ -95,7 +95,7 @@
    "note": "Batch 5 (2026-12-07): every unapproved build re-rooted to three or more independent steps, two hard; the READY cut of 2026-12-07 fails precut, effort, the steps gate and heart (BLOCK same_puzzle_older against task22 v4); the early hours became a count in the 12-07 repair and are no longer a hard step. The author asks for three independent steps, all hard, and a prompt fixed for the portal's AI-writing scan (BORDERLINE, signals 4 and 6: a 100-word run-on sentence, stacked asks)"
   }
  ],
- "resume": "/build task6 from 1: the stump-architect re-roots the core to the 12-07 spec (three independent steps, all hard)",
+ "resume": "/build task6 from 3",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -114,9 +114,9 @@
  "seed_world": 273,
  "zip_md5": "50d3b927a77008774b416c42ff50968c",
  "zip_sha256_16": "b276c36015cfbe3e",
- "precut_exit": 1,
+ "precut_exit": 0,
  "shipped": "2026-12-07",
- "call": "Put reliability engineers on partner-gateway, places, fares, seat-map and notifications, in that order: the five ran over their 2026 latency error budgets",
+ "call": "Fifteen heating engineers for 2027: Bryn Heulog 2, Cwm Tawel 2, Glan-y-Don 3, Maes Derw 2, Pen-y-Bryn 3, Tan-y-Coed 3 (engineer-hours 2,733, 2,374, 3,312, 2,797, 3,260, 4,160 over 1,480, rounded up); not the 2, 2, 2, 3, 3, 3 the register's age rates, the recorded defects and the call-out series carried forward give, nor the rigorous route's seventeen",
  "gates_at_ship": "checks 0 failures; verify PASS; rebuild byte-identical; figures_check 117 of 117; precut 61 checks 0 FAIL; voice-check exit 0; leak.py REVIEW (ruled harmless); leak reader clean on the shipped cut; determinism judge DETERMINISTIC, APPROVE; heart exit 0 (WARN gate_g repeat and overuse); surface exit 0, no promoted pair",
  "migrated_from": {
   "project": "Mark",
@@ -126,7 +126,7 @@
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
  "golden_zip_md5": "66a313034de15a30b171dc622ec5048b",
- "paper_pair": 24.8,
+ "paper_pair": 10.0,
  "runs": {
   "run1": null,
   "run2": null,
@@ -163,15 +163,23 @@
  },
  "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",
  "doctrine": "throughout",
- "chain": "R1 incident minutes by half; R2 the December incidents' owners dated by own handling against load; R3 the first to start and payments' SLI (each span at its trace root's keep share); R4 places' and booking's December SLI (the 274 hours before the export counted from the store's span metrics); R5 every SLI; R6 design-based intervals; R7 the five over budget; R8 the order, shares and requests beyond budget",
+ "chain": "S1 the 2027 replacements of the returning heat-lease boilers by area (25.6, 21.6, 103.8, 41.6, 18.8, 22.8); S2 the repairs the 2027 checks raise by area, in-house on a list of nine (974.9, 777.6, 665.5, 452.3, 959.6, 1,247.1); S3 the 2027 call-outs from the heat pumps commissioned to December 2026 by area (170.2, 206.6, 211.3, 523.9, 430.9, 538.7); Combine (not graded): engineer-hours (14 per replacement, 2 per repair, 2.5 per call-out) over 1,480, rounded up",
  "effort": {
-  "quick": 11.0,
-  "careful": 24.8,
-  "thorough": 100.0,
-  "calibration": "the careful pass is the reflex route: own hourly counts, each incident on the service furthest over its load curve, the export's hours read as December",
-  "largest_hint": "the trace export begins on 12 December and the hours before it still count: rescues 1 of 8",
-  "one_stump_lost": 37,
-  "routes": "6 distinct wrong lists over 10 shortcut routes; level 5 on the factorial (three necessary judgments, none sufficient)"
+  "source": "generator/core.py on paper (corelib v6 rubric); effort.py measures at stage 3 on the cut pack",
+  "one_step_lost": 60,
+  "two_steps_lost": 35,
+  "reflex": 10,
+  "rigorous": 10,
+  "run_routes": {
+   "generous": 10,
+   "calibrated": 10,
+   "hedge": 10,
+   "cutoff": 10
+  },
+  "one_stump_fixed_alone": 35,
+  "all_three_lost_landing_call": 25,
+  "largest_hint": "a check records fewer defects on a long day's list and when a contractor does it, and from 2027 every check is in-house on a list of nine: rescues 2 of 7 results (R3 and R4, once the joint fit is done)",
+  "routes": "reflex (2, 2, 2, 3, 3, 3) fourteen; rigorous (3, 2, 2, 3, 3, 4) seventeen; generous twenty-one; calibrated nineteen; hedge and cutoff fourteen; every one wrong"
  },
  "level_up": {
   "date": "2026-11-09",
@@ -238,5 +246,14 @@
    "fixed": "2026-12-07, in the generator"
   }
  ],
- "prompt_rewritten": false
+ "prompt_rewritten": false,
+ "core": {
+  "exit": 0,
+  "date": "2026-12-09",
+  "seed": 60801,
+  "level": 5,
+  "verdict": "CORE PASS level 5 task6 architecture 8 (seed 60801)",
+  "own_gates": "setting grid: 72 settings, none lands two of a step's figures (at most 1); strong-run grid: of 20 wrong forms only one-step fixes land the call alone (S1 proportional, S1 cutoff, S3 pooled, S3 cutoff), 0 of 133 pairs of two steps lost land it, 6 of 294 triples land it by offsetting errors (earning 25)",
+  "margins": "nearest approach 163 hours at Maes Derw (6.3 times its family spread 25.8); every member 3.5 times its spread or more"
+ }
 }

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Build ag_task5 v2 target/ directory and deterministic target.zip with distinct CET timestamps."""
+"""Build ag_task5 v3 target/ directory and deterministic target.zip with distinct CET timestamps."""
 import argparse
 import datetime as dt
 import os
+import shutil
 import sys
 from zoneinfo import ZoneInfo
 
@@ -24,13 +25,13 @@ MTIMES = {
     "LPA_Ergonomic_Safety_Standard_2027.pdf": dt.datetime(2026, 12, 17, 14, 42, 16, tzinfo=CET),
     "capital_ergonomics_plan_2027.xlsx": dt.datetime(2026, 12, 18, 17, 5, 32, tzinfo=CET),
     "LPA_Facility_Energy_Audit_2026.pdf": dt.datetime(2026, 12, 19, 13, 12, 8, tzinfo=CET),
-    "gothenburg_warehouse_pallet_shipments_2026.xlsx": dt.datetime(2026, 12, 20, 15, 22, 44, tzinfo=CET),
+    "gothenburg_warehouse_pallet_shipments_2026.xlsx": dt.datetime(2026, 12, 31, 11, 22, 44, tzinfo=CET),
     "cell_code_crosswalk.csv": dt.datetime(2026, 12, 22, 9, 14, 18, tzinfo=CET),
     "part_sku_engineering_specs.csv": dt.datetime(2026, 12, 23, 10, 36, 40, tzinfo=CET),
-    "operator_anthropometry_roster_2026.csv": dt.datetime(2026, 12, 28, 11, 20, 52, tzinfo=CET),
+    "cell_tool_fleet_register_2026.csv": dt.datetime(2026, 12, 28, 11, 20, 52, tzinfo=CET),
     "training_qualification_register_2026.csv": dt.datetime(2026, 12, 29, 14, 12, 10, tzinfo=CET),
     "plant_compressed_air_telemetry_2026.csv": dt.datetime(2026, 12, 30, 16, 8, 28, tzinfo=CET),
-    "past_tooling_retrofit_log_2022_2026.csv": dt.datetime(2026, 12, 31, 6, 18, 14, tzinfo=CET),
+    "tool_overhaul_and_failure_log_2022_2026.csv": dt.datetime(2026, 12, 31, 6, 18, 14, tzinfo=CET),
     "cell_tooling_exposure_2024_2026.csv": dt.datetime(2026, 12, 31, 6, 44, 36, tzinfo=CET),
     "mes_work_order_executions_2024_2026.csv": dt.datetime(2026, 12, 31, 7, 15, 22, tzinfo=CET),
     "ehs_ergonomic_incident_log_2024_2026.csv": dt.datetime(2026, 12, 31, 7, 38, 48, tzinfo=CET),
@@ -42,6 +43,9 @@ MTIMES = {
 
 def build_pack(out_dir=None, zip_path=None):
     target_dir = out_dir or os.path.join(TASK_DIR, "target")
+    if os.path.exists(target_dir):
+        shutil.rmtree(target_dir)
+    os.makedirs(target_dir, exist_ok=True)
     pack.generate_pack(target_dir)
     docs.generate_docs(target_dir)
     postprocess.own_mtimes(target_dir, MTIMES)

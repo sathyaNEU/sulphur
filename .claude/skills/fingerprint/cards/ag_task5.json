@@ -1,60 +1,60 @@
 {
   "task": "ag_task5",
   "project": "sulfur",
-  "architecture": "v2",
+  "architecture": "v3",
   "drawn": "2026-12-08",
-  "slot_note": "v2 complete redesign (2026-12-07 Batch 5 / Holistic Audit v6 spec) after v1 Run 1 cracked all three v1 mechanisms (arch1_run1.md). Human Factors & Ergonomics (safety-incident-error-analysis) x root-cause: Lindholmen Precision Assembly AB (Gothenburg, Sweden) 2027 mandatory ergonomic workstation redesign designations across seven precision electromechanical assembly cells.",
+  "slot_note": "v3 complete redesign of Steps 1 and 3 (keeping platform-proven Step 2) under 2026-12-07 Batch 5 / Holistic Audit v6 spec after v2 platform runs cracked v2 Step 1 and Step 3 (arch2_run1.md, arch2_run2.md). Human Factors & Ergonomics (safety-incident-error-analysis) x root-cause: Lindholmen Precision Assembly AB (Gothenburg, Sweden) 2027 mandatory ergonomic workstation redesign designations across seven precision electromechanical assembly cells.",
   "domain": "human-factors-ergonomics",
   "client_domain": "human-factors-ergonomics",
   "subdomain": "safety-incident-error-analysis",
-  "niche": "2027 ergonomic workstation redesign designations across seven electromechanical assembly cells combining individual operator-to-SKU overhead lift torque, hidden cell-level operator turnover driving learning-curve assembly errors, and interlock-driven tooling retrofit slippage",
+  "niche": "2027 ergonomic workstation redesign designations across seven Gothenburg electromechanical assembly cells combining multi-day cumulative biomechanical fatigue carryover across rotating shift blocks, unrecorded cell-level operator turnover driving learning-curve cognitive errors, and right-censored Weibull wear-out governing replace-on-removal DC nutrunner fleet conversion",
   "objective": "root-cause",
   "shape": "10",
   "decision_type": "designation_set",
   "answer_unit": "set_of_items",
-  "answer": "Mandatory Workstation Redesign (>= 20.00 per 1,000 operator-hours): PUMP-02 (23.72), VALV-01 (22.67), SEAL-07 (21.62), ACTU-03 (21.15); Routine Ergonomic Monitoring (< 20.00): GEAR-04 (18.26), SENS-05 (18.23), HYDR-06 (17.52). CORE PASS level 5 (seed 1547).",
+  "answer": "Mandatory Workstation Redesign (>= 20.00 per 1,000 operator-hours): SEAL-07 (23.05), VALV-01 (22.20), PUMP-02 (22.15), ACTU-03 (22.09); Routine Ergonomic Monitoring (< 20.00): SENS-05 (17.65), GEAR-04 (16.60), HYDR-06 (14.49). CORE PASS level 5 (seed 1619).",
   "answer_source": "ag_task5/generator/figures.json",
   "gap": [
-    "rule"
+    "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G11",
-    "G14",
-    "G16"
+    "G9",
+    "G7",
+    "G12"
   ],
   "gate_g": "binding_constraint",
   "calibration_form": "none",
-  "stump_strategy": "composition_mix",
+  "stump_strategy": "maturity_censoring",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "planning_thread",
+  "context_artifact": "register",
   "stump_class": "analytical",
-  "analyst_test": "A careful but hurried pass projects 2027 ergonomic incident rates using trailing 2026 EHS, QA, and vibration rates, or fits cell-level tonnage regressions ignoring operator shoulder-height pairing, ages the active roster forward without estimating unrecorded cell turnover from badge survivors versus certification vintages, and takes 2027 tooling retrofit dates at schedule or uniform average delay, misclassifying the cells requiring mandatory workstation redesign.",
-  "domain_test": "Every step is industrial ergonomics and human-factors engineering: biomechanical overhead lift torque computed per operator shoulder height and SKU mounting geometry, operator skill-acquisition curves interacting with cell-specific workforce attrition, and hand-arm vibration exposure governed by DC nutrunner retrofit commissioning lead times; swapping in finance or retail nouns breaks the physical anthropometry, learning-curve, and tooling-vibration mechanisms.",
+  "analyst_test": "A careful but hurried analyst projects 2027 cell ergonomic risk using trailing 2026 rates or static single-shift lifted-mass regressions that ignore multi-day cumulative fatigue carryover across compressed shift blocks, ages the Dec-2026 operator roster forward with zero ongoing attrition instead of estimating cell-specific turnover from certification survivors, and models replace-on-removal pneumatic-to-DC tooling conversion with constant-hazard annual removal rates or uncensored failure averages rather than right-censored Weibull wear-out survival.",
+  "domain_test": "Every step is industrial ergonomics and human-factors reliability engineering: exponential tissue-recovery fatigue accumulation across consecutive heavy-load assembly shifts, workforce skill-acquisition curves interacting with cell-specific operator attrition, and hand-arm vibration hazard governed by wear-out survival of serialized pneumatic impact wrenches replaced by zero-reaction DC nutrunners upon overhaul removal; replacing the nouns with finance or retail breaks the biomechanical recovery, human learning, and tooling wear-out physics.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:operator-sku-overhead-torque-survivor-attrition-learning-curve-interlock-retrofit-slippage",
+  "layer2_pattern": "own:multiday-shift-fatigue-carryover-survivor-attrition-weibull-tool-renewal",
   "layer1": [
     "legacy Q1-2024 cell codes (LPA-C1 through LPA-C7) requiring crosswalk mapping",
     "mid-batch exact duplicate event rows from MES and badge-reader replays",
     "superseded DRAFT_2026 rows in the 2027 capital ergonomics workbook",
     "three unlabelled Swedish industrial distractors"
   ],
-  "stakeholder_role": "Industrial Ergonomics Lead at Lindholmen Precision Assembly AB preparing the 2027 annual workplace ergonomics inspection filing",
+  "stakeholder_role": "Industrial Ergonomics Lead at Lindholmen Precision Assembly AB preparing the 2027 annual workplace ergonomics filing",
   "role_family": "field_unit_lead",
   "scoring_unit": "per active unit per period",
   "spine": {
     "file": "mes_work_order_executions_2024_2026.csv",
-    "rows": 140975,
-    "entity": "completed assembly work-order execution linking one operator, one assembly cell, and one part SKU",
+    "rows": 140000,
+    "entity": "completed assembly work-order execution linking one operator, one assembly cell, one shift date, and one part SKU",
     "grain": "order_id",
     "source": "synthetic"
   },
   "forum": "regulator_or_inspector",
-  "forcing_event": "audit_or_inspection",
+  "forcing_event": "cutover_or_migration",
   "org_family": "manufacturer",
   "world": {
     "geography": "Sweden (Gothenburg; fictional Lindholmen Precision Assembly AB)",
@@ -85,22 +85,21 @@
   ],
   "opening_move": "question-first",
   "question_form": "what",
-  "driver": "Seven industrial production units are designated for mandatory intervention when total incident rate clears a threshold across three independent operational risk channels: unit-level physical strain governed by nonlinear individual worker-to-task geometry pairing across linked execution and anthropometric records, assembly error rate driven by an experience curve compounded by unrecorded unit-specific workforce turnover inferred from survivor cohort age structure, and legacy tool vibration hazard extended by commissioning delays that scale with electrical interlock and controller revalidation complexity.",
-  "driver_concrete": "Each Lindholmen Precision Assembly cell is evaluated against the 20.00 incidents per 1,000 planned 2027 operator-hours mandatory redesign threshold by summing three strictly independent 2027 risk components: musculoskeletal overexertion fitted to individual operator shoulder-height vs SKU mount-height overhead torque (including 2027 fixture height changes), cognitive assembly error projected via a cumulative-shift learning curve with cell-specific operator attrition estimated from surviving badge-log cohorts against the training certification register, and hand-arm tooling vibration exposure projected using commissioning slippage fitted to past retrofits by electrical interlock and PLC revalidation step counts.",
-  "stump": "Hurried and standard-rigorous passes rely on cell-average part weight or trailing EHS rates instead of paired operator-to-SKU overhead torque, age the active roster forward without estimating unrecorded cell-specific operator turnover from surviving certification cohorts, and accept planned 2027 tooling commissioning dates or plant-wide mean delays instead of interlock-conditioned slippage.",
+  "driver": "Projected 2027 safety outcomes across seven precision assembly cells combine three time-coupled human-factors processes: multi-day cumulative tissue-fatigue carryover across consecutive heavy-load shifts with exponential rest recovery when rotation schedules shift under constant daily workloads, unrecorded cell-level workforce attrition estimated from survivor certification cohorts feeding an operator learning curve, and right-censored Weibull wear-out governing replace-on-removal conversion from legacy pneumatic wrenches to electric DC tools.",
+  "driver_concrete": "Each Lindholmen Precision Assembly Gothenburg cell's projected 2027 Total Ergonomic Risk Rate against the 20.00 Mandatory Workstation Redesign line sums three independent components: musculoskeletal overexertion projected over 2027 crew shift calendars via an exponential-decay multi-day lifted-mass fatigue stock fitted to 2024-2026 MES, badge, and EHS logs; cognitive assembly error projected via a cumulative-shift learning curve with cell-specific operator attrition inferred from surviving badge cohorts against the training qualification register; and hand-arm tooling vibration hazard projected by integrating right-censored Weibull wear-out survival across every active serialized pneumatic wrench under the 2027 replace-on-removal DC nutrunner policy.",
+  "stump": "Hurried and standard-rigorous passes fit static single-shift tonnage regressions or streak counts ignoring multi-day fatigue carryover across rest gaps, age the Dec-2026 roster without cell-specific survivor-cohort attrition, and project replace-on-removal tooling conversion using constant-hazard fleet averages or uncensored failure logs rather than right-censored wear-out survival.",
   "answer_shape": "monitoring-rule",
-  "weight": "investigation",
+  "weight": "hard-to-measure",
   "chain_signature": [
     "assembly-reconciliation",
-    "data-discovery",
     "modeling",
     "validation",
     "forecasting",
     "decomposition-attribution",
     "synthesis"
   ],
-  "results": "Step 1: 2027 MSD overexertion rate per 1,000 operator-hours from paired operator-SKU overhead torque; Step 2: 2027 cognitive assembly error rate per 1,000 operator-hours from survivor-cohort attrition and cumulative-shift learning curve; Step 3: 2027 hand-arm tooling vibration incident rate per 1,000 operator-hours from interlock-conditioned retrofit commissioning slippage; Recommendation: Mandatory Workstation Redesign for PUMP-02, VALV-01, SEAL-07, ACTU-03 (>= 20.00) and Routine Ergonomic Monitoring for GEAR-04, SENS-05, HYDR-06 (< 20.00).",
-  "one_fact_test": "Three coded single-fact shortcuts (cell-average mount-minus-shoulder overhang without individual operator-SKU pairing convexity; plant-wide flat attrition applied to all cells; work-type average retrofit delay ignoring interlock and PLC validation count) each miss the call and keep 0%/0%/0% of their step figures.",
+  "results": "Step 1: 2027 MSD overexertion rate per 1,000 operator-hours from multi-day biomechanical fatigue carryover across 2027 crew shift calendars; Step 2: 2027 cognitive assembly error rate per 1,000 operator-hours from survivor-cohort attrition and cumulative-shift learning curve; Step 3: 2027 hand-arm tooling incident rate per 1,000 operator-hours from right-censored Weibull wear-out replace-on-removal DC nutrunner conversion; Recommendation: Mandatory Workstation Redesign vs Routine Ergonomic Monitoring at 20.00.",
+  "one_fact_test": "Three coded single-fact shortcuts (unweighted consecutive-shift streak count ignoring lifted mass and resetting across single rest days; plant-wide flat attrition applied to all cells; uncensored complete-cases-only failure hours ignoring right-censored active pneumatic tools) each miss the call and keep 0% of their step figures.",
   "strategy_label": "WORKS IN FORM",
   "mechanism_source": "design_note",
   "depth_level": 5,
@@ -247,34 +246,197 @@
         ]
       },
       "architecture_spent": true
+    },
+    {
+      "task": "ag_task5",
+      "project": "sulfur",
+      "architecture": "v2",
+      "drawn": "2026-12-08",
+      "slot_note": "v2 complete redesign (2026-12-07 Batch 5 / Holistic Audit v6 spec) after v1 Run 1 cracked all three v1 mechanisms (arch1_run1.md). Human Factors & Ergonomics (safety-incident-error-analysis) x root-cause: Lindholmen Precision Assembly AB (Gothenburg, Sweden) 2027 mandatory ergonomic workstation redesign designations across seven precision electromechanical assembly cells.",
+      "domain": "human-factors-ergonomics",
+      "client_domain": "human-factors-ergonomics",
+      "subdomain": "safety-incident-error-analysis",
+      "niche": "2027 ergonomic workstation redesign designations across seven electromechanical assembly cells combining individual operator-to-SKU overhead lift torque, hidden cell-level operator turnover driving learning-curve assembly errors, and interlock-driven tooling retrofit slippage",
+      "objective": "root-cause",
+      "shape": "10",
+      "decision_type": "designation_set",
+      "answer_unit": "set_of_items",
+      "answer": "Mandatory Workstation Redesign (>= 20.00 per 1,000 operator-hours): PUMP-02 (23.72), VALV-01 (22.67), SEAL-07 (21.62), ACTU-03 (21.15); Routine Ergonomic Monitoring (< 20.00): GEAR-04 (18.26), SENS-05 (18.23), HYDR-06 (17.52). CORE PASS level 5 (seed 1547).",
+      "answer_source": "ag_task5/generator/figures.json",
+      "gap": [
+        "rule"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G11",
+        "G14",
+        "G16"
+      ],
+      "gate_g": "binding_constraint",
+      "calibration_form": "none",
+      "stump_strategy": "composition_mix",
+      "decisive_rule_filed": false,
+      "official_decoy": false,
+      "validated_decoy": false,
+      "context_artifact": "planning_thread",
+      "stump_class": "analytical",
+      "analyst_test": "A careful but hurried pass projects 2027 ergonomic incident rates using trailing 2026 EHS, QA, and vibration rates, or fits cell-level tonnage regressions ignoring operator shoulder-height pairing, ages the active roster forward without estimating unrecorded cell turnover from badge survivors versus certification vintages, and takes 2027 tooling retrofit dates at schedule or uniform average delay, misclassifying the cells requiring mandatory workstation redesign.",
+      "domain_test": "Every step is industrial ergonomics and human-factors engineering: biomechanical overhead lift torque computed per operator shoulder height and SKU mounting geometry, operator skill-acquisition curves interacting with cell-specific workforce attrition, and hand-arm vibration exposure governed by DC nutrunner retrofit commissioning lead times; swapping in finance or retail nouns breaks the physical anthropometry, learning-curve, and tooling-vibration mechanisms.",
+      "layer2_family": "field_method",
+      "layer2_pattern": "own:operator-sku-overhead-torque-survivor-attrition-learning-curve-interlock-retrofit-slippage",
+      "layer1": [
+        "legacy Q1-2024 cell codes (LPA-C1 through LPA-C7) requiring crosswalk mapping",
+        "mid-batch exact duplicate event rows from MES and badge-reader replays",
+        "superseded DRAFT_2026 rows in the 2027 capital ergonomics workbook",
+        "three unlabelled Swedish industrial distractors"
+      ],
+      "stakeholder_role": "Industrial Ergonomics Lead at Lindholmen Precision Assembly AB preparing the 2027 annual workplace ergonomics inspection filing",
+      "role_family": "field_unit_lead",
+      "scoring_unit": "per active unit per period",
+      "spine": {
+        "file": "mes_work_order_executions_2024_2026.csv",
+        "rows": 140975,
+        "entity": "completed assembly work-order execution linking one operator, one assembly cell, and one part SKU",
+        "grain": "order_id",
+        "source": "synthetic"
+      },
+      "forum": "regulator_or_inspector",
+      "forcing_event": "audit_or_inspection",
+      "org_family": "manufacturer",
+      "world": {
+        "geography": "Sweden (Gothenburg; fictional Lindholmen Precision Assembly AB)",
+        "currency": "SEK",
+        "org_type": "precision electromechanical assembly manufacturer running seven manual and semi-automated workstation cells",
+        "invented_names": [
+          "Lindholmen Precision Assembly AB",
+          "VALV-01",
+          "PUMP-02",
+          "ACTU-03",
+          "GEAR-04",
+          "SENS-05",
+          "HYDR-06",
+          "SEAL-07"
+        ],
+        "people": [
+          "Maria Berglund",
+          "Sven Eklund",
+          "Sami Wallin",
+          "Frida Claesson",
+          "Anneli Torstensson",
+          "Cecilia Westerlund",
+          "Anders Lindquist"
+        ]
+      },
+      "deliverables": [
+        "lpa_ergonomic_redesign_2027.xlsx"
+      ],
+      "opening_move": "question-first",
+      "question_form": "what",
+      "driver": "Seven industrial production units are designated for mandatory intervention when total incident rate clears a threshold across three independent operational risk channels: unit-level physical strain governed by nonlinear individual worker-to-task geometry pairing across linked execution and anthropometric records, assembly error rate driven by an experience curve compounded by unrecorded unit-specific workforce turnover inferred from survivor cohort age structure, and legacy tool vibration hazard extended by commissioning delays that scale with electrical interlock and controller revalidation complexity.",
+      "driver_concrete": "Each Lindholmen Precision Assembly cell is evaluated against the 20.00 incidents per 1,000 planned 2027 operator-hours mandatory redesign threshold by summing three strictly independent 2027 risk components: musculoskeletal overexertion fitted to individual operator shoulder-height vs SKU mount-height overhead torque (including 2027 fixture height changes), cognitive assembly error projected via a cumulative-shift learning curve with cell-specific operator attrition estimated from surviving badge-log cohorts against the training certification register, and hand-arm tooling vibration exposure projected using commissioning slippage fitted to past retrofits by electrical interlock and PLC revalidation step counts.",
+      "stump": "Hurried and standard-rigorous passes rely on cell-average part weight or trailing EHS rates instead of paired operator-to-SKU overhead torque, age the active roster forward without estimating unrecorded cell-specific operator turnover from surviving certification cohorts, and accept planned 2027 tooling commissioning dates or plant-wide mean delays instead of interlock-conditioned slippage.",
+      "answer_shape": "monitoring-rule",
+      "weight": "investigation",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "data-discovery",
+        "modeling",
+        "validation",
+        "forecasting",
+        "decomposition-attribution",
+        "synthesis"
+      ],
+      "results": "Step 1: 2027 MSD overexertion rate per 1,000 operator-hours from paired operator-SKU overhead torque; Step 2: 2027 cognitive assembly error rate per 1,000 operator-hours from survivor-cohort attrition and cumulative-shift learning curve; Step 3: 2027 hand-arm tooling vibration incident rate per 1,000 operator-hours from interlock-conditioned retrofit commissioning slippage; Recommendation: Mandatory Workstation Redesign for PUMP-02, VALV-01, SEAL-07, ACTU-03 (>= 20.00) and Routine Ergonomic Monitoring for GEAR-04, SENS-05, HYDR-06 (< 20.00).",
+      "one_fact_test": "Three coded single-fact shortcuts (cell-average mount-minus-shoulder overhang without individual operator-SKU pairing convexity; plant-wide flat attrition applied to all cells; work-type average retrofit delay ignoring interlock and PLC validation count) each miss the call and keep 0%/0%/0% of their step figures.",
+      "strategy_label": "WORKS IN FORM",
+      "mechanism_source": "design_note",
+      "depth_level": 5,
+      "doctrine": "throughout",
+      "differentiation": {},
+      "notes": "READY v2 (2026-12-08): 34/34 CORE PASS level 5 (seed 1547), 14/14 gates PASS (0 FAIL), isolated leak-reader Pass 2 CLEAR, determinism-judge-pre Pass 2 DETERMINISTIC (28/28 headline figures exact, 0/2,940 audit Cartesian flips, 0/1,716 generator Cartesian flips across 37 blind variants, FIX_NOW bands & wording applied; prompt.txt & target.zip untouched), falsification 3.75x-6.93x.",
+      "skeleton": {
+        "decision_form": "monitoring_rule_with_alerts",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "exposure_seen_only_in_linked_record",
+          "attrition_from_age_structure_of_survivors",
+          "scheduled_completion_slippage"
+        ],
+        "mechanisms": [
+          "individual_operator_sku_overhead_torque_convex_msd_hazard",
+          "cell_specific_unrecorded_attrition_from_certification_survivors",
+          "cumulative_shift_learning_curve_novice_error_surge",
+          "interlock_and_plc_validation_tooling_retrofit_slippage"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on",
+          "layout_or_physics",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "rate_on_driver_exposure",
+          "frame_reconciliation_with_register",
+          "per_cohort_curves",
+          "empirical_completion_from_past_works",
+          "back_test_select_estimator"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "frame_or_roster",
+          "event_timeline",
+          "schedule_or_plan",
+          "crosswalk_or_migration_map",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "what",
+        "second-sentence opener": "back",
+        "deliverable set": "xlsx"
+      },
+      "architecture_spent": true,
+      "fate": "v2 platform Run 2 cracked Step 1 (7/7 via order-level overhang Poisson MLE) and both runs cracked Step 3 (4-peer exact lookup -> 272d slip); only Step 2 stumped both runs (0/25). Redesigned Steps 1 and 3 in v3."
     }
   ],
-  "notes": "READY v2 (2026-12-08): 34/34 CORE PASS level 5 (seed 1547), 14/14 gates PASS (0 FAIL), isolated leak-reader Pass 2 CLEAR, determinism-judge-pre Pass 2 DETERMINISTIC (28/28 headline figures exact, 0/2,940 audit Cartesian flips, 0/1,716 generator Cartesian flips across 37 blind variants, FIX_NOW bands & wording applied; prompt.txt & target.zip untouched), falsification 3.75x-6.93x.",
+  "lineage_shells": [
+    {
+      "question form": "what",
+      "second-sentence opener": "back",
+      "deliverable set": "xlsx"
+    }
+  ],
+  "notes": "READY v3 (2026-12-08): 34/34 CORE PASS level 5 (seed 1619) + 4/4 ae23e84 setting-grid pass, 14/14 gates PASS (0 FAIL), isolated leak-reader Pass 2 CLEAR (0 leaks, 4 harmless REVIEW), determinism-judge-pre Pass 2 DETERMINISTIC (28/28 deciding figures exact, 0/616 judge Cartesian flips, 0/2,550 generator Cartesian flips across 43 blind variants, FIX_NOW micro-polish applied with prompt.txt & target.zip bit-for-bit untouched), 2.09 min margin, falsification 3.24x-9.13x.",
   "skeleton": {
-    "decision_form": "monitoring_rule_with_alerts",
+    "decision_form": "set_over_threshold",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "exposure_seen_only_in_linked_record",
-      "attrition_from_age_structure_of_survivors",
-      "scheduled_completion_slippage"
+      "repeated_exposure_response",
+      "staggered_conversion_at_renewal",
+      "attrition_from_age_structure_of_survivors"
     ],
     "mechanisms": [
-      "individual_operator_sku_overhead_torque_convex_msd_hazard",
+      "multiday_exponential_recovery_biomechanical_fatigue_carryover",
       "cell_specific_unrecorded_attrition_from_certification_survivors",
       "cumulative_shift_learning_curve_novice_error_surge",
-      "interlock_and_plc_validation_tooling_retrofit_slippage"
+      "right_censored_weibull_wearout_replace_on_removal_dc_conversion"
     ],
     "detection": [
-      "second_source_at_other_grain",
       "naive_ignores_what_it_should_depend_on",
-      "layout_or_physics",
+      "second_source_at_other_grain",
+      "residual_by_subgroup",
       "back_test_on_held_out_period"
     ],
     "moves": [
-      "rate_on_driver_exposure",
+      "compute_on_joint_path",
       "frame_reconciliation_with_register",
       "per_cohort_curves",
-      "empirical_completion_from_past_works",
+      "censored_survival_model",
       "back_test_select_estimator"
     ],
     "file_roles": [
@@ -282,17 +444,15 @@
       "primary_record",
       "second_grain_source",
       "reference_register",
-      "frame_or_roster",
       "event_timeline",
       "schedule_or_plan",
       "crosswalk_or_migration_map",
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-08T07:53:12Z",
   "shell": {
     "question form": "what",
-    "second-sentence opener": "back",
+    "second-sentence opener": "deliver",
     "deliverable set": "xlsx"
   }
 }

@@ -7,7 +7,7 @@
   },
   "steps": {
     "Step1": {
-      "title": "Projected 2027 musculoskeletal overexertion rate via individual operator-SKU overhead torque",
+      "title": "Projected 2027 musculoskeletal overexertion rate via multi-day biomechanical fatigue carryover",
       "hard": true,
       "share": 25.0
     },
@@ -17,7 +17,7 @@
       "share": 25.0
     },
     "Step3": {
-      "title": "Projected 2027 hand-arm tooling vibration incident rate via interlock-driven commissioning slippage",
+      "title": "Projected 2027 hand-arm tooling incident rate via right-censored Weibull wear-out conversion",
       "hard": true,
       "share": 25.0
     }
@@ -25,21 +25,21 @@
   "results": [
     {
       "id": "R1",
-      "name": "Conformed 2024-2026 LPA raw factory archive (deduplicated MES & badge logs, legacy LPA-C1..C7 mapped, draft retrofits & distractors dropped)",
+      "name": "Conformed 2024-2026 LPA raw factory archive (deduplicated MES & badge logs, legacy LPA-C1..C7 mapped, draft plans & distractors dropped)",
       "graded_as": "Step-by-Step",
       "figure": "r1_mes_clean_rows",
       "depends": [],
-      "golden": 140975,
+      "golden": 172352,
       "exact": true,
       "passes": {
-        "quick": 141165,
-        "careful": 140975,
-        "thorough": 140975
+        "quick": 172542,
+        "careful": 172352,
+        "thorough": 172352
       }
     },
     {
       "id": "R2",
-      "name": "Projected 2027 musculoskeletal overexertion rate per 1,000 operator-hours via individual operator-SKU overhead torque (Step 1)",
+      "name": "Projected 2027 musculoskeletal overexertion rate per 1,000 operator-hours via multi-day biomechanical fatigue carryover (Step 1)",
       "graded_as": "Step 1 (Ask 1)",
       "step": "Step1",
       "figure": "r2_step1_msd_rate",
@@ -47,44 +47,44 @@
         "R1"
       ],
       "precedent": [
-        "L09",
-        "L39",
-        "N14"
+        "L60",
+        "N03",
+        "L39"
       ],
       "golden": {
-        "VALV-01": 12.31,
-        "PUMP-02": 13.7,
-        "GEAR-04": 7.53
+        "PUMP-02": 12.47,
+        "VALV-01": 13.1,
+        "GEAR-04": 5.87
       },
       "bands": {
-        "VALV-01": [
-          11.78,
-          12.69
-        ],
         "PUMP-02": [
-          13.13,
-          14.11
+          11.51,
+          12.85
+        ],
+        "VALV-01": [
+          12.08,
+          13.5
         ],
         "GEAR-04": [
-          7.3,
-          7.8
+          5.69,
+          6.12
         ]
       },
       "passes": {
         "quick": {
-          "VALV-01": 3.88,
-          "PUMP-02": 3.91,
-          "GEAR-04": 14.73
+          "PUMP-02": 6.64,
+          "VALV-01": 8.31,
+          "GEAR-04": 10.83
         },
         "careful": {
-          "VALV-01": 6.76,
-          "PUMP-02": 6.98,
-          "GEAR-04": 8.63
+          "PUMP-02": 8.57,
+          "VALV-01": 9.2,
+          "GEAR-04": 8.2
         },
         "thorough": {
-          "VALV-01": 12.31,
-          "PUMP-02": 13.7,
-          "GEAR-04": 7.53
+          "PUMP-02": 12.47,
+          "VALV-01": 13.1,
+          "GEAR-04": 5.87
         }
       }
     },
@@ -103,37 +103,45 @@
         "L60"
       ],
       "golden": {
-        "ACTU-03": 14.17,
-        "SENS-05": 9.12
+        "ACTU-03": 17.82,
+        "SEAL-07": 12.35,
+        "GEAR-04": 6.67
       },
       "bands": {
         "ACTU-03": [
-          13.74,
-          14.6
+          17.23,
+          18.36
         ],
-        "SENS-05": [
-          8.65,
-          9.39
+        "SEAL-07": [
+          11.74,
+          12.73
+        ],
+        "GEAR-04": [
+          6.25,
+          7.05
         ]
       },
       "passes": {
         "quick": {
-          "ACTU-03": 11.63,
-          "SENS-05": 9.52
+          "ACTU-03": 15.6,
+          "SEAL-07": 11.62,
+          "GEAR-04": 7.3
         },
         "careful": {
-          "ACTU-03": 10.82,
-          "SENS-05": 6.24
+          "ACTU-03": 13.55,
+          "SEAL-07": 9.51,
+          "GEAR-04": 4.8
         },
         "thorough": {
-          "ACTU-03": 14.17,
-          "SENS-05": 9.12
+          "ACTU-03": 17.82,
+          "SEAL-07": 12.35,
+          "GEAR-04": 6.67
         }
       }
     },
     {
       "id": "R4",
-      "name": "Projected 2027 hand-arm tooling vibration incident rate per 1,000 operator-hours via interlock x PLC commissioning slippage (Step 3)",
+      "name": "Projected 2027 hand-arm tooling incident rate per 1,000 operator-hours via right-censored Weibull wear-out DC conversion (Step 3)",
       "graded_as": "Step 3 (Ask 3)",
       "step": "Step3",
       "figure": "r4_step3_vib_rate",
@@ -141,42 +149,42 @@
         "R1"
       ],
       "precedent": [
-        "N03",
-        "N22",
+        "N11",
+        "N13",
         "L46"
       ],
       "golden": {
-        "SEAL-07": 8.04,
-        "SENS-05": 2.35
+        "SEAL-07": 6.44,
+        "SENS-05": 5.13
       },
       "bands": {
         "SEAL-07": [
-          7.7,
-          8.28
+          6.25,
+          6.64
         ],
         "SENS-05": [
-          2.25,
-          2.6
+          4.97,
+          6.23
         ]
       },
       "passes": {
         "quick": {
-          "SEAL-07": 2.31,
-          "SENS-05": 2.02
+          "SEAL-07": 7.41,
+          "SENS-05": 9.64
         },
         "careful": {
-          "SEAL-07": 4.12,
-          "SENS-05": 3.83
+          "SEAL-07": 7.24,
+          "SENS-05": 8.6
         },
         "thorough": {
-          "SEAL-07": 8.04,
-          "SENS-05": 2.35
+          "SEAL-07": 6.44,
+          "SENS-05": 5.13
         }
       }
     },
     {
       "id": "R5",
-      "name": "Native-unit 2026 held-out falsification composite error ratio (F1 stature-stratified MSD, F2 cell QA error, F3 retrofit slippage)",
+      "name": "Native-unit 2026 held-out falsification composite error ratio (F1 cell x prior-load MSD, F2 cell QA error, F3 tool age-quartile removal)",
       "graded_as": "Step-by-Step",
       "figure": "r5_fal_composite",
       "depends": [
@@ -197,8 +205,8 @@
         2.5
       ],
       "passes": {
-        "quick": 4.69,
-        "careful": 4.12,
+        "quick": 3.25,
+        "careful": 3.24,
         "thorough": 1.0
       }
     },
@@ -232,8 +240,8 @@
           "GEAR-04: Mandatory Workstation Redesign",
           "HYDR-06: Mandatory Workstation Redesign",
           "PUMP-02: Routine Ergonomic Monitoring",
-          "SEAL-07: Routine Ergonomic Monitoring",
-          "SENS-05: Routine Ergonomic Monitoring",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Mandatory Workstation Redesign",
           "VALV-01: Routine Ergonomic Monitoring"
         ],
         "careful": [
@@ -241,7 +249,7 @@
           "GEAR-04: Routine Ergonomic Monitoring",
           "HYDR-06: Routine Ergonomic Monitoring",
           "PUMP-02: Routine Ergonomic Monitoring",
-          "SEAL-07: Routine Ergonomic Monitoring",
+          "SEAL-07: Mandatory Workstation Redesign",
           "SENS-05: Routine Ergonomic Monitoring",
           "VALV-01: Routine Ergonomic Monitoring"
         ],
@@ -259,7 +267,7 @@
   ],
   "hints": [
     {
-      "sentence": "Musculoskeletal overexertion hazard spikes convexly with individual operator-to-SKU overhead lift torque above each operator's shoulder height, shifted by 2027 fixture elevations",
+      "sentence": "Musculoskeletal overexertion hazard accumulates convexly from residual biomechanical fatigue carried across consecutive heavy-load shifts with exponential rest-day tissue recovery when 2027 crew rotations shift under flat daily loads",
       "rescues": [
         "R2"
       ]
@@ -271,7 +279,7 @@
       ]
     },
     {
-      "sentence": "Approved 2027 DC nutrunner commissioning dates slip steeply when electrical safety interlocks and multiple PLC revalidation steps are required",
+      "sentence": "Under replace-on-removal DC nutrunner modernization, each serialized pneumatic wrench converts upon wear-out failure governed by right-censored Weibull survival over cumulative operating hours and 2027 station duty",
       "rescues": [
         "R4"
       ]
@@ -298,8 +306,8 @@
         "GEAR-04: Mandatory Workstation Redesign",
         "HYDR-06: Mandatory Workstation Redesign",
         "PUMP-02: Routine Ergonomic Monitoring",
-        "SEAL-07: Routine Ergonomic Monitoring",
-        "SENS-05: Routine Ergonomic Monitoring",
+        "SEAL-07: Mandatory Workstation Redesign",
+        "SENS-05: Mandatory Workstation Redesign",
         "VALV-01: Routine Ergonomic Monitoring"
       ]
     },
@@ -310,13 +318,25 @@
         "GEAR-04: Routine Ergonomic Monitoring",
         "HYDR-06: Routine Ergonomic Monitoring",
         "PUMP-02: Routine Ergonomic Monitoring",
-        "SEAL-07: Routine Ergonomic Monitoring",
+        "SEAL-07: Mandatory Workstation Redesign",
         "SENS-05: Routine Ergonomic Monitoring",
         "VALV-01: Routine Ergonomic Monitoring"
       ]
     },
     {
       "name": "ofs_all",
+      "answer": [
+        "ACTU-03: Mandatory Workstation Redesign",
+        "GEAR-04: Routine Ergonomic Monitoring",
+        "HYDR-06: Routine Ergonomic Monitoring",
+        "PUMP-02: Routine Ergonomic Monitoring",
+        "SEAL-07: Mandatory Workstation Redesign",
+        "SENS-05: Routine Ergonomic Monitoring",
+        "VALV-01: Routine Ergonomic Monitoring"
+      ]
+    },
+    {
+      "name": "cutoff",
       "answer": [
         "ACTU-03: Routine Ergonomic Monitoring",
         "GEAR-04: Routine Ergonomic Monitoring",
@@ -328,25 +348,13 @@
       ]
     },
     {
-      "name": "cutoff",
-      "answer": [
-        "ACTU-03: Routine Ergonomic Monitoring",
-        "GEAR-04: Mandatory Workstation Redesign",
-        "HYDR-06: Routine Ergonomic Monitoring",
-        "PUMP-02: Routine Ergonomic Monitoring",
-        "SEAL-07: Routine Ergonomic Monitoring",
-        "SENS-05: Mandatory Workstation Redesign",
-        "VALV-01: Routine Ergonomic Monitoring"
-      ]
-    },
-    {
       "name": "generous",
       "answer": [
         "ACTU-03: Mandatory Workstation Redesign",
         "GEAR-04: Mandatory Workstation Redesign",
-        "HYDR-06: Mandatory Workstation Redesign",
+        "HYDR-06: Routine Ergonomic Monitoring",
         "PUMP-02: Mandatory Workstation Redesign",
-        "SEAL-07: Mandatory Workstation Redesign",
+        "SEAL-07: Routine Ergonomic Monitoring",
         "SENS-05: Mandatory Workstation Redesign",
         "VALV-01: Mandatory Workstation Redesign"
       ]
@@ -356,7 +364,103 @@
     "kind": "set",
     "golden_family": [
       {
+        "name": "V_S1_init_zero_2027",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Routine Ergonomic Monitoring",
+          "VALV-01: Mandatory Workstation Redesign"
+        ]
+      },
+      {
         "name": "V_S1_nb_mle",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Routine Ergonomic Monitoring",
+          "VALV-01: Mandatory Workstation Redesign"
+        ]
+      },
+      {
+        "name": "V_S1_log_poisson",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Routine Ergonomic Monitoring",
+          "VALV-01: Mandatory Workstation Redesign"
+        ]
+      },
+      {
+        "name": "V_S1_add_lin_quad",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Routine Ergonomic Monitoring",
+          "VALV-01: Mandatory Workstation Redesign"
+        ]
+      },
+      {
+        "name": "V_S1_log_lin_f",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Routine Ergonomic Monitoring",
+          "VALV-01: Mandatory Workstation Redesign"
+        ]
+      },
+      {
+        "name": "V_S1_log_lin_f_init0",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Routine Ergonomic Monitoring",
+          "VALV-01: Mandatory Workstation Redesign"
+        ]
+      },
+      {
+        "name": "V_S1_dlag7_log",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Routine Ergonomic Monitoring",
+          "VALV-01: Mandatory Workstation Redesign"
+        ]
+      },
+      {
+        "name": "V_S1_power_free",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Routine Ergonomic Monitoring",
+          "VALV-01: Mandatory Workstation Redesign"
+        ]
+      },
+      {
+        "name": "V_S1_dist_lag_7d",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -404,19 +508,7 @@
         ]
       },
       {
-        "name": "V_S1_power_free",
-        "answer": [
-          "ACTU-03: Mandatory Workstation Redesign",
-          "GEAR-04: Routine Ergonomic Monitoring",
-          "HYDR-06: Routine Ergonomic Monitoring",
-          "PUMP-02: Mandatory Workstation Redesign",
-          "SEAL-07: Mandatory Workstation Redesign",
-          "SENS-05: Routine Ergonomic Monitoring",
-          "VALV-01: Mandatory Workstation Redesign"
-        ]
-      },
-      {
-        "name": "V_S1_binned_lookup",
+        "name": "V_S1_binned_2d",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -440,54 +532,6 @@
         ]
       },
       {
-        "name": "V_S1_daily_id_poisson",
-        "answer": [
-          "ACTU-03: Mandatory Workstation Redesign",
-          "GEAR-04: Routine Ergonomic Monitoring",
-          "HYDR-06: Routine Ergonomic Monitoring",
-          "PUMP-02: Mandatory Workstation Redesign",
-          "SEAL-07: Mandatory Workstation Redesign",
-          "SENS-05: Routine Ergonomic Monitoring",
-          "VALV-01: Mandatory Workstation Redesign"
-        ]
-      },
-      {
-        "name": "V_S1_daily_log_poisson",
-        "answer": [
-          "ACTU-03: Mandatory Workstation Redesign",
-          "GEAR-04: Routine Ergonomic Monitoring",
-          "HYDR-06: Routine Ergonomic Monitoring",
-          "PUMP-02: Mandatory Workstation Redesign",
-          "SEAL-07: Mandatory Workstation Redesign",
-          "SENS-05: Routine Ergonomic Monitoring",
-          "VALV-01: Mandatory Workstation Redesign"
-        ]
-      },
-      {
-        "name": "V_S1_prop_order_log_poisson",
-        "answer": [
-          "ACTU-03: Mandatory Workstation Redesign",
-          "GEAR-04: Routine Ergonomic Monitoring",
-          "HYDR-06: Routine Ergonomic Monitoring",
-          "PUMP-02: Mandatory Workstation Redesign",
-          "SEAL-07: Mandatory Workstation Redesign",
-          "SENS-05: Routine Ergonomic Monitoring",
-          "VALV-01: Mandatory Workstation Redesign"
-        ]
-      },
-      {
-        "name": "V_S1_single_sku_min_log",
-        "answer": [
-          "ACTU-03: Mandatory Workstation Redesign",
-          "GEAR-04: Routine Ergonomic Monitoring",
-          "HYDR-06: Routine Ergonomic Monitoring",
-          "PUMP-02: Mandatory Workstation Redesign",
-          "SEAL-07: Mandatory Workstation Redesign",
-          "SENS-05: Routine Ergonomic Monitoring",
-          "VALV-01: Mandatory Workstation Redesign"
-        ]
-      },
-      {
         "name": "V_S2_badge_exit_km",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
@@ -500,7 +544,79 @@
         ]
       },
       {
+        "name": "V_S2_badge_km_35",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Routine Ergonomic Monitoring",
+          "VALV-01: Mandatory Workstation Redesign"
+        ]
+      },
+      {
+        "name": "V_S2_badge_km_35_eom",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Routine Ergonomic Monitoring",
+          "VALV-01: Mandatory Workstation Redesign"
+        ]
+      },
+      {
+        "name": "V_S2_badge_cont_eom",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Routine Ergonomic Monitoring",
+          "VALV-01: Mandatory Workstation Redesign"
+        ]
+      },
+      {
         "name": "V_S2_joint_surv_exit",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Routine Ergonomic Monitoring",
+          "VALV-01: Mandatory Workstation Redesign"
+        ]
+      },
+      {
+        "name": "V_S2_joint_surv_eom",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Routine Ergonomic Monitoring",
+          "VALV-01: Mandatory Workstation Redesign"
+        ]
+      },
+      {
+        "name": "V_S2_joint_exact_eom",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Routine Ergonomic Monitoring",
+          "VALV-01: Mandatory Workstation Redesign"
+        ]
+      },
+      {
+        "name": "V_S2_joint_exact_day_cspline_eom",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -525,6 +641,18 @@
       },
       {
         "name": "V_S2_step_bins",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Routine Ergonomic Monitoring",
+          "VALV-01: Mandatory Workstation Redesign"
+        ]
+      },
+      {
+        "name": "V_S2_spline_curve",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -584,18 +712,6 @@
         ]
       },
       {
-        "name": "V_S2_spline_curve",
-        "answer": [
-          "ACTU-03: Mandatory Workstation Redesign",
-          "GEAR-04: Routine Ergonomic Monitoring",
-          "HYDR-06: Routine Ergonomic Monitoring",
-          "PUMP-02: Mandatory Workstation Redesign",
-          "SEAL-07: Mandatory Workstation Redesign",
-          "SENS-05: Routine Ergonomic Monitoring",
-          "VALV-01: Mandatory Workstation Redesign"
-        ]
-      },
-      {
         "name": "V_S2_badge_km_eom",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
@@ -608,7 +724,7 @@
         ]
       },
       {
-        "name": "V_S3_log_ols",
+        "name": "V_S3_gamma_surv",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -620,7 +736,7 @@
         ]
       },
       {
-        "name": "V_S3_huber",
+        "name": "V_S3_lognormal_surv",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -632,7 +748,7 @@
         ]
       },
       {
-        "name": "V_S3_lad_l1",
+        "name": "V_S3_loglogistic_surv",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -644,7 +760,7 @@
         ]
       },
       {
-        "name": "V_S3_gamma_glm",
+        "name": "V_S3_kaplan_meier",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -656,7 +772,7 @@
         ]
       },
       {
-        "name": "V_S3_stratum_mean",
+        "name": "V_S3_nelson_aalen",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -668,7 +784,7 @@
         ]
       },
       {
-        "name": "V_S3_recent_36m",
+        "name": "V_S3_piecewise_exp",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -680,19 +796,7 @@
         ]
       },
       {
-        "name": "V_S3_full_covariates",
-        "answer": [
-          "ACTU-03: Mandatory Workstation Redesign",
-          "GEAR-04: Routine Ergonomic Monitoring",
-          "HYDR-06: Routine Ergonomic Monitoring",
-          "PUMP-02: Mandatory Workstation Redesign",
-          "SEAL-07: Mandatory Workstation Redesign",
-          "SENS-05: Routine Ergonomic Monitoring",
-          "VALV-01: Mandatory Workstation Redesign"
-        ]
-      },
-      {
-        "name": "V_S3_eb_cell_shrinkage",
+        "name": "V_S3_eb_cell_rates",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -716,7 +820,7 @@
         ]
       },
       {
-        "name": "V_S3_duty_scaled_pooled",
+        "name": "V_S3_recent_36m",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -728,7 +832,7 @@
         ]
       },
       {
-        "name": "V_S3_duty_scaled_cell_fe",
+        "name": "V_J1_dlag_km_gamma",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -740,7 +844,7 @@
         ]
       },
       {
-        "name": "V_S3_unpooled_cell_rates",
+        "name": "V_J2_huber_power_lnorm",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -752,7 +856,7 @@
         ]
       },
       {
-        "name": "V_J1_nb_km_logols",
+        "name": "V_J3_lad_lad_km",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -764,31 +868,7 @@
         ]
       },
       {
-        "name": "V_J2_huber_power_huber",
-        "answer": [
-          "ACTU-03: Mandatory Workstation Redesign",
-          "GEAR-04: Routine Ergonomic Monitoring",
-          "HYDR-06: Routine Ergonomic Monitoring",
-          "PUMP-02: Mandatory Workstation Redesign",
-          "SEAL-07: Mandatory Workstation Redesign",
-          "SENS-05: Routine Ergonomic Monitoring",
-          "VALV-01: Mandatory Workstation Redesign"
-        ]
-      },
-      {
-        "name": "V_J3_lad_lad_lad",
-        "answer": [
-          "ACTU-03: Mandatory Workstation Redesign",
-          "GEAR-04: Routine Ergonomic Monitoring",
-          "HYDR-06: Routine Ergonomic Monitoring",
-          "PUMP-02: Mandatory Workstation Redesign",
-          "SEAL-07: Mandatory Workstation Redesign",
-          "SENS-05: Routine Ergonomic Monitoring",
-          "VALV-01: Mandatory Workstation Redesign"
-        ]
-      },
-      {
-        "name": "V_J4_bins_bins_stratum",
+        "name": "V_J4_init0_bkeom_pwe",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -808,8 +888,8 @@
           "GEAR-04: Mandatory Workstation Redesign",
           "HYDR-06: Mandatory Workstation Redesign",
           "PUMP-02: Routine Ergonomic Monitoring",
-          "SEAL-07: Routine Ergonomic Monitoring",
-          "SENS-05: Routine Ergonomic Monitoring",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Mandatory Workstation Redesign",
           "VALV-01: Routine Ergonomic Monitoring"
         ]
       },
@@ -820,13 +900,25 @@
           "GEAR-04: Routine Ergonomic Monitoring",
           "HYDR-06: Routine Ergonomic Monitoring",
           "PUMP-02: Routine Ergonomic Monitoring",
-          "SEAL-07: Routine Ergonomic Monitoring",
+          "SEAL-07: Mandatory Workstation Redesign",
           "SENS-05: Routine Ergonomic Monitoring",
           "VALV-01: Routine Ergonomic Monitoring"
         ]
       },
       {
         "name": "ofs_all",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Routine Ergonomic Monitoring",
+          "SEAL-07: Mandatory Workstation Redesign",
+          "SENS-05: Routine Ergonomic Monitoring",
+          "VALV-01: Routine Ergonomic Monitoring"
+        ]
+      },
+      {
+        "name": "cutoff",
         "answer": [
           "ACTU-03: Routine Ergonomic Monitoring",
           "GEAR-04: Routine Ergonomic Monitoring",
@@ -838,25 +930,13 @@
         ]
       },
       {
-        "name": "cutoff",
-        "answer": [
-          "ACTU-03: Routine Ergonomic Monitoring",
-          "GEAR-04: Mandatory Workstation Redesign",
-          "HYDR-06: Routine Ergonomic Monitoring",
-          "PUMP-02: Routine Ergonomic Monitoring",
-          "SEAL-07: Routine Ergonomic Monitoring",
-          "SENS-05: Mandatory Workstation Redesign",
-          "VALV-01: Routine Ergonomic Monitoring"
-        ]
-      },
-      {
         "name": "generous",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign",
           "GEAR-04: Mandatory Workstation Redesign",
-          "HYDR-06: Mandatory Workstation Redesign",
+          "HYDR-06: Routine Ergonomic Monitoring",
           "PUMP-02: Mandatory Workstation Redesign",
-          "SEAL-07: Mandatory Workstation Redesign",
+          "SEAL-07: Routine Ergonomic Monitoring",
           "SENS-05: Mandatory Workstation Redesign",
           "VALV-01: Mandatory Workstation Redesign"
         ]
@@ -868,7 +948,7 @@
           "GEAR-04: Routine Ergonomic Monitoring",
           "HYDR-06: Routine Ergonomic Monitoring",
           "PUMP-02: Routine Ergonomic Monitoring",
-          "SEAL-07: Routine Ergonomic Monitoring",
+          "SEAL-07: Mandatory Workstation Redesign",
           "SENS-05: Routine Ergonomic Monitoring",
           "VALV-01: Routine Ergonomic Monitoring"
         ]
@@ -965,7 +1045,7 @@
         "GEAR-04: Routine Ergonomic Monitoring",
         "HYDR-06: Routine Ergonomic Monitoring",
         "PUMP-02: Routine Ergonomic Monitoring",
-        "SEAL-07: Routine Ergonomic Monitoring",
+        "SEAL-07: Mandatory Workstation Redesign",
         "SENS-05: Routine Ergonomic Monitoring",
         "VALV-01: Routine Ergonomic Monitoring"
       ]
@@ -973,13 +1053,13 @@
     "judgments": [
       {
         "id": "S1",
-        "name": "Individual operator-to-SKU overhead lift torque and 2027 workstation fixture offsets",
+        "name": "Multi-day exponential-recovery biomechanical fatigue carryover across 2027 crew shift calendars",
         "kind": "stump",
         "step": "Step1",
         "precedent": [
-          "L09",
-          "L39",
-          "N14"
+          "L60",
+          "N03",
+          "L39"
         ],
         "dropped": {
           "answer": [
@@ -1002,8 +1082,8 @@
             "GEAR-04: Routine Ergonomic Monitoring",
             "HYDR-06: Routine Ergonomic Monitoring",
             "PUMP-02: Mandatory Workstation Redesign",
-            "SEAL-07: Routine Ergonomic Monitoring",
-            "SENS-05: Routine Ergonomic Monitoring",
+            "SEAL-07: Mandatory Workstation Redesign",
+            "SENS-05: Mandatory Workstation Redesign",
             "VALV-01: Mandatory Workstation Redesign"
           ],
           "results_rescued": [
@@ -1027,7 +1107,7 @@
             "GEAR-04: Routine Ergonomic Monitoring",
             "HYDR-06: Routine Ergonomic Monitoring",
             "PUMP-02: Mandatory Workstation Redesign",
-            "SEAL-07: Routine Ergonomic Monitoring",
+            "SEAL-07: Mandatory Workstation Redesign",
             "SENS-05: Routine Ergonomic Monitoring",
             "VALV-01: Mandatory Workstation Redesign"
           ],
@@ -1042,8 +1122,8 @@
             "GEAR-04: Routine Ergonomic Monitoring",
             "HYDR-06: Routine Ergonomic Monitoring",
             "PUMP-02: Routine Ergonomic Monitoring",
-            "SEAL-07: Routine Ergonomic Monitoring",
-            "SENS-05: Routine Ergonomic Monitoring",
+            "SEAL-07: Mandatory Workstation Redesign",
+            "SENS-05: Mandatory Workstation Redesign",
             "VALV-01: Routine Ergonomic Monitoring"
           ],
           "results_rescued": [
@@ -1053,12 +1133,12 @@
       },
       {
         "id": "S3",
-        "name": "Electrical-interlock x PLC-revalidation tooling retrofit commissioning slippage",
+        "name": "Right-censored Weibull wear-out survival governing replace-on-removal DC nutrunner conversion",
         "kind": "stump",
         "step": "Step3",
         "precedent": [
-          "N03",
-          "N22",
+          "N11",
+          "N13",
           "L46"
         ],
         "dropped": {
@@ -1067,8 +1147,8 @@
             "GEAR-04: Routine Ergonomic Monitoring",
             "HYDR-06: Routine Ergonomic Monitoring",
             "PUMP-02: Mandatory Workstation Redesign",
-            "SEAL-07: Routine Ergonomic Monitoring",
-            "SENS-05: Routine Ergonomic Monitoring",
+            "SEAL-07: Mandatory Workstation Redesign",
+            "SENS-05: Mandatory Workstation Redesign",
             "VALV-01: Mandatory Workstation Redesign"
           ],
           "results_moved": [
@@ -1093,7 +1173,7 @@
       },
       {
         "id": "R1_clean",
-        "name": "Raw factory archive deduplication, legacy LPA-C1..C7 crosswalk, and draft project exclusion",
+        "name": "Raw factory archive deduplication, legacy LPA-C1..C7 crosswalk, and draft plan exclusion",
         "kind": "reflex",
         "precedent": [
           "R01",

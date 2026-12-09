@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent verifier for ag_task5 v2: unzips target.zip and golden.zip into scratch and recomputes every figure."""
+"""Independent verifier for ag_task5 v3: unzips target.zip and golden.zip into scratch and recomputes every figure."""
 import json
 import os
 import sys
@@ -45,8 +45,8 @@ def verify():
 
         wb = openpyxl.load_workbook(os.path.join(gdir, "lpa_ergonomic_redesign_2027.xlsx"), data_only=False)
         expected_sheets = [
-            "Executive_Summary", "Cell_Designations_2027", "S1_MSD_Overhead_Torque",
-            "S2_Cognitive_Attrition", "S3_Tooling_Slippage", "Falsification_2026", "Sensitivity_Variants",
+            "Executive_Summary", "Cell_Designations_2027", "S1_MSD_Fatigue_Carryover",
+            "S2_Cognitive_Attrition", "S3_Tooling_Weibull", "Falsification_2026", "Sensitivity_Variants",
         ]
         assert wb.sheetnames == expected_sheets, f"Unexpected sheets: {wb.sheetnames}"
         assert len(wb["Executive_Summary"]._charts) == 1, "Missing chart on Executive_Summary"

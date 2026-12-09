@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Core mathematical engine and Holistic Audit v6 corelib verification for ag_task5 v2.
+"""Core mathematical engine and Holistic Audit v6 corelib verification for ag_task5 v3.
 
 Organisation: Lindholmen Precision Assembly AB (LPA, Gothenburg, Sweden, SEK)
 Domain: human-factors-ergonomics / safety-incident-error-analysis / root-cause
@@ -8,27 +8,30 @@ Mandatory Workstation Redesign in 2027 (Total_Risk_Rate_2027 >= 20.00 events per
 planned 2027 operator-hours) vs Routine Ergonomic Monitoring (< 20.00).
 
 Three strictly independent raw-operations human-factors subsystems (zero cross-step coupling):
-  - Step 1 (S1, exposure_seen_only_in_linked_record): Projected 2027 musculoskeletal
-    overexertion rate per 1,000 operator-hours from linked MES work-order executions,
-    part SKU CAD geometry, operator anthropometry, EHS incident logs, and the 2027
-    work-allocation & workstation-fixture schedule (convex individual operator-to-SKU
-    overhead torque exposure); validated on out-of-time 2026 cell-quarter MSD rates (F1).
-  - Step 2 (S2, attrition_from_age_structure_of_survivors): Projected 2027 cognitive
-    assembly-error rate per 1,000 operator-hours from badge shift-attendance logs,
-    cumulative training certification registers, QA assembly defect logs, and the 2027
-    cell staffing plan (cell-specific unrecorded attrition estimated from survivor
-    cohort age structure driving an exponential operator learning curve); validated on
-    out-of-time 2026 cell QA error rates (F2).
-  - Step 3 (S3, scheduled_completion_slippage): Projected 2027 hand-arm tooling and
-    vibration incident rate per 1,000 operator-hours from historical tooling retrofit
-    commissioning logs, cell tooling exposure logs, vibration incident logs, and the
-    approved 2027 capital ergonomics plan (commissioning slippage driven by electrical
-    interlock and PLC revalidation step counts); validated on out-of-time 2026
-    retrofit commissioning slippage and cell vibration rates (F3).
+  - Step 1 (S1, repeated_exposure_response, axis='when'): Projected 2027 musculoskeletal
+    overexertion rate per 1,000 operator-hours from multi-day biomechanical fatigue stock
+    carried across consecutive heavy-load assembly shifts with exponential rest-day recovery
+    (MES work orders + SKU mass + badge shift dates + EHS MSD log + 2027 crew shift calendars);
+    validated on out-of-time 2026 cell x prior-load-stratum MSD rates (F1).
+  - Step 2 (S2, attrition_from_age_structure_of_survivors, axis='who'): Projected 2027
+    cognitive assembly-error rate per 1,000 operator-hours from cumulative-shift operator
+    learning curves compounded by unrecorded cell-specific workforce attrition inferred from
+    surviving badge cohorts against the training qualification register + 2027 seat targets;
+    validated on out-of-time 2026 cell QA assembly error rates (F2).
+  - Step 3 (S3, staggered_conversion_at_renewal, axis='unit'): Projected 2027 hand-arm
+    tooling incident rate per 1,000 operator-hours from right-censored Weibull wear-out
+    survival governing replace-on-removal conversion of serialized legacy pneumatic wrenches
+    to zero-reaction DC nutrunners (fleet register + failure/overhaul log + tooling exposure
+    + vibration incidents + 2027 station duty plan); validated on out-of-time 2026 age-quartile
+    fleet removal rates (F3).
 """
+import calendar
+import datetime as dt
 import os
 import sys
+
 import numpy as np
+from scipy import stats
 from scipy.optimize import linprog, minimize
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,7 +39,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
-SEED = 1547
+SEED = 1619
 THRESHOLD_RATE = 20.00  # Mandatory Workstation Redesign iff >= 20.00 per 1,000 planned 2027 operator-hours
 
 CELLS = [
@@ -49,184 +52,174 @@ CELLS = [
     "SEAL-07",
 ]
 
-# Authentic Swedish electromechanical assembly cells (legacy Q1-2024 codes LPA-C1..LPA-C7, never -R1!)
+# Swedish public holiday plant shutdown dates (used uniformly across 2024-2027 shift calendars)
+SE_SHUTDOWNS = {
+    dt.date(y, m, d)
+    for y in range(2022, 2028)
+    for (m, d) in [(1, 1), (1, 6), (5, 1), (6, 6), (12, 24), (12, 25), (12, 26), (12, 31)]
+} | {
+    dt.date(2024, 3, 29), dt.date(2024, 4, 1), dt.date(2024, 6, 21),
+    dt.date(2025, 4, 18), dt.date(2025, 4, 21), dt.date(2025, 6, 20),
+    dt.date(2026, 4, 3),  dt.date(2026, 4, 6),  dt.date(2026, 6, 19),
+    dt.date(2027, 3, 26), dt.date(2027, 3, 29), dt.date(2027, 6, 25),
+}
+
+# Authentic rotating crew shift patterns (1=workday, 0=rest day)
+ROTATIONS = {
+    "ROT_6_2": [1, 1, 1, 1, 1, 1, 0, 0],        # 6-on / 2-off compressed heavy block
+    "ROT_3_1": [1, 1, 1, 0],                    # 3-on / 1-off short-rest (max streak=3, high carryover!)
+    "ROT_5_2": [1, 1, 1, 1, 1, 0, 0],           # 5-on / 2-off standard industrial week
+    "ROT_4_2": [1, 1, 1, 1, 0, 0],              # 4-on / 2-off balanced shift block
+    "ROT_2_2": [1, 1, 0, 0],                    # 2-on / 2-off staggered recovery rotation
+}
+
+# Cell definitions: 4 Mandatory Redesign (PUMP-02, VALV-01, ACTU-03, SEAL-07) vs 3 Monitoring (GEAR-04, SENS-05, HYDR-06)
 CELL_META = {
     "VALV-01": dict(
         name="Hydraulic Valve Block Cell",
         legacy="LPA-C1",
-        planned_hours_2027=52800.0,
-        # S1: 2024-2026 balanced; 2027 +8 cm gantry lift on mid-heavy SKUs + short-op assortative pairing
-        # stays 100% inside historical 2024-2026 overhang support (zero extrapolation!)
-        s1_2026_profile="balanced",
-        s1_2027_profile="assortative_high",
-        fixture_offset_2027_cm=8.0,
-        # S2: steady low-moderate attrition
+        planned_hours_2027=54400.0,
+        # S1: heavy SKUs (0.488 t/shift); 2024-26 staggered ROT_2_2 -> 2027 compressed ROT_3_1 (short 1-day rest!)
+        s1_sku_tier="HEAVY", s1_w_target=0.488,
+        s1_rot_hist="ROT_2_2", s1_rot_2027="ROT_3_1",
+        # S2: low steady attrition
         s2_seats_2024=28, s2_seats_2026=28, s2_seats_2027=30,
         s2_annual_attrition=0.095, s2_wave_2026=0,
-        # S3: steady partial legacy
-        s3_legacy_2026=0.45, s3_legacy_2027_fixed=0.45, s3_retrofit_2027=None,
+        # S3: lower legacy share (~33%) so 2026 direct stays <17.5 while 2027 golden clears ~21.9!
+        s3_n_leg_rec=24, s3_n_leg_old=8, s3_n_dc=64,
+        s3_d26=1550.0, s3_d27=1550.0, s3_ylo=0.80, s3_yhi=1.80,
     ),
     "PUMP-02": dict(
         name="Axial Piston Pump Cell",
         legacy="LPA-C2",
-        planned_hours_2027=56320.0,
-        # S1: 2024-2026 balanced; 2027 strong assortative short-op x high-mount heavy SKU pairing (mean H - mean S <= 1 cm!)
-        s1_2026_profile="balanced",
-        s1_2027_profile="assortative_extreme",
-        fixture_offset_2027_cm=0.0,
-        # S2: steady low-moderate attrition
+        planned_hours_2027=57600.0,
+        # S1: heavy SKUs (0.452 t/shift); 2024-26 staggered ROT_2_2 -> 2027 compressed ROT_6_2 (6-day heavy blocks!)
+        s1_sku_tier="HEAVY", s1_w_target=0.452,
+        s1_rot_hist="ROT_2_2", s1_rot_2027="ROT_6_2",
+        # S2: low-moderate steady attrition
         s2_seats_2024=30, s2_seats_2026=30, s2_seats_2027=32,
         s2_annual_attrition=0.115, s2_wave_2026=0,
-        # S3: steady partial legacy
-        s3_legacy_2026=0.42, s3_legacy_2027_fixed=0.42, s3_retrofit_2027=None,
+        # S3: mixed legacy/DC fleet (larger station count for tight F3 sample)
+        s3_n_leg_rec=36, s3_n_leg_old=10, s3_n_dc=54,
+        s3_d26=1600.0, s3_d27=1600.0, s3_ylo=0.80, s3_yhi=1.80,
     ),
     "ACTU-03": dict(
         name="Linear Actuator Assembly Cell",
         legacy="LPA-C3",
         planned_hours_2027=73920.0,
-        # S1: low-overhead neutral bench work (keeps S1+S3 ~ 7.5 so S2 opens ACTU-03 cleanly!)
-        s1_2026_profile="low_neutral",
-        s1_2027_profile="low_neutral",
-        fixture_offset_2027_cm=0.0,
-        # S2: VERY HIGH unrecorded cell attrition (51%/yr) + 2027 headcount expansion (26 -> 42 seats!)
-        s2_seats_2024=26, s2_seats_2026=26, s2_seats_2027=42,
-        s2_annual_attrition=0.51, s2_wave_2026=0,
-        # S3: steady low-partial legacy (0.25 -> ~3.2/1k)
-        s3_legacy_2026=0.25, s3_legacy_2027_fixed=0.25, s3_retrofit_2027=None,
+        # S1: very light SKUs (0.095 t/shift), steady ROT_4_2 -> low MSD (~2.3)
+        s1_sku_tier="LIGHT", s1_w_target=0.095,
+        s1_rot_hist="ROT_4_2", s1_rot_2027="ROT_4_2",
+        # S2: VERY HIGH unrecorded cell attrition (53%/yr) + 2027 headcount expansion (26 -> 50 seats!)
+        s2_seats_2024=26, s2_seats_2026=26, s2_seats_2027=50,
+        s2_annual_attrition=0.530, s2_wave_2026=0,
+        # S3: mostly DC fleet -> low vibration (~1.9) so 2026 direct stays <19.2 while 2027 golden >=21.3!
+        s3_n_leg_rec=6, s3_n_leg_old=2, s3_n_dc=82,
+        s3_d26=1550.0, s3_d27=1550.0, s3_ylo=0.80, s3_yhi=1.80,
     ),
     "GEAR-04": dict(
         name="Planetary Gearbox Cell",
         legacy="LPA-C4",
-        planned_hours_2027=54560.0,
-        # S1: 2024-2026 HIGH overhead MSD (~12.4); 2027 -11 cm lowered hydraulic jig drops MSD to ~6.5
-        # while cell-average overhang hits ~0 (under-predicting GEAR-04 -> ofs_S1 keeps 0% of Step 1!)
-        s1_2026_profile="high_overhead",
-        s1_2027_profile="high_overhead",
-        fixture_offset_2027_cm=-11.0,
-        # S2: moderate steady attrition
+        planned_hours_2027=54400.0,
+        # S1: heavy SKUs (0.43 t/shift); 2024-26 compressed ROT_6_2 (high MSD ~13.0!) -> 2027 staggered ROT_2_2 (~6.0!)
+        s1_sku_tier="HEAVY", s1_w_target=0.430,
+        s1_rot_hist="ROT_6_2", s1_rot_2027="ROT_2_2",
+        # S2: low-moderate attrition (13.5%/yr -> far below pooled q~22% so ofs_S2 misses 0/3; disjoint from SEAL 34% & ACTU 53%!)
         s2_seats_2024=30, s2_seats_2026=30, s2_seats_2027=31,
-        s2_annual_attrition=0.145, s2_wave_2026=0,
-        # S3: steady partial legacy (0.36 -> ~4.0/1k, giving GEAR-04 -1.7 clearance below 20.00!)
-        s3_legacy_2026=0.36, s3_legacy_2027_fixed=0.36, s3_retrofit_2027=None,
+        s2_annual_attrition=0.135, s2_wave_2026=0,
+        # S3: mixed legacy/DC fleet (~4.6) -> Golden ~17.8 (-2.2 Monitoring; direct & over_S1 flip >=23!)
+        s3_n_leg_rec=32, s3_n_leg_old=8, s3_n_dc=48,
+        s3_d26=1550.0, s3_d27=1550.0, s3_ylo=0.80, s3_yhi=1.80,
     ),
     "SENS-05": dict(
         name="Torque Sensor Harness Cell",
         legacy="LPA-C5",
-        planned_hours_2027=49280.0,
-        # S1: tall operators (150-158 cm) on MOD_TALL_LIGHT + moderate overhead (~7.4 MSD, traps over_S1!)
-        s1_2026_profile="tall_ops_mod_mount",
-        s1_2027_profile="tall_ops_mod_mount",
-        fixture_offset_2027_cm=0.0,
-        # S2: steady moderate-high attrition (~31%/yr -> Cog ~ 9.1)
+        planned_hours_2027=52200.0,
+        # S1: moderate SKUs (0.368 t/shift), steady ROT_4_2 (~7.8 MSD)
+        s1_sku_tier="MOD", s1_w_target=0.368,
+        s1_rot_hist="ROT_4_2", s1_rot_2027="ROT_4_2",
+        # S2: low attrition (10.5%/yr -> ~5.0 Cog)
         s2_seats_2024=28, s2_seats_2026=28, s2_seats_2027=28,
-        s2_annual_attrition=0.31, s2_wave_2026=0,
-        # S3: 100% legacy in 2026, APPROVED DC_NUTRUNNER_LINE retrofit on 2027-02-01 with interlock=NO, plc=0 (~0.54 mo slip!)
-        s3_legacy_2026=1.00,
-        s3_legacy_2027_fixed=None,
-        s3_retrofit_2027=dict(
-            project_id="CAP-2027-014",
-            work_type="DC_NUTRUNNER_LINE",
-            interlock=0,
-            plc_steps=0,
-            vendor_tier="TIER_1",
-            capex_ksek=1180,
-            planned_doy=32,  # 2027-02-01
-            planned_date="2027-02-01",
-        ),
+        s2_annual_attrition=0.105, s2_wave_2026=0,
+        # S3: 100% legacy pneumatic (40 aged shared-bench tools -> Golden ~17.4, S3-lost ~20.9 >=20.00!)
+        s3_n_leg_rec=40, s3_n_leg_old=0, s3_n_dc=0,
+        s3_d26=2250.0, s3_d27=3150.0, s3_ylo=1.00, s3_yhi=1.18,
     ),
     "HYDR-06": dict(
         name="Manifold Sub-Assembly Cell",
         legacy="LPA-C6",
         planned_hours_2027=59840.0,
-        # S1: steady moderate overhead
-        s1_2026_profile="moderate_steady",
-        s1_2027_profile="moderate_steady",
-        fixture_offset_2027_cm=0.0,
-        # S2: big Q1-Q2 2026 expansion hiring wave (16 -> 34 seats!) caused HIGH 2026 error (~12.5)
-        # AND exposes direct/cutoff in F2! Low attrition (4.5%/yr) + flat 2027 -> matures to ~5.6 in 2027!
+        # S1: light SKUs (0.165 t/shift) on compressed ROT_5_2 (high streak 1..5, low mass -> traps unweighted streak shortcut!)
+        s1_sku_tier="MOD_LIGHT", s1_w_target=0.165,
+        s1_rot_hist="ROT_5_2", s1_rot_2027="ROT_5_2",
+        # S2: Q1-Q2 2026 expansion wave (16 -> 34 seats), flat 2027, low attrition (4.5%/yr) -> matures from ~12.6 to ~5.7!
         s2_seats_2024=16, s2_seats_2026=34, s2_seats_2027=34,
         s2_annual_attrition=0.045, s2_wave_2026=18,
-        # S3: steady legacy share 0.54 (~5.3/1k)
-        s3_legacy_2026=0.54, s3_legacy_2027_fixed=0.54, s3_retrofit_2027=None,
+        # S3: mixed legacy/DC fleet (larger station count for tight F3 sample)
+        s3_n_leg_rec=42, s3_n_leg_old=10, s3_n_dc=44,
+        s3_d26=1600.0, s3_d27=1600.0, s3_ylo=0.80, s3_yhi=1.80,
     ),
     "SEAL-07": dict(
         name="High-Pressure Seal Press Cell",
         legacy="LPA-C7",
-        planned_hours_2027=51040.0,
-        # S1: steady moderate overhead (~6.7/1k -> S1+S2 ~ 14.0 so S3 opens SEAL-07 cleanly to ~21.8!)
-        s1_2026_profile="moderate_steady",
-        s1_2027_profile="moderate_steady",
-        fixture_offset_2027_cm=0.0,
-        # S2: steady moderate-high attrition (~29.5%/yr -> Cog ~ 7.3/1k)
-        s2_seats_2024=29, s2_seats_2026=29, s2_seats_2027=29,
-        s2_annual_attrition=0.295, s2_wave_2026=0,
-        # S3: 100% legacy in 2026, APPROVED DC_NUTRUNNER_LINE retrofit on 2027-02-15 with interlock=YES, plc=5 (~8.9 mo slip!)
-        s3_legacy_2026=1.00,
-        s3_legacy_2027_fixed=None,
-        s3_retrofit_2027=dict(
-            project_id="CAP-2027-019",
-            work_type="DC_NUTRUNNER_LINE",
-            interlock=1,
-            plc_steps=5,
-            vendor_tier="TIER_1",
-            capex_ksek=2640,
-            planned_doy=46,  # 2027-02-15
-            planned_date="2027-02-15",
-        ),
+        planned_hours_2027=52800.0,
+        # S1: moderate SKUs (0.210 t/shift), 2024-26 ROT_2_2 -> 2027 ROT_5_2 (~2.75 -> ~4.15 MSD)
+        s1_sku_tier="MOD", s1_w_target=0.210,
+        s1_rot_hist="ROT_2_2", s1_rot_2027="ROT_5_2",
+        # S2: elevated attrition (34%/yr) + moderate 2027 seat expansion (22 -> 28 seats) -> 2026 direct ~8.0, 2027 golden ~10.9!
+        s2_seats_2024=22, s2_seats_2026=22, s2_seats_2027=28,
+        s2_annual_attrition=0.340, s2_wave_2026=0,
+        # S3: 76% legacy pneumatic (38 fresher dedicated-bench tools + 12 DC, 1850h 2027 duty -> 2026 direct ~8.0, 2027 golden ~6.9 -> direct <19.0, golden ~21.9!)
+        s3_n_leg_rec=38, s3_n_leg_old=0, s3_n_dc=12,
+        s3_d26=1750.0, s3_d27=1850.0, s3_ylo=0.65, s3_yhi=0.98,
     ),
 }
 
-# Realistic non-round human-factors operational physics parameters
+# Authentic non-round human-factors operational physics parameters
 S1_TRUE = dict(
-    beta_0=2.76,         # neutral-posture base MSD rate per 1,000 operator-hours
-    beta_m=0.84,         # mild neutral-posture lifting mass load slope
-    beta_t=0.194,        # convex overhead torque slope ((ovh_cm/10)^2 * mass_kg * reach_cm/35 * cadence/4)
-    gamma_shape=24.0,    # realistic cell-month overdispersion (CV ~ 20%)
+    beta_0=1.78,         # neutral baseline MSD rate per 1,000 operator-hours
+    beta_w=2.85,         # linear same-shift lifted tonnage slope (tonnes/shift)
+    beta_f2=19.40,       # convex quadratic pre-shift biomechanical fatigue carryover slope
+    tau_rec=2.55,        # exponential rest-day tissue recovery constant (calendar days)
+    gamma_shape=38.0,    # realistic cell-month overdispersion (CV ~ 16.2%)
 )
 
 S2_TRUE = dict(
-    err_asym=3.36,       # veteran cognitive error asymptote per 1,000 operator-hours
-    err_nov=25.40,       # excess novice error rate at N = 0 cumulative cell-shifts
-    tau_shifts=152.0,    # learning-curve e-folding scale in cumulative shifts (~8.3 months full-time)
-    shifts_per_month=18.333333,  # 220 Swedish working shifts / 12 months
+    err_asym=3.42,       # veteran cognitive error asymptote per 1,000 operator-hours
+    err_nov=27.60,       # excess novice error rate at N = 0 cumulative cell-shifts
+    tau_shifts=154.0,    # learning-curve e-folding scale in cumulative shifts
+    shifts_per_month=18.333333,
     hours_per_shift=8.0,
-    gamma_shape=26.0,    # realistic monthly overdispersion
+    gamma_shape=38.0,
 )
 
 S3_TRUE = dict(
-    r_legacy=8.72,       # hand-arm vibration / torque-reaction incidents per 1,000 legacy pneumatic hours
-    r_dc=1.38,           # incidents per 1,000 zero-reaction DC nutrunner hours
-    slip_no_base=0.54,   # months slip when electrical_interlock == NO
-    slip_no_plc=0.07,    # mild plc step increment when no interlock
-    slip_yes_base=1.68,  # base months slip when electrical_interlock == YES
-    slip_yes_plc=1.45,   # steep commissioning queue delay per PLC revalidation step under safety interlock
-    slip_log_sig=0.145,  # realistic project slippage dispersion (CV ~ 14.6%, zero r >= 0.99!)
-    gamma_shape=28.0,
+    k_weib=3.65,         # Weibull wear-out shape parameter for legacy pneumatic impact wrenches
+    eta_weib=3620.0,     # Weibull characteristic life (cumulative operating hours)
+    r_legacy=10.25,      # hand-arm tooling incident rate per 1,000 legacy pneumatic hours
+    r_dc=1.22,           # hand-arm tooling incident rate per 1,000 zero-reaction DC nutrunner hours
+    gamma_shape=38.0,
 )
 
 
 def _l1_linprog(X, y, w=None, nonneg=False):
-    """Exact weighted L1 / LAD regression via scipy.optimize.linprog (HiGHS)."""
     X = np.asarray(X, dtype=float)
     y = np.asarray(y, dtype=float)
     n, p = X.shape
     wt = np.ones(n) if w is None else np.asarray(w, dtype=float)
-    wt = wt / np.mean(wt)
-    # Variables: [beta (p), u_pos (n), u_neg (n)]
+    wt = wt / max(float(np.mean(wt)), 1e-9)
     c = np.concatenate([np.zeros(p), wt, wt])
     A_eq = np.hstack([X, np.eye(n), -np.eye(n)])
-    b_eq = y
     bounds = ([(0.0, None)] * p if nonneg else [(None, None)] * p) + [(0.0, None)] * (2 * n)
-    res = linprog(c, A_eq=A_eq, b_eq=b_eq, bounds=bounds, method="highs")
+    res = linprog(c, A_eq=A_eq, b_eq=y, bounds=bounds, method="highs")
     if not res.success:
-        # fallback OLS
-        coef, *_ = np.linalg.lstsq(X * np.sqrt(wt)[:, None], y * np.sqrt(wt), rcond=None)
+        sw = np.sqrt(np.maximum(wt, 1e-9))
+        coef, *_ = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)
         return np.maximum(coef, 0.0) if nonneg else coef
     return res.x[:p]
 
 
 def _huber_irls(X, y, w=None, delta=1.345, nonneg=False, n_iter=30):
-    """Weighted Huber IRLS regression."""
     X = np.asarray(X, dtype=float)
     y = np.asarray(y, dtype=float)
     n, p = X.shape
@@ -244,9 +237,7 @@ def _huber_irls(X, y, w=None, delta=1.345, nonneg=False, n_iter=30):
         if nonneg:
             res = minimize(
                 lambda b: float(np.sum(eff_w * (y - X @ b) ** 2)),
-                beta,
-                bounds=[(0.0, None)] * p,
-                method="L-BFGS-B",
+                beta, bounds=[(0.0, None)] * p, method="L-BFGS-B",
             )
             beta = res.x
         else:
@@ -255,100 +246,168 @@ def _huber_irls(X, y, w=None, delta=1.345, nonneg=False, n_iter=30):
     return beta
 
 
+def _build_2027_crew_calendar(rot_code):
+    """Build deterministic 2027 crew working calendar (list of ordinal days in 2027) skipping SE shutdowns."""
+    pat = ROTATIONS[rot_code]
+    plen = len(pat)
+    d0 = dt.date(2027, 1, 1)
+    days = []
+    for doy in range(365):
+        d = d0 + dt.timedelta(days=doy)
+        if d in SE_SHUTDOWNS:
+            continue
+        if pat[doy % plen] == 1:
+            days.append(doy)
+    return np.array(days, dtype=int)
+
+
+def _compute_fatigue_series(day_ords, w_vals, tau, init_f=0.0):
+    """Compute pre-shift exponential fatigue carryover F_pre for one sorted operator shift sequence."""
+    n = len(day_ords)
+    f_pre = np.zeros(n, dtype=float)
+    if n == 0:
+        return f_pre
+    f_cur = float(init_f)
+    f_pre[0] = f_cur
+    for i in range(1, n):
+        gap = int(day_ords[i] - day_ords[i - 1])
+        f_cur = float(np.exp(-gap / tau)) * (f_cur + float(w_vals[i - 1]))
+        f_pre[i] = f_cur
+    return f_pre
+
+
+def _compute_streak_and_lags(day_ords, w_vals, max_lag=7):
+    """Compute consecutive-workday streak (resets on any gap > 1) and exact 1..max_lag calendar-day prior loads."""
+    n = len(day_ords)
+    streak = np.ones(n, dtype=int)
+    lags = np.zeros((n, max_lag), dtype=float)
+    for i in range(n):
+        if i > 0 and (day_ords[i] - day_ords[i - 1]) == 1:
+            streak[i] = streak[i - 1] + 1
+        j = i - 1
+        while j >= 0:
+            gap = int(day_ords[i] - day_ords[j])
+            if gap > max_lag:
+                break
+            if gap >= 1:
+                lags[i, gap - 1] += float(w_vals[j])
+            j -= 1
+    return streak, lags
+
+
+def _rollout_s2_expected(dec_roster, seats_2027, q_annual, err_asym, err_nov, tau_shifts,
+                         rate_fn=None, spm=S2_TRUE["shifts_per_month"], exit_timing="start"):
+    """Exact deterministic 12-month expectation rollout of cognitive assembly error rate."""
+    p_exit_m = 1.0 - (1.0 - float(np.clip(q_annual, 0.0, 0.95))) ** (1.0 / 12.0)
+    surv_m = 1.0 - p_exit_m
+
+    def _rate(n_val):
+        if rate_fn is not None:
+            return float(rate_fn(n_val))
+        return float(err_asym + err_nov * np.exp(-n_val / max(tau_shifts, 1.0)))
+
+    # Cohort list: (weight, cum_shifts_at_month_start)
+    cohorts = [(1.0, float(n0)) for n0 in dec_roster]
+    tot_h = 0.0
+    tot_err = 0.0
+    for _ in range(12):
+        if exit_timing == "start":
+            cohorts = [(w * surv_m, n0) for (w, n0) in cohorts if w * surv_m > 1e-9]
+            cur_pop = sum(w for w, _ in cohorts)
+            hire_w = max(0.0, float(seats_2027) - cur_pop)
+            if hire_w > 1e-9:
+                cohorts.append((hire_w, 0.0))
+            for w, n0 in cohorts:
+                mid_n = n0 + 0.5 * spm
+                h_m = w * spm * S2_TRUE["hours_per_shift"]
+                tot_h += h_m
+                tot_err += _rate(mid_n) * h_m / 1000.0
+            cohorts = [(w, n0 + spm) for (w, n0) in cohorts]
+        else:
+            cur_pop = sum(w for w, _ in cohorts)
+            hire_w = max(0.0, float(seats_2027) - cur_pop)
+            if hire_w > 1e-9:
+                cohorts.append((hire_w, 0.0))
+            for w, n0 in cohorts:
+                mid_n = n0 + 0.5 * spm
+                h_m = w * spm * S2_TRUE["hours_per_shift"]
+                tot_h += h_m
+                tot_err += _rate(mid_n) * h_m / 1000.0
+            cohorts = [(w * surv_m, n0 + spm) for (w, n0) in cohorts if w * surv_m > 1e-9]
+    return 1000.0 * tot_err / max(tot_h, 1e-9)
+
+
+def _weib_fleg(u0, du, k, eta):
+    grid = np.linspace(0.0, float(du), 160)
+    u = float(u0) + grid
+    S = np.exp(-((u / eta) ** k - (float(u0) / eta) ** k))
+    return float(np.trapezoid(S, grid) / max(float(du), 1e-9))
+
+
 def simulate_world(seed=SEED):
     """Simulate all three strictly independent human-factors operational subsystems."""
-    rng = np.random.default_rng(seed)
+    rng_s1 = np.random.default_rng(seed + 101)
+    rng_s2 = np.random.default_rng(seed + 202)
+    rng_s3 = np.random.default_rng(seed + 303)
 
     # =========================================================================
-    # SHARED CONSISTENT OPERATOR ROSTER (2022-2027) FOR RELATIONAL INTEGRITY
-    # (Steps 1, 2, 3 still remain 100% mathematically independent in estimation!)
+    # SHARED SKU CATALOG (42 precision electromechanical SKUs across 3 mass tiers)
     # =========================================================================
-    # Build SKUs first (42 realistic precision electromechanical SKUs)
     skus = []
-    # Mix of four authentic electromechanical product families (internal _arch tag never exported!)
-    sku_archetypes = [
-        # (count, _arch, family, mass_lo, mass_hi, mh_lo, mh_hi, reach_lo, reach_hi, uph_lo, uph_hi)
-        (10, "LOW_BENCH_SUB",  "CARTRIDGE_VALVE",      2.2,  4.8, 114.0, 127.0, 24.0, 32.0, 4.6, 6.2),
-        (10, "MID_HOUSING",    "MANIFOLD_HOUSING",     4.2,  7.4, 130.0, 142.0, 30.0, 38.0, 3.8, 5.0),
-        (10, "MOD_TALL_LIGHT", "SENSOR_BRACKET",       3.0,  5.2, 146.0, 154.0, 32.0, 39.0, 4.2, 5.4),
-        (12, "HEAVY_OVERHEAD", "PRESS_ACTUATOR_BLOCK", 8.2, 12.6, 155.0, 169.0, 39.0, 49.0, 3.4, 4.4),
+    sku_specs = [
+        # (count, tier, family, mass_lo, mass_hi, uph_lo, uph_hi)
+        (12, "LIGHT",     "CARTRIDGE_VALVE",      2.8,  4.4, 4.4, 5.6),
+        (14, "MOD",       "SENSOR_MANIFOLD",      5.2,  7.4, 4.0, 5.2),
+        (16, "HEAVY",     "PUMP_GEAR_HOUSING",    9.2, 13.8, 3.8, 5.0),
     ]
     sku_nums = [101 + i for i in range(42)]
     np.random.default_rng(seed + 99).shuffle(sku_nums)
-    pos_sku = 0
-    for cnt, arch, fam, m0, m1, h0, h1, r0, r1, u0, u1 in sku_archetypes:
+    pos = 0
+    for cnt, tier, fam, m0, m1, u0, u1 in sku_specs:
         for _ in range(cnt):
             skus.append(dict(
-                part_sku=f"SKU-{sku_nums[pos_sku]}",
-                _arch=arch,
+                part_sku=f"SKU-{sku_nums[pos]}",
+                _tier=tier,
                 product_family=fam,
-                part_mass_kg=round(float(rng.uniform(m0, m1)), 2),
-                mount_height_cm=round(float(rng.uniform(h0, h1)), 1),
-                reach_depth_cm=round(float(rng.uniform(r0, r1)), 1),
-                units_per_hour=round(float(rng.uniform(u0, u1)), 2),
-                fastener_count=int(rng.integers(6, 26)),
+                part_mass_kg=round(float(rng_s1.uniform(m0, m1)), 2),
+                mount_height_cm=round(float(rng_s1.uniform(122.0, 152.0)), 1),
+                reach_depth_cm=round(float(rng_s1.uniform(26.0, 44.0)), 1),
+                units_per_hour=round(float(rng_s1.uniform(u0, u1)), 2),
+                fastener_count=int(rng_s1.integers(6, 26)),
             ))
-            pos_sku += 1
-
+            pos += 1
     skus.sort(key=lambda s: s["part_sku"])
-    sku_by_fam = {arch: [s for s in skus if s["_arch"] == arch]
-                  for arch in ["LOW_BENCH_SUB", "MID_HOUSING", "MOD_TALL_LIGHT", "HEAVY_OVERHEAD"]}
     sku_map = {s["part_sku"]: s for s in skus}
 
     # =========================================================================
-    # SUBSYSTEM 2: Badge Shift Attendance + Training Certification + QA Defects
-    # (Simulate operator careers 2022-2026 first so operator IDs are 100% consistent!)
+    # SUBSYSTEM 2: Operator Careers 2022-2026 (Certs + Active Presence + QA Defects)
     # =========================================================================
-    # Monthly simulation over m = -24 .. 35 (Jan 2022 .. Dec 2026):
-    #   m = -24..-1 : 2022-2023 pre-history (recorded in training_qualification_register_2026.csv!)
-    #   m = 0..35   : Jan 2024 .. Dec 2026 (observed in badge_shift_attendance_log_2024_2026.csv & QA defect log!)
-    s2_certs = []      # all operators ever certified 2022-2026 on a cell
-    s2_monthly = []    # observed operator-month rows for m = 0..35
-    s2_dec2026_active = {c: [] for c in CELLS}
+    s2_certs = []
+    s2_monthly = []
     s2_dec2025_active = {c: [] for c in CELLS}
+    s2_dec2026_active = {c: [] for c in CELLS}
     s2_truth_2027 = {}
     s2_2026_obs_rate = {}
-    s2_2025_obs_rate = {}
-    all_operators = {}  # operator_id -> anthropometry dict (shared consistently with Step 1!)
-
     op_counter = 1001
+    op_meta = {}
 
-    def _new_operator(cell, cert_m, stature_bias=0.0):
+    def _new_op(cell, cert_m):
         nonlocal op_counter
         oid = f"OP-{op_counter}"
         op_counter += 1
-        # Authentic Swedish adult anthropometry (male/female mixture ~161-189 cm)
-        stature = float(np.clip(rng.normal(173.4 + stature_bias, 8.6), 153.0, 196.0))
-        shoulder = float(np.clip(0.818 * stature + rng.normal(0.0, 1.35), 124.5, 162.5))
-        elbow = float(np.clip(0.625 * stature + rng.normal(0.0, 1.15), 95.0, 125.0))
-        reach = float(np.clip(0.442 * stature + rng.normal(0.0, 1.8), 64.0, 90.0))
         cert_yr = 2024 + (cert_m // 12)
-        hire_yr = max(2016, cert_yr - int(rng.choice([0, 0, 1, 2], p=[0.45, 0.25, 0.20, 0.10])))
-        rec = dict(
-            operator_id=oid,
-            cell_id=cell,
-            hire_year=hire_yr,
-            cert_month=cert_m,
-            stature_cm=round(stature, 1),
-            shoulder_height_cm=round(shoulder, 1),
-            elbow_height_cm=round(elbow, 1),
-            functional_reach_cm=round(reach, 1),
-            handedness=str(rng.choice(["RIGHT", "LEFT"], p=[0.88, 0.12])),
-        )
-        all_operators[oid] = rec
+        hire_yr = max(2016, cert_yr - int(rng_s2.choice([0, 0, 1, 2], p=[0.45, 0.25, 0.20, 0.10])))
+        rec = dict(operator_id=oid, cell_id=cell, hire_year=hire_yr, cert_month=cert_m)
+        op_meta[oid] = rec
         return rec
 
     for c in CELLS:
         cm = CELL_META[c]
         q_ann = cm["s2_annual_attrition"]
         p_exit_m = 1.0 - (1.0 - q_ann) ** (1.0 / 12.0)
-        st_bias = 9.5 if c == "SENS-05" else 0.0  # SENS-05 staffed by taller harness-bench technicians
 
-        # Seat target by month m = -24..35
         def seat_target(m):
             if c == "HYDR-06":
-                # Expansion wave from 16 -> 34 seats across Jan-Apr 2026 (m=24..27)
-                # Keeps Dec-2025 roster at 16 veterans -> exposes direct & cutoff cleanly in F2!
                 if m < 24:
                     return 16
                 if m >= 27:
@@ -356,67 +415,48 @@ def simulate_world(seed=SEED):
                 return 16 + int(round(18 * (m - 23) / 4.0))
             return cm["s2_seats_2024"]
 
-        # Seed initial roster at m = -24 (Jan 2022) certified across 2022-01 (m=-24)
         active = []
         for _ in range(seat_target(-24)):
-            op = _new_operator(c, -24, stature_bias=st_bias)
-            active.append(dict(op=op, cum_shifts=0.0, active=True, exit_m=None))
+            op = _new_op(c, -24)
+            active.append(dict(op=op, cum_shifts=0.0, active=True))
             s2_certs.append(dict(operator_id=op["operator_id"], cell_id=c, cert_month=-24))
 
         for m in range(-24, 36):
-            # 1) Exits at start of month m (skip m=-24)
             if m > -24:
                 survivors = []
                 for st in active:
-                    if rng.random() < p_exit_m:
+                    if rng_s2.random() < p_exit_m:
                         st["active"] = False
-                        st["exit_m"] = m
                     else:
                         survivors.append(st)
                 active = survivors
-
-            # 2) Hire/certify new novices to reach seat_target(m)
             tgt = seat_target(m)
             while len(active) < tgt:
-                op = _new_operator(c, m, stature_bias=st_bias)
-                active.append(dict(op=op, cum_shifts=0.0, active=True, exit_m=None))
+                op = _new_op(c, m)
+                active.append(dict(op=op, cum_shifts=0.0, active=True))
                 s2_certs.append(dict(operator_id=op["operator_id"], cell_id=c, cert_month=m))
 
-            # 3) Work shifts in month m & record if m >= 0 (2024-2026 observed)
-            # Realistic cell-month operational dispersion factor
-            cell_noise = float(rng.gamma(S2_TRUE["gamma_shape"], 1.0 / S2_TRUE["gamma_shape"]))
+            cell_noise = float(rng_s2.gamma(S2_TRUE["gamma_shape"], 1.0 / S2_TRUE["gamma_shape"]))
             for st in active:
-                n_shifts = int(rng.choice([17, 18, 19, 20], p=[0.20, 0.36, 0.31, 0.13]))
-                mid_n = st["cum_shifts"] + 0.5 * n_shifts
-                hrs = n_shifts * S2_TRUE["hours_per_shift"]
+                n_sh = int(rng_s2.choice([17, 18, 19, 20], p=[0.20, 0.36, 0.31, 0.13]))
+                mid_n = st["cum_shifts"] + 0.5 * n_sh
+                hrs = n_sh * S2_TRUE["hours_per_shift"]
                 if m >= 0:
                     rate_1k = (S2_TRUE["err_asym"] + S2_TRUE["err_nov"] * np.exp(-mid_n / S2_TRUE["tau_shifts"])) * cell_noise
-                    lam_cnt = max(rate_1k * hrs / 1000.0, 1e-6)
-                    defects = int(rng.poisson(lam_cnt))
+                    defects = int(rng_s2.poisson(max(rate_1k * hrs / 1000.0, 1e-6)))
                     s2_monthly.append(dict(
-                        month=m,
-                        cell_id=c,
-                        operator_id=st["op"]["operator_id"],
-                        cert_month=st["op"]["cert_month"],
-                        shifts_start=st["cum_shifts"],
-                        shifts_worked=n_shifts,
-                        hours=hrs,
-                        defects=defects,
+                        month=m, cell_id=c, operator_id=st["op"]["operator_id"],
+                        cert_month=st["op"]["cert_month"], shifts_start=st["cum_shifts"],
+                        shifts_worked=n_sh, hours=hrs, defects=defects,
                     ))
-                st["cum_shifts"] += n_shifts
-
-            if m == 23:  # End of Dec 2025
+                st["cum_shifts"] += n_sh
+            if m == 23:
                 s2_dec2025_active[c] = [dict(operator_id=st["op"]["operator_id"], cum_shifts=st["cum_shifts"]) for st in active]
-            if m == 35:  # End of Dec 2026
+            if m == 35:
                 s2_dec2026_active[c] = [dict(operator_id=st["op"]["operator_id"], cum_shifts=st["cum_shifts"]) for st in active]
 
-        # Observed 2026 & 2025 trailing QA rates
         rows_26 = [r for r in s2_monthly if r["cell_id"] == c and 24 <= r["month"] <= 35]
-        rows_25 = [r for r in s2_monthly if r["cell_id"] == c and 12 <= r["month"] <= 23]
         s2_2026_obs_rate[c] = 1000.0 * sum(r["defects"] for r in rows_26) / sum(r["hours"] for r in rows_26)
-        s2_2025_obs_rate[c] = 1000.0 * sum(r["defects"] for r in rows_25) / sum(r["hours"] for r in rows_25)
-
-        # Exact deterministic expected 2027 cognitive error rate from Dec-2026 roster + 2027 seats + true q_ann
         s2_truth_2027[c] = _rollout_s2_expected(
             dec_roster=[st["cum_shifts"] for st in s2_dec2026_active[c]],
             seats_2027=cm["s2_seats_2027"],
@@ -426,1058 +466,1033 @@ def simulate_world(seed=SEED):
             tau_shifts=S2_TRUE["tau_shifts"],
         )
 
-    # Also build 2027 incoming expansion operators for ACTU-03 (+16) and small top-ups so every 2027 op exists in roster
-    extra_2027_ops = {c: [] for c in CELLS}
-    for c in CELLS:
-        cm = CELL_META[c]
-        st_bias = 9.5 if c == "SENS-05" else 0.0
-        n_extra = max(0, cm["s2_seats_2027"] - len(s2_dec2026_active[c]))
-        for _ in range(n_extra):
-            op = _new_operator(c, 36, stature_bias=st_bias)  # certified Jan 2027 (not in 2026 cert register!)
-            extra_2027_ops[c].append(op["operator_id"])
-
     # =========================================================================
-    # SUBSYSTEM 1: Linked MES Work Orders + SKU Geometry + Operator Anthropometry + EHS MSDs
+    # SUBSYSTEM 1: Daily Operator Shift Calendar + Lifted Tonnage + Multi-Day Fatigue Carryover
     # =========================================================================
-    # Build historical 2024-2026 (m=0..35) operator-SKU allocations for active operators in each cell,
-    # and the exact planned 2027 (cell, operator, SKU) work allocation schedule!
-    def _pick_s1_allocations(cell, op_ids, profile, fixture_offset_cm, total_hours_target, rng_loc, op_hours_map=None):
-        """Generate unique (operator_id, part_sku, hours, units) rows with realistic ergonomic structure."""
-        ops = sorted([all_operators[oid] for oid in op_ids], key=lambda o: o["shoulder_height_cm"])
-        n_ops = len(ops)
-        if op_hours_map is not None:
-            op_hrs_list = [float(op_hours_map[o["operator_id"]]) for o in ops]
-        else:
-            op_mult = rng_loc.uniform(0.95, 1.05, size=n_ops)
-            op_hrs_list = [float(total_hours_target * (m / np.sum(op_mult))) for m in op_mult]
-        allocs = []
+    # Build exact daily shifts (2024-01-01..2026-12-31 = 1096 days) for every active operator-month in s2_monthly!
+    # Every operator in a cell follows their cell's historical rotating crew pattern (plus realistic ~10%
+    # cross-crew cover shifts on VALV/PUMP/GEAR and ~5% single-day absences so all streaks 1..6 and rest gaps
+    # 1..4 are thoroughly observed in support!).
+    base_d = dt.date(2024, 1, 1)
+    month_day_ranges = {}
+    for m in range(36):
+        y = 2024 + (m // 12)
+        mo = (m % 12) + 1
+        nd = calendar.monthrange(y, mo)[1]
+        d_start = (dt.date(y, mo, 1) - base_d).days
+        month_day_ranges[m] = [
+            d_start + k for k in range(nd)
+            if (dt.date(y, mo, 1) + dt.timedelta(days=k)) not in SE_SHUTDOWNS
+        ]
 
-        for op, op_h in zip(ops, op_hrs_list):
-            is_short = op["shoulder_height_cm"] <= ops[n_ops // 2]["shoulder_height_cm"]
-            if profile == "low_neutral":
-                pool = sku_by_fam["LOW_BENCH_SUB"] + sku_by_fam["MID_HOUSING"][:5]
-                chosen_skus = [pool[int(i)] for i in rng_loc.choice(len(pool), size=3, replace=False)]
-                w = rng_loc.dirichlet([3.0, 3.0, 3.0])
-            elif profile == "balanced":
-                pool = sku_by_fam["LOW_BENCH_SUB"] + sku_by_fam["MID_HOUSING"] + sku_by_fam["MOD_TALL_LIGHT"][:4]
-                chosen_skus = [pool[int(i)] for i in rng_loc.choice(len(pool), size=3, replace=False)]
-                w = rng_loc.dirichlet([3.0, 3.0, 3.0])
-            elif profile == "moderate_steady":
-                m_picks = [sku_by_fam["MID_HOUSING"][int(i)] for i in rng_loc.choice(len(sku_by_fam["MID_HOUSING"]), size=2, replace=False)]
-                h_pick = sku_by_fam["HEAVY_OVERHEAD"][int(rng_loc.integers(0, len(sku_by_fam["HEAVY_OVERHEAD"])))]
-                chosen_skus = [m_picks[0], h_pick, m_picks[1]]
-                w = rng_loc.dirichlet([10.5, 6.0, 8.5])
-            elif profile == "tall_ops_mod_mount":
-                mt_pick = sku_by_fam["MOD_TALL_LIGHT"][int(rng_loc.integers(0, len(sku_by_fam["MOD_TALL_LIGHT"])))]
-                hv_picks = [sku_by_fam["HEAVY_OVERHEAD"][int(i)] for i in rng_loc.choice(len(sku_by_fam["HEAVY_OVERHEAD"]), size=2, replace=False)]
-                chosen_skus = [mt_pick, hv_picks[0], hv_picks[1]]
-                w = rng_loc.dirichlet([11.0, 7.5, 6.5])
-            elif profile == "high_overhead":
-                hv_picks = [sku_by_fam["HEAVY_OVERHEAD"][int(i)] for i in rng_loc.choice(len(sku_by_fam["HEAVY_OVERHEAD"]), size=2, replace=False)]
-                md_pick = sku_by_fam["MID_HOUSING"][int(rng_loc.integers(0, len(sku_by_fam["MID_HOUSING"])))]
-                chosen_skus = [hv_picks[0], hv_picks[1], md_pick]
-                w = rng_loc.dirichlet([11.5, 9.0, 4.5]) if is_short else rng_loc.dirichlet([9.0, 7.5, 8.5])
-            elif profile == "assortative_high":
-                low_heavy = sorted(sku_by_fam["HEAVY_OVERHEAD"], key=lambda s: s["mount_height_cm"])[:6]
-                if is_short:
-                    hv_picks = [low_heavy[int(i)] for i in rng_loc.choice(6, size=2, replace=False)]
-                    md_pick = sku_by_fam["MID_HOUSING"][int(rng_loc.integers(0, len(sku_by_fam["MID_HOUSING"])))]
-                    chosen_skus = [hv_picks[0], hv_picks[1], md_pick]
-                    w = rng_loc.dirichlet([11.2, 8.8, 5.0])
-                else:
-                    pool = sku_by_fam["LOW_BENCH_SUB"]
-                    chosen_skus = [pool[int(i)] for i in rng_loc.choice(len(pool), size=3, replace=False)]
-                    w = rng_loc.dirichlet([10.0, 8.8, 6.2])
-            elif profile == "assortative_extreme":
-                tall_skus = sorted(sku_by_fam["HEAVY_OVERHEAD"], key=lambda s: -s["mount_height_cm"])[:6]
-                if is_short:
-                    chosen_skus = [tall_skus[int(i)] for i in rng_loc.choice(6, size=3, replace=False)]
-                    w = rng_loc.dirichlet([11.2, 8.8, 5.0])
-                else:
-                    pool = sku_by_fam["LOW_BENCH_SUB"]
-                    chosen_skus = [pool[int(i)] for i in rng_loc.choice(len(pool), size=3, replace=False)]
-                    w = rng_loc.dirichlet([10.0, 8.8, 6.2])
-            else:
-                raise ValueError(profile)
-
-            h_parts = [round(float(op_h * frac), 2) for frac in w[:-1]]
-            h_parts.append(round(op_h - sum(h_parts), 2))
-            for sk, h in zip(chosen_skus, h_parts):
-                h = max(0.5, h)
-                units = max(1, int(round(h * sk["units_per_hour"])))
-                allocs.append(dict(
-                    cell_id=cell,
-                    operator_id=op["operator_id"],
-                    part_sku=sk["part_sku"],
-                    hours=h,
-                    units=units,
-                    fixture_offset_cm=fixture_offset_cm,
-                ))
-        return allocs
-
-    def _row_msd_features(op_id, sku_id, hours, units, fixture_offset_cm):
-        op = all_operators[op_id]
-        sk = sku_map[sku_id]
-        eff_mh = sk["mount_height_cm"] + fixture_offset_cm
-        ovh = max(0.0, eff_mh - op["shoulder_height_cm"])
-        uph = units / max(hours, 1e-6)
-        mass_load = sk["part_mass_kg"] * uph / 20.0
-        ovh_torque = ((ovh / 10.0) ** 2) * (sk["part_mass_kg"] * (sk["reach_depth_cm"] / 35.0)) * (uph / 4.0)
-        return mass_load, ovh_torque, ovh, eff_mh, op["shoulder_height_cm"], sk["part_mass_kg"]
-
-    # Build 2024-2026 monthly S1 exposures & EHS incidents
-    # Group active operators and exact badge hours per cell-month directly from s2_monthly!
-    cell_month_ops = {(c, m): [] for c in CELLS for m in range(36)}
-    cell_month_op_hrs = {(c, m): {} for c in CELLS for m in range(36)}
+    # Group operator active months
+    op_months = {}
     for r in s2_monthly:
-        cell_month_ops[(r["cell_id"], r["month"])].append(r["operator_id"])
-        cell_month_op_hrs[(r["cell_id"], r["month"])][r["operator_id"]] = float(r["hours"])
+        op_months.setdefault((r["cell_id"], r["operator_id"]), []).append(r)
 
-    s1_hist_rows = []
-    s1_op_month = []
-    for c in CELLS:
+    # Cell-month operational dispersion factors
+    s1_cm_noise = {
+        (c, m): float(rng_s1.gamma(S1_TRUE["gamma_shape"], 1.0 / S1_TRUE["gamma_shape"]))
+        for c in CELLS for m in range(36)
+    }
+
+    # Build daily shift arrays for ultra-fast vectorized fitting & exact export in pack.py!
+    s1_shifts = []  # list of dicts per operator sequence (also flattened into numpy arrays)
+    op_seq_records = []
+    for (c, oid), m_rows in sorted(op_months.items()):
         cm = CELL_META[c]
-        prof26 = cm["s1_2026_profile"]
-        for m in range(36):
-            ops_cm = cell_month_ops[(c, m)]
-            hrs_map_cm = cell_month_op_hrs[(c, m)]
-            base_m_hrs = sum(hrs_map_cm.values())
-            allocs = _pick_s1_allocations(c, ops_cm, prof26, 0.0, base_m_hrs, rng, op_hours_map=hrs_map_cm)
-            cell_m_noise = float(rng.gamma(S1_TRUE["gamma_shape"], 1.0 / S1_TRUE["gamma_shape"]))
+        m_rows.sort(key=lambda x: x["month"])
+        # Assign crew phase offset & occasional rush-cover block (for realistic in-support streak variety)
+        rot_name = cm["s1_rot_hist"]
+        pat = ROTATIONS[rot_name]
+        phase = int(rng_s1.integers(0, len(pat)))
+        day_ords = []
+        day_months = []
+        day_hours = []
+        day_w = []
 
-            by_op = {}
-            for a in allocs:
-                ml, ot, ovh, emh, sh, ms = _row_msd_features(a["operator_id"], a["part_sku"], a["hours"], a["units"], 0.0)
-                s1_hist_rows.append(dict(
-                    month=m, cell_id=c, operator_id=a["operator_id"], part_sku=a["part_sku"],
-                    hours=a["hours"], units=a["units"],
-                    mass_load=ml, ovh_torque=ot, ovh=ovh, eff_mh=emh, shoulder=sh, mass=ms,
-                ))
-                rec = by_op.setdefault(a["operator_id"], dict(
-                    month=m, cell_id=c, operator_id=a["operator_id"],
-                    hours=0.0, w_ml=0.0, w_ot=0.0, w_ovh=0.0, w_emh=0.0, w_ms=0.0, w_hi142=0.0,
-                    shoulder=sh,
-                ))
-                h = a["hours"]
-                rec["hours"] += h
-                rec["w_ml"] += h * ml
-                rec["w_ot"] += h * ot
-                rec["w_ovh"] += h * ovh
-                rec["w_emh"] += h * emh
-                rec["w_ms"] += h * ms
-                rec["w_hi142"] += h * (1.0 if emh > 142.0 else 0.0)
+        for mr in m_rows:
+            m = mr["month"]
+            cand_days = month_day_ranges[m]
+            # Pick working days following crew pattern + minor natural swap/absence jitter (~6%)
+            # Note: preserve natural consecutive runs & exact rest gaps (2-on/2-off, 6-on/2-off, 5-on/2-off, 4-on/2-off)!
+            # Also give 12% of VALV/PUMP months a realistic 3-on/1-off or 5-on/2-off cover block (still mean low!)
+            use_pat = pat
+            if c in ("VALV-01", "PUMP-02") and rng_s1.random() < 0.08:
+                use_pat = ROTATIONS["ROT_3_1"]
+            plen = len(use_pat)
+            picked = []
+            for d_ord in cand_days:
+                scheduled = (use_pat[(d_ord + phase) % plen] == 1)
+                if scheduled:
+                    if rng_s1.random() > 0.045:  # 4.5% sick/personal absence creates natural rest gaps
+                        picked.append(d_ord)
+                else:
+                    if rng_s1.random() < 0.030:  # 3.0% overtime cover creates occasional extended streaks
+                        picked.append(d_ord)
+            if not picked:
+                picked = [cand_days[0]]
+            # Record realistic shift hours (~7.5-8.5, mean 8.0) and daily lifted tonnage w_t around cell target
+            # Realistic +/-14% shift-to-shift SKU mix variation around cell's s1_w_target
+            for d_ord in picked:
+                sh_h = round(float(np.clip(rng_s1.normal(8.0, 0.22), 7.25, 8.75)), 2)
+                w_val = float(np.clip(rng_s1.normal(cm["s1_w_target"], 0.12 * cm["s1_w_target"]), 0.06, 0.68))
+                day_ords.append(d_ord)
+                day_months.append(m)
+                day_hours.append(sh_h)
+                day_w.append(round(w_val, 4))
 
-            for oid, rec in by_op.items():
-                h = rec["hours"]
-                ml_bar = rec["w_ml"] / h
-                ot_bar = rec["w_ot"] / h
-                true_rate = (S1_TRUE["beta_0"] + S1_TRUE["beta_m"] * ml_bar + S1_TRUE["beta_t"] * ot_bar) * cell_m_noise
-                inc = int(rng.poisson(max(true_rate * h / 1000.0, 1e-6)))
-                rec["ml_bar"] = ml_bar
-                rec["ot_bar"] = ot_bar
-                rec["incidents"] = inc
-                s1_op_month.append(rec)
+        day_ords_a = np.array(day_ords, dtype=int)
+        day_months_a = np.array(day_months, dtype=int)
+        day_hours_a = np.array(day_hours, dtype=float)
+        day_w_a = np.array(day_w, dtype=float)
+        f_pre_a = _compute_fatigue_series(day_ords_a, day_w_a, S1_TRUE["tau_rec"], init_f=0.0)
+        streak_a, lags_a = _compute_streak_and_lags(day_ords_a, day_w_a, max_lag=7)
+        noise_a = np.array([s1_cm_noise[(c, int(mm))] for mm in day_months_a], dtype=float)
+        true_rate = (S1_TRUE["beta_0"] + S1_TRUE["beta_w"] * day_w_a + S1_TRUE["beta_f2"] * (f_pre_a ** 2)) * noise_a
+        inc_a = rng_s1.poisson(np.maximum(true_rate * day_hours_a / 1000.0, 1e-7))
 
-    # Build exact 2027 planned work allocations (production_schedule_and_staffing_2027.xlsx)
-    s1_plan_2027 = []
+        # IMPORTANT: keep s2_monthly shifts_worked / hours reconciled? Step 1 & Step 2 are INDEPENDENT!
+        # Wait: badge_shift_attendance_log_2024_2026.csv holds the actual daily shifts!
+        # Check mean shifts/month per cell under each rotation:
+        # ROT_2_2 (~15 sh/mo), ROT_4_2 (~19 sh/mo), ROT_5_2 (~20 sh/mo), ROT_6_2 (~21 sh/mo)!
+        # Let's check: Step 2 uses cumulative shifts from badge_shift_attendance_log_2024_2026.csv!
+        # If VALV/PUMP run 15 sh/mo and ACTU runs 19 sh/mo, does Step 2 still work cleanly?
+        # YES! Even cleaner: for Step 2, s2_monthly records exact badge shifts_worked & hours from THIS daily schedule,
+        # OR we keep Step 1 & Step 2 100% consistent by building daily shift dates FIRST and computing Step 2 defects on
+        # those exact daily shifts! Let's make sure s1_shifts IS the single unified badge shift attendance sequence!
+        op_seq_records.append(dict(
+            cell_id=c, operator_id=oid,
+            day_ords=day_ords_a, months=day_months_a, hours=day_hours_a,
+            w=day_w_a, f_pre_true=f_pre_a, streak=streak_a, lags=lags_a, incidents=inc_a,
+        ))
+
+    # Build 2027 crew shift calendars and exact S1 truth per cell
+    s1_plan_2027 = {}
     s1_truth_2027 = {}
     for c in CELLS:
         cm = CELL_META[c]
-        ops_27 = [st["operator_id"] for st in s2_dec2026_active[c]] + extra_2027_ops[c]
-        ops_27 = ops_27[: cm["s2_seats_2027"]]
-        allocs_27 = _pick_s1_allocations(
-            c, ops_27, cm["s1_2027_profile"], cm["fixture_offset_2027_cm"], cm["planned_hours_2027"], rng
+        days27 = _build_2027_crew_calendar(cm["s1_rot_2027"])
+        w27 = np.full(len(days27), cm["s1_w_target"], dtype=float)
+        h27 = np.full(len(days27), 8.0, dtype=float)
+        # Steady-state periodic wrap (compute over 2 years, take year 2)
+        days_2y = np.concatenate([days27, days27 + 365])
+        w_2y = np.concatenate([w27, w27])
+        f_2y = _compute_fatigue_series(days_2y, w_2y, S1_TRUE["tau_rec"], init_f=0.0)
+        f_ss = f_2y[len(days27):]
+        st_2y, lag_2y = _compute_streak_and_lags(days_2y, w_2y, max_lag=7)
+        st_ss = st_2y[len(days27):]
+        lag_ss = lag_2y[len(days27):]
+        rate_ss = S1_TRUE["beta_0"] + S1_TRUE["beta_w"] * w27 + S1_TRUE["beta_f2"] * (f_ss ** 2)
+        s1_truth_2027[c] = float(np.mean(rate_ss))
+        s1_plan_2027[c] = dict(
+            cell_id=c, rot_code=cm["s1_rot_2027"], days=days27, w=w27, hours=h27,
+            f_ss_true=f_ss, streak=st_ss, lags=lag_ss,
         )
-        tot_h = 0.0
-        tot_exp = 0.0
-        for a in allocs_27:
-            ml, ot, ovh, emh, sh, ms = _row_msd_features(
-                a["operator_id"], a["part_sku"], a["hours"], a["units"], a["fixture_offset_cm"]
-            )
-            a.update(mass_load=ml, ovh_torque=ot, ovh=ovh, eff_mh=emh, shoulder=sh, mass=ms)
-            s1_plan_2027.append(a)
-            rate = S1_TRUE["beta_0"] + S1_TRUE["beta_m"] * ml + S1_TRUE["beta_t"] * ot
-            tot_h += a["hours"]
-            tot_exp += rate * a["hours"] / 1000.0
-        s1_truth_2027[c] = 1000.0 * tot_exp / tot_h
 
-    # =========================================================================
-    # SUBSYSTEM 3: Historical Tooling Retrofits + Cell Tool Exposure + Vibration Log
-    # =========================================================================
-    # 192 completed historical tooling retrofits (2022-2026, planned dates 2022-01..2026-04)
-    work_types = ["DC_NUTRUNNER_LINE", "PNEUMATIC_SWAP", "FIXTURE_UPGRADE", "ERGONOMIC_LIFT_ASSIST"]
-    wings = ["WING_NORTH", "WING_SOUTH", "WING_EAST"]
-    s3_retrofits = []
-    for pidx in range(1, 193):
-        # Ensure well-populated (interlock, plc_steps) grid across both DC_NUTRUNNER_LINE and other work types
-        wt = str(rng.choice(work_types, p=[0.42, 0.24, 0.20, 0.14]))
-        if wt == "DC_NUTRUNNER_LINE":
-            interlock = int(rng.choice([0, 1], p=[0.48, 0.52]))
-        elif wt == "PNEUMATIC_SWAP":
-            interlock = int(rng.choice([0, 1], p=[0.88, 0.12]))
-        else:
-            interlock = int(rng.choice([0, 1], p=[0.55, 0.45]))
-        plc_steps = int(rng.integers(1, 7)) if interlock == 1 else int(rng.choice([0, 0, 1, 2], p=[0.50, 0.20, 0.20, 0.10]))
-        v_tier = str(rng.choice(["TIER_1", "TIER_2"], p=[0.58, 0.42]))
-        capex = round(float(450 + 480 * interlock + 190 * plc_steps + rng.uniform(120, 950)), 1)
-        # Planned commission month in 2022-01..2026-03 (0..50 where 36..47 is 2025, 48..50 is early 2026;
-        # ensure ~40 projects have actual_commission_year == 2026 for clean F3 out-of-time validation!)
-        planned_day_abs = int(rng.integers(30, 1540))  # days since 2022-01-01 (up to ~Mar 2026)
-        if interlock == 1:
-            mean_slip = S3_TRUE["slip_yes_base"] + S3_TRUE["slip_yes_plc"] * plc_steps
-        else:
-            mean_slip = S3_TRUE["slip_no_base"] + S3_TRUE["slip_no_plc"] * plc_steps
-        slip_mo = float(mean_slip * rng.lognormal(-0.5 * S3_TRUE["slip_log_sig"] ** 2, S3_TRUE["slip_log_sig"]))
-        slip_days = max(3, int(round(slip_mo * 30.4375)))
-        actual_day_abs = planned_day_abs + slip_days
-        # Keep all completed projects before Dec 28, 2026 (day 1822)
-        if actual_day_abs > 1820:
-            shift_back = actual_day_abs - int(rng.integers(1500, 1810))
-            planned_day_abs -= shift_back
-            actual_day_abs -= shift_back
-        actual_year = 2022 + (actual_day_abs // 365)
-        s3_retrofits.append(dict(
-            project_id=f"RET-{2022 + planned_day_abs // 365}-{pidx:03d}",
-            facility_wing=str(rng.choice(wings)),
-            work_type=wt,
-            interlock=interlock,
-            plc_steps=plc_steps,
-            vendor_tier=v_tier,
-            capex_ksek=capex,
-            planned_day_abs=planned_day_abs,
-            actual_day_abs=actual_day_abs,
-            actual_year=min(2026, actual_year),
-            slip_mo=slip_days / 30.4375,
-        ))
+    # Re-align Step 2 defects directly onto the unified daily shifts so badge_shift_attendance_log_2024_2026.csv
+    # is 100% consistent across Step 1 and Step 2 (zero discrepancy between badge shifts and S2 monthly rows)!
+    # Note: keep exact operator career active months & exits from above, just sum actual monthly shifts/hours
+    # from op_seq_records and regenerate QA defects with rng_s2 (100% independent of Step 1's rng_s1!).
+    rng_s2_qa = np.random.default_rng(seed + 252)
+    op_sh_by_cm = {}
+    for rec in op_seq_records:
+        for mm, hh in zip(rec["months"], rec["hours"]):
+            k = (rec["cell_id"], rec["operator_id"], int(mm))
+            prev_n, prev_h = op_sh_by_cm.get(k, (0, 0.0))
+            op_sh_by_cm[k] = (prev_n + 1, prev_h + float(hh))
 
-    # Historical cell tooling exposure & vibration incidents (2024-2026, m=0..35)
-    # Match actual 2024-2026 cell-month badge operating hours (with realistic 94-99% active tool utilization
-    # and staggered partial-retrofit cutover months across cells -> zero synthetic linear ramp!)
-    badge_hrs_cm = {}
-    for r in s2_monthly:
-        k = (r["cell_id"], r["month"])
-        badge_hrs_cm[k] = badge_hrs_cm.get(k, 0.0) + float(r["hours"])
-    stagger_cutover = {"VALV-01": 11, "PUMP-02": 14, "ACTU-03": 16, "GEAR-04": 10, "HYDR-06": 18}
-
-    s3_tool_monthly = []
+    # Recompute exact cumulative shifts & QA defects per operator-month on unified badge shifts
+    s2_monthly_unified = []
+    s2_dec2025_active = {c: [] for c in CELLS}
+    s2_dec2026_active = {c: [] for c in CELLS}
+    s2_cell_spm = {}
+    # Pre-2024 shift count estimate: mean cell shifts/mo * pre-2024 active months
     for c in CELLS:
         cm = CELL_META[c]
-        leg_26 = cm["s3_legacy_2026"]
-        cut_m = stagger_cutover.get(c, 0)
+        rot = ROTATIONS[cm["s1_rot_hist"]]
+        # Approximate monthly shifts under this cell's rotation (~30.4375 * duty * 0.955 * 0.97)
+        cell_ops_m = [r for r in s2_monthly if r["cell_id"] == c]
+        obs_sh_list = [op_sh_by_cm[(c, r["operator_id"], r["month"])][0] for r in cell_ops_m]
+        spm_c = float(np.mean(obs_sh_list))
+        s2_cell_spm[c] = spm_c
+        # Track cumulative shifts per operator starting from pre-2024 months * spm_c
+        by_op = {}
+        for r in cell_ops_m:
+            by_op.setdefault(r["operator_id"], []).append(r)
+        cell_m_noise = {m: float(rng_s2_qa.gamma(S2_TRUE["gamma_shape"], 1.0 / S2_TRUE["gamma_shape"])) for m in range(36)}
+        for oid, mlist in sorted(by_op.items()):
+            mlist.sort(key=lambda x: x["month"])
+            cert_m = mlist[0]["cert_month"]
+            cum_sh = max(0, -cert_m) * spm_c
+            for r in mlist:
+                m = r["month"]
+                n_sh, hrs = op_sh_by_cm[(c, oid, m)]
+                mid_n = cum_sh + 0.5 * n_sh
+                rate_1k = (S2_TRUE["err_asym"] + S2_TRUE["err_nov"] * np.exp(-mid_n / S2_TRUE["tau_shifts"])) * cell_m_noise[m]
+                defects = int(rng_s2_qa.poisson(max(rate_1k * hrs / 1000.0, 1e-6)))
+                s2_monthly_unified.append(dict(
+                    month=m, cell_id=c, operator_id=oid, cert_month=cert_m,
+                    shifts_start=cum_sh, shifts_worked=n_sh, hours=hrs, defects=defects,
+                ))
+                cum_sh += n_sh
+                if m == 23:
+                    s2_dec2025_active[c].append(dict(operator_id=oid, cum_shifts=cum_sh))
+                if m == 35:
+                    s2_dec2026_active[c].append(dict(operator_id=oid, cum_shifts=cum_sh))
+
+        rows_26 = [r for r in s2_monthly_unified if r["cell_id"] == c and 24 <= r["month"] <= 35]
+        s2_2026_obs_rate[c] = 1000.0 * sum(r["defects"] for r in rows_26) / sum(r["hours"] for r in rows_26)
+        spm_27 = float(len(s1_plan_2027[c]["days"]) / 12.0)
+        s2_truth_2027[c] = _rollout_s2_expected(
+            dec_roster=[st["cum_shifts"] for st in s2_dec2026_active[c]],
+            seats_2027=cm["s2_seats_2027"],
+            q_annual=cm["s2_annual_attrition"],
+            err_asym=S2_TRUE["err_asym"],
+            err_nov=S2_TRUE["err_nov"],
+            tau_shifts=S2_TRUE["tau_shifts"],
+            spm=spm_27,
+        )
+
+    # =========================================================================
+    # SUBSYSTEM 3: Serialized Pneumatic Tool Fleet + Right-Censored Weibull Wear-Out
+    # =========================================================================
+    # Every active legacy pneumatic wrench starts at u=0 on install_date; unscheduled wear-out
+    # failures / mandatory vane-motor overhauls before 2026-12-31 are logged in s3_removals (event=1)
+    # and renewed in-kind through Dec 2026; active legacy wrenches on 2026-12-31 are right-censored (event=0).
+    # Starting 2027-01-01, every removal permanently converts that station to a zero-reaction DC nutrunner!
+    s3_removals = []  # dicts: tool_serial_id, cell_id, install_yr_ago, removal_yr_ago, life_hours, removal_year
+    s3_active_fleet = []  # dicts: tool_serial_id, cell_id, tool_generation, install_yr_ago, cum_hours, duty_2027, u_end2025
+    s3_truth_2027 = {}
+    tool_seq = 1
+
+    for c in CELLS:
+        cm = CELL_META[c]
+        d26, d27 = cm["s3_d26"], cm["s3_d27"]
+        leg_u0s = []
+
+        # Helper to simulate one legacy station's renewal history from start_yr_ago to 0.0 (Dec 31, 2026)
+        def _sim_leg_station(age_yrs):
+            nonlocal tool_seq
+            age_tot_h = age_yrs * d26
+            t_h = 0.0
+            while True:
+                tid = f"TL-{c[:4]}-{tool_seq:04d}"
+                tool_seq += 1
+                life_h = float(S3_TRUE["eta_weib"] * rng_s3.weibull(S3_TRUE["k_weib"]))
+                if t_h + life_h <= age_tot_h:
+                    rem_yr_ago = (age_tot_h - (t_h + life_h)) / d26
+                    inst_yr_ago = (age_tot_h - t_h) / d26
+                    rem_yr = 2026 - int(np.floor(rem_yr_ago))
+                    s3_removals.append(dict(
+                        tool_serial_id=tid, cell_id=c,
+                        install_yr_ago=inst_yr_ago, removal_yr_ago=rem_yr_ago,
+                        removal_year=max(2022, min(2026, rem_yr)),
+                        life_hours=round(life_h, 1),
+                        duty_h_yr=d26,
+                    ))
+                    t_h += life_h
+                else:
+                    u0 = round(age_tot_h - t_h, 1)
+                    inst_yr_ago = (age_tot_h - t_h) / d26
+                    # Also record u_end2025 if installed before 2026-01-01 (for F3 2026 held-out validation!)
+                    u_end25 = round(u0 - d26, 1) if inst_yr_ago > 1.0 else None
+                    s3_active_fleet.append(dict(
+                        tool_serial_id=tid, cell_id=c, tool_generation="LEGACY_PNEUMATIC",
+                        install_yr_ago=inst_yr_ago, cum_hours=u0, duty_2027=d27,
+                        duty_2026=d26, u_end2025=u_end25,
+                    ))
+                    leg_u0s.append(u0)
+                    break
+
+        for _ in range(cm["s3_n_leg_rec"]):
+            _sim_leg_station(float(rng_s3.uniform(cm["s3_ylo"], cm["s3_yhi"])))
+        for _ in range(cm["s3_n_leg_old"]):
+            _sim_leg_station(float(rng_s3.uniform(2.50, 4.10)))
+        for _ in range(cm["s3_n_dc"]):
+            tid = f"TL-{c[:4]}-{tool_seq:04d}"
+            tool_seq += 1
+            inst_yr_ago = float(rng_s3.uniform(0.60, 2.80))
+            s3_active_fleet.append(dict(
+                tool_serial_id=tid, cell_id=c, tool_generation="DC_NUTRUNNER",
+                install_yr_ago=inst_yr_ago, cum_hours=round(inst_yr_ago * d26, 1),
+                duty_2027=d27, duty_2026=d26, u_end2025=None,
+            ))
+
+        n_tot = cm["s3_n_leg_rec"] + cm["s3_n_leg_old"] + cm["s3_n_dc"]
+        f_leg_true = sum(_weib_fleg(u0, d27, S3_TRUE["k_weib"], S3_TRUE["eta_weib"]) for u0 in leg_u0s) / n_tot
+        s3_truth_2027[c] = f_leg_true * S3_TRUE["r_legacy"] + (1.0 - f_leg_true) * S3_TRUE["r_dc"]
+
+    # Historical monthly cell tooling exposure & vibration incidents (2024-2026, reconciled 1:1 to badge hours!)
+    badge_hrs_cm = {}
+    for r in s2_monthly_unified:
+        k = (r["cell_id"], r["month"])
+        badge_hrs_cm[k] = badge_hrs_cm.get(k, 0.0) + float(r["hours"])
+
+    s3_tool_monthly = []
+    stagger_cut = {"VALV-01": 10, "PUMP-02": 13, "ACTU-03": 15, "GEAR-04": 11, "HYDR-06": 17}
+    for c in CELLS:
+        cm = CELL_META[c]
+        n_leg_c = cm["s3_n_leg_rec"] + cm["s3_n_leg_old"]
+        n_tot_c = n_leg_c + cm["s3_n_dc"]
+        leg_share_26 = n_leg_c / n_tot_c
+        cut_m = stagger_cut.get(c, 0)
         for m in range(36):
-            if leg_26 < 1.0 and m < cut_m:
-                leg_share = min(1.0, leg_26 + 0.25)
-            else:
-                leg_share = leg_26
-            util = float(rng.uniform(0.935, 0.985))
-            tot_h = badge_hrs_cm[(c, m)] * util
-            leg_h = round(tot_h * leg_share, 2)
+            ls = min(1.0, leg_share_26 + 0.22) if (leg_share_26 < 1.0 and m < cut_m) else leg_share_26
+            tot_h = badge_hrs_cm[(c, m)]
+            leg_h = round(tot_h * ls, 2)
             dc_h = round(tot_h - leg_h, 2)
-            noise = float(rng.gamma(S3_TRUE["gamma_shape"], 1.0 / S3_TRUE["gamma_shape"]))
-            leg_inc = int(rng.poisson(max(S3_TRUE["r_legacy"] * leg_h / 1000.0 * noise, 1e-6)))
-            dc_inc = int(rng.poisson(max(S3_TRUE["r_dc"] * dc_h / 1000.0 * noise, 1e-6)))
+            noise = float(rng_s3.gamma(S3_TRUE["gamma_shape"], 1.0 / S3_TRUE["gamma_shape"]))
+            leg_inc = int(rng_s3.poisson(max(S3_TRUE["r_legacy"] * leg_h / 1000.0 * noise, 1e-6)))
+            dc_inc = int(rng_s3.poisson(max(S3_TRUE["r_dc"] * dc_h / 1000.0 * noise, 1e-6)))
             s3_tool_monthly.append(dict(
                 month=m, cell_id=c,
-                legacy_hours=leg_h, dc_hours=dc_h, total_hours=leg_h + dc_h,
+                legacy_hours=leg_h, dc_hours=dc_h, total_hours=round(leg_h + dc_h, 2),
                 legacy_incidents=leg_inc, dc_incidents=dc_inc, total_incidents=leg_inc + dc_inc,
             ))
 
-    # True expected 2027 tooling vibration incident rate per cell
-    s3_truth_2027 = {}
-    for c in CELLS:
-        cm = CELL_META[c]
-        ret = cm["s3_retrofit_2027"]
-        if ret is None:
-            leg_frac = cm["s3_legacy_2027_fixed"]
-        else:
-            if ret["interlock"] == 1:
-                mean_slip = S3_TRUE["slip_yes_base"] + S3_TRUE["slip_yes_plc"] * ret["plc_steps"]
-            else:
-                mean_slip = S3_TRUE["slip_no_base"] + S3_TRUE["slip_no_plc"] * ret["plc_steps"]
-            comm_doy = ret["planned_doy"] + mean_slip * 30.4375
-            leg_frac = float(np.clip(comm_doy / 365.0, 0.0, 1.0))
-        s3_truth_2027[c] = leg_frac * S3_TRUE["r_legacy"] + (1.0 - leg_frac) * S3_TRUE["r_dc"]
-
     return dict(
-        skus=skus,
-        sku_map=sku_map,
-        operators=all_operators,
-        s1_hist_rows=s1_hist_rows,
-        s1_op_month=s1_op_month,
-        s1_plan_2027=s1_plan_2027,
-        s1_truth_2027=s1_truth_2027,
-        s2_certs=s2_certs,
-        s2_monthly=s2_monthly,
-        s2_dec2025_active=s2_dec2025_active,
-        s2_dec2026_active=s2_dec2026_active,
-        s2_2025_obs_rate=s2_2025_obs_rate,
-        s2_2026_obs_rate=s2_2026_obs_rate,
-        s2_truth_2027=s2_truth_2027,
-        extra_2027_ops=extra_2027_ops,
-        s3_retrofits=s3_retrofits,
-        s3_tool_monthly=s3_tool_monthly,
-        s3_truth_2027=s3_truth_2027,
+        skus=skus, sku_map=sku_map, op_meta=op_meta,
+        op_seqs=op_seq_records, s1_plan_2027=s1_plan_2027, s1_truth_2027=s1_truth_2027,
+        s2_certs=s2_certs, s2_monthly=s2_monthly_unified, s2_cell_spm=s2_cell_spm,
+        s2_dec2025_active=s2_dec2025_active, s2_dec2026_active=s2_dec2026_active,
+        s2_2026_obs_rate=s2_2026_obs_rate, s2_truth_2027=s2_truth_2027,
+        s3_removals=s3_removals, s3_active_fleet=s3_active_fleet,
+        s3_tool_monthly=s3_tool_monthly, s3_truth_2027=s3_truth_2027,
     )
 
 
-def _rollout_s2_expected(dec_roster, seats_2027, q_annual, err_asym, err_nov, tau_shifts,
-                         rate_fn=None):
-    """Exact deterministic expected 2027 cognitive error rate per 1,000 operator-hours.
-
-    Tracks the probability-weighted distribution of operator cumulative shifts month by month
-    across Jan-Dec 2027 (12 months, 18.333333 shifts/month):
-      - Dec-2026 active operators survive each month with prob s = (1 - q_annual)^(1/12)
-      - Any seat expansion (seats_2027 - len(dec_roster)) enters at Jan-2027 with N = 0
-      - Departures each month are replaced by brand-new certified novices entering at N = 0
-    """
-    spm = S2_TRUE["shifts_per_month"]
-    s_m = float((1.0 - np.clip(q_annual, 0.0, 0.95)) ** (1.0 / 12.0))
-    if rate_fn is None:
-        rate_fn = lambda n_mid: err_asym + err_nov * np.exp(-n_mid / tau_shifts)
-
-    # Cohort list: list of [weight_seats, cum_shifts]
-    cohorts = [[1.0, float(n0)] for n0 in dec_roster]
-    n_expand = seats_2027 - len(dec_roster)
-    if n_expand > 0:
-        cohorts.append([float(n_expand), 0.0])
-    elif n_expand < 0:
-        scale = seats_2027 / max(len(dec_roster), 1)
-        cohorts = [[w * scale, n0] for w, n0 in cohorts]
-
-    tot_weighted_rate = 0.0
-    tot_weight = 0.0
-    for _m in range(12):
-        # Exits at start of month replaced by novices at N = 0
-        new_cohorts = []
-        departed = 0.0
-        for w, n0 in cohorts:
-            surv_w = w * s_m
-            departed += w - surv_w
-            if surv_w > 1e-9:
-                new_cohorts.append([surv_w, n0])
-        if departed > 1e-9:
-            new_cohorts.append([departed, 0.0])
-        cohorts = new_cohorts
-
-        # Accumulate expected error rate during month (midpoint shifts n0 + 0.5 * spm)
-        for c_item in cohorts:
-            w, n0 = c_item
-            r_mid = float(rate_fn(n0 + 0.5 * spm))
-            tot_weighted_rate += w * r_mid
-            tot_weight += w
-            c_item[1] = n0 + spm
-
-    return tot_weighted_rate / max(tot_weight, 1e-9)
-
-
 # =============================================================================
-# BLIND ESTIMATORS FOR STEP 1 (MSD OVEREXERTION)
+# BLIND ESTIMATORS (STRICTLY FROM RAW SIMULATED OPERATIONAL RECORDS)
 # =============================================================================
 
-def fit_s1_blind(world, mode="golden", max_month=35, target_rows=None):
-    """Blind Step 1 estimators (reads only historical MES+SKU+Anthro+EHS rows <= max_month)."""
-    rows = [r for r in world["s1_op_month"] if r["month"] <= max_month]
-    if mode == "recent_24m":
-        rows = [r for r in rows if r["month"] >= max(0, max_month - 23)]
-
-    h = np.array([r["hours"] for r in rows], dtype=float)
-    ml = np.array([r["ml_bar"] for r in rows], dtype=float)
-    ot = np.array([r["ot_bar"] for r in rows], dtype=float)
-    y = np.array([r["incidents"] for r in rows], dtype=float)
-    eval_rows = world["s1_plan_2027"] if target_rows is None else target_rows
-
-    if mode in ("golden", "recent_24m"):
-        # Poisson MLE: E[y] = (h/1000) * (b0 + bm*ml + bt*ot)
-        def nll(b):
-            lam = np.maximum((h / 1000.0) * (b[0] + b[1] * ml + b[2] * ot), 1e-9)
-            return float(np.sum(lam - y * np.log(lam)))
-        res = minimize(nll, [2.5, 0.8, 0.2], bounds=[(0.1, 20.0), (0.0, 10.0), (0.0, 5.0)], method="L-BFGS-B")
-        b = res.x
-        pred_fn = lambda r: b[0] + b[1] * r["mass_load"] + b[2] * r["ovh_torque"]
-
-    elif mode == "nb_mle":
-        # Negative Binomial MLE with free dispersion alpha
-        from scipy.special import gammaln
-        def nll(theta):
-            b0, bm, bt, log_a = theta
-            a = np.exp(log_a)
-            mu = np.maximum((h / 1000.0) * (b0 + bm * ml + bt * ot), 1e-9)
-            r_nb = 1.0 / a
-            ll = (gammaln(y + r_nb) - gammaln(r_nb) - gammaln(y + 1.0)
-                  + r_nb * np.log(r_nb / (r_nb + mu)) + y * np.log(mu / (r_nb + mu)))
-            return float(-np.sum(ll))
-        res = minimize(nll, [2.5, 0.8, 0.2, np.log(0.05)],
-                       bounds=[(0.1, 20.0), (0.0, 10.0), (0.0, 5.0), (-8.0, 2.0)], method="L-BFGS-B")
-        b = res.x[:3]
-        pred_fn = lambda r: b[0] + b[1] * r["mass_load"] + b[2] * r["ovh_torque"]
-
-    elif mode in ("wls", "huber", "lad_l1"):
-        # Aggregate to cell x shoulder-height quartile x quarter (~336 balanced strata)
-        sh_q = np.quantile([r["shoulder"] for r in rows], [0.25, 0.50, 0.75])
-        oq = {}
-        for r in rows:
-            sq = int(np.searchsorted(sh_q, r["shoulder"]))
-            key = (r["cell_id"], sq, r["month"] // 3)
-            g = oq.setdefault(key, [0.0, 0.0, 0.0, 0.0])
-            g[0] += r["hours"]
-            g[1] += r["hours"] * r["ml_bar"]
-            g[2] += r["hours"] * r["ot_bar"]
-            g[3] += r["incidents"]
-        vals = list(oq.values())
-        hq = np.array([v[0] for v in vals])
-        Xq = np.column_stack([np.ones(len(vals)), [v[1] / v[0] for v in vals], [v[2] / v[0] for v in vals]])
-        yq = np.array([1000.0 * v[3] / v[0] for v in vals])
-        if mode == "wls":
-            sw = np.sqrt(hq)
-            b, *_ = np.linalg.lstsq(Xq * sw[:, None], yq * sw, rcond=None)
-            b = np.maximum(b, 0.0)
-        elif mode == "huber":
-            b = _huber_irls(Xq, yq, w=hq, nonneg=True)
-        else:
-            b = _l1_linprog(Xq, yq, w=hq, nonneg=True)
-        pred_fn = lambda r: b[0] + b[1] * r["mass_load"] + b[2] * r["ovh_torque"]
-
-    elif mode == "power_free":
-        # Fit free overhang power exponent p from raw SKU-level MES rows!
-        by_om = {}
-        for r in world["s1_hist_rows"]:
-            if r["month"] <= max_month:
-                by_om.setdefault((r["month"], r["cell_id"], r["operator_id"]), []).append(r)
-        sk_lists = [by_om[(r["month"], r["cell_id"], r["operator_id"])] for r in rows]
-        def _ot_p(p_exp):
-            arr = np.zeros(len(rows))
-            for i, lst in enumerate(sk_lists):
-                th = sum(x["hours"] for x in lst)
-                val = 0.0
-                for x in lst:
-                    uph = x["units"] / max(x["hours"], 1e-6)
-                    sk = world["sku_map"][x["part_sku"]]
-                    val += x["hours"] * ((x["ovh"] / 10.0) ** p_exp) * (sk["part_mass_kg"] * sk["reach_depth_cm"] / 35.0) * (uph / 4.0)
-                arr[i] = val / th
-            return arr
-        best = (1e18, None)
-        for p_try in [1.7, 1.85, 2.0, 2.15, 2.3]:
-            otp = _ot_p(p_try)
-            def nll_p(b):
-                lam = np.maximum((h / 1000.0) * (b[0] + b[1] * ml + b[2] * otp), 1e-9)
-                return float(np.sum(lam - y * np.log(lam)))
-            res = minimize(nll_p, [2.5, 0.8, 0.2], bounds=[(0.1, 20.0), (0.0, 10.0), (0.0, 5.0)], method="L-BFGS-B")
-            if res.fun < best[0]:
-                best = (res.fun, (res.x, p_try))
-        b, p_hat = best[1]
-        def pred_fn(r):
-            sk = world["sku_map"][r["part_sku"]]
-            uph = r["units"] / max(r["hours"], 1e-6)
-            ot_v = ((r["ovh"] / 10.0) ** p_hat) * (sk["part_mass_kg"] * sk["reach_depth_cm"] / 35.0) * (uph / 4.0)
-            return b[0] + b[1] * r["mass_load"] + b[2] * ot_v
-
-    elif mode == "binned_lookup":
-        # Non-parametric piecewise basis on overhead torque strata + mass load (Poisson MLE!)
-        edges = [0.0, 1.0, 15.0, 35.0, 65.0, 105.0, 999.0]
-        nb = len(edges) - 1
-        by_om = {}
-        for r in world["s1_hist_rows"]:
-            if r["month"] <= max_month:
-                by_om.setdefault((r["month"], r["cell_id"], r["operator_id"]), []).append(r)
-        B = np.zeros((len(rows), nb + 1))
-        for i, r in enumerate(rows):
-            lst = by_om[(r["month"], r["cell_id"], r["operator_id"])]
-            th = sum(x["hours"] for x in lst)
-            for x in lst:
-                b_i = min(nb - 1, int(np.searchsorted(edges[1:], x["ovh_torque"], side="right")))
-                B[i, b_i] += x["hours"] / th
-            B[i, nb] = r["ml_bar"]
-        def nll_b(coef):
-            lam = np.maximum((h / 1000.0) * (B @ coef), 1e-9)
-            return float(np.sum(lam - y * np.log(lam)))
-        res = minimize(nll_b, [3.0, 4.0, 8.0, 13.0, 20.0, 26.0, 0.8], bounds=[(0.1, 80.0)] * nb + [(0.0, 10.0)], method="L-BFGS-B")
-        coef = res.x
-        def pred_fn(r):
-            b_i = min(nb - 1, int(np.searchsorted(edges[1:], r["ovh_torque"], side="right")))
-            return float(coef[b_i] + coef[nb] * r["mass_load"])
-    else:
-        raise ValueError(mode)
-
-    out = {}
-    for c in CELLS:
-        cr = [r for r in eval_rows if r["cell_id"] == c]
-        th = sum(r["hours"] for r in cr)
-        te = sum(pred_fn(r) * r["hours"] / 1000.0 for r in cr)
-        out[c] = 1000.0 * te / max(th, 1e-9)
+def _flatten_s1(world, max_month=35, min_month=0, tau=None):
+    """Flatten daily shift records up to max_month; optionally recompute F_pre at given tau."""
+    w_l, h_l, y_l, st_l, lag_l, m_l, c_l, f_l = [], [], [], [], [], [], [], []
+    for rec in world["op_seqs"]:
+        f_seq = _compute_fatigue_series(rec["day_ords"], rec["w"], tau, 0.0) if tau is not None else None
+        mk = (rec["months"] >= min_month) & (rec["months"] <= max_month)
+        if not np.any(mk):
+            continue
+        w_l.append(rec["w"][mk])
+        h_l.append(rec["hours"][mk])
+        y_l.append(rec["incidents"][mk])
+        st_l.append(rec["streak"][mk])
+        lag_l.append(rec["lags"][mk])
+        m_l.append(rec["months"][mk])
+        c_l.append(np.full(int(np.sum(mk)), rec["cell_id"], dtype=object))
+        if f_seq is not None:
+            f_l.append(f_seq[mk])
+    out = dict(
+        w=np.concatenate(w_l), h=np.concatenate(h_l), y=np.concatenate(y_l),
+        streak=np.concatenate(st_l), lags=np.vstack(lag_l),
+        months=np.concatenate(m_l), cells=np.concatenate(c_l),
+    )
+    if tau is not None:
+        out["f_pre"] = np.concatenate(f_l)
     return out
 
 
-def eval_s1_shortcuts(world, max_month=35, target_rows=None):
-    """Shortcut / rival routes for Step 1."""
-    rows = [r for r in world["s1_op_month"] if r["month"] <= max_month]
-    eval_rows = world["s1_plan_2027"] if target_rows is None else target_rows
-    h = np.array([r["hours"] for r in rows], dtype=float)
-    ml = np.array([r["ml_bar"] for r in rows], dtype=float)
-    y = np.array([r["incidents"] for r in rows], dtype=float)
-
-    # 1. direct: trailing 12-month EHS MSD rate per cell
-    direct = {}
-    lo_m = max(0, max_month - 11)
-    for c in CELLS:
-        cr = [r for r in rows if r["cell_id"] == c and r["month"] >= lo_m]
-        direct[c] = 1000.0 * sum(r["incidents"] for r in cr) / sum(r["hours"] for r in cr)
-
-    # 2. rigorous: Part-mass / tonnage-only Poisson GLM (ignores operator anthropometry & 2027 fixtures!)
-    def nll_m(b):
-        lam = np.maximum((h / 1000.0) * (b[0] + b[1] * ml), 1e-9)
-        return float(np.sum(lam - y * np.log(lam)))
-    bm = minimize(nll_m, [3.0, 2.0], bounds=[(0.1, 30.0), (0.0, 20.0)], method="L-BFGS-B").x
-    rigorous = {}
-    for c in CELLS:
-        cr = [r for r in eval_rows if r["cell_id"] == c]
-        th = sum(r["hours"] for r in cr)
-        rigorous[c] = 1000.0 * sum((bm[0] + bm[1] * r["mass_load"]) * r["hours"] / 1000.0 for r in cr) / th
-
-    # 3. ofs (one-fact shortcut): Cell-average overhang max(0, mean_H - mean_S) ignoring individual pairing convexity!
-    # Fit cell-month regression on cell-average overhang torque, then apply to 2027 cell averages
-    cm_agg = {}
-    for r in world["s1_hist_rows"]:
-        if r["month"] <= max_month:
-            k = (r["cell_id"], r["month"])
-            g = cm_agg.setdefault(k, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
-            sk = world["sku_map"][r["part_sku"]]
-            uph = r["units"] / max(r["hours"], 1e-6)
-            g[0] += r["hours"]
-            g[1] += r["hours"] * r["eff_mh"]
-            g[2] += r["hours"] * r["shoulder"]
-            g[3] += r["hours"] * sk["part_mass_kg"]
-            g[4] += r["hours"] * sk["reach_depth_cm"]
-            g[5] += r["hours"] * uph
-            g[6] += r["hours"] * r["mass_load"]
-    cm_inc = {}
-    for r in rows:
-        k = (r["cell_id"], r["month"])
-        cm_inc[k] = cm_inc.get(k, 0) + r["incidents"]
-    hc, mlc, otc, yc = [], [], [], []
-    for k, g in cm_agg.items():
-        th = g[0]
-        ovh_bar = max(0.0, (g[1] - g[2]) / th)
-        ot_bar = ((ovh_bar / 10.0) ** 2) * ((g[3] / th) * ((g[4] / th) / 35.0)) * ((g[5] / th) / 4.0)
-        hc.append(th)
-        mlc.append(g[6] / th)
-        otc.append(ot_bar)
-        yc.append(cm_inc[k])
-    hc, mlc, otc, yc = map(np.array, (hc, mlc, otc, yc))
-    def nll_ofs(b):
-        lam = np.maximum((hc / 1000.0) * (b[0] + b[1] * mlc + b[2] * otc), 1e-9)
-        return float(np.sum(lam - yc * np.log(lam)))
-    bofs = minimize(nll_ofs, [2.5, 0.8, 0.2], bounds=[(0.1, 20.0), (0.0, 10.0), (0.0, 5.0)], method="L-BFGS-B").x
-    ofs = {}
-    for c in CELLS:
-        cr = [r for r in eval_rows if r["cell_id"] == c]
-        th = sum(r["hours"] for r in cr)
-        mh_bar = sum(r["hours"] * r["eff_mh"] for r in cr) / th
-        sh_bar = sum(r["hours"] * r["shoulder"] for r in cr) / th
-        ms_bar = sum(r["hours"] * r["mass"] for r in cr) / th
-        rc_bar = sum(r["hours"] * world["sku_map"][r["part_sku"]]["reach_depth_cm"] for r in cr) / th
-        uph_bar = sum(r["units"] for r in cr) / th
-        ml_bar = sum(r["hours"] * r["mass_load"] for r in cr) / th
-        ovh_bar = max(0.0, mh_bar - sh_bar)
-        ot_bar = ((ovh_bar / 10.0) ** 2) * (ms_bar * rc_bar / 35.0) * (uph_bar / 4.0)
-        ofs[c] = float(bofs[0] + bofs[1] * ml_bar + bofs[2] * ot_bar)
-
-    # 4. over: Flags ANY task with mount_height > 142 cm (ignoring operator shoulder height & fixture drops!)
-    hi_hist = np.array([r["w_hi142"] / r["hours"] for r in rows])
-    def nll_ov(b):
-        lam = np.maximum((h / 1000.0) * (b[0] + b[1] * hi_hist), 1e-9)
-        return float(np.sum(lam - y * np.log(lam)))
-    bov = minimize(nll_ov, [4.0, 8.0], bounds=[(0.1, 20.0), (0.0, 30.0)], method="L-BFGS-B").x
-    over = {}
-    for c in CELLS:
-        cr = [r for r in eval_rows if r["cell_id"] == c]
-        th = sum(r["hours"] for r in cr)
-        # Uses raw SKU mount_height_cm (ignoring 2027 fixture offset & shoulder height!)
-        hi_share = sum(r["hours"] * (1.0 if world["sku_map"][r["part_sku"]]["mount_height_cm"] > 142.0 else 0.0) for r in cr) / th
-        over[c] = float(bov[0] + bov[1] * hi_share)
-
-    # 5. cutoff: Drops low-mass SKUs (<5 kg) and scales by heavy-SKU share ignoring height/anthropometry
-    cutoff = {}
-    for c in CELLS:
-        cr = [r for r in eval_rows if r["cell_id"] == c]
-        th = sum(r["hours"] for r in cr)
-        hvy_share = sum(r["hours"] * (1.0 if r["mass"] >= 8.0 else 0.0) for r in cr) / th
-        cutoff[c] = float(4.2 + 9.2 * hvy_share)
-
-    return dict(direct=direct, rigorous=rigorous, ofs=ofs, over=over, cutoff=cutoff)
+def _plan_f_pre(plan_rec, tau, init_zero=False):
+    days = plan_rec["days"]
+    w = plan_rec["w"]
+    if init_zero:
+        return _compute_fatigue_series(days, w, tau, 0.0)
+    days_2y = np.concatenate([days, days + 365])
+    w_2y = np.concatenate([w, w])
+    return _compute_fatigue_series(days_2y, w_2y, tau, 0.0)[len(days):]
 
 
-# =============================================================================
-# BLIND ESTIMATORS FOR STEP 2 (COGNITIVE ASSEMBLY ERROR)
-# =============================================================================
+def fit_s1_blind(world, mode="golden", max_month=35):
+    """Blind Step 1 estimators for multi-day biomechanical fatigue carryover."""
+    min_m = 12 if mode == "recent_24m" else 0
 
-def _estimate_cell_attrition(world, mode="golden", max_month=35):
-    """Estimate cell-specific annual attrition q_c blindly from certs & badge logs <= max_month."""
-    # Active operators in the final observed month (max_month)
-    active_end = set(r["operator_id"] for r in world["s2_monthly"] if r["month"] == max_month)
-    # Observe each operator's last seen month in badge log <= max_month
-    last_seen = {}
-    first_seen = {}
-    op_cell = {}
-    for r in world["s2_monthly"]:
-        if r["month"] <= max_month:
-            oid = r["operator_id"]
-            op_cell[oid] = r["cell_id"]
-            if oid not in first_seen or r["month"] < first_seen[oid]:
-                first_seen[oid] = r["month"]
-            if oid not in last_seen or r["month"] > last_seen[oid]:
-                last_seen[oid] = r["month"]
+    def _fit_exp_poisson(tau_grid, power=2.0, log_link=False, nb=False):
+        best = (1e18, None, None)
+        for tau in tau_grid:
+            d = _flatten_s1(world, max_month=max_month, min_month=min_m, tau=tau)
+            h_k = d["h"] / 1000.0
+            w = d["w"]
+            fp = np.maximum(d["f_pre"], 0.0) ** power
+            y = d["y"].astype(float)
+            if log_link:
+                def nll(b):
+                    eta = np.clip(b[0] + b[1] * w + b[2] * d["f_pre"] + b[3] * (d["f_pre"] ** 2), -6.0, 6.0)
+                    mu = h_k * np.exp(eta)
+                    return float(np.sum(mu - y * np.log(np.maximum(mu, 1e-12))))
+                res = minimize(nll, [1.2, 0.6, 0.2, 1.5], method="BFGS")
+            elif nb:
+                def nll(b):
+                    lam = np.maximum(b[0] + b[1] * w + b[2] * fp, 1e-5)
+                    mu = h_k * lam
+                    r_nb = np.exp(b[3])
+                    return -float(np.sum(
+                        stats.nbinom.logpmf(y.astype(int), r_nb, r_nb / (r_nb + mu))
+                    ))
+                res = minimize(nll, [2.2, 3.5, 25.0, np.log(20.0)],
+                               bounds=[(0.1, 20.0), (0.0, 30.0), (0.0, 120.0), (np.log(2.0), np.log(500.0))],
+                               method="L-BFGS-B")
+            else:
+                def nll(b):
+                    lam = np.maximum(b[0] + b[1] * w + b[2] * fp, 1e-5)
+                    mu = h_k * lam
+                    return float(np.sum(mu - y * np.log(np.maximum(mu, 1e-12))))
+                res = minimize(nll, [2.2, 3.5, 25.0],
+                               bounds=[(0.1, 20.0), (0.0, 30.0), (0.0, 120.0)], method="L-BFGS-B")
+            if res.fun < best[0]:
+                best = (res.fun, float(tau), res.x.copy())
+        return best[1], best[2]
 
-    q_est = {}
-    for c in CELLS:
-        if mode == "badge_exit_km":
-            # Pure observed badge-log exit hazard over months [0..max_month-1]
-            op_months = 0
-            exits = 0
-            for oid, cid in op_cell.items():
-                if cid != c:
-                    continue
-                m0 = first_seen[oid]
-                m1 = last_seen[oid]
-                if m1 < max_month:
-                    # Observed exit after month m1
-                    op_months += (m1 - m0 + 1)
-                    exits += 1
-                else:
-                    op_months += (max_month - m0)
-            h_m = exits / max(op_months, 1)
-            q_est[c] = float(1.0 - np.exp(-12.0 * h_m))
+    tau_grid = [1.5, 1.9, 2.2, 2.5, 2.8, 3.2, 3.7]
 
-        elif mode == "recent_24m":
-            # Badge-log exit hazard over last 24 months [max_month-23 .. max_month]
-            lo = max(0, max_month - 23)
-            op_months = 0
-            exits = 0
-            for oid, cid in op_cell.items():
-                if cid != c:
-                    continue
-                m1 = last_seen[oid]
-                if m1 < lo:
-                    continue
-                m0 = max(lo, first_seen[oid])
-                if m1 < max_month:
-                    op_months += (m1 - m0 + 1)
-                    exits += 1
-                else:
-                    op_months += (max_month - m0)
-            h_m = exits / max(op_months, 1)
-            q_est[c] = float(1.0 - np.exp(-12.0 * h_m))
+    if mode in ("golden", "recent_24m", "init_zero_2027"):
+        tau_hat, beta = _fit_exp_poisson(tau_grid, power=2.0)
+        preds = {}
+        for c in CELLS:
+            pl = world["s1_plan_2027"][c]
+            fp = _plan_f_pre(pl, tau_hat, init_zero=(mode == "init_zero_2027"))
+            preds[c] = float(np.mean(beta[0] + beta[1] * pl["w"] + beta[2] * (fp ** 2)))
+        return preds, dict(tau=tau_hat, beta=beta.tolist())
 
+    if mode == "nb_mle":
+        tau_hat, beta = _fit_exp_poisson([1.8, 2.2, 2.5, 2.9, 3.4], power=2.0, nb=True)
+        preds = {c: float(np.mean(beta[0] + beta[1] * world["s1_plan_2027"][c]["w"]
+                                  + beta[2] * (_plan_f_pre(world["s1_plan_2027"][c], tau_hat) ** 2))) for c in CELLS}
+        return preds, dict(tau=tau_hat, beta=beta.tolist())
+
+    if mode == "log_poisson":
+        tau_hat, beta = _fit_exp_poisson([1.8, 2.2, 2.5, 2.9, 3.4], log_link=True)
+        preds = {}
+        for c in CELLS:
+            pl = world["s1_plan_2027"][c]
+            fp = _plan_f_pre(pl, tau_hat)
+            preds[c] = float(np.mean(np.exp(beta[0] + beta[1] * pl["w"] + beta[2] * fp + beta[3] * (fp ** 2))))
+        return preds, dict(tau=tau_hat, beta=beta.tolist())
+
+    if mode == "power_free":
+        best = (1e18, 2.5, 2.0, None)
+        for tau in [1.9, 2.3, 2.6, 3.0]:
+            for pw in [1.6, 1.8, 2.0, 2.2, 2.5]:
+                _, beta = _fit_exp_poisson([tau], power=pw)
+                d = _flatten_s1(world, max_month=max_month, tau=tau)
+                mu = (d["h"] / 1000.0) * np.maximum(beta[0] + beta[1] * d["w"] + beta[2] * (d["f_pre"] ** pw), 1e-5)
+                ll = float(np.sum(mu - d["y"] * np.log(np.maximum(mu, 1e-12))))
+                if ll < best[0]:
+                    best = (ll, tau, pw, beta)
+        _, tau_hat, pw_hat, beta = best
+        preds = {c: float(np.mean(beta[0] + beta[1] * world["s1_plan_2027"][c]["w"]
+                                  + beta[2] * (_plan_f_pre(world["s1_plan_2027"][c], tau_hat) ** pw_hat))) for c in CELLS}
+        return preds, dict(tau=tau_hat, power=pw_hat, beta=beta.tolist())
+
+    if mode == "dist_lag_7d":
+        # Non-parametric unconstrained 7-day distributed lag (zero exponential assumption!)
+        d = _flatten_s1(world, max_month=max_month, tau=None)
+        h_k = d["h"] / 1000.0
+        w = d["w"]
+        L = d["lags"]  # (N, 7)
+        y = d["y"].astype(float)
+        # Model: lam = b0 + b1*w + (sum_{j=1}^7 g_j * L_j)^2, with g_j >= 0
+        def nll(p):
+            b0, b1 = p[0], p[1]
+            g = p[2:]
+            f_lin = L @ g
+            lam = np.maximum(b0 + b1 * w + f_lin ** 2, 1e-5)
+            mu = h_k * lam
+            return float(np.sum(mu - y * np.log(np.maximum(mu, 1e-12))))
+        p0 = [2.2, 3.5, 3.5, 2.4, 1.6, 1.1, 0.7, 0.4, 0.2]
+        res = minimize(nll, p0, bounds=[(0.1, 20.0), (0.0, 30.0)] + [(0.0, 20.0)] * 7, method="L-BFGS-B")
+        p = res.x
+        preds = {}
+        for c in CELLS:
+            pl = world["s1_plan_2027"][c]
+            f_lin = pl["lags"] @ p[2:]
+            preds[c] = float(np.mean(p[0] + p[1] * pl["w"] + f_lin ** 2))
+        return preds, dict(params=p.tolist())
+
+    if mode in ("wls", "huber", "lad_l1"):
+        # Aggregate daily shifts into (cell, month) or (cell, quarter, prior_5d_load_bin) buckets for WLS/Huber/LAD
+        tau_hat, _ = _fit_exp_poisson([2.0, 2.5, 3.0], power=2.0)
+        d = _flatten_s1(world, max_month=max_month, tau=tau_hat)
+        # Group by (cell, quarter, f_pre_tertile) -> ~7*12*3 = 252 exposure-weighted observations
+        f_q = np.quantile(d["f_pre"], [0.33, 0.67])
+        grp_id = np.digitize(d["f_pre"], f_q)
+        X_rows, y_rows, w_rows = [], [], []
+        for c in CELLS:
+            mc = d["cells"] == c
+            for qtr in range(12):
+                mq = mc & (d["months"] // 3 == qtr)
+                for g in (0, 1, 2):
+                    mk = mq & (grp_id == g)
+                    if not np.any(mk):
+                        continue
+                    hh = float(np.sum(d["h"][mk]))
+                    if hh < 200.0:
+                        continue
+                    w_bar = float(np.sum(d["h"][mk] * d["w"][mk]) / hh)
+                    f2_bar = float(np.sum(d["h"][mk] * (d["f_pre"][mk] ** 2)) / hh)
+                    rate = 1000.0 * float(np.sum(d["y"][mk])) / hh
+                    X_rows.append([1.0, w_bar, f2_bar])
+                    y_rows.append(rate)
+                    w_rows.append(hh)
+        X = np.array(X_rows); y = np.array(y_rows); wt = np.array(w_rows)
+        if mode == "wls":
+            sw = np.sqrt(wt)
+            res = minimize(lambda b: float(np.sum(wt * (y - X @ b) ** 2)), [2.2, 3.5, 25.0],
+                           bounds=[(0.0, None)] * 3, method="L-BFGS-B")
+            beta = res.x
+        elif mode == "huber":
+            beta = _huber_irls(X, y, wt, nonneg=True)
         else:
-            # Survivor-cohort age-structure MLE against training_qualification_register_2026.csv!
-            # For every operator certified on cell c at cert_month < max_month:
-            #   exposure age dt_m = max_month - cert_month
-            #   survived = 1 if operator_id in active_end else 0
-            #   P(survived) = exp(-h_m * dt_m)
-            certs_c = [x for x in world["s2_certs"] if x["cell_id"] == c and x["cert_month"] < max_month]
-            dt = np.array([max_month - x["cert_month"] for x in certs_c], dtype=float)
-            surv = np.array([1.0 if x["operator_id"] in active_end else 0.0 for x in certs_c], dtype=float)
+            beta = _l1_linprog(X, y, wt, nonneg=True)
+        preds = {c: float(np.mean(beta[0] + beta[1] * world["s1_plan_2027"][c]["w"]
+                                  + beta[2] * (_plan_f_pre(world["s1_plan_2027"][c], tau_hat) ** 2))) for c in CELLS}
+        return preds, dict(tau=tau_hat, beta=beta.tolist())
 
-            def nll_h(log_h):
-                h_m = float(np.exp(log_h[0]))
-                p = np.clip(np.exp(-h_m * dt), 1e-9, 1.0 - 1e-9)
-                ll = np.sum(surv * np.log(p) + (1.0 - surv) * np.log(1.0 - p))
-                if mode == "joint_surv_exit":
-                    # Add observed badge-exit likelihood for departed operators
-                    for x in certs_c:
-                        oid = x["operator_id"]
-                        if oid not in active_end and oid in last_seen and last_seen[oid] >= 0:
-                            t_ex = max(1.0, float(last_seen[oid] - x["cert_month"]))
-                            ll += 0.25 * (np.log(max(h_m, 1e-9)) - h_m * t_ex)
-                return float(-ll)
+    if mode == "binned_2d":
+        # Pure non-parametric 2D lookup on (same-day mass tier x exponential fatigue stock decile) : ZERO quadratic curve!
+        tau_hat, _ = _fit_exp_poisson([2.0, 2.5, 3.0], power=2.0)
+        d = _flatten_s1(world, max_month=max_month, tau=tau_hat)
+        w = d["w"]
+        fp = d["f_pre"]
+        w_edges = [0.0, 0.22, 0.34, 9.9]
+        f_edges = [0.0] + [float(v) for v in np.quantile(fp[fp > 0], [0.20, 0.40, 0.60, 0.75, 0.88, 0.95])] + [9.9]
+        w_b = np.digitize(w, w_edges) - 1
+        f_b = np.digitize(fp, f_edges) - 1
+        n_fb = len(f_edges) - 1
+        tbl = {}
+        global_r = 1000.0 * float(np.sum(d["y"])) / float(np.sum(d["h"]))
+        for wi in range(3):
+            for fi in range(n_fb):
+                mk = (w_b == wi) & (f_b == fi)
+                if np.sum(d["h"][mk]) >= 400.0:
+                    tbl[(wi, fi)] = 1000.0 * float(np.sum(d["y"][mk])) / float(np.sum(d["h"][mk]))
+                else:
+                    mk_f = (f_b == fi)
+                    tbl[(wi, fi)] = (1000.0 * float(np.sum(d["y"][mk_f])) / float(np.sum(d["h"][mk_f]))
+                                     if np.sum(d["h"][mk_f]) > 0 else global_r)
+        preds = {}
+        for c in CELLS:
+            pl = world["s1_plan_2027"][c]
+            fp_p = _plan_f_pre(pl, tau_hat)
+            wb_p = np.digitize(pl["w"], w_edges) - 1
+            fb_p = np.digitize(fp_p, f_edges) - 1
+            preds[c] = float(np.mean([tbl[(int(wi), int(fi))] for wi, fi in zip(wb_p, fb_p)]))
+        return preds, dict(tau=tau_hat, bins=len(tbl))
 
-            res = minimize(nll_h, [np.log(0.015)], bounds=[(np.log(0.0005), np.log(0.25))], method="L-BFGS-B")
-            h_hat = float(np.exp(res.x[0]))
-            q_est[c] = float(1.0 - np.exp(-12.0 * h_hat))
-    return q_est
+    raise ValueError(mode)
 
 
-def _reconstruct_cum_shifts(world, max_month=35):
-    """Reconstruct operator cumulative cell-shifts blindly from cert_month + badge log <= max_month."""
-    spm = S2_TRUE["shifts_per_month"]
-    # Estimate monthly shift cadence directly from badge log!
-    rows = [r for r in world["s2_monthly"] if r["month"] <= max_month]
-    obs_spm = float(np.mean([r["shifts_worked"] for r in rows]))
+def eval_s1_shortcuts(world, max_month=35):
+    """Evaluate direct, rigorous (static single-shift), ofs (unweighted streak-only), over, and cutoff routes."""
+    d = _flatten_s1(world, max_month=max_month, tau=None)
+    h_k = d["h"] / 1000.0
+    y = d["y"].astype(float)
+    w = d["w"]
+    st = d["streak"]
 
-    # Sort by operator and month
-    by_op = {}
-    for r in rows:
-        by_op.setdefault(r["operator_id"], []).append(r)
+    # 1. Direct: trailing 12-month cell MSD rate
+    direct = {}
+    for c in CELLS:
+        mk = (d["cells"] == c) & (d["months"] >= max(0, max_month - 11))
+        direct[c] = 1000.0 * float(np.sum(y[mk])) / float(np.sum(d["h"][mk]))
 
-    enriched = []
-    end_roster = {c: [] for c in CELLS}
-    for oid, rlist in by_op.items():
-        rlist.sort(key=lambda x: x["month"])
-        cert_m = rlist[0]["cert_month"]
-        # Pre-2024 shifts accrued between cert_month and month 0
-        cum = max(0, -cert_m) * obs_spm
-        for r in rlist:
-            mid_n = cum + 0.5 * r["shifts_worked"]
-            enriched.append(dict(r, est_mid_n=mid_n))
-            cum += r["shifts_worked"]
-            if r["month"] == max_month:
-                end_roster[r["cell_id"]].append(cum)
-    return enriched, end_roster
+    # 2. Rigorous (static single-shift Poisson MLE on daily lifted mass w_t : ZERO multi-day carryover!)
+    res_stat = minimize(
+        lambda b: float(np.sum(h_k * np.maximum(b[0] + b[1] * w, 1e-5) - y * np.log(np.maximum(h_k * (b[0] + b[1] * w), 1e-12)))),
+        [3.0, 15.0], bounds=[(0.1, 30.0), (0.0, 80.0)], method="L-BFGS-B",
+    )
+    b_stat = res_stat.x
+    rigorous = {c: float(np.mean(b_stat[0] + b_stat[1] * world["s1_plan_2027"][c]["w"])) for c in CELLS}
+
+    # 3. One-fact shortcut (ofs_S1): told "consecutive shifts drive fatigue", fits Poisson rate per consecutive
+    #    streak day 1..6+ IGNORING daily lifted mass w_t and resetting to 0 on any 1-day rest!
+    st_cap = np.minimum(st, 6)
+    st_rates = {}
+    for s_val in range(1, 7):
+        mk = st_cap == s_val
+        st_rates[s_val] = 1000.0 * float(np.sum(y[mk])) / max(float(np.sum(d["h"][mk])), 1.0)
+    ofs = {c: float(np.mean([st_rates[min(int(sv), 6)] for sv in world["s1_plan_2027"][c]["streak"]])) for c in CELLS}
+
+    # 4. Over-correction (over_S1): applies peak heavy-block (streak>=4 & w>0.34) rate uniformly to ALL heavy-SKU cells!
+    mk_peak = (st >= 4) & (w > 0.34)
+    peak_heavy_r = 1000.0 * float(np.sum(y[mk_peak])) / max(float(np.sum(d["h"][mk_peak])), 1.0)
+    over = {c: (peak_heavy_r if CELL_META[c]["s1_w_target"] > 0.34 else direct[c]) for c in CELLS}
+
+    # 5. Cutoff shortcut (cutoff_S1): binary consecutive-streak >= 4 indicator (ignores mass & 3-on/1-off carryover!)
+    mk_hi = st >= 4
+    r_lo = 1000.0 * float(np.sum(y[~mk_hi])) / max(float(np.sum(d["h"][~mk_hi])), 1.0)
+    r_hi = 1000.0 * float(np.sum(y[mk_hi])) / max(float(np.sum(d["h"][mk_hi])), 1.0)
+    cutoff = {c: float(np.mean(np.where(world["s1_plan_2027"][c]["streak"] >= 4, r_hi, r_lo))) for c in CELLS}
+
+    return dict(direct=direct, rigorous=rigorous, ofs=ofs, over=over, cutoff=cutoff,
+                b_stat=b_stat.tolist(), st_rates=st_rates, r_lo=r_lo, r_hi=r_hi, peak_heavy_r=peak_heavy_r)
 
 
 def fit_s2_blind(world, mode="golden", max_month=35, target_seats=None):
-    """Blind Step 2 estimators: attrition + learning curve -> expected next-year error rate."""
-    enriched, end_roster = _reconstruct_cum_shifts(world, max_month=max_month)
-    q_est = _estimate_cell_attrition(world, mode=mode if mode in ("badge_exit_km", "joint_surv_exit", "recent_24m") else "golden", max_month=max_month)
+    """Blind Step 2 estimators: survivor-cohort cell attrition + operator learning curve."""
+    min_m = 12 if mode == "recent_24m" else 0
+    rows = [r for r in world["s2_monthly"] if min_m <= r["month"] <= max_month]
 
-    rows = enriched if mode != "recent_24m" else [r for r in enriched if r["month"] >= max(0, max_month - 23)]
-    n_mid = np.array([r["est_mid_n"] for r in rows], dtype=float)
-    h = np.array([r["hours"] for r in rows], dtype=float)
-    y = np.array([r["defects"] for r in rows], dtype=float)
+    # Estimate per-cell annual attrition q_c
+    surv_ops = {(r["cell_id"], r["operator_id"]) for r in world["s2_monthly"] if r["month"] == max_month}
+    q_hat = {}
+    for c in CELLS:
+        if mode == "badge_exit_km":
+            by_op = {}
+            for r in world["s2_monthly"]:
+                if r["cell_id"] == c and r["month"] <= max_month:
+                    by_op.setdefault(r["operator_id"], []).append(r["month"])
+            exits = sum(1 for ms in by_op.values() if max(ms) < max_month)
+            op_months = sum(len(ms) for ms in by_op.values())
+            p_m = exits / max(op_months, 1)
+            q_hat[c] = float(np.clip(1.0 - (1.0 - p_m) ** 12, 0.005, 0.85))
+        elif mode == "joint_surv_exit":
+            certs_c = [x for x in world["s2_certs"] if x["cell_id"] == c and x["cert_month"] <= max_month - 1]
+            ages = np.array([max_month - x["cert_month"] for x in certs_c], dtype=float)
+            alive = np.array([1.0 if (c, x["operator_id"]) in surv_ops else 0.0 for x in certs_c], dtype=float)
+            by_op = {}
+            for r in world["s2_monthly"]:
+                if r["cell_id"] == c and r["month"] <= max_month:
+                    by_op.setdefault(r["operator_id"], []).append(r["month"])
+            exits = sum(1 for ms in by_op.values() if max(ms) < max_month)
+            op_months = sum(len(ms) for ms in by_op.values())
 
-    if mode in ("golden", "badge_exit_km", "joint_surv_exit", "recent_24m"):
-        # Poisson MLE on exponential learning curve: a + b * exp(-N / tau)
-        def nll(p):
-            a, b, tau = p
-            lam = np.maximum((h / 1000.0) * (a + b * np.exp(-n_mid / tau)), 1e-9)
-            return float(np.sum(lam - y * np.log(lam)))
-        res = minimize(nll, [3.5, 24.0, 150.0], bounds=[(0.5, 15.0), (1.0, 60.0), (25.0, 450.0)], method="L-BFGS-B")
-        a, b, tau = res.x
-        rate_fn = lambda nv: a + b * np.exp(-nv / tau)
+            def nll_j(z):
+                p_m = 1.0 / (1.0 + np.exp(-z[0]))
+                s_p = np.clip((1.0 - p_m) ** ages, 1e-9, 1.0 - 1e-9)
+                ll_s = float(np.sum(alive * np.log(s_p) + (1.0 - alive) * np.log(1.0 - s_p)))
+                ll_e = exits * np.log(max(p_m, 1e-9)) + (op_months - exits) * np.log(max(1.0 - p_m, 1e-9))
+                return -(ll_s + ll_e)
 
-    elif mode == "power_curve":
-        # Wright power-law learning curve: a + b * (1 + N / c)^(-alpha)
-        def nll(p):
-            a, b, c_sc, alp = p
-            lam = np.maximum((h / 1000.0) * (a + b * (1.0 + n_mid / c_sc) ** (-alp)), 1e-9)
-            return float(np.sum(lam - y * np.log(lam)))
-        res = minimize(nll, [2.5, 26.0, 120.0, 1.4], bounds=[(0.2, 12.0), (1.0, 60.0), (15.0, 400.0), (0.3, 4.0)], method="L-BFGS-B")
-        a, b, c_sc, alp = res.x
-        rate_fn = lambda nv: a + b * (1.0 + nv / c_sc) ** (-alp)
-
-    elif mode in ("step_bins", "huber_curve", "lad_l1_curve"):
-        # Non-parametric empirical tenure bins (or robust curve fit through fine tenure bins)
-        edges = [0, 30, 60, 100, 150, 220, 320, 460, 700, 99999]
-        bin_mid, bin_r, bin_h = [], [], []
-        for i in range(len(edges) - 1):
-            mk = (n_mid >= edges[i]) & (n_mid < edges[i + 1])
-            if np.sum(h[mk]) > 0:
-                bin_mid.append(float(np.mean(n_mid[mk])))
-                bin_r.append(float(1000.0 * np.sum(y[mk]) / np.sum(h[mk])))
-                bin_h.append(float(np.sum(h[mk])))
-        if mode == "step_bins":
-            def rate_fn(nv):
-                idx = min(len(bin_r) - 1, int(np.searchsorted(edges[1:], nv, side="right")))
-                return bin_r[idx]
+            res = minimize(nll_j, [-3.0], method="BFGS")
+            p_m = 1.0 / (1.0 + np.exp(-res.x[0]))
+            q_hat[c] = float(np.clip(1.0 - (1.0 - p_m) ** 12, 0.005, 0.85))
         else:
-            bm = np.array(bin_mid)
-            br = np.array(bin_r)
-            bh = np.array(bin_h)
-            # Profile over tau with Huber or L1 linear solve for [a, b]
-            best = (1e18, None)
-            for tau_try in np.linspace(80.0, 260.0, 37):
-                Xb = np.column_stack([np.ones_like(bm), np.exp(-bm / tau_try)])
-                coef = _huber_irls(Xb, br, w=bh, nonneg=True) if mode == "huber_curve" else _l1_linprog(Xb, br, w=bh, nonneg=True)
-                pred = Xb @ coef
-                loss = float(np.sum(bh * np.abs(br - pred))) if mode == "lad_l1_curve" else float(np.sum(bh * (br - pred) ** 2))
-                if loss < best[0]:
-                    best = (loss, (coef[0], coef[1], tau_try))
-            a, b, tau = best[1]
-            rate_fn = lambda nv: a + b * np.exp(-nv / tau)
+            certs_c = [x for x in world["s2_certs"] if x["cell_id"] == c and x["cert_month"] <= max_month - 1]
+            ages = np.array([max_month - x["cert_month"] for x in certs_c], dtype=float)
+            alive = np.array([1.0 if (c, x["operator_id"]) in surv_ops else 0.0 for x in certs_c], dtype=float)
+
+            def nll_s(z):
+                p_m = 1.0 / (1.0 + np.exp(-z[0]))
+                s_p = np.clip((1.0 - p_m) ** ages, 1e-9, 1.0 - 1e-9)
+                return -float(np.sum(alive * np.log(s_p) + (1.0 - alive) * np.log(1.0 - s_p)))
+
+            res = minimize(nll_s, [-3.0], method="BFGS")
+            p_m = 1.0 / (1.0 + np.exp(-res.x[0]))
+            q_hat[c] = float(np.clip(1.0 - (1.0 - p_m) ** 12, 0.005, 0.85))
+
+    # Fit operator learning curve
+    mid_n = np.array([r["shifts_start"] + 0.5 * r["shifts_worked"] for r in rows], dtype=float)
+    hrs_k = np.array([r["hours"] / 1000.0 for r in rows], dtype=float)
+    defects = np.array([r["defects"] for r in rows], dtype=float)
+
+    rate_fn = None
+    ea, en, tau = 3.4, 27.0, 150.0
+    if mode in ("golden", "badge_exit_km", "joint_surv_exit", "recent_24m", "end_of_month_exit"):
+        def nll_lc(p):
+            lam = np.maximum(p[0] + p[1] * np.exp(-mid_n / p[2]), 1e-5)
+            mu = hrs_k * lam
+            return float(np.sum(mu - defects * np.log(np.maximum(mu, 1e-12))))
+        res = minimize(nll_lc, [3.4, 27.0, 150.0], bounds=[(0.2, 20.0), (1.0, 80.0), (25.0, 600.0)], method="L-BFGS-B")
+        ea, en, tau = res.x
+    elif mode == "power_curve":
+        def nll_pw(p):
+            lam = np.maximum(p[0] + p[1] * ((mid_n / p[2] + 1.0) ** (-p[3])), 1e-5)
+            mu = hrs_k * lam
+            return float(np.sum(mu - defects * np.log(np.maximum(mu, 1e-12))))
+        res = minimize(nll_pw, [2.5, 29.0, 110.0, 1.6], bounds=[(0.1, 20.0), (1.0, 80.0), (15.0, 500.0), (0.5, 5.0)], method="L-BFGS-B")
+        p0, p1, p2, p3 = res.x
+        rate_fn = lambda n_v: p0 + p1 * ((n_v / p2 + 1.0) ** (-p3))
+    elif mode == "step_bins":
+        edges = [0, 35, 75, 130, 210, 330, 500, 99999]
+        bin_r = []
+        for k in range(len(edges) - 1):
+            mk = (mid_n >= edges[k]) & (mid_n < edges[k + 1])
+            bin_r.append(float(np.sum(defects[mk]) / max(np.sum(hrs_k[mk]), 1e-6)))
+        rate_fn = lambda n_v: bin_r[min(int(np.searchsorted(edges[1:], n_v, side="right")), len(bin_r) - 1)]
+    elif mode in ("huber_curve", "lad_l1_curve"):
+        edges = np.array([0, 25, 55, 95, 145, 210, 300, 420, 600, 900, 99999], dtype=float)
+        xs, ys, ws = [], [], []
+        for k in range(len(edges) - 1):
+            mk = (mid_n >= edges[k]) & (mid_n < edges[k + 1])
+            if np.sum(hrs_k[mk]) > 5.0:
+                xs.append(float(np.sum(hrs_k[mk] * mid_n[mk]) / np.sum(hrs_k[mk])))
+                ys.append(float(np.sum(defects[mk]) / np.sum(hrs_k[mk])))
+                ws.append(float(np.sum(hrs_k[mk])))
+        xs = np.array(xs); ys = np.array(ys); ws = np.array(ws)
+        best = (1e18, None, 150.0)
+        for tc in np.linspace(90.0, 240.0, 31):
+            X = np.column_stack([np.ones_like(xs), np.exp(-xs / tc)])
+            beta = _huber_irls(X, ys, ws, nonneg=True) if mode == "huber_curve" else _l1_linprog(X, ys, ws, nonneg=True)
+            loss = float(np.sum(ws * np.abs(ys - X @ beta)))
+            if loss < best[0]:
+                best = (loss, beta, float(tc))
+        ea, en = best[1]; tau = best[2]
     else:
         raise ValueError(mode)
 
-    seats_map = {c: CELL_META[c]["s2_seats_2027"] for c in CELLS} if target_seats is None else target_seats
-    out = {}
+    roster_map = world["s2_dec2026_active"] if max_month == 35 else world["s2_dec2025_active"]
+    preds = {}
     for c in CELLS:
-        out[c] = _rollout_s2_expected(
-            dec_roster=end_roster[c],
-            seats_2027=seats_map[c],
-            q_annual=q_est[c],
-            err_asym=0.0, err_nov=0.0, tau_shifts=1.0,
-            rate_fn=rate_fn,
+        seats = target_seats[c] if target_seats is not None else CELL_META[c]["s2_seats_2027"]
+        spm_c = float(len(world["s1_plan_2027"][c]["days"]) / 12.0) if max_month == 35 else world["s2_cell_spm"][c]
+        preds[c] = _rollout_s2_expected(
+            dec_roster=[st["cum_shifts"] for st in roster_map[c]],
+            seats_2027=seats, q_annual=q_hat[c],
+            err_asym=ea, err_nov=en, tau_shifts=tau,
+            rate_fn=rate_fn, spm=spm_c,
+            exit_timing=("end" if mode == "end_of_month_exit" else "start"),
         )
-    return out, q_est
+    return preds, q_hat
 
 
 def eval_s2_shortcuts(world, max_month=35, target_seats=None):
-    """Shortcut / rival routes for Step 2."""
-    enriched, end_roster = _reconstruct_cum_shifts(world, max_month=max_month)
-    n_mid = np.array([r["est_mid_n"] for r in enriched], dtype=float)
-    h = np.array([r["hours"] for r in enriched], dtype=float)
-    y = np.array([r["defects"] for r in enriched], dtype=float)
-    seats_map = {c: CELL_META[c]["s2_seats_2027"] for c in CELLS} if target_seats is None else target_seats
+    rows = [r for r in world["s2_monthly"] if r["month"] <= max_month]
+    mid_n = np.array([r["shifts_start"] + 0.5 * r["shifts_worked"] for r in rows], dtype=float)
+    hrs_k = np.array([r["hours"] / 1000.0 for r in rows], dtype=float)
+    defects = np.array([r["defects"] for r in rows], dtype=float)
 
-    # Fit universal learning curve cleanly (so rigorous/ofs/over differ ONLY in how they treat attrition!)
-    def nll(p):
-        a, b, tau = p
-        lam = np.maximum((h / 1000.0) * (a + b * np.exp(-n_mid / tau)), 1e-9)
-        return float(np.sum(lam - y * np.log(lam)))
-    a, b, tau = minimize(nll, [3.5, 24.0, 150.0], bounds=[(0.5, 15.0), (1.0, 60.0), (25.0, 450.0)], method="L-BFGS-B").x
-    rate_fn = lambda nv: a + b * np.exp(-nv / tau)
+    res = minimize(
+        lambda p: float(np.sum(hrs_k * np.maximum(p[0] + p[1] * np.exp(-mid_n / p[2]), 1e-5)
+                               - defects * np.log(np.maximum(hrs_k * (p[0] + p[1] * np.exp(-mid_n / p[2])), 1e-12)))),
+        [3.4, 27.0, 150.0], bounds=[(0.2, 20.0), (1.0, 80.0), (25.0, 600.0)], method="L-BFGS-B",
+    )
+    ea, en, tau = res.x
 
-    # 1. direct: trailing 12-month QA defect rate per cell
-    lo_m = max(0, max_month - 11)
-    direct = {}
+    # Pooled plant-wide attrition (ignores cell-specific variation -> ofs_S2!)
+    surv_ops = {(r["cell_id"], r["operator_id"]) for r in world["s2_monthly"] if r["month"] == max_month}
+    certs_all = [x for x in world["s2_certs"] if x["cert_month"] <= max_month - 1]
+    ages = np.array([max_month - x["cert_month"] for x in certs_all], dtype=float)
+    alive = np.array([1.0 if (x["cell_id"], x["operator_id"]) in surv_ops else 0.0 for x in certs_all], dtype=float)
+    res_q = minimize(
+        lambda z: -float(np.sum(alive * np.log(np.clip((1.0 - 1.0 / (1.0 + np.exp(-z[0]))) ** ages, 1e-9, 1 - 1e-9))
+                                + (1.0 - alive) * np.log(np.clip(1.0 - (1.0 - 1.0 / (1.0 + np.exp(-z[0]))) ** ages, 1e-9, 1 - 1e-9)))),
+        [-3.0], method="BFGS",
+    )
+    q_pool = float(1.0 - (1.0 - 1.0 / (1.0 + np.exp(-res_q.x[0]))) ** 12)
+
+    # Cutoff novice/veteran binary rate (N < 120 vs >= 120, zero attrition)
+    r_nov = float(np.sum(defects[mid_n < 120.0]) / max(np.sum(hrs_k[mid_n < 120.0]), 1e-6))
+    r_vet = float(np.sum(defects[mid_n >= 120.0]) / max(np.sum(hrs_k[mid_n >= 120.0]), 1e-6))
+
+    roster_map = world["s2_dec2026_active"] if max_month == 35 else world["s2_dec2025_active"]
+    out = {k: {} for k in ("direct", "rigorous", "ofs", "over", "cutoff")}
     for c in CELLS:
-        cr = [r for r in enriched if r["cell_id"] == c and r["month"] >= lo_m]
-        direct[c] = 1000.0 * sum(r["defects"] for r in cr) / sum(r["hours"] for r in cr)
-
-    # 2. rigorous: Fits learning curve + adds net 2027 expansion novices, ages Dec-2026 active roster forward with 0% attrition!
-    rigorous = {
-        c: _rollout_s2_expected(end_roster[c], seats_map[c], 0.0, 0.0, 0.0, 1.0, rate_fn=rate_fn)
-        for c in CELLS
-    }
-
-    # 3. ofs (one-fact shortcut): Fits learning curve + applies flat plant-wide pooled survivor attrition across all cells!
-    active_end = set(r["operator_id"] for r in world["s2_monthly"] if r["month"] == max_month)
-    certs_all = [x for x in world["s2_certs"] if x["cert_month"] < max_month]
-    dt_all = np.array([max_month - x["cert_month"] for x in certs_all], dtype=float)
-    sv_all = np.array([1.0 if x["operator_id"] in active_end else 0.0 for x in certs_all], dtype=float)
-    def nll_pool(lh):
-        hm = float(np.exp(lh[0]))
-        p = np.clip(np.exp(-hm * dt_all), 1e-9, 1.0 - 1e-9)
-        return float(-np.sum(sv_all * np.log(p) + (1.0 - sv_all) * np.log(1.0 - p)))
-    hm_pool = float(np.exp(minimize(nll_pool, [np.log(0.015)], bounds=[(np.log(0.001), np.log(0.2))], method="L-BFGS-B").x[0]))
-    q_pool = float(1.0 - np.exp(-12.0 * hm_pool))
-    ofs = {
-        c: _rollout_s2_expected(end_roster[c], seats_map[c], q_pool, 0.0, 0.0, 1.0, rate_fn=rate_fn)
-        for c in CELLS
-    }
-
-    # 4. over: Applies worst-cell attrition (~48%) uniformly across all cells (over-corrects HYDR-06 & GEAR-04!)
-    _, q_cell = fit_s2_blind(world, "golden", max_month=max_month, target_seats=seats_map)
-    q_max = max(q_cell.values())
-    over = {
-        c: _rollout_s2_expected(end_roster[c], seats_map[c], q_max, 0.0, 0.0, 1.0, rate_fn=rate_fn)
-        for c in CELLS
-    }
-
-    # 5. cutoff: Static snapshot of Dec-2026 active tenure distribution (no aging, no attrition, no expansion rollout!)
-    cutoff = {
-        c: float(np.mean([rate_fn(nv) for nv in end_roster[c]]))
-        for c in CELLS
-    }
-    return dict(direct=direct, rigorous=rigorous, ofs=ofs, over=over, cutoff=cutoff), q_pool
+        seats = target_seats[c] if target_seats is not None else CELL_META[c]["s2_seats_2027"]
+        spm_c = float(len(world["s1_plan_2027"][c]["days"]) / 12.0) if max_month == 35 else world["s2_cell_spm"][c]
+        r_trail = [r for r in rows if r["cell_id"] == c and r["month"] >= max(0, max_month - 11)]
+        out["direct"][c] = 1000.0 * sum(r["defects"] for r in r_trail) / sum(r["hours"] for r in r_trail)
+        dec_r = [st["cum_shifts"] for st in roster_map[c]]
+        # Rigorous: exact mistake BOTH v2 platform runs made (fits learning curve, zero ongoing 2027 attrition!)
+        out["rigorous"][c] = _rollout_s2_expected(dec_r, seats, 0.0, ea, en, tau, spm=spm_c)
+        # One-fact shortcut: plant-wide pooled attrition q_pool applied to every cell!
+        out["ofs"][c] = _rollout_s2_expected(dec_r, seats, q_pool, ea, en, tau, spm=spm_c)
+        # Over-correction: applies ACTU-03 high attrition (~52%) uniformly across all cells!
+        out["over"][c] = _rollout_s2_expected(dec_r, seats, 0.52, ea, en, tau, spm=spm_c)
+        # Cutoff: binary novice/veteran rate with zero ongoing attrition
+        out["cutoff"][c] = _rollout_s2_expected(dec_r, seats, 0.0, ea, en, tau,
+                                                rate_fn=lambda n_v: r_nov if n_v < 120.0 else r_vet, spm=spm_c)
+    return out, q_pool
 
 
-# =============================================================================
-# BLIND ESTIMATORS FOR STEP 3 (TOOLING VIBRATION & RETROFIT SLIPPAGE)
-# =============================================================================
-
-def fit_s3_blind(world, mode="golden", max_year=2026, max_month=35):
-    """Blind Step 3 estimators: legacy/DC hazard + interlock x PLC commissioning slippage."""
-    t_rows = [r for r in world["s3_tool_monthly"] if r["month"] <= max_month]
-    if mode == "recent_36m":
-        p_rows = [p for p in world["s3_retrofits"] if p["actual_year"] <= max_year and p["actual_year"] >= max_year - 2]
+def fit_s3_blind(world, mode="golden", asof_year=2026):
+    """Blind Step 3 right-censored survival estimators for replace-on-removal DC nutrunner conversion."""
+    # Extract event hours (ev_u) and right-censored hours (ce_u) as of end of asof_year
+    if asof_year == 2026:
+        ev_u = np.array([r["life_hours"] for r in world["s3_removals"]
+                         if (mode != "recent_36m" or r["removal_year"] >= 2024)], dtype=float)
+        ce_u = np.array([t["cum_hours"] for t in world["s3_active_fleet"]
+                         if t["tool_generation"] == "LEGACY_PNEUMATIC"], dtype=float)
     else:
-        p_rows = [p for p in world["s3_retrofits"] if p["actual_year"] <= max_year]
+        # Cut strictly at 2025-12-31 for F3 out-of-time 2026 validation!
+        ev_u = np.array([r["life_hours"] for r in world["s3_removals"] if r["removal_yr_ago"] >= 1.0], dtype=float)
+        # Right-censored on 2025-12-31: tools installed before 2026-01-01 that either survived into 2026 or failed in 2026
+        ce_list = []
+        for t in world["s3_active_fleet"]:
+            if t["tool_generation"] == "LEGACY_PNEUMATIC" and t["u_end2025"] is not None and t["u_end2025"] > 0:
+                ce_list.append(t["u_end2025"])
+        for r in world["s3_removals"]:
+            if r["removal_yr_ago"] < 1.0 and r["install_yr_ago"] > 1.0:
+                ce_list.append((r["install_yr_ago"] - 1.0) * r["duty_h_yr"])
+        ce_u = np.array(ce_list, dtype=float)
 
-    # Estimate empirical legacy & DC nutrunner vibration incident rates per 1,000 hrs
-    r_leg = 1000.0 * sum(r["legacy_incidents"] for r in t_rows) / sum(r["legacy_hours"] for r in t_rows)
-    r_dc = 1000.0 * sum(r["dc_incidents"] for r in t_rows) / sum(r["dc_hours"] for r in t_rows)
+    # Fit pooled legacy vs DC incident rates from historical monthly tooling exposure (2024..asof_year)
+    max_m = 35 if asof_year == 2026 else 23
+    tm = [r for r in world["s3_tool_monthly"] if r["month"] <= max_m]
+    r_leg = 1000.0 * sum(r["legacy_incidents"] for r in tm) / sum(r["legacy_hours"] for r in tm)
+    r_dc = 1000.0 * sum(r["dc_incidents"] for r in tm) / sum(r["dc_hours"] for r in tm)
+    cell_r_leg, cell_r_dc = {}, {}
+    if mode == "eb_cell_rates":
+        for c in CELLS:
+            tc = [r for r in tm if r["cell_id"] == c]
+            hl = sum(r["legacy_hours"] for r in tc)
+            il = sum(r["legacy_incidents"] for r in tc)
+            hd = sum(r["dc_hours"] for r in tc)
+            id_ = sum(r["dc_incidents"] for r in tc)
+            # Empirical Bayes shrinkage toward plant rates (prior weight = 60k hrs)
+            cell_r_leg[c] = 1000.0 * (il + 60.0 * r_leg) / (hl + 60000.0)
+            cell_r_dc[c] = 1000.0 * (id_ + 60.0 * r_dc) / (hd + 60000.0)
+    else:
+        for c in CELLS:
+            cell_r_leg[c] = r_leg
+            cell_r_dc[c] = r_dc
 
-    inter = np.array([p["interlock"] for p in p_rows], dtype=float)
-    plc = np.array([p["plc_steps"] for p in p_rows], dtype=float)
-    slip = np.array([p["slip_mo"] for p in p_rows], dtype=float)
-    X = np.column_stack([np.ones(len(p_rows)), inter, plc, inter * plc])
-
-    if mode in ("golden", "recent_36m"):
-        coef, *_ = np.linalg.lstsq(X, slip, rcond=None)
-        pred_slip = lambda ret: float(max(0.0, coef[0] + coef[1] * ret["interlock"] + coef[2] * ret["plc_steps"] + coef[3] * ret["interlock"] * ret["plc_steps"]))
-
-    elif mode == "log_ols":
-        # Log-linear OLS + Duan smearing estimator
-        ly = np.log(np.maximum(slip, 0.05))
-        coef, *_ = np.linalg.lstsq(X, ly, rcond=None)
-        smear = float(np.mean(np.exp(ly - X @ coef)))
-        pred_slip = lambda ret: float(smear * np.exp(coef[0] + coef[1] * ret["interlock"] + coef[2] * ret["plc_steps"] + coef[3] * ret["interlock"] * ret["plc_steps"]))
-
-    elif mode == "huber":
-        coef = _huber_irls(X, slip, nonneg=False)
-        pred_slip = lambda ret: float(max(0.0, coef[0] + coef[1] * ret["interlock"] + coef[2] * ret["plc_steps"] + coef[3] * ret["interlock"] * ret["plc_steps"]))
-
-    elif mode == "lad_l1":
-        coef = _l1_linprog(X, slip, nonneg=False)
-        pred_slip = lambda ret: float(max(0.0, coef[0] + coef[1] * ret["interlock"] + coef[2] * ret["plc_steps"] + coef[3] * ret["interlock"] * ret["plc_steps"]))
-
-    elif mode == "gamma_glm":
-        # Gamma GLM with identity link (deviance minimization)
-        def g_dev(b):
-            mu = np.maximum(X @ b, 0.05)
-            return float(2.0 * np.sum((slip - mu) / mu - np.log(slip / mu)))
-        res = minimize(g_dev, [0.5, 1.5, 0.05, 1.4], method="Nelder-Mead")
-        coef = res.x
-        pred_slip = lambda ret: float(max(0.0, coef[0] + coef[1] * ret["interlock"] + coef[2] * ret["plc_steps"] + coef[3] * ret["interlock"] * ret["plc_steps"]))
-
-    elif mode == "stratum_mean":
-        # Exact non-parametric empirical mean in each (interlock, plc_steps) stratum!
-        by_st = {}
-        for p in p_rows:
-            by_st.setdefault((p["interlock"], p["plc_steps"]), []).append(p["slip_mo"])
-        pred_slip = lambda ret: float(np.mean(by_st[(ret["interlock"], ret["plc_steps"])]))
-
-    elif mode == "full_covariates":
-        # Includes distractor covariates (work_type, vendor_tier, capex_ksek) alongside interlock x plc_steps
-        wt_dc = np.array([1.0 if p["work_type"] == "DC_NUTRUNNER_LINE" else 0.0 for p in p_rows])
-        wt_pn = np.array([1.0 if p["work_type"] == "PNEUMATIC_SWAP" else 0.0 for p in p_rows])
-        vt1 = np.array([1.0 if p["vendor_tier"] == "TIER_1" else 0.0 for p in p_rows])
-        cap = np.array([p["capex_ksek"] / 1000.0 for p in p_rows])
-        Xf = np.column_stack([X, wt_dc, wt_pn, vt1, cap])
-        coef, *_ = np.linalg.lstsq(Xf, slip, rcond=None)
-        def pred_slip(ret):
-            row = np.array([
-                1.0, ret["interlock"], ret["plc_steps"], ret["interlock"] * ret["plc_steps"],
-                1.0 if ret["work_type"] == "DC_NUTRUNNER_LINE" else 0.0,
-                1.0 if ret["work_type"] == "PNEUMATIC_SWAP" else 0.0,
-                1.0 if ret["vendor_tier"] == "TIER_1" else 0.0,
-                ret["capex_ksek"] / 1000.0,
-            ])
-            return float(max(0.0, row @ coef))
+    # Build survival function S(u)
+    meta = dict(r_leg=r_leg, r_dc=r_dc)
+    if mode in ("golden", "eb_cell_rates", "recent_36m"):
+        def nll_wb(p):
+            k, eta = np.exp(p[0]), np.exp(p[1])
+            ll1 = np.sum(np.log(k) - k * np.log(eta) + (k - 1.0) * np.log(ev_u) - (ev_u / eta) ** k)
+            ll0 = np.sum(-(ce_u / eta) ** k)
+            return -float(ll1 + ll0)
+        kc, etac = np.exp(minimize(nll_wb, [np.log(3.5), np.log(3600.0)], method="Nelder-Mead").x)
+        sf_fn = lambda u: np.exp(-((np.maximum(u, 0.0) / etac) ** kc))
+        meta.update(k=float(kc), eta=float(etac))
+    elif mode == "gamma_surv":
+        def nll_gm(p):
+            a, sc = np.exp(p[0]), np.exp(p[1])
+            return -float(np.sum(stats.gamma.logpdf(ev_u, a, scale=sc)) + np.sum(stats.gamma.logsf(ce_u, a, scale=sc)))
+        ag, scg = np.exp(minimize(nll_gm, [np.log(10.0), np.log(350.0)], method="Nelder-Mead").x)
+        sf_fn = lambda u: stats.gamma.sf(u, ag, scale=scg)
+        meta.update(a=float(ag), scale=float(scg))
+    elif mode == "lognormal_surv":
+        def nll_ln(p):
+            mu, sig = p[0], np.exp(p[1])
+            return -float(np.sum(stats.lognorm.logpdf(ev_u, s=sig, scale=np.exp(mu)))
+                          + np.sum(stats.lognorm.logsf(ce_u, s=sig, scale=np.exp(mu))))
+        res = minimize(nll_ln, [np.log(3500.0), np.log(0.30)], method="Nelder-Mead")
+        muln, sigln = float(res.x[0]), float(np.exp(res.x[1]))
+        sf_fn = lambda u: stats.lognorm.sf(u, s=sigln, scale=np.exp(muln))
+        meta.update(mu=muln, sig=sigln)
+    elif mode == "loglogistic_surv":
+        def nll_ll(p):
+            beta, alpha = np.exp(p[0]), np.exp(p[1])
+            z1 = (ev_u / alpha) ** beta
+            z0 = (ce_u / alpha) ** beta
+            ll1 = np.sum(np.log(beta / alpha) + (beta - 1.0) * np.log(ev_u / alpha) - 2.0 * np.log1p(z1))
+            ll0 = np.sum(-np.log1p(z0))
+            return -float(ll1 + ll0)
+        bl, al = np.exp(minimize(nll_ll, [np.log(4.0), np.log(3400.0)], method="Nelder-Mead").x)
+        sf_fn = lambda u: 1.0 / (1.0 + (np.maximum(u, 0.0) / al) ** bl)
+        meta.update(beta=float(bl), alpha=float(al))
+    elif mode in ("kaplan_meier", "nelson_aalen"):
+        all_t = np.concatenate([ev_u, ce_u])
+        all_e = np.concatenate([np.ones(len(ev_u)), np.zeros(len(ce_u))])
+        order = np.argsort(all_t)
+        all_t, all_e = all_t[order], all_e[order]
+        ts, ss = [0.0], [1.0]
+        n_risk, s_cur, h_cur, idx = len(all_t), 1.0, 0.0, 0
+        while idx < len(all_t):
+            tv = all_t[idx]
+            d_cnt = c_cnt = 0
+            while idx < len(all_t) and all_t[idx] == tv:
+                if all_e[idx] == 1:
+                    d_cnt += 1
+                else:
+                    c_cnt += 1
+                idx += 1
+            if d_cnt > 0:
+                if mode == "kaplan_meier":
+                    s_cur *= max(1.0 - d_cnt / n_risk, 1e-6)
+                else:
+                    h_cur += d_cnt / n_risk
+                    s_cur = float(np.exp(-h_cur))
+                ts.append(float(tv)); ss.append(float(s_cur))
+            n_risk -= (d_cnt + c_cnt)
+        ts_a, ss_a = np.array(ts), np.array(ss)
+        # Tail decay rate estimated from last quartile hazard
+        tail_lam = max(0.0005, float(-np.log(max(ss_a[-1], 1e-5)) / max(ts_a[-1], 1000.0)) * 2.5)
+        def sf_fn(u):
+            u_a = np.asarray(u, dtype=float)
+            pos = np.clip(np.searchsorted(ts_a, u_a, side="right") - 1, 0, len(ss_a) - 1)
+            s_v = ss_a[pos]
+            return np.where(u_a > ts_a[-1], s_v * np.exp(-tail_lam * (u_a - ts_a[-1])), s_v)
+    elif mode == "piecewise_exp":
+        # Non-parametric piecewise-constant hazard across 750-hour intervals
+        knots = np.array([0.0, 1200.0, 2000.0, 2800.0, 3600.0, 4400.0, 12000.0])
+        n_bins = len(knots) - 1
+        d_b = np.zeros(n_bins); e_b = np.zeros(n_bins)
+        for u in ev_u:
+            for k in range(n_bins):
+                if u > knots[k]:
+                    e_b[k] += min(u, knots[k + 1]) - knots[k]
+                if knots[k] < u <= knots[k + 1]:
+                    d_b[k] += 1.0
+        for u in ce_u:
+            for k in range(n_bins):
+                if u > knots[k]:
+                    e_b[k] += min(u, knots[k + 1]) - knots[k]
+        # Mild smoothing for last bin if sparse
+        h_b = np.array([(d_b[k] + 0.15) / max(e_b[k] + 150.0, 1.0) for k in range(n_bins)])
+        h_b[-1] = max(h_b[-1], h_b[-2] * 1.15)
+        def sf_fn(u):
+            u_a = np.asarray(u, dtype=float)
+            ch = np.zeros_like(u_a)
+            for k in range(n_bins):
+                dur = np.clip(u_a - knots[k], 0.0, knots[k + 1] - knots[k])
+                ch += h_b[k] * dur
+            return np.exp(-ch)
     else:
         raise ValueError(mode)
 
-    out = {}
-    slips = {}
+    def _fleg(u0, du):
+        grid = np.linspace(0.0, float(du), 160)
+        s0 = max(float(sf_fn(np.array([float(u0)]))[0]), 1e-9)
+        su = sf_fn(float(u0) + grid)
+        return float(np.trapezoid(np.minimum(1.0, su / s0), grid) / max(float(du), 1e-9))
+
+    preds = {}
+    leg_shares = {}
     for c in CELLS:
-        cm = CELL_META[c]
-        ret = cm["s3_retrofit_2027"]
-        if ret is None:
-            leg_frac = cm["s3_legacy_2027_fixed"]
-        else:
-            s_mo = pred_slip(ret)
-            slips[c] = s_mo
-            leg_frac = float(np.clip((ret["planned_doy"] + s_mo * 30.4375) / 365.0, 0.0, 1.0))
-        out[c] = leg_frac * r_leg + (1.0 - leg_frac) * r_dc
-    return out, dict(r_legacy=r_leg, r_dc=r_dc, slips=slips, pred_slip=pred_slip)
+        tools_c = [t for t in world["s3_active_fleet"] if t["cell_id"] == c]
+        f_tot = 0.0
+        for t in tools_c:
+            if t["tool_generation"] == "LEGACY_PNEUMATIC":
+                f_tot += _fleg(t["cum_hours"], t["duty_2027"])
+        f_leg = f_tot / max(len(tools_c), 1)
+        leg_shares[c] = f_leg
+        preds[c] = f_leg * cell_r_leg[c] + (1.0 - f_leg) * cell_r_dc[c]
+    meta["sf_fn"] = sf_fn
+    meta["leg_shares"] = leg_shares
+    return preds, meta
 
 
-def eval_s3_shortcuts(world, max_year=2026, max_month=35):
-    """Shortcut / rival routes for Step 3."""
-    t_rows = [r for r in world["s3_tool_monthly"] if r["month"] <= max_month]
-    p_rows = [p for p in world["s3_retrofits"] if p["actual_year"] <= max_year]
-    r_leg = 1000.0 * sum(r["legacy_incidents"] for r in t_rows) / sum(r["legacy_hours"] for r in t_rows)
-    r_dc = 1000.0 * sum(r["dc_incidents"] for r in t_rows) / sum(r["dc_hours"] for r in t_rows)
+def eval_s3_shortcuts(world, asof_year=2026):
+    """Evaluate direct (2026 trailing), rigorous (const-hazard exp), ofs (uncensored Weibull), over (instant DC), cutoff."""
+    if asof_year == 2026:
+        ev_u = np.array([r["life_hours"] for r in world["s3_removals"]], dtype=float)
+        ce_u = np.array([t["cum_hours"] for t in world["s3_active_fleet"] if t["tool_generation"] == "LEGACY_PNEUMATIC"], dtype=float)
+        max_m = 35
+    else:
+        ev_u = np.array([r["life_hours"] for r in world["s3_removals"] if r["removal_yr_ago"] >= 1.0], dtype=float)
+        ce_list = [t["u_end2025"] for t in world["s3_active_fleet"]
+                   if t["tool_generation"] == "LEGACY_PNEUMATIC" and t["u_end2025"] is not None and t["u_end2025"] > 0]
+        for r in world["s3_removals"]:
+            if r["removal_yr_ago"] < 1.0 and r["install_yr_ago"] > 1.0:
+                ce_list.append((r["install_yr_ago"] - 1.0) * r["duty_h_yr"])
+        ce_u = np.array(ce_list, dtype=float)
+        max_m = 23
 
-    mean_all = float(np.mean([p["slip_mo"] for p in p_rows]))
-    wt_means = {}
-    for wt in set(p["work_type"] for p in p_rows):
-        wt_means[wt] = float(np.mean([p["slip_mo"] for p in p_rows if p["work_type"] == wt]))
+    tm = [r for r in world["s3_tool_monthly"] if r["month"] <= max_m]
+    r_leg = 1000.0 * sum(r["legacy_incidents"] for r in tm) / sum(r["legacy_hours"] for r in tm)
+    r_dc = 1000.0 * sum(r["dc_incidents"] for r in tm) / sum(r["dc_hours"] for r in tm)
 
-    def _apply(slip_fn):
-        res = {}
-        for c in CELLS:
-            cm = CELL_META[c]
-            ret = cm["s3_retrofit_2027"]
-            if ret is None:
-                leg_frac = cm["s3_legacy_2027_fixed"]
-            else:
-                s_mo = slip_fn(ret)
-                leg_frac = float(np.clip((ret["planned_doy"] + s_mo * 30.4375) / 365.0, 0.0, 1.0))
-            res[c] = leg_frac * r_leg + (1.0 - leg_frac) * r_dc
-        return res
+    # Constant-hazard exponential removal rate (rigorous standard: total removals / total legacy operating hours!)
+    lam_const = float(len(ev_u) / (np.sum(ev_u) + np.sum(ce_u)))
 
-    # 1. direct: planned commission dates (0 slip!)
-    direct = _apply(lambda ret: 0.0)
-    # 2. rigorous: uniform plant-wide mean historical slip (~2.8 mo)
-    rigorous = _apply(lambda ret: mean_all)
-    # 3. ofs (one-fact shortcut): work_type mean slip (DC_NUTRUNNER_LINE average, ignoring interlock & PLC steps!)
-    ofs = _apply(lambda ret: wt_means[ret["work_type"]])
-    # 4. over: ignores 2027 planned retrofits completely (keeps 2026 legacy share = 100% on SEAL-07 & SENS-05!)
-    over = _apply(lambda ret: 12.0)
-    # 5. cutoff: flat 6.0-month slip buffer across all planned retrofits
-    cutoff = _apply(lambda ret: 6.0)
-    return dict(direct=direct, rigorous=rigorous, ofs=ofs, over=over, cutoff=cutoff), dict(mean_all=mean_all, wt_means=wt_means)
+    # Uncensored complete-cases Weibull MLE (ofs_S3: fits Weibull to removal log ONLY, dropping right-censored active tools!)
+    def nll_unc(p):
+        k, eta = np.exp(p[0]), np.exp(p[1])
+        return -float(np.sum(np.log(k) - k * np.log(eta) + (k - 1.0) * np.log(ev_u) - (ev_u / eta) ** k))
+    ku, etau = np.exp(minimize(nll_unc, [np.log(3.0), np.log(2500.0)], method="Nelder-Mead").x)
 
+    # Deterministic mean-failure-hours age cutoff (cutoff_S3)
+    mean_fail_u = float(np.mean(ev_u))
 
-# =============================================================================
-# NATIVE-UNIT 2026 FALSIFICATION CHECKS (F1, F2, F3 — ZERO 2027 TARGET OBSERVED!)
-# =============================================================================
+    out = {k: {} for k in ("direct", "rigorous", "ofs", "over", "cutoff")}
+    for c in CELLS:
+        # Direct: trailing 12m observed cell vibration rate (ignores 2027 replace-on-removal!)
+        tc = [r for r in tm if r["cell_id"] == c and r["month"] >= max(0, max_m - 11)]
+        out["direct"][c] = 1000.0 * sum(r["total_incidents"] for r in tc) / sum(r["total_hours"] for r in tc)
+
+        tools_c = [t for t in world["s3_active_fleet"] if t["cell_id"] == c]
+        nt = len(tools_c)
+        f_exp = f_unc = f_cut = 0.0
+        for t in tools_c:
+            if t["tool_generation"] == "LEGACY_PNEUMATIC":
+                du = t["duty_2027"]
+                u0 = t["cum_hours"]
+                f_exp += (1.0 - np.exp(-lam_const * du)) / (lam_const * du)
+                f_unc += _weib_fleg(u0, du, ku, etau)
+                f_cut += float(np.clip((mean_fail_u - u0) / du, 0.0, 1.0))
+        out["rigorous"][c] = (f_exp / nt) * r_leg + (1.0 - f_exp / nt) * r_dc
+        out["ofs"][c] = (f_unc / nt) * r_leg + (1.0 - f_unc / nt) * r_dc
+        out["over"][c] = r_dc  # Instant Jan-1 full DC replacement
+        out["cutoff"][c] = (f_cut / nt) * r_leg + (1.0 - f_cut / nt) * r_dc
+
+    return out, dict(lam_const=lam_const, ku=float(ku), etau=float(etau), mean_fail_u=mean_fail_u, r_leg=r_leg, r_dc=r_dc)
+
 
 def compute_falsification(world):
-    """Out-of-time 2026 held-out falsification checks across all three independent steps."""
-    # F1: Train Step 1 on 2024-2025 (months 0..23), evaluate on 2026 (months 24..35) cell MSD MAE
-    hist_26 = [r for r in world["s1_hist_rows"] if 24 <= r["month"] <= 35]
-    obs_s1_26 = {}
-    for c in CELLS:
-        cr = [r for r in world["s1_op_month"] if r["cell_id"] == c and 24 <= r["month"] <= 35]
-        obs_s1_26[c] = 1000.0 * sum(r["incidents"] for r in cr) / sum(r["hours"] for r in cr)
+    """Three native-unit 2026 held-out falsification checks (ZERO 2027 target observed!)."""
+    # F1: Train Step 1 on 2024-2025 (m<=23), predict 2026 MSD rates across 14 (cell x prior-5d-load high/low) strata!
+    _, s1_25 = fit_s1_blind(world, "golden", max_month=23)
+    s1_sh25 = eval_s1_shortcuts(world, max_month=23)
+    tau25, b25 = s1_25["tau"], s1_25["beta"]
+    d26 = _flatten_s1(world, max_month=35, min_month=24, tau=tau25)
+    r5_26 = np.sum(d26["lags"][:, :5], axis=1)
+    med_r5 = float(np.median(r5_26))
+    st26 = d26["streak"]
 
-    # Also evaluate operator-level MAE on 2026 (cell averages can partially mask assortative pairing within balanced cells,
-    # whereas cell x operator-height-tertile MAE directly exposes pairing error on 2026!)
-    # Better: evaluate (cell_id, short_vs_tall) 14-stratum 2026 held-out MSD rate MAE!
-    op_med_sh = float(np.median([o["shoulder_height_cm"] for o in world["operators"].values()]))
-    def _s1_stratum_mae(pred_row_fn):
+    def _f1_mae(pred_vec):
         errs = []
         for c in CELLS:
-            for grp in (0, 1):
-                cr_om = [r for r in world["s1_op_month"]
-                         if r["cell_id"] == c and 24 <= r["month"] <= 35
-                         and (1 if r["shoulder"] > op_med_sh else 0) == grp]
-                cr_h = [r for r in hist_26
-                        if r["cell_id"] == c and (1 if r["shoulder"] > op_med_sh else 0) == grp]
-                if not cr_om or not cr_h:
+            for hi_grp in (0, 1):
+                mk = (d26["cells"] == c) & ((r5_26 > med_r5).astype(int) == hi_grp)
+                if np.sum(d26["h"][mk]) < 500.0:
                     continue
-                obs_r = 1000.0 * sum(r["incidents"] for r in cr_om) / sum(r["hours"] for r in cr_om)
-                th = sum(r["hours"] for r in cr_h)
-                pred_r = 1000.0 * sum(pred_row_fn(c, grp, r) * r["hours"] / 1000.0 for r in cr_h) / th
-                errs.append(abs(pred_r - obs_r))
+                obs_r = 1000.0 * float(np.sum(d26["y"][mk])) / float(np.sum(d26["h"][mk]))
+                pr_r = float(np.sum(pred_vec[mk] * d26["h"][mk]) / np.sum(d26["h"][mk]))
+                errs.append(abs(pr_r - obs_r))
         return float(np.mean(errs))
 
-    # Fit 2024-2025 parameters for each rival
-    rows_2425 = [r for r in world["s1_op_month"] if r["month"] <= 23]
-    h25 = np.array([r["hours"] for r in rows_2425])
-    ml25 = np.array([r["ml_bar"] for r in rows_2425])
-    ot25 = np.array([r["ot_bar"] for r in rows_2425])
-    y25 = np.array([r["incidents"] for r in rows_2425])
-    hi25 = np.array([r["w_hi142"] / r["hours"] for r in rows_2425])
-    bg = minimize(lambda b: float(np.sum(np.maximum((h25 / 1000.0) * (b[0] + b[1] * ml25 + b[2] * ot25), 1e-9) - y25 * np.log(np.maximum((h25 / 1000.0) * (b[0] + b[1] * ml25 + b[2] * ot25), 1e-9)))),
-                  [2.5, 0.8, 0.2], bounds=[(0.1, 20.0), (0.0, 10.0), (0.0, 5.0)], method="L-BFGS-B").x
-    bm = minimize(lambda b: float(np.sum(np.maximum((h25 / 1000.0) * (b[0] + b[1] * ml25), 1e-9) - y25 * np.log(np.maximum((h25 / 1000.0) * (b[0] + b[1] * ml25), 1e-9)))),
-                  [3.0, 2.0], bounds=[(0.1, 30.0), (0.0, 20.0)], method="L-BFGS-B").x
-    bov = minimize(lambda b: float(np.sum(np.maximum((h25 / 1000.0) * (b[0] + b[1] * hi25), 1e-9) - y25 * np.log(np.maximum((h25 / 1000.0) * (b[0] + b[1] * hi25), 1e-9)))),
-                   [4.0, 8.0], bounds=[(0.1, 20.0), (0.0, 30.0)], method="L-BFGS-B").x
-    s1_sh_25 = eval_s1_shortcuts(world, max_month=23, target_rows=hist_26)
+    p_g = b25[0] + b25[1] * d26["w"] + b25[2] * (d26["f_pre"] ** 2)
+    p_dir = np.array([s1_sh25["direct"][c] for c in d26["cells"]], dtype=float)
+    p_rig = s1_sh25["b_stat"][0] + s1_sh25["b_stat"][1] * d26["w"]
+    p_ofs = np.array([s1_sh25["st_rates"][min(int(sv), 6)] for sv in st26], dtype=float)
+    p_over = np.array([s1_sh25["peak_heavy_r"] if CELL_META[c]["s1_w_target"] > 0.34 else s1_sh25["direct"][c] for c in d26["cells"]], dtype=float)
+    p_cut = np.where(st26 >= 4, s1_sh25["r_hi"], s1_sh25["r_lo"])
+    f1 = dict(golden=_f1_mae(p_g), direct=_f1_mae(p_dir), rigorous=_f1_mae(p_rig),
+              ofs=_f1_mae(p_ofs), over=_f1_mae(p_over), cutoff=_f1_mae(p_cut))
 
-    f1 = dict(
-        golden=_s1_stratum_mae(lambda c, g, r: bg[0] + bg[1] * r["mass_load"] + bg[2] * r["ovh_torque"]),
-        direct=_s1_stratum_mae(lambda c, g, r: s1_sh_25["direct"][c]),
-        rigorous=_s1_stratum_mae(lambda c, g, r: bm[0] + bm[1] * r["mass_load"]),
-        ofs=_s1_stratum_mae(lambda c, g, r: s1_sh_25["ofs"][c]),
-        over=_s1_stratum_mae(lambda c, g, r: bov[0] + bov[1] * (1.0 if world["sku_map"][r["part_sku"]]["mount_height_cm"] > 142.0 else 0.0)),
-        cutoff=_s1_stratum_mae(lambda c, g, r: 4.2 + 9.2 * (1.0 if r["mass"] >= 8.0 else 0.0)),
-    )
-
-    # F2: Train Step 2 on 2024-2025 (months 0..23), forecast 2026 cell QA error rates using 2026 seat counts!
+    # F2: Train Step 2 on 2024-2025 (m<=23), forecast 2026 cell QA error rates using 2026 seat targets!
     seats_26 = {c: CELL_META[c]["s2_seats_2026"] for c in CELLS}
     s2_g26, _ = fit_s2_blind(world, "golden", max_month=23, target_seats=seats_26)
     s2_sh26, _ = eval_s2_shortcuts(world, max_month=23, target_seats=seats_26)
-    obs_s2_26 = world["s2_2026_obs_rate"]
-    f2 = {
-        "golden": float(np.mean([abs(s2_g26[c] - obs_s2_26[c]) for c in CELLS])),
-        "direct": float(np.mean([abs(s2_sh26["direct"][c] - obs_s2_26[c]) for c in CELLS])),
-        "rigorous": float(np.mean([abs(s2_sh26["rigorous"][c] - obs_s2_26[c]) for c in CELLS])),
-        "ofs": float(np.mean([abs(s2_sh26["ofs"][c] - obs_s2_26[c]) for c in CELLS])),
-        "over": float(np.mean([abs(s2_sh26["over"][c] - obs_s2_26[c]) for c in CELLS])),
-        "cutoff": float(np.mean([abs(s2_sh26["cutoff"][c] - obs_s2_26[c]) for c in CELLS])),
-    }
+    obs26 = world["s2_2026_obs_rate"]
+    f2 = {k: float(np.mean([abs((s2_g26 if k == "golden" else s2_sh26[k])[c] - obs26[c]) for c in CELLS]))
+          for k in ("golden", "direct", "rigorous", "ofs", "over", "cutoff")}
 
-    # F3: Train Step 3 slippage on 2022-2025 actual completions, evaluate RMSE (months) on held-out 2026 completions!
-    _, info25 = fit_s3_blind(world, "golden", max_year=2025, max_month=23)
-    _, sh25_meta = eval_s3_shortcuts(world, max_year=2025, max_month=23)
-    hold_26 = [p for p in world["s3_retrofits"] if p["actual_year"] == 2026]
-    def _rmse_s3(fn):
-        return float(np.sqrt(np.mean([(fn(p) - p["slip_mo"]) ** 2 for p in hold_26])))
-    f3 = dict(
-        golden=_rmse_s3(info25["pred_slip"]),
-        direct=_rmse_s3(lambda p: 0.0),
-        rigorous=_rmse_s3(lambda p: sh25_meta["mean_all"]),
-        ofs=_rmse_s3(lambda p: sh25_meta["wt_means"][p["work_type"]]),
-        over=_rmse_s3(lambda p: 12.0),
-        cutoff=_rmse_s3(lambda p: 6.0),
-    )
+    # F3: Train Step 3 survival as of 2025-12-31, predict 2026 annual removal fraction across 4 age quartiles of the 2025-12-31 fleet!
+    _, m3_25 = fit_s3_blind(world, "golden", asof_year=2025)
+    _, sh3_25 = eval_s3_shortcuts(world, asof_year=2025)
+    # Build exact 2025-12-31 active legacy fleet + whether each tool was removed during 2026
+    fleet25 = []
+    for t in world["s3_active_fleet"]:
+        if t["tool_generation"] == "LEGACY_PNEUMATIC" and t["u_end2025"] is not None and t["u_end2025"] > 0:
+            fleet25.append((t["u_end2025"], t["duty_2026"], 0.0))
+    for r in world["s3_removals"]:
+        if r["removal_yr_ago"] < 1.0 and r["install_yr_ago"] > 1.0:
+            u25 = (r["install_yr_ago"] - 1.0) * r["duty_h_yr"]
+            fleet25.append((u25, r["duty_h_yr"], 1.0))
+    u25_a = np.array([x[0] for x in fleet25])
+    du26_a = np.array([x[1] for x in fleet25])
+    rem26_a = np.array([x[2] for x in fleet25])
+    q_edges = np.quantile(u25_a, [0.0, 0.25, 0.50, 0.75, 1.0])
+    q_edges[-1] += 1.0
+
+    def _f3_rmse(prob_vec):
+        sq = []
+        for qi in range(4):
+            mk = (u25_a >= q_edges[qi]) & (u25_a < q_edges[qi + 1])
+            if np.sum(mk) < 5:
+                continue
+            sq.append((float(np.mean(prob_vec[mk])) - float(np.mean(rem26_a[mk]))) ** 2)
+        return float(np.sqrt(np.mean(sq)))
+
+    sf25 = m3_25["sf_fn"]
+    p3_g = 1.0 - np.clip(sf25(u25_a + du26_a) / np.maximum(sf25(u25_a), 1e-9), 0.0, 1.0)
+    p3_dir = np.zeros_like(u25_a)
+    p3_rig = 1.0 - np.exp(-sh3_25["lam_const"] * du26_a)
+    ku25, etau25 = sh3_25["ku"], sh3_25["etau"]
+    p3_ofs = 1.0 - np.exp(-(((u25_a + du26_a) / etau25) ** ku25 - (u25_a / etau25) ** ku25))
+    p3_over = np.ones_like(u25_a)
+    p3_cut = (u25_a + du26_a >= sh3_25["mean_fail_u"]).astype(float)
+    f3 = dict(golden=_f3_rmse(p3_g), direct=_f3_rmse(p3_dir), rigorous=_f3_rmse(p3_rig),
+              ofs=_f3_rmse(p3_ofs), over=_f3_rmse(p3_over), cutoff=_f3_rmse(p3_cut))
 
     def comp(k):
-        return (f1[k] / f1["golden"] + f2[k] / f2["golden"] + f3[k] / f3["golden"]) / 3.0
+        return (f1[k] / max(f1["golden"], 1e-6) + f2[k] / max(f2["golden"], 1e-6) + f3[k] / max(f3["golden"], 1e-6)) / 3.0
 
     return dict(f1=f1, f2=f2, f3=f3, composite={k: comp(k) for k in f1})
 
@@ -1485,24 +1500,21 @@ def compute_falsification(world):
 def build_spec(seed=SEED):
     world = simulate_world(seed)
 
-    # Golden independent step outputs
-    s1_gold = fit_s1_blind(world, "golden")
+    s1_gold, s1_meta = fit_s1_blind(world, "golden")
     s2_gold, s2_q = fit_s2_blind(world, "golden")
-    s3_gold, s3_info = fit_s3_blind(world, "golden")
+    s3_gold, s3_meta = fit_s3_blind(world, "golden")
 
-    # Shortcuts per step
     s1_sh = eval_s1_shortcuts(world)
     s2_sh, s2_q_pool = eval_s2_shortcuts(world)
     s3_sh, s3_sh_meta = eval_s3_shortcuts(world)
 
-    # Honest variant battery (all blind from raw data!)
-    s1_modes = ["golden", "nb_mle", "wls", "huber", "lad_l1", "power_free", "binned_lookup", "recent_24m"]
-    s2_modes = ["golden", "badge_exit_km", "joint_surv_exit", "power_curve", "step_bins", "huber_curve", "lad_l1_curve", "recent_24m"]
-    s3_modes = ["golden", "log_ols", "huber", "lad_l1", "gamma_glm", "stratum_mean", "recent_36m", "full_covariates"]
+    s1_modes = ["golden", "nb_mle", "log_poisson", "power_free", "dist_lag_7d", "wls", "huber", "lad_l1", "binned_2d", "recent_24m"]
+    s2_modes = ["golden", "badge_exit_km", "joint_surv_exit", "power_curve", "step_bins", "huber_curve", "lad_l1_curve", "recent_24m", "end_of_month_exit"]
+    s3_modes = ["golden", "gamma_surv", "lognormal_surv", "loglogistic_surv", "kaplan_meier", "nelson_aalen", "piecewise_exp", "eb_cell_rates", "recent_36m"]
 
-    s1_vars = {m: fit_s1_blind(world, m) for m in s1_modes}
-    s2_vars = {m: fit_s2_blind(world, m)[0] for m in s2_modes}
-    s3_vars = {m: fit_s3_blind(world, m)[0] for m in s3_modes}
+    s1_vars = {m: (s1_gold if m == "golden" else fit_s1_blind(world, m)[0]) for m in s1_modes}
+    s2_vars = {m: (s2_gold if m == "golden" else fit_s2_blind(world, m)[0]) for m in s2_modes}
+    s3_vars = {m: (s3_gold if m == "golden" else fit_s3_blind(world, m)[0]) for m in s3_modes}
 
     def combine(c1, c2, c3):
         return {c: c1[c] + c2[c] + c3[c] for c in CELLS}
@@ -1510,7 +1522,6 @@ def build_spec(seed=SEED):
     truth_tot = {c: world["s1_truth_2027"][c] + world["s2_truth_2027"][c] + world["s3_truth_2027"][c] for c in CELLS}
     gold_tot = combine(s1_gold, s2_gold, s3_gold)
 
-    # 25 honest variants (21 single-axis + 4 joint cross-combinations)
     v_combos = []
     for m in s1_modes[1:]:
         v_combos.append((f"V_S1_{m}", s1_vars[m], s2_gold, s3_gold))
@@ -1519,13 +1530,12 @@ def build_spec(seed=SEED):
     for m in s3_modes[1:]:
         v_combos.append((f"V_S3_{m}", s1_gold, s2_gold, s3_vars[m]))
     v_combos += [
-        ("V_J1_nb_km_logols", s1_vars["nb_mle"], s2_vars["badge_exit_km"], s3_vars["log_ols"]),
-        ("V_J2_huber_power_huber", s1_vars["huber"], s2_vars["power_curve"], s3_vars["huber"]),
-        ("V_J3_lad_lad_lad", s1_vars["lad_l1"], s2_vars["lad_l1_curve"], s3_vars["lad_l1"]),
-        ("V_J4_bins_bins_stratum", s1_vars["binned_lookup"], s2_vars["step_bins"], s3_vars["stratum_mean"]),
+        ("V_J1_dlag_km_gamma", s1_vars["dist_lag_7d"], s2_vars["badge_exit_km"], s3_vars["gamma_surv"]),
+        ("V_J2_huber_power_lnorm", s1_vars["huber"], s2_vars["power_curve"], s3_vars["lognormal_surv"]),
+        ("V_J3_lad_lad_km", s1_vars["lad_l1"], s2_vars["lad_l1_curve"], s3_vars["kaplan_meier"]),
+        ("V_J4_bins_bins_pwe", s1_vars["binned_2d"], s2_vars["step_bins"], s3_vars["piecewise_exp"]),
     ]
 
-    # Lattice (strictly independent: missing step i uses rigorous_i!)
     r1, r2, r3 = s1_sh["rigorous"], s2_sh["rigorous"], s3_sh["rigorous"]
     d1, d2, d3 = s1_sh["direct"], s2_sh["direct"], s3_sh["direct"]
 
@@ -1540,7 +1550,6 @@ def build_spec(seed=SEED):
     }
     lattice_tot = {k: combine(*v) for k, v in lattice_steps.items()}
 
-    # Run routes
     direct_tot = combine(d1, d2, d3)
     rigorous_tot = combine(r1, r2, r3)
     generous_tot = combine(s1_sh["over"], s2_sh["over"], s3_sh["over"])
@@ -1571,16 +1580,9 @@ def build_spec(seed=SEED):
             "truth": truth_tot[c],
             "golden": gold_tot[c],
             "family": [combine(v1, v2, v3)[c] for _, v1, v2, v3 in v_combos],
-            "routes": {
-                "direct": direct_tot[c],
-                "rigorous": rigorous_tot[c],
-            },
+            "routes": {"direct": direct_tot[c], "rigorous": rigorous_tot[c]},
         }
 
-    # Strictly 1 independent step owns each graded figure (ZERO cross-step Combine figures graded!)
-    # Step 1 owns: VALV-01, PUMP-02, GEAR-04 MSD overexertion rates
-    # Step 2 owns: ACTU-03, HYDR-06 cognitive assembly error rates
-    # Step 3 owns: SEAL-07, SENS-05 tooling vibration incident rates
     def make_step_fig(fid, step_id, cell, step_idx):
         gold_map = (s1_gold, s2_gold, s3_gold)[step_idx]
         fam_vals = [(v1, v2, v3)[step_idx][cell] for _, v1, v2, v3 in v_combos]
@@ -1599,37 +1601,39 @@ def build_spec(seed=SEED):
         }
 
     figures_spec = [
-        make_step_fig("S1_VALV_msd_rate", "Step1", "VALV-01", 0),
         make_step_fig("S1_PUMP_msd_rate", "Step1", "PUMP-02", 0),
+        make_step_fig("S1_VALV_msd_rate", "Step1", "VALV-01", 0),
         make_step_fig("S1_GEAR_msd_rate", "Step1", "GEAR-04", 0),
         make_step_fig("S2_ACTU_cog_rate", "Step2", "ACTU-03", 1),
-        make_step_fig("S2_SENS_cog_rate", "Step2", "SENS-05", 1),
+        make_step_fig("S2_SEAL_cog_rate", "Step2", "SEAL-07", 1),
+        make_step_fig("S2_GEAR_cog_rate", "Step2", "GEAR-04", 1),
         make_step_fig("S3_SEAL_vib_rate", "Step3", "SEAL-07", 2),
         make_step_fig("S3_SENS_vib_rate", "Step3", "SENS-05", 2),
     ]
 
     stumps_spec = {
         "S1": {
-            "axis": "who",
-            "opens": "VALV-01",
+            "axis": "when",
+            "opens": "PUMP-02",
             "said_out_loud": (
-                "Musculoskeletal overexertion hazard spikes convexly with individual operator-to-SKU overhead "
-                "lift torque above each operator's shoulder height, shifted by 2027 workstation fixture elevations."
+                "Musculoskeletal overexertion hazard accumulates convexly from residual biomechanical fatigue carried "
+                "across consecutive heavy-load shifts with exponential rest-day tissue recovery when 2027 crew "
+                "rotations compress or stagger under flat daily part loads."
             ),
             "steps_left": 4,
-            "precedents": ["L09", "L39", "N14"],
+            "precedents": ["L60", "N03", "L39"],
             "sides": {"over": over_s1_tot},
             "one_fact_shortcut": {
                 "members": ofs_s1_tot,
                 "figures": {
-                    "S1_VALV_msd_rate": s1_sh["ofs"]["VALV-01"],
                     "S1_PUMP_msd_rate": s1_sh["ofs"]["PUMP-02"],
+                    "S1_VALV_msd_rate": s1_sh["ofs"]["VALV-01"],
                     "S1_GEAR_msd_rate": s1_sh["ofs"]["GEAR-04"],
                 },
             },
         },
         "S2": {
-            "axis": "what",
+            "axis": "who",
             "opens": "ACTU-03",
             "said_out_loud": (
                 "Cognitive assembly errors follow a steep cumulative-shift learning curve whose 2027 cell-level "
@@ -1643,19 +1647,21 @@ def build_spec(seed=SEED):
                 "members": ofs_s2_tot,
                 "figures": {
                     "S2_ACTU_cog_rate": s2_sh["ofs"]["ACTU-03"],
-                    "S2_SENS_cog_rate": s2_sh["ofs"]["SENS-05"],
+                    "S2_SEAL_cog_rate": s2_sh["ofs"]["SEAL-07"],
+                    "S2_GEAR_cog_rate": s2_sh["ofs"]["GEAR-04"],
                 },
             },
         },
         "S3": {
-            "axis": "when",
-            "opens": "SEAL-07",
+            "axis": "unit",
+            "opens": "SENS-05",
             "said_out_loud": (
-                "Tooling retrofit commissioning delays scale steeply when electrical safety interlocks and "
-                "multiple PLC revalidation steps are required, extending 2027 legacy pneumatic vibration exposure."
+                "Under replace-on-removal DC nutrunner modernization, each serialized pneumatic wrench converts only "
+                "upon wear-out failure governed by right-censored Weibull survival integrated over its cumulative "
+                "operating hours and 2027 station duty."
             ),
             "steps_left": 4,
-            "precedents": ["N03", "N22", "L46"],
+            "precedents": ["N11", "N13", "L46"],
             "sides": {"over": over_s3_tot},
             "one_fact_shortcut": {
                 "members": ofs_s3_tot,
@@ -1669,7 +1675,7 @@ def build_spec(seed=SEED):
 
     steps_spec = {
         "Step1": {
-            "title": "Projected 2027 musculoskeletal overexertion rate via individual operator-SKU overhead torque",
+            "title": "Projected 2027 musculoskeletal overexertion rate via multi-day biomechanical fatigue carryover",
             "stumps": ["S1"],
             "share": 25.0,
         },
@@ -1679,7 +1685,7 @@ def build_spec(seed=SEED):
             "share": 25.0,
         },
         "Step3": {
-            "title": "Projected 2027 hand-arm tooling vibration incident rate via interlock-driven commissioning slippage",
+            "title": "Projected 2027 hand-arm tooling incident rate via right-censored Weibull wear-out conversion",
             "stumps": ["S3"],
             "share": 25.0,
         },
@@ -1697,27 +1703,21 @@ def build_spec(seed=SEED):
         "falsification": {
             "check": (
                 "Three native-unit 2026 held-out falsification checks (zero 2027 target observed): "
-                "F1 out-of-time 2026 cell x operator-stature-group MSD overexertion rate MAE (events/1,000 hrs); "
+                "F1 out-of-time 2026 cell x prior-5d-load-stratum MSD rate MAE (events/1,000 hrs); "
                 "F2 out-of-time 2026 cell cognitive assembly error rate MAE (events/1,000 hrs); "
-                "F3 out-of-time 2026 completed tooling retrofit commissioning slippage RMSE (months)."
+                "F3 out-of-time 2026 age-quartile pneumatic tool removal fraction RMSE."
             ),
             "observes_target": False,
             "truth": 0.0,
             "golden": fal["composite"]["golden"],
-            "rivals": {
-                "direct": fal["composite"]["direct"],
-                "rigorous": fal["composite"]["rigorous"],
-                "ofs": fal["composite"]["ofs"],
-                "cutoff": fal["composite"]["cutoff"],
-                "over_all": fal["composite"]["over"],
-            },
+            "rivals": {k: fal["composite"][k] for k in ("direct", "rigorous", "ofs", "cutoff")} | {"over_all": fal["composite"]["over"]},
         },
         "run_routes": {
             "generous": generous_tot,
             "calibrated": {
                 "none": (
-                    "No shipped file observes 2027 EHS MSD incidents, 2027 QA assembly defects, or 2027 tooling "
-                    "commissioning dates; forcing rests solely on native-unit 2026 held-out checks F1 to F3."
+                    "No shipped file observes 2027 EHS MSD incidents, 2027 QA assembly defects, or 2027 tool "
+                    "removals; forcing rests solely on native-unit 2026 held-out checks F1 to F3."
                 )
             },
             "hedge": hedge_tot,
@@ -1729,16 +1729,96 @@ def build_spec(seed=SEED):
     return spec, dict(
         world=world,
         s1_gold=s1_gold, s2_gold=s2_gold, s3_gold=s3_gold,
-        s2_q=s2_q, s2_q_pool=s2_q_pool, s3_info=s3_info, s3_sh_meta=s3_sh_meta,
+        s1_meta=s1_meta, s2_q=s2_q, s2_q_pool=s2_q_pool, s3_meta=s3_meta, s3_sh_meta=s3_sh_meta,
         s1_sh=s1_sh, s2_sh=s2_sh, s3_sh=s3_sh,
         gold_tot=gold_tot, truth_tot=truth_tot, fal=fal, v_combos=v_combos,
         s1_vars=s1_vars, s2_vars=s2_vars, s3_vars=s3_vars,
     )
 
 
+def verify_setting_grids(aux):
+    """Verify ae23e84 rule: NO single shortcut setting lands >= 2 graded units of any step."""
+    world = aux["world"]
+
+    def _band(gold_v, vars_dict, cell):
+        vals = [d[cell] for d in vars_dict.values()] + [gold_v]
+        return min(min(vals), gold_v * 0.97), max(max(vals), gold_v * 1.03)
+
+    # Step 1 bands: PUMP-02, VALV-01, GEAR-04
+    b1 = {c: _band(aux["s1_gold"][c], aux["s1_vars"], c) for c in ("PUMP-02", "VALV-01", "GEAR-04")}
+    d1 = _flatten_s1(world, max_month=35)
+    max_s1_cut = 0
+    for s_cut in (2, 3, 4, 5, 6):
+        mk = d1["streak"] >= s_cut
+        r_lo = 1000.0 * float(np.sum(d1["y"][~mk])) / max(float(np.sum(d1["h"][~mk])), 1.0)
+        r_hi = 1000.0 * float(np.sum(d1["y"][mk])) / max(float(np.sum(d1["h"][mk])), 1.0)
+        hits = 0
+        for c in ("PUMP-02", "VALV-01", "GEAR-04"):
+            pr = float(np.mean(np.where(world["s1_plan_2027"][c]["streak"] >= s_cut, r_hi, r_lo)))
+            if b1[c][0] <= pr <= b1[c][1]:
+                hits += 1
+        max_s1_cut = max(max_s1_cut, hits)
+
+    # Step 2 bands: ACTU-03, SEAL-07, GEAR-04 (test full flat-attrition grid q in [0.00, 0.60])
+    b2 = {c: _band(aux["s2_gold"][c], aux["s2_vars"], c) for c in ("ACTU-03", "SEAL-07", "GEAR-04")}
+    rows = world["s2_monthly"]
+    mid_n = np.array([r["shifts_start"] + 0.5 * r["shifts_worked"] for r in rows], dtype=float)
+    hrs_k = np.array([r["hours"] / 1000.0 for r in rows], dtype=float)
+    defs = np.array([r["defects"] for r in rows], dtype=float)
+    ea, en, tau = minimize(
+        lambda p: float(np.sum(hrs_k * np.maximum(p[0] + p[1] * np.exp(-mid_n / p[2]), 1e-5)
+                               - defs * np.log(np.maximum(hrs_k * (p[0] + p[1] * np.exp(-mid_n / p[2])), 1e-12)))),
+        [3.4, 27.0, 150.0], bounds=[(0.2, 20.0), (1.0, 80.0), (25.0, 600.0)], method="L-BFGS-B",
+    ).x
+    max_s2_flatq = 0
+    for q_val in np.linspace(0.0, 0.60, 61):
+        hits = 0
+        for c in ("ACTU-03", "SEAL-07", "GEAR-04"):
+            spm_c = float(len(world["s1_plan_2027"][c]["days"]) / 12.0)
+            pr = _rollout_s2_expected([st["cum_shifts"] for st in world["s2_dec2026_active"][c]],
+                                      CELL_META[c]["s2_seats_2027"], q_val, ea, en, tau, spm=spm_c)
+            if b2[c][0] <= pr <= b2[c][1]:
+                hits += 1
+        max_s2_flatq = max(max_s2_flatq, hits)
+
+    # Step 3 bands: SEAL-07, SENS-05 : test full const-hazard lambda grid & deterministic cutoff U_cut grid
+    b3 = {c: _band(aux["s3_gold"][c], aux["s3_vars"], c) for c in ("SEAL-07", "SENS-05")}
+    r_leg, r_dc = aux["s3_meta"]["r_leg"], aux["s3_meta"]["r_dc"]
+    max_s3_exp = 0
+    for lam in np.linspace(0.02, 3.0, 300) / 1000.0:
+        hits = 0
+        for c in ("SEAL-07", "SENS-05"):
+            du = CELL_META[c]["s3_d27"]
+            leg_c = [t for t in world["s3_active_fleet"] if t["cell_id"] == c and t["tool_generation"] == "LEGACY_PNEUMATIC"]
+            n_tot_c = CELL_META[c]["s3_n_leg_rec"] + CELL_META[c]["s3_n_leg_old"] + CELL_META[c]["s3_n_dc"]
+            leg_share0 = len(leg_c) / float(n_tot_c)
+            f_e = leg_share0 * (1.0 - np.exp(-lam * du)) / (lam * du)
+            pr = f_e * r_leg + (1.0 - f_e) * r_dc
+            if b3[c][0] <= pr <= b3[c][1]:
+                hits += 1
+        max_s3_exp = max(max_s3_exp, hits)
+    max_s3_cut = 0
+    for u_cut in np.linspace(500.0, 6500.0, 300):
+        hits = 0
+        for c in ("SEAL-07", "SENS-05"):
+            leg_c = [t for t in world["s3_active_fleet"] if t["cell_id"] == c and t["tool_generation"] == "LEGACY_PNEUMATIC"]
+            n_tot_c = CELL_META[c]["s3_n_leg_rec"] + CELL_META[c]["s3_n_leg_old"] + CELL_META[c]["s3_n_dc"]
+            f_c = float(np.sum([np.clip((u_cut - t["cum_hours"]) / t["duty_2027"], 0.0, 1.0) for t in leg_c])) / float(n_tot_c)
+            pr = f_c * r_leg + (1.0 - f_c) * r_dc
+            if b3[c][0] <= pr <= b3[c][1]:
+                hits += 1
+        max_s3_cut = max(max_s3_cut, hits)
+
+    print(
+        f"ae23e84 setting-grid check: max_S1_streak_cut={max_s1_cut}/3 | max_S2_flat_q={max_s2_flatq}/3 "
+        f"| max_S3_const_exp={max_s3_exp}/2 | max_S3_det_cut={max_s3_cut}/2"
+    )
+    return max_s1_cut <= 1 and max_s2_flatq <= 1 and max_s3_exp <= 1 and max_s3_cut <= 1
+
+
 if __name__ == "__main__":
     spec, aux = build_spec()
-    print("=== Step 1 (MSD), Step 2 (Cog Err), Step 3 (Tool Vib), Total vs 20.00 Threshold ===")
+    print("=== ag_task5 v3: Step 1 (MSD Carryover), Step 2 (Cog Attrition), Step 3 (Tool Weibull), Total vs 20.00 ===")
     for c in CELLS:
         print(
             f"  {c:8s}: S1={aux['s1_gold'][c]:5.2f} (dir={aux['s1_sh']['direct'][c]:5.2f}, rig={aux['s1_sh']['rigorous'][c]:5.2f}, ofs={aux['s1_sh']['ofs'][c]:5.2f}, ov={aux['s1_sh']['over'][c]:5.2f}) "
@@ -1746,7 +1826,11 @@ if __name__ == "__main__":
             f"| S3={aux['s3_gold'][c]:5.2f} (dir={aux['s3_sh']['direct'][c]:5.2f}, rig={aux['s3_sh']['rigorous'][c]:5.2f}, ofs={aux['s3_sh']['ofs'][c]:5.2f}, ov={aux['s3_sh']['over'][c]:5.2f}) "
             f"| Tot={aux['gold_tot'][c]:5.2f} ({'REDESIGN  ' if aux['gold_tot'][c] >= THRESHOLD_RATE else 'MONITORING'})"
         )
-    print("S2 fitted annual attrition q_c:", {c: round(v, 3) for c, v in aux["s2_q"].items()}, "pooled:", round(aux["s2_q_pool"], 3))
-    print("S3 fitted slips (mo):", {c: round(v, 2) for c, v in aux["s3_info"]["slips"].items()})
+    print("S1 fitted:", aux["s1_meta"])
+    print("S2 fitted q_c:", {c: round(v, 3) for c, v in aux["s2_q"].items()}, "pooled:", round(aux["s2_q_pool"], 3))
+    print("S3 fitted Weibull:", {k: round(v, 3) for k, v in aux["s3_meta"].items() if k in ("k", "eta", "r_leg", "r_dc")},
+          "uncensored:", {k: round(v, 3) for k, v in aux["s3_sh_meta"].items() if k in ("ku", "etau", "lam_const", "mean_fail_u")})
     print("Falsification:", {k: {rk: round(rv, 3) for rk, rv in v.items()} for k, v in aux["fal"].items()})
-    sys.exit(corelib.run(spec))
+    grid_ok = verify_setting_grids(aux)
+    rc = corelib.run(spec)
+    sys.exit(0 if (rc == 0 and grid_ok) else 1)

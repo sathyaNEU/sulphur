@@ -1,6 +1,6 @@
 {
   "task": "ag_task5",
-  "architecture": "v2",
+  "architecture": "v3",
   "stage": "READY",
   "status": "READY",
   "ready_date": "2026-12-08",
@@ -8,9 +8,10 @@
   "subdomain": "safety-incident-error-analysis",
   "analysis_type": "root-cause",
   "answer_shape": "10 (monitoring-rule)",
-  "seed": 1547,
+  "seed": 1619,
   "core_pass": true,
   "v4_hardened": true,
+  "ae23e84_setting_grid_pass": true,
   "rubric": "v6",
   "deliverables": [
     "lpa_ergonomic_redesign_2027.xlsx"
@@ -18,29 +19,32 @@
   "card": ".claude/skills/fingerprint/cards/ag_task5.json",
   "core": "ag_task5/generator/core.py",
   "stage4": {
-    "gates": "14/14 PASS (0 FAIL; precut, effort [10.0/100 careful, 35/100 two-step-lost], tells, voice [25/25 PASS, 0 WARN], leak [0 LEAK], figures, stump, steps, containers [0 FAIL/0 WARN], heart, surface, checks [1,716/1,716 Cartesian, 263 Calc formulas], verify, byte-identical rebuild)",
-    "leak_reader_pass2": "CLEAR (0 leaks across Q1-Q6, all 5 mechanical REVIEW lines ruled harmless)",
+    "gates": "14/14 PASS (0 FAIL; precut 117/117 0 WARN, effort [10.0/100 careful, 35/100 two-step-lost], tells, voice [27/27 PASS, 0 WARN], leak [0 LEAK, 4 harmless REVIEW], figures, stump, steps, containers [0 FAIL/0 WARN], heart, surface, checks [0/2,550 Cartesian, 0/6 +/-5% pert, 285 Calc formulas], verify, byte-identical rebuild)",
+    "leak_reader_pass2": "CLEAR (0 leaks across Q1-Q6, both governance PDFs purely operational WHAT, all 4 mechanical REVIEW lines ruled harmless, container gate 0 FAIL/0 WARN)",
     "determinism_judge_pass2": {
-      "report": "ag_task5/determinism_check_report_pass2.md",
+      "report": "ag_task5/determinism_check_report.md",
       "verdict": "DETERMINISTIC",
-      "disposition": "FIX_NOW (applied cleanly: expanded blind variant battery to 37 variants / 1,716 Cartesian combos including prop_order_log_poisson, single_sku_min_log, 36-mo badge_km_eom, 0.9590 tooling duty scaling, duty_scaled_cell_fe, and unpooled_cell_rates + Rule 5 wording clarifications; prompt.txt and target.zip bit-for-bit untouched)",
+      "disposition": "FIX_NOW (micro-polish applied cleanly via blind variants log_lin_f_init0 and joint_exact_day_cspline_eom expanding battery to 43 variants / 2,550 Cartesian combos with 0 flips plus F1/F2 prior-year trailing 2025 labels; prompt.txt and target.zip bit-for-bit untouched)",
       "correctness": "correct",
-      "figures_checked": "28/28 headline figures exact (0.00 discrepancy)",
+      "figures_checked": "28/28 deciding figures reproduced independently with 0 mismatches",
       "decision_reproduces": "yes",
-      "determinism": "pinned (0/2,940 Cartesian audit call flips; 0/1,716 generator Cartesian flips; 0/6 +/-5% perturbation flips)",
+      "determinism": "pinned (0/616 judge Cartesian flips, 0/2,550 generator Cartesian flips, 0/6 +/-5% perturbation flips, 100% of standalone strong standard rivals inside 2-dp bands)",
+      "unpinned_forks": 0,
       "giveaway_check": "clean"
     },
     "manifest_md5": {
-      "prompt.txt": "6b7e8b798129198fd24077240e40f55b",
-      "target.zip": "3a6454aaba9f7c1cdd3a3b20911c58b7",
-      "golden.zip": "a55a00c1382fee177e3a1b2227c6dbf8",
-      "submission.md": "59d61fa4f7b78e8781dec7b9ae51bf16"
+      "prompt.txt": "3a8ccc6cf72726526e937197b245ffd9",
+      "target.zip": "7f9914d1bd40e7c9dd3a89a28a234ad0",
+      "golden.zip": "8e2bc46e8fa4770fd9b6eaf58c8acf81",
+      "submission.md": "f389f2a4c7b4d36fd7ad1d93ca92d726"
     }
   },
   "runs": {
     "files": [],
     "void": [
-      "runs/arch1_run1.md"
+      "runs/arch1_run1.md",
+      "runs/arch2_run1.md",
+      "runs/arch2_run2.md"
     ]
   },
   "v1_archived": {
@@ -49,5 +53,13 @@
       "runs/arch1_run1.md"
     ],
     "verdict": "REDESIGN (Run 1 cracked all three v1 mechanisms in 26 min and classified 6/7 desks right; reflexes logged as R110-R112)"
+  },
+  "v2_archived": {
+    "date": "2026-12-08",
+    "runs": [
+      "runs/arch2_run1.md",
+      "runs/arch2_run2.md"
+    ],
+    "verdict": "REDESIGN (Run 2 cracked v2 Step 1 7/7 via static order-level overhang Poisson MLE and both runs cracked v2 Step 3 4-peer exact lookup -> 272d slip; only v2 Step 2 attrition_from_age_structure_of_survivors stumped both runs 0/25; Steps 1 and 3 replaced in v3 with repeated_exposure_response and staggered_conversion_at_renewal)"
   }
 }

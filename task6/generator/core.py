@@ -57,7 +57,7 @@ ENGINEER_HOURS = 1480.0                             # one engineer's productive 
 LIST_STD = 9                                        # the 2027 workforce standard: a day's list of nine checks
 
 # ---------------------------------------------------------------------------------------------- step 1: the fleet
-HOMES = np.array([5200, 6100, 6900, 3000, 5700, 6950])       # homes with a gas boiler (one safety check a year each)
+HOMES = np.array([6400, 6300, 6900, 3100, 5700, 6950])       # homes with a gas boiler (one safety check a year each)
 LEASED = np.array([900, 800, 3400, 1300, 700, 700])       # of them, boilers on the heat lease that ends 31 Dec 2026
 OWNED = HOMES - LEASED
 LEASE_YEARS = (2009, 2013)                                    # the lessor fitted its boilers in these years
@@ -313,35 +313,36 @@ TOP_CRIT = 13.3                                       # chi-square, 4 groups, 1 
 
 # ---------------------------------------------------------------------------------------------- step 2: the checks
 PREV = np.array([0.15, 0.118, 0.096, 0.141, 0.168, 0.176])       # defects a check at the standard finds, per check
-INHOUSE = np.array([0.0, 0.0, 0.5, 0.08, 0.0, 0.0])            # the share of checks the association's own team did
+INHOUSE = np.array([0.0, 0.0, 0.5, 0.05, 0.0, 0.0])            # the share of checks the association's own team did
 CONTR = 1.0 - INHOUSE                                             # (three areas have always been contracted out)
 KAPPA, GAMMA = 0.80, 0.075                                         # a contractor's check; each further check on the day
 LOADS = np.arange(4, 15)
-W_IN = np.array([6, 12, 18, 20, 18, 13, 8, 5, 0, 0, 0]) / 100.0    # in-house days by list length 4..14
+W_IN = np.array([18, 26, 24, 16, 9, 4, 2, 1, 0, 0, 0]) / 100.0     # in-house days by list length 4..14 (checks fitted
+#                                                                    around repairs: short lists, so nine is a step up)
 W_CO = np.array([0, 0, 0, 2, 6, 12, 18, 21, 19, 14, 8]) / 100.0    # contractor days by list length
 YEARS_CHK = 5                                                      # the checks of 2022 to 2026
 
 
 def simulate_checks():
-    """Checks and defects recorded by area, who checked (0 in-house, 1 contractor) and the length of the day's list."""
-    n = np.zeros((NA, 2, LOADS.size), int)
-    y = np.zeros_like(n)
+    """Engineer-days, checks and defects recorded by area, who checked (0 in-house, 1 contractor) and the length of
+    the day's list. Whole days are drawn: a day carries its list of L checks in one area for one employer, so the
+    checks on lists of L are L times the days, and a day's list is rebuilt from the visits by engineer and date."""
+    d = np.zeros((NA, 2, LOADS.size), int)
+    y = np.zeros_like(d)
     for a in range(NA):
         rng = area_rng("checks", a)
         tot = HOMES[a] * YEARS_CHK
         nc = int(round(tot * CONTR[a]))
-        # a day's list of L checks carries L checks, so checks sit on long lists in proportion to L
         for t, w, m in ((0, W_IN, tot - nc), (1, W_CO, nc)):
             if m == 0:
                 continue
-            pw = w * LOADS
-            n[a, t] = rng.multinomial(m, pw / pw.sum())
+            d[a, t] = rng.multinomial(int(round(m / (w * LOADS).sum())), w)
             det = (KAPPA if t else 1.0) * np.exp(-GAMMA * (LOADS - LIST_STD))
-            y[a, t] = rng.binomial(n[a, t], PREV[a] * det)
-    return n, y
+            y[a, t] = rng.binomial(d[a, t] * LOADS, PREV[a] * det)
+    return d * LOADS[None, None, :], y, d
 
 
-CHK_N, CHK_Y = simulate_checks()
+CHK_N, CHK_Y, CHK_D = simulate_checks()
 CHECKS_2027 = HOMES.astype(float)                    # one check a home in 2027
 BOTH = [a for a in range(NA) if CHK_N[a, 0].sum() > 0 and CHK_N[a, 1].sum() > 0]
 RICH = [a for a in BOTH if 0.15 <= CHK_N[a, 0].sum() / CHK_N[a].sum() <= 0.85]     # both kinds of check in numbers
@@ -498,7 +499,7 @@ SHAPES = {"steady": np.ones(NQ),                                     # the same 
           "2022 to 2024": np.where((_q >= 12) & (_q < 23), 1.0, 0.3),  # one grant round, 2022 to 2024
           "rising": np.linspace(0.57, 1.0, NQ),                      # rising year on year
           "autumn 2026": np.concatenate([np.full(NQ - 2, 0.12), [0.6, 1.4]])}   # the grant round's last batch
-PROGRAMME = [('steady', 62), ('ended 2024', 200), ('autumn 2026', 160), ('from mid-2025', 205), ('steady', 165), ('rising', 165)]
+PROGRAMME = [('steady', 62), ('ended 2024', 200), ('autumn 2026', 135), ('from mid-2025', 205), ('steady', 150), ('rising', 205)]
 INSTALL_PLAN = np.array([SHAPES[k] * n for k, n in PROGRAMME])       # units commissioned a quarter, by area
 
 
@@ -683,10 +684,27 @@ OVER = {"S1": hours(S1["over"], S2["golden"], S3["golden"]), "S2": hours(S1["gol
 
 
 STEPS = {"1": ("handed_over", S1H, 0, "S1"), "2": ("repairs", S2, 1, "S2"), "3": ("callouts", S3, 2, "S3")}
-GRID = {"1": dict(S1_CUTS_H),
-        "2": dict(S2_CUTS_J),
-        "3": dict(list(S3_CUTS.items()) + [("trend over %d quarters" % n, trend(n)) for n in (4, 6, 8, 12, 16)] +
+# Every setting of every shortcut that takes one, over the whole range a run could choose (the task35 lesson: a
+# shortcut with a setting lands each unit's band at some setting, so no one setting may land two of a step's figures).
+# The stratified cross-tab is a valid route, not a shortcut, and is left out.
+GRID = {"1": dict([("use split at the %d%% point" % q, use_split(q / 100.0)[1]) for q in range(30, 96, 5)] +
+                  [("failures in proportion to use", S1H["proportional"])]),
+        "2": dict([("lists of %d or fewer" % k, load_cut(k) * CHECKS_2027) for k in range(5, 15)] +
+                  [("in-house, lists of %d to %d" % w, clean_cell(*w) * CHECKS_2027)
+                   for w in ((9, 9), (8, 9), (9, 10), (8, 10), (7, 11), (6, 12), (5, 13), (4, 14))]),
+        "3": dict([("cohorts %d quarters old or more" % k, pooled_profile(k)) for k in range(0, 12)] +
+                  [("trend over %d quarters" % n, trend(n)) for n in range(3, 25)] +
+                  [("trend over %d quarters, back-tested" % n, trend_calibrated(n)) for n in (4, 6, 8, 12)] +
                   [("last year's count", S3["last_year"])])}
+
+# Every wrong form of each step a strong run builds (the hurried reflex, the rigorous standard design, the generous
+# and calibrated run routes, and the one-step fix once the mechanism is named). A one-step fix may land the call on
+# its own (it never lands its step's figures: corelib's one-fact rows); nothing else may, and no two steps lost in any
+# of these forms, with the third golden, may land it (any two hard steps lost earn 35, whatever forms they are lost in).
+WRONG = {"S1": ("age_only", "area_fx", "prorata", "fitting", "effective", "proportional", "cutoff"),
+         "S2": ("face", "type_only", "double", "clean", "load_only", "cutoff"),
+         "S3": ("trend8", "trend12", "last_year", "calibrated", "drift", "pooled", "cutoff")}
+ONE_STEP = {"S1": ("proportional", "cutoff"), "S2": ("clean", "load_only", "cutoff"), "S3": ("pooled", "cutoff")}
 
 
 def band(g, fam):
@@ -707,6 +725,43 @@ def landings():
         for label, x in GRID[step].items():
             out[(step, label)] = [AREAS[a] for a in range(NA) if bands[a][0] <= x[a] <= bands[a][1]]
     return out
+
+
+def strong_grid():
+    """Every wrong form of WRONG alone, every pair of two steps' wrong forms and every triple, each against the
+    golden call: the forms and combinations that land it."""
+    tabs, gcall = {"S1": S1, "S2": S2, "S3": S3}, engineers(GOLD)
+
+    def lands(sel):
+        return bool((engineers(hours(*[tabs[s][sel.get(s, "golden")] for s in SIDS])) == gcall).all())
+    alone = [(s, w) for s in SIDS for w in WRONG[s] if lands({s: w})]
+    pairs = [((s, a), (t, b)) for s, t in itertools.combinations(SIDS, 2) for a in WRONG[s] for b in WRONG[t]
+             if lands({s: a, t: b})]
+    triples = [(a, b, c) for a in WRONG["S1"] for b in WRONG["S2"] for c in WRONG["S3"]
+               if lands({"S1": a, "S2": b, "S3": c})]
+    n_pairs = sum(len(WRONG[s]) * len(WRONG[t]) for s, t in itertools.combinations(SIDS, 2))
+    return alone, pairs, triples, n_pairs, len(WRONG["S1"]) * len(WRONG["S2"]) * len(WRONG["S3"])
+
+
+def gates():
+    """The two architect's gates corelib does not hold, printed and enforced before corelib runs: the setting grid
+    (no setting of any shortcut lands two of a step's graded figures) and the strong-run grid (no wrong form but a
+    one-step fix lands the call alone, and no two steps lost in any wrong forms land it)."""
+    land = landings()
+    worst = max(land.items(), key=lambda kv: len(kv[1]))
+    alone, pairs, triples, n_pairs, n_triples = strong_grid()
+    bad_alone = [x for x in alone if x[1] not in ONE_STEP[x[0]]]
+    ok_land, ok_alone, ok_pairs = len(worst[1]) <= 1, not bad_alone, not pairs
+    print("%-4s  %-40s %d settings over the three steps; the most figures of one step one setting lands: %d (%s, "
+          "step %s: %s)" % ("PASS" if ok_land else "FAIL", "setting grid (no setting lands two)", len(land),
+                            len(worst[1]), worst[0][1], worst[0][0], ", ".join(worst[1]) or "none"))
+    print("%-4s  %-40s %d wrong forms; landing the call alone: %s (one-step fixes: they miss their step's band)"
+          % ("PASS" if ok_alone else "FAIL", "strong-run grid, each form alone", sum(len(v) for v in WRONG.values()),
+             ", ".join("%s %s" % x for x in alone) or "none"))
+    print("%-4s  %-40s %d pairs of two steps lost, %d land the call; all three lost: %d of %d land it by offsetting "
+          "errors (earning 25)" % ("PASS" if ok_pairs else "FAIL", "strong-run grid, two steps lost", n_pairs,
+                                   len(pairs), len(triples), n_triples))
+    return ok_land and ok_alone and ok_pairs
 
 
 def pick_opens():
@@ -864,4 +919,7 @@ def detail():
 if __name__ == "__main__":
     if DETAIL:
         detail()
+    if not gates():
+        print("CORE FAIL  task6 architecture 8 (seed %d): the setting grid or the strong-run grid" % SEED)
+        sys.exit(1)
     sys.exit(corelib.run(build_spec()))

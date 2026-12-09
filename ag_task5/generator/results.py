@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compute ag_task5 v2 figures.json and v6-compliant effort.json directly from blind analysis.py."""
+"""Compute ag_task5 v3 figures.json and v6-compliant effort.json directly from blind analysis.py."""
 import json
 import math
 import os
@@ -35,7 +35,7 @@ def compute_all(target_dir=None):
     s1_g, s2_g, s3_g, tot_g = res["s1_gold"], res["s2_gold"], res["s3_gold"], res["gold_tot"]
     g_slate = _slate_list(tot_g, cells)
 
-    # Bands covering all 25 blind variants AND obeying the 3% Holistic Audit v6 floor (outward 2-dp rounding!)
+    # Bands covering all blind variants AND obeying the 3% Holistic Audit v6 floor (outward 2-dp rounding!)
     s1_bands, s2_bands, s3_bands, tot_bands = {}, {}, {}, {}
     for c in cells:
         v1 = [v["s1"][c] for v in res["variants"].values()] + [s1_g[c]]
@@ -47,7 +47,7 @@ def compute_all(target_dir=None):
         s3_bands[c] = _band_with_floor(s3_g[c], min(v3), max(v3))
         tot_bands[c] = _band_with_floor(tot_g[c], min(vt), max(vt))
 
-    # 6 +/-5% component perturbations (> 2.5x variant family spread -> 0/6 flips!)
+    # 6 +/-5% component perturbations -> 0/6 call flips
     perturbations = {}
     pert_rows = []
     for pname, mult in [
@@ -74,19 +74,20 @@ def compute_all(target_dir=None):
     r_rig = res["routes"]["rigorous"]
     lat = res["lattice"]
     fal = res["falsification"]
+    tau_s1 = res["s1_meta"]["tau"]
 
     cell_detail = {}
     for rank_i, c in enumerate(desc_order, 1):
         plan_c = data["cell_plan_2027"][c]
+        s1_p = data["s1_plan_2027"][c]
         s3_p = data["s3_plan_2027"][c]
         hrs_k = plan_c["planned_hours_2027"] / 1000.0
-        # 2027 cell mean overhang & torque summary
-        allocs_c = [a for a in data["s1_plan_2027"] if a["cell_id"] == c]
-        th_c = sum(a["hours"] for a in allocs_c)
-        mean_ml = sum(a["hours"] * a["mass_load"] for a in allocs_c) / th_c
-        mean_ot = sum(a["hours"] * a["ovh_torque"] for a in allocs_c) / th_c
-        mean_mh = sum(a["hours"] * a["eff_mh"] for a in allocs_c) / th_c
-        mean_sh = sum(a["hours"] * a["shoulder"] for a in allocs_c) / th_c
+        f27_ss = analysis._plan_f_pre(s1_p, tau_s1, init_zero=False)
+        mean_f2 = float(sum(x * x for x in f27_ss) / len(f27_ss))
+        mean_f = float(sum(f27_ss) / len(f27_ss))
+
+        leg_tools_c = [t for t in data["s3_active_fleet"] if t["cell_id"] == c and t["tool_generation"] == "LEGACY_PNEUMATIC"]
+        mean_u0 = float(sum(t["cum_hours"] for t in leg_tools_c) / max(len(leg_tools_c), 1)) if leg_tools_c else 0.0
 
         cell_detail[c] = dict(
             rank=rank_i,
@@ -94,11 +95,11 @@ def compute_all(target_dir=None):
             planned_hours_2027=float(plan_c["planned_hours_2027"]),
             active_seats_dec_2026=int(plan_c["active_seats_dec_2026"]),
             planned_seats_2027=int(plan_c["planned_seats_2027"]),
-            fixture_offset_2027_cm=float(data["fixtures_2027"][c]),
-            mean_eff_mount_cm_2027=round(mean_mh, 2),
-            mean_shoulder_cm_2027=round(mean_sh, 2),
-            mean_mass_load_2027=round(mean_ml, 4),
-            mean_ovh_torque_2027=round(mean_ot, 4),
+            planned_rotation_2027=plan_c["planned_rotation_code"],
+            planned_workdays_2027=int(len(s1_p["days"])),
+            daily_tonnes_2027=round(float(s1_p["w_target"]), 4),
+            mean_f_pre_2027=round(mean_f, 4),
+            mean_f_pre_sq_2027=round(mean_f2, 5),
             s1_msd_rate=round(s1_g[c], 2),
             s1_msd_exact=float(s1_g[c]),
             s1_band=s1_bands[c],
@@ -108,13 +109,13 @@ def compute_all(target_dir=None):
             s2_cog_exact=float(s2_g[c]),
             s2_band=s2_bands[c],
             s2_events_2027=round(s2_g[c] * hrs_k, 2),
-            s3_work_type=s3_p["work_type"],
-            s3_interlock=int(s3_p["interlock"]),
-            s3_plc_steps=int(s3_p["plc_steps"]),
-            s3_planned_date=s3_p["planned_date"],
-            s3_slip_months=round(res["s3_meta"]["slips"].get(c, 0.0), 2),
-            s3_legacy_share_2027=round(res["s3_meta"]["leg_fracs"][c], 4),
-            s3_legacy_share_2027_pct=round(res["s3_meta"]["leg_fracs"][c] * 100.0, 2),
+            s3_policy=s3_p["policy"],
+            s3_duty_2027=float(s3_p["duty_2027"]),
+            s3_legacy_tools_dec26=int(s3_p["legacy_dec_2026"]),
+            s3_dc_tools_dec26=int(s3_p["dc_dec_2026"]),
+            s3_mean_legacy_u0_dec26=round(mean_u0, 1),
+            s3_legacy_share_2027=round(res["s3_meta"]["leg_shares"][c], 5),
+            s3_legacy_share_2027_pct=round(res["s3_meta"]["leg_shares"][c] * 100.0, 2),
             s3_vib_rate=round(s3_g[c], 2),
             s3_vib_exact=float(s3_g[c]),
             s3_band=s3_bands[c],
@@ -135,11 +136,10 @@ def compute_all(target_dir=None):
             rigorous_total=round(r_rig["tot"][c], 2),
         )
 
-    r2_step1 = {c: round(s1_g[c], 2) for c in ("VALV-01", "PUMP-02", "GEAR-04")}
-    r3_step2 = {c: round(s2_g[c], 2) for c in ("ACTU-03", "SENS-05")}
+    r2_step1 = {c: round(s1_g[c], 2) for c in ("PUMP-02", "VALV-01", "GEAR-04")}
+    r3_step2 = {c: round(s2_g[c], 2) for c in ("ACTU-03", "SEAL-07", "GEAR-04")}
     r4_step3 = {c: round(s3_g[c], 2) for c in ("SEAL-07", "SENS-05")}
 
-    # Build combined ofs_all route for effort.json routes/shortcuts table
     ofs_all_tot = {
         c: res["routes"]["ofs_S1"]["s1"][c] + res["routes"]["ofs_S2"]["s2"][c] + res["routes"]["ofs_S3"]["s3"][c]
         for c in cells
@@ -147,14 +147,12 @@ def compute_all(target_dir=None):
 
     figures_payload = {
         "task": "ag_task5",
-        "architecture": "v2",
+        "architecture": "v3",
         "organization": "Lindholmen Precision Assembly AB",
         "as_of": "2026-12-31",
         "threshold_rate": analysis.THRESHOLD_RATE,
-        "days_per_month": analysis.DAYS_PER_MO,
+        "rate_scale_hours": 1000,
         "days_in_2027": 365,
-        "formula_constants": {"overhang_scale_cm": 10, "reach_ref_cm": 35, "cadence_ref_uph": 4, "mass_scale": 20, "rate_scale_hours": 1000},
-        "s1_daily_max_diff": round(max(abs(res["variants"]["V_S1_daily_id_poisson"]["s1"][c] - s1_g[c]) for c in cells), 2),
         "r1_mes_clean_rows": data["controls"]["mes_clean_rows"],
         "r2_step1_msd_rate": r2_step1,
         "r3_step2_cog_rate": r3_step2,
@@ -169,38 +167,37 @@ def compute_all(target_dir=None):
         "controls": data["controls"],
         "fitted_params": {
             "s1": {
-                "beta_0": round(res["s1_meta"]["beta"][0], 4),
-                "beta_m": round(res["s1_meta"]["beta"][1], 4),
-                "beta_t": round(res["s1_meta"]["beta"][2], 4),
-                "oot_med_shoulder_cm": round(data["controls"]["oot_med_shoulder_cm"], 1),
+                "tau_days": round(float(res["s1_meta"]["tau"]), 2),
+                "beta_0": round(float(res["s1_meta"]["beta"][0]), 4),
+                "beta_w": round(float(res["s1_meta"]["beta"][1]), 4),
+                "beta_f2": round(float(res["s1_meta"]["beta"][2]), 4),
+                "f1_med_r5": fal["f1_med_r5"],
             },
             "s2": {
                 "err_asym": round(res["s2_meta"]["curve"]["err_asym"], 4),
                 "err_nov": round(res["s2_meta"]["curve"]["err_nov"], 4),
                 "tau_shifts": round(res["s2_meta"]["curve"]["tau_shifts"], 2),
-                "obs_shifts_per_month": round(res["s2_meta"]["obs_spm"], 2),
                 "q_pool_pct": round(100.0 * res["s2_q_pool"], 2),
                 "q_cell_pct": {c: round(100.0 * v, 2) for c, v in res["s2_meta"]["q_cell"].items()},
+                "cell_spm_hist": {c: round(v, 2) for c, v in data["s2_cell_spm"].items()},
             },
             "s3": {
-                "r_legacy": round(res["s3_meta"]["r_legacy"], 2),
-                "r_dc": round(res["s3_meta"]["r_dc"], 2),
-                "tooling_duty_ratio": round(data["controls"]["tooling_duty_ratio"], 4),
-                "coef_intercept": round(res["s3_meta"]["coef"][0], 4),
-                "coef_interlock": round(res["s3_meta"]["coef"][1], 4),
-                "coef_plc": round(res["s3_meta"]["coef"][2], 4),
-                "coef_interlock_plc": round(res["s3_meta"]["coef"][3], 4),
-                "slip_seal_mo": round(res["s3_meta"]["slips"]["SEAL-07"], 2),
-                "slip_sens_mo": round(res["s3_meta"]["slips"]["SENS-05"], 2),
-                "plant_mean_slip_mo": round(res["s3_sh_meta"]["mean_all"], 2),
-                "dc_worktype_mean_slip_mo": round(res["s3_sh_meta"]["wt_means"]["DC_NUTRUNNER_LINE"], 2),
+                "r_legacy": round(res["s3_meta"]["r_leg"], 3),
+                "r_dc": round(res["s3_meta"]["r_dc"], 3),
+                "weibull_k": round(res["s3_meta"]["k"], 3),
+                "weibull_eta": round(res["s3_meta"]["eta"], 1),
+                "const_lam_per_1k": round(res["s3_sh_meta"]["lam_const"] * 1000.0, 4),
+                "uncensored_k": round(res["s3_sh_meta"]["ku"], 3),
+                "uncensored_eta": round(res["s3_sh_meta"]["etau"], 1),
+                "uncensored_mean_fail_h": round(res["s3_sh_meta"]["mean_fail_u"], 1),
+                "f3_fleet25_n": fal["f3_fleet25_n"],
             },
         },
         "cells": cell_detail,
         "falsification": {
             "f1_mae": {k: round(v, 2) for k, v in fal["f1_mae"].items()},
             "f2_mae": {k: round(v, 2) for k, v in fal["f2_mae"].items()},
-            "f3_rmse_mo": {k: round(v, 2) for k, v in fal["f3_rmse_mo"].items()},
+            "f3_rmse": {k: round(v, 3) for k, v in fal["f3_rmse"].items()},
             "composite_ratio": {k: round(v, 2) for k, v in fal["composite_ratio"].items()},
         },
         "cartesian": res["cartesian"],
@@ -233,11 +230,12 @@ def compute_all(target_dir=None):
             for k, v in res["routes"].items()
         },
         "graded_items": [
-            {"id": "S1_VALV_msd_rate", "step": "Step1", "golden": round(s1_g["VALV-01"], 2), "band": s1_bands["VALV-01"]},
             {"id": "S1_PUMP_msd_rate", "step": "Step1", "golden": round(s1_g["PUMP-02"], 2), "band": s1_bands["PUMP-02"]},
+            {"id": "S1_VALV_msd_rate", "step": "Step1", "golden": round(s1_g["VALV-01"], 2), "band": s1_bands["VALV-01"]},
             {"id": "S1_GEAR_msd_rate", "step": "Step1", "golden": round(s1_g["GEAR-04"], 2), "band": s1_bands["GEAR-04"]},
             {"id": "S2_ACTU_cog_rate", "step": "Step2", "golden": round(s2_g["ACTU-03"], 2), "band": s2_bands["ACTU-03"]},
-            {"id": "S2_SENS_cog_rate", "step": "Step2", "golden": round(s2_g["SENS-05"], 2), "band": s2_bands["SENS-05"]},
+            {"id": "S2_SEAL_cog_rate", "step": "Step2", "golden": round(s2_g["SEAL-07"], 2), "band": s2_bands["SEAL-07"]},
+            {"id": "S2_GEAR_cog_rate", "step": "Step2", "golden": round(s2_g["GEAR-04"], 2), "band": s2_bands["GEAR-04"]},
             {"id": "S3_SEAL_vib_rate", "step": "Step3", "golden": round(s3_g["SEAL-07"], 2), "band": s3_bands["SEAL-07"]},
             {"id": "S3_SENS_vib_rate", "step": "Step3", "golden": round(s3_g["SENS-05"], 2), "band": s3_bands["SENS-05"]},
         ],
@@ -251,7 +249,7 @@ def compute_all(target_dir=None):
         "weights": {"recommendation": 15, "steps": 75, "instruction": 10},
         "steps": {
             "Step1": {
-                "title": "Projected 2027 musculoskeletal overexertion rate via individual operator-SKU overhead torque",
+                "title": "Projected 2027 musculoskeletal overexertion rate via multi-day biomechanical fatigue carryover",
                 "hard": True,
                 "share": 25.0,
             },
@@ -261,7 +259,7 @@ def compute_all(target_dir=None):
                 "share": 25.0,
             },
             "Step3": {
-                "title": "Projected 2027 hand-arm tooling vibration incident rate via interlock-driven commissioning slippage",
+                "title": "Projected 2027 hand-arm tooling incident rate via right-censored Weibull wear-out conversion",
                 "hard": True,
                 "share": 25.0,
             },
@@ -269,7 +267,7 @@ def compute_all(target_dir=None):
         "results": [
             {
                 "id": "R1",
-                "name": "Conformed 2024-2026 LPA raw factory archive (deduplicated MES & badge logs, legacy LPA-C1..C7 mapped, draft retrofits & distractors dropped)",
+                "name": "Conformed 2024-2026 LPA raw factory archive (deduplicated MES & badge logs, legacy LPA-C1..C7 mapped, draft plans & distractors dropped)",
                 "graded_as": "Step-by-Step",
                 "figure": "r1_mes_clean_rows",
                 "depends": [],
@@ -283,12 +281,12 @@ def compute_all(target_dir=None):
             },
             {
                 "id": "R2",
-                "name": "Projected 2027 musculoskeletal overexertion rate per 1,000 operator-hours via individual operator-SKU overhead torque (Step 1)",
+                "name": "Projected 2027 musculoskeletal overexertion rate per 1,000 operator-hours via multi-day biomechanical fatigue carryover (Step 1)",
                 "graded_as": "Step 1 (Ask 1)",
                 "step": "Step1",
                 "figure": "r2_step1_msd_rate",
                 "depends": ["R1"],
-                "precedent": ["L09", "L39", "N14"],
+                "precedent": ["L60", "N03", "L39"],
                 "golden": r2_step1,
                 "bands": {c: s1_bands[c] for c in r2_step1},
                 "passes": {
@@ -315,12 +313,12 @@ def compute_all(target_dir=None):
             },
             {
                 "id": "R4",
-                "name": "Projected 2027 hand-arm tooling vibration incident rate per 1,000 operator-hours via interlock x PLC commissioning slippage (Step 3)",
+                "name": "Projected 2027 hand-arm tooling incident rate per 1,000 operator-hours via right-censored Weibull wear-out DC conversion (Step 3)",
                 "graded_as": "Step 3 (Ask 3)",
                 "step": "Step3",
                 "figure": "r4_step3_vib_rate",
                 "depends": ["R1"],
-                "precedent": ["N03", "N22", "L46"],
+                "precedent": ["N11", "N13", "L46"],
                 "golden": r4_step3,
                 "bands": {c: s3_bands[c] for c in r4_step3},
                 "passes": {
@@ -331,7 +329,7 @@ def compute_all(target_dir=None):
             },
             {
                 "id": "R5",
-                "name": "Native-unit 2026 held-out falsification composite error ratio (F1 stature-stratified MSD, F2 cell QA error, F3 retrofit slippage)",
+                "name": "Native-unit 2026 held-out falsification composite error ratio (F1 cell x prior-load MSD, F2 cell QA error, F3 tool age-quartile removal)",
                 "graded_as": "Step-by-Step",
                 "figure": "r5_fal_composite",
                 "depends": ["R2", "R3", "R4"],
@@ -363,7 +361,7 @@ def compute_all(target_dir=None):
         ],
         "hints": [
             {
-                "sentence": "Musculoskeletal overexertion hazard spikes convexly with individual operator-to-SKU overhead lift torque above each operator's shoulder height, shifted by 2027 fixture elevations",
+                "sentence": "Musculoskeletal overexertion hazard accumulates convexly from residual biomechanical fatigue carried across consecutive heavy-load shifts with exponential rest-day tissue recovery when 2027 crew rotations shift under flat daily loads",
                 "rescues": ["R2"],
             },
             {
@@ -371,7 +369,7 @@ def compute_all(target_dir=None):
                 "rescues": ["R3"],
             },
             {
-                "sentence": "Approved 2027 DC nutrunner commissioning dates slip steeply when electrical safety interlocks and multiple PLC revalidation steps are required",
+                "sentence": "Under replace-on-removal DC nutrunner modernization, each serialized pneumatic wrench converts upon wear-out failure governed by right-censored Weibull survival over cumulative operating hours and 2027 station duty",
                 "rescues": ["R4"],
             },
         ],
@@ -405,10 +403,10 @@ def compute_all(target_dir=None):
             "judgments": [
                 {
                     "id": "S1",
-                    "name": "Individual operator-to-SKU overhead lift torque and 2027 workstation fixture offsets",
+                    "name": "Multi-day exponential-recovery biomechanical fatigue carryover across 2027 crew shift calendars",
                     "kind": "stump",
                     "step": "Step1",
-                    "precedent": ["L09", "L39", "N14"],
+                    "precedent": ["L60", "N03", "L39"],
                     "dropped": {
                         "answer": _slate_list(lat["S1"]["tot"], cells),
                         "results_moved": ["R2", "R6"],
@@ -435,10 +433,10 @@ def compute_all(target_dir=None):
                 },
                 {
                     "id": "S3",
-                    "name": "Electrical-interlock x PLC-revalidation tooling retrofit commissioning slippage",
+                    "name": "Right-censored Weibull wear-out survival governing replace-on-removal DC nutrunner conversion",
                     "kind": "stump",
                     "step": "Step3",
-                    "precedent": ["N03", "N22", "L46"],
+                    "precedent": ["N11", "N13", "L46"],
                     "dropped": {
                         "answer": _slate_list(lat["S3"]["tot"], cells),
                         "results_moved": ["R4", "R6"],
@@ -450,7 +448,7 @@ def compute_all(target_dir=None):
                 },
                 {
                     "id": "R1_clean",
-                    "name": "Raw factory archive deduplication, legacy LPA-C1..C7 crosswalk, and draft project exclusion",
+                    "name": "Raw factory archive deduplication, legacy LPA-C1..C7 crosswalk, and draft plan exclusion",
                     "kind": "reflex",
                     "precedent": ["R01", "R02"],
                 },
