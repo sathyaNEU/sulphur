@@ -118,7 +118,7 @@ def main():
     for e, k in (("Linnet Rise", "below_linnet"), ("Ferrier Fields", "below_ferrier")):
         ok("V3 step 1 %s" % e, abs(below[e] - FIG["graded"][k]["golden"]) < 0.01, "%.2f" % below[e])
     # step 2: person-months 2010 to 2024 by whole years of tenancy and of age reached
-    X = T[(T.e < 0) | (T.e >= REG + 1)].copy()
+    X = T[(T.e < 0) | (T.e >= REG)].copy()
     X["by"] = X.lead_tenant_birth_year.astype(int)
     X["bm"] = (X.by - 1950) * 12 + 6
     X["en"] = np.where(X.e < 0, EXT, X.e)

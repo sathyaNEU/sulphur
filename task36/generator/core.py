@@ -478,7 +478,7 @@ def register_cells(W):
     fl = W["flat"][home].astype(int)
     eidx = np.array([MEMBERS.index(e) for e in W["est"][home]])
     ev = np.array([t[2] is not None and t[3] not in ("succession", "mutual exchange") for t in T])
-    keep = en >= M_REG + 1
+    keep = en >= M_REG
     st, en, bm, fl, eidx, ev = st[keep], en[keep], bm[keep], fl[keep], eidx[keep], ev[keep]
     a0 = np.clip((st - bm) // 12, 0, 104)
     E = np.zeros((60, 105, 2, len(MEMBERS), NYR))

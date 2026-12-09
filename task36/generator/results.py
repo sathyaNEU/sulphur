@@ -162,10 +162,116 @@ def compute(Wp, L, counts):
                    "average of readings": L["ofs"]["S1"], "direct": L["direct"], "rigorous": L["rigorous"]}
     for k, v in L["run_routes"].items():
         o["routes"]["run: " + k] = v
+    # the readings the blocks rule on: the band read at a cut of 69, the full assessment taken as one more reading,
+    # every reading carried to today, the measures' effects read off the certificate pairs, a home with no
+    # certificate counted with all its works, and the homes fallen empty since April 2021 read again below C
+    H, pm, pv, u, s, sig2 = W["H"], L["pm"], L["pv"], L["u"], L["s"], L["sig2"]
+    shp = lambda P: {e: 100.0 * float(np.nanmean(P[pool & (est == e)])) for e in M}
+    fk = {}
+    fk["cut 69"] = {"below": shp(C.Phi((69.0 - pm) / np.sqrt(pv))),
+                    "2030": N(C.Phi((69.0 - (pm + u)) / np.sqrt(pv)), s)}
+    fk["fresh reading"] = {"below": shp(C.Phi((C.CUT - pm) / np.sqrt(pv + sig2))),
+                           "2030": N(C.Phi((C.CUT - (pm + u)) / np.sqrt(pv + sig2)), s)}
+    gold_call = call_of(L["gold"])
+    lo_, hi_ = 0.0, math.sqrt(sig2)
+    for _ in range(40):
+        mid = (lo_ + hi_) / 2
+        if call_of(N(C.Phi((C.CUT - (pm + u)) / np.sqrt(pv + mid ** 2)), s)) == gold_call:
+            lo_ = mid
+        else:
+            hi_ = mid
+    fk["fresh reading"]["crossing sd"] = hi_
+    wb = W["works_between"]
+    zb, nn = {}, {}
+    for i in np.where(pool)[0]:
+        cc = R["cert_by"].get(int(i), [])
+        if cc:
+            z = [c[2] + wb([i], [c[1]], [10 ** 6])[0] for c in cc]
+            zb[int(i)], nn[int(i)] = float(np.mean(z)), len(z)
+    for grp_ in ("arch", "estate"):
+        keys = W["arch"] if grp_ == "arch" else est
+        pm_t, pv_t = np.full(H, np.nan), np.full(H, np.nan)
+        for g in sorted(set(keys)):
+            sel = [int(i) for i in np.where(pool & (keys == g))[0]]
+            hz = [i for i in sel if i in zb]
+            zz = np.array([zb[i] for i in hz])
+            nv = np.array([nn[i] for i in hz], float)
+            mu = float(zz.mean())
+            t2 = max(float(zz.var(ddof=1)) - float((sig2 / nv).mean()), 0.25)
+            for i in sel:
+                if i in zb:
+                    k_ = t2 / (t2 + sig2 / nn[i])
+                    pm_t[i], pv_t[i] = mu + k_ * (zb[i] - mu), k_ * sig2 / nn[i]
+                else:
+                    pm_t[i], pv_t[i] = mu, t2
+        fk["every reading to today, by " + grp_] = {
+            "below": shp(C.Phi((C.CUT - (pm_t - u)) / np.sqrt(pv_t))),
+            "2030": N(C.Phi((C.CUT - pm_t) / np.sqrt(pv_t)), s)}
+    # each measure's effect from consecutive readings of one home with no void since April 2021 between
+    keyset = sorted(set((w_[1], float(w_[3])) for w_ in W["works"]))
+    kix = {k_: j for j, k_ in enumerate(keyset)}
+    jobs = {}
+    for w_ in W["works"]:
+        jobs.setdefault(int(w_[0]), []).append((int(w_[2]), kix[(w_[1], float(w_[3]))]))
+    vd = W["void_by_home"]
+    X, y = [], []
+    for i, cc in R["cert_by"].items():
+        for a, b in zip(cc[:-1], cc[1:]):
+            if any(a[1] <= v[1] < b[1] and v[1] >= C.M_VS for v in vd.get(i, [])):
+                continue
+            row = np.zeros(len(keyset))
+            for m_, j in jobs.get(int(i), []):
+                if a[1] < m_ <= b[1]:
+                    row[j] += 1
+            X.append(row)
+            y.append(b[2] - a[2])
+    X, y = np.array(X), np.array(y, float)
+    used = X.sum(axis=0)
+    est_j = [j for j in range(len(keyset)) if used[j] >= 30]
+    fix_j = [j for j in range(len(keyset)) if used[j] < 30]
+    tab = np.array([k_[1] for k_ in keyset])
+    yy = y - X[:, fix_j] @ tab[fix_j]
+    Xe = X[:, est_j]
+    be = np.linalg.lstsq(Xe, yy, rcond=None)[0]
+    res_var = float(((yy - Xe @ be) ** 2).sum()) / (len(yy) - len(be))
+    se_e = np.sqrt(np.diag(np.linalg.inv(Xe.T @ Xe)) * res_var)
+    beta, se = tab.copy(), np.zeros(len(keyset))
+    beta[est_j], se[est_j] = be, se_e
+    eff = {k_: float(beta[j]) for k_, j in kix.items()}
+    u_pr = np.zeros(H)
+    for i in np.where(pool)[0]:
+        lm = R["last_m"][i]
+        if lm >= 0:
+            u_pr[i] = sum(eff[keyset[j]] for m_, j in jobs.get(int(i), []) if m_ > lm)
+    fk["effects from pairs"] = {"works": {e: float(u_pr[pool & (est == e)].mean()) for e in M},
+                                "2030": N(C.Phi((C.CUT - (pm + u_pr)) / np.sqrt(pv)), s),
+                                "pairs": int(len(y)), "pairs with works": int((X.sum(axis=1) > 0).sum()),
+                                "effects": {"%s, %g" % k_: [round(float(beta[j]), 2), round(float(se[j]), 2),
+                                                            int(used[j])] for k_, j in kix.items()}}
+    u_nc = u.copy()
+    nocert = pool & np.isnan(R["last_x"])
+    for i in np.where(nocert)[0]:
+        u_nc[i] = wb([i], [-10 ** 6], [10 ** 6])[0]
+    fk["no certificate, all works"] = {"works": {e: float(u_nc[pool & (est == e)].mean()) for e in M},
+                                       "2030": N(C.Phi((C.CUT - (pm + u_nc)) / np.sqrt(pv)), s),
+                                       "homes": int(nocert.sum())}
+    latest_below, any_below = 0, 0
+    for i, vv in vd.items():
+        vs = [v[1] for v in vv if v[1] >= C.M_VS]
+        if not vs:
+            continue
+        post = [c for c in R["cert_by"].get(i, []) if c[1] >= max(vs)]
+        if post and post[-1][2] <= 68:
+            latest_below += 1
+        if any(c[2] <= 68 for c in post):
+            any_below += 1
+    fk["fell empty, read below C after"] = {"latest": latest_below, "any": any_below}
+    o["forks"] = fk
     o["family"] = L["fam_N"]
     o["labels"] = list(L["s1_forms"]) + list(L["s2_forms"])
     o["falsification"] = L["falsification"]
     o["re-read pairs"] = len(L["below1"])
+    o["re-read homes"] = len(set(int(p[0]) for p in L["below1"]))
     o["counts"] = counts
     o["n certs"] = len(W["certs"])
     o["n works"] = len(W["works"])
@@ -224,7 +330,8 @@ def figures(o, prices, spec):
     fig["routes"] = {k: {e: round(float(v[e]), 1) for e in M} for k, v in o["routes"].items()}
     fig["route calls"] = {k: call_of(v) for k, v in o["routes"].items()}
     fal = o["falsification"]
-    fig["re-read check"] = {"pairs": o["re-read pairs"], "observed pct": round(fal["truth"], 1),
+    fig["re-read check"] = {"pairs": o["re-read pairs"], "homes": o["re-read homes"],
+                            "observed pct": round(fal["truth"], 1),
                             "golden model pct": round(fal["golden"], 1),
                             "face value pct": round(fal["rivals"]["face value"], 1),
                             "flat prior pct": round(fal["rivals"]["flat prior"], 1)}
@@ -238,6 +345,33 @@ def figures(o, prices, spec):
                       "every reading files the call": all(call_of({e: fam[e][i] for e in M}) == fig["call"]
                                                           for i in range(len(o["labels"])))}
     fig["truth"] = {k: {e: round(v[e], 1) for e in M} for k, v in o["truth"].items()}
+    fk = o["forks"]
+    fig["forks"] = {}
+    for k, v in fk.items():
+        if k == "fell empty, read below C after":
+            fig["forks"][k] = dict(v)
+            continue
+        d = {kk: ({e: r2(vv[e]) for e in M} if isinstance(vv, dict) and kk != "effects" else vv)
+             for kk, vv in v.items()}
+        if "2030" in v:
+            d["call"] = call_of(v["2030"])
+        if "crossing sd" in v:
+            d["crossing sd"] = round(v["crossing sd"], 1)
+        fig["forks"][k] = d
+    # the nearest approach over the battery and the defensible readings run beside it
+    extra = ["every reading to today, by arch", "every reading to today, by estate", "effects from pairs",
+             "no certificate, all works"]
+    allv = [(o["labels"][i], {e: fam[e][i] for e in M}) for i in range(len(o["labels"]))] + \
+           [(k, fk[k]["2030"]) for k in extra]
+    best = min(((abs(v[e] - C.LINE), lab, e, v[e]) for lab, v in allv for e in M), key=lambda t: t[0])
+    fig["margin"] = {"variants": len(allv), "every variant files the call": all(call_of(v) == fig["call"]
+                                                                                for _, v in allv),
+                     "nearest estate": best[2], "nearest reading": round(best[3], 2), "nearest label": best[1],
+                     "nearest short": round(C.LINE - best[3], 2),
+                     "golden nearest estate": min((e for e in M if gold[e] < C.LINE), key=lambda e: C.LINE - gold[e]),
+                     "spread": {e: [round(min(v[e] for _, v in allv), 2), round(max(v[e] for _, v in allv), 2)]
+                                for e in M}}
+    fig["margin"]["golden nearest short"] = round(C.LINE - gold[fig["margin"]["golden nearest estate"]], 2)
     fig["assembly"] = dict(o["counts"])
     fig["assembly"]["certificates read"] = o["n certs"]
     fig["conventions"] = {"cut SAP": C.CUT, "band C": [69, 80], "line pct": C.LINE, "void standard": "2021-04-01",

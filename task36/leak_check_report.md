@@ -4,10 +4,10 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: cutoff, golden, generous, calibrated, rigorous, missed, misses, family, calder, certificates, linnet, routes, graded, certificate, reflex, review, strongest, result, tenancy, one-fact, readings, hobart, ferrier, mossgate, members
+Stump terms swept: cutoff, golden, generous, calibrated, rigorous, family, misses, calder, missed, careful, linnet, certificates, routes, reflex, graded, certificate, hobart, ferrier, mossgate, member, forced, strongest, result, tenancy, one-fact
 
 ## 4 design-note vocabulary (REVIEW 1)
-- **REVIEW** `asset_strategy_2025.pdf`: 8 of 25 stump-paragraph terms appear (calder, certificates, linnet, certificate, tenancy, hobart); read whether the document names the move
+- **REVIEW** `asset_strategy_2025.pdf`: 8 of 25 stump-paragraph terms appear (calder, linnet, certificates, certificate, hobart, ferrier); read whether the document names the move
 
 ## 6 ranking artifacts (REVIEW 3, INFO 1)
 - **REVIEW** `asset_strategy_2025.pdf`: names 5 of 6 answer-set candidates beside numbers; confirm it does not rank them on the decision question

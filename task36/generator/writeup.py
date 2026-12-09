@@ -12,7 +12,7 @@ G, ES, RT, RC = F["graded"], F["estates"], F["routes"], F["route calls"]
 M = ["Tanyard", "Linnet Rise", "Ferrier Fields", "Calder Mount", "Hobart Green", "Mossgate", "Ravel Court"]
 A, EV, HZ, PP, RR = F["assembly"], F["error variance"], F["hazard"], F["pool profile"], F["re-read check"]
 S1R, S2R, S1F, S2F = F["step 1 routes"], F["step 2 routes"], F["step 1 family"], F["step 2 family"]
-BAT = F["battery"]
+BAT, FK, MG = F["battery"], F["forks"], F["margin"]
 
 
 def n(x, dp=2):
@@ -85,27 +85,32 @@ def main():
           n(A["register rows"], 0), n(F["pool total"], 0), n(F["homes total"], 0), A["superseded lodgements"],
           n(A["certificates"], 0)))
     w("2. The quick read counts each home whose latest certificate is below 69 (the programme's band C starts at SAP "
-      "69): Linnet Rise %s and Ferrier Fields %s per cent. The certificates refute it: in %s pairs of consecutive "
-      "readings of one home with no completed job in `works_log.csv` and no void between, the two readings differ by "
-      "%s points on average and %s per cent of pairs by five or more; of the %s such homes read below C, %s per cent "
-      "are read at C or above the next time with nothing done." % (
+      "69), over the homes with a certificate: Linnet Rise %s and Ferrier Fields %s per cent. The certificates "
+      "refute it: in %s pairs of consecutive readings of one home with no completed job in `works_log.csv` and no "
+      "void since 1 April 2021 between, the two readings differ by %s points on average and %s per cent of pairs by "
+      "five or more; of the %s such pairs at these homes whose first reading is below C (%s homes), %s per cent read "
+      "at C or above the second time with nothing done." % (
           n(S1R["face value"]["Linnet Rise"]), n(S1R["face value"]["Ferrier Fields"]), n(EV["clean pairs"], 0),
           n(EV["pair differences"]["mean abs"]), n(EV["pairs five or more apart pct"], 1),
-          RR["pairs"], n(RR["observed pct"], 1)))
+          RR["pairs"], RR["homes"], n(RR["observed pct"], 1)))
     w("3. Half the mean squared difference of those pairs is the variance of one reading about the home's own rating, "
       "%s SAP points squared. Within each estate and dwelling form, the variance of the homes' own ratings is the "
       "variance of their last readings less that (Linnet Rise %s of %s, Ferrier Fields %s of %s). Each home's "
       "rating is its last reading pulled toward its group's mean by the share that is the homes' own (Linnet Rise "
-      "%s, Ferrier Fields %s), with that share of the reading variance left; its chance of being below band C is the "
-      "normal chance of a rating under 68.5. A home with no certificate takes its group's mean and spread." % (
+      "%s, Ferrier Fields %s), with that share of the reading variance left. The band is the one the full assessment "
+      "gives the home, so it is set by the home's own rating, the level its certificates scatter around, with no "
+      "further reading error on top. Ratings and the band edges are whole numbers (every one of the readings; "
+      "`improvement_table.xlsx` Band scale, C 69 to 80), so 68 and 69 part at 68.5: a home's chance of being below "
+      "band C is the normal chance of a rating under 68.5. A home with no certificate takes its group's mean and "
+      "spread." % (
           n(EV["golden"]), n(F["groups"]["Linnet Rise, house"]["spread variance"]),
           n(F["groups"]["Linnet Rise, house"]["variance"]), n(F["groups"]["Ferrier Fields, house"]["spread variance"]),
           n(F["groups"]["Ferrier Fields, house"]["variance"]),
           n(F["groups"]["Linnet Rise, house"]["weight on own reading"], 3),
           n(F["groups"]["Ferrier Fields, house"]["weight on own reading"], 3)))
-    w("4. Check: on the homes read below C and read again with nothing done between, this model expects %s per cent "
-      "of second readings at C or above against %s observed; readings taken as exact expect %s, and the reading "
-      "variance with no pull toward the group expects %s." % (n(RR["golden model pct"], 1), n(RR["observed pct"], 1),
+    w("4. Check: on those %s pairs, this model, run from each pair's first reading, expects %s per cent of second "
+      "readings at C or above against %s observed; readings taken as exact expect %s, and one reading's variance "
+      "around the first reading with no pull toward the group expects %s." % (RR["pairs"],n(RR["golden model pct"], 1), n(RR["observed pct"], 1),
                                                               n(RR["face value pct"], 1), n(RR["flat prior pct"], 1)))
     w("5. Result: share of those homes below band C at their last assessment, Linnet Rise %s per cent (%s) and "
       "Ferrier Fields %s per cent (%s); at the other estates %s per cent." % (
@@ -116,24 +121,25 @@ def main():
     w("**Independent step 2: each estate's homes not fallen empty since 1 April 2021 that will fall empty before 1 "
       "January 2030**")
     w("1. The same %s homes, each with its running tenancy's start date and the lead tenant's birth year from "
-      "`tenancy_register.csv`. From the register's tenancies running between January 2010 and December 2024, %s "
-      "person-years at risk and %s tenancy ends that left the home empty, by whole years since the tenancy began and "
-      "the lead tenant's age reached (from the birth year at mid-year), flats and maisonettes apart; a tenancy the "
-      "old system holds with no start date began before 1950." % (
+      "`tenancy_register.csv`. From the register's tenancies running between January 2010 and December 2024, "
+      "counted by calendar month (a tenancy at risk from the month after the one it began in to the month it ended), "
+      "%s person-years at risk and %s tenancy ends that left the home empty (every end in those months but a "
+      "succession or a mutual exchange, per `asset_strategy_2025.pdf` 4.2), by whole years since the tenancy began "
+      "and the lead tenant's age reached (from the birth year at mid-year), flats and maisonettes apart; a tenancy "
+      "the old system holds with no start date began before 1950." % (
           n(F["pool total"], 0), n(HZ["person-years 2010-24"], 0), n(HZ["ends that left the home empty 2010-24"], 0)))
     w("2. The quick read runs the homes forward on a curve by tenancy length alone: Calder Mount %s and Hobart Green "
       "%s per cent fall empty. The register refutes it: at any tenancy length the ending rate rises with the age "
-      "the tenant has reached, from %s times the youngest band's rate at 50 to 64 to %s from 85 and %s from 90, and the homes still to be re-let are not the register's mix (Calder Mount's median lead tenant is %s, "
-      "%s per cent of them 75 or over; Hobart Green's is %s)." % (
+      "the tenant has reached, from about a third of the youngest band's rate at 50 to 64 to two and a half times "
+      "from 85 and nearly four times from 90, and the homes still to be re-let are not the register's mix (Calder "
+      "Mount's median lead tenant is %s, %s per cent of them 75 or over; Hobart Green's is %s)." % (
           n(S2R["tenancy length only"]["Calder Mount"]), n(S2R["tenancy length only"]["Hobart Green"]),
-          n(HZ["age multipliers"]["50+"], 3), n(HZ["age multipliers"]["85+"], 3), n(HZ["age multipliers"]["90+"], 3),
           n(PP["Calder Mount"]["median age"], 1), n(PP["Calder Mount"]["share 75 or over pct"], 1),
           n(PP["Hobart Green"]["median age"], 1)))
     w("3. Fitted a Poisson model of those ends on their person-years: tenancy-length bands from 0, 1, 2, 3, 10 and "
-      "20 years, times age-reached bands from 0, 25, 35, 50, 65, 75, 80, 85 and 90, times a flat term (base %s a "
-      "year, flats x %s). Ran each home forward month by month from January 2025 to December 2029, its tenancy "
-      "length and its tenant's age rising each month; the chance it falls empty is one less the survival. No step "
-      "draws at random." % (n(HZ["base per year"], 4), n(HZ["flat multiplier"], 3)))
+      "20 years, times age-reached bands from 0, 25, 35, 50, 65, 75, 80, 85 and 90, times a flat term. Ran each "
+      "home forward month by month from January 2025 to December 2029, its tenancy length and its tenant's age "
+      "rising each month; the chance it falls empty is one less the survival. No step draws at random.")
     w("4. Result: share of those homes that will fall empty before 1 January 2030, Calder Mount %s per cent (%s) and "
       "Hobart Green %s per cent (%s); at the other estates %s per cent." % (
           n(G["empty_calder"]["golden"]), bnd("empty_calder"), n(G["empty_hobart"]["golden"]), bnd("empty_hobart"),
@@ -147,7 +153,9 @@ def main():
     w("2. The quick read takes each home's last certificate as its rating today, so the works since add nothing (0 "
       "points); at Ravel Court the cavity fills of 2022 to 2024 came after most homes' 2019 survey reading.")
     w("3. For each home not fallen empty since 1 April 2021, summed the table's points for the jobs completed after "
-      "its last certificate's inspection date, and averaged over the estate's such homes.")
+      "its last certificate's inspection date, and averaged over the estate's such homes; a home with no "
+      "certificate (%s of them) has no assessment to count from and adds 0 points." % FK["no certificate, all works"][
+          "homes"])
     w("4. Result: SAP points added by works since the last assessment, Ravel Court %s points on average (%s) and "
       "Mossgate %s (%s); at the other estates %s." % (
           n(G["works_ravel"]["golden"]), bnd("works_ravel"), n(G["works_mossgate"]["golden"]), bnd("works_mossgate"),
@@ -157,45 +165,73 @@ def main():
     w("1. An estate's share still below band C on 1 January 2030 is the sum, over its homes not fallen empty since 1 "
       "April 2021, of each home's chance of being below C today (its rating from the first result moved up by its "
       "works points from the third) times its chance of not falling empty first (the second), over all the estate's "
-      "homes: %s; the programme takes one home in five or more, per the asset strategy's programme rule." % ", ".join(
-          "%s %s" % (e, n(ES[e]["still below 2030 pct"], 1)) for e in M))
+      "homes: %s; the programme takes one home in five or more, per the asset strategy's programme rule. A home "
+      "fallen empty since 1 April 2021 was brought to at least band C before it was let again "
+      "(`asset_strategy_2025.pdf` 4.1) and adds nothing; the %s of them whose latest certificate, taken after the "
+      "void, reads below 69 show one reading's scatter, not a home below C." % (", ".join(
+          "%s %s" % (e, n(ES[e]["still below 2030 pct"], 1)) for e in M),
+          FK["fell empty, read below C after"]["latest"]))
     w("2. Each step left out: certificates read as exact put Linnet Rise at %s (in); a tenancy-length curve puts "
       "Calder Mount at %s (in); the works since left out put Ravel Court at %s (in). Both hard steps left out bring "
       "in %s." % (n(RT["face value"]["Linnet Rise"], 1), n(RT["tenancy length only"]["Calder Mount"], 1),
                   n(RT["works since left out"]["Ravel Court"], 1), lst(RC["face value, tenancy length only"])))
-    w("3. Every one of the %d variants in the Alternative Answers files the same programme; the nearest any reading "
-      "comes to the line is %s at %s (%s points short)." % (
-          BAT["readings"], BAT["nearest estate"], n(BAT["nearest reading"]), n(BAT["nearest"][BAT["nearest estate"]])))
+    assert MG["every variant files the call"] and MG["nearest label"] == "effects from pairs"
+    w("3. Every one of the %d variants run files the same programme: the valid routes in the Alternative Answers, "
+      "and each measure's effect read off the certificate pairs instead of the table (the pairs give cavity fill "
+      "%s, loft top-up %s and a boiler replacing a non-condensing one %s points, against the table's 5, 2 and 5). "
+      "The thinnest margin is %s, %s points short of the line; the nearest any variant comes is %s at %s, with the "
+      "effects read off the pairs (%s points short)." % (
+          MG["variants"], n(FK["effects from pairs"]["effects"]["Cavity wall insulation, 5"][0]),
+          n(FK["effects from pairs"]["effects"]["Loft insulation top-up to 270mm, 2"][0]),
+          n(FK["effects from pairs"]["effects"]["Gas boiler replacement, 5"][0]),
+          MG["golden nearest estate"], n(MG["golden nearest short"]), MG["nearest estate"],
+          n(MG["nearest reading"]), n(MG["nearest short"])))
     w("")
     w("## Alternative Answers / Paths\n")
     w("Valid routes:")
-    w("1. Every reading of a home, each carried to the last assessment by the table's points for the works between, "
-      "pooled with the group's mean: Linnet Rise %s, Ferrier Fields %s per cent below C; same programme." % (
-          fam(S1F, "Linnet Rise", "every"), fam(S1F, "Ferrier Fields", "every")))
-    w("2. The reading variance from clean pairs no more than 8 or 5 years apart, or with pairs beyond four standard "
-      "deviations left out: %s to %s; Linnet Rise %s per cent below C over the 16 step 1 forms; same programme." % (
+    t1 = FK["every reading to today, by arch"]["below"]
+    t2 = FK["every reading to today, by estate"]["below"]
+    def wide(e):
+        v = [r[e] for k, r in S1F.items() if k.startswith("every")] + [t1[e], t2[e]]
+        return "%s to %s" % (n(min(v)), n(max(v)))
+    w("1. Every reading of a home pooled with its group, each carried by the table's points for the works since it: "
+      "to the last assessment with the group's mean and spread from the last readings, or to today with them from "
+      "the homes' averaged readings: Linnet Rise %s, Ferrier Fields %s per cent below C; same programme." % (
+          wide("Linnet Rise"), wide("Ferrier Fields")))
+    w("2. The reading variance from clean pairs no more than 8 or 5 years apart by inspection month, or with pairs "
+      "beyond four standard deviations left out: %s to %s; Linnet Rise %s per cent below C over the 16 step 1 forms; same programme." % (
           n(min(EV["forms"].values())), n(max(EV["forms"].values())), fam(S1F, "Linnet Rise")))
     w("3. Groups by estate instead of estate and dwelling form: the same figures at every estate but Hobart Green, "
       "same programme.")
     w("4. Tenancy-length bands from 0, 1, 2, 5, 10, 20 and 30 years or from 0, 1, 2, 3, 5, 10, 15, 20 and 30, age "
       "bands in fives from 60, the fit on 2015 to 2024 only, or an estate term added: Calder Mount %s, Hobart Green "
       "%s per cent falling empty; same programme." % (fam(S2F, "Calder Mount"), fam(S2F, "Hobart Green")))
-    w("5. The works since are forced: the log, the inspection dates and the table give one answer.")
+    w("5. The works since are otherwise forced: the log, the inspection dates and the table give one answer.")
+    w("6. A home with no certificate counted with every job the log holds for it: Ravel Court %s points on average; "
+      "same programme." % n(FK["no certificate, all works"]["works"]["Ravel Court"]))
     w("")
     w("Tempting wrong approaches:")
-    w("1. The latest certificate at face value with the works since, carried on a tenancy-length curve: Linnet Rise "
-      "%s, Calder Mount %s and Ravel Court %s per cent, the programme %s. Ruled out by the clean repeat readings (%s "
-      "per cent of homes read below C with nothing done are read at C or above next time) and by the register's "
-      "person-years by age reached." % (
-          n(RT["face value, tenancy length only"]["Linnet Rise"], 1),
-          n(RT["face value, tenancy length only"]["Calder Mount"], 1),
-          n(RT["face value, tenancy length only"]["Ravel Court"], 1), lst(RC["face value, tenancy length only"]),
-          n(RR["observed pct"], 1)))
-    w("2. Each estate's own 2022 to 2024 turnover carried to 2030: Mossgate %s per cent, out, the programme %s. Ruled "
-      "out because the homes re-let since 2021 are mostly short tenancies, which the register shows end at %s times "
-      "the rate of tenancies of 10 to 19 years at the same age." % (
-          n(RT["turnover 2022-24"]["Mossgate"], 1), lst(RC["turnover 2022-24"]),
-          n(1.0 / HZ["length multipliers"]["10+"], 1)))
+    c69, fr = FK["cut 69"], FK["fresh reading"]
+    assert c69["call"] == fr["call"] == RC["face value"] and "Linnet Rise" in c69["call"]
+    w("1. The band read with part of the certificates' own error left in: the latest certificate at face value, the "
+      "chance of a rating under 69 instead of under 68.5, or the full assessment taken as one more reading with the "
+      "certificates' scatter. Linnet Rise is then %s, %s or %s per cent below C and %s, %s or %s per cent below C "
+      "in 2030, and the programme becomes %s. Ruled out by the clean repeat readings (%s per cent of first readings "
+      "below C read at C or above the second time with nothing done), by the whole-number scale (Band scale: D 55 "
+      "to 68, C 69 to 80, so a cut at 69 calls a home rated 69 below C half the time), and by the prompt's "
+      "definition: the band is the one the full assessment gives the home, and no file gives that assessment a "
+      "scatter of its own (the call moves only once it scatters by %s SAP points or more)." % (
+          n(S1R["face value"]["Linnet Rise"]), n(c69["below"]["Linnet Rise"]), n(fr["below"]["Linnet Rise"]),
+          n(RT["face value"]["Linnet Rise"], 1), n(c69["2030"]["Linnet Rise"], 1), n(fr["2030"]["Linnet Rise"], 1),
+          lst(c69["call"]), n(RR["observed pct"], 1), n(fr["crossing sd"], 1)))
+    w("2. The re-let share read off the register's history without the tenant's age: a curve by tenancy length alone "
+      "(Calder Mount %s per cent falling empty, %s per cent below C in 2030, the programme %s) or each estate's own "
+      "2022 to 2024 turnover carried to 2030 (Mossgate %s per cent, out, the programme %s). Ruled out by the "
+      "register's person-years: at any tenancy length the ending rate rises with the age the tenant has reached, "
+      "and the homes re-let since 2021 are mostly short tenancies, which end at more than four times the rate of "
+      "tenancies of 10 to 19 years at the same age." % (
+          n(S2R["tenancy length only"]["Calder Mount"]), n(RT["tenancy length only"]["Calder Mount"], 1),
+          lst(RC["tenancy length only"]), n(RT["turnover 2022-24"]["Mossgate"], 1), lst(RC["turnover 2022-24"])))
     open(os.path.join(TASK, "submission.md"), "w").write("\n".join(out) + "\n")
 
 
