@@ -1,13 +1,13 @@
 {
  "task": "task36",
- "status": "DESIGN",
+ "status": "BUILD",
  "domain": "business-operations-analytics",
  "client_domain": "property-real-estate-management",
  "subdomain": "missing-data-censoring-measurement-error",
  "objective": "descriptive-distribution",
  "analysis_type": "Descriptive & Distribution Analysis",
- "stage": 2,
- "stage_name": "design",
+ "stage": 4,
+ "stage_name": "check",
  "updated": "2026-12-08",
  "architecture": 1,
  "loops": 0,
@@ -19,9 +19,17 @@
   {
    "date": "2026-12-08",
    "event": "draw: core.py CORE PASS level 4 (S1 tail share under the certificates' reading error, opens Linnet Rise; S2 two-clock tenancy hazard of the unlet pool, opens Calder Mount; step 3 works since the last assessment); extract moved to the end of 2024 for a five-year window; each estate on its own random stream; card registered (guard WARN, skeleton WARN: G13 decisive, committee forum, differentiation for task8, task10, task19); DESIGN_NOTE.md precut exit 0; prompt.txt voice-check PASS (WARN: which quota, UK spelling)"
+  },
+  {
+   "date": "2026-12-09",
+   "event": "build: generator around core.py (world, pack, docs, build, reader, results, deliver, writeup, metadata, checks, verify); the cut pack read back reproduces core.py's world figures exactly and CORE PASS level 4; effort.py PASS (pair estimate 30); checks.py 60 PASS; verify.py independent recomputation PASS"
+  },
+  {
+   "date": "2026-12-09",
+   "event": "gates.py task36 --full: 14 gates, 0 FAIL, 3 WARN (voice which-quota and UK spelling; leak REVIEW for the reader; heart domain.house as Batch 5 names the nearest house domain); prompt split into short sentences for the run-on rule (asks unchanged)"
   }
  ],
- "resume": "/build task36 from 3: the generator around core.py (build_world is frozen), the pack, goldens, effort.json, submission.md; gates.py task36 --full; then the leak reader and the judge",
+ "resume": "/build task36 from 4: leak reader and determinism judge together, one fix pass, then READY",
  "call": {
   "in": [
    "Tanyard",

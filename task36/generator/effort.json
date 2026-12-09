@@ -1,0 +1,1129 @@
+{
+ "core_prices": {
+  "S1": 58,
+  "S1+S2": 30,
+  "S2": 58,
+  "calibrated": 30,
+  "cutoff": 30,
+  "generous": 30,
+  "golden": 100,
+  "hedge": 30,
+  "reflex": 30,
+  "rigorous": 30
+ },
+ "factorial": {
+  "golden_answer": [
+   "Tanyard",
+   "Ferrier Fields",
+   "Mossgate"
+  ],
+  "judgments": [
+   {
+    "alone": {
+     "answer": [
+      "Tanyard",
+      "Ferrier Fields",
+      "Calder Mount",
+      "Mossgate"
+     ],
+     "results_rescued": [
+      "R2"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Tanyard",
+      "Linnet Rise",
+      "Ferrier Fields",
+      "Mossgate"
+     ],
+     "results_moved": [
+      "R2"
+     ]
+    },
+    "id": "S1",
+    "kind": "stump",
+    "name": "the share below C read through the certificates' own reading error, fitted from repeat readings with nothing done between",
+    "precedent": [
+     "N49",
+     "L33"
+    ],
+    "step": "step1"
+   },
+   {
+    "alone": {
+     "answer": [
+      "Tanyard",
+      "Linnet Rise",
+      "Ferrier Fields",
+      "Mossgate"
+     ],
+     "results_rescued": [
+      "R3"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Tanyard",
+      "Ferrier Fields",
+      "Calder Mount",
+      "Mossgate"
+     ],
+     "results_moved": [
+      "R3"
+     ]
+    },
+    "id": "S2",
+    "kind": "stump",
+    "name": "the unlet homes run forward on tenancy length and the tenant's age reached, fitted on the register's person-years",
+    "precedent": [
+     "L14",
+     "L58"
+    ],
+    "step": "step2"
+   },
+   {
+    "id": "J3",
+    "kind": "reflex",
+    "name": "superseded lodgements dropped; successions and exchanges read as passing the home on",
+    "precedent": [
+     "R01"
+    ],
+    "step": "step1"
+   }
+  ],
+  "reflex_route": {
+   "answer": [
+    "Tanyard",
+    "Linnet Rise",
+    "Ferrier Fields",
+    "Calder Mount",
+    "Mossgate",
+    "Ravel Court"
+   ]
+  }
+ },
+ "forcing": {
+  "golden_answer": [
+   "Tanyard",
+   "Ferrier Fields",
+   "Mossgate"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "last reading, sigma all, by arch"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "every reading, sigma all, by arch"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "last reading, sigma all, by estate"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "every reading, sigma all, by estate"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "last reading, sigma gap96, by arch"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "every reading, sigma gap96, by arch"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "last reading, sigma gap96, by estate"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "every reading, sigma gap96, by estate"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "last reading, sigma gap60, by arch"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "every reading, sigma gap60, by arch"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "last reading, sigma gap60, by estate"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "every reading, sigma gap60, by estate"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "last reading, sigma trim, by arch"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "every reading, sigma trim, by arch"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "last reading, sigma trim, by estate"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "every reading, sigma trim, by estate"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "length 0-1-2-3-10-20, age to 90, 2010-24"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "length 0-1-2-3-10-20, age to 90, 2015-24"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "length 0-1-2-3-10-20, age in fives from 60, 2010-24"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "length 0-1-2-3-10-20, age in fives from 60, 2015-24"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "length 0-1-2-5-10-20-30, age to 90, 2010-24"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "length 0-1-2-5-10-20-30, age to 90, 2015-24"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "length 0-1-2-5-10-20-30, age in fives from 60, 2010-24"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "length 0-1-2-5-10-20-30, age in fives from 60, 2015-24"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "length 0-1-2-3-5-10-15-20-30, age to 90, 2010-24"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "length 0-1-2-3-5-10-15-20-30, age to 90, 2015-24"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "length 0-1-2-3-5-10-15-20-30, age in fives from 60, 2010-24"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "length 0-1-2-3-5-10-15-20-30, age in fives from 60, 2015-24"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "estate effects"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "input": "error variance all"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "input": "error variance gap96"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "input": "error variance gap60"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "input": "error variance trim"
+   }
+  ],
+  "shortcuts": [
+   {
+    "answer": [
+     "Tanyard",
+     "Linnet Rise",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "face value"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Calder Mount",
+     "Mossgate"
+    ],
+    "name": "tenancy length only"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Linnet Rise",
+     "Ferrier Fields",
+     "Calder Mount",
+     "Mossgate",
+     "Ravel Court"
+    ],
+    "name": "face value, tenancy length only"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Linnet Rise",
+     "Ferrier Fields",
+     "Calder Mount",
+     "Mossgate",
+     "Ravel Court"
+    ],
+    "name": "nothing falls empty"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate",
+     "Ravel Court"
+    ],
+    "name": "works since left out"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields"
+    ],
+    "name": "turnover 2022-24"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Linnet Rise",
+     "Ferrier Fields"
+    ],
+    "name": "face value, turnover 2022-24"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Mossgate"
+    ],
+    "name": "double error"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Calder Mount",
+     "Mossgate"
+    ],
+    "name": "age at start"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Linnet Rise",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "average of readings"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Linnet Rise",
+     "Ferrier Fields",
+     "Calder Mount",
+     "Mossgate",
+     "Ravel Court"
+    ],
+    "name": "direct"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Linnet Rise",
+     "Ferrier Fields",
+     "Calder Mount",
+     "Mossgate",
+     "Ravel Court"
+    ],
+    "name": "rigorous"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Linnet Rise",
+     "Ferrier Fields",
+     "Calder Mount",
+     "Mossgate",
+     "Ravel Court"
+    ],
+    "name": "run: generous"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Linnet Rise",
+     "Ferrier Fields",
+     "Calder Mount",
+     "Mossgate",
+     "Ravel Court"
+    ],
+    "name": "run: generous:start-age"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Linnet Rise",
+     "Ferrier Fields",
+     "Mossgate",
+     "Ravel Court"
+    ],
+    "name": "run: generous:estate-length"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Linnet Rise",
+     "Ferrier Fields",
+     "Mossgate",
+     "Ravel Court"
+    ],
+    "name": "run: calibrated"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Linnet Rise",
+     "Ferrier Fields",
+     "Mossgate",
+     "Ravel Court"
+    ],
+    "name": "run: calibrated:past-pool-2019"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Linnet Rise",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "run: calibrated:estate-length"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Linnet Rise",
+     "Ferrier Fields"
+    ],
+    "name": "run: hedge"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Linnet Rise",
+     "Ferrier Fields",
+     "Calder Mount",
+     "Mossgate",
+     "Ravel Court"
+    ],
+    "name": "run: hedge:length"
+   },
+   {
+    "answer": [
+     "Tanyard"
+    ],
+    "name": "run: cutoff"
+   },
+   {
+    "answer": [
+     "Tanyard"
+    ],
+    "name": "run: cutoff:k2-L3"
+   },
+   {
+    "answer": [
+     "Tanyard"
+    ],
+    "name": "run: cutoff:k5-L3"
+   },
+   {
+    "answer": [
+     "Tanyard"
+    ],
+    "name": "run: cutoff:agree-L3"
+   },
+   {
+    "answer": [
+     "Tanyard"
+    ],
+    "name": "run: cutoff:k3-L5"
+   },
+   {
+    "answer": [
+     "Tanyard"
+    ],
+    "name": "run: cutoff:k3-L10"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R5"
+   ],
+   "sentence": "a certificate is one assessor's reading, and two readings of a home with nothing done between differ by several points"
+  },
+  {
+   "rescues": [],
+   "sentence": "a tenancy ends at a rate set by both its length and the tenant's age"
+  }
+ ],
+ "results": [
+  {
+   "depends": [],
+   "figure": "effort R1",
+   "golden": {
+    "Calder Mount": 449,
+    "Ferrier Fields": 763,
+    "Hobart Green": 422,
+    "Linnet Rise": 653,
+    "Mossgate": 491,
+    "Ravel Court": 489,
+    "Tanyard": 508
+   },
+   "graded_as": "Step-by-Step only",
+   "id": "R1",
+   "independent": "",
+   "name": "each estate's homes not fallen empty since 1 April 2021",
+   "passes": {
+    "careful": {
+     "Calder Mount": 449,
+     "Ferrier Fields": 763,
+     "Hobart Green": 422,
+     "Linnet Rise": 653,
+     "Mossgate": 491,
+     "Ravel Court": 489,
+     "Tanyard": 508
+    },
+    "quick": {
+     "Calder Mount": 449,
+     "Ferrier Fields": 763,
+     "Hobart Green": 422,
+     "Linnet Rise": 653,
+     "Mossgate": 491,
+     "Ravel Court": 489,
+     "Tanyard": 508
+    },
+    "thorough": {
+     "Calder Mount": 449,
+     "Ferrier Fields": 763,
+     "Hobart Green": 422,
+     "Linnet Rise": 653,
+     "Mossgate": 491,
+     "Ravel Court": 489,
+     "Tanyard": 508
+    }
+   }
+  },
+  {
+   "bands": {
+    "Ferrier Fields": [
+     38.38,
+     40.75
+    ],
+    "Linnet Rise": [
+     27.54,
+     29.24
+    ]
+   },
+   "depends": [],
+   "figure": "effort R2",
+   "golden": {
+    "Ferrier Fields": 39.57,
+    "Linnet Rise": 28.39
+   },
+   "graded_as": "Step 1 result",
+   "id": "R2",
+   "independent": "",
+   "name": "the share of those homes below band C at their last assessment, as a full assessment would rate them",
+   "passes": {
+    "careful": {
+     "Ferrier Fields": 43.05,
+     "Linnet Rise": 35.23
+    },
+    "quick": {
+     "Ferrier Fields": 43.05,
+     "Linnet Rise": 35.23
+    },
+    "thorough": {
+     "Ferrier Fields": 39.57,
+     "Linnet Rise": 28.39
+    }
+   },
+   "precedent": [
+    "L20",
+    "N49",
+    "L33"
+   ],
+   "step": "step1"
+  },
+  {
+   "bands": {
+    "Calder Mount": [
+     37.02,
+     39.31
+    ],
+    "Hobart Green": [
+     17.89,
+     19.06
+    ]
+   },
+   "depends": [],
+   "figure": "effort R3",
+   "golden": {
+    "Calder Mount": 38.17,
+    "Hobart Green": 18.44
+   },
+   "graded_as": "Step 2 result",
+   "id": "R3",
+   "independent": "",
+   "name": "the share of those homes that will fall empty before 1 January 2030",
+   "passes": {
+    "careful": {
+     "Calder Mount": 21.3,
+     "Hobart Green": 22.24
+    },
+    "quick": {
+     "Calder Mount": 39.4,
+     "Hobart Green": 35.06
+    },
+    "thorough": {
+     "Calder Mount": 38.17,
+     "Hobart Green": 18.44
+    }
+   },
+   "precedent": [
+    "L14",
+    "L60",
+    "L58"
+   ],
+   "step": "step2"
+  },
+  {
+   "bands": {
+    "Mossgate": [
+     1.91,
+     2.03
+    ],
+    "Ravel Court": [
+     4.17,
+     4.42
+    ]
+   },
+   "depends": [],
+   "figure": "effort R4",
+   "golden": {
+    "Mossgate": 1.97,
+    "Ravel Court": 4.29
+   },
+   "graded_as": "Step 3 result",
+   "id": "R4",
+   "independent": "",
+   "name": "the SAP points works since each such home's last assessment have added, on average",
+   "passes": {
+    "careful": {
+     "Mossgate": 1.97,
+     "Ravel Court": 4.29
+    },
+    "quick": {
+     "Mossgate": 0.0,
+     "Ravel Court": 0.0
+    },
+    "thorough": {
+     "Mossgate": 1.97,
+     "Ravel Court": 4.29
+    }
+   },
+   "step": "step3"
+  },
+  {
+   "bands": {
+    "second readings at C or above, model pct": [
+     23.0,
+     29.0
+    ]
+   },
+   "depends": [
+    "R2"
+   ],
+   "figure": "effort R5",
+   "golden": {
+    "second readings at C or above, model pct": 26.8
+   },
+   "graded_as": "Step-by-Step only",
+   "id": "R5",
+   "independent": "",
+   "name": "the re-read check: second readings at C or above among homes read below C with nothing done between, as the reading model predicts",
+   "passes": {
+    "careful": {
+     "second readings at C or above, model pct": 0.0
+    },
+    "quick": null,
+    "thorough": {
+     "second readings at C or above, model pct": 26.8
+    }
+   },
+   "precedent": [
+    "L28",
+    "L29"
+   ]
+  },
+  {
+   "depends": [
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "figure": "effort R6",
+   "golden": [
+    "Tanyard",
+    "Ferrier Fields",
+    "Mossgate"
+   ],
+   "graded_as": "Recommendation",
+   "id": "R6",
+   "independent": "",
+   "name": "the programme set",
+   "passes": {
+    "careful": {
+     "grade": "missed",
+     "value": [
+      "Tanyard",
+      "Linnet Rise",
+      "Ferrier Fields",
+      "Calder Mount",
+      "Mossgate",
+      "Ravel Court"
+     ],
+     "why": "the v6 recommendation item grades the programme set whole; this set adds Linnet Rise, Calder Mount and Ravel Court, the wrong call"
+    },
+    "quick": {
+     "grade": "missed",
+     "value": [
+      "Mossgate",
+      "Ravel Court",
+      "Tanyard"
+     ],
+     "why": "the v6 recommendation item grades the programme set whole; a set that differs from the golden by one estate or more is the wrong call"
+    },
+    "thorough": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ]
+   },
+   "precedent": [
+    "L26",
+    "L27"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "Tanyard",
+    "Ferrier Fields",
+    "Mossgate"
+   ],
+   "golden": true,
+   "name": "the golden"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Linnet Rise",
+    "Ferrier Fields",
+    "Mossgate"
+   ],
+   "name": "face value"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Ferrier Fields",
+    "Calder Mount",
+    "Mossgate"
+   ],
+   "name": "tenancy length only"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Linnet Rise",
+    "Ferrier Fields",
+    "Calder Mount",
+    "Mossgate",
+    "Ravel Court"
+   ],
+   "name": "face value, tenancy length only"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Linnet Rise",
+    "Ferrier Fields",
+    "Calder Mount",
+    "Mossgate",
+    "Ravel Court"
+   ],
+   "name": "nothing falls empty"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Ferrier Fields",
+    "Mossgate",
+    "Ravel Court"
+   ],
+   "name": "works since left out"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Ferrier Fields"
+   ],
+   "name": "turnover 2022-24"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Linnet Rise",
+    "Ferrier Fields"
+   ],
+   "name": "face value, turnover 2022-24"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Mossgate"
+   ],
+   "name": "double error"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Ferrier Fields",
+    "Calder Mount",
+    "Mossgate"
+   ],
+   "name": "age at start"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Linnet Rise",
+    "Ferrier Fields",
+    "Mossgate"
+   ],
+   "name": "average of readings"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Linnet Rise",
+    "Ferrier Fields",
+    "Calder Mount",
+    "Mossgate",
+    "Ravel Court"
+   ],
+   "name": "direct"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Linnet Rise",
+    "Ferrier Fields",
+    "Calder Mount",
+    "Mossgate",
+    "Ravel Court"
+   ],
+   "name": "rigorous"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Linnet Rise",
+    "Ferrier Fields",
+    "Calder Mount",
+    "Mossgate",
+    "Ravel Court"
+   ],
+   "name": "run: generous"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Linnet Rise",
+    "Ferrier Fields",
+    "Calder Mount",
+    "Mossgate",
+    "Ravel Court"
+   ],
+   "name": "run: generous:start-age"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Linnet Rise",
+    "Ferrier Fields",
+    "Mossgate",
+    "Ravel Court"
+   ],
+   "name": "run: generous:estate-length"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Linnet Rise",
+    "Ferrier Fields",
+    "Mossgate",
+    "Ravel Court"
+   ],
+   "name": "run: calibrated"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Linnet Rise",
+    "Ferrier Fields",
+    "Mossgate",
+    "Ravel Court"
+   ],
+   "name": "run: calibrated:past-pool-2019"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Linnet Rise",
+    "Ferrier Fields",
+    "Mossgate"
+   ],
+   "name": "run: calibrated:estate-length"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Linnet Rise",
+    "Ferrier Fields"
+   ],
+   "name": "run: hedge"
+  },
+  {
+   "answer": [
+    "Tanyard",
+    "Linnet Rise",
+    "Ferrier Fields",
+    "Calder Mount",
+    "Mossgate",
+    "Ravel Court"
+   ],
+   "name": "run: hedge:length"
+  },
+  {
+   "answer": [
+    "Tanyard"
+   ],
+   "name": "run: cutoff"
+  },
+  {
+   "answer": [
+    "Tanyard"
+   ],
+   "name": "run: cutoff:k2-L3"
+  },
+  {
+   "answer": [
+    "Tanyard"
+   ],
+   "name": "run: cutoff:k5-L3"
+  },
+  {
+   "answer": [
+    "Tanyard"
+   ],
+   "name": "run: cutoff:agree-L3"
+  },
+  {
+   "answer": [
+    "Tanyard"
+   ],
+   "name": "run: cutoff:k3-L5"
+  },
+  {
+   "answer": [
+    "Tanyard"
+   ],
+   "name": "run: cutoff:k3-L10"
+  }
+ ],
+ "rubric": "v6",
+ "steps": {
+  "step1": {
+   "hard": true,
+   "share": 27.5,
+   "title": "each estate's unlet homes below band C at their last assessment, as a full assessment would rate them"
+  },
+  "step2": {
+   "hard": true,
+   "share": 27.5,
+   "title": "each estate's unlet homes that will fall empty before 1 January 2030"
+  },
+  "step3": {
+   "hard": false,
+   "share": 20.0,
+   "title": "the SAP points works since each unlet home's last assessment have added"
+  }
+ }
+}

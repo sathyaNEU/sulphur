@@ -1,0 +1,1239 @@
+{
+ "assembly": {
+  "certificates": 9597,
+  "certificates read": 9597,
+  "homes": 4720,
+  "register rows": 21160,
+  "superseded lodgements": 133,
+  "tenancies without a birth year": 2561,
+  "tenancies without a start": 511,
+  "voids from the register": 15342,
+  "works": 6550
+ },
+ "battery": {
+  "every reading files the call": true,
+  "hi": {
+   "Calder Mount": 17.32,
+   "Ferrier Fields": 23.89,
+   "Hobart Green": 0.14,
+   "Linnet Rise": 17.79,
+   "Mossgate": 23.61,
+   "Ravel Court": 17.58,
+   "Tanyard": 55.37
+  },
+  "lo": {
+   "Calder Mount": 17.02,
+   "Ferrier Fields": 23.35,
+   "Hobart Green": 0.03,
+   "Linnet Rise": 17.26,
+   "Mossgate": 23.28,
+   "Ravel Court": 17.26,
+   "Tanyard": 54.31
+  },
+  "nearest": {
+   "Calder Mount": 2.68,
+   "Ferrier Fields": 3.35,
+   "Hobart Green": 19.86,
+   "Linnet Rise": 2.21,
+   "Mossgate": 3.28,
+   "Ravel Court": 2.42,
+   "Tanyard": 34.31
+  },
+  "nearest estate": "Linnet Rise",
+  "nearest label": "last reading, sigma gap60, by arch",
+  "nearest reading": 17.79,
+  "readings": 29
+ },
+ "call": [
+  "Tanyard",
+  "Ferrier Fields",
+  "Mossgate"
+ ],
+ "conventions": {
+  "age bands": [
+   0.0,
+   25.0,
+   35.0,
+   50.0,
+   65.0,
+   75.0,
+   80.0,
+   85.0,
+   90.0
+  ],
+  "band C": [
+   69,
+   80
+  ],
+  "band floor pct": 3,
+  "cut SAP": 68.5,
+  "fit years": [
+   2010,
+   2024
+  ],
+  "horizon months": 60,
+  "length bands": [
+   0.0,
+   1.0,
+   2.0,
+   3.0,
+   10.0,
+   20.0
+  ],
+  "line pct": 20.0,
+  "void standard": "2021-04-01"
+ },
+ "core on the cut pack": "CORE PASS level 4  task36",
+ "effort R1": {
+  "Calder Mount": 449,
+  "Ferrier Fields": 763,
+  "Hobart Green": 422,
+  "Linnet Rise": 653,
+  "Mossgate": 491,
+  "Ravel Court": 489,
+  "Tanyard": 508
+ },
+ "effort R2": {
+  "Ferrier Fields": 39.57,
+  "Linnet Rise": 28.39
+ },
+ "effort R3": {
+  "Calder Mount": 38.17,
+  "Hobart Green": 18.44
+ },
+ "effort R4": {
+  "Mossgate": 1.97,
+  "Ravel Court": 4.29
+ },
+ "effort R5": {
+  "second readings at C or above, model pct": 26.8
+ },
+ "effort R6": [
+  "Tanyard",
+  "Ferrier Fields",
+  "Mossgate"
+ ],
+ "error variance": {
+  "clean pairs": 2088,
+  "forms": {
+   "all": 20.02,
+   "gap60": 19.13,
+   "gap96": 20.08,
+   "trim": 19.72
+  },
+  "golden": 20.02,
+  "pair differences": {
+   "mean": -0.059,
+   "mean abs": 5.036,
+   "sd": 6.329,
+   "share 5 or more apart": 0.473
+  },
+  "pairs five or more apart pct": 47.3
+ },
+ "estates": {
+  "Calder Mount": {
+   "below pct": 44.25,
+   "fall empty pct": 38.17,
+   "fell empty since April 2021": 178,
+   "homes": 640,
+   "pool": 449,
+   "pool without certificate": 1,
+   "programme": "out",
+   "still below 2030 pct": 17.19,
+   "void at extract": 13,
+   "works points": 0.57
+  },
+  "Ferrier Fields": {
+   "below pct": 39.57,
+   "fall empty pct": 14.41,
+   "fell empty since April 2021": 102,
+   "homes": 880,
+   "pool": 763,
+   "pool without certificate": 8,
+   "programme": "in",
+   "still below 2030 pct": 23.57,
+   "void at extract": 15,
+   "works points": 1.02
+  },
+  "Hobart Green": {
+   "below pct": 0.26,
+   "fall empty pct": 18.44,
+   "fell empty since April 2021": 101,
+   "homes": 540,
+   "pool": 422,
+   "pool without certificate": 3,
+   "programme": "out",
+   "still below 2030 pct": 0.12,
+   "void at extract": 17,
+   "works points": 0.67
+  },
+  "Linnet Rise": {
+   "below pct": 28.39,
+   "fall empty pct": 18.24,
+   "fell empty since April 2021": 102,
+   "homes": 760,
+   "pool": 653,
+   "pool without certificate": 3,
+   "programme": "out",
+   "still below 2030 pct": 17.35,
+   "void at extract": 5,
+   "works points": 0.51
+  },
+  "Mossgate": {
+   "below pct": 59.91,
+   "fall empty pct": 30.11,
+   "fell empty since April 2021": 197,
+   "homes": 700,
+   "pool": 491,
+   "pool without certificate": 0,
+   "programme": "in",
+   "still below 2030 pct": 23.5,
+   "void at extract": 12,
+   "works points": 1.97
+  },
+  "Ravel Court": {
+   "below pct": 49.81,
+   "fall empty pct": 19.0,
+   "fell empty since April 2021": 83,
+   "homes": 580,
+   "pool": 489,
+   "pool without certificate": 6,
+   "programme": "out",
+   "still below 2030 pct": 17.43,
+   "void at extract": 8,
+   "works points": 4.29
+  },
+  "Tanyard": {
+   "below pct": 90.82,
+   "fall empty pct": 19.34,
+   "fell empty since April 2021": 100,
+   "homes": 620,
+   "pool": 508,
+   "pool without certificate": 2,
+   "programme": "in",
+   "still below 2030 pct": 55.11,
+   "void at extract": 12,
+   "works points": 1.7
+  }
+ },
+ "graded": {
+  "below_ferrier": {
+   "band": [
+    38.38,
+    40.75
+   ],
+   "face value": 43.05,
+   "family hi": 39.89,
+   "family lo": 39.17,
+   "golden": 39.57
+  },
+  "below_linnet": {
+   "band": [
+    27.54,
+    29.24
+   ],
+   "face value": 35.23,
+   "family hi": 28.98,
+   "family lo": 28.18,
+   "golden": 28.39
+  },
+  "empty_calder": {
+   "band": [
+    37.02,
+    39.31
+   ],
+   "family hi": 38.41,
+   "family lo": 37.61,
+   "golden": 38.17,
+   "tenancy length only": 21.3
+  },
+  "empty_hobart": {
+   "band": [
+    17.89,
+    19.06
+   ],
+   "family hi": 18.88,
+   "family lo": 18.14,
+   "golden": 18.44,
+   "tenancy length only": 22.24
+  },
+  "works_mossgate": {
+   "band": [
+    1.91,
+    2.03
+   ],
+   "golden": 1.97,
+   "hurried": 0.0
+  },
+  "works_ravel": {
+   "band": [
+    4.17,
+    4.42
+   ],
+   "golden": 4.29,
+   "hurried": 0.0
+  }
+ },
+ "groups": {
+  "Calder Mount, house": {
+   "homes read": 448,
+   "mean": 69.299,
+   "spread variance": 31.046,
+   "variance": 51.069,
+   "weight on own reading": 0.608
+  },
+  "Ferrier Fields, house": {
+   "homes read": 755,
+   "mean": 69.403,
+   "spread variance": 12.075,
+   "variance": 32.098,
+   "weight on own reading": 0.376
+  },
+  "Hobart Green, flat": {
+   "homes read": 158,
+   "mean": 79.506,
+   "spread variance": 5.668,
+   "variance": 25.691,
+   "weight on own reading": 0.221
+  },
+  "Hobart Green, house": {
+   "homes read": 261,
+   "mean": 79.375,
+   "spread variance": 17.997,
+   "variance": 38.02,
+   "weight on own reading": 0.473
+  },
+  "Linnet Rise, house": {
+   "homes read": 650,
+   "mean": 70.642,
+   "spread variance": 14.026,
+   "variance": 34.049,
+   "weight on own reading": 0.412
+  },
+  "Mossgate, flat": {
+   "homes read": 491,
+   "mean": 66.916,
+   "spread variance": 39.372,
+   "variance": 59.395,
+   "weight on own reading": 0.663
+  },
+  "Ravel Court, house": {
+   "homes read": 483,
+   "mean": 68.53,
+   "spread variance": 37.289,
+   "variance": 57.312,
+   "weight on own reading": 0.651
+  },
+  "Tanyard, house": {
+   "homes read": 506,
+   "mean": 60.573,
+   "spread variance": 35.462,
+   "variance": 55.485,
+   "weight on own reading": 0.639
+  }
+ },
+ "hazard": {
+  "age multipliers": {
+   "0+": 1.0,
+   "25+": 0.808,
+   "35+": 0.54,
+   "50+": 0.352,
+   "65+": 0.458,
+   "75+": 0.966,
+   "80+": 1.714,
+   "85+": 2.569,
+   "90+": 3.824
+  },
+  "base per year": 0.2664,
+  "ends that left the home empty 2010-24": 4952,
+  "flat multiplier": 1.662,
+  "length multipliers": {
+   "0+": 1.0,
+   "1+": 0.718,
+   "10+": 0.229,
+   "2+": 0.545,
+   "20+": 0.184,
+   "3+": 0.381
+  },
+  "person-years 2010-24": 70025.3
+ },
+ "homes total": 4720,
+ "line pct": 20.0,
+ "out": [
+  "Linnet Rise",
+  "Calder Mount",
+  "Hobart Green",
+  "Ravel Court"
+ ],
+ "pool profile": {
+  "Calder Mount": {
+   "median age": 77.5,
+   "median tenancy years": 8.833,
+   "share 75 or over": 0.615,
+   "share 75 or over pct": 61.5
+  },
+  "Ferrier Fields": {
+   "median age": 62.5,
+   "median tenancy years": 24.833,
+   "share 75 or over": 0.081,
+   "share 75 or over pct": 8.1
+  },
+  "Hobart Green": {
+   "median age": 54.5,
+   "median tenancy years": 15.833,
+   "share 75 or over": 0.045,
+   "share 75 or over pct": 4.5
+  },
+  "Linnet Rise": {
+   "median age": 65.5,
+   "median tenancy years": 26.333,
+   "share 75 or over": 0.207,
+   "share 75 or over pct": 20.7
+  },
+  "Mossgate": {
+   "median age": 57.5,
+   "median tenancy years": 14.5,
+   "share 75 or over": 0.161,
+   "share 75 or over pct": 16.1
+  },
+  "Ravel Court": {
+   "median age": 59.5,
+   "median tenancy years": 16.833,
+   "share 75 or over": 0.178,
+   "share 75 or over pct": 17.8
+  },
+  "Tanyard": {
+   "median age": 60.5,
+   "median tenancy years": 18.667,
+   "share 75 or over": 0.195,
+   "share 75 or over pct": 19.5
+  }
+ },
+ "pool total": 3775,
+ "re-read check": {
+  "face value pct": 0.0,
+  "flat prior pct": 20.8,
+  "golden model pct": 26.8,
+  "observed pct": 25.5,
+  "pairs": 679
+ },
+ "route calls": {
+  "age at start": [
+   "Tanyard",
+   "Ferrier Fields",
+   "Calder Mount",
+   "Mossgate"
+  ],
+  "average of readings": [
+   "Tanyard",
+   "Linnet Rise",
+   "Ferrier Fields",
+   "Mossgate"
+  ],
+  "direct": [
+   "Tanyard",
+   "Linnet Rise",
+   "Ferrier Fields",
+   "Calder Mount",
+   "Mossgate",
+   "Ravel Court"
+  ],
+  "double error": [
+   "Tanyard",
+   "Mossgate"
+  ],
+  "face value": [
+   "Tanyard",
+   "Linnet Rise",
+   "Ferrier Fields",
+   "Mossgate"
+  ],
+  "face value, tenancy length only": [
+   "Tanyard",
+   "Linnet Rise",
+   "Ferrier Fields",
+   "Calder Mount",
+   "Mossgate",
+   "Ravel Court"
+  ],
+  "face value, turnover 2022-24": [
+   "Tanyard",
+   "Linnet Rise",
+   "Ferrier Fields"
+  ],
+  "golden": [
+   "Tanyard",
+   "Ferrier Fields",
+   "Mossgate"
+  ],
+  "nothing falls empty": [
+   "Tanyard",
+   "Linnet Rise",
+   "Ferrier Fields",
+   "Calder Mount",
+   "Mossgate",
+   "Ravel Court"
+  ],
+  "rigorous": [
+   "Tanyard",
+   "Linnet Rise",
+   "Ferrier Fields",
+   "Calder Mount",
+   "Mossgate",
+   "Ravel Court"
+  ],
+  "run: calibrated": [
+   "Tanyard",
+   "Linnet Rise",
+   "Ferrier Fields",
+   "Mossgate",
+   "Ravel Court"
+  ],
+  "run: calibrated:estate-length": [
+   "Tanyard",
+   "Linnet Rise",
+   "Ferrier Fields",
+   "Mossgate"
+  ],
+  "run: calibrated:past-pool-2019": [
+   "Tanyard",
+   "Linnet Rise",
+   "Ferrier Fields",
+   "Mossgate",
+   "Ravel Court"
+  ],
+  "run: cutoff": [
+   "Tanyard"
+  ],
+  "run: cutoff:agree-L3": [
+   "Tanyard"
+  ],
+  "run: cutoff:k2-L3": [
+   "Tanyard"
+  ],
+  "run: cutoff:k3-L10": [
+   "Tanyard"
+  ],
+  "run: cutoff:k3-L5": [
+   "Tanyard"
+  ],
+  "run: cutoff:k5-L3": [
+   "Tanyard"
+  ],
+  "run: generous": [
+   "Tanyard",
+   "Linnet Rise",
+   "Ferrier Fields",
+   "Calder Mount",
+   "Mossgate",
+   "Ravel Court"
+  ],
+  "run: generous:estate-length": [
+   "Tanyard",
+   "Linnet Rise",
+   "Ferrier Fields",
+   "Mossgate",
+   "Ravel Court"
+  ],
+  "run: generous:start-age": [
+   "Tanyard",
+   "Linnet Rise",
+   "Ferrier Fields",
+   "Calder Mount",
+   "Mossgate",
+   "Ravel Court"
+  ],
+  "run: hedge": [
+   "Tanyard",
+   "Linnet Rise",
+   "Ferrier Fields"
+  ],
+  "run: hedge:length": [
+   "Tanyard",
+   "Linnet Rise",
+   "Ferrier Fields",
+   "Calder Mount",
+   "Mossgate",
+   "Ravel Court"
+  ],
+  "tenancy length only": [
+   "Tanyard",
+   "Ferrier Fields",
+   "Calder Mount",
+   "Mossgate"
+  ],
+  "turnover 2022-24": [
+   "Tanyard",
+   "Ferrier Fields"
+  ],
+  "works since left out": [
+   "Tanyard",
+   "Ferrier Fields",
+   "Mossgate",
+   "Ravel Court"
+  ]
+ },
+ "routes": {
+  "age at start": {
+   "Calder Mount": 21.1,
+   "Ferrier Fields": 22.9,
+   "Hobart Green": 0.1,
+   "Linnet Rise": 17.8,
+   "Mossgate": 23.4,
+   "Ravel Court": 17.9,
+   "Tanyard": 56.2
+  },
+  "average of readings": {
+   "Calder Mount": 17.9,
+   "Ferrier Fields": 26.4,
+   "Hobart Green": 0.6,
+   "Linnet Rise": 21.7,
+   "Mossgate": 24.0,
+   "Ravel Court": 19.8,
+   "Tanyard": 54.0
+  },
+  "direct": {
+   "Calder Mount": 30.6,
+   "Ferrier Fields": 31.4,
+   "Hobart Green": 1.9,
+   "Linnet Rise": 27.9,
+   "Mossgate": 33.6,
+   "Ravel Court": 24.7,
+   "Tanyard": 65.0
+  },
+  "double error": {
+   "Calder Mount": 14.9,
+   "Ferrier Fields": 1.6,
+   "Hobart Green": 0.0,
+   "Linnet Rise": 0.0,
+   "Mossgate": 23.6,
+   "Ravel Court": 12.8,
+   "Tanyard": 58.7
+  },
+  "face value": {
+   "Calder Mount": 18.5,
+   "Ferrier Fields": 26.9,
+   "Hobart Green": 1.6,
+   "Linnet Rise": 22.5,
+   "Mossgate": 23.4,
+   "Ravel Court": 19.7,
+   "Tanyard": 52.5
+  },
+  "face value, tenancy length only": {
+   "Calder Mount": 24.3,
+   "Ferrier Fields": 25.8,
+   "Hobart Green": 1.5,
+   "Linnet Rise": 23.0,
+   "Mossgate": 23.6,
+   "Ravel Court": 20.1,
+   "Tanyard": 53.0
+  },
+  "face value, turnover 2022-24": {
+   "Calder Mount": 18.6,
+   "Ferrier Fields": 25.1,
+   "Hobart Green": 1.2,
+   "Linnet Rise": 21.8,
+   "Mossgate": 18.8,
+   "Ravel Court": 19.1,
+   "Tanyard": 46.8
+  },
+  "golden": {
+   "Calder Mount": 17.2,
+   "Ferrier Fields": 23.6,
+   "Hobart Green": 0.1,
+   "Linnet Rise": 17.3,
+   "Mossgate": 23.5,
+   "Ravel Court": 17.4,
+   "Tanyard": 55.1
+  },
+  "nothing falls empty": {
+   "Calder Mount": 28.3,
+   "Ferrier Fields": 27.5,
+   "Hobart Green": 0.1,
+   "Linnet Rise": 21.4,
+   "Mossgate": 33.9,
+   "Ravel Court": 21.7,
+   "Tanyard": 68.2
+  },
+  "rigorous": {
+   "Calder Mount": 22.8,
+   "Ferrier Fields": 26.1,
+   "Hobart Green": 1.5,
+   "Linnet Rise": 23.3,
+   "Mossgate": 23.2,
+   "Ravel Court": 20.3,
+   "Tanyard": 53.6
+  },
+  "run: calibrated": {
+   "Calder Mount": 18.8,
+   "Ferrier Fields": 28.1,
+   "Hobart Green": 1.4,
+   "Linnet Rise": 23.8,
+   "Mossgate": 23.3,
+   "Ravel Court": 20.4,
+   "Tanyard": 51.5
+  },
+  "run: calibrated:estate-length": {
+   "Calder Mount": 18.3,
+   "Ferrier Fields": 28.5,
+   "Hobart Green": 1.6,
+   "Linnet Rise": 24.3,
+   "Mossgate": 23.9,
+   "Ravel Court": 20.0,
+   "Tanyard": 52.2
+  },
+  "run: calibrated:past-pool-2019": {
+   "Calder Mount": 18.1,
+   "Ferrier Fields": 28.3,
+   "Hobart Green": 1.4,
+   "Linnet Rise": 23.8,
+   "Mossgate": 23.3,
+   "Ravel Court": 20.1,
+   "Tanyard": 51.8
+  },
+  "run: cutoff": {
+   "Calder Mount": 12.5,
+   "Ferrier Fields": 15.2,
+   "Hobart Green": 0.1,
+   "Linnet Rise": 12.1,
+   "Mossgate": 16.2,
+   "Ravel Court": 12.9,
+   "Tanyard": 44.0
+  },
+  "run: cutoff:agree-L3": {
+   "Calder Mount": 14.1,
+   "Ferrier Fields": 17.5,
+   "Hobart Green": 0.3,
+   "Linnet Rise": 16.5,
+   "Mossgate": 18.7,
+   "Ravel Court": 14.9,
+   "Tanyard": 48.8
+  },
+  "run: cutoff:k2-L3": {
+   "Calder Mount": 14.9,
+   "Ferrier Fields": 18.7,
+   "Hobart Green": 0.4,
+   "Linnet Rise": 15.3,
+   "Mossgate": 18.3,
+   "Ravel Court": 14.6,
+   "Tanyard": 46.7
+  },
+  "run: cutoff:k3-L10": {
+   "Calder Mount": 12.2,
+   "Ferrier Fields": 15.7,
+   "Hobart Green": 0.2,
+   "Linnet Rise": 12.5,
+   "Mossgate": 18.0,
+   "Ravel Court": 13.1,
+   "Tanyard": 44.8
+  },
+  "run: cutoff:k3-L5": {
+   "Calder Mount": 12.1,
+   "Ferrier Fields": 15.4,
+   "Hobart Green": 0.1,
+   "Linnet Rise": 12.2,
+   "Mossgate": 16.6,
+   "Ravel Court": 12.9,
+   "Tanyard": 44.2
+  },
+  "run: cutoff:k5-L3": {
+   "Calder Mount": 8.3,
+   "Ferrier Fields": 9.4,
+   "Hobart Green": 0.0,
+   "Linnet Rise": 7.3,
+   "Mossgate": 11.8,
+   "Ravel Court": 8.3,
+   "Tanyard": 37.4
+  },
+  "run: generous": {
+   "Calder Mount": 24.1,
+   "Ferrier Fields": 27.8,
+   "Hobart Green": 3.4,
+   "Linnet Rise": 25.5,
+   "Mossgate": 23.8,
+   "Ravel Court": 21.6,
+   "Tanyard": 50.5
+  },
+  "run: generous:estate-length": {
+   "Calder Mount": 18.7,
+   "Ferrier Fields": 29.5,
+   "Hobart Green": 3.8,
+   "Linnet Rise": 26.7,
+   "Mossgate": 23.8,
+   "Ravel Court": 21.3,
+   "Tanyard": 50.2
+  },
+  "run: generous:start-age": {
+   "Calder Mount": 22.7,
+   "Ferrier Fields": 28.1,
+   "Hobart Green": 3.4,
+   "Linnet Rise": 25.8,
+   "Mossgate": 23.4,
+   "Ravel Court": 21.8,
+   "Tanyard": 51.0
+  },
+  "run: hedge": {
+   "Calder Mount": 18.6,
+   "Ferrier Fields": 25.1,
+   "Hobart Green": 1.2,
+   "Linnet Rise": 21.8,
+   "Mossgate": 18.8,
+   "Ravel Court": 19.1,
+   "Tanyard": 46.8
+  },
+  "run: hedge:length": {
+   "Calder Mount": 24.3,
+   "Ferrier Fields": 25.8,
+   "Hobart Green": 1.5,
+   "Linnet Rise": 23.0,
+   "Mossgate": 23.6,
+   "Ravel Court": 20.1,
+   "Tanyard": 53.0
+  },
+  "tenancy length only": {
+   "Calder Mount": 22.4,
+   "Ferrier Fields": 22.6,
+   "Hobart Green": 0.1,
+   "Linnet Rise": 17.6,
+   "Mossgate": 23.8,
+   "Ravel Court": 17.7,
+   "Tanyard": 55.6
+  },
+  "turnover 2022-24": {
+   "Calder Mount": 17.2,
+   "Ferrier Fields": 22.0,
+   "Hobart Green": 0.1,
+   "Linnet Rise": 16.8,
+   "Mossgate": 19.0,
+   "Ravel Court": 16.8,
+   "Tanyard": 49.2
+  },
+  "works since left out": {
+   "Calder Mount": 19.0,
+   "Ferrier Fields": 29.4,
+   "Hobart Green": 0.2,
+   "Linnet Rise": 19.9,
+   "Mossgate": 29.4,
+   "Ravel Court": 33.9,
+   "Tanyard": 60.1
+  }
+ },
+ "step 1 family": {
+  "every reading, sigma all, by arch": {
+   "Calder Mount": 43.45,
+   "Ferrier Fields": 39.19,
+   "Hobart Green": 0.18,
+   "Linnet Rise": 28.21,
+   "Mossgate": 59.49,
+   "Ravel Court": 50.09,
+   "Tanyard": 91.41
+  },
+  "every reading, sigma all, by estate": {
+   "Calder Mount": 43.45,
+   "Ferrier Fields": 39.19,
+   "Hobart Green": 0.08,
+   "Linnet Rise": 28.21,
+   "Mossgate": 59.49,
+   "Ravel Court": 50.09,
+   "Tanyard": 91.41
+  },
+  "every reading, sigma gap60, by arch": {
+   "Calder Mount": 43.49,
+   "Ferrier Fields": 39.49,
+   "Hobart Green": 0.21,
+   "Linnet Rise": 28.73,
+   "Mossgate": 59.4,
+   "Ravel Court": 50.11,
+   "Tanyard": 91.21
+  },
+  "every reading, sigma gap60, by estate": {
+   "Calder Mount": 43.49,
+   "Ferrier Fields": 39.49,
+   "Hobart Green": 0.11,
+   "Linnet Rise": 28.73,
+   "Mossgate": 59.4,
+   "Ravel Court": 50.11,
+   "Tanyard": 91.21
+  },
+  "every reading, sigma gap96, by arch": {
+   "Calder Mount": 43.45,
+   "Ferrier Fields": 39.17,
+   "Hobart Green": 0.18,
+   "Linnet Rise": 28.18,
+   "Mossgate": 59.5,
+   "Ravel Court": 50.09,
+   "Tanyard": 91.43
+  },
+  "every reading, sigma gap96, by estate": {
+   "Calder Mount": 43.45,
+   "Ferrier Fields": 39.17,
+   "Hobart Green": 0.08,
+   "Linnet Rise": 28.18,
+   "Mossgate": 59.5,
+   "Ravel Court": 50.09,
+   "Tanyard": 91.43
+  },
+  "every reading, sigma trim, by arch": {
+   "Calder Mount": 43.46,
+   "Ferrier Fields": 39.3,
+   "Hobart Green": 0.19,
+   "Linnet Rise": 28.39,
+   "Mossgate": 59.46,
+   "Ravel Court": 50.1,
+   "Tanyard": 91.34
+  },
+  "every reading, sigma trim, by estate": {
+   "Calder Mount": 43.46,
+   "Ferrier Fields": 39.3,
+   "Hobart Green": 0.09,
+   "Linnet Rise": 28.39,
+   "Mossgate": 59.46,
+   "Ravel Court": 50.1,
+   "Tanyard": 91.34
+  },
+  "last reading, sigma all, by arch": {
+   "Calder Mount": 44.25,
+   "Ferrier Fields": 39.57,
+   "Hobart Green": 0.26,
+   "Linnet Rise": 28.39,
+   "Mossgate": 59.91,
+   "Ravel Court": 49.81,
+   "Tanyard": 90.82
+  },
+  "last reading, sigma all, by estate": {
+   "Calder Mount": 44.25,
+   "Ferrier Fields": 39.57,
+   "Hobart Green": 0.12,
+   "Linnet Rise": 28.39,
+   "Mossgate": 59.91,
+   "Ravel Court": 49.81,
+   "Tanyard": 90.82
+  },
+  "last reading, sigma gap60, by arch": {
+   "Calder Mount": 44.33,
+   "Ferrier Fields": 39.89,
+   "Hobart Green": 0.31,
+   "Linnet Rise": 28.98,
+   "Mossgate": 59.8,
+   "Ravel Court": 49.81,
+   "Tanyard": 90.54
+  },
+  "last reading, sigma gap60, by estate": {
+   "Calder Mount": 44.33,
+   "Ferrier Fields": 39.89,
+   "Hobart Green": 0.16,
+   "Linnet Rise": 28.98,
+   "Mossgate": 59.8,
+   "Ravel Court": 49.81,
+   "Tanyard": 90.54
+  },
+  "last reading, sigma gap96, by arch": {
+   "Calder Mount": 44.25,
+   "Ferrier Fields": 39.55,
+   "Hobart Green": 0.26,
+   "Linnet Rise": 28.35,
+   "Mossgate": 59.92,
+   "Ravel Court": 49.81,
+   "Tanyard": 90.83
+  },
+  "last reading, sigma gap96, by estate": {
+   "Calder Mount": 44.25,
+   "Ferrier Fields": 39.55,
+   "Hobart Green": 0.11,
+   "Linnet Rise": 28.35,
+   "Mossgate": 59.92,
+   "Ravel Court": 49.81,
+   "Tanyard": 90.83
+  },
+  "last reading, sigma trim, by arch": {
+   "Calder Mount": 44.28,
+   "Ferrier Fields": 39.68,
+   "Hobart Green": 0.27,
+   "Linnet Rise": 28.6,
+   "Mossgate": 59.87,
+   "Ravel Court": 49.81,
+   "Tanyard": 90.72
+  },
+  "last reading, sigma trim, by estate": {
+   "Calder Mount": 44.28,
+   "Ferrier Fields": 39.68,
+   "Hobart Green": 0.13,
+   "Linnet Rise": 28.6,
+   "Mossgate": 59.87,
+   "Ravel Court": 49.81,
+   "Tanyard": 90.72
+  }
+ },
+ "step 1 routes": {
+  "average of readings": {
+   "Calder Mount": 44.87,
+   "Ferrier Fields": 42.12,
+   "Hobart Green": 1.43,
+   "Linnet Rise": 34.15,
+   "Mossgate": 59.47,
+   "Ravel Court": 51.97,
+   "Tanyard": 88.34
+  },
+  "double error": {
+   "Calder Mount": 40.49,
+   "Ferrier Fields": 3.54,
+   "Hobart Green": 0.0,
+   "Linnet Rise": 0.0,
+   "Mossgate": 64.08,
+   "Ravel Court": 49.75,
+   "Tanyard": 97.83
+  },
+  "face value": {
+   "Calder Mount": 46.88,
+   "Ferrier Fields": 43.05,
+   "Hobart Green": 2.86,
+   "Linnet Rise": 35.23,
+   "Mossgate": 59.06,
+   "Ravel Court": 49.48,
+   "Tanyard": 85.77
+  },
+  "flat prior": {
+   "Calder Mount": 46.13,
+   "Ferrier Fields": 44.53,
+   "Hobart Green": 6.62,
+   "Linnet Rise": 38.56,
+   "Mossgate": 56.92,
+   "Ravel Court": 49.83,
+   "Tanyard": 81.87
+  }
+ },
+ "step 2 family": {
+  "estate effects": {
+   "Calder Mount": 38.32,
+   "Ferrier Fields": 13.9,
+   "Hobart Green": 18.14,
+   "Linnet Rise": 18.12,
+   "Mossgate": 29.79,
+   "Ravel Court": 18.94,
+   "Tanyard": 20.51
+  },
+  "length 0-1-2-3-10-20, age in fives from 60, 2010-24": {
+   "Calder Mount": 38.07,
+   "Ferrier Fields": 14.42,
+   "Hobart Green": 18.46,
+   "Linnet Rise": 18.24,
+   "Mossgate": 30.1,
+   "Ravel Court": 19.02,
+   "Tanyard": 19.34
+  },
+  "length 0-1-2-3-10-20, age in fives from 60, 2015-24": {
+   "Calder Mount": 37.61,
+   "Ferrier Fields": 14.48,
+   "Hobart Green": 18.74,
+   "Linnet Rise": 18.23,
+   "Mossgate": 30.37,
+   "Ravel Court": 19.08,
+   "Tanyard": 19.37
+  },
+  "length 0-1-2-3-10-20, age to 90, 2010-24": {
+   "Calder Mount": 38.17,
+   "Ferrier Fields": 14.41,
+   "Hobart Green": 18.44,
+   "Linnet Rise": 18.24,
+   "Mossgate": 30.11,
+   "Ravel Court": 19.0,
+   "Tanyard": 19.34
+  },
+  "length 0-1-2-3-10-20, age to 90, 2015-24": {
+   "Calder Mount": 37.74,
+   "Ferrier Fields": 14.45,
+   "Hobart Green": 18.74,
+   "Linnet Rise": 18.21,
+   "Mossgate": 30.36,
+   "Ravel Court": 19.06,
+   "Tanyard": 19.39
+  },
+  "length 0-1-2-3-5-10-15-20-30, age in fives from 60, 2010-24": {
+   "Calder Mount": 38.29,
+   "Ferrier Fields": 14.57,
+   "Hobart Green": 18.44,
+   "Linnet Rise": 18.48,
+   "Mossgate": 30.35,
+   "Ravel Court": 19.22,
+   "Tanyard": 19.54
+  },
+  "length 0-1-2-3-5-10-15-20-30, age in fives from 60, 2015-24": {
+   "Calder Mount": 37.84,
+   "Ferrier Fields": 14.53,
+   "Hobart Green": 18.75,
+   "Linnet Rise": 18.29,
+   "Mossgate": 30.52,
+   "Ravel Court": 19.15,
+   "Tanyard": 19.44
+  },
+  "length 0-1-2-3-5-10-15-20-30, age to 90, 2010-24": {
+   "Calder Mount": 38.41,
+   "Ferrier Fields": 14.54,
+   "Hobart Green": 18.44,
+   "Linnet Rise": 18.46,
+   "Mossgate": 30.36,
+   "Ravel Court": 19.18,
+   "Tanyard": 19.53
+  },
+  "length 0-1-2-3-5-10-15-20-30, age to 90, 2015-24": {
+   "Calder Mount": 37.98,
+   "Ferrier Fields": 14.49,
+   "Hobart Green": 18.76,
+   "Linnet Rise": 18.25,
+   "Mossgate": 30.51,
+   "Ravel Court": 19.12,
+   "Tanyard": 19.45
+  },
+  "length 0-1-2-5-10-20-30, age in fives from 60, 2010-24": {
+   "Calder Mount": 38.26,
+   "Ferrier Fields": 14.6,
+   "Hobart Green": 18.55,
+   "Linnet Rise": 18.51,
+   "Mossgate": 30.42,
+   "Ravel Court": 19.24,
+   "Tanyard": 19.57
+  },
+  "length 0-1-2-5-10-20-30, age in fives from 60, 2015-24": {
+   "Calder Mount": 37.8,
+   "Ferrier Fields": 14.57,
+   "Hobart Green": 18.87,
+   "Linnet Rise": 18.33,
+   "Mossgate": 30.61,
+   "Ravel Court": 19.19,
+   "Tanyard": 19.47
+  },
+  "length 0-1-2-5-10-20-30, age to 90, 2010-24": {
+   "Calder Mount": 38.38,
+   "Ferrier Fields": 14.58,
+   "Hobart Green": 18.54,
+   "Linnet Rise": 18.49,
+   "Mossgate": 30.43,
+   "Ravel Court": 19.21,
+   "Tanyard": 19.55
+  },
+  "length 0-1-2-5-10-20-30, age to 90, 2015-24": {
+   "Calder Mount": 37.94,
+   "Ferrier Fields": 14.52,
+   "Hobart Green": 18.88,
+   "Linnet Rise": 18.29,
+   "Mossgate": 30.6,
+   "Ravel Court": 19.16,
+   "Tanyard": 19.48
+  }
+ },
+ "step 2 routes": {
+  "age at start": {
+   "Calder Mount": 25.5,
+   "Ferrier Fields": 16.78,
+   "Hobart Green": 21.92,
+   "Linnet Rise": 17.04,
+   "Mossgate": 30.89,
+   "Ravel Court": 17.67,
+   "Tanyard": 17.66
+  },
+  "age only": {
+   "Calder Mount": 38.85,
+   "Ferrier Fields": 20.65,
+   "Hobart Green": 24.71,
+   "Linnet Rise": 25.4,
+   "Mossgate": 38.93,
+   "Ravel Court": 25.09,
+   "Tanyard": 25.55
+  },
+  "estate tenancy length": {
+   "Calder Mount": 38.64,
+   "Ferrier Fields": 12.59,
+   "Hobart Green": 13.09,
+   "Linnet Rise": 14.09,
+   "Mossgate": 29.43,
+   "Ravel Court": 19.26,
+   "Tanyard": 18.91
+  },
+  "long tenancies 3+": {
+   "Calder Mount": 35.01,
+   "Ferrier Fields": 15.98,
+   "Hobart Green": 22.94,
+   "Linnet Rise": 17.09,
+   "Mossgate": 31.92,
+   "Ravel Court": 16.95,
+   "Tanyard": 18.41
+  },
+  "own past pool 2019": {
+   "Calder Mount": 39.3,
+   "Ferrier Fields": 13.07,
+   "Hobart Green": 20.51,
+   "Linnet Rise": 15.51,
+   "Mossgate": 31.4,
+   "Ravel Court": 18.98,
+   "Tanyard": 19.57
+  },
+  "own past pool 2020": {
+   "Calder Mount": 36.93,
+   "Ferrier Fields": 13.81,
+   "Hobart Green": 21.41,
+   "Linnet Rise": 15.58,
+   "Mossgate": 31.52,
+   "Ravel Court": 17.43,
+   "Tanyard": 20.11
+  },
+  "tenancy length only": {
+   "Calder Mount": 21.3,
+   "Ferrier Fields": 17.77,
+   "Hobart Green": 22.24,
+   "Linnet Rise": 18.05,
+   "Mossgate": 29.54,
+   "Ravel Court": 18.5,
+   "Tanyard": 18.47
+  },
+  "turnover 2022-24": {
+   "Calder Mount": 39.4,
+   "Ferrier Fields": 19.96,
+   "Hobart Green": 35.06,
+   "Linnet Rise": 21.72,
+   "Mossgate": 44.01,
+   "Ravel Court": 22.39,
+   "Tanyard": 27.94
+  }
+ },
+ "truth": {
+  "N": {
+   "Calder Mount": 15.1,
+   "Ferrier Fields": 23.8,
+   "Hobart Green": 0.0,
+   "Linnet Rise": 17.5,
+   "Mossgate": 23.2,
+   "Ravel Court": 15.9,
+   "Tanyard": 54.5
+  },
+  "below": {
+   "Calder Mount": 37.2,
+   "Ferrier Fields": 32.4,
+   "Hobart Green": 0.0,
+   "Linnet Rise": 25.0,
+   "Mossgate": 48.3,
+   "Ravel Court": 23.5,
+   "Tanyard": 83.1
+  },
+  "stay": {
+   "Calder Mount": 60.6,
+   "Ferrier Fields": 85.2,
+   "Hobart Green": 80.5,
+   "Linnet Rise": 81.4,
+   "Mossgate": 68.4,
+   "Ravel Court": 80.5,
+   "Tanyard": 80.2
+  }
+ },
+ "v6 prices": {
+  "S1": 58,
+  "S1+S2": 30,
+  "S2": 58,
+  "calibrated": 30,
+  "cutoff": 30,
+  "generous": 30,
+  "golden": 100,
+  "hedge": 30,
+  "reflex": 30,
+  "rigorous": 30
+ }
+}
