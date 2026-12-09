@@ -1,0 +1,142 @@
+{
+  "task": "task36",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-08",
+  "slot_note": "",
+  "domain": "business-operations-analytics",
+  "subdomain": "facilities-workplace",
+  "niche": "a housing association's energy retrofit programme: which estates will still have one home in five below EPC band C on 1 January 2030 once the void standard's re-lets are counted and the certificates are read through their assessors' error",
+  "objective": "descriptive-distribution",
+  "shape": "14",
+  "decision_type": "designation_set",
+  "answer_unit": "set_of_items",
+  "answer": "Put Tanyard, Ferrier Fields and Mossgate into the 2025 to 2029 retrofit programme; leave Linnet Rise, Calder Mount, Ravel Court and Hobart Green to the void standard",
+  "answer_source": "generator/core.py (CORE PASS level 4)",
+  "gap": [
+    "population",
+    "time"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G13",
+    "G17",
+    "G5"
+  ],
+  "gate_g": "method_or_model_selection",
+  "calibration_form": "none",
+  "stump_strategy": "classification_error",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "register",
+  "stump_class": "analytical",
+  "analyst_test": "The careful but hurried pass counts each unlet home below band C on its latest certificate and carries the homes forward on a tenancy-length survival curve, so it puts Linnet Rise, whose ratings sit just above the band with the assessors' scatter spilling below it, and Calder Mount, whose older tenants leave far faster than their tenancy length says, into the programme.",
+  "domain_test": "The field's own analysis is a stock condition estimate from energy certificates read through their assessors' own error and a projection of re-lets on the tenancy register's two clocks (tenancy length and the tenant's age); swap the nouns and neither a certificate's reading error against the band's cut nor the void standard's re-let route to band C has a counterpart.",
+  "layer2_family": "estimation_fit",
+  "layer2_pattern": "own:tail_share_under_reading_error_and_two_clock_survival_of_the_unlet_pool",
+  "layer1": [
+    "certificates lodged twice for one inspection, the second a corrected lodgement",
+    "estate names written two ways across the housing and asset systems",
+    "works dated in two formats across contractors",
+    "a lead tenant's birth year missing on some tenancies migrated from the old system",
+    "homes renumbered when a block was split into two addresses"
+  ],
+  "stakeholder_role": "head of asset management",
+  "role_family": "portfolio_manager",
+  "scoring_unit": "other",
+  "spine": {
+    "file": "tenancy_register_2010_2024.csv",
+    "rows": 23000,
+    "entity": "one row is one tenancy of one home",
+    "grain": "tenancy",
+    "source": "synthetic"
+  },
+  "forum": "committee_or_panel",
+  "forcing_event": "budget_or_appropriation",
+  "org_family": "nonprofit_or_charity",
+  "world": {
+    "geography": "England (the West Midlands; a fictional housing association)",
+    "currency": "GBP",
+    "org_type": "housing association of about 4,700 homes on seven estates",
+    "invented_names": [
+      "Cressfield Homes",
+      "Tanyard",
+      "Linnet Rise",
+      "Ferrier Fields",
+      "Calder Mount",
+      "Hobart Green",
+      "Mossgate",
+      "Ravel Court"
+    ],
+    "people": [
+      "Bethan Chambers",
+      "Dennis Knowles"
+    ]
+  },
+  "deliverables": [
+    "estate_retrofit_need_2030.csv",
+    "retrofit_programme_2025_2029.xlsx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "which",
+  "driver": "The decisive quantity is each unit's share of members below a cut that will still be in place at a forward date, where the cut is read only through readings whose own scatter spills across it, and members leave at a rate set by two clocks at once (time in place and age), so the members still in place are long survivors whose leaving a curve on time in place alone understates.",
+  "driver_concrete": "Each estate's homes still below EPC band C on 1 January 2030 are the homes not re-let since the void standard began whose full-assessment rating is below C, counted through certificates that carry several points of assessor error, that will not fall empty before 2030 on a hazard of tenancy length and the tenant's attained age fitted together on the register, net of the points works since their last assessment have added.",
+  "stump": "A competent analyst counts unlet homes below C on their latest certificate and projects re-lets from a tenancy-length survival curve, which puts Linnet Rise and Calder Mount into the programme beside Tanyard, Ferrier Fields and Mossgate.",
+  "answer_shape": "distribution-cut",
+  "weight": "hard-to-measure",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "missingness-measurement",
+    "modeling",
+    "forecasting",
+    "assembly-reconciliation",
+    "synthesis"
+  ],
+  "results": "R1 each estate's pool, the homes not fallen empty since 1 April 2021 (reflex); R2 each estate's pool share below band C at its last assessment as a full assessment would rate it, the certificates read through the assessors' error measured on homes read twice with nothing done between (step 1, hard, S1); R3 each estate's pool share that will fall empty before 1 January 2030, on a hazard of tenancy length and attained age fitted together and run forward home by home (step 2, hard, S2); R4 the SAP points works completed since each pool home's last assessment have added, by the scheme's table (step 3, demanding); R5 the re-read check on pool homes read below C with nothing done between, which rules between step 1's routes; R6 each estate's homes still below C on 1 January 2030 against the one-in-five line",
+  "one_fact_test": "The most useful sentence is that a certificate is one assessor's reading and two readings of a home with nothing done between differ by several points; the coded one-step fix (average each home's readings and count) misses the call and keeps none of step 1, so it rescues one of six results at most.",
+  "strategy_label": "UNTESTED",
+  "mechanism_source": "design_note",
+  "differentiation": {
+    "task10": "task10 carries a pool forward on survival by tenure where members' own steady leaving rates differ (the fast leavers go first); task36's homes leave on two clocks at once (tenancy length and the tenant's attained age), graded where a tenancy-length curve and an estate's own past both miss (older tenants, a founding cohort ageing into the steep exit ages), beside a below-band share read through the certificates' reading error",
+    "task19": "task19 rebuilds a population no list holds by linking a list and a sample without a shared key; task36 has no linkage or coverage step: it reads a tail share through repeat readings' error and nets the homes the void standard will reach first by a two-clock tenancy hazard",
+    "task8": "task8 architecture 13 carries a per-member rate to a period's end through members assigned late by their own contacts, completed by each unit's own run-out after the same cut last period; task36 has no assignment or run-out: its forward window is a five-year hazard of homes falling empty on two clocks, which an estate's own past window misses as its founding tenants age, beside a below-band share read through reading error"
+  },
+  "lineage": [],
+  "notes": "WARN answers: client domain is the Batch 5 Property & Real Estate Management domain (nearest house domain business-operations-analytics), named in the note's Task type line; csv+xlsx is the client's default deliverable set; set_over_threshold is the programme's own form (which estates go in), varied in answer pattern (each correction alone flips) and lessons.",
+  "skeleton": {
+    "decision_form": "set_over_threshold",
+    "answer_pattern": "each_correction_alone_flips",
+    "lessons": [
+      "survivor_selected_sample",
+      "shrinkage_small_samples"
+    ],
+    "mechanisms": [
+      "energy_certificate_is_one_assessors_reading_with_error",
+      "void_standard_brings_relet_homes_to_band_c",
+      "tenancy_ends_by_length_and_attained_age",
+      "founding_tenants_ageing_into_steep_exit_ages",
+      "works_since_last_assessment_valued_by_scheme_table"
+    ],
+    "detection": [
+      "split_half_replication",
+      "naive_ignores_what_it_should_depend_on"
+    ],
+    "moves": [
+      "shrinkage_or_credibility_weighting",
+      "censored_survival_model"
+    ],
+    "file_roles": [
+      "primary_record",
+      "second_grain_source",
+      "governing_standard",
+      "reference_register",
+      "field_legend_or_dictionary",
+      "schedule_or_plan",
+      "unused_distractor"
+    ]
+  },
+  "registered": "2026-12-08T23:54:00Z"
+}

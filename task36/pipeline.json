@@ -1,0 +1,76 @@
+{
+ "task": "task36",
+ "status": "DESIGN",
+ "domain": "business-operations-analytics",
+ "client_domain": "property-real-estate-management",
+ "subdomain": "missing-data-censoring-measurement-error",
+ "objective": "descriptive-distribution",
+ "analysis_type": "Descriptive & Distribution Analysis",
+ "stage": 2,
+ "stage_name": "design",
+ "updated": "2026-12-08",
+ "architecture": 1,
+ "loops": 0,
+ "history": [
+  {
+   "date": "2026-12-08",
+   "event": "intake: Property & Real Estate Management (house business-operations-analytics) x Descriptive & Distribution Analysis, task type missing-data-censoring-measurement-error; slot task36 from status.py new; /draw in the main thread (the architect's contract)"
+  },
+  {
+   "date": "2026-12-08",
+   "event": "draw: core.py CORE PASS level 4 (S1 tail share under the certificates' reading error, opens Linnet Rise; S2 two-clock tenancy hazard of the unlet pool, opens Calder Mount; step 3 works since the last assessment); extract moved to the end of 2024 for a five-year window; each estate on its own random stream; card registered (guard WARN, skeleton WARN: G13 decisive, committee forum, differentiation for task8, task10, task19); DESIGN_NOTE.md precut exit 0; prompt.txt voice-check PASS (WARN: which quota, UK spelling)"
+  }
+ ],
+ "resume": "/build task36 from 3: the generator around core.py (build_world is frozen), the pack, goldens, effort.json, submission.md; gates.py task36 --full; then the leak reader and the judge",
+ "call": {
+  "in": [
+   "Tanyard",
+   "Ferrier Fields",
+   "Mossgate"
+  ],
+  "out": [
+   "Linnet Rise",
+   "Calder Mount",
+   "Ravel Court",
+   "Hobart Green"
+  ],
+  "figures": {
+   "Tanyard": 55.1,
+   "Ferrier Fields": 23.6,
+   "Mossgate": 23.5,
+   "Ravel Court": 17.4,
+   "Linnet Rise": 17.3,
+   "Calder Mount": 17.2,
+   "Hobart Green": 0.1
+  },
+  "unit": "per cent of the estate's homes still below band C on 1 January 2030; IN at 20 or more"
+ },
+ "core": {
+  "verdict": "CORE PASS level 4",
+  "steps": {
+   "step1": "S1 (hard): share of the pool below C at its last assessment, read through the assessors' error; graded Linnet Rise 28.39, Ferrier Fields 39.57",
+   "step2": "S2 (hard): share of the pool falling empty before 1 January 2030 on a tenancy-length by attained-age hazard; graded Calder Mount 38.17, Hobart Green 18.44",
+   "step3": "demanding: points works since the last assessment have added; graded Ravel Court 4.29, Mossgate 1.97"
+  },
+  "prices": {
+   "one hard step lost": 58,
+   "two lost": 30,
+   "reflex": 30,
+   "rigorous": 30,
+   "generous": 30,
+   "calibrated": 30,
+   "hedge": 30,
+   "cutoff": 30
+  },
+  "battery": 29,
+  "falsification": "re-read check on clean pairs: observed 25.5, golden 26.8, face value 0, flat prior 20.8",
+  "nearest_approach": "Ravel Court 17.43 and Linnet Rise 17.35 and Calder Mount 17.19 below the line, Mossgate 23.50 and Ferrier Fields 23.57 above; family spreads 0.18 to 0.80"
+ },
+ "thin": [
+  "level 4 (three steps, two hard)",
+  "the falsification check separates the flat prior by 3.6 times the golden's error (4.7 against 1.3), just over the 3.0 floor",
+  "the reflex route at Ravel Court files 20.13 (just over the line); Ravel Court is opened by no stump alone",
+  "step 2's Calder Mount figure: the estate's own past pool files 36.93 against 38.17 (outside the 3 per cent floor by 0.1); Hobart Green carries the calibrated route's step 2 loss (21.41 against 18.44)",
+  "the golden sits 2.2 above the world's truth at Calder Mount (a 2.4 posterior sd draw of the realised ratings); the truth files the same call"
+ ]
+}
