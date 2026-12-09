@@ -1794,7 +1794,7 @@
    "quote": "Forward cycle defined DAY_0600->AFTERNOON_1400->NIGHT_2200->DAY_0600; all other transitions backward/skip. Pooled logit: intercept -4.514756, backward +1.334324, swap +1.360253"
   },
   {
-   "id": "R113",
+   "id": "R117",
    "kind": "reflex",
    "class": "modeling",
    "move": "structural first-passage default from each loan's count of instalments in advance (a clean onset reaches default only after the advance is used up), a first-onset logistic hazard with a fitted monthly recovery rate, and the reporting-date payment instruction held flat for the forward year, when the tape carries the system's count of instalments in advance and the product terms say default is counted after advances are applied",
@@ -1802,7 +1802,7 @@
    "quote": "A clean onset defaults after ceil(A+2) months for advance A, requiring ceil(A)+3 missed instalments; monthly recovery probability was fitted at 0.166137 globally"
   },
   {
-   "id": "R114",
+   "id": "R118",
    "kind": "reflex",
    "class": "modeling",
    "move": "interest-only default modelled on months since the interest-only term expired and the reset payment shock (the rebuilt principal-and-interest instalment over the last interest-only one), the shock's form chosen on a temporal hold-out and the losing form kept as a sensitivity, when the register carries expiry dates and the rate history lets the reset instalment be rebuilt",

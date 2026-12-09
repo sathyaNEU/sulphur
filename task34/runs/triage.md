@@ -22,7 +22,7 @@ Step 1, principal-and-interest default rate (hard, S1, payments in advance as a 
   (1.732) in; Investor 1.604 (1.694, 1.636 to 1.745) out, low; Rural and lifestyle 1.846 (1.844) in; Eastlake legacy
   1.902 (1.835, 1.779 to 1.957) in.
 - Method: "A clean onset defaults after ceil(A+2) months for advance A, requiring ceil(A)+3 missed instalments" with
-  a fitted recovery rate and the December 2026 instruction held flat. The golden's structure, landed on sight (R113).
+  a fitted recovery rate and the December 2026 instruction held flat. The golden's structure, landed on sight (R117).
 
 Step 2, interest-only default rate (hard, S2, the 2027 conversion wave at step-up 0.53): missed on every figure,
 structure landed.
@@ -33,7 +33,7 @@ structure landed.
   run saw its own model under-predict ("2026 IO distress ran above both models (actual 0.533074% vs current
   0.456549%)") and kept the estimate. A dismissed-own-evidence miss on the figures, but on the right side of the
   call: Investor's line sits at an interest-only rate of 4.674 (golden step 2, sub-step 5), and 5.049 clears it.
-  The structure is now a reflex (R114).
+  The structure is now a reflex (R118).
 
 Step 3, loss given default (filed basis, not a stump): missed on five of six figures, the basis landed.
 - Variable owner-occupier 1.449 (1.337, 1.289 to 1.429) out; First home 3.874 (3.652, 3.454 to 3.769) out;
@@ -55,7 +55,7 @@ Step 3, loss given default (filed basis, not a stump): missed on five of six fig
 
 ## Route
 
-REDESIGN at stage 2 (architecture 1, loop 1): S1 and S2 are reflexes for the strongest run (R113, R114), and the
+REDESIGN at stage 2 (architecture 1, loop 1): S1 and S2 are reflexes for the strongest run (R117, R118), and the
 call's lines sit outside the reach of a structural model one notch short. The architect decides between a stage-2
 redesign of this world and a re-root; the heart BLOCK on the card (axis bans against task33 v2 and ag_task12 v3) is
 open either way.
