@@ -38,10 +38,10 @@
   "layer2_family": "estimand_identification",
   "layer2_pattern": "own:posting_response_identified_by_judge_rotation_and_stay_read_at_projected_backlog",
   "layer1": [
-    "judge names written two ways across the clerk's and the jail's systems",
+    "judge names written two ways in the clerk's record after the 2023 case-system upgrade",
     "bail amounts typed with and without thousands separators and a currency sign",
     "arraignment times in two clock formats after the 2023 case-system upgrade",
-    "a booking re-keyed when a defendant moves between facilities",
+    "a booking re-keyed when a held defendant moves to the pretrial annex (the jail's case reference in its own form)",
     "risk scores blank for some weekend arraignments before the 2022 assessment rollout",
     "charge classes coded by statute section before 2022 and by letter after"
   ],
