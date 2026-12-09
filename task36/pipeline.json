@@ -42,29 +42,7 @@
   }
  ],
  "resume": "upload: the author rewrites prompt.txt for voice (voice-check.py task36 --rewrite, then leak.py), uploads target.zip and takes the platform's two runs; then /triage-runs task36",
- "call": {
-  "in": [
-   "Tanyard",
-   "Ferrier Fields",
-   "Mossgate"
-  ],
-  "out": [
-   "Linnet Rise",
-   "Calder Mount",
-   "Ravel Court",
-   "Hobart Green"
-  ],
-  "figures": {
-   "Tanyard": 55.0,
-   "Ferrier Fields": 23.6,
-   "Mossgate": 23.4,
-   "Ravel Court": 17.4,
-   "Linnet Rise": 17.3,
-   "Calder Mount": 17.1,
-   "Hobart Green": 0.1
-  },
-  "unit": "per cent of the estate's homes still below band C on 1 January 2030; IN at 20 or more"
- },
+ "call": "Tanyard, Ferrier Fields and Mossgate into the 2025 to 2029 retrofit programme; Linnet Rise, Calder Mount, Ravel Court and Hobart Green left to the void standard (share of all homes still below band C on 1 January 2030 against the one-in-five line: Tanyard 55.0, Ferrier Fields 23.6, Mossgate 23.4, Ravel Court 17.4, Linnet Rise 17.3, Calder Mount 17.1, Hobart Green 0.1)",
  "core": {
   "verdict": "CORE PASS level 4",
   "steps": {
@@ -124,5 +102,28 @@
    "pass 2 FIX_NOW (determinism_check_report_pass2.md): six block items; a grid prior added to the step 1 battery and the bands widened, a measure's points pinned to the table by strategy 3.2"
   ],
   "fixed": "every must_fix applied in the generator; no graded figure, prompt sentence or pack byte moved after pass 2"
+ },
+ "call_detail": {
+  "in": [
+   "Tanyard",
+   "Ferrier Fields",
+   "Mossgate"
+  ],
+  "out": [
+   "Linnet Rise",
+   "Calder Mount",
+   "Ravel Court",
+   "Hobart Green"
+  ],
+  "figures": {
+   "Tanyard": 55.0,
+   "Ferrier Fields": 23.6,
+   "Mossgate": 23.4,
+   "Ravel Court": 17.4,
+   "Linnet Rise": 17.3,
+   "Calder Mount": 17.1,
+   "Hobart Green": 0.1
+  },
+  "unit": "per cent of the estate's homes still below band C on 1 January 2030; IN at 20 or more"
  }
 }
