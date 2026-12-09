@@ -1,18 +1,18 @@
 {
  "task": "task34",
- "status": "READY",
+ "status": "DESIGN",
  "domain": "banking-credit-financial-risk",
  "subdomain": "expected-credit-loss-provisioning",
  "objective": "forecasting",
- "stage": 5,
- "stage_name": "ready",
- "updated": "2026-12-08",
+ "stage": 2,
+ "stage_name": "design",
+ "updated": "2026-12-09",
  "doctrine": "throughout",
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the lender's servicing, collections and recovery systems and the world's process",
  "call": "At 31 December 2026 top up First-home and Construction and land, release on Rural and lifestyle, and hold Variable owner-occupier, Investor and Eastlake legacy, each of the three inside the policy's 20 per cent tolerance of the allowance carried",
  "chain": "R1 the loan-month panel rebuilt from the tape and the ledger (reflex, Step-by-Step only); R2 the 2027 default rate of principal-and-interest loans by book (step 1, hard, S1: a first passage through each loan's instalments in advance with a resume rate by months stopped); R3 the 2027 default rate of interest-only loans by book (step 2, hard, S2: the conversion effect fitted jointly on step-up and months since conversion, each conversion followed through 2027); R4 loss given default by book (step 3, an independent step on the basis the policy files in 6.4: an expected shortfall under a spread that grows with each valuation's age); R5 the first-miss check that rules between step 1's routes; R6 the six calls against the carried allowances",
  "architecture": 1,
- "loops": 0,
+ "loops": 1,
  "history": [
   {
    "date": "2026-12-08",
@@ -69,9 +69,13 @@
   {
    "date": "2026-12-08",
    "event": "stage 5 on the final cut: gates.py task34 --full, 14 gates: precut (122 checks, 0 FAIL, 0 WARN), effort, tells, voice, figures (401 figures, 0 absent), stump, steps, containers, surface, checks (176 checks, 0 FAIL), verify and rebuild PASS (two builds byte-identical), leak REVIEW (the lines ruled under the note's Leak rulings) and heart BLOCK (the author's override); make.py's zips (target.zip byte-identical to the judged cut, the golden ZIP from the final rebuild) and audit_containers.py exit 0 on them as the last command; the card current (no identity field moved). READY: the author rewrites prompt.txt for voice (voice-check.py --rewrite, then leak.py) and uploads; the heart BLOCK (label-level axis bans against task33 v2 and ag_task12 v3, no skeleton severity) waits for the author's override before /approve."
+  },
+  {
+   "date": "2026-12-09",
+   "event": "RUNS: platform run 1 of the cut at 7af4d80 filed the golden's six actions (step 1 made, steps 2 and 3 off their bands on the call's safe side); route REDESIGN, status DESIGN, stage 2, loop 1"
   }
  ],
- "resume": "author: rewrite prompt.txt for voice (voice-check.py --rewrite, then leak.py on the rewrite), upload target.zip and the prompt to the platform, save both runs under runs/, then /triage-runs task34. The heart BLOCK (axis bans against task33 v2 and ag_task12 v3, no skeleton severity; the design note's Guard line) needs the author's override, guard.py register --force with the reason in the card's notes, before /approve",
+ "resume": "/build task34 from 2: the stump-architect redesigns the core on the run evidence (runs/run1.md, runs/triage.md, precedents R113 and R114), deciding between a stage-2 redesign of this world and a re-root; the heart BLOCK on the card is open either way. Run 2 and the rubric of the old cut are owed by the author and change nothing in the route.",
  "precut": {
   "exit": 0,
   "date": "2026-12-08",
@@ -100,5 +104,26 @@
    ]
   },
   "ruling": "owed: the author's override (guard.py register --force with the reason in the card's notes) or a redraw of the core, before /approve; honest labels kept"
+ },
+ "runs": {
+  "run1": {
+   "saved": "runs/run1.md",
+   "date": "2026-12-09",
+   "cut": "7af4d80",
+   "call": "the golden's six actions",
+   "steps": {
+    "1": "made (five of six in band)",
+    "2": "missed on all four figures, structure landed",
+    "3": "missed on five of six figures, basis landed"
+   }
+  },
+  "run2": "owed",
+  "rubric": "owed",
+  "history": [
+   {
+    "date": "2026-12-09",
+    "event": "run 1 pasted by the author and saved; it reached the call, so the bar fails whatever run 2 files; triage REDESIGN (runs/triage.md); reflexes R113 and R114 added to precedents.json"
+   }
+  ]
  }
 }
