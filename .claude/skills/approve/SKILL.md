@@ -32,6 +32,23 @@ at the repository root; if nothing is named, ask and stop. Run these in order an
    be uploaded; relay any FAIL with the fix route it prints (the repair is in the generator, never on the file).
 7. **The judge record.** Relay `pipeline.json` `judge` (verdict and disposition) and `duplicate_check`. A build with
    no judge pass is stated plainly, not refused: the author decides.
+8. **The review guide's checklist** (`guidelines/client/review-guide-2026-12-08.md`, section 7), each item relayed
+   with its evidence; an item without evidence is a finding:
+   1. three or more independent steps, one right and one wrong possible for every pair, each a different analysis on
+      its own files: the note's `## Independent steps` and `Pair test:` (precut), corelib's "steps independent" row;
+   2. two hard steps stay hard once told where to look: corelib's coded one-fact catch rows, the `## Effort test`;
+   3. every definition the call depends on pinned in the prompt or a shipped file, the business meaning and not the
+      method: the `## Semantic fork table` and `## Pinning list` closed (precut), the judge's population-as-named rule;
+   4. no defensible route reaches another call, and the box lists the valid routes and one or two tempting wrong ones
+      with what rules each out: the `steps` gate and the judge's box rule;
+   5. the platform's two runs average under 50 and both miss the call for an analytical reason: owed until
+      `/triage-runs`, so say so at upload and check it again at submit;
+   6. every figure reproduces from the shipped files, each shortcut's included, with a seed stated for anything
+      random: `figures_check.py` exit 0 and the judge's recompute;
+   7. the Step-by-Step labelled Independent step 1 to N (and Combine), and 10 or more usable files in 2 or more
+      categories: the `steps` gate and the input-files check (`dataset-generation`);
+   8. not a reskin of an example (the handbook's 17 and the guide's two), an earlier build or anyone else's: steps 1
+      and 2 above.
 
 **On PASS:** bring the card's `answer`, `answer_source`, `spine.rows`, `deliverables`, `opening_move` and
 `question_form` up to date from the submission and the prompt, then `guard.py validate <task>`; set `approved` in

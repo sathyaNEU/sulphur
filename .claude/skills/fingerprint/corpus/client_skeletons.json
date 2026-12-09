@@ -1,5 +1,5 @@
 {
- "_about": "Every task the client has shown us, as a skeleton in skeleton_vocab.json's keys, so that guard.py check can refuse a draw that reskins one and count how often the client's dataset already teaches a lesson. Its sources are the handbook export of 2026-12-08 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1: the 17 end-to-end examples, handbook:1 to handbook:17), the client's templated-task send-back pairs (html:*) and the approved-review sheet of 2026-11-14 (guidelines/client/approved-reviews-2026-11-14.md, review:*, read from the reviewer's record because those packs are not on file). An accepted task is in the client's dataset and teaches its lessons, a sent_back task was returned and teaches nothing though a reskin of it is still refused, and each entry's first lesson is the one its call turns on.",
+ "_about": "Every task the client has shown us, as a skeleton in skeleton_vocab.json's keys, so that guard.py check can refuse a draw that reskins one and count how often the client's dataset already teaches a lesson. Its sources are the handbook export of 2026-12-08 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1: the 17 end-to-end examples, handbook:1 to handbook:17), the client's templated-task send-back pairs (html:*) and the approved-review sheet of 2026-11-14 (guidelines/client/approved-reviews-2026-11-14.md, review:*, read from the reviewer's record because those packs are not on file) and the reviewer guide of 2026-12-08 (guidelines/client/review-guide-2026-12-08.md, guide:*, its two examples accepted under the December 7 standard). An accepted task is in the client's dataset and teaches its lessons, a sent_back task was returned and teaches nothing though a reskin of it is still refused, and each entry's first lesson is the one its call turns on.",
  "entries": [
   {
    "id": "handbook:1",
@@ -1206,6 +1206,87 @@
      "crosswalk_or_migration_map",
      "governing_standard",
      "field_legend_or_dictionary"
+    ]
+   }
+  },
+  {
+   "id": "guide:fx-hedges",
+   "status": "accepted",
+   "source": "guidelines/client/review-guide-2026-12-08.md, example 1 (accepted under the December 7 standard)",
+   "title": "Cut the dollar hedges on two of four pension portfolios (the right hedge with the old hedge added back, its precision at the daily grain, the cost at year-end terms)",
+   "skeleton": {
+    "decision_form": "act_if_interval_clears_line",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+     "outcome_carries_policy_under_review",
+     "precision_at_the_grain_the_record_supports",
+     "outcome_follows_other_clock",
+     "forward_cost_at_current_terms"
+    ],
+    "mechanisms": [
+     "returns_carry_the_hedge_that_was_on",
+     "published_rate_struck_on_previous_day",
+     "funds_react_over_several_days",
+     "residual_autocorrelation_after_alignment"
+    ],
+    "detection": [
+     "naive_depends_on_what_it_should_not",
+     "record_time_against_event_time"
+    ],
+    "moves": [
+     "add_policy_back_to_outcome",
+     "lead_lag_sum_with_robust_errors",
+     "price_cost_at_rolling_tenor",
+     "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+     "primary_record",
+     "second_grain_source",
+     "exogenous_long_record",
+     "governing_standard",
+     "unused_distractor"
+    ]
+   }
+  },
+  {
+   "id": "guide:retail-media",
+   "status": "accepted",
+   "source": "guidelines/client/review-guide-2026-12-08.md, example 2 (accepted under the December 7 standard)",
+   "title": "Sign the 2027 retail media package (screen lift against trending comparison stores, a club lift carried to a full year, a cross-price response to a joint rise)",
+   "skeleton": {
+    "decision_form": "go_hold_stop_on_figure",
+    "answer_pattern": "no_single_correction_clears",
+    "lessons": [
+     "non_parallel_pre_trend",
+     "heterogeneity_carried_to_decision",
+     "joint_change_across_substitutes",
+     "seasonal_shift_calibration"
+    ],
+    "mechanisms": [
+     "new_stores_still_building_trade",
+     "club_lift_fixed_plus_share_of_buying",
+     "trial_ran_in_low_season",
+     "sizes_switch_when_one_price_moves"
+    ],
+    "detection": [
+     "pre_period_divergence",
+     "residual_by_subgroup",
+     "natural_experiment_in_record"
+    ],
+    "moves": [
+     "trend_adjusted_comparison",
+     "fixed_plus_covariate_fit",
+     "cross_price_matrix_from_one_at_a_time_moves",
+     "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+     "primary_record",
+     "test_or_trial_register",
+     "schedule_or_plan",
+     "quotes_or_costs",
+     "incumbent_figure_or_method",
+     "notes_file_or_email",
+     "unused_distractor"
     ]
    }
   }

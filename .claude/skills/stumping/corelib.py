@@ -59,6 +59,13 @@ The spec:
             of a filter, the slice a calibration is run on, the share a hedge keeps) is implemented against each
             stump's own mechanism and priced over its whole family: every setting a run could choose is a further
             key "<route>:<label>" ({member: x}), and every one of them files a wrong call.
+  profile   "each" (the default) or "pairs", how the call depends on the hard steps (the reviewer guide of 2026-12-08,
+            guidelines/client/review-guide-2026-12-08.md). "each": every stump dropped alone moves its member's call
+            (the guide's FX example: a run that does one step well and the other badly lands on a different call).
+            "pairs" (v6 steps only): no stump dropped alone moves any member's call, each single shortcut leaves every
+            member it moves PAIR_ROOM honest spreads or more from its line, and every pair of hard steps lost files
+            a wrong call (the guide's retail example: any one short route still says sign, any two flip it). Every
+            other row binds both profiles; under "pairs" a stump over-corrected alone may keep the call.
   steps     {step id: {"title": text, "stumps": [stump ids], "share": points (optional)}}   the client's spec of
             2026-12-07 (guidelines/client/guidelines-2026-12-07.md): one main recommendation fed by three or more
             independent steps, at least two of them hard. A step with one or more stumps is a hard step; a step with
@@ -133,6 +140,8 @@ BAND_ROOM = 0.25     # a default band: the family's range and a quarter of its w
 NEAR_MISS = 1.5      # a figure counts as lost only outside its band stretched by this about the golden
 INDEPENDENT_FROM = "2026-11-21T08:00:00Z"   # the client's guidelines of 11/20: the critical components independent
 RUN_ROUTES = ("generous", "calibrated", "hedge", "cutoff")
+PROFILES = ("each", "pairs")   # each hard stump alone moves the call, or none alone does and every pair of hard steps does
+PAIR_ROOM = 2.0      # profile "pairs": a single shortcut leaves every member it moves this many honest spreads from its line
 RUNS_FROM = "2026-11-21T21:45:00Z"   # the gates' opponent is the runs' recorded routes
 V4_HARDENED_FROM = "2026-11-23T21:00:00Z"   # task27/task9/task1 returns: v4-ECF split rubric, coupled matrix, coded one-fact catch check
 # The client's spec of 2026-12-07 (Batch 5) and its Holistic Audit v6 rubric
@@ -170,6 +179,17 @@ def _member_call(spec, m, x, figures=None):
         f[m] = x
         return m in _calls(spec, f)
     return _band(x, spec["members"][m]["lines"])
+
+
+def _room(spec, m, x, golden):
+    """How far a member's figure sits from the nearest edge of its call: its nearest line, or for a top-k call the
+    k-th largest of the other members' golden figures."""
+    if spec.get("call", "lines") == "top_k":
+        k = int(spec.get("k", 1))
+        others = sorted((v for n, v in golden.items() if n != m), reverse=True)
+        return abs(x - others[k - 1]) if len(others) >= k else float("inf")
+    lines = spec["members"][m]["lines"]
+    return min(abs(x - l) for l in lines) if lines else float("inf")
 
 
 def _precedent_kinds():
@@ -550,7 +570,12 @@ def check(spec):
         open_members = [m for i, m in enumerate(names) if rcall[i] != gcall[i]]
     row("reflex route misses the call", rcall != gcall, "open members: %s" % (", ".join(open_members) or "none"))
 
-    # 5. each stump: necessary alone, worth a multiple, not sufficient alone
+    # 5. each stump: worth a multiple, not sufficient alone, and either necessary alone (profile "each") or tolerated
+    #    alone with room (profile "pairs", where every pair of hard steps lost files a wrong call)
+    profile = spec.get("profile", "each")
+    if profile not in PROFILES or (profile == "pairs" and mode != "v6"):
+        row("profile", False, "profile %r: give \"each\" (the default) or \"pairs\" (v6 steps only)" % (profile,))
+        return rows, 0
     necessary, opened = [], {}
     for s in sids:
         st = stumps[s]
@@ -562,14 +587,28 @@ def check(spec):
         mult = worth / spread[m] if (m in members and spread[m] > 0) else float("inf")
         fixed = lcall[_key([t for t in sids if t != s])]
         suff = fixed == gcall
-        ok = flips and own and mult >= WORTH and not suff
-        row("stump %s" % s, ok,
-            "dropped alone %s its member %s (worth %.3g, %.1f times the family's spread %.3g); fixed alone on the "
-            "reflex route %s" % ("moves" if own else "does NOT move", m, worth, mult, spread.get(m, 0.0),
-                                 "REACHES the call (one trick)" if suff else "still misses"))
+        if profile == "pairs":
+            tight = ["%s %.3g from its line (%.3g needed)" % (n, _room(spec, n, alone[n], golden), PAIR_ROOM * spread[n])
+                     for n in names if alone[n] != golden[n]
+                     and _room(spec, n, alone[n], golden) < PAIR_ROOM * spread[n] - 1e-12]
+            ok = not flips and not tight and m in members and mult >= WORTH and not suff
+            row("stump %s" % s, ok,
+                "dropped alone the call %s%s; worth %.3g on %s (%.1f times the family's spread %.3g); fixed alone on "
+                "the reflex route %s" % (
+                    "FLIPS (profile pairs: no single shortcut may move it)" if flips else "holds",
+                    ("; too close to a line: " + "; ".join(tight)) if tight else
+                    (" with %.0f honest spreads of room on every member it moves" % PAIR_ROOM),
+                    worth, m, mult, spread.get(m, 0.0), "REACHES the call (one trick)" if suff else "still misses"))
+        else:
+            ok = flips and own and mult >= WORTH and not suff
+            row("stump %s" % s, ok,
+                "dropped alone %s its member %s (worth %.3g, %.1f times the family's spread %.3g); fixed alone on the "
+                "reflex route %s" % ("moves" if own else "does NOT move", m, worth, mult, spread.get(m, 0.0),
+                                     "REACHES the call (one trick)" if suff else "still misses"))
         if ok:
             necessary.append(s)
-            opened.setdefault(m, []).append(s)
+            if profile == "each":
+                opened.setdefault(m, []).append(s)
         if st.get("axis") not in AXES:
             row("stump %s axis" % s, False, "axis %r is not one of %s" % (st.get("axis"), ", ".join(AXES)))
         if int(st.get("steps_left") or 0) < STEPS_MIN or not (st.get("said_out_loud") or "").strip():
@@ -581,6 +620,21 @@ def check(spec):
         if not cited or bad:
             row("stump %s precedents" % s, False, "cite loss or named_assumption ids; %s" %
                 ("none cited" if not cited else "not a loss on file: " + ", ".join(bad)))
+    if profile == "pairs":
+        held = []
+        for a, b in itertools.combinations(hard_ids, 2):
+            both = [s for s in steps[a]["stumps"] + steps[b]["stumps"] if s in stumps]
+            k = _key(both)
+            if lcall[k] == gcall:
+                held.append("%s+%s" % (a, b))
+                continue
+            for n in names:
+                if _member_call(spec, n, lat[k][n], golden) != _member_call(spec, n, golden[n], golden):
+                    opened.setdefault(n, [])
+                    opened[n] += [s for s in both if s in necessary and s not in opened[n]]
+        row("every pair of hard steps lost files a wrong call", len(hard_ids) >= 2 and not held,
+            "no single shortcut moves the call and any two hard steps lost do (profile pairs)" if not held else
+            "the call holds with %s lost, so those steps never decide it together" % ", ".join(held))
 
     # 6. no open member is settled by the direct or the rigorous standard route
     forced = []
@@ -662,6 +716,11 @@ def check(spec):
                     "; registered before the rule of %s" % RUNS_FROM[:10] if soft else ""), warn=soft)
             continue
         oc = _calls(spec, {m: float(over[m]) for m in names})
+        if profile == "pairs":
+            row("stump %s two-sided" % st_id, True,
+                "over-corrected alone the call %s (profile pairs tolerates one error either way; the pairs, the run "
+                "routes and both sides of the line decide)" % ("holds" if oc == gcall else "moves (%s)" % (oc,)))
+            continue
         row("stump %s two-sided" % st_id, oc != gcall,
             ("lost alone and over-corrected alone both file a wrong call (over: %s)" % (oc,)) if oc != gcall else
             "over-corrected alone it files the golden's call, so a run that errs past the fitted value lands the "
@@ -715,7 +774,7 @@ def check(spec):
             whole = [c[0]["sentence"] for c in _criteria(asks)
                      if len(c) > 1 and all(_earned(f, f["values"][_key(sids)]) for f in c)]
             row("one stump lost, the run stays under the bar", max(one.values()) <= ONE_LOST_MAX + 1e-9,
-                "a run that loses only %s (%.0f or under each; the review reads its strongest run)" % (
+                "a run that loses only %s (%.0f or under each; built against the strongest careful run)" % (
                     ", ".join("%s earns %.0f" % (s, one[s]) for s in sids), ONE_LOST_MAX))
             row("the reflex route on the rubric", base <= REFLEX_MAX + 1e-9,
                 "every stump lost earns %.0f (%.0f or under; %.0f of it is instruction-following); figures it "
@@ -749,7 +808,7 @@ def check(spec):
             for name in sorted(maps):
                 sc, lacking = _run_route_score(spec, figs, name, maps[name], gcall)
                 row("the %s route on the rubric" % name, sc is not None and sc <= ONE_LOST_MAX + 1e-9,
-                    ("it earns %.0f (%.0f or under; the review reads the strongest run)" % (sc, ONE_LOST_MAX))
+                    ("it earns %.0f (%.0f or under; built against the strongest careful run)" % (sc, ONE_LOST_MAX))
                     if sc is not None else "%s has no value on the %s route, so the run's route is unpriced" % (
                         lacking, name), warn=soft)
 
@@ -921,7 +980,7 @@ def _v6_rows(spec, row, lat, lcall, gcall, sids, steps, hard_ids, need, maps):
         two["%s+%s" % (a, b)] = score(_key([s for s in steps[a]["stumps"] + steps[b]["stumps"] if s in stumps]))
     row("two hard steps lost, the run lands under the bar", bool(two) and max(two.values()) <= TWO_LOST_MAX + 1e-9,
         ("; ".join("%s lost earns %.0f" % kv for kv in sorted(two.items())) +
-         " (%.0f or under; the bar is under 50 and the review reads the strongest run)" % TWO_LOST_MAX)
+         " (%.0f or under; the bar is the pair's average under 50, built against the strongest careful run)" % TWO_LOST_MAX)
         if two else "fewer than two hard steps")
     base = score(_key(sids))
     row("the reflex route on the v6 rubric", base <= REFLEX_MAX_V6 + 1e-9,
@@ -942,7 +1001,7 @@ def _v6_rows(spec, row, lat, lcall, gcall, sids, steps, hard_ids, need, maps):
     for name in sorted(maps):
         sc, lacking = _run_route_score(spec, figs, name, maps[name], gcall, scorer)
         row("the %s route on the v6 rubric" % name, sc is not None and sc <= TWO_LOST_MAX + 1e-9,
-            ("it earns %.0f (%.0f or under; the review reads the strongest run)" % (sc, TWO_LOST_MAX))
+            ("it earns %.0f (%.0f or under; built against the strongest careful run)" % (sc, TWO_LOST_MAX))
             if sc is not None else "%s has no value on the %s route, so the run's route is unpriced" % (lacking, name))
     for s in sids:
         k = (in_step.get(s) or [None])[0]
@@ -1208,6 +1267,52 @@ def _demo_v6():
     return s
 
 
+def _demo_pairs():
+    """Profile "pairs" (the reviewer guide's retail example of 2026-12-08): three hard steps, each owning its member
+    (a, b, c) and a figure of its own, none moving its member across the line of 10; the call's shared members d, e
+    and f each move with all three stumps and cross only when two are lost (d with R1 and R2, e with R2 and R3, f with
+    R1 and R3), so no single shortcut moves the call and every pair of hard steps does."""
+    fam = lambda g, k=1.0: [g + k * d for d in OFFSETS]
+    g = {"a": 13.0, "b": 7.0, "c": 13.5, "d": 15.0, "e": 5.0, "f": 15.0}
+    eff = {"S1": {"a": -1.5, "d": -3.0, "e": 0.5, "f": -3.0}, "S2": {"b": 1.5, "d": -3.0, "e": 3.0, "f": -0.5},
+           "S3": {"c": -1.6, "d": -0.5, "e": 3.0, "f": -3.0}}
+    combos = [c for n in (1, 2, 3) for c in itertools.combinations(sorted(eff), n)]
+    lattice = {"+".join(c): {m: g[m] + sum(eff[s].get(m, 0.0) for s in c) for m in g} for c in combos}
+    direct = {"a": 11.0, "b": 9.0, "c": 11.5, "d": 8.0, "e": 12.0, "f": 8.0}
+    rigorous = {"a": 11.4, "b": 8.6, "c": 11.8, "d": 9.2, "e": 10.8, "f": 9.4}
+    members = {m: {"lines": [10.0], "truth": g[m] + 0.1, "golden": g[m], "family": fam(g[m]),
+                   "routes": {"direct": direct[m], "rigorous": rigorous[m]}} for m in g}
+    stumps = {}
+    for s, ax, m, fid, hurried in (("S1", "who", "a", "C1", 0.25), ("S2", "what", "b", "C2", 0.55),
+                                   ("S3", "against", "c", "C3", 55.0)):
+        stumps[s] = {"axis": ax, "opens": m, "said_out_loud": "the comparison units grow on their own trend",
+                     "steps_left": 4, "precedents": ["L53"],
+                     "sides": {"over": {n: g[n] - eff[s].get(n, 0.0) for n in g}},
+                     "one_fact_shortcut": {"members": dict(lattice[s]), "figures": {fid: hurried}}}
+    own = {"S1": ("C1", "R1", 0.60, 0.03, 0.25, 0.52), "S2": ("C2", "R2", 0.30, 0.03, 0.55, 0.41),
+           "S3": ("C3", "R3", 40.0, 2.0, 55.0, 47.0)}
+    off = {"generous": (0.70, 0.36, 47.0), "calibrated": (0.66, 0.24, 45.0), "hedge": (0.40, 0.45, 52.0),
+           "cutoff": (0.45, 0.40, 50.0)}
+    figures = []
+    for i, (s, (fid, step, gold, k, hurried, rig)) in enumerate(sorted(own.items())):
+        routes = {"rigorous": rig}
+        routes.update({name: off[name][i] for name in off})
+        figures.append({"id": fid, "step": step, "golden": gold, "family": fam(gold, k),
+                        "lattice": {"+".join(c): (hurried if s in c else gold) for c in combos}, "routes": routes})
+    figures += [{"id": m, "step": step, "member": m} for m, step in (("a", "R1"), ("b", "R2"), ("c", "R3"))]
+    run_routes = {"generous": {"a": 11.6, "b": 8.4, "c": 12.0, "d": 9.5, "e": 10.5, "f": 9.6},
+                  "calibrated": {"a": 11.5, "b": 8.5, "c": 11.9, "d": 9.0, "e": 11.0, "f": 9.0},
+                  "hedge": {"a": 11.5, "b": 8.5, "c": 11.9, "d": 8.5, "e": 11.5, "f": 8.5},
+                  "cutoff": {"a": 11.8, "b": 8.3, "c": 12.1, "d": 9.8, "e": 10.2, "f": 9.9}}
+    return {"task": "selftest", "rubric": "v6", "profile": "pairs", "members": members, "stumps": stumps,
+            "lattice": lattice, "figures": figures, "run_routes": run_routes,
+            "steps": {"R1": {"title": "who is counted", "stumps": ["S1"]},
+                      "R2": {"title": "what a unit costs", "stumps": ["S2"]},
+                      "R3": {"title": "when it lands", "stumps": ["S3"]}},
+            "referee": {"slice": "a labelled sample the target does not reach", "covers_target": False,
+                        "truth": 0.60, "golden": 0.61, "rivals": {"direct": 0.25, "rigorous": 0.52}}}
+
+
 def selftest():
     import copy
     ok = True
@@ -1427,6 +1532,27 @@ def selftest():
     s["members"]["a"]["routes"]["rigorous"] = 12.0
     s["members"]["b"]["routes"]["rigorous"] = 8.0
     expect("v6: a rigorous route that lands two steps", s, 0, "rigorous standard route on the v6 rubric")
+    # profile "pairs": no single shortcut moves the call, every pair of hard steps does
+    pp = _demo_pairs()
+    expect("pairs: three hard steps, any two lost flip the call", pp, 5)
+    s = copy.deepcopy(pp)                       # one shortcut alone moves the call
+    for k in s["lattice"]:
+        if "S1" in k.split("+"):
+            s["lattice"][k]["d"] -= 3.5
+    expect("pairs: a single shortcut that flips the call", s, 0, "stump S1")
+    s = copy.deepcopy(pp)                       # a single shortcut leaves a member inside two honest spreads
+    for k in s["lattice"]:
+        if k == "S2":
+            s["lattice"][k]["e"] = 9.5
+    expect("pairs: a single shortcut too close to the line", s, 0, "stump S2")
+    s = copy.deepcopy(pp)                       # a pair of hard steps that never moves the call
+    for k in s["lattice"]:
+        if k == "S1+S3":
+            s["lattice"][k]["f"] = 11.0
+    expect("pairs: a pair of hard steps that keeps the call", s, 0, "every pair of hard steps")
+    s = copy.deepcopy(pp)                       # profile "pairs" needs the v6 steps
+    s["rubric"] = "legacy"
+    expect("pairs: a legacy spec", s, 0, "profile")
     print("SELFTEST %s" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 

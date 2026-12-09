@@ -19,17 +19,29 @@ responses are saved.
 
 Client text, which wins over any skill: `guidelines/client/guidelines-2026-12-07.md`,
 `batch-5-announcement-2026-12-07.md`, `deep-reasoning-2026-12-07.md`, `quality-checks/holistic-audit-v6-2026-12-07.md`,
-`quality-checks/input-files-2026-12-07.md`, `project-lead-review-2026-11-09.md`. **The only example source** is the
-handbook export `guidelines/client/examples-and-prompts-2026-12-08.md` (17 end-to-end examples, example prompts by
-domain group), learned in `.claude/skills/stumping/references/client-examples-2026-12-08.md` (the stump library: read
-it before every draw; learn the move, never the task).
+`quality-checks/input-files-2026-12-07.md`, `project-lead-review-2026-11-09.md`, and `review-guide-2026-12-08.md` (how
+the review reads a task, the pre-submit checklist, why tasks come back). **The example sources** are the handbook
+export `guidelines/client/examples-and-prompts-2026-12-08.md` (17 end-to-end examples, example prompts by domain
+group) and the review guide's two accepted examples (FX hedges, retail media), learned in
+`.claude/skills/stumping/references/client-examples-2026-12-08.md` (the stump library: read it before every draw;
+learn the move, never the task).
 
-- **The bar:** the two runs average below 50 per cent (exactly 50 fails) and lose for analytical reasons. The review
-  reads its strongest run, so a pair is submitted only when its higher run is itself under 50. Build to 35 on paper.
+- **The bar:** the two runs average below 50 per cent (exactly 50 fails) and both miss the call for an analytical
+  reason, not a misread. The average decides: one run may sit above 50 (the guide's accepted FX pair ran 52 and 34).
+  Build to 35 on paper against the strongest careful run.
 - **Depth:** one main recommendation fed by three or more independent steps, two or more of them hard. Independent is
   the pair test: a realistic solver gets one wrong and the other right; a step that needs another's result is part of
-  it. Level 4 is three steps with two hard; level 5 is four or more (or three all hard); one hard step is level 3 and
-  goes back. Level 4 built fast beats level 5 drawn slowly.
+  it. Each step is a different analysis on different evidence (its own files); two steps that look at one pattern
+  from two sides are one step; lookups, counts and stated procedures are not steps; every step, the lighter one too,
+  has its own short route that goes wrong, with its figure. Level 4 is three steps with two hard; level 5 is three all
+  hard, or four or more; one hard step is level 3 and goes back. On the reviewers' even split a fourth step leaves two
+  misses and the call at 47 to 48 and a fifth at 55, so add steps only where declared shares carry the hard ones.
+  Level 4 built fast beats level 5 drawn slowly.
+- **Why tasks come back** (the guide's first drop under 12-07): 49 per cent an unpinned definition or a figure that
+  does not reproduce, 34 the runs reach the call, 9 a repeat, 6 the package, 3 a one-thing flip. Every send-back opens
+  Fix and resubmit (one targeted fix per problem) or Rebuild (the core; keep what it names). A resubmission with no
+  changes comes back the same. The unpinned definition trap: if the runs missed only on a reading never pinned,
+  pinning it removes the miss, so the fix pins it and adds or strengthens a hard step, or it is a Rebuild.
 - **A hard step** takes real analysis that a careful analyst can get wrong by a reasonable but insufficient method
   even once told where to look. A count, dedup, join, format, a rule the documents spell out or a restated figure is
   never hard; a planted or hidden fact counts once at most; two catches side by side are not two hard steps.
@@ -45,8 +57,14 @@ it before every draw; learn the move, never the task).
 - **Paper gates** (`corelib.py` at design, `effort.py` on the cut pack): any two hard steps lost earn 45 or under (aim
   35), the reflex route 35 or under, the rigorous standard route and every run route 45 or under.
 - **Every hard step reachable** from the prompt, data and documents; no unstated conventions (the business definition
-  is pinned, never the method); the prompt never points the other way; every random step seeded and the call the
-  same across seeds.
+  is pinned, never the method); the prompt never points the other way; every random step seeded (the seed stated in
+  the blocks) and the call the same across seeds.
+- **Every definition the call depends on is pinned** in the prompt or a shipped file, the business meaning and never
+  the method: the decision rule and its test, the population the golden prices (never a group it recounts), the basis
+  and window, what each quantity means, how the results combine, cost and price conventions, exclusions, and how a
+  method is chosen where several are valid, in business words ("as tight as the record can honestly support"). A
+  second defensible recommendation means a pin is missing. Every figure the blocks claim, a shortcut's included,
+  reproduces from the shipped files.
 - **Only tasks in this spec are approved:** every build not APPROVED or RETIRED is re-rooted to it before any upload
   or re-ship (the gates refuse it until it is).
 - **The Holistic Audit v6** fails a figure that does not reproduce, a decision that is not robust (an alternative
@@ -74,11 +92,18 @@ it before every draw; learn the move, never the task).
   method, model any pattern one plot shows, hold out, back-test and bootstrap; they fit any correction a shipped file
   lets them check, at full strength. They lose where nothing checks the correction and they keep the signal as a
   sensitivity, cut at a threshold or decline. `core.py` implements four run routes (generous, calibrated, hedge,
-  cut-off), each filing a wrong call; the misses fall on both sides of a line; no stump has a validation handle; a
-  referee slice is a falsification check; the estimand is a forward window.
+  cut-off), each filing a wrong call; the misses fall on both sides of a line; no stump has a validation handle (no
+  file scores the target); a referee slice is a falsification check; the estimand is a forward window. The guide's
+  runs took the short route on structure the data showed (a comparison already trending, a low-season trial carried
+  flat, own-price elasticities on a joint rise, a coarser grain, a same-day clock: L114 to L119), so ship the data
+  that identifies each estimate and makes each wrong route checkable, never a file that scores the answer.
 - **Forcing on both sides, margin designed in:** every defensible rival on the golden's side, the shortcuts across the
   line, the call's nearest approach beyond twice the spread of every fitted step's defensible forms. A figure read at
-  a condition no row observes is an extrapolation: run its alternative forms in `core.py` before hand-over.
+  a condition no row observes is an extrapolation: run its alternative forms in `core.py` before hand-over. The call
+  rests on the hard steps in one of two profiles (`corelib.py` `profile`): `each`, every hard step's shortcut alone
+  moves it (FX: a run that does one step well and the other badly lands on a different call); or `pairs`, no single
+  shortcut moves it, with room, and any two hard steps lost do (retail: the margin set so one shortcut alone does not
+  flip the call, the more robust form for a go or no-go on summed estimates).
 - **The results chain** (the note's `## Results chain`, checked by `precut.py` and priced by `effort.py`): four or
   more checkable results from three or more of the fourteen areas, each with the hurried failure a careful run makes
   there, one of six deep classes (method shortcut, unfinished chain, stopped at the first story, narrow look at broad
@@ -109,8 +134,9 @@ sits only in the deciding units); a replay of a published figure; a single-fact 
   prompt requests, one set of numbers everywhere.
 - **Asks:** one to four hard, multi-faceted supplementary asks; each step's result asked for in the decision's words;
   never a count or total every run rebuilds, never a figure that needs two steps right.
-- **Answer blocks** (`submission-writeup`), in the paste's order: Final Recommendation (the call and what it rejects,
-  no figure stacked in); How is each model stumped? (after the runs, mandatory: per hard step missed, Where it fails,
+- **Answer blocks** (`submission-writeup`), in the paste's order: Final Recommendation (the call and what it rejects
+  first, the sentence the rubric grades alone, then its deciding figures as the steps state them, as every client
+  example does); How is each model stumped? (after the runs, mandatory: per hard step missed, Where it fails,
   Why it's fair, Why it takes reasoning, from the runs' own text); Supplementary Questions; Step-by-Step ("Independent
   step 1" to "Independent step N", numbered sub-steps ending in the result, no step using another's result, an
   optional Combine); Alternative Answers / Paths (up to six valid routes with figures, or why the method is forced;
@@ -175,7 +201,9 @@ on Opus at medium. No isolated thread runs on the model's own initiative.
 5 READY   every gate on the final cut; target.zip and the golden ZIP from the final rebuild; the author rewrites
           the prompt for voice and uploads                                              COMMIT "READY (taskNN): <call>"
 6 RUNS    /triage-runs: both responses saved, the Valid Stump? answer written, scores recorded, routed
-7 SUBMIT  the paste in order; later APPROVED or RETURNED                                COMMIT "SUBMITTED"/"APPROVED"/"RETURNED"
+7 SUBMIT  the guide's eight-item checklist (/approve), the paste in order; later APPROVED or RETURNED; a RETURNED
+          build is routed on its verdict (Fix and resubmit, or Rebuild), never resubmitted unchanged
+                                                                                        COMMIT "SUBMITTED"/"APPROVED"/"RETURNED"
 ```
 
 - **Speed.** Kill weak ideas on paper: three candidates, and the first core that clears level 4 with its margin

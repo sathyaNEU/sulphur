@@ -77,10 +77,10 @@ pair (`runs/holistic_check_v6.md`); its verdict goes to `pipeline.json` `holisti
 
 | Verdict | When | Route |
 |---|---|---|
-| `SUBMIT` | the average, the counterfactual average and the higher-scoring run each under 50; no first wrong step a surface class; each run missed two or more hard steps and the call, for analytical reasons | fill the Reward block, submit |
+| `SUBMIT` | the average and the counterfactual average under 50 (exactly 50 fails); no first wrong step a surface class; both runs missed the call for analytical reasons (one run may sit above 50: the review guide's accepted FX pair ran 52 and 34) | the guide's eight-item checklist (`/approve`), fill the Reward block, submit |
 | `FIX_DETERMINISM` | a run took a sound method the prompt allows to another answer | `/fix-determinism`, new runs |
 | `SURFACE_RISK` | a first wrong step is a missed plant, a misread field or clause, a misapplied written procedure or a formatting slip | the trigger made texture in the generator, new runs |
-| `FIX_ASKS` | losses analytical, but the average or the higher-scoring run 50 or more on figures no stump touches or a step that carries too little | `/fix-rubric`, new runs |
+| `FIX_ASKS` | losses analytical, but the average 50 or more on figures no stump touches or a step that carries too little | `/fix-rubric`, new runs |
 | `REDESIGN` | 50 or more with the losses on one step, only surface losses, or both runs made every hard step but one | a `## Tried and rejected` line, `DESIGN`, `/build taskNN from 2` |
 | `RUBRIC_EDIT` | a generated criterion clearly wrong or missing, and fixing it moves the verdict | the author edits it and re-runs the evaluation |
 
@@ -92,6 +92,13 @@ it goes to `stumping/references/precedents.json` and is rebuilt around a move be
 - Status commits and pushes follow `CLAUDE.md` (Git); from READY on, `target.zip`, `golden.zip` and `golden/` are
   force-added. Only `APPROVED` writes the build's rows in `stumping/references/shipped-ledger.md`,
   `stumping/references/sulfur-record.md` and `fingerprint/corpus/approved.json`.
+- A return is routed on the verdict its feedback opens with (`guidelines/client/review-guide-2026-12-08.md`):
+  **Fix and resubmit** (a figure that does not reproduce, a missing seed, file or Alternatives box, step labels, a
+  close miss one more hard step on the shipped data would carry) gets one targeted fix per problem, each with the check
+  the feedback names; **Rebuild** (the runs reach the call, a one-thing flip with no second hard step, fewer than three
+  independent steps, a repeat) goes back to stage 2 keeping what the feedback says to keep. The unpinned definition
+  trap: if the runs missed only on a reading never pinned, the pin comes with a hard step added or strengthened, or it
+  is a Rebuild. A resubmission with no changes is returned with the same result.
 - A return re-ships on the regular checks only (the generator fix, the free gates, the judge, the leak and duplicate
   checks, new runs); each repair proves its scope with `freeze.py`, adds a `## Tried and rejected` line, re-cuts both
   zips, appends to `returned` and commits `RESHIPPED`.

@@ -12,12 +12,13 @@ the core's work, `stumping`); they decide what each lost judgment costs and what
 ## 1. The arithmetic
 
 **The v6 shape** (`guidelines/client/guidelines-2026-12-07.md`; the Holistic Audit v6, C1): the recommendation one
-item of exactly 15, the call and what it rejects, never a figure; the independent steps about 75, each step with all
-that fails with it 20 to 30, never above 30 (a demanding step at the low end); instruction following (1 point each)
-and small asks about 10, assumed passed; no item at 20 or more; no zero, negative or method items. Bands: exact only
-for a count, identity, file name or id; a modelled figure at least 3 per cent each side or the variants' spread,
-whichever is wider; sets and orders on "at least N of M". Grade once: no criterion for arithmetic on a graded figure,
-a cascade inside a step graded against the correct value, nothing across steps, no own-basis or follow-through credit.
+rubric item of exactly 15, graded on the call and what it rejects and never on a figure (the block's text may state the
+steps' figures); the independent steps about 75, each step with all that fails with it 20 to 30, never above 30 (a
+demanding step at the low end); instruction following (1 point each) and small asks about 10, assumed passed; no item at
+20 or more; no zero, negative or method items. Bands: exact only for a count, identity, file name or id; a modelled
+figure at least 3 per cent each side or the variants' spread, whichever is wider; sets and orders on "at least N of M".
+Grade once: no criterion for arithmetic on a graded figure, a cascade inside a step graded against the correct value,
+nothing across steps, no own-basis or follow-through credit.
 
 **What a run keeps** (the client's table, on 25 / 25 / 25):
 
@@ -29,7 +30,10 @@ a cascade inside a step graded against the correct value, nothing across steps, 
 | Two steps and the call | 65 | 0.35 | yes |
 | All three and the call | 90 | 0.10 | yes |
 
-So losing two hard steps must move the call and cost both steps' full shares. The gates (`corelib.py` in
+The reviewers' calculator (`guidelines/client/review-guide-2026-12-08.md`, section 2) splits the 75 evenly: four
+steps 19, 19, 19, 18, so two misses and the call earn 47 to 48; five steps 15 each, so they earn 55 and fail. A
+fourth or fifth step is priced only with declared shares that carry the hard steps, and the review still reads the
+even split. So losing two hard steps must move the call and cost both steps' full shares. The gates (`corelib.py` in
 `generator/core.py` at design, `effort.py` on the cut pack): any two hard steps lost 45 or under, aimed at 35; the
 reflex route 35 or under; the rigorous standard and run routes 45 or under; a stump fixed alone earns a third at most.
 Paper came back 40 to 60 points high where a priced loss was a reflex: only the platform's runs measure.
@@ -46,8 +50,8 @@ Paper came back 40 to 60 points high where a priced loss was a reflex: only the 
 
 ## 3. The ask doctrine
 1. **Every stated figure belongs to one step**, and a hard step's figures sit downstream of its own stumps: the reflex
-   route files each outside its band. An ask on quantities no stump touches is collected by the run that missed the
-   call, which is the run the review reads.
+   route files each outside its band. An ask on quantities no stump touches is collected by every run, the ones that
+   missed the call included, and lifts the pair's average.
 2. **Block-diagonal by step**: each stump moves its own step's figures across every member it touches and no figure of
    another step; a figure that moves with two steps' stumps is not graded.
 3. **Ask for what the estimate is used for**: the figure for every member (the whole column), carried one step further

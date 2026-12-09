@@ -17,8 +17,9 @@ step's result is stated plainly in its own section, and the prompt asks for it. 
   route in the box, the hurried pass's figures) and the blocks are drafted from it. Every figure recomputes from
   `target/`; `python3 .claude/skills/determinism-check/figures_check.py taskNN` fails any number absent from it.
 - The Supplementary Questions and the result lines state the core's graded figures (`generator/core.py`'s
-  `figures`) and no others; the Final Recommendation states none. Counts, rebuilt totals and bases every route
-  reaches sit in the numbered sub-steps, where no criterion is generated.
+  `figures`) and no others; the Final Recommendation states only figures a result line or the Combine states, at the
+  same rounding. Counts, rebuilt totals and bases every route reaches sit in the numbered sub-steps, where no
+  criterion is generated.
 - A step names the file and method behind each result, never walking arithmetic or narrating cleaning. An estimated
   clock time is never graded, only what the data force (the owner, the order); shared figures share one rounding.
 
@@ -29,8 +30,11 @@ the labels, the result lines and the box.
 
 0. `## Tags` (not pasted): the domain and subdomain in the client's wording (`guidelines/client/domains.txt`, or the
    Batch 5 domain's name), the task type and the analysis type, in two or three lines.
-1. `## Final Recommendation`: one or two plain sentences, the call and the alternative it rejects, with why, in
-   words. No figure, count, band, condition or "subject to"; a hold is a call. It is one rubric item, the call only.
+1. `## Final Recommendation`: the first sentence is the call and the alternative it rejects, the sentence the
+   rubric's one recommendation item grades (the call only); then, as every client example and every approved build
+   does, one to three sentences giving the deciding figures, each as its step states it in `figures.json` (the guide's
+   FX: which portfolios move, to what, and what the cuts cost a year). No band, condition or "subject to"; a hold is
+   a call.
 2. `## How is each model stumped?`: once both responses are saved, directly after the Final Recommendation (below).
 3. `## Supplementary Questions`: one numbered entry per ask, one to four, in the prompt's order.
 4. `## Step-by-Step`: `Independent step 1` to `Independent step N`, three or more, then an optional `Combine`.
@@ -61,8 +65,10 @@ disclaimer, placeholder or TODO; no markdown table and no filler (robust, levera
 - Every random step states its seed, and the call holds across seeds. Cite a pinned convention ("per the
   surveillance protocol"), never restate it; name only files the pack ships.
 - **Combine** (ungraded): how the results make the call; the independence as figures (the headline figure and the
-  call with each step left out alone, and in pairs where needed); why no other conclusion survives, naming each
-  rival and the fact that rules it out; the thinnest margin and by how much.
+  call with each step left out alone, and in pairs where needed: the guide's retail states "any one short route
+  alone still says sign, any two flip it" with both ranges); why this is the only answer (the pins that fix the
+  target and the test, the data facts that force each method, the variants that keep the call), naming each rival
+  and the fact that rules it out; the thinnest margin and by how much.
 
 > Independent step 1: Testing-adjusted excess cases a week by district
 > 1. Ranked districts on raw weekly cases in `case_line_list.csv`: Brenton leads at 63 a week (the hurried read).
@@ -101,12 +107,14 @@ whatever the route. It is never written before the runs. Its gate is
     units) and not one sentence buried in the files.
   - **Why it takes reasoning.** The obvious repair, the wrong figure it still files and the fact that refutes it;
     then what the estimate takes instead, and why it stays hard once you know where to look.
-- A closing line on the independence: which steps each response made and lost.
+- A closing line on the independence: which steps each response made and lost, what each filed (its figure and its
+  call), and that both missed for an analytical reason, not a misread or a planted detail (the guide's "How the test
+  responses missed").
 - Every quote is verbatim from a saved response (the gate fails one it cannot find); every golden-side figure comes
   from `figures.json`. A route a response defends is ruled on with a figure; if it moves the call with the other
   steps right, it is a fork for `/fix-determinism` before submission.
-- A hard step both responses landed gets no section. Fewer than two hard steps missed in each response means the
-  build is not submitted on this block (`build-pipeline`).
+- A hard step both responses landed gets no section. Whether the pair is submitted is the triage's call on the
+  average with both runs missing the call (`build-pipeline`), never this block's.
 
 ## The golden ZIP
 

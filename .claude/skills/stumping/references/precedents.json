@@ -1,5 +1,5 @@
 {
- "_about": "Where frontier runs have actually lost (kind loss), named an assumption and waved it through (kind named_assumption), or made a move unprompted (kind reflex). effort.py reads it: every result the careful but hurried pass grades Missed or Partly cites at least one loss or named_assumption id whose class matches the kind of move the result prices; an uncited cell is graded Right, because a paper estimate with no run behind it came back 40 to 60 points high in every Sulfur round (38.4 measured about 97, 46.5 about 95, 16.2 about 73, 46.7 about 70). A reflex is priced Right in the careful column whatever the design says. Sources are the Sulfur run record (stumping/references/sulfur-record.md and each task's runs/), the client's depth scale with its task detail (guidelines/client/depth-scale-2026-11-09-detail.md), the example library (guidelines/client/examples/, with examples 1, 16 and 17 as the pages read on 2026-11-21 as L56 to L67, N40, N41 and R94 to R97) the client's handbook export of 2026-12-08 (guidelines/client/examples-and-prompts-2026-12-08.md, its 17 end-to-end examples' records of the runs, read as L72 to L113 and N49 to N51), and the client's review pages of approved tasks outside our dataset (L39 to L44, N32, R57 to R60; those tasks are not filed, so each entry carries the reviewer's record in general terms). A new id is added only from a run or a client page, never from a design. A named assumption or loss cited for a stump transfers only with its condition: every one on file was waved through or lost because no shipped file let the run score it, so a citation for a stump whose pack ships a file that scores the stump's own quantity prices nothing (stump-screen test 18).",
+ "_about": "Where frontier runs have actually lost (kind loss), named an assumption and waved it through (kind named_assumption), or made a move unprompted (kind reflex). effort.py reads it: every result the careful but hurried pass grades Missed or Partly cites at least one loss or named_assumption id whose class matches the kind of move the result prices; an uncited cell is graded Right, because a paper estimate with no run behind it came back 40 to 60 points high in every Sulfur round (38.4 measured about 97, 46.5 about 95, 16.2 about 73, 46.7 about 70). A reflex is priced Right in the careful column whatever the design says. Sources are the Sulfur run record (stumping/references/sulfur-record.md and each task's runs/), the client's depth scale with its task detail (guidelines/client/depth-scale-2026-11-09-detail.md), the example library (guidelines/client/examples/, with examples 1, 16 and 17 as the pages read on 2026-11-21 as L56 to L67, N40, N41 and R94 to R97) the client's handbook export of 2026-12-08 (guidelines/client/examples-and-prompts-2026-12-08.md, its 17 end-to-end examples' records of the runs, read as L72 to L113 and N49 to N51), the client's reviewer guide of 2026-12-08 (guidelines/client/review-guide-2026-12-08.md, its two accepted examples' records of the runs, read as L114 to L119), and the client's review pages of approved tasks outside our dataset (L39 to L44, N32, R57 to R60; those tasks are not filed, so each entry carries the reviewer's record in general terms). A new id is added only from a run or a client page, never from a design. A named assumption or loss cited for a stump transfers only with its condition: every one on file was waved through or lost because no shipped file let the run score it, so a citation for a stump whose pack ships a file that scores the stump's own quantity prices nothing (stump-screen test 18).",
  "precedents": [
   {
    "id": "L01",
@@ -2152,6 +2152,54 @@
    "move": "a test run on a different window and family than the prompt asks for",
    "source": "the client's handbook export of 2026-12-08, example 17 (guidelines/client/examples-and-prompts-2026-12-08.md, Part 1, a monitoring-survey trend); the quote is the page's record of the runs",
    "quote": "Three runs named declines only on 2010-2025 trends, over families of 28 to 160 tests"
+  },
+  {
+   "id": "L114",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "measured a response on a coarser grain than the record supports (monthly where daily was shipped), so the precision the decision rule turns on came out several times too wide and nothing cleared the line; the choice was defended as the honest record",
+   "source": "the client's reviewer guide of 2026-12-08, example 1 (guidelines/client/review-guide-2026-12-08.md, FX hedges, an estimate and its precision against a confidence range, accepted with runs at 52 and 34); the quote is the page's record of the runs",
+   "quote": "Measured on monthly data. Its ranges came out about 3 times too wide, so every hedge looked fine and it held all four. \"Monthly is the record the forwards actually support.\""
+  },
+  {
+   "id": "L115",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "lined a daily outcome up with the same day's published rate, when the published rate is struck on the previous day's trading, so the estimated response nearly doubled and the call moved the other way",
+   "source": "the client's reviewer guide of 2026-12-08, example 1 (guidelines/client/review-guide-2026-12-08.md, FX hedges, an estimate and its precision against a confidence range, accepted with runs at 52 and 34); the quote is the page's record of the runs",
+   "quote": "Used daily data but timed the hedge against the same day's exchange rate. That nearly doubled Mayor Riesgo's right hedge to 22.56%"
+  },
+  {
+   "id": "L116",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "used the only untreated units as plain controls although they were already growing faster before the treatment, so their own growth was counted against the treatment (no unit trend, a plain before-and-after or difference-in-differences)",
+   "source": "the client's reviewer guide of 2026-12-08, example 2 (guidelines/client/review-guide-2026-12-08.md, retail media, three volume estimates against a margin, accepted with both runs at 18); the quote is the page's record of the runs",
+   "quote": "Took all three short routes: no growth trend for the comparison stores, the club trial carried flat to a year, and the own-price elasticities."
+  },
+  {
+   "id": "L117",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "carried a six-month low-season trial difference flat to a full year, missing both the season and a lift that grows with how much each unit buys",
+   "source": "the client's reviewer guide of 2026-12-08, example 2 (guidelines/client/review-guide-2026-12-08.md, retail media, three volume estimates against a margin, accepted with both runs at 18); the quote is the page's record of the runs",
+   "quote": "Six low-season months times two misses both the seasonal pattern and the way the lift grows with buying. Both runs did this and got 354,000 to 356,000 units."
+  },
+  {
+   "id": "L118",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "applied an incumbent sheet of own-price elasticities to a change that moves every substitute's price at once, where a cross-price response identified from one-at-a-time moves in the price history was needed",
+   "source": "the client's reviewer guide of 2026-12-08, example 2 (guidelines/client/review-guide-2026-12-08.md, retail media, three volume estimates against a margin, accepted with both runs at 18); the quote is the page's record of the runs",
+   "quote": "The revenue team's sheet gives about −20% for every item, but when all three sizes rise together, shoppers who would have switched have nowhere cheaper to go, and the fall is about half that."
+  },
+  {
+   "id": "L119",
+   "kind": "loss",
+   "class": "dismissed own evidence",
+   "move": "fitted the right seasonal form, saw it point to the other call, and set it aside on a reading of a prompt sentence that governs a different quantity",
+   "source": "the client's reviewer guide of 2026-12-08, example 2 (guidelines/client/review-guide-2026-12-08.md, retail media, three volume estimates against a margin, accepted with both runs at 18); the quote is the page's record of the runs",
+   "quote": "It tried a seasonal version of the club that pointed to signing, then set it aside on a reading of the coupon sentence. \"the prompt-directed basis\""
   }
  ]
 }
