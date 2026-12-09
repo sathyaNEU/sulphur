@@ -1,14 +1,14 @@
 {
  "task": "task22",
- "status": "DESIGN",
+ "status": "READY",
  "domain": "energy-systems-utilities",
  "subdomain": "distribution-losses-energy-balance",
  "objective": "etl",
- "stage": 2,
- "stage_name": "design",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-09",
  "doctrine": "throughout",
- "call": "Direct the three 2027 Schedule DH-7 thermal modernization slots to Bystrice, Hradiste, and Dolina (projected 2027 burden 2,524.6, 2,307.5, and 2,223.1 kCZK/km-yr against the 1,710 kCZK/km-yr screen), with Kamenice #4 runner-up (1,808.5 kCZK/km-yr)",
+ "call": "Direct the three 2027 Schedule DH-7 thermal modernization slots to Bystrice, Hradiste, and Dolina (projected 2027 burden 2,524.6, 2,307.5, and 2,223.1 kCZK/km-yr against the 1,710.0 kCZK/km-yr screen), with Kamenice #4 runner-up (1,808.5 kCZK/km-yr)",
  "chain": "R0 conformed historical telemetry and loop registers; R1 independent step 1 (Hard, S1, 25 pts): 2027 normal-climate trunk conductive heat loss (GJ/yr); R2 independent step 2 (Hard, S2, 25 pts): 2027 low-temperature hydraulic pumping electricity (MWh/yr); R3 independent step 3 (Hard, S3, 25 pts): 2027 substation primary control-valve bypass thermal loss (GJ/yr); R4 held-out 2025-2026 falsification checks F1/F2/F3; R5 Combine (15 pts REC, call only): Schedule DH-7 burden per route km and Top-3 + #4 runner-up slate",
  "architecture": 5,
  "loops": 0,
@@ -16,7 +16,7 @@
  "precut": {
   "date": "2026-12-09",
   "exit": 0,
-  "note": "Stage 2 v5 precut PASS (level 5)"
+  "note": "Stage 5 v5 precut PASS (122 checks, 0 FAIL, 0 WARN, level 5)"
  },
  "core": {
   "file": "generator/core.py",
@@ -29,13 +29,27 @@
   "earns": "one hard step lost 60; any two lost 35; any one fixed alone 35; reflex 10; rigorous 10; calibrated, cutoff, generous, hedge 10 each (12 extra settings all wrong)"
  },
  "duplicate_check": {
-  "heart": "WARN only, no BLOCK (2026-12-08, the final cut): three_rules.strategy_risk, repeat.deliverables against task34, skeleton.house_lesson (three lessons), skeleton.house_shell (set_over_threshold); answered in the note's Template check and Frontier check",
-  "nearest": "task32 v1 by driver (0.07), task33 by lesson, task13 by setting; skeleton severity none"
+  "heart": "WARN only, 0 BLOCK (2026-12-09): repeat.deliverables (csv+xlsx against task6 v8, task37); max driver cosine 0.04; skeleton severity none (all 3 lessons zero-build open lessons)",
+  "surface": "PASS (0 promoted pairs)",
+  "nearest": "skeleton severity none"
  },
- "leak": null,
- "judge": null,
+ "leak": {
+  "leak_py": "REVIEW (2026-12-09, --asof 2027-01-08: 0 LEAK, 7 REVIEW lines all ruled harmless in DESIGN_NOTE.md Leak rulings)",
+  "reader": "two isolated passes (Sonnet/inherit): Pass 1 found 0 answer leaks / 0 ranked candidates and surfaced helper/realism polish items fixed in world.py/pack.py/docs.py; Pass 2 returned 0 helper-only artifacts, 0 ranked candidates, 0 answer leaks, 0 post-as_of dates, all 5 handed REVIEW items harmless, and all 3 asked metrics confirmed genuine analysis (leak_check_report.md, Solver's-eye read)"
+ },
+ "judge": {
+  "verdict": "DETERMINISTIC",
+  "disposition": "FIX_NOW resolved in submission.md (no prompt/pack/golden-figure change)",
+  "passes": "Pass 1 (determinism_check_report.md): DETERMINISTIC (SOLUTION_WRONG) / FIX_NOW (4 submission.md items fixed); Pass 2 (determinism_check_report_pass2.md): DETERMINISTIC (determinism: pinned, Gates B/C/D/E PASS, 0/1,560 Cartesian flips, 100% of committed answers & Step-by-Step reproduced within 0.00-0.21%, localized FIX_NOW on Wrong Approach #2 Slatina scaling fixed in results.py & writeup.py)",
+  "report": "task22/determinism_check_report_pass2.md"
+ },
  "paper_pair": 10.0,
- "effort": null,
+ "effort": {
+  "quick": 10.0,
+  "careful": 10.0,
+  "thorough": 100.0,
+  "largest_hint": "Technicians visit bypassing control valves faster than healthy ones and remaining GEN1_BRASS valves convert to GEN2_CERAMIC at each 2027 service visit (rescues R3, 1 of 6)"
+ },
  "runs": {
   "run1": null,
   "run2": null,
@@ -180,7 +194,7 @@
    "note": "architecture 4 drawn on a new world (a rural electric cooperative's outage records conformed to SAIDI by circuit): CORE PASS level 4 and AUDIT PASS at seed 22401; DESIGN_NOTE.md rewritten, card v4 registered, prompt.txt drafted"
   }
  ],
- "resume": "DRAWN (v5): proceed immediately to Stage 3 build (pack, goldens, submission, gates), Stage 4 isolated leak-reader + determinism-judge, and Stage 5 READY",
+ "resume": "READY (v5): upload task22/prompt.txt, task22/target.zip, task22/golden.zip, and task22/submission.md to the platform for Response 1 rollout, then save response and run /triage-runs",
  "approved": null,
  "submitted": null,
  "portal": {
@@ -214,5 +228,11 @@
    "prompt.txt": "bf290893c28acc3dc75e6a4d4b7f20f4"
   }
  },
- "v4_hardened": true
+ "v4_hardened": true,
+ "manifest": {
+  "prompt.txt": "11af6e1f85688a52b93a175db821c2bd",
+  "target.zip": "9fc6f1c310df92c00840d880c4429af7",
+  "golden.zip": "a5c9b4501a871f3ca4fecddc094e906d",
+  "submission.md": "898319fbbbea417021bf65c25822573e"
+ }
 }
