@@ -511,3 +511,6 @@ Pen-y-Bryn at 640.7 repairs, and last year's call-outs put Maes Derw at 740.
   housing association's retrofit programme, registered 2026-12-08) came into the tree after the first registration,
   and `guard.py check` blocked the same organisation family and context artifact; the landlord is now a county borough
   council's housing service and the stakeholder's file the filed heating service standard. No figure moved.
+- **A stock off the round hundreds (2026-12-09, stage 3):** gas homes and returning boilers by area drawn off round
+  figures are a new realization of the frozen world, and on trial draws one in eight kept every margin above twice the
+  battery's spread; the round stock stays as the architect froze it, and the realism sweep carries it as a WARN.

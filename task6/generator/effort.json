@@ -1,0 +1,1028 @@
+{
+ "factorial": {
+  "golden_answer": {
+   "Bryn Heulog": 2,
+   "Cwm Tawel": 2,
+   "Glan-y-Don": 3,
+   "Maes Derw": 2,
+   "Pen-y-Bryn": 3,
+   "Tan-y-Coed": 3
+  },
+  "judgments": [
+   {
+    "alone": {
+     "answer": {
+      "Bryn Heulog": 2,
+      "Cwm Tawel": 2,
+      "Glan-y-Don": 3,
+      "Maes Derw": 3,
+      "Pen-y-Bryn": 3,
+      "Tan-y-Coed": 3
+     },
+     "results_rescued": [
+      "R2"
+     ]
+    },
+    "dropped": {
+     "answer": {
+      "Bryn Heulog": 2,
+      "Cwm Tawel": 2,
+      "Glan-y-Don": 2,
+      "Maes Derw": 2,
+      "Pen-y-Bryn": 3,
+      "Tan-y-Coed": 3
+     },
+     "results_moved": [
+      "R2"
+     ]
+    },
+    "id": "S1",
+    "kind": "stump",
+    "name": "the returning boilers' replacements from a hazard fitted in age and the home's gas use and read at each boiler's own, not an age table",
+    "precedent": [
+     "L79",
+     "L13",
+     "N01"
+    ],
+    "step": "step1"
+   },
+   {
+    "alone": {
+     "answer": {
+      "Bryn Heulog": 2,
+      "Cwm Tawel": 2,
+      "Glan-y-Don": 2,
+      "Maes Derw": 3,
+      "Pen-y-Bryn": 3,
+      "Tan-y-Coed": 4
+     },
+     "results_rescued": [
+      "R3",
+      "R4"
+     ]
+    },
+    "dropped": {
+     "answer": {
+      "Bryn Heulog": 2,
+      "Cwm Tawel": 2,
+      "Glan-y-Don": 3,
+      "Maes Derw": 2,
+      "Pen-y-Bryn": 2,
+      "Tan-y-Coed": 3
+     },
+     "results_moved": [
+      "R3",
+      "R4"
+     ]
+    },
+    "id": "S2",
+    "kind": "stump",
+    "name": "the 2027 repairs from one joint fit of area, who checked and the day's list, read in-house on a list of nine, not the recorded rate",
+    "precedent": [
+     "L58",
+     "L57",
+     "L78"
+    ],
+    "step": "step2"
+   },
+   {
+    "alone": {
+     "answer": {
+      "Bryn Heulog": 2,
+      "Cwm Tawel": 2,
+      "Glan-y-Don": 2,
+      "Maes Derw": 2,
+      "Pen-y-Bryn": 2,
+      "Tan-y-Coed": 3
+     },
+     "results_rescued": [
+      "R5"
+     ]
+    },
+    "dropped": {
+     "answer": {
+      "Bryn Heulog": 3,
+      "Cwm Tawel": 2,
+      "Glan-y-Don": 3,
+      "Maes Derw": 3,
+      "Pen-y-Bryn": 3,
+      "Tan-y-Coed": 4
+     },
+     "results_moved": [
+      "R5"
+     ]
+    },
+    "id": "S3",
+    "kind": "stump",
+    "name": "the 2027 call-outs from each commissioning quarter's units at its own level and the lag profile, not the call-out series carried forward",
+    "precedent": [
+     "L59",
+     "L60",
+     "L61"
+    ],
+    "step": "step3"
+   },
+   {
+    "id": "J4",
+    "kind": "reflex",
+    "name": "re-synced visit rows once; no-access visits off the day's list; contractor dates read day first",
+    "precedent": [
+     "R01"
+    ],
+    "step": "step2"
+   },
+   {
+    "id": "J5",
+    "kind": "reflex",
+    "name": "each ticket once whatever its re-opens; units joined to their area by code",
+    "precedent": [
+     "R01"
+    ],
+    "step": "step3"
+   }
+  ],
+  "reflex_route": {
+   "answer": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   }
+  }
+ },
+ "forcing": {
+  "golden_answer": {
+   "Bryn Heulog": 2,
+   "Cwm Tawel": 2,
+   "Glan-y-Don": 3,
+   "Maes Derw": 2,
+   "Pen-y-Bryn": 3,
+   "Tan-y-Coed": 3
+  },
+  "golden_family": [
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "band2 | golden | golden"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "band3 | golden | golden"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "from2018 | golden | golden"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "from2018b2 | golden | golden"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "quadratic | golden | golden"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "twentieths | golden | golden"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "golden | logit | golden"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "golden | bands | golden"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "golden | quadratic | golden"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "golden | interaction | golden"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "golden | bands_logit | golden"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "golden | golden | mature20"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "golden | golden | mature22"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "golden | golden | own3"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "golden | golden | own1"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "golden | golden | recent24"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "golden | golden | bf"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "golden | golden | by_area"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "band2 | logit | bf"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "quadratic | bands | own3"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "from2018 | interaction | mature22"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "band3 | quadratic | by_area"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "from2018b2 | bands_logit | own1"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "twentieths | logit | recent24"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "input": "step 1's figures all at their band's low edge"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "input": "step 1's figures all at their band's high edge"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "input": "step 2's figures all at their band's low edge"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "input": "step 2's figures all at their band's high edge"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "input": "step 3's figures all at their band's low edge"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "input": "step 3's figures all at their band's high edge"
+   }
+  ],
+  "shortcuts": [
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 2,
+     "Maes Derw": 3,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "direct"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 3,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 2,
+     "Maes Derw": 3,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 4
+    },
+    "name": "rigorous"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 3,
+     "Cwm Tawel": 3,
+     "Glan-y-Don": 4,
+     "Maes Derw": 3,
+     "Pen-y-Bryn": 4,
+     "Tan-y-Coed": 4
+    },
+    "name": "generous"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 2,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "name": "hedge"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 2,
+     "Tan-y-Coed": 3
+    },
+    "name": "cutoff"
+   },
+   {
+    "answer": {
+     "Bryn Heulog": 3,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 4,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 4
+    },
+    "name": "calibrated"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R2"
+   ],
+   "sentence": "A boiler fails sooner the more gas its home burns, and the boilers coming back from the heat lease sit in the homes that burn most."
+  },
+  {
+   "rescues": [
+    "R3",
+    "R4"
+   ],
+   "sentence": "A check records fewer defects on a long day's list and when a contractor does it, and from 2027 every check is in-house on a list of nine."
+  },
+  {
+   "rescues": [
+    "R5"
+   ],
+   "sentence": "A call-out comes from a heat pump commissioned up to three years before, and no more are commissioned after December 2026, so next year's call-outs follow the units already in, not this year's call-outs."
+  }
+ ],
+ "results": [
+  {
+   "depends": [],
+   "figure": "boiler-years",
+   "golden": 282236,
+   "graded_as": "Step-by-Step only",
+   "id": "R1",
+   "independent": "",
+   "name": "the register's boiler-years at risk from the later of fitting and the go-live",
+   "passes": {
+    "careful": 282236,
+    "quick": null,
+    "thorough": 282236
+   }
+  },
+  {
+   "bands": {
+    "Bryn Heulog": [
+     23.8,
+     27.2
+    ],
+    "Cwm Tawel": [
+     19.9,
+     22.9
+    ],
+    "Glan-y-Don": [
+     97.0,
+     110.7
+    ],
+    "Maes Derw": [
+     38.5,
+     44.6
+    ],
+    "Pen-y-Bryn": [
+     17.5,
+     19.8
+    ],
+    "Tan-y-Coed": [
+     21.1,
+     24.6
+    ]
+   },
+   "depends": [
+    "R1"
+   ],
+   "figure": "step1 replacements",
+   "golden": {
+    "Bryn Heulog": 25.6,
+    "Cwm Tawel": 21.6,
+    "Glan-y-Don": 103.8,
+    "Maes Derw": 41.6,
+    "Pen-y-Bryn": 18.8,
+    "Tan-y-Coed": 22.8
+   },
+   "graded_as": "Step 1 result",
+   "id": "R2",
+   "independent": "R1",
+   "name": "the returning boilers' expected 2027 replacements by area",
+   "passes": {
+    "careful": {
+     "Bryn Heulog": 15.9,
+     "Cwm Tawel": 14.2,
+     "Glan-y-Don": 60.1,
+     "Maes Derw": 23.0,
+     "Pen-y-Bryn": 12.4,
+     "Tan-y-Coed": 12.4
+    },
+    "quick": {
+     "Bryn Heulog": 28.6,
+     "Cwm Tawel": 18.5,
+     "Glan-y-Don": 65.7,
+     "Maes Derw": 45.0,
+     "Pen-y-Bryn": 11.5,
+     "Tan-y-Coed": 20.2
+    },
+    "thorough": {
+     "Bryn Heulog": 25.6,
+     "Cwm Tawel": 21.6,
+     "Glan-y-Don": 103.8,
+     "Maes Derw": 41.6,
+     "Pen-y-Bryn": 18.8,
+     "Tan-y-Coed": 22.8
+    }
+   },
+   "precedent": [
+    "L79",
+    "L13",
+    "N01"
+   ],
+   "step": "step1"
+  },
+  {
+   "depends": [],
+   "figure": "engineer-days",
+   "golden": 17409,
+   "graded_as": "Step-by-Step only",
+   "id": "R3",
+   "independent": "",
+   "name": "each check's day list rebuilt from the visits by engineer and date",
+   "passes": {
+    "careful": {
+     "grade": "missed",
+     "value": null,
+     "why": "the defect rate read by who checked only; no day list built"
+    },
+    "quick": null,
+    "thorough": 17409
+   },
+   "precedent": [
+    "L58"
+   ]
+  },
+  {
+   "bands": {
+    "Bryn Heulog": [
+     939.9,
+     1026.4
+    ],
+    "Cwm Tawel": [
+     753.4,
+     816.9
+    ],
+    "Glan-y-Don": [
+     644.9,
+     699.7
+    ],
+    "Maes Derw": [
+     438.5,
+     474.7
+    ],
+    "Pen-y-Bryn": [
+     915.5,
+     1011.5
+    ],
+    "Tan-y-Coed": [
+     1181.3,
+     1316.3
+    ]
+   },
+   "depends": [
+    "R3"
+   ],
+   "figure": "step2 repairs",
+   "golden": {
+    "Bryn Heulog": 974.9,
+    "Cwm Tawel": 777.6,
+    "Glan-y-Don": 665.5,
+    "Maes Derw": 452.3,
+    "Pen-y-Bryn": 959.6,
+    "Tan-y-Coed": 1247.1
+   },
+   "graded_as": "Step 2 result",
+   "id": "R4",
+   "independent": "R3",
+   "name": "the repairs the 2027 safety checks raise by area",
+   "passes": {
+    "careful": {
+     "Bryn Heulog": 650.6,
+     "Cwm Tawel": 517.7,
+     "Glan-y-Don": 625.9,
+     "Maes Derw": 314.8,
+     "Pen-y-Bryn": 640.7,
+     "Tan-y-Coed": 833.2
+    },
+    "quick": {
+     "Bryn Heulog": 650.6,
+     "Cwm Tawel": 517.7,
+     "Glan-y-Don": 625.9,
+     "Maes Derw": 314.8,
+     "Pen-y-Bryn": 640.7,
+     "Tan-y-Coed": 833.2
+    },
+    "thorough": {
+     "Bryn Heulog": 974.9,
+     "Cwm Tawel": 777.6,
+     "Glan-y-Don": 665.5,
+     "Maes Derw": 452.3,
+     "Pen-y-Bryn": 959.6,
+     "Tan-y-Coed": 1247.1
+    }
+   },
+   "precedent": [
+    "L57",
+    "L78",
+    "L58",
+    "L56"
+   ],
+   "step": "step2"
+  },
+  {
+   "bands": {
+    "Bryn Heulog": [
+     157.2,
+     175.5
+    ],
+    "Cwm Tawel": [
+     200.4,
+     212.9
+    ],
+    "Glan-y-Don": [
+     177.6,
+     225.2
+    ],
+    "Maes Derw": [
+     508.1,
+     545.0
+    ],
+    "Pen-y-Bryn": [
+     388.5,
+     445.6
+    ],
+    "Tan-y-Coed": [
+     522.0,
+     567.5
+    ]
+   },
+   "depends": [],
+   "figure": "step3 call-outs",
+   "golden": {
+    "Bryn Heulog": 170.2,
+    "Cwm Tawel": 206.6,
+    "Glan-y-Don": 211.3,
+    "Maes Derw": 523.9,
+    "Pen-y-Bryn": 430.9,
+    "Tan-y-Coed": 538.7
+   },
+   "graded_as": "Step 3 result",
+   "id": "R5",
+   "independent": "",
+   "name": "the 2027 call-outs on the heat pumps commissioned by December 2026 by area",
+   "passes": {
+    "careful": {
+     "Bryn Heulog": 282.1,
+     "Cwm Tawel": 175.6,
+     "Glan-y-Don": 162.2,
+     "Maes Derw": 1029.9,
+     "Pen-y-Bryn": 619.5,
+     "Tan-y-Coed": 870.6
+    },
+    "quick": {
+     "Bryn Heulog": 261.0,
+     "Cwm Tawel": 385.0,
+     "Glan-y-Don": 111.0,
+     "Maes Derw": 740.0,
+     "Pen-y-Bryn": 660.0,
+     "Tan-y-Coed": 847.0
+    },
+    "thorough": {
+     "Bryn Heulog": 170.2,
+     "Cwm Tawel": 206.6,
+     "Glan-y-Don": 211.3,
+     "Maes Derw": 523.9,
+     "Pen-y-Bryn": 430.9,
+     "Tan-y-Coed": 538.7
+    }
+   },
+   "precedent": [
+    "L59",
+    "L60",
+    "L61",
+    "L65"
+   ],
+   "step": "step3"
+  },
+  {
+   "band": [
+    0.95,
+    1.08
+   ],
+   "depends": [
+    "R2",
+    "R4",
+    "R5"
+   ],
+   "figure": "flatness",
+   "golden": 1.028,
+   "graded_as": "Step-by-Step only",
+   "id": "R6",
+   "independent": "",
+   "name": "each fit against its own record",
+   "passes": {
+    "careful": 0.55,
+    "quick": null,
+    "thorough": 1.028
+   },
+   "precedent": [
+    "L28"
+   ]
+  },
+  {
+   "depends": [
+    "R2",
+    "R4",
+    "R5"
+   ],
+   "figure": "call",
+   "golden": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "graded_as": "Recommendation",
+   "id": "R7",
+   "independent": "",
+   "name": "heating engineers by area for 2027",
+   "partly_share": 1.01,
+   "passes": {
+    "careful": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 2,
+     "Maes Derw": 3,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "quick": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 2,
+     "Maes Derw": 3,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    },
+    "thorough": {
+     "Bryn Heulog": 2,
+     "Cwm Tawel": 2,
+     "Glan-y-Don": 3,
+     "Maes Derw": 2,
+     "Pen-y-Bryn": 3,
+     "Tan-y-Coed": 3
+    }
+   },
+   "precedent": [
+    "L60",
+    "L63"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "golden": true,
+   "name": "the golden"
+  },
+  {
+   "answer": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "name": "direct"
+  },
+  {
+   "answer": {
+    "Bryn Heulog": 3,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 4
+   },
+   "name": "rigorous"
+  },
+  {
+   "answer": {
+    "Bryn Heulog": 3,
+    "Cwm Tawel": 3,
+    "Glan-y-Don": 4,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 4,
+    "Tan-y-Coed": 4
+   },
+   "name": "generous"
+  },
+  {
+   "answer": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "name": "hedge"
+  },
+  {
+   "answer": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 2,
+    "Tan-y-Coed": 3
+   },
+   "name": "cutoff"
+  },
+  {
+   "answer": {
+    "Bryn Heulog": 3,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 4,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 4
+   },
+   "name": "calibrated"
+  }
+ ],
+ "rubric": "v6",
+ "steps": {
+  "step1": {
+   "hard": true,
+   "share": 25.0,
+   "title": "the returning lease boilers' expected 2027 replacements by area"
+  },
+  "step2": {
+   "hard": true,
+   "share": 25.0,
+   "title": "the repairs the 2027 safety checks raise by area"
+  },
+  "step3": {
+   "hard": true,
+   "share": 25.0,
+   "title": "the 2027 call-outs on the heat pumps commissioned by December 2026, by area"
+  }
+ }
+}
