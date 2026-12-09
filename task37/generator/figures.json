@@ -1,0 +1,1067 @@
+{
+ "assembly": {
+  "arraignments 2025": {
+   "Ashby": 1211,
+   "Brennock": 427,
+   "Calloway": 542,
+   "Dunmore": 920,
+   "Easterby": 418,
+   "Fallowfield": 1132,
+   "Greyhaven": 1840
+  },
+  "arraignments h2 2025": {
+   "Ashby": 606,
+   "Brennock": 191,
+   "Calloway": 278,
+   "Dunmore": 469,
+   "Easterby": 197,
+   "Fallowfield": 563,
+   "Greyhaven": 831
+  },
+  "held rows": 21784,
+  "open stays": 247,
+  "pool": {
+   "Ashby": 606,
+   "Brennock": 191,
+   "Calloway": 278,
+   "Dunmore": 469,
+   "Easterby": 197,
+   "Fallowfield": 563,
+   "Greyhaven": 831
+  },
+  "pool above cap all pct": 86.63,
+  "pool above cap pct": {
+   "Ashby": 91.09,
+   "Brennock": 87.43,
+   "Calloway": 84.89,
+   "Dunmore": 93.6,
+   "Easterby": 79.7,
+   "Fallowfield": 81.35,
+   "Greyhaven": 85.08
+  },
+  "pool held booking clock pct": {
+   "Ashby": 58.09,
+   "Brennock": 80.63,
+   "Calloway": 70.5,
+   "Dunmore": 56.29,
+   "Easterby": 73.1,
+   "Fallowfield": 72.65,
+   "Greyhaven": 68.47
+  },
+  "pool held recorded pct": {
+   "Ashby": 57.76,
+   "Brennock": 80.1,
+   "Calloway": 70.14,
+   "Dunmore": 56.08,
+   "Easterby": 73.1,
+   "Fallowfield": 72.47,
+   "Greyhaven": 68.35
+  },
+  "pool total": 3135,
+  "risk blank": 706,
+  "rows": 34706,
+  "transfers": 218
+ },
+ "battery": {
+  "every variant files the call": true,
+  "golden thinnest": "Ashby",
+  "golden thinnest gap": 3.25,
+  "nearest above": {
+   "beds": 22.68,
+   "court": "Ashby",
+   "variant": "step 2: days log on backlog, cohorts from 2021"
+  },
+  "nearest below": {
+   "beds": 17.64,
+   "court": "Dunmore",
+   "variant": "step 1: 2sls-lpm, judge level all, income bands, risk linear"
+  },
+  "variants": 49
+ },
+ "battery ranges": {
+  "Ashby": [
+   22.68,
+   24.53
+  ],
+  "Brennock": [
+   27.13,
+   31.79
+  ],
+  "Calloway": [
+   14.13,
+   16.46
+  ],
+  "Dunmore": [
+   15.96,
+   17.64
+  ],
+  "Easterby": [
+   10.39,
+   11.6
+  ],
+  "Fallowfield": [
+   34.79,
+   41.1
+  ],
+  "Greyhaven": [
+   38.71,
+   48.68
+  ]
+ },
+ "call": [
+  "Ashby",
+  "Brennock",
+  "Fallowfield",
+  "Greyhaven"
+ ],
+ "conventions": {
+  "caps": [
+   250,
+   1000,
+   5000
+  ],
+  "days in a year": 365,
+  "hours": 72,
+  "line beds": 20,
+  "sections": [
+   "2.2",
+   "2.3",
+   "3.1",
+   "4.2",
+   "4.3",
+   "4.4",
+   "4.5",
+   "5.1",
+   "5.2"
+  ]
+ },
+ "core on the cut pack": "CORE PASS level 4  task37",
+ "courts": {
+  "Ashby": {
+   "arraignments": 1121,
+   "beds": 23.25,
+   "days held": 19.66,
+   "held share pct": 38.5,
+   "unit": true
+  },
+  "Brennock": {
+   "arraignments": 368,
+   "beds": 30.88,
+   "days held": 50.4,
+   "held share pct": 60.81,
+   "unit": true
+  },
+  "Calloway": {
+   "arraignments": 532,
+   "beds": 14.69,
+   "days held": 19.12,
+   "held share pct": 52.74,
+   "unit": false
+  },
+  "Dunmore": {
+   "arraignments": 910,
+   "beds": 16.53,
+   "days held": 19.07,
+   "held share pct": 34.77,
+   "unit": false
+  },
+  "Easterby": {
+   "arraignments": 380,
+   "beds": 11.03,
+   "days held": 19.18,
+   "held share pct": 55.2,
+   "unit": false
+  },
+  "Fallowfield": {
+   "arraignments": 1070,
+   "beds": 39.06,
+   "days held": 23.57,
+   "held share pct": 56.52,
+   "unit": true
+  },
+  "Greyhaven": {
+   "arraignments": 1597,
+   "beds": 44.99,
+   "days held": 20.44,
+   "held share pct": 50.32,
+   "unit": true
+  }
+ },
+ "effort R1": {
+  "Ashby": 57.76,
+  "Brennock": 80.1,
+  "Dunmore": 56.08,
+  "Greyhaven": 68.35
+ },
+ "effort R2": {
+  "Ashby": 38.5,
+  "Brennock": 60.81,
+  "Dunmore": 34.77,
+  "Greyhaven": 50.32
+ },
+ "effort R3": {
+  "Ashby": 19.66,
+  "Brennock": 50.4,
+  "Calloway": 19.12,
+  "Dunmore": 19.07
+ },
+ "effort R4": {
+  "Ashby": 1121,
+  "Brennock": 368,
+  "Calloway": 532,
+  "Dunmore": 910
+ },
+ "effort R5": {
+  "days per month of backlog": 12.27
+ },
+ "effort R6": {
+  "rotation slope, model": -0.14
+ },
+ "family ranges": {
+  "step1": {
+   "Ashby": [
+    38.5,
+    40.63
+   ],
+   "Brennock": [
+    60.81,
+    62.6
+   ],
+   "Calloway": [
+    52.74,
+    54.68
+   ],
+   "Dunmore": [
+    34.77,
+    37.11
+   ],
+   "Easterby": [
+    55.19,
+    58.05
+   ],
+   "Fallowfield": [
+    56.52,
+    58.35
+   ],
+   "Greyhaven": [
+    50.32,
+    52.2
+   ]
+  },
+  "step2": {
+   "Ashby": [
+    19.18,
+    19.81
+   ],
+   "Brennock": [
+    44.28,
+    50.87
+   ],
+   "Calloway": [
+    18.39,
+    21.42
+   ],
+   "Dunmore": [
+    18.41,
+    19.69
+   ],
+   "Easterby": [
+    18.55,
+    19.35
+   ],
+   "Fallowfield": [
+    20.99,
+    24.8
+   ],
+   "Greyhaven": [
+    17.59,
+    22.11
+   ]
+  },
+  "step3": {
+   "Ashby": [
+    1114.59,
+    1163.99
+   ],
+   "Brennock": [
+    356.39,
+    373.74
+   ],
+   "Calloway": [
+    529.96,
+    540.17
+   ],
+   "Dunmore": [
+    892.58,
+    915.97
+   ],
+   "Easterby": [
+    358.32,
+    388.39
+   ],
+   "Fallowfield": [
+    1063.05,
+    1081.4
+   ],
+   "Greyhaven": [
+    1575.64,
+    1663.5
+   ]
+  }
+ },
+ "graded": {
+  "arr_ashby": {
+   "band": [
+    1087,
+    1176
+   ],
+   "golden": 1121,
+   "hurried": 1211,
+   "step": "step3"
+  },
+  "arr_brennock": {
+   "band": [
+    352,
+    379
+   ],
+   "golden": 368,
+   "hurried": 427,
+   "step": "step3"
+  },
+  "arr_calloway": {
+   "band": [
+    516,
+    548
+   ],
+   "golden": 532,
+   "hurried": 542,
+   "step": "step3"
+  },
+  "arr_dunmore": {
+   "band": [
+    883,
+    937
+   ],
+   "golden": 910,
+   "hurried": 920,
+   "step": "step3"
+  },
+  "days_ashby": {
+   "band": [
+    19.03,
+    20.25
+   ],
+   "golden": 19.66,
+   "hurried": 18.86,
+   "step": "step2"
+  },
+  "days_brennock": {
+   "band": [
+    42.63,
+    52.52
+   ],
+   "golden": 50.4,
+   "hurried": 19.81,
+   "step": "step2"
+  },
+  "days_calloway": {
+   "band": [
+    17.64,
+    22.18
+   ],
+   "golden": 19.12,
+   "hurried": 74.95,
+   "step": "step2"
+  },
+  "days_dunmore": {
+   "band": [
+    18.09,
+    20.01
+   ],
+   "golden": 19.07,
+   "hurried": 19.62,
+   "step": "step2"
+  },
+  "held_ashby": {
+   "band": [
+    37.35,
+    41.17
+   ],
+   "golden": 38.5,
+   "hurried": 52.13,
+   "step": "step1"
+  },
+  "held_brennock": {
+   "band": [
+    58.99,
+    63.05
+   ],
+   "golden": 60.81,
+   "hurried": 74.94,
+   "step": "step1"
+  },
+  "held_dunmore": {
+   "band": [
+    33.73,
+    37.69
+   ],
+   "golden": 34.77,
+   "hurried": 49.91,
+   "step": "step1"
+  },
+  "held_greyhaven": {
+   "band": [
+    48.81,
+    52.66
+   ],
+   "golden": 50.32,
+   "hurried": 63.45,
+   "step": "step1"
+  }
+ },
+ "out": [
+  "Calloway",
+  "Dunmore",
+  "Easterby"
+ ],
+ "posting response": {
+  "cross-section": 0.235,
+  "golden": 0.844,
+  "judge fixed effects": -0.048,
+  "ties score added": 0.317
+ },
+ "queue": {
+  "backlog 2027 months": {
+   "Ashby": 0.74,
+   "Brennock": 3.25,
+   "Calloway": 0.7,
+   "Dunmore": 0.7,
+   "Easterby": 0.7,
+   "Fallowfield": 1.06,
+   "Greyhaven": 0.81
+  },
+  "backlog dec 2025 months": {
+   "Ashby": 0.77,
+   "Brennock": 1.06,
+   "Calloway": 6.05,
+   "Dunmore": 0.67,
+   "Easterby": 0.7,
+   "Fallowfield": 3.48,
+   "Greyhaven": 1.23
+  },
+  "capacity 2027 a month": {
+   "Ashby": 364.5,
+   "Brennock": 239.0,
+   "Calloway": 379.5,
+   "Dunmore": 423.5,
+   "Easterby": 186.0,
+   "Fallowfield": 363.0,
+   "Greyhaven": 510.0
+  },
+  "capacity per judge-month": {
+   "Ashby": 60.75,
+   "Brennock": 59.75,
+   "Calloway": 63.25,
+   "Dunmore": 60.5,
+   "Easterby": 62.0,
+   "Fallowfield": 60.5,
+   "Greyhaven": 63.75
+  },
+  "cohorts": 378,
+  "days on backlog": [
+   10.54,
+   12.27
+  ],
+  "filings 2025 a month": {
+   "Ashby": 318.92,
+   "Brennock": 268.92,
+   "Calloway": 287.17,
+   "Dunmore": 346.33,
+   "Easterby": 154.08,
+   "Fallowfield": 300.5,
+   "Greyhaven": 484.08
+  },
+  "pending dec 2025": {
+   "Ashby": 279,
+   "Brennock": 253,
+   "Calloway": 1530,
+   "Dunmore": 284,
+   "Easterby": 130,
+   "Fallowfield": 1054,
+   "Greyhaven": 628
+  },
+  "working floor months": 0.85
+ },
+ "rotation check": {
+  "golden": -0.14,
+  "naive": -0.04,
+  "observed": -0.14,
+  "proxy": -0.052
+ },
+ "rotation check, fall per log unit": {
+  "golden": 0.14,
+  "naive": 0.04,
+  "observed": 0.14,
+  "proxy": 0.052
+ },
+ "route calls": {
+  "both hard steps hurried": [
+   "Ashby",
+   "Calloway",
+   "Dunmore",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "every step hurried": [
+   "Ashby",
+   "Calloway",
+   "Dunmore",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "golden": [
+   "Ashby",
+   "Brennock",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 1 72 hours from booking": [
+   "Ashby",
+   "Brennock",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 1 affordability cut at 1,000": [
+   "Brennock",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 1 class rate at the cap": [
+   "Ashby",
+   "Brennock",
+   "Dunmore",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 1 cross-section": [
+   "Ashby",
+   "Brennock",
+   "Dunmore",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 1 judge fixed effects": [
+   "Ashby",
+   "Brennock",
+   "Dunmore",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 1 recorded share": [
+   "Ashby",
+   "Brennock",
+   "Dunmore",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 1 ties score added": [
+   "Ashby",
+   "Brennock",
+   "Dunmore",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 2 2025 level": [
+   "Ashby",
+   "Calloway",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 2 2025 level scaled by the judges": [
+   "Ashby",
+   "Calloway",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 2 2025 level, half scaled": [
+   "Ashby",
+   "Calloway",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 2 2025 level, stays over 180 days left out": [
+   "Ashby",
+   "Calloway",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 2 2025's judges kept": [
+   "Ashby",
+   "Brennock",
+   "Calloway",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 2 days from the 72-hour mark": [
+   "Brennock",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 2 each booking a stay": [
+   "Ashby",
+   "Brennock",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 2 every court at its working floor": [
+   "Ashby",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 2 straight line 2022 to 2025": [
+   "Calloway",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 3 2025 calendar year": [
+   "Ashby",
+   "Brennock",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "step 3 July to December 2025 doubled": [
+   "Ashby",
+   "Brennock",
+   "Fallowfield",
+   "Greyhaven"
+  ]
+ },
+ "routes": {
+  "both hard steps hurried": {
+   "Ashby": 30.19,
+   "Brennock": 14.96,
+   "Calloway": 71.44,
+   "Dunmore": 24.42,
+   "Easterby": 12.15,
+   "Fallowfield": 106.9,
+   "Greyhaven": 81.44
+  },
+  "every step hurried": {
+   "Ashby": 36.14,
+   "Brennock": 18.56,
+   "Calloway": 78.07,
+   "Dunmore": 27.74,
+   "Easterby": 14.32,
+   "Fallowfield": 119.98,
+   "Greyhaven": 101.09
+  },
+  "golden": {
+   "Ashby": 23.25,
+   "Brennock": 30.88,
+   "Calloway": 14.69,
+   "Dunmore": 16.53,
+   "Easterby": 11.03,
+   "Fallowfield": 39.06,
+   "Greyhaven": 44.99
+  },
+  "step 1 72 hours from booking": {
+   "Ashby": 23.6,
+   "Brennock": 31.31,
+   "Calloway": 14.87,
+   "Dunmore": 16.76,
+   "Easterby": 11.08,
+   "Fallowfield": 39.37,
+   "Greyhaven": 45.35
+  },
+  "step 1 affordability cut at 1,000": {
+   "Ashby": 15.34,
+   "Brennock": 22.6,
+   "Calloway": 13.03,
+   "Dunmore": 11.86,
+   "Easterby": 7.71,
+   "Fallowfield": 35.72,
+   "Greyhaven": 36.9
+  },
+  "step 1 class rate at the cap": {
+   "Ashby": 34.42,
+   "Brennock": 35.01,
+   "Calloway": 19.51,
+   "Dunmore": 27.22,
+   "Easterby": 13.15,
+   "Fallowfield": 49.95,
+   "Greyhaven": 59.8
+  },
+  "step 1 cross-section": {
+   "Ashby": 31.47,
+   "Brennock": 38.06,
+   "Calloway": 18.23,
+   "Dunmore": 23.72,
+   "Easterby": 13.62,
+   "Fallowfield": 47.21,
+   "Greyhaven": 56.73
+  },
+  "step 1 judge fixed effects": {
+   "Ashby": 35.56,
+   "Brennock": 41.18,
+   "Calloway": 19.8,
+   "Dunmore": 27.25,
+   "Easterby": 14.81,
+   "Fallowfield": 50.66,
+   "Greyhaven": 61.97
+  },
+  "step 1 recorded share": {
+   "Ashby": 34.87,
+   "Brennock": 40.68,
+   "Calloway": 19.54,
+   "Dunmore": 26.66,
+   "Easterby": 14.61,
+   "Fallowfield": 50.08,
+   "Greyhaven": 61.11
+  },
+  "step 1 ties score added": {
+   "Ashby": 30.36,
+   "Brennock": 37.19,
+   "Calloway": 17.78,
+   "Dunmore": 22.79,
+   "Easterby": 13.27,
+   "Fallowfield": 46.19,
+   "Greyhaven": 55.21
+  },
+  "step 2 2025 level": {
+   "Ashby": 22.3,
+   "Brennock": 12.14,
+   "Calloway": 57.58,
+   "Dunmore": 17.01,
+   "Easterby": 9.84,
+   "Fallowfield": 88.46,
+   "Greyhaven": 64.59
+  },
+  "step 2 2025 level scaled by the judges": {
+   "Ashby": 22.3,
+   "Brennock": 12.14,
+   "Calloway": 38.39,
+   "Dunmore": 17.01,
+   "Easterby": 9.84,
+   "Fallowfield": 73.72,
+   "Greyhaven": 64.59
+  },
+  "step 2 2025 level, half scaled": {
+   "Ashby": 22.3,
+   "Brennock": 12.14,
+   "Calloway": 48.37,
+   "Dunmore": 17.01,
+   "Easterby": 9.84,
+   "Fallowfield": 81.5,
+   "Greyhaven": 64.59
+  },
+  "step 2 2025 level, stays over 180 days left out": {
+   "Ashby": 21.79,
+   "Brennock": 11.98,
+   "Calloway": 45.34,
+   "Dunmore": 16.75,
+   "Easterby": 9.76,
+   "Fallowfield": 80.75,
+   "Greyhaven": 62.51
+  },
+  "step 2 2025's judges kept": {
+   "Ashby": 23.25,
+   "Brennock": 30.88,
+   "Calloway": 87.38,
+   "Dunmore": 16.53,
+   "Easterby": 11.03,
+   "Fallowfield": 85.95,
+   "Greyhaven": 44.99
+  },
+  "step 2 days from the 72-hour mark": {
+   "Ashby": 19.7,
+   "Brennock": 29.04,
+   "Calloway": 12.39,
+   "Dunmore": 13.93,
+   "Easterby": 9.31,
+   "Fallowfield": 34.09,
+   "Greyhaven": 38.38
+  },
+  "step 2 each booking a stay": {
+   "Ashby": 23.15,
+   "Brennock": 30.61,
+   "Calloway": 14.63,
+   "Dunmore": 16.46,
+   "Easterby": 10.99,
+   "Fallowfield": 38.85,
+   "Greyhaven": 44.78
+  },
+  "step 2 every court at its working floor": {
+   "Ashby": 23.25,
+   "Brennock": 13.65,
+   "Calloway": 14.16,
+   "Dunmore": 16.53,
+   "Easterby": 11.03,
+   "Fallowfield": 31.77,
+   "Greyhaven": 44.99
+  },
+  "step 2 straight line 2022 to 2025": {
+   "Ashby": 16.4,
+   "Brennock": 4.34,
+   "Calloway": 70.02,
+   "Dunmore": 16.05,
+   "Easterby": 9.63,
+   "Fallowfield": 72.06,
+   "Greyhaven": 24.27
+  },
+  "step 3 2025 calendar year": {
+   "Ashby": 25.12,
+   "Brennock": 35.86,
+   "Calloway": 14.98,
+   "Dunmore": 16.71,
+   "Easterby": 12.12,
+   "Fallowfield": 41.32,
+   "Greyhaven": 51.84
+  },
+  "step 3 July to December 2025 doubled": {
+   "Ashby": 25.14,
+   "Brennock": 32.08,
+   "Calloway": 15.36,
+   "Dunmore": 17.04,
+   "Easterby": 11.43,
+   "Fallowfield": 41.11,
+   "Greyhaven": 46.83
+  }
+ },
+ "step 1 imputed": {
+  "Ashby": 38.41,
+  "Brennock": 60.74,
+  "Calloway": 52.65,
+  "Dunmore": 34.68,
+  "Easterby": 55.12,
+  "Fallowfield": 56.44,
+  "Greyhaven": 50.23
+ },
+ "step 1 routes": {
+  "72 hours from booking": {
+   "Ashby": 39.08,
+   "Brennock": 61.65,
+   "Calloway": 53.38,
+   "Dunmore": 35.26,
+   "Easterby": 55.46,
+   "Fallowfield": 56.97,
+   "Greyhaven": 50.73
+  },
+  "affordability cut at 1,000": {
+   "Ashby": 25.41,
+   "Brennock": 44.5,
+   "Calloway": 46.76,
+   "Dunmore": 24.95,
+   "Easterby": 38.58,
+   "Fallowfield": 51.69,
+   "Greyhaven": 41.28
+  },
+  "class rate at the cap": {
+   "Ashby": 57.01,
+   "Brennock": 68.95,
+   "Calloway": 70.03,
+   "Dunmore": 57.26,
+   "Easterby": 65.78,
+   "Fallowfield": 72.27,
+   "Greyhaven": 66.88
+  },
+  "cross-section": {
+   "Ashby": 52.13,
+   "Brennock": 74.94,
+   "Calloway": 65.43,
+   "Dunmore": 49.91,
+   "Easterby": 68.12,
+   "Fallowfield": 68.31,
+   "Greyhaven": 63.45
+  },
+  "judge fixed effects": {
+   "Ashby": 58.89,
+   "Brennock": 81.1,
+   "Calloway": 71.06,
+   "Dunmore": 57.32,
+   "Easterby": 74.09,
+   "Fallowfield": 73.3,
+   "Greyhaven": 69.31
+  },
+  "recorded share": {
+   "Ashby": 57.76,
+   "Brennock": 80.1,
+   "Calloway": 70.14,
+   "Dunmore": 56.08,
+   "Easterby": 73.1,
+   "Fallowfield": 72.47,
+   "Greyhaven": 68.35
+  },
+  "ties score added": {
+   "Ashby": 50.29,
+   "Brennock": 73.25,
+   "Calloway": 63.81,
+   "Dunmore": 47.95,
+   "Easterby": 66.41,
+   "Fallowfield": 66.84,
+   "Greyhaven": 61.75
+  }
+ },
+ "step 2 routes": {
+  "2025 judges": {
+   "Ashby": 19.66,
+   "Brennock": 50.4,
+   "Calloway": 113.73,
+   "Dunmore": 19.07,
+   "Easterby": 19.18,
+   "Fallowfield": 51.87,
+   "Greyhaven": 20.44
+  },
+  "2025 level": {
+   "Ashby": 18.86,
+   "Brennock": 19.81,
+   "Calloway": 74.95,
+   "Dunmore": 19.62,
+   "Easterby": 17.11,
+   "Fallowfield": 53.38,
+   "Greyhaven": 29.34
+  },
+  "2025 level scaled by the judges": {
+   "Ashby": 18.86,
+   "Brennock": 19.81,
+   "Calloway": 49.97,
+   "Dunmore": 19.62,
+   "Easterby": 17.11,
+   "Fallowfield": 44.49,
+   "Greyhaven": 29.34
+  },
+  "2025 level, half scaled": {
+   "Ashby": 18.86,
+   "Brennock": 19.81,
+   "Calloway": 62.96,
+   "Dunmore": 19.62,
+   "Easterby": 17.11,
+   "Fallowfield": 49.19,
+   "Greyhaven": 29.34
+  },
+  "2025 level, stays over 180 days left out": {
+   "Ashby": 18.43,
+   "Brennock": 19.55,
+   "Calloway": 59.02,
+   "Dunmore": 19.32,
+   "Easterby": 16.97,
+   "Fallowfield": 48.73,
+   "Greyhaven": 28.39
+  },
+  "every court at its working floor": {
+   "Ashby": 19.66,
+   "Brennock": 22.27,
+   "Calloway": 18.43,
+   "Dunmore": 19.07,
+   "Easterby": 19.18,
+   "Fallowfield": 19.17,
+   "Greyhaven": 20.44
+  },
+  "from 72 hours": {
+   "Ashby": 16.66,
+   "Brennock": 47.4,
+   "Calloway": 16.12,
+   "Dunmore": 16.07,
+   "Easterby": 16.18,
+   "Fallowfield": 20.57,
+   "Greyhaven": 17.44
+  },
+  "open dropped": {
+   "Ashby": 19.68,
+   "Brennock": 50.38,
+   "Calloway": 19.14,
+   "Dunmore": 19.09,
+   "Easterby": 19.2,
+   "Fallowfield": 23.59,
+   "Greyhaven": 20.45
+  },
+  "per booking": {
+   "Ashby": 19.58,
+   "Brennock": 49.96,
+   "Calloway": 19.05,
+   "Dunmore": 18.99,
+   "Easterby": 19.1,
+   "Fallowfield": 23.44,
+   "Greyhaven": 20.34
+  },
+  "straight line 2022 to 2025": {
+   "Ashby": 13.87,
+   "Brennock": 7.09,
+   "Calloway": 91.14,
+   "Dunmore": 18.51,
+   "Easterby": 16.74,
+   "Fallowfield": 43.49,
+   "Greyhaven": 11.02
+  }
+ },
+ "step 3 family": {
+  "Ashby": [
+   1115,
+   1164
+  ],
+  "Brennock": [
+   356,
+   374
+  ],
+  "Calloway": [
+   530,
+   540
+  ],
+  "Dunmore": [
+   893,
+   916
+  ],
+  "Easterby": [
+   358,
+   388
+  ],
+  "Fallowfield": [
+   1063,
+   1081
+  ],
+  "Greyhaven": [
+   1576,
+   1664
+  ]
+ },
+ "step 3 routes": {
+  "2025 calendar year": {
+   "Ashby": 1211,
+   "Brennock": 427,
+   "Calloway": 542,
+   "Dunmore": 920,
+   "Easterby": 418,
+   "Fallowfield": 1132,
+   "Greyhaven": 1840
+  },
+  "July to December 2025 doubled": {
+   "Ashby": 1212,
+   "Brennock": 382,
+   "Calloway": 556,
+   "Dunmore": 938,
+   "Easterby": 394,
+   "Fallowfield": 1126,
+   "Greyhaven": 1662
+  }
+ },
+ "truth": {
+  "Ashby": 25.03,
+  "Brennock": 34.42,
+  "Calloway": 12.44,
+  "Dunmore": 18.32,
+  "Easterby": 9.43,
+  "Fallowfield": 41.82,
+  "Greyhaven": 49.72
+ },
+ "v6 prices": {
+  "S1": 58,
+  "S1+S2": 30,
+  "S2": 58,
+  "calibrated": 30,
+  "cutoff": 30,
+  "generous": 30,
+  "golden": 100,
+  "hedge": 30,
+  "reflex": 30,
+  "rigorous": 30
+ }
+}

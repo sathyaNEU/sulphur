@@ -1,13 +1,13 @@
 {
  "task": "task37",
- "status": "DESIGN",
- "stage": 2,
+ "status": "BUILD",
+ "stage": 4,
  "doctrine": "throughout",
  "domain": "criminology-justice",
  "objective": "comparative-explanation",
  "architecture": 1,
  "loops": 0,
- "resume": "/build task37 from 3",
+ "resume": "stage 4: the leak reader and the determinism judge (determinism mode) on the cut pack; fix every finding in one generator pass, then stage 5",
  "call": "Open pretrial release units at Ashby, Brennock, Fallowfield and Greyhaven in 2027; Calloway, Dunmore and Easterby stay under 20 held beds and get none",
  "runs": {
   "history": []
@@ -16,7 +16,8 @@
  "subdomain": "sentencing-bail-disparity-analysis",
  "precut": {
   "exit": 0,
-  "date": "2026-12-09"
+  "date": "2026-12-09",
+  "checks": 102
  },
  "core": {
   "verdict": "CORE PASS level 4",
@@ -41,13 +42,28 @@
  },
  "client_domain": "Criminology & Justice",
  "analysis_type": "Comparative Explanation",
- "stage_name": "design",
+ "stage_name": "check",
  "updated": "2026-12-09",
  "architect_model": "Opus 5.5 (author's choice: the Fable limit was spent until 11 December)",
  "history": [
   {
    "date": "2026-12-09",
    "event": "DRAWN: CORE PASS level 4 on SEED 3737, precut exit 0 (102 checks, 0 FAIL, 2 WARN owed by the build); drawn on Opus with the author's approval while the Fable limit was spent"
+  },
+  {
+   "date": "2026-12-09",
+   "event": "stage 3 green: gates.py --full 0 FAIL (checks 59 assertions, verify recomputes every graded figure and the call on its own code path, two byte-identical rebuilds, core on the cut pack CORE PASS level 4, 49 variants file the call), audit_containers 0 FAIL"
   }
- ]
+ ],
+ "effort": {
+  "quick": "1.5 of 7",
+  "careful": "2 of 7",
+  "thorough": "7 of 7",
+  "pair_estimate": 30.0,
+  "largest_hint": "rescues 1 of 7 (R6)"
+ },
+ "leak": {
+  "script": "REVIEW (prompt shell quota; the plan names record columns)",
+  "reader": "pending"
+ }
 }

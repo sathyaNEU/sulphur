@@ -1,0 +1,1221 @@
+{
+ "core_prices": {
+  "S1": 58,
+  "S1+S2": 30,
+  "S2": 58,
+  "calibrated": 30,
+  "cutoff": 30,
+  "generous": 30,
+  "golden": 100,
+  "hedge": 30,
+  "reflex": 30,
+  "rigorous": 30
+ },
+ "factorial": {
+  "golden_answer": [
+   "Ashby",
+   "Brennock",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "judgments": [
+   {
+    "alone": {
+     "answer": [
+      "Ashby",
+      "Calloway",
+      "Fallowfield",
+      "Greyhaven"
+     ],
+     "results_rescued": [
+      "R2"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Ashby",
+      "Brennock",
+      "Dunmore",
+      "Fallowfield",
+      "Greyhaven"
+     ],
+     "results_moved": [
+      "R2"
+     ]
+    },
+    "id": "S1",
+    "kind": "stump",
+    "name": "posting's response to a lower amount read from the judges' rotation, not from the cross-section the judges' own setting of amounts confounds",
+    "precedent": [
+     "L79",
+     "L82"
+    ],
+    "step": "step1"
+   },
+   {
+    "alone": {
+     "answer": [
+      "Ashby",
+      "Brennock",
+      "Dunmore",
+      "Fallowfield",
+      "Greyhaven"
+     ],
+     "results_rescued": [
+      "R3"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Ashby",
+      "Calloway",
+      "Fallowfield",
+      "Greyhaven"
+     ],
+     "results_moved": [
+      "R3"
+     ]
+    },
+    "id": "S2",
+    "kind": "stump",
+    "name": "days held read at 2027's backlog, the stock run forward with the appointments order's judges",
+    "precedent": [
+     "L61",
+     "L63"
+    ],
+    "step": "step2"
+   },
+   {
+    "id": "J3",
+    "kind": "reflex",
+    "name": "the clerk's charges classed through the crosswalk, judges' two name forms and the two clocks reconciled, the jail's case references put in the clerk's form",
+    "precedent": [
+     "R01"
+    ],
+    "step": "step1"
+   }
+  ],
+  "reflex_route": {
+   "answer": [
+    "Ashby",
+    "Calloway",
+    "Dunmore",
+    "Fallowfield",
+    "Greyhaven"
+   ]
+  }
+ },
+ "forcing": {
+  "golden_answer": [
+   "Ashby",
+   "Brennock",
+   "Fallowfield",
+   "Greyhaven"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 cf-logit, judge level leave-one-out, income linear, risk linear"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 cf-logit, judge level leave-one-out, income linear, risk levels"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 cf-logit, judge level leave-one-out, income bands, risk linear"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 cf-logit, judge level leave-one-out, income bands, risk levels"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 cf-logit, judge level all, income linear, risk linear"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 cf-logit, judge level all, income linear, risk levels"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 cf-logit, judge level all, income bands, risk linear"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 cf-logit, judge level all, income bands, risk levels"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 cf-probit, judge level leave-one-out, income linear, risk linear"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 cf-probit, judge level leave-one-out, income bands, risk linear"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 cf-probit, judge level all, income linear, risk linear"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 cf-probit, judge level all, income bands, risk linear"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 2sls-lpm, judge level leave-one-out, income linear, risk linear"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 2sls-lpm, judge level leave-one-out, income bands, risk linear"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 2sls-lpm, judge level all, income linear, risk linear"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 2sls-lpm, judge level all, income bands, risk linear"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 cf-logit fitted from 2022"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 cf-logit fitted from 2023"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 days linear on backlog, cohorts from 2021"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 days linear on backlog, cohorts from 2021, court effects"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 days log on backlog, cohorts from 2021"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 days linear on backlog, cohorts from 2022"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 days linear on backlog, cohorts from 2022, court effects"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 days log on backlog, cohorts from 2022"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 days linear on backlog, cohorts from 2023"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 days linear on backlog, cohorts from 2023, court effects"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 days log on backlog, cohorts from 2023"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 capacity fitted from July 2021"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 capacity fitted from 2023"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 working floor per court"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 filings at the 2024 to 2025 level"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 filings at the July to December 2025 level"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 3 month shares, 2021 to 2024"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 3 month shares pooled across courts, 2021 to 2024"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 3 ratios to a centred twelve-month average, 2021 to 2024"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 3 month shares, 2022 to 2024"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 3 month shares pooled across courts, 2022 to 2024"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 3 ratios to a centred twelve-month average, 2022 to 2024"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 3 month shares, 2023 to 2024"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 3 month shares pooled across courts, 2023 to 2024"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 3 ratios to a centred twelve-month average, 2023 to 2024"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 3 month shares, 2021 to 2023"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 3 month shares pooled across courts, 2021 to 2023"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 3 ratios to a centred twelve-month average, 2021 to 2023"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 3 2024 scaled by July to December 2025 over July to December 2024"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 3 Poisson on month and the act's step, from 2021"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 3 Poisson on month and the act's step, from 2022"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "input": "posting response -10 per cent"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "input": "posting response +10 per cent"
+   }
+  ],
+  "shortcuts": [
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Dunmore",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 cross-section"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Dunmore",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 judge fixed effects"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Dunmore",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 ties score added"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Dunmore",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 recorded share"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Dunmore",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 class rate at the cap"
+   },
+   {
+    "answer": [
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 1 affordability cut at 1,000"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Calloway",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 2025 level"
+   },
+   {
+    "answer": [
+     "Calloway",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 straight line 2022 to 2025"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Calloway",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 2025 level scaled by the judges"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Calloway",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 2025 level, half scaled"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Calloway",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 2025 level, stays over 180 days left out"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 every court at its working floor"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Calloway",
+     "Dunmore",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "both hard steps hurried"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Calloway",
+     "Dunmore",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "every step hurried"
+   },
+   {
+    "answer": [
+     "Ashby",
+     "Brennock",
+     "Calloway",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 2025's judges kept"
+   },
+   {
+    "answer": [
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ],
+    "name": "step 2 days from the 72-hour mark"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R6"
+   ],
+   "sentence": "judges set higher amounts for defendants whose families they hear can pay"
+  },
+  {
+   "rescues": [],
+   "sentence": "days held follow the court's backlog, and 2027's backlog is not 2025's"
+  }
+ ],
+ "results": [
+  {
+   "depends": [],
+   "figure": "effort R1",
+   "golden": {
+    "Ashby": 57.76,
+    "Brennock": 80.1,
+    "Dunmore": 56.08,
+    "Greyhaven": 68.35
+   },
+   "graded_as": "Step-by-Step only",
+   "id": "R1",
+   "independent": "",
+   "name": "each court's July to December 2025 money-bail pool and its held share at 72 hours as recorded",
+   "passes": {
+    "careful": {
+     "Ashby": 57.76,
+     "Brennock": 80.1,
+     "Dunmore": 56.08,
+     "Greyhaven": 68.35
+    },
+    "quick": {
+     "Ashby": 57.76,
+     "Brennock": 80.1,
+     "Dunmore": 56.08,
+     "Greyhaven": 68.35
+    },
+    "thorough": {
+     "Ashby": 57.76,
+     "Brennock": 80.1,
+     "Dunmore": 56.08,
+     "Greyhaven": 68.35
+    }
+   }
+  },
+  {
+   "bands": {
+    "Ashby": [
+     37.35,
+     41.17
+    ],
+    "Brennock": [
+     58.99,
+     63.05
+    ],
+    "Dunmore": [
+     33.73,
+     37.69
+    ],
+    "Greyhaven": [
+     48.81,
+     52.66
+    ]
+   },
+   "depends": [],
+   "figure": "effort R2",
+   "golden": {
+    "Ashby": 38.5,
+    "Brennock": 60.81,
+    "Dunmore": 34.77,
+    "Greyhaven": 50.32
+   },
+   "graded_as": "Step 1 result",
+   "id": "R2",
+   "independent": "",
+   "name": "each court's share still held at 72 hours under the 2027 caps",
+   "passes": {
+    "careful": {
+     "Ashby": 52.13,
+     "Brennock": 74.94,
+     "Dunmore": 49.91,
+     "Greyhaven": 63.45
+    },
+    "quick": {
+     "Ashby": 57.76,
+     "Brennock": 80.1,
+     "Dunmore": 56.08,
+     "Greyhaven": 68.35
+    },
+    "thorough": {
+     "Ashby": 38.5,
+     "Brennock": 60.81,
+     "Dunmore": 34.77,
+     "Greyhaven": 50.32
+    }
+   },
+   "precedent": [
+    "L79",
+    "L82"
+   ],
+   "step": "step1"
+  },
+  {
+   "bands": {
+    "Ashby": [
+     19.03,
+     20.25
+    ],
+    "Brennock": [
+     42.63,
+     52.52
+    ],
+    "Calloway": [
+     17.64,
+     22.18
+    ],
+    "Dunmore": [
+     18.09,
+     20.01
+    ]
+   },
+   "depends": [],
+   "figure": "effort R3",
+   "golden": {
+    "Ashby": 19.66,
+    "Brennock": 50.4,
+    "Calloway": 19.12,
+    "Dunmore": 19.07
+   },
+   "graded_as": "Step 2 result",
+   "id": "R3",
+   "independent": "",
+   "name": "the average days a 2027 defendant held at 72 hours spends in jail",
+   "passes": {
+    "careful": {
+     "Ashby": 18.86,
+     "Brennock": 19.81,
+     "Calloway": 49.97,
+     "Dunmore": 19.62
+    },
+    "quick": {
+     "Ashby": 18.86,
+     "Brennock": 19.81,
+     "Calloway": 74.95,
+     "Dunmore": 19.62
+    },
+    "thorough": {
+     "Ashby": 19.66,
+     "Brennock": 50.4,
+     "Calloway": 19.12,
+     "Dunmore": 19.07
+    }
+   },
+   "precedent": [
+    "L61",
+    "L63"
+   ],
+   "step": "step2"
+  },
+  {
+   "bands": {
+    "Ashby": [
+     1087,
+     1176
+    ],
+    "Brennock": [
+     352,
+     379
+    ],
+    "Calloway": [
+     516,
+     548
+    ],
+    "Dunmore": [
+     883,
+     937
+    ]
+   },
+   "depends": [],
+   "figure": "effort R4",
+   "golden": {
+    "Ashby": 1121,
+    "Brennock": 368,
+    "Calloway": 532,
+    "Dunmore": 910
+   },
+   "graded_as": "Step 3 result",
+   "id": "R4",
+   "independent": "",
+   "name": "each court's 2027 money-bail arraignments",
+   "passes": {
+    "careful": {
+     "Ashby": 1121,
+     "Brennock": 368,
+     "Calloway": 532,
+     "Dunmore": 910
+    },
+    "quick": {
+     "Ashby": 1211,
+     "Brennock": 427,
+     "Calloway": 542,
+     "Dunmore": 920
+    },
+    "thorough": {
+     "Ashby": 1121,
+     "Brennock": 368,
+     "Calloway": 532,
+     "Dunmore": 910
+    }
+   },
+   "precedent": [
+    "L58",
+    "L107"
+   ],
+   "step": "step3"
+  },
+  {
+   "bands": {
+    "days per month of backlog": [
+     10.5,
+     14.0
+    ]
+   },
+   "depends": [],
+   "figure": "effort R5",
+   "golden": {
+    "days per month of backlog": 12.27
+   },
+   "graded_as": "Step-by-Step only",
+   "id": "R5",
+   "independent": "",
+   "name": "days held per month of backlog over disposition capacity",
+   "passes": {
+    "careful": null,
+    "quick": null,
+    "thorough": {
+     "days per month of backlog": 12.27
+    }
+   },
+   "precedent": [
+    "L63",
+    "L33"
+   ]
+  },
+  {
+   "bands": {
+    "rotation slope, model": [
+     -0.16,
+     -0.12
+    ]
+   },
+   "depends": [
+    "R2"
+   ],
+   "figure": "effort R6",
+   "golden": {
+    "rotation slope, model": -0.14
+   },
+   "graded_as": "Step-by-Step only",
+   "id": "R6",
+   "independent": "",
+   "name": "the rotation check: a judge's posting share against the judge's amount level, as the posting model predicts it",
+   "passes": {
+    "careful": {
+     "rotation slope, model": -0.04
+    },
+    "quick": null,
+    "thorough": {
+     "rotation slope, model": -0.14
+    }
+   },
+   "precedent": [
+    "L28",
+    "L29"
+   ]
+  },
+  {
+   "depends": [
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "figure": "call",
+   "golden": [
+    "Ashby",
+    "Brennock",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "graded_as": "Recommendation",
+   "id": "R7",
+   "independent": "",
+   "name": "the courts that get a unit",
+   "passes": {
+    "careful": {
+     "grade": "missed",
+     "value": [
+      "Ashby",
+      "Calloway",
+      "Dunmore",
+      "Fallowfield",
+      "Greyhaven"
+     ],
+     "why": "the recommendation item grades the set whole; this set differs from the golden's, the wrong call"
+    },
+    "quick": {
+     "grade": "missed",
+     "value": [
+      "Ashby",
+      "Calloway",
+      "Dunmore",
+      "Fallowfield",
+      "Greyhaven"
+     ],
+     "why": "the recommendation item grades the set whole; this set gives Calloway and Dunmore a unit and none to Brennock, the wrong call"
+    },
+    "thorough": [
+     "Ashby",
+     "Brennock",
+     "Fallowfield",
+     "Greyhaven"
+    ]
+   },
+   "precedent": [
+    "L46",
+    "L56"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "Ashby",
+    "Brennock",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "golden": true,
+   "name": "the golden"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brennock",
+    "Dunmore",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "name": "step 1 cross-section"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brennock",
+    "Dunmore",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "name": "step 1 judge fixed effects"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brennock",
+    "Dunmore",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "name": "step 1 ties score added"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brennock",
+    "Dunmore",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "name": "step 1 recorded share"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brennock",
+    "Dunmore",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "name": "step 1 class rate at the cap"
+  },
+  {
+   "answer": [
+    "Brennock",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "name": "step 1 affordability cut at 1,000"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Calloway",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "name": "step 2 2025 level"
+  },
+  {
+   "answer": [
+    "Calloway",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "name": "step 2 straight line 2022 to 2025"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Calloway",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "name": "step 2 2025 level scaled by the judges"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Calloway",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "name": "step 2 2025 level, half scaled"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Calloway",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "name": "step 2 2025 level, stays over 180 days left out"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "name": "step 2 every court at its working floor"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Calloway",
+    "Dunmore",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "name": "both hard steps hurried"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Calloway",
+    "Dunmore",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "name": "every step hurried"
+  },
+  {
+   "answer": [
+    "Ashby",
+    "Brennock",
+    "Calloway",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "name": "step 2 2025's judges kept"
+  },
+  {
+   "answer": [
+    "Brennock",
+    "Fallowfield",
+    "Greyhaven"
+   ],
+   "name": "step 2 days from the 72-hour mark"
+  }
+ ],
+ "rubric": "v6",
+ "steps": {
+  "step1": {
+   "hard": true,
+   "share": 27.5,
+   "title": "each court's share of its July to December 2025 money-bail defendants still held 72 hours after arraignment under the 2027 schedule"
+  },
+  "step2": {
+   "hard": true,
+   "share": 27.5,
+   "title": "the average days a 2027 defendant still held at 72 hours spends in jail"
+  },
+  "step3": {
+   "hard": false,
+   "share": 20.0,
+   "title": "each court's 2027 money-bail arraignments"
+  }
+ }
+}

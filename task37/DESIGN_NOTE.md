@@ -259,11 +259,11 @@ R4's four to step 3 and move with no stump; R7 is the call and needs R2, R3 and 
 | R1 the pool and its recorded held share | Right | Right | Right |
 | R2 the held share under the 2027 caps | Missed | Missed | Right |
 | R3 2027 days held | Missed | Missed | Right |
-| R4 2027 arraignments | Missed | Right | Right |
+| R4 2027 arraignments | Partly | Right | Right |
 | R5 the capacity and stay fit | Missed | Missed | Right |
 | R6 the rotation check | Missed | Missed | Right |
 | R7 the unit set | Missed | Missed | Right |
-| Roughly | 1 of 7 | 2 of 7 | 7 of 7 |
+| Roughly | 1.5 of 7 | 2 of 7 | 7 of 7 |
 
 Measured by: .claude/skills/stumping/effort.py on generator/effort.json
 Largest single hint: "judges set higher amounts for defendants whose families they hear can pay"; rescues 1 of 7
@@ -287,6 +287,8 @@ Pair estimate: the careful but hurried pass earns 30 on the v6 rubric (step 3 an
 | SF11 | the line | above 20; 20 or more | 20 or more beds | the prompt; same call (no court within 2 beds) |
 | SF12 | a defendant's court | the arraigning court; the judge's home court | the arraigning court | the arraignment record's court field; same call |
 | SF13 | class B and higher felonies | capped; uncapped | uncapped (class A held without bail) | bail_schedule_2027.pdf |
+| SF14 | arraignments with no risk score (weekend arraignments of 2021) | left out of the posting fit; kept at the class's mean score | left out of the fit | same call (every step 1 figure in band either way; checks.py SF14) |
+| SF15 | when cite-and-release took effect | 1 July 2025; the session's date | 1 July 2025 | legislative_bulletin_2025.pdf and pretrial_plan_2027.pdf |
 
 ## Pinning list
 
