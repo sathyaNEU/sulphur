@@ -1,152 +1,154 @@
 {
   "task": "task22",
   "project": "sulfur",
-  "architecture": "v4",
-  "drawn": "2026-12-08",
-  "slot_note": "re-root of task22 after architecture 2 (a city gas utility's district gas balance) was returned at review and architecture 3 (the same world on the spec of 2026-12-07) was withdrawn at design; a new world inside Energy Systems & Utilities, still Data Extraction & Conformation; core proved in generator/core.py (CORE PASS level 4 and AUDIT PASS on seed 22401): one call fed by three independent steps, two hard and one demanding",
+  "architecture": "v5",
+  "drawn": "2026-12-09",
+  "slot_note": "re-root of task22 after architecture 4 (Arizona electric cooperative outage reliability SAIDI) cracked Step 1 and Step 2 unprompted on its single-response platform run (57.5/100 >= 50); fresh world in Energy Systems & Utilities / distribution-losses-energy-balance under etl; Level 5 core proved in generator/core.py (3 all-hard independent steps at 25/25/25 + 15 REC + 10 IF, CORE PASS level 5 and AUDIT PASS on seed 22501)",
   "domain": "energy-systems-utilities",
-  "subdomain": "grid-reliability-outage-analysis",
+  "subdomain": "distribution-losses-energy-balance",
   "client_domain": "energy-systems-utilities",
-  "client_subdomain": "Energy Systems & Utilities (grid reliability and outage analysis; closest client task type: grid reliability and outage analysis, with reliability indices conformed from the outage system's records)",
-  "niche": "a rural electric cooperative's reporting-year SAIDI by circuit conformed from the outage ledger, the member call log, the switching log and the connectivity map, where the ledger counts every service behind a three-unit recloser bank when one phase's unit locked out, and starts a fuse or transformer outage at the first member call",
+  "client_subdomain": "Energy Systems & Utilities (distribution losses and energy balance; closest client task type: distribution losses and energy balance, conforming multi-system thermal, hydraulic, and substation records into a loop-level modernization schedule)",
+  "niche": "a regional Moravian district heating utility conforming eight hot-water secondary loops' projected 2027 annual distribution energy burden per route kilometer under Schedule DH-7 from three independent subsystems: 30-year hydrologically normalized underground conductive trunk heat loss, low-temperature hydraulic pumping electricity under heat-exchanger pinch, and substation primary control-valve bypass thermal loss under state-dependent inspection and staggered ceramic conversion",
   "objective": "etl",
-  "shape": "10",
-  "decision_type": "designation_set",
+  "shape": "15",
+  "decision_type": "conformed_dataset",
   "answer_unit": "set_of_items",
-  "answer": "Ash Creek 1, Mesquite Flat 2, Pinnacle 1 and Turkey Creek 2 go on the 2027 worst-performing-circuit list (SAIDI 469.1, 460.6, 336.8 and 330.0 minutes for the reporting year October 2025 to September 2026 outside declared major event days, against the 300-minute line; the Combine of three independent steps); it rejects Cienega 1 and Cienega 2, which the outage ledger puts on the list (401.3 and 303.1 on the ledger's counts and starts), and it keeps Turkey Creek 2, which the ledger leaves off (256.4)",
-  "answer_source": "generator/core.py, seed 22401, the golden column of the SAIDI table",
+  "answer": "Direct the three 2027 Schedule DH-7 thermal modernization slots to Bystrice, Hradiste, and Dolina (projected 2027 annual distribution energy burden 2,524.6, 2,307.5, and 2,223.1 thousand CZK per route km, all clearing the 1,710 thousand CZK/km screen), with Kamenice next in line as #4 runner-up (1,808.5 thousand CZK/km); Slatina (1,634.8), Luhy (1,628.9), Skalka (1,368.1), and Brezova (1,134.5) sit below the screen.",
+  "answer_source": "generator/core.py, seed 22501, golden Schedule DH-7 burden table",
   "gap": [
-    "population",
-    "time"
+    "time",
+    "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G2",
-    "G12",
+    "G13",
+    "G16",
     "G3"
   ],
   "gate_g": "etl_conformance",
-  "calibration_form": "parallel_run_overlap",
-  "stump_strategy": "stated_rule_hard_construction",
+  "calibration_form": "physical_verification",
+  "stump_strategy": "decomposition_attribution",
   "decisive_rule_filed": true,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "operations_log",
+  "context_artifact": "published_series",
   "stump_class": "analytical",
-  "analyst_test": "The careful but hurried pass replays the breaker lockouts from the switching log, then takes the ledger's customers affected on every recloser lockout and the ledger's start on every fuse and transformer outage (or adds the two minutes a first call takes where SCADA timed a trip), and names Ash Creek 1, Cienega 1, Cienega 2, Mesquite Flat 2 and Pinnacle 1; a run that sees both and corrects with one multiplication each (a third of the bank's count, the outage's own gaps between calls) files Ash Creek 1 and Mesquite Flat 2 with Turkey Creek 2 or with Pinnacle 1 and lands neither step's figures",
-  "domain_test": "Every result is a quantity a distribution reliability engineer computes for an IEEE 1366 index: customer-minutes on a breaker lockout with step restoration and a station tie replayed from the switching log, customers interrupted when one unit of a three-unit single-phase recloser bank locks out on a system whose map holds no phase, and the interruption start on a fused lateral or a transformer that no device times, where the first member call opens the ticket; with another field's nouns there is no phase, no bank of three units, no household waking to a dark house and no recorded message after the crew confirms",
-  "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:unmapped_phase_classes_from_co_calling_and_outage_start_from_a_clock_hour_calling_hazard",
+  "analyst_test": "A careful but hurried pass cleans all duplicates and ERP codes, uses recent 2024-2026 air-temperature normalized conductive losses (or contemporaneous precipitation OLS), projects pumping from normal-regime return temperatures and quadratic/linear scaling, and prices valve bypass from observed visit shares or midpoint intervals on year-end valve counts; those direct and rigorous standard passes name Kamenice, Skalka, and Slatina (or Kamenice, Slatina, and Hradiste) instead of Bystrice, Hradiste, and Dolina, earning 10/100 on the v6 rubric.",
+  "domain_test": "Every step is native to district heating thermal and hydraulic engineering: buried pre-insulated and ducted trunk-pipe soil conductivity driven by lagged antecedent soil recharge over a 30-year CHMI hydrological archive, building radiator heat-exchanger return-temperature pinch under low-temperature supply schedules driving cubic Darcy-Weisbach pumping surges, and primary control-valve bypass loss governed by state-dependent fault dispatch against Weibull scheduled preventive maintenance and staggered brass-to-ceramic valve renewal. Swapping nouns to another domain destroys the physics and the natural-experiment derate identification.",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:hydrological_soil_conduction_hx_pinch_pumping_and_renewal_valve_conversion",
   "layer1": [
-    "calls logged twice when a member redials inside a few minutes",
-    "service location numbers keyed with and without the substation prefix across the map and the call log",
-    "switching log entries entered out of order, each with its performed time",
-    "ledger tickets re-opened and closed again after a callback",
-    "callbacks and status inquiries logged beside outage reports",
-    "retired service locations still on the map",
-    "tickets for member-side trouble and planned work beside the interruptions"
+    "duplicate SCADA telemetry intervals and re-pulled weekly branch meter rows from historian retries",
+    "pre-2023 regional ERP loop and branch code migration requiring crosswalk resolution",
+    "mixed Czech and ISO timestamp formats and maintenance test/cancelled work orders in valve logs",
+    "summer dry-run test logs and scheduled flush readings beside normal heating operation",
+    "decommissioned substation tags still appearing in archived register extracts",
+    "unlabelled operational distractors (CHP coal/biomass fuel mix, billing arrears, service van mileage)"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "capacity_planner",
+  "role_family": "field_unit_lead",
   "scoring_unit": "other",
   "spine": {
-    "file": "member_outage_calls_2019-10_2026-09.csv",
-    "rows": 57443,
-    "entity": "one row is one logged member call to the outage line: the time, the service location and the ticket it was grouped into",
-    "grain": "call",
+    "file": "scada_hydraulic_halfday_2021_2026.csv",
+    "rows": 35040,
+    "entity": "one row is one loop half-day SCADA hydraulic telemetry interval (outdoor temperature, heat load, supply and return temperatures, mass flow, pumping electricity)",
+    "grain": "half-day loop interval",
     "source": "synthetic"
   },
-  "forum": "board_of_directors",
-  "forcing_event": "period_close",
-  "org_family": "cooperative_or_member_body",
+  "forum": "regulator_or_inspector",
+  "forcing_event": "statutory_or_regulatory_filing",
+  "org_family": "utility_or_infrastructure",
   "world": {
-    "geography": "southeastern Arizona, United States (an invented distribution cooperative in the ranch and canyon country; every system keeps Mountain Standard Time the year round)",
-    "currency": "USD",
-    "org_type": "rural electric distribution cooperative, six substations, twelve 12.47 kV circuits, about 13,500 services",
+    "geography": "Moravia, Czechia (fictional regional district heating utility serving eight secondary loops across three hydrological river basins)",
+    "currency": "CZK",
+    "org_type": "regional district heating utility operating eight physically independent hot-water secondary distribution loops (207.0 route km total, 2,400 building substations)",
     "invented_names": [
-      "Dos Cabezas Electric Cooperative",
-      "Ash Creek substation",
-      "Cienega substation",
-      "Mesquite Flat substation",
-      "Pinnacle substation",
-      "Sand Tank substation",
-      "Turkey Creek substation",
-      "Board Policy 412 (worst-performing circuits)"
+      "Moravske Teplarenske Site a.s.",
+      "Schedule DH-7 (2027 Thermal Modernization Allocation)",
+      "Brezova loop",
+      "Bystrice loop",
+      "Dolina loop",
+      "Hradiste loop",
+      "Kamenice loop",
+      "Luhy loop",
+      "Skalka loop",
+      "Slatina loop"
     ],
     "people": [
-      "Katherine Davenport",
-      "Michael McClure"
+      "Antonín Kratochvíl",
+      "Helena Petrová",
+      "Kamila Valentová",
+      "Ján Kraus"
     ]
   },
   "deliverables": [
-    "outage_events_conformed_ry2026.csv",
-    "circuit_reliability_ry2026.xlsx"
+    "schedule_dh7_conformed_loops_2027.csv",
+    "mts_2027_modernization_slate.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "what",
-  "driver": "The decisive quantities are two fields a transaction ledger writes by convention and not by observation. How many units each event took out: the ledger writes every unit behind the device, though the device is three independent parts and an event usually opens one; the hidden part each branch hangs on and the parts each event opened are estimated together from which branches reported together across the whole record, set against the stray reports a branch makes when it is not out. When each event began: the ledger writes the first report; the wait before it is the first-of-n waiting time under a per-unit reporting rate that follows the clock, fitted on the later reports of the same events jointly with the share of it left once the event is confirmed, and each start is a posterior over the hours before the first report.",
-  "driver_concrete": "Cienega 1's customers interrupted on recloser bank lockouts come from phase classes of the laterals behind each bank and each lockout's out-set, fitted on seven years of calls by lateral (1,557 against the ledger's 4,009); Turkey Creek 2's fuse and transformer customer-minutes come from a calling hazard by clock hour, weekday and weekend, fitted with the share left after the crew confirms the outage (0.342), each start the posterior over when the fault fell given that none of the households behind the device had called (227,468 against the ledger's 125,408)",
-  "stump": "A competent solver names Ash Creek 1, Cienega 1, Cienega 2, Mesquite Flat 2 and Pinnacle 1 (the ledger's counts and starts, with or without the two minutes SCADA shows a first call takes), Ash Creek 1, Mesquite Flat 2 and Turkey Creek 2 (a third of each bank's count, or the laterals a call came from, with every later call read at one rate), eleven of the twelve circuits (the calling rate read on the breaker lockouts SCADA timed and carried to the fuses), or a set from a morning cut-off rule; the ledger never observes which phase unit opened or when a fused lateral went dark",
-  "answer_shape": "flagged-set",
-  "weight": "assembly",
+  "question_form": "where",
+  "driver": "Each unit's forward burden sums three independent physical loss subsystems whose raw records are systematically distorted along three orthogonal axes: an unusually dry recent climate window hides lagged subsurface moisture conductivity in buried conduits relative to a 30-year hydrological normal; a filed supply-temperature cut pushes legacy heat exchangers past a return-temperature pinch only visible during historical cold plant derates and magnified cubically in pumping flow; and state-dependent fault dispatch inflates observed malfunction shares while staggered hardware replacements during the forward year shift fleet failure rates asymmetrically across units.",
+  "driver_concrete": "Bystrice projected 2027 normal-climate trunk conductive loss climbs to 81,386 GJ/yr (2.42x its dry 2024-2026 average) once lagged subsurface soil recharge across soil classes is fitted on 2019-2026 branch telemetry and evaluated over the 1997-2026 CHMI archive; Dolina 2027 pumping electricity reaches 7,648.7 MWh/yr (3.16x naive scaling) once legacy radiator pinch is identified from historical cold plant derates and integrated through the cubic hydraulic curve; Hradiste 2027 valve bypass loss reaches 42,944 GJ/yr (6.97x raw visit-rate scaling) once slow unmanned-loop detection and Weibull preventive maintenance are inverted via renewal MLE and propagated with staggered GEN1-to-GEN2 ceramic conversions.",
+  "stump": "Direct, rigorous standard, calibrated, hedge, generous, and cutoff routes each miss at least two hard steps and file distinct wrong top-3 slates (Kamenice/Skalka/Slatina, Kamenice/Slatina/Hradiste, Bystrice/Slatina/Kamenice, Bystrice/Dolina/Kamenice, Dolina/Brezova/Bystrice), earning 10/100 on the v6 rubric.",
+  "answer_shape": "reconciled-table",
+  "weight": "validation",
   "chain_signature": [
     "assembly-reconciliation",
     "modeling",
-    "missingness-measurement",
+    "forecasting",
     "modeling",
     "missingness-measurement",
     "validation",
     "synthesis"
   ],
-  "results": "R1 independent step 1: customer-minutes on substation breaker lockouts by circuit, the breaker's load and each section's restoration replayed from the switching log; R2 the phase classes of the laterals behind each recloser bank and the units each lockout opened, fitted on who called together; R3 independent step 2: customers interrupted on recloser bank lockouts by circuit; R4 the calling hazard by clock hour with the share left after confirmation; R5 independent step 3: customer-minutes on fuse and transformer outages by circuit, from the loss of supply; R6 each fit held against its own record (lockouts with the same laterals calling, whole phases, the first-report clock against the SCADA fault clock, the reporting year's calls held out); R7 the Combine: each circuit's SAIDI and the list (the call only is graded)",
-  "one_fact_test": "The most useful sentence is that a bank lockout takes out only the phases whose units opened; it rescues none of step 2's figures by its one-step fix (a third of the bank's count keeps 0 per cent of step 2 and files Ash Creek 1, Mesquite Flat 2 and Turkey Creek 2) and, with the fit done, it rescues R2 and R3 (2 of 7 results) and leaves the call wrong while the fuse outages start at the first call (S2 lost alone files Ash Creek 1 and Mesquite Flat 2 and earns 57.5 on the v6 rubric)",
+  "results": "R1 independent step 1 (Hard, S1, 25 pts): 2027 normal-climate trunk conductive heat loss (GJ/yr) by loop from lagged subsurface soil-moisture conductivity normalized over the 30-year CHMI archive; R2 independent step 2 (Hard, S2, 25 pts): 2027 low-temperature hydraulic pumping electricity (MWh/yr) by loop from cold-derate HX return-temperature pinch and cubic pumping integration over 730 half-days; R3 independent step 3 (Hard, S3, 25 pts): 2027 substation primary control-valve bypass thermal loss (GJ/yr) by loop from competing-risk renewal MLE and staggered GEN1-to-GEN2 ceramic conversion propagation; R4 held-out 2025-2026 falsification checks F1, F2, and F3 verifying each subsystem out of time; R5 Combine (15 pts REC, call only): Schedule DH-7 annual burden per route km and Top-3 + #4 runner-up slate.",
+  "one_fact_test": "No single fact rescues more than one subsystem or reaches the call: naming dry soil conductivity alone (one-fact precipitation ratio) keeps 0% of Step 1 and files Kamenice/Hradiste/Dolina; naming return-temperature pinch alone (one-fact flat delta-T rule) keeps 0% of Step 2; naming biased valve visits and conversion alone (one-fact global interval ratio and 35% flat conversion) keeps 0% of Step 3 and files Bystrice/Dolina/Kamenice. Even fully solving any one hard step alone earns only 35/100 and leaves the call wrong.",
   "strategy_label": "UNTESTED",
   "doctrine": "independent-steps-2026-12-07",
-  "depth_level": 4,
+  "depth_level": 5,
   "skeleton": {
-    "decision_form": "set_over_threshold",
-    "answer_pattern": "naive_set_swaps_members",
+    "decision_form": "top_k_with_screen_runner_up",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "latent_structure_estimation",
-      "record_algorithm_inversion",
-      "time_varying_membership"
+      "normal_period_correction",
+      "curved_response_at_the_margin",
+      "staggered_conversion_at_renewal"
     ],
     "mechanisms": [
-      "recloser_bank_of_three_single_phase_units_ledger_counts_every_service_behind_it",
-      "lateral_phase_unmapped_read_from_which_laterals_call_together",
-      "stray_calls_from_services_not_out_grouped_into_the_ticket",
-      "fuse_and_transformer_outage_started_at_the_first_member_call",
-      "calling_hazard_by_clock_hour_and_households_dark",
-      "recorded_message_after_confirmation_deflects_later_calls",
-      "breaker_lockout_step_restoration_and_station_tie_in_the_switching_log"
+      "lagged_subsurface_soil_moisture_conductivity_in_buried_dh_trunks",
+      "drought_2024_2026_masks_alluvial_duct_heat_loss_against_30yr_chmi_normal",
+      "low_temp_2027_supply_schedule_triggers_legacy_radiator_hx_return_pinch",
+      "cubic_darcy_weisbach_pumping_surge_on_winter_half_days",
+      "state_dependent_fault_dispatch_against_weibull_scheduled_pm_visits",
+      "staggered_gen1_brass_to_gen2_ceramic_valve_conversion_during_2027"
     ],
     "detection": [
-      "units_move_together",
-      "record_time_against_event_time",
-      "flow_step_at_dated_operation",
-      "layout_or_physics"
+      "natural_experiment_in_record",
+      "residual_by_subgroup",
+      "layout_or_physics",
+      "back_test_on_held_out_period"
     ],
     "moves": [
-      "em_latent_fit",
-      "invert_recording_algorithm",
-      "joint_fit_of_recording_effects",
-      "rebuild_membership_from_operations_log",
+      "long_record_normalisation",
+      "extrapolate_form_chosen_at_edge",
+      "simulate_with_fitted_inputs",
+      "censored_survival_model",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
-      "second_grain_source",
-      "reference_register",
-      "event_timeline",
-      "calendar_or_closures",
       "exogenous_long_record",
+      "schedule_or_plan",
+      "reference_register",
+      "crosswalk_or_migration_map",
+      "quotes_or_costs",
       "unused_distractor"
     ]
   },
-  "notes": "Level 4 on the spec of 2026-12-07: one call fed by three independent steps, two hard (S1, who was out on a recloser bank lockout; S2, when a fuse or transformer outage began) and one demanding (breaker lockouts replayed from the switching log); each step owns its own figures asked by circuit and the circuit's SAIDI that combines them is graded only as the call. Both hard steps are in plain sight: the outage procedure states that the ledger counts every service behind the device and starts an unmonitored outage at the first call, and that a bank is three single-phase units; the work is the two estimators. S1 is latent_structure_estimation (phase classes and out-sets from co-calling), S2 is record_algorithm_inversion (the first-call start inverted through a fitted calling hazard, beside the closed different-clock and completeness cards, answered in the note's Closed strategies line), step 1 is time_varying_membership. Stump strategy stated_rule_hard_construction: the index definition is filed in full and the difficulty is building two of its inputs.",
+  "notes": "Level 5 on the spec of 2026-12-07: three all-hard independent steps (25/25/25 + 15 REC + 10 IF) across three disjoint physical subsystems and axes (when, what, who), each opening a distinct member of the top-3 slate (Bystrice by S1, Dolina by S2, Hradiste by S3) with Kamenice #4 runner-up. All three skeleton lessons (normal_period_correction, curved_response_at_the_margin, staggered_conversion_at_renewal) are zero-build open lessons. All 16 run routes and standard passes earn 10/100; 2,366 Cartesian variants produce 0 flips.",
   "lineage": [
     {
       "architecture": "v1",
@@ -446,8 +448,116 @@
       ],
       "answer_shape": "reconciled-table",
       "weight": "modeling"
+    },
+    {
+      "architecture": "v4",
+      "fate": "spent 2026-12-09 on its first single-response platform run (runs/arch4_run1_unfinished.md): response 1 stopped before producing the required xlsx and csv deliverables, yet solved Step 1 (20/20 exact) and Step 2 (S1 recloser co-calling phase partition, 10/12 in band) unprompted, leaving only Step 3 (S2 first-call waiting time) lost at 57.5/100 >= 50; re-rooted to architecture 5 (Level 5, three all-hard independent steps) in a new world",
+      "driver": "The decisive quantities are two fields a transaction ledger writes by convention and not by observation. How many units each event took out: the ledger writes every unit behind the device, though the device is three independent parts and an event usually opens one; the hidden part each branch hangs on and the parts each event opened are estimated together from which branches reported together across the whole record, set against the stray reports a branch makes when it is not out. When each event began: the ledger writes the first report; the wait before it is the first-of-n waiting time under a per-unit reporting rate that follows the clock, fitted on the later reports of the same events jointly with the share of it left once the event is confirmed, and each start is a posterior over the hours before the first report.",
+      "stump": "A competent solver names Ash Creek 1, Cienega 1, Cienega 2, Mesquite Flat 2 and Pinnacle 1 (the ledger's counts and starts, with or without the two minutes SCADA shows a first call takes), Ash Creek 1, Mesquite Flat 2 and Turkey Creek 2 (a third of each bank's count, or the laterals a call came from, with every later call read at one rate), eleven of the twelve circuits (the calling rate read on the breaker lockouts SCADA timed and carried to the fuses), or a set from a morning cut-off rule; the ledger never observes which phase unit opened or when a fused lateral went dark",
+      "answer": "Ash Creek 1, Mesquite Flat 2, Pinnacle 1 and Turkey Creek 2 go on the 2027 worst-performing-circuit list (SAIDI 469.1, 460.6, 336.8 and 330.0 minutes for the reporting year October 2025 to September 2026 outside declared major event days, against the 300-minute line; the Combine of three independent steps); it rejects Cienega 1 and Cienega 2, which the outage ledger puts on the list (401.3 and 303.1 on the ledger's counts and starts), and it keeps Turkey Creek 2, which the ledger leaves off (256.4)",
+      "decision_type": "designation_set",
+      "question_form": "what",
+      "answer_shape": "flagged-set",
+      "weight": "assembly",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "modeling",
+        "missingness-measurement",
+        "modeling",
+        "missingness-measurement",
+        "validation",
+        "synthesis"
+      ],
+      "gap": [
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "gate_g": "etl_conformance",
+      "skeleton": {
+        "decision_form": "set_over_threshold",
+        "answer_pattern": "naive_set_swaps_members",
+        "lessons": [
+          "latent_structure_estimation",
+          "record_algorithm_inversion",
+          "time_varying_membership"
+        ],
+        "mechanisms": [
+          "recloser_bank_of_three_single_phase_units_ledger_counts_every_service_behind_it",
+          "lateral_phase_unmapped_read_from_which_laterals_call_together",
+          "stray_calls_from_services_not_out_grouped_into_the_ticket",
+          "fuse_and_transformer_outage_started_at_the_first_member_call",
+          "calling_hazard_by_clock_hour_and_households_dark",
+          "recorded_message_after_confirmation_deflects_later_calls",
+          "breaker_lockout_step_restoration_and_station_tie_in_the_switching_log"
+        ],
+        "detection": [
+          "units_move_together",
+          "record_time_against_event_time",
+          "flow_step_at_dated_operation",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "em_latent_fit",
+          "invert_recording_algorithm",
+          "joint_fit_of_recording_effects",
+          "rebuild_membership_from_operations_log",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "event_timeline",
+          "calendar_or_closures",
+          "exogenous_long_record",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "what",
+        "second-sentence opener": "count",
+        "deliverable set": "csv"
+      },
+      "world": {
+        "geography": "southeastern Arizona, United States (an invented distribution cooperative in the ranch and canyon country; every system keeps Mountain Standard Time the year round)",
+        "currency": "USD",
+        "org_type": "rural electric distribution cooperative, six substations, twelve 12.47 kV circuits, about 13,500 services",
+        "invented_names": [
+          "Dos Cabezas Electric Cooperative",
+          "Ash Creek substation",
+          "Cienega substation",
+          "Mesquite Flat substation",
+          "Pinnacle substation",
+          "Sand Tank substation",
+          "Turkey Creek substation",
+          "Board Policy 412 (worst-performing circuits)"
+        ],
+        "people": [
+          "Katherine Davenport",
+          "Michael McClure"
+        ]
+      },
+      "subdomain": "grid-reliability-outage-analysis",
+      "niche": "a rural electric cooperative's reporting-year SAIDI by circuit conformed from the outage ledger, the member call log, the switching log and the connectivity map, where the ledger counts every service behind a three-unit recloser bank when one phase's unit locked out, and starts a fuse or transformer outage at the first member call"
     }
   ],
+  "differentiation": {
+    "task13": "task13 v7 replays 69 kV electric fault switching logs to rank line sections under a cap; task22 v5 conforms three independent district-heating physical subsystems (30-year soil-moisture trunk conduction, cold-derate HX-pinch cubic pumping, and renewal-MLE staggered valve conversion) with zero switching-replay or outage overlap",
+    "task6": "task6 v7 estimates cluster-sampled trace latency weights; task22 v5 has no survey sample or inclusion weights and models three continuous thermodynamic/hydraulic/renewal subsystems over full operational exports",
+    "task37": "task37 estimates causal judicial bail disparities across criminal courts; task22 v5 is an energy-systems ETL conformation task with three independent engineering models and zero causal-panel overlap",
+    "ag_task10": "ag_task10 prices motor fleet insurance triangles and competing-risks subrogation; task22 v5 uses zero actuarial triangles or subrogation recovery and operates on district-heating telemetry, SCADA half-days, and valve PM renewals",
+    "task8": "task8 v17 equates regional examining board marks onto a common education standard via shared raters; task22 v5 models three continuous district-heating physical subsystems (30-year soil-moisture trunk conduction, cold-derate HX-pinch cubic pumping, and renewal-MLE staggered valve conversion) with zero educational testing or rater-equating overlap"
+  },
+  "registered": "2026-12-09T15:31:55Z",
+  "shell": {
+    "question form": "where",
+    "second-sentence opener": "schedule",
+    "deliverable set": "csv+xlsx"
+  },
   "lineage_shells": [
     {
       "question form": "whether",
@@ -458,20 +568,11 @@
       "question form": "which",
       "second-sentence opener": "i",
       "deliverable set": "pptx+xlsx"
+    },
+    {
+      "question form": "what",
+      "second-sentence opener": "count",
+      "deliverable set": "csv"
     }
-  ],
-  "architecture_spent": false,
-  "differentiation": {
-    "task13": "task13 v7 (the same subdomain and objective, a Texas coastal cooperative's 69 kV fault table) ranks line sections under a cap from member-minutes replayed through SCADA switching; this build flags distribution circuits over a SAIDI line, and its two deciding steps estimate what no log holds (which phase unit of a recloser bank opened, and when a fused lateral went dark), from the member call log; the switching replay is this build's demanding step only, on breaker lockouts, and no file role, decision form or answer shape of task13 is reused",
-    "task33": "task33 v2 dates an unwatched navigation light's outage from a report chance per passing vessel fitted on spells between known-good points and carries it to next year's traffic; this build's second hard step dates a fuse or transformer outage from the affected households' own calling hazard by clock hour, fitted on the later calls of the same events jointly with the share left after confirmation, inside a closed reporting year; the first hard step (phase classes from co-calling) has no counterpart there",
-    "task6": "task6 v7 reads service latency rates from a cluster sample of traces whose keep rate is set by stratum and whose detail no longer covers part of the period; this build has no sample and no weights: it estimates, for every outage in a full ledger, which of three phase units opened (from which laterals called together) and when an unmonitored device opened (from a calling hazard by clock hour), and adds customer-minutes to a reliability index",
-    "task7": "task7 v8 and v13 carry a randomised load-control trial's effect to a forward population and split non-delivery among three failure reasons from pooled SCADA steps; this build runs no trial and prices no remedy: it conforms a closed reporting year's outage record, estimating the customers interrupted on recloser bank lockouts and the start of fuse and transformer outages from the member call log",
-    "task30": "task30 shares the decision form and the lesson slug latent_structure_estimation; its latent quantity is a labour standard read from shift totals, this build's is the phase each lateral hangs on and the units each lockout opened, read from co-calling over seven years; no file role or chain order is shared"
-  },
-  "registered": "2026-12-08T11:14:17Z",
-  "shell": {
-    "question form": "what",
-    "second-sentence opener": "count",
-    "deliverable set": "csv"
-  }
+  ]
 }
