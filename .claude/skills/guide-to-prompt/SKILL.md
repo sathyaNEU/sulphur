@@ -77,8 +77,9 @@ unpinned definition or a figure that does not reproduce is 49 per cent of the re
   results combine where the call needs a rule ("the package's extra units move with the price rise by the same
   percentage"); cost and price conventions and exclusions; and how a method is chosen where several are valid, in
   business words naming no method ("as tight as the record can honestly support"). Each sits in the prompt or the
-  governing document; the decision rule, the population and the selection criterion stay in the prompt. A pin
-  outranks the length: what does not fit moves to the governing document, never out of the pack (the guide's two
+  governing document; the decision rule, the population and the selection criterion stay in the prompt, each in a
+  short sentence of its own (`voice-check.py` fails a sentence over 45 words or one carrying three or more asks). A
+  pin outranks the length: what does not fit moves to the governing document, never out of the pack (the guide's two
   prompts run to about 1,900 characters to carry theirs);
 - **the deliverables by type**, as a person asks for them ("a spreadsheet with a before-and-after chart"), each in its
   own sentence with the reason its reader uses it, never a closing list of documents.

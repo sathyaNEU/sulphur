@@ -59,7 +59,9 @@ The contract a build in design or repair meets (DRAWING, DESIGN, BUILD, PAUSED, 
                            refused below two stumps whose "Dropped alone" moves the call ("same call" or "no change"
                            when it does not; an empty answer is a move), when any stump's "Fixed alone"
                            reaches the golden, or when a stump's evidence is a reflex or not a loss or named assumption;
-                           FAIL on a build still being built or repaired, WARN on one already shipped
+                           FAIL on a build still being built or repaired, WARN on one already shipped. `Profile: pairs`
+                           (corelib.py) turns the first test around: no stump's "Dropped alone" moves the call, and a
+                           `Dropped in pairs:` line gives each pair of hard steps dropped together on a wrong call
 
   ## Independent steps     the client's spec of 2026-12-07 (guidelines/client/guidelines-2026-12-07.md, Batch 5): one
                            main recommendation fed by three or more independent steps, two or more of them hard. A
@@ -736,15 +738,25 @@ def factorial_rows(task_dir, secs):
     # "same call" (or "no change") means the drop leaves the call; an empty answer ("none go ahead") is a move
     nec = [r for r in stumps if not re.match(r"\s*(same call|no change|the golden)\b", r[cd], re.I)]
     suff = [r for r in stumps if re.search(r"\b(the golden|golden call|rescues the call|same as the golden)\b", r[ca], re.I)]
+    pairs = (labelled(sf, "Profile") or "each").strip().lower().startswith("pairs")
+    dp = labelled(sf, "Dropped in pairs") or ""
+    pairs_ok = len(stumps) >= 3 and not nec and len(dp) >= 20 and not re.search(
+        r"\b(same call|no change|the golden)\b", dp, re.I)
     badev = []
     for r in stumps:
         ids = re.findall(r"\b([LNR]\d{2})\b", r[ce])
         kinds = {known[i]["kind"] for i in ids if i in known}
         if "reflex" in kinds or not (kinds & {"loss", "named_assumption"}):
             badev.append(r[0][:40])
-    row("stump factorial: two or more stumps each move the call when dropped alone", len(nec) >= 2,
-        "%d of %d stumps necessary%s" % (len(nec), len(stumps), "" if len(nec) >= 2 else
-                                         ": a one-trick design; add an independent judgment that moves the call alone"))
+    if pairs:
+        row("stump factorial (pairs): no single drop moves the call, every pair does", pairs_ok,
+            "%d stumps, none moving the call alone; Dropped in pairs: %s" % (len(stumps), dp[:80]) if pairs_ok else
+            "profile pairs needs three or more stumps none of whose single drops moves the call (%d move it) and a "
+            "`Dropped in pairs:` line with every pair on a wrong call (%s)" % (len(nec), dp[:60] or "missing"))
+    else:
+        row("stump factorial: two or more stumps each move the call when dropped alone", len(nec) >= 2,
+            "%d of %d stumps necessary%s" % (len(nec), len(stumps), "" if len(nec) >= 2 else
+                                             ": a one-trick design; add an independent judgment that moves the call alone"))
     row("stump factorial: no stump reaches the golden when fixed alone", not suff,
         "none sufficient" if not suff else "sufficient alone: " + "; ".join(r[0][:40] for r in suff))
     row("stump factorial: each stump cites a loss or named assumption, never a reflex", not badev,
@@ -754,9 +766,11 @@ def factorial_rows(task_dir, secs):
         rows.append(("stump factorial: not every stump a routine step once told",
                      "PASS" if len(routine) < len(stumps) or not stumps else "WARN",
                      "%d of %d stumps a routine step once told" % (len(routine), len(stumps))))
-    lvl = 5 if len(nec) >= 3 and not suff else 4 if len(nec) >= 2 and not suff else 3
+    lvl = (5 if pairs_ok and not suff else 3) if pairs else (
+        5 if len(nec) >= 3 and not suff else 4 if len(nec) >= 2 and not suff else 3)
     rows.append(("stump factorial: depth level on paper", "PASS" if lvl == 5 else "WARN" if lvl == 4 else
-                 ("FAIL" if strict else "WARN"), "level %d (%d necessary stumps)" % (lvl, len(nec))))
+                 ("FAIL" if strict else "WARN"), "level %d (%s)" % (
+                     lvl, "profile pairs" if pairs else "%d necessary stumps" % len(nec))))
     return rows
 
 

@@ -74,7 +74,12 @@ choice and every stump to its hurried choice; it is the careful but hurried pass
 value must be its answer. `dropped` is the golden with that one judgment hurried; `alone` is the reflex route with that
 one stump fixed. A build passes when two or more stumps are each necessary (dropped alone, the call moves) and none is
 sufficient (fixed alone, the call is still wrong and a third of the results or fewer are rescued): two such stumps is
-level 4, three is level 5, with the single drops on two or more distinct wrong answers. A stump cites a loss or a
+level 4, three is level 5, with the single drops on two or more distinct wrong answers. That is profile "each", the
+default. Profile "pairs" (v6 builds only, as in corelib.py: the review guide's retail example) adds
+`"profile": "pairs"` and `"pairs": [{"steps": ["R1", "R2"], "answer": [...]}, ...]`, the golden with both steps'
+stumps dropped together, one entry per pair of hard steps; it passes when no single drop moves the call, every pair
+does, none is sufficient and three or more steps are hard. The two-steps-lost rubric row reads a recorded pair's own
+answer under either profile. A stump cites a loss or a
 named assumption, never a reflex; a move a platform run made unprompted is a reflex from then on (the run's line goes
 to precedents.json and the judgment's kind changes to reflex). Enforced as FAIL on every build still being built or
 repaired (pipeline status DRAWING, DESIGN, BUILD, PAUSED, RETURNED), WARN on builds already shipped.
@@ -479,16 +484,22 @@ def factorial_rows(task_dir, E, table, n, P):
     suff = [j for j in stumps if _key((j.get("alone") or {}).get("answer")) == _key(gold)
             or len((j.get("alone") or {}).get("results_rescued") or []) > n / 3.0]
     names = lambda L: ", ".join("%s %s" % (j.get("id"), (j.get("name") or "")[:40]) for j in L)
-    row("two or more stumps each necessary (dropped alone, the call moves)", len(nec) >= 2,
-        "%d necessary of %d stumps: %s" % (len(nec), len(stumps), names(nec) or "none") if len(nec) >= 2 else
-        "%d necessary (%s): a one-trick build; add an independent judgment that moves the call alone" % (
-            len(nec), names(nec) or "none"))
+    profile = str(F.get("profile") or "each").strip().lower()
+    v6 = v6_mode(task_dir, E)
+    if profile not in ("each", "pairs") or (profile == "pairs" and not v6):
+        row("factorial profile", False, "profile %r: \"each\" (the default) or \"pairs\", and \"pairs\" binds v6 builds "
+            "only (corelib.py)" % profile)
+        return rows, 3
+    if profile == "each":
+        row("two or more stumps each necessary (dropped alone, the call moves)", len(nec) >= 2,
+            "%d necessary of %d stumps: %s" % (len(nec), len(stumps), names(nec) or "none") if len(nec) >= 2 else
+            "%d necessary (%s): a one-trick build; add an independent judgment that moves the call alone" % (
+                len(nec), names(nec) or "none"))
     row("no stump sufficient alone (fixed alone on the reflex route)", not suff,
         "each stump alone leaves the call wrong and rescues a third of the results or fewer" if not suff else
         "fixing one stump rescues the call or more than a third: " + names(suff))
     wrong = {_key((j.get("dropped") or {}).get("answer")) for j in nec}
     level = 5 if (len(nec) >= 3 and len(wrong) >= 2 and not suff) else 4 if (len(nec) >= 2 and not suff) else 3
-    v6 = v6_mode(task_dir, E)
     if v6:
         def row(check, ok, detail, warn=False):     # the spec of 2026-12-07 binds every unsettled build
             rows.append((check, "PASS" if ok else ("WARN" if warn else "FAIL"), detail))
@@ -518,13 +529,35 @@ def factorial_rows(task_dir, E, table, n, P):
             "; nothing is graded across steps: merge the steps or move the figure into Combine (not graded)")
         row("each stump takes half its step's points or more", not thin,
             "each hard step falls with its own stump" if not thin else "; ".join(thin))
-        if len(steps) >= 3 and len(hard) >= 2 and len(nec) >= 2 and not suff:
+        core_ok = len(nec) >= 2
+        if profile == "pairs":
+            row("no stump moves the call dropped alone (profile pairs)", not nec,
+                "every single drop keeps the golden call" if not nec else
+                "dropped alone, %s move the call: that is profile each" % names(nec))
+            recorded = {frozenset(map(str, p.get("steps") or [])): p.get("answer") for p in F.get("pairs") or []}
+            missing, held = [], []
+            for a, b in __import__("itertools").combinations(hard, 2):
+                if frozenset((a, b)) not in recorded:
+                    missing.append("%s+%s" % (a, b))
+                elif _key(recorded[frozenset((a, b))]) == _key(gold):
+                    held.append("%s+%s" % (a, b))
+            core_ok = len(hard) >= 3 and not nec and not missing and not held
+            row("every pair of hard steps dropped together moves the call (profile pairs)", core_ok,
+                "%d pairs of %d hard steps, each on a wrong call" % (len(hard) * (len(hard) - 1) // 2, len(hard))
+                if core_ok else "; ".join(x for x in (
+                    "three or more hard steps needed (with two, fixing one leaves one lost, which keeps the call)"
+                    if len(hard) < 3 else "",
+                    "no `pairs` entry for %s" % ", ".join(missing) if missing else "",
+                    "the call holds with %s dropped" % ", ".join(held) if held else "",
+                    "a single drop moves the call" if nec else "") if x))
+        if len(steps) >= 3 and len(hard) >= 2 and core_ok and not suff:
             level = 5 if (len(steps) >= 4 or len(hard) >= 3) else 4
         else:
             level = 3
         row("depth level from the steps", level >= 4,
-            "level %d: %d independent steps, %d hard, %d necessary stumps (level 4 is three steps with two hard; "
-            "level 5 four or more, or three all hard; level 3 goes back)" % (level, len(steps), len(hard), len(nec)))
+            "level %d: %d independent steps, %d hard, %s (level 4 is three steps with two hard; level 5 four or more, "
+            "or three all hard; level 3 goes back)" % (level, len(steps), len(hard), "%d necessary stumps" % len(nec)
+                                                        if profile == "each" else "every pair deciding (profile pairs)"))
         return rows, level
     row("depth level from the factorial", level >= 4,
         "level %d: %d necessary stumps, %d distinct wrong answers when one is dropped%s" % (
@@ -568,15 +601,21 @@ def rubric_rows(task_dir, E, table, score, scale):
             if j.get("kind") == "stump" and j.get("step"):
                 by_step.setdefault(str(j["step"]), []).append(j)
 
+        pair_answer = {frozenset(map(str, p.get("steps") or [])): p.get("answer") for p in F.get("pairs") or []}
+
         def lost(steps_lost):
             """What a run keeps with every stump of these steps lost: the union of the results each single drop
-            moves, and the recommendation when any single drop moves the call (the factorial records single drops)."""
+            moves, and the recommendation when the call moves: a recorded pair's own answer for two steps (profile
+            pairs records them), otherwise any single drop that moves it."""
             moved, call = set(), False
             for k in steps_lost:
                 for j in by_step[k]:
                     d = j.get("dropped") or {}
                     moved |= set(d.get("results_moved") or [])
                     call = call or _key(d.get("answer")) != _key(gold)
+            key = frozenset(map(str, steps_lost))
+            if len(key) == 2 and key in pair_answer:
+                call = _key(pair_answer[key]) != _key(gold)
             return score["thorough"] - sum(w.get(r, 0.0) for r in moved | (rec if call else set()))
 
         one = [(lost([k]), k) for k in sorted(by_step)]

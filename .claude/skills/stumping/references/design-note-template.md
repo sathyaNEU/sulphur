@@ -115,6 +115,6 @@ Write one when it helps the build; precut.py prints a missing or short one as OP
   `Run routes:`, `Validation handles:`, `Forward window:`.
 - `## Stump screen` (`stump-screen.md`), one row per candidate:
   `| Candidate trap | The assumption a run waves through (precedent) | The second record that refutes it | Tests failed | Kept |`
-- `## Stump factorial`: `Reflex route:` and
+- `## Stump factorial`: `Reflex route:` (under profile pairs also `Profile: pairs` and `Dropped in pairs:`) and
   `| Judgment | Kind | Hurried choice | Evidence | Dropped alone from the golden | Fixed alone on the reflex route | One routine step once told |`
 - `## Open members`: `Direct route:` and `| Member | Golden margin | Family spread | Reflex route | Direct route | Opened by |`
