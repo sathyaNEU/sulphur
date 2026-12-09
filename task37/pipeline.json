@@ -63,7 +63,7 @@
   "largest_hint": "rescues 1 of 7 (R6)"
  },
  "leak": {
-  "script": "REVIEW (prompt shell quota; the plan names record columns)",
-  "reader": "pending"
+  "script": "REVIEW (the plan names record column words in prose)",
+  "reader": "CLEAN (leak_reader_verdict.md): the REVIEW line ruled CLEAR"
  }
 }
