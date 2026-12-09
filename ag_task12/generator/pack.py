@@ -301,7 +301,7 @@ def generate_pack(out_dir):
     cc_handlers = {}
     for cc in core.COST_CENTERS:
         tag = cc.replace("CC-", "")[:4]
-        cc_handlers[cc] = [f"HND-{tag}-{k:02d}" for k in range(1, 15)] + [f"BPN-{tag}-{k:02d}" for k in range(1, 7)]
+        cc_handlers[cc] = [f"PNL-{tag}-{k:02d}" for k in range(1, 21)]
 
     wf_rows = []
     evt_seq = 0
@@ -451,7 +451,7 @@ def generate_pack(out_dir):
         "bid_id", "book_code", "book_name", "buyer_counterparty", "external_bid_pct_face",
         "bid_submission_date", "bid_expiry_date", "schedule_status",
     ])
-    draft_books = [("LUIK-MAAS", 7.40), ("LEUV-BRAB", 7.60), ("BRUG-KUST", 9.90)]
+    draft_books = [("LUIK-MAAS", 7.40), ("LEUV-BRAB", 7.60), ("BRUG-KUST", 10.90)]
     for idx, (b, d_bid) in enumerate(draft_books, 1):
         ws_bid.append([
             f"BID-2026-D{idx:02d}", b, BOOK_NAMES[b], "Meridian Distressed Credit Partners S.A.R.L.",

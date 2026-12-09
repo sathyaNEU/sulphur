@@ -97,7 +97,10 @@ reachable from the prompt, the data and the documents, and every business defini
 **Vary the shell with the world**: the question's form from the decision (how many, which, whether, how much, when),
 the second sentence led by the deliverable, the rule, the date or the use. The platform's templating checker counts
 seven signals (files listed up front; "First... Then... Finally"; three or more stacked questions; a closing list of
-documents; a dictated method; lists inside the prompt; UK spelling); `voice-check.py` fails at two.
+documents; a dictated method; lists inside the prompt; UK spelling); `voice-check.py` fails at two. Its AI-writing
+scan also flags a run-on sentence (task6's report asks in one sentence of about a hundred words) and asks stacked in
+one sentence as noun clauses; `voice-check.py` fails a sentence over 45 words or carrying three or more asks, so each
+ask gets a short sentence of its own.
 
 ## 4. The rewrite and the gate
 

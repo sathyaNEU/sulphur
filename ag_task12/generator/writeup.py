@@ -70,9 +70,10 @@ def write_submission():
     v_bins = vars_m["V_S1_empirical_bins"]
     v_gam = vars_m["V_S1_gamma_kernel"]
     v_hub = vars_m["V_S2_huber"]
-    v_log = vars_m["V_S2_log_nls"]
     v_jnt = vars_m["V_S3_joint_rev_clm"]
-    v_c7 = vars_m["V_S3_joint_common_jul25"]
+    v_cl26 = vars_m["V_S3_claims_logit_2026"]
+    v_rl26 = vars_m["V_S3_reviews_logit_2026"]
+    v_re26 = vars_m["V_S3_reviews_exp_2026"]
 
     r_rig = routes["rigorous"]
     r_dir = routes["direct"]
@@ -187,9 +188,9 @@ Valid routes.
 1. Non-parametric 8-bin silence-duration hazard (`V_S1_empirical_bins`): `LUIK-MAAS` cash {v_bins['s1']['LUIK-MAAS']:.2f}%, `CHAR-SAMB` {v_bins['s1']['CHAR-SAMB']:.2f}%, `ANTW-NOORD` {v_bins['s1']['ANTW-NOORD']:.2f}%; same 7-book Retain/Sell call.
 2. Gamma-kernel silence-duration hazard (`V_S1_gamma_kernel`): `LUIK-MAAS` cash {v_gam['s1']['LUIK-MAAS']:.2f}%, `CHAR-SAMB` {v_gam['s1']['CHAR-SAMB']:.2f}%, `ANTW-NOORD` {v_gam['s1']['ANTW-NOORD']:.2f}%; same 7-book Retain/Sell call.
 3. Huber-loss shared-center GL regression (`V_S2_huber`): `LEUV-BRAB` cost {v_hub['s2']['LEUV-BRAB']:.2f}%, `GENT-LEIE` {v_hub['s2']['GENT-LEIE']:.2f}%; same 7-book Retain/Sell call.
-4. Log-NLS shared-center GL regression (`V_S2_log_nls`): `LEUV-BRAB` cost {v_log['s2']['LEUV-BRAB']:.2f}%, `GENT-LEIE` {v_log['s2']['GENT-LEIE']:.2f}%; same 7-book Retain/Sell call.
-5. Joint periodic-review plus settled-claims interval-censored MLE refitting per-scheme mid-2025 breaks (`V_S3_joint_rev_clm`): `BRUG-KUST` guarantee {v_jnt['s3']['BRUG-KUST']:.2f}%, `NAMU-ARDE` {v_jnt['s3']['NAMU-ARDE']:.2f}%; same 7-book Retain/Sell call.
-6. Joint periodic-review plus settled-claims MLE with a single common 1 July 2025 break (`V_S3_joint_common_jul25`): `BRUG-KUST` guarantee {v_c7['s3']['BRUG-KUST']:.2f}%, `NAMU-ARDE` {v_c7['s3']['NAMU-ARDE']:.2f}%; same 7-book Retain/Sell call.
+4. Joint periodic-review plus settled-claims interval-censored MLE refitting per-scheme mid-2025 breaks (`V_S3_joint_rev_clm`): `BRUG-KUST` guarantee {v_jnt['s3']['BRUG-KUST']:.2f}%, `NAMU-ARDE` {v_jnt['s3']['NAMU-ARDE']:.2f}%; same 7-book Retain/Sell call.
+5. Regime-aware 2026-dated settled-claims logistic regression on elapsed staleness (`V_S3_claims_logit_2026`): `BRUG-KUST` guarantee {v_cl26['s3']['BRUG-KUST']:.2f}% (net {v_cl26['net']['BRUG-KUST']:.2f}% vs {books['BRUG-KUST']['retain_hurdle_pct']:.2f}% hurdle), `NAMU-ARDE` {v_cl26['s3']['NAMU-ARDE']:.2f}% (net {v_cl26['net']['NAMU-ARDE']:.2f}% vs {books['NAMU-ARDE']['retain_hurdle_pct']:.2f}% hurdle); same 7-book Retain/Sell call.
+6. Regime-aware 2026-dated review-log logistic (`V_S3_reviews_logit_2026`) and constant-hazard exponential (`V_S3_reviews_exp_2026`) models: `BRUG-KUST` guarantee {v_rl26['s3']['BRUG-KUST']:.2f}% to {v_re26['s3']['BRUG-KUST']:.2f}% (net {v_rl26['net']['BRUG-KUST']:.2f}% to {v_re26['net']['BRUG-KUST']:.2f}%), `NAMU-ARDE` {v_re26['s3']['NAMU-ARDE']:.2f}% to {v_rl26['s3']['NAMU-ARDE']:.2f}% (net {v_re26['net']['NAMU-ARDE']:.2f}% to {v_rl26['net']['NAMU-ARDE']:.2f}%); same 7-book Retain/Sell call.
 
 Tempting wrong approaches.
 1. Active-only absorbing Markov chain + stock-only GL OLS + raw scheme review-lapse discount: puts `LUIK-MAAS` at {r_rig['net']['LUIK-MAAS']:.2f}% (Sell), `CHAR-SAMB` {r_rig['net']['CHAR-SAMB']:.2f}% (Sell), `GENT-LEIE` {r_rig['net']['GENT-LEIE']:.2f}% (Sell), `LEUV-BRAB` {r_rig['net']['LEUV-BRAB']:.2f}% (Retain), `BRUG-KUST` {r_rig['net']['BRUG-KUST']:.2f}% (Retain), and `NAMU-ARDE` {r_rig['net']['NAMU-ARDE']:.2f}% (Retain), misclassifying 6 of 7 portfolios; ruled out by 2026 native-unit data checks (`F1` MAE {fal['f1_mae_pp']['rigorous']:.2f} pp vs {fal['f1_mae_pp']['golden']:.2f} pp, `F2` GL MAPE {fal['f2_mape_pct']['rigorous']:.2f}% vs {fal['f2_mape_pct']['golden']:.2f}%, `F3` claim RMSE {fal['f3_rmse_pp']['rigorous']:.2f} pp vs {fal['f3_rmse_pp']['golden']:.2f} pp, composite {fal['composite_ratio']['rigorous']:.2f}x).
