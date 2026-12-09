@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate 3 authentic LibreOffice-exported PDFs for ag_task5 v2 via officepdf.build.
+"""Generate 3 authentic LibreOffice-exported PDFs for ag_task5 v3 via officepdf.build.
 
 Strict rules:
 - Pure operational and ergonomic accounting WHAT only; ZERO structural equations, ZERO estimation hints.
@@ -63,13 +63,11 @@ def generate_docs(out_dir):
         Spacer(1, 3.0),
         Paragraph("1. Review Scope and Additive Risk Rate Definition", h2),
         Paragraph(
-            "1.1 Ahead of the 2027 annual workplace ergonomics inspection in Gothenburg, Lindholmen Precision "
+            "1.1 Ahead of the 2027 annual workplace ergonomics review in Gothenburg, Lindholmen Precision "
             "Assembly AB evaluates all seven active precision electromechanical assembly cells (VALV-01, PUMP-02, "
             "ACTU-03, GEAR-04, SENS-05, HYDR-06, and SEAL-07) for the twelve-month period from 1 January 2027 "
-            "through 31 December 2027 (365 calendar days). Only approved 2027 capital ergonomics projects "
-            "(plan_status = APPROVED_2027) enter the 2027 baseline; preliminary earlier capital drafts (DRAFT_2026), "
-            "plant utility telemetry, facility energy audits, and outbound warehouse freight records lie outside "
-            "the scope of workstation ergonomic designations.",
+            "through 31 December 2027 (365 calendar days). Only formally approved 2027 capital ergonomics "
+            "schedules enter the 2027 operating baseline; superseded 2026 preliminary drafts are excluded.",
             body,
         ),
         Paragraph(
@@ -102,7 +100,7 @@ def generate_docs(out_dir):
             "tooling incidents on cell c per thousand planned 2027 operator-hours.",
             body,
         ),
-        Paragraph("2. Mandatory Workstation Redesign Threshold and Inspection Filing", h2),
+        Paragraph("2. Mandatory Workstation Redesign Threshold and Filing Requirements", h2),
         Paragraph(
             "2.1 Under internal compliance standard LPA-ERG-2027, an assembly cell is designated for "
             "<b>Mandatory Workstation Redesign</b> if its projected 2027 Total Ergonomic Risk Rate is "
@@ -117,7 +115,7 @@ def generate_docs(out_dir):
         ], [56, 62, 58], cell, hdr),
         Spacer(1, 3.0),
         Paragraph(
-            "2.2 The inspection workbook must document each cell's projected 2027 musculoskeletal overexertion rate, "
+            "2.2 The review workbook must document each cell's projected 2027 musculoskeletal overexertion rate, "
             "cognitive assembly error rate, hand-arm tooling incident rate, combined total ergonomic risk rate, "
             "margin relative to the 20.00 redesign threshold, and resulting designation, together with supporting "
             "reconciliation against 2024-2026 Gothenburg operating records.",
@@ -137,7 +135,7 @@ def generate_docs(out_dir):
         producer="LibreOffice 24.2",
     )
 
-    # 2. Plant Operations Charter (authentic operational context, ZERO method hints!)
+    # 2. Plant Operations Charter (pure operational governance, ZERO method/schema hints!)
     story2 = [
         Paragraph("LINDHOLMEN PRECISION ASSEMBLY AB | OPERATIONS CHARTER LPA-OPS-2026", h2),
         Paragraph("Gothenburg Electromechanical Assembly Operations and Safety Record Governance", h1),
@@ -151,19 +149,19 @@ def generate_docs(out_dir):
             "1.1 Lindholmen Precision Assembly AB operates seven dedicated electromechanical assembly cells at its "
             "Hisingen plant in Gothenburg, building hydraulic valve blocks, axial piston pumps, linear actuators, "
             "planetary gearboxes, torque sensor harnesses, hydraulic manifolds, and high-pressure seal presses. "
-            "Full-time assembly operators work standard 8.0-hour shifts across Sweden's normal industrial working "
-            "calendar (excluding weekends and Swedish public holidays).",
+            "Assembly technicians work standard 8.0-hour shifts according to each cell's published rotating crew "
+            "schedule, excluding Swedish public holiday plant shutdowns.",
             body,
         ),
         Paragraph(
             "1.2 On 1 April 2024, Plant IT migrated all shop-floor manufacturing execution, badge-access, safety, "
             "and tooling records from legacy sequential cell identifiers (LPA-C1 through LPA-C7) to functional "
-            "equipment codes (VALV-01 through SEAL-07). First-quarter 2024 historical extracts retain the legacy "
-            "codes and map one-to-one to canonical cell identifiers via the plant crosswalk table.",
+            "equipment codes (VALV-01 through SEAL-07). Records dated prior to 1 April 2024 retain the legacy "
+            "identifiers and map one-to-one to canonical cell codes.",
             body,
         ),
         _grid([
-            ["Canonical Cell", "Legacy Q1-2024 Code", "Product Line", "Cell Supervisor"],
+            ["Canonical Cell", "Legacy Pre-Apr-2024 Code", "Product Line", "Cell Supervisor"],
             ["VALV-01", "LPA-C1", "Hydraulic Valve Block Cell", "Sami Wallin"],
             ["PUMP-02", "LPA-C2", "Axial Piston Pump Cell", "Frida Claesson"],
             ["ACTU-03", "LPA-C3", "Linear Actuator Assembly Cell", "Anneli Torstensson"],
@@ -173,30 +171,26 @@ def generate_docs(out_dir):
             ["SEAL-07", "LPA-C7", "High-Pressure Seal Press Cell", "Anneli Torstensson"],
         ], [32, 34, 62, 48], cell, hdr),
         Spacer(1, 3.0),
-        Paragraph("2. Occupational Health Intake, Qualification Registry, and Workstation Fixtures", h2),
+        Paragraph("2. Crew Shift Scheduling, Qualification Registry, and Quality Logging", h2),
         Paragraph(
-            "2.1 Every permanent and newly assigned assembly technician completes a standard Swedish occupational-health "
-            "anthropometric intake prior to shop-floor assignment, recording stature, acromial shoulder height, "
-            "elbow height, functional reach, and handedness. Workstation fixture platforms operated at baseline "
-            "nominal elevation (0 cm offset) throughout 2024-2026; approved 2027 fixture elevation adjustments "
-            "(effective 1 January 2027) are published alongside the 2027 production work-allocation schedule.",
+            "2.1 Production Control assigns each assembly cell a rotating crew shift calendar spanning multi-day "
+            "operating blocks and scheduled rest days, paired with daily part-SKU build schedules recorded in the "
+            "manufacturing execution system. Approved 2027 cell shift calendars, headcount targets, and SKU build "
+            "allocations take effect on 1 January 2027.",
             body,
         ),
         Paragraph(
-            "2.2 The Human Resources Training Office maintains a cumulative qualification register logging each "
-            "operator's initial cell certification date before first shift entry. Certification entries remain on "
-            "file as historical qualification records and are not deleted when an operator leaves the plant or "
-            "transfers out of assembly; active day-to-day attendance is captured separately by shop-floor turnstile "
-            "badge logs. Quality Assurance records assembly defects independently at end-of-line test benches.",
+            "2.2 The Human Resources Training Office maintains permanent initial cell certification records issued "
+            "prior to shop-floor entry. Daily shop-floor attendance is tracked separately through turnstile badge "
+            "systems, and Quality Assurance logs assembly defects at end-of-line test benches.",
             body,
         ),
-        Paragraph("3. Capital Ergonomics Tooling Program", h2),
+        Paragraph("3. Capital Ergonomics Tooling Fleet Governance", h2),
         Paragraph(
-            "3.1 Under the multi-year hand-arm vibration reduction program, Plant Engineering is replacing legacy "
-            "pneumatic impact wrenches with zero-reaction electric shut-off DC nutrunner systems. Historical "
-            "commissioning logs capture planned and actual handover dates across completed Gothenburg projects, "
-            "including work category, electrical safety-interlock requirements, and PLC revalidation test stages "
-            "under EU Machinery Directive compliance.",
+            "3.1 Under the 2027 hand-arm vibration modernization program (policy code REPLACE_ON_REMOVAL, effective "
+            "1 January 2027), Plant Engineering transitions legacy pneumatic impact wrenches to zero-reaction "
+            "electric shut-off DC nutrunners upon individual tool wear-out failure or overhaul removal rather "
+            "than scrapping serviceable legacy tools ahead of failure.",
             body,
         ),
     ]
@@ -259,7 +253,7 @@ def generate_docs(out_dir):
         producer="LibreOffice 24.2",
     )
 
-    print("Generated 3 ag_task5 v2 PDFs via officepdf.build.")
+    print("Generated 3 ag_task5 v3 PDFs via officepdf.build.")
 
 
 if __name__ == "__main__":

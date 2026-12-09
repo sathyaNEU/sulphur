@@ -12,11 +12,11 @@ META_PATH = os.path.join(TASK_DIR, "metadata.json")
 DESCS = {
     "LPA_Ergonomic_Safety_Standard_2027.pdf": (
         "governing_standard",
-        "Safety Standard LPA-ERG-2027 defining 2027 cell scope, additive ergonomic risk rate per 1,000 planned 2027 operator-hours, 20.00 Mandatory Workstation Redesign line, and inspection workbook requirements.",
+        "Safety Standard LPA-ERG-2027 defining 2027 cell scope, additive ergonomic risk rate per 1,000 planned 2027 operator-hours, 20.00 Mandatory Workstation Redesign line, and workbook filing requirements.",
     ),
     "LPA_Plant_Operations_Charter_2026.pdf": (
         "governing_standard",
-        "Operations Charter LPA-OPS-2026 describing Gothenburg electromechanical assembly cell organization, Q1-2024 cell code migration, occupational-health intake, qualification registry, and capital tooling program.",
+        "Operations Charter LPA-OPS-2026 describing Gothenburg assembly cell organization, Q1-2024 cell code migration, crew shift scheduling, qualification registry, and 2027 tooling fleet replacement governance.",
     ),
     "cell_code_crosswalk.csv": (
         "crosswalk_or_migration_map",
@@ -24,11 +24,7 @@ DESCS = {
     ),
     "part_sku_engineering_specs.csv": (
         "reference_register",
-        "Engineering CAD and BOM specifications for 42 electromechanical part SKUs including part mass, nominal mounting height, reach depth, nominal hourly output, and fastener count.",
-    ),
-    "operator_anthropometry_roster_2026.csv": (
-        "frame_or_roster",
-        "Occupational-health anthropometric intake roster for Gothenburg assembly technicians recording hire year, stature, acromial shoulder height, elbow height, functional reach, and handedness.",
+        "Engineering CAD and BOM specifications for 42 electromechanical part SKUs including part mass, unit dimensions, nominal hourly output, and fastener count.",
     ),
     "mes_work_order_executions_2024_2026.csv": (
         "primary_record",
@@ -50,9 +46,13 @@ DESCS = {
         "event_timeline",
         "End-of-line Quality Assurance cognitive assembly defect register from January 2024 through December 2026 recording defect date, cell, operator ID, defect type, and rework minutes.",
     ),
-    "past_tooling_retrofit_log_2022_2026.csv": (
+    "cell_tool_fleet_register_2026.csv": (
+        "frame_or_roster",
+        "Serialized Gothenburg shop-floor torque tool fleet register as of 2026-12-31 recording tool ID, assembly cell, tool generation, installation date, cumulative operating hours, station code, and active status.",
+    ),
+    "tool_overhaul_and_failure_log_2022_2026.csv": (
         "event_timeline",
-        "Completed Gothenburg plant tooling retrofit project archive from 2022 through 2026 recording work category, electrical safety-interlock requirement, PLC revalidation step count, vendor tier, planned and actual commissioning dates, and capex.",
+        "Maintenance overhaul and removal log for pneumatic impact wrenches installed from 2022 onward and removed through December 2026 recording removal ID, tool ID, cell, installation date, removal date, removal reason, and cumulative hours at removal.",
     ),
     "cell_tooling_exposure_2024_2026.csv": (
         "second_grain_source",
@@ -64,11 +64,11 @@ DESCS = {
     ),
     "production_schedule_and_staffing_2027.xlsx": (
         "schedule_or_plan",
-        "2027 Gothenburg plant production plan specifying cell planned operator-hours, 2027 staffing seat targets, workstation fixture height offsets effective 2027-01-01, and operator-to-SKU work allocations.",
+        "2027 Gothenburg plant production plan specifying cell planned operator-hours, 2027 staffing seat targets, approved 2027 crew shift calendars, and daily SKU build mixes.",
     ),
     "capital_ergonomics_plan_2027.xlsx": (
         "schedule_or_plan",
-        "2027 capital ergonomics tooling retrofit schedule holding seven APPROVED_2027 baseline and DC nutrunner retrofit records alongside three superseded DRAFT_2026 preliminary rows.",
+        "2027 capital ergonomics tooling modernization plan holding seven APPROVED_2027 cell tooling policy rows alongside three superseded DRAFT_2026 preliminary schedules.",
     ),
     "plant_compressed_air_telemetry_2026.csv": (
         "unused_distractor",
@@ -96,14 +96,14 @@ def write_metadata():
             "role": role,
             "size_bytes": len(raw),
             "sha256": hashlib.sha256(raw).hexdigest(),
-            "source": "Synthetic deterministic simulation (ag_task5 v2 generator, seed 1547)",
+            "source": "Synthetic deterministic simulation (ag_task5 v3 generator, seed 1619)",
             "pull_date": "2026-12-31",
             "license": "Synthetic benchmark data (CC0-1.0)",
             "description": desc,
         })
     payload = {
         "task": "ag_task5",
-        "architecture": "v2",
+        "architecture": "v3",
         "organization": "Lindholmen Precision Assembly AB",
         "country": "Sweden",
         "currency": "SEK",

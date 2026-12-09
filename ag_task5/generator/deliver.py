@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build realistic analyst-grade golden workbook lpa_ergonomic_redesign_2027.xlsx and golden.zip for ag_task5 v2."""
+"""Build realistic analyst-grade golden workbook lpa_ergonomic_redesign_2027.xlsx and golden.zip for ag_task5 v3."""
 import datetime as dt
 import json
 import os
@@ -95,27 +95,30 @@ def build_golden():
     fp = fig["fitted_params"]
     fal = fig["falsification"]
     ctrl = fig["controls"]
+    red_list = fig["redesign_cells"]
+    mon_list = fig["monitoring_cells"]
+    red_txt = ", ".join(red_list[:-1]) + f", and {red_list[-1]}"
+    mon_txt = ", ".join(mon_list[:-1]) + f", and {mon_list[-1]}"
 
     os.makedirs(GOLDEN_DIR, exist_ok=True)
     wb = openpyxl.Workbook()
 
     # =========================================================================
-    # Sheet 1: Executive_Summary (decision call + live formulas linked to Cell_Designations_2027 + chart)
+    # Sheet 1: Executive_Summary
     # =========================================================================
     ws1 = wb.active
     ws1.title = "Executive_Summary"
     _banner(
         ws1,
-        "Designate PUMP-02, VALV-01, SEAL-07, and ACTU-03 for Mandatory Workstation Redesign",
-        "Lindholmen Precision Assembly AB | 2027 Gothenburg Workplace Ergonomics Inspection Filing (Standard LPA-ERG-2027)",
+        f"Designate {red_txt} for Mandatory Workstation Redesign",
+        "Lindholmen Precision Assembly AB | 2027 Gothenburg Workplace Ergonomics Review (Standard LPA-ERG-2027)",
     )
     ws1["A3"] = (
-        "Recommendation: Designate PUMP-02, VALV-01, SEAL-07, and ACTU-03 for Mandatory Workstation Redesign (>= 20.00 events "
-        "per 1,000 planned 2027 operator-hours) and retain SENS-05, GEAR-04, and HYDR-06 on Routine Ergonomic Monitoring."
+        f"Recommendation: Designate {red_txt} for Mandatory Workstation Redesign (>= 20.00 events per 1,000 planned "
+        f"2027 operator-hours) and retain {mon_txt} on Routine Ergonomic Monitoring."
     )
     ws1["A3"].font = Font(name="Calibri", size=10, bold=True, color=INK)
 
-    # KPI control row
     ws1["A4"] = "Redesign Threshold (per 1,000 hrs)"
     ws1["B4"] = float(fig["threshold_rate"])
     ws1["B4"].number_format = "0.00"
@@ -154,14 +157,12 @@ def build_golden():
         ws1.cell(row=r, column=9, value=f'=IF(F{r}>=G{r},"Mandatory Workstation Redesign","Routine Ergonomic Monitoring")')
         ws1.cell(row=r, column=10, value=f"=F{r}*Cell_Designations_2027!C{src_r}/1000")
         _style_data_row(ws1, r, len(hdr1), {3: "0.00", 4: "0.00", 5: "0.00", 6: "0.00", 7: "0.00", 8: "+0.00;-0.00;0.00", 10: "#,##0.0"})
-        # Highlight designation cell
         des_cell = ws1.cell(row=r, column=9)
         is_red = cells[c]["designation"] == "Mandatory Workstation Redesign"
         des_cell.fill = PatternFill("solid", fgColor=RED_BG if is_red else GRN_BG)
         des_cell.font = Font(name="Calibri", size=10, bold=True, color=RED_FG if is_red else GRN_FG)
         des_cell.alignment = Alignment(horizontal="center", vertical="center")
 
-    # Plant weighted-average / total row
     r_tot = 14
     ws1.cell(row=r_tot, column=1, value="PLANT-ALL")
     ws1.cell(row=r_tot, column=2, value="Gothenburg Plant Hours-Weighted Average / Total")
@@ -175,7 +176,6 @@ def build_golden():
     ws1.cell(row=r_tot, column=10, value="=SUM(J7:J13)")
     _style_data_row(ws1, r_tot, len(hdr1), {3: "0.00", 4: "0.00", 5: "0.00", 6: "0.00", 7: "0.00", 8: "+0.00;-0.00;0.00", 10: "#,##0.0"}, is_total=True)
 
-    # Stacked bar chart decomposing 2027 ergonomic risk by independent step
     chart = BarChart()
     chart.type = "col"
     chart.grouping = "stacked"
@@ -194,13 +194,13 @@ def build_golden():
     _page_setup(ws1, "A7")
 
     # =========================================================================
-    # Sheet 2: Cell_Designations_2027 (master linked reconciliation across S1, S2, S3)
+    # Sheet 2: Cell_Designations_2027
     # =========================================================================
     ws2 = wb.create_sheet("Cell_Designations_2027")
     _banner(
         ws2,
         "2027 Gothenburg Assembly Cell Ergonomic Risk Reconciliation and Uncertainty Bands",
-        "All rates linked live to independent step sheets S1_MSD_Overhead_Torque, S2_Cognitive_Attrition, and S3_Tooling_Slippage",
+        "All rates linked live to independent step sheets S1_MSD_Fatigue_Carryover, S2_Cognitive_Attrition, and S3_Tooling_Weibull",
     )
     hdr2 = [
         "Cell ID", "Assembly Cell Name", "Planned 2027 Operator-Hours",
@@ -218,9 +218,9 @@ def build_golden():
         ws2.cell(row=r, column=1, value=c)
         ws2.cell(row=r, column=2, value=rec["cell_name"])
         ws2.cell(row=r, column=3, value=rec["planned_hours_2027"])
-        ws2.cell(row=r, column=4, value=f"=S1_MSD_Overhead_Torque!I{r}")
+        ws2.cell(row=r, column=4, value=f"=S1_MSD_Fatigue_Carryover!I{r}")
         ws2.cell(row=r, column=5, value=f"=S2_Cognitive_Attrition!G{r}")
-        ws2.cell(row=r, column=6, value=f"=S3_Tooling_Slippage!I{r}")
+        ws2.cell(row=r, column=6, value=f"=S3_Tooling_Weibull!I{r}")
         ws2.cell(row=r, column=7, value=f"=SUM(D{r}:F{r})")
         ws2.cell(row=r, column=8, value=rec["total_band"][0])
         ws2.cell(row=r, column=9, value=rec["total_band"][1])
@@ -254,32 +254,33 @@ def build_golden():
     _page_setup(ws2, "A6")
 
     # =========================================================================
-    # Sheet 3: S1_MSD_Overhead_Torque (Step 1 exact live Poisson hazard formula!)
+    # Sheet 3: S1_MSD_Fatigue_Carryover (exact linear expectation formula in col I!)
     # =========================================================================
-    ws3 = wb.create_sheet("S1_MSD_Overhead_Torque")
+    ws3 = wb.create_sheet("S1_MSD_Fatigue_Carryover")
     _banner(
         ws3,
-        "Independent Step 1: 2027 Musculoskeletal Overexertion Rate via Individual Operator-SKU Overhead Torque",
-        f"Poisson MLE fitted on {ctrl['mes_clean_rows']:,} clean MES work orders and {ctrl['ehs_incident_rows']:,} EHS MSD incidents (2024-2026)",
+        "Independent Step 1: 2027 Musculoskeletal Overexertion Rate via Multi-Day Fatigue Carryover",
+        f"Profiled exponential-recovery Poisson MLE on {ctrl['mes_clean_rows']:,} clean MES work orders, {ctrl['badge_clean_rows']:,} badge shifts, and {ctrl['ehs_incident_rows']:,} EHS MSD incidents (2024-2026)",
     )
-    ws3["A4"] = "Fitted Base Rate (beta_0)"
+    ws3["A4"] = "Base Rate (beta_0)"
     ws3["B4"] = fp["s1"]["beta_0"]
-    ws3["C4"] = "Neutral Mass Slope (beta_m)"
-    ws3["D4"] = fp["s1"]["beta_m"]
-    ws3["E4"] = "Overhead Torque Slope (beta_t)"
-    ws3["F4"] = fp["s1"]["beta_t"]
-    for col_l in ("B", "D", "F"):
-        ws3[f"{col_l}4"].number_format = "0.0000"
+    ws3["C4"] = "Daily Mass Slope (beta_w)"
+    ws3["D4"] = fp["s1"]["beta_w"]
+    ws3["E4"] = "Fatigue^2 Slope (beta_f2)"
+    ws3["F4"] = fp["s1"]["beta_f2"]
+    ws3["G4"] = "Recovery Tau (days)"
+    ws3["H4"] = fp["s1"]["tau_days"]
+    for col_l, nf in (("B", "0.0000"), ("D", "0.0000"), ("F", "0.0000"), ("H", "0.00")):
+        ws3[f"{col_l}4"].number_format = nf
         ws3[f"{col_l}4"].font = Font(name="Calibri", size=10, bold=True, color=NAVY)
-    for col_l in ("A", "C", "E"):
+    for col_l in ("A", "C", "E", "G"):
         ws3[f"{col_l}4"].font = Font(name="Calibri", size=9, bold=True, color=MUTED)
 
     hdr3 = [
-        "Cell ID", "Assembly Cell Name", "2027 Fixture Offset (cm)",
-        "Mean Eff. Mount Height (cm)", "Mean Operator Shoulder (cm)",
-        "Mean Neutral Mass Load", "Mean Paired Overhead Torque",
+        "Cell ID", "Assembly Cell Name", "2027 Rotation Pattern", "2027 Workdays",
+        "Daily Lifted Tonnes (w)", "Mean Pre-Shift Fatigue (F_pre)", "Mean Squared Fatigue (F_pre^2)",
         "Trailing 2026 MSD Rate", "Projected 2027 MSD Rate",
-        "Band Low", "Band High", "Mass-Only GLM (Rigorous)", "Expected 2027 MSD Events",
+        "Band Low", "Band High", "Static-Mass GLM (Rigorous)", "Expected 2027 MSD Events",
     ]
     for ci, htxt in enumerate(hdr3, 1):
         ws3.cell(row=5, column=ci, value=htxt)
@@ -290,20 +291,20 @@ def build_golden():
         rec = cells[c]
         ws3.cell(row=r, column=1, value=c)
         ws3.cell(row=r, column=2, value=rec["cell_name"])
-        ws3.cell(row=r, column=3, value=rec["fixture_offset_2027_cm"])
-        ws3.cell(row=r, column=4, value=rec["mean_eff_mount_cm_2027"])
-        ws3.cell(row=r, column=5, value=rec["mean_shoulder_cm_2027"])
-        ws3.cell(row=r, column=6, value=rec["mean_mass_load_2027"])
-        ws3.cell(row=r, column=7, value=rec["mean_ovh_torque_2027"])
+        ws3.cell(row=r, column=3, value=rec["planned_rotation_2027"])
+        ws3.cell(row=r, column=4, value=rec["planned_workdays_2027"])
+        ws3.cell(row=r, column=5, value=rec["daily_tonnes_2027"])
+        ws3.cell(row=r, column=6, value=rec["mean_f_pre_2027"])
+        ws3.cell(row=r, column=7, value=rec["mean_f_pre_sq_2027"])
         ws3.cell(row=r, column=8, value=rec["direct_s1"])
-        # Exact linear expectation of Poisson hazard: b0 + bm * mean(mass_load) + bt * mean(ovh_torque)!
-        ws3.cell(row=r, column=9, value=f"=$B$4+$D$4*F{r}+$F$4*G{r}")
+        # Exact analytical expectation: beta_0 + beta_w * w + beta_f2 * mean(F_pre^2)
+        ws3.cell(row=r, column=9, value=f"=$B$4+$D$4*E{r}+$F$4*G{r}")
         ws3.cell(row=r, column=10, value=rec["s1_band"][0])
         ws3.cell(row=r, column=11, value=rec["s1_band"][1])
         ws3.cell(row=r, column=12, value=rec["rigorous_s1"])
         ws3.cell(row=r, column=13, value=f"=I{r}*Cell_Designations_2027!C{r}/1000")
         _style_data_row(ws3, r, len(hdr3), {
-            3: "+0.0;-0.0;0.0", 4: "0.0", 5: "0.0", 6: "0.000", 7: "0.00",
+            4: "#,##0", 5: "0.000", 6: "0.000", 7: "0.0000",
             8: "0.00", 9: "0.00", 10: "0.00", 11: "0.00", 12: "0.00", 13: "#,##0.0",
         })
     ws3.cell(row=13, column=1, value="TOTAL / WTD")
@@ -311,11 +312,11 @@ def build_golden():
     ws3.cell(row=13, column=9, value="=SUMPRODUCT(I6:I12,Cell_Designations_2027!C6:C12)/SUM(Cell_Designations_2027!C6:C12)")
     ws3.cell(row=13, column=13, value="=SUM(M6:M12)")
     _style_data_row(ws3, 13, len(hdr3), {9: "0.00", 13: "#,##0.0"}, is_total=True)
-    _set_widths(ws3, [13, 30, 14, 15, 15, 14, 15, 14, 14, 11, 11, 14, 15])
+    _set_widths(ws3, [13, 30, 16, 13, 15, 16, 16, 14, 14, 11, 11, 14, 15])
     _page_setup(ws3, "A6")
 
     # =========================================================================
-    # Sheet 4: S2_Cognitive_Attrition (Step 2 attrition + learning curve)
+    # Sheet 4: S2_Cognitive_Attrition
     # =========================================================================
     ws4 = wb.create_sheet("S2_Cognitive_Attrition")
     _banner(
@@ -378,35 +379,33 @@ def build_golden():
     _page_setup(ws4, "A6")
 
     # =========================================================================
-    # Sheet 5: S3_Tooling_Slippage (Step 3 exact live commissioning slippage & hazard blend!)
+    # Sheet 5: S3_Tooling_Weibull (live blended hazard formula in col I!)
     # =========================================================================
-    ws5 = wb.create_sheet("S3_Tooling_Slippage")
+    ws5 = wb.create_sheet("S3_Tooling_Weibull")
     _banner(
         ws5,
-        "Independent Step 3: 2027 Hand-Arm Tooling Vibration Rate via Interlock x PLC Commissioning Slippage",
-        f"Fitted on {ctrl['retrofit_rows']} completed retrofits (2022-2026) and {ctrl['vib_incident_rows']:,} vibration incidents ({ctrl['draft_projects_dropped']} DRAFT_2026 rows dropped)",
+        "Independent Step 3: 2027 Hand-Arm Tooling Incident Rate via Right-Censored Weibull Wear-Out Conversion",
+        f"Fitted on {ctrl['tool_removal_rows']} completed removals (2022-2026), {ctrl['fleet_legacy_tools']} right-censored active legacy tools, and {ctrl['vib_incident_rows']:,} vibration incidents ({ctrl['draft_projects_dropped']} DRAFT_2026 rows dropped)",
     )
     ws5["A4"] = "Legacy Pneumatic Rate"
     ws5["B4"] = fp["s3"]["r_legacy"]
     ws5["C4"] = "DC Nutrunner Rate"
     ws5["D4"] = fp["s3"]["r_dc"]
-    ws5["E4"] = "Slip Intercept / Interlock"
-    ws5["F4"] = fp["s3"]["coef_intercept"]
-    ws5["G4"] = fp["s3"]["coef_interlock"]
-    ws5["H4"] = "PLC / Interlock*PLC"
-    ws5["I4"] = fp["s3"]["coef_plc"]
-    ws5["J4"] = fp["s3"]["coef_interlock_plc"]
-    for col_l, nf in (("B", "0.00"), ("D", "0.00"), ("F", "0.0000"), ("G", "0.0000"), ("I", "0.0000"), ("J", "0.0000")):
+    ws5["E4"] = "Weibull Shape (k)"
+    ws5["F4"] = fp["s3"]["weibull_k"]
+    ws5["G4"] = "Weibull Scale (eta hrs)"
+    ws5["H4"] = fp["s3"]["weibull_eta"]
+    for col_l, nf in (("B", "0.000"), ("D", "0.000"), ("F", "0.000"), ("H", "#,##0.0")):
         ws5[f"{col_l}4"].number_format = nf
         ws5[f"{col_l}4"].font = Font(name="Calibri", size=10, bold=True, color=NAVY)
-    for col_l in ("A", "C", "E", "H"):
+    for col_l in ("A", "C", "E", "G"):
         ws5[f"{col_l}4"].font = Font(name="Calibri", size=9, bold=True, color=MUTED)
 
     hdr5 = [
-        "Cell ID", "Assembly Cell Name", "Approved 2027 Work Type", "Safety Interlock",
-        "PLC Valid. Steps", "Planned Comm. Date", "Fitted Slip (Months)",
-        "2027 Legacy Tool Share", "Projected 2027 Tool Vib Rate",
-        "Band Low", "Band High", "Scheduled Date Rate (Direct)", "Plant-Mean Slip Rate (Rigorous)",
+        "Cell ID", "Assembly Cell Name", "Approved 2027 Policy", "2027 Duty (hrs/tool)",
+        "Legacy Tools Dec-26", "DC Tools Dec-26", "Mean Legacy Age Dec-26 (hrs)",
+        "2027 Legacy Exposure Share", "Projected 2027 Tool Vib Rate",
+        "Band Low", "Band High", "Trailing 2026 Rate (Direct)", "Const-Hazard Rate (Rigorous)",
     ]
     for ci, htxt in enumerate(hdr5, 1):
         ws5.cell(row=5, column=ci, value=htxt)
@@ -415,76 +414,71 @@ def build_golden():
     for i, c in enumerate(order):
         r = 6 + i
         rec = cells[c]
-        is_ret = rec["s3_work_type"] != "NO_TOOL_CHANGE"
         ws5.cell(row=r, column=1, value=c)
         ws5.cell(row=r, column=2, value=rec["cell_name"])
-        ws5.cell(row=r, column=3, value=rec["s3_work_type"])
-        ws5.cell(row=r, column=4, value=rec["s3_interlock"])
-        ws5.cell(row=r, column=5, value=rec["s3_plc_steps"])
-        ws5.cell(row=r, column=6, value=rec["s3_planned_date"])
-        if is_ret:
-            ws5.cell(row=r, column=7, value=f"=$F$4+$G$4*D{r}+$I$4*E{r}+$J$4*D{r}*E{r}")
-            # Planned day of year: DATEVALUE(F_r) - DATE(2027,1,1) + 1
-            ws5.cell(row=r, column=8, value=f"=MIN(1,MAX(0,(DATEVALUE(F{r})-DATE(2027,1,1)+1+G{r}*30.4375)/365))")
-        else:
-            ws5.cell(row=r, column=7, value=0.0)
-            ws5.cell(row=r, column=8, value=rec["s3_legacy_share_2027"])
-        # Exact blended hazard formula!
+        ws5.cell(row=r, column=3, value=rec["s3_policy"])
+        ws5.cell(row=r, column=4, value=rec["s3_duty_2027"])
+        ws5.cell(row=r, column=5, value=rec["s3_legacy_tools_dec26"])
+        ws5.cell(row=r, column=6, value=rec["s3_dc_tools_dec26"])
+        ws5.cell(row=r, column=7, value=rec["s3_mean_legacy_u0_dec26"])
+        ws5.cell(row=r, column=8, value=rec["s3_legacy_share_2027"])
         ws5.cell(row=r, column=9, value=f"=H{r}*$B$4+(1-H{r})*$D$4")
         ws5.cell(row=r, column=10, value=rec["s3_band"][0])
         ws5.cell(row=r, column=11, value=rec["s3_band"][1])
         ws5.cell(row=r, column=12, value=rec["direct_s3"])
         ws5.cell(row=r, column=13, value=rec["rigorous_s3"])
         _style_data_row(ws5, r, len(hdr5), {
-            4: "0", 5: "0", 7: "0.00", 8: "0.0%", 9: "0.00",
+            4: "#,##0", 5: "#,##0", 6: "#,##0", 7: "#,##0.0", 8: "0.0%", 9: "0.00",
             10: "0.00", 11: "0.00", 12: "0.00", 13: "0.00",
         })
     ws5.cell(row=13, column=1, value="TOTAL / WTD")
     ws5.cell(row=13, column=2, value="Gothenburg Plant")
+    ws5.cell(row=13, column=5, value="=SUM(E6:E12)")
+    ws5.cell(row=13, column=6, value="=SUM(F6:F12)")
     ws5.cell(row=13, column=9, value="=SUMPRODUCT(I6:I12,Cell_Designations_2027!C6:C12)/SUM(Cell_Designations_2027!C6:C12)")
-    _style_data_row(ws5, 13, len(hdr5), {9: "0.00"}, is_total=True)
-    _set_widths(ws5, [13, 30, 20, 11, 11, 14, 12, 13, 14, 11, 11, 14, 15])
+    _style_data_row(ws5, 13, len(hdr5), {5: "#,##0", 6: "#,##0", 9: "0.00"}, is_total=True)
+    _set_widths(ws5, [13, 30, 21, 14, 13, 12, 16, 15, 15, 11, 11, 14, 15])
     _page_setup(ws5, "A6")
 
     # =========================================================================
-    # Sheet 6: Falsification_2026 (native-unit 2026 held-out model selection F1-F3)
+    # Sheet 6: Falsification_2026
     # =========================================================================
     ws6 = wb.create_sheet("Falsification_2026")
     _banner(
         ws6,
         "Native-Unit 2026 Held-Out Falsification Diagnostics (Zero 2027 Outcomes Observed)",
-        "Models trained strictly on 2024-2025 (and 2022-2025 retrofits) evaluated out-of-time on 2026 actuals",
+        "Models trained strictly through 2025-12-31 evaluated out-of-time on 2026 Gothenburg actuals",
     )
     hdr6 = [
-        "Model / Route", "F1: 2026 Cell x Stature MSD MAE (/1k hrs)", "F2: 2026 Cell Cog Error MAE (/1k hrs)",
-        "F3: 2026 Retrofit Slippage RMSE (mo)", "Composite Error Ratio (vs Golden)", "Model Selection Verdict",
+        "Model / Route", "F1: 2026 Cell x Prior-Load MSD MAE (/1k hrs)", "F2: 2026 Cell Cog Error MAE (/1k hrs)",
+        "F3: 2026 Age-Quartile Tool Removal RMSE", "Composite Error Ratio (vs Golden)", "Model Selection Verdict",
     ]
     for ci, htxt in enumerate(hdr6, 1):
         ws6.cell(row=5, column=ci, value=htxt)
     _hdr_style(ws6, 5, len(hdr6))
 
     route_labels = [
-        ("golden", "Golden Paired-Torque + Survivor-Attrition + Interlock-Slippage"),
-        ("cutoff", "Cutoff Route (Heavy-Mass Cutoff + Static Roster + Flat 6-mo Slip)"),
-        ("ofs", "Single-Fact Shortcuts (Cell-Avg Overhang + Pooled Attrition + Work-Type Slip)"),
-        ("rigorous", "Rigorous Standard Route (Mass-Only GLM + Zero-Attrition Aging + Plant-Mean Slip)"),
-        ("direct", "Direct Trailing Route (2026 Trailing EHS/QA Rates + Scheduled 2027 Dates)"),
-        ("over", "Over-Corrected Generous Route (Mount>142cm + Max Attrition + No 2027 Retrofit)"),
+        ("golden", "Golden Fatigue-Carryover + Survivor-Attrition + Right-Censored Weibull"),
+        ("cutoff", "Cutoff Route (Streak>=4 Cutoff + Novice Cutoff + Mean-Fail-Hours Cutoff)"),
+        ("ofs", "Single-Fact Shortcuts (Unweighted Streak + Pooled Attrition + Uncensored Weibull)"),
+        ("rigorous", "Rigorous Standard Route (Static-Mass GLM + Zero-Attrition Aging + Const-Hazard Exp)"),
+        ("direct", "Direct Trailing Route (2026 Trailing EHS/QA/Vibration Rates)"),
+        ("over", "Over-Corrected Generous Route (Peak Heavy MSD + Max Attrition + Instant DC Scrap)"),
     ]
     for i, (rk, rlab) in enumerate(route_labels):
         r = 6 + i
         ws6.cell(row=r, column=1, value=rlab)
         ws6.cell(row=r, column=2, value=fal["f1_mae"][rk])
         ws6.cell(row=r, column=3, value=fal["f2_mae"][rk])
-        ws6.cell(row=r, column=4, value=fal["f3_rmse_mo"][rk])
+        ws6.cell(row=r, column=4, value=fal["f3_rmse"][rk])
         ws6.cell(row=r, column=5, value=f"=((B{r}/$B$6)+(C{r}/$C$6)+(D{r}/$D$6))/3")
         ws6.cell(row=r, column=6, value=f'=IF(E{r}<=1.5,"Selected - Passes All 3 Checks","Rejected - Fails Held-Out 2026 Checks")')
-        _style_data_row(ws6, r, len(hdr6), {2: "0.00", 3: "0.00", 4: "0.00", 5: "0.00\"x\""}, is_total=(rk == "golden"))
-    _set_widths(ws6, [58, 22, 22, 22, 18, 34])
+        _style_data_row(ws6, r, len(hdr6), {2: "0.00", 3: "0.00", 4: "0.000", 5: "0.00\"x\""}, is_total=(rk == "golden"))
+    _set_widths(ws6, [60, 22, 22, 22, 18, 34])
     _page_setup(ws6, "A6")
 
     # =========================================================================
-    # Sheet 7: Sensitivity_Variants (all blind cross-specification variants -> 0 flips!)
+    # Sheet 7: Sensitivity_Variants
     # =========================================================================
     ws7 = wb.create_sheet("Sensitivity_Variants")
     _banner(
@@ -497,7 +491,6 @@ def build_golden():
         ws7.cell(row=5, column=ci, value=htxt)
     _hdr_style(ws7, 5, len(hdr7))
 
-    # Row 6 = Golden reference
     ws7.cell(row=6, column=1, value="GOLDEN_BASE")
     for j, c in enumerate(order, 2):
         ws7.cell(row=6, column=j, value=f"=Cell_Designations_2027!G{4+j}")
