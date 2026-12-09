@@ -33,12 +33,12 @@ both step 2 figures (Calder Mount 25.68, Hobart Green 22.08 against 38.41 and 18
 homes 4720, tenancies 23267, voids 17317, certificates 9597, works 6550; sigma^2 20.02 from 2088 clean pairs
 estate           truth golden      family |     S1     S2   both direct | S1over S2over
 Tanyard           54.5   55.0  54.2.. 55.3 |   52.4   55.6   53.0   65.0 |   58.6   68.2
-Linnet Rise       17.5   17.3  17.2.. 17.8 |   22.5   17.5   22.9   27.9 |    0.0   21.4
-Ferrier Fields    23.8   23.6  23.3.. 23.9 |   26.8   22.6   25.7   31.4 |    1.6   27.5
-Calder Mount      15.0   17.1  16.9.. 17.3 |   18.4   22.4   24.2   30.6 |   14.9   28.3
+Linnet Rise       17.5   17.3  17.2.. 18.2 |   22.5   17.5   22.9   27.9 |    0.0   21.4
+Ferrier Fields    23.8   23.6  21.3.. 23.9 |   26.8   22.6   25.7   31.4 |    1.6   27.5
+Calder Mount      15.0   17.1  16.9.. 18.3 |   18.4   22.4   24.2   30.6 |   14.9   28.3
 Hobart Green       0.0    0.1   0.0..  0.1 |    1.6    0.1    1.5    1.9 |    0.0    0.1
-Mossgate          23.2   23.4  23.2.. 23.5 |   23.4   23.7   23.5   33.6 |   23.5   33.9
-Ravel Court       15.9   17.4  17.2.. 17.6 |   19.6   17.7   20.1   24.7 |   12.8   21.7
+Mossgate          23.2   23.4  23.2.. 24.0 |   23.4   23.7   23.5   33.6 |   23.5   33.9
+Ravel Court       15.9   17.4  16.8.. 17.6 |   19.6   17.7   20.1   24.7 |   12.8   21.7
 run routes:
   generous                      50.5  25.4  27.8  24.1   3.3  23.7  21.5
   generous:start-age            51.0  25.8  28.1  22.7   3.4  23.3  21.7
@@ -55,8 +55,8 @@ run routes:
   cutoff:k3-L5                  44.2  12.2  15.4  12.1   0.1  16.6  12.9
   cutoff:k3-L10                 44.8  12.5  15.7  12.2   0.2  18.0  13.1
 one-fact members: S1 53.9 21.7 26.4 17.8 0.6 23.9 19.8 | S2 56.1 17.8 22.9 21.1 0.1 23.3 17.8
-  below_linnet     golden  28.39 family  28.18.. 28.98 | rigorous 35.2 generous 38.6 calibrated 35.7 hedge 35.2 cutoff 18.9
-  below_ferrier    golden  39.57 family  39.17.. 39.89 | rigorous 43.0 generous 44.5 calibrated 43.6 hedge 43.0 cutoff 24.6
+  below_linnet     golden  28.39 family  28.18.. 29.61 | rigorous 35.2 generous 38.6 calibrated 35.7 hedge 35.2 cutoff 18.9
+  below_ferrier    golden  39.57 family  34.19.. 39.89 | rigorous 43.0 generous 44.5 calibrated 43.6 hedge 43.0 cutoff 24.6
   empty_calder     golden  38.41 family  37.61.. 38.62 | rigorous 25.7 generous 21.4 calibrated 36.9 hedge 39.4 cutoff 35.0
   empty_hobart     golden  18.57 family  18.26.. 18.88 | rigorous 22.1 generous 22.4 calibrated 21.4 hedge 35.1 cutoff 22.9
   works_ravel      golden   4.29 family   4.29..  4.29 | rigorous 4.3 generous 4.3 calibrated 4.3 hedge 4.3 cutoff 4.3
@@ -64,12 +64,12 @@ one-fact members: S1 53.9 21.7 26.4 17.8 0.6 23.9 19.8 | S2 56.1 17.8 22.9 21.1 
 falsification: observed 25.5, golden 26.8, rivals {'face value': 0.0, 'flat prior': 20.774192978237277}
 | Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
 |---|---|---|---|---|---|---|---|
-| Calder Mount | 20 | 17.12 | 0.204 | 24.24 | 30.62 | 22.75 | S2 |
-| Ferrier Fields | 20 | 23.55 | 0.321 | 25.75 | 31.36 | 26.03 | forced |
-| Hobart Green | 20 | 0.1172 | 0.0879 | 1.465 | 1.852 | 1.485 | forced |
-| Linnet Rise | 20 | 17.33 | 0.441 | 22.93 | 27.89 | 23.26 | S1 |
-| Mossgate | 20 | 23.42 | 0.213 | 23.49 | 33.57 | 23.09 | forced |
-| Ravel Court | 20 | 17.41 | 0.172 | 20.1 | 24.66 | 20.28 | forced |
+| Calder Mount | 20 | 17.12 | 1.18 | 24.24 | 30.62 | 22.75 | S2 |
+| Ferrier Fields | 20 | 23.55 | 2.28 | 25.75 | 31.36 | 26.03 | forced |
+| Hobart Green | 20 | 0.1172 | 0.117 | 1.465 | 1.852 | 1.485 | forced |
+| Linnet Rise | 20 | 17.33 | 0.842 | 22.93 | 27.89 | 23.26 | S1 |
+| Mossgate | 20 | 23.42 | 0.579 | 23.49 | 33.57 | 23.09 | forced |
+| Ravel Court | 20 | 17.41 | 0.592 | 20.1 | 24.66 | 20.28 | forced |
 | Tanyard | 20 | 55.04 | 0.806 | 52.95 | 65 | 53.5 | forced |
 
 | Run route | Call | Calder Mount | Ferrier Fields | Hobart Green | Linnet Rise | Mossgate | Ravel Court | Tanyard |
@@ -81,8 +81,8 @@ falsification: observed 25.5, golden 26.8, rivals {'face value': 0.0, 'flat prio
 
 | Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | Reflex route |
 |---|---|---|---|---|---|---|
-| below_ferrier | step1 | 39.57 | 38.99 to 40.07 | moves | - | lost |
-| below_linnet | step1 | 28.39 | 27.97 to 29.19 | moves | - | lost |
+| below_ferrier | step1 | 39.57 | 32.76 to 41.32 | moves | - | lost |
+| below_linnet | step1 | 28.39 | 27.82 to 29.97 | moves | - | lost |
 | empty_calder | step2 | 38.41 | 37.35 to 38.87 | - | moves | lost |
 | empty_hobart | step2 | 18.57 | 18.11 to 19.03 | - | moves | lost |
 | works_mossgate | step3 | 1.967 | exact | - | - | earned |
@@ -109,11 +109,11 @@ falsification: observed 25.5, golden 26.8, rivals {'face value': 0.0, 'flat prio
 
 PASS  shape                                    7 members, 2 stumps (two or more of each)
 PASS  golden files the truth's call            golden (0, 1, 0, 0, 1, 0, 1), truth (0, 1, 0, 0, 1, 0, 1)
-PASS  variant battery                          29 variants, the call holds under every one
+PASS  variant battery                          37 variants, the call holds under every one
 PASS  lattice complete                         every stump alone, all together, all but one
 PASS  reflex route misses the call             open members: Calder Mount, Linnet Rise, Ravel Court
-PASS  stump S1                                 dropped alone moves its member Linnet Rise (worth 5.18, 11.7 times the family's spread 0.441); fixed alone on the reflex route still misses
-PASS  stump S2                                 dropped alone moves its member Calder Mount (worth 5.25, 25.7 times the family's spread 0.204); fixed alone on the reflex route still misses
+PASS  stump S1                                 dropped alone moves its member Linnet Rise (worth 5.18, 6.2 times the family's spread 0.842); fixed alone on the reflex route still misses
+PASS  stump S2                                 dropped alone moves its member Calder Mount (worth 5.25, 4.4 times the family's spread 1.18); fixed alone on the reflex route still misses
 PASS  no easier route on an open member        the direct and the rigorous standard routes land wrong on every open member
 PASS  distinct wrong answers                   3 distinct wrong calls across the lattice, 2 among the single drops
 PASS  falsification check                      golden off by 1.3; rivals off by face value 25.5, flat prior 4.7
@@ -138,7 +138,7 @@ PASS  the calibrated route on the v6 rubric    it earns 44 (45 or under; built a
 PASS  the cutoff route on the v6 rubric        it earns 30 (45 or under; built against the strongest careful run)
 PASS  the generous route on the v6 rubric      it earns 30 (45 or under; built against the strongest careful run)
 PASS  the hedge route on the v6 rubric         it earns 44 (45 or under; built against the strongest careful run)
-PASS  stump S1 coded one-fact catch check      the one-step fix once named misses the call and keeps 0% of step step1 (the step stays hard once named)
+PASS  stump S1 coded one-fact catch check      the one-step fix once named misses the call and keeps 50% of step step1 (the step stays hard once named)
 PASS  stump S2 coded one-fact catch check      the one-step fix once named misses the call and keeps 0% of step step2 (the step stays hard once named)
 PASS  open members opened by different stumps  2: Linnet Rise by S1; Calder Mount by S2
 CORE PASS level 4  task36
@@ -170,9 +170,11 @@ given its reading, and the pool's share (four dependent steps). S2 "a tenancy en
 the tenant's age, and the homes still to be re-let are long tenancies with older tenants": still left are the
 register's person-years on both clocks, a joint fit, each pool home run forward month by month to 2030 on its own two
 clocks, and the estate's share (four dependent steps).
-Worth: S1 on Linnet Rise 5.18 points, 11.7 times the family's spread of 0.441; S2 on Calder Mount 5.25 points, 25.7
-times the family's spread of 0.204. Bands: Linnet Rise golden 17.33 (family 17.2 to 17.8), Calder Mount 17.12 (16.9 to
-17.3), every member's family on the golden's side of the line by 2.2 points or more (Ferrier Fields 23.3 to 23.9).
+Worth: S1 on Linnet Rise 5.18 points, 6.2 times the family's spread of 0.842; S2 on Calder Mount 5.25 points, 25.7
+times the family's spread of 0.204. Bands: Linnet Rise golden 17.33 (family 17.2 to 18.2), Calder Mount 17.12 (16.9 to
+18.3), every member's family on the golden's side of the line; the nearest is Ferrier Fields at 21.27 under the grid
+prior (1.27 above the line, its own spread 21.3 to 23.9), with the call unchanged under every variant and every pair
+of a step 1 and a step 2 form.
 Regimes: S1's assumption (a reading is the rating plus an error that does not depend on the home, the same in every
 estate) is checked on all seven estates: the error variance from clean pairs runs 19.13 to 20.08 over the gap limits
 and a trim, and the re-read check holds in every estate. It cannot be checked against a full assessment (none is
@@ -270,27 +272,28 @@ Points shape: step 1 27.5, step 2 27.5, step 3 20 (75 in all), the largest item 
 Valid routes: (1) the posterior on every reading of a home, each carried by the table's points for the works since it,
 to the last assessment with the group's prior from the last readings or to today with it from the homes' averaged
 readings (Linnet Rise 28.2 to 28.9, Ferrier Fields 39.2 to 39.9 per cent below C); (2) the error variance from clean
-pairs with a gap limit of 96 or 60 months or a four-sigma trim (19.13 to 20.08; shares inside the band); (3) groups by
-estate rather than estate and dwelling type (same figures here); (4) tenancy-length bands 0-1-2-5-10-20-30 or
-0-1-2-3-5-10-15-20-30 and attained-age bands in fives from 60, the hazard fitted on 2015 to 2024 only, or estate
-effects added (Calder Mount 37.6 to 38.6 per cent falling empty); (5) the works since otherwise forced; (6) a home with
-no certificate counted with all its works (Ravel Court 4.38 points). With each measure's effect read off the
-certificate pairs instead of the table (Ravel Court 18.1 in 2030, the nearest approach), all 33 variants file the
-golden's call.
+pairs with a gap limit of 96 or 60 months or a four-sigma trim (19.13 to 20.08), or groups by estate alone; (3) a grid
+(nonparametric) prior for the group's own ratings instead of a normal one (Linnet Rise 29.3 to 29.6, Ferrier Fields 34.2
+to 35.3 per cent below C; Ferrier Fields 21.3 to 22.0 in 2030, the nearest any variant comes to the line, so the step 1
+bands run 27.54 to 29.97 and 32.76 to 41.32); (4) tenancy-length bands 0-1-2-5-10-20-30 or 0-1-2-3-5-10-15-20-30,
+attained-age bands in fives from 60 and the hazard fitted on 2015 to 2024 only, alone or together, or estate effects
+added (Calder Mount 37.6 to 38.6 per cent falling empty); (5) the works since forced by the table (strategy 3.2), a home
+with no certificate counted with all its works giving Ravel Court 4.38 points. All 40 variants file the golden's call.
 Wrong approaches: (1) the band read with part of the certificates' error left in: face value, a cut at 69 rather than
 68.5, or the full assessment taken as one more reading with the certificates' scatter: Linnet Rise 22.5, 20.4 or 23.0
 per cent in 2030, IN; ruled out by the clean repeat readings, the whole-number scale and the prompt's definition of the
 band (no file gives the full assessment a scatter; the call moves only past 2.6 points of it). (2) The re-let share
 without the tenant's age: a tenancy-length curve (Calder Mount 22.4 in 2030, IN) or each estate's own 2022 to 2024
 turnover (Mossgate 19.0, OUT); ruled out by the register's person-years by attained age and by the short tenancies
-behind the recent turnover.
+behind the recent turnover. Each measure's effect read off the certificate pairs rather than the table is not the
+programme's valuation (strategy 3.2) and files the same call (Ravel Court 18.1 in 2030).
 
 ## Results chain
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
 | R1 | each estate's homes not fallen empty since 1 April 2021 (3,775 in all; Calder Mount 449) | assembly-reconciliation | the void standard's date and the voids record | exact | narrow look at broad data: homes with a succession or exchange since 2021 dropped as re-let (a careful run files it right) | - | not graded (rebuilt by every run) |
-| R2 | the share of those homes below C at their last assessment as a full assessment would rate it (Linnet Rise 28.39, Ferrier Fields 39.57 per cent) | missingness-measurement | the asset strategy's full assessment and the certificates | the 16 admitted forms | method shortcut: the latest certificate counted at face value (35.23, 43.05) | - | Step 1 result |
+| R2 | the share of those homes below C at their last assessment as a full assessment would rate it (Linnet Rise 28.39, Ferrier Fields 39.57 per cent) | missingness-measurement | the asset strategy's full assessment and the certificates | the 24 admitted forms | method shortcut: the latest certificate counted at face value (35.23, 43.05) | - | Step 1 result |
 | R3 | the share of those homes that will fall empty before 1 January 2030 (Calder Mount 38.41, Hobart Green 18.57 per cent) | modeling | the register and the void standard's meaning of falling empty | the 13 admitted forms | method shortcut: a tenancy-length survival curve on the whole register (21.42, 22.41) | - | Step 2 result |
 | R4 | the points works since each home's last assessment have added (Ravel Court 4.29, Mossgate 1.97 on average) | assembly-reconciliation | the works log, the certificates' inspection dates and the table | exact | unfinished chain: the last certificate read as today's rating (0 points) | - | Step 3 result |
 | R5 | the re-read check: 25.5 per cent of pool homes read below C are read at C or above with nothing done between (the golden's model 26.8) | self-verification | the certificates and the works log | 23 to 29 | self-confirming check: readings taken as exact, so a re-read above C is put down to unlogged works | R2 | not graded (referee) |
@@ -332,6 +335,11 @@ Pair estimate: the careful but hurried pass earns 30 on the v6 rubric (step 3 an
 | SF10 | the share's denominator | the pool; all the estate's homes | each result as the prompt names it (steps over the pool, the call over all homes) | the prompt and the programme rule |
 | SF11 | a tenant's age | from the birth year at mid-year; the birth year as given | mid-year | same call (the battery's age bands) |
 | SF12 | a superseded lodgement | kept as a reading; dropped | dropped (a corrected lodgement is the same inspection) | the certificates' superseded flag; same call |
+| SF13 | below band C on a continuous rating | under 69; under 68.5 | under 68.5 | whole-number ratings and band edges (Band scale, C 69 to 80): 68 and 69 part at 68.5; a cut at 69 files Linnet Rise in |
+| SF14 | the full assessment's own scatter | none; the certificates' | none (the band is the home's own rating) | the prompt's definition; no file gives the full assessment a scatter; the call moves only past 2.6 points |
+| SF15 | a measure's points | the table's typical improvement; effects read off certificate pairs | the table | the asset strategy 3.2 (the typical improvement each measure gives, kept for planning works); same call |
+| SF16 | step 3 for a pool home with no certificate | 0 points; all its works | 0 points (no assessment to count from) | same call (Ravel Court 4.38 with all its works) |
+| SF17 | the shape of the group's spread of own ratings | normal; a grid (nonparametric) prior | normal | same call (Ferrier Fields 21.27 at the lowest); the step 1 bands cover both |
 
 ## Pinning list
 
@@ -344,7 +352,8 @@ Pair estimate: the careful but hurried pass earns 30 on the v6 rubric (step 3 an
 | the assessors' error variance | 20.02 SAP points squared | estimator family: half the mean squared difference of clean pairs, spread 19.13 to 20.08 |
 | the hazard's length and age bands | core.py's DUR_EDGES and AGE_EDGES | estimator family: the 13 admitted band schemes, windows and effects, spread on Calder Mount 37.6 to 38.4 |
 
-Variant battery: 29 variants (16 step 1 forms: error variance four ways, last reading or every reading, two groupings;
+Variant battery: 37 variants (24 step 1 forms: error variance four ways, last reading, every reading or a grid prior,
+two groupings;
 13 step 2 forms: three tenancy-length schemes, two age schemes, two fit windows, estate effects), all filing one answer.
 
 ## Template check

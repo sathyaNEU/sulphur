@@ -1,14 +1,14 @@
 {
  "task": "task36",
- "status": "BUILD",
+ "status": "READY",
  "domain": "business-operations-analytics",
  "client_domain": "property-real-estate-management",
  "subdomain": "missing-data-censoring-measurement-error",
  "objective": "descriptive-distribution",
  "analysis_type": "Descriptive & Distribution Analysis",
- "stage": 4,
- "stage_name": "check",
- "updated": "2026-12-08",
+ "stage": 5,
+ "stage_name": "ready",
+ "updated": "2026-12-09",
  "architecture": 1,
  "loops": 0,
  "history": [
@@ -27,9 +27,21 @@
   {
    "date": "2026-12-09",
    "event": "gates.py task36 --full: 14 gates, 0 FAIL, 3 WARN (voice which-quota and UK spelling; leak REVIEW for the reader; heart domain.house as Batch 5 names the nearest house domain); prompt split into short sentences for the run-on rule (asks unchanged)"
+  },
+  {
+   "date": "2026-12-09",
+   "event": "stage 4: leak reader CLEAN; judge pass 1 DETERMINISTIC with FIX_NOW: core.py and verify.py dropped tenancies ending in January 2010 (keep en >= M_REG + 1), fixed, step 2 graded figures moved inside their bands (Calder Mount 38.17 to 38.41, Hobart Green 18.44 to 18.57); blocks state the whole-number cut, the band as the home's own rating, the month grain, the voided homes at C and the no-certificate rule; the cut-at-69 and fresh-reading rivals in the box with their pins"
+  },
+  {
+   "date": "2026-12-09",
+   "event": "judge pass 2 DETERMINISTIC with FIX_NOW: a grid (nonparametric) prior added to core.py's step 1 battery (8 forms; Ferrier Fields 34.19 to 35.31 below C, 21.27 in 2030, same call) and the step 1 bands widened by the battery; pair-read effects ruled out by strategy 3.2; SF13 to SF17 added to the fork table and checks.py (65 PASS)"
+  },
+  {
+   "date": "2026-12-09",
+   "event": "READY: gates.py task36 --full 14 gates, 0 FAIL, 3 WARN; target.zip ba99d713 and task36_golden.zip cut from the final rebuild; audit_containers.py 0 FAIL, 0 WARN"
   }
  ],
- "resume": "/build task36 from 4: leak reader and determinism judge together, one fix pass, then READY",
+ "resume": "upload: the author rewrites prompt.txt for voice (voice-check.py task36 --rewrite, then leak.py), uploads target.zip and takes the platform's two runs; then /triage-runs task36",
  "call": {
   "in": [
    "Tanyard",
@@ -43,12 +55,12 @@
    "Hobart Green"
   ],
   "figures": {
-   "Tanyard": 55.1,
+   "Tanyard": 55.0,
    "Ferrier Fields": 23.6,
-   "Mossgate": 23.5,
+   "Mossgate": 23.4,
    "Ravel Court": 17.4,
    "Linnet Rise": 17.3,
-   "Calder Mount": 17.2,
+   "Calder Mount": 17.1,
    "Hobart Green": 0.1
   },
   "unit": "per cent of the estate's homes still below band C on 1 January 2030; IN at 20 or more"
@@ -57,7 +69,7 @@
   "verdict": "CORE PASS level 4",
   "steps": {
    "step1": "S1 (hard): share of the pool below C at its last assessment, read through the assessors' error; graded Linnet Rise 28.39, Ferrier Fields 39.57",
-   "step2": "S2 (hard): share of the pool falling empty before 1 January 2030 on a tenancy-length by attained-age hazard; graded Calder Mount 38.17, Hobart Green 18.44",
+   "step2": "S2 (hard): share of the pool falling empty before 1 January 2030 on a tenancy-length by attained-age hazard; graded Calder Mount 38.41, Hobart Green 18.57",
    "step3": "demanding: points works since the last assessment have added; graded Ravel Court 4.29, Mossgate 1.97"
   },
   "prices": {
@@ -66,19 +78,51 @@
    "reflex": 30,
    "rigorous": 30,
    "generous": 30,
-   "calibrated": 30,
-   "hedge": 30,
+   "calibrated": 44,
+   "hedge": 44,
    "cutoff": 30
   },
-  "battery": 29,
+  "battery": 37,
   "falsification": "re-read check on clean pairs: observed 25.5, golden 26.8, face value 0, flat prior 20.8",
-  "nearest_approach": "Ravel Court 17.43 and Linnet Rise 17.35 and Calder Mount 17.19 below the line, Mossgate 23.50 and Ferrier Fields 23.57 above; family spreads 0.18 to 0.80"
+  "nearest_approach": "golden: Ravel Court 17.41, Linnet Rise 17.33 and Calder Mount 17.12 below the line, Mossgate 23.42 and Ferrier Fields 23.55 above; over the 40 defensible variants the nearest is Ferrier Fields 21.27 under the grid prior (1.27 above the line)"
  },
  "thin": [
   "level 4 (three steps, two hard)",
-  "the falsification check separates the flat prior by 3.6 times the golden's error (4.7 against 1.3), just over the 3.0 floor",
-  "the reflex route at Ravel Court files 20.13 (just over the line); Ravel Court is opened by no stump alone",
-  "step 2's Calder Mount figure: the estate's own past pool files 36.93 against 38.17 (outside the 3 per cent floor by 0.1); Hobart Green carries the calibrated route's step 2 loss (21.41 against 18.44)",
-  "the golden sits 2.2 above the world's truth at Calder Mount (a 2.4 posterior sd draw of the realised ratings); the truth files the same call"
- ]
+  "the falsification check separates the flat prior by 3.6 times the golden's error (4.7 against 1.3), just over the 3.0 floor; the grid prior passes it too (27.1 against 25.5)",
+  "Ferrier Fields falls to 21.27 under a grid (nonparametric) prior, 1.27 above the line: the call holds under every variant and every step 1 by step 2 pair, and the step 1 bands were widened to cover the grid prior (Linnet Rise 27.54 to 29.97, Ferrier Fields 32.76 to 41.32)",
+  "the calibrated and hedge run routes earn 44 on paper (each lands Calder Mount's re-let share inside the 3 per cent floor once January 2010's ends are counted); every run route files a wrong call",
+  "the reflex route at Ravel Court files 20.13 (just over the line); Ravel Court is opened by no stump alone"
+ ],
+ "precut": {
+  "exit": 0,
+  "date": "2026-12-09",
+  "last_line": "PASS  task36: 104 checks, 0 FAIL, 0 WARN"
+ },
+ "effort": {
+  "date": "2026-12-09",
+  "pair_estimate": 30.0,
+  "scores": "quick 23.8, careful but hurried 30.0, thorough 100.0",
+  "exit": 0,
+  "largest_hint": "S1's sentence rescues the re-read check only (no graded figure); S2's rescues nothing"
+ },
+ "leak": {
+  "date": "2026-12-09",
+  "verdict": "CLEAN",
+  "mechanical": "leak.py REVIEW lines on the final cut (strategy terms, estates beside numbers, column words, prompt form), each ruled harmless by the reader",
+  "reader": "CLEAN on target ba99d713 (leak_reader_verdict.md); the pack is unchanged since"
+ },
+ "duplicate_check": {
+  "date": "2026-12-09",
+  "surface": "PASS",
+  "heart": "WARN, not BLOCK (domain.house as Batch 5 names the nearest house domain; template.chain_near task2 and ag_task8; overuse.forum committee)"
+ },
+ "judge": {
+  "date": "2026-12-09",
+  "verdict": "DETERMINISTIC",
+  "passes": [
+   "pass 1 FIX_NOW (determinism_check_report.md): seven block items; the fit window's January 2010 ends counted",
+   "pass 2 FIX_NOW (determinism_check_report_pass2.md): six block items; a grid prior added to the step 1 battery and the bands widened, a measure's points pinned to the table by strategy 3.2"
+  ],
+  "fixed": "every must_fix applied in the generator; no graded figure, prompt sentence or pack byte moved after pass 2"
+ }
 }

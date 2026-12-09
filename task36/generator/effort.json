@@ -132,6 +132,14 @@
      "Ferrier Fields",
      "Mossgate"
     ],
+    "name": "grid prior, sigma all, by arch"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
     "name": "last reading, sigma all, by estate"
    },
    {
@@ -141,6 +149,14 @@
      "Mossgate"
     ],
     "name": "every reading, sigma all, by estate"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "grid prior, sigma all, by estate"
    },
    {
     "answer": [
@@ -164,6 +180,14 @@
      "Ferrier Fields",
      "Mossgate"
     ],
+    "name": "grid prior, sigma gap96, by arch"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
     "name": "last reading, sigma gap96, by estate"
    },
    {
@@ -173,6 +197,14 @@
      "Mossgate"
     ],
     "name": "every reading, sigma gap96, by estate"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "grid prior, sigma gap96, by estate"
    },
    {
     "answer": [
@@ -196,6 +228,14 @@
      "Ferrier Fields",
      "Mossgate"
     ],
+    "name": "grid prior, sigma gap60, by arch"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
     "name": "last reading, sigma gap60, by estate"
    },
    {
@@ -205,6 +245,14 @@
      "Mossgate"
     ],
     "name": "every reading, sigma gap60, by estate"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "grid prior, sigma gap60, by estate"
    },
    {
     "answer": [
@@ -228,6 +276,14 @@
      "Ferrier Fields",
      "Mossgate"
     ],
+    "name": "grid prior, sigma trim, by arch"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
     "name": "last reading, sigma trim, by estate"
    },
    {
@@ -237,6 +293,14 @@
      "Mossgate"
     ],
     "name": "every reading, sigma trim, by estate"
+   },
+   {
+    "answer": [
+     "Tanyard",
+     "Ferrier Fields",
+     "Mossgate"
+    ],
+    "name": "grid prior, sigma trim, by estate"
    },
    {
     "answer": [
@@ -670,12 +734,12 @@
   {
    "bands": {
     "Ferrier Fields": [
-     38.38,
-     40.75
+     32.76,
+     41.32
     ],
     "Linnet Rise": [
      27.54,
-     29.24
+     29.97
     ]
    },
    "depends": [],

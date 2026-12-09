@@ -327,6 +327,8 @@ def figures(o, prices, spec):
     fig["step 1 family"] = {k: {e: r2(v[e]) for e in M} for k, v in o["s1 family"].items()}
     fig["step 2 routes"] = {k: {e: r2(v[e]) for e in M} for k, v in o["s2 routes"].items()}
     fig["step 2 family"] = {k: {e: r2(v[e]) for e in M} for k, v in o["s2 family"].items()}
+    fig["step 1 family 2030"] = {lab: {e: r2(o["family"][e][i]) for e in M} for i, lab in enumerate(o["labels"])
+                                 if lab in o["s1 family"]}
     fig["routes"] = {k: {e: round(float(v[e]), 1) for e in M} for k, v in o["routes"].items()}
     fig["route calls"] = {k: call_of(v) for k, v in o["routes"].items()}
     fal = o["falsification"]
@@ -359,15 +361,15 @@ def figures(o, prices, spec):
             d["crossing sd"] = round(v["crossing sd"], 1)
         fig["forks"][k] = d
     # the nearest approach over the battery and the defensible readings run beside it
-    extra = ["every reading to today, by arch", "every reading to today, by estate", "effects from pairs",
-             "no certificate, all works"]
+    extra = ["every reading to today, by arch", "every reading to today, by estate", "no certificate, all works"]
     allv = [(o["labels"][i], {e: fam[e][i] for e in M}) for i in range(len(o["labels"]))] + \
            [(k, fk[k]["2030"]) for k in extra]
     best = min(((abs(v[e] - C.LINE), lab, e, v[e]) for lab, v in allv for e in M), key=lambda t: t[0])
     fig["margin"] = {"variants": len(allv), "every variant files the call": all(call_of(v) == fig["call"]
                                                                                 for _, v in allv),
                      "nearest estate": best[2], "nearest reading": round(best[3], 2), "nearest label": best[1],
-                     "nearest short": round(C.LINE - best[3], 2),
+                     "nearest short": round(C.LINE - best[3], 2), "nearest side": "above" if best[3] >= C.LINE
+                     else "below", "nearest gap": round(abs(C.LINE - best[3]), 2),
                      "golden nearest estate": min((e for e in M if gold[e] < C.LINE), key=lambda e: C.LINE - gold[e]),
                      "spread": {e: [round(min(v[e] for _, v in allv), 2), round(max(v[e] for _, v in allv), 2)]
                                 for e in M}}

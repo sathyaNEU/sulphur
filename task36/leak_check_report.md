@@ -18,8 +18,7 @@ Stump terms swept: cutoff, golden, generous, calibrated, rigorous, family, misse
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
-## 11 prompt gate (REVIEW 2)
-- **REVIEW** `prompt.txt`: shell quota: question form 'which' at 31% of 35 prompts (cap 30%); reword at the role level, not the verb
+## 11 prompt gate (REVIEW 1)
 - **REVIEW** `prompt.txt`: templating signals: 1 of seven: UK spelling (programme) (the portal marks two as borderline and three as templated: one question, each file named in the sentence that gives its reason, no closing list)
 
 ## 12 describing content (REVIEW 1)

@@ -171,6 +171,27 @@ def main():
     gs = golden_on(Ws)
     ok("SF12 superseded lodgements kept as readings: same call", call_of(gs["N"]) == call,
        "sigma^2 %.2f" % gs["sig2"])
+    fk = FIG["forks"]
+    bs = [r for r in load_workbook(os.path.join(TGT, F["table"]), read_only=True)["Band scale"].iter_rows(
+        values_only=True) if r and isinstance(r[1], (int, float)) and isinstance(r[2], (int, float))]
+    edges = sorted((int(r[1]), int(r[2])) for r in bs)
+    ok("SF13 the cut at 68.5: whole-number ratings and contiguous whole-number band edges (C 69 to 80)",
+       all(r["current_energy_efficiency"].strip().isdigit() for r in cr) and (69, 80) in edges
+       and all(b[0] == a[1] + 1 for a, b in zip(edges[:-1], edges[1:])) and C.CUT == 68.5,
+       "a cut at 69 files %s" % ", ".join(fk["cut 69"]["call"]))
+    ok("SF14 the full assessment's band is the home's own rating (prompt): no file gives it a scatter",
+       "the one the programme's full SAP assessment would give it" in PROMPT and fk["fresh reading"]["crossing sd"] >= 2.0,
+       "the call moves only past a scatter of %.1f points" % fk["fresh reading"]["crossing sd"])
+    ok("SF15 a measure's points are the table's typical improvement (strategy 3.2); read off the pairs: same call",
+       "typical SAP improvement each measure gives" in st and fk["effects from pairs"]["call"] == call,
+       "Ravel Court %.2f points off the pairs" % fk["effects from pairs"]["works"]["Ravel Court"])
+    ok("SF16 a pool home with no certificate adds 0 points; counted with all its works: same call",
+       fk["no certificate, all works"]["call"] == call,
+       "Ravel Court %.2f points" % fk["no certificate, all works"]["works"]["Ravel Court"])
+    gp30 = [v for k, v in FIG["step 1 family 2030"].items() if k.startswith("grid prior")]
+    ok("SF17 the group's spread of own ratings on a grid prior instead of normal: same call",
+       len(gp30) == 8 and all(call_of(v) == call for v in gp30),
+       "Ferrier Fields %.2f at the lowest" % min(v["Ferrier Fields"] for v in gp30))
     # ------------------------------------------------------------------ pins and the never-filed list
     tb = load_workbook(os.path.join(TGT, F["table"]), read_only=True)
     trow = {r[0]: (r[1], r[2]) for r in tb["Typical improvement"].iter_rows(min_row=5, values_only=True) if r[0]}

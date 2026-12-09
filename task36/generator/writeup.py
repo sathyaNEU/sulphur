@@ -109,8 +109,8 @@ def main():
           n(F["groups"]["Linnet Rise, house"]["weight on own reading"], 3),
           n(F["groups"]["Ferrier Fields, house"]["weight on own reading"], 3)))
     w("4. Check: on those %s pairs, this model, run from each pair's first reading, expects %s per cent of second "
-      "readings at C or above against %s observed; readings taken as exact expect %s, and one reading's variance "
-      "around the first reading with no pull toward the group expects %s." % (RR["pairs"],n(RR["golden model pct"], 1), n(RR["observed pct"], 1),
+      "readings at C or above against %s observed; readings taken as exact expect %s, and the second reading "
+      "spread around the first by twice the reading variance, with no pull toward the group, expects %s." % (RR["pairs"],n(RR["golden model pct"], 1), n(RR["observed pct"], 1),
                                                               n(RR["face value pct"], 1), n(RR["flat prior pct"], 1)))
     w("5. Result: share of those homes below band C at their last assessment, Linnet Rise %s per cent (%s) and "
       "Ferrier Fields %s per cent (%s); at the other estates %s per cent." % (
@@ -152,8 +152,9 @@ def main():
       "or maisonette, a boiler counted by the boiler it replaced." % n(A["works"], 0))
     w("2. The quick read takes each home's last certificate as its rating today, so the works since add nothing (0 "
       "points); at Ravel Court the cavity fills of 2022 to 2024 came after most homes' 2019 survey reading.")
-    w("3. For each home not fallen empty since 1 April 2021, summed the table's points for the jobs completed after "
-      "its last certificate's inspection date, and averaged over the estate's such homes; a home with no "
+    w("3. For each home not fallen empty since 1 April 2021, summed the table's points (the typical improvement "
+      "each measure gives, which the asset team keeps for planning works, `asset_strategy_2025.pdf` 3.2) for the "
+      "jobs completed after its last certificate's inspection date, and averaged over the estate's such homes; a home with no "
       "certificate (%s of them) has no assessment to count from and adds 0 points." % FK["no certificate, all works"][
           "homes"])
     w("4. Result: SAP points added by works since the last assessment, Ravel Court %s points on average (%s) and "
@@ -171,21 +172,19 @@ def main():
       "void, reads below 69 show one reading's scatter, not a home below C." % (", ".join(
           "%s %s" % (e, n(ES[e]["still below 2030 pct"], 1)) for e in M),
           FK["fell empty, read below C after"]["latest"]))
-    w("2. Each step left out: certificates read as exact put Linnet Rise at %s (in); a tenancy-length curve puts "
+    w("2. Each step left out: certificates read as exact (a home with no certificate counted as not below C) put "
+      "Linnet Rise at %s (in); a tenancy-length curve puts "
       "Calder Mount at %s (in); the works since left out put Ravel Court at %s (in). Both hard steps left out bring "
       "in %s." % (n(RT["face value"]["Linnet Rise"], 1), n(RT["tenancy length only"]["Calder Mount"], 1),
                   n(RT["works since left out"]["Ravel Court"], 1), lst(RC["face value, tenancy length only"])))
-    assert MG["every variant files the call"] and MG["nearest label"] == "effects from pairs"
-    w("3. Every one of the %d variants run files the same programme: the valid routes in the Alternative Answers, "
-      "and each measure's effect read off the certificate pairs instead of the table (the pairs give cavity fill "
-      "%s, loft top-up %s and a boiler replacing a non-condensing one %s points, against the table's 5, 2 and 5). "
-      "The thinnest margin is %s, %s points short of the line; the nearest any variant comes is %s at %s, with the "
-      "effects read off the pairs (%s points short)." % (
-          MG["variants"], n(FK["effects from pairs"]["effects"]["Cavity wall insulation, 5"][0]),
-          n(FK["effects from pairs"]["effects"]["Loft insulation top-up to 270mm, 2"][0]),
-          n(FK["effects from pairs"]["effects"]["Gas boiler replacement, 5"][0]),
-          MG["golden nearest estate"], n(MG["golden nearest short"]), MG["nearest estate"],
-          n(MG["nearest reading"]), n(MG["nearest short"])))
+    assert MG["every variant files the call"]
+    w("3. Every one of the %d variants run, the valid routes in the Alternative Answers, files the same programme. "
+      "The thinnest margin is %s, %s points short of the line; the nearest any variant comes to it is %s at %s, "
+      "%s points %s, with the %s." % (
+          MG["variants"], MG["golden nearest estate"], n(MG["golden nearest short"]), MG["nearest estate"],
+          n(MG["nearest reading"]), n(MG["nearest gap"]), "above it" if MG["nearest side"] == "above" else "short",
+          "group's own ratings on a grid prior" if MG["nearest label"].startswith("grid prior") else
+          MG["nearest label"]))
     w("")
     w("## Alternative Answers / Paths\n")
     w("Valid routes:")
@@ -199,22 +198,28 @@ def main():
       "the homes' averaged readings: Linnet Rise %s, Ferrier Fields %s per cent below C; same programme." % (
           wide("Linnet Rise"), wide("Ferrier Fields")))
     w("2. The reading variance from clean pairs no more than 8 or 5 years apart by inspection month, or with pairs "
-      "beyond four standard deviations left out: %s to %s; Linnet Rise %s per cent below C over the 16 step 1 forms; same programme." % (
-          n(min(EV["forms"].values())), n(max(EV["forms"].values())), fam(S1F, "Linnet Rise")))
-    w("3. Groups by estate instead of estate and dwelling form: the same figures at every estate but Hobart Green, "
-      "same programme.")
+      "beyond four standard deviations left out (%s to %s), or groups by estate alone instead of estate and dwelling "
+      "form: every step 1 share inside its band; same programme." % (n(min(EV["forms"].values())),
+                                                                    n(max(EV["forms"].values()))))
+    gp = {k: v for k, v in S1F.items() if k.startswith("grid prior")}
+    gp30 = {k: v for k, v in F["step 1 family 2030"].items() if k.startswith("grid prior")}
+    rng = lambda D, e: "%s to %s" % (n(min(r[e] for r in D.values())), n(max(r[e] for r in D.values())))
+    w("3. The group's spread of own ratings estimated on a grid (a nonparametric prior) instead of taken as normal: "
+      "Linnet Rise %s, Ferrier Fields %s per cent below C; Ferrier Fields %s per cent below C in 2030; same "
+      "programme." % (rng(gp, "Linnet Rise"), rng(gp, "Ferrier Fields"), rng(gp30, "Ferrier Fields")))
     w("4. Tenancy-length bands from 0, 1, 2, 5, 10, 20 and 30 years or from 0, 1, 2, 3, 5, 10, 15, 20 and 30, age "
-      "bands in fives from 60, the fit on 2015 to 2024 only, or an estate term added: Calder Mount %s, Hobart Green "
-      "%s per cent falling empty; same programme." % (fam(S2F, "Calder Mount"), fam(S2F, "Hobart Green")))
-    w("5. The works since are otherwise forced: the log, the inspection dates and the table give one answer.")
-    w("6. A home with no certificate counted with every job the log holds for it: Ravel Court %s points on average; "
-      "same programme." % n(FK["no certificate, all works"]["works"]["Ravel Court"]))
+      "bands in fives from 60 and the fit on 2015 to 2024 only, alone or together, or an estate term added: Calder "
+      "Mount %s, Hobart Green %s per cent falling empty; same programme." % (fam(S2F, "Calder Mount"),
+                                                                           fam(S2F, "Hobart Green")))
+    w("5. The works since are forced: the log, the inspection dates and the table give one answer. A home with no "
+      "certificate counted with every job the log holds for it gives Ravel Court %s points on average; same "
+      "programme." % n(FK["no certificate, all works"]["works"]["Ravel Court"]))
     w("")
     w("Tempting wrong approaches:")
     c69, fr = FK["cut 69"], FK["fresh reading"]
     assert c69["call"] == fr["call"] == RC["face value"] and "Linnet Rise" in c69["call"]
-    w("1. The band read with part of the certificates' own error left in: the latest certificate at face value, the "
-      "chance of a rating under 69 instead of under 68.5, or the full assessment taken as one more reading with the "
+    w("1. The band read with part of the certificates' own error left in: the latest certificate at face value (a home "
+      "with no certificate counted as not below C), the chance of a rating under 69 instead of under 68.5, or the full assessment taken as one more reading with the "
       "certificates' scatter. Linnet Rise is then %s, %s or %s per cent below C and %s, %s or %s per cent below C "
       "in 2030, and the programme becomes %s. Ruled out by the clean repeat readings (%s per cent of first readings "
       "below C read at C or above the second time with nothing done), by the whole-number scale (Band scale: D 55 "

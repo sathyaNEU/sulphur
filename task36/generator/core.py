@@ -711,6 +711,37 @@ def step1_all_readings(W, R, sig2, group="arch"):
     return P, pm, pv, share
 
 
+def step1_grid_prior(W, R, sig2, group="arch", iters=500, step=0.25):
+    """The posterior on each pool home's last reading under a nonparametric prior: the group's distribution of own
+    ratings estimated on a grid by EM, not taken as normal (a defensible rebuild of step 1). Returns the chance of
+    being below C at the last assessment, the chance after the works since, and the estate shares."""
+    H = W["H"]
+    pool, x, u = R["pool"], R["last_x"], R["since"]
+    keys = W["arch"] if group == "arch" else W["est"]
+    P, Pn = np.full(H, np.nan), np.full(H, np.nan)
+    sd = math.sqrt(sig2)
+    for g in sorted(set(keys[pool])):
+        sel = np.where(pool & (keys == g))[0]
+        xs = x[sel][~np.isnan(x[sel])]
+        grid = np.arange(xs.min() - 15.0, xs.max() + 15.0, step)
+        Lk = np.exp(-0.5 * ((xs[:, None] - grid[None, :]) / sd) ** 2)
+        w = np.full(len(grid), 1.0 / len(grid))
+        for _ in range(iters):
+            post = Lk * w
+            post /= post.sum(axis=1, keepdims=True)
+            w = post.mean(axis=0)
+        for i in sel:
+            if np.isnan(x[i]):
+                q = w
+            else:
+                q = w * np.exp(-0.5 * ((x[i] - grid) / sd) ** 2)
+                q = q / q.sum()
+            P[i] = float(q[grid < CUT].sum())
+            Pn[i] = float(q[grid + u[i] < CUT].sum())
+    share = {e: 100.0 * float(np.nanmean(P[pool & (W["est"] == e)])) for e in MEMBERS}
+    return P, Pn, share
+
+
 def analog_s(W, R, a_year=2020):
     """Each estate's past pool: homes occupied at the start of a_year that had not fallen empty in the 45 months
     before, and the share of them that did not fall empty in the next five years; carried to today's pool."""
@@ -794,6 +825,8 @@ def main():
             s1_forms["last reading, sigma %s, by %s" % (sf, grp)] = (shr_, Phi((CUT - (pm_ + u)) / np.sqrt(pv_)))
             Pa, pma, pva, sha = step1_all_readings(W, R, s2_, grp)
             s1_forms["every reading, sigma %s, by %s" % (sf, grp)] = (sha, Phi((CUT - (pma + u)) / np.sqrt(pva)))
+            _, Pqn, shq = step1_grid_prior(W, R, s2_, grp)
+            s1_forms["grid prior, sigma %s, by %s" % (sf, grp)] = (shq, Pqn)
     raw_last = np.where(np.isnan(x), np.nan, (x <= 68).astype(float))
     raw_now = np.where(np.isnan(x), np.nan, ((x + u) <= 68).astype(float))
     flat_last = np.where(np.isnan(x), np.nan, Phi((CUT - x) / math.sqrt(sig2)))
