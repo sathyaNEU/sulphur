@@ -138,7 +138,10 @@ architect. The core holds:
   two honest spreads from its line, and every pair of hard steps lost files a wrong call (the guide's retail example:
   any one short route still says sign, any two flip it). `pairs` is the robust form for a go or no-go on summed
   estimates, since no single step's defensible variant can reach the line; under it a run that misses one hard step
-  keeps the call and 75, so both runs must miss two.
+  keeps the call and 75, so both runs must miss two. It needs three or more hard steps (with two, fixing one leaves
+  one lost, which keeps the call). Declared in core.py's spec and in `effort.json` `factorial` (`"profile": "pairs"`
+  and a `"pairs"` entry per pair of hard steps dropped together, which `effort.py` prices); a note that carries
+  `## Stump factorial` adds `Profile: pairs` and `Dropped in pairs:`.
 - **The margin designed in**: the call's nearest approach stays beyond twice the spread of the defensible forms of
   every fitted step. A figure read at a condition no row observes is an extrapolation: run its alternative forms (by
   group, curved, logged, interacted) in core.py before hand-over (what sent task3's step 2 back on 2026-12-08).
