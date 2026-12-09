@@ -1,14 +1,53 @@
 {
  "task": "task37",
- "status": "DRAWING",
- "stage": 1,
+ "status": "DESIGN",
+ "stage": 2,
  "doctrine": "throughout",
  "domain": "criminology-justice",
  "objective": "comparative-explanation",
  "architecture": 1,
  "loops": 0,
- "resume": "stump-architect drawing the core (stages 0 to 2); on its return run precut.py task37 and core.py, commit DRAWN",
- "call": "",
- "runs": {"history": []},
- "returned": []
+ "resume": "/build task37 from 3",
+ "call": "Open pretrial release units at Ashby, Brennock, Fallowfield and Greyhaven in 2027; Calloway, Dunmore and Easterby stay under 20 held beds and get none",
+ "runs": {
+  "history": []
+ },
+ "returned": [],
+ "subdomain": "sentencing-bail-disparity-analysis",
+ "precut": {
+  "exit": 0,
+  "date": "2026-12-09"
+ },
+ "core": {
+  "verdict": "CORE PASS level 4",
+  "seed": 3737,
+  "variants": 47,
+  "steps": {
+   "step1": "hard S1 (held share at 72 hours under the 2027 caps), 27.5",
+   "step2": "hard S2 (2027 days held at the 2027 backlog), 27.5",
+   "step3": "demanding (2027 money-bail arraignments), 20"
+  },
+  "earns": {
+   "one hard step lost": 58,
+   "two hard steps lost": 30,
+   "reflex": 30,
+   "rigorous": 30,
+   "calibrated": 30,
+   "hedge": 30,
+   "cutoff": 30,
+   "generous": 30
+  },
+  "nearest": "Dunmore 17.62 (2.38 under) and Ashby 22.64 (2.64 over) across 47 variants"
+ },
+ "client_domain": "Criminology & Justice",
+ "analysis_type": "Comparative Explanation",
+ "stage_name": "design",
+ "updated": "2026-12-09",
+ "architect_model": "Opus 5.5 (author's choice: the Fable limit was spent until 11 December)",
+ "history": [
+  {
+   "date": "2026-12-09",
+   "event": "DRAWN: CORE PASS level 4 on SEED 3737, precut exit 0 (102 checks, 0 FAIL, 2 WARN owed by the build); drawn on Opus with the author's approval while the Fable limit was spent"
+  }
+ ]
 }

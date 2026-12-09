@@ -1,0 +1,147 @@
+{
+  "task": "task37",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-09",
+  "slot_note": "",
+  "domain": "criminology-justice",
+  "subdomain": "sentencing-bail-disparity-analysis",
+  "niche": "a state judicial branch's pretrial plan: which criminal courts get a pretrial release unit in 2027, sized on the jail beds money-bail defendants still held 72 hours after arraignment will fill under the 2027 bail schedule's caps",
+  "objective": "comparative-explanation",
+  "shape": "10",
+  "decision_type": "designation_set",
+  "answer_unit": "set_of_items",
+  "answer": "Open pretrial release units at Ashby, Brennock, Fallowfield and Greyhaven in 2027; Calloway, Dunmore and Easterby stay under 20 held beds and get none",
+  "answer_source": "generator/core.py (CORE PASS level 4)",
+  "gap": [
+    "population",
+    "time"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G16",
+    "G13",
+    "G7"
+  ],
+  "gate_g": "method_or_model_selection",
+  "calibration_form": "none",
+  "stump_strategy": "causal_design",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "capacity_report",
+  "stump_class": "analytical",
+  "analyst_test": "The careful but hurried pass fits posting within 72 hours on the amount and the recorded covariates across defendants, so the caps release about a fifth of the defendants they will, and carries each court's 2025 days held into 2027, so it gives Dunmore (whose defendants the caps free) and Calloway (whose backlog the two 2026 judgeships drain) units and leaves Brennock (whose unfilled seat grows its backlog) out.",
+  "domain_test": "The field's own analyses are the bail amount's effect on pretrial release identified from the quasi-random assignment of arraignment judges, and jail length of stay driven by the court's case-processing backlog; swap the nouns and neither a judge's discretion over an amount set on what the court hears about the defendant's means nor a court queue rebuilt from filings, dispositions and judgeships has a counterpart.",
+  "layer2_family": "estimand_identification",
+  "layer2_pattern": "own:posting_response_identified_by_judge_rotation_and_stay_read_at_projected_backlog",
+  "layer1": [
+    "judge names written two ways across the clerk's and the jail's systems",
+    "bail amounts typed with and without thousands separators and a currency sign",
+    "arraignment times in two clock formats after the 2023 case-system upgrade",
+    "a booking re-keyed when a defendant moves between facilities",
+    "risk scores blank for some weekend arraignments before the 2022 assessment rollout",
+    "charge classes coded by statute section before 2022 and by letter after"
+  ],
+  "stakeholder_role": "director of pretrial services",
+  "role_family": "programme_officer",
+  "scoring_unit": "other",
+  "spine": {
+    "file": "arraignments_2021_2025.csv",
+    "rows": 34706,
+    "entity": "one row is one money-bail arraignment of a defendant arrested in custody",
+    "grain": "arraignment",
+    "source": "synthetic"
+  },
+  "forum": "council_or_assembly",
+  "forcing_event": "launch_or_rollout",
+  "org_family": "government_agency",
+  "world": {
+    "geography": "United States (a fictional state's unified court system)",
+    "currency": "USD",
+    "org_type": "state judicial branch with seven criminal court locations and a twenty-judge arraignment rotation",
+    "invented_names": [
+      "Ashby",
+      "Brennock",
+      "Calloway",
+      "Dunmore",
+      "Easterby",
+      "Fallowfield",
+      "Greyhaven",
+      "Halvern"
+    ],
+    "people": [
+      "Haley Lambert",
+      "Justin Allen"
+    ]
+  },
+  "deliverables": [
+    "pretrial_unit_beds_2027.csv",
+    "pretrial_units_2027.xlsx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "which",
+  "driver": "The decisive quantity is each unit's forward count of occupied places built from three separately estimated layers, where the response of an outcome to a price that its setter chose on information the record lacks is identified only from the setters' rotation across units, and the length of stay follows a stock rebuilt from flows whose capacity changes in the forward window, so the cross-sectional response and today's stay each move members across the line.",
+  "driver_concrete": "Each court's 2027 jail beds held by money-bail defendants past 72 hours are its arraignments at the level since cite-and-release through the season, times the share still held at 72 hours under the 2027 caps (posting's response to a lower amount identified from the weekly judge rotation, since judges set higher amounts for defendants they hear can pay), times the days held read off the backlog the 2026 judgeships and an unfilled seat leave in 2027.",
+  "stump": "A competent analyst fits posting on the amount across defendants and carries each court's 2025 days held forward, which gives Dunmore and Calloway units and leaves Brennock out.",
+  "answer_shape": "flagged-set",
+  "weight": "measurement",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "causal-reasoning",
+    "modeling",
+    "forecasting",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 each court's July to December 2025 money-bail pool and its 72-hour held share as recorded (reflex); R2 posting's response to the amount identified from the weekly judge rotation and each court's held share at 72 hours under the 2027 caps (step 1, hard, S1); R3 the backlog stock rebuilt from filings and dispositions with capacity per judge-month, days held fitted on the backlog and read at the 2027 backlog the appointments order leaves (step 2, hard, S2); R4 each court's 2027 money-bail arraignments, the level since cite-and-release carried through the seasonal pattern (step 3, demanding); R5 the judges' rotation check: each judge's posting against the judge's own amount level, which rules between step 1's routes; R6 each court's 2027 held beds against the line of 20",
+  "one_fact_test": "The most useful sentence is that judges set higher amounts for defendants whose families they hear can pay; the coded one-step fix (add the pretrial interview's ties score to the covariates) misses the call and keeps none of step 1, so it rescues one of six results at most.",
+  "strategy_label": "UNTESTED",
+  "mechanism_source": "design_note",
+  "differentiation": {},
+  "lineage": [],
+  "notes": "WARN answers: set_over_threshold is the pretrial plan's own form (which courts get a unit), varied in answer pattern (the naive set swaps members: Dunmore and Calloway in, Brennock out) and in lessons (an amount response identified from the judge rotation, a court queue replayed at 2027's judgeships); Gate G method_or_model_selection is the identification choice in step 1, a different move from task36's reading error and task6's; csv+xlsx is the client's default deliverable set; 'which' is the decision's natural question form; the chain shares only its common areas with ag_task11, whose answer shape and lessons differ.",
+  "skeleton": {
+    "decision_form": "set_over_threshold",
+    "answer_pattern": "naive_set_swaps_members",
+    "lessons": [
+      "confounded_history_of_use",
+      "queue_or_capacity_replay",
+      "seasonal_regime_break"
+    ],
+    "mechanisms": [
+      "judges_set_amount_on_means_heard_in_court",
+      "weekly_judge_rotation_across_courts",
+      "bail_cap_schedule_by_charge_class",
+      "held_days_follow_backlog_over_judge_capacity",
+      "backlog_stock_from_filings_and_dispositions",
+      "judgeships_appointed_and_left_vacant_change_capacity",
+      "cite_and_release_cuts_custodial_arraignments_midyear"
+    ],
+    "detection": [
+      "natural_experiment_in_record",
+      "naive_ignores_what_it_should_depend_on"
+    ],
+    "moves": [
+      "instrument_on_assignment",
+      "fit_on_producing_state_read_at_target"
+    ],
+    "file_roles": [
+      "primary_record",
+      "second_grain_source",
+      "governing_standard",
+      "schedule_or_plan",
+      "reference_register",
+      "field_legend_or_dictionary",
+      "unused_distractor"
+    ]
+  },
+  "registered": "2026-12-09T02:09:25Z",
+  "shell": {
+    "question form": "which",
+    "second-sentence opener": "a",
+    "deliverable set": "csv+xlsx"
+  }
+}
