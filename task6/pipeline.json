@@ -1,14 +1,14 @@
 {
  "task": "task6",
- "status": "READY",
+ "status": "DRAWING",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 5,
- "stage_name": "ready",
- "updated": "2026-12-07",
+ "stage": 1,
+ "stage_name": "draw",
+ "updated": "2026-12-08",
  "stump": "",
  "architecture": 7,
- "loops": 2,
+ "loops": 0,
  "precut": {
   "exit": 0,
   "date": "2026-11-25",
@@ -86,9 +86,16 @@
    "move": "C1 converge: the span metrics' boundaries are the platform team's configuration, the SDK's defaults with every PR-SLO-3 threshold added (150, 300, 600, 1,500 ms), so every early hour is counted over a boundary and nothing is estimated (the reviewer's fix 1); places' latency target 1.326 to 1.352 so its SLI sits off a rounding line (1.41); the split, its ranges, the interpolation and bound rivals removed from the blocks; interval room 0.03; the weights and the dated causes untouched",
    "call_moved": false,
    "commit": ""
+  },
+  {
+   "date": "2026-12-08",
+   "source": "spec",
+   "repair": "design",
+   "commit": "",
+   "note": "Batch 5 (2026-12-07): every unapproved build re-rooted to three or more independent steps, two hard; the READY cut of 2026-12-07 fails precut, effort, the steps gate and heart (BLOCK same_puzzle_older against task22 v4); the early hours became a count in the 12-07 repair and are no longer a hard step. The author asks for three independent steps, all hard, and a prompt fixed for the portal's AI-writing scan (BORDERLINE, signals 4 and 6: a 100-word run-on sentence, stacked asks)"
   }
  ],
- "resume": "the author rewrites prompt.txt for voice (voice-check.py task6 --rewrite, then leak.py), uploads it with the new target.zip (md5 50d3b927a77008774b416c42ff50968c) in place of the returned version, regenerates the two runs and pastes both responses; then /triage-runs task6 (the stump answer and the holistic audit on the pair)",
+ "resume": "/build task6 from 1: the stump-architect re-roots the core to the 12-07 spec (three independent steps, all hard)",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,

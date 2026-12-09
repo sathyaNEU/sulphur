@@ -11,20 +11,23 @@ Stump terms swept: export, journey-search, metrics, places, seat-map, partner-ga
 
 ## 3 answer figures in the pack (REVIEW 5)
 - **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: golden figure 2.0 appears: ...accounts 1 600 2.0% partner-gateway 2...
-- **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: golden figure 2.3 appears: ...own health probes are not requests. 2.3 The server-side duration of a request is the dur...
-- **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: golden figure 1.0 appears: ...rney-search 1 1,500 1.0% fares 1 300...
 - **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: golden figure 0.5 appears: ...booking 1 2,500 0.5% payments 1 1,000...
+- **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: golden figure 1.0 appears: ...rney-search 1 1,500 1.0% fares 1 300...
+- **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: golden figure 2.3 appears: ...own health probes are not requests. 2.3 The server-side duration of a request is the dur...
 - **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: carries 10 of 13 distinctive words of the committed call: 'Put reliability engineers on partner-gateway, places, fares, seat-map and notifications, in that order: the five ran ove'
 
 ## 4 design-note vocabulary (REVIEW 2)
 - **REVIEW** `PR-SLO-3_service_level_objectives_2026.docx`: 11 of 25 stump-paragraph terms appear (journey-search, places, seat-map, partner-gateway, record, payments); read whether the document names the move
 - **REVIEW** `capacity_review_2026-Q4.md`: 6 of 25 stump-paragraph terms appear (journey-search, places, seat-map, partner-gateway, payments, notifications); read whether the document names the move
 
+## 7 hidden content (REVIEW 1)
+- **REVIEW** `trace_spans_2026-12.parquet`: could not be read: Unable to find a usable engine; tried using: 'pyarrow', 'fastparquet'.
+A suitable version of pyarrow or fastparquet is r
+
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
-## 11 prompt gate (REVIEW 2)
-- **REVIEW** `prompt.txt`: shell quota: question form 'which' at 31% of 32 prompts (cap 30%); reword at the role level, not the verb
+## 11 prompt gate (REVIEW 1)
 - **REVIEW** `prompt.txt`: deliverable formats: asks for a written document (report.docx): the house set is a CSV, a workbook and at most a deck; keep one only where the decision's reader needs it, with the reason in the design note
 
 ## 12 describing content (REVIEW 1)
@@ -39,8 +42,6 @@ Stump terms swept: export, journey-search, metrics, places, seat-map, partner-ga
 ## 5 announcements (clean)
 
 ## 6 ranking artifacts (clean)
-
-## 7 hidden content (clean)
 
 ## 8 column names (clean)
 

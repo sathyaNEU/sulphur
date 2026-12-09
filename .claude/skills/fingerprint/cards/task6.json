@@ -1,18 +1,19 @@
 {
   "task": "task6",
-  "architecture": "v7",
-  "drawn": "2026-11-09",
-  "slot_note": "",
+  "project": "sulfur",
+  "architecture": "v8",
+  "drawn": "2026-12-09",
+  "slot_note": "re-root of task6 to the spec of 2026-12-07 after architecture 7 (Rotalinha's service latency budgets) failed the gates and could not carry three hard independent steps; a new world inside General Statistics & Data Science, still Descriptive & Distribution Analysis; core proved in generator/core.py (CORE PASS level 5 on seed 60801): one call fed by three independent steps, all three hard",
   "domain": "general-statistics-data-science",
   "subdomain": "missing-data-censoring-measurement-error",
   "client_domain": "general-statistics-data-science",
-  "niche": "a ticketing marketplace's internal service latency SLIs read from a trace store that keeps whole traces at the edge at an hourly reset keep rate, with spans kept a month and hourly duration histograms kept a year, and December's customer-facing incidents charged to the service whose own handling caused them",
+  "niche": "a housing association's 2027 heating-engineer establishment by lettings area when gas work comes in-house: the chance that a boiler returning from a heat lease fails, fitted in age and the home's gas use on the association's own asset register; the defects a safety check finds once every check is in-house on a list of nine, from records whose defect rate falls with the length of the engineer's day and when a contractor checks; and next year's heat-pump call-outs from the units commissioned before the grant round ended",
   "objective": "descriptive-distribution",
-  "shape": "14",
-  "decision_type": "designation_set",
-  "answer_unit": "set_of_items",
-  "answer": "Put reliability engineers on partner-gateway, places, fares, seat-map and notifications, in that order: the five ran over their 2026 latency error budgets",
-  "answer_source": "task6/submission.md, Final Recommendation",
+  "shape": "07",
+  "decision_type": "quantity_figure",
+  "answer_unit": "count",
+  "answer": "Fifteen heating engineers for 2027: two each at Bryn Heulog, Cwm Tawel and Maes Derw, three each at Glan-y-Don, Pen-y-Bryn and Tan-y-Coed (the year's engineer-hours over 1,480, rounded up; the Combine of three independent steps). It rejects the two at Glan-y-Don and three at Maes Derw that an age table for the returning boilers, the recorded defect rate and the call-out series carried forward give, and the two at Pen-y-Bryn that the recorded defect rate alone gives.",
+  "answer_source": "task6/generator/core.py, seed 60801, the golden row of the combine table",
   "gap": [
     "population",
     "time"
@@ -21,69 +22,134 @@
     "none"
   ],
   "generators": [
-    "G2",
-    "G9",
+    "G6",
+    "G3",
     "G13"
   ],
   "gate_g": "method_or_model_selection",
   "calibration_form": "none",
-  "stump_strategy": "causal_design",
+  "stump_strategy": "population_selection",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "monitoring_export",
+  "context_artifact": "register",
   "stump_class": "analytical",
-  "analyst_test": "A careful run reweights each service's own kept spans hour by hour on its own load balancer count over the hours the trace export holds and puts each December incident on the service furthest over its load curve: partner-gateway 1.3, fares 0.5, notifications 0.6 and journey-search 1.7, so it files places, journey-search, seat-map and payments (0.52 against 0.5). With the trace roots' weights alone it files partner-gateway, places, journey-search and seat-map; with the 274 hours before the export counted from the span metrics alone, places, journey-search and seat-map; with the causes dated alone, places, fares, journey-search, seat-map and payments. The span metrics hold the early hours as bucket counts with no trace to join, so their series are weighted by the callers' keep shares; every threshold is a bucket boundary, so the early hours are counted and every reading of the buckets files the same five.",
-  "domain_test": "The field's own estimation from a cluster sample with unequal, unrecorded inclusion probabilities (each trace's root edge service and hour), cause against symptom in a call tree separated from load, and intervals that match the design; with a hospital's nouns the trace root, the keep share and the call tree have no meaning.",
+  "analyst_test": "The careful but hurried pass prices the returning boilers on the register's failure rates by age (with an area level when it is rigorous), takes the recorded defects per check or the in-house rate as it stands, and carries the call-out series forward; it files two engineers at Glan-y-Don and three at Maes Derw (2, 2, 2, 3, 3, 3 against 2, 2, 3, 2, 3, 3) and lands none of the three steps' figures. A run that names each mechanism and takes its one-step fix (failures in proportion to gas use, only the checks on lists of eight to ten, one conversion profile for every cohort) keeps none of any step's figures.",
+  "domain_test": "Every result is a quantity the field estimates from incomplete or distorted records: a failure hazard in age and a covariate under delayed entry, carried to a population selected on that covariate; an under-recorded count whose detection depends on two tangled conditions of how the record was made, read at a stated condition; and an incomplete cohort table (young cohorts not yet followed for their three years) carried forward by lag. With a retailer's nouns there is no home whose gas use wears the boiler, no day's list of safety checks and no unit whose faults arrive over three years.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:cluster-sample-shares-weighted-by-trace-root-with-incident-time-charged-to-the-faulting-service",
+  "layer2_pattern": "own:hazard_in_age_and_use_read_on_a_fleet_selected_by_use_with_recording_effects_fitted_jointly_and_call_outs_from_commissioned_cohorts",
   "layer1": [
-    "span timestamps in microseconds since the epoch (UTC) against the SLO year in Lisbon time",
-    "duplicate span rows from exporter batch retries",
-    "health-check and synthetic canary traffic in the trace store",
-    "the edge route report's daily layout change in June",
-    "route names templated in one source and raw in another",
-    "a service renamed mid-year in the catalogue",
-    "a sampling rate on one route lowered in April for tracing cost"
+    "boiler serials keyed with and without the manufacturer prefix across the register and the lease schedule",
+    "safety check rows repeated when a tablet re-syncs",
+    "no-access visits and return visits logged beside completed checks",
+    "yearly gas use annualised from part-year reads and flagged estimates",
+    "heat-pump call-out tickets re-opened and closed again",
+    "engineer codes re-issued when an agency engineer returns",
+    "dates in two formats across the contractor's export and the in-house system"
   ],
-  "stakeholder_role": "head of platform reliability at a Lisbon intercity bus and ferry ticketing marketplace",
-  "role_family": "other",
+  "stakeholder_role": "not stated in the prompt",
+  "role_family": "operations_director",
   "scoring_unit": "other",
   "spine": {
-    "file": "trace_spans_2026-12.parquet",
-    "rows": 724000,
-    "entity": "one span the trace store kept: a request an edge service handled or a call inside the trace it started",
-    "grain": "span",
-    "source": "synthetic (the tracing store's span export for December 2026)"
+    "file": "gas_safety_checks_2022_2026.csv",
+    "rows": 169250,
+    "entity": "one row is one annual gas safety check visit: the home, the date, the engineer and who employs them, and the defects recorded",
+    "grain": "check visit",
+    "source": "synthetic"
   },
-  "forum": "executive_team",
-  "forcing_event": "budget_or_appropriation",
-  "org_family": "retailer_or_ecommerce",
+  "forum": "line_manager_or_team",
+  "forcing_event": "cutover_or_migration",
+  "org_family": "nonprofit_or_charity",
   "world": {
-    "geography": "Portugal (Lisbon)",
-    "currency": "EUR",
-    "org_type": "an online marketplace selling intercity bus and ferry tickets in Portugal and Spain",
+    "geography": "south Wales, United Kingdom (an invented housing association in the valleys and on the coast)",
+    "currency": "GBP",
+    "org_type": "housing association, about 33,850 homes with a gas boiler in six lettings areas, about 3,900 heat pumps",
     "invented_names": [
-      "Rotalinha"
+      "Brynmor Housing",
+      "Bryn Heulog",
+      "Cwm Tawel",
+      "Glan-y-Don",
+      "Maes Derw",
+      "Pen-y-Bryn",
+      "Tan-y-Coed",
+      "Tanllwyth Heat Lease",
+      "Corsfryn Gas Services"
     ],
     "people": [
-      "Teresa Nogueira"
+      "Lorraine Evans",
+      "Dennis Cole",
+      "Rosie Birch"
     ]
   },
   "deliverables": [
-    "reliability_review_2026.docx",
-    "service_sli_2026.csv"
+    "area_jobs_2027.csv",
+    "heating_engineers_2027.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "which",
-  "driver": "Several unit-level rates are estimated from a cluster sample whose inclusion probability is set by the stratum each cluster starts in; the detailed record of the sample no longer covers the period's first third, which survives only as class counts by unit and operation at a coarser grain, so those hours are counted from the class counts, each series weighted by the strata of the clusters that called it, each unit's limit a class boundary; events are attributed to the unit whose own processing degraded first against its load-matched norm; the event time is removed only from the units that suffered it; and the intervals carry the clusters, the unequal weights and the coarser record's own error, so the units over their limits need the weighting, the second grain and the attribution together.",
-  "driver_concrete": "Each Rotalinha service's December latency SLI is estimated from the trace store's whole-trace edge sample with each kept span weighted by its root edge service's hourly keep share; the span export begins at 12 December 10:00, and the 274 hours before it are counted from the store's hourly span metrics (a duration histogram by service and span name), each series at its callers' keep shares and counted over the service's threshold, one of the histogram's boundaries; each December customer-facing incident is put on the service whose own handling slowed first against its load-matched norm; journey-search is within budget only with the early hours counted and the causes dated, partner-gateway is over only with the weights, fares and notifications only with the weights and the dated causes.",
-  "stump": "A careful run reweights each service's own kept spans hour by hour on its own load balancer count over the hours the trace export holds and puts each December incident on the service furthest over its load curve: partner-gateway 1.3, fares 0.5, notifications 0.6 and journey-search 1.7, so it files places, journey-search and seat-map. With the trace roots' weights alone it files partner-gateway, places, journey-search and seat-map; with the 274 hours before the export counted from the span metrics alone, places, journey-search and seat-map; with the causes dated alone, places, fares, journey-search and seat-map.",
-  "mechanism_source": "design_note",
-  "differentiation": {
-    "task6": "v7 keeps v6's world and its root keep-share weighting as one result among six; the services over budget now need the incident attribution as well, and the intervals, the incident minutes and the attribution are graded on their own",
-    "task7": "task7 v8 carries a randomised effect to a forward population along a property read from a second record; here nothing is transported and nothing was randomised: a share is estimated from one cluster sample kept at two grains, weighted by the stratum each trace started in, with incident time left out by dated causes."
+  "question_form": "how-many",
+  "driver": "Three per-unit rates that no record states at the condition the decision needs are each estimated on their own record and added into a workload set against a per-head standard. A failure rate is fitted jointly in age and an intensity score on one fleet's history and read on an incoming fleet that was selected for high scores, so an age table prices it as average. An outcome's recorded rate falls with two conditions of how the record was made, tangled with each other and with who the units are, and is fitted jointly and read at a stated condition few records sit at. A stream is generated by earlier cohorts of another stream that has now stopped, each cohort at its own rate and age, so its own series carried forward follows the cohorts that will not come.",
+  "driver_concrete": "Glan-y-Don's 3,400 boilers returning from the heat lease are expected to need 97 end-of-life replacements in 2027 on the hazard fitted in age and yearly gas use on the register's boiler-years (53 on the age table, 52 with an area level, 73 with failures in proportion to use); Pen-y-Bryn's 5,700 checks raise 963 repairs at the 2027 standard of in-house checks on a list of nine, from one fit of area, who checked and the length of the day (642 on the recorded rate, 1,068 on the in-house rate as it stands); Maes Derw's heat pumps draw 546 call-outs in 2027 from the units commissioned to December 2026, each quarter's units at its own call-outs per unit and age (1,030 on the series' own line, 740 at last year's count, 407 at one conversion profile).",
+  "stump": "A competent solver files two engineers at Glan-y-Don and three at Maes Derw (the returning boilers on the register's rates by age, the recorded defects per check, the call-out series carried forward: 2, 2, 2, 3, 3, 3), or two at Pen-y-Bryn with the recorded defect rate alone, or three at Maes Derw and four at Tan-y-Coed with the call-out series alone; no record holds a returning boiler's failures, a check made in-house on a list of nine in four of the six areas, or a 2027 call-out.",
+  "answer_shape": "allocation-sensitivity",
+  "weight": "modeling",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "modeling",
+    "missingness-measurement",
+    "modeling",
+    "forecasting",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 the register's boiler-years at risk from the later of fitting and the 2016 go-live, with each home's yearly gas use; R2 independent step 1: the returning boilers' expected 2027 replacements by area, from the hazard in age and gas use; R3 the day's list rebuilt from each engineer's checks per date; R4 independent step 2: repairs raised by the 2027 checks by area, at in-house checks on a list of nine; R5 independent step 3: 2027 call-outs by area from the commissioned cohorts, each at its own rate and age; R6 each fit held against its own record (removals by fifth of gas use, the adjusted defect rate across list lengths, first-year call-outs per unit by commissioning year); R7 the engineers each area needs (the Combine, graded as the call)",
+  "one_fact_test": "The most useful sentence is that a check records fewer defects on a long list and when a contractor does it; its one-step fix (only the checks on lists of eight to ten) keeps 0 per cent of step 2 and files two engineers at Pen-y-Bryn; with the joint fit done it rescues R3 and R4 (2 of 7 results) and leaves the call wrong while the returning boilers sit on an age table and the call-out series is carried forward (S2 fixed alone earns 35 on the v6 rubric).",
+  "strategy_label": "UNTESTED",
+  "doctrine": "independent-steps-2026-12-07",
+  "depth_level": 5,
+  "skeleton": {
+    "decision_form": "count_to_standard",
+    "answer_pattern": "count_off_by_a_few",
+    "lessons": [
+      "target_subset_selected_by_score",
+      "recording_effects_separated_jointly",
+      "forward_window_structure_change",
+      "vintage_or_cohort_drift"
+    ],
+    "mechanisms": [
+      "heat_lease_took_the_homes_that_burn_most_gas",
+      "boiler_wear_rises_with_gas_burned",
+      "register_holds_only_boilers_in_service_at_go_live_or_fitted_since",
+      "recorded_defects_fall_with_the_length_of_the_day_list",
+      "contractor_checks_record_fewer_defects_and_run_the_long_lists",
+      "four_areas_checked_by_the_contractor_alone",
+      "call_outs_arrive_over_three_years_from_commissioning",
+      "grant_round_ends_no_units_after_december_2026",
+      "call_outs_per_unit_rose_with_unit_generation_then_levelled"
+    ],
+    "detection": [
+      "naive_ignores_what_it_should_depend_on",
+      "residual_by_subgroup",
+      "document_defines_estimand"
+    ],
+    "moves": [
+      "survival_model_with_score",
+      "joint_fit_of_recording_effects",
+      "fit_on_producing_state_read_at_target",
+      "per_cohort_curves",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "primary_record",
+      "reference_register",
+      "second_grain_source",
+      "schedule_or_plan",
+      "frame_or_roster",
+      "field_legend_or_dictionary",
+      "unused_distractor"
+    ]
   },
+  "notes": "Level 5 on the spec of 2026-12-07: one call fed by three independent steps, all three hard, each a fitted estimate on its own record (S1 who: the returning boilers' hazard in age and gas use; S2 what: the defects a check finds at the 2027 standard; S3 when: call-outs from the commissioned cohorts). Each step owns six figures asked by area in two sentences; the area's engineer-hours that combine them are graded only as the call. Members: Glan-y-Don is opened by S1 and Maes Derw by S3 (both missed by the all-lost, direct and rigorous routes); Pen-y-Bryn is opened by S2 alone and is filed right by the all-lost route, where the call-out series' over-read offsets the recorded defect rate's under-read. The 2027 conditions (who does the checks and on what list, which boilers return, when the grant round ended, the standard times and the engineer's year) are filed; no document names a method.",
   "lineage": [
     {
       "domain": "survey-research-official-statistics",
@@ -243,6 +309,76 @@
       "driver": "The decisive quantity is the share of a unit's events beyond a line, read from a store that keeps or drops whole chains of events by a decision taken where each chain starts, at a rate reset every hour from that starting unit's last hour of traffic; a downstream unit's kept events carry the inclusion probability of the unit that started their chain, recovered from that unit's hourly count in a separate usage record, and reweighting them by their own unit's hourly keep share under-weights the busiest upstream caller, whose calls are the slow ones.",
       "driver_concrete": "Each internal service's December latency SLI weights every kept server span by the inverse of its trace's keep rate, the share of requests the edge service that started the trace kept that hour against the load balancer's count of them, because the trace store keeps or drops traces whole at the edge; partner-gateway's slow availability lookups come from journey-search's searches, kept at the smallest rate, so reweighting partner-gateway's spans hour by hour by its own count, or not at all, passes it.",
       "stump": "A competent analyst who sees the trace store's sample thin in the busy hours reweights each service's kept server spans hour by hour by that service's own load balancer count, which lands the edge services, and passes partner-gateway, whose spans were kept with the traces that journey-search, seat-map and booking started at very different rates; journey-search's searches, which make partner-gateway's slow availability lookups, are kept at the smallest rate, so weighted by each trace's own edge keep rate partner-gateway breaches its 2 per cent budget."
+    },
+    {
+      "architecture": "v7 (Rotalinha's ten internal services over their 2026 latency error budget: each kept span weighted by its trace root's hourly keep share, the 274 hours before the trace export counted from the span metrics, December's incidents put on the service whose own handling slowed first)",
+      "fate": "spent 2026-12-09 at the re-root to the spec of 2026-12-07, before any new run: the keep-share weighting was landed unprompted by architecture 6's second run and the onset dating by a run on 2026-11-09, and the 12-07 repair had turned the early hours into a count off the span metrics, so no step was a method choice a strong run loses and the world could not carry three hard independent steps; the cut also failed precut, effort, the steps gate and the heart (the same decisive gap, pattern and decision type as task22 v4). Redrawn on a new world in the same domain and analysis type.",
+      "domain": "general-statistics-data-science",
+      "subdomain": "missing-data-censoring-measurement-error",
+      "objective": "descriptive-distribution",
+      "shape": "14",
+      "decision_type": "designation_set",
+      "answer_unit": "set_of_items",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G2",
+        "G9",
+        "G13"
+      ],
+      "gate_g": "method_or_model_selection",
+      "stump_strategy": "causal_design",
+      "role_family": "other",
+      "forum": "executive_team",
+      "forcing_event": "budget_or_appropriation",
+      "org_family": "retailer_or_ecommerce",
+      "driver": "Several unit-level rates are estimated from a cluster sample whose inclusion probability is set by the stratum each cluster starts in; the detailed record of the sample no longer covers the period's first third, which survives only as class counts by unit and operation at a coarser grain, so those hours are counted from the class counts, each series weighted by the strata of the clusters that called it, each unit's limit a class boundary; events are attributed to the unit whose own processing degraded first against its load-matched norm; the event time is removed only from the units that suffered it; and the intervals carry the clusters, the unequal weights and the coarser record's own error, so the units over their limits need the weighting, the second grain and the attribution together.",
+      "driver_concrete": "Each Rotalinha service's December latency SLI is estimated from the trace store's whole-trace edge sample with each kept span weighted by its root edge service's hourly keep share; the span export begins at 12 December 10:00, and the 274 hours before it are counted from the store's hourly span metrics (a duration histogram by service and span name), each series at its callers' keep shares and counted over the service's threshold, one of the histogram's boundaries; each December customer-facing incident is put on the service whose own handling slowed first against its load-matched norm; journey-search is within budget only with the early hours counted and the causes dated, partner-gateway is over only with the weights, fares and notifications only with the weights and the dated causes.",
+      "stump": "A careful run reweights each service's own kept spans hour by hour on its own load balancer count over the hours the trace export holds and puts each December incident on the service furthest over its load curve: partner-gateway 1.3, fares 0.5, notifications 0.6 and journey-search 1.7, so it files places, journey-search and seat-map. With the trace roots' weights alone it files partner-gateway, places, journey-search and seat-map; with the 274 hours before the export counted from the span metrics alone, places, journey-search and seat-map; with the causes dated alone, places, fares, journey-search and seat-map.",
+      "drawn": "2026-11-09",
+      "skeleton": {
+        "decision_form": "set_over_threshold",
+        "answer_pattern": "naive_set_swaps_members",
+        "lessons": [
+          "design_weights",
+          "observation_window_coverage",
+          "level_and_mix_from_two_sources",
+          "dated_cause_by_own_metric",
+          "propagation_source_vs_victim"
+        ],
+        "mechanisms": [
+          "edge_head_sampling_keep_share",
+          "trace_store_31_day_retention",
+          "span_metrics_outlive_spans_at_bucket_grain",
+          "fault_in_own_handling_reaches_callers"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "onset_order_against_own_norm",
+          "record_time_against_event_time"
+        ],
+        "moves": [
+          "inverse_inclusion_weights",
+          "impute_by_model_at_own_drivers",
+          "changepoint_on_own_metric",
+          "cluster_resample_shared_unit",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "event_timeline",
+          "reference_register",
+          "changeover_note",
+          "unused_distractor"
+        ]
+      }
     }
   ],
   "lineage_shells": [
@@ -263,65 +399,25 @@
       "second-sentence opener": "each",
       "rounding opener": "slis",
       "deliverable set": "csv+docx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "each",
+      "rounding opener": "slis",
+      "deliverable set": "csv+docx"
     }
   ],
-  "notes": "Architecture 6, re-root 2026-11-07 after architecture 5 landed on the portal (both responses on the golden). Candidates 1 (inherited trace sampling, task452 v2) and 2 (onboarding critical path, task127 v2 and task472 v2) were set aside at the draw. This draw was prototyped on the clean truth before registration (scratch p1.py): the kept spans' own share and a day-by-day reweighting understate the busy services, hourly and minute weighting agree. WARN repeat.decision (designation_set against task156) answered in the note. v7 (2026-11-09): stump_strategy causal_design for the incident attribution against load (the result that, with the weighting, moves the list); population_selection (v6) is blocked by task12 inside the window and v7 is not decided by it. Axes redrawn at v7 against the window task2, task12, task13: context_artifact operations_log to monitoring_export (the load balancer's metrics export and the trace store's span export are what the review reads), org_family software_or_platform to retailer_or_ecommerce (Rotalinha sells bus and ferry tickets online). ban.pairing against task2 is forced: the platform fixed this returned task's domain and analysis type (task 4b456953, task type match passed), so the re-root cannot redraw the pairing. 2026-11-09: heart's ban.pairing BLOCK against task2 v5 accepted by the author for the architecture 7 re-ship (the returned platform task's own subdomain and analysis type). 2026-11-25: repair after the determinism return of 2026-11-22 (review sheet of November 22: journey-search's verdict turned on how the 274 untraced hours were filled). The registration of 2026-11-09 stands: same world, decision, members and the two judgments the reviewer asked to keep; the third judgment's record and estimator are redesigned (the store's span metrics hold the early hours at bucket grain), so the driver, stump, results, generators (G2 first: the two grains now carry both the weighting and the early hours) and skeleton lessons are brought up to it. 2026-12-07: determinism repair after the same review: the span metrics' boundaries now carry every PR-SLO-3 threshold, so the early hours are counted, not split; the driver and analyst test brought up to it, no other axis moved.",
-  "answer_shape": "flagged-set",
-  "weight": "hard-to-measure",
-  "chain_signature": [
-    "assembly-reconciliation",
-    "investigation-loops",
-    "missingness-measurement",
-    "data-discovery",
-    "missingness-measurement",
-    "uncertainty",
-    "synthesis",
-    "decomposition-attribution"
-  ],
-  "results": "R1 each service's customer-facing incident minutes by half of 2026; R2 the service at fault in each December customer-facing incident; R3 the service that starts first and payments' SLI (the trace roots' weights); R4 places' and booking's December SLI (the hours before the export from the span metrics); R5 every service's December latency SLI; R6 a 90 per cent interval on each over-budget service's SLI; R7 the services over budget; R8 the start order, shares and requests beyond budget",
-  "registered": "2026-11-09T16:23:04Z",
-  "shell": {
-    "question form": "which",
-    "second-sentence opener": "each",
-    "rounding opener": "slis",
-    "deliverable set": "csv+docx"
+  "architecture_spent": false,
+  "differentiation": {
+    "task22": "task22 v4 flags circuits over a line from two fields a ledger writes by convention (a set over a threshold, conformation); this build is a count to a standard from three fitted rates read at stated 2027 conditions, with no ledger convention inverted, no set and no threshold member swap",
+    "task3": "task3 fits a counter's miss as a curve in the load on a door and sizes one service; here the recording effect is the length of an engineer's day tangled with who employs the engineer and with the areas each works, fitted jointly on check visits and read at an in-house list of nine, and it is one of three independent steps",
+    "task11": "task11 asks how many of something from one stream; here the count is engineers per area from three job streams on three records, and the question is asked per area with each stream's jobs as its own result"
   },
-  "skeleton": {
-    "decision_form": "set_over_threshold",
-    "answer_pattern": "naive_set_swaps_members",
-    "lessons": [
-      "design_weights",
-      "observation_window_coverage",
-      "level_and_mix_from_two_sources",
-      "dated_cause_by_own_metric",
-      "propagation_source_vs_victim"
-    ],
-    "mechanisms": [
-      "edge_head_sampling_keep_share",
-      "trace_store_31_day_retention",
-      "span_metrics_outlive_spans_at_bucket_grain",
-      "fault_in_own_handling_reaches_callers"
-    ],
-    "detection": [
-      "second_source_at_other_grain",
-      "onset_order_against_own_norm",
-      "record_time_against_event_time"
-    ],
-    "moves": [
-      "inverse_inclusion_weights",
-      "impute_by_model_at_own_drivers",
-      "changepoint_on_own_metric",
-      "cluster_resample_shared_unit",
-      "variant_sweep_holds_call"
-    ],
-    "file_roles": [
-      "governing_standard",
-      "primary_record",
-      "second_grain_source",
-      "event_timeline",
-      "reference_register",
-      "changeover_note",
-      "unused_distractor"
-    ]
+  "mechanism_source": "design_note",
+  "registered": "2026-12-09T00:31:16Z",
+  "shell": {
+    "question form": "how-many",
+    "second-sentence opener": "we",
+    "deliverable set": "csv+xlsx"
   }
 }
