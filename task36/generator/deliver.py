@@ -137,8 +137,9 @@ def write_xlsx():
     ws.cell(row=r + 1, column=2, value=pdiff["mean abs"]).number_format = "0.00"
     ws.cell(row=r + 2, column=1, value="Share of pairs five or more points apart")
     ws.cell(row=r + 2, column=2, value=pdiff["share 5 or more apart"]).number_format = "0.0%"
-    rows = [[k, v["homes read"], v["mean"], v["variance"], v["spread variance"], v["weight on own reading"]]
-            for k, v in FIG["groups"].items()]
+    form = {"house": "houses and bungalows", "flat": "flats and maisonettes"}
+    rows = [[k.split(", ")[0] + ", " + form[k.split(", ")[1]], v["homes read"], v["mean"], v["variance"],
+             v["spread variance"], v["weight on own reading"]] for k, v in FIG["groups"].items()]
     r = table(ws, r + 4, ["Homes not fallen empty, by estate and form", "With a certificate",
                           "Mean last rating", "Variance of last ratings", "Variance of homes' own ratings",
                           "Weight on a home's own reading"], rows,

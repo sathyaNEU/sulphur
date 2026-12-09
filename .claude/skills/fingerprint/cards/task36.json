@@ -42,14 +42,16 @@
     "estate names written two ways across the housing and asset systems",
     "works dated in two formats across contractors",
     "a lead tenant's birth year missing on some tenancies migrated from the old system",
-    "homes renumbered when a block was split into two addresses"
+    "start dates not held for tenancies begun before 1950",
+    "end reasons in old codes before 2000 and free-typed in a minority of rows before 2014",
+    "tenancy refs re-keyed at the 2016 system upgrade"
   ],
   "stakeholder_role": "head of asset management",
   "role_family": "portfolio_manager",
   "scoring_unit": "other",
   "spine": {
-    "file": "tenancy_register_2010_2024.csv",
-    "rows": 23000,
+    "file": "tenancy_register.csv",
+    "rows": 21160,
     "entity": "one row is one tenancy of one home",
     "grain": "tenancy",
     "source": "synthetic"
