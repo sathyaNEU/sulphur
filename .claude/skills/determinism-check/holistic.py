@@ -130,16 +130,23 @@ def strip_house_header(text):
 
 def find_pair(d):
     runs = os.path.join(d, "runs")
+    single = False
     try:
-        files = json.load(open(os.path.join(d, "pipeline.json"))).get("runs", {}).get("files") or []
+        rj = json.load(open(os.path.join(d, "pipeline.json"))).get("runs") or {}
+        single = bool(rj.get("single_response"))
+        files = rj.get("files") or []
         if len(files) == 2 and all(os.path.isfile(os.path.join(d, f)) for f in files):
             return [os.path.join(d, f) for f in files], "pipeline.json runs.files"
+        if len(files) == 1 and os.path.isfile(os.path.join(d, files[0])):
+            return [os.path.join(d, files[0])], "pipeline.json runs.files (single response)"
     except Exception:
         pass
     for a, b in PAIRS:
         pa, pb = os.path.join(runs, a), os.path.join(runs, b)
         if os.path.isfile(pa) and os.path.isfile(pb):
             return [pa, pb], "runs/%s and runs/%s" % (a, b)
+        if single and os.path.isfile(pa):
+            return [pa], "runs/%s (single response)" % a
     return None, None
 
 
@@ -280,7 +287,18 @@ def main(argv):
             manifest["run%d" % i] = {"file": os.path.relpath(p, d), "md5": md5(p), "files": len(got),
                                      "chars": len(texts[-1])}
         manifest["pair_from"] = where
-        manifest["duplicate_text"] = texts[0] == texts[1]
+        manifest["single_response"] = len(pair) == 1
+        if len(pair) == 1:
+            os.makedirs(os.path.join(ws, "run2_files"), exist_ok=True)
+            fill["response_2"] = (
+                "(No output: the platform produced Response 1 only. Per the Unusable runs -> No output rule above, "
+                "treat Run 2 as uninformative, leave it out of the gate average, and grade the gate on Run 1 alone.)"
+            )
+            fill["response_2_files"] = "None (platform produced Response 1 only)."
+            manifest["run2"] = {"file": None, "md5": None, "files": 0, "chars": 0, "single_response": True}
+            manifest["duplicate_text"] = False
+        else:
+            manifest["duplicate_text"] = texts[0] == texts[1]
         body = template()
     else:
         body = determinism_cut(template())
@@ -303,9 +321,13 @@ def main(argv):
     for n in notes:
         print(n)
     if a.mode == "holistic":
-        print("runs        %s; files: run 1 %d, run 2 %d%s" % (
-            where, manifest["run1"]["files"], manifest["run2"]["files"],
-            "; THE TWO RESPONSES ARE IDENTICAL" if manifest["duplicate_text"] else ""))
+        if manifest["single_response"]:
+            print("runs        %s; files: run 1 %d (single-response mode: Run 2 omitted per v6 No output rule)" % (
+                where, manifest["run1"]["files"]))
+        else:
+            print("runs        %s; files: run 1 %d, run 2 %d%s" % (
+                where, manifest["run1"]["files"], manifest["run2"]["files"],
+                "; THE TWO RESPONSES ARE IDENTICAL" if manifest["duplicate_text"] else ""))
     return 0
 
 

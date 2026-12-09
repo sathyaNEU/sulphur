@@ -73,10 +73,12 @@ def check(d):
     runs, have = find_runs(d)
     if not any(have):
         return "PASS", "no response on file yet; the block is written once both are saved"
-    status, void = "", None
+    status, void, single = "", None, False
     try:
         pj = json.load(open(os.path.join(d, "pipeline.json"), encoding="utf-8"))
-        status, void = str(pj.get("status", "")).upper(), (pj.get("runs") or {}).get("void")
+        rj = pj.get("runs") or {}
+        status, void = str(pj.get("status", "")).upper(), rj.get("void")
+        single = bool(rj.get("single_response")) or (isinstance(rj.get("files"), list) and len(rj["files"]) == 1)
     except Exception:
         pass
     if void:
@@ -85,7 +87,7 @@ def check(d):
         return "WARN", ("responses are on file at status %s: if they are the current pack's pair, set status RUNS "
                         "and write the block now; if an earlier cut's, archive them or record runs.void"
                         % (status or "unknown"))
-    level, msg = content(d, runs, have)
+    level, msg = content(d, runs, have, single=single)
     if level == "SHAPE":
         level = "WARN" if status in ("SUBMITTED",) + AFTER else "FAIL"
         if level == "WARN":
@@ -95,17 +97,20 @@ def check(d):
     return level, msg
 
 
-def content(d, runs, have):
-    if not all(have):
+def content(d, runs, have, single=False):
+    if single:
+        if not have[0]:
+            return "FAIL", "single-response mode is set but %s is missing" % os.path.basename(runs[0])
+    elif not all(have):
         return "FAIL", "only %s is on file; save both responses verbatim before the block" % (
             os.path.basename(runs[0]) if have[0] else os.path.basename(runs[1]))
     sub = os.path.join(d, "submission.md")
     if not os.path.exists(sub):
-        return "FAIL", "both responses are on file and there is no submission.md"
+        return "FAIL", "responses are on file and there is no submission.md"
     text = open(sub, encoding="utf-8").read()
     heads = re.findall(r"^## (.+?)\s*$", text, re.M)
     if heads.count(HEAD) != 1:
-        return "FAIL", "both responses are on file and submission.md has %d '## %s' blocks (one is mandatory)" % (
+        return "FAIL", "responses are on file and submission.md has %d '## %s' blocks (one is mandatory)" % (
             heads.count(HEAD), HEAD)
     if "Final Recommendation" not in heads:
         return "FAIL", "submission.md has no '## Final Recommendation'"
@@ -115,7 +120,8 @@ def content(d, runs, have):
             HEAD, heads[heads.index(HEAD) - 1] if heads.index(HEAD) else "nothing")
     block = re.search(r"^## " + re.escape(HEAD) + r"\s*$(.*?)(?=^## |\Z)", text, re.M | re.S).group(1)
     words = len(block.split())
-    missing_names = [n for n in ("Response 1", "Response 2") if n not in block]
+    req_names = ("Response 1",) if single else ("Response 1", "Response 2")
+    missing_names = [n for n in req_names if n not in block]
     if missing_names:
         return "FAIL", "the block does not take %s by name" % " and ".join(missing_names)
     if words < 250:
@@ -128,7 +134,8 @@ def content(d, runs, have):
         shape.append("lacks %s (the form asks three things for each hard step the runs missed)" % ", ".join(lack))
     if shape:
         return "SHAPE", "the block " + "; ".join(shape)
-    hay = [norm(open(p, encoding="utf-8").read()) for p in runs]
+    present_runs = [p for p, ok in zip(runs, have) if ok]
+    hay = [norm(open(p, encoding="utf-8").read()) for p in present_runs]
     extra = [os.path.join(d, "prompt.txt")] + sorted(glob.glob(os.path.join(d, "generator", "*.py")))
     hay += [norm(open(p, encoding="utf-8", errors="ignore").read()) for p in extra if os.path.exists(p)]
     stale = []
@@ -141,8 +148,9 @@ def content(d, runs, have):
     if stale:
         return "FAIL", "%d quoted phrase(s) in the block are in neither response, the prompt nor the generator: %s" % (
             len(stale), "; ".join(repr(s) for s in stale[:3]))
-    return "PASS", ("the block follows the Final Recommendation, %d words, both responses by name, %d hard step(s) "
-                    "named with the three parts, every quote found" % (words, len(set(
+    who = "Response 1 by name (single-response mode)" if single else "both responses by name"
+    return "PASS", ("the block follows the Final Recommendation, %d words, %s, %d hard step(s) "
+                    "named with the three parts, every quote found" % (words, who, len(set(
                         m.group(0).lower() for m in STEP.finditer(block)))))
 
 
